@@ -1,0 +1,35 @@
+name: Deploy server to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-server-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: SSH deploy (server-skyproperty)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run deploy script on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: root
+          key: ${{ secrets.DO_SSH_KEY }}
+          passphrase: ${{ secrets.DO_SSH_PASSPHRASE }}
+          password: ${{ secrets.DO_SSH_PASSWORD }}
+          script_stop: true
+          command_timeout: 30m
+          script: |
+            set -e
+            cd /root/server-skyproperty
+            echo "Updating server checkout (fast-forward only)"
+            git pull --ff-only origin main || {
+              echo "Fast-forward pull failed. The server checkout has diverged; resolve it and retry deployment."
+              exit 1
+            }
+            bash scripts/deploy.sh

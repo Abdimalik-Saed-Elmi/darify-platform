@@ -1,0 +1,226 @@
+import type { Prisma } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import {
+  balanceDelta,
+  CASH_AND_BANK_REFERENCE,
+  CashAndBankRuleError,
+  isRetryableWriteConflict,
+  planOpeningBalance,
+  type CashAndBankEntry,
+  type CashAndBankReference,
+} from "./cash-and-bank-rules";
+
+/**
+ * The single path that changes a Cash & Bank Account's balance.
+ *
+ *   withCashAndBankTransaction(async (tx) => {
+ *     const payment = await tx.financialPayment.create(...);      // business record
+ *     await postCashAndBank(tx, { companyId, entries, referenceType, referenceId });
+ *   });
+ *
+ * - The business record and its balance change commit together or not at all.
+ * - Balances are incremented atomically, never read-then-overwritten.
+ * - Two transactions touching the same account at once: MongoDB aborts one with
+ *   a write conflict and it is re-run, so both land.
+ * - `onCashAndBankPosted` hooks run inside the same transaction (the books
+ *   engine writes each event's Journal Entry from here).
+ */
+
+export type CashAndBankPosting = {
+  companyId: string;
+  entries: CashAndBankEntry[];
+  /** The business event; later tickets map it to Ledger Accounts. */
+  referenceType: CashAndBankReference;
+  /** Id of the business record that caused the money movement. */
+  referenceId?: string;
+  description?: string;
+  /** Refuse (and roll back) if a debited account would go below zero. */
+  requireFunds?: boolean;
+  /** Only an active account may take new money; reversals may hit a deactivated one. */
+  requireActive?: boolean;
+};
+
+export type PostedCashAndBankEntry = CashAndBankEntry & {
+  transactionId: string;
+  balanceAfter: number;
+};
+
+export type CashAndBankPostingHook = (
+  tx: Prisma.TransactionClient,
+  posting: CashAndBankPosting,
+  posted: PostedCashAndBankEntry[],
+) => Promise<void>;
+
+const hooks = new Set<CashAndBankPostingHook>();
+
+/** Subscribe to every Cash & Bank posting (runs inside its transaction). Returns an unsubscribe. */
+export function onCashAndBankPosted(hook: CashAndBankPostingHook): () => void {
+  hooks.add(hook);
+  return () => {
+    hooks.delete(hook);
+  };
+}
+
+function accountNotFound(requireActive?: boolean) {
+  return new CashAndBankRuleError(
+    requireActive ? "Cash & Bank Account not found or inactive" : "Cash & Bank Account not found",
+  );
+}
+
+/**
+ * Post Cash & Bank entries inside the caller's transaction: each entry moves
+ * Account.balance (atomic increment) and writes the matching AccountTransaction,
+ * so the balance never changes without a ledger row.
+ */
+export async function postCashAndBank(
+  tx: Prisma.TransactionClient,
+  posting: CashAndBankPosting,
+): Promise<PostedCashAndBankEntry[]> {
+  const posted: PostedCashAndBankEntry[] = [];
+  if (posting.entries.length === 0) return posted;
+
+  for (const entry of posting.entries) {
+    const account = await tx.account.findFirst({
+      where: {
+        id: entry.accountId,
+        companyId: posting.companyId,
+        isDeleted: false,
+        ...(posting.requireActive ? { isActive: true } : {}),
+      },
+      select: { id: true, name: true },
+    });
+    if (!account) throw accountNotFound(posting.requireActive);
+
+    const updated = await tx.account.update({
+      where: { id: account.id },
+      data: { balance: { increment: balanceDelta(entry) } },
+      select: { balance: true },
+    });
+    if (posting.requireFunds && entry.type === "DEBIT" && updated.balance < -0.005) {
+      throw new CashAndBankRuleError(`Insufficient balance in ${account.name}`);
+    }
+
+    const row = await tx.accountTransaction.create({
+      data: {
+        companyId: posting.companyId,
+        accountId: account.id,
+        amount: entry.amount,
+        type: entry.type,
+        balanceAfter: updated.balance,
+        description: posting.description,
+        referenceType: posting.referenceType,
+        referenceId: posting.referenceId,
+      },
+    });
+    posted.push({ ...entry, transactionId: row.id, balanceAfter: updated.balance });
+  }
+
+  for (const hook of hooks) await hook(tx, posting, posted);
+  return posted;
+}
+
+/**
+ * Set a Cash & Bank Account's Opening Balance and opening date (once), inside
+ * the caller's transaction. Writes the Opening Balance as the account's first
+ * AccountTransaction, dated the opening date; existing history is kept and its
+ * running balances move up by the same amount as the account's balance.
+ */
+export async function postOpeningBalance(
+  tx: Prisma.TransactionClient,
+  input: {
+    companyId: string;
+    accountId: string;
+    openingBalance: number;
+    openingDate: Date;
+    now?: Date;
+  },
+): Promise<{ transactionId: string; balance: number }> {
+  const account = await tx.account.findFirst({
+    where: { id: input.accountId, companyId: input.companyId, isDeleted: false },
+    select: { id: true, balance: true, openingDate: true },
+  });
+  if (!account) throw accountNotFound();
+
+  const sums = await tx.accountTransaction.groupBy({
+    by: ["type"],
+    where: { companyId: input.companyId, accountId: account.id },
+    _sum: { amount: true },
+    _min: { createdAt: true },
+  });
+  const sumOf = (type: "CREDIT" | "DEBIT") =>
+    sums.find((s) => s.type === type)?._sum?.amount ?? 0;
+  const firstDates = sums
+    .map((s) => s._min?.createdAt)
+    .filter((d): d is Date => d instanceof Date)
+    .map((d) => d.getTime());
+
+  const plan = planOpeningBalance({
+    openingBalance: input.openingBalance,
+    openingDate: input.openingDate,
+    now: input.now ?? new Date(),
+    alreadySet: account.openingDate != null,
+    currentBalance: account.balance,
+    ledgerNet: sumOf("CREDIT") - sumOf("DEBIT"),
+    earliestTransactionAt: firstDates.length ? new Date(Math.min(...firstDates)) : null,
+  });
+
+  const updated = await tx.account.update({
+    where: { id: account.id },
+    data: {
+      balance: { increment: plan.balanceAdjustment },
+      openingBalance: plan.entryAmount,
+      openingDate: input.openingDate,
+    },
+    select: { balance: true },
+  });
+
+  if (plan.balanceAdjustment !== 0 && firstDates.length > 0) {
+    await tx.accountTransaction.updateMany({
+      where: { companyId: input.companyId, accountId: account.id },
+      data: { balanceAfter: { increment: plan.balanceAdjustment } },
+    });
+  }
+
+  const row = await tx.accountTransaction.create({
+    data: {
+      companyId: input.companyId,
+      accountId: account.id,
+      amount: plan.entryAmount,
+      type: "CREDIT",
+      balanceAfter: plan.entryAmount,
+      description: "Opening Balance",
+      referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE,
+      referenceId: account.id,
+      createdAt: input.openingDate,
+    },
+  });
+
+  return { transactionId: row.id, balance: updated.balance };
+}
+
+export type TransactionRunner = {
+  $transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T>;
+};
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Run `work` (business record + postCashAndBank) in one database transaction,
+ * re-running it when MongoDB aborts it for a write conflict with a concurrent
+ * posting. `work` must do nothing outside `tx` that cannot be repeated.
+ */
+export async function withCashAndBankTransaction<T>(
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+  options: { client?: TransactionRunner; maxAttempts?: number } = {},
+): Promise<T> {
+  const client = options.client ?? (prisma as unknown as TransactionRunner);
+  const maxAttempts = options.maxAttempts ?? 5;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await client.$transaction(work);
+    } catch (err) {
+      if (attempt >= maxAttempts || !isRetryableWriteConflict(err)) throw err;
+      await sleep(Math.random() * 20 * attempt);
+    }
+  }
+}

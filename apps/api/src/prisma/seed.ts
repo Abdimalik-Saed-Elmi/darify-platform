@@ -1,0 +1,276 @@
+import bcrypt from 'bcryptjs';
+import {
+  MembershipStatus,
+  SubscriptionFeatureValueType,
+} from '@prisma/client';
+import prisma from '../lib/prisma';
+
+type PlanSeed = {
+  name: string;
+  monthlyPrice: number;
+  setupPrice: number;
+  maxBuildings: number;
+  maxUnits: number;
+  maxStaffUsers: number;
+  sortOrder: number;
+  features: Record<string, { valueType: SubscriptionFeatureValueType; value: string }>;
+};
+
+const FEATURE_DEFINITIONS: { featureKey: string; label: string; sortOrder: number }[] = [
+  { featureKey: 'properties_buildings', label: 'Properties / buildings', sortOrder: 1 },
+  { featureKey: 'units', label: 'Units', sortOrder: 2 },
+  { featureKey: 'staff_users', label: 'Staff users', sortOrder: 3 },
+  { featureKey: 'owner_portal', label: 'Owner portal', sortOrder: 4 },
+  { featureKey: 'tenant_portal', label: 'Tenant portal', sortOrder: 5 },
+  { featureKey: 'rent_invoices_receipts', label: 'Rent, invoices & receipts', sortOrder: 6 },
+  { featureKey: 'expenses_financial_reports', label: 'Expenses & financial reports', sortOrder: 7 },
+  { featureKey: 'maintenance_management', label: 'Maintenance management', sortOrder: 8 },
+  { featureKey: 'payment_integration', label: 'Payment integration', sortOrder: 9 },
+  { featureKey: 'hrm_payroll', label: 'HRM & payroll', sortOrder: 10 },
+  { featureKey: 'automated_sms_whatsapp', label: 'Automated SMS/WhatsApp alerts', sortOrder: 11 },
+  { featureKey: 'training', label: 'Training', sortOrder: 12 },
+  { featureKey: 'custom_branding', label: 'Custom branding', sortOrder: 13 },
+  { featureKey: 'support', label: 'Support', sortOrder: 14 },
+  { featureKey: 'system_updates', label: 'System updates', sortOrder: 15 },
+];
+
+const PLAN_SEEDS: PlanSeed[] = [
+  {
+    name: 'Starter',
+    monthlyPrice: 99,
+    setupPrice: 650,
+    maxBuildings: 1,
+    maxUnits: 20,
+    maxStaffUsers: 2,
+    sortOrder: 1,
+    features: {
+      properties_buildings: { valueType: 'NUMBER', value: '1' },
+      units: { valueType: 'NUMBER', value: '20' },
+      staff_users: { valueType: 'NUMBER', value: '2' },
+      owner_portal: { valueType: 'TEXT', value: '—' },
+      tenant_portal: { valueType: 'TEXT', value: '—' },
+      rent_invoices_receipts: { valueType: 'TEXT', value: 'Included' },
+      expenses_financial_reports: { valueType: 'TEXT', value: 'Basic' },
+      maintenance_management: { valueType: 'TEXT', value: 'Basic' },
+      payment_integration: { valueType: 'TEXT', value: '—' },
+      hrm_payroll: { valueType: 'TEXT', value: '—' },
+      automated_sms_whatsapp: { valueType: 'TEXT', value: '—' },
+      training: { valueType: 'TEXT', value: 'Free' },
+      custom_branding: { valueType: 'TEXT', value: '—' },
+      support: { valueType: 'TEXT', value: 'Business hours' },
+      system_updates: { valueType: 'TEXT', value: 'Included' },
+    },
+  },
+  {
+    name: 'Professional',
+    monthlyPrice: 199,
+    setupPrice: 800,
+    maxBuildings: 2,
+    maxUnits: 120,
+    maxStaffUsers: 15,
+    sortOrder: 2,
+    features: {
+      properties_buildings: { valueType: 'NUMBER', value: '2' },
+      units: { valueType: 'NUMBER', value: '120' },
+      staff_users: { valueType: 'NUMBER', value: '15' },
+      owner_portal: { valueType: 'TEXT', value: 'Included' },
+      tenant_portal: { valueType: 'TEXT', value: 'Included' },
+      rent_invoices_receipts: { valueType: 'TEXT', value: 'Included' },
+      expenses_financial_reports: { valueType: 'TEXT', value: 'Advanced' },
+      maintenance_management: { valueType: 'TEXT', value: 'Full' },
+      payment_integration: { valueType: 'TEXT', value: 'Included' },
+      hrm_payroll: { valueType: 'TEXT', value: 'Included' },
+      automated_sms_whatsapp: { valueType: 'TEXT', value: 'Included' },
+      training: { valueType: 'TEXT', value: 'Free' },
+      custom_branding: { valueType: 'TEXT', value: 'Logo & colors' },
+      support: { valueType: 'TEXT', value: 'Priority' },
+      system_updates: { valueType: 'TEXT', value: 'Included' },
+    },
+  },
+  {
+    name: 'Enterprise',
+    monthlyPrice: 399,
+    setupPrice: 1500,
+    maxBuildings: 5,
+    maxUnits: -1,
+    maxStaffUsers: -1,
+    sortOrder: 3,
+    features: {
+      properties_buildings: { valueType: 'NUMBER', value: '5' },
+      units: { valueType: 'UNLIMITED', value: 'Unlimited' },
+      staff_users: { valueType: 'UNLIMITED', value: 'Unlimited' },
+      owner_portal: { valueType: 'TEXT', value: 'Included' },
+      tenant_portal: { valueType: 'TEXT', value: 'Included' },
+      rent_invoices_receipts: { valueType: 'TEXT', value: 'Included' },
+      expenses_financial_reports: { valueType: 'TEXT', value: 'Advanced' },
+      maintenance_management: { valueType: 'TEXT', value: 'Full + workflow' },
+      payment_integration: { valueType: 'TEXT', value: 'Included' },
+      hrm_payroll: { valueType: 'TEXT', value: 'Included' },
+      automated_sms_whatsapp: { valueType: 'TEXT', value: 'Included' },
+      training: { valueType: 'TEXT', value: 'Free' },
+      custom_branding: { valueType: 'TEXT', value: 'Full white-label' },
+      support: { valueType: 'TEXT', value: 'Dedicated' },
+      system_updates: { valueType: 'TEXT', value: 'Included' },
+    },
+  },
+];
+
+async function seedSubscriptionPlans() {
+  console.log('📦 Seeding subscription plans & feature matrix...');
+
+  for (const def of FEATURE_DEFINITIONS) {
+    await prisma.subscriptionFeatureDefinition.upsert({
+      where: { featureKey: def.featureKey },
+      update: {
+        label: def.label,
+        sortOrder: def.sortOrder,
+        isDeleted: false,
+      },
+      create: {
+        featureKey: def.featureKey,
+        label: def.label,
+        sortOrder: def.sortOrder,
+        isDeleted: false,
+      },
+    });
+  }
+  console.log(`✅ Upserted ${FEATURE_DEFINITIONS.length} feature definitions`);
+
+  const planIds: Record<string, string> = {};
+
+  for (const planSeed of PLAN_SEEDS) {
+    const plan = await prisma.subscriptionPlan.upsert({
+      where: { name: planSeed.name },
+      update: {
+        monthlyPrice: planSeed.monthlyPrice,
+        setupPrice: planSeed.setupPrice,
+        maxBuildings: planSeed.maxBuildings,
+        maxUnits: planSeed.maxUnits,
+        maxStaffUsers: planSeed.maxStaffUsers,
+        sortOrder: planSeed.sortOrder,
+        isActive: true,
+        isDeleted: false,
+      },
+      create: {
+        name: planSeed.name,
+        monthlyPrice: planSeed.monthlyPrice,
+        setupPrice: planSeed.setupPrice,
+        maxBuildings: planSeed.maxBuildings,
+        maxUnits: planSeed.maxUnits,
+        maxStaffUsers: planSeed.maxStaffUsers,
+        sortOrder: planSeed.sortOrder,
+        isActive: true,
+        isDeleted: false,
+      },
+    });
+
+    planIds[planSeed.name] = plan.id;
+
+    for (const [featureKey, featureValue] of Object.entries(planSeed.features)) {
+      await prisma.subscriptionPlanFeature.upsert({
+        where: {
+          planId_featureKey: {
+            planId: plan.id,
+            featureKey,
+          },
+        },
+        update: {
+          valueType: featureValue.valueType,
+          value: featureValue.value,
+        },
+        create: {
+          planId: plan.id,
+          featureKey,
+          valueType: featureValue.valueType,
+          value: featureValue.value,
+        },
+      });
+    }
+
+    console.log(`✅ Upserted plan: ${planSeed.name}`);
+  }
+
+  return planIds;
+}
+
+async function assignStarterTrialToCompanies(starterPlanId: string) {
+  const companiesWithoutPlan = await prisma.company.findMany({
+    where: {
+      isDeleted: false,
+      OR: [{ currentPlanId: null }, { currentPlanId: { isSet: false } }],
+    },
+    select: { id: true, name: true },
+  });
+
+  if (companiesWithoutPlan.length === 0) {
+    console.log('ℹ️  No companies without a plan — skipping trial assignment');
+    return;
+  }
+
+  const startDate = new Date();
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 30);
+
+  for (const company of companiesWithoutPlan) {
+    const membership = await prisma.companyMembership.create({
+      data: {
+        companyId: company.id,
+        planId: starterPlanId,
+        startDate,
+        endDate,
+        status: MembershipStatus.ACTIVE,
+      },
+    });
+
+    await prisma.company.update({
+      where: { id: company.id },
+      data: {
+        currentPlanId: starterPlanId,
+        currentMembershipId: membership.id,
+      },
+    });
+
+    console.log(`✅ Assigned Starter trial to: ${company.name}`);
+  }
+}
+
+async function main() {
+  console.log('🌱 Starting seed...');
+
+  const hashedPassword = await bcrypt.hash('12345678', 10);
+
+  const planIds = await seedSubscriptionPlans();
+
+  // Create GLOBAL admin user
+  const globalUser = await prisma.user.upsert({
+    where: { email: 'global@gmail.com' },
+    update: { isActive: true, isDeleted: false },
+    create: {
+      email: 'global@gmail.com',
+      password: hashedPassword,
+      name: 'Global Admin',
+      role: 'GLOBAL_ADMIN',
+      isActive: true,
+      isDeleted: false,
+    },
+  });
+  console.log('✅ Created/updated GLOBAL user:', globalUser.email);
+
+  await assignStarterTrialToCompanies(planIds.Starter);
+
+  console.log('\n✨ Seed completed successfully!');
+  console.log('\n🔐 Login Credentials:');
+  console.log('GLOBAL -> Email: global@gmail.com  Password: 12345678  Role: GLOBAL_ADMIN');
+  // The demo Company is built separately, through the real services (ticket 16):
+  console.log('\nDemo Company: `npm run db:seed:demo -- --confirm-demo` on a local test database');
+  console.log('(see scripts/seed-demo-company.ts).');
+}
+
+main()
+  .catch((e) => {
+    console.error('❌ Error during seed:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

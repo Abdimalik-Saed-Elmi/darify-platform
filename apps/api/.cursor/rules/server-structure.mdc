@@ -1,0 +1,51 @@
+---
+description: Portable Express+Prisma+Zod server layout and conventions for any backend
+alwaysApply: true
+---
+
+# Server Structure (portable)
+
+Stack: Express + TypeScript + Prisma + Zod + JWT.
+
+Adapt domain names, roles, and tenancy to the project. Do **not** invent `companyId`, `ADMIN`/`GLOBAL_ADMIN`, or portals (`me`/`manager`/`tenant`) unless that product needs them.
+
+## Folder layout
+
+```
+server/
+├── prisma/schema.prisma
+├── src/
+│   ├── index.ts                 # bootstrap only — no business logic
+│   ├── lib/                     # prisma, config, logger, env-validation, token helpers
+│   ├── middlewares/             # auth, sanitize, uploads, …
+│   ├── controller/{domain}/     # or controller/{area}/{domain}/
+│   ├── routes/{domain}/         # mirrors controllers; optional area index routers
+│   ├── validation/{domain}/     # Zod schemas, mirrors controllers
+│   ├── services/                # reusable business / external API logic
+│   ├── utils/
+│   └── types/
+└── package.json
+```
+
+Group by **feature/domain** (e.g. `user`, `order`, `auth`). Only add area prefixes (`admin/`, `public/`) when the API is actually split that way.
+
+## Naming
+
+| Layer | Pattern | Example |
+|-------|---------|---------|
+| Controller | `PascalCase.Controller.ts` or `XxxController.ts` | `User.Controller.ts` |
+| Routes | `PascalCase.Routes.ts` | `User.Routes.ts` |
+| Validation | `XxxValidation.ts` | `UserValidation.ts` |
+| Handlers | named exports | `export const listUsers = ...` |
+
+## Path alias
+
+`@/*` → `src/*` (tsconfig `paths` + runtime register / `tsc-alias`).
+
+## API versioning
+
+Mount under `/api/v1/...`. Keep `index.ts` as wiring only: middleware → routers → 404 → error handler → listen.
+
+## Soft delete (when used)
+
+Prefer `isDeleted` / `isActive` flags over hard deletes for domain entities. Default queries exclude deleted rows.

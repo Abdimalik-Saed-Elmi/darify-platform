@@ -1,0 +1,735 @@
+import { Response } from "express";
+import { Prisma, UtilityBillStatus } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import logger from "@/utils/logger";
+import type { AuthRequest } from "@/middlewares/auth";
+import {
+  utilityBillCreateSchema,
+  utilityBillBulkCreateSchema,
+  utilityBillUpdateSchema,
+  utilityBillSendSchema,
+} from "@/validation/utility/UtilityValidation";
+import {
+  generateBillNumber,
+  isWasteUtility,
+  resolveUtilityContext,
+  type UtilityContext,
+} from "./utility.helpers";
+import {
+  computeBillAmounts,
+  computeFixedBillAmounts,
+} from "@/services/utility/utility-bill.service";
+import {
+  resolveCustomerForUnit,
+  getUnitPreviousReading,
+  getUnitPreviousBalance,
+} from "@/services/utility/utility-unit.service";
+import { sendUtilityBillToTenant } from "@/services/utility/utility-bill-reminder.service";
+
+const billSelect = {
+  id: true,
+  billNumber: true,
+  issueDate: true,
+  billingPeriodStart: true,
+  billingPeriodEnd: true,
+  previousReading: true,
+  currentReading: true,
+  unitsUsed: true,
+  ratePerUnit: true,
+  unitLabel: true,
+  usageCost: true,
+  previousBalance: true,
+  totalAmount: true,
+  status: true,
+  dueDate: true,
+  notes: true,
+  sentAt: true,
+  paidAt: true,
+  createdAt: true,
+  utilityCustomer: {
+    select: {
+      id: true,
+      houseNo: true,
+      customerName: true,
+      area: true,
+      tenantId: true,
+    },
+  },
+  unit: {
+    select: {
+      id: true,
+      unitNumber: true,
+      floorNumber: true,
+      building: { select: { id: true, name: true } },
+    },
+  },
+  utilityCompany: {
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      paymentInstructions: true,
+    },
+  },
+} as const;
+
+type UtilityBillListItem = Prisma.UtilityBillGetPayload<{ select: typeof billSelect }>;
+
+type BillCreateInput = {
+  unitId: string;
+  utilityCustomerId?: string;
+  previousReading?: number;
+  currentReading?: number;
+  fixedAmount?: number;
+  previousBalance?: number;
+  issueDate?: string;
+  dueDate?: string | null;
+  billingPeriodStart?: string | null;
+  billingPeriodEnd?: string | null;
+  notes?: string | null;
+};
+
+type CreatedBillResult = {
+  bill: UtilityBillListItem;
+  tenantId: string | null;
+};
+
+async function createBillRecord(
+  ctx: UtilityContext,
+  data: BillCreateInput,
+): Promise<CreatedBillResult> {
+  if (ctx.utilityCompany.isOwnCompanyUtility) {
+    throw new Error(
+      "In-house utilities are billed from the company admin (Financial → Utility Charges), not as separate utility bills",
+    );
+  }
+
+  const isWaste = isWasteUtility(ctx.utilityCompany.type);
+
+  if (isWaste) {
+    const fixed = data.fixedAmount ?? ctx.utilityCompany.fixedAmount ?? null;
+    if (fixed == null || fixed <= 0) {
+      throw new Error(
+        "Configure a fixed waste amount in Settings before creating bills",
+      );
+    }
+  } else {
+    const rate = ctx.utilityCompany.ratePerUnit;
+    if (rate == null || rate <= 0) {
+      throw new Error("Configure rate per unit in Settings before creating bills");
+    }
+    if (data.currentReading == null) {
+      throw new Error("Current reading is required");
+    }
+  }
+
+  const { assertUnitBuildingAssigned } = await import(
+    "@/services/utility/utility-building.service"
+  );
+  const unitAllowed = await assertUnitBuildingAssigned(
+    ctx.parentCompanyId,
+    data.unitId,
+    ctx.utilityCompany.assignedBuildingIds,
+  );
+  if (!unitAllowed) {
+    throw new Error("This unit's building is not assigned to your utility company");
+  }
+
+  let customer;
+  try {
+    customer = await resolveCustomerForUnit(
+      ctx.utilityCompanyId,
+      ctx.parentCompanyId,
+      data.unitId,
+    );
+  } catch (e) {
+    throw new Error(e instanceof Error ? e.message : "Invalid unit");
+  }
+
+  const previousBalance =
+    data.previousBalance ??
+    (await getUnitPreviousBalance(ctx.utilityCompanyId, data.unitId, customer.tenantId));
+
+  let billFields: {
+    previousReading: number;
+    currentReading: number;
+    unitsUsed: number;
+    ratePerUnit: number;
+    usageCost: number;
+    previousBalance: number;
+    totalAmount: number;
+  };
+
+  if (isWaste) {
+    const fixed = data.fixedAmount ?? ctx.utilityCompany.fixedAmount!;
+    billFields = computeFixedBillAmounts({
+      fixedAmount: fixed,
+      previousBalance,
+    });
+  } else {
+    const previousReading =
+      data.previousReading ??
+      (await getUnitPreviousReading(ctx.utilityCompanyId, data.unitId));
+    const currentReading = data.currentReading!;
+    if (currentReading < previousReading) {
+      throw new Error("Current reading cannot be less than previous reading");
+    }
+    const rate = ctx.utilityCompany.ratePerUnit!;
+    const amounts = computeBillAmounts({
+      previousReading,
+      currentReading,
+      ratePerUnit: rate,
+      previousBalance,
+    });
+    billFields = {
+      previousReading,
+      currentReading,
+      unitsUsed: amounts.unitsUsed,
+      ratePerUnit: rate,
+      usageCost: amounts.usageCost,
+      previousBalance: amounts.previousBalance,
+      totalAmount: amounts.totalAmount,
+    };
+  }
+
+  const billNumber = await generateBillNumber(ctx.utilityCompanyId);
+
+  const bill = await prisma.utilityBill.create({
+    data: {
+      billNumber,
+      utilityCompanyId: ctx.utilityCompanyId,
+      utilityCustomerId: customer.id,
+      unitId: data.unitId,
+      parentCompanyId: ctx.parentCompanyId,
+      tenantId: customer.tenantId,
+      createdById: ctx.userId,
+      issueDate: data.issueDate ? new Date(data.issueDate) : new Date(),
+      dueDate: data.dueDate ? new Date(data.dueDate) : null,
+      billingPeriodStart: data.billingPeriodStart
+        ? new Date(data.billingPeriodStart)
+        : null,
+      billingPeriodEnd: data.billingPeriodEnd
+        ? new Date(data.billingPeriodEnd)
+        : null,
+      previousReading: billFields.previousReading,
+      currentReading: billFields.currentReading,
+      unitsUsed: billFields.unitsUsed,
+      ratePerUnit: billFields.ratePerUnit,
+      unitLabel: ctx.utilityCompany.unitLabel,
+      usageCost: billFields.usageCost,
+      previousBalance: billFields.previousBalance,
+      totalAmount: billFields.totalAmount,
+      status: UtilityBillStatus.DRAFT,
+      notes: data.notes ?? null,
+    },
+    select: billSelect,
+  });
+
+  return { bill, tenantId: customer.tenantId };
+}
+
+/** GET /api/v1/utility/bills — all assigned companies; optional ?type=ELECTRICITY|WATER|WASTE */
+export const listUtilityBills = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const statusRaw = req.query.status
+      ? String(req.query.status).toUpperCase()
+      : undefined;
+    const unpaidStatuses = [UtilityBillStatus.DRAFT, UtilityBillStatus.SENT];
+    const statusFilter =
+      statusRaw === "UNPAID"
+        ? { status: { in: unpaidStatuses } }
+        : statusRaw &&
+            Object.values(UtilityBillStatus).includes(
+              statusRaw as UtilityBillStatus,
+            )
+          ? { status: statusRaw as UtilityBillStatus }
+          : {};
+    const customerId = req.query.customerId
+      ? String(req.query.customerId)
+      : undefined;
+    const typeRaw = req.query.type ? String(req.query.type).toUpperCase() : "";
+    const typeFilter =
+      typeRaw === "ELECTRICITY" || typeRaw === "WATER" || typeRaw === "WASTE"
+        ? typeRaw
+        : undefined;
+
+    const bills = await prisma.utilityBill.findMany({
+      where: {
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+        ...statusFilter,
+        ...(customerId ? { utilityCustomerId: customerId } : {}),
+        ...(typeFilter ? { utilityCompany: { type: typeFilter } } : {}),
+      },
+      orderBy: { issueDate: "desc" },
+      select: billSelect,
+    });
+
+    return res.status(200).json({ success: true, data: bills });
+  } catch (error) {
+    logger.error("List utility bills error:", error);
+    return res.status(500).json({ success: false, error: "Failed to list bills" });
+  }
+};
+
+/** POST /api/v1/utility/bills */
+export const createUtilityBill = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const parsed = utilityBillCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Validation failed",
+        details: parsed.error.format(),
+      });
+    }
+
+    const data = parsed.data;
+    let result: CreatedBillResult;
+    try {
+      result = await createBillRecord(ctx, data);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Failed to create bill";
+      const status =
+        message.includes("not assigned") || message.includes("Invalid unit")
+          ? 403
+          : 400;
+      return res.status(status).json({ success: false, error: message });
+    }
+
+    return res.status(201).json({
+      success: true,
+      data: result.bill,
+      message: "Bill created",
+    });
+  } catch (error) {
+    logger.error("Create utility bill error:", error);
+    return res.status(500).json({ success: false, error: "Failed to create bill" });
+  }
+};
+
+/** POST /api/v1/utility/bills/bulk — one UtilityBill per unit in a single submission */
+export const createBulkUtilityBills = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const parsed = utilityBillBulkCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Validation failed",
+        details: parsed.error.format(),
+      });
+    }
+
+    const {
+      bills,
+      billingPeriodStart,
+      billingPeriodEnd,
+      dueDate,
+    } = parsed.data;
+
+    const unitIds = bills.map((b) => b.unitId);
+    if (new Set(unitIds).size !== unitIds.length) {
+      return res.status(400).json({
+        success: false,
+        error: "Duplicate units in bulk submission",
+      });
+    }
+
+    const created: UtilityBillListItem[] = [];
+
+    for (const line of bills) {
+      let result: CreatedBillResult;
+      try {
+        result = await createBillRecord(ctx, {
+          ...line,
+          dueDate: line.dueDate ?? dueDate ?? null,
+          billingPeriodStart:
+            line.billingPeriodStart ?? billingPeriodStart ?? null,
+          billingPeriodEnd: line.billingPeriodEnd ?? billingPeriodEnd ?? null,
+        });
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Failed to create bill";
+        const status =
+          message.includes("not assigned") || message.includes("Invalid unit")
+            ? 403
+            : 400;
+        return res.status(status).json({
+          success: false,
+          error: `Unit ${line.unitId}: ${message}`,
+        });
+      }
+
+      created.push(result.bill);
+    }
+
+    return res.status(201).json({
+      success: true,
+      data: created,
+      message: `${created.length} bill${created.length === 1 ? "" : "s"} created`,
+    });
+  } catch (error) {
+    logger.error("Create bulk utility bills error:", error);
+    return res.status(500).json({ success: false, error: "Failed to create bills" });
+  }
+};
+
+/** GET /api/v1/utility/bills/:billId */
+export const getUtilityBill = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const bill = await prisma.utilityBill.findFirst({
+      where: {
+        id: req.params.billId,
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+      },
+      select: billSelect,
+    });
+
+    if (!bill) {
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
+
+    return res.status(200).json({ success: true, data: bill });
+  } catch (error) {
+    logger.error("Get utility bill error:", error);
+    return res.status(500).json({ success: false, error: "Failed to load bill" });
+  }
+};
+
+/** PUT /api/v1/utility/bills/:billId */
+export const updateUtilityBill = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const parsed = utilityBillUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Validation failed",
+        details: parsed.error.format(),
+      });
+    }
+
+    const existing = await prisma.utilityBill.findFirst({
+      where: {
+        id: req.params.billId,
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+      },
+      include: {
+        utilityCustomer: { select: { tenantId: true } },
+        utilityCompany: {
+          select: {
+            id: true,
+            type: true,
+            ratePerUnit: true,
+            fixedAmount: true,
+            unitLabel: true,
+          },
+        },
+      },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
+    if (existing.status === UtilityBillStatus.CANCELLED) {
+      return res.status(400).json({
+        success: false,
+        error: "Cancelled bills cannot be edited",
+      });
+    }
+
+    const data = parsed.data;
+    const company = existing.utilityCompany;
+    const isWaste = isWasteUtility(company.type);
+    const previousBalance = data.previousBalance ?? existing.previousBalance;
+
+    let billFields: {
+      previousReading: number;
+      currentReading: number;
+      unitsUsed: number;
+      ratePerUnit: number;
+      usageCost: number;
+      previousBalance: number;
+      totalAmount: number;
+    };
+
+    if (isWaste) {
+      const fixed =
+        data.fixedAmount ?? company.fixedAmount ?? existing.usageCost;
+      if (fixed == null || fixed < 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Fixed amount is required for waste bills",
+        });
+      }
+      billFields = computeFixedBillAmounts({
+        fixedAmount: fixed,
+        previousBalance,
+      });
+    } else {
+      const previousReading = data.previousReading ?? existing.previousReading;
+      const currentReading = data.currentReading ?? existing.currentReading;
+      if (currentReading < previousReading) {
+        return res.status(400).json({
+          success: false,
+          error: "Current reading cannot be less than previous reading",
+        });
+      }
+      const rate = company.ratePerUnit ?? existing.ratePerUnit;
+      const amounts = computeBillAmounts({
+        previousReading,
+        currentReading,
+        ratePerUnit: rate,
+        previousBalance,
+      });
+      billFields = {
+        previousReading,
+        currentReading,
+        unitsUsed: amounts.unitsUsed,
+        ratePerUnit: rate,
+        usageCost: amounts.usageCost,
+        previousBalance: amounts.previousBalance,
+        totalAmount: amounts.totalAmount,
+      };
+    }
+
+    const bill = await prisma.utilityBill.update({
+      where: { id: existing.id },
+      data: {
+        ...(data.issueDate ? { issueDate: new Date(data.issueDate) } : {}),
+        ...(data.dueDate !== undefined
+          ? { dueDate: data.dueDate ? new Date(data.dueDate) : null }
+          : {}),
+        ...(data.billingPeriodStart !== undefined
+          ? {
+              billingPeriodStart: data.billingPeriodStart
+                ? new Date(data.billingPeriodStart)
+                : null,
+            }
+          : {}),
+        ...(data.billingPeriodEnd !== undefined
+          ? {
+              billingPeriodEnd: data.billingPeriodEnd
+                ? new Date(data.billingPeriodEnd)
+                : null,
+            }
+          : {}),
+        ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        previousReading: billFields.previousReading,
+        currentReading: billFields.currentReading,
+        unitsUsed: billFields.unitsUsed,
+        ratePerUnit: billFields.ratePerUnit,
+        unitLabel: company.unitLabel,
+        usageCost: billFields.usageCost,
+        previousBalance: billFields.previousBalance,
+        totalAmount: billFields.totalAmount,
+      },
+      select: billSelect,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: bill,
+      message: "Bill updated",
+    });
+  } catch (error) {
+    logger.error("Update utility bill error:", error);
+    return res.status(500).json({ success: false, error: "Failed to update bill" });
+  }
+};
+
+/** POST /api/v1/utility/bills/:billId/send */
+export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const existing = await prisma.utilityBill.findFirst({
+      where: {
+        id: req.params.billId,
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+      },
+      include: { utilityCustomer: { select: { tenantId: true } } },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
+    if (
+      existing.status !== UtilityBillStatus.DRAFT &&
+      existing.status !== UtilityBillStatus.SENT
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Only draft or sent bills can be delivered to the tenant",
+      });
+    }
+
+    const hasDeliveryBody =
+      req.body &&
+      typeof req.body === "object" &&
+      Array.isArray(req.body.channels) &&
+      req.body.channels.length > 0;
+
+    if (hasDeliveryBody) {
+      const parsed = utilityBillSendSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          success: false,
+          error: "Validation failed",
+          details: parsed.error.format(),
+        });
+      }
+
+      const { results } = await sendUtilityBillToTenant({
+        utilityCompanyId: existing.utilityCompanyId,
+        parentCompanyId: existing.parentCompanyId,
+        billId: existing.id,
+        sentByUserId: ctx.userId,
+        channels: parsed.data.channels,
+        toPhone: parsed.data.toPhone,
+        toEmail: parsed.data.toEmail,
+        attachPdf: parsed.data.attachPdf,
+        pdf: parsed.data.pdf
+          ? {
+              base64: parsed.data.pdf.base64,
+              filename:
+                parsed.data.pdf.filename ||
+                `Bill-${existing.billNumber}.pdf`,
+            }
+          : undefined,
+        messages: parsed.data.messages,
+      });
+
+      const anySuccess = results.some((r) => r.success);
+      if (!anySuccess) {
+        return res.status(400).json({
+          success: false,
+          error: results.map((r) => `${r.channel}: ${r.error}`).join("; "),
+          data: { results },
+        });
+      }
+
+      const bill = await prisma.utilityBill.findUnique({
+        where: { id: existing.id },
+        select: billSelect,
+      });
+
+      return res.status(200).json({
+        success: true,
+        data: { bill, results },
+        message:
+          existing.status === UtilityBillStatus.SENT
+            ? "Bill resent to tenant"
+            : "Bill sent to tenant",
+      });
+    }
+
+    if (existing.status === UtilityBillStatus.SENT) {
+      return res.status(400).json({
+        success: false,
+        error: "Use channel delivery to resend an already-sent bill",
+      });
+    }
+
+    const bill = await prisma.utilityBill.update({
+      where: { id: existing.id },
+      data: {
+        status: UtilityBillStatus.SENT,
+        sentAt: new Date(),
+      },
+      select: billSelect,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: bill,
+      message: "Bill sent to tenant portal",
+    });
+  } catch (error) {
+    logger.error("Send utility bill error:", error);
+    return res.status(500).json({ success: false, error: "Failed to send bill" });
+  }
+};
+
+/** POST /api/v1/utility/bills/:billId/mark-paid */
+export const markUtilityBillPaid = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const existing = await prisma.utilityBill.findFirst({
+      where: {
+        id: req.params.billId,
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+      },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
+    if (
+      existing.status !== UtilityBillStatus.DRAFT &&
+      existing.status !== UtilityBillStatus.SENT
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Only unpaid bills can be marked paid",
+      });
+    }
+
+    const bill = await prisma.utilityBill.update({
+      where: { id: existing.id },
+      data: { status: UtilityBillStatus.PAID, paidAt: new Date() },
+      select: billSelect,
+    });
+
+    return res.status(200).json({ success: true, data: bill });
+  } catch (error) {
+    logger.error("Mark utility bill paid error:", error);
+    return res.status(500).json({ success: false, error: "Failed to mark bill paid" });
+  }
+};
+
+/** DELETE /api/v1/utility/bills/:billId */
+export const deleteUtilityBill = async (req: AuthRequest, res: Response) => {
+  try {
+    const ctx = await resolveUtilityContext(req, res);
+    if (!ctx) return;
+
+    const existing = await prisma.utilityBill.findFirst({
+      where: {
+        id: req.params.billId,
+        utilityCompanyId: { in: ctx.assignedUtilityCompanyIds },
+      },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
+    if (existing.status === UtilityBillStatus.CANCELLED) {
+      return res.status(400).json({
+        success: false,
+        error: "Bill is already cancelled",
+      });
+    }
+
+    await prisma.utilityBill.update({
+      where: { id: existing.id },
+      data: { status: UtilityBillStatus.CANCELLED },
+    });
+
+    return res.status(200).json({ success: true, message: "Bill cancelled" });
+  } catch (error) {
+    logger.error("Delete utility bill error:", error);
+    return res.status(500).json({ success: false, error: "Failed to cancel bill" });
+  }
+};

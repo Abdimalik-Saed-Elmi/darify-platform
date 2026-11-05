@@ -1,0 +1,264 @@
+/**
+ * Charges on an Invoice (rent, security deposit, in-house Utility Charges) and
+ * how a Payment is split across them.
+ *
+ * Default Payment split order is security deposit → rent → water → electricity
+ * → waste. A Payment cannot exceed what its Invoice still owes — except a
+ * gateway payment already taken, whose excess is attributed to rent. Legacy
+ * payments with no stored split were recorded rent-first, so history is
+ * replayed rent-first.
+ */
+
+/** Default order in which a Payment settles an Invoice's charges. */
+export const CHARGE_TYPES = [
+  "SECURITY_DEPOSIT",
+  "RENT",
+  "WATER",
+  "ELECTRICITY",
+  "WASTE",
+] as const;
+
+export type ChargeType = (typeof CHARGE_TYPES)[number];
+export type ChargeAmounts = Record<ChargeType, number>;
+
+export const UTILITY_CHARGE_TYPES = ["WATER", "ELECTRICITY", "WASTE"] as const;
+export type UtilityChargeType = (typeof UTILITY_CHARGE_TYPES)[number];
+
+export const CHARGE_LABELS: Record<ChargeType, string> = {
+  SECURITY_DEPOSIT: "Security deposit",
+  RENT: "Rent",
+  WATER: "Water",
+  ELECTRICITY: "Electricity",
+  WASTE: "Waste",
+};
+
+const LEGACY_ORDER: readonly ChargeType[] = [
+  "RENT",
+  "SECURITY_DEPOSIT",
+  "WATER",
+  "ELECTRICITY",
+  "WASTE",
+];
+
+const TOLERANCE = 0.02;
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function num(n: number | null | undefined): number {
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+export function emptyCharges(): ChargeAmounts {
+  return { SECURITY_DEPOSIT: 0, RENT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 };
+}
+
+export function sumCharges(a: ChargeAmounts, b: ChargeAmounts): ChargeAmounts {
+  const out = emptyCharges();
+  for (const t of CHARGE_TYPES) out[t] = round2(a[t] + b[t]);
+  return out;
+}
+
+export function totalOfCharges(c: ChargeAmounts): number {
+  return round2(CHARGE_TYPES.reduce((s, t) => s + c[t], 0));
+}
+
+export type InvoiceChargeFields = {
+  includesSecurityDeposit: boolean;
+  rentAmount: number | null;
+  securityDepositAmount: number | null;
+  waterAmount?: number | null;
+  electricityAmount?: number | null;
+  wasteAmount?: number | null;
+  totalAmount: number;
+};
+
+/** Amount of each charge an Invoice carries. */
+export function invoiceChargeAmounts(invoice: InvoiceChargeFields): ChargeAmounts {
+  const c = emptyCharges();
+  c.WATER = round2(Math.max(0, num(invoice.waterAmount)));
+  c.ELECTRICITY = round2(Math.max(0, num(invoice.electricityAmount)));
+  c.WASTE = round2(Math.max(0, num(invoice.wasteAmount)));
+  c.SECURITY_DEPOSIT = invoice.includesSecurityDeposit
+    ? round2(Math.max(0, num(invoice.securityDepositAmount)))
+    : 0;
+  const utilities = c.WATER + c.ELECTRICITY + c.WASTE;
+  // Legacy rows may have no rentAmount: rent is whatever the other charges don't explain.
+  c.RENT =
+    invoice.rentAmount != null && (invoice.rentAmount > 0 || utilities > 0 || c.SECURITY_DEPOSIT > 0)
+      ? round2(Math.max(0, invoice.rentAmount))
+      : round2(Math.max(0, num(invoice.totalAmount) - c.SECURITY_DEPOSIT - utilities));
+  return c;
+}
+
+export type PaymentChargeFields = {
+  amount: number;
+  allocatedRent?: number | null;
+  allocatedDeposit?: number | null;
+  allocatedWater?: number | null;
+  allocatedElectricity?: number | null;
+  allocatedWaste?: number | null;
+};
+
+/** Stored split of a Payment, or null for legacy payments that never stored one. */
+export function storedPaymentCharges(p: PaymentChargeFields): ChargeAmounts | null {
+  const stored = [
+    p.allocatedRent,
+    p.allocatedDeposit,
+    p.allocatedWater,
+    p.allocatedElectricity,
+    p.allocatedWaste,
+  ];
+  if (stored.every((v) => v == null)) return null;
+
+  const c = emptyCharges();
+  c.WATER = round2(Math.max(0, num(p.allocatedWater)));
+  c.ELECTRICITY = round2(Math.max(0, num(p.allocatedElectricity)));
+  c.WASTE = round2(Math.max(0, num(p.allocatedWaste)));
+  const utilities = c.WATER + c.ELECTRICITY + c.WASTE;
+  const amount = num(p.amount);
+
+  if (p.allocatedRent != null && p.allocatedDeposit != null) {
+    c.RENT = round2(Math.max(0, p.allocatedRent));
+    c.SECURITY_DEPOSIT = round2(Math.max(0, p.allocatedDeposit));
+  } else if (p.allocatedRent != null) {
+    c.RENT = round2(Math.max(0, p.allocatedRent));
+    c.SECURITY_DEPOSIT = round2(Math.max(0, amount - c.RENT - utilities));
+  } else if (p.allocatedDeposit != null) {
+    c.SECURITY_DEPOSIT = round2(Math.max(0, p.allocatedDeposit));
+    c.RENT = round2(Math.max(0, amount - c.SECURITY_DEPOSIT - utilities));
+  } else {
+    c.RENT = round2(Math.max(0, amount - utilities));
+  }
+  return c;
+}
+
+export function chargesToPaymentFields(c: ChargeAmounts) {
+  return {
+    allocatedRent: c.RENT,
+    allocatedDeposit: c.SECURITY_DEPOSIT,
+    allocatedWater: c.WATER,
+    allocatedElectricity: c.ELECTRICITY,
+    allocatedWaste: c.WASTE,
+  };
+}
+
+export function remainingCharges(
+  charges: ChargeAmounts,
+  priorPaid: ChargeAmounts = emptyCharges(),
+): ChargeAmounts {
+  const out = emptyCharges();
+  for (const t of CHARGE_TYPES) out[t] = round2(Math.max(0, charges[t] - priorPaid[t]));
+  return out;
+}
+
+/** Fill charges in `order` from `amount`; overpayment goes to rent. */
+function fillInOrder(
+  amount: number,
+  remaining: ChargeAmounts,
+  order: readonly ChargeType[],
+): ChargeAmounts {
+  const out = emptyCharges();
+  let left = round2(Math.max(0, num(amount)));
+  for (const t of order) {
+    const take = round2(Math.min(left, remaining[t]));
+    out[t] = take;
+    left = round2(left - take);
+  }
+  if (left > 0) out.RENT = round2(out.RENT + left);
+  return out;
+}
+
+/**
+ * Split of a new Payment of `amount` against an Invoice's `charges`, given what
+ * earlier payments covered. `requested` is a staff-chosen split; otherwise the
+ * default order applies. `charges` null means the payment has no Invoice (all rent).
+ * Throws with a user-facing message when a requested split is invalid.
+ */
+export function resolveAllocation(input: {
+  amount: number;
+  charges: ChargeAmounts | null;
+  priorPaid?: ChargeAmounts;
+  requested?: Partial<ChargeAmounts>;
+  /** Gateway payments already taken: excess goes to rent instead of being rejected. */
+  allowOverpayment?: boolean;
+}): ChargeAmounts {
+  const amount = round2(num(input.amount));
+  if (!input.charges) {
+    const nonRent = CHARGE_TYPES.filter((t) => t !== "RENT" && num(input.requested?.[t]) > 1e-9);
+    if (nonRent.length) {
+      throw new Error(`Payment has no invoice to allocate ${CHARGE_LABELS[nonRent[0]].toLowerCase()} against`);
+    }
+    return { ...emptyCharges(), RENT: amount };
+  }
+
+  const remaining = remainingCharges(input.charges, input.priorPaid);
+  const owed = totalOfCharges(remaining);
+  if (!input.allowOverpayment && amount > owed + TOLERANCE) {
+    throw new Error(`Payment exceeds what the invoice still owes (${owed.toFixed(2)})`);
+  }
+  const requested = input.requested;
+  const hasRequest =
+    requested && CHARGE_TYPES.some((t) => requested[t] != null);
+  if (!hasRequest) return fillInOrder(amount, remaining, CHARGE_TYPES);
+
+  const out = emptyCharges();
+  for (const t of CHARGE_TYPES) {
+    const v = round2(num(requested![t]));
+    if (v < -1e-9) throw new Error("Allocation amounts cannot be negative");
+    out[t] = Math.max(0, v);
+  }
+  if (Math.abs(totalOfCharges(out) - amount) > TOLERANCE) {
+    throw new Error(
+      `Allocation must equal payment amount (${amount.toFixed(2)})`,
+    );
+  }
+  for (const t of CHARGE_TYPES) {
+    // Rent absorbs a gateway overpayment only.
+    if (t === "RENT" && input.allowOverpayment) continue;
+    if (out[t] > remaining[t] + TOLERANCE) {
+      throw new Error(
+        `${CHARGE_LABELS[t]} allocation exceeds remaining ${CHARGE_LABELS[t].toLowerCase()} due (${remaining[t].toFixed(2)})`,
+      );
+    }
+  }
+  return out;
+}
+
+/**
+ * Charges an Invoice's payments paid more than it billed (e.g. "deposit" chosen
+ * on two payments): each with what was billed and what the splits paid. A
+ * gateway payment's excess on rent (`allowRentOver`) is not counted.
+ */
+export function overpaidCharges<T extends PaymentChargeFields & { id: string }>(
+  charges: ChargeAmounts,
+  payments: T[],
+  options: { allowRentOver?: boolean } = {},
+): { type: ChargeType; billed: number; paid: number }[] {
+  let paid = emptyCharges();
+  for (const split of allocatePaymentsChronologically(charges, payments).values()) paid = sumCharges(paid, split);
+  return CHARGE_TYPES.filter((t) => !(t === "RENT" && options.allowRentOver))
+    .filter((t) => paid[t] > charges[t] + TOLERANCE)
+    .map((t) => ({ type: t, billed: round2(charges[t]), paid: round2(paid[t]) }));
+}
+
+/**
+ * Split of each payment on one Invoice, oldest first: stored splits as recorded,
+ * legacy rows rent-first against what is still owed.
+ */
+export function allocatePaymentsChronologically<T extends PaymentChargeFields & { id: string }>(
+  charges: ChargeAmounts,
+  payments: T[],
+): Map<string, ChargeAmounts> {
+  const out = new Map<string, ChargeAmounts>();
+  let prior = emptyCharges();
+  for (const p of payments) {
+    const split =
+      storedPaymentCharges(p) ??
+      fillInOrder(p.amount, remainingCharges(charges, prior), LEGACY_ORDER);
+    out.set(p.id, split);
+    prior = sumCharges(prior, split);
+  }
+  return out;
+}

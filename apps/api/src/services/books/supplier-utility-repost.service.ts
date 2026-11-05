@@ -1,0 +1,163 @@
+import { OwnerLedgerType, type Invoice, type Prisma } from "@prisma/client";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import {
+  allocatePaymentsChronologically,
+  emptyCharges,
+  invoiceChargeAmounts,
+  storedPaymentCharges,
+} from "@/services/financial/charges";
+import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
+import { collectionOf } from "@/services/owner-ledger.service";
+import logger from "@/utils/logger";
+import { syncJournalEntry } from "./books.service";
+import { JOURNAL_SOURCE } from "./posting-plans";
+import { planInvoiceJournal, planPaymentJournal } from "./rent-posting-plans";
+import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
+import type { SupplierShare } from "./supplier-utility-rules";
+
+/**
+ * Re-post Invoices (and their Payments) that carry a Supplier's utility share
+ * so their entries hold it for the Supplier (ADR-0006). Each changed entry is
+ * reversed on its own date and posted again — nothing deleted, every past
+ * balance exact. Runs once per Company (BooksSettings.utilitySupplierVersion),
+ * and again whenever a Utility Provider's Supplier or buying rate changes.
+ */
+
+type Db = Prisma.TransactionClient;
+type Run = <T>(work: (tx: Db) => Promise<T>) => Promise<T>;
+
+export const UTILITY_SUPPLIER_VERSION = 1;
+const REASON = "Supplier utility share";
+
+export async function repostSupplierUtilities(
+  companyId: string,
+  options: { db: Db; run?: Run },
+): Promise<{ invoices: number; payments: number; failed: number }> {
+  const { db } = options;
+  const run: Run = options.run ?? ((work) => withCashAndBankTransaction(work));
+  const settings = await db.booksSettings.findFirst({ where: { companyId } });
+  if (!settings?.booksStartDate || (settings.utilitySupplierVersion ?? 0) >= UTILITY_SUPPLIER_VERSION) {
+    return { invoices: 0, payments: 0, failed: 0 };
+  }
+
+  // Invoices with a charge from any in-house Utility Provider (a Supplier may have been removed since, too).
+  const providers = await db.utilityCompany.findMany({ where: { parentCompanyId: companyId }, select: { id: true } });
+  const charges = providers.length
+    ? await db.utilityCharge.findMany({
+        where: { companyId, isDeleted: false, utilityCompanyId: { in: providers.map((p) => p.id) } },
+        select: { invoiceId: true },
+      })
+    : [];
+  const invoiceIds = [...new Set(charges.map((c) => c.invoiceId).filter((x): x is string => !!x))];
+  let invoices = 0;
+  let payments = 0;
+  let failed = 0;
+
+  for (const invoiceId of invoiceIds) {
+    try {
+      await run(async (tx) => {
+        const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId } });
+        if (!invoice || invoice.isDeleted || invoice.status === "CANCELLED") return;
+        const posted = await invoicePostedRentSide(tx, companyId, invoice.id);
+        const ownerId = posted ? posted.ownerId : await findActiveUnitOwnerId(tx, companyId, invoice.unitId);
+        const shares = await invoiceSupplierSharesFor(tx, companyId, invoice);
+        const result = await syncJournalEntry(tx, {
+          companyId,
+          date: invoice.invoiceDate,
+          source: { type: JOURNAL_SOURCE.INVOICE, id: invoice.id },
+          memo: `Invoice ${invoice.invoiceNumber}`,
+          lines: planInvoiceJournal({
+            charges: invoiceChargeAmounts(invoice),
+            ownerId: posted?.side === "COMPANY" ? null : ownerId,
+            unitId: invoice.unitId,
+            buildingId: invoice.buildingId,
+            supplierShares: shares,
+          }),
+          reverseOnOwnDate: true,
+          reason: REASON,
+        });
+        if (result.status === "POSTED") invoices += 1;
+
+        // Its Payments: the share each one collected moves to Owed to Suppliers.
+        payments += await repostInvoicePayments(tx, companyId, invoice, { shares, reason: REASON });
+      });
+    } catch (err) {
+      failed += 1;
+      logger.error(`Supplier utility re-post: Invoice ${invoiceId} failed:`, err);
+    }
+  }
+
+  if (!failed) {
+    await db.booksSettings.update({ where: { id: settings.id }, data: { utilitySupplierVersion: UTILITY_SUPPLIER_VERSION } });
+  }
+  return { invoices, payments, failed };
+}
+
+/**
+ * Re-post every active Payment on an Invoice from the records as they are now
+ * (its split, Owner Ledger rows, the Supplier share): an entry that changed is
+ * reversed on its own date and posted again. Returns how many were re-posted.
+ */
+export async function repostInvoicePayments(
+  tx: Db,
+  companyId: string,
+  invoice: Invoice,
+  options: { shares?: SupplierShare[]; reason: string },
+): Promise<number> {
+  const shares = options.shares ?? (await invoiceSupplierSharesFor(tx, companyId, invoice));
+  const REASON = options.reason;
+  let payments = 0;
+      const list = (
+        await tx.financialPayment.findMany({
+          where: { companyId, invoiceId: invoice.id, isDeleted: false, status: { not: "REFUNDED" } },
+        })
+      ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
+      const splits = allocatePaymentsChronologically(invoiceChargeAmounts(invoice), list);
+      const side = (await invoicePostedRentSide(tx, companyId, invoice.id))?.side;
+      for (const p of list) {
+        const split = splits.get(p.id) ?? storedPaymentCharges(p) ?? emptyCharges();
+        const ownerRows = await tx.ownerLedgerTransaction.findMany({
+          where: {
+            companyId,
+            isDeleted: false,
+            referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+            referenceId: p.id,
+            type: { in: [OwnerLedgerType.RENT_INCOME, OwnerLedgerType.SERVICE_FEE, OwnerLedgerType.OTHER_FEE] },
+          },
+        });
+        const owner = collectionOf(ownerRows);
+        const r = await syncJournalEntry(tx, {
+          companyId,
+          date: p.paidAt,
+          source: { type: JOURNAL_SOURCE.PAYMENT, id: p.id },
+          memo: `Payment ${p.receiptNumber}${p.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+          lines: planPaymentJournal({
+            amount: p.amount,
+            accountId: p.accountId,
+            fromSecurityDeposit: p.fromSecurityDeposit,
+            rentShare: split.RENT,
+            invoiceRentSide: side ?? (owner ? "OWNER" : "COMPANY"),
+            ownerCollection: owner,
+            unitId: p.unitId ?? invoice.unitId,
+            buildingId: invoice.buildingId,
+            supplierCollections: await paymentSupplierCollectionsFor(tx, companyId, {
+              invoice,
+              paymentId: p.id,
+              paidAt: p.paidAt,
+              paidNow: split,
+              shares,
+            }),
+          }),
+          reverseOnOwnDate: true,
+          reason: REASON,
+        });
+        if (r.status === "POSTED") payments += 1;
+      }
+  return payments;
+}
+
+/** A Utility Provider's Supplier or buying rate changed: re-post its Invoices on the next sync. */
+export async function markSupplierUtilitiesStale(db: Db, companyId: string): Promise<void> {
+  await db.booksSettings.updateMany({ where: { companyId }, data: { utilitySupplierVersion: 0 } });
+}

@@ -1,0 +1,193 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Prisma } from "@prisma/client";
+
+vi.mock("@/lib/prisma", () => ({ default: {} }));
+
+import { FakePrisma } from "@/test-support/fake-prisma";
+import { postCashAndBank, withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { planPaymentEntries } from "@/services/financial/cash-and-bank-rules";
+import { emptyCharges, type ChargeAmounts } from "@/services/financial/charges";
+import { recordSupplierPayoutTx, supplierLedgerBalances } from "@/services/supplier/supplier-bill.service";
+import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
+import { supplierUtilityBalances } from "./books-subledgers.service";
+import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
+import { invoiceSupplierShares, paymentSupplierCollections } from "./supplier-utility-rules";
+import { repostSupplierUtilities } from "./supplier-utility-repost.service";
+
+const C = "c1";
+const day = (d: string) => new Date(`${d}T00:00:00Z`);
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const ch = (c: Partial<ChargeAmounts>): ChargeAmounts => ({ ...emptyCharges(), ...c });
+
+describe("supplier utility rules", () => {
+  it("the Supplier's share is units × buying rate, never more than the charge; flat fees and no-Supplier stay Company income", () => {
+    expect(
+      invoiceSupplierShares([
+        { type: "ELECTRICITY", amount: 40, unitsUsed: 100, supplierId: "s1", buyingRate: 0.33 },
+        { type: "WATER", amount: 3, unitsUsed: 10, supplierId: "s2", buyingRate: 1 },
+        { type: "WASTE", amount: 5, unitsUsed: null, supplierId: "s3", buyingRate: 40 },
+        { type: "ELECTRICITY", amount: 10, unitsUsed: 25, supplierId: null, buyingRate: 0.33 },
+      ]),
+    ).toEqual([
+      { type: "ELECTRICITY", supplierId: "s1", amount: 33 },
+      { type: "WATER", supplierId: "s2", amount: 3 },
+    ]);
+  });
+
+  it("payments move the share in proportion, and exactly all of it once the utility is paid", () => {
+    const shares = [{ type: "ELECTRICITY" as const, supplierId: "s1", amount: 33 }];
+    const charges = ch({ ELECTRICITY: 40 });
+    const first = paymentSupplierCollections({ shares, charges, paidBefore: ch({}), paidNow: ch({ ELECTRICITY: 13.33 }) });
+    const second = paymentSupplierCollections({ shares, charges, paidBefore: ch({ ELECTRICITY: 13.33 }), paidNow: ch({ ELECTRICITY: 26.67 }) });
+    expect(first).toEqual([{ supplierId: "s1", amount: 11 }]);
+    expect(r2(first[0].amount + second[0].amount)).toBe(33);
+  });
+});
+
+async function setup() {
+  const db = new FakePrisma();
+  db.defaults.financialPayment = { isDeleted: false, status: "PAID" };
+  db.defaults.ownerLedgerTransaction = { isDeleted: false };
+  db.seed("company", { id: C, currency: "USD" });
+  db.seed("account", { id: "bank", companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
+  db.seed("supplier", { id: "blue", companyId: C, name: "Blue Sky Energy", isActive: true });
+  db.seed("utilityCompany", {
+    id: "power",
+    parentCompanyId: C,
+    name: "ST-Power supply",
+    type: "ELECTRICITY",
+    isOwnCompanyUtility: true,
+    ratePerUnit: 0.4,
+    buyingRate: 0.33,
+    supplierId: "blue",
+    isDeleted: false,
+  });
+  db.seed("booksSettings", { companyId: C, booksStartDate: day("2026-09-01"), chartVersion: 0, lastManualJournalNumber: 0, utilitySupplierVersion: 1 });
+  await ensureChartOfAccounts(db.direct, C);
+  const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) => withCashAndBankTransaction(work, { client: db.runner });
+  return { db, run };
+}
+type Ctx = Awaited<ReturnType<typeof setup>>;
+
+async function balance(ctx: Ctx, systemKey: string) {
+  const a = ctx.db.all("ledgerAccount").find((x) => x.systemKey === systemKey)!;
+  const t = (await getLedgerTotals(ctx.db.asGlobalClient, C)).get(a.id as string);
+  return t ? r2(t.credit - t.debit) : 0;
+}
+
+/** Rent 300 on the Company's Unit + 100 kWh of electricity at $0.40 (Blue Sky's share 100 × 0.33 = 33). */
+async function issue(ctx: Ctx) {
+  ctx.db.seed("invoice", {
+    id: "i1",
+    companyId: C,
+    invoiceNumber: "INV-1",
+    tenantId: "t1",
+    unitId: "u1",
+    buildingId: "b1",
+    totalAmount: 340,
+    rentAmount: 300,
+    securityDepositAmount: null,
+    includesSecurityDeposit: false,
+    electricityAmount: 40,
+    waterAmount: null,
+    wasteAmount: null,
+    paidAmount: 0,
+    balance: 340,
+    status: "PENDING",
+    dueDate: day("2026-09-05"),
+    invoiceDate: day("2026-09-02"),
+    isDeleted: false,
+  });
+  ctx.db.seed("utilityCharge", {
+    id: "uc1",
+    companyId: C,
+    type: "ELECTRICITY",
+    utilityCompanyId: "power",
+    invoiceId: "i1",
+    unitId: "u1",
+    leaseId: "l1",
+    tenantId: "t1",
+    unitsUsed: 100,
+    amount: 40,
+    periodStart: day("2026-08-01"),
+    periodEnd: day("2026-08-31"),
+    isDeleted: false,
+  });
+  await ctx.run((tx) => syncInvoiceBooks(tx, { companyId: C, invoiceId: "i1" }));
+}
+
+async function pay(ctx: Ctx, id: string, amount: number, allocation: ChargeAmounts, paidAt: string) {
+  await ctx.run(async (tx) => {
+    const payment = await tx.financialPayment.create({
+      data: {
+        id,
+        companyId: C,
+        invoiceId: "i1",
+        unitId: "u1",
+        tenantId: "t1",
+        amount,
+        accountId: "bank",
+        paidAt: day(paidAt),
+        receiptNumber: `RCT-${id}`,
+        allocatedRent: allocation.RENT,
+        allocatedDeposit: 0,
+        allocatedElectricity: allocation.ELECTRICITY,
+        allocatedWater: 0,
+        allocatedWaste: 0,
+      } as never,
+    });
+    await postCashAndBank(tx, { companyId: C, entries: planPaymentEntries(payment), referenceType: "PAYMENT", referenceId: payment.id, requireActive: true });
+    return recordPaymentInBooks(tx, { companyId: C, payment, allocation });
+  });
+}
+
+describe("a Supplier's utility, like an Owner's rent", () => {
+  it("invoice holds the share, payments make it owed, a payout clears it — books always match the records", async () => {
+    const ctx = await setup();
+    await issue(ctx);
+    expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(33);
+    expect(await balance(ctx, "UTILITY_INCOME")).toBe(7);
+
+    await pay(ctx, "p1", 320, ch({ RENT: 300, ELECTRICITY: 20 }), "2026-09-03");
+    expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(16.5);
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(16.5);
+
+    await pay(ctx, "p2", 20, ch({ ELECTRICITY: 20 }), "2026-09-10");
+    expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(0);
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
+
+    const before = await supplierLedgerBalances(ctx.db.asGlobalClient, C, "blue");
+    expect(before).toMatchObject({ uncollected: 0, owed: 33, utilityPayable: 33 });
+    await expect(
+      ctx.run((tx) => recordSupplierPayoutTx(tx, { companyId: C, supplierId: "blue", amount: 40, accountId: "bank", paidAt: day("2026-09-15") })),
+    ).rejects.toThrow(/more than the balance/);
+    await ctx.run((tx) => recordSupplierPayoutTx(tx, { companyId: C, supplierId: "blue", amount: 33, accountId: "bank", paidAt: day("2026-09-15") }));
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(0);
+    expect(ctx.db.all("account")[0].balance).toBe(1000 + 340 - 33);
+
+    const records = (await supplierUtilityBalances(ctx.db.asGlobalClient, C)).get("blue");
+    expect(records).toEqual({ uncollected: 0, collected: 33, paidOut: 33 });
+  });
+
+  it("invoices posted the old way are re-posted with the share, on their own dates", async () => {
+    const ctx = await setup();
+    // Posted before the Provider had a Supplier: all utility was Company income.
+    await ctx.db.direct.utilityCompany.update({ where: { id: "power" }, data: { supplierId: null } });
+    await issue(ctx);
+    await pay(ctx, "p1", 340, ch({ RENT: 300, ELECTRICITY: 40 }), "2026-09-03");
+    expect(await balance(ctx, "UTILITY_INCOME")).toBe(40);
+
+    await ctx.db.direct.utilityCompany.update({ where: { id: "power" }, data: { supplierId: "blue" } });
+    await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { utilitySupplierVersion: 0 } });
+    const out = await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run });
+    expect(out).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await balance(ctx, "UTILITY_INCOME")).toBe(7);
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
+    expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(0);
+    // Reversals carry the original's date: nothing moved on the day of the re-post.
+    const reversals = ctx.db.all("journalEntry").filter((e) => e.reversalOfId);
+    expect(reversals.map((e) => (e.date as Date).toISOString().slice(0, 10)).sort()).toEqual(["2026-09-02", "2026-09-03"]);
+    // Once done, it does not run again.
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0 });
+  });
+});

@@ -1,0 +1,153 @@
+import { Request as ExpressRequest, Response } from "express";
+import { OccupancyType } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import logger from "@/utils/logger";
+import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { assertUnitInCompany } from "@/utils/unit-access";
+import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
+import { resolveOccupancyTypeForUnit } from "@/services/ownership-occupancy.service";
+import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
+
+interface Request extends ExpressRequest {
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+    companyId?: string;
+    name?: string;
+  };
+}
+
+/** GET /units/:unitId/fee-settings */
+export const getUnitFeeSettings = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const { unitId } = req.params;
+    if (!unitId) {
+      return res.status(400).json({ success: false, error: "Unit ID required" });
+    }
+
+    const unit = await assertUnitInCompany(unitId, companyId);
+    if (!unit) {
+      return res.status(404).json({ success: false, error: "Unit not found" });
+    }
+    if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
+
+    const settings = await prisma.unitFeeSettings.findFirst({
+      where: { unitId, companyId, isDeleted: false },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: settings ?? {
+        unitId,
+        serviceFeeType: "PERCENTAGE",
+        serviceFeeValue: 0,
+        additionalFees: [],
+      },
+    });
+  } catch (error) {
+    logger.error("Error fetching unit fee settings:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to fetch fee settings",
+    });
+  }
+};
+
+/** PUT /units/:unitId/fee-settings */
+export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const { unitId } = req.params;
+    if (!unitId) {
+      return res.status(400).json({ success: false, error: "Unit ID required" });
+    }
+
+    const parsed = unitFeeSettingsUpsertSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: parsed.error.flatten().fieldErrors,
+      });
+    }
+
+    const unit = await assertUnitInCompany(unitId, companyId);
+    if (!unit) {
+      return res.status(404).json({ success: false, error: "Unit not found" });
+    }
+    if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
+
+    const ownership = await getActiveOwnershipForUnit(unitId, companyId);
+    // Occupancy is derived from the Unit's active Lease, not the Ownership row.
+    if (
+      ownership &&
+      (await resolveOccupancyTypeForUnit(unitId, companyId)) ===
+        OccupancyType.OWNER_OCCUPIED
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Fee settings apply to Rental units only (not owner-occupied)",
+      });
+    }
+
+    const body = parsed.data;
+    const existing = await prisma.unitFeeSettings.findFirst({
+      where: { unitId, companyId, isDeleted: false },
+    });
+
+    const settings = existing
+      ? await prisma.unitFeeSettings.update({
+          where: { id: existing.id },
+          data: {
+            serviceFeeType: body.serviceFeeType,
+            serviceFeeValue: body.serviceFeeValue,
+            additionalFees: body.additionalFees,
+          },
+        })
+      : await prisma.unitFeeSettings.create({
+          data: {
+            companyId,
+            unitId,
+            serviceFeeType: body.serviceFeeType,
+            serviceFeeValue: body.serviceFeeValue,
+            additionalFees: body.additionalFees,
+          },
+        });
+
+    await createAuditLog({
+      action: existing ? "UPDATE" : "CREATE",
+      entityType: "UNIT_FEE_SETTINGS",
+      entityId: settings.id,
+      oldData: existing,
+      newData: settings,
+      description: `Updated fee settings for unit ${unitId}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId,
+      metadata: { unitId, module: "owner-fees" },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: settings,
+      message: "Fee settings saved",
+    });
+  } catch (error) {
+    logger.error("Error saving unit fee settings:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to save fee settings",
+    });
+  }
+};

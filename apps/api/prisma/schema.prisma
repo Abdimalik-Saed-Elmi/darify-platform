@@ -1,0 +1,3563 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== COMPANY MANAGEMENT ====================
+model Company {
+  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  name                String
+  businessType        BusinessType
+  code                String?
+  phone               String
+  email               String       @unique
+  country             String
+  city                String
+  address             String?
+  taxNumber           String?
+  registrationNumber  String?
+  domain              String?
+  currency            String
+  timezone            String
+  isActive            Boolean      @default(true)
+  isDeleted           Boolean      @default(false)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  maxBuildings        Int          @default(5)
+  currentPlanId       String?      @db.ObjectId
+  currentMembershipId String?      @db.ObjectId
+
+  primaryColor   String?             @default("#000000")
+  secondaryColor String?             @default("#FFFFFF")
+  logo           String?
+  settings       CompanySettings?
+  pdfSettings    CompanyPdfSettings?
+
+  users                        User[]
+  buildings                    Building[]                    @relation("CompanyBuildings")
+  documents                    Document[]
+  expenseCategories            ExpenseCategory[]
+  expenses                     Expense[]
+  units                        Unit[]
+  ownerships                   Ownership[]
+  facilities                   Facility[]
+  unitTypes                    UnitType[]
+  maintenanceRequests          MaintenanceRequest[]
+  notifications                Notification[]
+  tenants                      Tenant[]
+  leases                       Lease[]
+  rentSchedules                RentSchedule[]
+  accounts                     Account[]
+  paymentMethods               PaymentMethod[]
+  invoices                     Invoice[]
+  financialPayments            FinancialPayment[]
+  bankDeposits                 BankDeposit[]
+  accountTransactions          AccountTransaction[]
+  unitFeeSettings              UnitFeeSettings[]
+  ownerLedgerTransactions      OwnerLedgerTransaction[]
+  notificationDeliveries       NotificationDelivery[]
+  staffAssignments             StaffAssignment[]
+  smsSettings                  CompanySmsSettings?
+  whatsappSettings             CompanyWhatsAppSettings?
+  waafiPaySettings             CompanyWaafiPaySettings?
+  smsBatches                   SmsBatch[]
+  smsMessages                  SmsMessage[]
+  outboundMessages             OutboundMessage[]
+  // TEMP — remove later (job-demo scheduled send)
+  scheduledDemoMessages        ScheduledDemoMessage[]
+  invoiceReminders             InvoiceReminder[]
+  waafiPayTransactions         WaafiPayTransaction[]
+  designations                 Designation[]
+  allowances                   Allowance[]
+  deductions                   Deduction[]
+  employees                    Employee[]
+  salaryStructures             SalaryStructure[]
+  salaryAdvances               SalaryAdvance[]
+  payrolls                     Payroll[]
+  utilityCompanies             UtilityCompany[]              @relation("ParentUtilityCompanies")
+  utilityCustomers             UtilityCustomer[]
+  utilityBills                 UtilityBill[]
+  emailTemplates               EmailTemplate[]
+  inventoryCategories          InventoryCategory[]
+  inventoryItems               InventoryItem[]
+  inventoryUsages              InventoryUsage[]
+  inventoryStockReceipts       InventoryStockReceipt[]
+  saleProductCategories        SaleProductCategory[]
+  saleProducts                 SaleProduct[]
+  saleProductStockReceipts     SaleProductStockReceipt[]
+  posSales                     PosSale[]
+  posSaleLineItems             PosSaleLineItem[]
+  posTenantPayments            PosTenantPayment[]
+  unitsOfMeasure               UnitOfMeasure[]
+  stockBatches                 StockBatch[]
+  suppliers                    Supplier[]
+  supplierBills                SupplierBill[]
+  supplierPayments             SupplierPayment[]
+  bulkUtilityBills             BulkUtilityBill[]
+  bulkUtilityBillPayments      BulkUtilityBillPayment[]
+  stockBatchDraws              StockBatchDraw[]
+  stockAdjustments             StockAdjustment[]
+  currentPlan                  SubscriptionPlan?             @relation("CompanyCurrentPlan", fields: [currentPlanId], references: [id])
+  currentMembership            CompanyMembership?            @relation("CompanyCurrentMembership", fields: [currentMembershipId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  memberships                  CompanyMembership[]           @relation("CompanyMemberships")
+  platformPayments             PlatformPayment[]
+  promoCodeUsages              PromoCodeUsage[]
+  platformWaafiPayTransactions PlatformWaafiPayTransaction[]
+  ownerInvoices                OwnerInvoice[]
+  ownerInvoiceLines            OwnerInvoiceLine[]
+  ownerInvoicePayments         OwnerInvoicePayment[]
+
+  @@index([code])
+  @@index([currentPlanId])
+  @@index([currentMembershipId])
+}
+
+// ==================== UTILITY SUB-COMPANIES ====================
+enum UtilityType {
+  ELECTRICITY
+  WATER
+  WASTE
+}
+
+model UtilityCompany {
+  id                  String      @id @default(auto()) @map("_id") @db.ObjectId
+  name                String
+  type                UtilityType
+  email               String?
+  phone               String?
+  address             String?
+  contactPerson       String?
+  /// Metered utilities (ELECTRICITY / WATER): price per unit of measure.
+  ratePerUnit         Float?
+  /// WASTE only: flat fee per billing period (no meter readings).
+  fixedAmount         Float?
+  unitLabel           String      @default("KW")
+  paymentInstructions String?
+  assignedBuildingIds String[]    @default([]) @db.ObjectId
+  /// When true, utility is internal (same as property company) and inherits parent integrations/PDF.
+  isOwnCompanyUtility Boolean     @default(false)
+  /// In-house only: what the Supplier charges the Company — per unit (kWh, m³) for
+  /// ELECTRICITY / WATER, per Building per period for WASTE. The selling rate is
+  /// ratePerUnit / fixedAmount.
+  buyingRate          Float?
+  /// In-house only: the Supplier this utility is bought from (e.g. BECO).
+  supplierId          String?     @db.ObjectId
+  supplier            Supplier?   @relation(fields: [supplierId], references: [id])
+  isActive            Boolean     @default(true)
+  isDeleted           Boolean     @default(false)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  parentCompanyId     String                             @db.ObjectId
+  parentCompany       Company                            @relation("ParentUtilityCompanies", fields: [parentCompanyId], references: [id])
+  users               User[]                             @relation("UtilityCompanyUsers")
+  customers           UtilityCustomer[]
+  bills               UtilityBill[]
+  smsSettings         UtilityCompanySmsSettings?
+  whatsappSettings    UtilityCompanyWhatsAppSettings?
+  integrationSettings UtilityCompanyIntegrationSettings?
+  pdfSettings         UtilityCompanyPdfSettings?
+  bulkBills           BulkUtilityBill[]
+
+  @@index([parentCompanyId])
+  @@index([type])
+  @@index([isActive])
+}
+
+enum UtilityBillStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+model UtilityCustomer {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  houseNo      String
+  customerName String
+  area         String?
+  isActive     Boolean  @default(true)
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  utilityCompanyId String         @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+  parentCompanyId  String         @db.ObjectId
+  parentCompany    Company        @relation(fields: [parentCompanyId], references: [id])
+  tenantId         String?        @db.ObjectId
+  tenant           Tenant?        @relation("UtilityCustomerTenants", fields: [tenantId], references: [id])
+  unitId           String?        @db.ObjectId
+  unit             Unit?          @relation("UtilityCustomerUnits", fields: [unitId], references: [id])
+  buildingId       String?        @db.ObjectId
+  building         Building?      @relation("UtilityCustomerBuildings", fields: [buildingId], references: [id])
+  bills            UtilityBill[]
+
+  @@index([utilityCompanyId])
+  @@index([parentCompanyId])
+  @@index([tenantId])
+  @@index([houseNo])
+}
+
+model UtilityBill {
+  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  billNumber         String
+  issueDate          DateTime          @default(now())
+  billingPeriodStart DateTime?
+  billingPeriodEnd   DateTime?
+  previousReading    Float
+  currentReading     Float
+  unitsUsed          Float
+  ratePerUnit        Float
+  unitLabel          String
+  usageCost          Float
+  previousBalance    Float             @default(0)
+  totalAmount        Float
+  status             UtilityBillStatus @default(DRAFT)
+  dueDate            DateTime?
+  notes              String?
+  sentAt             DateTime?
+  paidAt             DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  utilityCompanyId  String          @db.ObjectId
+  utilityCompany    UtilityCompany  @relation(fields: [utilityCompanyId], references: [id])
+  utilityCustomerId String          @db.ObjectId
+  utilityCustomer   UtilityCustomer @relation(fields: [utilityCustomerId], references: [id])
+  unitId            String?         @db.ObjectId
+  unit              Unit?           @relation("UtilityBillUnits", fields: [unitId], references: [id])
+  parentCompanyId   String          @db.ObjectId
+  parentCompany     Company         @relation(fields: [parentCompanyId], references: [id])
+  tenantId          String?         @db.ObjectId
+  tenant            Tenant?         @relation("UtilityBillTenants", fields: [tenantId], references: [id])
+  createdById       String?         @db.ObjectId
+  createdBy         User?           @relation("UtilityBillCreators", fields: [createdById], references: [id])
+
+  @@index([utilityCompanyId])
+  @@index([utilityCustomerId])
+  @@index([parentCompanyId])
+  @@index([tenantId])
+  @@index([status])
+  @@index([billNumber])
+}
+
+// ==================== COMPANY SETTINGS ====================
+// Property-management preferences (1:1 with Company). Currency/timezone live on Company.
+model CompanySettings {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  maintenanceAlertsEnabled    Boolean @default(true)
+  generalNotificationsEnabled Boolean @default(true)
+
+  automationEnabled       Boolean @default(true)
+  rentReminderDays        Int[]   @default([7, 3, 1])
+  leaseExpiryReminderDays Int[]   @default([60, 30, 7])
+  maintenanceIdleHours    Int     @default(48)
+  emailChannelEnabled     Boolean @default(false)
+  smsChannelEnabled       Boolean @default(false)
+  realtimePushEnabled     Boolean @default(true)
+
+  /**
+   * Monthly auto-invoice from unpaid rent schedules (company timezone).
+   */
+  autoInvoiceEnabled    Boolean   @default(false)
+  autoInvoiceDayOfMonth Int       @default(1) // 1–28
+  autoInvoiceHour       Int       @default(2) // 0–23
+  autoInvoiceLastRunAt  DateTime?
+
+  /**
+   * How rent billing periods are aligned.
+   * LEASE_MONTHS: anniversary from lease start (e.g. Aug 5 → Nov 5 for 3 months).
+   * CALENDAR: common calendar windows (months, Q1–Q4, etc.).
+   */
+  billingPeriodStandard BillingPeriodStandard @default(LEASE_MONTHS)
+
+  /**
+   * Day of the invoice month (1–28) every tenant Invoice is due on by default.
+   */
+  invoiceDueDay Int? @default(5)
+
+  emailAddress          String?
+  emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
+  smtpHost              String?
+  smtpPort              Int?      @default(587)
+  smtpUsername          String?
+  smtpUseTls            Boolean   @default(true)
+  fromName              String?
+  /**
+   * AES-GCM encrypted Resend API key (re_…)
+   */
+  resendApiKeyEncrypted String?
+  emailLastVerifiedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companyId String  @unique @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+// ==================== PDF / DOCUMENT BRANDING ====================
+// Per-company branding & contact info used for generated PDFs (invoices, receipts).
+// Falls back to Company values when fields are null/empty on the resolver layer.
+model CompanyPdfSettings {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  // Brand colors used for gradient headers + footer stroke. Override company colors.
+  pdfBrandColor  String? @default("#2563eb")
+  pdfAccentColor String? @default("#7c3aed")
+
+  // Override the company logo specifically for PDFs (e.g. high-res or print version).
+  pdfHeaderLogoUrl String?
+
+  // Header logo box size in CSS pixels for HTML PDF templates (object-contain).
+  pdfLogoWidth  Int @default(56)
+  pdfLogoHeight Int @default(56)
+
+  // Custom line under the company name (bio / tagline). Not the address.
+  pdfSubtitle     String?
+  pdfShowSubtitle Boolean @default(true)
+
+  // Contact strip shown in the footer.
+  pdfCompanyName     String?
+  pdfContactPhone    String?
+  pdfContactPhoneAlt String?
+  pdfContactEmail    String?
+  pdfContactAddress  String?
+  pdfWebsite         String?
+  pdfTaxId           String?
+
+  // Free-form footer / legal text (multiline).
+  pdfFooterText  String?
+  pdfBankDetails String?
+
+  // Visibility toggles.
+  pdfShowLogo          Boolean @default(true)
+  pdfShowQrCode        Boolean @default(false)
+  pdfShowBankDetails   Boolean @default(false)
+  pdfShowFooterContact Boolean @default(true)
+  pdfShowTaxId         Boolean @default(false)
+  pdfShowWebsite       Boolean @default(true)
+  pdfShowPaidStamp     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companyId String  @unique @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model UtilityCompanyPdfSettings {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  pdfBrandColor        String? @default("#2563eb")
+  pdfAccentColor       String? @default("#7c3aed")
+  pdfHeaderLogoUrl     String?
+  pdfLogoWidth         Int     @default(56)
+  pdfLogoHeight        Int     @default(56)
+  pdfSubtitle          String?
+  pdfShowSubtitle      Boolean @default(true)
+  pdfCompanyName       String?
+  pdfContactPhone      String?
+  pdfContactPhoneAlt   String?
+  pdfContactEmail      String?
+  pdfContactAddress    String?
+  pdfWebsite           String?
+  pdfTaxId             String?
+  pdfFooterText        String?
+  pdfBankDetails       String?
+  pdfShowLogo          Boolean @default(true)
+  pdfShowQrCode        Boolean @default(false)
+  pdfShowBankDetails   Boolean @default(false)
+  pdfShowFooterContact Boolean @default(true)
+  pdfShowTaxId         Boolean @default(false)
+  pdfShowWebsite       Boolean @default(true)
+  pdfShowPaidStamp     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  utilityCompanyId String         @unique @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+}
+
+enum BusinessType {
+  REAL_ESTATE
+  PROPERTY_MANAGEMENT
+  DEVELOPER
+}
+
+enum BuildingKind {
+  RESIDENTIAL
+  COMMERCIAL
+  MIXED_USE
+}
+
+/// Derived Occupancy cache — see utils/occupancy.ts. Written only by
+/// syncUnitOccupancy(). MAINTENANCE is retired (maintenance lives in
+/// Maintenance Requests); it stays in the enum only so legacy rows still load,
+/// and is never written.
+enum UnitStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+/// Derived Occupancy cache on Ownership (RENTAL = rented) — see
+/// utils/occupancy.ts. Written only by syncUnitOccupancy().
+enum OccupancyType {
+  OWNER_OCCUPIED
+  RENTAL
+  VACANT
+}
+
+enum LeaseOccupantType {
+  TENANT
+  OWNER
+}
+
+enum FeeAmountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum OwnerLedgerType {
+  RENT_INCOME
+  SERVICE_FEE
+  OTHER_FEE
+  /// Owner Top-up: money an Owner puts into their Owner Ledger (credit).
+  OWNER_TOP_UP
+  /// Owner Payout: money the Company pays out to an Owner (debit).
+  OWNER_PAYOUT
+  /// Owner Charge: an Owner-chargeable Expense on the Owner's Unit (debit).
+  OWNER_CHARGE
+  /// Damage deduction: part of a Security Deposit kept at move-out for damage to the Owner's Unit (credit).
+  DAMAGE_DEDUCTION
+  /// Owner Invoice Payment taken from the Owner balance (debit). Soft-deleted when the payment is cancelled.
+  OWNER_INVOICE_PAYMENT
+  /// Legacy names, converted by scripts/migrate-owner-ledger-types.ts.
+  /// Kept only so un-migrated rows still load; never write these.
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum NotificationType {
+  GENERAL
+  SYSTEM
+  MAINTENANCE
+  MAINTENANCE_CREATED
+  MAINTENANCE_ASSIGNED
+  MAINTENANCE_STATUS_CHANGED
+  MAINTENANCE_IDLE
+  RENT_DUE_REMINDER
+  RENT_OVERDUE
+  RENT_PAYMENT_RECEIVED
+  LEASE_EXPIRING
+  LEASE_EXPIRED
+  OPERATIONAL_ALERT
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+  PUSH
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum SmsOutboundStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum SmsRecipientScope {
+  ALL_TENANTS
+  BUILDING_TENANTS
+  OWNERS
+  STAFF
+  MANUAL
+  SELECTED_USERS
+}
+
+enum SmsMessageSource {
+  AUTOMATION
+  BULK
+  MANUAL_NOTIFICATION
+}
+
+enum OutboundMessageChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum OutboundMessageStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+enum LeaseStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  TERMINATED
+  RENEWED
+  CANCELLED
+}
+
+enum PaymentFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+  CUSTOM
+}
+
+/**
+ * Company-wide billing period alignment standard.
+ */
+enum BillingPeriodStandard {
+  LEASE_MONTHS
+  CALENDAR
+}
+
+enum RentScheduleStatus {
+  PENDING
+  PAID
+  PARTIALLY_PAID
+  OVERDUE
+  WAIVED
+}
+
+enum LeaseTenantRole {
+  PRIMARY
+  CO_TENANT
+  GUARANTOR
+  OCCUPANT
+}
+
+enum StaffRole {
+  MANAGER
+}
+
+// ==================== USER MANAGEMENTS ====================
+model User {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  email            String    @unique
+  password         String
+  name             String
+  role             UserRole
+  phone            String?
+  isActive         Boolean   @default(true)
+  isDeleted        Boolean   @default(false)
+  twoFactorEnabled Boolean   @default(false)
+  lastLogin        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  companyId String?  @db.ObjectId
+  company   Company? @relation(fields: [companyId], references: [id])
+
+  /// Active / primary utility company for portal context (UTILITY_ADMIN).
+  utilityCompanyId  String?         @db.ObjectId
+  utilityCompany    UtilityCompany? @relation("UtilityCompanyUsers", fields: [utilityCompanyId], references: [id])
+  /// All utility companies this UTILITY_ADMIN may manage (multi-assign).
+  utilityCompanyIds String[]        @default([]) @db.ObjectId
+
+  uploadedDocuments                Document[]                @relation("UserUploadedDocuments")
+  ownerships                       Ownership[]               @relation("OwnershipOwner")
+  reportedMaintenanceRequests      MaintenanceRequest[]      @relation("MaintenanceReporter")
+  assignedMaintenanceRequests      MaintenanceRequest[]      @relation("MaintenanceAssignee")
+  notifications                    Notification[]
+  tenantProfiles                   Tenant[]                  @relation("UserTenantProfiles")
+  recordedFinancialPayments        FinancialPayment[]        @relation("FinancialPaymentsRecorded")
+  ownerLedgerTransactions          OwnerLedgerTransaction[]  @relation("OwnerLedgerOwner")
+  recordedOwnerLedgerTx            OwnerLedgerTransaction[]  @relation("OwnerLedgerRecordedBy")
+  notificationDeliveries           NotificationDelivery[]
+  staffAssignments                 StaffAssignment[]         @relation("UserStaffAssignments")
+  smsBatchesCreated                SmsBatch[]                @relation("SmsBatchCreatedBy")
+  smsMessagesCreated               SmsMessage[]              @relation("SmsMessageCreatedBy")
+  smsMessagesAsRecipient           SmsMessage[]              @relation("SmsMessageRecipientUser")
+  outboundMessagesSent             OutboundMessage[]         @relation("OutboundMessagesSentBy")
+  invoiceRemindersSent             InvoiceReminder[]         @relation("InvoiceRemindersSent")
+  employeeProfiles                 Employee[]                @relation("EmployeeUser")
+  utilityBillsCreated              UtilityBill[]             @relation("UtilityBillCreators")
+  recordedInventoryUsages          InventoryUsage[]          @relation("InventoryUsageRecordedBy")
+  recordedInventoryStockReceipts   InventoryStockReceipt[]   @relation("InventoryStockReceiptRecordedBy")
+  recordedSaleProductStockReceipts SaleProductStockReceipt[] @relation("SaleProductStockReceiptRecordedBy")
+  posSalesRecorded                 PosSale[]                 @relation("PosSaleCashier")
+  posTenantPaymentsRecorded        PosTenantPayment[]        @relation("PosTenantPaymentRecordedBy")
+  posSalesVoided                   PosSale[]                 @relation("PosSaleVoidedBy")
+  recordedStockBatches             StockBatch[]              @relation("StockBatchRecordedBy")
+  recordedStockAdjustments         StockAdjustment[]         @relation("StockAdjustmentRecordedBy")
+  ownerInvoices                    OwnerInvoice[]            @relation("OwnerInvoiceOwner")
+  ownerInvoicePayments             OwnerInvoicePayment[]     @relation("OwnerInvoicePaymentOwner")
+  recordedOwnerInvoicePayments     OwnerInvoicePayment[]     @relation("OwnerInvoicePaymentRecordedBy")
+
+  @@index([companyId])
+  @@index([utilityCompanyId])
+  @@index([role])
+  @@index([isActive])
+}
+
+enum UserRole {
+  GLOBAL_ADMIN
+  ADMIN
+  MANAGER
+  PROPERTY_OWNER
+  TENANT
+  UTILITY_ADMIN
+}
+
+// ==================== BUILDING MANAGEMENT ====================
+model Building {
+  id              String       @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  code            String?
+  description     String?
+  buildingKind    BuildingKind @default(MIXED_USE)
+  location        String?
+  address         String?
+  streetAddress   String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String?
+  phone           String?
+  email           String?
+  imageUrl        String?
+  floors          Int?
+  totalUnits      Int?
+  yearBuilt       Int?
+  yearRenovated   Int?
+  parkingSpaces   Int?
+  propertyManager String?
+  managerPhone    String?
+  managerEmail    String?
+  notes           String?
+  amenities       String[]     @default([])
+  isHeadOffice    Boolean      @default(false)
+  isActive        Boolean      @default(true)
+  isDeleted       Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation("CompanyBuildings", fields: [companyId], references: [id])
+
+  expenses            Expense[]
+  units               Unit[]
+  maintenanceRequests MaintenanceRequest[]
+  staffAssignments    StaffAssignment[]
+  smsBatches          SmsBatch[]
+  smsMessages         SmsMessage[]         @relation("SmsMessageBuilding")
+  documents           Document[]           @relation("BuildingDocuments")
+  invoices            Invoice[]
+  bulkUtilityBills    BulkUtilityBill[]
+  supplierBills       SupplierBill[]
+  utilityCustomers    UtilityCustomer[]    @relation("UtilityCustomerBuildings")
+
+  @@index([companyId])
+  @@index([isActive])
+  @@index([buildingKind])
+  @@index([code])
+}
+
+model StaffAssignment {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  role      StaffRole @default(MANAGER)
+  isActive  Boolean   @default(true)
+  isDeleted Boolean   @default(false)
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  companyId  String   @db.ObjectId
+  company    Company  @relation(fields: [companyId], references: [id])
+  userId     String   @db.ObjectId
+  user       User     @relation("UserStaffAssignments", fields: [userId], references: [id])
+  buildingId String   @db.ObjectId
+  building   Building @relation(fields: [buildingId], references: [id])
+
+  @@unique([userId, buildingId, role])
+  @@index([companyId])
+  @@index([userId])
+  @@index([buildingId])
+  @@index([role])
+  @@index([isActive])
+}
+
+// ==================== UNIT TYPE (company catalog) ====================
+model UnitType {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  rooms             Int?
+  bathrooms         Int?
+  laundryRooms      Int?
+  kitchens          Int?
+  unitSizeSm        Float?
+  /// Monthly Owner Service Charge for Units of this type (not the Service Fee). Null = no rate.
+  serviceChargeRate Float?
+  isActive          Boolean  @default(true)
+  isDeleted         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  units     Unit[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isActive])
+}
+
+// ==================== UNIT (APARTMENT) ====================
+model Unit {
+  id                     String     @id @default(auto()) @map("_id") @db.ObjectId
+  unitNumber             String
+  floorNumber            Int
+  unitType               String     @default("2+1")
+  sizeSqm                Float?
+  sizeSqft               Float?
+  rooms                  Int?
+  bathrooms              Int?
+  laundryRooms           Int?
+  kitchens               Int?
+  imageUrl               String?
+  monthlyRent            Float?
+  dailyRent              Float?
+  weeklyRent             Float?
+  biAnnualRent           Float?
+  annualRent             Float?
+  /// Derived Occupancy cache, never set directly — read Occupancy via utils/occupancy.ts.
+  status                 UnitStatus @default(AVAILABLE)
+  usagePurpose           String?
+  /// Meter serial numbers, printed on Meter Reading sheets and reports.
+  electricityMeterSerial String?
+  waterMeterSerial       String?
+  /// Per-Unit monthly Owner Service Charge; overrides the Unit Type's serviceChargeRate when set.
+  serviceChargeOverride  Float?
+  isDeleted              Boolean    @default(false)
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+
+  companyId       String    @db.ObjectId
+  company         Company   @relation(fields: [companyId], references: [id])
+  buildingId      String    @db.ObjectId
+  building        Building  @relation(fields: [buildingId], references: [id])
+  facilityId      String?   @db.ObjectId
+  facility        Facility? @relation(fields: [facilityId], references: [id])
+  unitTypeId      String?   @db.ObjectId
+  unitTypeCatalog UnitType? @relation(fields: [unitTypeId], references: [id])
+
+  ownerships              Ownership[]
+  maintenanceRequests     MaintenanceRequest[]
+  leases                  Lease[]
+  invoices                Invoice[]
+  financialPayments       FinancialPayment[]
+  documents               Document[]               @relation("UnitDocuments")
+  utilityCustomers        UtilityCustomer[]        @relation("UtilityCustomerUnits")
+  utilityBills            UtilityBill[]            @relation("UtilityBillUnits")
+  feeSettings             UnitFeeSettings?
+  ownerLedgerTransactions OwnerLedgerTransaction[]
+  expenses                Expense[]                @relation("ExpenseUnit")
+  posSales                PosSale[]
+  posTenantPayments       PosTenantPayment[]
+  ownerInvoiceLines       OwnerInvoiceLine[]
+  supplyUsages            InventoryUsage[]         @relation("SupplyUsageUnit")
+
+  @@unique([buildingId, unitNumber])
+  @@index([companyId])
+  @@index([buildingId])
+  @@index([facilityId])
+  @@index([unitTypeId])
+  @@index([status])
+}
+
+// ==================== OWNERSHIP ====================
+model Ownership {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  startDate     DateTime
+  endDate       DateTime?
+  /// Derived Occupancy cache of the owned Unit, never set directly.
+  occupancyType OccupancyType @default(VACANT)
+  isActive      Boolean       @default(true)
+  isDeleted     Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  unitId String @db.ObjectId
+  unit   Unit   @relation(fields: [unitId], references: [id])
+
+  ownerId String @db.ObjectId
+  owner   User   @relation("OwnershipOwner", fields: [ownerId], references: [id])
+
+  @@index([companyId])
+  @@index([unitId])
+  @@index([ownerId])
+  @@index([isActive])
+  @@index([occupancyType])
+}
+
+// ==================== UNIT FEE SETTINGS (rental owners) ====================
+model UnitFeeSettings {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  serviceFeeType  FeeAmountType @default(PERCENTAGE)
+  serviceFeeValue Float         @default(0)
+  /**
+   * [{ name, type: PERCENTAGE|FIXED, value }] — recurring only
+   */
+  additionalFees  Json          @default("[]")
+  isDeleted       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  unitId    String  @unique @db.ObjectId
+  unit      Unit    @relation(fields: [unitId], references: [id])
+
+  @@index([companyId])
+}
+
+// ==================== OWNER LEDGER ====================
+model OwnerLedgerTransaction {
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  type           OwnerLedgerType
+  amount         Float
+  runningBalance Float
+  note           String?
+  feeName        String?
+  referenceType  String?
+  referenceId    String?         @db.ObjectId
+  isDeleted      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  companyId    String  @db.ObjectId
+  company      Company @relation(fields: [companyId], references: [id])
+  ownerId      String  @db.ObjectId
+  owner        User    @relation("OwnerLedgerOwner", fields: [ownerId], references: [id])
+  unitId       String? @db.ObjectId
+  unit         Unit?   @relation(fields: [unitId], references: [id])
+  recordedById String? @db.ObjectId
+  recordedBy   User?   @relation("OwnerLedgerRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([unitId])
+  @@index([type])
+  @@index([createdAt])
+  @@index([referenceId])
+}
+
+// ==================== FACILITY (company-wide operational catalog) ====================
+model Facility {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  units     Unit[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isActive])
+}
+
+// ==================== MAINTENANCE REQUEST ====================
+model MaintenanceRequest {
+  id          String              @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  status      MaintenanceStatus   @default(OPEN)
+  priority    MaintenancePriority @default(MEDIUM)
+  reportedAt  DateTime            @default(now())
+  scheduledAt DateTime?
+  completedAt DateTime?
+  isDeleted   Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  companyId  String   @db.ObjectId
+  company    Company  @relation(fields: [companyId], references: [id])
+  buildingId String   @db.ObjectId
+  building   Building @relation(fields: [buildingId], references: [id])
+  unitId     String?  @db.ObjectId
+  unit       Unit?    @relation(fields: [unitId], references: [id])
+
+  reportedById String  @db.ObjectId
+  reportedBy   User    @relation("MaintenanceReporter", fields: [reportedById], references: [id])
+  assignedToId String? @db.ObjectId
+  assignedTo   User?   @relation("MaintenanceAssignee", fields: [assignedToId], references: [id])
+
+  expenses        Expense[]
+  inventoryUsages InventoryUsage[]
+
+  @@index([companyId])
+  @@index([buildingId])
+  @@index([unitId])
+  @@index([reportedById])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ==================== NOTIFICATION (IN-APP) ====================
+model Notification {
+  id                String           @id @default(auto()) @map("_id") @db.ObjectId
+  title             String
+  body              String
+  type              NotificationType @default(GENERAL)
+  readAt            DateTime?
+  relatedEntityType String?
+  relatedEntityId   String?          @db.ObjectId
+  isDeleted         Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  companyId   String       @db.ObjectId
+  company     Company      @relation(fields: [companyId], references: [id])
+  userId      String       @db.ObjectId
+  user        User         @relation(fields: [userId], references: [id])
+  smsMessages SmsMessage[]
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([readAt])
+  @@index([createdAt])
+}
+
+model NotificationDelivery {
+  id             String                     @id @default(auto()) @map("_id") @db.ObjectId
+  companyId      String                     @db.ObjectId
+  company        Company                    @relation(fields: [companyId], references: [id])
+  userId         String?                    @db.ObjectId
+  user           User?                      @relation(fields: [userId], references: [id])
+  notificationId String?                    @db.ObjectId
+  channel        NotificationChannel
+  status         NotificationDeliveryStatus
+  dedupeKey      String
+  error          String?
+  sentAt         DateTime?
+  createdAt      DateTime                   @default(now())
+
+  @@unique([companyId, dedupeKey, channel])
+  @@index([companyId, createdAt])
+}
+
+// ==================== SMS (Hormuud) ====================
+model CompanySmsSettings {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  username             String
+  apiPasswordEncrypted String
+  senderId             String
+  dlrWebhookSecret     String?
+  lastVerifiedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  companyId String  @unique @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model CompanyWhatsAppSettings {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  connectionMode       String    @default("web") // web | meta
+  enabled              Boolean   @default(false)
+  phoneNumberId        String?
+  businessAccountId    String?
+  accessTokenEncrypted String?
+  webhookVerifyToken   String?
+  webStatus            String    @default("disconnected")
+  linkedPhone          String?
+  linkedPushName       String?
+  webClientId          String?
+  lastConnectedAt      DateTime?
+  lastVerifiedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  companyId String  @unique @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model UtilityCompanySmsSettings {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  username             String
+  apiPasswordEncrypted String
+  senderId             String
+  dlrWebhookSecret     String?
+  lastVerifiedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  utilityCompanyId String         @unique @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+}
+
+model UtilityCompanyWhatsAppSettings {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  connectionMode       String    @default("web")
+  enabled              Boolean   @default(false)
+  phoneNumberId        String?
+  businessAccountId    String?
+  accessTokenEncrypted String?
+  webhookVerifyToken   String?
+  webStatus            String    @default("disconnected")
+  linkedPhone          String?
+  linkedPushName       String?
+  webClientId          String?
+  lastConnectedAt      DateTime?
+  lastVerifiedAt       DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  utilityCompanyId String         @unique @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+}
+
+model UtilityCompanyIntegrationSettings {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  emailAddress          String?
+  emailPassword         String? // legacy SMTP
+  smtpHost              String?
+  smtpPort              Int?      @default(587)
+  smtpUsername          String?
+  smtpUseTls            Boolean   @default(true)
+  fromName              String?
+  resendApiKeyEncrypted String?
+  emailLastVerifiedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  utilityCompanyId String         @unique @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+}
+
+/// Platform-wide integration defaults (global admin — not tied to a company).
+model PlatformIntegrationSettings {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  emailEnabled          Boolean   @default(false)
+  smtpHost              String?
+  smtpPort              Int?      @default(587)
+  smtpUsername          String?
+  smtpPasswordEncrypted String? // legacy SMTP
+  smtpUseTls            Boolean   @default(true)
+  fromEmail             String?
+  fromName              String?
+  resendApiKeyEncrypted String?
+  emailLastVerifiedAt   DateTime?
+
+  smsUsername             String?
+  smsApiPasswordEncrypted String?
+  smsSenderId             String?
+  smsLastVerifiedAt       DateTime?
+
+  whatsappConnectionMode       String    @default("web")
+  whatsappEnabled              Boolean   @default(false)
+  whatsappPhoneNumberId        String?
+  whatsappBusinessAccountId    String?
+  whatsappAccessTokenEncrypted String?
+  whatsappWebhookVerifyToken   String?
+  whatsappWebStatus            String    @default("disconnected")
+  whatsappLinkedPhone          String?
+  whatsappLinkedPushName       String?
+  whatsappWebClientId          String?
+  whatsappLastConnectedAt      DateTime?
+  whatsappLastVerifiedAt       DateTime?
+
+  waafiEnabled                  Boolean             @default(false)
+  merchantUid                   String?
+  apiUserId                     String?
+  apiKeyEncrypted               String?
+  environment                   WaafiPayEnvironment @default(SANDBOX)
+  apiUrl                        String?
+  webhookSecret                 String?
+  webhookSigningSecretEncrypted String?
+  waafiLastVerifiedAt           DateTime?
+
+  autoDisableOnExpiry Boolean @default(false)
+  expiringSoonDays    Int     @default(5)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum PlatformEmailTemplateType {
+  WELCOME
+  CREDENTIALS
+}
+
+/// Platform-scoped HTML email templates (company onboarding welcome + admin credentials).
+/// At most one `isActive` template per type (enforced in service layer).
+model PlatformEmailTemplate {
+  id        String                    @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  type      PlatformEmailTemplateType
+  subject   String
+  htmlBody  String
+  isDefault Boolean                   @default(false)
+  isActive  Boolean                   @default(false)
+  createdAt DateTime                  @default(now())
+  updatedAt DateTime                  @updatedAt
+
+  @@index([type])
+  @@map("platform_email_templates")
+}
+
+model SmsBatch {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  messageBody      String
+  senderIdSnapshot String
+  recipientScope   SmsRecipientScope
+  recipientCount   Int               @default(0)
+  createdAt        DateTime          @default(now())
+
+  companyId   String    @db.ObjectId
+  company     Company   @relation(fields: [companyId], references: [id])
+  createdById String    @db.ObjectId
+  createdBy   User      @relation("SmsBatchCreatedBy", fields: [createdById], references: [id])
+  buildingId  String?   @db.ObjectId
+  building    Building? @relation(fields: [buildingId], references: [id])
+
+  messages SmsMessage[]
+
+  @@index([companyId, createdAt])
+  @@index([buildingId])
+}
+
+model SmsMessage {
+  id                String            @id @default(auto()) @map("_id") @db.ObjectId
+  toPhone           String
+  body              String
+  senderId          String
+  status            SmsOutboundStatus @default(PENDING)
+  providerMessageId String?
+  providerResponse  Json?
+  failureReason     String?
+  dlrPayload        Json?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime          @default(now())
+  source            SmsMessageSource?
+  notificationType  NotificationType?
+
+  companyId      String        @db.ObjectId
+  company        Company       @relation(fields: [companyId], references: [id])
+  batchId        String?       @db.ObjectId
+  batch          SmsBatch?     @relation(fields: [batchId], references: [id])
+  buildingId     String?       @db.ObjectId
+  building       Building?     @relation("SmsMessageBuilding", fields: [buildingId], references: [id])
+  createdById    String        @db.ObjectId
+  createdBy      User          @relation("SmsMessageCreatedBy", fields: [createdById], references: [id])
+  userId         String?       @db.ObjectId
+  user           User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
+  notificationId String?       @db.ObjectId
+  notification   Notification? @relation(fields: [notificationId], references: [id])
+
+  @@index([companyId, createdAt])
+  @@index([companyId, batchId])
+  @@index([companyId, buildingId])
+  @@index([providerMessageId])
+  @@index([status])
+}
+
+/// Unified log of outbound Email / SMS / WhatsApp messages (compose + best-effort wraps).
+model OutboundMessage {
+  id                String                 @id @default(auto()) @map("_id") @db.ObjectId
+  channel           OutboundMessageChannel
+  to                String
+  subject           String?
+  body              String
+  status            OutboundMessageStatus  @default(PENDING)
+  error             String?
+  relatedType       String?
+  relatedId         String?
+  providerMessageId String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  sentById  String? @db.ObjectId
+  sentBy    User?   @relation("OutboundMessagesSentBy", fields: [sentById], references: [id])
+
+  @@index([companyId, createdAt])
+  @@index([companyId, channel])
+  @@index([companyId, status])
+  @@index([to])
+}
+
+// TEMP — remove later: demo scheduled email+WhatsApp sends (job-demo)
+model ScheduledDemoMessage {
+  id          String                @id @default(auto()) @map("_id") @db.ObjectId
+  companyId   String                @db.ObjectId
+  company     Company               @relation(fields: [companyId], references: [id])
+  scheduledAt DateTime
+  message     String
+  emailTo     String
+  whatsappTo  String
+  status      OutboundMessageStatus @default(PENDING)
+  error       String?
+  createdById String?               @db.ObjectId
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  sentAt      DateTime?
+
+  @@index([status, scheduledAt])
+  @@index([companyId, createdAt])
+}
+
+// ==================== DOCUMENTS ====================
+model Document {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  fileName    String
+  description String?
+  type        String
+  url         String
+  fileSize    Int
+  fileType    String
+  status      String    @default("PENDING")
+  isRequired  Boolean   @default(false)
+  expiryDate  DateTime?
+  uploadedAt  DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  isDeleted   Boolean   @default(false)
+
+  uploadedById String @db.ObjectId
+  uploadedBy   User   @relation("UserUploadedDocuments", fields: [uploadedById], references: [id])
+
+  company   Company @relation(fields: [companyId], references: [id])
+  companyId String  @db.ObjectId
+
+  buildingId String?   @db.ObjectId
+  building   Building? @relation("BuildingDocuments", fields: [buildingId], references: [id])
+
+  tenantId String? @db.ObjectId
+  tenant   Tenant? @relation("TenantDocuments", fields: [tenantId], references: [id])
+
+  leaseId String? @db.ObjectId
+  lease   Lease?  @relation("LeaseDocuments", fields: [leaseId], references: [id])
+
+  unitId String? @db.ObjectId
+  unit   Unit?   @relation("UnitDocuments", fields: [unitId], references: [id])
+
+  @@index([companyId])
+  @@index([buildingId])
+  @@index([tenantId])
+  @@index([leaseId])
+  @@index([unitId])
+}
+
+// ==================== TENANT, LEASE & RENTAL FINANCIALS ====================
+model Tenant {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  displayName           String?
+  title                 String?
+  gender                String?
+  contactEmail          String?
+  contactPhone          String?
+  idType                String?
+  photoUrl              String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  reference2Name        String?
+  reference2Phone       String?
+  occupation            String?
+  employer              String?
+  nationalId            String?
+  passportNumber        String?
+  nationality           String?
+  dateOfBirth           DateTime?
+  notes                 String?
+  isActive              Boolean   @default(true)
+  isDeleted             Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  userId    String? @db.ObjectId
+  user      User?   @relation("UserTenantProfiles", fields: [userId], references: [id])
+
+  leaseTenants         LeaseTenant[]
+  documents            Document[]            @relation("TenantDocuments")
+  invoices             Invoice[]
+  payments             FinancialPayment[]
+  invoiceReminders     InvoiceReminder[]
+  waafiPayTransactions WaafiPayTransaction[]
+  utilityCustomers     UtilityCustomer[]     @relation("UtilityCustomerTenants")
+  utilityBills         UtilityBill[]         @relation("UtilityBillTenants")
+  posSales             PosSale[]
+  posTenantPayments    PosTenantPayment[]
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([isActive])
+}
+
+model Lease {
+  id                         String            @id @default(auto()) @map("_id") @db.ObjectId
+  contractNumber             String?
+  startDate                  DateTime
+  endDate                    DateTime?
+  rentAmount                 Float
+  paymentFrequency           PaymentFrequency  @default(MONTHLY)
+  /**
+   * Source of truth for period length in months (1–120). Mirrors paymentFrequency for 1/3/6/12.
+   */
+  billingPeriodMonths        Int?
+  billingDay                 Int?
+  securityDeposit            Float?
+  currency                   String?
+  status                     LeaseStatus       @default(PENDING)
+  /**
+   * TENANT = normal rental occupant; OWNER = owner-occupied (rent/security typically $0).
+   */
+  occupantType               LeaseOccupantType @default(TENANT)
+  isHistorical               Boolean           @default(false)
+  isArchived                 Boolean           @default(false)
+  notes                      String?
+  termsAndConditions         String?
+  additionalNotes            String?
+  autoRenew                  Boolean           @default(false)
+  leasePeriodMonths          Int?
+  numberOfMonths             Int?
+  discountType               String?
+  discountAmount             Float?
+  terminatedAt               DateTime?
+  terminationReason          String?
+  moveOutDate                DateTime?
+  terminationNotes           String?
+  depositDeductionCleaning   Float?
+  depositDeductionDamages    Float?
+  depositDeductionUnpaidRent Float?
+  depositDeductionOther      Float?
+  deductionNotes             String?
+  refundStatus               String?
+  refundDate                 DateTime?
+  refundAmount               Float?
+  forwardingAddress          String?
+  forwardingPhone            String?
+  forwardingEmail            String?
+  isDeleted                  Boolean           @default(false)
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  unitId    String  @db.ObjectId
+  unit      Unit    @relation(fields: [unitId], references: [id])
+
+  tenants           LeaseTenant[]
+  schedules         RentSchedule[]
+  invoices          Invoice[]
+  financialPayments FinancialPayment[]
+  documents         Document[]         @relation("LeaseDocuments")
+
+  @@index([companyId])
+  @@index([unitId])
+  @@index([status])
+  @@index([isArchived])
+  @@index([startDate])
+  @@index([endDate])
+  @@index([occupantType])
+}
+
+model LeaseTenant {
+  id        String          @id @default(auto()) @map("_id") @db.ObjectId
+  role      LeaseTenantRole @default(PRIMARY)
+  startDate DateTime?
+  endDate   DateTime?
+  isActive  Boolean         @default(true)
+  isDeleted Boolean         @default(false)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  leaseId  String @db.ObjectId
+  lease    Lease  @relation(fields: [leaseId], references: [id])
+  tenantId String @db.ObjectId
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([leaseId, tenantId])
+  @@index([leaseId])
+  @@index([tenantId])
+  @@index([role])
+}
+
+model RentSchedule {
+  id              String             @id @default(auto()) @map("_id") @db.ObjectId
+  periodStartDate DateTime
+  periodEndDate   DateTime
+  dueDate         DateTime
+  expectedAmount  Float
+  paidAmount      Float              @default(0)
+  status          RentScheduleStatus @default(PENDING)
+  notes           String?
+  isDeleted       Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  leaseId   String  @db.ObjectId
+  lease     Lease   @relation(fields: [leaseId], references: [id])
+
+  @@index([companyId])
+  @@index([leaseId])
+  @@index([dueDate])
+  @@index([status])
+}
+
+// ==================== EXPENSES ====================
+model ExpenseCategory {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId     String         @db.ObjectId
+  company       Company        @relation(fields: [companyId], references: [id])
+  expenses      Expense[]
+  supplierBills SupplierBill[]
+
+  /// The expense Ledger Account this category posts to (an Expense Category is an
+  /// expense Ledger Account shown by a friendly name). Null on categories not yet
+  /// linked: linked lazily (ensureExpenseCategoriesLinked) or by the books migration script.
+  ledgerAccountId String?        @db.ObjectId
+  ledgerAccount   LedgerAccount? @relation(fields: [ledgerAccountId], references: [id])
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+model Expense {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  amount      Float
+  description String?
+  /// The day the money was spent (the Journal Entry date). Null on Expenses from
+  /// before ticket 11: read as createdAt (backfilled by the books migration script).
+  expenseDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  buildingId String?   @db.ObjectId
+  building   Building? @relation(fields: [buildingId], references: [id])
+
+  /// Optional Unit the Expense was spent on (must be in the Expense's Building).
+  unitId String? @db.ObjectId
+  unit   Unit?   @relation("ExpenseUnit", fields: [unitId], references: [id])
+
+  /// Owner-chargeable: posts an Owner Charge to the Owner of the Unit's active Ownership.
+  isOwnerChargeable Boolean @default(false)
+
+  /// Cancelled by a Reversal (ADR-0002): its cash, Owner Charge and Journal Entry are undone; it
+  /// stays listed as Cancelled with its reason and counts nowhere. Null/missing = active.
+  cancelledAt   DateTime?
+  cancelReason  String?
+  cancelledById String?   @db.ObjectId
+
+  /// Optional Maintenance Request this Expense was incurred for.
+  maintenanceRequestId String?             @db.ObjectId
+  maintenanceRequest   MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id])
+
+  categoryId String          @db.ObjectId
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  accountId String?  @db.ObjectId
+  account   Account? @relation(fields: [accountId], references: [id])
+
+  /// Optional Supplier it was bought from (paid at purchase; shown on the Supplier's profile).
+  supplierId String?   @db.ObjectId
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+  @@index([companyId])
+  @@index([accountId])
+  @@index([supplierId])
+  @@index([buildingId])
+  @@index([unitId])
+  @@index([maintenanceRequestId])
+  @@index([categoryId])
+  @@index([createdAt])
+}
+
+// ==================== FINANCIAL MODULE ====================
+/// Kind of Money Account (a place the Company holds money).
+enum AccountType {
+  /// Cash box
+  CASH
+  /// Mobile-money wallet (EVC, eDahab)
+  MOBILE_MONEY
+  /// Bank account
+  BANK
+  /// Legacy accounting types — no longer offered in the UI; kept for existing rows.
+  ASSET
+  LIABILITY
+  INCOME
+  EXPENSE
+}
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum FinancialPaymentStatus {
+  PAID
+  PARTIAL
+  REFUNDED
+}
+
+enum DiscountType {
+  NONE
+  FIXED
+  PERCENTAGE
+}
+
+enum AccountTransactionType {
+  CREDIT
+  DEBIT
+}
+
+model Account {
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  code           String?
+  type           AccountType @default(BANK)
+  balance        Float       @default(0)
+  /// What the account held on openingDate. Set once; null on accounts created before Opening Balances existed.
+  openingBalance Float?
+  openingDate    DateTime?
+  bankName       String?
+  accountNumber  String?
+  description    String?
+  isActive       Boolean     @default(true)
+  isDeleted      Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  transactions            AccountTransaction[]
+  payments                FinancialPayment[]
+  expenses                Expense[]
+  bankDepositsTo          BankDeposit[]            @relation("DepositToAccount")
+  bankDepositsFrom        BankDeposit[]            @relation("DepositFromAccount")
+  salaryAdvances          SalaryAdvance[]
+  payrollLines            PayrollLine[]
+  ownerInvoicePayments    OwnerInvoicePayment[]
+  posSales                PosSale[]                @relation("PosSalePaidInto")
+  posTenantPayments       PosTenantPayment[]       @relation("PosTenantPaymentPaidInto")
+  bulkUtilityBillPayments BulkUtilityBillPayment[]
+  supplierPayments        SupplierPayment[]
+
+  @@index([companyId])
+  @@index([type])
+  @@index([isActive])
+}
+
+model PaymentMethod {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  payments                FinancialPayment[]
+  ownerInvoicePayments    OwnerInvoicePayment[]
+  posSales                PosSale[]
+  posTenantPayments       PosTenantPayment[]
+  bulkUtilityBillPayments BulkUtilityBillPayment[]
+  supplierPayments        SupplierPayment[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isActive])
+}
+
+model Invoice {
+  id                      String           @id @default(auto()) @map("_id") @db.ObjectId
+  invoiceNumber           String
+  totalAmount             Float
+  /**
+   * Rent / period portion of the invoice. Null on legacy rows; treat as total when deposit not included.
+   */
+  rentAmount              Float?
+  /**
+   * Security deposit portion when includesSecurityDeposit is true.
+   */
+  securityDepositAmount   Float?
+  /**
+   * True when this invoice bills the lease security deposit (alone or with rent).
+   */
+  includesSecurityDeposit Boolean          @default(false)
+  /**
+   * True for an invoice that bills only Utility Charges (never a period's rent invoice).
+   */
+  isUtilityOnly           Boolean?         @default(false)
+  /**
+   * In-house Utility Charges carried on this invoice (null = none).
+   */
+  waterAmount             Float?
+  electricityAmount       Float?
+  wasteAmount             Float?
+  paidAmount              Float            @default(0)
+  balance                 Float
+  status                  InvoiceStatus    @default(PENDING)
+  rentPeriod              PaymentFrequency @default(MONTHLY)
+  dueDate                 DateTime
+  periodStartDate         DateTime
+  periodEndDate           DateTime
+  /**
+   * Rent lines when the invoice carries several rent Billing Periods (back rent
+   * + current): [{ periodStart, periodEnd, dueDate?, amount, kind: "BACK_RENT" | "CURRENT" }].
+   * rentAmount is their sum and periodStartDate/periodEndDate their span.
+   * Null on older invoices = one rent period (periodStartDate–periodEndDate).
+   */
+  rentPeriods             Json?
+  invoiceDate             DateTime         @default(now())
+  notes                   String?
+  /**
+   * When true, tenants can pay this invoice online via WaafiPay.
+   */
+  allowWaafiPay           Boolean          @default(true)
+  isDeleted               Boolean          @default(false)
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  companyId  String    @db.ObjectId
+  company    Company   @relation(fields: [companyId], references: [id])
+  tenantId   String    @db.ObjectId
+  tenant     Tenant    @relation(fields: [tenantId], references: [id])
+  unitId     String    @db.ObjectId
+  unit       Unit      @relation(fields: [unitId], references: [id])
+  leaseId    String?   @db.ObjectId
+  lease      Lease?    @relation(fields: [leaseId], references: [id])
+  buildingId String?   @db.ObjectId
+  building   Building? @relation(fields: [buildingId], references: [id])
+
+  payments             FinancialPayment[]
+  reminders            InvoiceReminder[]
+  utilityCharges       UtilityCharge[]
+  waafiPayTransactions WaafiPayTransaction[]
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId])
+  @@index([tenantId])
+  @@index([unitId])
+  @@index([leaseId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+/// In-house Utility Charge for one Unit and period, priced from Meter Readings
+/// (electricity, water) or a flat fee (waste). invoiceId null = waiting for the
+/// period Invoice to be created.
+model UtilityCharge {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  type            UtilityType
+  periodStart     DateTime
+  periodEnd       DateTime
+  previousReading Float?
+  currentReading  Float?
+  unitsUsed       Float?
+  ratePerUnit     Float?
+  amount          Float
+  /// When the meter was read, and the meter it was read from.
+  readingDate     DateTime?
+  meterSerial     String?
+  notes           String?
+  isDeleted       Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  companyId        String   @db.ObjectId
+  unitId           String   @db.ObjectId
+  leaseId          String   @db.ObjectId
+  tenantId         String   @db.ObjectId
+  utilityCompanyId String?  @db.ObjectId
+  createdById      String?  @db.ObjectId
+  invoiceId        String?  @db.ObjectId
+  invoice          Invoice? @relation(fields: [invoiceId], references: [id])
+
+  @@index([companyId, unitId, type])
+  @@index([leaseId, invoiceId])
+  @@index([invoiceId])
+}
+
+model InvoiceReminder {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  channels       String[]
+  channelResults Json
+  messages       Json?
+  createdAt      DateTime @default(now())
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  invoiceId String  @db.ObjectId
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+  tenantId  String  @db.ObjectId
+  tenant    Tenant  @relation(fields: [tenantId], references: [id])
+  sentById  String  @db.ObjectId
+  sentBy    User    @relation("InvoiceRemindersSent", fields: [sentById], references: [id])
+
+  @@index([companyId, invoiceId])
+  @@index([invoiceId, createdAt])
+}
+
+model FinancialPayment {
+  id                   String                 @id @default(auto()) @map("_id") @db.ObjectId
+  amount               Float
+  billedAmount         Float?
+  discountType         DiscountType           @default(NONE)
+  discountValue        Float?
+  /**
+   * User-selected rent portion of this payment (optional).
+   * When set with allocatedDeposit, stats use these instead of rent-first heuristics.
+   */
+  allocatedRent        Float?
+  /**
+   * User-selected security deposit portion of this payment (optional).
+   */
+  allocatedDeposit     Float?
+  /**
+   * Utility Charge portions of this payment (set on every new payment).
+   */
+  allocatedWater       Float?
+  allocatedElectricity Float?
+  allocatedWaste       Float?
+  receiptNumber        String
+  paymentMonth         String
+  paymentPeriod        String?
+  paidAt               DateTime
+  status               FinancialPaymentStatus @default(PAID)
+  notes                String?
+  /**
+   * WaafiPay referenceId or other gateway id for idempotent reconciliation.
+   */
+  gatewayReference     String?
+  /**
+   * Security Deposit applied to unpaid rent at move-out: settles the Invoice and
+   * is Owner rent income, but no new cash was received.
+   */
+  fromSecurityDeposit  Boolean?               @default(false)
+  /// Cancelled by a Reversal (ADR-0002): isDeleted is also set so it no longer counts anywhere,
+  /// but a cancelled Payment stays listed as Cancelled with its reason. Null on deleted legacy rows.
+  cancelledAt          DateTime?
+  cancelReason         String?
+  cancelledById        String?                @db.ObjectId
+  isDeleted            Boolean                @default(false)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  invoiceId String?  @db.ObjectId
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id])
+
+  tenantId String @db.ObjectId
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  unitId String? @db.ObjectId
+  unit   Unit?   @relation(fields: [unitId], references: [id])
+
+  leaseId String? @db.ObjectId
+  lease   Lease?  @relation(fields: [leaseId], references: [id])
+
+  accountId String  @db.ObjectId
+  account   Account @relation(fields: [accountId], references: [id])
+
+  paymentMethodId String        @db.ObjectId
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+  recordedById String? @db.ObjectId
+  recordedBy   User?   @relation("FinancialPaymentsRecorded", fields: [recordedById], references: [id])
+
+  @@index([companyId])
+  @@index([invoiceId])
+  @@index([tenantId])
+  @@index([unitId])
+  @@index([accountId])
+  @@index([paidAt])
+  @@index([status])
+}
+
+// ==================== OWNER INVOICES (ADR 0004) ====================
+/// Where an Owner Invoice Payment came from: the Owner's Owner Ledger balance, or a Cash & Bank Account.
+enum OwnerInvoicePaymentSource {
+  OWNER_BALANCE
+  ACCOUNT
+}
+
+/// A bill the Company issues to an Owner for one period: one Owner Service Charge
+/// line per Unit the Owner held on the period's first day. Cancelled, never deleted.
+model OwnerInvoice {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  /// OSC-YYYY-NNNN, sequential per Company and year.
+  invoiceNumber String
+  /// "YYYY-MM" of periodStart while active; rewritten to "YYYY-MM:cancelled:<id>" on cancel so
+  /// the unique (ownerId, periodKey) index still allows re-issuing a cancelled period.
+  periodKey     String
+  periodStart   DateTime
+  periodEnd     DateTime
+  invoiceDate   DateTime      @default(now())
+  dueDate       DateTime
+  unitCount     Int           @default(0)
+  totalAmount   Float
+  paidAmount    Float         @default(0)
+  balance       Float
+  status        InvoiceStatus @default(PENDING)
+  notes         String?
+  cancelReason  String?
+  cancelledAt   DateTime?
+  cancelledById String?       @db.ObjectId
+  createdById   String?       @db.ObjectId
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+  ownerId   String  @db.ObjectId
+  owner     User    @relation("OwnerInvoiceOwner", fields: [ownerId], references: [id])
+
+  lines    OwnerInvoiceLine[]
+  payments OwnerInvoicePayment[]
+
+  @@unique([companyId, invoiceNumber])
+  @@unique([ownerId, periodKey])
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([periodStart])
+}
+
+/// One Unit's Owner Service Charge on an Owner Invoice. Labels and rate are snapshots:
+/// changing a rate or renaming a Unit never changes an issued Owner Invoice.
+model OwnerInvoiceLine {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  unitLabel    String
+  buildingName String
+  unitTypeId   String?  @db.ObjectId
+  unitTypeName String
+  /// Monthly Owner Service Charge per Unit used for this line.
+  rate         Float
+  /// OVERRIDE | UNIT_TYPE | NONE (resolveServiceChargeRate) or MANUAL when staff changed it.
+  rateSource   String
+  periodStart  DateTime
+  periodEnd    DateTime
+  amount       Float
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  companyId      String       @db.ObjectId
+  company        Company      @relation(fields: [companyId], references: [id])
+  ownerInvoiceId String       @db.ObjectId
+  ownerInvoice   OwnerInvoice @relation(fields: [ownerInvoiceId], references: [id])
+  unitId         String       @db.ObjectId
+  unit           Unit         @relation(fields: [unitId], references: [id])
+  buildingId     String       @db.ObjectId
+
+  @@index([ownerInvoiceId])
+  @@index([companyId, buildingId])
+  @@index([unitId])
+}
+
+/// Money settling an Owner Invoice: from the Owner Ledger balance (writes an
+/// OWNER_INVOICE_PAYMENT debit) or into a Cash & Bank Account (no Owner Ledger entry).
+model OwnerInvoicePayment {
+  id                       String                    @id @default(auto()) @map("_id") @db.ObjectId
+  amount                   Float
+  source                   OwnerInvoicePaymentSource
+  reference                String?
+  notes                    String?
+  paidAt                   DateTime
+  /// OSR-YYYY-NNNN, sequential per Company and year.
+  receiptNumber            String
+  /// Owner Invoice balance left after this payment (Receipt snapshot).
+  invoiceBalanceAfter      Float
+  /// Owner Ledger balance after this payment (OWNER_BALANCE only, Receipt snapshot).
+  ownerBalanceAfter        Float?
+  ownerLedgerTransactionId String?                   @db.ObjectId
+  isCancelled              Boolean                   @default(false)
+  cancelledAt              DateTime?
+  cancelReason             String?
+  cancelledById            String?                   @db.ObjectId
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+
+  companyId       String         @db.ObjectId
+  company         Company        @relation(fields: [companyId], references: [id])
+  ownerInvoiceId  String         @db.ObjectId
+  ownerInvoice    OwnerInvoice   @relation(fields: [ownerInvoiceId], references: [id])
+  ownerId         String         @db.ObjectId
+  owner           User           @relation("OwnerInvoicePaymentOwner", fields: [ownerId], references: [id])
+  accountId       String?        @db.ObjectId
+  account         Account?       @relation(fields: [accountId], references: [id])
+  paymentMethodId String?        @db.ObjectId
+  paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+  recordedById    String?        @db.ObjectId
+  recordedBy      User?          @relation("OwnerInvoicePaymentRecordedBy", fields: [recordedById], references: [id])
+
+  @@unique([companyId, receiptNumber])
+  @@index([companyId])
+  @@index([ownerInvoiceId])
+  @@index([ownerId])
+  @@index([paidAt])
+}
+
+model BankDeposit {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount          Float
+  depositedAt     DateTime
+  referenceNumber String?
+  notes           String?
+  isDeleted       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  fromAccountId String?  @db.ObjectId
+  fromAccount   Account? @relation("DepositFromAccount", fields: [fromAccountId], references: [id])
+
+  toAccountId String  @db.ObjectId
+  toAccount   Account @relation("DepositToAccount", fields: [toAccountId], references: [id])
+
+  @@index([companyId])
+  @@index([toAccountId])
+  @@index([depositedAt])
+}
+
+model AccountTransaction {
+  id            String                 @id @default(auto()) @map("_id") @db.ObjectId
+  amount        Float
+  type          AccountTransactionType
+  balanceAfter  Float
+  description   String?
+  referenceType String?
+  referenceId   String?                @db.ObjectId
+  createdAt     DateTime               @default(now())
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  accountId String  @db.ObjectId
+  account   Account @relation(fields: [accountId], references: [id])
+
+  @@index([companyId])
+  @@index([accountId])
+  @@index([createdAt])
+  @@index([referenceType, referenceId])
+}
+
+// ==================== HRM MODULE ====================
+enum HrmAmountType {
+  FIXED_AMOUNT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum SalaryAdvanceRepaymentType {
+  LUMP_SUM
+}
+
+enum SalaryAdvanceStatus {
+  PENDING
+  APPROVED
+  PAID
+  REPAID
+  CANCELLED
+}
+
+enum PayrollStatus {
+  DRAFT
+  PROCESSED
+  PAID
+  CANCELLED
+}
+
+enum PayrollLineStatus {
+  DRAFT
+  PROCESSED
+  PAID
+}
+
+model Designation {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  code        String?
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId String     @db.ObjectId
+  company   Company    @relation(fields: [companyId], references: [id])
+  employees Employee[]
+
+  @@index([companyId])
+  @@index([isActive])
+}
+
+model Allowance {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  code        String?
+  type        HrmAmountType @default(FIXED_AMOUNT)
+  amount      Float
+  isTaxable   Boolean       @default(false)
+  description String?
+  isActive    Boolean       @default(true)
+  isDeleted   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  salaryStructures SalaryStructureAllowance[]
+
+  @@index([companyId])
+  @@index([isActive])
+}
+
+model Deduction {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  code        String?
+  type        HrmAmountType @default(FIXED_AMOUNT)
+  amount      Float
+  isTaxable   Boolean       @default(false)
+  description String?
+  isActive    Boolean       @default(true)
+  isDeleted   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  salaryStructures SalaryStructureDeduction[]
+
+  @@index([companyId])
+  @@index([isActive])
+}
+
+model Employee {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  fullName              String
+  /// Optional. Required only when loginEnabled (the staff login signs in by email).
+  email                 String?
+  phone                 String?
+  employeeCode          String?
+  role                  UserRole
+  joiningDate           DateTime?
+  dateOfBirth           DateTime?
+  gender                Gender?
+  address               String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  bankName              String?
+  bankAccountNumber     String?
+  bankAccountName       String?
+  loginEnabled          Boolean   @default(false)
+  username              String?
+  twoFactorEnabled      Boolean   @default(false)
+  isActive              Boolean   @default(true)
+  isDeleted             Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  companyId     String       @db.ObjectId
+  company       Company      @relation(fields: [companyId], references: [id])
+  designationId String?      @db.ObjectId
+  designation   Designation? @relation(fields: [designationId], references: [id])
+  userId        String?      @db.ObjectId
+  user          User?        @relation("EmployeeUser", fields: [userId], references: [id])
+
+  salaryStructures SalaryStructure[]
+  salaryAdvances   SalaryAdvance[]
+  payrollLines     PayrollLine[]
+  payslips         Payslip[]
+
+  @@unique([companyId, employeeCode])
+  // Not @@unique: email is optional, and a MongoDB unique index treats every
+  // missing/null email as the same value (2nd staff without email would fail).
+  // Uniqueness among non-deleted staff that have an email is enforced in the
+  // app (hasDuplicateEmployeeEmail).
+  @@index([companyId, email])
+  @@index([companyId])
+  @@index([designationId])
+  @@index([userId])
+  @@index([isActive])
+}
+
+model SalaryStructure {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  basicSalary   Float
+  grossSalary   Float
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  notes         String?
+  isActive      Boolean   @default(true)
+  isDeleted     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  companyId  String   @db.ObjectId
+  company    Company  @relation(fields: [companyId], references: [id])
+  employeeId String   @db.ObjectId
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  allowances   SalaryStructureAllowance[]
+  deductions   SalaryStructureDeduction[]
+  payrollLines PayrollLine[]
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([isActive])
+  @@index([effectiveFrom])
+}
+
+model SalaryStructureAllowance {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  salaryStructureId String @db.ObjectId
+  allowanceId       String @db.ObjectId
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+  allowance       Allowance       @relation(fields: [allowanceId], references: [id])
+
+  @@unique([salaryStructureId, allowanceId])
+  @@index([allowanceId])
+}
+
+model SalaryStructureDeduction {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  salaryStructureId String @db.ObjectId
+  deductionId       String @db.ObjectId
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+  deduction       Deduction       @relation(fields: [deductionId], references: [id])
+
+  @@unique([salaryStructureId, deductionId])
+  @@index([deductionId])
+}
+
+model SalaryAdvance {
+  id               String                     @id @default(auto()) @map("_id") @db.ObjectId
+  amount           Float
+  remainingBalance Float
+  requestDate      DateTime
+  repaymentType    SalaryAdvanceRepaymentType @default(LUMP_SUM)
+  reason           String?
+  status           SalaryAdvanceStatus        @default(PENDING)
+  isDeleted        Boolean                    @default(false)
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+
+  companyId  String   @db.ObjectId
+  company    Company  @relation(fields: [companyId], references: [id])
+  employeeId String   @db.ObjectId
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  accountId  String   @db.ObjectId
+  account    Account  @relation(fields: [accountId], references: [id])
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([accountId])
+  @@index([status])
+}
+
+model Payroll {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  year        Int
+  month       Int
+  payDate     DateTime
+  periodStart DateTime
+  periodEnd   DateTime
+  status      PayrollStatus @default(DRAFT)
+  isDeleted   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  lines    PayrollLine[]
+  payslips Payslip[]
+
+  @@unique([companyId, year, month])
+  @@index([companyId])
+  @@index([status])
+}
+
+model PayrollLine {
+  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  basicSalary        Float
+  grossSalary        Float
+  totalAllowances    Float
+  totalDeductions    Float
+  advanceDeduction   Float             @default(0)
+  netSalary          Float
+  status             PayrollLineStatus @default(DRAFT)
+  paidAt             DateTime?
+  allowanceBreakdown Json?
+  deductionBreakdown Json?
+
+  accountId String?  @db.ObjectId
+  account   Account? @relation(fields: [accountId], references: [id])
+
+  payrollId         String           @db.ObjectId
+  payroll           Payroll          @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  employeeId        String           @db.ObjectId
+  employee          Employee         @relation(fields: [employeeId], references: [id])
+  salaryStructureId String?          @db.ObjectId
+  salaryStructure   SalaryStructure? @relation(fields: [salaryStructureId], references: [id])
+
+  payslip Payslip?
+
+  @@unique([payrollId, employeeId])
+  @@index([employeeId])
+  @@index([accountId])
+  @@index([status])
+}
+
+model Payslip {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  basicSalary        Float
+  grossSalary        Float
+  totalAllowances    Float
+  totalDeductions    Float
+  advanceDeduction   Float    @default(0)
+  netSalary          Float
+  allowanceBreakdown Json?
+  deductionBreakdown Json?
+  createdAt          DateTime @default(now())
+
+  companyId     String      @db.ObjectId
+  payrollId     String      @db.ObjectId
+  payroll       Payroll     @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  employeeId    String      @db.ObjectId
+  employee      Employee    @relation(fields: [employeeId], references: [id])
+  payrollLineId String      @unique @db.ObjectId
+  payrollLine   PayrollLine @relation(fields: [payrollLineId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([payrollId])
+  @@index([employeeId])
+}
+
+// ==================== PLATFORM SUBSCRIPTION & BILLING ====================
+enum SubscriptionFeatureValueType {
+  BOOLEAN
+  NUMBER
+  TEXT
+  CURRENCY
+  UNLIMITED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRING_SOON
+  EXPIRED
+  CANCELLED
+}
+
+enum PlatformPaymentType {
+  SUBSCRIPTION
+  SETUP
+  ONE_TIME
+  ADD_ON
+}
+
+enum PlatformPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum PlatformPaymentMethod {
+  MANUAL
+  WAAFIPAY
+  OTHER
+}
+
+enum PromoDiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum PromoScope {
+  ALL
+  COMPANY_LIST
+}
+
+model SubscriptionPlan {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String   @unique
+  monthlyPrice  Float
+  setupPrice    Float
+  maxBuildings  Int
+  maxUnits      Int
+  maxStaffUsers Int
+  isActive      Boolean  @default(true)
+  isDeleted     Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  features         SubscriptionPlanFeature[]
+  memberships      CompanyMembership[]
+  currentCompanies Company[]                 @relation("CompanyCurrentPlan")
+
+  @@index([isActive])
+  @@index([sortOrder])
+  @@index([isDeleted])
+}
+
+model SubscriptionFeatureDefinition {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  featureKey String   @unique
+  label      String
+  sortOrder  Int      @default(0)
+  isDeleted  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  planFeatures SubscriptionPlanFeature[]
+}
+
+model SubscriptionPlanFeature {
+  id         String                        @id @default(auto()) @map("_id") @db.ObjectId
+  planId     String                        @db.ObjectId
+  plan       SubscriptionPlan              @relation(fields: [planId], references: [id], onDelete: Cascade)
+  featureKey String
+  feature    SubscriptionFeatureDefinition @relation(fields: [featureKey], references: [featureKey])
+  valueType  SubscriptionFeatureValueType
+  value      String
+  createdAt  DateTime                      @default(now())
+  updatedAt  DateTime                      @updatedAt
+
+  @@unique([planId, featureKey])
+  @@index([planId])
+  @@index([featureKey])
+}
+
+model CompanyMembership {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  companyId String           @db.ObjectId
+  company   Company          @relation("CompanyMemberships", fields: [companyId], references: [id])
+  planId    String           @db.ObjectId
+  plan      SubscriptionPlan @relation(fields: [planId], references: [id])
+  startDate DateTime
+  endDate   DateTime
+  status    MembershipStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  currentForCompanies Company[]         @relation("CompanyCurrentMembership")
+  platformPayments    PlatformPayment[]
+
+  @@index([companyId])
+  @@index([planId])
+  @@index([status])
+  @@index([endDate])
+  @@index([startDate])
+}
+
+model PlatformPayment {
+  id             String                @id @default(auto()) @map("_id") @db.ObjectId
+  companyId      String                @db.ObjectId
+  company        Company               @relation(fields: [companyId], references: [id])
+  type           PlatformPaymentType
+  amount         Float
+  discountAmount Float                 @default(0)
+  promoCodeId    String?               @db.ObjectId
+  promoCode      PromoCode?            @relation(fields: [promoCodeId], references: [id])
+  status         PlatformPaymentStatus @default(PENDING)
+  method         PlatformPaymentMethod @default(MANUAL)
+  referenceId    String?
+  membershipId   String?               @db.ObjectId
+  membership     CompanyMembership?    @relation(fields: [membershipId], references: [id])
+  notes          String?
+  completedAt    DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  promoCodeUsages     PromoCodeUsage[]
+  waafiPayTransaction PlatformWaafiPayTransaction?
+
+  @@index([companyId])
+  @@index([type])
+  @@index([status])
+  @@index([method])
+  @@index([promoCodeId])
+  @@index([membershipId])
+  @@index([createdAt])
+  @@index([referenceId])
+}
+
+model PromoCode {
+  id             String            @id @default(auto()) @map("_id") @db.ObjectId
+  code           String            @unique
+  discountType   PromoDiscountType
+  discountValue  Float
+  scope          PromoScope        @default(ALL)
+  companyIds     String[]          @default([]) @db.ObjectId
+  maxRedemptions Int?
+  expiresAt      DateTime?
+  isActive       Boolean           @default(true)
+  isDeleted      Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  payments PlatformPayment[]
+  usages   PromoCodeUsage[]
+
+  @@index([isActive])
+  @@index([scope])
+  @@index([isDeleted])
+}
+
+model PromoCodeUsage {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  promoCodeId     String          @db.ObjectId
+  promoCode       PromoCode       @relation(fields: [promoCodeId], references: [id])
+  companyId       String          @db.ObjectId
+  company         Company         @relation(fields: [companyId], references: [id])
+  paymentId       String          @db.ObjectId
+  payment         PlatformPayment @relation(fields: [paymentId], references: [id])
+  discountApplied Float
+  usedAt          DateTime        @default(now())
+
+  @@index([promoCodeId])
+  @@index([companyId])
+  @@index([paymentId])
+  @@index([usedAt])
+}
+
+model PlatformWaafiPayTransaction {
+  id             String                    @id @default(auto()) @map("_id") @db.ObjectId
+  referenceId    String                    @unique
+  amount         Float
+  currency       String                    @default("USD")
+  phone          String
+  status         WaafiPayTransactionStatus @default(PENDING)
+  responseCode   String?
+  responseMsg    String?
+  waafiRequestId String?
+  rawResponse    Json?
+  completedAt    DateTime?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  companyId String           @db.ObjectId
+  company   Company          @relation(fields: [companyId], references: [id])
+  paymentId String?          @unique @db.ObjectId
+  payment   PlatformPayment? @relation(fields: [paymentId], references: [id])
+
+  @@index([companyId])
+  @@index([status])
+  @@map("platform_waafipay_transactions")
+}
+
+// ==================== AUDIT LOGGING ====================
+model AuditLog {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  action      String
+  entityType  String
+  entityId    String?
+  oldData     Json?
+  newData     Json?
+  description String?
+  ipAddress   String?
+  userAgent   String?
+  userId      String?  @db.ObjectId
+  userName    String?
+  userEmail   String?
+  userRole    String?
+  companyId   String?  @db.ObjectId
+  companyName String?
+  metadata    Json?
+  timestamp   DateTime @default(now())
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([action])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([userId])
+  @@index([companyId])
+  @@index([timestamp])
+  @@index([isDeleted])
+}
+
+/// Per-company WaafiPay merchant credentials (Admin → Settings). API key encrypted at rest.
+model CompanyWaafiPaySettings {
+  id                            String              @id @default(auto()) @map("_id") @db.ObjectId
+  merchantUid                   String
+  apiUserId                     String
+  apiKeyEncrypted               String
+  environment                   WaafiPayEnvironment @default(SANDBOX)
+  /**
+   * Optional override; defaults to sandbox or production URL based on `environment`.
+   */
+  apiUrl                        String?
+  defaultCurrency               String              @default("USD")
+  /**
+   * Ledger account credited when WaafiPay payments settle.
+   */
+  defaultAccountId              String?             @db.ObjectId
+  /**
+   * Per-company URL token (`?token=`) for webhook routing; auto-generated on first save.
+   */
+  webhookSecret                 String?
+  /**
+   * HMAC signing secret from WaafiPay WEBHOOK_REGISTER (encrypted at rest).
+   */
+  webhookSigningSecretEncrypted String?
+  /**
+   * Set after a successful credential check against WaafiPay.
+   */
+  lastVerifiedAt                DateTime?
+  createdAt                     DateTime            @default(now())
+  updatedAt                     DateTime            @updatedAt
+  updatedByUserId               String?             @db.ObjectId
+
+  companyId String  @unique @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@map("company_waafipay_settings")
+}
+
+enum WaafiPayEnvironment {
+  SANDBOX
+  PRODUCTION
+}
+
+enum WaafiPayTransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+/// Tracks in-flight and completed WaafiPay invoice payments.
+model WaafiPayTransaction {
+  id             String                    @id @default(auto()) @map("_id") @db.ObjectId
+  referenceId    String                    @unique
+  amount         Float
+  currency       String                    @default("USD")
+  phone          String
+  status         WaafiPayTransactionStatus @default(PENDING)
+  responseCode   String?
+  responseMsg    String?
+  waafiRequestId String?
+  rawResponse    Json?
+  completedAt    DateTime?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  companyId          String  @db.ObjectId
+  company            Company @relation(fields: [companyId], references: [id])
+  invoiceId          String  @db.ObjectId
+  invoice            Invoice @relation(fields: [invoiceId], references: [id])
+  tenantId           String  @db.ObjectId
+  tenant             Tenant  @relation(fields: [tenantId], references: [id])
+  financialPaymentId String? @db.ObjectId
+  initiatedByUserId  String? @db.ObjectId
+
+  @@index([companyId])
+  @@index([invoiceId])
+  @@index([tenantId])
+  @@index([status])
+  @@map("waafipay_transactions")
+}
+
+/// Idempotency log for WaafiPay webhook deliveries (X-Webhook-Event-Id).
+model WaafiPayWebhookEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  eventId   String   @unique
+  companyId String?  @db.ObjectId
+  event     String?
+  createdAt DateTime @default(now())
+
+  @@map("waafipay_webhook_events")
+}
+
+enum EmailTemplateType {
+  INVOICE
+  RECEIPT
+  OTHER
+}
+
+/// Company-scoped HTML email templates (invoice reminders, payment receipts, general).
+/// At most one `isActive` template per companyId + type (enforced in service layer).
+model EmailTemplate {
+  id        String            @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  type      EmailTemplateType
+  subject   String
+  htmlBody  String
+  isDefault Boolean           @default(false)
+  isActive  Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+  @@index([companyId, type])
+  @@map("email_templates")
+}
+
+// ==================== INVENTORY MODULE ====================
+model InventoryCategory {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId String          @db.ObjectId
+  company   Company         @relation(fields: [companyId], references: [id])
+  items     InventoryItem[]
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+model InventoryItem {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  quantityOnHand    Float    @default(0)
+  minimumStockLevel Float    @default(0)
+  location          String?
+  notes             String?
+  isActive          Boolean  @default(true)
+  isDeleted         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  categoryId String            @db.ObjectId
+  category   InventoryCategory @relation(fields: [categoryId], references: [id])
+
+  /// Unit of Measure that stock and use are counted in. Unset only on Supplies
+  /// created before Units of Measure (migrated to "piece").
+  baseUnitId     String?        @db.ObjectId
+  baseUnit       UnitOfMeasure? @relation("SupplyBaseUnit", fields: [baseUnitId], references: [id])
+  /// Optional unit it is bought in, holding `buyingUnitSize` base units (a box of 12).
+  buyingUnitId   String?        @db.ObjectId
+  buyingUnit     UnitOfMeasure? @relation("SupplyBuyingUnit", fields: [buyingUnitId], references: [id])
+  buyingUnitSize Float?
+  /// When its Stock Batches start (the Opening Stock). Unset on Supplies created
+  /// before Stock Batches until their opening batch is made (stock.service).
+  /// quantityOnHand always equals the sum of its batches' quantityLeft.
+  stockOpenedAt  DateTime?
+
+  usages        InventoryUsage[]
+  stockReceipts InventoryStockReceipt[]
+
+  @@index([companyId])
+  @@index([categoryId])
+  @@index([name])
+}
+
+model InventoryStockReceipt {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  quantityReceived Float
+  balanceAfter     Float
+  notes            String?
+  reference        String?
+  receivedAt       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  itemId String        @db.ObjectId
+  item   InventoryItem @relation(fields: [itemId], references: [id])
+
+  recordedById String @db.ObjectId
+  recordedBy   User   @relation("InventoryStockReceiptRecordedBy", fields: [recordedById], references: [id])
+
+  /// The Stock Batch this Stock In created.
+  stockBatchId String? @db.ObjectId
+
+  @@index([companyId])
+  @@index([itemId])
+  @@index([recordedById])
+  @@index([receivedAt])
+}
+
+model InventoryUsage {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  quantityUsed     Float
+  balanceAfter     Float
+  reason           String?
+  projectReference String?
+  usedAt           DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  itemId String        @db.ObjectId
+  item   InventoryItem @relation(fields: [itemId], references: [id])
+
+  recordedById String @db.ObjectId
+  recordedBy   User   @relation("InventoryUsageRecordedBy", fields: [recordedById], references: [id])
+
+  /// Legacy: a typed cost per unit, from before usage drew from Stock Batches.
+  /// New usages leave it null; their cost is the sum of their StockBatchDraws
+  /// (sourceType SUPPLY_USAGE, sourceId = this id).
+  unitCost Float?
+
+  /// Stock Batch the user picked; null = oldest batch first.
+  batchId     String?  @db.ObjectId
+  /// Σ draw cost (money). The draws are the source of truth; this is kept in
+  /// step when a cost-missing batch gets its cost.
+  totalCost   Float?
+  /// Some of it came from a cost-missing batch, so totalCost is a lower bound.
+  /// Optional (like chargedToOwner) so usages saved before it read as null = false.
+  costMissing Boolean? @default(false)
+
+  /// Optional Unit it was used on (the Maintenance Request's Unit when linked).
+  unitId String? @db.ObjectId
+  unit   Unit?   @relation("SupplyUsageUnit", fields: [unitId], references: [id])
+
+  /// "Charge to Owner": totalCost was posted as an Owner Charge to ownerId's
+  /// Owner Ledger (OWNER_CHARGE, referenceType SUPPLY_USAGE, referenceId = this id).
+  chargedToOwner           Boolean? @default(false)
+  ownerId                  String?  @db.ObjectId
+  ownerLedgerTransactionId String?  @db.ObjectId
+
+  /// Optional Maintenance Request the Supply was used on.
+  maintenanceRequestId String?             @db.ObjectId
+  maintenanceRequest   MaintenanceRequest? @relation(fields: [maintenanceRequestId], references: [id])
+
+  @@index([companyId])
+  @@index([maintenanceRequestId])
+  @@index([itemId])
+  @@index([recordedById])
+  @@index([usedAt])
+  @@index([unitId])
+}
+
+// ==================== UNITS OF MEASURE + STOCK BATCHES ====================
+/// How a Supply or Shop Product is counted (piece, box, kg…). Never deleted, only deactivated.
+model UnitOfMeasure {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  suppliesAsBase       InventoryItem[] @relation("SupplyBaseUnit")
+  suppliesAsBuying     InventoryItem[] @relation("SupplyBuyingUnit")
+  shopProductsAsBase   SaleProduct[]   @relation("ShopProductBaseUnit")
+  shopProductsAsBuying SaleProduct[]   @relation("ShopProductBuyingUnit")
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+/// What a Stock Batch holds: a Supply (InventoryItem) or a Shop Product (SaleProduct).
+enum StockItemKind {
+  SUPPLY
+  SHOP_PRODUCT
+}
+
+enum StockBatchSource {
+  OPENING
+  STOCK_IN
+}
+
+/// One lot of a Supply or Shop Product that came in together at one cost per
+/// unit (ADR-0003). Quantities are in the item's base Unit of Measure. Only
+/// services/stock/stock.service.ts writes these.
+model StockBatch {
+  id               String           @id @default(auto()) @map("_id") @db.ObjectId
+  itemKind         StockItemKind
+  /// InventoryItem.id or SaleProduct.id, per itemKind.
+  itemId           String           @db.ObjectId
+  source           StockBatchSource
+  receivedAt       DateTime
+  quantityReceived Float
+  quantityLeft     Float
+  costPerUnit      Float
+  /// Opening batch of an item that existed before batches: cost unknown until set once.
+  costMissing      Boolean          @default(false)
+  expiresAt        DateTime?
+  reference        String?
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  recordedById String? @db.ObjectId
+  recordedBy   User?   @relation("StockBatchRecordedBy", fields: [recordedById], references: [id])
+
+  /// Stock In only: who it was bought from (optional).
+  supplierId               String?   @db.ObjectId
+  supplier                 Supplier? @relation(fields: [supplierId], references: [id])
+  /// Stock In only: the Cash & Bank Account (Account.id) it was paid from.
+  /// Everything is paid when bought; there is no buying on credit.
+  paidFromAccountId        String?   @db.ObjectId
+  /// Stock In only: the AccountTransaction that paid for it (none for a $0 Stock In).
+  /// Its referenceType is STOCK_IN and its referenceId is this batch id.
+  cashAndBankTransactionId String?   @db.ObjectId
+  /// Stock In only: what was paid (entered quantity x entered cost).
+  totalCost                Float?
+  /// Stock In only: the quantity and cost as typed, in the buying unit when
+  /// enteredInBuyingUnit (quantityReceived / costPerUnit are in the base unit).
+  enteredQuantity          Float?
+  enteredInBuyingUnit      Boolean?
+  enteredCostPerUnit       Float?
+
+  draws       StockBatchDraw[]
+  adjustments StockAdjustment[]
+
+  @@index([companyId])
+  @@index([companyId, itemKind, itemId, receivedAt])
+  @@index([supplierId])
+}
+
+/// A business the Company buys stock or services from. Optional on a Stock In
+/// and an Expense (paid at purchase); what the Company owes it is its Supplier
+/// Bills and Bulk Utility Bills (Owed to Suppliers) until paid.
+model Supplier {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  phone     String?
+  email     String?
+  address   String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  stockBatches     StockBatch[]
+  utilityCompanies UtilityCompany[]
+  bulkUtilityBills BulkUtilityBill[]
+  bills            SupplierBill[]
+  payments         SupplierPayment[]
+  expenses         Expense[]
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+enum SupplierBillStatus {
+  UNPAID
+  PART_PAID
+  PAID
+  CANCELLED
+}
+
+/// A bill a Supplier sends the Company for goods or services bought on credit
+/// (repairs, cleaning, supplies…): the cost goes to its Expense Category and the
+/// amount is owed (Owed to Suppliers) until paid from a Cash & Bank Account,
+/// possibly in parts. Cancelled, never deleted.
+model SupplierBill {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  /// SB-0001, per Company.
+  billNumber    String
+  /// The Supplier's own invoice / reference number.
+  reference     String?
+  description   String
+  /// The day the bill was received (its Journal Entry date).
+  billDate      DateTime
+  dueDate       DateTime?
+  totalAmount   Float
+  paidAmount    Float              @default(0)
+  balance       Float
+  status        SupplierBillStatus @default(UNPAID)
+  notes         String?
+  cancelReason  String?
+  cancelledAt   DateTime?
+  cancelledById String?            @db.ObjectId
+  createdById   String?            @db.ObjectId
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  companyId  String          @db.ObjectId
+  company    Company         @relation(fields: [companyId], references: [id])
+  supplierId String          @db.ObjectId
+  supplier   Supplier        @relation(fields: [supplierId], references: [id])
+  /// The expense Ledger Account (by its Expense Category) the cost goes to.
+  categoryId String          @db.ObjectId
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id])
+  buildingId String?         @db.ObjectId
+  building   Building?       @relation(fields: [buildingId], references: [id])
+  unitId     String?         @db.ObjectId
+
+  payments SupplierPayment[]
+
+  @@unique([companyId, billNumber])
+  @@index([companyId, supplierId])
+  @@index([companyId, status])
+}
+
+/// Money paid to a Supplier from a Cash & Bank Account: Owed to Suppliers down.
+/// Against one of its Supplier Bills, or (no bill) a Supplier Payout of what
+/// its utility share collected from Tenants. Cancelled (money put back), never deleted.
+model SupplierPayment {
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  amount                   Float
+  paidAt                   DateTime
+  reference                String?
+  notes                    String?
+  /// Bill balance after it; null on a Supplier Payout.
+  billBalanceAfter         Float?
+  cashAndBankTransactionId String?
+  isCancelled              Boolean   @default(false)
+  cancelledAt              DateTime?
+  cancelReason             String?
+  cancelledById            String?   @db.ObjectId
+  recordedById             String?   @db.ObjectId
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  companyId       String         @db.ObjectId
+  company         Company        @relation(fields: [companyId], references: [id])
+  supplierId      String         @db.ObjectId
+  supplier        Supplier       @relation(fields: [supplierId], references: [id])
+  /// Null on a Supplier Payout (not against a bill).
+  supplierBillId  String?        @db.ObjectId
+  supplierBill    SupplierBill?  @relation(fields: [supplierBillId], references: [id])
+  accountId       String         @db.ObjectId
+  account         Account        @relation(fields: [accountId], references: [id])
+  paymentMethodId String?        @db.ObjectId
+  paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+
+  @@index([companyId, supplierId])
+  @@index([supplierBillId])
+}
+
+/// Quantity taken out of one Stock Batch by a use, sale, or Stock Adjustment,
+/// at that batch's cost. One use or sale line can have several.
+model StockBatchDraw {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  itemKind    StockItemKind
+  itemId      String        @db.ObjectId
+  quantity    Float
+  costPerUnit Float
+  costMissing Boolean       @default(false)
+  /// The record that took the stock, e.g. SUPPLY_USAGE + InventoryUsage.id.
+  sourceType  String
+  sourceId    String        @db.ObjectId
+  drawnAt     DateTime
+  createdAt   DateTime      @default(now())
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  batchId String     @db.ObjectId
+  batch   StockBatch @relation(fields: [batchId], references: [id])
+
+  @@index([companyId])
+  @@index([batchId])
+  @@index([sourceType, sourceId])
+  @@index([companyId, itemKind, itemId])
+}
+
+enum StockAdjustmentKind {
+  /// Stock taken out of a batch (damaged, expired, missing...), via a StockBatchDraw.
+  QUANTITY_LOSS
+  /// The batch's cost per unit lowered for the quantity it still holds.
+  COST_WRITE_DOWN
+}
+
+enum StockAdjustmentReason {
+  DAMAGED
+  EXPIRED
+  MISSING
+  OTHER
+}
+
+/// A Stock Adjustment of one Stock Batch of a Supply or Shop Product
+/// (ADR-0003): stock lost, or its cost written down. valueLost is what the
+/// books post to Stock Losses (ticket 14). Only services/stock/stock.service.ts
+/// writes these. Building Managers and admins only.
+model StockAdjustment {
+  id             String                @id @default(auto()) @map("_id") @db.ObjectId
+  itemKind       StockItemKind
+  itemId         String                @db.ObjectId
+  kind           StockAdjustmentKind
+  reason         StockAdjustmentReason
+  note           String?
+  /// QUANTITY_LOSS: quantity taken out (one StockBatchDraw, sourceType
+  /// STOCK_ADJUSTMENT, sourceId = this id). COST_WRITE_DOWN: quantity left
+  /// whose cost was lowered.
+  quantity       Float
+  /// The batch's cost per unit before the adjustment.
+  costPerUnit    Float
+  /// COST_WRITE_DOWN only: the new, lower cost per unit.
+  newCostPerUnit Float?
+  /// Value lost (money): quantity x cost, or quantity x (cost - new cost).
+  valueLost      Float
+  /// QUANTITY_LOSS from a cost-missing batch: valueLost is 0 until the cost is set.
+  costMissing    Boolean               @default(false)
+  adjustedAt     DateTime
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  batchId String     @db.ObjectId
+  batch   StockBatch @relation(fields: [batchId], references: [id])
+
+  recordedById String @db.ObjectId
+  recordedBy   User   @relation("StockAdjustmentRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([companyId])
+  @@index([companyId, itemKind, itemId, adjustedAt])
+  @@index([batchId])
+}
+
+// ==================== SALE PRODUCTS (POS) ====================
+model SaleProductCategory {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  companyId String        @db.ObjectId
+  company   Company       @relation(fields: [companyId], references: [id])
+  products  SaleProduct[]
+
+  @@unique([name, companyId])
+  @@index([companyId])
+}
+
+model SaleProduct {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  quantityOnHand    Float    @default(0)
+  unitOfMeasure     String
+  sellingPrice      Float
+  unitCost          Float?
+  minimumStockLevel Float    @default(0)
+  notes             String?
+  isActive          Boolean  @default(true)
+  isDeleted         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  categoryId String              @db.ObjectId
+  category   SaleProductCategory @relation(fields: [categoryId], references: [id])
+
+  /// Base Unit of Measure; `unitOfMeasure` above keeps its name for the till and
+  /// receipts. Unset only on products created before Units of Measure.
+  baseUnitId     String?        @db.ObjectId
+  baseUnit       UnitOfMeasure? @relation("ShopProductBaseUnit", fields: [baseUnitId], references: [id])
+  buyingUnitId   String?        @db.ObjectId
+  buyingUnit     UnitOfMeasure? @relation("ShopProductBuyingUnit", fields: [buyingUnitId], references: [id])
+  buyingUnitSize Float?
+  /// When its Stock Batches start (ticket 06 moves Shop Products onto batches).
+  stockOpenedAt  DateTime?
+
+  stockReceipts    SaleProductStockReceipt[]
+  posSaleLineItems PosSaleLineItem[]
+
+  @@index([companyId])
+  @@index([categoryId])
+  @@index([name])
+}
+
+model SaleProductStockReceipt {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  quantityReceived Float
+  balanceAfter     Float
+  notes            String?
+  reference        String?
+  receivedAt       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  productId String      @db.ObjectId
+  product   SaleProduct @relation(fields: [productId], references: [id])
+
+  recordedById String @db.ObjectId
+  recordedBy   User   @relation("SaleProductStockReceiptRecordedBy", fields: [recordedById], references: [id])
+
+  /// The Stock In batch this receipt row records (receipts from before Stock Batches have none).
+  stockBatchId String? @db.ObjectId
+
+  @@index([companyId])
+  @@index([productId])
+  @@index([recordedById])
+  @@index([receivedAt])
+}
+
+// ==================== POS / SALES TERMINAL ====================
+enum PosSalePaymentStatus {
+  PAID
+  PARTIAL_PAID
+  CUSTOMER_ACCOUNT
+}
+
+/// A Shop sale is COMPLETED until an admin voids it (a Reversal): it then stays
+/// listed as VOIDED. Sales from before voiding existed have no status (= COMPLETED).
+enum PosSaleStatus {
+  COMPLETED
+  VOIDED
+}
+
+model PosSale {
+  id             String               @id @default(auto()) @map("_id") @db.ObjectId
+  saleNumber     String
+  /// What the Tenant pays: subtotal - discountAmount (net of discount).
+  grandTotal     Float
+  /// Σ line totals before the discount. Null on sales from before discounts (= grandTotal).
+  subtotal       Float?
+  /// Discount given at the till (only by users allowed to; see shop-permissions.ts).
+  /// Shop Sales income is net of it (ticket 14). Null/0 = none.
+  discountAmount Float?               @default(0)
+  amountPaid     Float                @default(0)
+  amountOwed     Float                @default(0)
+  paymentStatus  PosSalePaymentStatus
+  notes          String?
+  soldAt         DateTime             @default(now())
+  isDeleted      Boolean              @default(false)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  tenantId String @db.ObjectId
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  unitId String @db.ObjectId
+  unit   Unit   @relation(fields: [unitId], references: [id])
+
+  cashierId String @db.ObjectId
+  cashier   User   @relation("PosSaleCashier", fields: [cashierId], references: [id])
+
+  /// Paid / part paid: the Cash & Bank Account the amount paid landed in. Null on
+  /// Shop Account sales and on sales from before Cash & Bank.
+  paidIntoAccountId        String?        @db.ObjectId
+  paidIntoAccount          Account?       @relation("PosSalePaidInto", fields: [paidIntoAccountId], references: [id])
+  paymentMethodId          String?        @db.ObjectId
+  paymentMethod            PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+  /// The AccountTransaction for the amount paid (referenceType SHOP_SALE,
+  /// referenceId = this sale's id). A void (ticket 08) reverses it.
+  cashAndBankTransactionId String?        @db.ObjectId
+
+  /// Null on sales from before voiding existed (read as COMPLETED).
+  status                       PosSaleStatus? @default(COMPLETED)
+  /// Void (a Reversal): when, by whom (an admin), and why. Stock goes back to its
+  /// batches (StockBatchDraw sourceType SHOP_SALE_VOID, sourceId = line id, negative
+  /// quantity), the amount paid leaves its Cash & Bank Account again
+  /// (AccountTransaction referenceType SHOP_SALE_VOID, referenceId = sale id, saved
+  /// here as voidCashAndBankTransactionId), and amountOwed stops counting on the
+  /// Tenant's Shop Account. The sale's own amounts are kept as they were.
+  voidedAt                     DateTime?
+  voidedById                   String?        @db.ObjectId
+  voidedBy                     User?          @relation("PosSaleVoidedBy", fields: [voidedById], references: [id])
+  voidReason                   String?
+  voidCashAndBankTransactionId String?        @db.ObjectId
+
+  lineItems PosSaleLineItem[]
+
+  @@unique([companyId, saleNumber])
+  @@index([companyId])
+  @@index([tenantId])
+  @@index([unitId])
+  @@index([cashierId])
+  @@index([soldAt])
+  @@index([paymentStatus])
+}
+
+model PosSaleLineItem {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  itemName     String
+  itemSku      String?
+  categoryName String
+  quantity     Float
+  unitPrice    Float
+  lineTotal    Float
+  /// Σ cost of the Stock Batch draws for this line (StockBatchDraw sourceType
+  /// SHOP_SALE_LINE, sourceId = this line's id), at each batch's real cost.
+  /// Never sent to the Sale screen or the Receipt. Null on lines from before Stock Batches.
+  totalCost    Float?
+  /// Part of it came from a cost-missing batch, so totalCost is a lower bound until the cost is set.
+  costMissing  Boolean? @default(false)
+  createdAt    DateTime @default(now())
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  saleId String  @db.ObjectId
+  sale   PosSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  productId String      @db.ObjectId
+  product   SaleProduct @relation(fields: [productId], references: [id])
+
+  @@index([companyId])
+  @@index([saleId])
+  @@index([productId])
+}
+
+/// Hands out each Company's Shop sale numbers. Incremented atomically inside the
+/// sale's transaction, so two sales at once never get the same number.
+model PosSaleCounter {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @unique @db.ObjectId
+  lastNumber Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model PosTenantPayment {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount       Float
+  balanceAfter Float
+  notes        String?
+  paidAt       DateTime @default(now())
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  companyId String  @db.ObjectId
+  company   Company @relation(fields: [companyId], references: [id])
+
+  tenantId String @db.ObjectId
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  unitId String? @db.ObjectId
+  unit   Unit?   @relation(fields: [unitId], references: [id])
+
+  recordedById String @db.ObjectId
+  recordedBy   User   @relation("PosTenantPaymentRecordedBy", fields: [recordedById], references: [id])
+
+  /// The Cash & Bank Account the payment landed in. Null on payments from before Cash & Bank.
+  paidIntoAccountId        String?        @db.ObjectId
+  paidIntoAccount          Account?       @relation("PosTenantPaymentPaidInto", fields: [paidIntoAccountId], references: [id])
+  paymentMethodId          String?        @db.ObjectId
+  paymentMethod            PaymentMethod? @relation(fields: [paymentMethodId], references: [id])
+  /// The AccountTransaction (referenceType SHOP_ACCOUNT_PAYMENT, referenceId = this id).
+  cashAndBankTransactionId String?        @db.ObjectId
+
+  @@index([companyId])
+  @@index([tenantId])
+  @@index([unitId])
+  @@index([recordedById])
+  @@index([paidAt])
+}
+
+// ==================== BOOKS (ACCOUNTING) ====================
+
+enum LedgerAccountKind {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+/// One heading in a Company's Chart of Accounts. Built-in ones carry a stable
+/// `systemKey` (e.g. RENT_RECEIVABLE) and are filled automatically; each Cash &
+/// Bank Account has its own asset Ledger Account (`cashAndBankAccountId`).
+/// Ledger Accounts are renamed or deactivated, never deleted.
+model LedgerAccount {
+  id                   String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId            String            @db.ObjectId
+  kind                 LedgerAccountKind
+  name                 String
+  code                 String?
+  /// Built-in account key (SYSTEM_ACCOUNT_KEYS); null for Company-added and Cash & Bank ones.
+  systemKey            String?
+  /// The Cash & Bank Account (Account.id) this asset Ledger Account mirrors.
+  cashAndBankAccountId String?           @db.ObjectId
+  isBuiltIn            Boolean           @default(false)
+  isActive             Boolean           @default(true)
+  /// Unique per Company: "<companyId>:<systemKey>", "<companyId>:cash:<accountId>"
+  /// or "<companyId>:custom:<uuid>", so seeding twice can never duplicate.
+  uniqueKey            String            @unique
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  lines             JournalLine[]
+  expenseCategories ExpenseCategory[]
+
+  @@index([companyId])
+  @@index([companyId, kind])
+}
+
+/// A dated, balanced record of one business event (or a Manual Journal).
+/// Never deleted: a Reversal writes the opposite entry and marks this one reversed.
+model JournalEntry {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId    String    @db.ObjectId
+  date         DateTime
+  memo         String
+  /// JOURNAL_SOURCE, e.g. EXPENSE, PAYROLL_LINE, TRANSFER, MANUAL.
+  sourceType   String
+  /// Id of the business record (Expense.id, PayrollLine.id…); null for Manual Journals.
+  sourceId     String?
+  /// "<companyId>:<sourceType>:<sourceId>" while this is the source's active entry —
+  /// a unique index, so one event can never be posted twice. Renamed when reversed.
+  postingKey   String    @unique
+  /// Manual Journal number (MJ-0001); null for automatic entries.
+  number       Int?
+  isManual     Boolean   @default(false)
+  /// Σ debits (= Σ credits).
+  totalAmount  Float
+  /// Set on a Reversal: the entry it cancels.
+  reversalOfId String?   @db.ObjectId
+  /// Set on a reversed entry.
+  reversedById String?   @db.ObjectId
+  reversedAt   DateTime?
+  reason       String?
+  createdById  String?   @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  lines JournalLine[]
+
+  @@index([companyId, date])
+  @@index([companyId, sourceType, sourceId])
+}
+
+/// One debit or credit of a Journal Entry against a Ledger Account.
+model JournalLine {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  companyId       String        @db.ObjectId
+  journalEntryId  String        @db.ObjectId
+  journalEntry    JournalEntry  @relation(fields: [journalEntryId], references: [id])
+  ledgerAccountId String        @db.ObjectId
+  ledgerAccount   LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+  debit           Float         @default(0)
+  credit          Float         @default(0)
+  /// The entry's date, copied for account history and reports.
+  date            DateTime
+  position        Int           @default(0)
+  memo            String?
+  /// Dimensions (optional): Building / Unit / Owner the line belongs to.
+  buildingId      String?       @db.ObjectId
+  unitId          String?       @db.ObjectId
+  ownerId         String?       @db.ObjectId
+  /// The Supplier the line belongs to (its utility share, Owed to Suppliers).
+  supplierId      String?       @db.ObjectId
+  createdAt       DateTime      @default(now())
+
+  @@index([companyId, ledgerAccountId, date])
+  @@index([journalEntryId])
+  @@index([companyId, buildingId])
+  @@index([companyId, ownerId])
+  @@index([companyId, supplierId])
+}
+
+/// One per Company: the Books Start Date and Chart of Accounts seeding state.
+model BooksSettings {
+  id                      String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String    @unique @db.ObjectId
+  /// Nothing posts until set; nothing dated before it posts.
+  booksStartDate          DateTime?
+  /// CHART_OF_ACCOUNTS_VERSION last seeded (0 = never).
+  chartVersion            Int       @default(0)
+  lastManualJournalNumber Int       @default(0)
+  /// 1 once Invoices and Payments with a Supplier's utility share were re-posted (supplier utility, ADR-0006).
+  utilitySupplierVersion  Int       @default(0)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+}
+
+enum BulkUtilityBillStatus {
+  UNPAID
+  PART_PAID
+  PAID
+  CANCELLED
+}
+
+/// A bill the Company receives from the Supplier of an in-house Utility Provider
+/// for one Building and period: the main meter usage at the buying rate
+/// (electricity / water) or a flat waste fee. Owed (Owed to Utility Providers)
+/// until paid; may be paid in parts. Cancelled, never deleted.
+model BulkUtilityBill {
+  id             String                @id @default(auto()) @map("_id") @db.ObjectId
+  /// Utility type snapshot of the provider when the bill was entered.
+  utilityType    UtilityType
+  /// "<YYYY-MM-DD>..<YYYY-MM-DD>" of the period while active; rewritten to
+  /// "<key>:cancelled:<id>" on cancel so the unique index allows re-entering it.
+  periodKey      String
+  periodStart    DateTime
+  periodEnd      DateTime
+  /// The date the Company received the bill (its Journal Entry date).
+  billDate       DateTime
+  dueDate        DateTime?
+  /// Main meter usage (electricity / water); null for waste.
+  usage          Float?
+  unitLabel      String?
+  /// Buying rate snapshot used for the suggested total.
+  buyingRate     Float?
+  /// usage × buyingRate (or the waste buying rate): what the system pre-filled.
+  suggestedTotal Float?
+  /// What is owed: the paper bill total (may differ from suggestedTotal: taxes, fees).
+  totalAmount    Float
+  paidAmount     Float                 @default(0)
+  balance        Float
+  status         BulkUtilityBillStatus @default(UNPAID)
+  /// The Supplier's own bill / reference number.
+  reference      String?
+  notes          String?
+  cancelReason   String?
+  cancelledAt    DateTime?
+  cancelledById  String?               @db.ObjectId
+  createdById    String?               @db.ObjectId
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  companyId        String         @db.ObjectId
+  company          Company        @relation(fields: [companyId], references: [id])
+  utilityCompanyId String         @db.ObjectId
+  utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
+  buildingId       String         @db.ObjectId
+  building         Building       @relation(fields: [buildingId], references: [id])
+  supplierId       String?        @db.ObjectId
+  supplier         Supplier?      @relation(fields: [supplierId], references: [id])
+
+  payments BulkUtilityBillPayment[]
+
+  @@unique([utilityCompanyId, buildingId, periodKey])
+  @@index([companyId])
+  @@index([companyId, status])
+  @@index([buildingId])
+  @@index([periodStart])
+}
+
+/// A payment (full or part) of a Bulk Utility Bill from a Cash & Bank Account.
+/// Cancelled (a Reversal), never deleted.
+model BulkUtilityBillPayment {
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  amount                   Float
+  paidAt                   DateTime
+  reference                String?
+  notes                    String?
+  /// Bill balance left after this payment (snapshot).
+  billBalanceAfter         Float
+  /// The AccountTransaction that took the money out.
+  cashAndBankTransactionId String?   @db.ObjectId
+  isCancelled              Boolean   @default(false)
+  cancelledAt              DateTime?
+  cancelReason             String?
+  cancelledById            String?   @db.ObjectId
+  recordedById             String?   @db.ObjectId
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  companyId         String          @db.ObjectId
+  company           Company         @relation(fields: [companyId], references: [id])
+  bulkUtilityBillId String          @db.ObjectId
+  bulkUtilityBill   BulkUtilityBill @relation(fields: [bulkUtilityBillId], references: [id])
+  accountId         String          @db.ObjectId
+  account           Account         @relation(fields: [accountId], references: [id])
+  paymentMethodId   String?         @db.ObjectId
+  paymentMethod     PaymentMethod?  @relation(fields: [paymentMethodId], references: [id])
+
+  @@index([companyId])
+  @@index([bulkUtilityBillId])
+  @@index([paidAt])
+}

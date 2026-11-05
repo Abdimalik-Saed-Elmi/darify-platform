@@ -1,0 +1,639 @@
+import { randomUUID } from "crypto";
+import type { JournalEntry, JournalLine, Prisma } from "@prisma/client";
+import {
+  builtInAccount,
+  cashAndBankLedgerSeed,
+  CHART_OF_ACCOUNTS_VERSION,
+  ledgerAccountUniqueKey,
+  matchBuiltInExpenseAccount,
+  nextAccountCode,
+  OFFERED_EXPENSE_CATEGORY_KEYS,
+  planChartRenames,
+  planChartSeed,
+  type LedgerAccountSeed,
+  type SystemAccountKey,
+} from "./chart-of-accounts";
+import {
+  booksGate,
+  JournalRuleError,
+  normalizeJournalLines,
+  reverseLines,
+  sameLines,
+} from "./journal-rules";
+import type { JournalLineInput, JournalSourceType } from "./posting-plans";
+import { getBusinessTimezone, getZonedParts } from "@/utils/business-timezone";
+
+/**
+ * The books engine: the only writer of Journal Entries.
+ *
+ *   await withCashAndBankTransaction(async (tx) => {
+ *     const expense = await tx.expense.create(...);            // business record
+ *     await postCashAndBank(tx, ...);                           // money
+ *     await postJournalEntry(tx, {                              // books
+ *       companyId, date: expense.expenseDate,
+ *       source: { type: JOURNAL_SOURCE.EXPENSE, id: expense.id },
+ *       memo: `Expense: ${expense.title}`,
+ *       lines: planExpenseJournal(...),
+ *     });
+ *   });
+ *
+ * - Every entry balances (validated in cents) and has ≥ 2 lines.
+ * - Nothing posts until the Company's Books Start Date is set, nor anything
+ *   dated before it (the call returns SKIPPED; pass `strict` to throw instead).
+ * - One active entry per source (sourceType + sourceId), enforced by the unique
+ *   `postingKey`: posting the same event twice returns the existing entry.
+ * - Entries are never deleted: `reverseJournalEntry` writes the opposite entry
+ *   and frees the source, so a corrected version can be posted.
+ *   `syncJournalEntry` does reverse + re-post only when the lines changed.
+ */
+
+type Db = Prisma.TransactionClient;
+
+export type JournalSource = { type: JournalSourceType; id?: string | null };
+
+export type PostJournalEntryInput = {
+  companyId: string;
+  date: Date;
+  source: JournalSource;
+  memo: string;
+  lines: JournalLineInput[];
+  createdById?: string | null;
+};
+
+export type SkipReason = "BOOKS_NOT_STARTED" | "BEFORE_BOOKS_START" | "NOTHING_TO_POST";
+
+export type PostJournalResult =
+  | { status: "POSTED"; entry: JournalEntry; lines: JournalLine[] }
+  | { status: "EXISTS"; entry: JournalEntry }
+  | { status: "SKIPPED"; reason: SkipReason };
+
+export type ReverseJournalResult =
+  | { status: "REVERSED"; reversal: JournalEntry; original: JournalEntry }
+  | { status: "NOTHING_TO_REVERSE" };
+
+export type SyncJournalResult =
+  | PostJournalResult
+  | { status: "UNCHANGED"; entry: JournalEntry }
+  | { status: "REVERSED_ONLY"; reversal: JournalEntry };
+
+const SKIP_MESSAGES: Record<Exclude<SkipReason, "NOTHING_TO_POST">, string> = {
+  BOOKS_NOT_STARTED: "Set the Books Start Date before posting Journal Entries",
+  BEFORE_BOOKS_START: "The date is before the Books Start Date",
+};
+
+const isUniqueViolation = (err: unknown) =>
+  !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
+
+/** The `postingKey` an event's active Journal Entry holds. */
+export function activePostingKey(companyId: string, source: JournalSource): string {
+  if (!source.id) throw new Error("activePostingKey needs a source id");
+  return `${companyId}:${source.type}:${source.id}`;
+}
+
+// ---------------------------------------------------------------- settings
+
+export async function getBooksSettings(db: Db, companyId: string) {
+  return db.booksSettings.findFirst({ where: { companyId } });
+}
+
+export async function getBooksStartDate(db: Db, companyId: string): Promise<Date | null> {
+  return (await getBooksSettings(db, companyId))?.booksStartDate ?? null;
+}
+
+/** "YYYY-MM-DD" of a date in the business timezone. */
+export function businessDay(date: Date): string {
+  const p = getZonedParts(date, getBusinessTimezone());
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+/**
+ * Refuse recording or changing money dated before the Books Start Date: that
+ * period is summed into the Opening Balances, so a change there would move
+ * Cash & Bank without a Journal Entry. No-op until the date is set.
+ */
+export async function assertBooksOpenFor(
+  db: Db,
+  companyId: string,
+  date: Date,
+  what: string,
+): Promise<void> {
+  const start = await getBooksStartDate(db, companyId);
+  if (start && date.getTime() < start.getTime()) {
+    throw new JournalRuleError(
+      `${what} is dated before the Books Start Date (${businessDay(start)}). Money before that date is part of the Opening Balances and cannot be recorded or changed.`,
+    );
+  }
+}
+
+/** The Company's BooksSettings row, created if missing. */
+export async function ensureBooksSettings(db: Db, companyId: string) {
+  const existing = await getBooksSettings(db, companyId);
+  if (existing) return existing;
+  try {
+    return await db.booksSettings.create({
+      data: { companyId, chartVersion: 0, lastManualJournalNumber: 0 },
+    });
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err;
+    return db.booksSettings.findFirstOrThrow({ where: { companyId } });
+  }
+}
+
+// ---------------------------------------------------------- chart seeding
+
+async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccountSeed) {
+  try {
+    return await db.ledgerAccount.create({
+      data: {
+        companyId,
+        kind: seed.kind,
+        name: seed.name,
+        code: seed.code,
+        systemKey: seed.systemKey,
+        cashAndBankAccountId: seed.cashAndBankAccountId,
+        isBuiltIn: seed.isBuiltIn,
+        isActive: true,
+        uniqueKey: seed.uniqueKey,
+      },
+    });
+  } catch (err) {
+    // Seeded at the same moment by another request: use theirs.
+    if (!isUniqueViolation(err)) throw err;
+    return db.ledgerAccount.findFirstOrThrow({ where: { uniqueKey: seed.uniqueKey } });
+  }
+}
+
+/**
+ * Give a Company the default Chart of Accounts, a Ledger Account per Cash &
+ * Bank Account, and link every Expense Category to an expense Ledger Account.
+ * Idempotent and cheap once done; runs lazily on the accounting pages, the
+ * Expense Category list and when the Books Start Date is set.
+ */
+export async function ensureChartOfAccounts(db: Db, companyId: string): Promise<void> {
+  const settings = await ensureBooksSettings(db, companyId);
+  const [ledgerAccounts, cashAccounts] = await Promise.all([
+    db.ledgerAccount.findMany({ where: { companyId }, select: { id: true, uniqueKey: true, systemKey: true, name: true } }),
+    db.account.findMany({ where: { companyId, isDeleted: false }, select: { id: true } }),
+  ]);
+  const plan = planChartSeed(companyId, {
+    existing: ledgerAccounts.map((a) => a.uniqueKey),
+    cashAndBankAccountIds: cashAccounts.map((a) => a.id),
+  });
+  for (const seed of plan) await createLedgerAccount(db, companyId, seed);
+  if (settings.chartVersion < CHART_OF_ACCOUNTS_VERSION) {
+    for (const rename of planChartRenames(settings.chartVersion, ledgerAccounts)) {
+      await db.ledgerAccount.update({ where: { id: rename.id }, data: { name: rename.name } });
+    }
+    await db.booksSettings.update({
+      where: { id: settings.id },
+      data: { chartVersion: CHART_OF_ACCOUNTS_VERSION },
+    });
+  }
+  await ensureExpenseCategoriesLinked(db, companyId);
+}
+
+/** The built-in Ledger Account for `key` (created if missing). */
+export async function ensureSystemLedgerAccount(db: Db, companyId: string, key: SystemAccountKey) {
+  const found = await db.ledgerAccount.findFirst({ where: { companyId, systemKey: key } });
+  if (found) return found;
+  const builtIn = builtInAccount(key);
+  if (!builtIn) throw new Error(`Unknown built-in Ledger Account ${key}`);
+  return createLedgerAccount(db, companyId, {
+    uniqueKey: ledgerAccountUniqueKey(companyId, { systemKey: key }),
+    kind: builtIn.kind,
+    name: builtIn.name,
+    code: builtIn.code,
+    systemKey: key,
+    cashAndBankAccountId: null,
+    isBuiltIn: true,
+  });
+}
+
+/** The Ledger Account of a Cash & Bank Account (created if missing). */
+export async function ensureCashAndBankLedgerAccount(db: Db, companyId: string, accountId: string) {
+  const found = await db.ledgerAccount.findFirst({
+    where: { companyId, cashAndBankAccountId: accountId },
+  });
+  if (found) return found;
+  const account = await db.account.findFirst({ where: { id: accountId, companyId } });
+  if (!account) throw new JournalRuleError("Cash & Bank Account not found");
+  return createLedgerAccount(db, companyId, cashAndBankLedgerSeed(companyId, accountId));
+}
+
+/**
+ * Link one Expense Category to an expense Ledger Account: a built-in one when
+ * its name means one (Repairs → Repairs & Maintenance), else its own
+ * Company-added expense account named after it.
+ */
+export async function linkExpenseCategory(
+  db: Db,
+  companyId: string,
+  category: { id: string; name: string; ledgerAccountId?: string | null },
+): Promise<string> {
+  if (category.ledgerAccountId) return category.ledgerAccountId;
+  const builtInKey = matchBuiltInExpenseAccount(category.name);
+  let ledgerAccountId: string;
+  if (builtInKey) {
+    ledgerAccountId = (await ensureSystemLedgerAccount(db, companyId, builtInKey)).id;
+  } else {
+    const codes = await db.ledgerAccount.findMany({
+      where: { companyId, kind: "EXPENSE" },
+      select: { code: true },
+    });
+    ledgerAccountId = (
+      await createLedgerAccount(db, companyId, {
+        uniqueKey: ledgerAccountUniqueKey(companyId, { customId: `category-${category.id}` }),
+        kind: "EXPENSE",
+        name: category.name,
+        code: nextAccountCode("EXPENSE", codes.map((c) => c.code)),
+        systemKey: null,
+        cashAndBankAccountId: null,
+        isBuiltIn: false,
+      })
+    ).id;
+  }
+  await db.expenseCategory.update({ where: { id: category.id }, data: { ledgerAccountId } });
+  return ledgerAccountId;
+}
+
+const UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] };
+
+/**
+ * Every Expense Category points at an expense Ledger Account, and the built-in
+ * expense accounts offered as categories (Repairs & Maintenance, Office, Other
+ * Expenses) have one. Idempotent.
+ */
+export async function ensureExpenseCategoriesLinked(db: Db, companyId: string): Promise<void> {
+  const unlinked = await db.expenseCategory.findMany({
+    where: { companyId, ...UNLINKED },
+    select: { id: true, name: true, ledgerAccountId: true },
+  });
+  for (const category of unlinked) await linkExpenseCategory(db, companyId, category);
+
+  for (const key of OFFERED_EXPENSE_CATEGORY_KEYS) {
+    const account = await ensureSystemLedgerAccount(db, companyId, key);
+    const linked = await db.expenseCategory.findFirst({
+      where: { companyId, ledgerAccountId: account.id },
+      select: { id: true },
+    });
+    if (linked) continue;
+    const sameName = await db.expenseCategory.findFirst({
+      where: { companyId, name: account.name },
+      select: { id: true },
+    });
+    if (sameName) continue; // the name is taken by a category linked elsewhere
+    try {
+      await db.expenseCategory.create({
+        data: { companyId, name: account.name, ledgerAccountId: account.id, isActive: true, isDeleted: false },
+      });
+    } catch (err) {
+      if (!isUniqueViolation(err)) throw err;
+    }
+  }
+}
+
+// --------------------------------------------------------------- posting
+
+type ResolvedLine = {
+  ledgerAccountId: string;
+  debit: number;
+  credit: number;
+  memo?: string;
+  buildingId?: string | null;
+  unitId?: string | null;
+  ownerId?: string | null;
+  supplierId?: string | null;
+};
+
+function refOf(line: JournalLineInput): string {
+  const refs = [
+    line.accountKey && `key:${line.accountKey}`,
+    line.cashAndBankAccountId && `cash:${line.cashAndBankAccountId}`,
+    line.expenseCategoryId && `category:${line.expenseCategoryId}`,
+    line.ledgerAccountId && `ledger:${line.ledgerAccountId}`,
+  ].filter(Boolean) as string[];
+  if (refs.length !== 1) {
+    throw new Error("Each Journal Entry line needs exactly one Ledger Account reference");
+  }
+  return refs[0];
+}
+
+async function resolveRef(db: Db, companyId: string, ref: string): Promise<string> {
+  const [kind, value] = [ref.slice(0, ref.indexOf(":")), ref.slice(ref.indexOf(":") + 1)];
+  switch (kind) {
+    case "key":
+      return (await ensureSystemLedgerAccount(db, companyId, value as SystemAccountKey)).id;
+    case "cash":
+      return (await ensureCashAndBankLedgerAccount(db, companyId, value)).id;
+    case "category": {
+      const category = await db.expenseCategory.findFirst({
+        where: { id: value, companyId },
+        select: { id: true, name: true, ledgerAccountId: true },
+      });
+      if (!category) throw new JournalRuleError("Expense Category not found");
+      return linkExpenseCategory(db, companyId, category);
+    }
+    default: {
+      const account = await db.ledgerAccount.findFirst({
+        where: { id: value, companyId },
+        select: { id: true },
+      });
+      if (!account) throw new JournalRuleError("Ledger Account not found");
+      return account.id;
+    }
+  }
+}
+
+/** Validate (balance, ≥ 2 lines…) and resolve every line to a Ledger Account id. */
+async function resolveLines(db: Db, companyId: string, lines: JournalLineInput[]) {
+  const withRefs = lines.map((l) => ({ ...l, ref: refOf(l) }));
+  const { lines: valid, total } = normalizeJournalLines(withRefs);
+  const ids = new Map<string, string>();
+  const resolved: ResolvedLine[] = [];
+  for (const line of valid) {
+    if (!ids.has(line.ref)) ids.set(line.ref, await resolveRef(db, companyId, line.ref));
+    resolved.push({
+      ledgerAccountId: ids.get(line.ref)!,
+      debit: line.debit,
+      credit: line.credit,
+      ...(line.memo ? { memo: line.memo } : {}),
+      buildingId: line.buildingId ?? null,
+      unitId: line.unitId ?? null,
+      ownerId: line.ownerId ?? null,
+      supplierId: line.supplierId ?? null,
+    });
+  }
+  return { lines: resolved, total };
+}
+
+async function writeEntry(
+  tx: Db,
+  input: {
+    companyId: string;
+    date: Date;
+    memo: string;
+    sourceType: string;
+    sourceId: string | null;
+    postingKey: string;
+    lines: ResolvedLine[];
+    total: number;
+    createdById?: string | null;
+    number?: number | null;
+    isManual?: boolean;
+    reversalOfId?: string | null;
+    reason?: string | null;
+  },
+): Promise<{ entry: JournalEntry; lines: JournalLine[] }> {
+  const entry = await tx.journalEntry.create({
+    data: {
+      companyId: input.companyId,
+      date: input.date,
+      memo: input.memo,
+      sourceType: input.sourceType,
+      sourceId: input.sourceId,
+      postingKey: input.postingKey,
+      number: input.number ?? null,
+      isManual: input.isManual ?? false,
+      totalAmount: input.total,
+      reversalOfId: input.reversalOfId ?? null,
+      reason: input.reason ?? null,
+      createdById: input.createdById ?? null,
+    },
+  });
+  await tx.journalLine.createMany({
+    data: input.lines.map((l, position) => ({
+      companyId: input.companyId,
+      journalEntryId: entry.id,
+      ledgerAccountId: l.ledgerAccountId,
+      debit: l.debit,
+      credit: l.credit,
+      date: input.date,
+      position,
+      memo: l.memo ?? null,
+      buildingId: l.buildingId ?? null,
+      unitId: l.unitId ?? null,
+      ownerId: l.ownerId ?? null,
+      supplierId: l.supplierId ?? null,
+    })),
+  });
+  const lines = await tx.journalLine.findMany({
+    where: { journalEntryId: entry.id },
+    orderBy: { position: "asc" },
+  });
+  return { entry, lines };
+}
+
+/**
+ * Post one event's Journal Entry inside the caller's transaction.
+ * Returns SKIPPED (or throws with `strict`) before the Books Start Date, and
+ * EXISTS when this source already has its active entry (idempotent).
+ */
+export async function postJournalEntry(
+  tx: Db,
+  input: PostJournalEntryInput,
+  options: { strict?: boolean; number?: number; isManual?: boolean } = {},
+): Promise<PostJournalResult> {
+  const gate = booksGate(input.date, await getBooksStartDate(tx, input.companyId));
+  if (!gate.post) {
+    if (options.strict) throw new JournalRuleError(SKIP_MESSAGES[gate.reason]);
+    return { status: "SKIPPED", reason: gate.reason };
+  }
+  if (input.lines.length === 0) {
+    if (options.strict) throw new JournalRuleError("Nothing to post");
+    return { status: "SKIPPED", reason: "NOTHING_TO_POST" };
+  }
+
+  const sourceId = input.source.id ?? null;
+  const postingKey = sourceId
+    ? activePostingKey(input.companyId, input.source)
+    : `${input.companyId}:${input.source.type}:${randomUUID()}`;
+  if (sourceId) {
+    const existing = await tx.journalEntry.findFirst({ where: { postingKey } });
+    if (existing) return { status: "EXISTS", entry: existing };
+  }
+
+  const { lines, total } = await resolveLines(tx, input.companyId, input.lines);
+  const written = await writeEntry(tx, {
+    companyId: input.companyId,
+    date: input.date,
+    memo: input.memo,
+    sourceType: input.source.type,
+    sourceId,
+    postingKey,
+    lines,
+    total,
+    createdById: input.createdById,
+    number: options.number,
+    isManual: options.isManual,
+  });
+  return { status: "POSTED", ...written };
+}
+
+/** The source's active (not reversed) Journal Entry, if any. */
+export async function findActiveJournalEntry(tx: Db, companyId: string, source: JournalSource) {
+  if (!source.id) return null;
+  return tx.journalEntry.findFirst({ where: { postingKey: activePostingKey(companyId, source) } });
+}
+
+async function reverseEntry(
+  tx: Db,
+  original: JournalEntry,
+  options: { date?: Date; reason?: string | null; createdById?: string | null; now?: Date },
+): Promise<{ reversal: JournalEntry; original: JournalEntry }> {
+  if (original.reversedAt || original.reversalOfId) {
+    throw new JournalRuleError("This Journal Entry is already reversed");
+  }
+  const originalLines = await tx.journalLine.findMany({
+    where: { journalEntryId: original.id },
+    orderBy: { position: "asc" },
+  });
+  const requested = options.date ?? options.now ?? new Date();
+  const date = requested.getTime() < original.date.getTime() ? original.date : requested;
+  const { entry: reversal } = await writeEntry(tx, {
+    companyId: original.companyId,
+    date,
+    memo: `Reversal: ${original.memo}`,
+    sourceType: original.sourceType,
+    sourceId: original.sourceId,
+    postingKey: `${original.postingKey}:reversal:${original.id}`,
+    lines: reverseLines(
+      originalLines.map((l) => ({
+        ledgerAccountId: l.ledgerAccountId,
+        debit: l.debit,
+        credit: l.credit,
+        memo: l.memo ?? undefined,
+        buildingId: l.buildingId,
+        unitId: l.unitId,
+        ownerId: l.ownerId,
+        supplierId: l.supplierId,
+      })),
+    ),
+    total: original.totalAmount,
+    createdById: options.createdById,
+    reversalOfId: original.id,
+    reason: options.reason ?? null,
+  });
+  const updated = await tx.journalEntry.update({
+    where: { id: original.id },
+    data: {
+      postingKey: `${original.postingKey}:reversed:${original.id}`,
+      reversedById: reversal.id,
+      reversedAt: options.now ?? new Date(),
+      reason: options.reason ?? original.reason ?? null,
+    },
+  });
+  return { reversal, original: updated };
+}
+
+/**
+ * Reverse a source's active Journal Entry (a Reversal: the opposite entry, the
+ * original kept and marked reversed). NOTHING_TO_REVERSE when it never posted
+ * (e.g. dated before the Books Start Date). Dated `date` (default now), never
+ * before the original.
+ */
+export async function reverseJournalEntry(
+  tx: Db,
+  input: {
+    companyId: string;
+    source: JournalSource;
+    date?: Date;
+    reason?: string | null;
+    createdById?: string | null;
+    now?: Date;
+  },
+): Promise<ReverseJournalResult> {
+  const active = await findActiveJournalEntry(tx, input.companyId, input.source);
+  if (!active) return { status: "NOTHING_TO_REVERSE" };
+  return { status: "REVERSED", ...(await reverseEntry(tx, active, input)) };
+}
+
+/** Reverse one Journal Entry by id (Manual Journals). */
+export async function reverseJournalEntryById(
+  tx: Db,
+  input: { companyId: string; entryId: string; date?: Date; reason?: string | null; createdById?: string | null },
+): Promise<{ reversal: JournalEntry; original: JournalEntry }> {
+  const entry = await tx.journalEntry.findFirst({ where: { id: input.entryId, companyId: input.companyId } });
+  if (!entry) throw new JournalRuleError("Journal Entry not found");
+  return reverseEntry(tx, entry, input);
+}
+
+/**
+ * Make a source's books match its current state (for edits): unchanged lines
+ * and date → nothing; changed → reverse the active entry and post the new one;
+ * `lines: null` (event removed or now moves no money) → reverse only.
+ */
+export async function syncJournalEntry(
+  tx: Db,
+  input: Omit<PostJournalEntryInput, "lines"> & {
+    lines: JournalLineInput[] | null;
+    now?: Date;
+    /** Re-posting history (not an edit): date the Reversal the same day as the original, so every past balance stays exact. */
+    reverseOnOwnDate?: boolean;
+    reason?: string | null;
+  },
+): Promise<SyncJournalResult> {
+  const active = await findActiveJournalEntry(tx, input.companyId, input.source);
+  const reverseActive = async () =>
+    active
+      ? (
+          await reverseEntry(tx, active, {
+            createdById: input.createdById,
+            now: input.now,
+            ...(input.reverseOnOwnDate ? { date: active.date } : {}),
+            ...(input.reason ? { reason: input.reason } : {}),
+          })
+        ).reversal
+      : null;
+
+  if (!input.lines || input.lines.length === 0) {
+    const reversal = await reverseActive();
+    return reversal ? { status: "REVERSED_ONLY", reversal } : { status: "SKIPPED", reason: "NOTHING_TO_POST" };
+  }
+
+  const gate = booksGate(input.date, await getBooksStartDate(tx, input.companyId));
+  if (!gate.post) {
+    const reversal = await reverseActive();
+    return reversal ? { status: "REVERSED_ONLY", reversal } : { status: "SKIPPED", reason: gate.reason };
+  }
+
+  if (active) {
+    const { lines: desired } = await resolveLines(tx, input.companyId, input.lines);
+    const current = await tx.journalLine.findMany({ where: { journalEntryId: active.id } });
+    if (active.date.getTime() === input.date.getTime() && sameLines(current, desired)) {
+      return { status: "UNCHANGED", entry: active };
+    }
+    await reverseActive();
+  }
+  return postJournalEntry(tx, { ...input, lines: input.lines });
+}
+
+// -------------------------------------------------------------- balances
+
+export type LedgerTotals = { debit: number; credit: number };
+
+/** Σ debits and credits per Ledger Account (optionally from `from` and/or up to `asOf`, both inclusive). */
+export async function getLedgerTotals(
+  db: Db,
+  companyId: string,
+  options: { from?: Date; asOf?: Date; ledgerAccountIds?: string[] } = {},
+): Promise<Map<string, LedgerTotals>> {
+  const rows = await db.journalLine.groupBy({
+    by: ["ledgerAccountId"],
+    where: {
+      companyId,
+      ...(options.asOf || options.from
+        ? {
+            date: {
+              ...(options.from ? { gte: options.from } : {}),
+              ...(options.asOf ? { lte: options.asOf } : {}),
+            },
+          }
+        : {}),
+      ...(options.ledgerAccountIds ? { ledgerAccountId: { in: options.ledgerAccountIds } } : {}),
+    },
+    _sum: { debit: true, credit: true },
+  });
+  return new Map(
+    rows.map((r) => [r.ledgerAccountId, { debit: r._sum?.debit ?? 0, credit: r._sum?.credit ?? 0 }]),
+  );
+}

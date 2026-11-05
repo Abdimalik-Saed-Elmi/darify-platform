@@ -1,0 +1,437 @@
+import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { LeaseStatus, UtilityType, type Prisma } from "@prisma/client";
+import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
+import prisma from "@/lib/prisma";
+import {
+  computeInvoiceStatus,
+  generateInvoiceNumber,
+} from "@/services/financial/account-ledger.service";
+import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
+import {
+  addChargesToInvoice,
+  placeUtilityCharge,
+  priceUtilityCharge,
+  type UtilityChargeType,
+  type UtilitiesPeriodMode,
+} from "./utility-charge-rules";
+
+export class UtilityChargeError extends Error {
+  constructor(message: string, public readonly status = 400) {
+    super(message);
+    this.name = "UtilityChargeError";
+  }
+}
+
+export type InHouseRate = {
+  utilityCompanyId: string;
+  ratePerUnit: number | null;
+  fixedAmount: number | null;
+  unitLabel: string;
+};
+
+/**
+ * Rates of the Company's in-house Utility Providers that serve a Building
+ * (a provider with no assigned Buildings serves them all).
+ */
+export async function inHouseRatesForBuilding(
+  companyId: string,
+  buildingId: string,
+): Promise<Partial<Record<UtilityChargeType, InHouseRate>>> {
+  const providers = await prisma.utilityCompany.findMany({
+    where: {
+      parentCompanyId: companyId,
+      isOwnCompanyUtility: true,
+      isActive: true,
+      isDeleted: false,
+    },
+    select: {
+      id: true,
+      type: true,
+      ratePerUnit: true,
+      fixedAmount: true,
+      unitLabel: true,
+      assignedBuildingIds: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  const out: Partial<Record<UtilityChargeType, InHouseRate>> = {};
+  for (const p of providers) {
+    const serves = p.assignedBuildingIds.length === 0 || p.assignedBuildingIds.includes(buildingId);
+    if (!serves || out[p.type]) continue;
+    out[p.type] = {
+      utilityCompanyId: p.id,
+      ratePerUnit: p.ratePerUnit,
+      fixedAmount: p.fixedAmount,
+      unitLabel: p.unitLabel,
+    };
+  }
+  return out;
+}
+
+/** Last Meter Reading for a Unit: latest Utility Charge, else latest in-house Utility Bill. */
+export async function previousMeterReading(
+  companyId: string,
+  unitId: string,
+  type: UtilityChargeType,
+  utilityCompanyId?: string,
+): Promise<number> {
+  const lastCharge = await prisma.utilityCharge.findFirst({
+    where: { companyId, unitId, type, isDeleted: false, currentReading: { not: null } },
+    orderBy: { periodEnd: "desc" },
+    select: { currentReading: true },
+  });
+  if (lastCharge?.currentReading != null) return lastCharge.currentReading;
+  if (!utilityCompanyId) return 0;
+  const lastBill = await prisma.utilityBill.findFirst({
+    where: { utilityCompanyId, unitId, status: { not: "CANCELLED" } },
+    orderBy: { issueDate: "desc" },
+    select: { currentReading: true },
+  });
+  return lastBill?.currentReading ?? 0;
+}
+
+async function activeLeaseForUnit(companyId: string, unitId: string) {
+  const lease = await prisma.lease.findFirst({
+    where: { companyId, unitId, status: LeaseStatus.ACTIVE, isDeleted: false },
+    orderBy: { startDate: "desc" },
+    include: {
+      unit: { select: { id: true, buildingId: true } },
+      tenants: {
+        where: { isDeleted: false, isActive: true },
+        select: { tenantId: true, role: true },
+      },
+    },
+  });
+  if (!lease) return null;
+  const primary =
+    lease.tenants.find((t) => t.role === "PRIMARY") ??
+    lease.tenants.find((t) => t.role !== "GUARANTOR");
+  if (!primary) return null;
+  return { lease, tenantId: primary.tenantId };
+}
+
+/** Add waiting charges to an Invoice (inside a transaction) and refresh its totals. */
+async function addChargesToExistingInvoice(
+  db: Prisma.TransactionClient,
+  invoiceId: string,
+  charges: Array<{ id: string; type: UtilityType; amount: number }>,
+) {
+  if (charges.length === 0) return;
+  const invoice = await db.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+  const next = addChargesToInvoice(invoice, charges);
+  await db.invoice.update({
+    where: { id: invoiceId },
+    data: {
+      ...next,
+      status: computeInvoiceStatus(next.totalAmount, invoice.paidAmount, invoice.dueDate) as never,
+    },
+  });
+  await db.utilityCharge.updateMany({
+    where: { id: { in: charges.map((c) => c.id) } },
+    data: { invoiceId },
+  });
+  // Re-post the Invoice's Journal Entry with its new Utility Income (same transaction).
+  await syncInvoiceBooks(db, { companyId: invoice.companyId, invoiceId });
+}
+
+/** Bill every waiting charge of a lease (up to `upTo`) on one utility-only Invoice. */
+export async function invoicePendingUtilityCharges(input: {
+  companyId: string;
+  leaseId: string;
+  upTo?: Date;
+}): Promise<{ invoiceId: string; invoiceNumber: string } | null> {
+  const pending = await prisma.utilityCharge.findMany({
+    where: {
+      companyId: input.companyId,
+      leaseId: input.leaseId,
+      AND: [nullOrUnset("invoiceId")],
+      isDeleted: false,
+      // A zero charge (no usage) only records the Meter Reading; it is never billed.
+      amount: { gt: 0 },
+      ...(input.upTo ? { periodEnd: { lte: input.upTo } } : {}),
+    },
+    orderBy: { periodEnd: "asc" },
+  });
+  if (pending.length === 0) return null;
+
+  const lease = await prisma.lease.findUniqueOrThrow({
+    where: { id: input.leaseId },
+    select: { unitId: true, unit: { select: { buildingId: true } } },
+  });
+  const invoiceNumber = await generateInvoiceNumber(input.companyId);
+  const amounts = addChargesToInvoice(
+    { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: 0, paidAmount: 0 },
+    pending,
+  );
+  const dueDate = new Date();
+  const periodStart = new Date(Math.min(...pending.map((c) => c.periodStart.getTime())));
+  const periodEnd = new Date(Math.max(...pending.map((c) => c.periodEnd.getTime())));
+
+  const invoice = await prisma.$transaction(async (tx) => {
+    const created = await tx.invoice.create({
+      data: {
+        companyId: input.companyId,
+        tenantId: pending[pending.length - 1].tenantId,
+        unitId: lease.unitId,
+        buildingId: lease.unit.buildingId,
+        leaseId: input.leaseId,
+        invoiceNumber,
+        isUtilityOnly: true,
+        rentAmount: 0,
+        securityDepositAmount: null,
+        includesSecurityDeposit: false,
+        ...amounts,
+        paidAmount: 0,
+        status: computeInvoiceStatus(amounts.totalAmount, 0, dueDate) as never,
+        dueDate,
+        periodStartDate: periodStart,
+        periodEndDate: periodEnd,
+        notes: "Utility charges",
+      },
+    });
+    await tx.utilityCharge.updateMany({
+      where: { id: { in: pending.map((c) => c.id) } },
+      data: { invoiceId: created.id },
+    });
+    await syncInvoiceBooks(tx, { companyId: input.companyId, invoiceId: created.id });
+    return created;
+  });
+  return { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber };
+}
+
+/**
+ * Hook for every newly created rent Invoice: add the lease's waiting Utility
+ * Charges for periods up to the Invoice's period end. With
+ * `utilitiesPeriod: "PREVIOUS_MONTH"` only charges whose period ended before
+ * the rent period starts are added (the current period's charges wait for the
+ * next rent Invoice). With an explicit `period`, only waiting charges inside
+ * that Billing Period are added (the utilities month chosen for the Invoice).
+ */
+export async function attachPendingUtilityCharges(
+  invoiceId: string,
+  opts: {
+    utilitiesPeriod?: UtilitiesPeriodMode;
+    period?: { periodStart: Date; periodEnd: Date };
+  } = {},
+): Promise<void> {
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    select: {
+      id: true,
+      companyId: true,
+      leaseId: true,
+      periodStartDate: true,
+      periodEndDate: true,
+      isUtilityOnly: true,
+    },
+  });
+  if (!invoice?.leaseId || invoice.isUtilityOnly) return;
+  const periodFilter: Prisma.UtilityChargeWhereInput = opts.period
+    ? {
+        // ±1 day: charges entered elsewhere may be stored at UTC rather than local midnight.
+        periodStart: { gte: new Date(opts.period.periodStart.getTime() - 86_400_000) },
+        periodEnd: { lte: new Date(opts.period.periodEnd.getTime() + 86_400_000) },
+      }
+    : {
+        periodEnd:
+          opts.utilitiesPeriod === "PREVIOUS_MONTH"
+            ? { lt: invoice.periodStartDate }
+            : { lte: invoice.periodEndDate },
+      };
+  const pending = await prisma.utilityCharge.findMany({
+    where: {
+      companyId: invoice.companyId,
+      leaseId: invoice.leaseId,
+      AND: [nullOrUnset("invoiceId")],
+      isDeleted: false,
+      // A zero charge (no usage) only records the Meter Reading; it is never billed.
+      amount: { gt: 0 },
+      ...periodFilter,
+    },
+    select: { id: true, type: true, amount: true },
+  });
+  if (pending.length === 0) return;
+  await prisma.$transaction((tx) => addChargesToExistingInvoice(tx, invoice.id, pending));
+  await recomputeInvoiceBalances(invoice.id);
+}
+
+export type PreparedUtilityCharge = Prisma.UtilityChargeUncheckedCreateInput & {
+  type: UtilityType;
+  amount: number;
+};
+
+/**
+ * Validate and price a Utility Charge for a Unit's current lease without saving
+ * it: previous Meter Reading, in-house rate, no overlap with an existing charge.
+ * Throws UtilityChargeError with a user-facing message.
+ */
+export async function prepareUtilityCharge(input: {
+  companyId: string;
+  unitId: string;
+  type: UtilityChargeType;
+  periodStart: Date;
+  periodEnd: Date;
+  currentReading?: number | null;
+  readingDate?: Date | null;
+  meterSerial?: string | null;
+  notes?: string | null;
+  createdById?: string | null;
+  /** When billing on a specific lease's Invoice, the charge must belong to it. */
+  leaseId?: string | null;
+}): Promise<PreparedUtilityCharge> {
+  if (input.periodEnd < input.periodStart) {
+    throw new UtilityChargeError("Period end must be on or after period start");
+  }
+  const occupied = await activeLeaseForUnit(input.companyId, input.unitId);
+  if (!occupied) {
+    throw new UtilityChargeError("Unit has no active lease with a tenant to bill");
+  }
+  const { lease, tenantId } = occupied;
+  if (input.leaseId && input.leaseId !== lease.id) {
+    throw new UtilityChargeError("Utilities can only be billed on the unit's active lease");
+  }
+
+  const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId);
+  const rate = rates[input.type];
+  if (!rate) {
+    throw new UtilityChargeError(
+      `No in-house ${input.type.toLowerCase()} provider is set up for this building`,
+    );
+  }
+
+  const overlapping = await prisma.utilityCharge.findFirst({
+    where: {
+      companyId: input.companyId,
+      unitId: input.unitId,
+      type: input.type,
+      isDeleted: false,
+      periodStart: { lte: input.periodEnd },
+      periodEnd: { gte: input.periodStart },
+    },
+    select: { id: true },
+  });
+  if (overlapping) {
+    throw new UtilityChargeError(`This unit already has a ${input.type.toLowerCase()} charge for that period`, 409);
+  }
+
+  const previousReading =
+    input.type === "WASTE"
+      ? null
+      : await previousMeterReading(input.companyId, input.unitId, input.type, rate.utilityCompanyId);
+  let priced;
+  try {
+    priced = priceUtilityCharge({
+      type: input.type,
+      previousReading,
+      currentReading: input.currentReading,
+      ratePerUnit: rate.ratePerUnit,
+      fixedAmount: rate.fixedAmount,
+    });
+  } catch (err) {
+    throw new UtilityChargeError(err instanceof Error ? err.message : "Invalid utility charge");
+  }
+
+  const unitSerials = await prisma.unit.findUnique({
+    where: { id: input.unitId },
+    select: { electricityMeterSerial: true, waterMeterSerial: true },
+  });
+  const defaultSerial =
+    input.type === "ELECTRICITY"
+      ? unitSerials?.electricityMeterSerial
+      : input.type === "WATER"
+        ? unitSerials?.waterMeterSerial
+        : null;
+
+  return {
+    companyId: input.companyId,
+    unitId: input.unitId,
+    leaseId: lease.id,
+    tenantId,
+    utilityCompanyId: rate.utilityCompanyId,
+    type: input.type,
+    periodStart: input.periodStart,
+    periodEnd: input.periodEnd,
+    ...priced,
+    readingDate: input.type === "WASTE" ? null : input.readingDate ?? new Date(),
+    meterSerial: input.type === "WASTE" ? null : input.meterSerial?.trim() || defaultSerial || null,
+    notes: input.notes ?? undefined,
+    createdById: input.createdById ?? undefined,
+  };
+}
+
+/**
+ * Record an in-house Utility Charge for a Unit's current lease — from a Meter
+ * Reading (electricity, water) or the flat fee (waste) — and bill it.
+ */
+export async function recordUtilityCharge(input: Parameters<typeof prepareUtilityCharge>[0]) {
+  const prepared = await prepareUtilityCharge(input);
+  const lease = await prisma.lease.findUniqueOrThrow({
+    where: { id: prepared.leaseId },
+    select: { id: true, rentAmount: true },
+  });
+
+  const charge = await prisma.utilityCharge.create({ data: prepared });
+
+  // No usage, nothing to bill: the charge only records the Meter Reading.
+  if (!(charge.amount > 0)) {
+    return prisma.utilityCharge.findUniqueOrThrow({
+      where: { id: charge.id },
+      include: { invoice: { select: { id: true, invoiceNumber: true, status: true } } },
+    });
+  }
+
+  const invoices = await prisma.invoice.findMany({
+    where: { companyId: input.companyId, leaseId: lease.id, isDeleted: false, AND: [notTrue("isUtilityOnly")] },
+    select: { id: true, periodStartDate: true, periodEndDate: true, paidAmount: true, status: true },
+  });
+  const placement = placeUtilityCharge({
+    leaseRent: lease.rentAmount,
+    chargePeriodEnd: input.periodEnd,
+    invoices,
+  });
+
+  if (placement.kind === "ATTACH") {
+    await prisma.$transaction((tx) =>
+      addChargesToExistingInvoice(tx, placement.invoiceId, [charge]),
+    );
+    await recomputeInvoiceBalances(placement.invoiceId);
+  } else if (placement.kind === "UTILITY_ONLY") {
+    await invoicePendingUtilityCharges({
+      companyId: input.companyId,
+      leaseId: lease.id,
+      upTo: input.periodEnd,
+    });
+  }
+
+  return prisma.utilityCharge.findUniqueOrThrow({
+    where: { id: charge.id },
+    include: { invoice: { select: { id: true, invoiceNumber: true, status: true } } },
+  });
+}
+
+/** Remove a charge that has not been billed yet. */
+export async function deletePendingUtilityCharge(companyId: string, chargeId: string) {
+  const charge = await prisma.utilityCharge.findFirst({
+    where: { id: chargeId, companyId, isDeleted: false },
+    select: { id: true, invoiceId: true },
+  });
+  if (!charge) throw new UtilityChargeError("Utility charge not found", 404);
+  if (charge.invoiceId) {
+    throw new UtilityChargeError("This charge is already on an invoice; edit or cancel the invoice instead");
+  }
+  await prisma.utilityCharge.update({ where: { id: chargeId }, data: { isDeleted: true } });
+}
+
+/**
+ * A lease that has ended will get no more rent Invoices, so its waiting Utility
+ * Charges are billed straight away on a utility-only Invoice.
+ */
+export async function billWaitingChargesIfLeaseEnded(lease: {
+  id: string;
+  companyId: string;
+  status: LeaseStatus;
+}): Promise<void> {
+  const ended: LeaseStatus[] = [LeaseStatus.TERMINATED, LeaseStatus.EXPIRED, LeaseStatus.CANCELLED];
+  if (!ended.includes(lease.status)) return;
+  await invoicePendingUtilityCharges({ companyId: lease.companyId, leaseId: lease.id });
+}

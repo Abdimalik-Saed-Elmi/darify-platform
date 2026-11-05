@@ -1,0 +1,1076 @@
+import type { Prisma } from "@prisma/client";
+import {
+  InvoiceStatus,
+  OwnerInvoicePaymentSource,
+  OwnerLedgerType,
+  UserRole,
+} from "@prisma/client";
+import prisma from "@/lib/prisma";
+import { formatMoney } from "@/utils/money";
+import { companyCurrency } from "@/services/company-currency";
+import {
+  getOwnerBalance,
+  postOwnerLedgerEntry,
+  recalculateOwnerRunningBalances,
+} from "@/services/owner-ledger.service";
+import {
+  postCashAndBank,
+  withCashAndBankTransaction,
+} from "@/services/financial/cash-and-bank-posting.service";
+import {
+  CASH_AND_BANK_REFERENCE,
+  planOwnerInvoicePaymentCancellationEntries,
+  planOwnerInvoicePaymentEntries,
+} from "@/services/financial/cash-and-bank-rules";
+import { assertBooksOpenFor } from "@/services/books/books.service";
+import {
+  postOwnerInvoiceIssued,
+  postOwnerInvoicePaymentBooks,
+  reverseOwnerInvoiceIssued,
+  reverseOwnerInvoicePaymentBooks,
+} from "@/services/books/owner-postings.service";
+import {
+  resolveServiceChargeRate,
+  serviceChargeRateUnitSelect,
+  type ResolvedServiceChargeRate,
+} from "@/services/service-charge-rate.service";
+import {
+  canCancelOwnerInvoice,
+  cancelledPeriodKey,
+  checkPaymentAmount,
+  computeOwnerInvoiceStatus,
+  defaultDueDate,
+  highestSequenceNumber,
+  lineRateSource,
+  maxFromOwnerBalance,
+  monthPeriod,
+  nextSequenceNumber,
+  recomputeTotals,
+  roundMoney,
+  summarizeLines,
+  unitsByOwnerOnDay,
+  validateLines,
+  type MonthPeriod,
+} from "./owner-invoice-rules";
+
+/**
+ * Owner Invoices and Owner Invoice Payments (ADR 0004). Separate from tenant
+ * Invoices: own tables, own OSC-YYYY-NNNN numbers. Books posting is deferred
+ * to accounting issue 11.
+ */
+
+export class OwnerInvoiceError extends Error {
+  constructor(
+    message: string,
+    public readonly status = 400,
+    public readonly code?: string,
+  ) {
+    super(message);
+    this.name = "OwnerInvoiceError";
+  }
+}
+
+export const OWNER_INVOICE_NUMBER_PREFIX = "OSC";
+export const OWNER_INVOICE_RECEIPT_PREFIX = "OSR";
+export const OWNER_INVOICE_PAYMENT_REF = CASH_AND_BANK_REFERENCE.OWNER_INVOICE_PAYMENT;
+export const OWNER_INVOICE_PAYMENT_CANCEL_REF = CASH_AND_BANK_REFERENCE.OWNER_INVOICE_PAYMENT_CANCEL;
+
+/** Manager building scope: null for company admins. */
+export type BuildingScope = string[] | null;
+
+/** Owner Invoices a manager can see: any line in one of their Buildings. */
+export function ownerInvoiceVisibleWhere(
+  scope: BuildingScope,
+): Prisma.OwnerInvoiceWhereInput {
+  if (!scope) return {};
+  return { lines: { some: { buildingId: { in: scope } } } };
+}
+
+/** A manager may change an Owner Invoice only when every line is in their Buildings. */
+export function assertInScope(scope: BuildingScope, buildingIds: string[]) {
+  if (!scope) return;
+  if (buildingIds.some((id) => !scope.includes(id))) {
+    throw new OwnerInvoiceError(
+      "This owner invoice covers units outside your buildings",
+      403,
+      "BUILDING_ACCESS_DENIED",
+    );
+  }
+}
+
+// ------------------------------------------------------------------ includes
+
+export const ownerInvoiceListSelect = {
+  id: true,
+  invoiceNumber: true,
+  periodKey: true,
+  periodStart: true,
+  periodEnd: true,
+  invoiceDate: true,
+  dueDate: true,
+  unitCount: true,
+  totalAmount: true,
+  paidAmount: true,
+  balance: true,
+  status: true,
+  notes: true,
+  cancelReason: true,
+  cancelledAt: true,
+  createdAt: true,
+  owner: { select: { id: true, name: true, email: true, phone: true } },
+} satisfies Prisma.OwnerInvoiceSelect;
+
+export const ownerInvoicePaymentSelect = {
+  id: true,
+  amount: true,
+  source: true,
+  reference: true,
+  notes: true,
+  paidAt: true,
+  receiptNumber: true,
+  invoiceBalanceAfter: true,
+  ownerBalanceAfter: true,
+  isCancelled: true,
+  cancelledAt: true,
+  cancelReason: true,
+  createdAt: true,
+  ownerId: true,
+  ownerInvoiceId: true,
+  account: { select: { id: true, name: true, type: true } },
+  paymentMethod: { select: { id: true, name: true } },
+  recordedBy: { select: { id: true, name: true } },
+  owner: { select: { id: true, name: true, email: true, phone: true } },
+  ownerInvoice: {
+    select: {
+      id: true,
+      invoiceNumber: true,
+      periodStart: true,
+      periodEnd: true,
+      totalAmount: true,
+      balance: true,
+      status: true,
+    },
+  },
+} satisfies Prisma.OwnerInvoicePaymentSelect;
+
+// ------------------------------------------------------------------ owners / units
+
+async function loadOwner(companyId: string, ownerId: string) {
+  const owner = await prisma.user.findFirst({
+    where: {
+      id: ownerId,
+      companyId,
+      role: UserRole.PROPERTY_OWNER,
+      isDeleted: false,
+    },
+    select: { id: true, name: true, email: true, phone: true },
+  });
+  if (!owner) throw new OwnerInvoiceError("Owner not found", 404);
+  return owner;
+}
+
+const draftUnitSelect = {
+  id: true,
+  unitNumber: true,
+  unitType: true,
+  buildingId: true,
+  building: { select: { id: true, name: true } },
+  ...serviceChargeRateUnitSelect,
+  unitTypeCatalog: {
+    select: { id: true, name: true, serviceChargeRate: true },
+  },
+} satisfies Prisma.UnitSelect;
+
+type DraftUnit = Prisma.UnitGetPayload<{ select: typeof draftUnitSelect }>;
+
+export type DraftLine = {
+  unitId: string;
+  unitLabel: string;
+  buildingId: string;
+  buildingName: string;
+  unitTypeId: string | null;
+  unitTypeName: string;
+  /** Resolved monthly rate; null = "No rate — enter manually". */
+  rate: number | null;
+  rateSource: ResolvedServiceChargeRate["source"];
+};
+
+function toDraftLine(unit: DraftUnit): DraftLine {
+  const resolved = resolveServiceChargeRate(unit);
+  return {
+    unitId: unit.id,
+    unitLabel: unit.unitNumber,
+    buildingId: unit.building.id,
+    buildingName: unit.building.name,
+    unitTypeId: unit.unitTypeCatalog?.id ?? null,
+    unitTypeName: unit.unitTypeCatalog?.name ?? unit.unitType ?? "",
+    rate: resolved.amount,
+    rateSource: resolved.source,
+  };
+}
+
+function sortDraftLines(lines: DraftLine[]): DraftLine[] {
+  return [...lines].sort(
+    (a, b) =>
+      a.buildingName.localeCompare(b.buildingName) ||
+      a.unitLabel.localeCompare(b.unitLabel, undefined, { numeric: true }),
+  );
+}
+
+/**
+ * Units each Owner held on the period's first day, for `ownerIds` (or every
+ * Owner when omitted). Ownerships are loaded per Unit so a Unit that moved
+ * between Owners is billed only to the one holding it on that day.
+ */
+async function unitsHeldOnFirstDay(
+  companyId: string,
+  period: MonthPeriod,
+  ownerIds?: string[],
+): Promise<Map<string, string[]>> {
+  const candidateUnitIds = ownerIds
+    ? (
+        await prisma.ownership.findMany({
+          where: { companyId, ownerId: { in: ownerIds }, isDeleted: false },
+          select: { unitId: true },
+        })
+      ).map((o) => o.unitId)
+    : undefined;
+
+  const ownerships = await prisma.ownership.findMany({
+    where: {
+      companyId,
+      isDeleted: false,
+      startDate: { lt: new Date(period.start.getTime() + 24 * 3600 * 1000) },
+      unit: { isDeleted: false },
+      owner: { isDeleted: false, role: UserRole.PROPERTY_OWNER },
+      ...(candidateUnitIds ? { unitId: { in: [...new Set(candidateUnitIds)] } } : {}),
+    },
+    select: {
+      ownerId: true,
+      unitId: true,
+      startDate: true,
+      endDate: true,
+      isActive: true,
+      isDeleted: true,
+    },
+  });
+
+  const byOwner = unitsByOwnerOnDay(ownerships, period.start);
+  if (ownerIds) {
+    for (const id of [...byOwner.keys()]) {
+      if (!ownerIds.includes(id)) byOwner.delete(id);
+    }
+  }
+  return byOwner;
+}
+
+async function loadDraftLines(
+  companyId: string,
+  unitIds: string[],
+): Promise<DraftLine[]> {
+  if (!unitIds.length) return [];
+  const units = await prisma.unit.findMany({
+    where: { id: { in: unitIds }, companyId, isDeleted: false },
+    select: draftUnitSelect,
+  });
+  return sortDraftLines(units.map(toDraftLine));
+}
+
+async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
+  return prisma.ownerInvoice.findFirst({
+    where: { ownerId, periodKey },
+    select: { id: true, invoiceNumber: true, status: true },
+  });
+}
+
+/** Prefilled lines for "New Owner Invoice": every Unit held on the first day. */
+export async function draftOwnerInvoice(input: {
+  companyId: string;
+  ownerId: string;
+  month: string;
+  scope: BuildingScope;
+}) {
+  const period = monthPeriod(input.month);
+  const owner = await loadOwner(input.companyId, input.ownerId);
+  const held = await unitsHeldOnFirstDay(input.companyId, period, [owner.id]);
+  const lines = await loadDraftLines(input.companyId, held.get(owner.id) ?? []);
+  assertInScope(input.scope, lines.map((l) => l.buildingId));
+  const [existing, ownerBalance] = await Promise.all([
+    findActiveInvoiceForPeriod(owner.id, period.key),
+    getOwnerBalance(owner.id, input.companyId),
+  ]);
+  return {
+    owner,
+    ownerBalance,
+    period: {
+      key: period.key,
+      start: period.start,
+      end: period.end,
+      defaultDueDate: defaultDueDate(period),
+    },
+    lines,
+    unitsWithoutRate: lines.filter((l) => l.rate == null).length,
+    existingInvoice: existing,
+  };
+}
+
+// ------------------------------------------------------------------ numbering
+
+async function nextNumber(
+  db: Prisma.TransactionClient,
+  kind: "invoice" | "receipt",
+  companyId: string,
+  year: number,
+): Promise<string> {
+  const prefix =
+    kind === "invoice" ? OWNER_INVOICE_NUMBER_PREFIX : OWNER_INVOICE_RECEIPT_PREFIX;
+  const startsWith = `${prefix}-${year}-`;
+  const numbers =
+    kind === "invoice"
+      ? (
+          await db.ownerInvoice.findMany({
+            where: { companyId, invoiceNumber: { startsWith } },
+            select: { invoiceNumber: true },
+          })
+        ).map((r) => r.invoiceNumber)
+      : (
+          await db.ownerInvoicePayment.findMany({
+            where: { companyId, receiptNumber: { startsWith } },
+            select: { receiptNumber: true },
+          })
+        ).map((r) => r.receiptNumber);
+  return nextSequenceNumber(prefix, year, highestSequenceNumber(prefix, year, numbers));
+}
+
+function isUniqueViolation(err: unknown, field: string): boolean {
+  const e = err as { code?: string; meta?: { target?: unknown } };
+  if (e?.code !== "P2002") return false;
+  const target = e.meta?.target;
+  const text = Array.isArray(target) ? target.join(",") : String(target ?? "");
+  return text.includes(field);
+}
+
+// ------------------------------------------------------------------ create
+
+export type CreateLineInput = { unitId: string; rate: number };
+
+export async function createOwnerInvoice(input: {
+  companyId: string;
+  ownerId: string;
+  month: string;
+  dueDate?: Date;
+  invoiceDate?: Date;
+  notes?: string | null;
+  lines: CreateLineInput[];
+  createdById?: string | null;
+  scope: BuildingScope;
+}) {
+  const period = monthPeriod(input.month);
+  const owner = await loadOwner(input.companyId, input.ownerId);
+
+  const problem = validateLines(input.lines);
+  if (problem) throw new OwnerInvoiceError(problem);
+
+  const existing = await findActiveInvoiceForPeriod(owner.id, period.key);
+  if (existing) {
+    throw new OwnerInvoiceError(
+      `${owner.name} already has owner invoice ${existing.invoiceNumber} for ${period.key}`,
+      409,
+      "OWNER_INVOICE_EXISTS",
+    );
+  }
+
+  // Lines may only bill Units this Owner held on the period's first day.
+  const held = new Set(
+    (await unitsHeldOnFirstDay(input.companyId, period, [owner.id])).get(owner.id) ?? [],
+  );
+  const notHeld = input.lines.filter((l) => !held.has(l.unitId));
+  if (notHeld.length) {
+    throw new OwnerInvoiceError(
+      `${notHeld.length} unit(s) were not owned by ${owner.name} on ${period.key}-01`,
+    );
+  }
+  const drafts = new Map(
+    (await loadDraftLines(input.companyId, input.lines.map((l) => l.unitId))).map(
+      (d) => [d.unitId, d],
+    ),
+  );
+  assertInScope(input.scope, [...drafts.values()].map((d) => d.buildingId));
+
+  const lines = sortDraftLines([...drafts.values()]).map((d, i) => {
+    const rate = roundMoney(input.lines.find((l) => l.unitId === d.unitId)!.rate);
+    return {
+      companyId: input.companyId,
+      unitId: d.unitId,
+      buildingId: d.buildingId,
+      unitLabel: d.unitLabel,
+      buildingName: d.buildingName,
+      unitTypeId: d.unitTypeId,
+      unitTypeName: d.unitTypeName,
+      rate,
+      rateSource: lineRateSource({ amount: d.rate, source: d.rateSource }, rate),
+      periodStart: period.start,
+      periodEnd: period.end,
+      amount: rate,
+      sortOrder: i,
+    };
+  });
+
+  const totalAmount = roundMoney(lines.reduce((s, l) => s + l.amount, 0));
+  const dueDate = input.dueDate ?? defaultDueDate(period);
+  const invoiceDate = input.invoiceDate ?? new Date();
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const invoiceNumber = await nextNumber(
+          tx,
+          "invoice",
+          input.companyId,
+          invoiceDate.getUTCFullYear(),
+        );
+        const created = await tx.ownerInvoice.create({
+          data: {
+            companyId: input.companyId,
+            ownerId: owner.id,
+            invoiceNumber,
+            periodKey: period.key,
+            periodStart: period.start,
+            periodEnd: period.end,
+            invoiceDate,
+            dueDate,
+            unitCount: lines.length,
+            totalAmount,
+            paidAmount: 0,
+            balance: totalAmount,
+            status: computeOwnerInvoiceStatus({
+              totalAmount,
+              paidAmount: 0,
+              dueDate,
+            }) as InvoiceStatus,
+            notes: input.notes?.trim() || null,
+            createdById: input.createdById ?? null,
+            lines: { create: lines },
+          },
+          select: { ...ownerInvoiceListSelect },
+        });
+        // Owner Receivable against Owner Service Charge Income, with the invoice.
+        await postOwnerInvoiceIssued(tx, {
+          companyId: input.companyId,
+          invoice: { id: created.id, invoiceNumber, ownerId: owner.id, invoiceDate },
+          lines: lines.map((l) => ({ amount: l.amount, unitId: l.unitId, buildingId: l.buildingId })),
+          createdById: input.createdById,
+        });
+        return created;
+      });
+    } catch (err) {
+      if (isUniqueViolation(err, "periodKey")) {
+        throw new OwnerInvoiceError(
+          `${owner.name} already has an owner invoice for ${period.key}`,
+          409,
+          "OWNER_INVOICE_EXISTS",
+        );
+      }
+      if (isUniqueViolation(err, "invoiceNumber")) continue;
+      throw err;
+    }
+  }
+  throw new OwnerInvoiceError("Could not allocate an owner invoice number", 500);
+}
+
+// ------------------------------------------------------------------ generate
+
+export type GeneratePreviewRow = {
+  owner: { id: string; name: string; email: string; phone: string | null };
+  unitCount: number;
+  unitsWithoutRate: number;
+  totalAmount: number;
+  status: "READY" | "ALREADY_INVOICED" | "MISSING_RATES" | "OUT_OF_SCOPE";
+  existingInvoice: { id: string; invoiceNumber: string } | null;
+};
+
+/**
+ * One row per Owner holding Units on the period's first day (Owners with no
+ * Units are left out). READY rows are what "Generate" creates.
+ */
+export async function previewOwnerInvoiceGeneration(input: {
+  companyId: string;
+  month: string;
+  scope: BuildingScope;
+}) {
+  const period = monthPeriod(input.month);
+  const held = await unitsHeldOnFirstDay(input.companyId, period);
+  const ownerIds = [...held.keys()];
+  const [owners, existing, units] = await Promise.all([
+    prisma.user.findMany({
+      where: { id: { in: ownerIds }, companyId: input.companyId },
+      select: { id: true, name: true, email: true, phone: true },
+    }),
+    prisma.ownerInvoice.findMany({
+      where: { companyId: input.companyId, periodKey: period.key },
+      select: { id: true, invoiceNumber: true, ownerId: true },
+    }),
+    loadDraftLines(input.companyId, [...held.values()].flat()),
+  ]);
+  const existingByOwner = new Map(existing.map((e) => [e.ownerId, e]));
+  const lineByUnit = new Map(units.map((u) => [u.unitId, u]));
+
+  const rows: GeneratePreviewRow[] = [];
+  for (const owner of owners) {
+    const lines = (held.get(owner.id) ?? [])
+      .map((id) => lineByUnit.get(id))
+      .filter((l): l is DraftLine => Boolean(l));
+    if (!lines.length) continue;
+    const unitsWithoutRate = lines.filter((l) => l.rate == null).length;
+    const inScope =
+      !input.scope || lines.every((l) => input.scope!.includes(l.buildingId));
+    const visible =
+      !input.scope || lines.some((l) => input.scope!.includes(l.buildingId));
+    if (!visible) continue;
+    const ex = existingByOwner.get(owner.id) ?? null;
+    rows.push({
+      owner,
+      unitCount: lines.length,
+      unitsWithoutRate,
+      totalAmount: roundMoney(lines.reduce((s, l) => s + (l.rate ?? 0), 0)),
+      status: ex
+        ? "ALREADY_INVOICED"
+        : !inScope
+          ? "OUT_OF_SCOPE"
+          : unitsWithoutRate > 0
+            ? "MISSING_RATES"
+            : "READY",
+      existingInvoice: ex ? { id: ex.id, invoiceNumber: ex.invoiceNumber } : null,
+    });
+  }
+  rows.sort((a, b) => a.owner.name.localeCompare(b.owner.name));
+
+  const ready = rows.filter((r) => r.status === "READY");
+  return {
+    period: {
+      key: period.key,
+      start: period.start,
+      end: period.end,
+      defaultDueDate: defaultDueDate(period),
+    },
+    rows,
+    totals: {
+      owners: rows.length,
+      ready: ready.length,
+      units: ready.reduce((s, r) => s + r.unitCount, 0),
+      amount: roundMoney(ready.reduce((s, r) => s + r.totalAmount, 0)),
+    },
+  };
+}
+
+/** Create one Owner Invoice per READY Owner; everyone else is skipped with a reason. */
+export async function generateOwnerInvoices(input: {
+  companyId: string;
+  month: string;
+  dueDate?: Date;
+  ownerIds?: string[];
+  createdById?: string | null;
+  scope: BuildingScope;
+}) {
+  const preview = await previewOwnerInvoiceGeneration(input);
+  const created: Array<{ id: string; invoiceNumber: string; ownerName: string; totalAmount: number }> = [];
+  const skipped: Array<{ ownerId: string; ownerName: string; reason: string }> = [];
+
+  const period = monthPeriod(input.month);
+  for (const row of preview.rows) {
+    if (input.ownerIds && !input.ownerIds.includes(row.owner.id)) continue;
+    if (row.status !== "READY") {
+      skipped.push({
+        ownerId: row.owner.id,
+        ownerName: row.owner.name,
+        reason:
+          row.status === "ALREADY_INVOICED"
+            ? `Already invoiced (${row.existingInvoice?.invoiceNumber})`
+            : row.status === "MISSING_RATES"
+              ? `${row.unitsWithoutRate} unit(s) have no service charge rate — create this invoice manually`
+              : "Has units outside your buildings",
+      });
+      continue;
+    }
+    try {
+      const held = await unitsHeldOnFirstDay(input.companyId, period, [row.owner.id]);
+      const drafts = await loadDraftLines(input.companyId, held.get(row.owner.id) ?? []);
+      const inv = await createOwnerInvoice({
+        companyId: input.companyId,
+        ownerId: row.owner.id,
+        month: input.month,
+        dueDate: input.dueDate,
+        createdById: input.createdById,
+        scope: input.scope,
+        lines: drafts.map((d) => ({ unitId: d.unitId, rate: d.rate ?? 0 })),
+      });
+      created.push({
+        id: inv.id,
+        invoiceNumber: inv.invoiceNumber,
+        ownerName: row.owner.name,
+        totalAmount: inv.totalAmount,
+      });
+    } catch (err) {
+      skipped.push({
+        ownerId: row.owner.id,
+        ownerName: row.owner.name,
+        reason: err instanceof Error ? err.message : "Failed to create",
+      });
+    }
+  }
+  return { period: preview.period, created, skipped };
+}
+
+// ------------------------------------------------------------------ read
+
+export async function getOwnerInvoiceDetail(
+  companyId: string,
+  invoiceId: string,
+  where: Prisma.OwnerInvoiceWhereInput = {},
+) {
+  const invoice = await prisma.ownerInvoice.findFirst({
+    where: { id: invoiceId, companyId, ...where },
+    select: {
+      ...ownerInvoiceListSelect,
+      cancelledById: true,
+      lines: {
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          unitId: true,
+          buildingId: true,
+          unitLabel: true,
+          buildingName: true,
+          unitTypeId: true,
+          unitTypeName: true,
+          rate: true,
+          rateSource: true,
+          periodStart: true,
+          periodEnd: true,
+          amount: true,
+        },
+      },
+      payments: {
+        orderBy: { paidAt: "desc" },
+        select: ownerInvoicePaymentSelect,
+      },
+    },
+  });
+  if (!invoice) throw new OwnerInvoiceError("Owner invoice not found", 404);
+  const ownerBalance = await getOwnerBalance(invoice.owner.id, companyId);
+  const summary = summarizeLines(invoice.lines);
+  return {
+    ...invoice,
+    summary,
+    ownerBalance,
+    maxFromBalance: maxFromOwnerBalance({
+      invoiceBalance: invoice.balance,
+      ownerBalance,
+    }),
+  };
+}
+
+// ------------------------------------------------------------------ recompute
+
+async function recomputeOwnerInvoice(
+  tx: Prisma.TransactionClient,
+  invoiceId: string,
+) {
+  const invoice = await tx.ownerInvoice.findUniqueOrThrow({
+    where: { id: invoiceId },
+    select: {
+      totalAmount: true,
+      dueDate: true,
+      status: true,
+      payments: { where: { isCancelled: false }, select: { amount: true } },
+    },
+  });
+  const totals = recomputeTotals({
+    totalAmount: invoice.totalAmount,
+    activePaymentAmounts: invoice.payments.map((p) => p.amount),
+  });
+  const status = computeOwnerInvoiceStatus({
+    totalAmount: invoice.totalAmount,
+    paidAmount: totals.paidAmount,
+    dueDate: invoice.dueDate,
+    cancelled: invoice.status === InvoiceStatus.CANCELLED,
+  });
+  return tx.ownerInvoice.update({
+    where: { id: invoiceId },
+    data: { ...totals, status: status as InvoiceStatus },
+    select: { id: true, balance: true, paidAmount: true, status: true },
+  });
+}
+
+// ------------------------------------------------------------------ cancel invoice
+
+export async function cancelOwnerInvoice(input: {
+  companyId: string;
+  invoiceId: string;
+  reason: string;
+  userId?: string | null;
+  scope: BuildingScope;
+}) {
+  const reason = input.reason.trim();
+  if (!reason) throw new OwnerInvoiceError("A reason is required to cancel");
+  const invoice = await prisma.ownerInvoice.findFirst({
+    where: { id: input.invoiceId, companyId: input.companyId },
+    select: {
+      id: true,
+      status: true,
+      periodKey: true,
+      invoiceNumber: true,
+      lines: { select: { buildingId: true } },
+      _count: { select: { payments: { where: { isCancelled: false } } } },
+    },
+  });
+  if (!invoice) throw new OwnerInvoiceError("Owner invoice not found", 404);
+  assertInScope(input.scope, invoice.lines.map((l) => l.buildingId));
+  const check = canCancelOwnerInvoice({
+    status: invoice.status,
+    activePaymentCount: invoice._count.payments,
+  });
+  if (!check.ok) throw new OwnerInvoiceError(check.error, 409, "OWNER_INVOICE_HAS_PAYMENTS");
+
+  return prisma.$transaction(async (tx) => {
+    // Re-check inside the transaction so a payment recorded meanwhile blocks it.
+    const active = await tx.ownerInvoicePayment.count({
+      where: { ownerInvoiceId: invoice.id, isCancelled: false },
+    });
+    if (active > 0) {
+      throw new OwnerInvoiceError(
+        "Cancel this owner invoice's payments first",
+        409,
+        "OWNER_INVOICE_HAS_PAYMENTS",
+      );
+    }
+    const cancelled = await tx.ownerInvoice.update({
+      where: { id: invoice.id },
+      data: {
+        status: InvoiceStatus.CANCELLED,
+        balance: 0,
+        cancelReason: reason,
+        cancelledAt: new Date(),
+        cancelledById: input.userId ?? null,
+        periodKey: cancelledPeriodKey(invoice.periodKey, invoice.id),
+      },
+      select: ownerInvoiceListSelect,
+    });
+    // A Reversal of its Journal Entry; the invoice stays, marked Cancelled.
+    await reverseOwnerInvoiceIssued(tx, {
+      companyId: input.companyId,
+      invoiceId: invoice.id,
+      reason,
+      userId: input.userId,
+    });
+    return cancelled;
+  });
+}
+
+// ------------------------------------------------------------------ payments
+
+export async function recordOwnerInvoicePayment(input: {
+  companyId: string;
+  invoiceId: string;
+  amount: number;
+  source: "OWNER_BALANCE" | "ACCOUNT";
+  accountId?: string | null;
+  paymentMethodId?: string | null;
+  reference?: string | null;
+  notes?: string | null;
+  paidAt?: Date;
+  recordedById?: string | null;
+  scope: BuildingScope;
+}) {
+  const currency = await companyCurrency(input.companyId);
+  const fmt = (n: number) => formatMoney(n, currency);
+
+  const invoice = await prisma.ownerInvoice.findFirst({
+    where: { id: input.invoiceId, companyId: input.companyId },
+    select: {
+      id: true,
+      invoiceNumber: true,
+      ownerId: true,
+      status: true,
+      lines: { select: { buildingId: true } },
+    },
+  });
+  if (!invoice) throw new OwnerInvoiceError("Owner invoice not found", 404);
+  assertInScope(input.scope, invoice.lines.map((l) => l.buildingId));
+  if (invoice.status === InvoiceStatus.CANCELLED || invoice.status === InvoiceStatus.PAID) {
+    throw new OwnerInvoiceError("Cannot record a payment on a cancelled or fully paid owner invoice");
+  }
+
+  if (input.source === "ACCOUNT") {
+    if (!input.accountId) throw new OwnerInvoiceError("Choose a Cash & Bank account");
+    if (!input.paymentMethodId) throw new OwnerInvoiceError("Choose a payment method");
+    const [account, method] = await Promise.all([
+      prisma.account.findFirst({
+        where: { id: input.accountId, companyId: input.companyId, isDeleted: false, isActive: true },
+        select: { id: true },
+      }),
+      prisma.paymentMethod.findFirst({
+        where: { id: input.paymentMethodId, companyId: input.companyId, isDeleted: false, isActive: true },
+        select: { id: true },
+      }),
+    ]);
+    if (!account) throw new OwnerInvoiceError("Cash & Bank account not found");
+    if (!method) throw new OwnerInvoiceError("Payment method not found");
+  }
+
+  const paidAt = input.paidAt ?? new Date();
+  const amount = roundMoney(input.amount);
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      // The payment, its invoice balance and the Cash & Bank credit commit together.
+      const paymentId = await withCashAndBankTransaction(async (tx) => {
+        const fresh = await tx.ownerInvoice.findUniqueOrThrow({
+          where: { id: invoice.id },
+          select: { balance: true, status: true },
+        });
+        if (fresh.status === InvoiceStatus.CANCELLED) {
+          throw new OwnerInvoiceError("Owner invoice is cancelled");
+        }
+        await assertBooksOpenFor(tx, input.companyId, paidAt, "The payment date");
+        const ownerBalance =
+          input.source === "OWNER_BALANCE"
+            ? await getOwnerBalance(invoice.ownerId, input.companyId, tx)
+            : undefined;
+        const check = checkPaymentAmount({
+          amount,
+          invoiceBalance: fresh.balance,
+          source: input.source,
+          ownerBalance,
+          formatMoney: fmt,
+        });
+        if (!check.ok) throw new OwnerInvoiceError(check.error);
+
+        const receiptNumber = await nextNumber(
+          tx,
+          "receipt",
+          input.companyId,
+          paidAt.getUTCFullYear(),
+        );
+        const payment = await tx.ownerInvoicePayment.create({
+          data: {
+            companyId: input.companyId,
+            ownerInvoiceId: invoice.id,
+            ownerId: invoice.ownerId,
+            amount,
+            source:
+              input.source === "OWNER_BALANCE"
+                ? OwnerInvoicePaymentSource.OWNER_BALANCE
+                : OwnerInvoicePaymentSource.ACCOUNT,
+            accountId: input.source === "ACCOUNT" ? input.accountId : null,
+            paymentMethodId: input.source === "ACCOUNT" ? input.paymentMethodId : null,
+            reference: input.reference?.trim() || null,
+            notes: input.notes?.trim() || null,
+            paidAt,
+            receiptNumber,
+            invoiceBalanceAfter: roundMoney(Math.max(fresh.balance - amount, 0)),
+            recordedById: input.recordedById ?? null,
+          },
+          select: { id: true },
+        });
+
+        if (input.source === "OWNER_BALANCE") {
+          const entry = await postOwnerLedgerEntry(
+            {
+              companyId: input.companyId,
+              ownerId: invoice.ownerId,
+              type: OwnerLedgerType.OWNER_INVOICE_PAYMENT,
+              amount,
+              note: `Owner invoice ${invoice.invoiceNumber} paid from balance (${receiptNumber})`,
+              referenceType: OWNER_INVOICE_PAYMENT_REF,
+              referenceId: payment.id,
+              recordedById: input.recordedById,
+            },
+            tx,
+          );
+          await tx.ownerInvoicePayment.update({
+            where: { id: payment.id },
+            data: {
+              ownerLedgerTransactionId: entry.id,
+              ownerBalanceAfter: entry.runningBalance,
+            },
+          });
+        } else {
+          // Lands in the chosen Cash & Bank Account like a tenant Payment; Owner Ledger untouched.
+          await postCashAndBank(tx, {
+            companyId: input.companyId,
+            entries: planOwnerInvoicePaymentEntries({
+              source: input.source,
+              accountId: input.accountId,
+              amount,
+            }),
+            description: `Owner invoice payment ${receiptNumber} (${invoice.invoiceNumber})`,
+            referenceType: OWNER_INVOICE_PAYMENT_REF,
+            referenceId: payment.id,
+            requireActive: true,
+          });
+        }
+
+        await postOwnerInvoicePaymentBooks(tx, {
+          companyId: input.companyId,
+          payment: {
+            id: payment.id,
+            receiptNumber,
+            source: input.source,
+            accountId: input.accountId,
+            ownerId: invoice.ownerId,
+            amount,
+            paidAt,
+          },
+          invoiceNumber: invoice.invoiceNumber,
+          recordedById: input.recordedById,
+        });
+
+        await recomputeOwnerInvoice(tx, invoice.id);
+        return payment.id;
+      });
+      return getOwnerInvoicePayment(input.companyId, paymentId);
+    } catch (err) {
+      if (isUniqueViolation(err, "receiptNumber")) continue;
+      throw err;
+    }
+  }
+  throw new OwnerInvoiceError("Could not allocate a receipt number", 500);
+}
+
+export async function getOwnerInvoicePayment(
+  companyId: string,
+  paymentId: string,
+  where: Prisma.OwnerInvoicePaymentWhereInput = {},
+) {
+  const payment = await prisma.ownerInvoicePayment.findFirst({
+    where: { id: paymentId, companyId, ...where },
+    select: ownerInvoicePaymentSelect,
+  });
+  if (!payment) throw new OwnerInvoiceError("Owner invoice payment not found", 404);
+  return payment;
+}
+
+/** Cancel a payment and reverse its effect (Owner Ledger debit or Cash & Bank credit). */
+export async function cancelOwnerInvoicePayment(input: {
+  companyId: string;
+  paymentId: string;
+  reason: string;
+  userId?: string | null;
+  scope: BuildingScope;
+}) {
+  const reason = input.reason.trim();
+  if (!reason) throw new OwnerInvoiceError("A reason is required to cancel");
+  const payment = await prisma.ownerInvoicePayment.findFirst({
+    where: { id: input.paymentId, companyId: input.companyId },
+    select: {
+      id: true,
+      amount: true,
+      source: true,
+      accountId: true,
+      ownerId: true,
+      receiptNumber: true,
+      paidAt: true,
+      isCancelled: true,
+      ownerInvoiceId: true,
+      ownerInvoice: {
+        select: { invoiceNumber: true, lines: { select: { buildingId: true } } },
+      },
+    },
+  });
+  if (!payment) throw new OwnerInvoiceError("Owner invoice payment not found", 404);
+  assertInScope(input.scope, payment.ownerInvoice.lines.map((l) => l.buildingId));
+  if (payment.isCancelled) throw new OwnerInvoiceError("Payment is already cancelled", 409);
+
+  await withCashAndBankTransaction(async (tx) => {
+    await assertBooksOpenFor(tx, input.companyId, payment.paidAt, "This payment");
+    const updated = await tx.ownerInvoicePayment.updateMany({
+      where: { id: payment.id, isCancelled: false },
+      data: {
+        isCancelled: true,
+        cancelledAt: new Date(),
+        cancelReason: reason,
+        cancelledById: input.userId ?? null,
+      },
+    });
+    if (updated.count === 0) throw new OwnerInvoiceError("Payment is already cancelled", 409);
+
+    if (payment.source === OwnerInvoicePaymentSource.OWNER_BALANCE) {
+      await tx.ownerLedgerTransaction.updateMany({
+        where: {
+          companyId: input.companyId,
+          ownerId: payment.ownerId,
+          referenceId: payment.id,
+          type: OwnerLedgerType.OWNER_INVOICE_PAYMENT,
+          isDeleted: false,
+        },
+        data: { isDeleted: true },
+      });
+      await recalculateOwnerRunningBalances(tx, input.companyId, payment.ownerId);
+    } else {
+      // Reversal may hit an account deactivated since (not deleted).
+      await postCashAndBank(tx, {
+        companyId: input.companyId,
+        entries: planOwnerInvoicePaymentCancellationEntries({
+          source: payment.source,
+          accountId: payment.accountId,
+          amount: payment.amount,
+        }),
+        description: `Owner invoice payment cancelled ${payment.receiptNumber} (${payment.ownerInvoice.invoiceNumber})`,
+        referenceType: OWNER_INVOICE_PAYMENT_CANCEL_REF,
+        referenceId: payment.id,
+      });
+    }
+    await reverseOwnerInvoicePaymentBooks(tx, {
+      companyId: input.companyId,
+      paymentId: payment.id,
+      reason,
+      userId: input.userId,
+    });
+
+    await recomputeOwnerInvoice(tx, payment.ownerInvoiceId);
+  });
+
+  return getOwnerInvoicePayment(input.companyId, payment.id);
+}
+
+// ------------------------------------------------------------------ owner profile totals
+
+/** Owner profile stat cards: unpaid Owner Invoices and this year's payments. */
+export async function ownerServiceChargeTotals(input: {
+  companyId: string;
+  ownerId: string;
+  scope: BuildingScope;
+  now?: Date;
+}) {
+  const now = input.now ?? new Date();
+  const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const visible = ownerInvoiceVisibleWhere(input.scope);
+  const [open, paid] = await Promise.all([
+    prisma.ownerInvoice.aggregate({
+      where: {
+        companyId: input.companyId,
+        ownerId: input.ownerId,
+        status: { in: [InvoiceStatus.PENDING, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE] },
+        ...visible,
+      },
+      _sum: { balance: true },
+      _count: { _all: true },
+    }),
+    prisma.ownerInvoicePayment.aggregate({
+      where: {
+        companyId: input.companyId,
+        ownerId: input.ownerId,
+        isCancelled: false,
+        paidAt: { gte: yearStart },
+        ...(input.scope ? { ownerInvoice: visible } : {}),
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+  return {
+    outstanding: roundMoney(open._sum.balance ?? 0),
+    openInvoices: open._count._all,
+    paidThisYear: roundMoney(paid._sum.amount ?? 0),
+  };
+}

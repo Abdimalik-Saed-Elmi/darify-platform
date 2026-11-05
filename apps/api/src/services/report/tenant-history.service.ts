@@ -1,0 +1,153 @@
+import { InvoiceStatus } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import type { DateRange } from "./types";
+
+export type TenantHistoryResult = {
+  tenant: {
+    id: string;
+    displayName: string;
+    contactEmail: string | null;
+    contactPhone: string | null;
+  };
+  balance: number;
+  totalInvoiced: number;
+  totalPaid: number;
+  leases: Array<{
+    id: string;
+    contractNumber: string | null;
+    unit: string;
+    building: string;
+    startDate: string;
+    endDate: string | null;
+    rentAmount: number;
+    status: string;
+  }>;
+  recentPayments: Array<{
+    id: string;
+    amount: number;
+    paidAt: string;
+    receiptNumber: string;
+    paymentMethod: string;
+    status: string;
+  }>;
+};
+
+export async function getTenantHistoryReport(
+  companyId: string,
+  tenantId: string,
+  range: DateRange,
+  buildingId?: string,
+): Promise<TenantHistoryResult | null> {
+  const tenant = await prisma.tenant.findFirst({
+    where: { id: tenantId, companyId, isDeleted: false },
+    select: {
+      id: true,
+      displayName: true,
+      contactEmail: true,
+      contactPhone: true,
+    },
+  });
+  if (!tenant) return null;
+
+  const buildingFilter = buildingId
+    ? { unit: { buildingId } }
+    : {};
+
+  const [invoices, payments, leases, balanceAgg] = await Promise.all([
+    prisma.invoice.aggregate({
+      where: {
+        companyId,
+        tenantId,
+        isDeleted: false,
+        status: { not: InvoiceStatus.CANCELLED },
+        invoiceDate: { gte: range.from, lte: range.to },
+        ...(buildingId ? { buildingId } : {}),
+      },
+      _sum: { totalAmount: true },
+    }),
+    prisma.financialPayment.aggregate({
+      where: {
+        companyId,
+        tenantId,
+        isDeleted: false,
+        paidAt: { gte: range.from, lte: range.to },
+        ...(buildingId ? { unit: { buildingId } } : {}),
+      },
+      _sum: { amount: true },
+    }),
+    prisma.lease.findMany({
+      where: {
+        companyId,
+        isDeleted: false,
+        tenants: { some: { tenantId } },
+        ...buildingFilter,
+      },
+      include: {
+        unit: {
+          select: {
+            unitNumber: true,
+            building: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: { startDate: "desc" },
+    }),
+    prisma.invoice.aggregate({
+      where: {
+        companyId,
+        tenantId,
+        isDeleted: false,
+        status: { notIn: [InvoiceStatus.CANCELLED, InvoiceStatus.PAID] },
+        balance: { gt: 0 },
+      },
+      _sum: { balance: true },
+    }),
+  ]);
+
+  const recentPayments = await prisma.financialPayment.findMany({
+    where: {
+      companyId,
+      tenantId,
+      isDeleted: false,
+      paidAt: { gte: range.from, lte: range.to },
+      ...(buildingId ? { unit: { buildingId } } : {}),
+    },
+    include: { paymentMethod: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
+
+  return {
+    tenant: {
+      id: tenant.id,
+      displayName: tenant.displayName ?? "Tenant",
+      contactEmail: tenant.contactEmail,
+      contactPhone: tenant.contactPhone,
+    },
+    balance: round2(balanceAgg._sum.balance ?? 0),
+    totalInvoiced: round2(invoices._sum.totalAmount ?? 0),
+    totalPaid: round2(payments._sum.amount ?? 0),
+    leases: leases.map((l) => ({
+      id: l.id,
+      contractNumber: l.contractNumber,
+      unit: l.unit.unitNumber,
+      building: l.unit.building.name,
+      startDate: l.startDate.toISOString(),
+      endDate: l.endDate?.toISOString() ?? null,
+      rentAmount: l.rentAmount,
+      status: l.status,
+    })),
+    recentPayments: recentPayments.map((p) => ({
+      id: p.id,
+      amount: round2(p.amount),
+      paidAt: p.paidAt.toISOString(),
+      receiptNumber: p.receiptNumber,
+      paymentMethod: p.paymentMethod.name,
+      status: p.status,
+    })),
+  };
+}
+
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}

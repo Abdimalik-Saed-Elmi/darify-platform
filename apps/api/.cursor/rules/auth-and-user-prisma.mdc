@@ -1,0 +1,60 @@
+---
+description: Portable JWT auth + User Prisma patterns (roles and tenancy are project-defined)
+globs: "**/auth/**/*.ts,**/middlewares/auth.ts,**/middlewares/roles.ts,**/schema.prisma,**/types/authTypes.ts"
+alwaysApply: false
+---
+
+# Auth + User (portable)
+
+## User model (minimal baseline)
+
+```prisma
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId  // or uuid() for SQL
+  email     String   @unique
+  password  String   // bcrypt hash — never return in JSON
+  name      String
+  role      String   // or enum UserRole { ... } — define roles per project
+  phone     String?
+  isActive  Boolean  @default(true)
+  isDeleted Boolean  @default(false)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Optional per project — only add if needed:
+  // companyId, organizationId, tenantId, teamId, etc.
+}
+```
+
+- **Roles**: define whatever the product needs (`USER`, `OWNER`, `STAFF`, …). Do not assume `ADMIN` / `GLOBAL_ADMIN` / `MANAGER` / `TENANT`.
+- **Tenancy fields**: optional. Scope queries with whatever foreign key the project uses — or none for single-tenant apps.
+
+## Auth endpoints (typical)
+
+| Method | Path | Auth |
+|--------|------|------|
+| POST | `/api/v1/auth/login` | public + rate limit |
+| POST | `/api/v1/auth/logout` | optional |
+| GET | `/api/v1/auth/profile` | required |
+| POST | `/api/v1/auth/refresh` | required |
+| GET | `/api/v1/auth/check` | optional |
+
+Add OTP / 2FA only if the project requires it.
+
+## JWT + middleware
+
+- Payload: at least `{ id, email, role }` plus any project claims (e.g. org id).
+- Prefer httpOnly cookie (`auth_token`) and accept `Authorization: Bearer` as fallback.
+- **`authenticate`**: resolve token → blacklist check (if used) → verify JWT → reload user from DB (`isActive` / `isDeleted`) → set `req.user`.
+- **`authorize(...roles)`**: allow-list of **this project's** roles.
+- **`optionalAuth`**: attach user if token present; never fail.
+
+## Responses
+
+```typescript
+{ success: true, data: { ... }, message?: string }
+{ success: false, error: string, code?: string }
+```
+
+Never return `password`. Failed login: generic message (do not reveal if email exists).

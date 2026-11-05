@@ -1,0 +1,879 @@
+import { Request as ExpressRequest, Response } from "express";
+import bcrypt from "bcryptjs";
+import prisma from "@/lib/prisma";
+import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
+import { companySchema } from "@/validation/global/CompanyValidation";
+import { BuildingKind, UserRole } from "@prisma/client";
+import { createAuditLog } from "../audit/AuditLogController";
+import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
+import { sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
+import { decodeStoredUrl } from "@/lib/sanitize";
+import { withCacheBust } from "@/utils/cache-bust-url";
+
+interface Request extends ExpressRequest {
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+    companyId?: string;
+    name?: string;
+  };
+}
+
+const parseDate = (value: unknown): Date | undefined => {
+  if (!value) return undefined;
+  const d = new Date(String(value));
+  return Number.isNaN(d.getTime()) ? undefined : d;
+};
+
+const getUploadedFiles = (req: Request): Express.Multer.File[] => {
+  const rawFiles = req.files as
+    | Express.Multer.File[]
+    | { [fieldname: string]: Express.Multer.File[] }
+    | undefined;
+
+  if (!rawFiles) return [];
+  if (Array.isArray(rawFiles)) return rawFiles;
+  return Object.values(rawFiles).flat();
+};
+
+const getDocumentTypeFromFieldName = (fieldName: string): DocumentType => {
+  if (fieldName === "logo") return "LOGO";
+  return "OTHER";
+};
+
+function dedupeUsersFromStaffAssignments(
+  assignments: Array<{
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      role: UserRole;
+      isActive: boolean;
+    };
+  }>,
+) {
+  return [...new Map(assignments.map((a) => [a.user.id, a.user])).values()];
+}
+
+const notImplemented = (res: Response, feature: string) => {
+  return res.status(501).json({
+    success: false,
+    error: `${feature} is not implemented for the SkyProperty schema yet`,
+  });
+};
+
+export const createCompany = async (req: Request, res: Response) => {
+  // Validate request body
+  if (!req.body || Object.keys(req.body).length === 0) {
+    return res
+      .status(400)
+      .json({ success: false, error: "Company information required" });
+  }
+
+  // Convert string values to proper types for validation
+  const processedBody = {
+    ...req.body,
+    isActive: req.body.isActive === "true" || req.body.isActive === true,
+    maxBuildings:
+      req.body.maxBuildings ?? req.body.maxBranches
+        ? parseInt(String(req.body.maxBuildings ?? req.body.maxBranches), 10)
+        : undefined,
+  };
+
+  const validation = companySchema.safeParse(processedBody);
+  if (!validation.success) {
+    console.error("Validation errors:", validation.error.format());
+    return res.status(400).json({
+      success: false,
+      error: "Invalid request data",
+      errors: validation.error.format(),
+    });
+  }
+
+  // Process uploaded files if any
+  const uploadedFiles = req.files as Express.Multer.File[] | undefined;
+  const fileUrls: Record<string, string> = {};
+  const documentNames: Record<string, string> = {};
+
+  const body = validation.data;
+
+  try {
+    // Check for existing records
+    const [existingCompanyEmail, existingCompanyCode, existingAdmin] =
+      await Promise.all([
+        prisma.company.findUnique({ where: { email: body.email } }),
+        body.code
+          ? (prisma.company as any).findFirst({ where: { code: body.code } })
+          : null,
+        prisma.user.findUnique({ where: { email: body.superAdminEmail } }),
+      ]);
+
+    // Handle file uploads if present
+    if (uploadedFiles && uploadedFiles.length > 0) {
+      console.log(`Processing ${uploadedFiles.length} uploaded files`);
+
+      // Process each uploaded file
+      for (const file of uploadedFiles) {
+        console.log(
+          `Processing file: ${file.fieldname} - ${file.originalname}`
+        );
+
+        let documentType: DocumentType;
+        let documentName: string;
+
+        // Determine document type and name based on field name
+        if (file.fieldname === "logo") {
+          documentType = "LOGO" as DocumentType;
+          documentName = `${body.name} - Logo`;
+        } else if (file.fieldname.startsWith("document_")) {
+          // Extract custom document name from form data
+          const nameField = `${file.fieldname}_name`;
+          documentName =
+            req.body[nameField] || file.fieldname.replace("document_", "");
+          documentType = "OTHER" as DocumentType;
+        } else {
+          // Fallback for other field names
+          documentType = "OTHER" as DocumentType;
+          documentName = `${body.name} - ${file.fieldname}`;
+        }
+
+        // Upload to DigitalOcean Spaces
+        const uploadResult = await uploadFile(
+          file,
+          "temporary-company-id", // We'll update this after company creation
+          documentType,
+          {
+            name: documentName,
+            description: `${documentType} document for ${body.name}`,
+            uploadedBy: req.user?.id || "system",
+          }
+        );
+
+        if (uploadResult.success && uploadResult.document) {
+          // Store the file URL and document name
+          fileUrls[file.fieldname] = uploadResult.document.fileUrl;
+          documentNames[file.fieldname] = documentName;
+          console.log(
+            `Successfully uploaded: ${file.fieldname} -> ${uploadResult.document.fileUrl}`
+          );
+        } else {
+          console.error(
+            `Failed to upload ${file.fieldname}:`,
+            uploadResult.error
+          );
+          return res.status(400).json({
+            success: false,
+            error: `Failed to upload ${file.fieldname}: ${uploadResult.error}`,
+          });
+        }
+      }
+    }
+
+    if (existingCompanyEmail) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Company email already registered" });
+    }
+
+    if (existingCompanyCode) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Company code already registered" });
+    }
+    console.log("body", body);
+
+    if (existingAdmin) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Email already registered" });
+    }
+
+    // Create company and super admin in a transaction
+    const result = await prisma.$transaction(async (tx) => {
+      // Create company data with logo only
+      const companyData: any = {
+        businessType: body.businessType,
+        name: body.name,
+        code: body.code,
+        phone: body.phone,
+        email: body.email,
+        logo: fileUrls.logo || body.logo || null,
+        timezone: body.timezone,
+        country: body.country,
+        city: body.city,
+        domain: body.domain,
+        address: body.address,
+        currency: body.currency,
+        isActive: body.isActive ?? true,
+        maxBuildings: body.maxBuildings,
+        primaryColor: body.primaryColor || null,
+        secondaryColor: body.secondaryColor || null,
+      };
+
+      const newCompany = await tx.company.create({
+        data: companyData,
+      });
+
+      // Every Company starts with the seeded Units of Measure.
+      await seedUnitsOfMeasure(tx, newCompany.id);
+
+      // Create document records for any uploaded files
+      const documentPromises: Promise<any>[] = [];
+      for (const fieldName of Object.keys(fileUrls)) {
+        // Skip logo as it's handled directly on company
+        if (fieldName === "logo") continue;
+
+        const fileUrl = fileUrls[fieldName];
+        const docType = getDocumentTypeFromFieldName(fieldName);
+
+        // Find the corresponding file from the uploadedFiles array
+        const originalFile = uploadedFiles?.find(
+          (file) => file.fieldname === fieldName
+        );
+        if (!originalFile) {
+          console.error(`Could not find file for field: ${fieldName}`);
+          continue;
+        }
+
+        // Get the custom document name if available
+        const customName =
+          documentNames[fieldName] || `${body.name} - ${docType}`;
+
+        // Create the document
+        const docPromise = tx.document.create({
+          data: {
+            name: customName,
+            fileName: originalFile.originalname,
+            description: `${docType} document for ${body.name}`,
+            type: docType,
+            url: fileUrl,
+            fileSize: originalFile.size,
+            fileType: originalFile.mimetype,
+            status: "PENDING",
+            isRequired: false, // Custom documents are not required by default
+            uploadedBy: {
+              connect: { id: req.user?.id },
+            },
+            company: {
+              connect: { id: newCompany.id },
+            },
+          },
+        });
+
+        documentPromises.push(docPromise);
+      }
+
+      // Wait for all document creations to complete
+      if (documentPromises.length > 0) {
+        await Promise.all(documentPromises);
+      }
+
+      const hashedPassword = await bcrypt.hash(body.password, 10);
+
+      // const defaultBuilding = await tx.building.create({
+      //   data: {
+      //     name: body.name,
+      //     address: body.address ?? null,
+      //     city: body.city,
+      //     country: body.country ?? null,
+      //     phone: body.phone,
+      //     email: body.email,
+      //     buildingKind: BuildingKind.COMMERCIAL,
+      //     floors: 10,
+      //     isHeadOffice: true,
+      //     isActive: true,
+      //     companyId: newCompany.id,
+      //   },
+      // });
+
+      const superAdmin = await tx.user.create({
+        data: {
+          name: body.superAdminName.split(" ")[0],
+          email: body.superAdminEmail,
+          password: hashedPassword,
+          role: UserRole.ADMIN,
+          companyId: newCompany.id,
+        },
+      });
+
+      return {
+        company: newCompany,
+        superAdmin,
+        // defaultBuilding,
+        // defaultBranch: defaultBuilding,
+      };
+    });
+
+    // Welcome + credentials emails via platform Resend (fail soft).
+    const addressParts = [body.address, body.city, body.country].filter(Boolean);
+    const onboardingEmail = await sendCompanyOnboardingEmails({
+      companyName: result.company.name,
+      companyEmail: result.company.email,
+      companyPhone: result.company.phone,
+      companyAddress: addressParts.join(", "),
+      companyLogo: result.company.logo,
+      adminName: body.superAdminName,
+      adminEmail: body.superAdminEmail,
+      password: body.password,
+    });
+
+    // Create audit logs for company and user creation
+    await Promise.all([
+      // Company creation audit log
+      createAuditLog({
+        action: "CREATE",
+        entityType: "COMPANY",
+        entityId: result.company.id,
+        newData: result.company,
+        description: `Created new ${body.businessType} company: ${result.company.name}`,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+        userId: req.user?.id,
+        userName: req.user?.name,
+        userEmail: req.user?.email,
+        userRole: req.user?.role,
+        companyId: req.user?.companyId,
+        metadata: {
+          companyType: body.businessType,
+          companyName: result.company.name,
+          companyCode: result.company.code,
+          superAdminEmail: result.superAdmin.email,
+          superAdminRole: result.superAdmin.role,
+          welcomeEmailSent: onboardingEmail.welcomeSent,
+          credentialsEmailSent: onboardingEmail.credentialsSent,
+        },
+      }),
+      // Super admin user creation audit log
+      createAuditLog({
+        action: "CREATE",
+        entityType: "USER",
+        entityId: result.superAdmin.id,
+        newData: {
+          id: result.superAdmin.id,
+          name: result.superAdmin.name,
+          email: result.superAdmin.email,
+          role: result.superAdmin.role,
+          companyId: result.superAdmin.companyId,
+        },
+        description: `Created super admin user for company: ${result.company.name}`,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+        userId: req.user?.id,
+        userName: req.user?.name,
+        userEmail: req.user?.email,
+        userRole: req.user?.role,
+        companyId: req.user?.companyId,
+        metadata: {
+          createdForCompany: result.company.name,
+          createdForCompanyId: result.company.id,
+          userRole: result.superAdmin.role,
+          isSuperAdmin: true,
+        },
+      }),
+      // Default building creation audit log
+      createAuditLog({
+        action: "CREATE",
+        entityType: "BUILDING",
+        // entityId: result.defaultBuilding.id,
+        // newData: result.defaultBuilding,
+        description: `Created default head-office building for company: ${result.company.name}`,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+        userId: req.user?.id,
+        userName: req.user?.name,
+        userEmail: req.user?.email,
+        userRole: req.user?.role,
+        companyId: req.user?.companyId,
+        metadata: {
+          // buildingName: result.defaultBuilding.name,
+          // buildingIsHeadOffice: result.defaultBuilding.isHeadOffice,
+          createdForCompany: result.company.name,
+          createdForCompanyId: result.company.id,
+        },
+      }),
+    ]);
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        ...result,
+        emails: onboardingEmail,
+      },
+      message: "Company and super admin created successfully",
+    });
+  } catch (error) {
+    console.error("Error creating company:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to create company and admin user",
+    });
+  }
+};
+
+export const getAllCompanies = async (_req: Request, res: Response) => {
+  try {
+    const companies = await prisma.company.findMany({
+      include: {
+        users: true,
+        buildings: {
+          where: { isDeleted: false },
+          include: {
+            units: { where: { isDeleted: false }, select: { id: true } },
+          },
+        },
+        documents: true,
+        units: { where: { isDeleted: false }, select: { id: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: companies.map((company) => {
+        const logo = withCacheBust(
+          decodeStoredUrl(company.logo),
+          company.updatedAt,
+        );
+        return { ...company, logo, logoUrl: logo };
+      }),
+    });
+  } catch (error) {
+    console.error("Error fetching companies:", error);
+    return res.status(500).json({ success: false, error: "Failed to fetch companies" });
+  }
+};
+
+export const getCompanyById = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({
+      where: { id: req.params.id },
+      include: {
+        users: true,
+        buildings: {
+          where: { isDeleted: false },
+          include: {
+            units: { where: { isDeleted: false }, select: { id: true } },
+          },
+        },
+        documents: true,
+        units: { where: { isDeleted: false }, select: { id: true } },
+      },
+    });
+
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...company,
+        logo: withCacheBust(decodeStoredUrl(company.logo), company.updatedAt),
+        logoUrl: withCacheBust(decodeStoredUrl(company.logo), company.updatedAt),
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching company by id:", error);
+    return res.status(500).json({ success: false, error: "Failed to fetch company" });
+  }
+};
+
+const COMPANY_UPDATE_PRISMA_KEYS = [
+  "businessType",
+  "name",
+  "code",
+  "email",
+  "phone",
+  "country",
+  "city",
+  "address",
+  "logo",
+  "maxBuildings",
+  "domain",
+  "taxNumber",
+  "registrationNumber",
+  "currency",
+  "timezone",
+  "isActive",
+  "primaryColor",
+  "secondaryColor",
+] as const;
+
+export const updateCompany = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: req.params.id } });
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const maxRaw = req.body.maxBuildings ?? req.body.maxBranches;
+    const processedBody = {
+      ...req.body,
+      isActive: req.body.isActive === "true" || req.body.isActive === true,
+      ...(maxRaw !== undefined && maxRaw !== "" && maxRaw !== null
+        ? { maxBuildings: parseInt(String(maxRaw), 10) }
+        : {}),
+    };
+
+    const validation = companySchema.partial().safeParse(processedBody);
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid request data",
+        issues: validation.error.issues,
+      });
+    }
+
+    const prismaPayload = Object.fromEntries(
+      COMPANY_UPDATE_PRISMA_KEYS.map((key) => {
+        const value = validation.data[key as keyof typeof validation.data];
+        return [key, value];
+      }).filter(([, value]) => value !== undefined)
+    );
+
+    const updatedCompany = await prisma.company.update({
+      where: { id: req.params.id },
+      data: prismaPayload,
+    });
+
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "COMPANY",
+      entityId: req.params.id,
+      oldData: company,
+      newData: updatedCompany,
+      description: `Updated company: ${company.name}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: { updatedFields: Object.keys(prismaPayload) },
+    });
+
+    return res.status(200).json({ success: true, data: updatedCompany });
+  } catch (error) {
+    console.error("Error updating company:", error);
+    return res.status(500).json({ success: false, error: "Failed to update company" });
+  }
+};
+
+export const deleteCompany = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: req.params.id } });
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    await prisma.company.delete({ where: { id: req.params.id } });
+
+    await createAuditLog({
+      action: "DELETE",
+      entityType: "COMPANY",
+      entityId: req.params.id,
+      oldData: company,
+      description: `Deleted company: ${company.name}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: {
+        deletedCompanyName: company.name,
+        deletedCompanyBusinessType: company.businessType,
+      },
+    });
+
+    return res.status(200).json({ success: true, message: "Company deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting company:", error);
+    return res.status(500).json({ success: false, error: "Failed to delete company" });
+  }
+};
+
+export const toggleCompanyActiveStatus = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: req.params.id } });
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const updatedCompany = await prisma.company.update({
+      where: { id: req.params.id },
+      data: { isActive: !company.isActive },
+    });
+
+    return res.status(200).json({ success: true, data: updatedCompany });
+  } catch (error) {
+    console.error("Error toggling company active status:", error);
+    return res.status(500).json({ success: false, error: "Failed to toggle company active status" });
+  }
+};
+
+export const getCompanyReport = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({
+      where: { id: req.params.id },
+      include: {
+        users: true,
+        buildings: true,
+        units: { where: { isDeleted: false }, select: { id: true } },
+        documents: true,
+      },
+    });
+
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const propertyOwners = company.users.filter(
+      (u) => u.role === UserRole.PROPERTY_OWNER
+    ).length;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        id: company.id,
+        name: company.name,
+        businessType: company.businessType,
+        totalUsers: company.users.length,
+        totalBuildings: company.buildings.length,
+        totalBranches: company.buildings.length,
+        totalUnits: company.units.length,
+        propertyOwners,
+        totalDocuments: company.documents.length,
+        isActive: company.isActive,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching company report:", error);
+    return res.status(500).json({ success: false, error: "Failed to fetch company report" });
+  }
+};
+
+export const getCompanyAnalytics = async (_req: Request, res: Response) => {
+  return notImplemented(res, "Company analytics");
+};
+
+export const getCompanyBranches = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({
+      where: { id: req.params.id },
+      include: {
+        buildings: {
+          include: {
+            staffAssignments: {
+              where: { isDeleted: false, isActive: true },
+              select: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    role: true,
+                    isActive: true,
+                  },
+                },
+              },
+            },
+            units: {
+              where: { isDeleted: false },
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const buildings = company.buildings.map((building) => {
+      const users = dedupeUsersFromStaffAssignments(building.staffAssignments);
+      return {
+        ...building,
+        metrics: {
+          totalUsers: users.length,
+          activeUsers: users.filter((u) => u.isActive).length,
+          totalUnits: building.units.length,
+          propertyOwners: users.filter(
+            (u) => u.role === UserRole.PROPERTY_OWNER,
+          ).length,
+        },
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        company: { id: company.id, name: company.name },
+        buildings,
+        branches: buildings,
+        summary: {
+          totalBuildings: buildings.length,
+          activeBuildings: buildings.filter((b) => b.isActive).length,
+          totalBranches: buildings.length,
+          activeBranches: buildings.filter((b) => b.isActive).length,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching company branches:", error);
+    return res.status(500).json({ success: false, error: "Failed to fetch company branches" });
+  }
+};
+
+export const updateCompanyBranches = async (_req: Request, res: Response) => {
+  return notImplemented(res, "Company branch limits");
+};
+
+export const getAllCompaniesAnalytics = async (_req: Request, res: Response) => {
+  return notImplemented(res, "All companies analytics");
+};
+
+export const uploadCompanyLogo = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: req.params.id } });
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const file = getUploadedFiles(req).find((f) => f.fieldname === "logo" || f.fieldname === "file");
+
+    if (!file) {
+      return res.status(400).json({ success: false, error: "No logo file uploaded" });
+    }
+
+    const uploadResult = await uploadFile(file, req.params.id, "LOGO", {
+      name: `${company.name} - Logo`,
+      description: `Logo for ${company.name}`,
+      uploadedBy: req.user?.id || "system",
+    });
+
+    if (!uploadResult.success || !uploadResult.document) {
+      return res.status(500).json({ success: false, error: uploadResult.error || "Failed to upload logo" });
+    }
+
+    const actorId = req.user?.id;
+    if (actorId) {
+      await prisma.document.create({
+        data: {
+          name: `${company.name} - Logo`,
+          fileName: file.originalname,
+          description: `Logo for ${company.name}`,
+          type: "LOGO",
+          url: uploadResult.document.fileUrl,
+          fileSize: file.size,
+          fileType: file.mimetype,
+          status: "PENDING",
+          isRequired: false,
+          uploadedById: actorId,
+          companyId: req.params.id,
+        },
+      });
+    }
+
+    await prisma.company.update({
+      where: { id: req.params.id },
+      data: { logo: uploadResult.document.fileUrl },
+    });
+
+    return res.status(200).json({
+      success: true,
+      url: uploadResult.document.fileUrl,
+      message: "Logo uploaded successfully",
+    });
+  } catch (error) {
+    console.error("Error uploading company logo:", error);
+    return res.status(500).json({ success: false, error: "Failed to upload company logo" });
+  }
+};
+
+export const uploadCompanyDocument = async (req: Request, res: Response) => {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: req.params.id } });
+    if (!company) {
+      return res.status(404).json({ success: false, error: "Company not found" });
+    }
+
+    const docFile = getUploadedFiles(req).find((f) => f.fieldname === "file" || f.fieldname.startsWith("document_"));
+
+    if (!docFile) {
+      return res.status(400).json({ success: false, error: "No document file uploaded" });
+    }
+
+    const docType = String(req.body.documentType || "OTHER");
+    const docName = String(req.body.name || docFile.originalname);
+    const docDescription = String(req.body.description || "");
+    const isRequired = req.body.isRequired === "true" || req.body.isRequired === true;
+    const expiryDate = parseDate(req.body.expiryDate) || null;
+
+    const uploadResult = await uploadFile(docFile, req.params.id, docType as DocumentType, {
+      name: docName,
+      description: docDescription,
+      uploadedBy: req.user?.id || "system",
+    });
+
+    if (!uploadResult.success || !uploadResult.document) {
+      return res.status(500).json({
+        success: false,
+        error: uploadResult.error || "Failed to upload document",
+      });
+    }
+
+    const actorId = req.user?.id;
+    if (!actorId) {
+      return res.status(401).json({
+        success: false,
+        error: "Authenticated user is required to upload company documents",
+      });
+    }
+
+    const document = await prisma.document.create({
+      data: {
+        name: docName,
+        fileName: docFile.originalname,
+        description: docDescription,
+        type: docType,
+        url: uploadResult.document.fileUrl,
+        fileSize: docFile.size,
+        fileType: docFile.mimetype,
+        status: "PENDING",
+        isRequired,
+        expiryDate,
+        uploadedById: actorId,
+        companyId: req.params.id,
+      },
+    });
+
+    await createAuditLog({
+      action: "CREATE",
+      entityType: "DOCUMENT",
+      entityId: document.id,
+      newData: document,
+      description: `Uploaded ${docType} document for company: ${company.name}`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+    });
+
+    return res.status(200).json({
+      success: true,
+      document,
+      message: "Document uploaded successfully",
+    });
+  } catch (error) {
+    console.error("Error uploading company document:", error);
+    return res.status(500).json({ success: false, error: "Failed to upload company document" });
+  }
+};

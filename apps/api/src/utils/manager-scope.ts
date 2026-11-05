@@ -1,0 +1,334 @@
+import { NextFunction, Request, Response } from "express";
+import type { Prisma } from "@prisma/client";
+import { UserRole } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import type { AuthRequest } from "@/middlewares/auth";
+import { getCompanyIdOrRespond } from "@/utils/company-context";
+import type { ReportScope } from "@/services/report/types";
+
+/**
+ * Manager scope: company + one or more buildings from StaffAssignment.
+ */
+export type ManagerScope = { companyId: string; buildingIds: string[] };
+
+declare global {
+  namespace Express {
+    interface Request {
+      managerScope?: ManagerScope;
+    }
+  }
+}
+
+export async function getManagerScopeOrRespond(
+  req: AuthRequest,
+  res: Response,
+): Promise<ManagerScope | null> {
+  const companyId = getCompanyIdOrRespond(req, res);
+  if (!companyId) return null;
+
+  const rawIds = req.user?.buildingIds ?? [];
+  if (!rawIds.length) {
+    res.status(403).json({
+      success: false,
+      error: "Manager not assigned to any building",
+      code: "MANAGER_NO_BUILDING",
+    });
+    return null;
+  }
+
+  const buildings = await prisma.building.findMany({
+    where: {
+      id: { in: rawIds },
+      companyId,
+      isDeleted: false,
+    },
+    select: { id: true },
+  });
+
+  const buildingIds = buildings.map((b) => b.id);
+
+  if (!buildingIds.length) {
+    res.status(404).json({
+      success: false,
+      error: "Assigned building(s) not found",
+      code: "BUILDING_NOT_FOUND",
+    });
+    return null;
+  }
+
+  return { companyId, buildingIds };
+}
+
+/**
+ * Optional `buildingId` query narrows scope to one assigned building.
+ * Returns `invalid` when the requested id is not in the assigned set.
+ */
+export function narrowManagerBuildingIds(
+  assignedIds: string[],
+  requestedBuildingId: unknown,
+): { ids: string[] } | { invalid: true } {
+  if (typeof requestedBuildingId !== "string" || !requestedBuildingId.trim()) {
+    return { ids: assignedIds };
+  }
+  const b = requestedBuildingId.trim();
+  if (!assignedIds.includes(b)) return { invalid: true };
+  return { ids: [b] };
+}
+
+export async function requireManagerScope(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const scope = await getManagerScopeOrRespond(req, res);
+  if (!scope) return;
+  req.managerScope = scope;
+  next();
+}
+
+export function denyIfManagerBuildingDenied(
+  req: Request,
+  res: Response,
+  buildingId: string | null | undefined,
+): boolean {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids) return false;
+  if (!buildingId || !ids.includes(buildingId)) {
+    res.status(403).json({
+      success: false,
+      error: "Building not in your assignments",
+      code: "BUILDING_ACCESS_DENIED",
+    });
+    return true;
+  }
+  return false;
+}
+
+/** Prisma `buildingId` filter for list queries. `denied` when a requested id is out of scope. */
+export function managerBuildingIdFilter(
+  req: Request,
+  requestedBuildingId?: string | null,
+):
+  | { denied: true }
+  | { value?: string | { in: string[] } } {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids) {
+    return requestedBuildingId
+      ? { value: requestedBuildingId }
+      : {};
+  }
+  if (requestedBuildingId) {
+    if (!ids.includes(requestedBuildingId)) return { denied: true };
+    return { value: requestedBuildingId };
+  }
+  return { value: ids.length === 1 ? ids[0] : { in: ids } };
+}
+
+export function applyManagerBuildingId<T extends { buildingId?: unknown }>(
+  req: Request,
+  res: Response,
+  where: T,
+  requestedBuildingId?: string | null,
+): T | null {
+  const filtered = managerBuildingIdFilter(req, requestedBuildingId);
+  if ("denied" in filtered) {
+    denyIfManagerBuildingDenied(req, res, requestedBuildingId ?? null);
+    return null;
+  }
+  if (filtered.value !== undefined) {
+    where.buildingId = filtered.value;
+  }
+  return where;
+}
+
+export async function denyIfManagerUnitDenied(
+  req: Request,
+  res: Response,
+  unitId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  if (!unitId) {
+    return denyIfManagerBuildingDenied(req, res, null);
+  }
+  const unit = await prisma.unit.findFirst({
+    where: { id: unitId, isDeleted: false },
+    select: { buildingId: true },
+  });
+  return denyIfManagerBuildingDenied(req, res, unit?.buildingId);
+}
+
+export async function denyIfManagerLeaseDenied(
+  req: Request,
+  res: Response,
+  leaseId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  if (!leaseId) {
+    return denyIfManagerBuildingDenied(req, res, null);
+  }
+  const lease = await prisma.lease.findFirst({
+    where: { id: leaseId, isDeleted: false },
+    select: { unit: { select: { buildingId: true } } },
+  });
+  return denyIfManagerBuildingDenied(req, res, lease?.unit.buildingId);
+}
+
+export function managerLeaseUnitWhere(
+  req: Request,
+): Prisma.LeaseWhereInput | undefined {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids?.length) return undefined;
+  return {
+    unit: {
+      isDeleted: false,
+      buildingId: ids.length === 1 ? ids[0] : { in: ids },
+    },
+  };
+}
+
+export function managerTenantVisibleWhere(
+  req: Request,
+): Prisma.TenantWhereInput | undefined {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids?.length) return undefined;
+  const buildingId = ids.length === 1 ? ids[0] : { in: ids };
+  return {
+    OR: [
+      {
+        leaseTenants: {
+          some: {
+            isDeleted: false,
+            lease: {
+              isDeleted: false,
+              unit: { buildingId, isDeleted: false },
+            },
+          },
+        },
+      },
+      {
+        leaseTenants: {
+          none: { isDeleted: false, lease: { isDeleted: false } },
+        },
+      },
+    ],
+  };
+}
+
+export async function denyIfManagerTenantDenied(
+  req: Request,
+  res: Response,
+  tenantId: string | null | undefined,
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  if (!tenantId) {
+    return denyIfManagerBuildingDenied(req, res, null);
+  }
+  const scoped = managerTenantVisibleWhere(req);
+  const visible = await prisma.tenant.findFirst({
+    where: {
+      id: tenantId,
+      isDeleted: false,
+      ...(scoped ?? {}),
+    },
+    select: { id: true },
+  });
+  if (!visible) {
+    res.status(403).json({
+      success: false,
+      error: "Tenant is not in your assigned buildings",
+      code: "BUILDING_ACCESS_DENIED",
+    });
+    return true;
+  }
+  return false;
+}
+
+export function managerReportScope(
+  req: Request,
+  res: Response,
+  companyId: string,
+  requestedBuildingId?: string,
+): ReportScope | null {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids) {
+    return {
+      companyId,
+      ...(requestedBuildingId ? { buildingIds: [requestedBuildingId] } : {}),
+    };
+  }
+  if (requestedBuildingId) {
+    if (!ids.includes(requestedBuildingId)) {
+      denyIfManagerBuildingDenied(req, res, requestedBuildingId);
+      return null;
+    }
+    return { companyId, buildingIds: [requestedBuildingId] };
+  }
+  return { companyId, buildingIds: ids };
+}
+
+export function managerVisibleUsersWhere(
+  req: Request,
+): Prisma.UserWhereInput | undefined {
+  const ids = req.managerScope?.buildingIds;
+  if (!ids?.length) return undefined;
+  const buildingId = ids.length === 1 ? ids[0] : { in: ids };
+  return {
+    role: { in: [UserRole.MANAGER, UserRole.PROPERTY_OWNER, UserRole.TENANT] },
+    OR: [
+      {
+        role: UserRole.MANAGER,
+        staffAssignments: {
+          some: {
+            buildingId,
+            isDeleted: false,
+            isActive: true,
+          },
+        },
+      },
+      {
+        role: UserRole.TENANT,
+        tenantProfiles: {
+          some: {
+            isDeleted: false,
+            OR: [
+              {
+                leaseTenants: {
+                  some: {
+                    isDeleted: false,
+                    lease: {
+                      isDeleted: false,
+                      unit: { buildingId, isDeleted: false },
+                    },
+                  },
+                },
+              },
+              {
+                leaseTenants: {
+                  none: { isDeleted: false, lease: { isDeleted: false } },
+                },
+              },
+            ],
+          },
+        },
+      },
+      {
+        role: UserRole.PROPERTY_OWNER,
+        OR: [
+          {
+            ownerships: {
+              some: {
+                isDeleted: false,
+                unit: { buildingId, isDeleted: false },
+              },
+            },
+          },
+          {
+            ownerships: {
+              none: { isDeleted: false },
+            },
+          },
+        ],
+      },
+    ],
+  };
+}

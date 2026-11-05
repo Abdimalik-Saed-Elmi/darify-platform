@@ -1,0 +1,281 @@
+/**
+ * Posting plans for rent money and Owner money (pure, no Prisma): Invoices,
+ * Payments, the Owner side of rent, Owner Payouts / Top-ups, Security Deposit
+ * settlement and refund, Owner Invoices and their payments.
+ *
+ * How Owner rent moves through the books:
+ *   Invoice   Dr Tenant Receivable        / Cr Uncollected Owner Rent (rent share)
+ *   Payment   Dr Cash & Bank            / Cr Tenant Receivable
+ *             Dr Uncollected Owner Rent / Cr Owner Funds Payable (rent − fees)
+ *                                       / Cr Service Fee Income (fees)
+ * The second Payment pair mirrors exactly what the Owner Ledger records for the
+ * Payment (rent in, fees out), so Owner Funds Payable always equals the sum of
+ * Owner Ledger balances.
+ */
+import { roundMoney } from "./journal-rules";
+import type { JournalLineInput } from "./posting-plans";
+import type { ChargeAmounts } from "@/services/financial/charges";
+
+const amt = (n: number | null | undefined) => roundMoney(Math.max(0, n ?? 0));
+
+type Dims = { buildingId?: string | null; unitId?: string | null };
+const dims = (d: Dims) => ({
+  ...(d.buildingId ? { buildingId: d.buildingId } : {}),
+  ...(d.unitId ? { unitId: d.unitId } : {}),
+});
+
+const nonEmpty = (lines: JournalLineInput[]): JournalLineInput[] | null => {
+  const kept = lines.filter((l) => amt(l.debit) > 0 || amt(l.credit) > 0);
+  return kept.some((l) => amt(l.debit) > 0) && kept.some((l) => amt(l.credit) > 0) ? kept : null;
+};
+
+/** Where an Invoice put its rent: Company income, or held for the Owner until collected. */
+export type InvoiceRentSide = "OWNER" | "COMPANY";
+
+// ---------------------------------------------------------------- Invoice
+
+/**
+ * Issuing an Invoice: Tenant Receivable for everything it bills, against
+ * - rent: Rent Income (Company-owned Unit) or Uncollected Owner Rent (Owner's Unit);
+ * - Security Deposit: Security Deposits Held (a liability, never income);
+ * - in-house Utility Charges: Utility Income (always the Company's, even on an Owner's Unit).
+ */
+export function planInvoiceJournal(invoice: {
+  charges: ChargeAmounts;
+  /** Owner of the Unit, when it is an Owner's Unit. */
+  ownerId: string | null;
+  unitId?: string | null;
+  buildingId?: string | null;
+  /** Suppliers' shares of the Utility Charges (supplier-utility-rules), held for them until collected. */
+  supplierShares?: { supplierId: string; amount: number }[];
+}): JournalLineInput[] | null {
+  const c = invoice.charges;
+  const rent = amt(c.RENT);
+  const deposit = amt(c.SECURITY_DEPOSIT);
+  const utilities = amt(amt(c.WATER) + amt(c.ELECTRICITY) + amt(c.WASTE));
+  const total = roundMoney(rent + deposit + utilities);
+  if (total <= 0) return null;
+  const d = dims(invoice);
+  let shared = 0;
+  const supplierLines: JournalLineInput[] = [];
+  for (const s of invoice.supplierShares ?? []) {
+    const share = Math.min(amt(s.amount), roundMoney(utilities - shared));
+    if (share <= 0) continue;
+    shared = roundMoney(shared + share);
+    supplierLines.push({ accountKey: "UNCOLLECTED_SUPPLIER_UTILITY", credit: share, supplierId: s.supplierId, ...d });
+  }
+  return nonEmpty([
+    { accountKey: "RENT_RECEIVABLE", debit: total, ...d },
+    invoice.ownerId
+      ? { accountKey: "UNCOLLECTED_OWNER_RENT", credit: rent, ownerId: invoice.ownerId, ...d }
+      : { accountKey: "RENT_INCOME", credit: rent, ...d },
+    { accountKey: "SECURITY_DEPOSITS_HELD", credit: deposit, ...d },
+    ...supplierLines,
+    { accountKey: "UTILITY_INCOME", credit: roundMoney(utilities - shared), ...d },
+  ]);
+}
+
+// ---------------------------------------------------------------- Payment
+
+/** What the Owner Ledger recorded for a Payment's rent share. */
+export type OwnerRentCollection = {
+  ownerId: string;
+  /** Rent credited to the Owner (the Payment's rent share). */
+  rent: number;
+  /** Service Fee + other fees taken out of it (Company income). */
+  fees: number;
+};
+
+/**
+ * A Payment clears Tenant Receivable by the amount paid, into the receiving
+ * Cash & Bank Account (or out of Security Deposits Held when it is a deposit
+ * applied to unpaid rent at move-out). Its rent share on an Owner's Unit then
+ * moves to Owner Funds Payable, less the fees, which become Service Fee Income.
+ *
+ * `invoiceRentSide` says where the Invoice put the rent. If ownership changed
+ * in between, the rent is moved across: Rent Income → Owner (Unit became an
+ * Owner's) or Uncollected Owner Rent → Rent Income (no Owner any more).
+ */
+export function planPaymentJournal(payment: {
+  amount: number;
+  accountId: string;
+  fromSecurityDeposit?: boolean | null;
+  rentShare: number;
+  invoiceRentSide: InvoiceRentSide;
+  ownerCollection: OwnerRentCollection | null;
+  unitId?: string | null;
+  buildingId?: string | null;
+  /** Suppliers' share of the utilities this Payment paid: now owed to them. */
+  supplierCollections?: { supplierId: string; amount: number }[];
+}): JournalLineInput[] | null {
+  const amount = amt(payment.amount);
+  if (amount <= 0) return null;
+  const d = dims(payment);
+  const lines: JournalLineInput[] = [
+    payment.fromSecurityDeposit
+      ? { accountKey: "SECURITY_DEPOSITS_HELD", debit: amount, ...d }
+      : { cashAndBankAccountId: payment.accountId, debit: amount, ...d },
+    { accountKey: "RENT_RECEIVABLE", credit: amount, ...d },
+  ];
+  const held = payment.invoiceRentSide === "OWNER" ? "UNCOLLECTED_OWNER_RENT" : "RENT_INCOME";
+  const owner = payment.ownerCollection;
+  if (owner && amt(owner.rent) > 0) {
+    const rent = amt(owner.rent);
+    const fees = amt(owner.fees);
+    const net = roundMoney(rent - fees);
+    lines.push({ accountKey: held, debit: rent, ownerId: owner.ownerId, ...d });
+    // A fixed fee larger than a part payment leaves the Owner owing the difference.
+    lines.push(
+      net >= 0
+        ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: net, ownerId: owner.ownerId, ...d }
+        : { accountKey: "OWNER_FUNDS_PAYABLE", debit: -net, ownerId: owner.ownerId, ...d },
+    );
+    lines.push({ accountKey: "SERVICE_FEE_INCOME", credit: fees, ownerId: owner.ownerId, ...d });
+  } else if (payment.invoiceRentSide === "OWNER" && amt(payment.rentShare) > 0) {
+    const rent = amt(payment.rentShare);
+    lines.push({ accountKey: "UNCOLLECTED_OWNER_RENT", debit: rent, ...d });
+    lines.push({ accountKey: "RENT_INCOME", credit: rent, ...d });
+  }
+  for (const s of payment.supplierCollections ?? []) {
+    const moved = amt(s.amount);
+    if (moved <= 0) continue;
+    lines.push({ accountKey: "UNCOLLECTED_SUPPLIER_UTILITY", debit: moved, supplierId: s.supplierId, ...d });
+    lines.push({ accountKey: "OWED_TO_UTILITY_PROVIDERS", credit: moved, supplierId: s.supplierId, ...d });
+  }
+  return nonEmpty(lines);
+}
+
+/**
+ * A partial refund: the Payment's entry is reversed in full (the Invoice no
+ * longer counts it) but only the refund left the Cash & Bank Account. What was
+ * kept is Other Income.
+ */
+export function planRefundKeptJournal(refund: {
+  accountId: string;
+  paymentAmount: number;
+  refundAmount: number;
+}): JournalLineInput[] | null {
+  const kept = roundMoney(amt(refund.paymentAmount) - amt(refund.refundAmount));
+  if (kept <= 0) return null;
+  return [
+    { cashAndBankAccountId: refund.accountId, debit: kept },
+    { accountKey: "OTHER_INCOME", credit: kept },
+  ];
+}
+
+// ---------------------------------------------------------- Owner money
+
+/** Owner Payout: Owner Funds Payable down, the money leaves the Cash & Bank Account. */
+export function planOwnerPayoutJournal(p: {
+  ownerId: string;
+  accountId: string;
+  amount: number;
+}): JournalLineInput[] | null {
+  const amount = amt(p.amount);
+  if (amount <= 0) return null;
+  return [
+    { accountKey: "OWNER_FUNDS_PAYABLE", debit: amount, ownerId: p.ownerId },
+    { cashAndBankAccountId: p.accountId, credit: amount },
+  ];
+}
+
+/** Owner Top-up: money lands in the Cash & Bank Account and is owed to the Owner. */
+export function planOwnerTopUpJournal(p: {
+  ownerId: string;
+  accountId: string;
+  amount: number;
+}): JournalLineInput[] | null {
+  const amount = amt(p.amount);
+  if (amount <= 0) return null;
+  return [
+    { cashAndBankAccountId: p.accountId, debit: amount },
+    { accountKey: "OWNER_FUNDS_PAYABLE", credit: amount, ownerId: p.ownerId },
+  ];
+}
+
+// ------------------------------------------------------ Security Deposit
+
+/**
+ * Move-out deductions kept from a Security Deposit (the unpaid-rent part is
+ * recorded as Payments "from security deposit" and posts with them):
+ * damages go to the Owner (Owner Funds Payable) on an Owner's Unit, otherwise
+ * they are the Company's; cleaning and other deductions are the Company's.
+ */
+export function planDepositSettlementJournal(s: {
+  damages: number;
+  /** Owner credited with the damage deduction (null: the Company keeps it). */
+  damagesOwnerId: string | null;
+  retainedByCompany: number;
+  unitId?: string | null;
+  buildingId?: string | null;
+}): JournalLineInput[] | null {
+  const damages = amt(s.damages);
+  const retained = amt(s.retainedByCompany);
+  const total = roundMoney(damages + retained);
+  if (total <= 0) return null;
+  const d = dims(s);
+  return nonEmpty([
+    { accountKey: "SECURITY_DEPOSITS_HELD", debit: total, ...d },
+    s.damagesOwnerId
+      ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: damages, ownerId: s.damagesOwnerId, ...d }
+      : { accountKey: "OTHER_INCOME", credit: damages, ...d },
+    { accountKey: "OTHER_INCOME", credit: retained, ...d },
+  ]);
+}
+
+/** Refunding a Security Deposit to the Tenant: Security Deposits Held down, cash out. */
+export function planSecurityDepositRefundJournal(r: {
+  accountId: string;
+  amount: number;
+  unitId?: string | null;
+  buildingId?: string | null;
+}): JournalLineInput[] | null {
+  const amount = amt(r.amount);
+  if (amount <= 0) return null;
+  const d = dims(r);
+  return [
+    { accountKey: "SECURITY_DEPOSITS_HELD", debit: amount, ...d },
+    { cashAndBankAccountId: r.accountId, credit: amount, ...d },
+  ];
+}
+
+// --------------------------------------------------------- Owner Invoice
+
+/** Issuing an Owner Invoice: Owner Receivable against Owner Service Charge Income, per Unit. */
+export function planOwnerInvoiceJournal(inv: {
+  ownerId: string;
+  lines: { amount: number; unitId?: string | null; buildingId?: string | null }[];
+}): JournalLineInput[] | null {
+  const credits: JournalLineInput[] = inv.lines
+    .filter((l) => amt(l.amount) > 0)
+    .map((l) => ({
+      accountKey: "OWNER_SERVICE_CHARGE_INCOME",
+      credit: amt(l.amount),
+      ownerId: inv.ownerId,
+      ...dims(l),
+    }));
+  const total = roundMoney(credits.reduce((s, l) => s + (l.credit ?? 0), 0));
+  if (total <= 0) return null;
+  return [{ accountKey: "OWNER_RECEIVABLE", debit: total, ownerId: inv.ownerId }, ...credits];
+}
+
+/**
+ * An Owner Invoice Payment clears Owner Receivable, either from a Cash & Bank
+ * Account or from the Owner's Owner Ledger balance (Owner Funds Payable down).
+ */
+export function planOwnerInvoicePaymentJournal(p: {
+  source: "ACCOUNT" | "OWNER_BALANCE";
+  accountId?: string | null;
+  ownerId: string;
+  amount: number;
+}): JournalLineInput[] | null {
+  const amount = amt(p.amount);
+  if (amount <= 0) return null;
+  if (p.source === "ACCOUNT" && !p.accountId) return null;
+  return [
+    p.source === "OWNER_BALANCE"
+      ? { accountKey: "OWNER_FUNDS_PAYABLE", debit: amount, ownerId: p.ownerId }
+      : { cashAndBankAccountId: p.accountId!, debit: amount },
+    { accountKey: "OWNER_RECEIVABLE", credit: amount, ownerId: p.ownerId },
+  ];
+}

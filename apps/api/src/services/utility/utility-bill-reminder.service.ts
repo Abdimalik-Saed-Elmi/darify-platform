@@ -1,0 +1,633 @@
+import type { Prisma } from "@prisma/client";
+import { formatMoney } from "@/utils/money";
+import { companyCurrency } from "@/services/company-currency";
+import { SmsMessageSource } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import { isSmsCryptoConfigured } from "@/utils/sms-credentials-crypto";
+import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
+import {
+  isUtilityEmailConfigured,
+  resolveUtilityResendConfig,
+} from "@/services/integration/company-email";
+import {
+  parsePdfBase64,
+  sanitizePdfFilename,
+  type PdfAttachmentInput,
+} from "@/utils/pdf-attachment";
+import {
+  sendEmailLogged,
+  sendWhatsAppLogged,
+} from "@/services/messaging/logged-send";
+import { RELATED_ENTITY_UTILITY_BILL } from "@/constants/notification-entities";
+import { resolveWhatsAppScopeForUtility } from "@/services/utility/utility-integration-resolver";
+import { resolveSmsActorUserId } from "@/services/messaging/sms-actor";
+import { normalizeSmsPhone } from "@/services/sms/hormuud.client";
+import {
+  type ChannelConfig,
+  type ChannelSendResult,
+  type ReminderChannel,
+  renderReminderTemplate,
+} from "@/services/financial/invoice-reminder.service";
+import { normalizeEmailHtmlBody } from "@/services/integration/email-template.service";
+
+export type UtilityBillReminderContext = {
+  bill: {
+    id: string;
+    billNumber: string;
+    totalAmount: number;
+    dueDate: string;
+    status: string;
+  };
+  tenant: {
+    id: string;
+    displayName: string;
+    contactPhone: string | null;
+    contactEmail: string | null;
+  };
+  property: string;
+  unit: string;
+  companyName: string;
+  currency: string;
+  channels: ChannelConfig;
+  templates: {
+    sms: string;
+    whatsapp: string;
+    emailSubject: string;
+    emailBody: string;
+  };
+  preview: {
+    sms: string;
+    whatsapp: string;
+    emailSubject: string;
+    emailBody: string;
+  };
+};
+
+type TemplateVars = {
+  tenantName: string;
+  amount: string;
+  dueDate: string;
+  property: string;
+  unit: string;
+  invoiceNumber: string;
+  company: string;
+};
+
+/** Money in the Company's own currency ($ for USD, KSh for KES, …). */
+function formatAmount(amount: number, currency: string): string {
+  return formatMoney(amount, currency);
+}
+
+function formatDate(d: Date): string {
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function utilityTemplates(vars: TemplateVars) {
+  return {
+    sms: `Hi {tenantName}, utility bill reminder: {amount} due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
+    whatsapp: `Hi {tenantName}! 👋\n\nReminder: your utility bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nThank you,\n{company}`,
+    emailSubject: `Utility Bill Reminder - #{invoiceNumber}`,
+    emailBody: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px">
+  <p>Dear {tenantName},</p>
+  <p>This is a reminder that your utility bill of <strong>{amount}</strong> is due on <strong>{dueDate}</strong>.</p>
+  <table style="width:100%;border-collapse:collapse;margin:16px 0">
+    <tr><td style="padding:8px 0;color:#64748b">Bill</td><td style="padding:8px 0;font-weight:600">#{invoiceNumber}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Property</td><td style="padding:8px 0">{property}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Unit</td><td style="padding:8px 0">{unit}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Amount due</td><td style="padding:8px 0;font-weight:600;color:#dc2626">{amount}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Due date</td><td style="padding:8px 0">{dueDate}</td></tr>
+  </table>
+  <p>Please arrange payment at your earliest convenience.</p>
+  <p style="color:#64748b;font-size:13px">— {company}</p>
+</div>`,
+  };
+}
+
+function utilitySendTemplates(vars: TemplateVars) {
+  return {
+    sms: `Hi {tenantName}, your utility bill of {amount} is due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
+    whatsapp: `Hi {tenantName}! 👋\n\nYour utility bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nPlease see the attached bill PDF for details.\n\nThank you,\n{company}`,
+    emailSubject: `Utility Bill - #{invoiceNumber}`,
+    emailBody: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px">
+  <p>Dear {tenantName},</p>
+  <p>Please find your utility bill of <strong>{amount}</strong> due on <strong>{dueDate}</strong>.</p>
+  <table style="width:100%;border-collapse:collapse;margin:16px 0">
+    <tr><td style="padding:8px 0;color:#64748b">Bill</td><td style="padding:8px 0;font-weight:600">#{invoiceNumber}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Property</td><td style="padding:8px 0">{property}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Unit</td><td style="padding:8px 0">{unit}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Amount due</td><td style="padding:8px 0;font-weight:600;color:#dc2626">{amount}</td></tr>
+    <tr><td style="padding:8px 0;color:#64748b">Due date</td><td style="padding:8px 0">{dueDate}</td></tr>
+  </table>
+  <p>The bill PDF is attached to this email. Please arrange payment at your earliest convenience.</p>
+  <p style="color:#64748b;font-size:13px">— {company}</p>
+</div>`,
+  };
+}
+
+export async function resolveUtilityMessagingChannels(
+  utilityCompanyId: string,
+  parentCompanyId: string,
+  phone: string | null,
+  email: string | null,
+): Promise<ChannelConfig> {
+  const utilityCompany = await prisma.utilityCompany.findUnique({
+    where: { id: utilityCompanyId },
+    select: { isOwnCompanyUtility: true },
+  });
+  const isInternal = utilityCompany?.isOwnCompanyUtility ?? false;
+
+  const [utilitySms, utilityWa, utilityEmail, companySms, companyWa, companyEmail] =
+    await Promise.all([
+      prisma.utilityCompanySmsSettings.findUnique({ where: { utilityCompanyId } }),
+      prisma.utilityCompanyWhatsAppSettings.findUnique({ where: { utilityCompanyId } }),
+      prisma.utilityCompanyIntegrationSettings.findUnique({ where: { utilityCompanyId } }),
+      isInternal
+        ? prisma.companySmsSettings.findUnique({ where: { companyId: parentCompanyId } })
+        : Promise.resolve(null),
+      isInternal
+        ? prisma.companyWhatsAppSettings.findUnique({ where: { companyId: parentCompanyId } })
+        : Promise.resolve(null),
+      isInternal
+        ? prisma.companySettings.findUnique({
+            where: { companyId: parentCompanyId },
+            select: { resendApiKeyEncrypted: true, emailAddress: true },
+          })
+        : Promise.resolve(null),
+    ]);
+
+  const smsSettings = isInternal ? utilitySms ?? companySms : utilitySms;
+  const waSettings = isInternal ? utilityWa ?? companyWa : utilityWa;
+  const emailSettings = isInternal ? utilityEmail ?? companyEmail : utilityEmail;
+
+  const smsConfigured = Boolean(
+    isSmsCryptoConfigured() && smsSettings?.apiPasswordEncrypted,
+  );
+  const whatsappConfigured = Boolean(
+    waSettings?.webStatus === "ready" && waSettings.enabled !== false,
+  );
+  const emailConfigured = isUtilityEmailConfigured(
+    emailSettings ?? { resendApiKeyEncrypted: null, emailAddress: null },
+  );
+
+  return {
+    sms: { configured: smsConfigured, hasPhone: Boolean(phone?.trim()) },
+    whatsapp: {
+      configured: whatsappConfigured,
+      hasPhone: Boolean(phone?.trim()),
+    },
+    email: { configured: emailConfigured, hasEmail: Boolean(email?.trim()) },
+  };
+}
+
+export async function resolveUtilityTenantPhone(
+  companyId: string,
+  tenantId: string | null,
+  contactPhone: string | null,
+  userId: string | null,
+): Promise<string | null> {
+  const direct = contactPhone?.trim();
+  if (direct) return direct;
+  if (!tenantId && !userId) return null;
+
+  if (tenantId) {
+    const tenant = await prisma.tenant.findFirst({
+      where: { id: tenantId, companyId, isDeleted: false },
+      select: { contactPhone: true, userId: true },
+    });
+    if (tenant?.contactPhone?.trim()) return tenant.contactPhone.trim();
+    if (tenant?.userId) userId = tenant.userId;
+  }
+
+  if (!userId) return null;
+  const user = await prisma.user.findFirst({
+    where: { id: userId, companyId, isDeleted: false },
+    select: { phone: true },
+  });
+  return user?.phone?.trim() || null;
+}
+
+export async function getUtilityBillReminderContext(
+  utilityCompanyId: string,
+  parentCompanyId: string,
+  billId: string,
+): Promise<UtilityBillReminderContext | null> {
+  return buildUtilityBillDeliveryContext(
+    utilityCompanyId,
+    parentCompanyId,
+    billId,
+    "reminder",
+  );
+}
+
+export async function getUtilityBillSendContext(
+  utilityCompanyId: string,
+  parentCompanyId: string,
+  billId: string,
+): Promise<UtilityBillReminderContext | null> {
+  return buildUtilityBillDeliveryContext(
+    utilityCompanyId,
+    parentCompanyId,
+    billId,
+    "send",
+  );
+}
+
+async function buildUtilityBillDeliveryContext(
+  utilityCompanyId: string,
+  parentCompanyId: string,
+  billId: string,
+  mode: "send" | "reminder",
+): Promise<UtilityBillReminderContext | null> {
+  const bill = await prisma.utilityBill.findFirst({
+    where: { id: billId, utilityCompanyId },
+    include: {
+      utilityCustomer: {
+        select: {
+          id: true,
+          customerName: true,
+          tenantId: true,
+        },
+      },
+      utilityCompany: { select: { name: true } },
+      unit: {
+        select: {
+          unitNumber: true,
+          building: { select: { name: true } },
+        },
+      },
+    },
+  });
+
+  if (!bill) return null;
+
+  let tenantPhone: string | null = null;
+  let tenantEmail: string | null = null;
+  let tenantUserId: string | null = null;
+  let tenantName: string | null = null;
+  // The Tenant stamped on the bill owes it — not whoever the customer points at now.
+  const billTenantId = bill.tenantId ?? bill.utilityCustomer.tenantId;
+
+  if (billTenantId) {
+    const tenant = await prisma.tenant.findFirst({
+      where: { id: billTenantId, isDeleted: false },
+      select: {
+        id: true,
+        displayName: true,
+        contactPhone: true,
+        contactEmail: true,
+        userId: true,
+      },
+    });
+    if (tenant) {
+      tenantPhone = tenant.contactPhone;
+      tenantEmail = tenant.contactEmail;
+      tenantUserId = tenant.userId;
+      tenantName = tenant.displayName;
+    }
+  }
+
+  const phone = await resolveUtilityTenantPhone(
+    parentCompanyId,
+    billTenantId,
+    tenantPhone,
+    tenantUserId,
+  );
+  const email = tenantEmail?.trim() || null;
+
+  const property = bill.unit?.building?.name ?? "";
+  const unit = bill.unit?.unitNumber ?? bill.utilityCustomer.customerName;
+  const dueDate = bill.dueDate ?? bill.issueDate;
+
+  const vars: TemplateVars = {
+    tenantName: tenantName ?? bill.utilityCustomer.customerName,
+    amount: formatAmount(bill.totalAmount, await companyCurrency(parentCompanyId)),
+    dueDate: formatDate(dueDate),
+    property,
+    unit,
+    invoiceNumber: bill.billNumber,
+    company: bill.utilityCompany.name,
+  };
+
+  const templates =
+    mode === "send" ? utilitySendTemplates(vars) : utilityTemplates(vars);
+  const channels = await resolveUtilityMessagingChannels(
+    utilityCompanyId,
+    parentCompanyId,
+    phone,
+    email,
+  );
+
+  return {
+    bill: {
+      id: bill.id,
+      billNumber: bill.billNumber,
+      totalAmount: bill.totalAmount,
+      dueDate: dueDate.toISOString(),
+      status: bill.status,
+    },
+    tenant: {
+      id: billTenantId ?? bill.utilityCustomer.id,
+      displayName: vars.tenantName,
+      contactPhone: phone,
+      contactEmail: email,
+    },
+    property: vars.property,
+    unit: vars.unit,
+    companyName: vars.company,
+    currency: "USD",
+    channels,
+    templates: {
+      sms: templates.sms,
+      whatsapp: templates.whatsapp,
+      emailSubject: templates.emailSubject,
+      emailBody: templates.emailBody,
+    },
+    preview: {
+      sms: renderReminderTemplate(templates.sms, vars),
+      whatsapp: renderReminderTemplate(templates.whatsapp, vars),
+      emailSubject: renderReminderTemplate(templates.emailSubject, vars),
+      emailBody: renderReminderTemplate(templates.emailBody, vars),
+    },
+  };
+}
+
+export type SendUtilityBillReminderInput = {
+  utilityCompanyId: string;
+  parentCompanyId: string;
+  billId: string;
+  sentByUserId?: string | null;
+  channels: ReminderChannel[];
+  toPhone?: string;
+  toEmail?: string;
+  attachPdf?: boolean;
+  pdf?: PdfAttachmentInput;
+  messages?: {
+    sms?: string;
+    whatsapp?: string;
+    emailSubject?: string;
+    emailBody?: string;
+  };
+};
+
+export type SendUtilityBillInput = SendUtilityBillReminderInput;
+
+type DeliverUtilityBillOptions = SendUtilityBillReminderInput & {
+  mode: "send" | "reminder";
+};
+
+async function deliverUtilityBillChannels(
+  input: DeliverUtilityBillOptions,
+): Promise<{ results: ChannelSendResult[]; context: UtilityBillReminderContext }> {
+  const context = await buildUtilityBillDeliveryContext(
+    input.utilityCompanyId,
+    input.parentCompanyId,
+    input.billId,
+    input.mode,
+  );
+  if (!context) {
+    throw new Error("Bill not found");
+  }
+
+  if (input.mode === "reminder" && !["SENT"].includes(context.bill.status)) {
+    throw new Error("Reminders can only be sent for unpaid sent bills");
+  }
+  if (
+    input.mode === "send" &&
+    !["DRAFT", "SENT"].includes(context.bill.status)
+  ) {
+    throw new Error("Bill cannot be sent in its current state");
+  }
+
+  const vars: TemplateVars = {
+    tenantName: context.tenant.displayName,
+    amount: formatAmount(context.bill.totalAmount, await companyCurrency(input.parentCompanyId)),
+    dueDate: formatDate(new Date(context.bill.dueDate)),
+    property: context.property,
+    unit: context.unit,
+    invoiceNumber: context.bill.billNumber,
+    company: context.companyName,
+  };
+
+  const smsBody = input.messages?.sms
+    ? renderReminderTemplate(input.messages.sms, vars)
+    : context.preview.sms;
+  const whatsappBody = input.messages?.whatsapp
+    ? renderReminderTemplate(input.messages.whatsapp, vars)
+    : context.preview.whatsapp;
+  const emailSubject = input.messages?.emailSubject
+    ? renderReminderTemplate(input.messages.emailSubject, vars)
+    : context.preview.emailSubject;
+  const emailBodyHtml = normalizeEmailHtmlBody(
+    input.messages?.emailBody
+      ? renderReminderTemplate(input.messages.emailBody, vars)
+      : context.preview.emailBody,
+  );
+
+  const smsActorId = await resolveSmsActorUserId(
+    input.parentCompanyId,
+    input.sentByUserId,
+  );
+
+  const phoneRaw =
+    input.toPhone?.trim() || context.tenant.contactPhone?.trim() || null;
+  const normalizedPhone = phoneRaw ? normalizeSmsPhone(phoneRaw) : null;
+  const emailRaw =
+    input.toEmail?.trim() || context.tenant.contactEmail?.trim() || null;
+
+  const results: ChannelSendResult[] = [];
+  const attachPdf = input.attachPdf !== false;
+  const pdfFilename = input.pdf
+    ? sanitizePdfFilename(
+        input.pdf.filename,
+        `Bill-${context.bill.billNumber}.pdf`,
+      )
+    : `Bill-${context.bill.billNumber}.pdf`;
+  let pdfBuffer: Buffer | null = null;
+  if (attachPdf && input.pdf?.base64) {
+    try {
+      pdfBuffer = parsePdfBase64(input.pdf.base64);
+    } catch (err) {
+      throw new Error(
+        err instanceof Error ? err.message : "Invalid PDF attachment",
+      );
+    }
+  }
+
+  for (const channel of input.channels) {
+    if (channel === "sms") {
+      if (!context.channels.sms.configured) {
+        results.push({
+          channel,
+          success: false,
+          error: "SMS is not configured — set up SMS in Settings → Integrations",
+        });
+        continue;
+      }
+      if (!normalizedPhone) {
+        results.push({
+          channel,
+          success: false,
+          error: phoneRaw ? "Invalid phone number format" : "No phone number",
+        });
+        continue;
+      }
+      if (!smsActorId) {
+        results.push({
+          channel,
+          success: false,
+          error: "No user available to send SMS",
+        });
+        continue;
+      }
+      try {
+        const smsResult = await sendSmsLogged({
+          companyId: input.parentCompanyId,
+          utilityCompanyId: input.utilityCompanyId,
+          createdById: smsActorId,
+          toPhoneRaw: phoneRaw!,
+          body: smsBody,
+          buildingId: undefined,
+          source: SmsMessageSource.MANUAL_NOTIFICATION,
+          relatedEntityType: RELATED_ENTITY_UTILITY_BILL,
+          relatedEntityId: input.billId,
+        });
+        results.push({
+          channel,
+          success: smsResult.status === "SENT",
+          error: smsResult.failureReason ?? undefined,
+        });
+      } catch (err) {
+        results.push({
+          channel,
+          success: false,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+      continue;
+    }
+
+    if (channel === "whatsapp") {
+      if (!context.channels.whatsapp.configured) {
+        results.push({
+          channel,
+          success: false,
+          error: "WhatsApp is not connected — set up in Settings → Integrations",
+        });
+        continue;
+      }
+      if (!normalizedPhone) {
+        results.push({
+          channel,
+          success: false,
+          error: phoneRaw ? "Invalid phone number format" : "No phone number",
+        });
+        continue;
+      }
+      const utilityCompany = await prisma.utilityCompany.findUnique({
+        where: { id: input.utilityCompanyId },
+        select: { isOwnCompanyUtility: true },
+      });
+      const scope = await resolveWhatsAppScopeForUtility(
+        input.utilityCompanyId,
+        input.parentCompanyId,
+        utilityCompany?.isOwnCompanyUtility ?? false,
+      );
+      const waResult = await sendWhatsAppLogged({
+        companyId: input.parentCompanyId,
+        sentById: input.sentByUserId,
+        scope,
+        to: phoneRaw!,
+        body: whatsappBody,
+        document:
+          attachPdf && pdfBuffer && input.pdf?.base64
+            ? { base64: input.pdf.base64, filename: pdfFilename }
+            : undefined,
+        relatedType: RELATED_ENTITY_UTILITY_BILL,
+        relatedId: input.billId,
+      });
+      results.push(
+        waResult.success
+          ? { channel, success: true }
+          : { channel, success: false, error: waResult.error },
+      );
+      continue;
+    }
+
+    if (channel === "email") {
+      if (!context.channels.email.configured) {
+        results.push({
+          channel,
+          success: false,
+          error: "Resend email is not configured — set up in Settings → Integrations",
+        });
+        continue;
+      }
+      if (!emailRaw) {
+        results.push({ channel, success: false, error: "No email address" });
+        continue;
+      }
+      const emailResult = await sendEmailLogged({
+        companyId: input.parentCompanyId,
+        sentById: input.sentByUserId,
+        config: await resolveUtilityResendConfig(input.utilityCompanyId),
+        to: emailRaw,
+        subject: emailSubject,
+        html: emailBodyHtml,
+        attachments:
+          attachPdf && pdfBuffer
+            ? [
+                {
+                  filename: pdfFilename,
+                  content: pdfBuffer,
+                  contentType: "application/pdf",
+                },
+              ]
+            : undefined,
+        relatedType: RELATED_ENTITY_UTILITY_BILL,
+        relatedId: input.billId,
+      });
+      results.push(
+        emailResult.success
+          ? { channel, success: true }
+          : { channel, success: false, error: emailResult.error },
+      );
+    }
+  }
+
+  return { results, context };
+}
+
+export async function sendUtilityBillReminder(
+  input: SendUtilityBillReminderInput,
+): Promise<{ results: ChannelSendResult[] }> {
+  const { results } = await deliverUtilityBillChannels({
+    ...input,
+    mode: "reminder",
+  });
+  return { results };
+}
+
+export async function sendUtilityBillToTenant(
+  input: SendUtilityBillInput,
+): Promise<{ results: ChannelSendResult[] }> {
+  const { results } = await deliverUtilityBillChannels({
+    ...input,
+    mode: "send",
+  });
+
+  if (results.some((r) => r.success)) {
+    await prisma.utilityBill.update({
+      where: { id: input.billId },
+      data: {
+        status: "SENT",
+        sentAt: new Date(),
+      },
+    });
+  }
+
+  return { results };
+}

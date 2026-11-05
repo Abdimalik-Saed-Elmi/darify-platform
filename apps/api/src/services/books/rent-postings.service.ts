@@ -1,0 +1,500 @@
+import type { Prisma } from "@prisma/client";
+import logger from "@/utils/logger";
+import {
+  postCashAndBank,
+  withCashAndBankTransaction,
+} from "@/services/financial/cash-and-bank-posting.service";
+import {
+  CASH_AND_BANK_REFERENCE,
+  planPaymentReversalEntries,
+  type CashAndBankEntry,
+} from "@/services/financial/cash-and-bank-rules";
+import { invoiceChargeAmounts, overpaidCharges, type ChargeAmounts } from "@/services/financial/charges";
+import { recomputeInvoiceTotals } from "@/services/financial/invoice.service";
+import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
+import {
+  postOwnerLedgerEntry,
+  postOwnerRentCollection,
+  reverseOwnerRentCollection,
+} from "@/services/owner-ledger.service";
+import {
+  assertBooksOpenFor,
+  ensureSystemLedgerAccount,
+  findActiveJournalEntry,
+  postJournalEntry,
+  reverseJournalEntry,
+  syncJournalEntry,
+} from "./books.service";
+import { JournalRuleError } from "./journal-rules";
+import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
+import { JOURNAL_SOURCE } from "./posting-plans";
+import {
+  planDepositSettlementJournal,
+  planInvoiceJournal,
+  planPaymentJournal,
+  planRefundKeptJournal,
+  planSecurityDepositRefundJournal,
+  type InvoiceRentSide,
+} from "./rent-posting-plans";
+
+/**
+ * Rent money into the books (ticket 12): Invoices, Payments (with the Owner
+ * side of rent), refunds and cancellations, Security Deposit settlement and
+ * refund. Every function runs inside the caller's `withCashAndBankTransaction`,
+ * so the record, its Cash & Bank movement, the Owner Ledger and the Journal
+ * Entry commit together or not at all.
+ */
+
+type Db = Prisma.TransactionClient;
+
+/** referenceType of Owner Ledger rows posted for a Payment's rent share. */
+export const PAYMENT_OWNER_LEDGER_REFERENCE = "FINANCIAL_PAYMENT";
+
+/** referenceType of the damage deduction posted at move-out (referenceId = Lease.id). */
+export const DEPOSIT_SETTLEMENT_REFERENCE = "DEPOSIT_SETTLEMENT";
+
+// ---------------------------------------------------------------- Invoice
+
+/**
+ * Where the Invoice's active Journal Entry put its rent: held for an Owner
+ * (Uncollected Owner Rent) or Company income. Null when it has not posted
+ * (before the Books Start Date, or no rent on it).
+ */
+export async function invoicePostedRentSide(
+  db: Db,
+  companyId: string,
+  invoiceId: string,
+): Promise<{ side: InvoiceRentSide; ownerId: string | null } | null> {
+  const entry = await findActiveJournalEntry(db, companyId, { type: JOURNAL_SOURCE.INVOICE, id: invoiceId });
+  if (!entry) return null;
+  const [uncollected, rentIncome] = await Promise.all([
+    ensureSystemLedgerAccount(db, companyId, "UNCOLLECTED_OWNER_RENT"),
+    ensureSystemLedgerAccount(db, companyId, "RENT_INCOME"),
+  ]);
+  const lines = await db.journalLine.findMany({ where: { journalEntryId: entry.id } });
+  const owner = lines.find((l) => l.ledgerAccountId === uncollected.id && l.credit > 0);
+  if (owner) return { side: "OWNER", ownerId: owner.ownerId ?? null };
+  if (lines.some((l) => l.ledgerAccountId === rentIncome.id && l.credit > 0)) {
+    return { side: "COMPANY", ownerId: null };
+  }
+  return null;
+}
+
+/**
+ * Bring an Invoice's Journal Entry in line with it: issued → posted per its
+ * charges; edited → reversed and re-posted when its charges changed; cancelled
+ * or deleted → reversed. Once posted, the Invoice keeps the side (Owner /
+ * Company) it was issued on, even if the Unit's ownership changes later.
+ */
+export async function syncInvoiceBooks(
+  db: Db,
+  input: { companyId: string; invoiceId: string; createdById?: string | null; reason?: string | null; now?: Date },
+): Promise<void> {
+  const { companyId, invoiceId } = input;
+  const invoice = await db.invoice.findFirst({ where: { id: invoiceId, companyId } });
+  const live = invoice && !invoice.isDeleted && invoice.status !== "CANCELLED";
+  if (!live) {
+    await reverseJournalEntry(db, {
+      companyId,
+      source: { type: JOURNAL_SOURCE.INVOICE, id: invoiceId },
+      reason: input.reason ?? (invoice?.status === "CANCELLED" ? "Invoice cancelled" : "Invoice deleted"),
+      createdById: input.createdById,
+      now: input.now,
+    });
+    return;
+  }
+  const posted = await invoicePostedRentSide(db, companyId, invoiceId);
+  const ownerId = posted
+    ? posted.ownerId
+    : await findActiveUnitOwnerId(db, companyId, invoice.unitId);
+  await syncJournalEntry(db, {
+    companyId,
+    date: invoice.invoiceDate,
+    source: { type: JOURNAL_SOURCE.INVOICE, id: invoiceId },
+    memo: `Invoice ${invoice.invoiceNumber}`,
+    lines: planInvoiceJournal({
+      charges: invoiceChargeAmounts(invoice),
+      ownerId: posted?.side === "COMPANY" ? null : ownerId,
+      unitId: invoice.unitId,
+      buildingId: invoice.buildingId,
+      supplierShares: await invoiceSupplierSharesFor(db, companyId, invoice),
+    }),
+    createdById: input.createdById,
+    now: input.now,
+  });
+}
+
+/**
+ * `syncInvoiceBooks` in its own transaction, for the many paths that build an
+ * Invoice in several steps (create, utility charges, bulk generation). Never
+ * fails the caller: the entry is reconciled again on the Invoice's next change
+ * or Payment.
+ */
+export async function syncInvoiceBooksNow(
+  companyId: string,
+  invoiceId: string,
+  options: { createdById?: string | null; reason?: string | null } = {},
+): Promise<void> {
+  try {
+    await withCashAndBankTransaction((tx) => syncInvoiceBooks(tx, { companyId, invoiceId, ...options }));
+  } catch (err) {
+    logger.error(`Invoice ${invoiceId} could not be posted to the books (will retry on its next change):`, err);
+  }
+}
+
+/** Refuse cancelling an Invoice that still has counted Payments (cancel them first). */
+export async function assertInvoiceCancellable(db: Db, companyId: string, invoiceId: string): Promise<void> {
+  const active = await db.financialPayment.count({
+    where: { companyId, invoiceId, isDeleted: false, status: { not: "REFUNDED" } },
+  });
+  if (active > 0) {
+    throw new JournalRuleError(
+      "This Invoice has Payments. Cancel its Payments first, then cancel the Invoice.",
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Payment
+
+export type RecordedPayment = {
+  id: string;
+  amount: number;
+  accountId: string;
+  paidAt: Date;
+  receiptNumber: string;
+  invoiceId: string | null;
+  unitId: string | null;
+  fromSecurityDeposit?: boolean | null;
+};
+
+/**
+ * Everything a recorded Payment does besides its own row and cash (which the
+ * caller writes in the same transaction): refresh its Invoice, credit the Owner
+ * with the rent share (less fees) and post the Journal Entry. Refuses a Payment
+ * dated before the Books Start Date.
+ */
+export async function recordPaymentInBooks(
+  tx: Db,
+  input: {
+    companyId: string;
+    payment: RecordedPayment;
+    allocation: ChargeAmounts;
+    recordedById?: string | null;
+  },
+) {
+  const { companyId, payment, allocation } = input;
+  await assertBooksOpenFor(tx, companyId, payment.paidAt, "The payment date");
+  if (payment.invoiceId) await assertNotOverpaid(tx, companyId, payment.invoiceId);
+
+  const invoice = payment.invoiceId ? await recomputeInvoiceTotals(tx, payment.invoiceId) : null;
+  if (invoice) {
+    // Heal an Invoice whose entry did not post when it was issued.
+    await syncInvoiceBooks(tx, { companyId, invoiceId: invoice.id, createdById: input.recordedById });
+  }
+  const unitId = payment.unitId ?? invoice?.unitId ?? null;
+
+  const owner =
+    unitId && allocation.RENT > 0
+      ? await postOwnerRentCollection(tx, {
+          companyId,
+          unitId,
+          rentAmount: allocation.RENT,
+          referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+          referenceId: payment.id,
+          recordedById: input.recordedById,
+          note: `Rent payment ${payment.receiptNumber}`,
+        })
+      : null;
+
+  const posted = invoice ? await invoicePostedRentSide(tx, companyId, invoice.id) : null;
+  // An Invoice from before the Books Start Date never posted: its rent sits in
+  // the Opening Balances on the side of the Unit's current ownership.
+  const side: InvoiceRentSide = posted?.side ?? (owner ? "OWNER" : "COMPANY");
+
+  const lines = planPaymentJournal({
+    amount: payment.amount,
+    accountId: payment.accountId,
+    fromSecurityDeposit: payment.fromSecurityDeposit,
+    rentShare: allocation.RENT,
+    invoiceRentSide: side,
+    ownerCollection: owner,
+    unitId,
+    buildingId: invoice?.buildingId ?? null,
+    supplierCollections: invoice
+      ? await paymentSupplierCollectionsFor(tx, companyId, {
+          invoice,
+          paymentId: payment.id,
+          paidAt: payment.paidAt,
+          paidNow: allocation,
+        })
+      : [],
+  });
+  if (lines) {
+    await postJournalEntry(tx, {
+      companyId,
+      date: payment.paidAt,
+      source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
+      memo: `Payment ${payment.receiptNumber}${payment.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+      lines,
+      createdById: input.recordedById,
+    });
+  }
+  return { invoice, ownerCollection: owner };
+}
+
+const CHARGE_NAME: Record<string, string> = {
+  RENT: "rent",
+  SECURITY_DEPOSIT: "Security Deposit",
+  WATER: "water",
+  ELECTRICITY: "electricity",
+  WASTE: "waste",
+};
+
+/**
+ * Inside the Payment's transaction: the Invoice's payments (this one included)
+ * may not pay any charge more than it billed — e.g. two payments both put on
+ * the deposit. Checked here, not only before, so two submits of the same
+ * payment cannot both pass (the second one's retry sees the first).
+ */
+export async function assertNotOverpaid(tx: Db, companyId: string, invoiceId: string): Promise<void> {
+  const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId } });
+  if (!invoice) return;
+  const payments = (
+    await tx.financialPayment.findMany({ where: { companyId, invoiceId, isDeleted: false, status: { not: "REFUNDED" } } })
+  ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
+  const over = overpaidCharges(invoiceChargeAmounts(invoice), payments, {
+    // A gateway payment already taken puts its excess on rent (WaafiPay).
+    allowRentOver: payments.some((p) => !!p.gatewayReference),
+  });
+  if (over.length) {
+    const o = over[0];
+    throw new JournalRuleError(
+      `This would pay ${o.paid.toFixed(2)} of ${CHARGE_NAME[o.type]} on ${invoice.invoiceNumber}, which billed only ${o.billed.toFixed(2)}. ` +
+        `Put the amount on the charges still owed (e.g. rent) instead.`,
+    );
+  }
+}
+
+export type CancellablePayment = RecordedPayment & {
+  status: string;
+  gatewayReference?: string | null;
+};
+
+/**
+ * Cancel a Payment by a Reversal: it stays listed as Cancelled with the reason
+ * (`listed: false` hides it, for an Invoice being deleted before the books
+ * started), its money leaves the Cash & Bank Account, its rent share leaves the
+ * Owner Ledger, its Journal Entry is reversed and its Invoice is refreshed.
+ */
+export async function cancelPaymentInBooks(
+  tx: Db,
+  input: {
+    companyId: string;
+    payment: CancellablePayment;
+    reason: string;
+    cancelledById?: string | null;
+    listed?: boolean;
+    skipInvoiceRecompute?: boolean;
+    cashDescription?: string;
+    now?: Date;
+  },
+) {
+  const { companyId, payment } = input;
+  const reason = input.reason.trim();
+  if (!reason) throw new JournalRuleError("A reason is required to cancel a Payment");
+  const alreadyRefunded = payment.status === "REFUNDED";
+  if (!alreadyRefunded) await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
+  const now = input.now ?? new Date();
+
+  const updated = await tx.financialPayment.updateMany({
+    where: { id: payment.id, companyId, isDeleted: false },
+    data: {
+      isDeleted: true,
+      ...(input.listed === false
+        ? {}
+        : { cancelledAt: now, cancelReason: reason, cancelledById: input.cancelledById ?? null }),
+    },
+  });
+  if (updated.count === 0) throw new JournalRuleError("This Payment is already cancelled");
+
+  // A refunded Payment was already reversed; a deposit applied to rent never moved cash.
+  await postCashAndBank(tx, {
+    companyId,
+    entries: planPaymentReversalEntries({ ...payment, alreadyRefunded }),
+    description: input.cashDescription ?? `Payment cancelled ${payment.receiptNumber}`,
+    referenceType: CASH_AND_BANK_REFERENCE.PAYMENT_DELETE,
+    referenceId: payment.id,
+  });
+  await reverseOwnerRentCollection(tx, { companyId, referenceId: payment.id });
+  await reverseJournalEntry(tx, {
+    companyId,
+    source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
+    reason,
+    createdById: input.cancelledById,
+    now,
+  });
+  const invoice =
+    payment.invoiceId && !input.skipInvoiceRecompute
+      ? await recomputeInvoiceTotals(tx, payment.invoiceId)
+      : null;
+  return { invoice };
+}
+
+/**
+ * A refunded Payment (WaafiPay): marked REFUNDED, the refund leaves its Cash &
+ * Bank Account, its rent share leaves the Owner Ledger, its Journal Entry is
+ * reversed — and what a partial refund kept is Other Income.
+ */
+export async function refundPaymentInBooks(
+  tx: Db,
+  input: {
+    companyId: string;
+    payment: CancellablePayment;
+    refundAmount: number;
+    notes: string;
+    reason?: string | null;
+    cashDescription: string;
+    now?: Date;
+  },
+) {
+  const { companyId, payment } = input;
+  const now = input.now ?? new Date();
+  await tx.financialPayment.update({
+    where: { id: payment.id },
+    data: { status: "REFUNDED", notes: input.notes },
+  });
+  await postCashAndBank(tx, {
+    companyId,
+    entries: planPaymentReversalEntries({ accountId: payment.accountId, amount: input.refundAmount }),
+    description: input.cashDescription,
+    referenceType: CASH_AND_BANK_REFERENCE.PAYMENT_REFUND,
+    referenceId: payment.id,
+  });
+  await reverseOwnerRentCollection(tx, { companyId, referenceId: payment.id });
+  const reversed = await reverseJournalEntry(tx, {
+    companyId,
+    source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
+    reason: input.reason?.trim() || "Refunded",
+    now,
+  });
+  const kept = planRefundKeptJournal({
+    accountId: payment.accountId,
+    paymentAmount: payment.amount,
+    refundAmount: input.refundAmount,
+  });
+  if (kept && reversed.status === "REVERSED") {
+    await postJournalEntry(tx, {
+      companyId,
+      date: now,
+      source: { type: JOURNAL_SOURCE.PAYMENT_REFUND_KEPT, id: payment.id },
+      memo: `Kept from partly refunded Payment ${payment.receiptNumber}`,
+      lines: kept,
+    });
+  }
+  const invoice = payment.invoiceId ? await recomputeInvoiceTotals(tx, payment.invoiceId) : null;
+  return { invoice };
+}
+
+// ------------------------------------------------------ Security Deposit
+
+/**
+ * Move-out deductions kept from the Security Deposit (once per Lease): the
+ * damage deduction is credited to the Owner of the Unit (or kept by the
+ * Company when it has none); cleaning and other deductions are the Company's.
+ */
+export async function postDepositSettlement(
+  tx: Db,
+  input: {
+    companyId: string;
+    leaseId: string;
+    unitId: string;
+    buildingId?: string | null;
+    damages: number;
+    retainedByCompany: number;
+    date?: Date;
+    recordedById?: string | null;
+  },
+): Promise<void> {
+  const { companyId } = input;
+  const damages = Math.round(Math.max(0, input.damages) * 100) / 100;
+  let damagesOwnerId: string | null = null;
+  if (damages > 0) {
+    damagesOwnerId = await findActiveUnitOwnerId(tx, companyId, input.unitId);
+    const already = await tx.ownerLedgerTransaction.findFirst({
+      where: {
+        companyId,
+        referenceType: DEPOSIT_SETTLEMENT_REFERENCE,
+        referenceId: input.leaseId,
+        type: "DAMAGE_DEDUCTION",
+        isDeleted: false,
+      },
+      select: { id: true, ownerId: true },
+    });
+    if (already) damagesOwnerId = already.ownerId;
+    else if (damagesOwnerId) {
+      await postOwnerLedgerEntry(
+        {
+          companyId,
+          ownerId: damagesOwnerId,
+          unitId: input.unitId,
+          type: "DAMAGE_DEDUCTION",
+          amount: damages,
+          note: "Damage deducted from security deposit",
+          referenceType: DEPOSIT_SETTLEMENT_REFERENCE,
+          referenceId: input.leaseId,
+          recordedById: input.recordedById,
+        },
+        tx,
+      );
+    }
+  }
+  const lines = planDepositSettlementJournal({
+    damages,
+    damagesOwnerId,
+    retainedByCompany: input.retainedByCompany,
+    unitId: input.unitId,
+    buildingId: input.buildingId,
+  });
+  if (lines) {
+    await postJournalEntry(tx, {
+      companyId,
+      date: input.date ?? new Date(),
+      source: { type: JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, id: input.leaseId },
+      memo: "Security Deposit deductions at move-out",
+      lines,
+      createdById: input.recordedById,
+    });
+  }
+}
+
+/** Books side of a Security Deposit refund whose cash the caller just posted. */
+export async function postSecurityDepositRefund(
+  tx: Db,
+  input: {
+    companyId: string;
+    leaseId: string;
+    entries: CashAndBankEntry[];
+    unitId?: string | null;
+    buildingId?: string | null;
+    date?: Date;
+    recordedById?: string | null;
+  },
+): Promise<void> {
+  const refund = input.entries.find((e) => e.type === "DEBIT");
+  if (!refund) return;
+  const lines = planSecurityDepositRefundJournal({
+    accountId: refund.accountId,
+    amount: refund.amount,
+    unitId: input.unitId,
+    buildingId: input.buildingId,
+  });
+  if (!lines) return;
+  await postJournalEntry(tx, {
+    companyId: input.companyId,
+    date: input.date ?? new Date(),
+    source: { type: JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND, id: input.leaseId },
+    memo: "Security Deposit refunded to the Tenant",
+    lines,
+    createdById: input.recordedById,
+  });
+}

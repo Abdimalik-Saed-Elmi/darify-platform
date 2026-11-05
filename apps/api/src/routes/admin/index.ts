@@ -1,0 +1,154 @@
+import { Router } from "express";
+
+import { authenticate, authorize } from "../../middlewares/auth";
+import { requireWritableCompany } from "../../middlewares/company-access";
+import { UserRole } from "@prisma/client";
+
+// Import the route modules
+import companyUsersRoutes from "./user/CompanyUsers.Routes";
+import dashboardRoutes from "./dashboard/DashboardRoutes";
+import branchRoutes from "./branch/Branch.Routes";
+import branchUserRoutes from "./branch/BranchUsers.Routes";
+import branchReportRoutes from "./branch/BranchReport.Routes";
+import {
+  buildingCoreRoutes,
+  buildingMaintenanceRoutes,
+  buildingUnitsRoutes,
+} from "./building/Building.Routes";
+import unitCompanyRoutes from "./unit/UnitCompany.Routes";
+import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
+import ownershipByIdRoutes from "./unit/OwnershipById.Routes";
+import ownerRoutes from "./owner/Owner.Routes";
+import ownerBootstrapRoutes from "./owner/OwnerBootstrap.Routes";
+import unitAssignmentListRoutes from "./owner/UnitAssignment.Routes";
+import {
+  assignmentRouter as unitAssignmentRoutes,
+  feeSettingsRouter as unitFeeSettingsRoutes,
+} from "./owner/UnitOwnerExtras.Routes";
+import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
+import facilityCompanyRoutes from "./facility/FacilityCompany.Routes";
+import unitTypeCompanyRoutes from "./unit-type/UnitTypeCompany.Routes";
+import maintenanceCompanyRoutes from "./maintenance/MaintenanceCompany.Routes";
+import expenseRoutes from "./expense/Expense.Routes";
+import inventoryRoutes from "./inventory/Inventory.Routes";
+import unitsOfMeasureRoutes from "./inventory/UnitsOfMeasure.Routes";
+import supplierRoutes from "./supplier/Supplier.Routes";
+import supplierAccountRoutes from "./supplier/SupplierAccount.Routes";
+import posRoutes from "./pos/Pos.Routes";
+import settingsRoutes from "./setting";
+import auditRoutes from "./audit/Audit.Routes";
+import reportRoutes from "./report/Report.Routes";
+import automationRoutes from "./automation/Automation.Routes";
+
+import tenantRoutes from "./tenant/Tenant.Routes";
+import tenantDocumentsRoutes from "./tenant/TenantDocuments.Routes";
+import leaseUnderUnitRoutes from "./lease/LeaseUnderUnit.Routes";
+import leaseUnderTenantRoutes from "./lease/LeaseUnderTenant.Routes";
+import leaseRoutes from "./lease/Lease.Routes";
+import {
+  leaseTenantsUnderLeaseRouter,
+  leaseTenantsByIdRouter,
+} from "./lease/LeaseTenant.Routes";
+import leaseDocumentsRoutes from "./lease/LeaseDocuments.Routes";
+import {
+  rentScheduleUnderLeaseRouter,
+  rentScheduleByIdRouter,
+} from "./rent/RentSchedule.Routes";
+
+import chatRoutes from "./chat/Chat.Routes";
+import smsAdminRoutes from "./sms/SmsAdmin.Routes";
+import communicationAdminRoutes from "./communication/CommunicationAdmin.Routes";
+import outboundMessageRoutes from "./message/OutboundMessage.Routes";
+import financialRoutes from "./financial/Financial.Routes";
+import hrmRoutes from "./hrm/Hrm.Routes";
+import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
+import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
+import accountingRoutes from "./accounting/Accounting.Routes";
+
+
+const adminRoutes = Router();
+
+// Apply authentication middleware to all routes
+adminRoutes.use(authenticate);
+adminRoutes.use(requireWritableCompany);
+
+// Apply authorization - only ADMIN can access these routes
+adminRoutes.use(authorize(UserRole.ADMIN));
+
+// Mount sub-routes
+adminRoutes.use("/dashboard", dashboardRoutes);
+adminRoutes.use("/users", companyUsersRoutes);
+
+// Units (company-wide read) + ownership — mount specific paths before generic `/units`
+adminRoutes.use("/units/:unitId/leases", leaseUnderUnitRoutes);
+adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+adminRoutes.use("/units/:unitId/owners/bootstrap", ownerBootstrapRoutes);
+adminRoutes.use("/units/:unitId/assignment", unitAssignmentRoutes);
+adminRoutes.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
+adminRoutes.use("/unit-assignments", unitAssignmentListRoutes);
+adminRoutes.use("/ownerships", ownershipByIdRoutes);
+adminRoutes.use("/owners", ownerRoutes);
+
+// Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
+adminRoutes.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
+adminRoutes.use("/tenants/:tenantId/documents", tenantDocumentsRoutes);
+adminRoutes.use("/leases/:leaseId/lease-tenants", leaseTenantsUnderLeaseRouter);
+adminRoutes.use("/leases/:leaseId/schedules", rentScheduleUnderLeaseRouter);
+adminRoutes.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
+adminRoutes.use("/lease-tenants", leaseTenantsByIdRouter);
+adminRoutes.use("/rent-schedules", rentScheduleByIdRouter);
+adminRoutes.use("/leases", leaseRoutes);
+adminRoutes.use("/tenants", tenantRoutes);
+adminRoutes.use("/facilities", facilityCompanyRoutes);
+adminRoutes.use("/unit-types", unitTypeCompanyRoutes);
+adminRoutes.use("/maintenance-requests", maintenanceCompanyRoutes);
+adminRoutes.use("/sms", smsAdminRoutes);
+adminRoutes.use("/messages", outboundMessageRoutes);
+adminRoutes.use("/communication", communicationAdminRoutes);
+adminRoutes.use("/units", unitCompanyRoutes);
+
+// Building module (canonical)
+adminRoutes.use("/buildings", buildingCoreRoutes);
+adminRoutes.use("/buildings/:buildingId/units", buildingUnitsRoutes);
+adminRoutes.use(
+  "/buildings/:buildingId/maintenance-requests",
+  buildingMaintenanceRoutes
+);
+
+// Branch management routes (legacy alias → same handlers / nested resources)
+adminRoutes.use("/branches/:branchId/users", branchUserRoutes);
+adminRoutes.use("/branches/:branchId/reports", branchReportRoutes);
+adminRoutes.use("/branches/:branchId/units", buildingUnitsRoutes);
+adminRoutes.use(
+  "/branches/:branchId/maintenance-requests",
+  buildingMaintenanceRoutes
+);
+adminRoutes.use("/branches", branchRoutes);
+
+// Company settings routes (admin only) - now with modular structure
+adminRoutes.use("/settings", settingsRoutes);
+adminRoutes.use("/chat", chatRoutes);
+// Expenses & expense categories (company-wide)
+adminRoutes.use("/expenses", expenseRoutes);
+// Inventory management (company-wide)
+adminRoutes.use("/inventory", inventoryRoutes);
+adminRoutes.use("/units-of-measure", unitsOfMeasureRoutes);
+adminRoutes.use("/suppliers", supplierRoutes);
+// POS / Sales Terminal
+adminRoutes.use("/pos", posRoutes);
+// Financial module (accounts, invoices, payments, deposits)
+adminRoutes.use("/financial/owner-payments", ownerPaymentsRouter);
+adminRoutes.use("/financial", financialRoutes);
+adminRoutes.use("/hrm", hrmRoutes);
+// The books (Chart of Accounts, Manual Journals, Books Start Date) — admins only
+adminRoutes.use("/accounting", accountingRoutes);
+adminRoutes.use("/utility-companies", utilityCompanyRoutes);
+// Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
+adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
+// Supplier accounts: Supplier Bills, payments and profiles (Owed to Suppliers)
+adminRoutes.use("/supplier-accounts", supplierAccountRoutes);
+adminRoutes.use("/audit-logs", auditRoutes);
+adminRoutes.use("/reports", reportRoutes);
+adminRoutes.use("/automation", automationRoutes);
+
+export default adminRoutes;

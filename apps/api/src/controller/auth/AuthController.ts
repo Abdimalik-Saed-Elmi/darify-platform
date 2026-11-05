@@ -1,0 +1,868 @@
+import { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import prisma from '../../lib/prisma';
+import { JWT_Secret } from '../../lib/config';
+import { resolveStaffBuildingIdsForUser } from '@/utils/staff-assignment';
+import { resolveCompanyAccessForUser, type CompanyAccessInfo } from '@/utils/company-access';
+import { blacklistToken } from '../../lib/token-blacklist';
+import { logFailedLoginAttempt } from '../../lib/audit-logger';
+import { createOTP, validateOTP, markOTPAsUsed } from '../../services/otpService';
+import { sendOtpCode } from '../../services/otp-delivery.service';
+import { decodeStoredUrl } from '@/lib/sanitize';
+import { withCacheBust } from '@/utils/cache-bust-url';
+
+// Login validation schema
+const loginSchema = z.object({
+  email: z.string()
+    .email('Invalid email format')
+    .trim()
+    .toLowerCase(),
+  password: z.string()
+    .min(1, 'Password is required')
+    .max(100, 'Password too long'),
+  rememberMe: z.boolean().optional().default(false),
+  domain: z.string().optional().default('skyport.so')
+});
+
+/**
+ * Environment-wide OTP gate (LOGIN_ENV).
+ * Per-user 2FA (`user.twoFactorEnabled`) is checked separately and can require OTP
+ * even when LOGIN_ENV=development.
+ *
+ * Rules:
+ * - Production: All users require OTP
+ * - Test: Only GLOBAL_ADMIN requires OTP
+ * - Development: No env-wide OTP
+ */
+function isEnvOtpRequired(userRole: string): boolean {
+  const loginEnv = process.env.LOGIN_ENV || 'development';
+
+  if (loginEnv === 'development') {
+    return false;
+  }
+
+  if (loginEnv === 'production') {
+    return true;
+  }
+
+  if (loginEnv === 'test') {
+    return userRole === 'GLOBAL_ADMIN';
+  }
+
+  return false;
+}
+
+function completeLoginResponse(
+  res: Response,
+  req: Request,
+  user: {
+    id: string;
+    email: string;
+    role: string;
+    companyId: string | null;
+    company?: CompanyAuthData | null;
+    password?: string;
+  },
+  rememberMe: boolean,
+  buildingIds: string[],
+  companyAccess?: CompanyAccessInfo,
+) {
+  const tokenPayload: JWTPayload = {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    companyId: user.companyId || undefined,
+  };
+
+  const token = generateToken(tokenPayload, rememberMe);
+  const expiresIn = rememberMe ? '30d' : '2h';
+  const cookieMaxAge = rememberMe
+    ? 30 * 24 * 60 * 60 * 1000
+    : (2 * 60 * 60 + 30) * 1000;
+
+  const isSecure = Boolean(
+    req.protocol === 'https' ||
+      req.get('x-forwarded-proto') === 'https' ||
+      req.get('x-forwarded-ssl') === 'on' ||
+      (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https://')),
+  );
+
+  res.cookie('auth_token', token, {
+    httpOnly: true,
+    secure: isSecure,
+    sameSite: 'lax',
+    maxAge: cookieMaxAge,
+    path: '/',
+  });
+
+  prisma.user
+    .update({
+      where: { id: user.id },
+      data: { lastLogin: new Date() },
+    })
+    .catch((err) => {
+      console.error('Failed to update lastLogin timestamp:', err);
+    });
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      user: { ...formatAuthUser(user), buildingIds },
+      token,
+      expiresIn,
+      permissions: getUserPermissions(user.role),
+      companyAccess: companyAccess ?? { readOnly: false },
+    },
+    message: 'Login successful',
+  });
+}
+
+// Define company and branch types
+interface CompanyAuthData {
+  id: string;
+  name: string | null;
+  businessType: string;
+  isActive: boolean;
+  domain?: string | null;
+  logo?: string | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  currency?: string | null;
+  updatedAt?: Date;
+}
+
+/** Company fields included on login / profile responses */
+const COMPANY_AUTH_SELECT = {
+  id: true,
+  name: true,
+  businessType: true,
+  isActive: true,
+  domain: true,
+  logo: true,
+  primaryColor: true,
+  secondaryColor: true,
+  currency: true,
+  updatedAt: true,
+} as const;
+
+function formatCompanyForClient(company: CompanyAuthData | null) {
+  if (!company) return null;
+  const logo =
+    withCacheBust(decodeStoredUrl(company.logo), company.updatedAt) ??
+    undefined;
+  return {
+    id: company.id,
+    companyName: company.name,
+    name: company.name,
+    type: company.businessType,
+    businessType: company.businessType,
+    isActive: company.isActive,
+    domain: company.domain ?? undefined,
+    logo,
+    logoUrl: logo,
+    primaryColor: company.primaryColor ?? undefined,
+    secondaryColor: company.secondaryColor ?? undefined,
+    /** ISO code; every portal shows money in the Company's own currency. */
+    currency: company.currency || "USD",
+    updatedAt: company.updatedAt?.toISOString?.() ?? company.updatedAt,
+  };
+}
+
+function formatAuthUser<T extends { password?: string; company?: CompanyAuthData | null }>(
+  user: T
+) {
+  const { password: _password, company, ...rest } = user;
+  return {
+    ...rest,
+    company: formatCompanyForClient(company ?? null),
+  };
+}
+
+interface BuildingData {
+  id: string;
+  name: string;
+  city: string | null;
+  country: string | null;
+}
+
+// JWT payload interface
+interface JWTPayload {
+  id: string;
+  email: string;
+  role: string;
+  companyId?: string;
+}
+
+/**
+ * Generate JWT token with user data
+ */
+const generateToken = (payload: JWTPayload, rememberMe: boolean = false): string => {
+  // Try both the config import and direct env access as fallback
+  const jwtSecret = JWT_Secret || process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error('JWT_SECRET_KEY is not configured - please check your .env file');
+  }
+
+  // Align with NextAuth session duration (2 hours + 30 seconds buffer)
+  const expiresIn = rememberMe ? '30d' : '2h';
+  
+  return jwt.sign(payload, jwtSecret, { 
+    expiresIn,
+    issuer: 'skyport-backend',
+    audience: 'skyport-client'
+  });
+};
+
+/**
+ * User Login
+ * Authenticates user credentials and returns JWT token
+ * OPTIMIZED: Uses single query with includes, defers lastLogin update, removes company update
+ */
+export const login = async (req: Request, res: Response): Promise<Response> => {
+  const startTime = Date.now();
+  
+  try {
+    // Validate request body
+    const validation = loginSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation failed',
+        details: validation.error.format(),
+        code: 'VALIDATION_ERROR'
+      });
+    }
+
+    const { email, password, rememberMe } = validation.data;
+
+    // OPTIMIZED: Fetch user with company and branch in a single query using include
+    // This reduces 3-5 separate queries to just 1 query
+    const user = await prisma.user.findUnique({
+      where: { email },
+      include: {
+        company: {
+          select: COMPANY_AUTH_SELECT,
+        },
+      }
+    });
+
+    // Check if user exists
+    if (!user) {
+      // Log failed login attempt
+      await logFailedLoginAttempt(req, email, 'User not found');
+      
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid email or password',
+        code: 'INVALID_CREDENTIALS'
+      });
+    }
+
+    // Verify password (bcrypt is intentionally slow for security)
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      // Log failed login attempt
+      await logFailedLoginAttempt(req, email, 'Invalid password');
+      
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid email or password',
+        code: 'INVALID_CREDENTIALS'
+      });
+    }
+
+    if (user.isDeleted) {
+      await logFailedLoginAttempt(req, email, 'User deleted');
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid email or password',
+        code: 'INVALID_CREDENTIALS'
+      });
+    }
+
+    if (!user.isActive) {
+      await logFailedLoginAttempt(req, email, 'User inactive');
+      return res.status(403).json({
+        success: false,
+        error: 'Login access is disabled. Contact your administrator.',
+        code: 'LOGIN_DISABLED'
+      });
+    }
+
+    // Extract company and branch data
+    const userCompany = user.company as CompanyAuthData | null;
+    // const userBranch = user.branch as BranchData | null;
+
+    // Check if company is active for non-global users
+    if (user.role !== 'GLOBAL_ADMIN' as any) {
+      if (!userCompany) {
+        return res.status(403).json({
+          success: false,
+          error: 'User is not associated with any company',
+          code: 'NO_COMPANY_ASSOCIATION'
+        });
+      }
+    }
+
+    const companyAccess = await resolveCompanyAccessForUser({
+      role: user.role as import('@prisma/client').UserRole,
+      companyId: user.companyId,
+      companyIsActive: userCompany?.isActive,
+    });
+
+    // OTP when LOGIN_ENV requires it OR the user has 2FA enabled
+    const requiresOTP =
+      isEnvOtpRequired(user.role) || Boolean((user as { twoFactorEnabled?: boolean }).twoFactorEnabled);
+
+    if (!requiresOTP) {
+      const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+
+      if (process.env.LOGIN_ENV === 'development') {
+        const duration = Date.now() - startTime;
+        console.log(`[Login Performance] ${email}: ${duration}ms (OTP skipped)`);
+      }
+
+      return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
+    }
+
+    // OTP required — generate and deliver via WhatsApp or Email
+    try {
+      const { otp, expiresAt } = await createOTP(email, user.id, 'login');
+
+      const delivery = await sendOtpCode({
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          phone: user.phone,
+          companyId: user.companyId,
+          role: user.role,
+        },
+        otp,
+        purpose: 'login',
+        requireDelivery: false,
+      });
+
+      if (!delivery.ok) {
+        // Soft-fail: do not lock users out when 2FA/integrations are misconfigured
+        console.warn(
+          `[Login 2FA soft-fail] ${email}: ${delivery.error}. Completing login without OTP.`,
+        );
+        const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+        return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
+      }
+
+      if (process.env.LOGIN_ENV === 'development') {
+        const duration = Date.now() - startTime;
+        console.log(`[Login Performance] ${email}: ${duration}ms (OTP via ${delivery.channel})`);
+      }
+
+      const channelLabel = delivery.channel === 'whatsapp' ? 'WhatsApp' : 'email';
+
+      return res.status(200).json({
+        success: true,
+        data: {
+          otpSent: true,
+          email,
+          channel: delivery.channel,
+          maskedDestination: delivery.maskedDestination,
+          expiresAt: expiresAt.toISOString(),
+        },
+        message: `Verification code sent via ${channelLabel}. Enter the code to complete sign-in.`,
+      });
+    } catch (otpError: any) {
+      if (otpError.message && otpError.message.startsWith('OTP_RATE_LIMIT_EXCEEDED:')) {
+        const retryAfter = parseInt(otpError.message.split(':')[1]) || 900;
+        return res.status(429).json({
+          success: false,
+          error: 'Too many OTP requests. Please try again later.',
+          code: 'OTP_RATE_LIMIT_EXCEEDED',
+          retryAfter,
+        });
+      }
+
+      console.error('OTP generation error:', otpError);
+      return res.status(500).json({
+        success: false,
+        error: 'Failed to generate OTP. Please try again.',
+        code: 'OTP_GENERATION_ERROR',
+      });
+    }
+
+  } catch (error) {
+    console.error('Login error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: 'An error occurred during login. Please try again.',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
+
+/**
+ * User Logout
+ * Blacklists the current token and clears the auth cookie
+ */
+export const logout = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    // Extract token from cookie or header
+    let token = req.cookies?.auth_token;
+    if (!token) {
+      const authHeader = req.header('Authorization');
+      token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    }
+
+    // Blacklist the token if it exists
+    if (token) {
+      // Extract user ID from token if available
+      const authReq = req as any;
+      const userId = authReq.user?.id;
+      await blacklistToken(token, userId);
+    }
+
+    // Helper to detect if request is secure (HTTPS)
+    const isSecure = Boolean(
+      req.protocol === 'https' ||
+      req.get('x-forwarded-proto') === 'https' ||
+      req.get('x-forwarded-ssl') === 'on' ||
+      (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https://'))
+    );
+
+    // Clear the auth cookie
+    res.clearCookie('auth_token', {
+      httpOnly: true,
+      secure: isSecure, // TRUE for HTTPS, FALSE for HTTP
+      sameSite: 'lax', // Changed from strict to lax for better redirect handling
+      path: '/'
+    });
+    
+    return res.status(200).json({
+      success: true,
+      message: 'Logged out successfully',
+      code: 'LOGOUT_SUCCESS'
+    });
+
+  } catch (error) {
+    console.error('Logout error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: 'An error occurred during logout',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
+
+/**
+ * Get current user profile
+ * Returns authenticated user's information
+ * OPTIMIZED: Uses single query with includes, removes company update
+ */
+export const getProfile = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    // req.user is set by authentication middleware
+    const authReq = req as any;
+    const userId = authReq.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: 'User not authenticated',
+        code: 'NOT_AUTHENTICATED'
+      });
+    }
+
+    // OPTIMIZED: Fetch user with company and branch in a single query using include
+    // This reduces 3 separate queries to just 1 query
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        company: {
+          select: COMPANY_AUTH_SELECT,
+        },
+      }
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found',
+        code: 'USER_NOT_FOUND'
+      });
+    }
+
+    // Remove password from user object
+    const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+    const companyAccess = await resolveCompanyAccessForUser({
+      role: user.role,
+      companyId: user.companyId,
+      companyIsActive: user.company?.isActive,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        user: { ...formatAuthUser(user), buildingIds },
+        permissions: getUserPermissions(user.role),
+        companyAccess,
+      }
+    });
+
+  } catch (error) {
+    console.error('Get profile error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to fetch user profile',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
+
+/**
+ * Get user permissions based on role
+ */
+function getUserPermissions(role: string): string[] {
+  // Handle both old and new role formats
+  const roleMap: Record<string, string> = {
+    globalAdmin: 'GLOBAL_ADMIN',
+    admin: 'ADMIN',
+    manager: 'MANAGER',
+    propertyOwner: 'PROPERTY_OWNER',
+  };
+
+  // Normalize role to match schema
+  const normalizedRole = roleMap[role] || role;
+
+  const permissions: Record<string, string[]> = {
+    GLOBAL_ADMIN: [
+      'manage_companies',
+      'manage_users',
+      'manage_system',
+      'view_analytics',
+      'manage_integrations'
+    ],
+    ADMIN: [
+      'manage_company_users',
+      'manage_branches',
+      'manage_property_owners'
+    ],
+    MANAGER: [
+      'manage_branch_users',
+      'manage_property_owners',
+    ],
+    PROPERTY_OWNER: [
+      'view_dashboard',
+      'manage_properties',
+    ],
+  };
+
+  return permissions[normalizedRole] || [];
+}
+
+/**
+ * Refresh Token - Rotate token (blacklist old, issue new)
+ * Implements refresh token rotation for better security
+ */
+export const refreshToken = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    // Get current user from auth middleware
+    const authReq = req as any;
+    const user = authReq.user;
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: 'User not authenticated',
+        code: 'NOT_AUTHENTICATED'
+      });
+    }
+
+    // Extract old token to blacklist it
+    let oldToken = req.cookies?.auth_token;
+    if (!oldToken) {
+      const authHeader = req.header('Authorization');
+      oldToken = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    }
+
+    // Blacklist the old token (token rotation)
+    if (oldToken) {
+      await blacklistToken(oldToken, user.id);
+    }
+
+    // Generate new token with same expiration as NextAuth session
+    const tokenPayload: JWTPayload = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      companyId: user.companyId,
+    };
+
+    const newToken = generateToken(tokenPayload, false); // Default to 2h
+    const expiresIn = '2h';
+    
+    // Calculate cookie expiry time in milliseconds (2h + 30s buffer)
+    const cookieMaxAge = (2 * 60 * 60 + 30) * 1000; // 2h 30s
+
+    // Helper to detect if request is secure (HTTPS)
+    const isSecure = Boolean(
+      req.protocol === 'https' ||
+      req.get('x-forwarded-proto') === 'https' ||
+      req.get('x-forwarded-ssl') === 'on' ||
+      (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https://'))
+    );
+
+    // Set the new token as an HTTP-only cookie
+    res.cookie('auth_token', newToken, {
+      httpOnly: true,
+      secure: isSecure, // TRUE for HTTPS, FALSE for HTTP
+      sameSite: 'lax',
+      maxAge: cookieMaxAge,
+      path: '/'
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        token: newToken,
+        expiresIn,
+        user: {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          companyId: user.companyId,
+          buildingIds: user.buildingIds,
+        }
+      },
+      message: 'Token refreshed successfully'
+    });
+
+  } catch (error) {
+    console.error('Refresh token error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: 'An error occurred during token refresh',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
+
+// OTP verification schema
+const verifyOTPSchema = z.object({
+  email: z.string()
+    .email('Invalid email format')
+    .trim()
+    .toLowerCase(),
+  otp: z.string()
+    .length(6, 'OTP must be 6 digits')
+    .regex(/^\d+$/, 'OTP must contain only numbers'),
+  rememberMe: z.boolean().optional().default(false),
+  domain: z.string().optional().default('skyport.so')
+});
+
+/**
+ * Verify OTP and complete login
+ * Validates OTP code and completes authentication
+ */
+export const verifyOTP = async (req: Request, res: Response): Promise<Response> => {
+  const startTime = Date.now();
+  
+  try {
+    // Validate request body
+    const validation = verifyOTPSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation failed',
+        details: validation.error.format(),
+        code: 'VALIDATION_ERROR'
+      });
+    }
+
+    const { email, otp, rememberMe } = validation.data;
+
+    // Validate OTP
+    const otpValidation = await validateOTP(email, otp, 'login');
+    if (!otpValidation.valid) {
+      return res.status(401).json({
+        success: false,
+        error: otpValidation.error || 'Invalid OTP',
+        code: 'INVALID_OTP'
+      });
+    }
+
+    // Fetch user with company and branch
+    const user = await prisma.user.findUnique({
+      where: { email },
+      include: {
+        company: {
+          select: COMPANY_AUTH_SELECT,
+        },
+      }
+    });
+
+    if (!user || user.isDeleted) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found',
+        code: 'USER_NOT_FOUND'
+      });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        error: 'Login access is disabled. Contact your administrator.',
+        code: 'LOGIN_DISABLED'
+      });
+    }
+
+    // Extract company data
+    const userCompany = user.company as CompanyAuthData | null;
+
+    // Check if company is active for non-global users
+    if (user.role !== 'GLOBAL_ADMIN' as any) {
+      if (!userCompany) {
+        return res.status(403).json({
+          success: false,
+          error: 'User is not associated with any company',
+          code: 'NO_COMPANY_ASSOCIATION'
+        });
+      }
+    }
+
+    const companyAccess = await resolveCompanyAccessForUser({
+      role: user.role as import('@prisma/client').UserRole,
+      companyId: user.companyId,
+      companyIsActive: userCompany?.isActive,
+    });
+
+    // Mark OTP as used
+    if (otpValidation.loginOTP) {
+      await markOTPAsUsed(otpValidation.loginOTP.id);
+    }
+
+    // Generate JWT token
+    const tokenPayload: JWTPayload = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      companyId: user.companyId || undefined,
+    };
+
+    const token = generateToken(tokenPayload, rememberMe);
+    const expiresIn = rememberMe ? '30d' : '2h';
+    
+    // Calculate cookie expiry time in milliseconds
+    const cookieMaxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : (2 * 60 * 60 + 30) * 1000;
+
+    // Helper to detect if request is secure (HTTPS)
+    const isSecure = Boolean(
+      req.protocol === 'https' ||
+      req.get('x-forwarded-proto') === 'https' ||
+      req.get('x-forwarded-ssl') === 'on' ||
+      (process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https://'))
+    );
+
+    // Set the token as an HTTP-only cookie
+    res.cookie('auth_token', token, {
+      httpOnly: true,
+      secure: isSecure,
+      sameSite: 'lax',
+      maxAge: cookieMaxAge,
+      path: '/'
+    });
+
+    // Update lastLogin
+    prisma.user.update({
+      where: { id: user.id },
+      data: { lastLogin: new Date() }
+    }).catch((err) => {
+      console.error('Failed to update lastLogin timestamp:', err);
+    });
+
+    // Remove sensitive data from response
+    const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
+
+    // Performance logging (only in development)
+    if (process.env.LOGIN_ENV === 'development') {
+      const duration = Date.now() - startTime;
+      console.log(`[OTP Verification Performance] ${email}: ${duration}ms`);
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        user: { ...formatAuthUser(user), buildingIds },
+        token,
+        expiresIn,
+        permissions: getUserPermissions(user.role),
+        companyAccess,
+      },
+      message: 'Login successful'
+    });
+
+  } catch (error) {
+    console.error('OTP verification error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      error: 'An error occurred during OTP verification. Please try again.',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
+
+/**
+ * Check Authentication Status
+ * Simple endpoint to check if the user is authenticated
+ */
+export const checkAuth = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    // The auth middleware will have already verified the token
+    // So if we get here and req.user exists, the user is authenticated
+    const authReq = req as any;
+    
+    // Add debugging
+    console.log("Auth check request:", {
+      hasUser: !!authReq.user,
+      hasCookie: !!req.cookies?.auth_token,
+      authHeader: req.header('Authorization') ? 'present' : 'absent',
+    });
+    
+    if (authReq.user) {
+      // Debug successful auth
+      console.log("User authenticated:", authReq.user.email);
+      
+      return res.status(200).json({
+        success: true,
+        authenticated: true,
+        message: 'User is authenticated',
+        userId: authReq.user.id,
+        role: authReq.user.role
+      });
+    }
+    
+    // Debug failed auth
+    console.log("User not authenticated");
+    
+    return res.status(200).json({
+      success: true,
+      authenticated: false,
+      message: 'User is not authenticated'
+    });
+  } catch (error) {
+    console.error('Auth check error:', error);
+    
+    return res.status(500).json({
+      success: false,
+      authenticated: false,
+      error: 'An error occurred checking authentication',
+      code: 'INTERNAL_ERROR'
+    });
+  }
+};
