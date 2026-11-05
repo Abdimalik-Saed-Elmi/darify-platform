@@ -1,0 +1,135 @@
+# Sukaan Platform
+
+A multi-tenant property platform with three independently sellable business lines (Property Management, Association Management and Real Estate) built over a shared core of property records.
+
+## Language
+
+### Property
+
+**Property**:
+A site or parcel of land, with its title evidence and location. It holds zero or more Buildings and Units.
+_Avoid_: Site, compound, project (reserved for a Real Estate development)
+
+**Building**:
+A structure on a Property.
+_Avoid_: Block, tower (as model names)
+
+**Unit**:
+The smallest thing that can be owned, let or sold: an apartment, shop, office, villa or land plot. It belongs to a Property and optionally to a Building, and its identity never changes.
+_Avoid_: Apartment, flat, plot (as the generic term)
+
+**Plot**:
+A Unit of kind PLOT: land with no Building of its own.
+_Avoid_: Land unit, parcel (a parcel is a Property)
+
+**Unit Lineage**:
+The link from new Units to the Unit they were derived from, when a Plot is subdivided or built on. The original Unit is end-dated, never deleted.
+_Avoid_: Parent unit, split history
+
+**Unit History**:
+The permanent, append-only timeline of what happened to a Unit across all Modules, written in business language. It reads correctly even when the Module that wrote an entry is switched off.
+_Avoid_: Audit log, activity feed, change log
+
+**Unit Event**:
+One entry in Unit History, such as Ownership began, Mandate began, Leased, Listed, Sold, Joined Association, Derived from or Correction. It is never edited or deleted.
+_Avoid_: Log entry, audit record
+
+**Facility**:
+A named physical asset or amenity of the Company that Units can be linked to. It is part of the shared core.
+_Avoid_: Amenity (as a model name)
+
+**Occupancy**:
+Whether a Unit is currently let under an active Lease. It is a Property Management fact, not a core one.
+_Avoid_: Unit status, availability
+
+### People
+
+**Person**:
+A real human or organisation known to the Company, recorded once, whatever roles they hold over time.
+_Avoid_: Contact, party, customer, user (for the human)
+
+**User**:
+A login account. A User belongs to at most one Person, and it is never the identity of a human.
+_Avoid_: Person, account holder
+
+**Tenant**:
+The role a Person holds while a party to a Lease.
+_Avoid_: Renter, occupant (an occupant need not be a Tenant)
+
+### Ownership and charges
+
+**Ownership**:
+The fact that a Person holds title to a share of a Unit over a date range. It belongs to the shared core, is never deleted, and is ended by setting an end date.
+_Avoid_: Owner record, title (reserved for the evidence chain)
+
+**Owner**:
+A Person with a current Ownership of a Unit.
+_Avoid_: Landlord, property owner (as a role name)
+
+**Ownership Share**:
+The fraction of a Unit one Owner holds. The Ownership Shares of a Unit's concurrent Owners sum to exactly 100%.
+_Avoid_: Percentage, stake
+
+**Management Mandate**:
+The effective-dated agreement under which the Company manages a Unit for its Owner(s). It is Property Management's role on a Unit. A Unit can be let only while it has an active Management Mandate. Units the Company owns itself have a Mandate with the Company as Owner.
+_Avoid_: Rental role, management contract, listing
+
+**Representative Owner**:
+The one Owner of a jointly owned Unit whom Property Management deals with. They receive all rent and payouts and are billed every charge for the Unit.
+_Avoid_: Primary owner, main owner, lead owner
+
+**Management Charge**:
+A flat periodic charge the Company bills an Owner for managing their Unit. It is the Company's own revenue. The code and UI call it "Owner Service Charge" until they are renamed.
+_Avoid_: Owner Service Charge, service charge, levy
+
+**Service Fee**:
+The Company's commission deducted from rent collected on an Owner's Unit.
+_Avoid_: Management Charge, commission (ambiguous with sales commission)
+
+**Levy**:
+An Owner's apportioned share of an Association's budgeted common costs. It is the Association's money and never the Company's revenue.
+_Avoid_: Service charge, Management Charge, dues
+
+### Money
+
+**Book**:
+A self-balancing set of accounts for one legal holder of money: the Company, or one Association. Each Book's trial balance closes on its own.
+_Avoid_: Ledger (a Book contains a ledger), company books (when an Association is meant)
+
+**Fund**:
+A ring-fenced pool of money within a Book, such as an Association's operating fund or reserve fund. It is recorded on every journal line and balances on its own.
+_Avoid_: Account, wallet, pot
+
+**Source Document**:
+A module's own business document that causes a posting: a rent Invoice, a Levy, an Instalment, a Payment. The Book records which Source Document a posting came from but never depends on it.
+_Avoid_: Transaction (overloaded)
+
+### Platform
+
+**Module**:
+One independently sellable business line: Property Management, Association Management or Real Estate.
+_Avoid_: Product, app, line (in code)
+
+**Shared Capability**:
+A working area that any Module may use but that is not sold as a Module: stock and suppliers, HR and payroll.
+_Avoid_: Module, add-on (until it is sold as one)
+
+**Utility Provider**:
+A water, power or waste company that uses Sukaan's separate utility portal to bill its own customers. It is a different kind of customer from a property Company.
+_Avoid_: Utility company (ambiguous with the in-house Utility Charges a Company bills its tenants)
+
+**Role Assignment**:
+A dated grant to a User of one role in one Module over one scope (Company, Property, Building, Association or Project). One User may hold many.
+_Avoid_: Staff assignment, user role (reserved for the platform-level login type)
+
+**Entitlement**:
+A Company's dated right to use a Module.
+_Avoid_: Licence, subscription (a subscription is what pays for Entitlements)
+
+**Wind-down Period**:
+The time after a Module is switched off during which the Company may still settle existing money (collect, pay out, reverse) but not create new business. After it ends, the Module is read-only.
+_Avoid_: Grace period (ambiguous with invoice grace)
+
+## Flagged ambiguities
+
+- "Service charge" has meant the Company's fee in the existing system. It must never be used for a Levy. Resolved: the fee is a **Management Charge** (see ADR-002).
