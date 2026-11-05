@@ -1,0 +1,432 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* PWA Offline Indicator Animations */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes float-slower {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-twinkle {
+  animation: twinkle 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+.animate-float-slower {
+  animation: float-slower 5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+/* Sidebar scroll — brand orange accent on dark-friendly track */
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-accent) 55%, transparent) 0%,
+    color-mix(in srgb, var(--brand-accent-strong) 70%, transparent) 50%,
+    color-mix(in srgb, var(--brand-accent) 55%, transparent) 100%
+  );
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-accent) 35%, transparent);
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-accent) 85%, transparent) 0%,
+    color-mix(in srgb, var(--brand-accent-strong) 95%, transparent) 50%,
+    color-mix(in srgb, var(--brand-accent) 85%, transparent) 100%
+  );
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--brand-accent) 45%, transparent),
+    0 0 20px color-mix(in srgb, var(--brand-accent-strong) 25%, transparent);
+  transform: scaleX(1.2);
+}
+
+.sidebar::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(
+    180deg,
+    var(--brand-accent-strong) 0%,
+    var(--brand-accent) 50%,
+    var(--brand-accent-strong) 100%
+  );
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--brand-surface-elevated) 35%, transparent) 0%,
+    color-mix(in srgb, var(--brand-surface-elevated) 20%, transparent) 100%
+  );
+  border-radius: 10px;
+  margin: 4px 0;
+}
+
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--brand-accent) 55%, transparent)
+    color-mix(in srgb, var(--brand-surface-elevated) 40%, transparent);
+}
+
+.sidebar:hover {
+  scrollbar-color: color-mix(in srgb, var(--brand-accent) 75%, transparent)
+    color-mix(in srgb, var(--brand-surface-elevated) 45%, transparent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Logo-aligned brand (hex — overridden at runtime by --company-* where needed) */
+  --brand-accent: #f97316;
+  --brand-accent-strong: #ea580c;
+  --brand-accent-muted: #fb923c;
+  --brand-surface: #0a0a0a;
+  --brand-surface-elevated: #171717;
+  --brand-muted-on-dark: #a1a1aa;
+  --brand-chart-grid: #e4e4e7;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0.004 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.004 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.004 285);
+  /* Orange accent (≈ orange-500 / orange-600) */
+  --primary: oklch(0.62 0.19 43);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0.008 43);
+  --secondary-foreground: oklch(0.25 0.02 43);
+  --muted: oklch(0.965 0.002 286);
+  --muted-foreground: oklch(0.492 0.015 286);
+  --accent: oklch(0.965 0.015 43);
+  --accent-foreground: oklch(0.25 0.06 43);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.91 0.004 286);
+  --input: oklch(0.91 0.004 286);
+  --ring: oklch(0.62 0.19 43);
+  /* Charts: orange highlight + neutral zinc series */
+  --chart-1: oklch(0.62 0.19 43);
+  --chart-2: oklch(0.45 0.02 286);
+  --chart-3: oklch(0.56 0.02 286);
+  --chart-4: oklch(0.68 0.015 286);
+  --chart-5: oklch(0.38 0.02 286);
+  /* Dark sidebar primitives (shadcn Sidebar + aligned chrome) */
+  --sidebar: oklch(0.145 0.008 285);
+  --sidebar-foreground: oklch(0.93 0.004 286);
+  --sidebar-primary: oklch(0.62 0.19 43);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.22 0.012 285);
+  --sidebar-accent-foreground: oklch(0.93 0.004 286);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.62 0.19 43);
+}
+
+.dark {
+  --background: oklch(0.145 0.008 285);
+  --foreground: oklch(0.93 0.004 286);
+  --card: oklch(0.18 0.008 285);
+  --card-foreground: oklch(0.93 0.004 286);
+  --popover: oklch(0.18 0.008 285);
+  --popover-foreground: oklch(0.93 0.004 286);
+  --primary: oklch(0.68 0.19 43);
+  --primary-foreground: oklch(0.145 0.008 285);
+  --secondary: oklch(0.24 0.012 285);
+  --secondary-foreground: oklch(0.93 0.004 286);
+  --muted: oklch(0.24 0.012 285);
+  --muted-foreground: oklch(0.68 0.02 286);
+  --accent: oklch(0.24 0.015 43);
+  --accent-foreground: oklch(0.93 0.004 286);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.19 43);
+  --chart-1: oklch(0.68 0.19 43);
+  --chart-2: oklch(0.52 0.02 286);
+  --chart-3: oklch(0.62 0.015 286);
+  --chart-4: oklch(0.72 0.012 286);
+  --chart-5: oklch(0.45 0.02 286);
+  --sidebar: oklch(0.12 0.008 285);
+  --sidebar-foreground: oklch(0.93 0.004 286);
+  --sidebar-primary: oklch(0.68 0.19 43);
+  --sidebar-primary-foreground: oklch(0.145 0.008 285);
+  --sidebar-accent: oklch(0.2 0.012 285);
+  --sidebar-accent-foreground: oklch(0.93 0.004 286);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.68 0.19 43);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif;
+  }
+}
+
+/* Flight path animation */
+@keyframes flight-path {
+  0% {
+    left: 10%;
+    bottom: 20%;
+    transform: translateX(-50%) translateY(50%) scale(0.8) rotate(-45deg);
+    opacity: 0.7;
+  }
+  25% {
+    left: 25%;
+    bottom: 35%;
+    transform: translateX(-50%) translateY(50%) scale(1.2) rotate(-15deg);
+    opacity: 1;
+  }
+  50% {
+    left: 50%;
+    bottom: 50%;
+    transform: translateX(-50%) translateY(50%) scale(1.4) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    left: 75%;
+    bottom: 35%;
+    transform: translateX(-50%) translateY(50%) scale(1.2) rotate(15deg);
+    opacity: 1;
+  }
+  100% {
+    left: 90%;
+    bottom: 20%;
+    transform: translateX(-50%) translateY(50%) scale(0.8) rotate(45deg);
+    opacity: 0.7;
+  }
+}
+
+@keyframes flight-trail {
+  0% {
+    stroke-dasharray: 0 1000;
+    opacity: 0;
+  }
+  10% {
+    stroke-dasharray: 50 1000;
+    opacity: 0.3;
+  }
+  50% {
+    stroke-dasharray: 300 1000;
+    opacity: 0.6;
+  }
+  90% {
+    stroke-dasharray: 450 1000;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dasharray: 500 1000;
+    opacity: 0;
+  }
+}
+
+@keyframes flight-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px color-mix(in srgb, var(--brand-accent) 35%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 15px color-mix(in srgb, var(--brand-accent) 55%, transparent),
+      0 0 25px color-mix(in srgb, var(--brand-accent-muted) 30%, transparent);
+  }
+}
+
+.animate-flight-path {
+  animation: flight-path 4s ease-in-out infinite;
+}
+
+.animate-flight-trail {
+  animation: flight-trail 4s ease-in-out infinite;
+}
+
+.animate-flight-glow {
+  animation: flight-glow 2s ease-in-out infinite;
+}
+
+/* Auth pages — thin scrollbar on glass panels */
+.auth-no-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.auth-no-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.auth-no-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+
+.auth-no-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-shell [class*="backdrop-blur"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Certificate watermark background */
+.watermark-bg {
+  background-image: linear-gradient(rgba(253, 252, 240, 0.95), rgba(253, 252, 240, 0.95)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuBLE4XAiyUXHNxf2HgLOXEMza0MuTuKjI7aCI0L2wAweN62Gn3Md_f1Sr3_Dcr0hPNLi6-Wp-B7F02odvXv_anGJf5fIUPqEsZlLo5tKfqNmTpDIeoRDh0cfmdtHzEbYoHDfnXzP1h0HAwwm9UDfeQ6Hsl38pQZmUZ-IQASNTr1DWV-OFrpbGlvd9IsSm-totIYco5YQ9qy_8iJsRmzOBN8-bCCKjjCq5GwrYpbHTZ5c0fgtUY0C4suXbjmt705TxiH6ZrkY-7T7Cg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 40%;
+}
+
+/* Slim, quiet scrollbars for data tables and panels: a light rounded thumb
+   that darkens on hover; the track stays invisible. */
+.scroll-nice {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) transparent;
+}
+.scroll-nice:hover {
+  scrollbar-color: rgb(148 163 184) transparent;
+}
+.scroll-nice::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-nice::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-nice::-webkit-scrollbar-thumb {
+  background: rgb(203 213 225);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.scroll-nice:hover::-webkit-scrollbar-thumb {
+  background: rgb(148 163 184);
+  background-clip: padding-box;
+}
+.scroll-nice::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* App-wide: every scroll area (pages, dialogs, tables) gets the same slim,
+   rounded scrollbar with no arrow buttons. The sidebar keeps its own (more
+   specific) style above. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.dark * {
+  scrollbar-color: rgb(71 85 105) transparent;
+}
+.dark *::-webkit-scrollbar-thumb {
+  background-color: rgb(71 85 105);
+}

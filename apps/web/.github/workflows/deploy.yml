@@ -1,0 +1,30 @@
+name: Deploy frontend to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: SSH deploy (fr-skyproperty)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run deploy script on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: root
+          key: ${{ secrets.DO_SSH_KEY }}
+          passphrase: ${{ secrets.DO_SSH_PASSPHRASE }}
+          password: ${{ secrets.DO_SSH_PASSWORD }}
+          script_stop: true
+          command_timeout: 30m
+          script: |
+            set -e
+            cd /root/fr-skyproperty
+            bash scripts/deploy.sh

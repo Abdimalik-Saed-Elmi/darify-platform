@@ -1,0 +1,43 @@
+export const COUNTRIES = [
+  "Somalia",
+  "Kenya",
+  "Ethiopia",
+  "Uganda",
+  "Tanzania",
+  "United States",
+  "Canada",
+  "United Kingdom",
+  "Australia",
+  "United Arab Emirates",
+  "Saudi Arabia",
+  "South Africa",
+  "Nigeria",
+  "Other",
+];
+
+export const BUILDING_AMENITIES = [
+  "Elevator",
+  "Gym / Fitness Center",
+  "Swimming Pool",
+  "Parking",
+  "Covered Parking",
+  "24/7 Security",
+  "CCTV",
+  "Generator / Backup Power",
+  "Wi-Fi",
+  "Laundry",
+  "Playground",
+  "Garden / Green Space",
+  "Concierge",
+  "Air Conditioning",
+  "Central Heating",
+  "Wheelchair Access",
+  "Fire Safety System",
+  "Water Storage",
+  "Intercom",
+  "Rooftop Terrace",
+  "Business Center",
+  "Pet Friendly",
+] as const;
+
+export type BuildingAmenity = (typeof BUILDING_AMENITIES)[number];
