@@ -27,6 +27,12 @@ import {
   createPropertyForBuildingTx,
   syncBuildingPropertyDeletedFlag,
 } from "@/areas/core/property/property.service";
+import type { BackfillClient } from "@/areas/core/property/property-backfill";
+import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/address/address.service";
+import {
+  BUILDING_ADDRESS_ID_OMIT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import {
   generateUnitsFromConfig,
   totalUnitsFromPerFloor,
@@ -208,6 +214,7 @@ export const getAllBuildings = async (req: Request, res: Response) => {
 
     const buildings = await prisma.building.findMany({
       where,
+      omit: BUILDING_ADDRESS_ID_OMIT,
       include: {
         staffAssignments: {
           where: { isDeleted: false, isActive: true },
@@ -232,6 +239,9 @@ export const getAllBuildings = async (req: Request, res: Response) => {
       skip,
       take: limit,
     });
+
+    // Address fields come from each Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, buildings);
 
     const formatted = await Promise.all(
       buildings.map(async (b) => {
@@ -293,6 +303,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
         companyId,
         isDeleted: false,
       },
+      omit: BUILDING_ADDRESS_ID_OMIT,
       include: {
         staffAssignments: {
           where: { isDeleted: false, isActive: true },
@@ -337,6 +348,9 @@ export const getBuildingById = async (req: Request, res: Response) => {
         error: `${label} not found`,
       });
     }
+
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [building]);
 
     return res.status(200).json({
       success: true,
@@ -468,8 +482,10 @@ export const createBuilding = async (req: Request, res: Response) => {
 
     // Phase 0 step 3 (ADR-006): a new Building gets its own Property, as the backfill gave every
     // existing one. propertyId is not in the response (FROZEN_RESPONSE_OMIT, ADR-018).
+    // Phase 0 step 4 (ADR-029): and its Address, from the same values as its old address fields.
     const { building, propertyId } = await prisma.$transaction(async (tx) => {
       const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
+      const addressId = await createBuildingAddressTx(tx, { companyId, ...buildingData });
       const building = await tx.building.create({
         data: {
           ...buildingData,
@@ -478,10 +494,14 @@ export const createBuilding = async (req: Request, res: Response) => {
           isActive: true,
           companyId,
           propertyId,
+          addressId,
         },
+        omit: BUILDING_ADDRESS_ID_OMIT,
       });
       return { building, propertyId };
     });
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [building]);
 
     let unitsCreated = 0;
     if (body.autoGenerate?.enabled) {
@@ -668,7 +688,12 @@ export const updateBuilding = async (req: Request, res: Response) => {
           isHeadOffice: body.isHeadOffice,
         }),
       },
+      omit: BUILDING_ADDRESS_ID_OMIT,
     });
+    // The old address fields are written above as before; the Address is kept equal to them
+    // (ADR-029), and the response reads it back through the ADR-018 shim.
+    await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
+    await rebuildBuildingAddressFields(prisma, [updated]);
 
     await createAuditLog({
       action: "UPDATE",
@@ -758,8 +783,9 @@ export const deleteBuilding = async (req: Request, res: Response) => {
       where: { id: buildingId },
       data: { isDeleted: true },
     });
-    // Its Property carries the deleted flag (ADR-030), as the backfill does.
+    // Its Property and Address carry the deleted flag (ADR-030), as the backfills do.
     await syncBuildingPropertyDeletedFlag(prisma, buildingId);
+    await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
 
     await createAuditLog({
       action: "DELETE",
@@ -823,7 +849,10 @@ export const toggleBuildingStatus = async (req: Request, res: Response) => {
     const updated = await prisma.building.update({
       where: { id: buildingId },
       data: { isActive: !building.isActive },
+      omit: BUILDING_ADDRESS_ID_OMIT,
     });
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [updated]);
 
     await createAuditLog({
       action: "UPDATE",
@@ -874,6 +903,7 @@ export const getBuildingReport = async (req: Request, res: Response) => {
         companyId,
         isDeleted: false,
       },
+      omit: BUILDING_ADDRESS_ID_OMIT,
       include: {
         staffAssignments: {
           where: { isDeleted: false, isActive: true },
@@ -940,6 +970,9 @@ export const getBuildingReport = async (req: Request, res: Response) => {
         buildingIds: [buildingId],
       }),
     ]);
+
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [building]);
 
     // Occupancy is derived from active Leases, never from Unit.status.
     const unitsByStatus = unitsByStatusFromCounts(occupancyCounts);

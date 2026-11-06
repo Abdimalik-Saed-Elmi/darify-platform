@@ -659,6 +659,35 @@ model Property {
   @@map("core_properties")
 }
 
+// ==================== ADDRESS (core, Phase 0 step 4) ====================
+/// A postal or physical location, recorded once and shared by everything at it (ADR-029,
+/// CONTEXT.md "Address"). Phase 0 copies each Building's address fields into one Address; the
+/// Building's Units reach it through their Building. Readers rebuild the old Building fields from it
+/// (src/areas/core/address/building-address-compat.ts, ADR-018); the old fields are dropped in step 13.
+/// No declared relation, so no model gains a mirror list (ADR-020). New collection, prefixed (ADR-021).
+model Address {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// Building.location (an area such as "Hodan, Mogadishu"); not called location, see CONTEXT.md.
+  locality   String?
+  /// Building.address (the one-line address).
+  line       String?
+  /// Building.streetAddress.
+  street     String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String?
+  /// Carries the source Building's deleted flag (ADR-030).
+  isDeleted  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  companyId String @db.ObjectId
+
+  @@index([companyId])
+  @@map("core_addresses")
+}
+
 // ==================== BUILDING MANAGEMENT ====================
 model Building {
   id              String       @id @default(auto()) @map("_id") @db.ObjectId
@@ -696,6 +725,8 @@ model Building {
   company    Company @relation("CompanyBuildings", fields: [companyId], references: [id])
   /// The Property this Building stands on (ADR-006). Hidden from responses (FROZEN_RESPONSE_OMIT).
   propertyId String? @db.ObjectId
+  /// The Building's Address (ADR-029). Hidden from responses (FROZEN_RESPONSE_OMIT).
+  addressId  String? @db.ObjectId
 
   expenses            Expense[]
   units               Unit[]
@@ -714,6 +745,7 @@ model Building {
   @@index([buildingKind])
   @@index([code])
   @@index([propertyId])
+  @@index([addressId])
 }
 
 model StaffAssignment {

@@ -1,6 +1,10 @@
 import { Request, Response } from "express";
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 
 /**
  * Global reporting — aligned with property-management schema
@@ -24,7 +28,7 @@ export const getCompaniesReport = async (req: Request, res: Response) => {
         },
         buildings: {
           where: { isDeleted: false },
-          select: { id: true, name: true, address: true, isActive: true },
+          select: { id: true, name: true, address: true, isActive: true, ...BUILDING_ADDRESS_ID_SELECT },
         },
         units: {
           where: { isDeleted: false },
@@ -33,6 +37,9 @@ export const getCompaniesReport = async (req: Request, res: Response) => {
       },
       orderBy: { createdAt: "desc" },
     });
+
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, companies.flatMap((c) => c.buildings));
 
     const companiesWithMetrics = companies.map((company) => ({
       ...company,

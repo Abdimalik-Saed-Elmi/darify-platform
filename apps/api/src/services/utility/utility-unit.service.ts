@@ -6,6 +6,10 @@ import {
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
+import {
   deriveOccupancy,
   unitStatusCache,
   type Occupancy,
@@ -380,7 +384,7 @@ export async function getUnitStatementProfile(
       status: true,
       monthlyRent: true,
       building: {
-        select: { id: true, name: true, address: true },
+        select: { id: true, name: true, address: true, ...BUILDING_ADDRESS_ID_SELECT },
       },
       leases: {
         where: {
@@ -412,6 +416,8 @@ export async function getUnitStatementProfile(
   });
 
   if (!unit) return null;
+  // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+  await rebuildBuildingAddressFields(prisma, [unit.building]);
 
   const occupancy = deriveOccupancy(unit.leases[0] ?? null);
 

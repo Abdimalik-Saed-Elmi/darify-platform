@@ -1,5 +1,9 @@
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus } from "@prisma/client";
 import {
@@ -217,6 +221,7 @@ export const getCompanyUnitById = async (req: Request, res: Response) => {
             city: true,
             country: true,
             floors: true,
+            ...BUILDING_ADDRESS_ID_SELECT,
           },
         },
         ...unitFacilityInclude,
@@ -234,6 +239,8 @@ export const getCompanyUnitById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Unit not found" });
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [unit.building]);
 
     const [leases, company] = await Promise.all([
       prisma.lease.findMany({

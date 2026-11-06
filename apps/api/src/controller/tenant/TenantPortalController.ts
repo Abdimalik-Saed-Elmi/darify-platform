@@ -1,6 +1,10 @@
 import { Response } from "express";
 import { FinancialPaymentStatus, LeaseStatus, RentScheduleStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import { withCoveringInvoices } from "@/services/rent-schedule.service";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
@@ -244,11 +248,14 @@ export const getTenantLease = async (req: AuthRequest, res: Response) => {
           select: {
             unitNumber: true,
             floorNumber: true,
-            building: { select: { id: true, name: true, address: true } },
+            building: { select: { id: true, name: true, address: true, ...BUILDING_ADDRESS_ID_SELECT } },
           },
         },
       },
     });
+
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [lease?.unit?.building]);
 
     return res.status(200).json({ success: true, data: lease });
   } catch (error) {
