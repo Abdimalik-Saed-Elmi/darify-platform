@@ -1,0 +1,160 @@
+import type { Area } from "./areas";
+
+/**
+ * The area register (Phase 0 plan step 2; ADR-019, ADR-021).
+ *
+ * Every Prisma model in `prisma/schema.prisma` appears here exactly once, with
+ * the area that owns it and the MongoDB collection it is stored in. Existing
+ * collections keep their names in Phase 0 (ADR-021); only NEW collections take
+ * the `<area>_` prefix. The architecture test fails when this list and the
+ * schema disagree in either direction, or when a collection name differs.
+ *
+ * `basis` says why the model is here: an ADR, or "judgement" where no ADR
+ * names the model and the placement was inferred and needs review.
+ * `provisional` marks placements an ADR itself calls provisional.
+ */
+export interface AreaRegisterEntry {
+  model: string;
+  area: Area;
+  collection: string;
+  basis: string;
+  provisional?: true;
+  note?: string;
+}
+
+const e = (model: string, area: Area, basis: string, extra: { collection?: string; provisional?: true; note?: string } = {}): AreaRegisterEntry => ({
+  model,
+  area,
+  collection: extra.collection ?? model,
+  basis,
+  ...(extra.provisional ? { provisional: true as const } : {}),
+  ...(extra.note ? { note: extra.note } : {}),
+});
+
+export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
+  // ---------------------------------------------------------------- core
+  e("Building", "core", "CONTEXT.md; mandate core list"),
+  e("Unit", "core", "CONTEXT.md; ADR-005", { note: "Rental fields and the Occupancy cache (status) leave for pm in step 9 (ADR-005)." }),
+  e("UnitType", "core", "ADR-019 (unit-type catalogue is core)", { note: "serviceChargeRate goes to pm (ADR-005, ADR-019)." }),
+  e("Facility", "core", "ADR-005; CONTEXT.md"),
+  e("Ownership", "core", "ADR-004", { note: "occupancyType is an Occupancy cache that moves to pm (ADR-005)." }),
+  e("Document", "core", "ADR-014", { note: "tenantId/leaseId are pm links, moved out in step 10 (ADR-014)." }),
+
+  // ------------------------------------------------------------ platform
+  e("Company", "platform", "ADR-019"),
+  e("CompanySettings", "platform", "ADR-019 (Company settings)", { note: "Content is mostly PM preferences (rent reminders, auto-invoice, billing period); see report." }),
+  e("CompanyPdfSettings", "platform", "ADR-019 (branding)"),
+  e("User", "platform", "ADR-019"),
+  e("AuditLog", "platform", "ADR-019 (audit log; record refs opaque)"),
+  e("Notification", "platform", "ADR-019 (messaging)"),
+  e("NotificationDelivery", "platform", "ADR-019 (messaging)"),
+  e("CompanySmsSettings", "platform", "ADR-019 (messaging)"),
+  e("CompanyWhatsAppSettings", "platform", "ADR-019 (messaging)"),
+  e("PlatformIntegrationSettings", "platform", "ADR-019 (messaging machinery)"),
+  e("PlatformEmailTemplate", "platform", "ADR-019 (messaging)", { collection: "platform_email_templates" }),
+  e("EmailTemplate", "platform", "ADR-019 (messaging)", { collection: "email_templates" }),
+  e("SmsBatch", "platform", "ADR-019 (messaging)"),
+  e("SmsMessage", "platform", "ADR-019 (messaging)"),
+  e("OutboundMessage", "platform", "ADR-019 (messaging)"),
+  e("ScheduledDemoMessage", "platform", "ADR-019 (messaging)", { note: "Marked 'TEMP - remove later' in the schema." }),
+
+  // ------------------------------------------------------------------ pm
+  e("Tenant", "pm", "CONTEXT.md (Tenant is a PM role); ADR-011"),
+  e("Lease", "pm", "CONTEXT.md; ADR-011"),
+  e("LeaseTenant", "pm", "CONTEXT.md (Lease parties)"),
+  e("RentSchedule", "pm", "CONTEXT.md (rent)"),
+  e("Invoice", "pm", "ADR-009 (rent Invoice stays in pm)"),
+  e("InvoiceReminder", "pm", "ADR-009 (reminders on the rent Invoice)"),
+  e("UtilityCharge", "pm", "judgement: in-house Utility Charges billed to Tenants on the rent Invoice (CONTEXT.md, Utility Provider entry)"),
+  e("FinancialPayment", "pm", "judgement: a Payment against a rent Invoice is a pm Source Document (CONTEXT.md, ADR-009)"),
+  e("UnitFeeSettings", "pm", "ADR-023 (moves under the Management Mandate)"),
+  e("OwnerLedgerTransaction", "pm", "judgement: the Owner statement ledger of rent collected and paid out for managed Units"),
+  e("OwnerInvoice", "pm", "ADR-002 (Management Charge billing)"),
+  e("OwnerInvoiceLine", "pm", "ADR-002"),
+  e("OwnerInvoicePayment", "pm", "ADR-002"),
+  e("StaffAssignment", "pm", "judgement: MANAGER-only Building scoping, backfilled as PM Role Assignments (ADR-015)", {
+    note: "Role Assignments (ADR-015) span Modules; their eventual area is a round-2 question.",
+  }),
+  e("MaintenanceRequest", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared work-order core vs assoc-owned." }),
+  e("Expense", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared expense core vs assoc-owned." }),
+  e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
+
+  // --------------------------------------------------------------- books
+  e("LedgerAccount", "books", "ADR-009 (ledger)"),
+  e("JournalEntry", "books", "ADR-009 (ledger)"),
+  e("JournalLine", "books", "ADR-009 (ledger; sourceModule/sourceId opaque)"),
+  e("BooksSettings", "books", "ADR-009"),
+  e("Account", "books", "ADR-009 (money Accounts: cash, bank, wallet)"),
+  e("AccountTransaction", "books", "ADR-009 (money Accounts)"),
+  e("BankDeposit", "books", "ADR-009 (money Accounts)"),
+  e("PaymentMethod", "books", "ADR-009 (payment rails)"),
+  e("CompanyWaafiPaySettings", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "company_waafipay_settings" }),
+  e("WaafiPayTransaction", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_transactions" }),
+  e("WaafiPayWebhookEvent", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_webhook_events" }),
+
+  // ------------------------------------------------------------- billing
+  e("SubscriptionPlan", "billing", "ADR-009 (billing = platform subscriptions)"),
+  e("SubscriptionFeatureDefinition", "billing", "ADR-009"),
+  e("SubscriptionPlanFeature", "billing", "ADR-009"),
+  e("CompanyMembership", "billing", "ADR-009"),
+  e("PlatformPayment", "billing", "ADR-009"),
+  e("PromoCode", "billing", "ADR-009"),
+  e("PromoCodeUsage", "billing", "ADR-009"),
+  e("PlatformWaafiPayTransaction", "billing", "judgement: WaafiPay used for Sukaan's own subscription payments, not a Company's Book (ADR-009)", {
+    collection: "platform_waafipay_transactions",
+  }),
+
+  // ------------------------------------------------------------- utility
+  e("UtilityCompany", "utility", "ADR-011 (Utility Provider portal)"),
+  e("UtilityCustomer", "utility", "ADR-011"),
+  e("UtilityBill", "utility", "ADR-011"),
+  e("UtilityCompanyPdfSettings", "utility", "ADR-011"),
+  e("UtilityCompanySmsSettings", "utility", "ADR-011"),
+  e("UtilityCompanyWhatsAppSettings", "utility", "ADR-011"),
+  e("UtilityCompanyIntegrationSettings", "utility", "ADR-011"),
+  e("BulkUtilityBill", "utility", "judgement: the Supplier's bill to an in-house Utility Provider (linked to UtilityCompany)", {
+    note: "Could equally be stock (a supplier bill); see report.",
+  }),
+  e("BulkUtilityBillPayment", "utility", "judgement: follows BulkUtilityBill"),
+
+  // ---------------------------------------------------------------- shop
+  e("SaleProductCategory", "shop", "ADR-011 (sale products)"),
+  e("SaleProduct", "shop", "ADR-011"),
+  e("SaleProductStockReceipt", "shop", "ADR-011 (sale products)"),
+  e("PosSale", "shop", "ADR-011 (POS)"),
+  e("PosSaleLineItem", "shop", "ADR-011 (POS)"),
+  e("PosSaleCounter", "shop", "ADR-011 (POS)"),
+  e("PosTenantPayment", "shop", "ADR-011 (POS; a Tenant settling a shop account)"),
+
+  // --------------------------------------------------------------- stock
+  e("InventoryCategory", "stock", "ADR-011 (inventory)"),
+  e("InventoryItem", "stock", "ADR-011"),
+  e("InventoryStockReceipt", "stock", "ADR-011"),
+  e("InventoryUsage", "stock", "ADR-011"),
+  e("UnitOfMeasure", "stock", "ADR-011 (shared by inventory and sale products)"),
+  e("StockBatch", "stock", "ADR-011"),
+  e("StockBatchDraw", "stock", "ADR-011"),
+  e("StockAdjustment", "stock", "ADR-011"),
+  e("Supplier", "stock", "ADR-011 (suppliers)"),
+  e("SupplierBill", "stock", "ADR-011 (supplier bills)"),
+  e("SupplierPayment", "stock", "ADR-011 (supplier bills)"),
+
+  // ------------------------------------------------------------------ hr
+  e("Designation", "hr", "ADR-011 (employees)"),
+  e("Employee", "hr", "ADR-011"),
+  e("Allowance", "hr", "ADR-011 (payroll)"),
+  e("Deduction", "hr", "ADR-011 (payroll)"),
+  e("SalaryStructure", "hr", "ADR-011"),
+  e("SalaryStructureAllowance", "hr", "ADR-011"),
+  e("SalaryStructureDeduction", "hr", "ADR-011"),
+  e("SalaryAdvance", "hr", "ADR-011"),
+  e("Payroll", "hr", "ADR-011"),
+  e("PayrollLine", "hr", "ADR-011"),
+  e("Payslip", "hr", "ADR-011"),
+];
+
+/**
+ * Models that must hold no declared relation at all, because they describe
+ * records of any area by opaque type and id (ADR-019).
+ */
+export const OPAQUE_REFERENCE_MODELS: readonly string[] = ["AuditLog"];
