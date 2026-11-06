@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import {
+  foldEvents,
+  mismatches,
+  neededTypes,
+  planSourceEvents,
+  viewFromFold,
+  viewFromRows,
+  type FoldableEvent,
+  type LeaseState,
+  type OwnershipState,
+  type SourceKind,
+} from "./unit-history-rules";
+
+const NOW = "2025-03-18T09:00:00.000Z";
+const own = (over: Partial<OwnershipState> = {}): OwnershipState => ({
+  ownerUserId: "u1",
+  startDate: "2024-01-01T00:00:00.000Z",
+  endDate: null,
+  isActive: true,
+  ...over,
+});
+const lease = (over: Partial<LeaseState> = {}): LeaseState => ({
+  tenantIds: ["t1"],
+  startDate: "2024-02-01T00:00:00.000Z",
+  endDate: "2025-01-31T00:00:00.000Z",
+  terminatedAt: null,
+  ...over,
+});
+
+/** Plays writes through planSourceEvents the way recordSourceStates does, for one source. */
+function play(kind: SourceKind, ref: string, states: Array<{ state: OwnershipState | LeaseState | null; deleted?: boolean }>): FoldableEvent[] {
+  const events: FoldableEvent[] = [];
+  for (const { state, deleted } of states) {
+    const folded = foldEvents(events).get(`${kind}:${ref}`)?.state ?? null;
+    const had = events.length > 0;
+    const current = deleted ? (had ? null : state) : state;
+    for (const d of planSourceEvents({ kind, hadEvents: had, folded, current, rowDeleted: !!deleted, now: NOW })) {
+      events.push({ sourceKind: kind, sourceRef: ref, sourceDeleted: d.sourceDeleted, facts: d.facts });
+    }
+  }
+  return events;
+}
+
+describe("backfill: the minimum set (ADR-032)", () => {
+  it("an active Ownership is one OWNERSHIP_BEGAN", () => {
+    expect(play("OWNERSHIP", "o1", [{ state: own() }]).map((e) => e.facts.type)).toEqual(["OWNERSHIP_BEGAN"]);
+  });
+  it("an ended Ownership is OWNERSHIP_BEGAN (open) then OWNERSHIP_ENDED", () => {
+    const ev = play("OWNERSHIP", "o1", [{ state: own({ isActive: false, endDate: "2025-02-01T00:00:00.000Z" }) }]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["OWNERSHIP_BEGAN", "OWNERSHIP_ENDED"]);
+    expect(ev[0].facts).toMatchObject({ state: { isActive: true, endDate: null } });
+  });
+  it("a Lease is one LEASED; a terminated one adds LEASE_TERMINATED", () => {
+    expect(play("LEASE", "l1", [{ state: lease() }]).map((e) => e.facts.type)).toEqual(["LEASED"]);
+    expect(
+      play("LEASE", "l1", [{ state: lease({ terminatedAt: "2024-10-01T00:00:00.000Z", endDate: "2024-10-05T00:00:00.000Z" }) }]).map((e) => e.facts.type),
+    ).toEqual(["LEASED", "LEASE_TERMINATED"]);
+  });
+  it("a soft-deleted row gets its events with the deleted flag and stays off the view (ADR-030)", () => {
+    const ev = play("OWNERSHIP", "o1", [{ state: own(), deleted: true }]);
+    expect(ev).toEqual([expect.objectContaining({ sourceDeleted: true })]);
+    expect(viewFromFold(foldEvents(ev)).ownerships).toEqual([]);
+  });
+  it("never writes a CORRECTION on first sight", () => {
+    for (const s of [own(), own({ isActive: false }), lease({ terminatedAt: NOW })]) {
+      const kind: SourceKind = "ownerUserId" in s ? "OWNERSHIP" : "LEASE";
+      expect(play(kind, "x", [{ state: s }]).some((e) => e.facts.type === "CORRECTION")).toBe(false);
+    }
+  });
+});
+
+describe("live writers", () => {
+  it("a change of Owner ends the old Ownership with OWNERSHIP_ENDED", () => {
+    const ev = play("OWNERSHIP", "o1", [{ state: own() }, { state: own({ isActive: false, endDate: "2025-02-01T00:00:00.000Z" }) }]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["OWNERSHIP_BEGAN", "OWNERSHIP_ENDED"]);
+  });
+  it("a termination is LEASE_TERMINATED and carries the move-out end date", () => {
+    const ev = play("LEASE", "l1", [{ state: lease() }, { state: lease({ terminatedAt: NOW, endDate: "2025-03-20T00:00:00.000Z" }) }]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["LEASED", "LEASE_TERMINATED"]);
+    expect(viewFromFold(foldEvents(ev)).leases[0]).toMatchObject({ terminatedAt: NOW, endDate: "2025-03-20T00:00:00.000Z" });
+  });
+  it("any other change is a CORRECTION; a soft delete is a CORRECTION that withdraws the period; a restore brings it back", () => {
+    const ev = play("OWNERSHIP", "o1", [
+      { state: own() },
+      { state: own({ startDate: "2023-12-01T00:00:00.000Z" }) },
+      { state: own(), deleted: true },
+      { state: own() },
+    ]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["OWNERSHIP_BEGAN", "CORRECTION", "CORRECTION", "CORRECTION"]);
+    expect(viewFromFold(foldEvents(ev.slice(0, 3))).ownerships).toEqual([]);
+    expect(viewFromFold(foldEvents(ev)).ownerships).toEqual([{ ownershipId: "o1", ...own() }]);
+  });
+  it("writes nothing when nothing in the period changed", () => {
+    const ev = play("LEASE", "l1", [{ state: lease() }, { state: lease() }]);
+    expect(ev).toHaveLength(1);
+  });
+});
+
+describe("the rebuilt view and the necessity of each type", () => {
+  const rowsOwn = [
+    { id: "o1", ownerId: "u1", startDate: new Date("2024-01-01"), endDate: new Date("2025-02-01"), isActive: false, isDeleted: false },
+    { id: "o2", ownerId: "u2", startDate: new Date("2025-02-01"), endDate: null, isActive: true, isDeleted: false },
+    { id: "o3", ownerId: "u3", startDate: new Date("2023-01-01"), endDate: null, isActive: true, isDeleted: true },
+  ];
+  const rowsLease = [
+    { id: "l1", tenantIds: ["t2", "t1"], startDate: new Date("2024-02-01"), endDate: new Date("2024-10-05"), terminatedAt: new Date("2024-10-01"), isDeleted: false },
+  ];
+  const events: FoldableEvent[] = [
+    ...play("OWNERSHIP", "o1", [{ state: own({ isActive: false, endDate: "2025-02-01T00:00:00.000Z" }) }]),
+    ...play("OWNERSHIP", "o2", [{ state: own({ ownerUserId: "u2", startDate: "2025-02-01T00:00:00.000Z" }) }]),
+    ...play("OWNERSHIP", "o3", [{ state: own({ ownerUserId: "u3", startDate: "2023-01-01T00:00:00.000Z" }), deleted: true }]),
+    ...play("LEASE", "l1", [{ state: lease({ tenantIds: ["t1", "t2"], terminatedAt: "2024-10-01T00:00:00.000Z", endDate: "2024-10-05T00:00:00.000Z" }) }]),
+  ];
+  const unit = { unitId: "unit1", rows: viewFromRows(rowsOwn, rowsLease), events };
+
+  it("rebuilds exactly the rows' view", () => {
+    expect(viewFromFold(foldEvents(events))).toEqual(unit.rows);
+    expect(mismatches([unit])).toEqual([]);
+  });
+  it("needs every type it wrote: without any one of them the view breaks", () => {
+    expect(neededTypes([unit])).toEqual({
+      OWNERSHIP_BEGAN: { written: 3, neededBy: 1 },
+      OWNERSHIP_ENDED: { written: 1, neededBy: 1 },
+      LEASED: { written: 1, neededBy: 1 },
+      LEASE_TERMINATED: { written: 1, neededBy: 1 },
+    });
+  });
+});

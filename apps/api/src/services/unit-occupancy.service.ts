@@ -1,3 +1,4 @@
+import { syncLeaseHistoryForUnit } from "@/areas/pm/lease-history";
 import { writeOwnershipOccupancyCache } from "@/areas/core/ownership.service";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -40,6 +41,10 @@ export async function syncUnitOccupancy(
   const occupancyType = ownershipOccupancyCache(occupancy);
   // Phase 0 step 6: Ownership is written only by the core service (ADR-004).
   await writeOwnershipOccupancyCache(db, unit.id, occupancyType);
+
+  // Phase 0 step 7: every Lease writer calls this after every Lease change, so this is where
+  // pm hands the Unit's lease periods to the core Unit History service (ADR-012).
+  await syncLeaseHistoryForUnit(db, unit.id);
 
   return occupancy;
 }

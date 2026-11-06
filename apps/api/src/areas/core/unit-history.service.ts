@@ -1,0 +1,187 @@
+import type { Prisma } from "@prisma/client";
+import {
+  foldEvents,
+  ownershipState,
+  planSourceEvents,
+  type EventFacts,
+  type FoldableEvent,
+  type LeaseState,
+  type OwnershipState,
+  type SourceKind,
+} from "@/areas/core/unit-history-rules";
+
+/**
+ * Core Unit History service (Phase 0 step 7; ADR-012, ADR-032, ADR-044). Every Unit Event is written
+ * here. Events are appended, never edited or deleted.
+ *
+ * Writers do not compose events by hand. After a write, they hand this service the current state
+ * of the periods on a Unit (`recordSourceStates`); the service folds the Unit's events, compares,
+ * and appends exactly the events that bring the history up to date (unit-history-rules.ts). The
+ * backfill is the same call made once per Unit, so backfilled and live history follow one rule.
+ *
+ * An event never references a module table: the record it is about is held as an opaque kind and
+ * reference (sourceKind, sourceRef), and `summary` is a self-contained snapshot in business words.
+ * Core: imports nothing from a module.
+ */
+
+type Db = Prisma.TransactionClient;
+
+export type SourceRow = {
+  ref: string;
+  /** Current state of the period on this Unit. */
+  state: OwnershipState | LeaseState;
+  isDeleted: boolean;
+  /** Persons involved (the Owner's Person; the Tenants' Persons). */
+  personIds: string[];
+  /** Names for the snapshot, as they are now. */
+  names: string[];
+};
+
+const ORDER: Prisma.UnitEventOrderByWithRelationInput[] = [{ createdAt: "asc" }, { id: "asc" }];
+
+function describe(kind: SourceKind, facts: EventFacts, names: string[]): string {
+  const who = names.filter(Boolean).join(", ") || "unknown";
+  const day = (d: string | null | undefined) => (d ? d.slice(0, 10) : "an unrecorded date");
+  switch (facts.type) {
+    case "OWNERSHIP_BEGAN":
+      return `Ownership began: ${who}, from ${day(facts.state.startDate)}`;
+    case "OWNERSHIP_ENDED":
+      return `Ownership ended: ${who}, on ${day(facts.endDate)}`;
+    case "LEASED":
+      return `Leased to ${who}, from ${day(facts.state.startDate)}${facts.state.endDate ? ` to ${day(facts.state.endDate)}` : ""}`;
+    case "LEASE_TERMINATED":
+      return `Lease terminated: ${who}, on ${day(facts.terminatedAt)}`;
+    case "CORRECTION":
+      return facts.state
+        ? `Correction to the ${kind === "OWNERSHIP" ? "ownership" : "lease"} of ${who}`
+        : `Correction: the ${kind === "OWNERSHIP" ? "ownership" : "lease"} of ${who} is withdrawn`;
+  }
+}
+
+export async function loadUnitEvents(db: Db, unitId: string, sourceKind?: SourceKind) {
+  return db.unitEvent.findMany({ where: { unitId, ...(sourceKind ? { sourceKind } : {}) }, orderBy: ORDER });
+}
+
+export function toFoldable(rows: Array<{ sourceKind: string; sourceRef: string; sourceDeleted: boolean; summary: Prisma.JsonValue }>): FoldableEvent[] {
+  return rows.map((r) => ({
+    sourceKind: r.sourceKind as SourceKind,
+    sourceRef: r.sourceRef,
+    sourceDeleted: r.sourceDeleted,
+    facts: (r.summary as { facts: EventFacts }).facts,
+  }));
+}
+
+/**
+ * Brings the history of one kind of period on one Unit up to date with `rows` (every row of that
+ * kind currently on the Unit, soft-deleted ones included). Periods the events show on this Unit but
+ * that are no longer among `rows` (a lease moved to another Unit) are withdrawn by a CORRECTION.
+ * Returns the number of events appended.
+ */
+export async function recordSourceStates(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    module: "core" | "pm";
+    sourceKind: SourceKind;
+    rows: SourceRow[];
+    /** ADR-044: the Person who authorised the change, when known. Null in the backfill. */
+    authorisedByPersonId?: string | null;
+    /** The business date a CORRECTION is dated on (the frozen "now" in the harness). */
+    now?: Date;
+  },
+): Promise<number> {
+  const existing = await loadUnitEvents(db, args.unitId, args.sourceKind);
+  const folded = foldEvents(toFoldable(existing));
+  const hadEvents = new Set(existing.map((e) => e.sourceRef));
+  const lastNames = new Map<string, { personIds: string[]; names: string[] }>();
+  for (const e of existing) {
+    const s = e.summary as { names?: string[] };
+    lastNames.set(e.sourceRef, { personIds: e.personIds, names: s.names ?? [] });
+  }
+  const now = (args.now ?? new Date()).toISOString();
+  let appended = 0;
+
+  const append = async (ref: string, personIds: string[], names: string[], drafts: ReturnType<typeof planSourceEvents>) => {
+    for (const d of drafts) {
+      await db.unitEvent.create({
+        data: {
+          companyId: args.companyId,
+          unitId: args.unitId,
+          type: d.facts.type,
+          occurredOn: new Date(d.occurredOn),
+          module: args.module,
+          sourceKind: args.sourceKind,
+          sourceRef: ref,
+          sourceDeleted: d.sourceDeleted,
+          personIds,
+          ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+          summary: {
+            text: describe(args.sourceKind, d.facts, names),
+            names,
+            facts: d.facts,
+            ...(d.dateUnknown ? { dateUnknown: true } : {}),
+          } as Prisma.InputJsonValue,
+        },
+        select: { id: true },
+      });
+      appended++;
+    }
+  };
+
+  const seen = new Set<string>();
+  for (const row of args.rows) {
+    seen.add(row.ref);
+    const key = `${args.sourceKind}:${row.ref}`;
+    const had = hadEvents.has(row.ref);
+    const current = row.isDeleted ? (had ? null : row.state) : row.state;
+    const drafts = planSourceEvents({
+      kind: args.sourceKind,
+      hadEvents: had,
+      folded: folded.get(key)?.state ?? null,
+      current,
+      rowDeleted: row.isDeleted,
+      now,
+    });
+    await append(row.ref, row.personIds, row.names, drafts);
+  }
+  for (const [key, v] of folded) {
+    const ref = key.slice(key.indexOf(":") + 1);
+    if (seen.has(ref) || !v.state) continue;
+    const last = lastNames.get(ref) ?? { personIds: [], names: [] };
+    await append(ref, last.personIds, last.names, [{ facts: { type: "CORRECTION", state: null }, occurredOn: now, sourceDeleted: false }]);
+  }
+  return appended;
+}
+
+/** The Ownership half: core reads its own Ownerships, the owners' names (platform) and Persons (core). */
+export async function syncOwnershipHistory(db: Db, unitId: string, opts: { authorisedByPersonId?: string | null; now?: Date } = {}): Promise<number> {
+  const rows = await db.ownership.findMany({
+    where: { unitId },
+    select: { id: true, companyId: true, ownerId: true, personId: true, startDate: true, endDate: true, isActive: true, isDeleted: true },
+    orderBy: { id: "asc" },
+  });
+  if (!rows.length) {
+    const any = await db.unitEvent.count({ where: { unitId, sourceKind: "OWNERSHIP" } });
+    if (!any) return 0;
+  }
+  const unit = await db.unit.findUnique({ where: { id: unitId }, select: { companyId: true } });
+  if (!unit) return 0;
+  const owners = await db.user.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.ownerId))] } }, select: { id: true, name: true } });
+  const nameOf = new Map(owners.map((o) => [o.id, o.name]));
+  return recordSourceStates(db, {
+    companyId: unit.companyId,
+    unitId,
+    module: "core",
+    sourceKind: "OWNERSHIP",
+    rows: rows.map((r) => ({
+      ref: r.id,
+      state: ownershipState(r),
+      isDeleted: r.isDeleted,
+      personIds: r.personId ? [r.personId] : [],
+      names: [nameOf.get(r.ownerId) ?? ""],
+    })),
+    authorisedByPersonId: opts.authorisedByPersonId ?? null,
+    now: opts.now,
+  });
+}

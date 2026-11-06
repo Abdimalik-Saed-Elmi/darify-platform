@@ -1,5 +1,6 @@
 import type { OccupancyType, Prisma } from "@prisma/client";
 import { ensureOwnerPerson } from "@/areas/core/person.service";
+import { syncOwnershipHistory } from "@/areas/core/unit-history.service";
 
 /**
  * Core Ownership service: the ONLY code that writes Ownership (Phase 0 step 6; ADR-004, ADR-042).
@@ -44,7 +45,7 @@ export async function openOwnership(db: Db, input: OpenOwnershipInput): Promise<
     });
   }
   const personId = await ensureOwnerPerson(db, input.ownerId);
-  return db.ownership.create({
+  const created = await db.ownership.create({
     data: {
       unitId: input.unitId,
       companyId: input.companyId,
@@ -57,6 +58,10 @@ export async function openOwnership(db: Db, input: OpenOwnershipInput): Promise<
     },
     select: { id: true },
   });
+  // Phase 0 step 7: Unit History (ADR-012). Writes OWNERSHIP_ENDED for the one closed above and
+  // OWNERSHIP_BEGAN for this one. No staff member has a Person, so authorisedByPersonId stays null.
+  await syncOwnershipHistory(db, input.unitId);
+  return created;
 }
 
 export type OwnershipChange = {
@@ -74,7 +79,9 @@ export async function changeOwnership(db: Db, ownershipId: string, change: Owner
   if (change.endDate !== undefined) data.endDate = change.endDate;
   if (change.isActive !== undefined) data.isActive = change.isActive;
   if (change.isDeleted !== undefined) data.isDeleted = change.isDeleted;
-  await db.ownership.update({ where: { id: ownershipId }, data, select: { id: true } });
+  const row = await db.ownership.update({ where: { id: ownershipId }, data, select: { unitId: true } });
+  // Phase 0 step 7: Unit History (ADR-012): an end, or a CORRECTION for any other change.
+  await syncOwnershipHistory(db, row.unitId);
 }
 
 /**

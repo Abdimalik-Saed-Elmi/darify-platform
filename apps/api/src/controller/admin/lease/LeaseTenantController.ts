@@ -1,3 +1,4 @@
+import { syncLeaseHistoryForLease } from "@/areas/pm/lease-history";
 import { Request as ExpressRequest, Response } from "express";
 import { LeaseTenantRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -133,6 +134,8 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
         },
       },
     });
+    // Phase 0 step 7: the lease's tenants are part of its Unit History period (ADR-012).
+    await syncLeaseHistoryForLease(prisma, leaseId);
 
     await createAuditLog({
       action: "CREATE",
@@ -286,6 +289,8 @@ export const deleteLeaseTenant = async (req: Request, res: Response) => {
       where: { id: leaseTenantId },
       data: { isDeleted: true, isActive: false },
     });
+    // Phase 0 step 7: the lease's tenants are part of its Unit History period (ADR-012).
+    await syncLeaseHistoryForLease(prisma, existing.leaseId);
 
     await createAuditLog({
       action: "DELETE",
