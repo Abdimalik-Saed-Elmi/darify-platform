@@ -18,6 +18,13 @@
  *        - every other `@default(now())` field (invoiceDate, soldAt, usedAt, …): FROZEN_NOW,
  *          the same instant `new Date()` returns to the app.
  *      A value the code supplies itself is never replaced.
+ *  C3b crypto.randomBytes is seeded ONLY inside withSeededRandomBytes() (its own stream). It is
+ *      never replaced for the whole process: the mongodb driver draws session ids from it, and
+ *      replayed session ids on the shared harness mongod could make the server treat a new write as
+ *      a retry of an old one. Used for the WaafiPay settings save (webhook secret, cipher IVs).
+ *  C5  No network. axios (every instance) and fetch are answered in-process: a WaafiPay API call
+ *      gets the reply the scenario scripted for its serviceName, in order; any other outbound call
+ *      is refused, recorded, and fails the run. The provider is simulated; nothing leaves the host.
  *
  * The leak check in run.ts proves C2–C4 hold: after the run no stored Date or ObjectId timestamp
  * may fall inside the real wall-clock window of the run.
@@ -26,7 +33,7 @@ import crypto from "crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 export const FROZEN_NOW_ISO = "2025-03-18T09:00:00.000Z";
-export const SEEDS = { mathRandom: 0x5eed0001, randomInt: 0x5eed0002, randomUUID: 0x5eed0003 } as const;
+export const SEEDS = { mathRandom: 0x5eed0001, randomInt: 0x5eed0002, randomUUID: 0x5eed0003, randomBytes: 0x5eed0004 } as const;
 
 /** Real clock, captured before the freeze (used only for the leak check and timings). */
 export const realNow: () => number = Date.now.bind(Date);
@@ -114,6 +121,95 @@ export function installRandomness(): void {
   if ((require("crypto") as typeof crypto).randomInt !== (seededRandomInt as unknown)) {
     throw new Error("could not replace crypto.randomInt");
   }
+  streams.randomBytes = prng(SEEDS.randomBytes);
+}
+
+/** C3b: crypto.randomBytes from its own seeded stream, for the duration of `work` only. */
+export async function withSeededRandomBytes<T>(work: () => Promise<T>): Promise<T> {
+  const real = crypto.randomBytes;
+  const next = streams.randomBytes;
+  if (!next) throw new Error("installRandomness() first");
+  const seeded = (size: number, cb?: (e: Error | null, b: Buffer) => void) => {
+    const buf = Buffer.alloc(size);
+    for (let i = 0; i < size; i++) buf[i] = Math.floor(next() * 256);
+    if (cb) {
+      process.nextTick(() => cb(null, buf));
+      return undefined;
+    }
+    return buf;
+  };
+  (crypto as unknown as Record<string, unknown>).randomBytes = seeded;
+  try {
+    return await work();
+  } finally {
+    (crypto as unknown as Record<string, unknown>).randomBytes = real;
+  }
+}
+
+// ------------------------------------------------------------------------- C5
+
+const WAAFI_HOSTS = new Set(["sandbox.waafipay.com", "api.waafipay.net"]);
+
+export type ProviderCall = { url: string; serviceName: string; request: unknown; reply: unknown };
+export type NetworkGuard = {
+  /** Script the provider's reply to the next call with this serviceName (FIFO per serviceName). */
+  expect: (serviceName: string, reply: (request: Record<string, unknown>) => unknown) => void;
+  /** Calls the simulated provider answered, in order (what the app sent and what it got). */
+  served: ProviderCall[];
+  /** Outbound calls that were refused (any entry fails the run). */
+  refused: string[];
+  /** Scripted replies not used (any entry fails the run). */
+  unused: () => string[];
+};
+
+export function installNetworkGuard(): NetworkGuard {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const axios = require("axios") as {
+    defaults: { adapter?: unknown };
+    create: (...a: unknown[]) => { defaults: { adapter?: unknown } };
+  };
+  const queue: Array<{ serviceName: string; reply: (request: Record<string, unknown>) => unknown }> = [];
+  const served: ProviderCall[] = [];
+  const refused: string[] = [];
+  const adapter = async (config: { url?: string; baseURL?: string; method?: string; data?: unknown }) => {
+    const url = `${config.baseURL && !/^https?:/.test(config.url ?? "") ? config.baseURL : ""}${config.url ?? ""}`;
+    let host = "";
+    try {
+      host = new URL(url).host;
+    } catch {
+      host = "";
+    }
+    const request = (typeof config.data === "string" ? JSON.parse(config.data) : config.data) as Record<string, unknown> | undefined;
+    const serviceName = typeof request?.serviceName === "string" ? request.serviceName : "";
+    const i = WAAFI_HOSTS.has(host) ? queue.findIndex((q) => q.serviceName === serviceName) : -1;
+    if (i < 0) {
+      refused.push(`${(config.method ?? "get").toUpperCase()} ${url}${serviceName ? ` (${serviceName})` : ""}`);
+      throw new Error(`golden-master: outbound network call refused: ${url}`);
+    }
+    const [q] = queue.splice(i, 1);
+    const reply = q.reply(request ?? {});
+    served.push({ url, serviceName, request, reply });
+    return { data: JSON.parse(JSON.stringify(reply)), status: 200, statusText: "OK", headers: {}, config, request: {} };
+  };
+  axios.defaults.adapter = adapter;
+  const create = axios.create.bind(axios);
+  axios.create = (...a: unknown[]) => {
+    const instance = create(...a);
+    instance.defaults.adapter = adapter;
+    return instance;
+  };
+  (globalThis as { fetch?: unknown }).fetch = async (input: unknown) => {
+    refused.push(`fetch ${String((input as { url?: string })?.url ?? input)}`);
+    throw new Error("golden-master: outbound network call refused (fetch)");
+  };
+  return {
+    expect: (serviceName, reply) => {
+      queue.push({ serviceName, reply });
+    },
+    served,
+    refused,
+    unused: () => queue.map((q) => q.serviceName),
+  };
 }
 
 // ------------------------------------------------------------------------- C4

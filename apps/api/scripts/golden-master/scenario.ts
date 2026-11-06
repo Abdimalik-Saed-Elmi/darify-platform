@@ -13,6 +13,7 @@
 import type { Request, Response } from "express";
 import type { PrismaClient } from "@prisma/client";
 import { desc, type SortRule } from "./canonical";
+import type { NetworkGuard } from "./controls";
 
 type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
 export type Call = { status: number; body: unknown };
@@ -52,7 +53,8 @@ const OWNERSHIPS_SORT: SortRule = {
   },
 };
 
-export async function runScenario(db: PrismaClient, log: (m: string) => void): Promise<Output[]> {
+export async function runScenario(db: PrismaClient, log: (m: string) => void, net?: NetworkGuard): Promise<Output[]> {
+  void net; // scripted provider replies (control C5) are used by the WaafiPay steps
   const [{ DEMO_ADMIN_EMAIL, DEMO_COMPANY_EMAIL }, invoiceCtl, paymentCtl, ownerCtl, accountingCtl] = await Promise.all([
     import("../../src/prisma/demo-company"),
     import("../../src/controller/admin/financial/InvoiceController"),

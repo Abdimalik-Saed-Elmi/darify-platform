@@ -22,7 +22,7 @@ import { spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { assertHarnessUrl, dropDatabase, ensureReplicaSet, harnessDatabaseUrl, pushSchema } from "./local-mongo";
-import { engineDefaults, FROZEN_NOW_ISO, installClock, installRandomness, RealDate, realNow, SEEDS, streams } from "./controls";
+import { engineDefaults, FROZEN_NOW_ISO, installClock, installNetworkGuard, installRandomness, RealDate, realNow, SEEDS, streams } from "./controls";
 import { restoreSeed, saveSeed, type SeedMeta } from "./seed-store";
 import { canonicalize, labelsFromDatabase, type CanonicalReport } from "./canonical";
 
@@ -57,7 +57,11 @@ const PINNED_ENV: Record<string, string | undefined> = {
   WAAFI_API_USER_ID: undefined,
   WAAFI_API_KEY: undefined,
   WAAFI_ENV: undefined,
-  SMS_CREDENTIALS_KEY: undefined,
+  // A fixed, harness-only key, so the WaafiPay settings screen can store (simulated) credentials.
+  // It configures no messaging: no SMS, WhatsApp or e-mail settings exist in the demo Company.
+  SMS_CREDENTIALS_KEY: "golden-master-harness-only-not-a-secret",
+  API_PUBLIC_URL: undefined,
+  PORT: undefined,
   SMTP_HOST: undefined,
   RESEND_API_KEY: undefined,
 };
@@ -92,6 +96,7 @@ async function main() {
   const realStart = realNow();
   const frozen = installClock(FROZEN_NOW_ISO);
   installRandomness();
+  const net = installNetworkGuard();
   const { PrismaClient } = await import("@prisma/client");
   const base = new PrismaClient({ datasources: { db: { url } }, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
   const engine = engineDefaults(frozen);
@@ -153,7 +158,7 @@ async function main() {
   }
 
   const { runScenario } = await import("./scenario");
-  const outputs = await runScenario(client, log);
+  const outputs = await runScenario(client, log, net);
 
   // ------------------------------------------------------------ real clock again, then write
   await client.$disconnect();
@@ -204,6 +209,13 @@ async function main() {
   const leaks = await leakCheck(url, realStart - 10 * 60_000, realEnd + 10 * 60_000);
   console.log(`  engine defaults supplied: ${engine.stats.ids} ids, ${engine.stats.audit} audit stamps, ${engine.stats.now} business 'now' stamps`);
   console.log(`  wrote ${outputs.length} outputs + manifest.json (${((realEnd - t0) / 1000).toFixed(1)}s total)`);
+  console.log(`  simulated provider calls: ${net.served.length}; refused outbound calls: ${net.refused.length}`);
+  if (net.refused.length || net.unused().length) {
+    console.error("FAIL: the run tried to reach the network, or a scripted provider reply was never used:");
+    for (const r of net.refused) console.error(`  refused ${r}`);
+    for (const u of net.unused()) console.error(`  unused scripted reply for ${u}`);
+    process.exitCode = 1;
+  }
   if (unknown.length) {
     console.error(`FAIL: ${unknown.length} ObjectId(s) in the outputs match no document in the database:`);
     for (const u of unknown.slice(0, 20)) console.error(`  ${u}`);
