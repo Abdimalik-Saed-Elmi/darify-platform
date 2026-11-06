@@ -774,3 +774,73 @@ Everything else I read is pre-decided, or is recording-only.
 
 ### Verdict
 **Not ready to hand over until TB1 is fixed.** It is one block and two guard edits. With TB1 fixed, night 1 (Parts A and B, and step 17) can be handed over as it stands: TM1 and TM2 affect only the SHARED path, and their failure is recoverable (TM2) or limited to a system other than the live API (TM1). They should still be fixed first, because the SHARED path is the expected one (3.4's guess). TM3–TM6 affect night 2. TM7–TM9 affect only the after-Tier-2 procedure, which isn't run until Tier 2 is released.
+
+---
+
+## Resolution of the third review
+
+**Applied:** 2026-11-07, 00:55 EAT. **Result:** 20 findings (1 BLOCKER, 9 MUST-FIX, 10 NIT): **13 FIXED, 7 FIXED DIFFERENTLY, 0 SKIPPED.** The 3 PARTLY items (T2.3, T2.4, T2.6) and all 10 quoted judgement leaks are closed by those fixes.
+**Checks:**
+- **Syntax.** All **76** `bash` blocks pass `bash -n` (Git Bash), with every `<<…>>` filled with a dummy value. That is 69 plus the new ones: two token checks, the S1a retry, the post-rollback check, the second step 15 rollback, 15.3's disk check and T2.3's two fallback blocks. No `<<…>>` is left unfilled, and the 6 inline `python3 -c` programs are unchanged.
+- **Scripts.** `scheduler-check.js` is still **100** lines. `refused-check.js` is now **41** lines (the T2.2 "Expected" says so). Both pass `node --check`.
+- **Tests on made-up data only:**
+  - `redact_selftest` prints `REDACT-OK` with the three new samples. 17 lines the runbook reads came through byte-identical, among them the new `rollback record:` lines (`OLD_SHA=`, `BACKUP=`, `API_ID=`, `WEB_DIR=`, `WEB_ID=`), S3 with `watch False`, `BACKUP FAILED: … (partial copy removed)` and `/health`.
+  - The token check, against a stubbed `curl`, gives `yes` for Company A's profile JSON and `no` for a client's name, a revoked token and `ZZ RUNBOOK TEST AB`. The 13.2 block and the retry print `STOP` and send nothing when `TOKEN_A_VERIFIED=no`.
+  - 10S.2's backup logic, against a fake `.env`:
+    - the first paste makes a backup;
+    - a second paste while `.env` still holds the old user makes a fresh one;
+    - a paste after the switch keeps the first.
+  - The 10S rollback restores from the record. It refuses (`NO ENV BACKUP FOUND`) when there is no record, and when the backup already holds `sukaan-app-2026-11`.
+  - Step 14, against a fake root with stubbed `git`, `pm2`, `npm` and `curl`:
+    - both rollbacks refuse with no record;
+    - the build writes the record;
+    - a second paste keeps it;
+    - both rollbacks restore `aebf690` and the old `dist`;
+    - a `cp` that fails with "No space left" leaves no partial copy and no record, and nothing is checked out.
+  - Step 15: the build writes the skynova record and the skynova rollback restores the old `BUILD_ID`. The elitews rollback, with no record, touches nothing.
+  - `refused-check.js` against a stubbed `db`, four cases:
+
+    | Made-up case | Output |
+    |---|---|
+    | Handled correctly | `NEXT: D0` |
+    | The right note, but on another invoice | `ON ANOTHER INVOICE`, then `NEXT: T2.6 undo` |
+    | A cancelled payment (`isDeleted`) | Not counted: `no`, then "ask WaafiPay" |
+    | A Company with no WaafiPay settings | `NOT configured`, then `NEXT: D8` |
+
+Nothing was run against the droplet, Atlas, a bucket or a database. No credential value was written to any file. The test fakes (`FAKEOLD`, `FAKEUID1`, `FAKEPHONE` and so on) live under the session scratchpad's `r4*` folders.
+
+**Totals: unchanged. 6 h 40 min (7 h 10 min SHARED); night 1 3 h 45 min (4 h 15 min), night 2 2 h 45 min, plus 10 min the next day.** The token checks add about a minute each, inside step 12's and step 16's existing time. The rollback records add no step. TM1 can only shorten the SHARED path.
+
+| Finding | Resolution | Reason (for FIXED DIFFERENTLY) |
+|---|---|---|
+| TB1 | FIXED DIFFERENTLY | **The endpoint was checked in `live-api`.** At both `dd51458` and `aebf690`, `GET /api/v1/auth/profile` (`authRoutes.ts:94`, mounted at `index.ts:245`) takes a Bearer header (`auth.ts:117`). It returns `data.user.company.companyName` (`AuthController.ts:157`, `formatCompanyForClient`). Express's default `res.json` has no spaces, and no `json spaces` setting exists in `src`, so the exact grep matches.<br>**Added as given:** the check block after both `read -rs TOKEN_A` blocks (12.3, 16), and both guards in 13.2 and 16 with the new STOP text. 10S.3 now says "**with your platform admin account**". 15.2 and 15.3 now say "sign in **as Runbook Admin A**", and say why: step 16 copies the token from that browser.<br>**What is different:** each `read -rs TOKEN_A` block now starts with `TOKEN_A_VERIFIED=no`. Otherwise a `yes` left over from 12.3 would let step 16's probes run on a new, unchecked token if the check block were skipped. The same guard also covers the new S1a retry and the post-rollback check (TM4, TM5). The check also prints `no` for a logged-out token, because `authenticate` refuses blacklisted tokens. |
+| TM1 | FIXED | Both 6.4 rows and the 6.1 Record question are added. Because the repo has a `Backend/vercel.json`, "don't know" counts as an honest answer and is read as yes. 10S.4 now begins "only if 6.4 did not say 'skip 10S.4'". The step 10 Record line gains "SHARED, stopped before 10S.4". |
+| TM2 | FIXED DIFFERENTLY | **The backup's name is written to a file.** 10S.2 writes it into `/root/runbook/env-rotation-backup.txt`, and the one 10S rollback block reads it from there. The 10S.2 abort, the 10S.3 abort and the rollback table all use that block.<br>**Guards:** the rollback runs only if the backup has a `DATABASE_URL=` line **and does not contain `sukaan-app-2026-11`**. Otherwise it prints `NO ENV BACKUP FOUND`.<br>**Why not the review's `ls -t … \| head -1`:** after a second paste of 10S.2 (the `%` case), the newest backup is the `.env` that already holds the new user. Restoring it fixes nothing. 10S.2 therefore keeps the first backup once `.env` holds the new user, and makes a fresh one while it still holds the old user.<br>**Wider than asked:** steps 14 and 15 had the same typed `<<STAMP>>` and `<<old HEAD SHA>>`. The build blocks now write `api-rollback.txt` and `web-<host>-rollback.txt`, with the old SHA, the backup, the pm2 id and the folder. They write it only while the checkout is still on the old code, and check nothing out without it. All four rollback blocks are now pre-filled. They touch nothing unless the record is complete (`NO USABLE ROLLBACK RECORD`). STAMPs now carry seconds, because a second paste within the same minute used to `cp` into the first backup. |
+| TM3 | FIXED | Both `else` branches now remove the partial copy and print `(partial copy removed)`. The abort lines match. 15.2's disk check compares free space with `3 × .next + 2048` MB. |
+| TM4 | FIXED DIFFERENTLY | **The review's check block would print `HTTP 401`, not `500`/`ObjectID`.** At `aebf690`, `authenticate` already refuses blacklisted tokens (`auth.ts:73`; the S4 hole is `optionalAuth` on `/auth/check` only), and 13.2 logged `TOKEN_A` out.<br>**What it does instead:**<br>• The check runs after a fresh token, the `read -rs` block and the token check. It is guarded by `TOKEN_A_VERIFIED` and saved to `14-rollback-check.txt`.<br>• "Anything else" leads to a pre-decided step: record it and send.<br>• "**After any step 14 abort or rollback: no step 15 or 16 tonight.** Go to step 17." is added after both rollback blocks, and to the rollback table. |
+| TM5 | FIXED DIFFERENTLY | **The same token problem: the retry as given would get `401`.** It is now three numbered steps:<br>1. Redo 12.2's B line.<br>2. Get a fresh A token and run the token check.<br>3. Paste the guarded block, which appends to `13-before.txt`.<br>The bake rule and the 13.2 Record line now read the **last** S1a line. |
+| TM6 | FIXED | 15.3 has the full disk-check block, pre-filled with `<<WEB2_DIR>>`, `<<WEB2_ID>>` and `LABEL=elitews` (the TM3 version), then "15.2's build block and restart block, unchanged". A `DISK-LOW` on elitews has a pre-decided outcome: skynova stays on the fix, and S2 counts as not shipped. Its rollback is the pre-filled **elitews** block. |
+| TM7 | FIXED | T2.3 has its own pre-filled Bad list: auth, IP, role, and the two `RO_PW` blocks running `refused-check.js` into `after-tier2/refused-<date>.txt`. It warns not to paste 7.4's blocks. On a third failure he sends only the error line, because the file holds phone numbers. |
+| TM8 | FIXED DIFFERENTLY | **Cancel and re-enter, as the brief asked, not the review's "don't cancel".**<br>**Checked in `tier2`:** **Cancel payment** exists (`POST /payments/:id/cancel`, `PaymentController.ts:948`, `payment-delete.service.ts`). It needs a reason, refuses only non-refunded gateway payments (a manual payment isn't one), and sets `isDeleted: true` plus `cancelledAt`/`cancelReason`. The T2.2 query already excludes `isDeleted`. In `tier2-web`, Save opens the new payment's page (`RecordPaymentForm.tsx:194`), with the receipt number and **Cancel payment** (`PaymentDetailView.tsx`, reason field "Reason", status "Cancelled").<br>**T2.6 changes:**<br>• Step 5 records the receipt number.<br>• A new step 6 (still `no`, a wrong amount, or `ON ANOTHER INVOICE`) leads to **"T2.6 undo"**:<br>&nbsp;&nbsp;– cancel, with a fixed reason;<br>&nbsp;&nbsp;– it must show Cancelled, and any error means stop and send (for example, closed books, which `assertBooksOpenFor` refuses);<br>&nbsp;&nbsp;– T2.3 must show `no`;<br>&nbsp;&nbsp;– record again;<br>&nbsp;&nbsp;– at most twice; a second failure is cancelled too, then stop. The invoice keeps its debt, as before.<br>**The query** prints `ON ANOTHER INVOICE`, and `NEXT: T2.6 undo` for a correctly noted payment on the wrong invoice. Before, it showed `YES`/D0, so a wrong-invoice payment passed as handled.<br>**D0b** is reworded to fit: a Record line shows an uncancelled receipt but the block says `no`, so do "T2.6 undo" on that receipt.<br>**Rollback row** added: "T2.6 Manual payment". T2.7 records the receipt and any cancelled receipts. |
+| TM9 | FIXED DIFFERENTLY | **The review's line would always print `NOT configured`.** The collection is `company_waafipay_settings` (`@@map`, `schema.prisma`), not `CompanyWaafiPaySettings`.<br>**Per Company:** after `== Company: <name>`, the query prints `WaafiPay merchant: this Company's own account, merchant UID <uid> (configured)` or `(NOT configured)`. `NOT configured` leads to `NEXT: D8` and is in D8's text.<br>**T2.4** says "The merchant is the Company, not Sukaan". It gives a pre-written one-line cover note to the Company's admin. The Merchant field is the `== Company:` name and the merchant UID from the output. The Record line says who it was sent to and when the reply was forwarded. |
+| N1 | FIXED | "or the first line under `== recent checkouts and pulls (reflog)` doesn't start with `aebf690`". |
+| N2 | FIXED | The greedy `://[^[:space:]]*@`, the single-quoted keys, and `hooks.slack.com/services/…`, with a sample of each in the self-test. |
+| N3 | FIXED | `tar tzf … \| grep -v '/$' \| while IFS= read -r f`. |
+| N4 | FIXED | S3 prints `watch <value>`. A stop line before 14.2's build block: anything but `watch False`/`watch None` on the API's line means no steps 14–16. The wording allows for pm2 storing a path list. |
+| N5 | FIXED | 14.2 uses `-BM` against 2048. 15 uses TM3's check. |
+| N6 | FIXED | "large (thousands or more; about 86 400 if …10S.3 the night before)". |
+| N7 | FIXED | "Company (its name is fine here; this line has no phone number)". |
+| N8 | FIXED | "Start night 2 no later than 22:00 (Mogadishu); later → another night", in item 6 and as N2.1's first check. |
+| N9 | FIXED DIFFERENTLY | **The screenshots are kept but cropped:** 6.4 item 5 says to crop the Username column out (Win+Shift+S), and step 17 item 6 repeats it. "Never send: usernames" stays true. The IP, time and result columns are the evidence; the username isn't. |
+| N10 | FIXED | "no steps 14–16 tonight", with ADR-036 as the reason. The retry also takes a fresh token, because the block logged the old one out. |
+| T2.3 / T2.4 / T2.6 (PARTLY) | FIXED | By TM7, TM9 and TM8. |
+| Leaks L1559, L1147 | FIXED | By TB1. |
+| Leak L1133/L1151/L1719 | FIXED | By TM2 (and the step 14 and 15 records). |
+| Leaks L1426–1451, L1335, L1565, L1819, L1883, L1832, L404 | FIXED | By TM4, TM5, TM6, TM7, TM8, TM9 and N1. |
+
+**Not resolved from here:**
+- **TM1 means the leaked password may stay live on the SHARED path.** `Backend/vercel.json` exists and `SCHEDULER-in-production.md` Q6 is open, so the 6.1 answer will likely be "don't know". On the SHARED cluster that means 10S.1–10S.3 only. The app moves to the new user, but **the leaked password stays valid until a daylight decision**. That is the price of not breaking an unknown system at night.
+- **Tier 2 code moved on.** `tier2` is now at `1ac88ff`, a descendant of `60e6e24`. Cancel and the schema were read there. The released build must still have **Cancel payment** for manual payments, and `isDeleted` on cancel, for "T2.6 undo" and the query to hold.
+- **"T2.6 undo" needs his own Record line** when he skipped step 5's re-run on the day. D0b catches it only if the receipt was written down.
+- **The token check rests on the company name.** It assumes nobody renames test Company A, and no client Company is called `ZZ RUNBOOK TEST A`.
+- **Carried over from the second resolution, still open:** `mawk` is untested; a few lines are masked rather than stripped; 17.2 checks one secret shape; `AUTOMATION_DISABLED` is read as it is today.

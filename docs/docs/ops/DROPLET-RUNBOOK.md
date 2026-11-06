@@ -15,7 +15,7 @@
 5. **Two terminals:** "LAPTOP" means Git Bash on your Windows laptop (the machine that has `C:\dev\sukaan property`). "DROPLET" means an ssh session on `188.166.79.112` as root (or as your user followed by `sudo -i`, see 1.4). Keep the same Git Bash window open all night. If you close it, re-run block 1.2 before carrying on.
 6. **Two nights, always (pre-decided, so you don't have to judge your tiredness or the clock).** Parts A and B take 3 h 40 min (4 h 10 min on the SHARED path), because step 11 must wait 30 minutes after step 10. Part C takes 2 h 15 min more. Both together don't fit in one evening, so:
    - **Night 1: Part A, the GATE, Part B (steps 1–11), then step 17** (send what you have). Stop there. Parts A and B are complete on their own.
-   - **Night 2: "Night 2: resume here" (just before step 12), then Part C (steps 12–17).** Night 2 must not be the 1st, 2nd or 3rd of a month (block 1.3 checks it). The resume section is pre-filled: it re-runs every block the GATE needs and keeps night 1's outputs.
+   - **Night 2: "Night 2: resume here" (just before step 12), then Part C (steps 12–17).** Night 2 must not be the 1st, 2nd or 3rd of a month (block 1.3 checks it). **Start night 2 no later than 22:00 (Mogadishu); later → another night** (it takes 2 h 45 min, and steps 14–16 must not be done half-asleep). The resume section is pre-filled: it re-runs every block the GATE needs and keeps night 1's outputs.
 
 **Labels.** **READ-ONLY** steps change nothing anywhere. **CHANGES SOMETHING** steps change exactly what they say, and each has a rollback in "If something goes wrong" at the end.
 
@@ -101,11 +101,13 @@ cat > ~/runbook/redact.sh <<'EOF'
 # The runbook's one redact filter. It is defined here and nowhere else; step 2.1 copies this file to the droplet.
 redact() {
   sed -E \
-    -e 's#://[^@[:space:]]+@#://***@#g' \
+    -e 's#://[^[:space:]]*@#://***@#g' \
     -e 's#(x-access-token[:=])[^@[:space:]]+#\1***#Ig' \
     -e 's#(gh[pousr]_|github_pat_)[A-Za-z0-9_]+#\1***#g' \
     -e 's#((Authorization|Bearer|Basic|token)[:=]?[[:space:]]+)[A-Za-z0-9._~+/=-]{8,}#\1***#Ig' \
     -e 's#("(password|passwd|token|secret|apiKey|api_key)"[[:space:]]*:[[:space:]]*")[^"]*#\1***#Ig' \
+    -e "s#('(password|passwd|token|secret|apiKey|api_key)'[[:space:]]*:[[:space:]]*')[^']*#\1***#Ig" \
+    -e 's#(hooks\.slack\.com/services/)[^[:space:]"]+#\1***#g' \
     -e 's#eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+#eyJ***#g' \
     -e 's#((PASSWORD|PASSWD|SECRET|TOKEN|KEY|DATABASE_URL|_URI)[A-Za-z_]*[[:space:]]*[=:][[:space:]]*)[^[:space:]]+#\1***#Ig'
 }
@@ -117,7 +119,8 @@ redact_selftest() {
     'github_pat_PAT_ABCDEFG123456' 'gho_GHOabcdef123456' \
     '{"user":"a","password":"JsonPw3333","token": "JsonTok4444"}' \
     'jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.JWTSIG5555abc' \
-    | redact | grep -cE 'AAAAbbbb|Pw4ssWord|XAT1234567|XAT7654321|Hunter2222|BEARER123456789|PAT_ABCDEFG|GHOabcdef|JsonPw3333|JsonTok4444|JWTSIG5555')
+    'mongodb://u:pa@ssAtTail6666@h/db' "{'password': 'SqPw7777'}" 'https://hooks.slack.com/services/T000/B000/SLACK8888' \
+    | redact | grep -cE 'AAAAbbbb|Pw4ssWord|XAT1234567|XAT7654321|Hunter2222|BEARER123456789|PAT_ABCDEFG|GHOabcdef|JsonPw3333|JsonTok4444|JWTSIG5555|ssAtTail6666|SqPw7777|SLACK8888')
   [ "$leaks" = "0" ] && echo "REDACT-OK" || echo "REDACT-BROKEN ($leaks lines leaked)"
 }
 EOF
@@ -200,7 +203,7 @@ echo "== S2  Is the scheduler call live in the checkout that is built?"
 grep -n "startAutomationScheduler" /root/server-skyproperty/src/index.ts
 grep -n "startAutomationScheduler" /root/server-skyproperty/dist/index.js
 echo "== S3  Which pm2 process is the API, and what does it run?"
-pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"],p["pm2_env"].get("pm_cwd"),p["pm2_env"].get("pm_exec_path"),p["pm2_env"].get("pm_uptime")) for p in json.load(sys.stdin)]'
+pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"],p["pm2_env"].get("pm_cwd"),p["pm2_env"].get("pm_exec_path"),p["pm2_env"].get("pm_uptime"),"watch",p["pm2_env"].get("watch")) for p in json.load(sys.stdin)]'
 echo "== S4  Which process owns the API port that nginx/Caddy proxies to?"
 grep -rhoE "proxy_pass[^;]+" /etc/nginx/sites-enabled/ 2>/dev/null | sort -u
 ss -ltnp | grep -E "node|PM2"
@@ -229,9 +232,9 @@ aebf690100b716d078c4fd045b37c4bf3ba86960 Wed Oct 1 ... <subject>          [aebf6
 28:import { startAutomationScheduler } from "./services/jobs/scheduler";
 <nothing from dist/index.js>                                              [dist: no line at all when the call is commented out]
 == S3
-11 property-server stopped /root/server-skyproperty ... None
-12 property stopped /root/fr-skyproperty ...
-14 skysafar-server online /root/server-skyproperty /root/server-skyproperty/dist/index.js 1762227720000
+11 property-server stopped /root/server-skyproperty ... None watch False
+12 property stopped /root/fr-skyproperty ... watch False
+14 skysafar-server online /root/server-skyproperty /root/server-skyproperty/dist/index.js 1762227720000 watch False   [anything but False or None after "watch" on the API's line blocks step 14]
 <more lines: one per pm2 process, including the two web processes>
 == S4
 proxy_pass http://localhost:3000        [one line per distinct target]
@@ -401,7 +404,7 @@ pm2 14 skysafar-server started 2026-11-04T03:42:..+00:00 restarts N
 2026-11-04 03:4x:xx       [if this matches the pm2 start, the 11-04 restart was a reboot]
 ```
 **Bad:** `dist/index.js` older than the HEAD commit date → the running code may be older than HEAD. Record it; step 14 still rebuilds `dist`, so this does not block step 14.
-**ABORT step 14 if:** HEAD is not `aebf690100b716d078c4fd045b37c4bf3ba86960`, or the reflog's newest line is a `checkout`/`reset`/`pull` dated after 2026-10-01 that moved HEAD to another commit.
+**ABORT step 14 if:** HEAD is not `aebf690100b716d078c4fd045b37c4bf3ba86960`, or the first line under `== recent checkouts and pulls (reflog)` doesn't start with `aebf690`.
 **Expected, automation env:** `AUTOMATION_DISABLED=true lines in .env: 0`, possibly an `AUTOMATION_CRON=` line, and `pm2 env AUTOMATION_DISABLED: -`. Anything else is not an abort here; step 7.5 reads it.
 **Record:** API HEAD ______ branch ______ dist built ______ process started ______ machine booted ______ P2002 lines ______ · `AUTOMATION_DISABLED=true lines in .env:` ______ · `pm2 env AUTOMATION_DISABLED:` ______ · any S5-again line containing `Automation scheduler disabled`: yes / no
 
@@ -719,7 +722,7 @@ Write these down now. Anything later that is not on this list counts as **unreco
 | K4 | IPs of other servers that are in Atlas's IP Access List **with a comment you wrote** (else "none") | ______ |
 | K5 | IPs from step 3.3's ssh logins that **also** appear as K2 or in the Atlas IP Access List. Write every other 3.3 IP in the Record line below as "unclassified"; don't add it to K | ______ |
 
-**Record:** Unclassified 3.3 IPs (not on K): ______
+**Record:** Unclassified 3.3 IPs (not on K): ______ · Something of mine on Vercel or any host other than the droplet uses the production database: no / yes / don't know (round 2 Q1; the repo has a `Backend/vercel.json`, so "don't know" is an honest answer and is read as "yes" in 6.4)
 
 ### 6.2 See the usernames yourself (laptop; prints cluster and username, never the password)
 
@@ -756,7 +759,7 @@ Also record the cluster **tier** shown on the Clusters page (M0, M2, M5, Flex, M
 2. Filter or sort by **Username** = the leaked user on this cluster.
 3. For each row with that username, compare the **IP address** with your known list K1–K5.
 4. Count: **unrecognised successful** logins (result "success" from an IP not on K1–K5) and **unrecognised failed** logins.
-5. Take a screenshot of the filtered page, save it in `~/runbook/` as `06-access-before-<cluster>.png`.
+5. Take a screenshot of the filtered page, save it in `~/runbook/` as `06-access-before-<cluster>.png`. **Before saving, crop the Username column out** (Windows: **Win+Shift+S**, drag a box that starts right of the Username column; or crop in Paint), because step 17 sends these and usernames are on the "Never send" list. The IP, time and result columns are what I need.
 
 **Pre-made reading:**
 
@@ -766,6 +769,8 @@ Also record the cluster **tier** shown on the Clusters page (M0, M2, M5, Flex, M
 | Any **successful** login from an IP not on K1–K5 | **Someone else used the credential** | Record each IP, first and last time. Carry on with step 10 (rotation is still right). Put "unrecognised use" at the top of the send-me list: under the round 2 Q5 default, this is a possible breach, and you are the first to be told; the client question comes after |
 | Only **failed** logins from unknown IPs | Someone tried, did not get in with this user | Record the IPs and counts |
 | Any **successful** login by the leaked user from **K1 or K4**, on a cluster whose 3.4 path is **DIFFERENT** | Something of yours uses this "unused" user | That credential's step 10 path becomes **ABORT**. Record the IP and time. (On a SHARED cluster, K1 logins are the app itself and are expected) |
+| Any **successful** login by the leaked user from **K2, K3 or K4**, on a cluster whose 3.4 path is **SHARED** | Something of yours other than the live API also logs in as the app's user | On that cluster do 10S.1–10S.3 only, and **skip 10S.4**. Record "SHARED, stopped before 10S.4: IP ____". (The app is then on the new user; the old password stays as it is tonight, and I plan the rest in daylight) |
+| Your 6.1 answer "Something of mine on Vercel or any host other than the droplet uses the production database" is **yes** or **don't know**, on a cluster whose 3.4 path is **SHARED** | That other system may log in as the app's user, and 10S.4 would lock it out | The same: on that cluster do 10S.1–10S.3 only, and **skip 10S.4**. Record "SHARED, stopped before 10S.4: other host yes / don't know" |
 | The menu item doesn't exist (shared/free tier) | Past use cannot be checked from Atlas at all | Record "no access history on tier ____". Treat the credential as used. Carry on |
 
 **Also read the project activity feed** (who changed users or network rules): left menu **Project Activity Feed** (or the bell/Activity tab). Filter on "Database User" and "IP Access List" events since 2026-05-01. Record anything done by someone you don't know.
@@ -1112,10 +1117,10 @@ The order matters: give the app a **new** user, prove the app works with it, and
 
 **10S.1 Atlas: create the app's new user.** Database Users → **+ Add New Database User** → Password → username `sukaan-app-2026-11` → **Autogenerate Secure Password → Copy** (keep it in the clipboard only) → Built-in Role **Read and write to any database** → leave **Temporary User** off → **Add User**. Wait until the banner "Deploying your changes" disappears (about 1 minute).
 
-**10S.2 Droplet: put the new user into the API's `.env`** (backs the file up first; asks for the password without showing it; never prints it):
+**10S.2 Droplet: put the new user into the API's `.env`** (backs the file up first and writes the backup's name into `/root/runbook/env-rotation-backup.txt`, so no rollback ever needs you to type it; asks for the password without showing it; never prints it). If you paste this block a second time (the `%` case below), it keeps the **first** backup, because by then `.env` already holds the new user. While `.env` still holds the old user, every paste makes a fresh backup:
 
 ```bash
-. /root/runbook/redact.sh && cd /root/server-skyproperty && STAMP=$(date -u +%Y%m%d-%H%M) && cp -a .env /root/runbook/env-before-rotation-$STAMP && echo "backup: /root/runbook/env-before-rotation-$STAMP" && python3 - <<'PY'
+. /root/runbook/redact.sh && cd /root/server-skyproperty && if grep -q 'sukaan-app-2026-11' .env && [ -s /root/runbook/env-rotation-backup.txt ]; then echo "backup kept from the first paste: $(cat /root/runbook/env-rotation-backup.txt)"; else STAMP=$(date -u +%Y%m%d-%H%M%S) && cp -a .env /root/runbook/env-before-rotation-$STAMP && echo "/root/runbook/env-before-rotation-$STAMP" > /root/runbook/env-rotation-backup.txt && echo "backup: /root/runbook/env-before-rotation-$STAMP"; fi && [ -s /root/runbook/env-rotation-backup.txt ] && python3 - <<'PY'
 import getpass, re, urllib.parse
 user = "sukaan-app-2026-11"
 pw = urllib.parse.quote(getpass.getpass("Paste the new password for sukaan-app-2026-11 (not shown), then Enter: "), safe="")
@@ -1128,9 +1133,9 @@ PY
 node scripts/validate-database-url.js && grep -E '^DATABASE_URL=' .env | sed -E 's#://([^:]+):[^@]*@#://\1:***@#'
 ```
 
-**Expected:** `backup: /root/runbook/env-before-rotation-2026…`, `DATABASE_URL now logs in as sukaan-app-2026-11`, the validator's success line (or nothing), and `DATABASE_URL=mongodb+srv://sukaan-app-2026-11:***@<same host>/<same db>…`.
+**Expected:** `backup: /root/runbook/env-before-rotation-2026…` (or, on a second paste, `backup kept from the first paste: …`), `DATABASE_URL now logs in as sukaan-app-2026-11`, the validator's success line (or nothing), and `DATABASE_URL=mongodb+srv://sukaan-app-2026-11:***@<same host>/<same db>…`.
 (Atlas's autogenerated passwords are letters and digits only. If the validator complains about `%`, the password had another character: click **Autogenerate** again in Atlas, **Update User**, and paste this block again.)
-**ABORT** on `AssertionError` or any validator `ERROR`: restore with `cp -a /root/runbook/env-before-rotation-<STAMP> /root/server-skyproperty/.env` and stop step 10 for this cluster.
+**ABORT** on `AssertionError`, on any validator `ERROR`, or if no `backup:` line was printed: paste the **10S rollback block** (just below 10S.3, unchanged) and stop step 10 for this cluster. If it says `NO ENV BACKUP FOUND`, the copy never happened and `.env` was never written (the block stops before the password prompt): nothing changed, so there is nothing to restore.
 
 **10S.3 Restart the API by id and prove it reads the database** (replace `<<API_ID>>`):
 
@@ -1144,15 +1149,19 @@ API_ID=<<API_ID>>
 ```
 
 **Expected:** `after:` shows `"status":"OK"` with `"uptime":` below 60; the log lines include `Server running on port …` and **no** `Authentication failed` / `bad auth` / `P1000` / `P1001`.
-Then, on your laptop browser, sign in at https://property.skynova.dev and open the dashboard. **Expected:** it loads with data. (Login reads the database, so this proves the new user works.)
+Then, on your laptop browser, sign in at https://property.skynova.dev **with your platform admin account** and open the dashboard. **Expected:** it loads with data. (Login reads the database, so this proves the new user works.)
 
-**ABORT and roll back now** if `after:` isn't OK, or the logs show an auth error, or the dashboard won't load:
+**ABORT and roll back now** if `after:` isn't OK, or the logs show an auth error, or the dashboard won't load. Paste the **10S rollback block** in the same droplet window (`<<API_ID>>` is the same id as in 10S.3). It reads the backup's name from the file 10S.2 wrote, checks that the backup holds a `DATABASE_URL=` line and is **not** already the new user, and only then copies it back and restarts:
+
 ```bash
-cp -a /root/runbook/env-before-rotation-<<STAMP>> /root/server-skyproperty/.env && pm2 restart <<API_ID>>
+API_ID=<<API_ID>>
+. /root/runbook/redact.sh && { B=$(cat /root/runbook/env-rotation-backup.txt 2>/dev/null); if [ -n "$B" ] && grep -q '^DATABASE_URL=' "$B" && ! grep -q 'sukaan-app-2026-11' "$B"; then cp -a "$B" /root/server-skyproperty/.env && pm2 restart $API_ID && sleep 15 && echo "restored from $B; health now: $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"; else echo "NO ENV BACKUP FOUND: change nothing; send me 10-shared-restart.txt"; fi; } 2>&1 | redact | tee /root/runbook/10-shared-rollback.txt
 ```
+
+**Expected:** `restored from /root/runbook/env-before-rotation-2026…; health now: {"status":"OK",…}`. **`NO ENV BACKUP FOUND`** → change nothing more on the droplet; send me `10-shared-restart.txt` and `10-shared-rollback.txt`. **`restored` but health not OK** → the same: send both files; don't touch Atlas.
 Then stop step 10 for this cluster (the old password stays as it was) and send me `10-shared-restart.txt`.
 
-**10S.4 Atlas: kill the old password.** Only after 10S.3 passed: do the DIFFERENT path's four clicks on the **old** leaked user.
+**10S.4 Atlas: kill the old password.** Only after 10S.3 passed, and **only if 6.4 did not say "skip 10S.4"** for this cluster (if it did, stop here and record "SHARED, stopped before 10S.4"): do the DIFFERENT path's four clicks on the **old** leaked user.
 
 **10S.5 Prove the API still works** (laptop):
 ```bash
@@ -1160,7 +1169,7 @@ probe "after-rotation health" "$API/health?t=$(date +%s)" | tee ~/runbook/10-aft
 ```
 Expected `"status":"OK"` and HTTP 200, and the dashboard still loads.
 
-**Record per cluster:** path ____ · old password changed at ______ UTC · (SHARED) new user `sukaan-app-2026-11` live at ______ UTC
+**Record per cluster:** path ____ · old password changed at ______ UTC (or "SHARED, stopped before 10S.4") · (SHARED) new user `sukaan-app-2026-11` live at ______ UTC · (SHARED) backup file, as 10S.2 printed it: `env-before-rotation-______` (for me; no block needs you to type it)
 
 ---
 
@@ -1195,7 +1204,7 @@ Only on night 2, after "Night 2: resume here", and only if that night's GATE all
 
 **READ-ONLY · 30 min · LAPTOP + DROPLET.** Every block below is either pre-filled or an earlier block run unchanged. Nothing from night 1 is overwritten: night 1's outputs are kept in a `night1` folder on both machines first.
 
-**N2.1 LAPTOP.** Open Git Bash. Run block **1.2** (must print `REDACT-OK`). Then:
+**N2.1 LAPTOP.** It is 22:00 (Mogadishu) or earlier; later → stop, try another night. Open Git Bash. Run block **1.2** (must print `REDACT-OK`). Then:
 
 ```bash
 mkdir -p ~/runbook/night1 && cp -n ~/runbook/*.txt ~/runbook/night1/ 2>/dev/null; echo "night-1 laptop outputs kept: $(ls ~/runbook/night1 | wc -l) files"
@@ -1265,11 +1274,19 @@ In the browser, signed in as Runbook Admin A on property.skynova.dev:
 1. Press **F12** → **Application** tab (Firefox: **Storage**) → **Cookies** → `https://property.skynova.dev`.
 2. Click the row **`auth_token`**. Double-click its **Value**, press **Ctrl+C**.
 
-In Git Bash:
+In Git Bash (this block also forgets any earlier token check, so a new token is never taken as checked):
 ```bash
-read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
+TOKEN_A_VERIFIED=no; read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
 ```
 Paste with **Shift+Insert** (or right-click → Paste), press **Enter**. **Expected:** `token length:` a number above 100. If it's 0, paste again.
+
+**The token check.** It asks the API whose token this is (`GET /api/v1/auth/profile`, which returns the signed-in user's `company.companyName`) and prints one word. It saves nothing. Every probe block in steps 13, 14 and 16 refuses to run unless this said `yes` for the token now in the terminal:
+
+```bash
+TOKEN_A_VERIFIED=no; n=$(curl -s -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/profile" | grep -o '"companyName":"ZZ RUNBOOK TEST A"' | wc -l); [ "$n" -ge 1 ] && TOKEN_A_VERIFIED=yes; echo "token belongs to ZZ RUNBOOK TEST A: $TOKEN_A_VERIFIED"
+```
+
+**Expected:** `token belongs to ZZ RUNBOOK TEST A: yes`. **`no` →** you copied someone else's token (your platform admin's, a client admin's) or a logged-out one. In the browser, sign out, sign in as **Runbook Admin A**, copy `auth_token` again, then paste the `read -rs` block and this block again. Never run a probe after a `no`.
 
 ```bash
 probe "token check" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check" | tee ~/runbook/12-token.txt
@@ -1300,16 +1317,16 @@ if printf '%s' "$COMPANY_B" | grep -qxE '[0-9a-f]{24}'; then echo "format ok. No
   ```
 - `COMPANY_B-BAD`, or the page shows any other name, or an error → **ABORT step 13.** Redo 12.1's "Get B's id", then run 13.1 again.
 
-(If you open a new Git Bash window later, re-run block 1.2 and 13.1 before step 16.)
+(If you open a new Git Bash window later, re-run block 1.2, 13.1, and 12.3's `read -rs` block and token check before any probe block.)
 
 ### 13.2 The before-probes
 
-Fill `<<SPACES_HOST>>` (pre-made): take `bucket=` and `region=` from the first line of `~/runbook/04-bucket-prod.txt` and write `<bucket>.<region>.digitaloceanspaces.com`. **If step 2 recorded "S7 empty", or that file doesn't exist, or either value is empty, use `skynova.ams3.digitaloceanspaces.com`.** The S2a probes only need a host the allowlist would accept; the status code is what is read. The block does nothing unless 13.1 said verified.
+Fill `<<SPACES_HOST>>` (pre-made): take `bucket=` and `region=` from the first line of `~/runbook/04-bucket-prod.txt` and write `<bucket>.<region>.digitaloceanspaces.com`. **If step 2 recorded "S7 empty", or that file doesn't exist, or either value is empty, use `skynova.ams3.digitaloceanspaces.com`.** The S2a probes only need a host the allowlist would accept; the status code is what is read. The block does nothing unless 13.1 said verified **and** 12.3's token check said `yes`.
 
 ```bash
 SPACES_HOST=<<SPACES_HOST>>
-[ "$COMPANY_B_VERIFIED" = yes ] || echo "STOP: run 13.1 first; nothing was sent"
-[ "$COMPANY_B_VERIFIED" = yes ] && {
+{ [ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ]; } || echo "STOP: run 13.1 and the token check (12.3) first; nothing was sent"
+[ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ] && {
 probe "S1-0 harmless discriminator (malformed id)" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id"
 probe "S1a another Company's id" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B"
 probe "S1b jobs list" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/jobs"
@@ -1332,18 +1349,27 @@ probe "API health (uptime before deploy)" "$API/health?t=$(date +%s)"
 | Probe | Expected now | If you see the "after" value instead |
 |---|---|---|
 | S1-0 | `HTTP 500` and a message containing `ObjectID` | The fix is already live?! Record, send, don't deploy |
-| S1a | `HTTP 200`, `"companiesProcessed":1` (it acted on B) | `0` → open 12.2 again (B: both switches ON, **Save changes**). Re-run only the S1a line. Still `0` → **do not do steps 14, 15 and 16 tonight** (a `0` before the deploy makes the `0` after it prove nothing). Record it and send `13-before.txt` |
+| S1a | `HTTP 200`, `"companiesProcessed":1` (it acted on B) | `0` → do **"S1a was 0"** below this table. Still `0` after that → **do not do steps 14, 15 and 16 tonight** (a `0` before the deploy makes the `0` after it prove nothing). Record it and send `13-before.txt` |
 | S1b | `HTTP 200`, a `jobs` list | — |
 | S2-0 (×3) | `{"error":"URL parameter is required"}` `HTTP 400` | `401` → S2 already live on that path. Record |
 | S2a (×3) | any code **except** 401 (often 403, 404 or 500) | — |
-| any S2 line | `HTTP 000`, `502`, `503` or `52x` | Wait 60 s and run the whole 13.2 block once more. Same again → record it; **no step 15 tonight** (no clean before-value) |
+| any S2 line | `HTTP 000`, `502`, `503` or `52x` | Wait 60 s, copy a fresh token as in 12.3 (the `read -rs` block and the token check; the block logged the old one out), and run the whole 13.2 block once more. Same again → record it; **no steps 14–16 tonight** (no clean before-value for S2, and the bake clock needs both deploys, ADR-036) |
 | buildId (×2) | `\"b\":\"_ZO6CghszFE63Bd4A1NBL` and `\"b\":\"TgZOoF5LI5F3YP-ZZDjDO` (or the BUILD_IDs from step 3.3) | — |
 | S4 check (fresh) | `"authenticated":true` | — |
 | S4 logout | `HTTP 200` | — |
 | S4 check, logged-out token | `"authenticated":true` ← this is the hole | `false` → the S4 fix is already live?! Record |
 | health | `"status":"OK"`, a large `uptime` (days, in seconds) | — |
 
-**Record:** COMPANY_B verified by name: yes · S1-0 ___ S1a companiesProcessed ___ (must be 1 for steps 14–16) S2-0 (skynova/elitews/origin) ___/___/___ S4 after logout ___ uptime ___
+**S1a was 0 (pre-made retry).** The block above logged A's token out, so the retry needs a fresh one:
+1. Do 12.2's **B** line again (sign in as Runbook Admin B, both switches ON, **Save changes**, sign out).
+2. Sign in as **Runbook Admin A**, copy `auth_token` as in 12.3, and paste 12.3's `read -rs` block and its token check (it must say `yes`).
+3. Paste this. It appends to `13-before.txt`, where step 16's bake rule reads it:
+```bash
+{ [ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ] && probe "S1a retry" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B" | tee -a ~/runbook/13-before.txt; } || echo "STOP: run 13.1 and the token check (12.3) first; nothing was sent"
+```
+**Expected:** `"companiesProcessed":1`, `HTTP 200`. Still `0` → no steps 14–16 tonight, as the table says.
+
+**Record:** COMPANY_B verified by name: yes · token check: yes · S1-0 ___ S1a companiesProcessed ___ (the **last** S1a line; it must be 1 for steps 14–16) S2-0 (skynova/elitews/origin) ___/___/___ S4 after logout ___ uptime ___
 
 A's token is now logged out. In the browser, **sign out and sign in again as Runbook Admin A**; you will copy a fresh token in step 16.
 
@@ -1375,25 +1401,28 @@ Same expected lines.)
 **First, the disk check, on its own.** Nothing changes here:
 
 ```bash
-a=$(df --output=avail -BG /root/server-skyproperty | tail -1 | tr -dc 0-9); echo "avail ${a}G"; [ "${a:-0}" -ge 2 ] && echo DISK-OK || echo "DISK-LOW: stop step 14"
+a=$(df --output=avail -BM /root/server-skyproperty | tail -1 | tr -dc 0-9); echo "avail ${a}M"; [ "${a:-0}" -ge 2048 ] && echo DISK-OK || echo "DISK-LOW: stop step 14"
 ```
 **Expected:** `DISK-OK`. **Go on only if it prints `DISK-OK`.** `DISK-LOW` → stop step 14 and step 15 (nothing has changed). Record the number and send.
+**Also stop here (nothing has changed)** if S3 in step 2.3 (tonight's run) shows anything other than `watch False` or `watch None` on the `API_ID` line: pm2 would restart the API onto a half-built `dist` while `tsc` writes it. Don't paste the build block; no steps 14–16 tonight. Record it and send `02-s1-s7.txt`.
 
-**Then the build.** It changes the checkout only if the `dist` backup succeeded:
+**Then the build.** It changes the checkout only if the `dist` backup succeeded. Right after the backup it writes the old commit, the backup's folder and the pm2 id into `/root/runbook/api-rollback.txt`, which both step 14 rollback blocks read, so no rollback needs you to type anything. It writes the record only while the checkout is still on the old code, so a second paste after the checkout keeps the first record; and it checks nothing out without a record.
 
 ```bash
 API_ID=<<API_ID>>
-. /root/runbook/redact.sh && cd /root/server-skyproperty && STAMP=$(date -u +%Y%m%d-%H%M) && {
+. /root/runbook/redact.sh && cd /root/server-skyproperty && STAMP=$(date -u +%Y%m%d-%H%M%S) && {
 echo "== before $(date -u +%FT%TZ)"; echo "old HEAD SHA: $(git rev-parse HEAD)"; git rev-parse --abbrev-ref HEAD; git status --short
 if cp -a dist /root/runbook/api-dist-before-$STAMP; then
   echo "dist backup: /root/runbook/api-dist-before-$STAMP"
-  git bundle verify /root/runbook/tier1-live.bundle && git fetch /root/runbook/tier1-live.bundle release/tier1-live && git rev-parse FETCH_HEAD  && git checkout --detach dd51458e0684c989991869517e8857438b297c97 && git log -1 --format='%H %s'
+  [ "$(git rev-parse HEAD)" = dd51458e0684c989991869517e8857438b297c97 ] || printf 'OLD_SHA=%s\nBACKUP=%s\nAPI_ID=%s\n' "$(git rev-parse HEAD)" "/root/runbook/api-dist-before-$STAMP" "$API_ID" > /root/runbook/api-rollback.txt
+  echo "rollback record:"; cat /root/runbook/api-rollback.txt
+  [ -s /root/runbook/api-rollback.txt ] && git bundle verify /root/runbook/tier1-live.bundle && git fetch /root/runbook/tier1-live.bundle release/tier1-live && git rev-parse FETCH_HEAD  && git checkout --detach dd51458e0684c989991869517e8857438b297c97 && git log -1 --format='%H %s'
   echo "HEAD now: $(git rev-parse HEAD)"
   if [ "$(git rev-parse HEAD)" = dd51458e0684c989991869517e8857438b297c97 ]; then
     npm run build 2>&1 | tail -5; echo "build exit: ${PIPESTATUS[0]}"
     echo "S1 fix in dist: $(grep -c runJobNowForCompany dist/services/jobs/runner.js)  S4 fix in dist: $(grep -c verifyTokenAndLoadActiveUser dist/middlewares/auth.js)"
   else echo "BUILD SKIPPED: HEAD is not dd51458"; fi
-else echo "BACKUP FAILED: nothing changed"; fi
+else rm -rf /root/runbook/api-dist-before-$STAMP; echo "BACKUP FAILED: nothing changed (partial copy removed)"; fi
 } 2>&1 | redact | tee /root/runbook/14-api-build.txt
 ```
 
@@ -1403,6 +1432,10 @@ else echo "BACKUP FAILED: nothing changed"; fi
 old HEAD SHA: aebf690100b716d078c4fd045b37c4bf3ba86960
 main
 dist backup: /root/runbook/api-dist-before-2026...
+rollback record:
+OLD_SHA=aebf690100b716d078c4fd045b37c4bf3ba86960
+BACKUP=/root/runbook/api-dist-before-2026...
+API_ID=14                                         [your API_ID]
 The bundle contains this ref: ... refs/heads/release/tier1-live
 The bundle requires this ref: aebf690100b716d078c4fd045b37c4bf3ba86960
 ... is okay
@@ -1415,15 +1448,18 @@ build exit: 0
 S1 fix in dist: 2  S4 fix in dist: 3          [any number 1 or more]
 ```
 
-**Record:** old HEAD SHA (40 characters, from `old HEAD SHA:`) ______ old branch ______ `STAMP` ______
+**Record:** old HEAD SHA (40 characters, from `old HEAD SHA:`) ______ old branch ______ (for me; the rollback blocks read them from `api-rollback.txt`)
 
-**ABORT, nothing to roll back,** if it prints `BACKUP FAILED: nothing changed`: stop step 14 (and step 15). Send me `14-api-build.txt`.
+**ABORT, nothing to roll back,** if it prints `BACKUP FAILED: nothing changed (partial copy removed)`: stop step 14 (and steps 15 and 16). Send me `14-api-build.txt`.
 
 **ABORT and roll back the files (no restart needed; users never saw anything)** if: the bundle says `error: Repository lacks these prerequisite commits`, or `HEAD now:` isn't `dd51458e0684c989991869517e8857438b297c97`, or `BUILD SKIPPED` appears, or `build exit` is not 0, or either fix count is 0:
 ```bash
-cd /root/server-skyproperty && git checkout <<old HEAD SHA from the Record line>> && if [ -f /root/runbook/api-dist-before-<<STAMP>>/index.js ]; then rm -rf dist && cp -a /root/runbook/api-dist-before-<<STAMP>> dist && git log -1 --format=%H; else echo "NO BACKUP AT THAT STAMP: dist was not touched. Backups that exist:"; ls -d /root/runbook/api-dist-before-*; fi
+F=/root/runbook/api-rollback.txt; OLD_SHA=$(sed -n 's/^OLD_SHA=//p' $F 2>/dev/null); BK=$(sed -n 's/^BACKUP=//p' $F 2>/dev/null)
+if ! printf '%s' "$OLD_SHA" | grep -qxE '[0-9a-f]{40}' || [ ! -f "$BK/index.js" ]; then echo "NO USABLE ROLLBACK RECORD: nothing was touched. Send me 14-api-build.txt. Backups that exist:"; ls -d /root/runbook/api-dist-before-* 2>/dev/null
+else cd /root/server-skyproperty && git checkout "$OLD_SHA" && rm -rf dist && cp -a "$BK" dist && echo "files rolled back to: $(git rev-parse HEAD)"; fi 2>&1 | tee /root/runbook/14-rollback.txt
 ```
-Expected: `aebf690…`. **If it prints `NO BACKUP AT THAT STAMP`:** the `<<STAMP>>` you typed doesn't match. Copy the STAMP from the `dist backup:` line of `14-api-build.txt` (it is also in the list printed) and paste the block again. Send me `14-api-build.txt`.
+**Expected:** `files rolled back to: aebf690100b716d078c4fd045b37c4bf3ba86960`. **`NO USABLE ROLLBACK RECORD`** → the build block stopped before it changed anything (the record is written right after the backup and before the checkout). Touch nothing more; send me `14-api-build.txt` and `14-rollback.txt`.
+**After this abort: no step 15 or 16 tonight.** Go to step 17.
 
 ### 14.3 Droplet: restart **by id**, prove the public process restarted
 
@@ -1437,7 +1473,7 @@ API_ID=<<API_ID>>
 } 2>&1 | redact | tee /root/runbook/14-api-restart.txt
 ```
 
-**Expected:** `uptime before` ~ hundreds of thousands; the pm2 line `online`, started at the restart time, cwd `/root/server-skyproperty`; every `uptime after` below 60 and growing; `Server running on port …` in the log; no new errors.
+**Expected:** `uptime before` large (thousands or more; about 86 400 if the API was last restarted by step 10S.3 the night before); the pm2 line `online`, started at the restart time, cwd `/root/server-skyproperty`; every `uptime after` below 60 and growing; `Server running on port …` in the log; no new errors.
 
 **The pre-made reading of the uptime (this is the proof that the right process restarted):**
 - `uptime after` below 60 → **the public API restarted.** Go to step 15 (or 16).
@@ -1445,10 +1481,21 @@ API_ID=<<API_ID>>
 - `uptime after` empty / `502` / `error code: 52x` on all three → the API isn't coming up. Roll back now.
 
 ### Rollback for step 14 (also in the last section)
+It reads `/root/runbook/api-rollback.txt` (written by 14.2) and changes nothing unless that record is complete:
 ```bash
-cd /root/server-skyproperty && git checkout <<old HEAD SHA>> && if [ -f /root/runbook/api-dist-before-<<STAMP>>/index.js ]; then rm -rf dist && cp -a /root/runbook/api-dist-before-<<STAMP>> dist && pm2 restart <<API_ID>> && sleep 15 && curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)"; else echo "NO BACKUP AT THAT STAMP: dist was not touched, nothing restarted. Backups that exist:"; ls -d /root/runbook/api-dist-before-*; fi
+F=/root/runbook/api-rollback.txt; OLD_SHA=$(sed -n 's/^OLD_SHA=//p' $F 2>/dev/null); BK=$(sed -n 's/^BACKUP=//p' $F 2>/dev/null); RID=$(sed -n 's/^API_ID=//p' $F 2>/dev/null)
+if ! printf '%s' "$OLD_SHA" | grep -qxE '[0-9a-f]{40}' || [ ! -f "$BK/index.js" ] || ! printf '%s' "$RID" | grep -qxE '[0-9]+'; then echo "NO USABLE ROLLBACK RECORD: nothing was touched, nothing restarted. Send me 14-api-build.txt. Backups that exist:"; ls -d /root/runbook/api-dist-before-* 2>/dev/null
+else cd /root/server-skyproperty && git checkout "$OLD_SHA" && rm -rf dist && cp -a "$BK" dist && pm2 restart "$RID" && sleep 15 && echo "rolled back to $(git rev-parse HEAD); health: $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"; fi 2>&1 | tee /root/runbook/14-rollback.txt
 ```
-Expected: `"status":"OK"` with uptime below 60. **If it prints `NO BACKUP AT THAT STAMP`:** copy the STAMP from the `dist backup:` line of `14-api-build.txt` and paste the block again. Then run step 13's S1-0 and S4 lines again: they must show the old values. Record the time and reason.
+**Expected:** `rolled back to aebf690100b716d078c4fd045b37c4bf3ba86960; health: {"status":"OK",…"uptime":<below 60>…}`. **`NO USABLE ROLLBACK RECORD`** → touch nothing more on the droplet; send me `14-api-build.txt`, `14-api-restart.txt` and `14-rollback.txt`.
+
+**Then prove the old code is back (laptop).** A's token in the terminal was logged out in step 13, and the API refuses a logged-out token on this route even before the fix, so first copy a fresh one: in the browser signed in as **Runbook Admin A**, copy `auth_token` as in 12.3, paste 12.3's `read -rs` block and the token check (`yes`), then:
+```bash
+{ [ "$TOKEN_A_VERIFIED" = yes ] && probe "S1-0 after rollback" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id" | tee ~/runbook/14-rollback-check.txt; } || echo "STOP: run the token check (12.3) first; nothing was sent"
+```
+**Expected:** `HTTP 500` with `ObjectID` (the old code). **Anything else** → record it, touch nothing more, and send me `14-rollback-check.txt` and `14-rollback.txt`. Either way, record the time and reason.
+
+**After any step 14 abort or rollback: no step 15 or 16 tonight.** Go to step 17. (The bake clock needs both deploys, ADR-036, and a step 15 alone would leave S2 to bake against the wrong API.)
 
 ---
 
@@ -1476,25 +1523,27 @@ The "before" probes for S2 were taken in step 13 (`13-before.txt`).
 
 ### 15.2 Droplet: one checkout at a time — first `property.skynova.dev`
 
-**First, the disk check, on its own** (fill `WEB_DIR`/`WEB_ID` from step 3.1, `WEB1_*`; `LABEL=skynova`). Nothing changes here:
+**First, the disk check, on its own** (fill `<<WEB1_DIR>>`/`<<WEB1_ID>>` from tonight's 3.1). It needs room for the `.next` backup, the new build and 2 GB to spare, so it compares with the size of `.next` (which holds a build cache, often 0.5–2 GB). Nothing changes here:
 
 ```bash
 WEB_DIR=<<WEB1_DIR>>; WEB_ID=<<WEB1_ID>>; LABEL=skynova
-a=$(df --output=avail -BG "$WEB_DIR" | tail -1 | tr -dc 0-9); echo "avail ${a}G"; [ "${a:-0}" -ge 2 ] && echo DISK-OK || echo "DISK-LOW: stop step 15"
+a=$(df --output=avail -BM "$WEB_DIR" | tail -1 | tr -dc 0-9); s=$(du -sm "$WEB_DIR/.next" | cut -f1); echo "avail ${a}M, .next ${s}M"; [ "${a:-0}" -ge $(( 3 * ${s:-0} + 2048 )) ] && echo DISK-OK || echo "DISK-LOW: stop step 15"
 ```
-**Expected:** `DISK-OK`. **Go on only if it prints `DISK-OK`.** `DISK-LOW` → stop step 15 (nothing has changed). Record the number and send.
+**Expected:** `DISK-OK`. **Go on only if it prints `DISK-OK`.** `DISK-LOW` → stop step 15 for both hosts (nothing has changed). Record the two numbers and send.
 
-**Then the build** (same window, so `WEB_DIR`, `WEB_ID` and `LABEL` are still set):
+**Then the build** (same window, so `WEB_DIR`, `WEB_ID` and `LABEL` are still set). Right after the backup it writes this host's folder, pm2 id, old commit and backup into `/root/runbook/web-<host>-rollback.txt`, which that host's rollback block reads. As in 14.2, it writes the record only while the checkout is still on the old code, and checks nothing out without one:
 
 ```bash
-. /root/runbook/redact.sh && cd "$WEB_DIR" && STAMP=$(date -u +%Y%m%d-%H%M) && {
+. /root/runbook/redact.sh && cd "$WEB_DIR" && STAMP=$(date -u +%Y%m%d-%H%M%S) && {
 echo "== $LABEL before $(date -u +%FT%TZ)"; echo "old HEAD SHA: $(git rev-parse HEAD)"; git rev-parse --abbrev-ref HEAD; git status --short | grep -v '^??'
 echo "BUILD_ID before: $(cat .next/BUILD_ID)"
 API_HOST=$(grep -hE '^NEXT_PUBLIC_API_URL=' .env* 2>/dev/null | head -1 | sed -E 's#.*://([^/"'"'"']+).*#\1#'); echo "API host baked into the build: $API_HOST"
 echo "STAMP=$STAMP"
 if cp -a .next /root/runbook/web-$LABEL-next-before-$STAMP; then
   echo ".next backup: /root/runbook/web-$LABEL-next-before-$STAMP"
-  git bundle verify /root/runbook/s2-served.bundle && git fetch /root/runbook/s2-served.bundle fix/s2-proxy-image-served && git rev-parse FETCH_HEAD \
+  [ "$(git rev-parse HEAD)" = 79e1274439910b7b39d7e0334dbe07d30d3462b5 ] || printf 'WEB_DIR=%s\nWEB_ID=%s\nOLD_SHA=%s\nBACKUP=%s\n' "$WEB_DIR" "$WEB_ID" "$(git rev-parse HEAD)" "/root/runbook/web-$LABEL-next-before-$STAMP" > /root/runbook/web-$LABEL-rollback.txt
+  echo "rollback record:"; cat /root/runbook/web-$LABEL-rollback.txt
+  [ -s /root/runbook/web-$LABEL-rollback.txt ] && git bundle verify /root/runbook/s2-served.bundle && git fetch /root/runbook/s2-served.bundle fix/s2-proxy-image-served && git rev-parse FETCH_HEAD \
    && git checkout --detach 79e1274439910b7b39d7e0334dbe07d30d3462b5 && git log -1 --format='%H %s'
   echo "HEAD now: $(git rev-parse HEAD)"
   if [ "$(git rev-parse HEAD)" = 79e1274439910b7b39d7e0334dbe07d30d3462b5 ]; then
@@ -1503,7 +1552,7 @@ if cp -a .next /root/runbook/web-$LABEL-next-before-$STAMP; then
     echo "files naming the API host: $(grep -rl --include=*.js "$API_HOST" .next 2>/dev/null | wc -l)"
     echo "files naming localhost:4000: before $(grep -rl --include=*.js 'localhost:4000' /root/runbook/web-$LABEL-next-before-$STAMP 2>/dev/null | wc -l)  after $(grep -rl --include=*.js 'localhost:4000' .next 2>/dev/null | wc -l)"
   else echo "BUILD SKIPPED: HEAD is not 79e1274 (nothing was built; .next is unchanged)"; fi
-else echo "BACKUP FAILED: nothing changed"; fi
+else rm -rf /root/runbook/web-$LABEL-next-before-$STAMP; echo "BACKUP FAILED: nothing changed (partial copy removed)"; fi
 } 2>&1 | redact | tee /root/runbook/15-$LABEL-build.txt
 ```
 
@@ -1516,6 +1565,11 @@ BUILD_ID before: _ZO6CghszFE63Bd4A1NBL
 API host baked into the build: propertyapi.skynova.dev
 STAMP=2026...
 .next backup: /root/runbook/web-skynova-next-before-2026...
+rollback record:
+WEB_DIR=/root/...            [your WEB1_DIR]
+WEB_ID=..                    [your WEB1_ID]
+OLD_SHA=72fd83c52b6851e8b017ca55e8bcee586eb16c57      [or 304e093…]
+BACKUP=/root/runbook/web-skynova-next-before-2026...
 ... is okay
 79e1274439910b7b39d7e0334dbe07d30d3462b5
 HEAD is now at 79e1274 fix(S2): /api/proxy-image needs a login and an exact host allowlist
@@ -1528,17 +1582,27 @@ files naming the API host: 5                                  [1 or more]
 files naming localhost:4000: before 1  after 1                [after must not be greater than before]
 ```
 
-**ABORT, nothing to roll back,** if it prints `BACKUP FAILED: nothing changed`: stop step 15 for both hosts (don't do the second checkout). Send me `15-skynova-build.txt` (on the second host, `15-elitews-build.txt`).
+**ABORT, nothing to roll back,** if it prints `BACKUP FAILED: nothing changed (partial copy removed)`: stop step 15 for both hosts (don't do the second checkout). Send me `15-skynova-build.txt` (on the second host, `15-elitews-build.txt`).
 
 **ABORT before the restart (the restart hasn't happened, but this host may already be serving errors because `.next` was rebuilt), and roll back this checkout immediately** if any of: a bundle error, `HEAD now:` isn't `79e1274439910b7b39d7e0334dbe07d30d3462b5`, `BUILD SKIPPED`, `build exit` not 0, `BUILD_ID after` equals before, "files naming the API host" is 0, or the `localhost:4000` **after** number is greater than its **before** number (the code keeps `localhost:4000` as a fallback, so the same number before and after is fine).
 
-**The step 15 rollback** (for either host). Paste it in the droplet window where that host's `WEB_DIR=…; WEB_ID=…; LABEL=…` line was pasted. Fill `<<old HEAD SHA>>` and `<<STAMP>>` from that host's `old HEAD SHA:` and `STAMP=` lines:
+**The step 15 rollback** (one pre-filled block per host; paste the one for the host you are rolling back, in any droplet window). It reads that host's `/root/runbook/web-<host>-rollback.txt`, written by the build block, and changes nothing unless the record is complete.
+
+**skynova:**
 ```bash
-if [ -z "$WEB_DIR" ] || [ -z "$WEB_ID" ] || [ -z "$LABEL" ]; then echo "NOT SET: paste this host's WEB_DIR=…; WEB_ID=…; LABEL=… line (15.2 or 15.3) again, then this block"
-elif [ ! -f "/root/runbook/web-$LABEL-next-before-<<STAMP>>/BUILD_ID" ]; then echo "NO BACKUP AT THAT STAMP for $LABEL: nothing changed. Backups that exist:"; ls -d /root/runbook/web-$LABEL-next-before-*
-else cd "$WEB_DIR" && git checkout <<old HEAD SHA>> && rm -rf .next && cp -a "/root/runbook/web-$LABEL-next-before-<<STAMP>>" .next && pm2 restart "$WEB_ID" && echo "rolled back $LABEL"; fi
+LABEL=skynova
+F=/root/runbook/web-$LABEL-rollback.txt; D=$(sed -n 's/^WEB_DIR=//p' $F 2>/dev/null); I=$(sed -n 's/^WEB_ID=//p' $F 2>/dev/null); O=$(sed -n 's/^OLD_SHA=//p' $F 2>/dev/null); BK=$(sed -n 's/^BACKUP=//p' $F 2>/dev/null)
+if [ ! -d "$D" ] || ! printf '%s' "$I" | grep -qxE '[0-9]+' || ! printf '%s' "$O" | grep -qxE '[0-9a-f]{40}' || [ ! -f "$BK/BUILD_ID" ]; then echo "NO USABLE ROLLBACK RECORD for $LABEL: nothing was touched. Backups that exist:"; ls -d /root/runbook/web-$LABEL-next-before-* 2>/dev/null
+else cd "$D" && git checkout "$O" && rm -rf .next && cp -a "$BK" .next && pm2 restart "$I" && echo "rolled back $LABEL to $(git rev-parse HEAD), BUILD_ID $(cat .next/BUILD_ID)"; fi 2>&1 | tee /root/runbook/15-$LABEL-rollback.txt
 ```
-**Expected:** `rolled back skynova` (or `elitews`). `NOT SET` or `NO BACKUP AT THAT STAMP` → do what it says, then paste the block again. After a rollback, do **not** do the second checkout. Send me `15-skynova-build.txt` (on the second host, `15-elitews-build.txt`).
+**elitews:**
+```bash
+LABEL=elitews
+F=/root/runbook/web-$LABEL-rollback.txt; D=$(sed -n 's/^WEB_DIR=//p' $F 2>/dev/null); I=$(sed -n 's/^WEB_ID=//p' $F 2>/dev/null); O=$(sed -n 's/^OLD_SHA=//p' $F 2>/dev/null); BK=$(sed -n 's/^BACKUP=//p' $F 2>/dev/null)
+if [ ! -d "$D" ] || ! printf '%s' "$I" | grep -qxE '[0-9]+' || ! printf '%s' "$O" | grep -qxE '[0-9a-f]{40}' || [ ! -f "$BK/BUILD_ID" ]; then echo "NO USABLE ROLLBACK RECORD for $LABEL: nothing was touched. Backups that exist:"; ls -d /root/runbook/web-$LABEL-next-before-* 2>/dev/null
+else cd "$D" && git checkout "$O" && rm -rf .next && cp -a "$BK" .next && pm2 restart "$I" && echo "rolled back $LABEL to $(git rev-parse HEAD), BUILD_ID $(cat .next/BUILD_ID)"; fi 2>&1 | tee /root/runbook/15-$LABEL-rollback.txt
+```
+**Expected:** `rolled back skynova to 72fd83c…` (or `304e093…`), with the BUILD_ID from before (`elitews` likewise). **`NO USABLE ROLLBACK RECORD`** → the build block stopped before the checkout (the record is written right after the backup), so this host's code and `.next` were not touched by it; touch nothing more and send me the `15-…-build.txt` and `15-…-rollback.txt` files. After a rollback, do **not** do the second checkout. Send me `15-skynova-build.txt` (on the second host, `15-elitews-build.txt`) and the rollback file.
 
 Otherwise, restart this host by id:
 
@@ -1556,28 +1620,32 @@ Otherwise, restart this host by id:
   probe "S2-0 origin after" --resolve property.skynova.dev:443:188.166.79.112 https://property.skynova.dev/api/proxy-image
   echo "buildId: $(curl -sL https://property.skynova.dev/auth/sign-in | grep -oE '\\"b\\":\\"[A-Za-z0-9_-]+' | head -1)"; } | tee ~/runbook/15-skynova-after.txt
 ```
-**Expected:** both `{"error":"Authentication required"}` `HTTP 401`, and the buildId is the new `BUILD_ID after`. Then in the browser open https://property.skynova.dev, sign in, see the dashboard.
+**Expected:** both `{"error":"Authentication required"}` `HTTP 401`, and the buildId is the new `BUILD_ID after`. Then in the browser open https://property.skynova.dev, sign in **as Runbook Admin A** (not your platform admin and not a client's login: step 16 copies its token from this browser), and see the dashboard (empty, which is right for a test Company).
 **If either shows `HTTP 000`, `502`, `503` or `52x`:** wait 60 s and run the same laptop block once more. Same again → treat it as "the page won't load" (next line).
-**If either still says 400 / `URL parameter is required`, or the page won't load:** roll back this checkout ("The step 15 rollback" above, in the droplet window), do not do the second checkout, send me the files.
+**If either still says 400 / `URL parameter is required`, or the page won't load:** roll back this checkout ("The step 15 rollback" above, the **skynova** block), do not do the second checkout, send me the files.
 
 ### 15.3 Droplet: the second checkout — `property.elitews.so`
 
-Same three droplet blocks as 15.2 (disk check, build, restart), with the disk check's first line replaced by:
+**First, this disk check** (fill `<<WEB2_DIR>>`/`<<WEB2_ID>>` from tonight's 3.1). It sets this host's `WEB_DIR`, `WEB_ID` and `LABEL=elitews` for the blocks after it. Nothing changes here:
+
 ```bash
 WEB_DIR=<<WEB2_DIR>>; WEB_ID=<<WEB2_ID>>; LABEL=elitews
+a=$(df --output=avail -BM "$WEB_DIR" | tail -1 | tr -dc 0-9); s=$(du -sm "$WEB_DIR/.next" | cut -f1); echo "avail ${a}M, .next ${s}M"; [ "${a:-0}" -ge $(( 3 * ${s:-0} + 2048 )) ] && echo DISK-OK || echo "DISK-LOW: stop step 15"
 ```
-Same expected values, except `BUILD_ID before: TgZOoF5LI5F3YP-ZZDjDO`. Same abort rules, and the same rollback block, unchanged: it uses the `WEB_DIR`, `WEB_ID` and `LABEL` you just set.
+**Expected:** `DISK-OK`. `DISK-LOW` → don't build this host. skynova is already on the fix: leave it there, record the numbers and send (S2 then counts as not shipped, as in the last paragraph of this step).
+
+**Then, in the same window, 15.2's build block and 15.2's restart block, unchanged** (they use the `WEB_DIR`, `WEB_ID` and `LABEL` this disk check just set). Same expected values, except `== elitews before`, `BUILD_ID before: TgZOoF5LI5F3YP-ZZDjDO` and `web-elitews-…` names. Same abort rules. To roll back this host, use the **elitews** rollback block in 15.2.
 
 **Laptop:**
 ```bash
 { probe "S2-0 elitews after" https://property.elitews.so/api/proxy-image
   echo "buildId: $(curl -sL https://property.elitews.so/auth/sign-in | grep -oE '\\"b\\":\\"[A-Za-z0-9_-]+' | head -1)"; } | tee ~/runbook/15-elitews-after.txt
 ```
-**Expected:** `HTTP 401`, the new buildId; and https://property.elitews.so signs in and loads. `HTTP 000`, `502`, `503` or `52x` → wait 60 s, run it once more; same again → roll back this checkout.
+**Expected:** `HTTP 401`, the new buildId; and https://property.elitews.so signs in **as Runbook Admin A** and loads. `HTTP 000`, `502`, `503` or `52x` → wait 60 s, run it once more; same again → roll back this checkout (the **elitews** rollback block in 15.2).
 
 **If the second checkout fails and you roll it back:** S2 is live on one host only, and S2 counts as not shipped (ADR-036). Leave the first host on the fix (it is correct code); record it and send.
 
-**Record:** skynova: old HEAD SHA ______ STAMP ______ new BUILD_ID ______ · elitews: old HEAD SHA ______ STAMP ______ new BUILD_ID ______
+**Record:** skynova: old HEAD SHA ______ new BUILD_ID ______ · elitews: old HEAD SHA ______ new BUILD_ID ______ (the rollback blocks read the rest from the `web-*-rollback.txt` files)
 
 ---
 
@@ -1587,17 +1655,25 @@ Same expected values, except `BUILD_ID before: TgZOoF5LI5F3YP-ZZDjDO`. Same abor
 
 If this is a new Git Bash window, re-run block 1.2 and 13.1 first (13.1 must end with `COMPANY_B verified`).
 
-In the browser, signed in again as Runbook Admin A on property.skynova.dev, copy the **new** `auth_token` as in 12.3, then:
+In the browser, signed in as **Runbook Admin A** on property.skynova.dev (if you have signed in as anyone else since step 13, sign out and sign in as Runbook Admin A now), copy the **new** `auth_token` as in 12.3, then:
 
 ```bash
-read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
+TOKEN_A_VERIFIED=no; read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
 ```
+Then the token check (the same block as in 12.3):
+
+```bash
+TOKEN_A_VERIFIED=no; n=$(curl -s -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/profile" | grep -o '"companyName":"ZZ RUNBOOK TEST A"' | wc -l); [ "$n" -ge 1 ] && TOKEN_A_VERIFIED=yes; echo "token belongs to ZZ RUNBOOK TEST A: $TOKEN_A_VERIFIED"
+```
+
+**Expected:** `token belongs to ZZ RUNBOOK TEST A: yes`. **`no` →** sign out, sign in as **Runbook Admin A**, copy the token again, and paste both blocks again. **Why this matters:** after the fix, both S1 probes run the invoice job **at once on the Company the token belongs to**. With a client's token they would invoice that client's tenants tonight. The block below refuses to send anything without `yes`.
+
 `<<SPACES_HOST>>` is the same value you used in 13.2 (the rule is written there).
 
 ```bash
 SPACES_HOST=<<SPACES_HOST>>
-[ "$COMPANY_B_VERIFIED" = yes ] || echo "STOP: run 13.1 first; nothing was sent"
-[ "$COMPANY_B_VERIFIED" = yes ] && {
+{ [ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ]; } || echo "STOP: run 13.1 and the token check first; nothing was sent"
+[ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ] && {
 probe "S1-0 after" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id"
 probe "S1a after (another Company's id)" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B"
 probe "S1b after (jobs list)" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/jobs"
@@ -1623,7 +1699,7 @@ probe "API health" "$API/health?t=$(date +%s)"
 | S1b | `HTTP 200`; the `auto-generate-invoices` entry's `lastRun.errors` is `[]`; no string `company <id>:` anywhere | — |
 | S2-0 (×3) | `{"error":"Authentication required"}` `HTTP 401` | 400 → old web code on that path |
 | **S2a (×3)** | `HTTP 401` | — |
-| any S2 line | `HTTP 000`, `502`, `503` or `52x` | Wait 60 s and run the whole block once more (copy a fresh token first: the block logged the old one out). Same again → treat that host as "page won't load": roll it back (step 15 rollback) and send |
+| any S2 line | `HTTP 000`, `502`, `503` or `52x` | Wait 60 s and run the whole block once more (copy a fresh token first, then paste the `read -rs` block and the token check: the block logged the old one out). Same again → treat that host as "page won't load": roll it back (step 15 rollback) and send |
 | S4b | `"authenticated":true` | — |
 | **S4a** | `"authenticated":false` | `true` → S4 not live |
 | health | `"status":"OK"` | — |
@@ -1634,7 +1710,7 @@ probe "API health" "$API/health?t=$(date +%s)"
 - S2c: open the platform Companies list as global admin in another browser profile, right-click any Company logo → **Copy image address**; then, as A, open `https://property.skynova.dev/api/proxy-image?url=<paste>` → expect the logo image (200). If no Company has a logo, record "S2c skipped: no logo". Not the image (403, 415 or 404) → record "S2c: <status>". This doesn't stop the bake clock; send it.
 Repeat the first two on `https://property.elitews.so` (sign in there as A first).
 
-**The bake clock (pre-made rule, ADR-036):** it starts at the **latest** of the times printed on the `S1a after`, the three `S2a … after`, and the `S4a logged-out token` lines (later than ADR-036's "first", deliberately), **provided all five showed the expected value, and `13-before.txt` showed S1a `"companiesProcessed":1`**. If any of that is not so, the clock has not started; record which.
+**The bake clock (pre-made rule, ADR-036):** it starts at the **latest** of the times printed on the `S1a after`, the three `S2a … after`, and the `S4a logged-out token` lines (later than ADR-036's "first", deliberately), **provided all five showed the expected value, and the **last** S1a line in `13-before.txt` (the retry, if you made one) showed `"companiesProcessed":1`**. If any of that is not so, the clock has not started; record which.
 
 **Record in `docs/plans/TIER-1-bake-log.md`** (or send me the files and I fill it): §0 rows, §1 from `13-before.txt`, §2 from `14-api-*.txt` and `15-*.txt`, §3 from `16-after.txt`, and **Bake clock start = ______ UTC**.
 
@@ -1685,7 +1761,7 @@ echo "user:password@ strings in the package (must be 0): $(tar xzf "$T" -O 2>/de
 **Expected:** one `runbook-2026….tgz` line, then `clone or bundle files in the package (must be 0): 0` and `user:password@ strings in the package (must be 0): 0`. Send that `.tgz`.
 **Bad: either number above 0 → don't send the package.** Paste this, in the same window. It prints **file names only**, then deletes the package:
 ```bash
-for f in $(tar tzf "$T" | grep -v '/$'); do tar xzf "$T" -O "$f" 2>/dev/null | grep -aoE "$UPW" | grep -qvE ':\*\*\*@$' && echo "HAS A user:password@ STRING: $f"; done; tar tzf "$T" | grep -E '(^|/)sweep(/|$)|\.git(/|$)|\.bundle$' | sed 's/^/CLONE OR BUNDLE: /' | head -20; rm -f "$T" && echo "package deleted"
+tar tzf "$T" | grep -v '/$' | while IFS= read -r f; do tar xzf "$T" -O "$f" 2>/dev/null | grep -aoE "$UPW" | grep -qvE ':\*\*\*@$' && echo "HAS A user:password@ STRING: $f"; done; tar tzf "$T" | grep -E '(^|/)sweep(/|$)|\.git(/|$)|\.bundle$' | sed 's/^/CLONE OR BUNDLE: /' | head -20; rm -f "$T" && echo "package deleted"
 ```
 Send me only the two numbers and the names it printed. Don't open those files.
 
@@ -1696,7 +1772,7 @@ Send me only the two numbers and the names it printed. Don't open those files.
 3. `03-4-database.txt` — which database is production (R3-4), and the DIFFERENT/SHARED/ABORT result per leaked cluster.
 4. `04-bucket-prod.txt`, `04-bucket-known.txt` — and whether you closed any listing, and when.
 5. `05-1-access.txt`, `05-2-left.txt`, `05-3-sweep.txt` (and `05-3-gitleaks.txt` if run), plus the audit-log tables and its oldest date.
-6. Step 6 and 11 records per cluster: tier, oldest log date, unrecognised IPs (successful / failed), `0.0.0.0/0` present, rotation time. The screenshots `06-access-before-*.png`.
+6. Step 6 and 11 records per cluster: tier, oldest log date, unrecognised IPs (successful / failed), `0.0.0.0/0` present, rotation time. The screenshots `06-access-before-*.png`, with the Username column cropped out (6.4 item 5).
 7. `07-scheduler.txt` — **without** the label-to-name list.
 8. `08-*`, `09-workflows.txt`.
 9. `10-*.txt` (SHARED path only), `13-before.txt`, `14-api-build.txt`, `14-api-restart.txt`, `15-*-build.txt`, `15-*-restart.txt`, `15-*-after.txt`, `16-after.txt`, and the bake clock start time.
@@ -1716,11 +1792,12 @@ Send me only the two numbers and the names it printed. Don't open those files.
 | 8 Deleted branches | `cd "/c/dev/sukaan property/Backend" && git push origin b795bf77206ca4d81bfca1928ec7eff9a1242fa3:refs/heads/spike/p0-step3-property 410ff9dbe06c7777b64dc9fa665c6f82e1bbe089:refs/heads/spike/p0-step4-address` | `git ls-remote origin 'refs/heads/spike/p0-step*'` lists them again |
 | 9 Disabled workflows | `gh workflow enable "Deploy server to DigitalOcean" -R aksitsinc/server-skyproperty` (same for the other three). Don't, until the cutover plan says so | `gh workflow list --all` shows `active` |
 | 10 DIFFERENT path | Nobody legitimate should use the old user. If something of yours broke: re-run step 6.4 for that user, record the failing IP and the time, and send it to me. **Leave it broken until daylight. Don't restore the old password**; it is public to everyone who ever had the repo | You have recorded the IP and time and sent them |
-| 10 SHARED path, before 10S.4 | `cp -a /root/runbook/env-before-rotation-<STAMP> /root/server-skyproperty/.env && pm2 restart <API_ID>` | `/health` OK, uptime < 60, dashboard loads |
+| 10 SHARED path, before 10S.4 | The **10S rollback block** (step 10S.3, unchanged; it reads the backup's name from `/root/runbook/env-rotation-backup.txt`) | `/health` OK, uptime < 60, dashboard loads |
 | 10 SHARED path, after 10S.4 (the new user fails later) | Atlas → `sukaan-app-2026-11` → Edit → Edit Password → Autogenerate → Copy → Update; then re-run 10S.2 and 10S.3 with it | `/health` OK, dashboard loads |
 | 12 Test Companies | Leave them: they are needed for the bake checks. To switch them off later: global Companies → the Company → toggle status off | — |
-| 14 API hot-fix | "Rollback for step 14" block (end of step 14). It removes `dist` only if `/root/runbook/api-dist-before-<STAMP>/index.js` exists; otherwise it prints `NO BACKUP AT THAT STAMP` and the backups that exist, and touches nothing | `/health` uptime < 60 and `"status":"OK"`; step 13's S1-0 shows 500/`ObjectID` and S4 shows `true` again. Record time and reason in bake log §5 |
-| 15 Web (each host) | "The step 15 rollback" block in 15.2, pasted in a droplet window after that host's `WEB_DIR=…; WEB_ID=…; LABEL=…` line (no rebuild needed; it removes `.next` only if the backup exists) | That host's `/api/proxy-image` gives 400 again and its buildId is the old one; the site signs in |
+| 14 API hot-fix | "Rollback for step 14" block (end of step 14), unchanged. It reads `/root/runbook/api-rollback.txt` and touches nothing unless the old commit, the backup (with its `index.js`) and the pm2 id are all there; otherwise it prints `NO USABLE ROLLBACK RECORD`. Then the pre-filled "S1-0 after rollback" check. **No step 15 or 16 tonight** | `rolled back to aebf690…`, `/health` uptime < 60 and `"status":"OK"`; `14-rollback-check.txt` shows 500/`ObjectID`. Record time and reason in bake log §5 |
+| 15 Web (each host) | That host's pre-filled block in "The step 15 rollback" (15.2), unchanged, in any droplet window. It reads `/root/runbook/web-<host>-rollback.txt` and touches nothing unless the record is complete (no rebuild needed) | That host's `/api/proxy-image` gives 400 again and its buildId is the old one; the site signs in |
+| T2.6 Manual payment (after Tier 2) | Wrong notes, wrong amount or wrong invoice → **"T2.6 undo"**: on the payment's page, **Cancel payment** with the reason `WAAFI-REFUSED entered wrongly, re-entered`, then record it again (T2.6 steps 1–5). At most twice; a second failure → cancel that one too and send me the block. If **Cancel payment** shows an error → stop and send | The payment shows **Cancelled**; T2.3 shows `handled already: no` before the re-entry, and `YES, <WaafiPay's amount>` with no `ON ANOTHER INVOICE` after it |
 
 **General rule:** if anything happens that this document doesn't describe, stop, don't try to fix it, run `pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"]) for p in json.load(sys.stdin)]'` and `curl -s https://propertyapi.skynova.dev/health`, and send me those two outputs with the step number.
 
@@ -1768,21 +1845,24 @@ for (const ref of refs) {
 print("== Refused WaafiPay approvals: " + refs.size + " transaction(s) in " + Object.keys(byCo).length + " Company(ies), " + rows.length + " refusal row(s)");
 for (const co of Object.keys(byCo)) {
   const c = db.Company.findOne({ _id: ObjectId(co) }, { name: 1 });
+  const ws = db.company_waafipay_settings.findOne({ companyId: ObjectId(co) }, { merchantUid: 1 });
   print("\n== Company: " + (c ? c.name : "(not found) " + co));
+  print("   WaafiPay merchant: this Company's own account" + (ws ? ", merchant UID " + ws.merchantUid + " (configured)" : " (NOT configured)"));
   for (const { ref, t, rs } of byCo[co]) {
     print("-- referenceId: " + ref);
     if (!t) { print("   transaction: NOT FOUND"); print("   NEXT: D8 (send me this block)"); continue; }
     const inv = db.Invoice.findOne({ _id: t.invoiceId }, { invoiceNumber: 1, balance: 1, status: 1 });
     const done = db.FinancialPayment.find({ companyId: t.companyId, isDeleted: { $ne: true }, notes: { $regex: "^" + MARK + ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)" } },
-      { amount: 1, paidAt: 1, createdAt: 1 }).toArray();
+      { amount: 1, paidAt: 1, createdAt: 1, invoiceId: 1 }).toArray();
+    const other = done.filter((p) => hx(p.invoiceId) !== hx(t.invoiceId));
     print("   status: " + t.status + " | asked: " + t.amount + " " + t.currency + " | customer phone: " + t.phone + " | requested: " + iso(t.createdAt));
     print("   waafiRequestId: " + (t.waafiRequestId || "-") + " | WaafiPay transactionId: " + ptx(t.rawResponse));
     print("   invoice: " + (inv ? inv.invoiceNumber + " (balance " + inv.balance + ", " + inv.status + ")" : "NOT FOUND"));
     print("   payment recorded by the system on this transaction: " + (t.financialPaymentId ? "YES" : "no"));
     print("   refusal rows: " + rs.length + (rs.length ? " | first: " + rs[0].errorName + " at " + iso(rs[0].createdAt) + " | " + rs[0].errorMessage : ""));
     print("   handled already (a payment whose notes start \"" + MARK + ref + "\"): " +
-          (done.length ? "YES, " + done.map((p) => p.amount + " on " + iso(p.paidAt || p.createdAt)).join("; ") : "no"));
-    print("   NEXT: " + (done.length ? "D0 (nothing to do)" : !inv ? "D8 (send me this block)" : "ask WaafiPay (T2.4), then the table in T2.5"));
+          (done.length ? "YES, " + done.map((p) => p.amount + " on " + iso(p.paidAt || p.createdAt) + (hx(p.invoiceId) === hx(t.invoiceId) ? "" : " ON ANOTHER INVOICE")).join("; ") : "no"));
+    print("   NEXT: " + (other.length ? "T2.6 undo (a payment with this note is on another invoice)" : done.length ? "D0 (nothing to do)" : !inv || !ws ? "D8 (send me this block)" : "ask WaafiPay (T2.4), then the table in T2.5"));
   }
 }
 print("\n== done " + new Date().toISOString());
@@ -1790,7 +1870,7 @@ EOF
 echo "saved: $(wc -l < ~/runbook/after-tier2/refused-check.js) lines"
 ```
 
-**Expected:** `saved: 38 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+**Expected:** `saved: 41 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
 
 ### T2.3 Run it (laptop)
 
@@ -1805,6 +1885,7 @@ mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=
 
 ```
 == Company: <name>
+   WaafiPay merchant: this Company's own account, merchant UID <uid> (configured)
 -- referenceId: <ref>
    status: AMOUNT_REFUSED | asked: 100 USD | customer phone: 2526XXXXXXXX | requested: 2026-12-03 09:14 UTC
    waafiRequestId: <id> | WaafiPay transactionId: <id or ->
@@ -1816,13 +1897,29 @@ mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=
 ```
 
 **`N` is 0** → nothing to do. Record "none on <date>" and stop.
-**Errors:** the same as 7.4's Bad list (the `RO_PW` blocks there work here too, with this file name).
+**Bad (pre-filled for this step; don't paste 7.4's blocks here, they run the scheduler script):**
+- `bad auth : authentication failed` → the password didn't paste. Run it again; on a second failure, in Atlas click **Edit** on `runbook-ro` → **Edit Password → Autogenerate → Copy → Update User**, and run again.
+- `connection ... closed` / `IP ... not whitelisted` → do 7.2.
+- `MongoServerError: not authorized` → the role isn't "Only read any database". Fix in Atlas (Edit user), run again.
+- No password prompt appears, or the command exits at once with no output → run these two blocks instead. The first reads the password without showing it; the second passes it to mongosh and saves only mongosh's output:
+  ```bash
+  read -rs RO_PW && echo "password length: ${#RO_PW}"
+  ```
+  ```bash
+  mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=secondaryPreferred&appName=runbook-ro" \
+    --username runbook-ro --password "$RO_PW" --quiet --file ~/runbook/after-tier2/refused-check.js 2>&1 | tee ~/runbook/after-tier2/refused-$(date +%Y%m%d).txt
+  ```
+- Any other error, or the same error a third time → stop. Record the first error line and send me only that line (the file may hold phone numbers).
 
 **This output holds customer phone numbers and Company names. Keep it on your laptop. Never send it to me.** If a row says "send me this block", send that block with the phone number crossed out.
 
 ### T2.4 Ask WaafiPay what was actually taken (one message per transaction whose NEXT says "ask WaafiPay")
 
-Copy this message into an email or ticket to WaafiPay merchant support. Fill each `____` from that transaction's block. Change nothing else.
+**The merchant is the Company, not Sukaan.** Each Company takes WaafiPay payments on its own WaafiPay merchant account (the block's `WaafiPay merchant:` line), and WaafiPay merchant support answers the merchant. So you don't write to WaafiPay yourself: send the message below to **that Company's admin**, with this one line above it:
+
+> Please send the message below to WaafiPay merchant support from your WaafiPay merchant account, and forward me their reply unchanged.
+
+Fill each `____` from that transaction's block. For **Merchant**, use the name on the block's `== Company:` line and the merchant UID on its `WaafiPay merchant:` line. Change nothing else.
 
 > **Subject:** Please confirm a payment: reference ____
 >
@@ -1830,7 +1927,7 @@ Copy this message into an email or ticket to WaafiPay merchant support. Fill eac
 >
 > For the payment request below, please tell us whether money was taken from the customer, and if so the exact amount, the currency, your transaction ID and the date and time it was taken.
 >
-> - Merchant: ____ (your merchant name, as on your WaafiPay contract)
+> - Merchant: ____ (the `== Company:` name), merchant UID ____
 > - Our reference (referenceId): ____
 > - Request ID (waafiRequestId): ____
 > - Your transaction ID, if we have it (`-` means we don't): ____
@@ -1842,7 +1939,7 @@ Copy this message into an email or ticket to WaafiPay merchant support. Fill eac
 >
 > Thank you.
 
-**Record when sent:** referenceId ______ · asked WaafiPay on ______ · by email / ticket no. ______
+**Record when sent:** referenceId ______ · sent to the Company's admin ______ on ______ · WaafiPay's reply forwarded to me on ______
 
 ### T2.5 The decision, once WaafiPay has answered (pre-made; first matching row wins)
 
@@ -1850,7 +1947,8 @@ Copy this message into an email or ticket to WaafiPay merchant support. Fill eac
 
 | # | The block and WaafiPay's reply | Do |
 |---|---|---|
-| D0 | `handled already: YES` | Nothing. Record "done earlier" |
+| D0 | `handled already: YES` (with no `ON ANOTHER INVOICE`) | Nothing. Record "done earlier" |
+| D0b | Your T2.7 Record lines already show a payment recorded for this referenceId (with a receipt number) that you have not cancelled, but the block says `handled already: no` | **Don't record another.** The notes of that payment are wrong: do **"T2.6 undo"** on that receipt (cancel it, then record it again) |
 | D1 | WaafiPay hasn't answered yet | Nothing in the system. Record "waiting on WaafiPay since ____". Run T2.3 again when they answer |
 | D2 | WaafiPay says **nothing was taken** | **No system action.** Record "no money" |
 | D3 | `payment recorded by the system on this transaction: YES`, and taken equals asked | Nothing: the system already recorded the right amount. Record "system payment correct" |
@@ -1858,7 +1956,7 @@ Copy this message into an email or ticket to WaafiPay merchant support. Fill eac
 | D5 | The currency WaafiPay states differs from the block's currency, **or** taken is more than the invoice's `balance`, **or** the invoice says `PAID` / `CANCELLED` | **Don't record anything.** Record what WaafiPay said and send me the block |
 | D6 | Taken **equals** asked (the full amount) | **Record a new manual payment at that amount** (T2.6) |
 | D7 | Taken is **above 0 but different** from asked | **Record a new manual payment at the amount WaafiPay confirms** (T2.6), not the asked amount |
-| D8 | Anything else (the block says `NOT FOUND`, or WaafiPay's reply doesn't state an amount or "nothing taken") | **Don't record anything.** Send me the block and WaafiPay's reply |
+| D8 | Anything else (the block says `NOT FOUND` or `NOT configured`, or WaafiPay's reply doesn't state an amount or "nothing taken") | **Don't record anything.** Send me the block and WaafiPay's reply |
 
 **Refunds happen outside the system.** This procedure never refunds. The system's WaafiPay refund can't reach this money, because the transaction isn't COMPLETED. If a customer asks for their money back, WaafiPay or the Company returns it directly, and that is a daylight business decision: send me the block, and record nothing in the system for it.
 
@@ -1880,11 +1978,18 @@ Copy this message into an email or ticket to WaafiPay merchant support. Fill eac
 | Payment period | leave empty |
 | Notes | `WAAFI-REFUSED <referenceId> · WaafiPay txn <their transaction ID> · confirmed by WaafiPay on <date of their reply>`. It must start with `WAAFI-REFUSED `, then the referenceId exactly as in the block. That is how T2.3 knows the transaction is handled |
 
-5. Save. **Then run T2.3 again.** **Expected:** that referenceId now shows `handled already (…): YES, <amount> on <date>` and `NEXT: D0`. If it still says `no`, the Notes don't start with exactly `WAAFI-REFUSED <referenceId>`: open the payment, correct the Notes, save, and run T2.3 again. **Never record a second payment for the same referenceId.**
+5. Save. The browser opens the new payment's own page. **Write down its receipt number** (T2.7) and keep this tab open. **Then run T2.3 again.** **Expected:** that referenceId now shows `handled already (…): YES, <the amount WaafiPay confirmed> on <date>`, with no `ON ANOTHER INVOICE`, and `NEXT: D0`.
+6. **If it still says `no`, or the amount isn't the one WaafiPay confirmed, or it says `ON ANOTHER INVOICE`:** do "T2.6 undo" below. A payment can't be edited (the system offers only **Cancel payment**), so a wrong one is cancelled and entered again. **Never record a second payment while the first one is not cancelled.**
+
+**T2.6 undo: cancel and re-enter (CHANGES SOMETHING; at most twice per referenceId)**
+1. On the payment's page (or **Financial → Payments**, find the receipt number, open it), click **Cancel payment**. In **Reason** write `WAAFI-REFUSED entered wrongly, re-entered`. Click **Cancel payment** in the dialog. This takes the money back out of the Cash & Bank Account and reopens the invoice; the payment stays on record as Cancelled.
+2. The page must now show the payment as **Cancelled**. If the dialog shows an error instead (for example, that month's books are closed), **stop**: record nothing more, cancel nothing more, and send me the block with the error text.
+3. Run T2.3 again. That referenceId must show `handled already (…): no` (a cancelled payment no longer counts) and the invoice's balance as it was before your payment. Then do T2.6 steps 1–5 again, copying the referenceId from the block character by character.
+4. If the second payment also fails step 5's check, cancel it the same way (1–2), and stop: record nothing more for this referenceId. Write "two tries, both cancelled: receipts ____, ____" in T2.7 and send me the block. The invoice then keeps its debt, as before you started, until I fix it in daylight.
 
 ### T2.7 What to record (one line per transaction)
 
-**Record:** referenceId ______ · Company ______ · invoice ______ · asked ______ ______ · refusal reason (`AMOUNT_MISMATCH` / `LATE_APPROVAL_UNVERIFIED`) ______ · asked WaafiPay on ______ · WaafiPay's answer: taken ______ ______ (or "nothing taken"), their transaction ID ______, taken on ______ · decision row D__ · result: payment recorded at ______ on ______ by ______ / "no money" / "sent to you" / "waiting on WaafiPay"
+**Record:** referenceId ______ · Company (its name is fine here; this line has no phone number) ______ · invoice ______ · asked ______ ______ · refusal reason (`AMOUNT_MISMATCH` / `LATE_APPROVAL_UNVERIFIED`) ______ · asked WaafiPay on ______ · WaafiPay's answer: taken ______ ______ (or "nothing taken"), their transaction ID ______, taken on ______ · decision row D__ · result: payment recorded at ______ on ______ by ______, receipt ______ (cancelled receipts, if any: ______) / "no money" / "sent to you" / "waiting on WaafiPay"
 
 Keep these lines with the outputs. Send me the Record lines (without phone numbers) after each run that ends in D4, D5, D7 or D8, and once a month for the rest.
 

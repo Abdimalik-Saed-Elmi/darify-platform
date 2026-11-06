@@ -699,3 +699,17 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 **If wrong:**
 - Under (a), add PENDING, PROCESSING and REFUNDED to the withheld set in `presentWaafiTransactionForClient`. The golden master then also moves every in-flight pay answer and poll (`responseCode`, and `userMessage`, which is derived from it) and W08's refund poll. The web treats a missing code on PROCESSING as still waiting.
 - If you want the nested webhook status gone too, return `rawResponse: null` for every `AMOUNT_REFUSED` row. W09's `rawResponse` lines then move as well.
+
+## R5-D-7 (orchestrator). The leaked password may stay valid after night 1 on the SHARED path
+
+**Question.** Suppose step 3.4 shows the leaked MongoDB user is the live app's own user (the SHARED path). The runbook then moves the app to a new user (10S.2–10S.3). It changes the old password (10S.4) only if nothing else uses that user. The runbook can't know whether a Vercel deployment uses it: `Backend/vercel.json` exists, and Q6 is open. So an answer of "don't know" skips 10S.4, and **the leaked password stays live** until a daylight decision.
+**Options:**
+- (a) Skip 10S.4 on "don't know": a possible Vercel-hosted copy keeps working, and the leak stays open.
+- (b) Change the old password anyway: the leak closes, and anything still on it breaks.
+
+**Default followed:** (a). Nothing in the runbook may break production on a guess at night.
+**What you do in daylight:**
+- Check the Vercel dashboard for a project using this repo.
+- If there is none, run 10S.4 the next morning. It is pre-written, about 5 minutes.
+
+**If wrong (you want (b)):** run 10S.4 on night 1 regardless. The rollback is in the runbook.
