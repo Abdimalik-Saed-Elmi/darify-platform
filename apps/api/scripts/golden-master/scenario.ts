@@ -601,7 +601,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     file: "02-payment-allocation/waafipay.json",
     endpoint: `PUT /settings/waafipay, ${PAY_WAAFI}, ${WEBHOOK}, ${REFUND}, ${STATUS}; plus every call the app made to the (simulated) WaafiPay API`,
     screen: "Settings > WaafiPay; Invoice > Pay with WaafiPay; the provider's callback; Payment > Refund WaafiPay",
-    value: { steps: waafi, providerCalls: net.served },
+    value: { steps: waafi, providerCalls: [...net.served] },
   });
 
   outputs.push({
@@ -695,6 +695,58 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     endpoint: `GET ${OIP}, POST ${OIP}/cancel (twice), GET ${OIP}, GET /financial/owner-invoices/:id`,
     screen: "Owner Invoice > Payments > Cancel (a payment taken from the Owner's balance)",
     value: oiCancel,
+  });
+
+  // ---------------------------------------------------------------- WaafiPay M1 probes (ADR-040 H9)
+  // Two cases the main WaafiPay steps never reach, run after every other write so they shift no
+  // earlier record. Their own output; their money effects show in the statements and books below.
+  //   W09: the signed authorization webhook reports an amount that is not the transaction's.
+  //   W10: the customer approves after staff cancelled the attempt.
+  log("  WaafiPay M1 probes: webhook amount mismatch; approval after a staff cancel");
+  const m1: Array<{ step: string; intent: string; endpoint: string; request: unknown; response: Call }> = [];
+  const probePay = async (name: string, intent: string, invoiceId: string, body: { phone: string; amount: number }) => {
+    const response = await call(waafiInvoiceCtl.adminPayInvoiceWaafi as Handler, { params: { invoiceId }, body });
+    m1.push({ step: name, intent, endpoint: PAY_WAAFI, request: { params: { invoiceId }, body }, response });
+    return (response.body as { data: { referenceId: string } }).data.referenceId;
+  };
+  const probeDeliver = async (name: string, intent: string, eventId: string, payload: Record<string, unknown>) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = createHmac("sha256", SIGNING_SECRET).update(`${timestamp}.${eventId}.${JSON.stringify(payload)}`).digest("hex");
+    const headers = { "x-webhook-timestamp": timestamp, "x-webhook-event-id": eventId, "x-webhook-signature": signature };
+    const response = await call(waafiWebhookCtl.waafiPayCallbackWebhook as Handler, { body: payload, headers });
+    m1.push({ step: name, intent, endpoint: WEBHOOK, request: { headers, body: payload }, response });
+  };
+  const pendingReply = (r: Record<string, unknown>) => okReply({ state: "PENDING", referenceId: (r.serviceParams as { transactionInfo: { referenceId: string } }).transactionInfo.referenceId });
+  const w201 = inv("Waberi Heights|201");
+  net.expect("API_PURCHASE", pendingReply);
+  const ref201 = await probePay("W09a", "initiate WaafiPay on Waberi Heights 201 for 100; the provider answers 'waiting for the customer to approve'", w201.id, { phone: "616666886", amount: 100 });
+  await probeDeliver("W09b", "a correctly signed approval webhook whose amount (1.00) is not the transaction's 100", "evt-sim-0009", authorization(ref201, "WP-SIM-0009", 1));
+  const w202 = inv("Waberi Heights|202");
+  net.expect("API_PURCHASE", pendingReply);
+  const ref202 = await probePay("W10a", "initiate WaafiPay on Waberi Heights 202 for 80; the provider answers 'waiting for the customer to approve'", w202.id, { phone: "616666886", amount: 80 });
+  const CANCEL_WAAFI = "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId";
+  m1.push({
+    step: "W10b",
+    intent: "staff cancel the attempt while it is waiting",
+    endpoint: CANCEL_WAAFI,
+    request: { params: { invoiceId: w202.id, referenceId: ref202 } },
+    response: await call(waafiInvoiceCtl.adminCancelWaafiPayment as Handler, { params: { invoiceId: w202.id, referenceId: ref202 } }),
+  });
+  await probeDeliver("W10c", "the customer approves anyway: the signed approval webhook for the cancelled attempt (80, the transaction's amount)", "evt-sim-0010", authorization(ref202, "WP-SIM-0010", 80));
+  const m1After: Record<string, unknown> = {};
+  for (const [label, ref, invoiceId] of [["W09", ref201, w201.id], ["W10", ref202, w202.id]] as const) {
+    const gatewayPayments = await db.financialPayment.findMany({ where: { companyId: company.id, gatewayReference: ref }, orderBy: { id: "asc" } });
+    m1After[label] = {
+      status: await call(waafiInvoiceCtl.adminGetWaafiPaymentStatus as Handler, { params: { invoiceId, referenceId: ref } }),
+      invoice: ok(await call(invoiceCtl.getInvoiceById as Handler, { params: { invoiceId } }), "invoice after probe"),
+      payments: await Promise.all(gatewayPayments.map(async (p) => ok(await call(paymentCtl.getPaymentById as Handler, { params: { paymentId: p.id } }), "probe payment"))),
+    };
+  }
+  outputs.push({
+    file: "02-payment-allocation/waafipay-m1-probes.json",
+    endpoint: `${PAY_WAAFI}, ${WEBHOOK}, ${CANCEL_WAAFI}; then ${STATUS}, GET /invoices/:id and GET /payments/:id for each probe`,
+    screen: "Invoice > Pay with WaafiPay; the provider's callback; Cancel WaafiPay attempt",
+    value: { steps: m1, after: m1After },
   });
 
   // ================================================================ 3. owner statement
