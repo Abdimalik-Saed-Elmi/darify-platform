@@ -105,3 +105,6 @@ prisma/migrations/
 
 # Golden-master harness output (scripts/golden-master)
 golden-master-out/
+
+# Phase 0 backfill logs (candidate and unlinked-login logs hold personal data; never commit)
+phase0-logs/

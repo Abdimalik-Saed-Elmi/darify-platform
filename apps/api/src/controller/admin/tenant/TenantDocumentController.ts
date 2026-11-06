@@ -4,6 +4,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertTenantInCompany } from "@/utils/tenant-access";
+import { syncTenantPerson } from "@/areas/pm/person-links";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import {
   loadCompanyFileUrlIndex,
@@ -151,6 +152,8 @@ export const uploadTenantDocument = async (req: Request, res: Response) => {
         where: { id: tenantId },
         data: { photoUrl: uploadResult.document.fileUrl },
       });
+      // Phase 0 step 5: the photo is an identity detail and lives on the Person too (ADR-026).
+      await syncTenantPerson(prisma, tenantId);
     }
 
     await createAuditLog({

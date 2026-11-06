@@ -98,7 +98,14 @@ async function main() {
   installRandomness();
   const net = installNetworkGuard();
   const { PrismaClient } = await import("@prisma/client");
-  const base = new PrismaClient({ datasources: { db: { url } }, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
+  // The app's client hides Phase 0 fields from existing responses (ADR-018 shim); the harness
+  // client must be configured the same way or it would test a client production never runs.
+  const { FROZEN_RESPONSE_OMIT } = await import("../../src/lib/frozen-responses");
+  const base = new PrismaClient({
+    datasources: { db: { url } },
+    transactionOptions: { maxWait: 10_000, timeout: 20_000 },
+    omit: FROZEN_RESPONSE_OMIT,
+  }) as unknown as InstanceType<typeof PrismaClient>;
   const engine = engineDefaults(frozen);
   const client = engine.extend(base);
   // src/lib/prisma.ts reuses globalThis.__prisma, so every service shares the controlled client.

@@ -1,3 +1,4 @@
+import { linkOwnerOccupierProfile } from "@/areas/pm/person-links";
 import type { Prisma } from "@prisma/client";
 import {
   LeaseOccupantType,
@@ -240,6 +241,8 @@ export async function runCreateLeaseTransaction(input: {
         companyId,
         tx,
       );
+      // Phase 0 step 5: a profile the flow created shares its Owner's Person (ADR-024).
+      await linkOwnerOccupierProfile(tx, tenantProfile.id, ownerId);
       tenantLines = [
         {
           tenantId: tenantProfile.id,
@@ -413,6 +416,8 @@ export async function applyLeaseOccupancyUpdate(
       companyId,
       tx,
     );
+    // Phase 0 step 5: a profile the flow created shares its Owner's Person (ADR-024).
+    await linkOwnerOccupierProfile(tx, tenantProfile.id, ownerId);
     primaryTenantId = tenantProfile.id;
   } else {
     if (!input.tenants || input.tenants.length < 1) {
