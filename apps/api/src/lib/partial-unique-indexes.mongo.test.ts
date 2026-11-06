@@ -2,7 +2,7 @@ import { spawnSync } from "child_process";
 import path from "path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { BSON, MongoClient, type Db } from "mongodb";
-import { parseUniquenessCutoff } from "@/config/uniqueness-cutoff";
+import { assertCutoffNotInFuture, parseUniquenessCutoff } from "@/config/uniqueness-cutoff";
 import { applyPartialUniqueIndexes, dropPartialUniqueIndexes, PARTIAL_UNIQUE_INDEXES, type RunCommand } from "./partial-unique-indexes";
 
 /**
@@ -121,6 +121,23 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
         timeout: 120_000,
       });
     const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
+    /** A T the script accepts: not later than now (RC3). The synthetic duplicates below are after it. */
+    const PAST_T = "2026-01-04T06:00:00Z";
+
+    it("RC3: refuses (exit 2) a UNIQUENESS_CUTOFF later than now, says so, and creates nothing (also with --dry-run)", async () => {
+      const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      for (const args of [["--confirm-database", DB], ["--confirm-database", DB, "--dry-run"]]) {
+        const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: future }, args);
+        expect(r.status).toBe(2);
+        expect(r.stderr).toMatch(/REFUSED: UNIQUENESS_CUTOFF=.* is later than now/);
+        expect(r.stdout).not.toMatch(/CREATED|EXISTS/);
+      }
+      for (const index of PARTIAL_UNIQUE_INDEXES) {
+        const exists = (await db.listCollections({ name: index.collection }).toArray()).length > 0;
+        if (exists) expect(await names(index.collection)).not.toContain(index.name);
+      }
+      expect(await db.listCollections().toArray()).toEqual([]);
+    }, 120_000);
 
     it("exits non-zero with a clear message when T is earlier than a duplicate, and creates nothing", async () => {
       const index = PARTIAL_UNIQUE_INDEXES[0];
@@ -129,7 +146,7 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:00Z") },
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:01Z") },
       ]);
-      const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", DB]);
+      const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T }, ["--confirm-database", DB]);
       expect(r.status).toBe(1);
       expect(r.stdout + r.stderr).toMatch(/DUPLICATES.*too early/);
       expect(r.stderr).toMatch(/FAILED/);
@@ -138,14 +155,14 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
 
     it("refuses (exit 2) without UNIQUENESS_CUTOFF, without DATABASE_URL, or with the wrong --confirm-database", () => {
       expect(script({ DATABASE_URL: dbUrl() }, ["--confirm-database", DB]).status).toBe(2);
-      expect(script({ UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", DB]).status).toBe(2);
-      const wrong = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", "production"]);
+      expect(script({ UNIQUENESS_CUTOFF: PAST_T }, ["--confirm-database", DB]).status).toBe(2);
+      const wrong = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T }, ["--confirm-database", "production"]);
       expect(wrong.status).toBe(2);
       expect(wrong.stderr).toMatch(/--confirm-database must be "tier2_index_test"/);
     }, 120_000);
 
     it("builds, then reports EXISTS on a re-run (idempotent)", async () => {
-      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" };
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T };
       expect(script(env, ["--confirm-database", DB]).status).toBe(0);
       const again = script(env, ["--confirm-database", DB]);
       expect(again.status).toBe(0);
@@ -161,6 +178,13 @@ describe("UNIQUENESS_CUTOFF parsing (no default)", () => {
     expect(() => parseUniquenessCutoff("2026-12-04T06:00:00")).toThrow(/explicit zone/);
     expect(() => parseUniquenessCutoff("2026-12-04")).toThrow(/explicit zone/);
     expect(() => parseUniquenessCutoff("2026-13-45T06:00:00Z")).toThrow(/not a valid date/);
+  });
+  it("RC3: a T later than now is refused; now itself and earlier are accepted", () => {
+    const now = new Date("2026-11-06T12:00:00Z");
+    expect(() => assertCutoffNotInFuture(new Date("2026-11-06T12:00:00.001Z"), now)).toThrow(/later than now/);
+    expect(() => assertCutoffNotInFuture(new Date("2026-12-04T06:00:00Z"), now)).toThrow(/later than now/);
+    expect(() => assertCutoffNotInFuture(now, now)).not.toThrow();
+    expect(() => assertCutoffNotInFuture(new Date("2026-11-01T00:00:00Z"), now)).not.toThrow();
   });
   it("accepts an ISO instant with Z or an offset", () => {
     expect(parseUniquenessCutoff("2026-12-04T06:00:00Z").toISOString()).toBe("2026-12-04T06:00:00.000Z");

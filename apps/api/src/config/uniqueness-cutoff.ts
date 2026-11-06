@@ -49,6 +49,24 @@ export function parseUniquenessCutoff(raw: string | undefined | null): Date {
   return at;
 }
 
+/**
+ * Release condition 3 (ledger review of M2): T must not be later than now.
+ * With a T in the future, receipts and gateway references created between the
+ * release and T would not be covered by the unique indexes. The index script
+ * calls this before it connects, so a refusal changes nothing. (The
+ * golden-master hook does not: it runs under the harness's frozen clock and
+ * places T after the seed's own history.)
+ */
+export function assertCutoffNotInFuture(cutoff: Date, now: Date = new Date()): void {
+  if (cutoff.getTime() > now.getTime()) {
+    throw new UniquenessCutoffError(
+      `${UNIQUENESS_CUTOFF_ENV}=${cutoff.toISOString()} is later than now (${now.toISOString()}). ` +
+        `A cutoff in the future leaves receipts and gateway references created before it unprotected. ` +
+        `Set it to the decided instant T, no later than now (BASELINE-CUTOVER-plan.md D1).`,
+    );
+  }
+}
+
 /** T from the environment (see the file comment). */
 export function uniquenessCutoffFromEnv(env: NodeJS.ProcessEnv = process.env): Date {
   return parseUniquenessCutoff(env[UNIQUENESS_CUTOFF_ENV]);

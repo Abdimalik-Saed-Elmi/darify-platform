@@ -12,13 +12,19 @@
  *    NOT read .env, so it can never pick up a database by accident.
  *  - --confirm-database must name the database in DATABASE_URL.
  *  - UNIQUENESS_CUTOFF (src/config/uniqueness-cutoff.ts) has no default.
+ *  - UNIQUENESS_CUTOFF must not be later than now (also with --dry-run).
  * Failure (exit code 1): an index can't be built (duplicates after the cutoff,
  * or a conflicting index). It prints why, and leaves no index of this run behind.
  * Idempotent: an index already in place with the same definition is reported
  * EXISTS and left alone. --dry-run checks everything and creates nothing.
  */
 import { BSON, MongoClient } from "mongodb";
-import { parseUniquenessCutoff, UNIQUENESS_CUTOFF_ENV, UniquenessCutoffError } from "../src/config/uniqueness-cutoff";
+import {
+  assertCutoffNotInFuture,
+  parseUniquenessCutoff,
+  UNIQUENESS_CUTOFF_ENV,
+  UniquenessCutoffError,
+} from "../src/config/uniqueness-cutoff";
 import { applyPartialUniqueIndexes, dropPartialUniqueIndexes, type IndexReport } from "../src/lib/partial-unique-indexes";
 
 const argValue = (flag: string) => {
@@ -55,6 +61,8 @@ async function main() {
   if (!down) {
     try {
       cutoff = parseUniquenessCutoff(process.env[UNIQUENESS_CUTOFF_ENV]);
+      // RC3: refused before connecting, so nothing is changed.
+      assertCutoffNotInFuture(cutoff);
     } catch (err) {
       if (err instanceof UniquenessCutoffError) refuse(err.message);
       throw err;
