@@ -18,10 +18,12 @@
  *
  * It refuses any DATABASE_URL other than the harness's own 127.0.0.1:27117 mongod.
  */
+import { spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { assertHarnessUrl, dropDatabase, ensureReplicaSet, harnessDatabaseUrl, pushSchema } from "./local-mongo";
-import { engineDefaults, FROZEN_NOW_ISO, installClock, installRandomness, RealDate, realNow, SEEDS } from "./controls";
+import { engineDefaults, FROZEN_NOW_ISO, installClock, installRandomness, RealDate, realNow, SEEDS, streams } from "./controls";
+import { restoreSeed, saveSeed, type SeedMeta } from "./seed-store";
 import { canonicalize, labelsFromDatabase, type CanonicalReport } from "./canonical";
 
 const argOut = (() => {
@@ -29,6 +31,21 @@ const argOut = (() => {
   return i > 0 ? process.argv[i + 1] : process.env.GM_OUT;
 })();
 const OUT = path.resolve(argOut || path.join(__dirname, "..", "..", "golden-master-out", "latest"));
+const argOf = (flag: string) => {
+  const i = process.argv.indexOf(flag);
+  return i > 0 ? path.resolve(process.argv[i + 1]) : undefined;
+};
+/** Save the seeded database (baseline code) for later candidate runs. */
+const SAVE_SEED = argOf("--save-seed");
+/** Restore a saved seed instead of seeding (candidate runs; see seed-store.ts). */
+const FROM_SEED = argOf("--from-seed");
+
+function codeRef(): string {
+  const root = path.resolve(__dirname, "..", "..");
+  const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+  const dirty = spawnSync("git", ["status", "--porcelain", "--", "src", "prisma"], { cwd: root, encoding: "utf8" }).stdout.trim();
+  return `${head}${dirty ? " (uncommitted changes in src/ or prisma/)" : ""}`;
+}
 
 /** Environment that changes behaviour: pinned, so a developer's shell cannot change a run. */
 const PINNED_ENV: Record<string, string | undefined> = {
@@ -62,6 +79,14 @@ async function main() {
   await dropDatabase(url);
   pushSchema(url);
   console.log(`  database dropped and indexes pushed (${((realNow() - t0) / 1000).toFixed(1)}s)`);
+  if (SAVE_SEED && FROM_SEED) throw new Error("use either --save-seed or --from-seed, not both");
+  const ref = codeRef();
+  let restored: SeedMeta | null = null;
+  if (FROM_SEED) {
+    restored = await restoreSeed(url, FROM_SEED);
+    if (restored.frozenNow !== FROZEN_NOW_ISO) throw new Error(`seed was taken at frozen now ${restored.frozenNow}, harness is ${FROZEN_NOW_ISO}`);
+    console.log(`  restored seed ${FROM_SEED} (taken at code ${restored.codeRef}); candidate code ${ref}`);
+  }
 
   // ------------------------------------------------------------ controls
   const realStart = realNow();
@@ -83,17 +108,37 @@ async function main() {
   if ((lib as unknown) !== client) throw new Error("src/lib/prisma did not pick up the harness client");
 
   const log = (m: string) => console.log(m);
-  console.log(`  seeding demo Company at frozen now ${FROZEN_NOW_ISO}`);
-  const tSeed = realNow();
-  const summary = await seedDemoCompany({ client: client as never, log: () => {} });
-  console.log(`  seeded (${((realNow() - tSeed) / 1000).toFixed(1)}s): books start ${summary.booksStartDate}, history ${summary.months.join(", ")}`);
+  const FrozenDate = (globalThis as { Date: unknown }).Date;
+  /** The mongodb driver times its own operations; run it on the real clock. */
+  const withRealClock = async <T>(work: () => Promise<T>): Promise<T> => {
+    (globalThis as { Date: unknown }).Date = RealDate;
+    try {
+      return await work();
+    } finally {
+      (globalThis as { Date: unknown }).Date = FrozenDate;
+    }
+  };
+  if (restored) {
+    engine.setState(restored.engine);
+    for (const [name, st] of Object.entries(restored.random)) streams[name].setState(st);
+  } else {
+    console.log(`  seeding demo Company at frozen now ${FROZEN_NOW_ISO}`);
+    const tSeed = realNow();
+    const summary = await seedDemoCompany({ client: client as never, log: () => {} });
+    console.log(`  seeded (${((realNow() - tSeed) / 1000).toFixed(1)}s): books start ${summary.booksStartDate}, history ${summary.months.join(", ")}`);
+    if (SAVE_SEED) {
+      const random = Object.fromEntries(Object.entries(streams).map(([k, v]) => [k, v.getState()]));
+      const meta = await withRealClock(() => saveSeed(url, SAVE_SEED, { frozenNow: FROZEN_NOW_ISO, codeRef: ref, engine: engine.getState(), random, summary }));
+      console.log(`  saved seed to ${SAVE_SEED} (${Object.values(meta.collections).reduce((a, b) => a + b, 0)} documents, code ${ref})`);
+    }
+  }
 
   if (process.env.GM_BEFORE_EXERCISE) {
     const hook = await import(path.resolve(process.env.GM_BEFORE_EXERCISE));
     console.log(`  running GM_BEFORE_EXERCISE ${process.env.GM_BEFORE_EXERCISE}`);
-    const before = await collectionCounts(url);
+    const before = await withRealClock(() => collectionCounts(url));
     await (hook.default ?? hook)(client);
-    const after = await collectionCounts(url);
+    const after = await withRealClock(() => collectionCounts(url));
     // R1 numbers ids by creation order within a collection: a hook that inserts into an EXISTING
     // collection shifts the labels of everything the scenario creates there afterwards. That is a
     // signal to review, so it fails unless the collection is named in GM_ALLOW_EXISTING_INSERTS.

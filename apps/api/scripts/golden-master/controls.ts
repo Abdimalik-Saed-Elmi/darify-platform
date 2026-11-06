@@ -56,21 +56,32 @@ export function installClock(iso = FROZEN_NOW_ISO): number {
 // ------------------------------------------------------------------------- C3
 
 /** mulberry32: small, fast, good enough for test determinism. */
-export function prng(seed: number): () => number {
+export type Stream = (() => number) & { getState: () => number; setState: (s: number) => void };
+
+export function prng(seed: number): Stream {
   let a = seed >>> 0;
-  return () => {
+  const next = (() => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }) as Stream;
+  next.getState = () => a;
+  next.setState = (st: number) => {
+    a = st >>> 0;
   };
+  return next;
 }
 
-export function installRandomness(): void {
-  Math.random = prng(SEEDS.mathRandom);
+/** The three seeded streams, by name (callers listed in the proof document). */
+export const streams: Record<string, Stream> = {};
 
-  const nextInt = prng(SEEDS.randomInt);
+export function installRandomness(): void {
+  streams.mathRandom = prng(SEEDS.mathRandom);
+  Math.random = streams.mathRandom;
+
+  const nextInt = (streams.randomInt = prng(SEEDS.randomInt));
   const seededRandomInt = (a: number, b?: number | ((e: Error | null, n: number) => void), cb?: (e: Error | null, n: number) => void) => {
     let min = 0;
     let max = a;
@@ -88,7 +99,7 @@ export function installRandomness(): void {
     }
     return n;
   };
-  const nextUuid = prng(SEEDS.randomUUID);
+  const nextUuid = (streams.randomUUID = prng(SEEDS.randomUUID));
   const seededRandomUUID = () => {
     const hex = Array.from({ length: 32 }, () => Math.floor(nextUuid() * 16).toString(16));
     hex[12] = "4";
@@ -138,6 +149,8 @@ export type EngineDefaults = {
   ids: IdRegistry;
   stats: { ids: number; audit: number; now: number };
   extend: (client: PrismaClient) => PrismaClient;
+  getState: () => { idCounter: number; auditTick: number };
+  setState: (st: { idCounter: number; auditTick: number }) => void;
 };
 
 export function engineDefaults(frozenMs: number): EngineDefaults {
@@ -243,5 +256,14 @@ export function engineDefaults(frozenMs: number): EngineDefaults {
       },
     }) as unknown as PrismaClient;
 
-  return { ids, stats, extend };
+  return {
+    ids,
+    stats,
+    extend,
+    getState: () => ({ idCounter, auditTick }),
+    setState: (st) => {
+      idCounter = st.idCounter;
+      auditTick = st.auditTick;
+    },
+  };
 }
