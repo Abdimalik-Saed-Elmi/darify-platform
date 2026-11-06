@@ -22,7 +22,6 @@ import {
 import { autoGenerateInvoicesForCompany } from "@/services/financial/auto-invoice.service";
 import {
   findExistingInvoiceForPeriod,
-  hardDeleteInvoice,
   syncRentScheduleFromInvoice,
 } from "@/services/financial/invoice.service";
 import {
@@ -979,7 +978,12 @@ export const cancelInvoice = async (req: Request, res: Response) => {
   }
 };
 
-/** DELETE /api/v1/admin/financial/invoices/:invoiceId — permanent removal */
+/**
+ * DELETE /api/v1/admin/financial/invoices/:invoiceId — refused (Tier 2 M9).
+ * Nothing is hard-deleted: a wrong Invoice is cancelled (POST …/:invoiceId/cancel),
+ * which keeps it listed as Cancelled and reverses its Journal Entry. The route
+ * stays so that an old client gets a clear refusal instead of a bare 404.
+ */
 export const deleteInvoice = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -994,34 +998,14 @@ export const deleteInvoice = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) return;
 
-    const { invoiceNumber } = await hardDeleteInvoice(companyId, existing.id);
-
-    try {
-      const audit = createAuditLogger(req);
-      await audit.logDelete(
-        EntityType.INVOICE,
-        existing.id,
-        { invoiceNumber },
-        `Permanently deleted invoice ${invoiceNumber}`,
-      );
-    } catch (auditErr) {
-      logger.error("Invoice hard-delete audit log failed:", auditErr);
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: `Invoice ${invoiceNumber} permanently deleted`,
+    return res.status(409).json({
+      success: false,
+      code: "INVOICE_DELETE_NOT_ALLOWED",
+      error: `Invoices can't be deleted. Cancel ${existing.invoiceNumber} instead (cancel its payments first): it stays listed as Cancelled.`,
     });
   } catch (error) {
-    const msg =
-      error instanceof Error ? error.message : "Failed to delete invoice";
-    logger.error("Error deleting invoice:", error);
-    const status = msg.includes("not found")
-      ? 404
-      : msg.includes("WaafiPay") || msg.includes("payments")
-        ? 409
-        : 400;
-    return res.status(status).json({ success: false, error: msg });
+    logger.error("Error refusing invoice delete:", error);
+    return res.status(500).json({ success: false, error: "Failed to process the request" });
   }
 };
 
