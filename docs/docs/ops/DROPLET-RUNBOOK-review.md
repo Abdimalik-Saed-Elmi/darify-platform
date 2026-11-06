@@ -1070,3 +1070,70 @@ All 13 findings are applied in `DROPLET-RUNBOOK.md`: 2 BLOCKER, 6 MUST-FIX and a
 - The `WAAFI_RECONCILE_FINALIZE` extra query (LM6's recommendation) has not been added.
 - The fee-on-excess figure (LN5) is left to daylight.
 - T3/T4 haven't been re-reviewed since these edits.
+
+## Ledger re-check of T3/T4 (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't write T3, T4 or the fixes. I read the blocks and scripts as they stand in `DROPLET-RUNBOOK.md` (T3 at L2001–2148, T4 at L2152–2308, the rollback row at L1801), and checked names and behaviour against `352e869` (`C:\dev\sukaan-wt\tier2`, clean apart from the two untracked probes): `prisma/schema.prisma`, `src/services/financial/waafi-invoice-payment.service.ts`, and, to follow the money, `payment-allocation.service.ts`, `charges.ts` and `books/rent-postings.service.ts`. Nothing was run against any server or database. I didn't run `mongosh` at all, and I didn't edit the runbook. Line numbers are `DROPLET-RUNBOOK.md` lines.
+
+### Verdict: **NOT READY. All 8 findings are RESOLVED, but there are 2 NEW BLOCKERS: RB1 in T4 A2 and RB2 in T3.**
+
+N1 and N2 stay AT-RELEASE until RB1 and RB2 are fixed. Both fixes are small script edits plus one routing line each.
+
+### Verdicts on the T3/T4 review
+
+| Finding | Verdict | What I read |
+|---|---|---|
+| LB1 | **RESOLVED** (for `WAAFI-REFUSED` payments only; see RB2) | `man` (L2052) matches `^WAAFI-REFUSED <ref>( \|$)` with the referenceId escaped. It includes cancelled payments and uses the alarm row's `companyId` (an ObjectId, the same type as `FinancialPayment.companyId`). `bad` (L2057–2058) joins every reason, so `recorded twice` can't hide a later `REFUNDED`. O1 is the first row, says "Don't send T3.5", and has the fixed hold line for an earlier T3.5. The order is consistent: T4 runs straight after T2.3 (L2154), T3 runs after T4.3 and any A2 cancel (L2003), and A2 ends with "Then do T3". The check doesn't depend on A2 having run: a manual twin that isn't cancelled is caught too. |
+| LB2 | **RESOLVED** | T3.5 item 2 asks about an Owner payout since the `first:` date before any give-back. Item 3 still says not to pay the excess out. O7 comes before O4, and the note under the table makes "gave back and Owner paid" an O7. O0 counts "Owner already paid …" as final. |
+| LM1 | **RESOLVED** | O1 is first. O0 reads "**and NEXT is not O1**". |
+| LM2 | **RESOLVED** | T3.5 item 4 (no payment on a later invoice, no lowering of a later invoice, the reply "tenant wants it off a later rent"). O5 adds "**and won't deduct it from a later rent**", and O6 lists the reply. |
+| LM3 | **RESOLVED** as specified, but it doesn't go far enough: see RB1 | `twice` projects `invoiceId`. `sp` is fetched with the same filter as the `twice` count, so it can't be null. The line prints both receipts and amounts. `NEXT: A2` needs `sp.amount === p.amount` and the same invoice; otherwise it's A6. Both amounts are `Float`, so a mismatch goes the safe way (A6). A2 names "the receipt **before** `\| system receipt`", and the rollback row (L1801) is checked in Financial → Payments against the two receipts written in T4.5. |
+| LM4 | **RESOLVED** (in the runbook; the code-side window stays open, as declared) | L2219: `hours < 24 ? "A5 (wait)" : live ? "A6 …" : …`, after `sys`, `refused`, `away` and `done`. A5's text names the late signed webhook, and "Why this exists" states the 24 h rule for every status. |
+| LM5 | **RESOLVED** | A3 and A9 both say to run T4.3 instead of T2.3 in T2.6 step 5 and undo step 3. They give the expected `NEXT:` after a payment (A4), after a cancel (A9) and after the re-entry (A4). Any other `NEXT:` means stop. Receipts go in T4.5, including undo step 4's line. A3 can only come from a T4-originated payment (T2.3's own transactions stop at A1 first), so "your T4.5 Record line" exists. |
+| LM6 | **RESOLVED** | Both blind spots are stated at L2164–2166. The optional `WAAFI_RECONCILE_FINALIZE` query isn't added; it was declared optional. |
+
+The NITs: LN1–LN4 were applied as written. LN5 was applied in part, and I accept the reason (the fee on the excess can be computed in daylight from the receipt and the fee setting).
+
+### Scripts
+
+- **Extracted from the heredocs:** `overpay-check.js` is **36** lines and `approved-check.js` is **56** lines, which matches the `Expected:` lines. **`node --check` (v22.13.0) passes on both.**
+- **Still read-only:** the only database calls are `find`, `findOne`, `countDocuments`, `sort` and `toArray`. A scan for insert, update, delete, aggregate, `$out`, `$merge`, `runCommand`, `findOneAnd*`, drop and bulkWrite finds only the field name `updatedAt`.
+- **Names correct at `352e869`:** `FinancialPayment.notes`, `gatewayReference`, `receiptNumber`, `isDeleted`, `cancelledAt`, `invoiceId`, `amount`; `PostingFailure.companyId`, `operation`, `sourceId`, `errorMessage`; `waafipay_transactions` (`@@map`), including `updatedAt`, `phone`, `waafiRequestId`, `rawResponse`, `financialPaymentId`; and `company_waafipay_settings.merchantUid`. The excess regex matches `recordOverpayment`'s `toFixed(2)` text (`:126–127`).
+- **No credential values.** The scripts print no key or secret, and `company_waafipay_settings` is still projected to `merchantUid` only.
+
+### NEW BLOCKER
+
+**RB1 (A2 at L2293, `twice` at L2223–2231). Cancelling the manual twin can leave deposit and utility money booked as the Owner's rent.**
+- **How it happens.** When the system records the late signed approval, the manual `WAAFI-REFUSED` payment has already covered the invoice. `resolveNewPaymentAllocation` then allocates the system payment against the earlier payments (`payment-allocation.service.ts:42–61`). Nothing is left to cover, so `fillInOrder` puts the whole amount on RENT (`charges.ts:169`). The stored split is used as recorded (`chargeSplitsForPayments`). `recordPaymentInBooks` posts `allocation.RENT` through `postOwnerRentCollection` (`rent-postings.service.ts:209–217`): the whole amount, less the fee, is credited to the Owner. The manual payment, by contrast, was split deposit → rent → utilities.
+- **What A2 then does.** It cancels the manual payment and keeps the system's. The cancel reverses the manual payment's deposit and utility parts. The system's all-rent split stays.
+- **The result.** The invoice total is settled, but its Security Deposit and utility charges show unpaid, and rent shows overpaid by the same amount. The tenant's deposit (a liability to the tenant) and the utility collections now sit in Owner Funds Payable as rent. The Owner can be paid them out, and at move-out the books hold no deposit for this tenant. That breaks "deposits are liabilities, not income" in the opposite direction from row 11. Neither A2's checks nor T3 will see it: T3 routes the referenceId to O1, which is correct, but it never looks at the split.
+- **When.** Any invoice with a deposit (first month) or a utility line (water, electricity, waste), which is common. A2's "same amount and same invoice" is true in exactly this case.
+- **Fix, in `approved-check.js`.** Add `allocatedDeposit: 1, allocatedWater: 1, allocatedElectricity: 1, allocatedWaste: 1` to the `twice` projection. Print `NEXT: A2` only when, in addition, each of the four is exactly `0` on the manual payment (`=== 0`, not `|| 0`: a missing split is unknown, so it goes to A6). Otherwise print `A6 (send me this row: not rent only)`. Correct the `Expected:` line count.
+- **Fix, in the runbook.** In A2's first sentence, add "**rent only**". In A6, under `RECORDED TWICE`, add "or the manual payment covered a deposit or a utility". Which payment to cancel on a mixed invoice is a daylight decision. It may be the system's, which A2 currently forbids, so it can't be pre-made here.
+
+**RB2 (L2049–2059, O2 at L2115). T3 still tells the Company to refund a false excess when the duplicate is a hand-recorded payment that isn't a `WAAFI-REFUSED` one.**
+- **How it happens.** Finalize computes the excess against `invoice.balance` at the moment it records (`waafi-invoice-payment.service.ts:982–985`, `allowOverpayment: true` at `:994`). It doesn't check how the invoice got paid. LB1's fix catches only payments whose notes start `WAAFI-REFUSED <ref>`. Two common cases are missed:
+  1. Company staff record the WaafiPay money by hand (cash, or a manual "Waafi" payment with free-text notes) after the tenant shows the SMS, and later the poll, reconcile or a late signed webhook records it as well.
+  2. T4's own A7 case ("Someone may already have recorded this money by hand", L2298), once the system then records it.
+- **Why T3 misses it.** The transaction now has a `financialPaymentId`, so it leaves T4's list. `RECORDED TWICE` only reads `WAAFI-REFUSED` notes. The `WAAFI_OVERPAYMENT` row's "excess" is the duplicated amount, `man` is empty, `bad` is empty, and the block goes to O2. T3.5 then says "give back exactly ____".
+- **The result.** The same harm as LB1: the tenant is refunded money they paid only once, and the Owner keeps credit for the same rent twice.
+- **Fix, in `overpay-check.js`.** After `man`, add a read of the other live payments on the invoice since the request. This is the same rule T4's `others` uses:
+  ```js
+  const oth = p ? db.FinancialPayment.find({ invoiceId: t.invoiceId, isDeleted: { $ne: true }, _id: { $ne: p._id }, createdAt: { $gte: t.createdAt } }, { receiptNumber: 1, amount: 1, createdAt: 1 }).toArray() : [];
+  ```
+  Print the list, and add `oth.length ? "other payments on the invoice since the request: the excess may be a second record" : ""` to `bad`. Then correct the `Expected:` line count.
+- **Fix, in the runbook.** In O1's bracket explanations, add that `other payments on the invoice` means the excess may be the same money recorded by hand. A genuine second payment by the tenant, or a "Cancel & try again" double charge (RC5's note), also lands in O1. That is the safe side: I sort those in daylight.
+
+### NIT
+
+- **RN1 (L2107–2109).** T3.4 has a stray empty table header (`| # | The block … |` and its `|---|` row) before the "rows are in the order you check them" sentence. It renders as an empty table, then the real one. Delete L2107–2108.
+- **RN2 (L2003).** The bold `**after T4.3 and any A2 cancel**` sits inside an outer bold span, so the markdown breaks it into three spans. The words are still right. Drop the inner `**`.
+- **RN3 (not a finding on `352e869`).** RC5 (`603dded`) changes the `WAAFI_OVERPAYMENT` message, and the progress log notes that L2009 and L2083 quote the old one. If Tier 2 ships with RC5, re-check the `excess (\d+…)` regex and the quoted text against the RC5 message before T3 is used.
+
+### Checked and found no new blocker
+
+- **Double record:** A0, A1, A4–A9 as before. A9's re-entry always waits 24 h, and `done` catches any live `WAAFI-REFUSED` payment before A9 is offered.
+- **Owner rent → Company income:** no row refunds or cancels a gateway payment. The prohibitions in T3 (L2009–2013) and T3.5 item 1 are complete, and O1 still catches a later `REFUNDED` or cancel.
+- **Excess paid out twice:** O7 and item 3 cover the Owner payout. O4 needs "exactly the excess". O0 doesn't silence a new O1 reason.
+- **Wrong invoice:** A2 needs the same invoice. A3 handles `ON ANOTHER INVOICE`, and A9 → T2.5 D5 refuses PAID or CANCELLED invoices and amounts over the balance.
+- **Rollback row L1801:** correct for A2 as it stands. After RB1, it still applies unchanged to rent-only A2 rows.
