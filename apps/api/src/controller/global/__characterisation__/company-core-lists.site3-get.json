@@ -1,0 +1,470 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-10-01T00:01:08.000Z",
+        "maxBuildings": 5,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "id": "id0031",
+        "name": "Company B",
+        "email": "b@company.test",
+        "phone": "0611111111",
+        "businessType": "PROPERTY_MANAGEMENT",
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "logo": null,
+        "users": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:01:10.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0032",
+            "name": "Admin B",
+            "email": "admin@B.test",
+            "password": "x",
+            "role": "ADMIN",
+            "companyId": "id0031"
+          },
+          {
+            "isActive": false,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:01:12.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0033",
+            "name": "Manager B",
+            "email": "manager@B.test",
+            "password": "x",
+            "role": "MANAGER",
+            "companyId": "id0031"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:01:14.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0034",
+            "name": "Owner B",
+            "email": "owner@B.test",
+            "password": "x",
+            "role": "PROPERTY_OWNER",
+            "companyId": "id0031"
+          },
+          {
+            "isActive": false,
+            "isDeleted": true,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:01:16.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0035",
+            "name": "Gone B",
+            "email": "gone@B.test",
+            "password": "x",
+            "role": "MANAGER",
+            "companyId": "id0031"
+          }
+        ],
+        "buildings": [
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:18.000Z",
+            "id": "id0036",
+            "name": "B Block 1",
+            "address": "1 Road",
+            "city": "Mogadishu",
+            "companyId": "id0031",
+            "units": [
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:01:20.000Z",
+                "id": "id0037",
+                "unitNumber": "101",
+                "floorNumber": 0,
+                "companyId": "id0031",
+                "buildingId": "id0036"
+              },
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:01:22.000Z",
+                "id": "id0038",
+                "unitNumber": "102",
+                "floorNumber": 1,
+                "companyId": "id0031",
+                "buildingId": "id0036"
+              }
+            ]
+          }
+        ],
+        "documents": [
+          {
+            "status": "PENDING",
+            "isRequired": false,
+            "uploadedAt": "2026-10-01T00:01:31.000Z",
+            "isDeleted": false,
+            "id": "id0042",
+            "createdAt": "2026-10-01T00:01:32.000Z",
+            "name": "B deed 1",
+            "fileName": "deed-1.pdf",
+            "type": "OTHER",
+            "url": "https://files.test/B/1",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "uploadedById": "id0032",
+            "companyId": "id0031",
+            "buildingId": "id0036"
+          },
+          {
+            "status": "PENDING",
+            "isRequired": false,
+            "uploadedAt": "2026-10-01T00:01:47.000Z",
+            "isDeleted": true,
+            "id": "id0049",
+            "createdAt": "2026-10-01T00:01:48.000Z",
+            "name": "B deed 2",
+            "fileName": "deed-2.pdf",
+            "type": "OTHER",
+            "url": "https://files.test/B/2",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "uploadedById": "id0032",
+            "companyId": "id0031",
+            "buildingId": "id0043"
+          }
+        ],
+        "units": [
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:20.000Z",
+            "id": "id0037",
+            "unitNumber": "101",
+            "floorNumber": 0,
+            "companyId": "id0031",
+            "buildingId": "id0036"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:22.000Z",
+            "id": "id0038",
+            "unitNumber": "102",
+            "floorNumber": 1,
+            "companyId": "id0031",
+            "buildingId": "id0036"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:36.000Z",
+            "id": "id0044",
+            "unitNumber": "201",
+            "floorNumber": 0,
+            "companyId": "id0031",
+            "buildingId": "id0043"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:38.000Z",
+            "id": "id0045",
+            "unitNumber": "202",
+            "floorNumber": 1,
+            "companyId": "id0031",
+            "buildingId": "id0043"
+          }
+        ],
+        "logoUrl": null
+      },
+      {
+        "isActive": true,
+        "isDeleted": false,
+        "createdAt": "2026-10-01T00:00:06.000Z",
+        "maxBuildings": 5,
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "id": "id0003",
+        "name": "Company A",
+        "email": "a@company.test",
+        "phone": "0611111111",
+        "businessType": "PROPERTY_MANAGEMENT",
+        "currency": "USD",
+        "timezone": "Africa/Mogadishu",
+        "logo": null,
+        "currentPlanId": "id0002",
+        "currentMembershipId": "id0004",
+        "users": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:00:12.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0006",
+            "name": "Admin A",
+            "email": "admin@A.test",
+            "password": "x",
+            "role": "ADMIN",
+            "companyId": "id0003"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:00:14.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0007",
+            "name": "Manager A",
+            "email": "manager@A.test",
+            "password": "x",
+            "role": "MANAGER",
+            "companyId": "id0003"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:00:16.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0008",
+            "name": "Owner A",
+            "email": "owner@A.test",
+            "password": "x",
+            "role": "PROPERTY_OWNER",
+            "companyId": "id0003"
+          },
+          {
+            "isActive": false,
+            "isDeleted": true,
+            "twoFactorEnabled": false,
+            "createdAt": "2026-10-01T00:00:18.000Z",
+            "utilityCompanyIds": [],
+            "id": "id0009",
+            "name": "Gone A",
+            "email": "gone@A.test",
+            "password": "x",
+            "role": "MANAGER",
+            "companyId": "id0003"
+          }
+        ],
+        "buildings": [
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:20.000Z",
+            "id": "id0010",
+            "name": "A Block 1",
+            "address": "1 Road",
+            "city": "Mogadishu",
+            "companyId": "id0003",
+            "units": [
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:00:22.000Z",
+                "id": "id0011",
+                "unitNumber": "101",
+                "floorNumber": 0,
+                "companyId": "id0003",
+                "buildingId": "id0010"
+              },
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:00:24.000Z",
+                "id": "id0012",
+                "unitNumber": "102",
+                "floorNumber": 1,
+                "companyId": "id0003",
+                "buildingId": "id0010"
+              }
+            ]
+          },
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": false,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:36.000Z",
+            "id": "id0017",
+            "name": "A Block 2",
+            "address": "2 Road",
+            "city": "Mogadishu",
+            "companyId": "id0003",
+            "units": [
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:00:38.000Z",
+                "id": "id0018",
+                "unitNumber": "201",
+                "floorNumber": 0,
+                "companyId": "id0003",
+                "buildingId": "id0017"
+              },
+              {
+                "unitType": "2+1",
+                "status": "AVAILABLE",
+                "isDeleted": false,
+                "createdAt": "2026-10-01T00:00:40.000Z",
+                "id": "id0019",
+                "unitNumber": "202",
+                "floorNumber": 1,
+                "companyId": "id0003",
+                "buildingId": "id0017"
+              }
+            ]
+          }
+        ],
+        "documents": [
+          {
+            "status": "PENDING",
+            "isRequired": false,
+            "uploadedAt": "2026-10-01T00:00:33.000Z",
+            "isDeleted": false,
+            "id": "id0016",
+            "createdAt": "2026-10-01T00:00:34.000Z",
+            "name": "A deed 1",
+            "fileName": "deed-1.pdf",
+            "type": "OTHER",
+            "url": "https://files.test/A/1",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "uploadedById": "id0006",
+            "companyId": "id0003",
+            "buildingId": "id0010"
+          },
+          {
+            "status": "PENDING",
+            "isRequired": false,
+            "uploadedAt": "2026-10-01T00:00:49.000Z",
+            "isDeleted": false,
+            "id": "id0023",
+            "createdAt": "2026-10-01T00:00:50.000Z",
+            "name": "A deed 2",
+            "fileName": "deed-2.pdf",
+            "type": "OTHER",
+            "url": "https://files.test/A/2",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "uploadedById": "id0006",
+            "companyId": "id0003",
+            "buildingId": "id0017"
+          },
+          {
+            "status": "PENDING",
+            "isRequired": false,
+            "uploadedAt": "2026-10-01T00:01:05.000Z",
+            "isDeleted": true,
+            "id": "id0030",
+            "createdAt": "2026-10-01T00:01:06.000Z",
+            "name": "A deed 3",
+            "fileName": "deed-3.pdf",
+            "type": "OTHER",
+            "url": "https://files.test/A/3",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "uploadedById": "id0006",
+            "companyId": "id0003",
+            "buildingId": "id0024"
+          }
+        ],
+        "units": [
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:22.000Z",
+            "id": "id0011",
+            "unitNumber": "101",
+            "floorNumber": 0,
+            "companyId": "id0003",
+            "buildingId": "id0010"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:24.000Z",
+            "id": "id0012",
+            "unitNumber": "102",
+            "floorNumber": 1,
+            "companyId": "id0003",
+            "buildingId": "id0010"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "id": "id0018",
+            "unitNumber": "201",
+            "floorNumber": 0,
+            "companyId": "id0003",
+            "buildingId": "id0017"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "id": "id0019",
+            "unitNumber": "202",
+            "floorNumber": 1,
+            "companyId": "id0003",
+            "buildingId": "id0017"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:54.000Z",
+            "id": "id0025",
+            "unitNumber": "301",
+            "floorNumber": 0,
+            "companyId": "id0003",
+            "buildingId": "id0024"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:56.000Z",
+            "id": "id0026",
+            "unitNumber": "302",
+            "floorNumber": 1,
+            "companyId": "id0003",
+            "buildingId": "id0024"
+          }
+        ],
+        "logoUrl": null
+      }
+    ]
+  }
+}
