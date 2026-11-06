@@ -1,7 +1,14 @@
 import { JOB_NAMES, JOB_RUNNERS } from '@/services/jobs/registry';
 import type { JobRunSummary } from '@/services/jobs/types';
 
+/**
+ * Last run per Company and job. A run without a companyId (the scheduler,
+ * across all Companies) is kept under PLATFORM_RUNS and never listed for a
+ * Company: its counts are platform-wide and its errors name other Companies.
+ */
+const PLATFORM_RUNS = '*';
 const lastRuns = new Map<string, JobRunSummary>();
+const runKey = (scope: string, name: string) => `${scope}\u0000${name}`;
 
 export async function executeJob(
   name: string,
@@ -12,7 +19,7 @@ export async function executeJob(
     throw new Error(`Unknown job: ${name}`);
   }
   const summary = await fn(opts);
-  lastRuns.set(name, summary);
+  lastRuns.set(runKey(opts?.companyId || PLATFORM_RUNS, name), summary);
   return summary;
 }
 
@@ -32,9 +39,10 @@ export async function runJobNowForCompany(
   return executeJob(name, { companyId });
 }
 
-export function listJobStatuses() {
+/** Last Run now of each job for one Company (never another Company's or the scheduler's). */
+export function listJobStatuses(companyId: string) {
   return JOB_NAMES.map((name) => ({
     name,
-    lastRun: lastRuns.get(name) ?? null,
+    lastRun: (companyId && lastRuns.get(runKey(companyId, name))) || null,
   }));
 }

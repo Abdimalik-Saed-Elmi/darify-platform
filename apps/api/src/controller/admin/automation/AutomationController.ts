@@ -5,9 +5,12 @@ import { getCompanyIdOrRespond } from '@/utils/company-context';
 import { JOB_NAMES } from '@/services/jobs/registry';
 
 /** GET /admin/automation/jobs */
-export const listAutomationJobs = async (_req: AuthRequest, res: Response) => {
+export const listAutomationJobs = async (req: AuthRequest, res: Response) => {
   try {
-    const jobs = listJobStatuses();
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const jobs = listJobStatuses(companyId);
     return res.status(200).json({
       success: true,
       data: { jobs, available: JOB_NAMES },
