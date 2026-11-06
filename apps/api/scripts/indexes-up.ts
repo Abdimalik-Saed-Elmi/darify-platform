@@ -3,7 +3,7 @@
  * BASELINE-CUTOVER-plan.md §7 step 1; ADR-001 (raw index script), ADR-037.
  * Run after `prisma db push`, before the restart. Reviewed with the release.
  *
- *   DATABASE_URL=<url> UNIQUENESS_CUTOFF=<ISO instant> \
+ *   DATABASE_URL=<url> UNIQUENESS_CUTOFF=<ISO instant> RELEASE_WINDOW_START=<ISO instant> \
  *     npx ts-node -r tsconfig-paths/register scripts/indexes-up.ts --confirm-database <db name> [--dry-run]
  *   DATABASE_URL=<url> npx ts-node -r tsconfig-paths/register scripts/indexes-up.ts --confirm-database <db name> --down [--dry-run]
  *
@@ -13,6 +13,9 @@
  *  - --confirm-database must name the database in DATABASE_URL.
  *  - UNIQUENESS_CUTOFF (src/config/uniqueness-cutoff.ts) has no default.
  *  - UNIQUENESS_CUTOFF must not be later than now (also with --dry-run).
+ *  - RELEASE_WINDOW_START (the instant the release window opened, D1) has no
+ *    default, and UNIQUENESS_CUTOFF must not be earlier than it (round 4 Q4-6;
+ *    also with --dry-run). --down needs neither.
  * Failure (exit code 1): an index can't be built (duplicates after the cutoff,
  * or a conflicting index). It prints why, and leaves no index of this run behind.
  * Idempotent: an index already in place with the same definition is reported
@@ -20,8 +23,11 @@
  */
 import { BSON, MongoClient } from "mongodb";
 import {
+  assertCutoffNotBeforeReleaseWindow,
   assertCutoffNotInFuture,
+  parseReleaseWindowStart,
   parseUniquenessCutoff,
+  RELEASE_WINDOW_START_ENV,
   UNIQUENESS_CUTOFF_ENV,
   UniquenessCutoffError,
 } from "../src/config/uniqueness-cutoff";
@@ -58,11 +64,15 @@ async function main() {
   const confirm = argValue("--confirm-database");
   if (confirm !== dbName) refuse(`--confirm-database must be "${dbName}" (the database in DATABASE_URL ${redact(url)}); got ${confirm ? `"${confirm}"` : "nothing"}.`);
   let cutoff: Date | null = null;
+  let windowStart: Date | null = null;
   if (!down) {
     try {
       cutoff = parseUniquenessCutoff(process.env[UNIQUENESS_CUTOFF_ENV]);
       // RC3: refused before connecting, so nothing is changed.
       assertCutoffNotInFuture(cutoff);
+      // Q4-6: nor earlier than the release window start; also before connecting.
+      windowStart = parseReleaseWindowStart(process.env[RELEASE_WINDOW_START_ENV]);
+      assertCutoffNotBeforeReleaseWindow(cutoff, windowStart);
     } catch (err) {
       if (err instanceof UniquenessCutoffError) refuse(err.message);
       throw err;
@@ -71,6 +81,7 @@ async function main() {
 
   console.log(`indexes-up${down ? " --down" : ""}${dryRun ? " (dry run)" : ""}: database ${dbName} at ${redact(url)}`);
   if (cutoff) console.log(`  cutoff T (${UNIQUENESS_CUTOFF_ENV}) = ${cutoff.toISOString()}`);
+  if (windowStart) console.log(`  release window start (${RELEASE_WINDOW_START_ENV}) = ${windowStart.toISOString()}`);
   const client = new MongoClient(url);
   try {
     await client.connect();
