@@ -12,8 +12,9 @@
  */
 import type { Request, Response } from "express";
 import type { PrismaClient } from "@prisma/client";
+import { createHmac } from "crypto";
 import { desc, type SortRule } from "./canonical";
-import type { NetworkGuard } from "./controls";
+import { withSeededRandomBytes, type NetworkGuard } from "./controls";
 
 type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
 export type Call = { status: number; body: unknown };
@@ -53,9 +54,8 @@ const OWNERSHIPS_SORT: SortRule = {
   },
 };
 
-export async function runScenario(db: PrismaClient, log: (m: string) => void, net?: NetworkGuard): Promise<Output[]> {
-  void net; // scripted provider replies (control C5) are used by the WaafiPay steps
-  const [{ DEMO_ADMIN_EMAIL, DEMO_COMPANY_EMAIL }, invoiceCtl, paymentCtl, ownerCtl, accountingCtl] = await Promise.all([
+export async function runScenario(db: PrismaClient, log: (m: string) => void, net: NetworkGuard): Promise<Output[]> {
+  const [{ DEMO_ADMIN_EMAIL, DEMO_COMPANY_EMAIL, DEMO_PHONE }, invoiceCtl, paymentCtl, ownerCtl, accountingCtl] = await Promise.all([
     import("../../src/prisma/demo-company"),
     import("../../src/controller/admin/financial/InvoiceController"),
     import("../../src/controller/admin/financial/PaymentController"),
@@ -72,12 +72,18 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/admin/lease/LeaseController"),
     import("../../src/controller/admin/financial/OwnerInvoiceController"),
   ]);
+  const [tenantCtl, waafiInvoiceCtl, waafiSettingsCtl, waafiWebhookCtl] = await Promise.all([
+    import("../../src/controller/admin/tenant/TenantController"),
+    import("../../src/controller/admin/financial/WaafiPayInvoiceController"),
+    import("../../src/controller/admin/setting/WaafiIntegrarion"),
+    import("../../src/controller/public/WaafiPayWebhookController"),
+  ]);
 
   const company = await db.company.findFirstOrThrow({ where: { email: DEMO_COMPANY_EMAIL } });
   const admin = await db.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL } });
   const user = { id: admin.id, companyId: company.id, role: "ADMIN", email: admin.email };
 
-  const call = async (handler: Handler, input: { params?: object; query?: object; body?: unknown } = {}): Promise<Call> => {
+  const call = async (handler: Handler, input: { params?: object; query?: object; body?: unknown; headers?: Record<string, string> } = {}): Promise<Call> => {
     let status = 200;
     let body: unknown = undefined;
     const res = {
@@ -102,13 +108,13 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
       query: input.query ?? {},
       body: input.body ?? {},
       user,
-      headers: {},
+      headers: input.headers ?? {},
       ip: "127.0.0.1",
       // A real request always has a socket; createAuditLogger reads its address. Without these the
       // audit row of a cancel or an Owner Invoice action was silently lost (revision 2 did that).
       socket: { remoteAddress: "127.0.0.1" },
       connection: { remoteAddress: "127.0.0.1" },
-      get: (h: string) => (h.toLowerCase() === "user-agent" ? "golden-master" : undefined),
+      get: (h: string) => (h.toLowerCase() === "user-agent" ? "golden-master" : input.headers?.[h.toLowerCase()]),
     };
     await handler(req as unknown as Request, res as unknown as Response);
     return { status, body };
@@ -141,7 +147,9 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   const act = async (name: string, intent: string, endpoint: string, handler: Handler, params: object, body: unknown) => {
     const response = ok(await call(handler, { params, body }), `${name} ${intent}`);
     setup.push({ step: name, intent, endpoint, params, request: body, response });
+    return response;
   };
+  const idOf = (c: Call) => (c.body as { data: { id: string } }).data.id;
   const OWNERSHIPS = "POST /api/v1/admin/units/:unitId/ownerships";
   const SERVICE_CHARGE = "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge";
   await act("S01", "change of Owner on Hodan Towers 201: Khadija from 1 Feb (Abdirahman ends); February is unpaid", OWNERSHIPS,
@@ -163,10 +171,47 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     ownerProfileCtl.setOwnerUnitServiceCharge as Handler, { ownerId: ownerId("abdirahman"), unitId: unitId("Hodan Towers|101") }, { serviceChargeOverride: 55 });
   await act("S06", "Management Charge override 0 (explicitly free) on Hodan Towers 102", SERVICE_CHARGE,
     ownerProfileCtl.setOwnerUnitServiceCharge as Handler, { ownerId: ownerId("abdirahman"), unitId: unitId("Hodan Towers|102") }, { serviceChargeOverride: 0 });
+  // The two Units the demo seed adds last (Khadija's since 1 Mar): 305 has a SOFT-DELETED fee
+  // settings row, 306 has NO Unit Type. Both are let here through the screens a user would use.
+  const TENANTS_POST = "POST /api/v1/admin/tenants";
+  const LEASE_POST = "POST /api/v1/admin/units/:unitId/leases";
+  const tenantBody = (displayName: string, gender: string, occupation: string, nationalId: string) => ({
+    displayName,
+    gender,
+    occupation,
+    contactPhone: DEMO_PHONE,
+    idType: "National ID",
+    nationalId,
+    nationality: "Somali",
+    emergencyContactName: "Family contact",
+    emergencyContactPhone: DEMO_PHONE,
+  });
+  const leaseBody = (contractNumber: string, startDate: string, endDate: string, rent: number, tenantId: string) => ({
+    contractNumber,
+    startDate,
+    endDate,
+    rentAmount: rent,
+    securityDeposit: rent,
+    paymentFrequency: "MONTHLY",
+    billingPeriodMonths: 1,
+    status: "ACTIVE",
+    leasePeriodMonths: 12,
+    numberOfMonths: 12,
+    termsAndConditions: "Rent is due on the 5th of each month. One month's rent is held as Security Deposit.",
+    tenants: [{ tenantId, role: "PRIMARY" }],
+  });
+  const t305 = idOf(await act("S07", "tenant for Waberi Heights 305 (the Unit whose fee settings were deleted)", TENANTS_POST,
+    tenantCtl.createTenant as Handler, {}, tenantBody("Ayaan Mohamed Dirie", "Female", "Accountant", "SO-2400305")));
+  await act("S08", "lease on Waberi Heights 305 from 1 Mar 2025, rent 550, deposit 550", LEASE_POST,
+    leaseCtl.createLeaseForUnit as Handler, { unitId: unitId("Waberi Heights|305") }, leaseBody("HH-2025-033", "2025-03-01", "2026-02-28", 550, t305));
+  const t306 = idOf(await act("S09", "tenant for Waberi Heights 306 (the Unit with no Unit Type)", TENANTS_POST,
+    tenantCtl.createTenant as Handler, {}, tenantBody("Abdullahi Hassan Gelle", "Male", "Mechanic", "SO-2400306")));
+  await act("S10", "lease on Waberi Heights 306 entered late: it began 1 Jan 2025, so January and February are back rent; rent 300, deposit 300", LEASE_POST,
+    leaseCtl.createLeaseForUnit as Handler, { unitId: unitId("Waberi Heights|306") }, leaseBody("HH-2025-034", "2025-01-01", "2025-12-31", 300, t306));
   outputs.push({
     file: "00-setup/actions.json",
-    endpoint: "POST /units/:unitId/ownerships, PUT /units/:unitId/fee-settings, PUT /owners/:ownerId/units/:unitId/service-charge",
-    screen: "Unit > Ownership, Unit > Fee settings, Owner profile > Units (service charge)",
+    endpoint: "POST /units/:unitId/ownerships, PUT /units/:unitId/fee-settings, PUT /owners/:ownerId/units/:unitId/service-charge, POST /tenants, POST /units/:unitId/leases",
+    screen: "Unit > Ownership, Unit > Fee settings, Owner profile > Units (service charge), Tenants > New, Unit > New lease",
     value: setup,
   });
 
@@ -183,7 +228,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     screen: "Owner profile header and Ownerships (stored Ownership.occupancyType, Unit fields)",
     value: ownerScreens,
   });
-  const shimUnits = ["Hodan Towers|101", "Hodan Towers|102", "Hodan Towers|201", "Bakara Plaza|G02", "Bakara Plaza|G03", "Bakara Plaza|G04", "Waberi Heights|301", "Waberi Heights|203"];
+  const shimUnits = ["Hodan Towers|101", "Hodan Towers|102", "Hodan Towers|201", "Bakara Plaza|G02", "Bakara Plaza|G03", "Bakara Plaza|G04", "Waberi Heights|301", "Waberi Heights|203", "Waberi Heights|305", "Waberi Heights|306"];
   const unitScreens: Record<string, Call> = {
     list: ok(await call(unitCompanyCtl.listCompanyUnits as Handler, { query: { limit: "100" } }), "unit list"),
   };
@@ -205,7 +250,40 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   });
 
   // ================================================================ 1. invoice generation
-  log("  invoice generation: bulk preview + bulk generate (Hodan Towers, Bakara Plaza), auto-generate (rest)");
+  // Manual "New Invoice" (createInvoice): March rent + Security Deposit for Waberi Heights 305,
+  // payable online. Done before the bulk preview, so preview and auto-generate meet it.
+  log("  invoice generation: manual invoice (Waberi Heights 305)");
+  const lease305 = await db.lease.findFirstOrThrow({ where: { companyId: company.id, unitId: unitId("Waberi Heights|305"), isDeleted: false } });
+  const manualBody = {
+    tenantId: t305,
+    unitId: unitId("Waberi Heights|305"),
+    leaseId: lease305.id,
+    includeRent: true,
+    rentAmount: 550,
+    includeSecurityDeposit: true,
+    rentPeriod: "MONTHLY",
+    dueDate: "2025-03-05",
+    periodStartDate: "2025-03-01",
+    periodEndDate: "2025-03-31",
+    notes: "First month's rent and Security Deposit",
+    allowWaafiPay: true,
+  };
+  const manual = ok(await call(invoiceCtl.createInvoice as Handler, { body: manualBody }), "manual invoice");
+  const manualInvoiceId = idOf(manual);
+  const manualRejected = await call(invoiceCtl.createInvoice as Handler, { body: { ...manualBody, includeSecurityDeposit: false } });
+  outputs.push({
+    file: "01-invoice-generation/manual-invoice.json",
+    endpoint: "POST /api/v1/admin/financial/invoices (request recorded), then the same period again, then GET /invoices/:invoiceId",
+    screen: "Invoices > New Invoice (manual), its duplicate-period refusal, and the invoice detail",
+    value: {
+      request: manualBody,
+      response: manual,
+      samePeriodAgain: { request: { ...manualBody, includeSecurityDeposit: false }, response: manualRejected },
+      detail: ok(await call(invoiceCtl.getInvoiceById as Handler, { params: { invoiceId: manualInvoiceId } }), "manual invoice detail"),
+    },
+  });
+
+  log("  invoice generation: bulk preview + bulk generate (Hodan Towers, Bakara Plaza, back rent on Waberi Heights 306), auto-generate (rest)");
   const preview = ok(
     await call(invoiceCtl.bulkInvoiceGeneratePreview as Handler, { query: { periodStart: PERIOD.start, periodEnd: PERIOD.end } }),
     "bulk preview",
@@ -224,7 +302,9 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     utilities: Partial<Record<"ELECTRICITY" | "WATER" | "WASTE", { previousReading: number | null; meterSerial: string | null; alreadyCharged: boolean }>>;
   };
   const rows = ((preview.body as { data: { rows: PreviewRow[] } }).data.rows ?? []).slice();
-  const bulkRows = rows.filter((r) => r.unit.building.name !== "Waberi Heights");
+  // Waberi Heights goes to auto-generate, except 306: its January and February are back rent,
+  // which only bulk generate bills (includeBackRent).
+  const bulkRows = rows.filter((r) => r.unit.building.name !== "Waberi Heights" || r.unit.unitNumber === "306");
   // February's usage is read on 1 March: previous reading + a fixed, unit-dependent usage.
   const selections = bulkRows.map((r, i) => {
     const utilities: Array<{ type: string; currentReading?: number; readingDate?: string }> = [];
@@ -408,6 +488,121 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     if (p.invoiceId) touchedInvoices.add(p.invoiceId);
   }
 
+  // Back rent: Waberi Heights 306's bulk invoice carries January and February (before Khadija
+  // owned it, from 1 Mar) and March. Paid in full: who is credited for the earlier months?
+  const lease306 = await db.lease.findFirstOrThrow({ where: { companyId: company.id, unitId: unitId("Waberi Heights|306"), isDeleted: false } });
+  const backRentInvoice = await db.invoice.findFirstOrThrow({ where: { companyId: company.id, leaseId: lease306.id, isDeleted: false }, orderBy: { id: "asc" } });
+  await step("P24", "Waberi Heights 306's back-rent invoice (Jan, Feb, Mar + deposit) paid in full; Khadija owns it from 1 Mar, no fee settings", POST_ONE, createPayment,
+    await payBody(backRentInvoice.id, (b) => b, { paidAt: "2025-03-17T12:00:00.000Z" }));
+
+  // ---------------------------------------------------------------- cancellation (by Reversal)
+  log("  payment cancellation, WaafiPay (simulated provider, webhook), refund");
+  const paymentIdOf = (s: string) => (transcript.find((t) => t.step === s)!.response.body as { data: { id: string } }).data.id;
+  const CANCEL = "POST /api/v1/admin/financial/payments/:paymentId/cancel";
+  const cancellation: Array<{ step: string; intent: string; endpoint: string; request: unknown; response: Call }> = [];
+  const cancelStep = async (name: string, intent: string, paymentId: string, body: unknown) => {
+    const response = await call(paymentCtl.cancelPayment as Handler, { params: { paymentId }, body });
+    cancellation.push({ step: name, intent, endpoint: CANCEL, request: { params: { paymentId }, body }, response });
+    return response;
+  };
+  const p16 = paymentIdOf("P16");
+  await cancelStep("C01", "cancel P16 (Nimco's Bakara Plaza G01, PERCENTAGE 12, paid in full): its cash, Owner Ledger rent share and Journal Entry are reversed", p16,
+    { reason: "Recorded against the wrong invoice" });
+  await cancelStep("C02", "cancel P16 again (refused: already cancelled)", p16, { reason: "Second attempt" });
+  await cancelStep("C03", "cancel P13 with no reason (refused: REASON_REQUIRED)", paymentIdOf("P13"), { reason: "  " });
+  touchedInvoices.add(inv("Bakara Plaza|G01").id);
+
+  // ---------------------------------------------------------------- WaafiPay (simulated provider)
+  // The provider is simulated by control C5: each WaafiPay API call gets the reply scripted here.
+  // The callback is delivered to the real webhook handler, signed as WaafiPay signs it.
+  const waafi: Array<{ step: string; intent: string; endpoint: string; request: unknown; response: Call }> = [];
+  const MERCHANT = "M0910291";
+  const SIGNING_SECRET = "whsec-golden-master-simulated";
+  const okReply = (params: Record<string, unknown>) => ({ schemaVersion: "1.0", timestamp: "2025-03-18 09:00:00.000", responseId: "SIM", responseCode: "2001", errorCode: "0", responseMsg: "RCS_SUCCESS", params });
+  net.expect("API_GETSERVICES", () => okReply({}));
+  const settingsBody = { merchantUid: MERCHANT, apiUserId: "1007359", apiKey: "API-SIMULATED-KEY", environment: "SANDBOX", defaultCurrency: "USD", defaultAccountId: evc.accountId, webhookSigningSecret: SIGNING_SECRET };
+  waafi.push({
+    step: "W01",
+    intent: "Settings > Integrations > WaafiPay: save merchant credentials (verified against the simulated provider), webhook signing secret, deposits into EVC Plus",
+    endpoint: "PUT /api/v1/admin/settings/waafipay",
+    request: settingsBody,
+    response: ok(await withSeededRandomBytes(() => call(waafiSettingsCtl.putWaafiPaySettings as Handler, { body: settingsBody })), "waafipay settings"),
+  });
+  const PAY_WAAFI = "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi";
+  const payWaafi = async (name: string, intent: string, invoiceId: string, body: { phone: string; amount?: number }) => {
+    const response = await call(waafiInvoiceCtl.adminPayInvoiceWaafi as Handler, { params: { invoiceId }, body });
+    waafi.push({ step: name, intent, endpoint: PAY_WAAFI, request: { params: { invoiceId }, body }, response });
+    return response.body as { data: { referenceId: string; financialPaymentId?: string } };
+  };
+  const WEBHOOK = "POST /api/v1/webhooks/waafipay/callback";
+  const deliver = async (name: string, intent: string, eventId: string, payload: Record<string, unknown>) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = createHmac("sha256", SIGNING_SECRET).update(`${timestamp}.${eventId}.${JSON.stringify(payload)}`).digest("hex");
+    const headers = { "x-webhook-timestamp": timestamp, "x-webhook-event-id": eventId, "x-webhook-signature": signature };
+    const response = await call(waafiWebhookCtl.waafiPayCallbackWebhook as Handler, { body: payload, headers });
+    waafi.push({ step: name, intent, endpoint: WEBHOOK, request: { headers, body: payload }, response });
+  };
+  // W02-W05: Waberi Heights 305's manual invoice (deposit 550 + rent 550), paid on the phone.
+  const m305 = await db.invoice.findUniqueOrThrow({ where: { id: manualInvoiceId } });
+  net.expect("API_PURCHASE", (r) => okReply({ state: "PENDING", referenceId: (r.serviceParams as { transactionInfo: { referenceId: string } }).transactionInfo.referenceId }));
+  const w02 = await payWaafi("W02", "initiate WaafiPay on Waberi Heights 305's manual invoice, full balance; the provider answers 'waiting for the customer to approve'", m305.id,
+    { phone: "0616666886", amount: m305.balance });
+  const ref305 = w02.data.referenceId;
+  const authorization = (ref: string, txId: string, amount: number) => ({
+    event: "authorization",
+    merchant_uid: MERCHANT,
+    payment: { transaction_id: txId, amount, currency: "USD", payment_method: "MWALLET_ACCOUNT", status: "APPROVED", reference_id: ref, channel: "EVC Plus", date: "2025-03-18 09:00:00" },
+  });
+  await deliver("W03", "callback: the customer approved (signed authorization webhook): the payment is recorded and allocated", "evt-sim-0001", authorization(ref305, "WP-SIM-0001", m305.balance));
+  await deliver("W04", "the same callback delivered again with the same event id (acknowledged, nothing recorded)", "evt-sim-0001", authorization(ref305, "WP-SIM-0001", m305.balance));
+  await deliver("W05", "the same approval re-sent under a new event id (finalize finds the payment; no second payment)", "evt-sim-0002", authorization(ref305, "WP-SIM-0001", m305.balance));
+  // W06: Waberi Heights 104 (Abdirahman, PERCENTAGE 10), part-paid online; the provider approves at once.
+  const w104Invoice = await db.invoice.findUniqueOrThrow({ where: { id: w104 } });
+  net.expect("API_PURCHASE", (r) =>
+    okReply({ state: "APPROVED", transactionId: "WP-SIM-0002", referenceId: (r.serviceParams as { transactionInfo: { referenceId: string } }).transactionInfo.referenceId }));
+  const w06 = await payWaafi("W06", "initiate WaafiPay on Waberi Heights 104 for 200 of its balance; the provider approves at once", w104Invoice.id, { phone: "616666886", amount: 200 });
+  const ref104 = w06.data.referenceId;
+  const tx305 = await db.waafiPayTransaction.findUniqueOrThrow({ where: { referenceId: ref305 } });
+  const tx104 = await db.waafiPayTransaction.findUniqueOrThrow({ where: { referenceId: ref104 } });
+  for (const t of [tx305, tx104]) {
+    if (t.financialPaymentId) createdPayments.push(t.financialPaymentId);
+    touchedInvoices.add(t.invoiceId);
+  }
+  // R01-R02: a partial refund of W06 (60 of 200), then the same refund again.
+  const REFUND = "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi";
+  const refund = async (name: string, intent: string, paymentId: string, body: { amount?: number }) => {
+    const response = await call(paymentCtl.refundWaafiPayment as Handler, { params: { paymentId }, body });
+    waafi.push({ step: name, intent, endpoint: REFUND, request: { params: { paymentId }, body }, response });
+  };
+  net.expect("API_REVERSAL", (r) => okReply({ state: "APPROVED", transactionId: (r.serviceParams as { transactionId: string }).transactionId }));
+  await refund("R01", "refund 60 of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, the 140 kept is Other Income", tx104.financialPaymentId!, { amount: 60 });
+  await refund("R02", "refund W06 again (refused: already refunded)", tx104.financialPaymentId!, {});
+  await cancelStep("C04", "cancel the WaafiPay payment of Waberi Heights 305 (refused: gateway payments are refunded, not cancelled)", tx305.financialPaymentId!, {
+    reason: "Tenant asked to pay cash",
+  });
+  const STATUS = "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId";
+  for (const [name, t] of [["W07", tx305], ["W08", tx104]] as const) {
+    waafi.push({
+      step: name,
+      intent: "transaction status as the payment screen polls it",
+      endpoint: STATUS,
+      request: { params: { invoiceId: t.invoiceId, referenceId: t.referenceId } },
+      response: await call(waafiInvoiceCtl.adminGetWaafiPaymentStatus as Handler, { params: { invoiceId: t.invoiceId, referenceId: t.referenceId } }),
+    });
+  }
+  outputs.push({
+    file: "02-payment-allocation/cancellation.json",
+    endpoint: `${CANCEL} (request, status and body of each step)`,
+    screen: "Payment detail > Cancel payment (by Reversal)",
+    value: cancellation,
+  });
+  outputs.push({
+    file: "02-payment-allocation/waafipay.json",
+    endpoint: `PUT /settings/waafipay, ${PAY_WAAFI}, ${WEBHOOK}, ${REFUND}, ${STATUS}; plus every call the app made to the (simulated) WaafiPay API`,
+    screen: "Settings > WaafiPay; Invoice > Pay with WaafiPay; the provider's callback; Payment > Refund WaafiPay",
+    value: { steps: waafi, providerCalls: net.served },
+  });
+
   outputs.push({
     file: "02-payment-allocation/transcript.json",
     endpoint: `${POST_ONE} and ${POST_BULK} (request, status and body of each scripted step)`,
@@ -419,7 +614,8 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   for (const [n, id] of createdPayments.entries()) {
     paymentDetails[`payment-${String(n + 1).padStart(2, "0")}`] = {
       payment: ok(await call(paymentCtl.getPaymentById as Handler, { params: { paymentId: id } }), "payment detail"),
-      receiptContext: ok(await call(paymentCtl.getPaymentReceiptContextHandler as Handler, { params: { paymentId: id } }), "receipt context"),
+      // Recorded as answered: a cancelled payment has no receipt context (404).
+      receiptContext: await call(paymentCtl.getPaymentReceiptContextHandler as Handler, { params: { paymentId: id } }),
     };
   }
   outputs.push({
@@ -455,15 +651,49 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   }
   oi.preview = ok(await call(ownerInvoiceCtl.previewGenerateOwnerInvoices as Handler, { query: { month: "2025-03" } }), "owner invoice preview");
   oi.generate = ok(await call(ownerInvoiceCtl.generateOwnerInvoicesHandler as Handler, { body: { month: "2025-03", dueDate: "2025-03-25" } }), "owner invoice generate");
+  // Waberi Heights 306 has no Unit Type, so no rate: generate skips Khadija ("create this invoice
+  // manually"). The user does that, typing 25 for 306 and keeping every other line's rate.
+  const khadijaDraft = oi["draft:khadija"].body as { data: { lines: Array<{ unitId: string; rate: number | null }> } };
+  const manualOiBody = {
+    ownerId: ownerId("khadija"),
+    month: "2025-03",
+    dueDate: "2025-03-25",
+    lines: khadijaDraft.data.lines.map((l) => ({ unitId: l.unitId, rate: l.rate ?? 25 })),
+  };
+  oi["manual:khadija"] = ok(await call(ownerInvoiceCtl.createOwnerInvoiceHandler as Handler, { body: manualOiBody }), "manual owner invoice");
   const marchOwnerInvoices = await db.ownerInvoice.findMany({ where: { companyId: company.id, periodKey: "2025-03" }, orderBy: { id: "asc" } });
   for (const o of marchOwnerInvoices) {
     oi[`detail:${o.invoiceNumber}`] = ok(await call(ownerInvoiceCtl.getOwnerInvoiceById as Handler, { params: { ownerInvoiceId: o.id } }), "owner invoice detail");
   }
   outputs.push({
     file: "02-payment-allocation/owner-invoices-2025-03.json",
-    endpoint: "GET /financial/owner-invoices/draft?ownerId&month (every Owner), GET …/generate/preview, POST …/generate, GET …/owner-invoices/:id",
-    screen: "Owner Invoices: draft lines (rate, rate source), Generate, invoice detail and PDF data",
+    endpoint: "GET /financial/owner-invoices/draft?ownerId&month (every Owner), GET …/generate/preview, POST …/generate, POST /financial/owner-invoices (Khadija, by hand), GET …/owner-invoices/:id",
+    screen: "Owner Invoices: draft lines (rate, rate source), Generate, New Owner Invoice, invoice detail and PDF data",
     value: oi,
+  });
+
+  // Cancelling an Owner Invoice payment that was taken from the Owner's balance (seed: Abdirahman's
+  // January Owner Invoice, paid from his Owner Ledger balance on 12 Feb).
+  log("  Owner Invoice payment from the balance: cancel");
+  const balancePaid = await db.ownerInvoicePayment.findFirstOrThrow({
+    where: { companyId: company.id, source: "OWNER_BALANCE", isCancelled: false, ownerInvoice: { periodKey: "2025-01" } },
+    orderBy: { id: "asc" },
+  });
+  const OIP = "/api/v1/admin/financial/owner-invoice-payments/:paymentId";
+  const oiCancel: Record<string, Call> = {};
+  oiCancel["before"] = ok(await call(ownerInvoiceCtl.getOwnerInvoicePaymentById as Handler, { params: { paymentId: balancePaid.id } }), "owner invoice payment");
+  oiCancel["cancel"] = ok(
+    await call(ownerInvoiceCtl.cancelOwnerInvoicePaymentHandler as Handler, { params: { paymentId: balancePaid.id }, body: { reason: "Owner asked to pay this invoice by bank transfer instead" } }),
+    "cancel owner invoice payment",
+  );
+  oiCancel["cancel-again"] = await call(ownerInvoiceCtl.cancelOwnerInvoicePaymentHandler as Handler, { params: { paymentId: balancePaid.id }, body: { reason: "Second attempt" } });
+  oiCancel["after"] = ok(await call(ownerInvoiceCtl.getOwnerInvoicePaymentById as Handler, { params: { paymentId: balancePaid.id } }), "owner invoice payment after");
+  oiCancel["invoice-after"] = ok(await call(ownerInvoiceCtl.getOwnerInvoiceById as Handler, { params: { ownerInvoiceId: balancePaid.ownerInvoiceId } }), "owner invoice after");
+  outputs.push({
+    file: "02-payment-allocation/owner-invoice-payment-cancel.json",
+    endpoint: `GET ${OIP}, POST ${OIP}/cancel (twice), GET ${OIP}, GET /financial/owner-invoices/:id`,
+    screen: "Owner Invoice > Payments > Cancel (a payment taken from the Owner's balance)",
+    value: oiCancel,
   });
 
   // ================================================================ 3. owner statement
