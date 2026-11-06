@@ -75,3 +75,56 @@ git push origin --delete spike/p0-step3-property spike/p0-step4-address
 **Question.** D asks to count the books → source-document reads precisely ("Q9(h) estimated 107") and to write the result into the Phase 2 plan as a named prerequisite. That was done in round 2: `docs/plans/PHASE-2-prerequisites.md` P2-1 holds 107 allowlist entries, 143 call sites in 17 files, 8 to 12 engineer-days, owner abdimalik, and five acceptance criteria. 107 is a counted allowlist size, not an estimate.
 **Default followed:** the count is re-taken independently, by a different agent, on the current code. It separates the *reconciliation reads* D names from the posting-adapter reads and the writes, and the ledger agent reviews it. P2-1 is updated only where the new count differs, and the difference is stated.
 **If wrong:** no change. P2-1 already exists.
+
+## R5-C-1. The area register is in `area-register.ts`, not `areas.ts`
+
+**Question.** The C brief says to add each step's models to "the area register (`src/architecture/areas.ts`)". In `dfd3459`, `areas.ts` holds the area list and the read rules (`ALLOWED_READS`). The model register, `AREA_REGISTER` with its `e(...)` entries, is in `src/architecture/area-register.ts`. That is where steps 3 to 7 put their entries on their own branches.
+**Options:**
+- (a) Put the entries in `area-register.ts`, as the code and the SPIKE docs do.
+- (b) Move the register into `areas.ts` to match the brief.
+
+**Default followed:** (a). Moving the register would be restructuring, which the brief forbids. The entries are the ones the SPIKE docs give, word for word.
+**If wrong:** moving the register is a one-commit refactor on top of the rehearsal. No step's content changes.
+
+## R5-C-2. After Q4-8 the shim is still in two files: one that hides new fields and one that rebuilds address fields
+
+**Question.** Q4-8 merges the two *hiding* shims into the Prisma global `omit` (`FROZEN_RESPONSE_OMIT` in `src/lib/prisma-client-options.ts`). Step 4 (`5f4fd17`) has a second ADR-018 piece that the brief doesn't mention: `src/areas/core/address/building-address-compat.ts`, which *rebuilds* old Building address keys from Address. Its header calls itself "shim, part 2" and points to part 1. ADR-018 asks for "one named place". The two parts can't live in one file under today's rules:
+- part 1 is in `src/lib/**`, which is platform;
+- part 2 reads core's Address;
+- platform reads nothing (ADR-019).
+
+**Options:**
+- (a) Keep two files that name each other ("part 1" and "part 2"), and treat ADR-018's "one named place" as one named shim with two halves.
+- (b) Move part 1 into core next to part 2. This would make `src/lib/prisma.ts` (platform) import core, which the architecture test forbids today.
+- (c) Decide this together with Q4-14: if the layering flips so platform may read core, (b) becomes legal.
+
+**Default followed:** (a). The rehearsal replays step 4 unchanged. The step 5 replay folds only the *hiding* list (Q4-8). Step 5's remainder (STEP-5-remainder.md) will add a third piece, a Tenant identity rebuild, which runs into the same placement question.
+**If wrong:** with (b) or (c), one commit moves `FROZEN_RESPONSE_OMIT` and the address rebuild into one core module, and the import in `src/lib/prisma.ts` changes. That needs the layering decision (B / Q4-14) first. No step's data changes.
+
+## R5-B0. What counts as one W site in R5-0: this definition decides flip or port
+
+**Question.** R5-0 defines W as "distinct source locations outside the API repo that read data shaped by such a traversal". Two independent counts (the counting agent, and the ledger re-count) agree on R = 6 and Q = 8. W depends on the reading:
+
+| Reading of W | W | Q + 2·W | Selects |
+|---|---|---|---|
+| (i) Lines that read the relation field itself (`company.buildings`, `b.units`) | 14 | 36 | **flip** |
+| One per frozen response, or per (endpoint, field) shape | 2 or 5 | 12 or 18 | flip |
+| (ii) Every line that reads a value from the related rows, same files | 53 | 114 | **port** |
+| (ii) across components | 89 | 186 | port |
+
+**Options:**
+- (i), the narrow reading;
+- (ii), the broad reading.
+
+**Default followed: (i), so FLIP.** The reasons are those of the ledger's verdict:
+- R5-0's stated reason for doubling W is that each W is "a frozen response the shim must rebuild and test". The extra lines under (ii) read the same two responses, so they add no response to rebuild and no test.
+- Your pre-count brief describes W as code that "depends on those relations being declared". Web code depends only on the response shape.
+
+**Disclosed:**
+1. The orchestrator wrote R5-0, and the narrow reading favours the cheaper outcome.
+2. The phrase "the field read", which the count cites as "the brief's own method", came from the orchestrator's instructions to the counting agent. It doesn't appear in any document of yours, and the ledger rightly gave it no weight.
+3. The line between (i) and (ii) was drawn after the numbers were known.
+
+The ledger flagged these points itself and still sided with (i).
+
+**If wrong (you meant (ii)):** `spike/p0-layering-flip` is set aside, not patched. Q4-14 is built as the port instead: one named port, an architecture test that fails on a second platform → core edge, and a Phase 1 task to revisit the layering with the count in hand.

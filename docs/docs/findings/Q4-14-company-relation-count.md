@@ -152,3 +152,149 @@ Paths below are relative to `Frontend/app/dashboard/global/(pages)/companies/`.
 - **Consumers outside the workspace.** Anything outside `C:\dev`, such as mobile apps, external integrations, or BI tools reading MongoDB, is unknown. None is referenced in the workspace.
 - **The other web worktrees** (`tier1-web`, `tier2-web`) were not examined. The brief named only `live-web`.
 - **Whether the web's `/reports/companies` and `/reports/performance` calls are meant to be revived** against the dead `ReportsController`. If they were wired up, sites 7 and 8 would gain web readers, which this count does not include.
+
+---
+
+## Ledger verification (brief 6)
+
+**By:** the ledger agent, 2026-11-06, finished at 22:41 EAT. This was a read-only check. No code was changed, no database was touched, and the count's walker was not reused.
+
+### Pre-registration check
+
+`git show d27972e` (22:11:30) contains R5-0 with the same R, Q and W definitions, the same threshold and the same "Why 60". Between `d27972e` and the working copy, only the two timestamp lines changed (`932a8c9`). R5-0's rules stand as pre-registered. Two points to note:
+- The original text said "Written at 22:15", but the commit is at 22:11:30. That was corrected in `932a8c9`, and the correction has no effect on the rules.
+- **The count's E1 cites "the brief's own method" ("find web code that reads `.company` (or a renamed field) from those responses … the field read"). That text appears in no committed document.** It is not in `BRIEF-6.md` at `d27972e` (section B says only "Anything outside the API repo that depends on those relations being declared — Prisma includes in the web app especially"), and `git log -S` finds it only in the finding itself (`0552662`). It must have come from the orchestrator's dispatch to the counting agent. Nothing shows it was written before the count, and its author also wrote the threshold. **I give it no weight.** The verdict below does not depend on it.
+
+### R (recounted from the schema and the register)
+
+I parsed `model` blocks with awk and recorded each field typed `Company`/`Company?`, on `archtest` (`dfd3459`), `steps34` (`5f4fd17`) and `steps57` (`9696ac6`). The register (`src/architecture/area-register.ts:36-41`) has six `core` entries, plus the four new models R5-0 names.
+- **Six core models declare the relation:** Building, Unit, UnitType, Facility, Ownership and Document. Company's matching lists are `buildings`, `units`, `unitTypes`, `facilities`, `ownerships` and `documents`.
+- **Four do not:** Property, Address (steps34), Person and UnitEvent (steps57) each store a bare `companyId String @db.ObjectId`. Company gains no list on any step branch.
+
+**R = 6. This agrees with the original count.**
+
+### Q (recounted by a different method)
+
+**Method.** I did not use an AST. I combined two independent sweeps, each run on archtest, steps34 and steps57:
+
+- **Company side.** A paren-balancing extractor read the full argument of every `<recv>.company.<method>(` call in `src/` and `scripts/` (84 calls, excluding `src/architecture`). It flagged any argument containing a key named after one of the six back-lists, and listed every variable passed as `include`/`select`/`where`/`data`/`orderBy` or spread. Each variable was then resolved by hand: `PROFILE_SELECT`, `COMPANY_SELECT_FOR_PDF`, `companyData`, `prismaPayload` (`COMPANY_UPDATE_PRISMA_KEYS`), `updateData` and `createCompanyWhere`. None carries a back-list.
+- **Key sweep.** I grepped every `company:` key (72) and every key named after a back-list (97) anywhere in `src/` and `scripts/`, then assigned each key to its model context by reading the code. This catches nested reaches into Company from other models, and core-side `company` traversals.
+  - Every `company:` key inside a Prisma call sits on a non-core model: User, PlatformPayment, Invoice, FinancialPayment, OwnerInvoice, OwnerInvoicePayment, CompanyMembership, PromoCodeUsage, or the aviation `flight`. The one exception is `CompanyController.ts:258`, which is inside the `tx.document.create` at `:244`.
+  - Every back-list key outside the Company calls sits on Building, Unit or User contexts, or in a non-Prisma object.
+  - There are no quoted-key forms and no raw aggregation.
+
+**The sites, which are the same eight:**
+- `MembershipController.ts:29`
+- `CompanyController.ts:244`, `:416`, `:449`, `:620` and `:665` (`:668` on steps34)
+- `ReportsController.ts:12` and `:94` (`:16` and `:101` on steps34)
+
+All paths are under `src/controller/global/`. The steps57 string `"data: { ownerships: { create: { unitId } } }"` (`src/areas/core/ownership-single-writer.test.ts:82`) is a test fixture string, not a call.
+
+**Q = 8. This agrees with the original count.** I also confirmed E2: `ReportsController` is imported by no route (`/global/reports` mounts `report/Report.Routes.ts`, which serves only `platform-summary` and `companies-financials`).
+
+### W (recounted)
+
+**Endpoint → web caller.** I confirmed this from `routes/global/index.ts:45-56,76` and `git grep` over tracked Frontend files.
+- Only `GET /company/get` (`List.tsx:13`) and `GET /company/get-by-id/:id` (`[id]/page.tsx:243`, `[id]/edit/page.tsx:156`) have web callers that receive a Company→core list.
+- `POST /company/setup` returns `{company, superAdmin}` with no core list. The Document it connects is not returned.
+- `/companies/billing`, `/company/report/:id` and `/company/branches/:id` have no web caller.
+
+**Reading (i): the line reads the Company→core relation field itself.**
+
+| File | Lines | Count |
+|---|---|---|
+| `List.tsx` | 25, 26, 30 | 3 |
+| `Column.tsx` | 209, 226, 227 | 3 |
+| `[id]/page.tsx` | 110, 115, 116, 117, 124, 125, 290, 292 | 8 |
+
+**W(i) = 14, so Q + 2·W = 36. This agrees with the original count.**
+
+`[id]/page.tsx:118` (`b.units`) reads Building.units, which is a core→core relation. It is excluded for that reason. Including it gives 15, and the total becomes 38.
+
+**Reading (ii): every read of data that arrived through the traversal.**
+- **Same files.** The original's 23 lines in `[id]/page.tsx` (118, 302 to 304, 451 to 487, 501 to 545, 691) are all correct. **The original missed the reads of values derived from the lists:**
+  - `[id]/page.tsx:287, 288, 291, 393, 394, 395, 499` (`buildingCount`, `unitCount`, `buildings`, the metric cards, the docs badge);
+  - `List.tsx:84, 85, 105, 106, 179, 181, 182` (`totalBuildings`/`totalUnits` and their display);
+  - `Column.tsx:216, 233` (`{branchCount}`, `{unitCount}`).
+
+  That is +16 over the original's (b). **W(ii) = 14 + 39 = 53, so Q + 2·W = 114.**
+- **Across components.** `[id]/page.tsx:691` passes `sortedDocs` to **`DocumentPreviewDialog.tsx`**, not straight to DocumentsSlider. The original's (c) skips this hop.
+  - `DocumentPreviewDialog.tsx`: 22 and 41 (+2).
+  - `DocumentsSlider.tsx`: 36, 38, 43, 45, 49, 53, 54, 60, 63, 64, 75, 81, 87, 108, 109, 110, 116, 134, 139, 161, 169, 171, 172, 173, 183, 189, 220, 228, 230, 233, 242, 249, 253 and 266 (+34; the original listed 25 of these).
+
+  **W = 89, so Q + 2·W = 186.**
+
+**Reading by frozen response**, which is what the R5-0 weighting reason names (see the verdict):
+
+| Unit counted | W | Q + 2·W |
+|---|---|---|
+| Endpoints whose shape a web screen reads (`get`, `get-by-id`) | 2 | 12 |
+| (endpoint, Company→core field) shapes: `get` × {buildings, units}, `get-by-id` × {buildings, units, documents} | 5 | 18 |
+
+### Differences from the original count
+
+None of these changes R, Q or W(i). They change the size of the (ii) figures and the evidence.
+
+1. **E1(b) is understated:** 37 should be **53**. The 16 derived-value reads listed above were missed (`[id]/page.tsx:287-499`, `List.tsx:84-182`, `Column.tsx:216, 233`).
+2. **E1(c) misses the `DocumentPreviewDialog.tsx:22, 41` hop** and undercounts DocumentsSlider (25 lines vs 34). The figure is 62 → **89**.
+3. **E1's "brief's own method" quote is in no committed or pre-count document** (see above). It should be removed as evidence.
+4. **"steps34 … clean" is no longer true:** an untracked `C:\dev\sukaan-wt\steps34\s57.prisma` is present. It is probably a counting artefact. It doesn't affect any number, but it is a write into a worktree that should have been read-only.
+5. **A stale clone of the live web repo** sits outside both named workspaces: `C:\dev\property-management-system\fr-skyproperty` (aksitsinc/fr-skyproperty `main`, `c87e30c`, 2026-06-06). It is an ancestor of live-web `79e1274`. Its `Column.tsx`, `[id]/page.tsx` and `DocumentsSlider.tsx` differ from sukaan-web. It is not a deployed consumer, so it is not counted.
+6. **Not a count difference, but a cost the count hides.** The golden master doesn't exercise `GET /company/get` or `GET /company/get-by-id/:id`. `scripts/golden-master/scenario.ts` on `spike/golden-master-harness` imports no global company controller. Under flip, the "test" half of each W is new work, not a re-run.
+
+### Missed dependents (task 5)
+
+None that change W:
+- `sukaan-web` (Frontend), `tier1-web` and `tier2-web`: the company screens are unchanged from `09a6374`.
+- `live-web`: the six relevant files are identical to sukaan-web, ignoring CR.
+- No web repo has a Prisma, MongoDB or Mongoose dependency. The two "Prisma" hits are comments in the seat components.
+- The docs repo has no scripts.
+- `gm-scratch/hooks/extra-writes.js` uses only `client.company.findFirstOrThrow` with a scalar `where`.
+- `Backend/` is the API repo itself.
+- The golden-master scripts (harness branch, inside the API repo, so outside W) contain no traversal.
+- `C:\dev\property-management-system\server-skyproperty` is an old copy of the API, outside the workspace, and is not a consumer.
+
+### Verdict on the reading
+
+The R5-0 text, as committed in `d27972e`:
+
+> "**W:** the number of distinct source locations **outside the API repo** … that read data shaped by such a traversal. For example, the web app reading `unit.company.name` from a response the API built with `include: { company }`. Under ADR-018 the API must keep returning that shape, so each one needs the shim to rebuild it."
+> "W counts double, because each one is a frozen response the shim must rebuild and test."
+
+**The adversarial case for (ii).**
+- The words "read data shaped by such a traversal" literally reach `b.name`, because `b` came out of the traversal.
+- The example `unit.company.name` itself reads a scalar on the related row, not just the relation field.
+- "Distinct source locations" invites a line count, not a response count.
+- Reading (i) is a line count too. Picking "the relation field" as the point to stop is a choice the text does not state, and the agent that made it already knew which side of 60 each choice fell on.
+- The one piece of support that sounds most decisive (the "brief's method" quote) is unverifiable and comes from the threshold's author.
+
+**Why I still find (i) better supported, and (ii) not supported.**
+1. **"Shaped by" names the shape.** What the traversal creates is the nesting (`company.buildings[]`). A line like `b.name` reads the same building row whether it arrived by `include` or by a separate query. Its correctness depends on the row, not on the shape. A line like `company.buildings` depends on the shape.
+2. **The pre-registered weighting reason defines what a W stands for:** "each one is a frozen response the shim must rebuild and test". Under (ii), the 39 extra lines add **zero** responses to rebuild and zero tests. They are the same two responses (`get`, `get-by-id`), which are compared whole under ADR-016/ADR-018. If (ii) were applied faithfully to that reason, W would claim 53 rebuilds, about 50 hours at the "Why 60" rate, for two endpoints. The rationale contradicts (ii). It would even support a count narrower than (i): 2 to 5.
+3. **The human's own pre-count framing** (`BRIEF-6.md` section B, item 3) is "anything outside the API repo that **depends on those relations being declared** — Prisma includes in the web app especially". Web code doesn't depend on the declaration at all, only on the response shape. This points narrow, not broad.
+4. **The example is neutral:** `unit.company.name` is a relation-field read and a downstream read in one expression. It does not show that a later `c.name` on a stored variable counts.
+
+**Is the narrow reading a justification chosen after the fact?** Partly, in the sense that the line-level relation-field rule was articulated after the numbers were known, and its strongest cited support is unverifiable. But the reading the pre-registered rationale actually supports (per frozen response, W = 2 to 5) selects the same branch by a wider margin. Every reading consistent with the pre-registered reason selects flip:
+- per endpoint: 12;
+- per shape: 18;
+- (i): 36;
+- (i) plus line 118: 38;
+- (i) plus type declarations: 50.
+
+Only the per-line taint reading, which the reason contradicts, selects port. The flip result therefore doesn't rest on the contested choice.
+
+**This is a definition ambiguity, not a calibration problem.** It should be logged as a round-5 question in the R5-0 shape, with default (i) and the alternative (ii). If the human picks (ii), the flip branch is redone as port under the R5-0 rule.
+
+### Result
+
+| | Original | Verified |
+|---|---|---|
+| R | 6 | **6** |
+| Q | 8 | **8** |
+| W (i), relation-field read | 14 | **14** (15 if `[id]/page.tsx:118` is counted) |
+| Q + 2·W (i) | 36 | **36** |
+| W (ii), same files | 37 | **53**: Q + 2·W = 114 |
+| W (ii), across components | 62 | **89**: Q + 2·W = 186 |
+| W, per frozen response or shape | n/a | **2 / 5**: Q + 2·W = 12 / 18 |
+
+**Branch selected by the verified numbers under the reading the text supports: FLIP** (R = 6 ≤ 12; Q + 2·W = 36 ≤ 60, with a margin of 12 weighted W sites before it tips). Under reading (ii) the same numbers would select PORT. In my judgement (ii) is not what R5-0 means.
