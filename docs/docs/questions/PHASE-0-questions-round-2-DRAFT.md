@@ -103,3 +103,15 @@ See `docs/plans/PHASE-0-harness-proof.md`, `docs/plans/PHASE-0-mask-register.md`
 | H3 | The rehearsal on the anonymised snapshot needs a frozen time later than the snapshot's newest data, a scenario written for real data, and the owners and period to exercise. Who picks the owners and period? |
 | H4 | Should every Phase 0 backfill have to run inside the harness (through its `GM_BEFORE_EXERCISE` hook)? Otherwise the leak check fails, because the backfill writes real timestamps. |
 | H5 | Coverage gaps: middleware, manager scope, manual `createInvoice`, WaafiPay, deposit settlement, back rent and deposits on bulk invoices, and concurrency. Should these be closed by extending the demo seed, or by adding scenario steps? (The ledger review ranks them.) |
+
+## I. Reconciling with `docs/findings/CODE-ANSWERS-ROUND-1.md` (appeared 07:15, not yet committed)
+
+| Topic | That file says | What the agents found | Decision needed |
+|---|---|---|---|
+| S6 | Cleared for Tier 1. Fix: delete the CANCELLED short-circuit, with no new state. | The same diagnosis and fix (`S6-cancelled-membership.md`). Nothing in the code ever sets CANCELLED today. **Held, not built**, as the overnight brief instructed. | I1: build S6 on its own branch, as the fourth Tier 1 fix? |
+| S1 fix | Accept `?companyId=` only from `GLOBAL_ADMIN`. | `/admin` is ADMIN-only (`routes/admin/index.ts:76`), so no global admin can reach it. The branch therefore ignores the parameter for everyone, and the reviewer confirmed no legitimate path used it. | I2: confirm. Also, does any operator script or bookmark pass `companyId`? (That file §8 asks the same.) |
+| Scheduler | Off; nothing in the repo turns it on. | True for the Sukaan baseline. **But** the predecessor repo had it live up to 2026-08-18, and production deploys `git pull` the droplet's own checkout, so **production may be running it**. ("node-cron is never used" is not right: `scheduler.ts` uses it.) | Questions B1 to B8 |
+| Placeholder emails | No pattern exists. Replace pattern matching with a report of owner emails grouped by domain, and a human marks the fabricated domains. | The anonymisation procedure and ADR-022 assume a pattern predicate. | I3: amend ADR-022 and ADR-024 to the domain-report approach? (This also changes anonymisation Q-A7.) |
+| Fact 4.1 | Answered by the global `User.email @unique`. | Consistent with ADR-022. | None. Drop it from the list. |
+| Collection names | Three in-repo call sites; six existing `@@map` names. | The architecture test register already records all six mapped names, and fails if a collection name changes. | None |
+
