@@ -2613,6 +2613,11 @@ enum WaafiPayTransactionStatus {
   FAILED
   CANCELLED
   REFUNDED
+  /// Terminal. The signed HPP webhook reported an approval whose amount or currency is not the
+  /// transaction's, so no payment was recorded (M1, round 4 Q4-4). No path records a payment for it
+  /// afterwards; a later approval only appends a WAAFI_APPROVAL_REFUSED PostingFailure row.
+  /// Set on WaafiPayTransaction only; PlatformWaafiPayTransaction never uses it.
+  AMOUNT_REFUSED
 }
 
 /// Tracks in-flight and completed WaafiPay invoice payments.
@@ -3460,7 +3465,8 @@ model PostingFailure {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   companyId    String   @db.ObjectId
   /// Where the failure was swallowed: INVOICE_SYNC, CATCH_UP, CATCH_UP_BACKGROUND,
-  /// SUPPLIER_UTILITY_REPOST, WAAFI_RECONCILE_FINALIZE.
+  /// SUPPLIER_UTILITY_REPOST, WAAFI_RECONCILE_FINALIZE; and WAAFI_APPROVAL_REFUSED, a WaafiPay
+  /// approval deliberately not recorded (amount mismatch, or late and unverified) for staff to reconcile.
   operation    String
   /// The record that should have posted: a JOURNAL_SOURCE type (INVOICE…) or WAAFI_PAY_TRANSACTION.
   sourceType   String

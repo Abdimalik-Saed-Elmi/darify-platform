@@ -58,6 +58,69 @@ export class WaafiPayInvoiceError extends Error {
   }
 }
 
+/** Searchable log tags for the M1 cases staff must look at (Tier 2). */
+export const WAAFI_LATE_APPROVAL_TAG = "[WAAFI_LATE_APPROVAL]";
+export const WAAFI_OVERPAYMENT_TAG = "[WAAFI_OVERPAYMENT]";
+export const WAAFI_AMOUNT_MISMATCH_TAG = "[WAAFI_AMOUNT_MISMATCH]";
+export const WAAFI_LATE_APPROVAL_REFUSED_TAG = "[WAAFI_LATE_APPROVAL_REFUSED]";
+
+/** Why an approval was not recorded (the errorName of its WAAFI_APPROVAL_REFUSED row). */
+export const WAAFI_APPROVAL_REFUSAL = {
+  AMOUNT_MISMATCH: "AMOUNT_MISMATCH",
+  LATE_APPROVAL_UNVERIFIED: "LATE_APPROVAL_UNVERIFIED",
+} as const;
+
+class WaafiApprovalRefused extends Error {
+  constructor(reason: (typeof WAAFI_APPROVAL_REFUSAL)[keyof typeof WAAFI_APPROVAL_REFUSAL], message: string) {
+    super(message);
+    this.name = reason;
+  }
+}
+
+/**
+ * Release condition 4: a refused approval leaves a durable, append-only
+ * PostingFailure row (operation WAAFI_APPROVAL_REFUSED), not only a log line.
+ * The transaction's own fields are later overwritten (the stale auto-fail sets
+ * FAILED and a new responseMsg); this row is not. Never throws.
+ */
+function recordRefusedApproval(
+  tx: { companyId: string; referenceId: string },
+  reason: (typeof WAAFI_APPROVAL_REFUSAL)[keyof typeof WAAFI_APPROVAL_REFUSAL],
+  message: string,
+): Promise<void> {
+  return raisePostingFailure({
+    companyId: tx.companyId,
+    operation: POSTING_FAILURE_OPERATION.WAAFI_APPROVAL_REFUSED,
+    sourceType: "WAAFI_PAY_TRANSACTION",
+    sourceId: tx.referenceId,
+    error: new WaafiApprovalRefused(reason, message),
+  });
+}
+/** Gateway amounts are truncated to cents (truncateWaafiAmount); this absorbs Float noise only. */
+const WAAFI_AMOUNT_TOLERANCE = 0.005;
+/** The tolerance the payment allocation allows (charges.ts TOLERANCE). */
+const WAAFI_OVERPAY_TOLERANCE = 0.02;
+
+const isUniqueViolation = (err: unknown) =>
+  !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
+
+/**
+ * M1: does a webhook's amount (and currency, when given) match what the
+ * transaction asked the customer to pay? A missing amount does not match.
+ */
+export function webhookAmountMatches(
+  expected: { amount: number; currency: string },
+  reported: { amount?: unknown; currency?: unknown },
+): boolean {
+  const amount = typeof reported.amount === "string" ? Number(reported.amount) : reported.amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount)) return false;
+  if (Math.abs(amount - expected.amount) > WAAFI_AMOUNT_TOLERANCE) return false;
+  if (reported.currency != null && String(reported.currency).trim().toUpperCase() !== expected.currency.trim().toUpperCase()) {
+    return false;
+  }
+  return true;
+}
+
 export function generateWaafiReferenceId(invoiceId: string): string {
   const suffix = Date.now().toString(36);
   const ref = `INV-${invoiceId.slice(-8)}-${suffix}`.replace(
@@ -85,14 +148,22 @@ export async function getOrCreateWaafiPayPaymentMethod(companyId: string) {
   });
   if (existing) return existing;
 
-  return prisma.paymentMethod.create({
-    data: {
-      companyId,
-      name: "WaafiPay",
-      description: "Mobile wallet payments via WaafiPay (EVC/ZAAD)",
-      isActive: true,
-    },
-  });
+  try {
+    return await prisma.paymentMethod.create({
+      data: {
+        companyId,
+        name: "WaafiPay",
+        description: "Mobile wallet payments via WaafiPay (EVC/ZAAD)",
+        isActive: true,
+      },
+    });
+  } catch (err) {
+    // M1: two finalizes at once both found none; the other one created it.
+    if (!isUniqueViolation(err)) throw err;
+    return prisma.paymentMethod.findFirstOrThrow({
+      where: { companyId, isDeleted: false, name: { equals: "WaafiPay", mode: "insensitive" } },
+    });
+  }
 }
 
 export async function resolveWaafiPayAccountId(companyId: string): Promise<string> {
@@ -612,6 +683,16 @@ export async function cancelWaafiPayTransaction(input: {
 export async function finalizeWaafiPayTransaction(
   referenceId: string,
   waafiResponse?: WaafiPayResponse,
+  options: {
+    /**
+     * RC2: true only from the signed HPP webhook, after its amount check
+     * (handleWaafiPayHppWebhook). Only then may an approval for a CANCELLED or
+     * FAILED transaction record a payment. Every other caller (the legacy
+     * ?token= callback, poll, reconcile, the synchronous purchase answer)
+     * leaves such a transaction final, as before M1.
+     */
+    lateApprovalVerified?: boolean;
+  } = {},
 ): Promise<{
   transactionId: string;
   financialPaymentId?: string;
@@ -640,13 +721,51 @@ export async function finalizeWaafiPayTransaction(
 
   if (
     tx.status === WaafiPayTransactionStatus.FAILED ||
-    tx.status === WaafiPayTransactionStatus.CANCELLED
+    tx.status === WaafiPayTransactionStatus.CANCELLED ||
+    tx.status === WaafiPayTransactionStatus.AMOUNT_REFUSED
   ) {
-    return {
-      transactionId: tx.id,
-      status: tx.status,
-      alreadyCompleted: false,
-    };
+    // M1: the customer may approve after staff cancelled the attempt or it was
+    // auto-failed as stale. A fresh provider answer that says "approved" means the
+    // money was taken, so it is recorded; anything else stays terminal as before.
+    if (!waafiResponse || !isPaymentSuccessful(waafiResponse)) {
+      return {
+        transactionId: tx.id,
+        status: tx.status,
+        alreadyCompleted: false,
+      };
+    }
+    // RC2: but only when the approval came from the signed, amount-checked
+    // webhook. Anything else (the legacy callback has no signature and no
+    // amount) stays final, and leaves a durable row for staff to reconcile.
+    // AMOUNT_REFUSED (round 4 Q4-4): the signed webhook has already judged this
+    // one, so no path re-opens it, not even the signed webhook (R5-A1-1).
+    const refusedForAmount = tx.status === WaafiPayTransactionStatus.AMOUNT_REFUSED;
+    if (!options.lateApprovalVerified || refusedForAmount) {
+      Logger.warn(
+        refusedForAmount
+          ? `${WAAFI_LATE_APPROVAL_REFUSED_TAG} ${referenceId}: approved after it was AMOUNT_REFUSED; not recorded`
+          : `${WAAFI_LATE_APPROVAL_REFUSED_TAG} ${referenceId}: approved after it was ${tx.status}, not by the signed webhook; not recorded`,
+        { companyId: tx.companyId },
+      );
+      await recordRefusedApproval(
+        tx,
+        refusedForAmount && options.lateApprovalVerified
+          ? WAAFI_APPROVAL_REFUSAL.AMOUNT_MISMATCH
+          : WAAFI_APPROVAL_REFUSAL.LATE_APPROVAL_UNVERIFIED,
+        refusedForAmount
+          ? `Approval for ${tx.amount} ${tx.currency} arrived after the transaction was AMOUNT_REFUSED (an earlier signed approval reported another amount); no payment recorded. Check with WaafiPay what was taken.`
+          : `Approval for ${tx.amount} ${tx.currency} arrived after the transaction was ${tx.status}, not by the signed, amount-checked webhook; no payment recorded. Check with WaafiPay whether the money was taken.`,
+      );
+      return {
+        transactionId: tx.id,
+        status: tx.status,
+        alreadyCompleted: false,
+      };
+    }
+    Logger.warn(`${WAAFI_LATE_APPROVAL_TAG} approved after it was ${tx.status}; recording the payment`, {
+      referenceId,
+      companyId: tx.companyId,
+    });
   }
 
   const response = waafiResponse ?? (tx.rawResponse as WaafiPayResponse | null);
@@ -721,6 +840,13 @@ export async function finalizeWaafiPayTransaction(
   const paidAt = new Date();
   const outstanding = invoice.balance;
   const paymentStatus = resolvePaymentStatus(tx.amount, outstanding);
+  if (tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE) {
+    // M1: the money is already taken, so it is still recorded (the excess on
+    // rent, as before), but never silently: staff refund the excess.
+    Logger.error(
+      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; refund the excess`,
+    );
+  }
   // Online payments take the default split (deposit → rent → utilities).
   const allocation = await resolveNewPaymentAllocation({
     companyId: tx.companyId,
@@ -729,68 +855,140 @@ export async function finalizeWaafiPayTransaction(
     // The money has already been taken; never reject it here.
     allowOverpayment: true,
   });
+  const completedFields = {
+    status: WaafiPayTransactionStatus.COMPLETED,
+    responseCode: responseCode || "2001",
+    responseMsg: response?.responseMsg ?? "Payment successful",
+    waafiRequestId:
+      extractWaafiTransactionId(response) ??
+      (response?.params?.requestId ? String(response.params.requestId) : tx.waafiRequestId),
+    rawResponse: response ? (response as unknown as Prisma.InputJsonValue) : tx.rawResponse ?? undefined,
+    completedAt: new Date(),
+  };
 
-  // The Payment and the money landing in its Cash & Bank Account save together.
-  const payment = await withCashAndBankTransaction(async (db) => {
-    const created = await db.financialPayment.create({
-      data: {
+  // M1: one database transaction checks for the gateway payment, saves it with
+  // its cash and books, AND marks the WaafiPayTransaction COMPLETED. Two
+  // finalizes at once (webhook, poll, reconcile, synchronous success) therefore
+  // write the same WaafiPayTransaction row: MongoDB aborts one with a write
+  // conflict, withCashAndBankTransaction re-runs it, and the re-run finds the
+  // payment the first one saved. The partial unique index
+  // FinancialPayment_companyId_gatewayReference_key (scripts/indexes-up.ts)
+  // refuses a second payment for the same reference regardless.
+  type Outcome = {
+    paymentId: string;
+    created: boolean;
+    invoiceAfter: Parameters<typeof afterPaymentCommitted>[0];
+    /** Q4-4: the signed webhook refused it for its amount after the read above. */
+    amountRefused?: true;
+  };
+  let outcome: Outcome;
+  try {
+    outcome = await withCashAndBankTransaction(async (db): Promise<Outcome> => {
+      // Q4-4: an amount refusal that lands between the read above and this
+      // transaction still wins. This transaction writes the same
+      // WaafiPayTransaction row, so a concurrent refusal aborts it on the write
+      // conflict and the re-run reads AMOUNT_REFUSED here.
+      const current = await db.waafiPayTransaction.findUnique({ where: { id: tx.id }, select: { status: true } });
+      if (current?.status === WaafiPayTransactionStatus.AMOUNT_REFUSED) {
+        return { paymentId: "", created: false, invoiceAfter: null, amountRefused: true };
+      }
+      const existing = await db.financialPayment.findFirst({
+        where: { companyId: tx.companyId, gatewayReference: referenceId, isDeleted: false },
+        select: { id: true },
+      });
+      if (existing) {
+        await db.waafiPayTransaction.update({
+          where: { id: tx.id },
+          data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: existing.id, completedAt: new Date() },
+        });
+        return { paymentId: existing.id, created: false, invoiceAfter: null };
+      }
+
+      const created = await db.financialPayment.create({
+        data: {
+          companyId: tx.companyId,
+          invoiceId: tx.invoiceId,
+          tenantId: tx.tenantId,
+          unitId: invoice.unitId,
+          leaseId: invoice.leaseId,
+          amount: tx.amount,
+          billedAmount: invoice.totalAmount,
+          ...chargesToPaymentFields(allocation),
+          paymentMethodId: paymentMethod.id,
+          accountId,
+          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentPeriod: `${invoice.periodStartDate.toISOString().slice(0, 10)} – ${invoice.periodEndDate.toISOString().slice(0, 10)}`,
+          paidAt,
+          status: paymentStatus,
+          receiptNumber,
+          notes: `WaafiPay · ${referenceId}`,
+          gatewayReference: referenceId,
+          recordedById: tx.initiatedByUserId,
+        },
+      });
+
+      await postCashAndBank(db, {
         companyId: tx.companyId,
-        invoiceId: tx.invoiceId,
-        tenantId: tx.tenantId,
-        unitId: invoice.unitId,
-        leaseId: invoice.leaseId,
-        amount: tx.amount,
-        billedAmount: invoice.totalAmount,
-        ...chargesToPaymentFields(allocation),
-        paymentMethodId: paymentMethod.id,
-        accountId,
-        paymentMonth: calendarMonthKey(invoice.periodStartDate),
-        paymentPeriod: `${invoice.periodStartDate.toISOString().slice(0, 10)} – ${invoice.periodEndDate.toISOString().slice(0, 10)}`,
-        paidAt,
-        status: paymentStatus,
-        receiptNumber,
-        notes: `WaafiPay · ${referenceId}`,
-        gatewayReference: referenceId,
+        entries: planPaymentEntries({ accountId, amount: tx.amount }),
+        description: `WaafiPay payment ${receiptNumber}`,
+        referenceType: CASH_AND_BANK_REFERENCE.PAYMENT,
+        referenceId: created.id,
+      });
+
+      const books = await recordPaymentInBooks(db, {
+        companyId: tx.companyId,
+        payment: { ...created, unitId: invoice.unitId },
+        allocation,
         recordedById: tx.initiatedByUserId,
-      },
-    });
+      });
 
-    await postCashAndBank(db, {
+      await db.waafiPayTransaction.update({
+        where: { id: tx.id },
+        data: { ...completedFields, financialPaymentId: created.id },
+      });
+      return { paymentId: created.id, created: true, invoiceAfter: books.invoice };
+    });
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err;
+    // Another finalize saved this reference's payment first: use it.
+    const winner = await prisma.financialPayment.findFirst({
+      where: { companyId: tx.companyId, gatewayReference: referenceId, isDeleted: false },
+      select: { id: true },
+    });
+    if (!winner) throw err;
+    await prisma.waafiPayTransaction.update({
+      where: { id: tx.id },
+      data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: winner.id, completedAt: new Date() },
+    });
+    outcome = { paymentId: winner.id, created: false, invoiceAfter: null };
+  }
+
+  if (outcome.amountRefused) {
+    Logger.warn(`${WAAFI_LATE_APPROVAL_REFUSED_TAG} ${referenceId}: refused for its amount while being finalized; not recorded`, {
       companyId: tx.companyId,
-      entries: planPaymentEntries({ accountId, amount: tx.amount }),
-      description: `WaafiPay payment ${receiptNumber}`,
-      referenceType: CASH_AND_BANK_REFERENCE.PAYMENT,
-      referenceId: created.id,
     });
+    await recordRefusedApproval(
+      tx,
+      options.lateApprovalVerified ? WAAFI_APPROVAL_REFUSAL.AMOUNT_MISMATCH : WAAFI_APPROVAL_REFUSAL.LATE_APPROVAL_UNVERIFIED,
+      `Approval for ${tx.amount} ${tx.currency} arrived as the signed webhook refused the transaction for its amount (AMOUNT_REFUSED); no payment recorded. Check with WaafiPay what was taken.`,
+    );
+    return {
+      transactionId: tx.id,
+      status: WaafiPayTransactionStatus.AMOUNT_REFUSED,
+      alreadyCompleted: false,
+    };
+  }
 
-    const books = await recordPaymentInBooks(db, {
-      companyId: tx.companyId,
-      payment: { ...created, unitId: invoice.unitId },
-      allocation,
-      recordedById: tx.initiatedByUserId,
-    });
-    return { ...created, books };
-  });
-  await afterPaymentCommitted(payment.books.invoice);
-
-  await prisma.waafiPayTransaction.update({
-    where: { id: tx.id },
-    data: {
+  if (!outcome.created) {
+    return {
+      transactionId: tx.id,
+      financialPaymentId: outcome.paymentId,
       status: WaafiPayTransactionStatus.COMPLETED,
-      financialPaymentId: payment.id,
-      responseCode: responseCode || "2001",
-      responseMsg: response?.responseMsg ?? "Payment successful",
-      waafiRequestId:
-        extractWaafiTransactionId(response) ??
-        (response?.params?.requestId
-          ? String(response.params.requestId)
-          : tx.waafiRequestId),
-      rawResponse: response
-        ? (response as unknown as Prisma.InputJsonValue)
-        : tx.rawResponse ?? undefined,
-      completedAt: new Date(),
-    },
-  });
+      alreadyCompleted: true,
+    };
+  }
+  await afterPaymentCommitted(outcome.invoiceAfter);
+  const payment = { id: outcome.paymentId };
 
   Logger.info(`WaafiPay payment finalized: ${referenceId} → ${payment.id}`);
 
@@ -1263,6 +1461,47 @@ export async function handleWaafiPayHppWebhook(input: {
   const paymentStatus = payload.payment?.status?.trim().toUpperCase() ?? "";
   const waafiResponse = mapHppPaymentStatusToWaafiResponse(referenceId, paymentStatus);
 
+  // M1: an approval is believed only for the amount this transaction asked for.
+  if (
+    isPaymentSuccessful(waafiResponse) &&
+    !webhookAmountMatches(
+      { amount: tx.amount, currency: tx.currency },
+      { amount: payload.payment?.amount, currency: payload.payment?.currency },
+    )
+  ) {
+    Logger.error(
+      `${WAAFI_AMOUNT_MISMATCH_TAG} ${referenceId}: the webhook reports ${String(payload.payment?.amount)} ${String(payload.payment?.currency ?? "")}, the transaction is ${tx.amount} ${tx.currency}; no payment recorded`,
+      { companyId },
+    );
+    const refusedFields = {
+      rawResponse: { webhook: rawPayload, refused: "AMOUNT_MISMATCH" } as unknown as Prisma.InputJsonValue,
+      responseMsg: `Webhook amount ${String(payload.payment?.amount)} does not match ${tx.amount}; not recorded`,
+    };
+    // Round 4 Q4-4: the refusal is terminal. An in-flight transaction moves to
+    // AMOUNT_REFUSED in the same write, never back to PENDING or PROCESSING,
+    // so the legacy callback, poll, reconcile and stale auto-fail can't reach
+    // it. The status condition is in the write itself, so a transaction that
+    // completed in the meantime is not relabelled. A transaction that is
+    // already terminal keeps its status, as before.
+    const moved = await prisma.waafiPayTransaction.updateMany({
+      where: {
+        id: tx.id,
+        status: { in: [WaafiPayTransactionStatus.PENDING, WaafiPayTransactionStatus.PROCESSING] },
+      },
+      data: { ...refusedFields, status: WaafiPayTransactionStatus.AMOUNT_REFUSED },
+    });
+    if (moved.count === 0) {
+      await prisma.waafiPayTransaction.update({ where: { id: tx.id }, data: refusedFields });
+    }
+    // Condition 4: the permanent, append-only record of the refusal.
+    await recordRefusedApproval(
+      tx,
+      WAAFI_APPROVAL_REFUSAL.AMOUNT_MISMATCH,
+      `Approval webhook reports ${String(payload.payment?.amount)} ${String(payload.payment?.currency ?? "")}, the transaction is ${tx.amount} ${tx.currency}; no payment recorded. Check with WaafiPay what was taken.`,
+    );
+    return { handled: false, referenceId };
+  }
+
   await prisma.waafiPayTransaction.update({
     where: { id: tx.id },
     data: {
@@ -1279,7 +1518,9 @@ export async function handleWaafiPayHppWebhook(input: {
   });
 
   try {
-    await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    // Signed (verified by the controller) and amount-checked (above): the one
+    // path on which an approval after a cancel or auto-fail is recorded (RC2).
+    await finalizeWaafiPayTransaction(referenceId, waafiResponse, { lateApprovalVerified: true });
   } catch (error) {
     if (error instanceof WaafiPayInvoiceError && error.code !== "NOT_FOUND") {
       Logger.warn("WaafiPay webhook finalize", {
