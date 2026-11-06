@@ -1164,3 +1164,79 @@ The NITs: LN1–LN4 were applied as written. LN5 was applied in part, and I acce
 **Incident (mine).** While extracting the bash blocks for `bash -n`, I ran the T4.3 `mongosh` block once by mistake, in a scratch `HOME`. It still held the `<<APP HOST from 3.4>>` placeholders and failed at URL parsing (`TypeError: Invalid URL`) before any connection. No password was entered and no server was reached. Its error output is in the scratch directory only. After that I ran only the two save blocks. This is the second time this has happened here (see the 02:19 resolution), so from now on, extracting blocks for `bash -n` should never execute them, only parse them.
 
 **Open:** T3/T4 haven't been re-reviewed after these fixes. N1 and N2 stay AT-RELEASE until the ledger confirms RB1 and RB2.
+
+## Final ledger check of T3/T4 (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't write T3, T4 or the fixes. I read T3 (L2001–2156) and T4 (L2160–2319) as they stand. I checked them against `352e869` (`C:\dev\sukaan-wt\tier2`):
+- `prisma/schema.prisma` (`FinancialPayment`, `Invoice`)
+- `src/services/financial/charges.ts` and `payment-allocation.service.ts`
+- `waafi-invoice-payment.service.ts` (`recordOverpayment`, finalize at `:969–994`, initiate at `:1223–1225`)
+- `src/services/books/rent-postings.service.ts` (`recordPaymentInBooks`, `cancelPaymentInBooks`)
+
+I read the RC5 message in `git show 603dded`. **Nothing from the runbook was executed.** The only command I ran on its content was `node --check` on the two scripts, after extracting them with `sed` into the scratchpad. I ran no `mongosh`, no bash block and no script.
+
+### Verdict: **NOT READY. RB1 and RB2 are RESOLVED, and the regex is correct for both message versions, but there is 1 NEW BLOCKER: FB1, in T4 A2, the mirror of RB1.**
+
+N2 (T4) stays AT-RELEASE until FB1 is fixed. T3 (N1) has no open blocker of its own.
+
+### RB1 and RB2
+
+| Finding | Verdict | What I read |
+|---|---|---|
+| RB1 | **RESOLVED** for the direction it names | L2231: `rentOnly(p)` needs `allocatedDeposit`, `allocatedWater`, `allocatedElectricity` and `allocatedWaste` each `=== 0`. These are the only non-rent charge types (`CHARGE_TYPES`, `charges.ts:13–18`), and the schema has no other `allocated*` field, so the check is complete. A null or missing split fails `=== 0` and goes to A6. L2233 projects all four on the manual payment. L2241–2242 route in this order: amount or invoice differ → A6, then not rent only → A6, then A2. A2 says "**rent only**", and A6 names the mixed-invoice case. A deposit or utility part of a manual payment can no longer be cancelled out from under an all-rent system split. |
+| RB2 | **RESOLVED** | L2057: `oth` is the live payments (`isDeleted ≠ true`, `cancelledAt` null) on `t.invoiceId` with `createdAt ≥ t.createdAt`. It excludes the system payment `p` and is guarded by `p && t.invoiceId`. L2064 adds its reason to `bad`, which routes to O1. O1's text explains it and says "Don't send T3.5". A duplicate recorded by hand, whatever its notes, now reaches O1 and not O2. That includes the A7 case. A hand record comes after the request (the tenant shows the SMS for that payment), so the `$gte t.createdAt` bound doesn't miss it. |
+
+### The regex (check 3): correct for both versions
+
+- **Before RC5** (`352e869`, `:126–127`): `… The payment was recorded with the excess ${excess.toFixed(2)} on rent. Refund the excess to the tenant or settle it.`
+- **From RC5** (`603dded`): `… The payment was recorded with the excess ${excess.toFixed(2)} on rent. ` + `Settle the excess outside the system or hold it as credit; …`
+- **The match.** L2047's `/recorded with the excess (\d+(?:\.\d+)?) on rent\./` matches the sentence both versions share, with the same case. The excess is always positive here, because the row is written only when `tx.amount > outstanding + 0.02`. `toFixed(2)` gives no sign, separator or exponent at any rent amount, so `m[1]` is the two-decimal excess in both versions.
+- **If it doesn't match,** the block goes to O1 as `not found or unreadable`, which is the safe side.
+- The T3.3 sample and the endings quoted at L2010–2011 match the code text word for word.
+
+### NEW BLOCKER
+
+**FB1 (A2 at L2304, `sp` at L2239, routing at L2241–2242). On a partly paid invoice with a utility line, A2 cancels a rent-only manual payment and keeps a system payment whose split moved Owner rent onto the utility.**
+
+**How it happens.** A WaafiPay request can be for less than the balance (`:1224`, `Math.min(input.amount, invoice.balance)`). The default split is deposit → rent → utilities, and overflow goes to rent (`fillInOrder`, `charges.ts`). Take an invoice of rent 400 + water 50 with no deposit owing, and a WaafiPay payment of 300 that T2.6 records by hand:
+- **The manual payment** is rent 300, so `rentOnly(p)` is true.
+- **The system's late record** of the same 300 is split after the manual one (`resolveNewPaymentAllocation`, with the manual payment as prior). It takes rent 100, then water 50, then puts the overflow of 150 on rent. Its stored split is **rent 250 + water 50** (`chargesToPaymentFields`, `:1048`).
+- **What A2 does.** The amount and invoice are the same and the manual payment is rent only, so the row says `NEXT: A2`. A2 cancels the manual payment. `cancelPaymentInBooks` reverses its rent of 300 (`reverseOwnerRentCollection`, `:347`). The system's split stays as stored, because `chargeSplitsForPayments` uses stored splits.
+
+**The result.**
+- The tenant paid 300 once, and the correct split is rent 300 (the manual payment's split). The books keep rent 250 + water 50.
+- So 50 of the Owner's rent goes to the water collection instead of Owner Funds Payable, and the invoice shows water paid and rent owing. This is the reverse of RB1: Owner rent becomes utility money. It is permanent, and nothing reads it afterwards.
+- T3 routes the referenceId to O1 when there is an alarm, but it never looks at the split.
+- With rent 400 + water 200 and a payment of 300, the system's split is rent 100 + water 200. There is no overpayment, so there is no alarm at all.
+
+**When.** Any partial WaafiPay payment that covers more than half the rent still owing on an invoice that also has a utility line. A deposit can't be involved, because a rent-only manual payment means no deposit was owing.
+
+**Fix, in `approved-check.js` (the line count doesn't change).**
+- At L2239, add `allocatedDeposit: 1, allocatedWater: 1, allocatedElectricity: 1, allocatedWaste: 1` to `sp`'s projection.
+- At L2242, change `!rentOnly(p)` to `!rentOnly(p) || !rentOnly(sp)`.
+- A2 is then offered only when both splits are rent only. Two rent-only splits of the same amount are identical, so cancelling either payment leaves the booking one payment would have made.
+
+**Fix, in the runbook.**
+- In A2, write "**both payments rent only** (neither put anything on a deposit, water, electricity or waste; the script checks this)".
+- In A6, add "or the system's payment covered a utility".
+- The T4.4 lead line and the `not rent only` ending stay as they are.
+
+### Checked and found no new blocker
+
+- **Double record.**
+  - T4 A0, A1 and A4–A9 are unchanged. A9 waits 24 h for every status, and `done` catches any live `WAAFI-REFUSED` payment first.
+  - In T3, `man` (cancelled payments included) and `oth` both route to O1. A2 runs before T3, and T3 still sees the cancelled manual twin.
+- **Deposit or utility turned into Owner rent:** RB1 closes this on the manual payment's side. The reverse direction is FB1. No T3 row records, cancels or refunds anything.
+- **Excess paid out twice:** O7 comes before O4, and T3.5 items 2 and 3 cover a payout to the Owner. Item 4 and O5 stop the excess being counted again on a later invoice.
+- **Wrong invoice:** A2 needs the same invoice. A3 handles `ON ANOTHER INVOICE`. A9 → T2.5 D5 refuses PAID or CANCELLED invoices and amounts over the balance.
+- **Scripts.**
+  - Extracted with `sed`, `overpay-check.js` is **39** lines and `approved-check.js` is **59**, which match the `Expected:` lines. `node --check` (v22.13.0) passes on both.
+  - A text scan finds no insert, update, delete, aggregate, `$out`, `$merge`, `runCommand`, `findOneAnd*`, drop or bulkWrite. The only hit is the field `updatedAt`.
+  - The names match `352e869`.
+  - There are no credential values, and `company_waafipay_settings` is projected to `merchantUid` only.
+
+## Resolution of the final T3/T4 check (brief 6)
+
+| Id | Resolution |
+|---|---|
+| FB1 | **FIXED** by the orchestrator, using the reviewer's fix:<br>• `sp`'s projection now includes the four `allocated*` fields.<br>• The A2 test is now `!rentOnly(p) \|\| !rentOnly(sp)`.<br>• The A2 text says "both payments rent only".<br>• The A6 text adds "or the system's payment covered a utility".<br>`approved-check.js` is still 59 lines and passes `node --check` (extracted, not executed). |
