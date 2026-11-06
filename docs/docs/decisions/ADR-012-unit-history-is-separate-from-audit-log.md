@@ -1,7 +1,7 @@
 # ADR-012 — Unit History is a core business timeline, separate from the audit log
 
 **Date:** 2026-11-06
-**Status:** accepted
+**Status:** accepted. Amended 2026-11-06 (round 4 Q4-12): renewals have their own event type.
 
 **Question.** Phase 0 requires an append-only Unit History that survives any Module being switched off. The existing `AuditLog` records technical before-and-after JSON and can itself be soft-deleted. Is Unit History the audit log, or something new?
 
@@ -19,3 +19,7 @@ An event never references module tables, so it still reads correctly when that M
 **Considered options.**
 - Filtering the audit log was rejected. It is technical, soft-deletable, and its payloads point at module records.
 - Skipping the backfill was rejected, because it is the cheapest it will ever be while only two event sources exist.
+
+**Amendment (2026-11-06, round 4 Q4-12): `LEASE_RENEWED`.** A lease renewal or extension is written as a **`LEASE_RENEWED`** Unit Event, not as a *Correction*. Correction stays reserved for fixing an error, as above.
+
+A renewal recorded as a correction would poison any later reading of the event stream: every renewal would look like a mistake. Step 7's spike wrote renewals as `CORRECTION`. The rehearsal replay adds `LEASE_RENEWED`, and step 7's rebuild check justifies it like the other types (ADR-032).

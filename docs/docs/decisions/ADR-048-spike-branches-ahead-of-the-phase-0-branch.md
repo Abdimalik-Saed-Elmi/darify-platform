@@ -31,3 +31,20 @@
 - **Starting steps 8 and 9 now** was rejected. They move the rental fields, and that is where production data matters most. They wait for the baseline.
 
 **What changed because of it.** Tier 2 (M4, M1, M3, M2, M9) and Phase 0 steps 3 to 7 are built now as `spike/*` branches. Gate item 8 still governs when `phase-0/boundaries` is cut. When it is cut, the spike work is replayed onto it, and redone wherever the baseline contradicts it.
+
+**Round 4 answers recorded against this ADR (2026-11-06).** `docs/questions/PHASE-0-answers-round-4.md` answered the 15 round-4 defaults:
+- **Contradicted, so the work is redone under condition 4:**
+  - **Q4-4.** The M1 piece is **re-cut**, not patched. A mismatched-amount refusal on the signed webhook is terminal (`AMOUNT_REFUSED`), and the legacy callback refuses terminal states. M1 doesn't ship without it. The re-cut M1 and the stack above it are new `-r2` branches; the old branches stay unmoved.
+  - **Q4-14.** Measured before anything is built. The threshold was pre-registered in `PHASE-0-questions-round-5.md` R5-0 before the count.
+- **Accepted with additions:**
+  - Q4-3: a sanity bound on the counter floor that blocks release.
+  - Q4-7: all three items close before release, and condition 5 can't be waived.
+  - Q4-9: ADR-029 amended.
+  - Q4-10: ADR-032 amended.
+  - Q4-11: ADR-004 amended.
+- **Accepted as defaulted:**
+  - Q4-1: the deletion is the human's action, in the runbook.
+  - Q4-2, Q4-5, Q4-6.
+  - Q4-8: one shim, the Prisma global `omit`.
+  - Q4-12: ADR-012 amended.
+  - Q4-13, Q4-15.
