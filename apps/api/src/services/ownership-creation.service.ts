@@ -1,3 +1,4 @@
+import { openOwnership } from "@/areas/core/ownership.service";
 import type { OccupancyType, Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -22,32 +23,14 @@ export async function createOwnershipRecord(
   input: CreateOwnershipRecordInput,
   tx: Prisma.TransactionClient
 ) {
-  const isActive = input.isActive !== false;
-
-  if (isActive) {
-    await tx.ownership.updateMany({
-      where: {
-        unitId: input.unitId,
-        companyId: input.companyId,
-        isDeleted: false,
-        isActive: true,
-      },
-      data: {
-        isActive: false,
-        endDate: input.startDate,
-      },
-    });
-  }
-
-  const created = await tx.ownership.create({
-    data: {
-      unitId: input.unitId,
-      companyId: input.companyId,
-      ownerId: input.ownerId,
-      startDate: input.startDate,
-      endDate: input.endDate ?? undefined,
-      isActive,
-    },
+  // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
+  const created = await openOwnership(tx, {
+    unitId: input.unitId,
+    companyId: input.companyId,
+    ownerId: input.ownerId,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    isActive: input.isActive,
   });
 
   // occupancyType is a derived cache — let its single writer fill it in.

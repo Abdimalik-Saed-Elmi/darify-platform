@@ -1,0 +1,89 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Phase 0 step 6 (ADR-004): the core Ownership service is the only writer of Ownership.
+ * This scans every production file under src/ and scripts/ for any way of writing the collection:
+ * a Prisma write on the `ownership` delegate, a nested write through an `ownerships` relation, or a
+ * raw command naming the "Ownership" collection.
+ */
+
+const ROOT = path.resolve(__dirname, "..", "..", "..");
+const ONLY_WRITER = "src/areas/core/ownership.service.ts";
+
+/**
+ * Exceptions, each with its reason. Nothing else may write Ownership.
+ * - The purge tool wipes a whole database on purpose (`db:purge --confirm`); it is not a business writer.
+ * - The step 6 up/down scripts set and unset the two new fields once, by raw update, so that
+ *   updatedAt is not touched (they are the migration, not application code).
+ */
+const EXCEPTIONS: Record<string, string> = {
+  "src/prisma/purge-company-data.ts": "database purge tool (deleteMany of everything)",
+  "scripts/phase0-step6-ownership-up.ts": "step 6 backfill (raw $set of ownerShare and personId)",
+  "scripts/phase0-step6-ownership-down.ts": "step 6 down (raw $unset of ownerShare and personId)",
+};
+
+const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;
+const PATTERNS: Array<[string, RegExp]> = [
+  ["ownership delegate write", new RegExp(String.raw`\.ownership\s*\.\s*${WRITE}\s*\(`)],
+  ["nested write through an ownerships relation", new RegExp(String.raw`\bownerships\s*:\s*\{\s*${WRITE}\b`)],
+  ["raw command on the Ownership collection", /(update|insert|delete|findAndModify|findandmodify)\s*:\s*["']Ownership["']/],
+  ["mongodb driver on the Ownership collection", /collection\(\s*["']Ownership["']\s*\)/],
+];
+
+function productionFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "golden-master-out") continue;
+      out.push(...productionFiles(p));
+    } else if (/\.(ts|js)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name)) {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+describe("Ownership has one writer (ADR-004, Phase 0 step 6)", () => {
+  const files = [...productionFiles(path.join(ROOT, "src")), ...productionFiles(path.join(ROOT, "scripts"))].map((f) =>
+    path.relative(ROOT, f).split(path.sep).join("/"),
+  );
+
+  it("finds the files it scans", () => {
+    expect(files).toContain(ONLY_WRITER);
+    expect(files.length).toBeGreaterThan(100);
+  });
+
+  it("no file other than the core Ownership service writes Ownership", () => {
+    const offenders: string[] = [];
+    for (const file of files) {
+      if (file === ONLY_WRITER || file in EXCEPTIONS) continue;
+      const text = fs.readFileSync(path.join(ROOT, file), "utf8");
+      for (const [what, re] of PATTERNS) if (re.test(text)) offenders.push(`${file}: ${what}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("the core service does write it, and every exception still needs its exemption", () => {
+    const writes = (file: string) => {
+      const text = fs.readFileSync(path.join(ROOT, file), "utf8");
+      return PATTERNS.some(([, re]) => re.test(text));
+    };
+    expect(writes(ONLY_WRITER)).toBe(true);
+    for (const file of Object.keys(EXCEPTIONS)) expect(writes(file), `${file} no longer writes Ownership: delete its exception`).toBe(true);
+  });
+
+  it("the patterns catch each kind of write (self-test)", () => {
+    const samples = [
+      "await prisma.ownership.update({ where: { id } })",
+      "await tx.ownership\n  .updateMany({})",
+      "data: { ownerships: { create: { unitId } } }",
+      'await db.$runCommandRaw({ update: "Ownership", updates: [] })',
+      'mc.db().collection("Ownership")',
+    ];
+    for (const s of samples) expect(PATTERNS.some(([, re]) => re.test(s)), s).toBe(true);
+    expect(PATTERNS.some(([, re]) => re.test("await prisma.ownership.findMany({})"))).toBe(false);
+  });
+});

@@ -38,7 +38,11 @@
     "db:phase0:step5-person:up": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-up.ts",
     "db:phase0:step5-person:up:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-up.ts --dry-run",
     "db:phase0:step5-person:down": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-down.ts",
-    "db:phase0:step5-person:down:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-down.ts --dry-run"
+    "db:phase0:step5-person:down:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-down.ts --dry-run",
+    "db:phase0:step6-ownership:up": "ts-node -r tsconfig-paths/register scripts/phase0-step6-ownership-up.ts",
+    "db:phase0:step6-ownership:up:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step6-ownership-up.ts --dry-run",
+    "db:phase0:step6-ownership:down": "ts-node -r tsconfig-paths/register scripts/phase0-step6-ownership-down.ts",
+    "db:phase0:step6-ownership:down:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step6-ownership-down.ts --dry-run"
   },
   "keywords": [
     "express",

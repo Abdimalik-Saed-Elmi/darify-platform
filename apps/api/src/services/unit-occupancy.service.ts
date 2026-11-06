@@ -1,3 +1,4 @@
+import { writeOwnershipOccupancyCache } from "@/areas/core/ownership.service";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { DbClient } from "@/services/rent-schedule.service";
@@ -37,15 +38,8 @@ export async function syncUnitOccupancy(
   }
 
   const occupancyType = ownershipOccupancyCache(occupancy);
-  await db.ownership.updateMany({
-    where: {
-      unitId: unit.id,
-      isActive: true,
-      isDeleted: false,
-      occupancyType: { not: occupancyType },
-    },
-    data: { occupancyType },
-  });
+  // Phase 0 step 6: Ownership is written only by the core service (ADR-004).
+  await writeOwnershipOccupancyCache(db, unit.id, occupancyType);
 
   return occupancy;
 }

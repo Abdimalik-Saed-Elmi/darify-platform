@@ -15,4 +15,5 @@
  */
 export const FROZEN_RESPONSE_OMIT = {
   tenant: { personId: true },
+  ownership: { personId: true, ownerShare: true },
 } as const;
