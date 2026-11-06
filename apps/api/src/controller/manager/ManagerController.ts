@@ -11,6 +11,10 @@ import {
   withDerivedOccupancy,
 } from "@/utils/occupancy";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
 import {
@@ -161,6 +165,7 @@ export const getManagerDashboard = async (req: AuthRequest, res: Response) => {
           country: true,
           floors: true,
           isActive: true,
+          ...BUILDING_ADDRESS_ID_SELECT,
         },
       }),
       prisma.unit.count({
@@ -249,6 +254,8 @@ export const getManagerDashboard = async (req: AuthRequest, res: Response) => {
         },
       }),
     ]);
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, buildings);
 
     const maintenanceByStatus: Record<MaintenanceStatus, number> = {
       ...EMPTY_MAINTENANCE_BY_STATUS,
@@ -343,8 +350,11 @@ export const listManagerBuildings = async (
         floors: true,
         isActive: true,
         createdAt: true,
+        ...BUILDING_ADDRESS_ID_SELECT,
       },
     });
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, rows);
 
     return res.status(200).json({
       success: true,

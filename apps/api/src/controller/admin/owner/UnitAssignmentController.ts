@@ -2,6 +2,10 @@ import { Request as ExpressRequest, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -525,7 +529,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
         unitType: true,
         buildingId: true,
         building: {
-          select: { id: true, name: true, address: true, location: true },
+          select: { id: true, name: true, address: true, location: true, ...BUILDING_ADDRESS_ID_SELECT },
         },
         feeSettings: {
           select: {
@@ -592,6 +596,8 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
     if (!fullUnit) {
       return res.status(404).json({ success: false, error: "Unit not found" });
     }
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [fullUnit.building]);
 
     const ownership = fullUnit.ownerships[0] ?? null;
     const activeLease =

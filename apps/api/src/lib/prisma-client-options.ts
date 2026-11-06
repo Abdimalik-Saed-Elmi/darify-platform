@@ -14,8 +14,8 @@ import type { Prisma } from '@prisma/client';
  * the new shapes; entries leave this list then.
  */
 export const FROZEN_RESPONSE_OMIT = {
-  // Phase 0 step 3 (ADR-006): the Property links.
-  building: { propertyId: true },
+  // propertyId: Phase 0 step 3 (ADR-006). addressId: Phase 0 step 4 (ADR-029).
+  building: { propertyId: true, addressId: true },
   unit: { propertyId: true },
 } satisfies Prisma.GlobalOmitConfig;
 
