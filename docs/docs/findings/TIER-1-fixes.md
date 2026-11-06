@@ -242,3 +242,43 @@ What now behaves differently:
 3. **S1:** with the scheduler off (O1), is the admin Run-now button how production actually runs invoicing and reminders? If so, S1 doesn't change that, but the bake window should watch these jobs.
 4. **S1:** should `membership-expiry` (a platform concern, ADR-027) be removed from the company ADMIN job list entirely and given a platform-staff trigger instead? That is a UI change, so it was not done here.
 5. **Pre-existing:** the utility portal's Automation page calls `/api/v1/admin/automation/*`. `api-client` rewrites this to `/api/v1/utility/automation/*`, which doesn't exist, so that page can't list or run jobs today. Unrelated to S1; is that page meant to work?
+
+---
+
+## S6 fix (held)
+
+**HELD: ships with Tier 2 or Phase 1, not in the Tier 1 deploy (decision D3, 2026-11-06).**
+
+- **Repo/branch:** sukaan-api, worktree `C:/dev/sukaan-wt/s6-api`, branch `fix/s6-cancelled-membership`, cut from `main` `bb33179`. Not pushed. `main` untouched.
+- **Commits:**
+  - `ebed070` test(S6): a CANCELLED membership past its end date must be read-only (red)
+  - `3e8a746` fix(S6): a CANCELLED membership becomes read-only once its end date passes
+- **Fix:** in `src/utils/company-access.ts` `deriveMembershipStatus`, the `endDate < now -> EXPIRED` check now comes before the `CANCELLED` short-circuit. A cancelled membership keeps access (derives CANCELLED, writable) until its paid period ends. After that it derives EXPIRED and `resolveCompanyAccess` returns read-only `MEMBERSHIP_EXPIRED`, exactly like a lapsed membership. No REVOKED state. Immediate revoke stays `Company.isActive=false`. The diff is 5 insertions and 4 deletions, in one function.
+- **Test:** `src/utils/company-access.test.ts` (new, 7 tests). It mocks `@/lib/prisma` and platform settings, and fixes the clock at 2026-11-06. No database is touched. It covers: CANCELLED past its end date (derived + access), CANCELLED before its end date (including inside the expiring-soon window), ACTIVE/EXPIRING_SOON/EXPIRED/no-stored-status unchanged, no membership is writable, and `isActive=false` is read-only whatever the membership.
+
+**Red (at `ebed070`):**
+```
+× deriveMembershipStatus > derives EXPIRED for a CANCELLED membership whose end date has passed
+  → expected 'CANCELLED' to be 'EXPIRED'
+× resolveCompanyAccess > makes a Company read-only once its CANCELLED membership's end date has passed
+  - "membershipStatus": "EXPIRED", "readOnly": true, "reason": "MEMBERSHIP_EXPIRED",
+  + "membershipStatus": "CANCELLED", "readOnly": false,
+Tests  2 failed | 5 passed (7)
+```
+
+**Green (at `3e8a746`):**
+```
+✓ src/utils/company-access.test.ts (7 tests)
+Tests  7 passed (7)
+```
+
+**Suite and typecheck:**
+- At red: 60 files, 691 tests, 2 failed (only the two new S6 tests). `tsc --noEmit` exit 0.
+- At fix: **60 files passed, 691 tests passed, 0 failed.** `npm run typecheck` (`tsc --noEmit`) exit 0.
+
+**Callers checked:**
+- `resolveCompanyAccess` / `resolveCompanyAccessForUser` (`middlewares/auth.ts:127`, `AuthController.ts:309,499,738`). Behaviour changes **only** for a CANCELLED current membership past its end date: it goes from writable to read-only, and `companyAccess.membershipStatus` goes from `CANCELLED` to `EXPIRED`. ADR-018: the response shape is unchanged, and the value changes only for rows the application cannot create (see S6 finding, Q1).
+- `MembershipController.getCompaniesBilling` (`MembershipController.ts:77-82`): the global billing list shows `EXPIRED` instead of `CANCELLED` for such rows. Display only.
+- `membership.service.getMembershipStatus`, used by `createMembershipPeriod` (no stored status passed, so unaffected) and `refreshMembershipStatuses` (its query excludes CANCELLED and EXPIRED rows, so unaffected).
+- `processExpiredMemberships` (`membership.service.ts:159`) does not call the function and still skips CANCELLED rows. So a cancelled-and-lapsed row stays **stored** CANCELLED, while the lock comes from the derived value. Consequence: it gets no `MEMBERSHIP_EXPIRED` audit row, and `autoDisableOnExpiry` does not fire for it. This was left unchanged to keep the fix minimal. Revisit it if a cancel flow is ever built.
+- Every other `=== "CANCELLED"` / `not: "CANCELLED"` in `src/` is on Invoice, OwnerInvoice, Bill, Payment, Expense or WaafiPay statuses, not `MembershipStatus`, so it is unaffected. The Frontend has no reads of `membershipStatus` or `MEMBERSHIP_EXPIRED`.

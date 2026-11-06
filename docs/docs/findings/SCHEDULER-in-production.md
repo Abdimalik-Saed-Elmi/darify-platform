@@ -1,5 +1,8 @@
 # Is anything triggering automation in production?
 
+
+> **Correction, 2026-11-06 (later):** The dates below come from a stale local clone, which stopped at `6c14c74`. The current `aksitsinc/server-skyproperty` remote shows that `startAutomationScheduler()` was commented out in `337d6fc` (2026-09-02). It is also commented out at `aebf690`, the last successful production deploy (2026-10-01). So if production runs that build, the scheduler is **off**, and has been since the 2026-09-30 deploy. Before that, the 2026-06-14 build had it live. See `DEPLOY-PATH.md` §6; its server commands S1 to S5 replace B1 to B5.
+
 **Date:** 2026-11-06. **Defect:** O1 (EXISTING-DEFECTS §3), the human question in ADR-034.
 **Method:** read-only reading of `Backend/`, `Frontend/` and the predecessor `c:\dev\property-management-system`, plus read-only `git log`, `git log -S` and `git show`. No database or server was touched. **Server logs aren't available locally**, so no claim below rests on them.
 Every claim is labelled **[E]** (evidence: path:line or commit) or **[I]** (inference).
