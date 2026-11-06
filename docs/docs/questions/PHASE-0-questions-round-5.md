@@ -1,13 +1,13 @@
 # Phase 0 questions, round 5 (brief 6, the overnight run)
 
-**Date:** 2026-11-06 (opened 22:15, East Africa Time; questions are added as the run finds them)
+**Date:** 2026-11-06 (opened 22:11, East Africa Time; questions are added as the run finds them)
 **Shape:** for each question: the question, the options, **the default followed**, and what changes if the default is wrong. Under ADR-048 condition 4, an answer that contradicts a default means that piece is **redone, not patched**.
 
 ---
 
 ## R5-0. Pre-registered threshold for the Q4-14 measurement (written before any count)
 
-**Written at 22:15, before any count was taken.** This file is committed and pushed before the counting agent starts, so the commit time proves the order. The threshold doesn't change after the count. If it turns out to be badly calibrated, that becomes a new question, and the pre-registered result still stands.
+**Written before any count was taken: committed in `d27972e` at 22:11:30.** This file is committed and pushed before the counting agent starts, so the commit time proves the order. The threshold doesn't change after the count. If it turns out to be badly calibrated, that becomes a new question, and the pre-registered result still stands.
 
 **What is counted.** The core models are those the area register (`spike/architecture-test` `dfd3459`, `src/architecture/areas.ts`) assigns to `core`, plus the new core models from steps 3 to 7 (Property, Address, Person, UnitEvent).
 - **R:** the number of core models that declare a Prisma relation to `Company`, i.e. a field of type `Company` / `Company?` with `@relation`.
