@@ -12,7 +12,7 @@ import {
   denyIfManagerUnitDenied,
   managerBuildingIdFilter,
 } from "@/utils/manager-scope";
-import { generateReceiptNumber } from "@/services/financial/account-ledger.service";
+import { ReceiptNumberTakenError, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
   postCashAndBank,
   withCashAndBankTransaction,
@@ -522,7 +522,8 @@ export const createPayment = async (req: Request, res: Response) => {
     // The Payment and the money landing in its Cash & Bank Account save together.
     const created = await withCashAndBankTransaction(async (tx) => {
       // M2: a counter number, taken in this transaction (a refused Payment uses none).
-      const receiptNumber = typedReceiptNumber || (await generateReceiptNumber(companyId, tx));
+      // RC1: a typed number held by any receipt of the Company, before T or after, is refused.
+      const receiptNumber = await resolveReceiptNumber(companyId, typedReceiptNumber, tx);
       const payment = await tx.financialPayment.create({
         data: {
           companyId,
@@ -598,8 +599,13 @@ export const createPayment = async (req: Request, res: Response) => {
   }
 };
 
-/** M2: P2002 on FinancialPayment_companyId_receiptNumber_key (a typed receipt number already used since the cutoff). */
+/**
+ * A typed receipt number already used: RC1's lookup in the Payment's transaction
+ * (any receipt of the Company, before T or after), or M2's P2002 on
+ * FinancialPayment_companyId_receiptNumber_key (a concurrent typed collision since T).
+ */
 function isReceiptNumberTaken(err: unknown): boolean {
+  if (err instanceof ReceiptNumberTakenError) return true;
   if (!err || typeof err !== "object" || (err as { code?: unknown }).code !== "P2002") return false;
   const target = (err as { meta?: { target?: unknown } }).meta?.target;
   const text = Array.isArray(target) ? target.join(",") : String(target ?? (err as Error).message ?? "");
@@ -838,7 +844,8 @@ export const createBulkPayments = async (req: Request, res: Response) => {
 
         const created = await withCashAndBankTransaction(async (tx) => {
           // M2: a counter number, taken in this row's transaction.
-          const receiptNumber = typedReceiptNumber || (await generateReceiptNumber(companyId, tx));
+          // RC1: a typed number held by any receipt of the Company, before T or after, is refused.
+          const receiptNumber = await resolveReceiptNumber(companyId, typedReceiptNumber, tx);
           const payment = await tx.financialPayment.create({
             data: {
               companyId,
