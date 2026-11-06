@@ -7,10 +7,6 @@ import {
 } from "./account-ledger.service";
 import { billingMonthBounds } from "./billing-period-match";
 import {
-  cancelPaymentRecord,
-  PaymentDeleteError,
-} from "./payment-delete.service";
-import {
   findCoveringInvoice,
   invoiceRentPeriods,
   type RentCoverageInvoice,
@@ -163,108 +159,7 @@ export async function syncRentScheduleFromInvoice(invoice: {
   }
 }
 
-/**
- * Permanently remove an invoice — only one the books never saw (no Journal
- * Entry for it or its Payments, i.e. before the Books Start Date). An Invoice
- * in the books is cancelled instead (ADR-0002: nothing in the books is erased).
- *
- * Side effects (same path for single DELETE and bulk):
- * - Soft-deletes linked payments and reverses account + owner ledger (balances)
- * - Resets matching rent schedule paid amount / status
- * - Deletes invoice reminders, WaafiPay rows, then the invoice row
- *
- * Blocks when non-refunded WaafiPay gateway payments exist (must refund first).
- */
-export async function hardDeleteInvoice(
-  companyId: string,
-  invoiceId: string,
-): Promise<{ invoiceNumber: string }> {
-  const invoice = await prisma.invoice.findFirst({
-    where: { id: invoiceId, companyId, isDeleted: false },
-    select: {
-      id: true,
-      invoiceNumber: true,
-      leaseId: true,
-      periodStartDate: true,
-      periodEndDate: true,
-      rentPeriods: true,
-      dueDate: true,
-      includesSecurityDeposit: true,
-      rentAmount: true,
-      securityDepositAmount: true,
-      totalAmount: true,
-      payments: {
-        where: { isDeleted: false },
-        select: {
-          id: true,
-          amount: true,
-          accountId: true,
-          receiptNumber: true,
-          status: true,
-          gatewayReference: true,
-        },
-      },
-    },
-  });
-
-  if (!invoice) {
-    throw new Error("Invoice not found");
-  }
-
-  const gatewayBlocked = invoice.payments.find(
-    (p) => p.gatewayReference && p.status !== "REFUNDED",
-  );
-  if (gatewayBlocked) {
-    throw new Error(
-      "Cannot permanently delete an invoice with WaafiPay gateway payments. Refund those payments first.",
-    );
-  }
-
-  const inBooks = await prisma.journalEntry.findFirst({
-    where: {
-      companyId,
-      OR: [
-        { sourceType: "INVOICE", sourceId: invoice.id },
-        { sourceType: "PAYMENT", sourceId: { in: invoice.payments.map((p) => p.id) } },
-      ],
-    },
-    select: { id: true },
-  });
-  if (inBooks) {
-    throw new Error(
-      "This Invoice is in the books and cannot be deleted. Cancel it instead (cancel its payments first).",
-    );
-  }
-
-  // Take back each payment's money and Owner Ledger effect (no books before the start date).
-  for (const payment of invoice.payments) {
-    try {
-      await cancelPaymentRecord(companyId, payment.id, {
-        reason: `Invoice ${invoice.invoiceNumber} deleted`,
-        listed: false,
-        skipInvoiceRecompute: true,
-        ledgerDescriptionSuffix: `(invoice ${invoice.invoiceNumber} deleted)`,
-      });
-    } catch (err) {
-      if (err instanceof PaymentDeleteError && err.status === 404) {
-        continue;
-      }
-      throw err instanceof Error
-        ? err
-        : new Error("Failed to reverse linked payment during invoice delete");
-    }
-  }
-
-  await prisma.$transaction([
-    prisma.invoiceReminder.deleteMany({ where: { invoiceId } }),
-    prisma.waafiPayTransaction.deleteMany({ where: { invoiceId } }),
-    prisma.invoice.delete({ where: { id: invoiceId } }),
-  ]);
-
-  // The schedule period is no longer invoiced: reset it.
-  await syncRentScheduleFromInvoice(invoice);
-
-  return { invoiceNumber: invoice.invoiceNumber };
-}
+// Tier 2 M9: hardDeleteInvoice was removed. Nothing is hard-deleted; a wrong
+// Invoice is cancelled (InvoiceController.cancelInvoice), which keeps the row.
 
 
