@@ -749,6 +749,40 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     value: { steps: m1, after: m1After },
   });
 
+  // ---------------------------------------------------------------- M9 probe (invoice hard delete)
+  // An April invoice for Waberi Heights 305, issued early by mistake, then DELETEd (the only
+  // HardDeleteConfirmDialog in the web app calls this), then cancelled, which is the correction
+  // that remains. In the demo every invoice is in the books, so the delete is refused as "in the
+  // books"; the fault hook scripts/golden-master/faults/m9-unposted-probe-invoice.ts leaves this one
+  // invoice unposted (as a swallowed posting failure would), which is when the delete destroys it.
+  log("  invoice hard delete (M9 probe), then cancel");
+  const m9Body = {
+    tenantId: t305,
+    unitId: unitId("Waberi Heights|305"),
+    leaseId: lease305.id,
+    includeRent: true,
+    rentAmount: 550,
+    includeSecurityDeposit: false,
+    rentPeriod: "MONTHLY",
+    dueDate: "2025-04-05",
+    periodStartDate: "2025-04-01",
+    periodEndDate: "2025-04-30",
+    notes: "M9 probe: April rent issued early by mistake",
+  };
+  const m9Created = ok(await call(invoiceCtl.createInvoice as Handler, { body: m9Body }), "M9 probe invoice");
+  const m9Id = idOf(m9Created);
+  const m9: Record<string, unknown> = { create: { request: m9Body, response: m9Created } };
+  m9.delete = await call(invoiceCtl.deleteInvoice as Handler, { params: { invoiceId: m9Id } });
+  m9.afterDelete = await call(invoiceCtl.getInvoiceById as Handler, { params: { invoiceId: m9Id } });
+  m9.cancel = await call(invoiceCtl.cancelInvoice as Handler, { params: { invoiceId: m9Id }, body: { reason: "Issued early by mistake" } });
+  m9.afterCancel = await call(invoiceCtl.getInvoiceById as Handler, { params: { invoiceId: m9Id } });
+  outputs.push({
+    file: "01-invoice-generation/invoice-delete-m9-probe.json",
+    endpoint: "POST /financial/invoices, DELETE /financial/invoices/:invoiceId, GET /invoices/:id, POST /invoices/:id/cancel, GET /invoices/:id",
+    screen: "Invoice detail > Delete permanently (HardDeleteConfirmDialog), then Cancel invoice",
+    value: m9,
+  });
+
   // ================================================================ 3. owner statement
   log("  owner statement: every Owner, every page");
   const ownerUsers = await db.user.findMany({ where: { companyId: company.id, role: "PROPERTY_OWNER" }, orderBy: { email: "asc" } });
