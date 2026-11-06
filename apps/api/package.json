@@ -32,7 +32,13 @@
     "golden-master:compare": "ts-node --transpile-only scripts/golden-master/compare.ts",
     "golden-master:mongo": "ts-node --transpile-only scripts/golden-master/local-mongo.ts",
     "postinstall": "patch-package",
-    "golden-master:typecheck": "tsc -p scripts/golden-master/tsconfig.json"
+    "golden-master:typecheck": "tsc -p scripts/golden-master/tsconfig.json",
+    "phase0:typecheck": "tsc -p scripts/tsconfig.phase0.json",
+    "phase0:roundtrip": "ts-node -r tsconfig-paths/register --transpile-only scripts/phase0-roundtrip.ts",
+    "db:phase0:step5-person:up": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-up.ts",
+    "db:phase0:step5-person:up:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-up.ts --dry-run",
+    "db:phase0:step5-person:down": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-down.ts",
+    "db:phase0:step5-person:down:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step5-person-down.ts --dry-run"
   },
   "keywords": [
     "express",

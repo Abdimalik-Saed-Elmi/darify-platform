@@ -8,6 +8,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere } from "@/utils/manager-scope";
 import { assertTenantInCompany } from "@/utils/tenant-access";
+import { syncTenantPerson } from "@/areas/pm/person-links";
 import {
   tenantBulkImportSchema,
   tenantCreateSchema,
@@ -565,6 +566,9 @@ export const createTenant = async (req: Request, res: Response) => {
       });
     }
 
+    // Phase 0 step 5: the Person is the identity record (ADR-026).
+    await syncTenantPerson(prisma, tenant.id);
+
     await createAuditLog({
       action: "CREATE",
       entityType: "TENANT",
@@ -652,7 +656,7 @@ export const importTenantsBulk = async (req: Request, res: Response) => {
             });
           }
 
-          await tx.tenant.create({
+          const createdTenant = await tx.tenant.create({
             data: {
               companyId,
               ...(tenantInput.userId ? { userId: tenantInput.userId } : {}),
@@ -675,7 +679,10 @@ export const importTenantsBulk = async (req: Request, res: Response) => {
               dateOfBirth: tenantInput.dateOfBirth ?? undefined,
               notes: tenantInput.notes,
             },
+            select: { id: true },
           });
+          // Phase 0 step 5: the Person is the identity record (ADR-026).
+          await syncTenantPerson(tx, createdTenant.id);
 
           created += 1;
         } catch (error: unknown) {
@@ -839,6 +846,9 @@ export const updateTenant = async (req: Request, res: Response) => {
       },
     });
 
+    // Phase 0 step 5: the Person is the identity record (ADR-026).
+    await syncTenantPerson(prisma, tenantId);
+
     await createAuditLog({
       action: "UPDATE",
       entityType: "TENANT",
@@ -932,9 +942,15 @@ export const createTenantUser = async (req: Request, res: Response) => {
         },
       });
 
-      const tenant = await tx.tenant.update({
+      await tx.tenant.update({
         where: { id: tenantId },
         data: { userId: user.id },
+        select: { id: true },
+      });
+      // Phase 0 step 5: a login with exactly one profile belongs to its Person (ADR-024).
+      await syncTenantPerson(tx, tenantId);
+      const tenant = await tx.tenant.findUniqueOrThrow({
+        where: { id: tenantId },
         include: {
           user: {
             select: {
@@ -1043,6 +1059,8 @@ export const deleteTenant = async (req: Request, res: Response) => {
       where: { id: tenantId },
       data: { isDeleted: true, isActive: false },
     });
+    // Phase 0 step 5: carry the deleted flag to the Person (ADR-030).
+    await syncTenantPerson(prisma, tenantId);
 
     await createAuditLog({
       action: "DELETE",

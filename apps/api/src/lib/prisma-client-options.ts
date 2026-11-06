@@ -17,6 +17,9 @@ export const FROZEN_RESPONSE_OMIT = {
   // propertyId: Phase 0 step 3 (ADR-006). addressId: Phase 0 step 4 (ADR-029).
   building: { propertyId: true, addressId: true },
   unit: { propertyId: true },
+  // personId: Phase 0 step 5, beside the existing userId (ADR-003). Folded in from step 5's own
+  // src/lib/frozen-responses.ts (330aaf2), which is not kept: one hiding list, not two (round 4 Q4-8).
+  tenant: { personId: true },
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

@@ -1384,6 +1384,8 @@ model Tenant {
   company   Company @relation(fields: [companyId], references: [id])
   userId    String? @db.ObjectId
   user      User?   @relation("UserTenantProfiles", fields: [userId], references: [id])
+  /// The core Person this Tenant role belongs to (ADR-003, Phase 0 step 5). Added beside userId, not in its place.
+  personId  String? @db.ObjectId
 
   leaseTenants         LeaseTenant[]
   documents            Document[]            @relation("TenantDocuments")
@@ -1398,7 +1400,67 @@ model Tenant {
 
   @@index([companyId])
   @@index([userId])
+  @@index([personId])
   @@index([isActive])
+}
+
+// ==================== PERSON (core; Phase 0 step 5) ====================
+// ADR-003 (Person is core identity), ADR-022 (one Company), ADR-024 (owner-occupier link),
+// ADR-026 (identity details move here; User.email and Person.email are never synced),
+// ADR-030 (soft-deleted sources included, flag carried), ADR-038 (fabricated-email fallback).
+
+enum PersonKind {
+  INDIVIDUAL
+  ORGANISATION
+}
+
+/// Where a Person came from. A record of provenance, not a link: it stores no id.
+enum PersonOrigin {
+  /// Backfilled from one Tenant profile.
+  BACKFILL_TENANT
+  /// Backfilled from one owner User (role PROPERTY_OWNER).
+  BACKFILL_OWNER_USER
+  /// Backfilled for the Company itself (the organisation Person).
+  BACKFILL_COMPANY
+  /// Created by application code after the backfill.
+  RECORDED
+}
+
+/// Links are plain ObjectId scalars with no declared Prisma relation, so no module or platform model
+/// gains a mirror list (ADR-020, ADR-041(i)); the architecture test still checks each id-named link (ADR-041(j)).
+model Person {
+  id               String       @id @default(auto()) @map("_id") @db.ObjectId
+  kind             PersonKind   @default(INDIVIDUAL)
+  origin           PersonOrigin
+  /// True only for the organisation Person that is the Company itself (one per Company).
+  isCompanySelf    Boolean      @default(false)
+  name             String?
+  title            String?
+  gender           String?
+  /// A contact address, never a sign-in identifier. Never synced with User.email (ADR-026).
+  email            String?
+  phone            String?
+  idType           String?
+  nationalId       String?
+  passportNumber   String?
+  nationality      String?
+  dateOfBirth      DateTime?
+  photoUrl         String?
+  /// ADR-022/ADR-038 fallback: `email` was copied as it was from an owner's login email before any
+  /// domain has been marked fabricated, so it may be made up. Review before writing to it.
+  emailNeedsReview Boolean      @default(false)
+  isDeleted        Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  companyId String  @db.ObjectId
+  /// The login this Person signs in with, if any. At most one Person per User: enforced by the
+  /// partial unique index core_persons_userId_unique (scripts/phase0-step5-person-up.ts).
+  userId    String? @db.ObjectId
+
+  @@index([companyId])
+  @@index([userId])
+  @@map("core_persons")
 }
 
 model Lease {

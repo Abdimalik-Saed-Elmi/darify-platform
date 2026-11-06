@@ -41,6 +41,7 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Document", "core", "ADR-014", { note: "tenantId/leaseId are pm links, moved out in step 10 (ADR-014)." }),
   e("Property", "core", "ADR-006; CONTEXT.md; mandate core list", { collection: "core_properties", note: "Phase 0 step 3: one per Building (1:1)." }),
   e("Address", "core", "ADR-029; CONTEXT.md; mandate section 6", { collection: "core_addresses", note: "Phase 0 step 4: one per Building; old Building fields drop in step 13." }),
+  e("Person", "core", "ADR-003 (Person is core identity); CONTEXT.md", { collection: "core_persons" }),
 
   // ------------------------------------------------------------ platform
   e("Company", "platform", "ADR-019"),

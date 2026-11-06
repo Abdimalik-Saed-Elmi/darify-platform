@@ -1,3 +1,4 @@
+import { syncOwnerPerson } from "@/areas/pm/person-links";
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -265,6 +266,8 @@ export const createOwner = async (req: Request, res: Response) => {
         },
       },
     });
+    // Phase 0 step 5: every owner login has a Person (ADR-003); its email is copied once, flagged (ADR-038).
+    await syncOwnerPerson(prisma, user.id);
 
     await createAuditLog({
       action: "CREATE",
@@ -339,6 +342,7 @@ export const updateOwner = async (req: Request, res: Response) => {
     const updated = await prisma.user.update({
       where: { id: ownerId },
       data: {
+        // Phase 0 step 5: name and phone follow to the Person below; email never does (ADR-026).
         ...(body.name !== undefined && { name: body.name }),
         ...(body.phone !== undefined && { phone: body.phone ?? null }),
         ...(body.isActive !== undefined && { isActive: body.isActive }),
@@ -358,6 +362,7 @@ export const updateOwner = async (req: Request, res: Response) => {
         },
       },
     });
+    await syncOwnerPerson(prisma, ownerId);
 
     await createAuditLog({
       action: "UPDATE",
@@ -435,6 +440,8 @@ export const deleteOwner = async (req: Request, res: Response) => {
       where: { id: ownerId },
       data: { isDeleted: true },
     });
+    // Phase 0 step 5: carry the deleted flag to the owner's Person (ADR-030).
+    await syncOwnerPerson(prisma, ownerId);
 
     await createAuditLog({
       action: "DELETE",
@@ -529,6 +536,9 @@ export const bootstrapOwnerForUnit = async (req: Request, res: Response) => {
           createdAt: true,
         },
       });
+
+      // Phase 0 step 5: every owner login has a Person (ADR-003).
+      await syncOwnerPerson(tx, newUser.id);
 
       const ownership = await createOwnershipRecord(
         {
