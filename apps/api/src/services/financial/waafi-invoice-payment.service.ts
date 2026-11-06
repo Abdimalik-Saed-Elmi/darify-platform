@@ -35,6 +35,7 @@ import {
   initiatePurchase,
   isPaymentSuccessful,
   isWaafiFailureCode,
+  isWaafiPaymentCompletedState,
   mapResponseCodeToStatus,
   resolveFailedWaafiStatus,
   reversePurchase,
@@ -285,6 +286,75 @@ async function writeIfStillInFlight(
     `WaafiPay ${current?.referenceId ?? txId}: no longer in flight (${current?.status ?? "missing"}); ${data.status} not written`,
   );
   return { written: false, status: current?.status ?? data.status };
+}
+
+/** No payment was ever recorded for these, and none will be by this attempt. */
+const ENDED_WITHOUT_PAYMENT: WaafiPayTransactionStatus[] = [
+  WaafiPayTransactionStatus.FAILED,
+  WaafiPayTransactionStatus.CANCELLED,
+  WaafiPayTransactionStatus.AMOUNT_REFUSED,
+];
+
+/** An approved state (SUCCESS/APPROVED) where a client reads one: top-level, params or mapped. */
+function carriesApprovedState(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const r = raw as Record<string, unknown>;
+  const params = r.params as Record<string, unknown> | undefined;
+  const asState = (v: unknown) => (typeof v === "string" ? v : undefined);
+  return (
+    isWaafiPaymentCompletedState(asState(params?.state)) ||
+    isWaafiPaymentCompletedState(asState(r.state)) ||
+    carriesApprovedState(r.mapped)
+  );
+}
+
+function notRecordedMessage(status: WaafiPayTransactionStatus): string {
+  if (status === WaafiPayTransactionStatus.AMOUNT_REFUSED) {
+    return "Payment not recorded: WaafiPay reported a different amount for this payment. Staff will check with WaafiPay.";
+  }
+  if (status === WaafiPayTransactionStatus.FAILED || status === WaafiPayTransactionStatus.CANCELLED) {
+    return "Payment not recorded: the approval arrived after this attempt had ended. Staff will check with WaafiPay.";
+  }
+  return "Payment not recorded yet";
+}
+
+/**
+ * RC4 (ledger condition 3a): what the API returns of a transaction's stored
+ * provider answer. The row keeps the answer, as evidence. But a transaction
+ * that isn't COMPLETED is never returned as paid:
+ * - FAILED, CANCELLED and AMOUNT_REFUSED are never returned with
+ *   responseCode "2001" (it becomes null; the field is nullable and null
+ *   already means "no provider answer to show");
+ * - no status other than COMPLETED and REFUNDED (both were paid) is returned
+ *   with an approved state in rawResponse (top-level, params or mapped). Then
+ *   rawResponse is returned as null, and responseMsg (written by the same
+ *   approval) as a message saying the payment was not recorded.
+ * PENDING/PROCESSING keep "2001": with a waiting state, it is the provider's
+ * true "request accepted, approve on your phone".
+ * Same keys and types as before (ADR-018); only these values change.
+ */
+export function presentWaafiTransactionForClient<
+  T extends {
+    status: WaafiPayTransactionStatus;
+    responseCode: string | null;
+    responseMsg: string | null;
+    rawResponse: Prisma.JsonValue | null;
+  },
+>(tx: T): T {
+  if (
+    tx.status === WaafiPayTransactionStatus.COMPLETED ||
+    tx.status === WaafiPayTransactionStatus.REFUNDED
+  ) {
+    return tx;
+  }
+  let out = tx;
+  if (carriesApprovedState(tx.rawResponse)) {
+    out = { ...out, rawResponse: null, responseMsg: notRecordedMessage(tx.status) };
+  }
+  if (ENDED_WITHOUT_PAYMENT.includes(tx.status) && out.responseCode === "2001") {
+    out = { ...out, responseCode: null };
+  }
+  return out;
 }
 
 async function markWaafiTransactionTerminal(
@@ -1247,19 +1317,15 @@ export async function initiateInvoiceWaafiPayment(input: {
     if (isPaymentSuccessful(waafiResponse)) {
       await finalizeWaafiPayTransaction(referenceId, waafiResponse);
     }
-    const current = await prisma.waafiPayTransaction.findUnique({ where: { id: tx.id } });
-    return {
-      referenceId,
-      transactionId: tx.id,
-      status: current?.status ?? written.status,
-      responseCode: current?.responseCode ?? "",
-      responseMsg: current?.responseMsg ?? "",
-      financialPaymentId: current?.financialPaymentId ?? undefined,
-    };
+    return storedPurchaseResult(referenceId, tx.id, written.status);
   }
 
   if (isPaymentSuccessful(waafiResponse)) {
     const finalized = await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    if (finalized.status !== WaafiPayTransactionStatus.COMPLETED) {
+      // RC4 (condition 3a): not recorded, so not answered with the provider's "approved".
+      return storedPurchaseResult(referenceId, tx.id, finalized.status);
+    }
     return {
       referenceId,
       transactionId: tx.id,
@@ -1291,7 +1357,41 @@ export async function initiateInvoiceWaafiPayment(input: {
   };
 }
 
+/**
+ * RC4: the synchronous pay call's answer when the transaction did not end as
+ * the purchase answer said (another path settled it first, or recording was
+ * refused): the stored row, presented like the status endpoint. responseCode
+ * stays a string here, as it always has been in this response ("" for none).
+ */
+async function storedPurchaseResult(
+  referenceId: string,
+  transactionId: string,
+  fallbackStatus: WaafiPayTransactionStatus,
+) {
+  const current = await prisma.waafiPayTransaction.findUnique({ where: { id: transactionId } });
+  const shown = current ? presentWaafiTransactionForClient(current) : null;
+  return {
+    referenceId,
+    transactionId,
+    status: shown?.status ?? fallbackStatus,
+    responseCode: shown?.responseCode ?? "",
+    responseMsg: shown?.responseMsg ?? "",
+    financialPaymentId: shown?.financialPaymentId ?? undefined,
+  };
+}
+
+/**
+ * The status endpoints (admin and tenant `waafi-status`), which the web's pay
+ * dialog polls. RC4: whatever the path below, the answer is presented by
+ * presentWaafiTransactionForClient, so a transaction that isn't COMPLETED is
+ * never returned as paid.
+ */
 export async function getWaafiPayTransactionStatus(referenceId: string) {
+  const tx = await readWaafiPayTransactionStatus(referenceId);
+  return tx ? presentWaafiTransactionForClient(tx) : null;
+}
+
+async function readWaafiPayTransactionStatus(referenceId: string) {
   const tx = await prisma.waafiPayTransaction.findUnique({
     where: { referenceId },
     include: {
@@ -1592,7 +1692,15 @@ export async function handleWaafiPayHppWebhook(input: {
       data: { ...refusedFields, status: WaafiPayTransactionStatus.AMOUNT_REFUSED },
     });
     if (moved.count === 0) {
-      await prisma.waafiPayTransaction.update({ where: { id: tx.id }, data: refusedFields });
+      // RC4 (ledger R2): a re-delivered refusal refreshes an AMOUNT_REFUSED
+      // row's fields, as before. A COMPLETED or REFUNDED transaction keeps its
+      // stored provider answer and message: they are the evidence of a real
+      // payment (the refund lookup matches on them). The refusal row below
+      // is the record of this refusal.
+      await prisma.waafiPayTransaction.updateMany({
+        where: { id: tx.id, status: WaafiPayTransactionStatus.AMOUNT_REFUSED },
+        data: refusedFields,
+      });
     }
     // Condition 4: the permanent, append-only record of the refusal.
     await recordRefusedApproval(
