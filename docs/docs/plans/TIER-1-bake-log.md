@@ -4,7 +4,11 @@
 
 **Branches deployed:**
 - API: **`release/tier1-live`** (`aksitsinc/server-skyproperty`) = `aebf690` + S1 (`560e79f`, `54729e5`) + S4 (`48a5599`, `dd51458`). The suite is 159/159 and `tsc` is clean.
-- Web: **`fix/s2-proxy-image-live`** (`aksitsinc/fr-skyproperty`) = `04602d2` + `0ec50d1` + `51bed6d`.
+- Web: **`fix/s2-proxy-image-served`** (`aksitsinc/fr-skyproperty`) = `72fd83c`, the commit actually served, + `669e23f` + `79e1274` (`docs/findings/WEB-APP-HOSTING.md`). It is built and restarted by hand in **both** frontend checkouts on the droplet, not by `scripts/deploy.sh`. `fix/s2-proxy-image-live` (on `04602d2`) is superseded.
+- **WEB is three paths, and every S2 row is run on each:**
+  - `https://property.skynova.dev` (through Cloudflare);
+  - `https://property.elitews.so` (direct);
+  - the origin, with `curl --resolve property.skynova.dev:443:188.166.79.112`.
   - **Its base is unconfirmed:** no frontend deploy has ever succeeded from GitHub (27/27 failed, missing server host).
   - The fix also applies cleanly to `4b8d2e1` and `71351d2`. It conflicts on anything before 2026-08-17 (`e10cb59`), where it must be re-cut.
 
@@ -53,6 +57,7 @@ The same three probes are run before the deploy, so a later refusal means the de
 |---|---|---|---|---|
 | S1a | `run/auto-generate-invoices?companyId={B}` as A's ADMIN | The summary covers Company A only. B is unchanged | | |
 | S1b | `GET …/automation/jobs` as A's ADMIN | Only A's own last runs; no `company <id>:` strings naming other Companies | | |
+| S2-0 | `GET {WEB}/api/proxy-image` with **no parameters** and no cookies (harmless; it tells you which code is running) | **401** (it was `400 URL parameter is required` before) | | |
 | S2a | `GET {WEB}/api/proxy-image?url=<logo>` with no cookies | **401** | | |
 | S2b | Logged in: `?url=https://digitaloceanspaces.com.evil.com/x.png`, and `?url=http://169.254.169.254/` | **403** for both | | |
 | S2c | Logged in: `?url=<a real logo URL>` | 200 (legitimate use still works) | | |
