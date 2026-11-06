@@ -34,6 +34,15 @@ export const POSTING_FAILURE_OPERATION = {
   SUPPLIER_UTILITY_REPOST: "SUPPLIER_UTILITY_REPOST",
   /** WaafiPay reconcile: an approved transaction could not be finalized (payment + books). */
   WAAFI_RECONCILE_FINALIZE: "WAAFI_RECONCILE_FINALIZE",
+  /**
+   * WaafiPay: the provider side says approved, but no payment was recorded on
+   * purpose (release condition 4): an approval whose amount or currency does not
+   * match (errorName AMOUNT_MISMATCH), or one that arrived after the transaction
+   * was CANCELLED or FAILED on a path that is not the signed, amount-checked
+   * webhook (errorName LATE_APPROVAL_UNVERIFIED). Money may have been taken, so
+   * staff reconcile it with the provider. sourceId is the WaafiPay referenceId.
+   */
+  WAAFI_APPROVAL_REFUSED: "WAAFI_APPROVAL_REFUSED",
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

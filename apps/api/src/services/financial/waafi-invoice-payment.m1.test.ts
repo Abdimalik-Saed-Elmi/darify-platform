@@ -76,9 +76,10 @@ describe("M1: one WaafiPay transaction, at most one payment", () => {
 
 describe("M1: approval after a cancel or auto-fail", () => {
   for (const status of ["CANCELLED", "FAILED"]) {
-    it(`${status}, then the provider says approved: the payment is recorded`, async () => {
+    it(`${status}, then the signed, amount-checked webhook says approved: the payment is recorded`, async () => {
       setup({ status });
-      const out = await finalizeWaafiPayTransaction("REF1", approved("REF1"));
+      // RC2: only that path passes lateApprovalVerified (waafi-late-approval.rc2.test.ts covers the rest).
+      const out = await finalizeWaafiPayTransaction("REF1", approved("REF1"), { lateApprovalVerified: true });
       expect(out.status).toBe("COMPLETED");
       expect(payments()).toHaveLength(1);
       expect(payments()[0].amount).toBe(100);

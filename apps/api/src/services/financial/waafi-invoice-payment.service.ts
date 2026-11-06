@@ -62,6 +62,40 @@ export class WaafiPayInvoiceError extends Error {
 export const WAAFI_LATE_APPROVAL_TAG = "[WAAFI_LATE_APPROVAL]";
 export const WAAFI_OVERPAYMENT_TAG = "[WAAFI_OVERPAYMENT]";
 export const WAAFI_AMOUNT_MISMATCH_TAG = "[WAAFI_AMOUNT_MISMATCH]";
+export const WAAFI_LATE_APPROVAL_REFUSED_TAG = "[WAAFI_LATE_APPROVAL_REFUSED]";
+
+/** Why an approval was not recorded (the errorName of its WAAFI_APPROVAL_REFUSED row). */
+export const WAAFI_APPROVAL_REFUSAL = {
+  AMOUNT_MISMATCH: "AMOUNT_MISMATCH",
+  LATE_APPROVAL_UNVERIFIED: "LATE_APPROVAL_UNVERIFIED",
+} as const;
+
+class WaafiApprovalRefused extends Error {
+  constructor(reason: (typeof WAAFI_APPROVAL_REFUSAL)[keyof typeof WAAFI_APPROVAL_REFUSAL], message: string) {
+    super(message);
+    this.name = reason;
+  }
+}
+
+/**
+ * Release condition 4: a refused approval leaves a durable, append-only
+ * PostingFailure row (operation WAAFI_APPROVAL_REFUSED), not only a log line.
+ * The transaction's own fields are later overwritten (the stale auto-fail sets
+ * FAILED and a new responseMsg); this row is not. Never throws.
+ */
+function recordRefusedApproval(
+  tx: { companyId: string; referenceId: string },
+  reason: (typeof WAAFI_APPROVAL_REFUSAL)[keyof typeof WAAFI_APPROVAL_REFUSAL],
+  message: string,
+): Promise<void> {
+  return raisePostingFailure({
+    companyId: tx.companyId,
+    operation: POSTING_FAILURE_OPERATION.WAAFI_APPROVAL_REFUSED,
+    sourceType: "WAAFI_PAY_TRANSACTION",
+    sourceId: tx.referenceId,
+    error: new WaafiApprovalRefused(reason, message),
+  });
+}
 /** Gateway amounts are truncated to cents (truncateWaafiAmount); this absorbs Float noise only. */
 const WAAFI_AMOUNT_TOLERANCE = 0.005;
 /** The tolerance the payment allocation allows (charges.ts TOLERANCE). */
@@ -649,6 +683,16 @@ export async function cancelWaafiPayTransaction(input: {
 export async function finalizeWaafiPayTransaction(
   referenceId: string,
   waafiResponse?: WaafiPayResponse,
+  options: {
+    /**
+     * RC2: true only from the signed HPP webhook, after its amount check
+     * (handleWaafiPayHppWebhook). Only then may an approval for a CANCELLED or
+     * FAILED transaction record a payment. Every other caller (the legacy
+     * ?token= callback, poll, reconcile, the synchronous purchase answer)
+     * leaves such a transaction final, as before M1.
+     */
+    lateApprovalVerified?: boolean;
+  } = {},
 ): Promise<{
   transactionId: string;
   financialPaymentId?: string;
@@ -683,6 +727,24 @@ export async function finalizeWaafiPayTransaction(
     // auto-failed as stale. A fresh provider answer that says "approved" means the
     // money was taken, so it is recorded; anything else stays terminal as before.
     if (!waafiResponse || !isPaymentSuccessful(waafiResponse)) {
+      return {
+        transactionId: tx.id,
+        status: tx.status,
+        alreadyCompleted: false,
+      };
+    }
+    // RC2: but only when the approval came from the signed, amount-checked
+    // webhook. Anything else (the legacy callback has no signature and no
+    // amount) stays final, and leaves a durable row for staff to reconcile.
+    if (!options.lateApprovalVerified) {
+      Logger.warn(`${WAAFI_LATE_APPROVAL_REFUSED_TAG} ${referenceId}: approved after it was ${tx.status}, not by the signed webhook; not recorded`, {
+        companyId: tx.companyId,
+      });
+      await recordRefusedApproval(
+        tx,
+        WAAFI_APPROVAL_REFUSAL.LATE_APPROVAL_UNVERIFIED,
+        `Approval for ${tx.amount} ${tx.currency} arrived after the transaction was ${tx.status}, not by the signed, amount-checked webhook; no payment recorded. Check with WaafiPay whether the money was taken.`,
+      );
       return {
         transactionId: tx.id,
         status: tx.status,
@@ -1378,6 +1440,12 @@ export async function handleWaafiPayHppWebhook(input: {
         responseMsg: `Webhook amount ${String(payload.payment?.amount)} does not match ${tx.amount}; not recorded`,
       },
     });
+    // Condition 4: the stale auto-fail later overwrites responseMsg; this row stays.
+    await recordRefusedApproval(
+      tx,
+      WAAFI_APPROVAL_REFUSAL.AMOUNT_MISMATCH,
+      `Approval webhook reports ${String(payload.payment?.amount)} ${String(payload.payment?.currency ?? "")}, the transaction is ${tx.amount} ${tx.currency}; no payment recorded. Check with WaafiPay what was taken.`,
+    );
     return { handled: false, referenceId };
   }
 
@@ -1397,7 +1465,9 @@ export async function handleWaafiPayHppWebhook(input: {
   });
 
   try {
-    await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    // Signed (verified by the controller) and amount-checked (above): the one
+    // path on which an approval after a cancel or auto-fail is recorded (RC2).
+    await finalizeWaafiPayTransaction(referenceId, waafiResponse, { lateApprovalVerified: true });
   } catch (error) {
     if (error instanceof WaafiPayInvoiceError && error.code !== "NOT_FOUND") {
       Logger.warn("WaafiPay webhook finalize", {
