@@ -34,6 +34,71 @@ interface JWTPayload {
   exp: number;
 }
 
+type TokenCheckFailure = { status: number; error: string; code: string };
+
+/**
+ * The token checks shared by authenticate and optionalAuth: not revoked
+ * (blacklist), a valid JWT (jwt.verify throws JsonWebTokenError /
+ * TokenExpiredError for the caller to handle), and the user still exists,
+ * isn't deleted and is active. Caller must have checked JWT_Secret is set.
+ */
+async function verifyTokenAndLoadActiveUser(token: string) {
+  // Check if token is blacklisted
+  const isBlacklisted = await checkTokenBlacklist(token);
+  if (isBlacklisted) {
+    const failure: TokenCheckFailure = {
+      status: 401,
+      error: 'Token has been revoked. Please login again.',
+      code: 'TOKEN_REVOKED',
+    };
+    return { failure };
+  }
+
+  // Verify JWT token
+  const decoded = jwt.verify(token, JWT_Secret as string) as JWTPayload;
+
+  // Fetch user from database to ensure user still exists and is active
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      companyId: true,
+      isActive: true,
+      isDeleted: true,
+      company: {
+        select: {
+          id: true,
+          isActive: true,
+          name: true
+        }
+      }
+    }
+  });
+
+  if (!user || user.isDeleted) {
+    const failure: TokenCheckFailure = {
+      status: 401,
+      error: 'Invalid token. User not found.',
+      code: 'USER_NOT_FOUND',
+    };
+    return { failure };
+  }
+
+  if (!user.isActive) {
+    const failure: TokenCheckFailure = {
+      status: 403,
+      error: 'Account is inactive. Contact your administrator.',
+      code: 'USER_INACTIVE',
+    };
+    return { failure };
+  }
+
+  return { user };
+}
+
 /**
  * Authentication middleware
  * Verifies JWT token and attaches user data to request
@@ -70,58 +135,14 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       return;
     }
 
-    // Check if token is blacklisted
-    const isBlacklisted = await checkTokenBlacklist(token);
-    if (isBlacklisted) {
-      res.status(401).json({ 
-        success: false,
-        error: 'Token has been revoked. Please login again.',
-        code: 'TOKEN_REVOKED'
-      });
+    // Blacklist, JWT, user exists / not deleted / active
+    const checked = await verifyTokenAndLoadActiveUser(token);
+    if (checked.failure) {
+      const { status, error, code } = checked.failure;
+      res.status(status).json({ success: false, error, code });
       return;
     }
-
-    // Verify JWT token
-    const decoded = jwt.verify(token, JWT_Secret) as JWTPayload;
-
-    // Fetch user from database to ensure user still exists and is active
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        companyId: true,
-        isActive: true,
-        isDeleted: true,
-        company: {
-          select: {
-            id: true,
-            isActive: true,
-            name: true
-          }
-        }
-      }
-    });
-
-    if (!user || user.isDeleted) {
-      res.status(401).json({ 
-        success: false,
-        error: 'Invalid token. User not found.',
-        code: 'USER_NOT_FOUND'
-      });
-      return;
-    }
-
-    if (!user.isActive) {
-      res.status(403).json({
-        success: false,
-        error: 'Account is inactive. Contact your administrator.',
-        code: 'USER_INACTIVE'
-      });
-      return;
-    }
+    const { user } = checked;
 
     // Read-only mode: inactive or expired membership allows login but blocks mutations
     const companyAccess = await resolveCompanyAccessForUser({
@@ -266,17 +287,9 @@ export const optionalAuth = async (req: AuthRequest, res: Response, next: NextFu
       return;
     }
 
-    const decoded = jwt.verify(token, JWT_Secret) as JWTPayload;
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        companyId: true,
-      },
-    });
+    // Same checks as authenticate; a revoked token or a deleted/inactive user
+    // is treated as anonymous (no req.user), not rejected.
+    const { user } = await verifyTokenAndLoadActiveUser(token);
 
     if (user) {
       const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
