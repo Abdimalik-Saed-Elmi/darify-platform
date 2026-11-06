@@ -1137,3 +1137,30 @@ The NITs: LN1–LN4 were applied as written. LN5 was applied in part, and I acce
 - **Excess paid out twice:** O7 and item 3 cover the Owner payout. O4 needs "exactly the excess". O0 doesn't silence a new O1 reason.
 - **Wrong invoice:** A2 needs the same invoice. A3 handles `ON ANOTHER INVOICE`, and A9 → T2.5 D5 refuses PAID or CANCELLED invoices and amounts over the balance.
 - **Rollback row L1801:** correct for A2 as it stands. After RB1, it still applies unchanged to rent-only A2 rows.
+
+## Resolution of the T3/T4 re-check
+
+**Applied to `DROPLET-RUNBOOK.md` T3 and T4.** I checked the code at `352e869` (`C:\dev\sukaan-wt\tier2`, read-only) and the RC5 message at `TIER-2-deltas.md`, "RC5: unrecorded approvals alarm, overpayment message (brief 6)". No code changed.
+
+| Finding | Status | What changed |
+|---|---|---|
+| RB1 | **FIXED** | `approved-check.js`: the `twice` projection adds `allocatedDeposit`, `allocatedWater`, `allocatedElectricity` and `allocatedWaste`. These are the exact `FinancialPayment` names in `schema.prisma`, and `chargesToPaymentFields` (`charges.ts`) writes all four on every new payment. A new `rentOnly(p)` needs each one `=== 0`, so a missing or null split goes to A6. Routing: if the amount or invoice differs, `A6 (send me this row: amount or invoice differ)`. Otherwise, if the payment isn't rent only, `A6 (send me this row: not rent only)`. Otherwise `A2`. T4.4's lead line lists the three endings. A2 now says "**rent only**" and names the four parts. A6 adds "or the manual payment covered a deposit or a utility, or its split isn't stored", and says that on a mixed invoice the choice of which payment to cancel is made in daylight. |
+| RB2 | **FIXED** | `overpay-check.js`: `oth` holds the other live payments on `t.invoiceId` since `t.createdAt`, excluding the system payment. "Live" means `isDeleted ≠ true` and `cancelledAt` null. It is guarded by `p && t.invoiceId`. A new line prints them (`other payments on this invoice since the request (live ones): …`), and `bad` adds "other payments on the invoice since the request: the excess may be a second record", which routes to O1. O1's bracket explanation now says the excess may be the same money recorded by hand, and that a genuine second payment or a "Cancel & try again" double charge also lands in O1. The T3.3 sample block shows the new line. |
+| RN3 (message) | **FIXED** | T3's "Why this exists" quotes the shared opening and both endings: before RC5, "Refund the excess to the tenant or settle it."; from RC5, "Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1." It says not to read "hold it as credit" as an in-system action. The regex is tightened to `/recorded with the excess (\d+(?:\.\d+)?) on rent\./`, the sentence both versions share. The sample output shows the RC5 text, with a note under it giving the old ending. |
+| RN1 | **FIXED** | The stray empty header before "The rows are in the order…" in T3.4 is deleted. |
+| RN2 | **FIXED** | The inner `**` around "after T4.3 and any A2 cancel" is dropped, so the paragraph is one bold span. |
+
+**Expected lines:** `overpay-check.js` **39** (was 36), `approved-check.js` **59** (was 56). Both were confirmed by running the two save blocks in a scratch `HOME`; the saved files are byte-identical to the heredoc text.
+
+**Checks (node v22.13.0):**
+- `node --check` passes on both scripts.
+- The read-only scan (insert, update, delete, aggregate, `$out`, `$merge`, `runCommand`, `findOneAnd*`, drop, bulkWrite) finds nothing. No credential values: the only setting still read is `merchantUid`.
+- `bash -n` passes on all 8 T3/T4 bash blocks.
+- **Routing test on in-memory JS objects** (a fake `db` with `find`, `findOne`, `countDocuments`, `sort`, `toArray` and `$ne`, `$gte`, `$regex`, `$not`, `$or`; no database, no `mongosh` library): **17/17 pass.**
+  - T3: the old and the new message both read excess `100.00` and route to T3.4. An unreadable message goes to O1. A hand-recorded cash payment on the invoice after the request goes to O1 with the new reason. A cancelled payment, a payment from before the request, and a payment on another invoice are not counted. A `WAAFI-REFUSED` twin gives O1 with both reasons.
+  - T4: rent-only → A2. A deposit, water, electricity or waste part → A6 not rent only. A null or missing split → A6 not rent only. A different amount or invoice → A6 amount or invoice differ. A cancelled system twin is not listed.
+  - The same harness on the pre-fix scripts fails the RB1 and RB2 cases, so the tests catch the blockers.
+
+**Incident (mine).** While extracting the bash blocks for `bash -n`, I ran the T4.3 `mongosh` block once by mistake, in a scratch `HOME`. It still held the `<<APP HOST from 3.4>>` placeholders and failed at URL parsing (`TypeError: Invalid URL`) before any connection. No password was entered and no server was reached. Its error output is in the scratch directory only. After that I ran only the two save blocks. This is the second time this has happened here (see the 02:19 resolution), so from now on, extracting blocks for `bash -n` should never execute them, only parse them.
+
+**Open:** T3/T4 haven't been re-reviewed after these fixes. N1 and N2 stay AT-RELEASE until the ledger confirms RB1 and RB2.

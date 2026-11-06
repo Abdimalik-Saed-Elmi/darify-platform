@@ -2000,13 +2000,17 @@ The temporary user deletes itself after 6 hours. To remove it sooner, see the ro
 
 # After the Tier 2 release, not tonight: WaafiPay overpayments
 
-**Not part of night 1 or night 2. Use this only after Tier 2 (the M1 re-cut) is live in production, and then once a week, in the same session as T2.3, **after T4.3 and any A2 cancel** (the next section). Run T3 last: a manual payment that the system also recorded makes a false "excess" here, and T4 is where that is found and cancelled.**
+**Not part of night 1 or night 2. Use this only after Tier 2 (the M1 re-cut) is live in production, and then once a week, in the same session as T2.3, after T4.3 and any A2 cancel (the next section). Run T3 last: a manual payment that the system also recorded makes a false "excess" here, and T4 is where that is found and cancelled.**
 
 **READ-ONLY (in the system, nothing changes; you send one message per overpayment to that Company's admin) · 10 min, plus the Company's reply time · Atlas web + LAPTOP + email**
 
 **Why this exists.** After Tier 2, when WaafiPay takes more than the invoice still owes, the system records the whole payment anyway, because the money is already taken. The excess is recorded as extra rent on that invoice, owed to the unit's Owner (not Company income). The system leaves one trace: a `PostingFailure` row with operation `WAAFI_OVERPAYMENT`. No screen shows these rows. This section is the only place they are read.
 
-The row's message ends "Refund the excess to the tenant or settle it". **Don't follow the refund half of it.** Until the Phase 1 fix of known-bugs row 11:
+The row's message has one of two endings, depending on the Tier 2 build that wrote it. Both start the same way and carry the amounts in the same words (`WaafiPay took <taken> for <invoice>, which owed <owed>. The payment was recorded with the excess <excess> on rent.`), and the query reads both:
+- before RC5: "… on rent. Refund the excess to the tenant or settle it."
+- from RC5: "… on rent. Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1."
+
+**Don't follow the refund half of the older one, and don't read "hold it as credit" in the newer one as anything you do in the system** (see the last point below). Until the Phase 1 fix of known-bugs row 11:
 - **Never click Refund WaafiPay** on that payment's page. A WaafiPay refund of part of a payment cancels the whole payment, takes the Owner's whole rent back, and books the part kept as the Company's Other Income. The Owner's rent becomes Company income.
 - **The Company must not refund it from its WaafiPay merchant account either.** WaafiPay reports a refund back to the system, and the system then does the same as the button.
 - **Never click Cancel payment** on it. That takes out the whole amount and reopens the invoice, although the money was taken.
@@ -2040,7 +2044,7 @@ for (const co of Object.keys(byCo)) {
   const c = db.Company.findOne({ _id: ObjectId(co) }, { name: 1 });
   print("\n== Company: " + (c ? c.name : "(not found) " + co));
   for (const ref of Object.keys(byCo[co])) {
-    const rs = byCo[co][ref], m = /excess (\d+(?:\.\d+)?)/.exec(rs[0].errorMessage || "");
+    const rs = byCo[co][ref], m = /recorded with the excess (\d+(?:\.\d+)?) on rent\./.exec(rs[0].errorMessage || "");
     print("-- referenceId: " + ref);
     print("   alarm rows: " + rs.length + " | first: " + iso(rs[0].createdAt) + " | " + rs[0].errorMessage);
     print("   excess (from the alarm): " + (m ? m[1] : "UNREADABLE"));
@@ -2050,11 +2054,14 @@ for (const co of Object.keys(byCo)) {
       { receiptNumber: 1, amount: 1, status: 1, isDeleted: 1, cancelledAt: 1, paidAt: 1 });
     const inv = db.Invoice.findOne({ _id: t.invoiceId }, { invoiceNumber: 1, totalAmount: 1, paidAmount: 1, balance: 1, status: 1 });
     const man = db.FinancialPayment.find({ companyId: rs[0].companyId, notes: { $regex: "^WAAFI-REFUSED " + ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)" } }, { receiptNumber: 1, isDeleted: 1 }).toArray();
+    const oth = p && t.invoiceId ? db.FinancialPayment.find({ invoiceId: t.invoiceId, isDeleted: { $ne: true }, cancelledAt: null, _id: { $ne: p._id }, createdAt: { $gte: t.createdAt } }, { receiptNumber: 1, amount: 1, createdAt: 1 }).toArray() : [];
     print("   manual WAAFI-REFUSED payments for this referenceId (cancelled ones too): " + (man.length ? man.map((q) => q.receiptNumber + (q.isDeleted ? " (cancelled)" : "")).join("; ") : "none"));
+    print("   other payments on this invoice since the request (live ones): " + (oth.length ? oth.map((q) => "receipt " + q.receiptNumber + " " + q.amount + " on " + iso(q.createdAt)).join("; ") : "none"));
     print("   transaction: " + t.status + " | taken: " + t.amount + " " + t.currency + " | requested: " + iso(t.createdAt));
     print("   invoice: " + (inv ? inv.invoiceNumber + " (total " + inv.totalAmount + ", paid " + inv.paidAmount + ", balance " + inv.balance + ", " + inv.status + ")" : "NOT FOUND"));
     print("   payment: " + (p ? "receipt " + p.receiptNumber + " | " + p.amount + " | " + p.status + " | paid " + iso(p.paidAt) + (p.isDeleted || p.cancelledAt ? " | CANCELLED " + iso(p.cancelledAt) : "") : "NOT FOUND"));
-    const bad = [man.length ? "recorded twice: a WAAFI-REFUSED payment exists for this referenceId, the excess may not be real" : "", !m || !inv || !p ? "not found or unreadable" : "",
+    const bad = [man.length ? "recorded twice: a WAAFI-REFUSED payment exists for this referenceId, the excess may not be real" : "",
+      oth.length ? "other payments on the invoice since the request: the excess may be a second record" : "", !m || !inv || !p ? "not found or unreadable" : "",
       p && (p.isDeleted || p.cancelledAt) ? "payment cancelled" : "", (p && p.status === "REFUNDED") || t.status === "REFUNDED" ? "REFUNDED" : ""].filter(Boolean).join("; ");
     print("   NEXT: " + (bad ? "O1 (send me this block: " + bad + ")" : "the table in T3.4"));
   }
@@ -2064,7 +2071,7 @@ EOF
 echo "saved: $(wc -l < ~/runbook/after-tier2/overpay-check.js) lines"
 ```
 
-**Expected:** `saved: 36 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+**Expected:** `saved: 39 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
 
 ### T3.3 Run it (laptop)
 
@@ -2080,14 +2087,17 @@ mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=
 ```
 == Company: <name>
 -- referenceId: <ref>
-   alarm rows: 1 | first: 2026-12-03 09:15 UTC | WaafiPay took 565.40 for INV-0042, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Refund the excess to the tenant or settle it.
+   alarm rows: 1 | first: 2026-12-03 09:15 UTC | WaafiPay took 565.40 for INV-0042, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.
    excess (from the alarm): 100.00
    manual WAAFI-REFUSED payments for this referenceId (cancelled ones too): none
+   other payments on this invoice since the request (live ones): none
    transaction: COMPLETED | taken: 565.4 USD | requested: 2026-12-03 09:14 UTC
    invoice: INV-0042 (total 465.4, paid 565.4, balance 0, PAID)
    payment: receipt RCP-2026-00123 | 565.4 | PAID | paid 2026-12-03 09:15 UTC
    NEXT: the table in T3.4
 ```
+
+A row written before RC5 ends "… on rent. Refund the excess to the tenant or settle it." instead. The `excess (from the alarm):` line reads the same number from either text. If it says `UNREADABLE`, the block goes to O1.
 
 **`N` is 0** → nothing to do. Record "no overpayments on <date>" and stop.
 **Bad:** the same three errors as T2.3, with the same fixes (`bad auth` → run again, then a new password in Atlas; `not whitelisted` → 7.2; `not authorized` → fix the role). If no password prompt appears, run these two blocks instead:
@@ -2104,13 +2114,11 @@ Any other error, or the same error a third time → stop. Send me only the first
 
 ### T3.4 The decision (pre-made; first matching row wins)
 
-| # | The block, and the Company's reply | Do |
-|---|---|---|
 The rows are in the order you check them, top to bottom. Stop at the first that matches.
 
 | # | The block, and the Company's reply | Do |
 |---|---|---|
-| O1 | `NEXT: O1 (send me this block: …)` | **Nothing in the system. Don't send T3.5.** Send me the block, once per `NEXT: O1 (…)` text: if your T3.6 Record lines already show "sent to you" for this referenceId with exactly the same text in the brackets, do nothing more. (`recorded twice` means the "excess" may be the manual payment, not real money. `REFUNDED` means someone has already used a WaafiPay refund on it. `payment cancelled` means the money taken is now recorded nowhere. I deal with all three in daylight.) If you already sent T3.5 for this referenceId in an earlier week, also send that Company's admin this line, unchanged: "About invoice ____: please don't give anything back yet. We will write again." |
+| O1 | `NEXT: O1 (send me this block: …)` | **Nothing in the system. Don't send T3.5.** Send me the block, once per `NEXT: O1 (…)` text: if your T3.6 Record lines already show "sent to you" for this referenceId with exactly the same text in the brackets, do nothing more. (`recorded twice` means the "excess" may be the manual payment, not real money. `other payments on the invoice` means the "excess" may be the same money recorded by hand (cash, or a manual payment with other notes, after the tenant showed the SMS); a genuine second payment by the tenant, or a "Cancel & try again" double charge, also lands here. `REFUNDED` means someone has already used a WaafiPay refund on it. `payment cancelled` means the money taken is now recorded nowhere. I deal with all of these in daylight.) If you already sent T3.5 for this referenceId in an earlier week, also send that Company's admin this line, unchanged: "About invoice ____: please don't give anything back yet. We will write again." |
 | O0 | Your T3.6 Record lines already show this referenceId with a final result ("given back …", "left as it is …" or "Owner already paid …"), **and NEXT is not O1** | Nothing. The block comes back every week until Phase 1; that is expected |
 | O2 | No T3.5 message sent yet for this referenceId | Send the T3.5 message to that Company's admin. Record "Company told on ____" |
 | O3 | The Company hasn't replied | Nothing. Record "waiting on the Company since ____" |
@@ -2220,7 +2228,9 @@ for (const co of Object.keys(byCo)) {
       : !inv || !ws ? "A8 (send me this block)" : "A9: ask WaafiPay (T2.4), then the table in T2.5"));
   }
 }
-const twice = db.FinancialPayment.find({ isDeleted: { $ne: true }, notes: { $regex: "^" + MARK } }, { notes: 1, receiptNumber: 1, amount: 1, companyId: 1, invoiceId: 1 }).toArray().filter((p) => {
+const rentOnly = (p) => p.allocatedDeposit === 0 && p.allocatedWater === 0 && p.allocatedElectricity === 0 && p.allocatedWaste === 0;
+const twice = db.FinancialPayment.find({ isDeleted: { $ne: true }, notes: { $regex: "^" + MARK } },
+  { notes: 1, receiptNumber: 1, amount: 1, companyId: 1, invoiceId: 1, allocatedDeposit: 1, allocatedWater: 1, allocatedElectricity: 1, allocatedWaste: 1 }).toArray().filter((p) => {
   const ref = p.notes.slice(MARK.length).split(" ")[0];
   return db.FinancialPayment.countDocuments({ companyId: p.companyId, gatewayReference: ref, isDeleted: { $ne: true } }) > 0; });
 print("\n== RECORDED TWICE (a " + MARK.trim() + " payment whose referenceId the system also recorded): " + (twice.length ? "" : "none"));
@@ -2228,14 +2238,15 @@ for (const p of twice) {
   const ref = p.notes.slice(MARK.length).split(" ")[0];
   const sp = db.FinancialPayment.findOne({ companyId: p.companyId, gatewayReference: ref, isDeleted: { $ne: true } }, { receiptNumber: 1, amount: 1, invoiceId: 1 });
   print("   receipt " + p.receiptNumber + " " + p.amount + " | system receipt " + sp.receiptNumber + " " + sp.amount + " | Company " + (db.Company.findOne({ _id: p.companyId }, { name: 1 }) || { name: hx(p.companyId) }).name
-    + " | referenceId " + ref + " | NEXT: " + (sp.amount === p.amount && hx(sp.invoiceId) === hx(p.invoiceId) ? "A2" : "A6 (send me this row)"));
+    + " | referenceId " + ref + " | NEXT: " + (sp.amount !== p.amount || hx(sp.invoiceId) !== hx(p.invoiceId) ? "A6 (send me this row: amount or invoice differ)"
+      : !rentOnly(p) ? "A6 (send me this row: not rent only)" : "A2"));
 }
 print("\n== done " + new Date().toISOString());
 EOF
 echo "saved: $(wc -l < ~/runbook/after-tier2/approved-check.js) lines"
 ```
 
-**Expected:** `saved: 56 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+**Expected:** `saved: 59 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
 
 ### T4.3 Run it (laptop)
 
@@ -2284,17 +2295,17 @@ Any other error, or the same error a third time → stop. Send me only the first
 
 ### T4.4 The decision (pre-made; first matching row wins)
 
-Read the block's `NEXT:` line. Each row under `RECORDED TWICE` has its own `NEXT:` at the end: `A2`, or `A6 (send me this row)`.
+Read the block's `NEXT:` line. Each row under `RECORDED TWICE` has its own `NEXT:` at the end: `A2`, `A6 (send me this row: amount or invoice differ)`, or `A6 (send me this row: not rent only)`.
 
 | # | NEXT says | Do |
 |---|---|---|
 | A0 | `A0 (nothing to do)` | Nothing: the system recorded this payment. Record "system recorded it" |
 | A1 | `A1 (T2.3 handles it, not this list)` | Nothing here. The transaction is in T2.3's output; handle it there only |
-| A2 | a row under `RECORDED TWICE`, `NEXT: A2` | The system recorded this money, and so did a manual `WAAFI-REFUSED` payment, at the same amount and on the same invoice. First write both receipt numbers from the row in T4.5. **Cancel the manual one only**: the receipt **before** `| system receipt`. Use "T2.6 undo" steps 1 and 2, with the reason `WAAFI-REFUSED recorded by the system too`. Don't do steps 3 and 4 (no re-entry). Never cancel the system's payment (the receipt after `| system receipt`). Then run T4.3 again: the row is gone from `RECORDED TWICE`. If **Cancel payment** shows an error → stop and send me the row. Then do T3 (overpayments) for that week, not before |
+| A2 | a row under `RECORDED TWICE`, `NEXT: A2` | The system recorded this money, and so did a manual `WAAFI-REFUSED` payment, at the same amount, on the same invoice, and **rent only** (the manual payment put nothing on a deposit, water, electricity or waste; the script checks this). First write both receipt numbers from the row in T4.5. **Cancel the manual one only**: the receipt **before** `| system receipt`. Use "T2.6 undo" steps 1 and 2, with the reason `WAAFI-REFUSED recorded by the system too`. Don't do steps 3 and 4 (no re-entry). Never cancel the system's payment (the receipt after `| system receipt`). Then run T4.3 again: the row is gone from `RECORDED TWICE`. If **Cancel payment** shows an error → stop and send me the row. Then do T3 (overpayments) for that week, not before |
 | A3 | `A3 (T2.6 undo: …)` | "T2.6 undo" on the payment that is on the other invoice, with these differences. In undo step 3, run **T4.3** instead of T2.3: after the cancel, expect `handled already (…): no` and `NEXT: A9`. Re-enter with T2.6 steps 1–5, at the amount WaafiPay confirmed (your T4.5 Record line for this referenceId). In T2.6 step 5, run **T4.3** instead of T2.3: after the re-entry, expect `NEXT: A4` with no `ON ANOTHER INVOICE`. Write the receipts in T4.5, not T2.7. Any other `NEXT:` at either point → stop, record nothing more, and send me the block |
 | A4 | `A4 (nothing to do)` | Nothing. Record "done earlier" |
 | A5 | `A5 (wait)` | Nothing. The system can still record it by itself (in flight, or a late signed webhook). Look again at the next weekly run |
-| A6 | `A6 (send me this block)`, or `A6 (send me this row)` under `RECORDED TWICE` | **Don't record or cancel anything** (if the system finishes it later, a manual payment would be a second one; under `RECORDED TWICE`, the two payments differ in amount or invoice). Send me the block or the row |
+| A6 | `A6 (send me this block)`, or `A6 (send me this row: …)` under `RECORDED TWICE` | **Don't record or cancel anything** (if the system finishes it later, a manual payment would be a second one; under `RECORDED TWICE`, the two payments differ in amount or invoice, or the manual payment covered a deposit or a utility, or its split isn't stored). On a mixed invoice, cancelling the manual one would leave the deposit or utility money booked as the Owner's rent; which payment to cancel is decided in daylight. Send me the block or the row |
 | A7 | `A7 (send me this block)` | **Don't record anything.** Someone may already have recorded this money by hand. Send me the block |
 | A8 | `A8 (send me this block)` | **Don't record anything.** The invoice or the Company's WaafiPay settings are missing. Send me the block |
 | A9 | `A9: ask WaafiPay (T2.4), then the table in T2.5` | Do T2.4 with this block, unchanged. When WaafiPay has answered, use T2.5's table (D0–D8), unchanged. For D6 or D7, do T2.6 with these differences. In T2.6 step 5 and in undo step 3, run **T4.3** instead of T2.3, and read this transaction's block there. After the payment (step 5), expect `handled already (…): YES, <the amount WaafiPay confirmed> on <date>` and `NEXT: A4` (where T2.6 says `NEXT: D0`). After a cancel (undo step 3), expect `handled already (…): no` and `NEXT: A9`. After the re-entry, expect `NEXT: A4`. Any other `NEXT:` → stop, record nothing more, and send me the block. Write the receipts in T4.5, not T2.7 (also undo step 4's line). The notes still start `WAAFI-REFUSED <referenceId>` |
