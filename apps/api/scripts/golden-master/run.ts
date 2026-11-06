@@ -39,6 +39,8 @@ const argOf = (flag: string) => {
 const SAVE_SEED = argOf("--save-seed");
 /** Restore a saved seed instead of seeding (candidate runs; see seed-store.ts). */
 const FROM_SEED = argOf("--from-seed");
+/** First id counter value of the GM_BEFORE_EXERCISE hook's own id range (far above any scenario id). */
+const HOOK_ID_BASE = 2 ** 48;
 
 function codeRef(): string {
   const root = path.resolve(__dirname, "..", "..");
@@ -145,7 +147,18 @@ async function main() {
     const hook = await import(path.resolve(process.env.GM_BEFORE_EXERCISE));
     console.log(`  running GM_BEFORE_EXERCISE ${process.env.GM_BEFORE_EXERCISE}`);
     const before = await withRealClock(() => collectionCounts(url));
+    // The hook draws ids from a range of its own, and the scenario's id stream resumes where the
+    // seed left it. Otherwise every document a backfill inserts (even into a NEW collection) shifts
+    // the ids the scenario creates afterwards, and an id FRAGMENT in an output moves with it: the
+    // WaafiPay reference is `INV-${invoiceId.slice(-8)}-...` (waafi-invoice-payment.service.ts),
+    // which R1 cannot label because it is not a whole ObjectId. Hook ids sort after every scenario
+    // id, so they never renumber the scenario's R1 labels either.
+    const scenarioIdCounter = engine.getState().idCounter;
+    engine.setState({ ...engine.getState(), idCounter: HOOK_ID_BASE });
     await (hook.default ?? hook)(client);
+    const hookIds = engine.getState().idCounter - HOOK_ID_BASE;
+    engine.setState({ ...engine.getState(), idCounter: scenarioIdCounter });
+    console.log(`  GM_BEFORE_EXERCISE drew ${hookIds} ids from the hook range`);
     const after = await withRealClock(() => collectionCounts(url));
     // R1 numbers ids by creation order within a collection: a hook that inserts into an EXISTING
     // collection shifts the labels of everything the scenario creates there afterwards. That is a
