@@ -1,0 +1,1437 @@
+# Droplet runbook: everything waiting on you, as one session of copy-paste
+
+**Date:** 2026-11-06. **Written for:** the owner, alone, at a terminal, late at night.
+**Sources:** `BRIEF-6.md` §D; `PHASE-0-answers-round-4.md` ("Still waiting on the human"); round 2 Q1, Q4, Q12 and their answers; R3-4; R5-3; ADR-036; ADR-047; `DEPLOY-PATH.md`; `WEB-APP-HOSTING.md`; `SCHEDULER-in-production.md`; `TIER-1-fixes.md`; `S6-cancelled-membership.md`; `TIER-1-bake-log.md`; `BASELINE-CUTOVER-plan.md`.
+**Nobody but you runs any of this.** No agent has touched the droplet, a database or a bucket to write it.
+
+---
+
+## How to use this document (read once, 2 minutes)
+
+1. **Run the steps in order.** Early steps only read. Their output fills the `<<PLACEHOLDERS>>` in later steps.
+2. **Copy each grey block whole, paste it, press Enter.** Don't edit a block except to replace a `<<PLACEHOLDER>>`. A placeholder always says which earlier output fills it.
+3. **After every block, compare what you see with "Expected".** If it matches, write the "Record" line and go on. If it matches "Bad" or an **ABORT** line, do exactly what the abort says: usually stop that step, skip the steps that depend on it, and send me the saved output. Never improvise a fix.
+4. **Everything is saved.** Laptop blocks write into `~/runbook/` on your laptop. Droplet blocks write into `/root/runbook/` on the droplet. At the end (step 17) you send me both folders. No block prints a password, a token or a key.
+5. **Two terminals:** "LAPTOP" means Git Bash on your Windows laptop (the machine that has `C:\dev\sukaan property`). "DROPLET" means an ssh session on `188.166.79.112` as root. Keep the same Git Bash window open all night. If you close it, re-run block 1.2 before carrying on.
+6. **Stop rule (pre-decided, so you don't have to judge your tiredness):** if the clock shows **later than 01:30** when you finish step 11, stop there. Do Part C (steps 12–17) on another night, as long as that night isn't the 1st, 2nd or 3rd of a month. Parts A and B are complete on their own.
+
+**Labels.** **READ-ONLY** steps change nothing anywhere. **CHANGES SOMETHING** steps change exactly what they say, and each has a rollback in "If something goes wrong" at the end.
+
+---
+
+## The checklist (one screen)
+
+| ☐ | Step | Brief item | Label | Where | Time |
+|---|---|---|---|---|---|
+| **Part A: find out (read-only)** | | | | | |
+| ☐ | 1. Prepare, and the date check | — | READ-ONLY | laptop | 10 min |
+| ☐ | 2. The S1–S7 server probes | 2 | READ-ONLY | droplet | 15 min |
+| ☐ | 3. The three undetermined facts, plus which database is production | 7 (+R3-4) | READ-ONLY | droplet | 15 min |
+| ☐ | 4. Bucket anonymous listing | 3 | READ-ONLY (one pre-decided change only if a bucket is open) | laptop (+ DO panel) | 10 min |
+| ☐ | 5. Leak exposure: visibility, who had access, who left, secret sweep | 1 | READ-ONLY | laptop + GitHub web | 30 min |
+| ☐ | 6. Atlas: the leaked users, your known-IP list, access logs **before** | 1 | READ-ONLY | Atlas web | 20 min |
+| ☐ | 7. The scheduler question (one mongosh script) | 4 | CHANGES SOMETHING (a temporary read-only user and IP entry, both self-deleting; the query only reads) | Atlas web + laptop | 30 min |
+| ☐ | **GATE** — decides which of Part B and C you may do | — | READ-ONLY | your notes | 5 min |
+| **Part B: close the leak and tidy up** | | | | | |
+| ☐ | 8. Delete the two obsolete branches | 0 | CHANGES SOMETHING | laptop | 5 min |
+| ☐ | 9. Disable the four deploy workflows | (ADR-036, cutover 1.5) | CHANGES SOMETHING | laptop | 5 min |
+| ☐ | 10. Rotate the leaked MongoDB credential(s) | 1 | CHANGES SOMETHING | Atlas web (+ droplet on one path) | 20 min (+30 on the SHARED path) |
+| ☐ | 11. Access logs **after** the rotation | 1 | READ-ONLY | Atlas web | 10 min tonight + 10 min tomorrow |
+| **Part C: ship Tier 1 and S2 (not on the 1st–3rd)** | | | | | |
+| ☐ | 12. Two test Companies and your token | 6 | CHANGES SOMETHING (two new test Companies) | browser | 20 min |
+| ☐ | 13. Before-probes (prove the holes are open) | 5, 6 | READ-ONLY on client data (runs one job on test Company B; logs out one token) | laptop | 10 min |
+| ☐ | 14. Tier 1 API hot-fix, restart by pm2 id | 6 | CHANGES SOMETHING | laptop + droplet | 30 min |
+| ☐ | 15. S2 manual ship, both frontend checkouts | 5 | CHANGES SOMETHING | laptop + droplet | 45 min |
+| ☐ | 16. After-probes; the bake clock starts | 5, 6 | READ-ONLY | laptop + browser | 15 min |
+| ☐ | 17. Send me the outputs | — | READ-ONLY | laptop | 5 min |
+| | **Total** | | | | **5 h 00 min** (5 h 30 min on the SHARED path of step 10). Part A 2 h 15 min with the GATE, Part B 40 min (+30), Part C 2 h 05 min |
+
+**What does not depend on what:**
+- Step 4 needs step 2 (S7). Step 7 needs step 3 (the database host and name). Step 10 needs steps 3 and 6. Steps 12–16 need the GATE.
+- Step 8 and step 9 depend on nothing and may be done first if you prefer.
+
+---
+
+# Part A — find out (read-only)
+
+## Step 1. Prepare, and the date check
+
+**READ-ONLY · 10 min · LAPTOP (Git Bash)**
+
+### 1.1 Make the output folder and check your tools
+
+```bash
+mkdir -p ~/runbook && cd ~/runbook && {
+  echo "== started $(date -u +%FT%TZ) (UTC) / $(TZ=Africa/Mogadishu date '+%F %H:%M') (Mogadishu)"
+  echo "== tools"; git --version; gh --version | head -1; curl --version | head -1; ssh -V 2>&1
+  mongosh --version 2>/dev/null || echo "mongosh: NOT INSTALLED"
+  echo "== gh login"; gh auth status 2>&1 | grep -E "Logged in|account|scopes" | head -3
+  echo "== my public IP"; curl -s https://api.ipify.org; echo
+} 2>&1 | tee ~/runbook/01-prepare.txt
+```
+
+**Expected:** a version line each for git, gh, curl, ssh; `mongosh` either a version like `2.3.1` or `mongosh: NOT INSTALLED`; `Logged in to github.com account <you>`; one IPv4 address.
+
+**If mongosh is NOT INSTALLED,** run this once, then close and reopen Git Bash, then run block 1.2:
+
+```bash
+winget install --id MongoDB.Shell -e --accept-source-agreements --accept-package-agreements
+```
+
+**Bad / ABORT:**
+- `gh` says not logged in → run `gh auth login`, choose GitHub.com, HTTPS, browser. Then re-run 1.1.
+- No IP printed → your internet is down. Stop.
+
+**Record:** My laptop public IP: `______________` (this goes on the known-IP list in step 6).
+
+### 1.2 Session helpers (re-run this if you ever open a new Git Bash window)
+
+```bash
+cd ~/runbook
+API=https://propertyapi.skynova.dev
+DROPLET=188.166.79.112
+probe() { local name="$1"; shift; echo "### $name  $(date -u +%FT%TZ)"; curl -s -w '\nHTTP %{http_code}\n' "$@"; echo; }
+echo "helpers ready: API=$API DROPLET=$DROPLET"
+```
+
+**Expected:** `helpers ready: API=https://propertyapi.skynova.dev DROPLET=188.166.79.112`.
+
+### 1.3 The date check (the "not between the 1st and 3rd" rule)
+
+```bash
+{ d=$(TZ=Africa/Mogadishu date +%d); t=$(TZ=Africa/Mogadishu date -d tomorrow +%d)
+  case "$d" in 01|02|03) echo "NO-GO for Part C: today is day $d of the month";;
+    *) if [ "$t" = "01" ]; then echo "NO-GO for Part C: tonight runs into the 1st";
+       else echo "GO for Part C: today is day $d, tomorrow is day $t"; fi;; esac; } | tee ~/runbook/01-date.txt
+```
+
+**Expected:** `GO for Part C: today is day 06, tomorrow is day 07`.
+**If NO-GO:** do Parts A and B tonight. Do not do steps 12–16 tonight.
+**Record:** Date check: GO / NO-GO.
+
+### 1.4 Can you reach the droplet as root?
+
+```bash
+ssh -o ConnectTimeout=15 root@$DROPLET 'echo "connected as $(whoami) on $(hostname), $(date -u +%FT%TZ)"' 2>&1 | tee ~/runbook/01-ssh.txt
+```
+
+**Expected:** `connected as root on <hostname>, 2026-11-...`.
+**Bad:** `Permission denied`, `Connection timed out`, or a non-root user.
+- If you log in as another user that has sudo: use `ssh <user>@188.166.79.112` in the droplet steps, and type `sudo -i` as the first command of every droplet session.
+- **ABORT if you cannot get a root shell at all:** skip steps 2, 3, 14 and 15. Steps 4 (using the old bucket list only), 5, 6, 8, 9 and the Atlas half of 10 still work. Send me `01-ssh.txt`.
+
+**Record:** How I log in to the droplet: `ssh ______@188.166.79.112` (password / key: ______). Who else holds root: ______.
+
+---
+
+## Step 2. The S1–S7 server probes (round 2 Q1, verbatim)
+
+**READ-ONLY · 15 min · DROPLET**
+
+These are `DEPLOY-PATH.md` "Commands to run on the droplet", unchanged, wrapped so the output is saved. Nothing here restarts, edits or writes anything except the output file.
+
+```bash
+ssh root@188.166.79.112
+```
+
+Then, on the droplet, paste this whole block:
+
+```bash
+mkdir -p /root/runbook && cd /root && {
+echo "== S1  Which code is checked out, and from where"
+git -C /root/server-skyproperty remote -v
+git -C /root/server-skyproperty log -1 --format='%H %ad %s'
+git -C /root/server-skyproperty status --short | head -20
+echo "== S2  Is the scheduler call live in the checkout that is built?"
+grep -n "startAutomationScheduler" /root/server-skyproperty/src/index.ts
+grep -n "startAutomationScheduler" /root/server-skyproperty/dist/index.js
+echo "== S3  Which pm2 process is the API, and what does it run?"
+pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"],p["pm2_env"].get("pm_cwd"),p["pm2_env"].get("pm_exec_path"),p["pm2_env"].get("pm_uptime")) for p in json.load(sys.stdin)]'
+echo "== S4  Which process owns the API port that nginx/Caddy proxies to?"
+grep -rhoE "proxy_pass[^;]+" /etc/nginx/sites-enabled/ 2>/dev/null | sort -u
+ss -ltnp | grep -E "node|PM2"
+echo "== S5  Is the scheduler running? (pm2 id 14 first; step 3 repeats it on the real API id)"
+pm2 logs 14 --lines 3000 --nostream | grep -iE "automation (scheduler|cron)" | tail -5
+crontab -l 2>/dev/null; ls -la /etc/cron.d/
+echo "== S6  Frontend: what serves the web app?"
+ls -la /root/fr-skyproperty 2>/dev/null | head -3; git -C /root/fr-skyproperty log -1 --format='%H %ad' 2>/dev/null
+grep -rhoE "server_name[^;]+|proxy_pass[^;]+" /etc/nginx/sites-enabled/ 2>/dev/null | sort -u
+echo "== S7  Spaces bucket for S2 (just the hostname, not the keys)"
+grep -E "^(DO_SPACES_ENDPOINT|DO_SPACES_BUCKET|SPACES_ENDPOINT|SPACES_BUCKET)=" /root/server-skyproperty/.env | sed 's/=.*\/\//=/'
+} 2>&1 | tee /root/runbook/02-s1-s7.txt
+```
+
+**Expected, section by section** (values in `[]` are what we expect from outside evidence; yours are the truth):
+
+```
+== S1
+origin  https://github.com/aksitsinc/server-skyproperty.git (fetch)     [or git@github.com:aksitsinc/...]
+origin  https://github.com/aksitsinc/server-skyproperty.git (push)
+aebf690100b716d078c4fd045b37c4bf3ba86960 Wed Oct 1 ... <subject>          [aebf690…, 2026-10-01]
+                                                                          [status: nothing, or only lines starting ??]
+== S2
+339:      // startAutomationScheduler();                                  [src: commented out]
+28:import { startAutomationScheduler } from "./services/jobs/scheduler";
+<a few lines from dist/index.js>                                          [dist: only an import/require, no live call]
+== S3
+11 property-server stopped /root/server-skyproperty ... None
+12 property stopped /root/fr-skyproperty ...
+14 skysafar-server online /root/server-skyproperty /root/server-skyproperty/dist/index.js 1762227720000
+<more lines: one per pm2 process, including the two web processes>
+== S4
+proxy_pass http://localhost:3000        [one line per distinct target]
+LISTEN 0 511 *:3000 *:* users:(("node",pid=1234,fd=23))
+== S5
+<0 to 5 lines>          [expected: nothing, i.e. no "Automation scheduler registered"]
+<crontab lines or "no crontab">; a listing of /etc/cron.d/
+== S6
+<ls of /root/fr-skyproperty>; 72fd83c52b6851e8b017ca55e8bcee586eb16c57 Sat Oct 10 ...
+server_name property.skynova.dev   proxy_pass http://localhost:<port>   ... (several)
+== S7
+DO_SPACES_ENDPOINT=ams3.digitaloceanspaces.com     [region host or bucket host]
+DO_SPACES_BUCKET=<bucket name>
+```
+
+**How to read S2 (pre-decided):**
+- The `src` line starts with `//` **and** no `dist/index.js` line contains `startAutomationScheduler()` without `//` before it → **scheduler OFF**. Write OFF.
+- Any line without `//` that calls `startAutomationScheduler()` → **scheduler LIVE**. Write LIVE. Nothing else changes tonight; step 7's answer is then read with that in mind.
+
+**Bad / ABORT:**
+- S1 remote is not `aksitsinc/server-skyproperty` → record it. **Do not do step 14.** Send me `02-s1-s7.txt`.
+- S1 HEAD is not `aebf690100b716d078c4fd045b37c4bf3ba86960` → record it. **Do not do step 14.** Carry on with everything else.
+- S1 status shows any line **not** starting with `??` → record it. **Do not do step 14.**
+- S3 prints nothing or a Python traceback → pm2 may run as another user. Run `ps aux | grep -E "PM2|node" | grep -v grep | tee -a /root/runbook/02-s1-s7.txt`. **Do not do steps 14 and 15.** Carry on with the read-only steps.
+- S7 prints nothing → record "S7 empty". In step 4, check only the four known buckets.
+
+**Record:**
+- S1 remote: ______ HEAD: ______ status clean (yes/no): ______
+- S2 scheduler: OFF / LIVE
+- S5 scheduler lines found: yes / no. Crontab entries that call the API: yes / no
+- S7 endpoint: `______________` bucket: `______________`
+
+---
+
+## Step 3. The three undetermined facts, and which database is production
+
+**READ-ONLY · 15 min · DROPLET** (same ssh session)
+
+Brief item 7 asks three things: which pm2 process serves which host, who runs the builds, and which commit the API is on. R3-4 asks which database is production. Each block below answers one, with no judgement: the scripts join the facts for you.
+
+### 3.1 Which pm2 process serves which host (nginx → port → pid → pm2 id)
+
+```bash
+python3 - <<'PY' 2>&1 | tee /root/runbook/03-1-host-map.txt
+import json, re, subprocess
+def sh(*a):
+    try: return subprocess.run(a, capture_output=True, text=True).stdout
+    except FileNotFoundError: return ""
+cfg = subprocess.run(["nginx", "-T"], capture_output=True, text=True)
+rows, f, names = [], None, None
+for raw in (cfg.stdout + cfg.stderr).splitlines():
+    m = re.match(r"# configuration file (\S+):", raw)
+    if m: f = m.group(1); continue
+    line = raw.split("#", 1)[0].strip()
+    if re.match(r"server\s*\{", line): names = None; continue
+    m = re.match(r"server_name\s+([^;]+);", line)
+    if m: names = m.group(1).split(); continue
+    m = re.match(r"proxy_pass\s+([^;]+);", line)
+    if m: rows.append((f, names, m.group(1).strip()))
+port_pids = {}
+for line in sh("ss", "-ltnpH").splitlines():
+    cols = line.split()
+    if len(cols) < 4: continue
+    port_pids.setdefault(cols[3].rsplit(":", 1)[-1], set()).update(re.findall(r"pid=(\d+)", line))
+out = sh("pm2", "jlist"); out = out[out.find("["):] if "[" in out else "[]"
+procs = json.loads(out)
+by_pid = {str(p.get("pid")): p for p in procs if p.get("pid")}
+def ppid(pid):
+    try:
+        with open(f"/proc/{pid}/stat") as fh: return fh.read().rsplit(")", 1)[1].split()[1]
+    except OSError: return None
+def pm2_for(pid):
+    for _ in range(20):
+        if not pid or pid in ("0", "1"): return None
+        if pid in by_pid: return by_pid[pid]
+        pid = ppid(pid)
+    return None
+print("HOSTS | nginx file | proxy_pass | port | listening pid | pm2 id | pm2 name | status | cwd | DATABASE_URL in pm2 env")
+for f, names, target in rows:
+    m = re.search(r":(\d+)", target); port = m.group(1) if m else "?"
+    pids = sorted(port_pids.get(port, []))
+    pms = [x for x in (pm2_for(p) for p in pids) if x]
+    ids = sorted({str(x["pm_id"]) for x in pms}) or ["NONE"]
+    p = pms[0] if pms else None
+    env = p["pm2_env"] if p else {}
+    dburl = ("yes" if ("DATABASE_URL" in env or "DATABASE_URL" in (env.get("env") or {})) else "no") if p else "-"
+    print(" | ".join([" ".join(names or ["(no server_name)"]), f or "?", target, port, ",".join(pids) or "NONE",
+                      ",".join(ids), p["name"] if p else "-", env.get("status", "-"), env.get("pm_cwd", "-"), dburl]))
+print("\nALL PM2 PROCESSES: id | name | status | pid | restarts | cwd | script")
+for p in procs:
+    e = p["pm2_env"]
+    print(" | ".join(str(x) for x in [p["pm_id"], p["name"], e.get("status"), p.get("pid"), e.get("restart_time"), e.get("pm_cwd"), e.get("pm_exec_path")]))
+PY
+nginx -T 2>/dev/null | grep -nE '^# configuration file|server_name|proxy_pass|^\s*upstream|^\s*server\s+[0-9a-z]' | tee /root/runbook/03-1-nginx-raw.txt
+```
+
+**Expected (shape):**
+
+```
+HOSTS | nginx file | proxy_pass | port | listening pid | pm2 id | pm2 name | status | cwd | DATABASE_URL in pm2 env
+propertyapi.skynova.dev | /etc/nginx/sites-enabled/propertyapi | http://localhost:3000 | 3000 | 1234 | 14 | skysafar-server | online | /root/server-skyproperty | no
+property.skynova.dev | /etc/nginx/sites-enabled/property | http://localhost:3001 | 3001 | 2345 | 15 | property-web | online | /root/fr-skyproperty | -
+property.elitews.so | /etc/nginx/sites-enabled/elitews | http://localhost:3005 | 3005 | 3456 | 20 | elitews-web | online | /root/<some dir> | -
+<rows for other products on the droplet: skysafar..., etc.>
+```
+
+**How to read it (pre-decided).** Find the row whose HOSTS column contains each name below. Copy its pm2 id and cwd.
+
+| Host | Must be | If not |
+|---|---|---|
+| `propertyapi.skynova.dev` | exactly one pm2 id, status `online`, cwd `/root/server-skyproperty` | **Do not do step 14.** Send me the files |
+| `property.skynova.dev` | exactly one pm2 id, `online`, a cwd | **Do not do step 15.** |
+| `property.elitews.so` | exactly one pm2 id, `online`, a cwd, **and** the id differs from `property.skynova.dev`'s | **Do not do step 15.** |
+
+- A row with `?` as port means nginx uses an `upstream` name. Look in `03-1-nginx-raw.txt` for `upstream <name>` and the `server 127.0.0.1:<port>` line under it, then find that port in `ss -ltnp | grep :<port>` and that pid in "ALL PM2 PROCESSES". If you can't make the link, treat it as "not exactly one" (abort that step).
+- If a host appears in two rows (port 80 and 443 blocks), use the row with a numeric port.
+
+**Record:**
+- `API_ID` = ______ (pm2 id for propertyapi.skynova.dev) · cwd ______ · DATABASE_URL in pm2 env: yes/no
+- `WEB1_ID` = ______ · `WEB1_DIR` = ______ (property.skynova.dev)
+- `WEB2_ID` = ______ · `WEB2_DIR` = ______ (property.elitews.so)
+
+### 3.2 Which commit the API is on (and whether `dist` matches it)
+
+Replace `<<API_ID>>` with the id from 3.1, then paste:
+
+```bash
+API_ID=<<API_ID>>
+cd /root/server-skyproperty && {
+echo "== HEAD and branch"; git log -1 --format='%H %cI %s'; git rev-parse --abbrev-ref HEAD
+echo "== recent checkouts and pulls (reflog)"; git reflog -n 15 --date=iso
+echo "== dist build time vs process start"; stat -c '%y %U %n' dist/index.js package.json .env 2>/dev/null
+pm2 jlist | python3 -c 'import json,sys,datetime;[print("pm2",p["pm_id"],p["name"],"started",datetime.datetime.utcfromtimestamp(p["pm2_env"]["pm_uptime"]/1000).isoformat()+"Z","restarts",p["pm2_env"].get("restart_time")) for p in json.load(sys.stdin) if str(p["pm_id"])=="'"$API_ID"'"]'
+echo "== machine boot"; uptime -s; last -x reboot shutdown 2>/dev/null | head -5
+echo "== S5 again, on the real API id"; pm2 logs $API_ID --lines 3000 --nostream 2>/dev/null | grep -iE "automation (scheduler|cron)|Server running on port" | tail -5
+echo "== P2002 invoice-number collisions in the API logs (count only, round 2 Q4)"
+for f in $(pm2 jlist | python3 -c 'import json,sys;[print(p["pm2_env"].get("pm_out_log_path")+"\n"+p["pm2_env"].get("pm_err_log_path")) for p in json.load(sys.stdin) if str(p["pm_id"])=="'"$API_ID"'"]'); do echo "$f: $(grep -c "Invoice_companyId_invoiceNumber_key" "$f" 2>/dev/null) lines; first line dated $(head -c 200 "$f" 2>/dev/null | grep -oE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' | head -1)"; done
+} 2>&1 | tee /root/runbook/03-2-api-commit.txt
+```
+
+**Expected:**
+```
+== HEAD and branch
+aebf690100b716d078c4fd045b37c4bf3ba86960 2026-10-01T... <subject>
+main
+== recent checkouts and pulls (reflog)
+aebf690 HEAD@{2026-10-01 14:1x:xx +0000}: pull origin main: Fast-forward
+...
+== dist build time vs process start
+2026-10-01 14:1x:xx.xxx +0000 root dist/index.js
+pm2 14 skysafar-server started 2026-11-04T03:42:..Z restarts N
+== machine boot
+2026-11-04 03:4x:xx       [if this matches the pm2 start, the 11-04 restart was a reboot]
+```
+**Bad:** `dist/index.js` older than the HEAD commit date → the running code may be older than HEAD. Record it; step 14 still rebuilds `dist`, so this does not block step 14.
+**ABORT step 14 if:** HEAD is not `aebf690100b716d078c4fd045b37c4bf3ba86960`, or the reflog's newest line is a `checkout`/`reset`/`pull` dated after 2026-10-01 that moved HEAD to another commit.
+**Record:** API HEAD ______ branch ______ dist built ______ process started ______ machine booted ______ P2002 lines ______
+
+### 3.3 Who runs the builds
+
+```bash
+{
+echo "== every .next build on the droplet: dir, owner, BUILD_ID, build time, checkout HEAD"
+for d in $(find / -xdev -type d -name .next -not -path '*/node_modules/*' 2>/dev/null); do
+  r=$(dirname "$d"); echo "-- $r"
+  echo "   BUILD_ID $(cat "$d/BUILD_ID" 2>/dev/null)   built $(stat -c '%y' "$d/BUILD_ID" 2>/dev/null)   owner $(stat -c '%U' "$d")"
+  echo "   HEAD $(git -C "$r" log -1 --format='%H %cI' 2>/dev/null)   branch $(git -C "$r" rev-parse --abbrev-ref HEAD 2>/dev/null)"
+  echo "   status lines: $(git -C "$r" status --short 2>/dev/null | wc -l) (non-?? lines: $(git -C "$r" status --short 2>/dev/null | grep -vc '^??'))"
+  echo "   remote $(git -C "$r" remote get-url origin 2>/dev/null)"
+  echo "   NEXT_PUBLIC_API_URL: $(grep -hE '^NEXT_PUBLIC_API_URL=' "$r"/.env* 2>/dev/null | tr '\n' ' ')"
+  git -C "$r" reflog -n 5 --date=iso 2>/dev/null | sed 's/^/   reflog /'
+done
+echo "== shell history lines that build, deploy or restart"
+grep -nHE 'next build|npm run build|deploy\.sh|pm2 (restart|start|reload|delete|save)|git (pull|checkout|reset|clone)' /root/.bash_history /home/*/.bash_history 2>/dev/null | tail -60
+echo "== recent logins"
+last -F -n 40 2>/dev/null
+echo "== ssh logins accepted (who, from where) in the kept auth logs"
+zgrep -h 'Accepted ' /var/log/auth.log* 2>/dev/null | awk '{print $1,$2,$3,$9,$11,$(NF-1),$NF}' | sort | uniq -c | sort -k2 | tail -60
+} 2>&1 | tee /root/runbook/03-3-builds.txt
+```
+
+**Expected:** two or more `-- /root/...` blocks. One should show `BUILD_ID _ZO6CghszFE63Bd4A1NBL` (that is the build served at `property.skynova.dev` on 2026-11-06) and one `BUILD_ID TgZOoF5LI5F3YP-ZZDjDO` (served at `property.elitews.so`). Each HEAD should be `72fd83c52b6851e8b017ca55e8bcee586eb16c57` or `304e093f5478bf8a647e5ae97f2224792b096fc1`.
+
+**How to read it (pre-decided):**
+- The dir with BUILD_ID `_ZO6CghszFE63Bd4A1NBL` must equal `WEB1_DIR` from 3.1, and the one with `TgZOoF5LI5F3YP-ZZDjDO` must equal `WEB2_DIR`. If either doesn't match (or neither BUILD_ID appears) → **do not do step 15**; record it.
+- For each of the two dirs, step 15 needs: HEAD is `72fd83c…` or `304e093…`; `non-?? lines: 0`; `NEXT_PUBLIC_API_URL` shows exactly one value (it may appear in more than one file only if every copy is identical). If any fails → **do not do step 15** for either host (S2 must land on both or neither).
+- Shell history and logins are facts for me; there is nothing to decide.
+
+**Record:** WEB1_DIR BUILD_ID ______ HEAD ______ clean yes/no · WEB2_DIR BUILD_ID ______ HEAD ______ clean yes/no · Builds were run by user(s) ______ from IP(s) ______
+
+### 3.4 Which database is production (R3-4), and is the leaked user the app's user?
+
+This prints the app's database **host and name**, never the password, and compares the app's username with every username ever written in `copyData.js`, without printing either username.
+
+```bash
+cd /root/server-skyproperty && {
+line=$(grep -E '^DATABASE_URL=' .env | head -1 | sed -E 's/^DATABASE_URL=//; s/^["'"'"']//; s/["'"'"']$//')
+APPU=$(printf '%s' "$line" | sed -E 's#^mongodb(\+srv)?://([^:@/]+).*#\2#')
+APPH=$(printf '%s' "$line" | sed -E 's#^[^@]*@([^/?]+).*#\1#')
+APPDB=$(printf '%s' "$line" | sed -E 's#^[^@]*@[^/?]+/?([^?]*).*#\1#')
+echo "APP DATABASE: host=$APPH  db=${APPDB:-<none in URL>}  scheme=$(printf '%s' "$line" | grep -oE '^mongodb(\+srv)?')"
+echo "== every credential ever in copyData.js (this checkout's history), compared with the app's"
+for c in $(git log --all --format=%h -- copyData.js); do git show "$c:copyData.js" 2>/dev/null; done \
+ | grep -oE 'mongodb(\+srv)?://[^:/"'"'"' ]+:[^@"'"'"' ]+@[^"'"'"' /]+' \
+ | sed -E 's#^mongodb(\+srv)?://([^:]+):[^@]*@(.*)#\2 \3#' | sort -u \
+ | while read u h; do
+     if [ "$u" = "$APPU" ] && [ "$h" = "$APPH" ]; then v="SAME USER AND CLUSTER AS THE LIVE APP";
+     elif [ "$u" = "$APPU" ]; then v="same username as the app, different cluster";
+     else v="different user from the app"; fi
+     echo "LEAKED on $h : $v"; done
+echo "== other files on this droplet that use any of those usernames (paths only)"
+for u in $(for c in $(git log --all --format=%h -- copyData.js); do git show "$c:copyData.js" 2>/dev/null; done | grep -oE 'mongodb(\+srv)?://[^:/"'"'"' ]+:' | sed -E 's#^mongodb(\+srv)?://##; s#:$##' | sort -u); do
+  grep -rlsE "://$u:" /root /home /var/www /opt /srv --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next --exclude-dir=dist --exclude-dir=runbook 2>/dev/null | grep -v '/copyData.js$'
+done | sort | uniq -c
+} 2>&1 | tee /root/runbook/03-4-database.txt
+```
+
+**Expected:**
+```
+APP DATABASE: host=cluster0.sth5l7s.mongodb.net  db=skyproperty  scheme=mongodb+srv     [our guess; yours is the truth]
+== every credential ever in copyData.js ...
+LEAKED on cluster0.sth5l7s.mongodb.net : SAME USER AND CLUSTER AS THE LIVE APP          [or "different user from the app"]
+LEAKED on ridwan.fgib1sj.mongodb.net : different user from the app
+LEAKED on skynova.ekqjsts.mongodb.net : different user from the app
+LEAKED on skynova.xh1evmz.mongodb.net : different user from the app
+== other files on this droplet ...
+      1 /root/server-skyproperty/.env        [present only if the app uses a leaked user]
+```
+
+**Four credentials, not one.** The git history of `copyData.js` holds four different `user:password@cluster` strings, on four Atlas clusters: `cluster0.sth5l7s` (from 2026-08-16 to today), and `skynova.xh1evmz`, `skynova.ekqjsts`, `ridwan.fgib1sj` (in the 2026-05-09 and 2026-06-15 versions). All four are exposed the same way, so all four are handled in steps 6 and 10. Your checkout may show fewer if it lacks some history; step 5.3 prints the full list from GitHub.
+
+**The decision for step 10 (pre-made, by the "other files" list):**
+
+| What 3.4 shows | Path for that credential in step 10 |
+|---|---|
+| The credential is "different user from the app" and no file outside `copyData.js` uses its username | **DIFFERENT path**: change its password in Atlas. Nothing on the droplet changes |
+| The credential is "SAME USER AND CLUSTER AS THE LIVE APP", the only file listed is `/root/server-skyproperty/.env`, and 3.1 said `DATABASE_URL in pm2 env: no` | **SHARED path**: give the app a new user first, then change the old password |
+| Any other file is listed (another product's `.env`, for example), or 3.1 said `DATABASE_URL in pm2 env: yes` | **ABORT step 10 for that credential.** Record the paths. Send me `03-4-database.txt` |
+
+**Record:** App database host ______ db ______ · For each leaked cluster: path DIFFERENT / SHARED / ABORT: cluster0 ______ ridwan ______ skynova.ekqjsts ______ skynova.xh1evmz ______
+
+Type `exit` to leave the droplet when step 3 is done.
+
+---
+
+## Step 4. Bucket anonymous listing
+
+**READ-ONLY · 10 min · LAPTOP**
+
+One unauthenticated request to a bucket root says whether anyone on the internet can list every file in it. `public-read` on each file does not by itself make the list public; that is a separate bucket setting. These requests send no credentials and download at most one XML page; the block prints only the status, the error code and **how many** file names came back, never the names.
+
+### 4.1 The production bucket from S7
+
+Fill in the two values from step 2's S7 record:
+
+```bash
+EP='<<DO_SPACES_ENDPOINT from S7, e.g. ams3.digitaloceanspaces.com>>'
+BK='<<DO_SPACES_BUCKET from S7>>'
+REGION=$(echo "$EP" | grep -oE '[a-z]{3}[0-9]\.(cdn\.)?digitaloceanspaces\.com' | cut -d. -f1)
+bucketcheck() { echo "### $1  $(date -u +%FT%TZ)"; curl -s -m 20 -o ~/runbook/b.xml -w 'HTTP %{http_code}\n' "$1"
+  grep -oE '<Code>[^<]*|<ListBucketResult' ~/runbook/b.xml | head -2; echo "keys listed: $(grep -o '<Key>' ~/runbook/b.xml | wc -l)"; rm -f ~/runbook/b.xml; }
+{ echo "endpoint=$EP bucket=$BK region=$REGION"
+  bucketcheck "https://$BK.$REGION.digitaloceanspaces.com/"
+  bucketcheck "https://$REGION.digitaloceanspaces.com/$BK/"
+} 2>&1 | tee ~/runbook/04-bucket-prod.txt
+```
+
+### 4.2 The four buckets the repo names (re-check of 2026-11-06)
+
+```bash
+{ bucketcheck "https://skynova.ams3.digitaloceanspaces.com/"
+  bucketcheck "https://skynova-local.ams3.digitaloceanspaces.com/"
+  bucketcheck "https://skylink.ams3.digitaloceanspaces.com/"
+  bucketcheck "https://skyport-documents.fra1.digitaloceanspaces.com/"
+} 2>&1 | tee ~/runbook/04-bucket-known.txt
+```
+
+**Expected (closed, the good case):**
+```
+### https://skynova.ams3.digitaloceanspaces.com/  2026-11-06T20:..Z
+HTTP 403
+<Code>AccessDenied
+keys listed: 0
+```
+On 2026-11-06 the repo-named buckets gave: `skynova` 403 AccessDenied, `skynova-local` 403 AccessDenied, `skylink` and `skyport-documents` 404 NoSuchBucket.
+
+**What each result means and what you do (pre-made):**
+
+| You see | Meaning | Do |
+|---|---|---|
+| `HTTP 403` and `<Code>AccessDenied` | Listing is closed | Nothing. Record "closed" |
+| `HTTP 404` and `<Code>NoSuchBucket` | That bucket name doesn't exist at that region | Record it. If this is the production bucket from 4.1 on **both** URLs: the S7 value is wrong or incomplete → send me `02-s1-s7.txt` and `04-bucket-prod.txt` |
+| `HTTP 200` and `<ListBucketResult` and `keys listed:` above 0 | **Listing is OPEN: every document in that bucket is enumerable** | Go straight to 4.3, then come back |
+| `HTTP 200` with `keys listed: 0` | Open, but empty | Do 4.3 anyway |
+| Anything else (timeout, `000`, 5xx) | Unknown | Run the block once more. Same again → record and send me the file |
+
+### 4.3 Only if a bucket is OPEN: close listing (CHANGES SOMETHING, safe)
+
+DigitalOcean's "File Listing" setting controls only the list; each file's own `public-read` stays as it is, so every logo and document link in the app keeps working.
+
+1. Open https://cloud.digitalocean.com/spaces and sign in.
+2. Click the bucket's name → **Settings** tab → **File Listing** → **Edit** → choose **Restricted** (the wording may be "Private") → **Save**.
+3. Re-run the `bucketcheck` line for that bucket. Expect `HTTP 403` / `AccessDenied`.
+4. Record the time you closed it. This makes F1 (ADR-047 b) a "today" item, so it goes in the send-me list.
+
+**Record:** Production bucket: `______` listing: closed / OPEN-then-closed at ______ / unknown. Known buckets: skynova ___ skynova-local ___ skylink ___ skyport-documents ___
+
+---
+
+## Step 5. Leak exposure: visibility, who had access, who left, and a secret sweep
+
+**READ-ONLY · 30 min · LAPTOP + GitHub web**
+
+**Say it plainly first: rotation (step 10) stops future use of the leaked credential. It cannot tell you whether it was used. Only the database's access logs (steps 6 and 11) can, and only for the days those logs still cover.** This step finds out how many people could have seen it.
+
+### 5.1 Repository visibility and current access
+
+```bash
+R=aksitsinc/server-skyproperty
+{ echo "== visibility"; gh api repos/$R --jq '"private=\(.private) visibility=\(.visibility) owner=\(.owner.login) (\(.owner.type))"'
+  gh api repos/aksitsinc/fr-skyproperty --jq '"fr-skyproperty: private=\(.private) visibility=\(.visibility)"'
+  echo "== direct collaborators (login, role)"; gh api repos/$R/collaborators --paginate --jq '.[] | "\(.login)\t\(.role_name)"'
+  echo "== teams with access"; gh api repos/$R/teams --jq '.[] | "\(.slug)\t\(.permission)"'
+  echo "== pending invitations"; gh api repos/$R/invitations --jq '.[] | "\(.invitee.login)\t\(.created_at)"'
+  echo "== deploy keys (title, read-only, created)"; gh api repos/$R/keys --jq '.[] | "\(.id)\t\(.title)\t\(.read_only)\t\(.created_at)"'
+  echo "== forks"; gh api repos/$R/forks --jq '.[] | .full_name'
+  echo "== org members"; gh api orgs/aksitsinc/members --paginate --jq '.[].login'
+  echo "== outside collaborators (needs org owner)"; gh api orgs/aksitsinc/outside_collaborators --paginate --jq '.[].login' 2>&1 | head -20
+} 2>&1 | tee ~/runbook/05-1-access.txt
+```
+
+**Expected:** `private=true visibility=private owner=aksitsinc (Organization)` (observed 2026-11-06), then a few login lines in each section; `forks` and `deploy keys` empty (also observed 2026-11-06).
+**Bad:**
+- `private=false` or `visibility=public` → **the credential has been public.** Record it, and in Atlas (step 6) assume every IP you don't know is hostile. Do not change visibility tonight unless you are certain nothing public depends on it — you can't be, so leave it and send me the file.
+- A fork owned by someone not in "org members" → record its full name.
+- "outside collaborators" says `You must be an owner of this organization` → your gh login isn't an org owner. Use the web page in 5.2 instead; record "outside collaborators: checked on web".
+
+### 5.2 People who have left (and anyone who ever had access)
+
+**A. Everyone who ever committed, minus everyone who has access now** (anyone in the first list who had push access saw the file):
+
+```bash
+R=aksitsinc/server-skyproperty
+gh api "repos/$R/contributors?anon=1&per_page=100" --paginate --jq '.[] | (.login // ("anon:" + .name))' | sort -u > ~/runbook/05-contributors.txt
+{ gh api repos/$R/collaborators --paginate --jq '.[].login'; gh api orgs/aksitsinc/members --paginate --jq '.[].login'; } | sort -u > ~/runbook/05-current.txt
+{ echo "== committed in the past but have no access now (people who have left):"; comm -23 ~/runbook/05-contributors.txt ~/runbook/05-current.txt
+  echo "== have access now but never committed:"; comm -13 ~/runbook/05-contributors.txt ~/runbook/05-current.txt; } | tee ~/runbook/05-2-left.txt
+```
+
+**Expected:** two short lists of logins. `Copilot` and `anon:<name>` entries may appear in the first list; they are commit identities without a GitHub account link, not people with access, and are expected.
+
+**B. The audit trail of who was added and removed** (web; the API for this needs GitHub Enterprise, so it returns 404 on this org):
+1. Open https://github.com/organizations/aksitsinc/settings/audit-log
+2. In the search box paste each line below, press Enter, and photograph or copy the table (actor, user, date):
+   - `repo:aksitsinc/server-skyproperty action:repo.add_member`
+   - `repo:aksitsinc/server-skyproperty action:repo.remove_member`
+   - `action:org.add_member`
+   - `action:org.remove_member`
+   - `action:team.add_repository repo:aksitsinc/server-skyproperty`
+3. Scroll to the bottom of the unfiltered log and note the **oldest date shown** (GitHub keeps a limited window).
+4. Also open https://github.com/orgs/aksitsinc/people and https://github.com/orgs/aksitsinc/outside-collaborators and https://github.com/aksitsinc/server-skyproperty/settings/access and save each page's list.
+
+**If the audit-log page says 404 or "you don't have access":** you are not an owner of `aksitsinc`. Record "audit log: no access; owner is ______". Nothing else to do.
+
+**Record:** People who have left (logins): ______ · Audit log oldest date: ______ · Anyone added/removed I don't recognise (by name, yes/no): ______
+
+### 5.3 Secret sweep of the same tree (all history, both repos)
+
+This clones fresh mirrors (every branch, full history) into `~/runbook/sweep/` and lists **which files in which commits** look like secrets. It never prints a secret value.
+
+```bash
+mkdir -p ~/runbook/sweep && cd ~/runbook/sweep
+for r in server-skyproperty fr-skyproperty; do [ -d $r.git ] || git clone -q --mirror https://github.com/aksitsinc/$r.git; done
+PAT='mongodb(\+srv)?://[^:/"'"'"' ]+:[^@"'"'"' ]+@|AKIA[0-9A-Z]{16}|DO00[A-Z0-9]{18}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|(secret|password|passwd|api[_-]?key|access[_-]?key|token)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"' ]{12,}["'"'"']'
+for r in server-skyproperty fr-skyproperty; do
+  echo "== $r: commits $(git -C $r.git rev-list --all | wc -l)"
+  echo "-- files with a secret-shaped string (number of commits that contain it):"
+  git -C $r.git grep -lIiE "$PAT" $(git -C $r.git rev-list --all) -- . ':!package-lock.json' 2>/dev/null | sed 's/^[0-9a-f]\{40\}://' | sort | uniq -c | sort -rn
+  echo "-- .env files ever committed:"; git -C $r.git log --all --diff-filter=A --name-only --format= | grep -E '(^|/)\.env' | sort -u
+  echo "-- MongoDB clusters with a password in copyData.js history (host only):"
+  for c in $(git -C $r.git log --all --format=%h -- copyData.js 2>/dev/null); do git -C $r.git show $c:copyData.js; done 2>/dev/null | grep -oE 'mongodb(\+srv)?://[^:/"'"'"' ]+:[^@"'"'"' ]+@[^"'"'"' /]+' | sed -E 's#.*@##' | sort -u
+done 2>&1 | tee ~/runbook/05-3-sweep.txt
+```
+
+**Expected** (I ran the same patterns on the local copies of both histories; your mirror may have a few more commits):
+```
+== server-skyproperty: commits 76
+-- files with a secret-shaped string (number of commits that contain it):
+     76 copyData.js
+     76 .env.example
+     50 src/services/integration/platform-email-template.service.ts
+      6 src/prisma/demo-seed-guard.test.ts
+      4 src/middlewares/auth.test.ts
+      2 src/prisma/demo-company.ts
+-- .env files ever committed:
+.env.example
+-- MongoDB clusters with a password in copyData.js history (host only):
+cluster0.sth5l7s.mongodb.net
+ridwan.fgib1sj.mongodb.net
+skynova.ekqjsts.mongodb.net
+skynova.xh1evmz.mongodb.net
+== fr-skyproperty: commits 69
+     69 COMPANY_DOCUMENTS_IMPLEMENTATION.md
+     45 app/dashboard/global/(pages)/settings/email-templates/_components/EmailTemplatesPage.tsx
+-- .env files ever committed:
+-- MongoDB clusters ...: (none)
+```
+
+**What each expected line is (already checked, no action):**
+- `copyData.js`: the leak this step is about (four clusters).
+- `.env.example`, `COMPANY_DOCUMENTS_IMPLEMENTATION.md`: placeholders like `"your-..."`.
+- `platform-email-template.service.ts`, `EmailTemplatesPage.tsx`: a sample password shown in an email-template preview.
+- `demo-seed-guard.test.ts`, `auth.test.ts`: fake test values (`127.0.0.1`, `cluster0.abc12`, `test-cluster.xyz`, `test…`).
+- **`demo-company.ts`: real-looking demo logins.** The demo seed sets every demo user's password from constants in the repo (logins on `@skydemo.test` and `@hamarhomes.test`). If that seed was ever run against production, anyone who saw the repo can log in to the demo Company. Step 7's script counts those logins in production.
+
+**ABORT / send me:** any file **not** in the expected list above, or a `.env` other than `.env.example`, or a cluster host other than the four above. Record the line(s); don't open or rotate anything else tonight.
+
+**Optional, if you want a second opinion from a dedicated scanner** (5 more minutes):
+
+```bash
+winget install --id Gitleaks.Gitleaks -e --accept-source-agreements --accept-package-agreements
+# close and reopen Git Bash, re-run block 1.2, then:
+cd ~/runbook/sweep && for r in server-skyproperty fr-skyproperty; do gitleaks git $r.git --redact --no-banner -v 2>&1 | grep -E '^(RuleID|File|Commit):|leaks found|no leaks' ; done | tee ~/runbook/05-3-gitleaks.txt
+```
+If `gitleaks git` says unknown command (older version), use `gitleaks detect --source $r.git --redact --no-banner -v` instead. Same expected files; same abort rule.
+
+**Record:** Unexpected secret files: none / ______ · Clusters in history: ______
+
+---
+
+## Step 6. Atlas: the leaked users, your known-IP list, and the access logs **before** rotation
+
+**READ-ONLY · 20 min · Atlas web UI (https://cloud.mongodb.com)**
+
+### 6.1 Write the known-IP list FIRST (before you look at any log)
+
+Write these down now. Anything later that is not on this list counts as **unrecognised**. Don't add to the list after you have seen the logs.
+
+| # | Known source | IP |
+|---|---|---|
+| K1 | The droplet | `188.166.79.112` |
+| K2 | Your laptop now (step 1.1) | ______ |
+| K3 | Every single IP (not a range) in Atlas → **Network Access** / **IP Access List** for that project, with its comment | ______ |
+| K4 | Any other server you yourself run that talks to this database (write its IP, or "none") | ______ |
+| K5 | The ssh login IPs from step 3.3 that are yours or a named colleague's | ______ |
+
+### 6.2 See the usernames yourself (laptop; prints cluster and username, never the password)
+
+```bash
+cd ~/runbook/sweep && for c in $(git -C server-skyproperty.git log --all --format=%h -- copyData.js); do git -C server-skyproperty.git show $c:copyData.js; done 2>/dev/null \
+ | grep -oE 'mongodb(\+srv)?://[^:/"'"'"' ]+:[^@"'"'"' ]+@[^"'"'"' /]+' | sed -E 's#^mongodb(\+srv)?://([^:]+):[^@]*@(.*)#\3   user=\2#' | sort -u
+```
+**Expected:** four lines, `cluster0.sth5l7s.mongodb.net   user=…` and the three older clusters. **Do not paste this output to anyone** (usernames help an attacker); it isn't saved to a file. In the rest of this runbook, "the leaked user on cluster X" means the username on X's line.
+
+### 6.3 Find each cluster and its leaked user in Atlas
+
+For each of the four clusters:
+1. In Atlas, use the **organisation** and **project** switchers at the top left. Open each project's **Clusters** page (left menu: **Database → Clusters**). Look for a cluster named `cluster0`, `skynova` or `ridwan` whose **Connect** dialog shows the same middle code (`sth5l7s`, `xh1evmz`, `ekqjsts`, `fgib1sj`).
+2. In that project: left menu **Security → Database & Network Access → Database Users** (older menus: **Security → Database Access**). Find the leaked username.
+3. Note its role (for example "Atlas admin", "Read and write to any database").
+
+**Pre-made outcomes per cluster:**
+
+| You find | Record | Step 10 does |
+|---|---|---|
+| Cluster found and the user exists | "found, role ____" | Rotates it (path from step 3.4) |
+| Cluster found, user does not exist | "user already gone" | Nothing for this one |
+| Cluster not found in any Atlas organisation you can open | "not mine / no access" | Nothing. It goes on the send-me list: someone else holds that cluster and must rotate it |
+
+Also record the cluster **tier** shown on the Clusters page (M0, M2, M5, Flex, M10, M20…). It decides 6.4.
+
+### 6.4 Read the access logs (before the rotation)
+
+**Where:** **Database → Clusters** → on the cluster's card click **`…`** → **View Database Access History**. (Atlas offers this on dedicated tiers, M10 and up. On M0/M2/M5/Flex/Serverless the menu item isn't there.)
+
+**What to do:**
+1. Note the **oldest date** the page shows. That is how far back you can see. Atlas keeps only a short window; anything before it can never be checked.
+2. Filter or sort by **Username** = the leaked user on this cluster.
+3. For each row with that username, compare the **IP address** with your known list K1–K5.
+4. Count: **unrecognised successful** logins (result "success" from an IP not on K1–K5) and **unrecognised failed** logins.
+5. Take a screenshot of the filtered page, save it in `~/runbook/` as `06-access-before-<cluster>.png`.
+
+**Pre-made reading:**
+
+| You see | Meaning | Do |
+|---|---|---|
+| Only IPs from K1–K5 | No sign of outside use within the window | Record "clean within window from ____" |
+| Any **successful** login from an IP not on K1–K5 | **Someone else used the credential** | Record each IP, first and last time. Carry on with step 10 (rotation is still right). Put "unrecognised use" at the top of the send-me list: under the round 2 Q5 default, this is a possible breach, and you are the first to be told; the client question comes after |
+| Only **failed** logins from unknown IPs | Someone tried, did not get in with this user | Record the IPs and counts |
+| The menu item doesn't exist (shared/free tier) | Past use cannot be checked from Atlas at all | Record "no access history on tier ____". Treat the credential as used. Carry on |
+
+**Also read the project activity feed** (who changed users or network rules): left menu **Project Activity Feed** (or the bell/Activity tab). Filter on "Database User" and "IP Access List" events since 2026-05-01. Record anything done by someone you don't know.
+
+**Network access, record only:** if **Network Access / IP Access List** contains `0.0.0.0/0` ("allow access from anywhere"), record it. That means the leaked password alone was enough from any computer. **Do not change the list tonight**: you can't tell from here what else depends on it.
+
+**Record, per cluster:** tier ____ · access history available yes/no, oldest date ____ · unrecognised successful logins ____ (IPs ____) · unrecognised failed ____ · `0.0.0.0/0` present yes/no
+
+---
+
+## Step 7. The scheduler question: has anyone pressed Run now since 2 September, and did invoices go out?
+
+**CHANGES SOMETHING (a temporary read-only database user and a temporary IP entry, both deleted by Atlas on their own) · 30 min · Atlas web + LAPTOP**
+**The query itself only reads** (`find`, `aggregate`, `countDocuments`). It runs as a read-only user, on a secondary, and prints counts by month and by pseudonymous Company label (`C01`, `C02`…), never names, emails or amounts.
+
+**ABORT step 7 if** step 3.4's app database host does not end in `.mongodb.net` (production isn't on Atlas): record the host and send me `03-4-database.txt`.
+
+### 7.1 A temporary read-only user (Atlas UI)
+
+In the project that holds the **app's** cluster (step 3.4 host):
+1. **Security → Database & Network Access → Database Users → + Add New Database User**.
+2. Authentication method **Password**. Username: `runbook-ro`.
+3. Click **Autogenerate Secure Password**, then **Copy**. Don't paste it anywhere except the mongosh prompt in 7.4.
+4. **Database User Privileges → Built-in Role → Only read any database**.
+5. Turn on **Temporary User** (bottom of the form) and choose **6 hours**.
+6. **Add User**.
+
+### 7.2 Let your laptop in, temporarily (only if needed)
+
+**Security → Database & Network Access → IP Access List**. If the list contains `0.0.0.0/0` or your laptop IP (K2), skip this. Otherwise: **+ Add IP Address → Add Current IP Address**, tick **"This entry is temporary and will be deleted in"** → **6 hours** → **Confirm**.
+
+### 7.3 Save the script (laptop)
+
+Paste the whole block. It writes `~/runbook/scheduler-check.js`.
+
+```bash
+cat > ~/runbook/scheduler-check.js <<'EOF'
+// READ-ONLY. find / aggregate / countDocuments only. Labels Companies C01.. by creation order.
+const SINCE = new Date("2026-09-02T00:00:00Z");   // the scheduler call was commented out on this day
+const OFFDAY = new Date("2026-09-30T00:00:00Z");  // the first deploy of a build with it commented out
+const FROM = new Date("2026-06-01T00:00:00Z");    // three months before, for comparison
+const NOW = new Date();
+const hx = (id) => (id && id.toHexString ? id.toHexString() : String(id));
+const fmt = (d) => (d ? d.toISOString().slice(0, 16).replace("T", " ") + "Z" : "never");
+const h = db.hello();
+print("== 0. Where am I");
+print("database: " + db.getName() + " | server " + db.version() + " | replica set " + (h.setName || "none") +
+      " | members " + (h.hosts || []).length + " | reading from a secondary: " + (h.secondary === true));
+for (const n of db.adminCommand({ listDatabases: 1, nameOnly: true }).databases.map((d) => d.name)) {
+  if (["admin", "local", "config"].includes(n)) continue;
+  const s = db.getSiblingDB(n), cs = s.getCollectionNames();
+  print("  db " + n + ": " + (cs.includes("Company") ? "Company=" + s.Company.countDocuments({}) +
+        " Invoice=" + (cs.includes("Invoice") ? s.Invoice.countDocuments({}) : 0) : "no Company collection"));
+}
+const companies = db.Company.find({ isDeleted: { $ne: true } }, { isActive: 1, createdAt: 1 }).sort({ createdAt: 1, _id: 1 }).toArray();
+const L = {}; companies.forEach((c, i) => { L[hx(c._id)] = "C" + String(i + 1).padStart(2, "0"); });
+const lab = (id) => L[hx(id)] || "deleted";
+const months = []; { const d = new Date(Date.UTC(FROM.getUTCFullYear(), FROM.getUTCMonth(), 1));
+  while (d <= NOW) { months.push(d.toISOString().slice(0, 7)); d.setUTCMonth(d.getUTCMonth() + 1); } }
+// 1. invoices per Company per month, by creation path
+const T = {};
+db.Invoice.aggregate([
+  { $match: { createdAt: { $gte: FROM }, isDeleted: { $ne: true } } },
+  { $project: { companyId: 1, m: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+    p: { $switch: { branches: [
+      { case: { $regexMatch: { input: { $ifNull: ["$notes", ""] }, regex: "^Auto-generated from lease rent" } }, then: "A" },
+      { case: { $regexMatch: { input: { $ifNull: ["$notes", ""] }, regex: "bulk-generated", options: "i" } }, then: "B" } ],
+      default: "O" } } } },
+  { $group: { _id: { c: "$companyId", m: "$m", p: "$p" }, n: { $sum: 1 } } }
+]).forEach((r) => { const k = lab(r._id.c); T[k] = T[k] || {}; T[k][r._id.m] = T[k][r._id.m] || { A: 0, B: 0, O: 0 }; T[k][r._id.m][r._id.p] += r.n; });
+const leases = {}; db.Lease.aggregate([{ $match: { isDeleted: { $ne: true }, status: "ACTIVE" } },
+  { $group: { _id: "$companyId", n: { $sum: 1 }, pastEnd: { $sum: { $cond: [{ $and: [{ $gt: ["$endDate", null] }, { $lt: ["$endDate", NOW] }] }, 1, 0] } } } }
+]).forEach((r) => { leases[lab(r._id)] = r; });
+print("\n== 1. Invoices created per month (A = auto-generate job or Run now, B = bulk-generate page, O = other/by hand). UTC months.");
+print("company active leases | " + months.join("      | "));
+for (const c of companies) { const k = lab(c._id), row = T[k] || {};
+  print(k + "  " + (c.isActive ? "yes" : "no ") + "  " + String((leases[k] || {}).n || 0).padStart(5) + " | " +
+        months.map((m) => { const x = row[m] || { A: 0, B: 0, O: 0 }; return ("A" + x.A + " B" + x.B + " O" + x.O).padEnd(12); }).join("| ")); }
+// 2. settings and the job's own trace
+const S = {}; db.CompanySettings.find({}, { companyId: 1, automationEnabled: 1, autoInvoiceEnabled: 1, autoInvoiceDayOfMonth: 1, autoInvoiceHour: 1, autoInvoiceLastRunAt: 1 })
+  .forEach((s) => { S[lab(s.companyId)] = s; });
+print("\n== 2. Automation settings and last auto-invoice run (set by the job, whether cron or Run now)");
+for (const c of companies) { const k = lab(c._id), s = S[k];
+  print(k + "  " + (s ? "automation=" + s.automationEnabled + " autoInvoice=" + s.autoInvoiceEnabled + " day=" + s.autoInvoiceDayOfMonth +
+        " hour=" + s.autoInvoiceHour + " lastRun=" + fmt(s.autoInvoiceLastRunAt) : "no settings row")); }
+// 3. auto-invoice batches since 1 Sep (one line per Company per minute = one run)
+print("\n== 3. Auto-invoice runs since 2026-09-01 (UTC minute, invoices in that run)");
+db.Invoice.aggregate([{ $match: { createdAt: { $gte: new Date("2026-09-01T00:00:00Z") }, notes: { $regex: "^Auto-generated from lease rent" } } },
+  { $group: { _id: { c: "$companyId", t: { $dateToString: { format: "%Y-%m-%d %H:%M", date: "$createdAt" } } }, n: { $sum: 1 } } },
+  { $sort: { "_id.t": 1 } }]).forEach((r) => print("  " + lab(r._id.c) + "  " + r._id.t + "Z  " + r.n));
+// 4. job-only reminders, per Company per month per job
+const N = {}, Nsince = {};
+db.NotificationDelivery.aggregate([{ $match: { createdAt: { $gte: FROM }, dedupeKey: { $regex: "^(invoice_due|invoice_overdue|owner_invoice_overdue|lease_expiring|maint_idle):" } } },
+  { $group: { _id: { c: "$companyId", m: { $dateToString: { format: "%Y-%m", date: "$createdAt" } }, j: { $arrayElemAt: [{ $split: ["$dedupeKey", ":"] }, 0] }, s: { $gte: ["$createdAt", SINCE] } }, n: { $sum: 1 } } }
+]).forEach((r) => { const k = lab(r._id.c); N[k] = N[k] || {}; N[k][r._id.m] = (N[k][r._id.m] || 0) + r.n; if (r._id.s) Nsince[k] = (Nsince[k] || 0) + r.n; });
+print("\n== 4. Reminders that only the jobs send, per month");
+for (const c of companies) { const k = lab(c._id); print(k + "  " + months.map((m) => m + ":" + ((N[k] || {})[m] || 0)).join("  ")); }
+// 5. membership job, stale state, demo logins
+print("\n== 5. Other traces");
+db.AuditLog.aggregate([{ $match: { action: { $in: ["MEMBERSHIP_EXPIRED", "COMPANY_AUTO_DISABLED"] }, createdAt: { $gte: FROM } } },
+  { $group: { _id: { a: "$action", m: { $dateToString: { format: "%Y-%m", date: "$createdAt" } } }, n: { $sum: 1 } } }, { $sort: { "_id.m": 1 } }])
+  .forEach((r) => print("  audit " + r._id.a + " " + r._id.m + ": " + r.n));
+const pend = {}; db.Invoice.aggregate([{ $match: { isDeleted: { $ne: true }, status: "PENDING", balance: { $gt: 0 }, dueDate: { $lt: new Date(NOW - 86400000) } } },
+  { $group: { _id: "$companyId", n: { $sum: 1 } } }]).forEach((r) => { pend[lab(r._id)] = r.n; });
+print("  demo logins in production (@skydemo.test / @hamarhomes.test): " + db.User.countDocuments({ email: { $regex: "@(skydemo|hamarhomes)\\.test$" } }) +
+      ", of which active: " + db.User.countDocuments({ email: { $regex: "@(skydemo|hamarhomes)\\.test$" }, isActive: true, isDeleted: { $ne: true } }));
+// 6. verdicts
+const lastAuto = {}; db.Invoice.aggregate([{ $match: { notes: { $regex: "^Auto-generated from lease rent" } } }, { $group: { _id: "$companyId", t: { $max: "$createdAt" } } }])
+  .forEach((r) => { lastAuto[lab(r._id)] = r.t; });
+print("\n== 6. VERDICTS (per Company with any active lease or any invoice since June)");
+const check = months.filter((m) => m >= "2026-09");
+for (const c of companies) { const k = lab(c._id), act = (leases[k] || {}).n || 0, row = T[k] || {};
+  if (!act && !Object.keys(row).length) continue;
+  const s = S[k] || {}, la = s.autoInvoiceLastRunAt, li = lastAuto[k];
+  const ran = (la && la >= SINCE) || (li && li >= SINCE) || (Nsince[k] || 0) > 0;
+  const ranAfterOff = (la && la >= OFFDAY) || (li && li >= OFFDAY);
+  print(k + "  AUTOMATION SINCE 2026-09-02: " + (ran ? "YES" : "NO") + (ranAfterOff ? " (incl. after 2026-09-30)" : "") +
+        "  [last auto-invoice run " + fmt(la) + "; last auto invoice " + fmt(li) + "; job reminders since 2 Sep " + (Nsince[k] || 0) + "]");
+  print("     INVOICES: " + (act ? check.map((m) => { const x = row[m] || { A: 0, B: 0, O: 0 }, t = x.A + x.B + x.O;
+        return m + (t ? " ok(" + t + ")" : " MISSING") + (m === NOW.toISOString().slice(0, 7) ? " [month in progress]" : ""); }).join("  ")
+        : "no active leases, nothing to invoice") +
+        "  | overdue but still PENDING: " + (pend[k] || 0) + " | ACTIVE leases past end date: " + ((leases[k] || {}).pastEnd || 0));
+}
+print("\n== done " + NOW.toISOString());
+EOF
+echo "saved: $(wc -l < ~/runbook/scheduler-check.js) lines"
+```
+
+**Expected:** `saved: 1xx lines`.
+
+### 7.4 Run it (laptop)
+
+Fill the cluster host and database name from step 3.4. The password prompt is hidden; paste the `runbook-ro` password from 7.1.
+
+```bash
+mongosh "mongodb+srv://<<APP HOST from 3.4, e.g. cluster0.sth5l7s.mongodb.net>>/<<APP DB from 3.4, e.g. skyproperty>>?readPreference=secondary&appName=runbook-ro" \
+  --username runbook-ro --quiet --file ~/runbook/scheduler-check.js 2>&1 | tee ~/runbook/07-scheduler.txt
+```
+
+**Bad:**
+- `Server selection timed out` or `No suitable servers` → no secondary answered. Run the same command with `readPreference=secondaryPreferred` in place of `readPreference=secondary`.
+- `bad auth : authentication failed` → the password didn't paste. Run it again; on a second failure, in Atlas click **Edit** on `runbook-ro` → **Edit Password → Autogenerate → Copy → Update User**, and run again.
+- `connection ... closed` / `IP ... not whitelisted` → do 7.2.
+- `MongoServerError: not authorized` → the role isn't "Only read any database". Fix in Atlas (Edit user), run again.
+
+**Example of good output (made-up numbers, the shape is what matters):**
+```
+== 0. Where am I
+database: skyproperty | server 7.0.15 | replica set atlas-xxxx-shard-0 | members 3 | reading from a secondary: true
+  db skyproperty: Company=7 Invoice=4123
+  db test: no Company collection
+
+== 1. Invoices created per month (A = auto-generate job or Run now, B = bulk-generate page, O = other/by hand). UTC months.
+company active leases | 2026-06      | 2026-07      | 2026-08      | 2026-09      | 2026-10      | 2026-11
+C01  yes    212 | A208 B0 O3  | A209 B0 O1  | A210 B0 O2  | A0 B0 O4    | A0 B0 O2    | A0 B0 O0
+C02  yes     38 | A0 B37 O0   | A0 B38 O0   | A0 B38 O1   | A0 B38 O0   | A0 B37 O0   | A0 B38 O0
+...
+== 2. Automation settings ...
+C01  automation=true autoInvoice=true day=1 hour=2 lastRun=2026-09-01 02:00Z
+== 3. Auto-invoice runs since 2026-09-01 (UTC minute, invoices in that run)
+  C01  2026-09-01 02:00Z  209
+== 4. Reminders that only the jobs send, per month
+C01  2026-06:812  2026-07:790  2026-08:801  2026-09:12  2026-10:0  2026-11:0
+== 5. Other traces
+  demo logins in production (@skydemo.test / @hamarhomes.test): 0, of which active: 0
+== 6. VERDICTS ...
+C01  AUTOMATION SINCE 2026-09-02: NO  [last auto-invoice run 2026-09-01 02:00Z; last auto invoice 2026-09-01 02:00Z; job reminders since 2 Sep 0]
+     INVOICES: 2026-09 ok(4)  2026-10 ok(2)  2026-11 MISSING [month in progress]  | overdue but still PENDING: 431 | ACTIVE leases past end date: 9
+C02  AUTOMATION SINCE 2026-09-02: NO  [...]
+     INVOICES: 2026-09 ok(38)  2026-10 ok(37)  2026-11 ok(38) [month in progress]  | ...
+```
+
+### 7.5 How to read it as yes/no (pre-made)
+
+**Question 1: has anyone pressed Run now since 2 September?** Read section 6, the `AUTOMATION SINCE 2026-09-02` word, together with step 2's S2 record:
+
+| S2 said | Section 6 says | Answer |
+|---|---|---|
+| OFF | `NO` for every Company | **No.** Nobody has run the automation since 2 September |
+| OFF | `YES` for a Company | **Yes, by hand** for that Company (Run now, or a direct call to the API). Section 3 gives the exact minutes |
+| LIVE | anything | The scheduler may be running; the answer is not by hand. Record and send |
+
+Also: if section 0 says `reading from a secondary: false`, that's fine; record it.
+
+**Question 2: have invoices silently not gone out?** Read section 6's `INVOICES:` line for each Company:
+- `ok(n)` in 2026-09 **and** 2026-10 → invoices went out both months for that Company (however they were made; section 1 says how).
+- `MISSING` in 2026-09 or 2026-10 for a Company with active leases → **for that Company, no invoices at all were created that month.** That is the case the round-4 answers worried about.
+- 2026-11 is `[month in progress]`: a `MISSING` there means "none yet by 6 November", which is the same signal if that Company is normally invoiced on the 1st (section 2 shows its day).
+
+**What you do with a MISSING (pre-made): nothing tonight.** Do **not** press Run now and do not bulk-generate to catch up: back-dating, due dates and what the client has told its tenants are business decisions for daylight, with the client. Record which labels are MISSING. To see which real Company a label is (for yourself only; don't send it), run:
+
+```bash
+mongosh "mongodb+srv://<<APP HOST>>/<<APP DB>>?readPreference=secondaryPreferred" --username runbook-ro --quiet --eval 'db.Company.find({isDeleted:{$ne:true}},{name:1}).sort({createdAt:1,_id:1}).toArray().forEach((c,i)=>print("C"+String(i+1).padStart(2,"0")+"  "+c.name))'
+```
+
+**Demo logins line:** if it shows a number above 0, record it; the demo password is in the repo (step 5.3). Don't change anything tonight; it goes in the send-me list.
+
+**Record:** Q1 answer ______ · Companies with MISSING months: ______ · demo logins in production ______ · section 0: db ______ Company count ______ secondary yes/no
+
+---
+
+## GATE — what you may do next
+
+**READ-ONLY · 5 min · your notes.** Tick each line. Each failure blocks only the step named.
+
+| # | Condition (from your records) | If false |
+|---|---|---|
+| G1 | Step 3.1: `propertyapi.skynova.dev` → one pm2 id, online, cwd `/root/server-skyproperty` | No step 14 |
+| G2 | Step 2 S1 / 3.2: API HEAD is `aebf690100b716d078c4fd045b37c4bf3ba86960`, remote is `aksitsinc/server-skyproperty`, status has no line except `??` lines | No step 14 |
+| G3 | Step 3.1 and 3.3: both web hosts → one pm2 id each, different ids, BUILD_IDs match the dirs | No step 15 |
+| G4 | Step 3.3: both web dirs at `72fd83c…` or `304e093…`, `non-?? lines: 0`, one `NEXT_PUBLIC_API_URL` value each | No step 15 |
+| G5 | Step 1.3: GO | No steps 12–16 tonight |
+| G6 | Stop rule: it is not later than 01:30 when you finish step 11 | Stop after step 11 |
+
+If G1/G2 are false but G3/G4 are true (or the reverse), you may still do the other deploy, but the bake clock starts only when **both** have landed (ADR-036), so it is simpler to stop and send me the outputs. **Pre-made: if any of G1–G4 is false, skip Part C entirely tonight.**
+
+---
+
+# Part B — close the leak and tidy up
+
+## Step 8. Delete the two obsolete branches (R5-3, Q4-1)
+
+**CHANGES SOMETHING · 5 min · LAPTOP**
+
+**Why it is safe** (checked 2026-11-06): on `Abdimalik-Saed-Elmi/sukaan-api`, `spike/p0-step3-property` (`b795bf7`) and `spike/p0-step4-address` (`410ff9d`) carry a harness fix superseded by `spike/golden-master-harness-r4`. The rebuilt work is on `spike/p0-step3-property-r4` (`d4660f3`) and `spike/p0-step4-address-r4` (`5f4fd17`). No other remote branch contains either commit (only each other), and no pull request uses them. Both commits stay in your local clone, so the rollback below can restore them exactly.
+
+```bash
+cd "/c/dev/sukaan property/Backend" && git fetch -q origin && {
+  echo "== before"; git ls-remote origin 'refs/heads/spike/p0-step3*' 'refs/heads/spike/p0-step4*'
+  echo "== other branches containing them (expect only the two themselves)"; git branch -r --contains b795bf7; git branch -r --contains 410ff9d
+} 2>&1 | tee ~/runbook/08-branches-before.txt
+```
+
+**Expected:**
+```
+== before
+d4660f32c77edca42e7edd1ce1acd682d25fd714	refs/heads/spike/p0-step3-property-r4
+b795bf77206ca4d81bfca1928ec7eff9a1242fa3	refs/heads/spike/p0-step3-property
+410ff9dbe06c7777b64dc9fa665c6f82e1bbe089	refs/heads/spike/p0-step4-address
+5f4fd1727dfd9316afe1e5fd932e3e2c13f43ca4	refs/heads/spike/p0-step4-address-r4
+== other branches containing them (expect only the two themselves)
+  origin/spike/p0-step3-property
+  origin/spike/p0-step4-address
+  origin/spike/p0-step4-address
+```
+
+**ABORT step 8 if** either SHA differs from `b795bf77…` / `410ff9db…`, or a third branch appears under "other branches". Record and skip.
+
+Otherwise:
+
+```bash
+cd "/c/dev/sukaan property/Backend" && git push origin --delete spike/p0-step3-property spike/p0-step4-address 2>&1 | tee ~/runbook/08-branches-delete.txt
+git ls-remote origin 'refs/heads/spike/p0-step3*' 'refs/heads/spike/p0-step4*' | tee -a ~/runbook/08-branches-delete.txt
+```
+
+**Expected:** `- [deleted]         spike/p0-step3-property` and `- [deleted]         spike/p0-step4-address`, then only the two `-r4` lines.
+**Record:** Branches deleted at ______ (UTC).
+
+---
+
+## Step 9. Disable the four deploy workflows
+
+**CHANGES SOMETHING · 5 min · LAPTOP**
+
+**Why:** all four "Deploy … to DigitalOcean" workflows are **active** (checked 2026-11-06). Today they fail for lack of credentials. If anyone ever repairs the SSH secret, a push to `main` would `git pull` the droplet's own origin and ship `aksitsinc` `main` (the six-week gap), not the Tier 1 fix, and would undo step 14 and 15 (DEPLOY-PATH §5; cutover plan precondition 1.5; ADR-036). Disabling keeps the workflow file; it only stops it from running.
+
+```bash
+{ gh workflow disable "Deploy server to DigitalOcean" -R aksitsinc/server-skyproperty
+  gh workflow disable "Deploy frontend to DigitalOcean" -R aksitsinc/fr-skyproperty
+  gh workflow disable "Deploy server to DigitalOcean" -R Abdimalik-Saed-Elmi/sukaan-api
+  gh workflow disable "Deploy frontend to DigitalOcean" -R Abdimalik-Saed-Elmi/sukaan-web
+  for r in aksitsinc/server-skyproperty aksitsinc/fr-skyproperty Abdimalik-Saed-Elmi/sukaan-api Abdimalik-Saed-Elmi/sukaan-web; do echo "== $r"; gh workflow list -R $r --all | grep -i deploy; done
+} 2>&1 | tee ~/runbook/09-workflows.txt
+```
+
+**Expected:** four `✓ Disabled Deploy …` lines, then each repo's deploy line showing `disabled_manually`.
+**Bad:** `HTTP 403` / `Resource not accessible` → your gh account lacks admin on that repo. Record which repo; the others still count. Nothing else to do.
+**Record:** Workflows disabled: server ___ fr ___ sukaan-api ___ sukaan-web ___
+
+---
+
+## Step 10. Rotate the leaked MongoDB credential(s)
+
+**CHANGES SOMETHING · 20 min (+30 on the SHARED path) · Atlas web (+ DROPLET on the SHARED path)**
+
+Do this once for each cluster that step 6.3 recorded as "found, role ____", following the path step 3.4 chose. Skip clusters recorded "user already gone" or "not mine / no access".
+
+### Path DIFFERENT (the app doesn't use this user)
+
+1. Atlas → the cluster's project → **Security → Database & Network Access → Database Users**.
+2. On the leaked user's row click **Edit**.
+3. **Password → Edit Password → Autogenerate Secure Password**. Don't copy it; nobody should use this user again.
+4. **Update User**. Write down the time (UTC).
+
+Nothing on the droplet changes. If something you didn't know about used this user, it now fails; step 11 shows it as failed logins from a known IP, and the rollback is in "If something goes wrong".
+
+### Path SHARED (the live API logs in as the leaked user)
+
+The order matters: give the app a **new** user, prove the app works with it, and only then kill the old password. The live API never runs without a working credential.
+
+**10S.1 Atlas: create the app's new user.** Database Users → **+ Add New Database User** → Password → username `sukaan-app-2026-11` → **Autogenerate Secure Password → Copy** (keep it in the clipboard only) → Built-in Role **Read and write to any database** → leave **Temporary User** off → **Add User**. Wait until the banner "Deploying your changes" disappears (about 1 minute).
+
+**10S.2 Droplet: put the new user into the API's `.env`** (backs the file up first; asks for the password without showing it; never prints it):
+
+```bash
+cd /root/server-skyproperty && STAMP=$(date -u +%Y%m%d-%H%M) && cp -a .env /root/runbook/env-before-rotation-$STAMP && echo "backup: /root/runbook/env-before-rotation-$STAMP" && python3 - <<'PY'
+import getpass, re, urllib.parse
+user = "sukaan-app-2026-11"
+pw = urllib.parse.quote(getpass.getpass("Paste the new password for sukaan-app-2026-11 (not shown), then Enter: "), safe="")
+s = open(".env").read()
+new, n = re.subn(r'^(DATABASE_URL=["\']?mongodb(?:\+srv)?://)[^@\n]*@', lambda m: m.group(1) + user + ":" + pw + "@", s, flags=re.M)
+assert n == 1, "expected exactly one DATABASE_URL line, found %d; nothing written" % n
+open(".env", "w").write(new)
+print("DATABASE_URL now logs in as", user)
+PY
+node scripts/validate-database-url.js && grep -E '^DATABASE_URL=' .env | sed -E 's#://([^:]+):[^@]*@#://\1:***@#'
+```
+
+**Expected:** `backup: /root/runbook/env-before-rotation-2026…`, `DATABASE_URL now logs in as sukaan-app-2026-11`, the validator's success line (or nothing), and `DATABASE_URL=mongodb+srv://sukaan-app-2026-11:***@<same host>/<same db>…`.
+**ABORT** on `AssertionError` or any validator `ERROR`: restore with `cp -a /root/runbook/env-before-rotation-<STAMP> /root/server-skyproperty/.env` and stop step 10 for this cluster.
+
+**10S.3 Restart the API by id and prove it reads the database** (replace `<<API_ID>>`):
+
+```bash
+API_ID=<<API_ID>>
+{ echo "before: $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"
+  pm2 restart $API_ID; sleep 15
+  echo "after:  $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"
+  pm2 logs $API_ID --lines 40 --nostream 2>&1 | grep -iE "error|prisma|auth|mongo|Server running" | tail -15
+} 2>&1 | tee /root/runbook/10-shared-restart.txt
+```
+
+**Expected:** `after:` shows `"status":"OK"` with `"uptime":` below 60; the log lines include `Server running on port …` and **no** `Authentication failed` / `bad auth` / `P1000` / `P1001`.
+Then, on your laptop browser, sign in at https://property.skynova.dev and open the dashboard. **Expected:** it loads with data. (Login reads the database, so this proves the new user works.)
+
+**ABORT and roll back now** if `after:` isn't OK, or the logs show an auth error, or the dashboard won't load:
+```bash
+cp -a /root/runbook/env-before-rotation-<<STAMP>> /root/server-skyproperty/.env && pm2 restart <<API_ID>>
+```
+Then stop step 10 for this cluster (the old password stays as it was) and send me `10-shared-restart.txt`.
+
+**10S.4 Atlas: kill the old password.** Only after 10S.3 passed: do the DIFFERENT path's four clicks on the **old** leaked user.
+
+**10S.5 Prove the API still works** (laptop):
+```bash
+probe "after-rotation health" "$API/health?t=$(date +%s)" | tee ~/runbook/10-after.txt
+```
+Expected `"status":"OK"` and HTTP 200, and the dashboard still loads.
+
+**Record per cluster:** path ____ · old password changed at ______ UTC · (SHARED) new user `sukaan-app-2026-11` live at ______ UTC
+
+---
+
+## Step 11. Access logs **after** the rotation
+
+**READ-ONLY · 10 min tonight (at least 30 min after step 10) + 10 min tomorrow · Atlas web**
+
+Same place as 6.4: **Clusters → `…` → View Database Access History**, filtered on the old leaked username.
+
+**Pre-made reading:**
+
+| You see after the rotation time | Meaning | Do |
+|---|---|---|
+| No rows | Nothing tried the old credential since | Record "none" |
+| **Failed** logins from an IP on K1–K5 | Something of yours still uses the old password | Record the IP and the time. If it's the droplet (K1) and the API is healthy, it is another process on the droplet: run `grep -rlsE "<<LEAKED USERNAME>>" /root /home /var/www /opt /srv --exclude-dir=node_modules --exclude-dir=.git` there and send me the paths. Don't restore the old password |
+| **Failed** logins from IPs **not** on K1–K5 | Someone outside still holds the old credential and is trying it | Record IPs and counts. Rotation is doing its job. Send |
+| **Successful** login with the old username after the rotation time | The change didn't take | Repeat step 10 for that cluster, then check again in 30 minutes |
+
+Tomorrow, repeat once and record. Rotation stops future use; these two looks, and 6.4, are the only evidence about use, and only within Atlas's window.
+
+**Record:** tonight ______ · tomorrow ______
+
+---
+
+# Part C — ship Tier 1 and S2
+
+Only if the GATE allowed it, step 1.3 said GO, and it is not past the stop rule.
+
+## Step 12. Two test Companies and your token
+
+**CHANGES SOMETHING (adds two empty test Companies) · 20 min · browser**
+
+**Why test Companies:** a probe must never act on a client's Company. Before the fix, the S1 probe runs a job on the Company it names; after the fix, it runs on the caller's own. Both must be empty test Companies with no Leases, so no job has anything to write. **Never use `membership-expiry` as a probe**: before the fix its Run now processes every Company's memberships and can expire real client memberships.
+
+### 12.1 Create Company A and Company B (as platform admin)
+
+Sign in at https://property.skynova.dev with your **platform (global) admin** account. Go to **Companies → New** (`https://property.skynova.dev/dashboard/global/companies/new`). Create two Companies:
+
+| Field | Company A | Company B |
+|---|---|---|
+| Business type | Property management | Property management |
+| Company name | `ZZ RUNBOOK TEST A` | `ZZ RUNBOOK TEST B` |
+| Company email | an address you can read, e.g. `you+runbook-a@yourdomain` | `you+runbook-b@yourdomain` |
+| Phone, Country, City, Currency, Timezone | any valid values; Timezone `Africa/Mogadishu` | same |
+| Company status | **Active** | **Active** |
+| Admin full name | `Runbook Admin A` | `Runbook Admin B` |
+| Admin email | `you+runbook-admin-a@yourdomain` (must be new; you must receive mail there for the login code) | `you+runbook-admin-b@yourdomain` |
+| Password | a new password; write it in your password manager | another |
+
+(The `+something` trick works on Gmail and Google Workspace. If your mailbox doesn't support it, use two addresses you can read.)
+
+**Get B's id:** Companies list → click `ZZ RUNBOOK TEST B` → the address bar ends `/dashboard/global/companies/<24 hex characters>`. Copy those 24 characters.
+
+**Record:** `COMPANY_B` = ________________________ (24 hex characters)
+
+### 12.2 Configure them so the S1 probe can tell old code from new
+
+- **B:** sign out, sign in as `Runbook Admin B`. **Settings → Automation** (`/dashboard/admin/settings/automation`). Turn **Automation enabled** ON and **Monthly auto-invoices** ON → **Save changes**. Sign out.
+- **A:** sign in as `Runbook Admin A`. Settings → Automation: **Monthly auto-invoices OFF** (the default) → if you changed anything, **Save changes**. Stay signed in.
+
+Result: a run that acts on B processes one Company (B; it has no Leases, so it creates nothing). A run that acts on A processes none. That difference is what the probe reads.
+
+### 12.3 Copy A's token into the terminal (never shown, never saved)
+
+In the browser, signed in as Runbook Admin A on property.skynova.dev:
+1. Press **F12** → **Application** tab (Firefox: **Storage**) → **Cookies** → `https://property.skynova.dev`.
+2. Click the row **`auth_token`**. Double-click its **Value**, press **Ctrl+C**.
+
+In Git Bash:
+```bash
+read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
+```
+Paste with **Shift+Insert** (or right-click → Paste), press **Enter**. **Expected:** `token length:` a number above 100. If it's 0, paste again.
+
+```bash
+probe "token check" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check" | tee ~/runbook/12-token.txt
+```
+**Expected:** `"authenticated":true` … `"role":"ADMIN"`, HTTP 200. **ABORT step 13 if** the role isn't `ADMIN` (for example `GLOBAL_ADMIN`): you copied your platform admin's token. Sign in as Runbook Admin A and redo 12.3.
+
+---
+
+## Step 13. Before-probes: prove each hole is open, from outside
+
+**READ-ONLY on client data · 10 min · LAPTOP.** (It runs one job on test Company B, which writes B's "last run" time, and logs out A's token.)
+
+Run these **before** steps 14 and 15. A later refusal then proves the deploy changed something, not that the probe was wrong. Fill `<<COMPANY_B>>` and the Spaces host from step 4 (`<<BK>>.<<REGION>>.digitaloceanspaces.com`).
+
+```bash
+COMPANY_B=<<COMPANY_B>>
+SPACES_HOST=<<BK>>.<<REGION>>.digitaloceanspaces.com
+{
+probe "S1-0 harmless discriminator (malformed id)" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id"
+probe "S1a another Company's id" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B"
+probe "S1b jobs list" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/jobs"
+for H in https://property.skynova.dev https://property.elitews.so; do
+  probe "S2-0 $H no params" "$H/api/proxy-image"
+  probe "S2a $H with url, no cookies" "$H/api/proxy-image?url=https%3A%2F%2F$SPACES_HOST%2Frunbook-probe.png" -o /dev/null
+done
+probe "S2-0 origin no params" --resolve property.skynova.dev:443:188.166.79.112 "https://property.skynova.dev/api/proxy-image"
+probe "S2a origin with url" --resolve property.skynova.dev:443:188.166.79.112 "https://property.skynova.dev/api/proxy-image?url=https%3A%2F%2F$SPACES_HOST%2Frunbook-probe.png" -o /dev/null
+for H in https://property.skynova.dev https://property.elitews.so; do echo "buildId $H: $(curl -sL "$H/auth/sign-in" | grep -oE '\\"b\\":\\"[A-Za-z0-9_-]+' | head -1)"; done
+probe "S4 check (fresh token)" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check"
+probe "S4 logout" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/logout"
+probe "S4 check with the logged-out token" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check"
+probe "API health (uptime before deploy)" "$API/health?t=$(date +%s)"
+} 2>&1 | tee ~/runbook/13-before.txt
+```
+
+**Expected BEFORE (old code, holes open):**
+
+| Probe | Expected now | If you see the "after" value instead |
+|---|---|---|
+| S1-0 | `HTTP 500` and a message containing `ObjectID` | The fix is already live?! Record, send, don't deploy |
+| S1a | `HTTP 200`, `"companiesProcessed":1` (it acted on B) | `0` → check 12.2 (B must have both switches ON). Fix and re-run S1a once. Still 0 → record and carry on |
+| S1b | `HTTP 200`, a `jobs` list | — |
+| S2-0 (×3) | `{"error":"URL parameter is required"}` `HTTP 400` | `401` → S2 already live on that path. Record |
+| S2a (×3) | any code **except** 401 (often 403, 404 or 500) | — |
+| buildId (×2) | `\"b\":\"_ZO6CghszFE63Bd4A1NBL` and `\"b\":\"TgZOoF5LI5F3YP-ZZDjDO` (or the BUILD_IDs from step 3.3) | — |
+| S4 check (fresh) | `"authenticated":true` | — |
+| S4 logout | `HTTP 200` | — |
+| S4 check, logged-out token | `"authenticated":true` ← this is the hole | `false` → the S4 fix is already live?! Record |
+| health | `"status":"OK"`, a large `uptime` (days, in seconds) | — |
+
+**Record:** S1-0 ___ S1a companiesProcessed ___ S2-0 (skynova/elitews/origin) ___/___/___ S4 after logout ___ uptime ___
+
+A's token is now logged out. In the browser, **sign out and sign in again as Runbook Admin A**; you will copy a fresh token in step 16.
+
+---
+
+## Step 14. Tier 1 API hot-fix (`release/tier1-live`), restart by pm2 id
+
+**CHANGES SOMETHING · 30 min · LAPTOP + DROPLET**
+**What ships:** `aebf690` + S1 (`560e79f`, `54729e5`) + S4 (`48a5599`, `dd51458`) = `dd51458e0684c989991869517e8857438b297c97`. Seven files, no schema change, no package change: no `npm ci`, no `prisma db push`. **Do not use `scripts/deploy.sh`**: it pulls `main` and restarts whatever `PM2_ID` names; a green run proves nothing (ADR-036).
+
+### 14.1 Laptop: package the exact commits (no GitHub login needed on the droplet)
+
+```bash
+cd /c/dev/sukaan-wt/live-api && git rev-parse release/tier1-live \
+ && git bundle create ~/runbook/tier1-live.bundle aebf690100b716d078c4fd045b37c4bf3ba86960..release/tier1-live \
+ && git bundle list-heads ~/runbook/tier1-live.bundle && scp ~/runbook/tier1-live.bundle root@$DROPLET:/root/runbook/
+```
+**Expected:** `dd51458e0684c989991869517e8857438b297c97` from rev-parse, then `dd51458e0684c989991869517e8857438b297c97 refs/heads/release/tier1-live` from list-heads, then the scp progress line.
+**ABORT** if the SHA differs. (If `C:\dev\sukaan-wt\live-api` doesn't exist on this laptop, first run `git clone -q --bare https://github.com/aksitsinc/server-skyproperty.git ~/runbook/ssp.git && cd ~/runbook/ssp.git` and use the same command without the `cd`.)
+
+### 14.2 Droplet: record, back up, fetch, build (the live process keeps running the old code)
+
+```bash
+API_ID=<<API_ID>>
+cd /root/server-skyproperty && STAMP=$(date -u +%Y%m%d-%H%M) && {
+echo "== before $(date -u +%FT%TZ)"; git rev-parse HEAD; git rev-parse --abbrev-ref HEAD; git status --short
+cp -a dist /root/runbook/api-dist-before-$STAMP && echo "dist backup: /root/runbook/api-dist-before-$STAMP"
+git bundle verify /root/runbook/tier1-live.bundle && git fetch /root/runbook/tier1-live.bundle release/tier1-live && git rev-parse FETCH_HEAD
+git checkout --detach dd51458e0684c989991869517e8857438b297c97 && git log -1 --format='%H %s'
+npm run build 2>&1 | tail -5; echo "build exit: ${PIPESTATUS[0]}"
+echo "S1 fix in dist: $(grep -c runJobNowForCompany dist/services/jobs/runner.js)  S4 fix in dist: $(grep -c verifyTokenAndLoadActiveUser dist/middlewares/auth.js)"
+} 2>&1 | tee /root/runbook/14-api-build.txt
+```
+
+**Expected:**
+```
+== before 2026-11-...
+aebf690100b716d078c4fd045b37c4bf3ba86960
+main
+dist backup: /root/runbook/api-dist-before-2026...
+The bundle contains this ref: ... refs/heads/release/tier1-live
+The bundle requires this ref: aebf690100b716d078c4fd045b37c4bf3ba86960
+... is okay
+dd51458e0684c989991869517e8857438b297c97
+HEAD is now at dd51458 ...
+dd51458e0684c989991869517e8857438b297c97 fix(S4): optionalAuth applies the blacklist and active-user checks
+> tsc && tsc-alias
+build exit: 0
+S1 fix in dist: 2  S4 fix in dist: 3          [any number 1 or more]
+```
+
+**Record:** old HEAD ______ old branch ______ `STAMP` ______
+
+**ABORT and roll back the files (no restart needed; users never saw anything)** if: the bundle says `error: Repository lacks these prerequisite commits`, or `build exit` is not 0, or either fix count is 0:
+```bash
+cd /root/server-skyproperty && git checkout <<old branch, e.g. main>> && rm -rf dist && cp -a /root/runbook/api-dist-before-<<STAMP>> dist && git log -1 --format=%H
+```
+Expected: `aebf690…`. Send me `14-api-build.txt`.
+
+### 14.3 Droplet: restart **by id**, prove the public process restarted
+
+```bash
+API_ID=<<API_ID>>
+{ echo "uptime before: $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"
+  echo "restart at $(date -u +%FT%TZ)"; pm2 restart $API_ID; sleep 15
+  pm2 jlist | python3 -c 'import json,sys,datetime;[print("pm2",p["pm_id"],p["name"],p["pm2_env"]["status"],"started",datetime.datetime.utcfromtimestamp(p["pm2_env"]["pm_uptime"]/1000).isoformat()+"Z",p["pm2_env"].get("pm_cwd")) for p in json.load(sys.stdin) if str(p["pm_id"])=="'"$API_ID"'"]'
+  for i in 1 2 3; do echo "uptime after ($i): $(curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)")"; sleep 10; done
+  pm2 logs $API_ID --lines 30 --nostream 2>&1 | grep -iE "error|Server running" | tail -10
+} 2>&1 | tee /root/runbook/14-api-restart.txt
+```
+
+**Expected:** `uptime before` ~ hundreds of thousands; the pm2 line `online`, started at the restart time, cwd `/root/server-skyproperty`; every `uptime after` below 60 and growing; `Server running on port …` in the log; no new errors.
+
+**The pre-made reading of the uptime (this is the proof that the right process restarted):**
+- `uptime after` below 60 → **the public API restarted.** Go to step 15 (or 16).
+- `uptime after` still large → **you restarted a process that doesn't serve the public API.** Don't restart anything else. Roll back (below) and send me `14-api-restart.txt`, `03-1-host-map.txt`.
+- `uptime after` empty / `502` / `error code: 52x` on all three → the API isn't coming up. Roll back now.
+
+### Rollback for step 14 (also in the last section)
+```bash
+cd /root/server-skyproperty && git checkout <<old branch>> && rm -rf dist && cp -a /root/runbook/api-dist-before-<<STAMP>> dist && pm2 restart <<API_ID>> && sleep 15 && curl -s "https://propertyapi.skynova.dev/health?t=$(date +%s)"
+```
+Expected: `"status":"OK"` with uptime below 60. Then run step 13's S1-0 and S4 lines again: they must show the old values. Record the time and reason.
+
+---
+
+## Step 15. S2: manual ship in both frontend checkouts
+
+**CHANGES SOMETHING · 45 min · LAPTOP + DROPLET**
+**What ships:** `fix/s2-proxy-image-served` = `72fd83c` + `669e23f` + `79e1274` (`79e1274439910b7b39d7e0334dbe07d30d3462b5`). Three files, no package change: no `npm ci`. Built and restarted by hand, **by pm2 id**, in **both** checkouts. **Do not use the frontend `scripts/deploy.sh`**: it pulls `main` (that would ship `04602d2` and the books pages) and restarts whatever is named `property`. **While a host builds (about 3–6 minutes), that host shows errors.** The other host is unaffected.
+
+### 15.1 Laptop: package the exact commits and probe "before"
+
+```bash
+cd /c/dev/sukaan-wt/live-web && git rev-parse fix/s2-proxy-image-served \
+ && git bundle create ~/runbook/s2-served.bundle 304e093f5478bf8a647e5ae97f2224792b096fc1..fix/s2-proxy-image-served \
+ && git bundle list-heads ~/runbook/s2-served.bundle && scp ~/runbook/s2-served.bundle root@$DROPLET:/root/runbook/
+```
+**Expected:** `79e1274439910b7b39d7e0334dbe07d30d3462b5`, then `79e1274439910b7b39d7e0334dbe07d30d3462b5 refs/heads/fix/s2-proxy-image-served`, then scp's progress line. **ABORT** if it differs. (No `live-web` folder on this laptop: `git clone -q --bare https://github.com/aksitsinc/fr-skyproperty.git ~/runbook/fr.git && cd ~/runbook/fr.git`, then the same command without the `cd`.)
+
+The "before" probes for S2 were taken in step 13 (`13-before.txt`).
+
+### 15.2 Droplet: one checkout at a time — first `property.skynova.dev`
+
+Fill `WEB_DIR`/`WEB_ID` from step 3.1 (`WEB1_*`), `LABEL=skynova`:
+
+```bash
+WEB_DIR=<<WEB1_DIR>>; WEB_ID=<<WEB1_ID>>; LABEL=skynova
+cd "$WEB_DIR" && STAMP=$(date -u +%Y%m%d-%H%M) && {
+echo "== $LABEL before $(date -u +%FT%TZ)"; git rev-parse HEAD; git rev-parse --abbrev-ref HEAD; git status --short | grep -v '^??'
+echo "BUILD_ID before: $(cat .next/BUILD_ID)"; df -h "$WEB_DIR" | tail -1
+API_HOST=$(grep -hE '^NEXT_PUBLIC_API_URL=' .env* 2>/dev/null | head -1 | sed -E 's#.*://([^/"'"'"']+).*#\1#'); echo "API host baked into the build: $API_HOST"
+cp -a .next /root/runbook/web-$LABEL-next-before-$STAMP && echo ".next backup: /root/runbook/web-$LABEL-next-before-$STAMP"
+git bundle verify /root/runbook/s2-served.bundle && git fetch /root/runbook/s2-served.bundle fix/s2-proxy-image-served && git rev-parse FETCH_HEAD
+git checkout --detach 79e1274439910b7b39d7e0334dbe07d30d3462b5 && git log -1 --format='%H %s'
+echo "build start $(date -u +%FT%TZ)"; npm run build 2>&1 | tail -12; echo "build exit: ${PIPESTATUS[0]}"
+echo "BUILD_ID after: $(cat .next/BUILD_ID)"
+echo "files naming the API host: $(grep -rl --include=*.js "$API_HOST" .next 2>/dev/null | wc -l)   files naming localhost:4000: $(grep -rl --include=*.js 'localhost:4000' .next 2>/dev/null | wc -l)"
+} 2>&1 | tee /root/runbook/15-$LABEL-build.txt
+```
+
+**Expected:**
+```
+== skynova before ...
+72fd83c52b6851e8b017ca55e8bcee586eb16c57      [or 304e093…]
+main                                           [or HEAD]
+BUILD_ID before: _ZO6CghszFE63Bd4A1NBL
+/dev/vda1  ...  <Avail>  ...                   [Avail must be 2G or more]
+API host baked into the build: propertyapi.skynova.dev
+.next backup: /root/runbook/web-skynova-next-before-2026...
+... is okay
+79e1274439910b7b39d7e0334dbe07d30d3462b5
+HEAD is now at 79e1274 fix(S2): /api/proxy-image needs a login and an exact host allowlist
+build start ...
+  ✓ Compiled successfully ... Route (app) ... ƒ /api/proxy-image ...
+build exit: 0
+BUILD_ID after: <a new id, different from before>
+files naming the API host: 5      files naming localhost:4000: 0     [first number 1 or more, second 0]
+```
+
+**ABORT before the restart (the restart hasn't happened, but this host is already serving errors because `.next` was rebuilt), and roll back this checkout immediately** if any of: `Avail` below 2G (stop before the cp: nothing changed yet), bundle error, `build exit` not 0, `BUILD_ID after` equals before, "files naming the API host" is 0, or "localhost:4000" is above 0:
+```bash
+cd "<<WEB1_DIR>>" && git checkout <<old branch or old SHA>> && rm -rf .next && cp -a /root/runbook/web-skynova-next-before-<<STAMP>> .next && pm2 restart <<WEB1_ID>>
+```
+Then do **not** do the second checkout. Send me `15-skynova-build.txt`.
+
+Otherwise, restart this host by id:
+
+```bash
+{ echo "restart $LABEL at $(date -u +%FT%TZ)"; pm2 restart $WEB_ID; sleep 20
+  pm2 jlist | python3 -c 'import json,sys;[print("pm2",p["pm_id"],p["name"],p["pm2_env"]["status"],p["pm2_env"].get("restart_time"),p["pm2_env"].get("pm_cwd")) for p in json.load(sys.stdin) if str(p["pm_id"])=="'"$WEB_ID"'"]'
+  pm2 logs $WEB_ID --lines 15 --nostream 2>&1 | tail -8
+} 2>&1 | tee /root/runbook/15-$LABEL-restart.txt
+```
+**Expected:** the pm2 line `online`, cwd = `WEB_DIR`; log shows `Ready in …` / `started server on …`.
+
+**Laptop, immediately:**
+```bash
+{ probe "S2-0 skynova after" https://property.skynova.dev/api/proxy-image
+  probe "S2-0 origin after" --resolve property.skynova.dev:443:188.166.79.112 https://property.skynova.dev/api/proxy-image
+  echo "buildId: $(curl -sL https://property.skynova.dev/auth/sign-in | grep -oE '\\"b\\":\\"[A-Za-z0-9_-]+' | head -1)"; } | tee ~/runbook/15-skynova-after.txt
+```
+**Expected:** both `{"error":"Authentication required"}` `HTTP 401`, and the buildId is the new `BUILD_ID after`. Then in the browser open https://property.skynova.dev, sign in, see the dashboard.
+**If either still says 400 / `URL parameter is required`, or the page won't load:** roll back this checkout (the block above), do not do the second checkout, send me the files.
+
+### 15.3 Droplet: the second checkout — `property.elitews.so`
+
+Same two droplet blocks as 15.2, with the first line replaced by:
+```bash
+WEB_DIR=<<WEB2_DIR>>; WEB_ID=<<WEB2_ID>>; LABEL=elitews
+```
+Same expected values, except `BUILD_ID before: TgZOoF5LI5F3YP-ZZDjDO`. Same abort and rollback (with `WEB2_*` and `elitews`).
+
+**Laptop:**
+```bash
+{ probe "S2-0 elitews after" https://property.elitews.so/api/proxy-image
+  echo "buildId: $(curl -sL https://property.elitews.so/auth/sign-in | grep -oE '\\"b\\":\\"[A-Za-z0-9_-]+' | head -1)"; } | tee ~/runbook/15-elitews-after.txt
+```
+**Expected:** `HTTP 401`, the new buildId; and https://property.elitews.so signs in and loads.
+
+**If the second checkout fails and you roll it back:** S2 is live on one host only, and S2 counts as not shipped (ADR-036). Leave the first host on the fix (it is correct code); record it and send.
+
+**Record:** skynova: old HEAD ______ STAMP ______ new BUILD_ID ______ · elitews: old HEAD ______ STAMP ______ new BUILD_ID ______
+
+---
+
+## Step 16. After-probes: the observed refusals that start the bake clock
+
+**READ-ONLY · 15 min · LAPTOP + browser**
+
+In the browser, signed in again as Runbook Admin A on property.skynova.dev, copy the **new** `auth_token` as in 12.3, then:
+
+```bash
+read -rs TOKEN_A && echo "token length: ${#TOKEN_A}"
+```
+```bash
+COMPANY_B=<<COMPANY_B>>
+SPACES_HOST=<<BK>>.<<REGION>>.digitaloceanspaces.com
+{
+probe "S1-0 after" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id"
+probe "S1a after (another Company's id)" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B"
+probe "S1b after (jobs list)" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/jobs"
+for H in https://property.skynova.dev https://property.elitews.so; do
+  probe "S2-0 $H after" "$H/api/proxy-image"
+  probe "S2a $H after (url, no cookies)" "$H/api/proxy-image?url=https%3A%2F%2F$SPACES_HOST%2Frunbook-probe.png"
+done
+probe "S2-0 origin after" --resolve property.skynova.dev:443:188.166.79.112 "https://property.skynova.dev/api/proxy-image"
+probe "S2a origin after" --resolve property.skynova.dev:443:188.166.79.112 "https://property.skynova.dev/api/proxy-image?url=https%3A%2F%2F$SPACES_HOST%2Frunbook-probe.png"
+probe "S4b fresh token" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check"
+probe "S4 logout" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/logout"
+probe "S4a logged-out token" -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/check"
+probe "API health" "$API/health?t=$(date +%s)"
+} 2>&1 | tee ~/runbook/16-after.txt
+```
+
+**Expected AFTER (the refusals):**
+
+| Probe | Expected now | Meaning if not |
+|---|---|---|
+| S1-0 | `HTTP 200`, `"success":true`, `"companiesProcessed":0` | Still 500/`ObjectID` → the old API code is serving. Bake clock not started. Re-check 14.3's uptime; send |
+| **S1a** | `HTTP 200`, `"companiesProcessed":0` (it ignored B and ran on A, which has auto-invoices off) | `1` → still acting on B. Same as above |
+| S1b | `HTTP 200`; the `auto-generate-invoices` entry's `lastRun.errors` is `[]`; no string `company <id>:` anywhere | — |
+| S2-0 (×3) | `{"error":"Authentication required"}` `HTTP 401` | 400 → old web code on that path |
+| **S2a (×3)** | `HTTP 401` | — |
+| S4b | `"authenticated":true` | — |
+| **S4a** | `"authenticated":false` | `true` → S4 not live |
+| health | `"status":"OK"` | — |
+
+**Then, in the browser, still signed in as A, open each of these in the address bar** (S2b and S2c; logged-in checks):
+- `https://property.skynova.dev/api/proxy-image?url=https://digitaloceanspaces.com.evil.com/x.png` → expect `{"error":...}` with status **403** (F12 → Network shows the status).
+- `https://property.skynova.dev/api/proxy-image?url=http://169.254.169.254/` → expect **403**.
+- S2c: open the platform Companies list as global admin in another browser profile, right-click any Company logo → **Copy image address**; then, as A, open `https://property.skynova.dev/api/proxy-image?url=<paste>` → expect the logo image (200). If no Company has a logo, record "S2c skipped: no logo".
+Repeat the first two on `https://property.elitews.so` (sign in there as A first).
+
+**The bake clock (pre-made rule, ADR-036):** it starts at the **latest** of the times printed on the `S1a after`, the three `S2a … after`, and the `S4a logged-out token` lines, **provided all five showed the expected value**. If any did not, the clock has not started; record which.
+
+**Record in `docs/plans/TIER-1-bake-log.md`** (or send me the files and I fill it): §0 rows, §1 from `13-before.txt`, §2 from `14-api-*.txt` and `15-*.txt`, §3 from `16-after.txt`, and **Bake clock start = ______ UTC**.
+
+**Afterwards (not tonight):** the three daily bake checks in the bake log §4 (three working days). The two test Companies stay; they are the probe accounts for those checks and for every later deploy.
+
+---
+
+## Step 17. Send me these outputs
+
+**READ-ONLY · 5 min · LAPTOP**
+
+```bash
+scp -r root@188.166.79.112:/root/runbook ~/runbook/droplet 2>&1 | tail -2
+rm -rf ~/runbook/droplet/api-dist-before-* ~/runbook/droplet/web-*-next-before-* ~/runbook/droplet/env-before-rotation-* ~/runbook/droplet/*.bundle
+cd ~ && tar czf runbook-$(date +%Y%m%d).tgz --exclude='runbook/sweep' --exclude='*.bundle' runbook && ls -la ~/runbook-*.tgz
+```
+(The `rm` removes only the local copies of backups and the `.env` backup, which holds a password; the droplet keeps its backups for rollback.)
+
+**Send me the `.tgz`, plus your filled "Record" lines. In particular:**
+
+1. `02-s1-s7.txt` — S1–S7 (round 2 Q1).
+2. `03-1-host-map.txt`, `03-1-nginx-raw.txt`, `03-2-api-commit.txt`, `03-3-builds.txt` — the three undetermined facts.
+3. `03-4-database.txt` — which database is production (R3-4), and the DIFFERENT/SHARED/ABORT result per leaked cluster.
+4. `04-bucket-prod.txt`, `04-bucket-known.txt` — and whether you closed any listing, and when.
+5. `05-1-access.txt`, `05-2-left.txt`, `05-3-sweep.txt` (and `05-3-gitleaks.txt` if run), plus the audit-log tables and its oldest date.
+6. Step 6 and 11 records per cluster: tier, oldest log date, unrecognised IPs (successful / failed), `0.0.0.0/0` present, rotation time. The screenshots `06-access-before-*.png`.
+7. `07-scheduler.txt` — **without** the label-to-name list.
+8. `08-*`, `09-workflows.txt`.
+9. `10-*.txt` (SHARED path only), `13-before.txt`, `14-api-build.txt`, `14-api-restart.txt`, `15-*-build.txt`, `15-*-restart.txt`, `15-*-after.txt`, `16-after.txt`, and the bake clock start time.
+10. Your answers to the four things the server can't tell (round 2 Q1): **why the deploy SSH login has failed since 2026-10-06 (key rotated on purpose, or lost?), and who holds root; is anything served from Vercel; does the client believe invoicing and reminders run automatically, and does anyone have a script or bookmark that passes `?companyId=`; is `skynova.dev` still used for anything besides these hostnames.**
+
+**Never send:** any password, the `auth_token`, the `.env` backup, usernames from 6.2, or the label-to-Company-name list.
+
+---
+
+## If something goes wrong: rollback per changing step
+
+| Step | Undo | How you know it worked |
+|---|---|---|
+| 4.3 Closed bucket listing | DO panel → bucket → Settings → File Listing → Public. (Only if something you rely on needs anonymous listing; nothing in the code does) | `bucketcheck` shows 200 again |
+| 7 Temporary user / IP entry | Nothing: Atlas deletes both after 6 hours. To remove sooner: Database Users → `runbook-ro` → Delete; IP Access List → your entry → Delete | They are gone from the lists |
+| 8 Deleted branches | `cd "/c/dev/sukaan property/Backend" && git push origin b795bf77206ca4d81bfca1928ec7eff9a1242fa3:refs/heads/spike/p0-step3-property 410ff9dbe06c7777b64dc9fa665c6f82e1bbe089:refs/heads/spike/p0-step4-address` | `git ls-remote origin 'refs/heads/spike/p0-step*'` lists them again |
+| 9 Disabled workflows | `gh workflow enable "Deploy server to DigitalOcean" -R aksitsinc/server-skyproperty` (same for the other three). Don't, until the cutover plan says so | `gh workflow list --all` shows `active` |
+| 10 DIFFERENT path | Nobody legitimate should use the old user. If step 11 shows something of yours failing: change that thing to a **new** user (as in 10S.1–10S.3). **Do not restore the old password**; it is public to everyone who ever had the repo | Step 11 shows no more failures |
+| 10 SHARED path, before 10S.4 | `cp -a /root/runbook/env-before-rotation-<STAMP> /root/server-skyproperty/.env && pm2 restart <API_ID>` | `/health` OK, uptime < 60, dashboard loads |
+| 10 SHARED path, after 10S.4 (the new user fails later) | Atlas → `sukaan-app-2026-11` → Edit → Edit Password → Autogenerate → Copy → Update; then re-run 10S.2 and 10S.3 with it | `/health` OK, dashboard loads |
+| 12 Test Companies | Leave them: they are needed for the bake checks. To switch them off later: global Companies → the Company → toggle status off | — |
+| 14 API hot-fix | `cd /root/server-skyproperty && git checkout <old branch> && rm -rf dist && cp -a /root/runbook/api-dist-before-<STAMP> dist && pm2 restart <API_ID>` | `/health` uptime < 60 and `"status":"OK"`; step 13's S1-0 shows 500/`ObjectID` and S4 shows `true` again. Record time and reason in bake log §5 |
+| 15 Web (each host) | `cd <WEB_DIR> && git checkout <old branch or SHA> && rm -rf .next && cp -a /root/runbook/web-<label>-next-before-<STAMP> .next && pm2 restart <WEB_ID>` (no rebuild needed) | That host's `/api/proxy-image` gives 400 again and its buildId is the old one; the site signs in |
+
+**General rule:** if anything happens that this document doesn't describe, stop, don't try to fix it, run `pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"]) for p in json.load(sys.stdin)]'` and `curl -s https://propertyapi.skynova.dev/health`, and send me those two outputs with the step number.
+
+---
+
+## Waiting on you, not in this runbook (and why)
+
+- **Round 2 Q5: which data-protection law applies, and whether client contracts allow an anonymised test copy.** It is a legal and commercial decision, not a terminal step. It is still the only default that waits: no snapshot is taken until you answer.
+- **Round 2 Q4, the rest:** who approves and who operates the anonymisation run, a second person for the spot-check, whether membership rows are edited directly in the database. Step 7 answers only the hosting part (host, version, secondary, which database).
+- **The other queued production queries** (the M2/M3 survey, S6 Q1–Q4, M6-E1..E3, M10-E1, L4, §4.3 owner counts, the cutover A2–A6 surveys). They need the read-only user and the operator role from Q4 and belong to the cutover's survey session, not this one.
+- **Network access `0.0.0.0/0`, public repository, unknown users in the audit log, demo logins in production:** each is recorded tonight and decided in daylight with the outputs in hand.

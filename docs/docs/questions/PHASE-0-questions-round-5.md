@@ -128,3 +128,41 @@ git push origin --delete spike/p0-step3-property spike/p0-step4-address
 The ledger flagged these points itself and still sided with (i).
 
 **If wrong (you meant (ii)):** `spike/p0-layering-flip` is set aside, not patched. Q4-14 is built as the port instead: one named port, an architecture test that fails on a second platform → core edge, and a Phase 1 task to revisit the layering with the count in hand.
+
+## R5-D-1. The leak is four credentials, not one
+
+**Question.** `copyData.js` history on `aksitsinc/server-skyproperty` holds four distinct `user:password@cluster` strings: `cluster0.sth5l7s` (2026-08-16 to today, the one everyone has discussed) and `skynova.xh1evmz`, `skynova.ekqjsts`, `ridwan.fgib1sj` (in the 2026-05-09 and 2026-06-15 versions). Counted by hashing, never printed.
+**Options:** (a) rotate only the current one; (b) treat all four the same.
+**Default followed:** (b). Runbook steps 6 and 10 find each cluster in your Atlas and rotate any user still present. A cluster you can't find in any Atlas organisation is recorded as "not mine" and sent back, because someone else must rotate it.
+**If wrong:** skip the three older rows in steps 6 and 10. Nothing else changes.
+
+## R5-D-2. If the live API logs in as the leaked user
+
+**Question.** If the app's `DATABASE_URL` uses the leaked user, changing its password takes production down. The runbook's step 3.4 checks this without printing either username.
+**Options:** (a) change the password and edit `.env` in one move; (b) give the app a new user first (`sukaan-app-2026-11`, built-in role "Read and write to any database"), restart by id, prove a login works, then change the old password.
+**Default followed:** (b), with an `.env` backup and a one-line rollback. If any other file on the droplet uses the leaked user, or `DATABASE_URL` is held in pm2's own environment, the runbook aborts that rotation instead.
+**If wrong** (you want a narrower role, for example readWrite on the one database): change the role in Atlas afterwards. The app needs read, write and index creation on its database only.
+
+## R5-D-3. The runbook disables the four deploy workflows
+
+**Question.** All four "Deploy … to DigitalOcean" workflows (`aksitsinc/server-skyproperty`, `aksitsinc/fr-skyproperty`, `sukaan-api`, `sukaan-web`) are **active** today (checked 2026-11-06). They fail only because the secrets are missing or broken. ADR-036 and cutover precondition 1.5 say they stay disabled. No brief item names this.
+**Default followed:** runbook step 9 disables them (reversible with `gh workflow enable`).
+**If wrong:** skip step 9.
+
+## R5-D-4. How the S1 probe tells old code from new
+
+**Question.** With empty test Companies, `auto-generate-invoices` returns `companiesProcessed: 0` both before and after the fix, so the bake log's S1 probe as written can't tell them apart.
+**Default followed:** two probes. (1) A harmless discriminator, `?companyId=runbook-not-an-id`: the old code passes it to Prisma and returns 500 (`Malformed ObjectID`); the fixed code ignores it and returns 200. (2) The bake log's real probe with test Company B's id, after switching B's "Monthly auto-invoices" ON and leaving A's OFF: before the fix it processes 1 Company (B, which has nothing to invoice), after the fix 0. `membership-expiry` is never used.
+**If wrong:** use only probe (2); the setup is the same.
+
+## R5-D-5. Demo logins whose passwords are in the repo
+
+**Question.** `src/prisma/demo-company.ts` (2026-10-07 onwards, in both API repos) sets every demo user's password from constants in the file (`@skydemo.test`, `@hamarhomes.test`). If that seed was ever run against production, anyone who saw the repo can sign in to the demo Company.
+**Default followed:** the runbook's step 7 counts such logins in production, and nothing more. Any non-zero count is sent back and decided in daylight.
+**If wrong** (you want them disabled at once): that is a write to production, and would be its own runbook step with a rollback.
+
+## R5-D-6. P2-1's estimate rises; two acceptance criteria added
+
+**Question.** The independent re-count confirms 107 / 143 / 111 / 10 / 22 / 17 exactly. Reading each file raises the inversion estimate from 8–12 to **10.5–18 engineer-days** (tests and review fixes included). It also finds that criteria 3 and 4 check only balances, which covers 23 of the 91 reconciliation reads and none of the 10 writes.
+**Default followed:** P2-1 now states the new estimate (old figure kept beside it) and adds criterion 6 (catch-up, opening balances, analysis views and re-post give the same outputs) and criterion 7 (each former write keeps the module record's state). Owner and criteria 1–5 unchanged. The ledger agent reviews the count.
+**If wrong:** revert P2-1 to the old estimate and five criteria. The count file stands.
