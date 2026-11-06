@@ -1,0 +1,26 @@
+import type { Prisma } from '@prisma/client';
+
+/**
+ * ADR-018 compatibility shim, part 1: fields Phase 0 adds to EXISTING models, hidden from every
+ * query result unless a query selects them by name (`select: { field: true }` or
+ * `omit: { field: false }`).
+ *
+ * Every existing API response is frozen (ADR-018). Many handlers return whole records
+ * (`findMany` with no `select`, `include: { unit: true }`), so a new scalar on Unit or Building
+ * would otherwise appear in their JSON. Listing it here keeps those responses exactly as they were,
+ * in one named place, and the code that needs a new field asks for it explicitly.
+ *
+ * Exit condition (ADR-018): at the end of Phase 1 the human decides whether the frontend moves onto
+ * the new shapes; entries leave this list then.
+ */
+export const FROZEN_RESPONSE_OMIT = {} satisfies Prisma.GlobalOmitConfig;
+
+/**
+ * Construction options shared by the app's client (src/lib/prisma.ts) and the golden-master
+ * harness's client (scripts/golden-master/run.ts), so the harness runs the same client the app does.
+ */
+export const sharedPrismaClientOptions = {
+  // Atlas round-trips are slow; the 5s default expires multi-step transactions.
+  transactionOptions: { maxWait: 10_000, timeout: 20_000 },
+  omit: FROZEN_RESPONSE_OMIT,
+} satisfies Prisma.PrismaClientOptions;
