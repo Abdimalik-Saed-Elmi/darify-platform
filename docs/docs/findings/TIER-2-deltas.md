@@ -2303,3 +2303,87 @@ The race tests stub the stale in-flight read and commit the real signed refusal 
 5. **N1:** add the `WAAFI_OVERPAYMENT` runbook procedure: no in-system partial refund until Phase 1.
 6. **N2:** add the stored-but-unrecorded approval query to the weekly T2 procedure.
 7. **Ship the stack as a whole** (C2), with the two architecture register lines when the branches meet.
+
+## RC5: unrecorded approvals alarm, overpayment message (brief 6)
+
+**Why.** These are the ledger's two new conditions from "Ledger review: release candidate (brief 6)". **N2:** a stored approval that isn't recorded could be ended by cancel, or by the stale auto-fail after a webhook overwrite, with no record and no alarm (verdict 2, F-W2). **N1:** the `WAAFI_OVERPAYMENT` row told staff to "Refund the excess to the tenant". The in-system partial refund moves the Owner's rent into Company Other Income (known-bugs row 11).
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27137`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-rc5`, database `gm_rc5`. The vitest mongod cases ran on it too (`TIER2_INDEX_TEST_URL`).
+- Worktree `C:\dev\sukaan-wt\tier2-rc5`, with its own `npm ci` and `prisma generate`. No junction, and no throwaway worktree.
+- `t2-seed` was copied from `tier2\golden-master-out`. The Q4-5 probe was copied from `tier2\scripts\golden-master\faults\` (sha256 `9d5461e1…`, the hash the ledger reviewed) and left untracked.
+- Every run is `--from-seed golden-master-out/t2-seed`. Compares use `GM_DIFF_LINES=100000`.
+- Outputs, compares and logs are in `tier2-rc5\golden-master-out\rc5-*`, gitignored.
+- The mongod is stopped: `status` reports it not running, and nothing listens on 27137.
+- **The parent was reproduced first.** `rc5-parent` (`352e869`) is byte-identical (`diff -r` empty) to the ledger's `lr-rc-tip`. `rc5-parent-q45probe` is byte-identical to `lr-rc-tip-q45probe`.
+
+### Branch and commits (`sukaan-api`, pushed with `-u`; nothing merged, nothing force-pushed)
+
+`spike/tier2-rc5-unrecorded-approval-alarm`, from `352e869` (the release candidate). **Tip `603dded`.** `spike/tier2-release-candidate` is unmoved at `352e869`.
+
+| Commit | What | Red first | Full vitest (mongod cases on) | Typecheck, golden-master typecheck | Golden master against its parent: no hook / Q4-5 probe |
+|---|---|---|---|---|---|
+| (base) `352e869` | the release candidate | | 81 / 851 (candidate) | clean | = ledger's `lr-rc-tip` / `lr-rc-tip-q45probe` |
+| `41c904e` | RC5-1 (N2) | new `waafi-unrecorded-approval.rc5.test.ts`: **11 failed, 5 passed** (the 5 controls) on `352e869` code | 82 files, 867 passed | clean | **31/31** / **32/32**, `diff -r` empty for both |
+| **`603dded`** | RC5-2 (N1) | `waafi-overpayment.q45.test.ts` with the new text: **1 failed, 3 passed** on `41c904e` code | 82 / 867 | clean | **31/31** / **31/32, one line** (below) |
+
+### RC5-1 (N2): a paid approval never ends with nothing recorded and no alarm
+
+**What changed** (`waafi-invoice-payment.service.ts`, `posting-failure.service.ts`, `WaafiPayWebhookController.ts`):
+- **A new append-only operation, `WAAFI_APPROVED_NOT_RECORDED`,** written through `raisePostingFailure` like the other alarms. sourceType is `WAAFI_PAY_TRANSACTION`, and sourceId is the referenceId. It has two errorNames:
+  - `FINALIZE_FAILED`. `finalizeWaafiApprovalOrAlarm` wraps finalize on the three paths that answer their caller with the error: the synchronous pay call (both of its finalize calls), the signed webhook, and the legacy callback. If finalize throws after an approval, it writes the row and rethrows. Every response, status code and swallow is as before. Reconcile keeps its own M4 row, `WAAFI_RECONCILE_FINALIZE`. Poll doesn't alarm, because the dialog polls every few seconds and the first failure has already raised the row.
+  - `CANCEL_REFUSED`. See the next point.
+- **Cancel refuses to end a transaction whose stored answer is an approval (R5-RC5-1, option (a)).** It answers 200 `{referenceId, status}` with the in-flight status, the same shape it already returns for a row that is no longer in flight. It writes the `CANCEL_REFUSED` row.
+- **Reconcile and poll recognise both stored shapes** (`storedWaafiApproval`):
+  - top-level `{responseCode "2001", params.state SUCCESS/APPROVED}`: the purchase answer, or the legacy callback;
+  - the signed webhook's `{webhook, mapped}`.
+
+  So they finalize first, and the stale branch never ends an approval. The refusal evidence `{webhook, refused}` is never read as an approval, and it is tested.
+- **A correction to the ledger's text.** The stale auto-fail writes code 5309, which `resolveFailedWaafiStatus` maps to **CANCELLED**, not FAILED. A declined webhook (5310) also ends as CANCELLED. The tests assert the real statuses.
+
+**Tests** (`waafi-unrecorded-approval.rc5.test.ts`, 16 tests, through the real admin and tenant controllers and the signed and legacy handlers):
+- **The synchronous finalize throws:** the call answers 500, nothing is recorded, the row stays PROCESSING, and one `FINALIZE_FAILED` row names the injected fault.
+- **The signed webhook throws, and so does the legacy callback:** one row each, and the signed row keeps its `{webhook, mapped}` shape.
+- **Admin and tenant cancel, for each stored shape:** the row stays PROCESSING, one `CANCEL_REFUSED` row is written, and a reconcile then records the payment once.
+- **A stale `{webhook, mapped}` row:** reconcile and poll record it. If finalize keeps throwing, the row stays PROCESSING and gets one `WAAFI_RECONCILE_FINALIZE` row per attempt.
+- **The ledger's case (ii), end to end:** a signed approval whose finalize throws, a stale reconcile, then the fault clears. The row is never ended, and the payment is recorded once.
+- **Controls:** no fault, so no alarm. A row waiting for approval (2001/PENDING) is still cancelled. A stale row with no approval is still ended with 5309. A declined webhook raises no alarm.
+
+**Golden master: 31/31 and 32/32 identical.** The demo has no finalize that throws after an approval, and no cancel or stale row holding one. The Q4-5 probe's signed webhook goes through the new wrapper and succeeds, so it writes nothing new.
+
+**Two side effects, recorded rather than fixed:**
+- **The web's "Cancel & try again"** (`WaafiPayPayDialog.tsx` `cancelMutation.onSuccess`) ignores the cancel's returned status and starts a new pay attempt straight away. That attempt runs reconcile first, so it records the stored approval, or it alarms and gets a 409 "already in progress".
+- **A pre-existing gap that RC5 makes reachable.** `initiateInvoiceWaafiPayment` reads the Invoice before it calls `reconcileInFlightWaafiTransactions`, then sizes the new charge as `min(amount, invoice.balance)` from that earlier read.
+  - If reconcile has just recorded the stored approval, the new attempt still asks for the old balance. The customer is charged again, and that is recorded as an overpayment with its `WAAFI_OVERPAYMENT` row.
+  - At `352e869` the same click also charged the old balance, and the first payment was never recorded and never alarmed. So RC5 is strictly better. But the second charge is still possible.
+  - **The fix is to re-read the Invoice after reconcile.** It isn't built here, because it is outside this brief and it changes when the pay call refuses. I recommend it as the next unit, for the ledger to judge.
+
+### RC5-2 (N1): the overpayment message
+
+**What changed.**
+- The `WAAFI_OVERPAYMENT` row now ends: "Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1."
+- The `[WAAFI_OVERPAYMENT]` log line now ends "; settle the excess outside the system", instead of "; refund the excess".
+- The comments on `recordOverpayment`, the overpay log, and the operation's doc in `posting-failure.service.ts` say the same.
+- There is no logic change.
+
+**Where the message appears in golden-master outputs.** It appears only under the Q4-5 probe, in `05-alarms/posting-failures.json`. The demo never overpays, so the no-hook run is 31/31. The log line is in the run log, `rc5-n1-q45probe.log`, and not in any output file.
+
+**The delta under the probe (`rc5-n1-q45probe-vs-parent`): 31/32. Every changed line:**
+```
+=== 05-alarms/posting-failures.json ===   (line 10, the WAAFI_OVERPAYMENT row for INV-00000d67-m8e9j1c0)
+-     "errorMessage": "WaafiPay took 565.40 for INV-25-000002, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Refund the excess to the tenant or settle it.",
++     "errorMessage": "WaafiPay took 565.40 for INV-25-000002, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.",
+```
+- **Why this is the fix, and not a regression:** only the instruction after the second sentence moved. The amounts (565.40, 465.40, 100.00), the invoice, the operation, the errorName, the source and the row count are unchanged.
+- `diff -r` shows that one line and nothing else.
+- **Cumulative, tip against `352e869`:** 31/31 with no hook, and 31/32 with the probe. It is the same single line.
+
+### Not done, or left for the human
+
+- **The runbook still quotes the old text.** `DROPLET-RUNBOOK.md:2009` says "The row's message ends 'Refund the excess to the tenant or settle it'. Don't follow the refund half of it", and the sample output at `:2083` shows the old text.
+  - Once RC5 ships, rows carry the new text. Production has no old rows, because Q4-5 hasn't shipped.
+  - I didn't edit the runbook (this brief allows appends only). The two lines need the new text.
+  - The ledger's N2 weekly query can stay as it is. It also finds `CANCEL_REFUSED` and `FINALIZE_FAILED` cases by their stored approval, and adding `operation: "WAAFI_APPROVED_NOT_RECORDED"` to the T2 alarm query would list them directly.
+- **The architecture test was not re-run.** That needs a throwaway worktree with its own `node_modules`. The change adds no import across areas: the controller already imported this service, and the service already imported `posting-failure.service`. The model, `PostingFailure`, is the same, and no allowlist, register or map file changed.
+- **The ledger hasn't reviewed RC5.**
+- The worktree is left on `603dded`, clean apart from the untracked probe.
