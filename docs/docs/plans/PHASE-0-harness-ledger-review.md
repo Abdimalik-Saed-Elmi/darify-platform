@@ -199,3 +199,27 @@ Items 1 to 4 are needed for step 8. Items 1, 2, 5, 8 and 9 are needed for step 9
 ## Against the non-negotiables
 
 The harness changes no product code and posts nothing on its own, so it can't break the ledger rules. Nothing proposed here deletes or edits a document. Every addition is a read or a normal business action through the existing services. The Fund, Book, apportionment and instalment rules have nothing to exercise in Phase 0, because no `assoc` or `sales` code exists yet. The gate stays relevant to them only because the journal line dump added in item 2 will later need a Fund column.
+
+---
+
+## Ledger review: addressed / not addressed (harness revision 2, 2026-11-06)
+
+Commits `4f17d3f`, `0a412a5`, `bbce6c1` and `820114b` on `spike/golden-master-harness`. The proof is in `PHASE-0-harness-proof.md`, "Revision 2".
+
+| Review item | State | How |
+|---|---|---|
+| §5.1 Seed once with baseline code; candidates restore, migrate, exercise | **Addressed** | `--save-seed` / `--from-seed` (Extended JSON dump plus harness state). A restored run on unchanged code is byte-identical to a fresh one. The rule "no seed or scenario change in the same commit as product code" is written in `seed-store.ts` and the proof document. |
+| §5.2 Journal line dump, every Owner's ledger, health check | **Addressed** | `04-trial-balance/journal-lines.json` (dimensions as natural keys), six Owner ledgers, `books-health-check.json`. The Company Person's ledger doesn't exist until step 5. |
+| §5.3 Change of Owner on two Units, earlier-period invoice paid after the change | **Addressed** | Hodan Towers 201 and Bakara Plaza G02, from 1 Feb, through `POST /units/:unitId/ownerships`. February invoices paid after the change (P09, P19). March Owner Invoices check "held on the 1st". The different fee type on A and B wasn't done: fees belong to the Unit (`unitId @unique`). |
+| §5.4 Fee variety | **Partly** | Done: `additionalFees` with 7.335 (P14), an owned Unit with no fee settings (G04, P18), FIXED fee paid in two parts (P20, P21). **Not done: a soft-deleted `UnitFeeSettings`.** No endpoint deletes them; it needs a seed edit (H5). |
+| §5.5 Management Charge rate variety, Owner Invoices as an output | **Partly** | Done: override 55 and override 0; drafts for every Owner, preview, generate and detail for March. **Not done:** a Unit with no `unitTypeId` (no handler clears it without other effects; H5), and cancelling a balance-paid Owner Invoice payment. |
+| §5.6 Payments on every Owner and a Company-owned Unit | **Addressed** | P13–P18 (G03 is the Company's own). |
+| §5.7 `fixPaymentSplit` and a deposit settlement with damage | **Addressed** | P22 (re-split of P06); P23 lease termination with 400 to unpaid rent, 150 damages and 50 cleaning. |
+| §5.8 Step 9 shim responses | **Addressed** | Unit list and detail, fee settings, unit assignment, owner units and summary, the unit-assignment list. |
+| §5.9 An occupancy read that doesn't heal itself | **Addressed** | `GET /owners/:ownerId` for every Owner, before any reconcile (stored `Ownership.occupancyType`). Every unit endpoint recomputes `status` from leases, so the stored `Unit.status` has no endpoint that shows it raw. |
+| §5.10 / §2 R1 by creation ordinal; R3/R4 assert order | **Addressed** | `canonical.ts`, with tests. A hook that inserts into an existing collection fails the run unless that collection is allowed. |
+| §2 R2 only on harness-written stamps | **Addressed** | Stamps before the frozen instant stay raw. |
+| §2 "limit above the row count at the rehearsal" | Noted | The invoice list uses `limit=100` against 32 rows. To be re-checked for the snapshot scenario. |
+| §3 Stream table naming the `randomInt` callers | **Not done** | The streams are named in `controls.ts` (`streams`). The list of callers by name is still to write. |
+| §1.3 items 9–12 (cancel and refund, owner portal, WaafiPay, manual `createInvoice`, back rent) | **Not done** | Lower step 8/9 risk. Listed in the proof's R2.4. |
+| Verdict check | — | The mutation "rent to the wrong Owner" leaves both trial balances identical, and it is now caught by journal lines and four Owner ledgers (the proof, R2.3). The one-cent mutation is still caught. |

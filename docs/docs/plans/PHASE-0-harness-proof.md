@@ -281,3 +281,179 @@ The orchestrator ran the harness twice more from freshly dropped databases (`orc
 - The `manifest.json` sha256 is `67875b77f286e2c7d0f178814e33fada8deb1965c5ab328d077762156fe50e0c` in both comparisons.
 - mongod was stopped afterwards.
 
+
+---
+
+# Revision 2 (2026-11-06, after the ledger review)
+
+The ledger review (`PHASE-0-harness-ledger-review.md`) found the gate adequate for steps 3 to 7 after two cheap fixes, and **not adequate for steps 8 and 9**. Revision 2 addresses its items in the priority order the orchestrator set. Everything above stays as it was: it proves revision 1 at `dcbb904`.
+
+**Commits** (`spike/golden-master-harness`, author abdimalik; still no product code changed):
+
+| Commit | What |
+|---|---|
+| `4f17d3f` | Mask fixes. R1 labels are now creation ordinals within the collection, built from the database. R2 ranks only stamps the harness wrote. R3 and R4 assert the handler's own order, then break ties only. A migration hook that inserts into an existing collection fails the run unless that collection is named in `GM_ALLOW_EXISTING_INSERTS`. The canonicaliser has tests (`src/test-support/golden-master-canonical.test.ts`, 5 tests). |
+| `0a412a5` | New outputs: `04-trial-balance/journal-lines.json` (one readable line per journal line: date, source natural key, account, Dr/Cr, owner/unit/building/supplier as natural keys, memo, reversal flags); **all six** Owner statements; `04-trial-balance/books-health-check.json`. |
+| `bbce6c1` | **Seed once, with baseline code.** `--save-seed <dir>` writes the seeded database as canonical Extended JSON plus the harness state (id counter, audit clock, random streams). `--from-seed <dir>` restores it, runs `GM_BEFORE_EXERCISE` (the step's backfill), then the scenario. A restored run on unchanged code is byte-identical to a fresh run. |
+| `820114b` | The scenario reaches the states steps 8 and 9 touch, all through real handlers (R2.2). |
+
+## R2.1 How a Phase 0 step is now gated
+
+```bash
+# once, on the baseline commit:
+npm run golden-master:run -- --save-seed golden-master-out/seed --out golden-master-out/baseline
+# on the step's commit (the backfill runs on legacy-shaped data, as at cutover):
+GM_BEFORE_EXERCISE=scripts/<step>-up.ts npm run golden-master:run -- --from-seed golden-master-out/seed --out golden-master-out/candidate
+npm run golden-master:compare -- golden-master-out/baseline golden-master-out/candidate
+```
+
+**Rule: a Phase 0 step may not change the seed (`src/prisma/demo-company.ts`) or the scenario (`scripts/golden-master/scenario.ts`) in the same commit as product code.** A step that needs new coverage adds it in a harness-only commit first, and the baseline is re-taken on the commit before the product change.
+
+## R2.2 What the scenario now covers (new since revision 1)
+
+| Area | Through | Output |
+|---|---|---|
+| Changes of Owner on Hodan Towers 201 (Abdirahman → Khadija) and Bakara Plaza G02 (Nimco → Fadumo), both from 1 Feb, each with an unpaid February invoice paid afterwards (P09, P19) | `POST /units/:unitId/ownerships` | `00-setup/actions.json`, payments, every Owner ledger, journal lines |
+| A Company-owned, leased Unit (G04) given an Owner with **no fee settings**, then paid (P18) | same | `ownerAccount.feesTotal: 0`, Abdikarim's ledger |
+| Non-empty `additionalFees` (FIXED 7.335, PERCENTAGE 2.5) on Waberi Heights 301, then paid (P14) | `PUT /units/:unitId/fee-settings` | OTHER_FEE rows in Khadija's ledger |
+| Management Charge override 55 and **0** | `PUT /owners/:ownerId/units/:unitId/service-charge` | Owner Invoice drafts (`rate`, `rateSource`) and generated invoices |
+| Payments for every Owner (P13–P16) and a Company-owned Unit (G03, the Rent Income side, P17) | `POST /financial/payments` | payments, ledgers, journal lines |
+| A FIXED 25 fee paid in two parts (P20, P21). The fee is charged twice (M10, visible). | same | Mohamed's ledger |
+| `fixPaymentSplit` on P06 (P22) | `POST /accounting/payments/:paymentId/split` | transcript, journal lines (reversal and re-post) |
+| Lease termination on Hodan Towers 403: deposit 650 split as 400 to unpaid rent, 150 damages to the Owner, 50 cleaning, 50 refunded (P23) | `POST /leases/:leaseId/terminate` | the deposit-applied payments in `payments.json`, DAMAGE_DEDUCTION in Fadumo's ledger, journal lines |
+| Owner Invoices for March: a draft for every Owner, generate preview, generate, detail | `GET/POST /financial/owner-invoices/...` | `02-payment-allocation/owner-invoices-2025-03.json` |
+| Step 9 shim responses: unit list and detail, fee settings, unit assignment, owner units and summary, the unit-assignment list | the respective `GET` handlers | `05-unit-and-owner-screens/units-and-owner-units.json` |
+| Occupancy as stored: `GET /owners/:ownerId` for every Owner, read **before** anything calls `reconcileOwnershipOccupancy` | `getOwnerById` | `05-unit-and-owner-screens/owner-profiles-stored-occupancy.json` |
+
+Two existing defects are now visible in the outputs. They are pinned as behaviour, not fixed:
+- **M6.** A February invoice paid after the change of Owner goes to the *new* Owner, at the unit's (old) fee settings. P19's fee is Nimco's 12 %, credited to Fadumo.
+- **M10.** A FIXED fee is charged on each part-payment.
+
+## R2.3 Proof
+
+Two fresh runs on `820114b`, clean tree. Run A also saved the seed.
+
+```text
+=== R2 RUN A 2026-11-06T05:17:39Z – 05:19:14Z   (--save-seed golden-master-out/r2-seed: 3418 documents)
+  engine defaults supplied: 3994 ids, 4800 audit stamps, 39 business 'now' stamps
+  wrote 22 outputs + manifest.json (91.3s total)
+  leak check: no stored Date or ObjectId timestamp falls in the real run window
+=== R2 RUN B 2026-11-06T05:19:14Z – 05:21:04Z
+  wrote 22 outputs + manifest.json (108.1s total)
+  leak check: no stored Date or ObjectId timestamp falls in the real run window
+$ npm run -s golden-master:compare -- golden-master-out/r2-run-A golden-master-out/r2-run-B
+23/23 files identical.        (exit 0)
+```
+
+| File | sha256 (run A = run B) |
+|---|---|
+| `00-setup/actions.json` | `61129d649acb123c5523263149723206f843b3341bd69b96aaa33d7b0186f5bf` |
+| `01-invoice-generation/auto-generate.json` | `b1d3522ab1177ebe171d06f620608e5cd49f46e1ffcc44476d2507fbb344da58` |
+| `01-invoice-generation/bulk-generate.json` | `bfbea6d5a333bc7884fc51fcd2247f23ed622c6de577aef05cdc51fed80c1ad8` |
+| `01-invoice-generation/bulk-preview.json` | `7b62c0b4e900e6fcbb9b3e00a148281427379011a507519ba8cc13a82b4ad41c` |
+| `01-invoice-generation/invoice-details-2025-03.json` | `6824cc25a37317057de58d717737f5438c14d5a9ed81e7aa9b00dbbdcd497502` |
+| `01-invoice-generation/invoice-list-2025-03.json` | `9e130b5e14e686622eb2661c292b003a5200c1550cb9e6606a3fc240621fe2ec` |
+| `02-payment-allocation/invoices-after.json` | `9dda83f4519af4e7894bfe4ace214b0cb62d9258dfcf1323ad7a980121443edc` |
+| `02-payment-allocation/owner-invoices-2025-03.json` | `589f493599af8339c7d6acbb2eb6cfd677faf7838934ed17557ef65e2108a6a6` |
+| `02-payment-allocation/payments.json` | `69eab8dc98932abb0b4a505812335806a3c27571a1a9c054d3b788bc71c56c5b` |
+| `02-payment-allocation/transcript.json` | `035b4ff26398f2c19ee355c99feeecf35d4238126661c4222dcba3840d5d5f23` |
+| `03-owner-statement/owner-abdikarim-ledger.json` | `da9b6b665f98f127e78b396b32cc40e93e3f659211bac2c369c477f6d3dcff84` |
+| `03-owner-statement/owner-abdirahman-ledger.json` | `d4fa8f9a9dff819bc5caaf9a2155788a54943c717a2f77f28ccf42ce872fbe37` |
+| `03-owner-statement/owner-fadumo-ledger.json` | `c8c1bf21034e9d8b4fadf9f604abf418e71d0fbe264109fef9183b9ef81e65ac` |
+| `03-owner-statement/owner-khadija-ledger.json` | `b98c1145dd0c22031c5a6d8136b7c22bafc1bf3073dda3ee0b8cf8da6f279271` |
+| `03-owner-statement/owner-mohamed-ledger.json` | `7cbe55c7dd61a64c0969cb1866f33b797e507b352ab58bd9cc44b66e7ba0b112` |
+| `03-owner-statement/owner-nimco-ledger.json` | `b829718a9fca1fa8e62985147bae5a6a1fa8d023dc67102d3035624c19633acc` |
+| `04-trial-balance/books-health-check.json` | `3987b76d898b88c8a4732c2c4a354da3098e015a3dbb7244ba40ca9ef9ca22d0` |
+| `04-trial-balance/journal-lines.json` | `df68635abab43ef7486e075b25eb07e9f5e7206a1a7b57e5dd8c5ac373bca50f` |
+| `04-trial-balance/trial-balance-2025-02-28.json` | `01c8afcd0ee04c334bcaf8407c98bc65d3d26e325dd3ab429415ebeccb9329bc` |
+| `04-trial-balance/trial-balance-2025-03-31.json` | `a600e21d166ee45e8191a75396419f8d71b85bcab846b6604bf8f63379f19921` |
+| `05-unit-and-owner-screens/owner-profiles-stored-occupancy.json` | `bb3526d4ce9f7775f22441860a13877f71a3d853dc7163db124a86d5b41232c9` |
+| `05-unit-and-owner-screens/units-and-owner-units.json` | `b67d3842c675fea6ff15d70661317e632d17d44a39d6d8b5637993ac57b6fad3` |
+| `manifest.json` | `8d6f64ddbacaf4256444dbaefe95c0bfbd9ae3bc9522c343e91725bf5bad2a01` |
+
+During development, a `--from-seed` run on unchanged code also matched a fresh run byte for byte (23/23).
+
+### Mutation 1: one-cent rounding (uncommitted, candidate run `--from-seed golden-master-out/r2-seed`)
+
+`computeFeeAmount` was changed from `Math.round` to `Math.floor`, the same change as revision 1.
+
+```text
+$ npm run -s golden-master:compare -- golden-master-out/r2-run-A golden-master-out/r2-mutant-cent
+02-payment-allocation/owner-invoices-2025-03.json   DIFFERS
+02-payment-allocation/payments.json                 DIFFERS
+03-owner-statement/owner-abdirahman-ledger.json     DIFFERS
+04-trial-balance/books-health-check.json            DIFFERS
+04-trial-balance/journal-lines.json                 DIFFERS
+04-trial-balance/trial-balance-2025-03-31.json      DIFFERS
+17/23 files identical; 6 differ.        (exit 1)
+=== 04-trial-balance/journal-lines.json ===  (- baseline, + candidate)
+-   "… | PAYMENT RCP-2025-00098 (FinancialPayment#98) | e349 L3 | 2100 Owner Funds Payable | Dr 0.00 Cr 111.10 | owner=abdirahman.owner@hamarhomes.test unit=Waberi Heights|102 …",
+-   "… | PAYMENT RCP-2025-00098 (FinancialPayment#98) | e349 L4 | 4100 Service Fee Income | Dr 0.00 Cr 12.35 | owner=abdirahman.owner@hamarhomes.test …",
++   "… | PAYMENT RCP-2025-00098 (FinancialPayment#98) | e349 L3 | 2100 Owner Funds Payable | Dr 0.00 Cr 111.11 | owner=abdirahman.owner@hamarhomes.test unit=Waberi Heights|102 …",
++   "… | PAYMENT RCP-2025-00098 (FinancialPayment#98) | e349 L4 | 4100 Service Fee Income | Dr 0.00 Cr 12.34 | owner=abdirahman.owner@hamarhomes.test …",
+```
+
+The February TB doesn't differ this time. The seed is restored from baseline code, so only fees computed after the seed moved, which is the intended semantics of `--from-seed`.
+
+### Mutation 2: rent credited to the wrong Owner (uncommitted)
+
+`postOwnerRentCollection` was made to pick the earliest Ownership (the ended one) instead of the active one. This is the "picked the closed Mandate" mistake from review §1.2.
+
+```diff
+-      isActive: true,
+-    orderBy: { startDate: "desc" },
++    orderBy: { startDate: "asc" }, // GATE DEMO: picks the earliest (ended) Ownership = rent to the wrong Owner, NOT to be committed
+```
+
+```text
+$ npm run -s golden-master:compare -- golden-master-out/r2-run-A golden-master-out/r2-mutant-owner
+02-payment-allocation/owner-invoices-2025-03.json   DIFFERS
+02-payment-allocation/payments.json                 DIFFERS
+02-payment-allocation/transcript.json               DIFFERS
+03-owner-statement/owner-abdirahman-ledger.json     DIFFERS
+03-owner-statement/owner-fadumo-ledger.json         DIFFERS
+03-owner-statement/owner-khadija-ledger.json        DIFFERS
+03-owner-statement/owner-nimco-ledger.json          DIFFERS
+04-trial-balance/journal-lines.json                 DIFFERS
+manifest.json                                       DIFFERS
+14/23 files identical; 9 differ.        (exit 1)
+=== 04-trial-balance/journal-lines.json ===  (- baseline, + candidate)
+-   "2025-03-15T09:00:00.000Z | PAYMENT RCP-2025-00096 (FinancialPayment#96) | e347 L3 | 2100 Owner Funds Payable | Dr 0.00 Cr 180.00 | owner=khadija.owner@hamarhomes.test unit=Hodan Towers|201 …",
++   "2025-03-15T09:00:00.000Z | PAYMENT RCP-2025-00096 (FinancialPayment#96) | e347 L3 | 2100 Owner Funds Payable | Dr 0.00 Cr 180.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|201 …",
+```
+
+**Both trial balances are identical under this mutation.** The money stays on the same account, which is exactly the blind spot the review named. The journal lines, four Owner statements and the payment detail catch it. Revision 1 would have passed it.
+
+**Reverted** (`git checkout`, tree clean). A `--from-seed` run then compared against run A: **23/23 identical (exit 0)**.
+
+### Test suite
+
+```text
+$ npx vitest run        → Test Files 64 passed (64); Tests 702 passed (702)
+$ npx tsc --noEmit      → exit 0
+$ npm run golden-master:typecheck → exit 0
+```
+
+The suite is the original 684 tests, plus 13 pinning tests and 5 canonicaliser tests.
+
+## R2.4 Not done in revision 2 (needs the human: round-2 item H5)
+
+These can't be produced through a handler, and the instruction was not to edit the demo seed:
+- **A soft-deleted `UnitFeeSettings`.** No endpoint deletes fee settings.
+- **A Unit with no `unitTypeId`** (the null Management Charge rate path).
+- **A change of Owner whose new Owner gets a different fee type on the same Unit.** `UnitFeeSettings.unitId` is unique, and fees belong to the Unit, not the Owner.
+
+Also not done:
+- cancelling an Owner Invoice payment made from the balance;
+- the owner portal (`getPropertyOwnerFinancials`);
+- WaafiPay;
+- payment cancel and refund;
+- the manual `createInvoice`;
+- back rent on bulk invoices.
+
+These are review §1.3 items 9 to 12, which carry lower step 8/9 risk.
+
+## Independent re-run of revision 2 by the orchestrator
+
+The orchestrator ran two fresh runs at `820114b` (`orch-r2-1`, `orch-r2-2`). **23/23 files were identical**, compare exited 0, and the `manifest.json` sha256 was `8d6f64ddbacaf4256444dbaefe95c0bfbd9ae3bc9522c343e91725bf5bad2a01`. mongod was stopped afterwards.
+
