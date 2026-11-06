@@ -125,6 +125,12 @@ async function main() {
   };
   if (restored) {
     engine.setState(restored.engine);
+    // Models the base code had no collection for (a Phase 0 step's new models) take side-range ids.
+    const { Prisma } = await import("@prisma/client");
+    const seeded = new Set(Object.keys(restored.collections));
+    const fresh = Prisma.dmmf.datamodel.models.filter((m) => !seeded.has(m.dbName ?? m.name)).map((m) => m.name);
+    engine.setSideRangeModels(new Set(fresh));
+    if (fresh.length) console.log(`  models new since the seed (side-range ids): ${fresh.join(", ")}`);
     for (const [name, st] of Object.entries(restored.random)) streams[name].setState(st);
   } else {
     console.log(`  seeding demo Company at frozen now ${FROZEN_NOW_ISO}`);
@@ -142,7 +148,7 @@ async function main() {
     const hook = await import(path.resolve(process.env.GM_BEFORE_EXERCISE));
     console.log(`  running GM_BEFORE_EXERCISE ${process.env.GM_BEFORE_EXERCISE}`);
     const before = await withRealClock(() => collectionCounts(url));
-    await (hook.default ?? hook)(client);
+    await engine.withHookIds(() => (hook.default ?? hook)(client));
     const after = await withRealClock(() => collectionCounts(url));
     // R1 numbers ids by creation order within a collection: a hook that inserts into an EXISTING
     // collection shifts the labels of everything the scenario creates there afterwards. That is a

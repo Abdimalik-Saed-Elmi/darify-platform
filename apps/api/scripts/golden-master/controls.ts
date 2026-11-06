@@ -247,6 +247,23 @@ export type EngineDefaults = {
   extend: (client: PrismaClient) => PrismaClient;
   getState: () => { idCounter: number; auditTick: number };
   setState: (st: { idCounter: number; auditTick: number }) => void;
+  /**
+   * Runs `work` (the GM_BEFORE_EXERCISE migration hook) with ids drawn from a separate range: same
+   * counter scheme, timestamp prefix one second before the frozen instant. A step's backfill inserts
+   * then never shift the ids the scenario creates afterwards. R1 masks ids as whole values, but some
+   * outputs embed a raw id inside a string (the WaafiPay referenceId "INV-<id fragment>-..."), and a
+   * shift there would be a harness artefact, not a behaviour change. Hook ids still sort before every
+   * id the scenario creates, as a backfill's would in production.
+   */
+  withHookIds: <T>(work: () => Promise<T>) => Promise<T>;
+  /**
+   * Models whose ids always come from that same side range, hook or not. A --from-seed run sets it to
+   * the models whose collection does not exist in the seed: collections the base code never wrote
+   * (a Phase 0 step's new models, e.g. Person). Rows the candidate code adds there at runtime then do
+   * not shift the ids of the collections the base code wrote either. Side-range ids stay strictly
+   * increasing, so creation order within those collections is kept (hook rows first).
+   */
+  setSideRangeModels: (models: ReadonlySet<string>) => void;
 };
 
 export function engineDefaults(frozenMs: number): EngineDefaults {
@@ -254,11 +271,21 @@ export function engineDefaults(frozenMs: number): EngineDefaults {
   const ids: IdRegistry = new Map();
   const stats = { ids: 0, audit: 0, now: 0 };
   const tsHex = Math.floor(frozenMs / 1000).toString(16).padStart(8, "0");
+  const hookTsHex = (Math.floor(frozenMs / 1000) - 1).toString(16).padStart(8, "0");
   let idCounter = 0;
   let auditTick = 0;
+  let hookCounter = 0;
+  let inHook = false;
+  let sideRangeModels: ReadonlySet<string> = new Set();
   const nextId = (model: string) => {
-    idCounter++;
-    const id = tsHex + idCounter.toString(16).padStart(16, "0");
+    let id: string;
+    if (inHook || sideRangeModels.has(model)) {
+      hookCounter++;
+      id = hookTsHex + hookCounter.toString(16).padStart(16, "0");
+    } else {
+      idCounter++;
+      id = tsHex + idCounter.toString(16).padStart(16, "0");
+    }
     ids.set(id, model);
     stats.ids++;
     return id;
@@ -356,6 +383,17 @@ export function engineDefaults(frozenMs: number): EngineDefaults {
     ids,
     stats,
     extend,
+    setSideRangeModels: (models) => {
+      sideRangeModels = models;
+    },
+    withHookIds: async (work) => {
+      inHook = true;
+      try {
+        return await work();
+      } finally {
+        inHook = false;
+      }
+    },
     getState: () => ({ idCounter, auditTick }),
     setState: (st) => {
       idCounter = st.idCounter;
