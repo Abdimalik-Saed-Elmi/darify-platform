@@ -2163,14 +2163,24 @@ Keep these lines with the outputs. Send me the Record lines after each run that 
 
 **CHANGES SOMETHING (only rows A2, A3 and A9 of the table below: a cancel, or a cancel and one manual payment by T2.6) · 15 min, plus WaafiPay's reply time · Atlas web + LAPTOP + browser**
 
-**Why this exists.** Sometimes WaafiPay answers "approved", the system stores that answer on the WaafiPay transaction, and then recording the payment fails (a books or database error). Two things can then end the transaction with nothing recorded and no alarm: a staff or tenant **cancel**, or the 5-minute time-out after the signed webhook. The customer has paid. Their invoice keeps the debt. The stored answer has one of two shapes:
+**Why this exists.** Sometimes WaafiPay answers "approved", the system stores that answer on the WaafiPay transaction, and then recording the payment fails (a books or database error). Without RC5, two things can then end the transaction with nothing recorded and no alarm: a staff or tenant **cancel**, or the 5-minute time-out after the signed webhook. The customer has paid. Their invoice keeps the debt.
+
+**If RC5 ships** (`41c904e`..`eda7092`; not on `352e869` alone), this changes:
+- A cancel no longer ends a transaction with a stored approval. The cancel is refused, and the transaction stays in flight.
+- The time-out no longer ends it either: reconcile and poll try to record the stored approval first, and retry until it records.
+- Each failure leaves an alarm: a `PostingFailure` row with operation `WAAFI_APPROVED_NOT_RECORDED`. Its `errorName` is `FINALIZE_FAILED` (recording failed) or `CANCEL_REFUSED` (someone tried to cancel). The script lists these rows too, per Company, after the first list. Their text says "record it by hand": **never do that while the transaction is in flight** (A6), because the system records it once the cause is fixed, and a manual payment would be a second one.
+- Transactions ended before RC5 can still have been ended the old way. The first list still finds them.
+
+On `352e869` alone the alarm rows don't exist, and the alarm list prints `none`.
+
+The stored answer has one of two shapes:
 - **the synchronous answer** (and the unsigned legacy callback): `rawResponse.responseCode` is `"2001"` and `rawResponse.params.state` is `APPROVED` or `SUCCESS`;
 - **the signed webhook**: `rawResponse.mapped.responseCode` is `"2001"` and `rawResponse.mapped.params.state` is `SUCCESS`.
 
 The query lists every WaafiPay transaction with either shape and no `financialPaymentId`, whatever its status. Each one is handled like a refused approval (T2.4–T2.6). It also lists any `WAAFI-REFUSED` manual payment that the system later recorded itself too (a late signed webhook can still record a cancelled or timed-out transaction). For that reason every transaction waits 24 h after its last change before you act on it (A5), whatever its status.
 
 Two things this list can't show:
-- **A later non-approval answer from WaafiPay overwrites the stored one, so this list can miss a payment.** A customer's "I paid" still goes through T2.4.
+- **A later non-approval answer from WaafiPay overwrites the stored one, so this list can miss a payment.** A customer's "I paid" still goes through T2.4. (If RC5 ships, the alarm list still shows such a transaction when recording it had failed first: its `stored approval:` says `none now (a later answer replaced it)`.)
 - **The first run may list old `COMPLETED` rows from before the release.** Treat them the same way. A7 stops you if someone already recorded them by hand on that invoice.
 
 ### T4.1 A temporary read-only user (Atlas UI)
@@ -2228,6 +2238,40 @@ for (const co of Object.keys(byCo)) {
       : !inv || !ws ? "A8 (send me this block)" : "A9: ask WaafiPay (T2.4), then the table in T2.5"));
   }
 }
+// RC5 only: the alarm rows written when an approval could not be recorded (FINALIZE_FAILED) or its cancel was refused (CANCEL_REFUSED). Without RC5: none.
+const alarms = db.getCollection("PostingFailure").find({ operation: "WAAFI_APPROVED_NOT_RECORDED" }).sort({ createdAt: 1 }).toArray();
+const aByCo = {};
+for (const a of alarms) { const m = (aByCo[hx(a.companyId)] = aByCo[hx(a.companyId)] || {}); (m[a.sourceId] = m[a.sourceId] || []).push(a); }
+print("\n== APPROVED, NOT RECORDED alarms (operation WAAFI_APPROVED_NOT_RECORDED): " + (alarms.length ? alarms.length + " row(s) in " + Object.keys(aByCo).length + " Company(ies)" : "none"));
+for (const co of Object.keys(aByCo)) {
+  const c = db.Company.findOne({ _id: ObjectId(co) }, { name: 1 });
+  const ws = db.company_waafipay_settings.findOne({ companyId: ObjectId(co) }, { merchantUid: 1 });
+  print("\n== Company: " + (c ? c.name : "(not found) " + co));
+  print("   WaafiPay merchant: this Company's own account" + (ws ? ", merchant UID " + ws.merchantUid + " (configured)" : " (NOT configured)"));
+  for (const ref of Object.keys(aByCo[co])) {
+    const t = db.waafipay_transactions.findOne({ referenceId: ref, companyId: ObjectId(co) });
+    print("-- referenceId: " + ref);
+    print("   alarm rows: " + aByCo[co][ref].map((a) => a.errorName + " on " + iso(a.createdAt)).join("; "));
+    if (!t) { print("   transaction: NOT FOUND in this Company\n   NEXT: A8 (send me this block)"); continue; }
+    const live = t.status === "PENDING" || t.status === "PROCESSING", inv = db.Invoice.findOne({ _id: t.invoiceId }, { invoiceNumber: 1, balance: 1, status: 1 });
+    const sys = db.FinancialPayment.findOne({ companyId: t.companyId, gatewayReference: ref, isDeleted: { $ne: true } }, { receiptNumber: 1 });
+    const refused = db.getCollection("PostingFailure").countDocuments({ operation: "WAAFI_APPROVAL_REFUSED", sourceId: ref }) > 0 || t.status === "AMOUNT_REFUSED";
+    const done = db.FinancialPayment.find({ companyId: t.companyId, isDeleted: { $ne: true }, notes: { $regex: "^" + MARK + esc(ref) + "( |$)" } }, { amount: 1, paidAt: 1, createdAt: 1, invoiceId: 1 }).toArray();
+    const others = db.FinancialPayment.find({ invoiceId: t.invoiceId, isDeleted: { $ne: true }, createdAt: { $gte: t.createdAt }, notes: { $not: /^WAAFI-REFUSED / } },
+      { receiptNumber: 1, amount: 1, createdAt: 1 }).toArray().filter((p) => !sys || hx(p._id) !== hx(sys._id));
+    const hours = Math.floor((Date.now() - new Date(t.updatedAt).getTime()) / 3600000), away = done.filter((p) => hx(p.invoiceId) !== hx(t.invoiceId));
+    print("   status: " + t.status + " | last change: " + iso(t.updatedAt) + " (" + hours + " h ago) | asked: " + t.amount + " " + t.currency + " | customer phone: " + t.phone + " | requested: " + iso(t.createdAt));
+    print("   stored approval: " + (shape(t.rawResponse) || "none now (a later answer replaced it)") + " | waafiRequestId: " + (t.waafiRequestId || "-") + " | WaafiPay transactionId: " + ptx(t.rawResponse));
+    print("   invoice: " + (inv ? inv.invoiceNumber + " (balance " + inv.balance + ", " + inv.status + ")" : "NOT FOUND"));
+    print("   payment recorded by the system (by reference): " + (sys ? "YES, receipt " + sys.receiptNumber : "no") + " | in T2.3's list: " + (refused ? "YES" : "no"));
+    print("   other payments on this invoice since the request: " + (others.length ? others.map((p) => "receipt " + p.receiptNumber + " " + p.amount + " on " + iso(p.createdAt)).join("; ") : "none"));
+    print("   handled already (a payment whose notes start \"" + MARK + ref + "\"): " +
+          (done.length ? "YES, " + done.map((p) => p.amount + " on " + iso(p.paidAt || p.createdAt) + (hx(p.invoiceId) === hx(t.invoiceId) ? "" : " ON ANOTHER INVOICE")).join("; ") : "no"));
+    print("   NEXT: " + (sys ? "A0 (nothing to do)" : live ? "A6 (send me this block; don't record by hand, the system retries)" : refused ? "A1 (T2.3 handles it, not this list)"
+      : away.length ? "A3 (T2.6 undo: a payment with this note is on another invoice)" : done.length ? "A4 (nothing to do)" : hours < 24 ? "A5 (wait)"
+      : others.length ? "A7 (send me this block)" : !inv || !ws ? "A8 (send me this block)" : "A9: ask WaafiPay (T2.4), then the table in T2.5"));
+  }
+}
 const rentOnly = (p) => p.allocatedDeposit === 0 && p.allocatedWater === 0 && p.allocatedElectricity === 0 && p.allocatedWaste === 0;
 const twice = db.FinancialPayment.find({ isDeleted: { $ne: true }, notes: { $regex: "^" + MARK } },
   { notes: 1, receiptNumber: 1, amount: 1, companyId: 1, invoiceId: 1, allocatedDeposit: 1, allocatedWater: 1, allocatedElectricity: 1, allocatedWaste: 1 }).toArray().filter((p) => {
@@ -2246,7 +2290,7 @@ EOF
 echo "saved: $(wc -l < ~/runbook/after-tier2/approved-check.js) lines"
 ```
 
-**Expected:** `saved: 59 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+**Expected:** `saved: 93 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
 
 ### T4.3 Run it (laptop)
 
@@ -2257,7 +2301,7 @@ mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=
   --username runbook-ro --quiet --file ~/runbook/after-tier2/approved-check.js 2>&1 | tee ~/runbook/after-tier2/approved-$(date +%Y%m%d).txt
 ```
 
-**Expected:** a first line `== Stored approvals with no recorded payment: N transaction(s) …`. Then, for each Company, one block per transaction, and at the end the `RECORDED TWICE` list:
+**Expected:** a first line `== Stored approvals with no recorded payment: N transaction(s) …`. Then, for each Company, one block per transaction, then the `APPROVED, NOT RECORDED alarms` list, and at the end the `RECORDED TWICE` list:
 
 ```
 == Company: <name>
@@ -2271,8 +2315,30 @@ mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=
    handled already (a payment whose notes start "WAAFI-REFUSED <ref>"): no
    NEXT: A9: ask WaafiPay (T2.4), then the table in T2.5
 
+== APPROVED, NOT RECORDED alarms (operation WAAFI_APPROVED_NOT_RECORDED): none
+
 == RECORDED TWICE (a WAAFI-REFUSED payment whose referenceId the system also recorded): none
 ```
+
+When the alarm list is not empty (only if RC5 ships), it shows each Company's name and merchant again, then one block per referenceId, with one extra line for its alarm rows (a referenceId can have several: each failed attempt and each refused cancel writes one):
+
+```
+== APPROVED, NOT RECORDED alarms (operation WAAFI_APPROVED_NOT_RECORDED): 2 row(s) in 1 Company(ies)
+
+== Company: <name>
+   WaafiPay merchant: this Company's own account, merchant UID <uid> (configured)
+-- referenceId: <ref>
+   alarm rows: FINALIZE_FAILED on 2026-12-03 09:15 UTC; CANCEL_REFUSED on 2026-12-03 09:20 UTC
+   status: PROCESSING | last change: 2026-12-03 09:15 UTC (2 h ago) | asked: 100 USD | customer phone: 2526XXXXXXXX | requested: 2026-12-03 09:14 UTC
+   stored approval: synchronous answer (or legacy callback) | waafiRequestId: <id> | WaafiPay transactionId: <id or ->
+   invoice: INV-0042 (balance 100, PENDING)
+   payment recorded by the system (by reference): no | in T2.3's list: no
+   other payments on this invoice since the request: none
+   handled already (a payment whose notes start "WAAFI-REFUSED <ref>"): no
+   NEXT: A6 (send me this block; don't record by hand, the system retries)
+```
+
+A referenceId can be in both lists. Handle it once, by the first list's block when it is there; the alarm list's `NEXT:` doesn't contradict it (a payment → A0, in flight → A6 or A5's wait, ended → the same rows as above).
 
 When `RECORDED TWICE` is not empty, each row looks like this (the first receipt is the manual one, the second the system's):
 
@@ -2280,7 +2346,7 @@ When `RECORDED TWICE` is not empty, each row looks like this (the first receipt 
    receipt RCP-2026-00130 100 | system receipt RCP-2026-00131 100 | Company <name> | referenceId <ref> | NEXT: A2
 ```
 
-**`N` is 0 and `RECORDED TWICE` says `none`** → nothing to do. Record "none on <date>" and stop.
+**`N` is 0, the alarm list says `none` and `RECORDED TWICE` says `none`** → nothing to do. Record "none on <date>" and stop.
 **Bad:** the same three errors as T2.3, with the same fixes (`bad auth` → run again, then a new password in Atlas; `not whitelisted` → 7.2; `not authorized` → fix the role). If no password prompt appears, run these two blocks instead:
   ```bash
   read -rs RO_PW && echo "password length: ${#RO_PW}"
@@ -2295,7 +2361,7 @@ Any other error, or the same error a third time → stop. Send me only the first
 
 ### T4.4 The decision (pre-made; first matching row wins)
 
-Read the block's `NEXT:` line. Each row under `RECORDED TWICE` has its own `NEXT:` at the end: `A2`, `A6 (send me this row: amount or invoice differ)`, or `A6 (send me this row: not rent only)`.
+Read the block's `NEXT:` line. A block in the alarm list is read the same way. Each row under `RECORDED TWICE` has its own `NEXT:` at the end: `A2`, `A6 (send me this row: amount or invoice differ)`, or `A6 (send me this row: not rent only)`.
 
 | # | NEXT says | Do |
 |---|---|---|
@@ -2305,9 +2371,9 @@ Read the block's `NEXT:` line. Each row under `RECORDED TWICE` has its own `NEXT
 | A3 | `A3 (T2.6 undo: …)` | "T2.6 undo" on the payment that is on the other invoice, with these differences. In undo step 3, run **T4.3** instead of T2.3: after the cancel, expect `handled already (…): no` and `NEXT: A9`. Re-enter with T2.6 steps 1–5, at the amount WaafiPay confirmed (your T4.5 Record line for this referenceId). In T2.6 step 5, run **T4.3** instead of T2.3: after the re-entry, expect `NEXT: A4` with no `ON ANOTHER INVOICE`. Write the receipts in T4.5, not T2.7. Any other `NEXT:` at either point → stop, record nothing more, and send me the block |
 | A4 | `A4 (nothing to do)` | Nothing. Record "done earlier" |
 | A5 | `A5 (wait)` | Nothing. The system can still record it by itself (in flight, or a late signed webhook). Look again at the next weekly run |
-| A6 | `A6 (send me this block)`, or `A6 (send me this row: …)` under `RECORDED TWICE` | **Don't record or cancel anything** (if the system finishes it later, a manual payment would be a second one; under `RECORDED TWICE`, the two payments differ in amount or invoice, or the manual payment covered a deposit or a utility, or the system's payment covered a deposit or a utility (part of the rent would stay booked as water or power), or a split isn't stored). On a mixed invoice, cancelling the manual one would leave the deposit or utility money booked as the Owner's rent; which payment to cancel is decided in daylight. Send me the block or the row |
+| A6 | `A6 (send me this block)`, `A6 (send me this block; don't record by hand, the system retries)` in the alarm list, or `A6 (send me this row: …)` under `RECORDED TWICE` | **Don't record or cancel anything** (an in-flight alarm row: the system retries it by reconcile and poll, and records it once the cause is fixed, whatever the row's text says; if the system finishes it later, a manual payment would be a second one; under `RECORDED TWICE`, the two payments differ in amount or invoice, or the manual payment covered a deposit or a utility, or the system's payment covered a deposit or a utility (part of the rent would stay booked as water or power), or a split isn't stored). On a mixed invoice, cancelling the manual one would leave the deposit or utility money booked as the Owner's rent; which payment to cancel is decided in daylight. Send me the block or the row |
 | A7 | `A7 (send me this block)` | **Don't record anything.** Someone may already have recorded this money by hand. Send me the block |
-| A8 | `A8 (send me this block)` | **Don't record anything.** The invoice or the Company's WaafiPay settings are missing. Send me the block |
+| A8 | `A8 (send me this block)` | **Don't record anything.** The invoice or the Company's WaafiPay settings are missing (in the alarm list, also: the transaction is not found in that Company). Send me the block |
 | A9 | `A9: ask WaafiPay (T2.4), then the table in T2.5` | Do T2.4 with this block, unchanged. When WaafiPay has answered, use T2.5's table (D0–D8), unchanged. For D6 or D7, do T2.6 with these differences. In T2.6 step 5 and in undo step 3, run **T4.3** instead of T2.3, and read this transaction's block there. After the payment (step 5), expect `handled already (…): YES, <the amount WaafiPay confirmed> on <date>` and `NEXT: A4` (where T2.6 says `NEXT: D0`). After a cancel (undo step 3), expect `handled already (…): no` and `NEXT: A9`. After the re-entry, expect `NEXT: A4`. Any other `NEXT:` → stop, record nothing more, and send me the block. Write the receipts in T4.5, not T2.7 (also undo step 4's line). The notes still start `WAAFI-REFUSED <referenceId>` |
 
 ### T4.5 What to record (one line per transaction)
