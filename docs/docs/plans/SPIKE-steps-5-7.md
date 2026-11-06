@@ -367,3 +367,83 @@ After the scenario there are 43 `OWNERSHIP_BEGAN`, 2 `OWNERSHIP_ENDED`, 34 `LEAS
   - plus 6 platform readers and 3 writers that wait on Q4-14.
 - **The step 3 and step 4 round trips** are proven inside the step 5–7 round trips, which run their up and down scripts. Neither step was re-run alone with `GM_STEP4_ROUNDTRIP=1`.
 - **Under machine load, each golden-master run took 7 to 10 minutes** (537 s for the base).
+
+## Independent review of the rehearsal (brief 6)
+
+**Reviewer:** an independent verifier who did not build the rehearsal. **Date:** 2026-11-06, 23:44–23:58 EAT.
+**Read first:** `CONTEXT.md`, ADR-001 to ADR-048, `PHASE-0-plan.md` steps 3–7, round 5 (R5-C-1 to R5-C-8), `STEP-5-remainder.md`.
+**Mongod:** my own, `GM_MONGO_PORT=27131`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-review`. It is stopped. The worktree is back on `spike/p0-boundaries-rehearsal` at `1f32eac`, clean, with the client regenerated there. My outputs are in the git-ignored `golden-master-out/rev-*`. No commit and no code edit.
+
+**Verdict: ACCEPTED WITH NOTES.** Every gate I re-ran reproduces. The one-shim fold is real. No response leaks a new field. Every replayed step is faithful to its source, apart from the differences the doc describes. The step 5 remainder is undercounted by 2 to 3 files, and it leaves out the writers that ADR-026 also requires. None of this blocks the rehearsal.
+
+### 1. The gates, re-run
+| Gate | Commit | Hook | Result |
+|---|---|---|---|
+| (a) golden master vs `reh-base` | `1f32eac` | `scripts/phase0-through-step7.ts`, `--from-seed reh-seed` (`rev-tip`) | **28/28 identical**, exit 0. Counts as the doc gives them: Properties 3, Units linked 42, Addresses 3, Persons 1/6/32, Ownerships 40, 72 events (40 `OWNERSHIP_BEGAN`, 32 `LEASED`), rebuilt 42/42 |
+| (a) repeated, plus post-scenario verify and renewal proof | `1f32eac` | the same (`rev-tip2`) | 28/28 identical. Verify: 42/42 Units, 43/2/34/1. Renewal proof: `LEASE_RENEWED` written 1, needed by 1; `CORRECTION` (the shortening) written 1, needed by 1; 42/42 Units |
+| (b) golden master vs `reh-base` | `7aae176` (detached, `prisma generate`) | `scripts/phase0-through-step5.ts` (`rev-step5`) | **28/28 identical**, exit 0. Side-range models: Property, Address, Person |
+| Architecture test | `1f32eac` | none | **55/55** |
+| Full vitest | `1f32eac` | none | **72 files / 827 tests**, all pass |
+
+**The baseline is genuine.** The per-file sha256 of all 28 files in my tip run appear in the table in `PHASE-0-harness-proof.md`, so `reh-base` equals the original harness proof file by file, not only by its manifest hash. The manifest doesn't contain file hashes, so the manifest hash alone wouldn't prove this.
+
+**Undescribed, harmless:** the seed records its code as `d64803b`, not `a364644` as the doc says. `d64803b` is the copy before the commit message was amended; `git diff d64803b a364644` is empty.
+
+### 2. The shim
+- `src/lib/frozen-responses.ts` is in no commit of `a5f87bf..1f32eac`: `git log` is empty and no tree in the range contains it. It exists only on the source branches (`330aaf2`, `c78ddbb`).
+- `FROZEN_RESPONSE_OMIT` (`src/lib/prisma-client-options.ts`) holds every field Phase 0 adds to an existing model. I checked this against the schema diff for the range: `building.propertyId`, `building.addressId`, `unit.propertyId`, `tenant.personId` (step 5), and `ownership.personId` and `ownership.ownerShare` (step 6).
+- **No leak was found.**
+  - `src` has no `$queryRaw`, `$runCommandRaw`, `aggregateRaw` or `findRaw`. The mongodb driver is used only in a one-off backfill.
+  - The only PrismaClient in `src` is `src/lib/prisma.ts`, built from the shared options.
+  - The explicit selects of hidden fields are all internal (backfills, person-links, lease-history, unit-history).
+  - The six `omit: BUILDING_ADDRESS_ID_OMIT` sites in `BuildingController.ts` (:217, :306, :499, :691, :852, :906) each call `rebuildBuildingAddressFields`, which deletes `addressId`, before the response and before the audit-log write, with no early return in between. The same holds for the `BUILDING_ADDRESS_ID_SELECT` sites in the Manager, PropertyOwner and UnitCompany controllers.
+  - Unit create (`BuildingUnitController.ts:468`, :789) returns and audits the created row. The global omit hides `propertyId` there.
+- **A note on coverage.** `src/test-support/fake-prisma.ts` ignores `omit`, so no unit test can see a leak. Only the golden master's 28 outputs on real MongoDB can. An endpoint outside those outputs is protected by Prisma's global omit alone.
+
+### 3. Cherry-pick fidelity (`git range-diff`, source patch against replay patch)
+| Source to replay | Differences | Described? |
+|---|---|---|
+| `d4660f3` to `1242356` (step 3) | + the Property register line; the message | yes |
+| `5f4fd17` to `9ff3a87` (step 4) | + the Address register line; the message | yes |
+| `330aaf2` to `7aae176` (step 5) | `frozen-responses.ts` isn't created; `tenant.personId` goes into `FROZEN_RESPONSE_OMIT`; the `run.ts` and `prisma.ts` hunks are dropped (`2ecbedf` already did them); `phase0-roundtrip.ts` uses `sharedPrismaClientOptions`; + `phase0-through-step5.ts`; + the Person register line | yes (R5-C-3, R5-C-4, R5-C-1) |
+| `c78ddbb` to `976a57b` (step 6) | the `ownership` omit goes into `FROZEN_RESPONSE_OMIT`; the hook runs step 4's hook first | yes |
+| `9696ac6` to `b48b525` (step 7) | the hook runs step 4's hook first; + the UnitEvent register line | yes |
+
+The four non-step cherry-picks (`ddfbd54`, `dfd3459`, `a923c2c` and `fbff519`, to `13c87b6`, `a364644`, `2ecbedf` and `f505908`) are patch-identical. **No undescribed code difference.** One cosmetic point: the step 6 and step 7 hook headers still begin "the stacked Phase 0 spike". There is no new dependency in the range.
+
+### 4. The step 5 remainder, recounted
+**Method.** In the schema, eight of the eleven ADR-026 fields exist only on Tenant (and Person): `displayName`, `contactEmail`, `contactPhone`, `idType`, `nationalId`, `passportNumber`, `nationality` and `photoUrl`. The other three are shared with other models: `title` (Expense, MaintenanceRequest, Notification), and `gender` and `dateOfBirth` (Employee).
+1. `git grep -w` at `1f32eac` for those eight fields plus `tenantWithUserSelect`, in non-test `src/**` and `scripts/**`, finds **55 files**.
+2. A second search finds whole-row Tenant reads that name no field: `tenant: true`, `tenantProfiles`, `tenant.find*`, and nested includes, including multi-line ones. It adds 7 files.
+3. A multi-line search for `title`, `gender` or `dateOfBirth` inside a `tenant` select finds nothing more.
+4. I read and classified every hit by hand.
+
+**Result: every one of the doc's 37 + 6 files is in my set, and each one is a real Tenant identity read.** The differences:
+
+| File | Doc | Mine | Why |
+|---|---|---|---|
+| `src/areas/pm/lease-history.ts:28` | not listed | **reader** | Step 7 code (`b48b525`). It selects `tenant.displayName` and writes it into every lease Unit Event's `summary.names`. So the doc's statement "readers are unchanged since `330aaf2`" is wrong for this branch. Owner names come from `User.name` (`unit-history.service.ts:172`), not `Person.name` |
+| `src/controller/admin/unit/UnitCompanyController.ts:67` | "covered by #18" | **reader** | A select constant can't rebuild anything. This response needs its own rebuild call, as each `BUILDING_ADDRESS_ID_SELECT` site has |
+| `src/utils/tenant-access.ts:7` | not listed | borderline | It returns the whole Tenant row, which `getTenantById` spreads into its response (`...tenant`). It is counted only if the rebuild is placed here rather than in TenantController (#1) |
+| `shop-account-rules.ts` (#36), `utility-customer-rules.ts` (#30) | readers | borderline | Pure functions over objects of Tenant shape. Under the doc's own design (rebuild the old keys at the read), they need no edit |
+| validation, seed, scenario, step 5 copy code, other models, `TenantDocumentController.ts` | excluded | excluded | Agreed |
+
+**My count: 39 repointable reader files** (the doc's 37, plus `lease-history.ts` and `UnitCompanyController.ts`). The range is 37 to 40, depending on the three borderline files. **The 6 platform readers agree.**
+
+**What the count leaves out.** ADR-026 says "repoint readers **and writers**", and step 13 can't drop the fields until all of these are done:
+- **pm writers of the old Tenant fields:** TenantController create, update and bulk; the owner-occupier profile create in `lease.service.ts`; `TenantDocumentController.ts:150`, which writes `photoUrl`. The doc deliberately excludes them as "pure writers", but they still write the old fields.
+- **Step 5's own copy code** (`person-links.ts`, `person.service.ts`), which must be retired.
+- **The demo seed and the scenario** (`src/prisma/demo-company.ts`, `scripts/golden-master/scenario.ts`). Both write the old fields, so changing them changes the golden-master seed itself.
+- **Owner identity on User** (for example `User.phone`, which ADR-026 moves to Person). It isn't counted anywhere.
+
+**Is the estimate method sound?** As an order of magnitude, yes. It is a per-file judgement plus a 4.5 h foundation, with tests included. But it isn't calibrated against the one repointing actually done (step 4's Address readers), and it covers readers only. **43 h is a lower bound for "step 5 finished", not an estimate of it.** Add about 2 to 3 h for the missed readers, plus the writer, seed and copy-code work listed above.
+
+### 5. LEASE_RENEWED
+It is justified. The rule (`unit-history-rules.ts`, `planSourceEvents`) is exactly R5-C-5: the lease isn't terminated, only `endDate` changes, and the end moves later or becomes open-ended. It is dated on the day it is recorded. The fold changes `endDate` only, and the backfill check refuses the type. The real-writer proof reproduces on my own database (section 1). The rebuild test shows that the type's information is needed. Its *meaning*, a renewal rather than a correction, rests on the ADR-012 amendment, as it should.
+
+### Findings, most severe first
+1. **The step 5 remainder is undercounted, and it leaves out the writers** (section 4). *Failure scenario:* step 13 is planned from the list of 37. `src/areas/pm/lease-history.ts:28` and `UnitCompanyController.ts:67` aren't repointed, so the identity drop breaks the build or the response there. The pm writers and the seed haven't been planned at all. *Fix in the doc:* add the two files, list the writers and the seed, and call 43 h a floor.
+2. **The step 7 down script hard-deletes Unit History that no backfill can recreate.** `scripts/phase0-step7-unit-history-down.ts:17` deletes every `core_unit_events` row unconditionally. That includes the live-only `LEASE_RENEWED` and `CORRECTION` events, which the up script can't regenerate. Its header says nothing about this; step 5's down script does say the equivalent for Persons. *Failure scenario:* after the cutover, step 7 is reverted and re-applied. Every renewal and correction recorded in between is gone for good, against ADR-012 ("never deleted"). This was carried over unchanged from `9696ac6`; it is not a replay defect. *Suggest:* the down script refuses when it finds events with `createdAt` after the backfill, unless forced, or at least it says plainly that they will be lost.
+3. **Low.** The test double ignores `omit` (section 2), so leak detection rests on the golden master's 28 outputs alone.
+4. **Low.** `scripts/phase0-step7-verify.ts:17` builds a PrismaClient without `sharedPrismaClientOptions`, which differs from the stated pattern. It is harmless, because the script only reads.
+5. **Low.** The seed's code is `d64803b`, not `a364644` as the doc says. They are tree-identical (section 1).
