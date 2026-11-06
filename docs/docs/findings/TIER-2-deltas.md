@@ -1058,3 +1058,217 @@ C5b calls the API directly, because the web app offers no "Fix split" on a gatew
 - **No production survey** of Invoices already in the pre-C5 state (R5-A2-2).
 - `docs/known-bugs-phase0.md` was not edited. This run may only append to this file, the progress log and the round 5 file.
 - **The ledger's acceptance condition 6** (the M1 trial-balance sentence) is not touched.
+
+---
+
+## Ledger review: C5 and A-3 (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't build either piece. I judged them from the code (`git diff`), the compare files, the PNGs and my own re-runs, not from the write-ups.
+- **Nothing was committed, pushed or edited.**
+- **My own mongod:** `GM_MONGO_PORT=27128`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-ledger2`, database `gm_lr2`. It was stopped at the end.
+- **Worktrees:** both are back on their branch tips, `spike/tier2-c5-split-once` (`900d6a8`) and `spike/tier2-release-checks` (`ddfe7d7`). Both are clean apart from the untracked C5 probe, and `prisma generate` was re-run after every checkout.
+- **My outputs** are `lr2-*`, in each worktree's ignored `golden-master-out\`.
+
+### Verdicts
+
+| Item | Verdict | One-line reason |
+|---|---|---|
+| C5 fix (`0c68bab`) | **ACCEPTED WITH NOTES** | The rent double count is real, and the fix stops it in both places. I reproduced the delta exactly: under the fix, the money outputs equal the run with no probe, byte for byte. R5-A2-1's suggested remedy runs into known-bugs row 11 |
+| Reconcile-alarm test (`900d6a8`) | **ACCEPTED** | It drives the real `reconcileInFlightWaafiTransactions`. Its assertion can only pass through the one `WAAFI_RECONCILE_FINALIZE` call site. Acceptance condition 5 is closed |
+| A-3 item 1, floor survey (`cdd67f0`) | **ACCEPTED WITH NOTES** | The floor parity holds, the bound is sound in the direction that matters, and the count claim is right at `676528b`. The "reviewed" part of an explanation is only a text field |
+| A-3 item 2, overpayment row (`5a4507e`) | **REJECTED as submitted (missing evidence; the code is sound)** | The demo never overpays, and the delta is shown by a unit test only. The rule requires a probe run, uncommitted or committed separately. R5-A3-4's reason for not making one contradicts that rule |
+| A-3 item 3, `RELEASE_WINDOW_START` (`ddfe7d7`) | **ACCEPTED WITH NOTES** | The refusals are correct in every case they cover. One D1 edge (T after the window start) is accepted, and R5-A3-3's claim that it can't be enforced is wrong |
+| A-3 item 4, M3 on the PDF | **ACCEPTED** | I read the PNGs: `INV-26-999999` is on one line everywhere, with room to spare, Verdana included. One template family the write-up didn't mention is dead code |
+
+### C5 (`0c68bab`)
+
+**The code.** `git diff ac957a7 0c68bab` touches two lines in `payment-split.service.ts`: the `allowRentOver` option is removed from `listSplitProblems` and from `fixPaymentSplit`. The remaining callers are as follows:
+- `allowRentOver` is now passed in one place only: `recordPaymentInBooks` → `assertNotOverpaid(…, { allowRentOver: !!payment.gatewayReference })` (`rent-postings.service.ts:198`). That is the gateway payment **being recorded**, which is M1's rule.
+- `listSplitProblems` and `fixPaymentSplit` have one caller each, in `AccountingController.ts:130` and `:136`.
+
+So no path left in the code lets a correction put rent over, and the report no longer hides rent over.
+
+**Does it stop rent being counted twice?** Yes, and the probe proves it, not just the test.
+- On the parent, the probe re-splits W03's 1100 gateway payment on INV-25-000001 (deposit 550 + rent 550) as rent 1100. That is accepted.
+- The Invoice's own entry e309 posted Cr 2110 550 and Cr **2000 Security Deposits Held 550**. The re-post e384 then debits 2110 by **1100** and credits 2100 by 1100.
+- So the same 550 of cash is now both the tenant's deposit (2000 unchanged) and Khadija's payable (+550, owner ledger 3978.91 → 4528.91). 2110 is left with a 550 **debit** on this Invoice, and that is netted away inside the account's credit balance (10913.20 vs 11463.20).
+- The trial balance still balances, and `books-health-check` still says `ok`, because owner ledger and 2100 moved together. **That is the double count, and nothing but the split report can see it.**
+- Under the fix, C5b is a 400 with the stated message. The payment keeps 550/550, `OwnerLedgerTransaction#222` is never reversed, and C5e lists the Invoice.
+
+**My re-runs (own mongod, from `t2-seed`).**
+
+| Run | Code | Compared with | Result |
+|---|---|---|---|
+| `lr2-fix-probe` | `900d6a8` + probe (`0c68bab` plus a test file the harness never loads) | `c5-fix-probe` | **32/32 identical** |
+| `lr2-parent-probe` | `ac957a7` + probe (detached checkout, then back to the tip) | `c5-parent-probe` | **32/32 identical** |
+| `lr2-parent-probe` → `lr2-fix-probe` | | `c5-probe.compare.txt` | **26/32, the same six files, and the hunks are line-for-line identical to the builder's compare** (`diff` of the two compare bodies is empty) |
+
+- **The strongest check holds.** `sha256` of `owner-khadija-ledger.json`, `journal-lines.json`, `trial-balance-2025-03-31.json` and `books-health-check.json` is identical in `c5-parent` (no probe), `c5-fix` and `c5-fix-probe`: `de1a8d9f…`, `bd994caa…`, `68272da9…`, `7646734c…`.
+- The only file set difference is the added probe output.
+- **I checked every line of `c5-probe.compare.txt`.** Each is one of these:
+  - the refused C5b;
+  - the `afterCorrection`/`end` snapshots (550/550, `#222`);
+  - the C5d text;
+  - the C5e listing;
+  - Khadija's 550;
+  - the e369 `[REVERSED]` / e383 / e384 lines;
+  - EVC Plus and 1100 gross totals ±1100 with unchanged balances, 2100 −550, 2110 +550;
+  - the health check 35569.92 → 35019.92;
+  - JournalEntry 384 → 382 and OwnerLedgerTransaction 227 → 226.
+- Grand totals 111,002.60 don't move. **Unexplained lines: 0.**
+- The raw-id key in `suggestion` is a harness limit, as stated.
+- **The demo compare** (`c5.compare.txt`, 31/31) is correct: P22 is on Hodan Towers 104, which has no gateway payment, and the split report isn't an output.
+
+**Does it block a legitimate correction?** Not one that was right before, with one narrow exception that R5-A2-1 already names.
+- `fixPaymentSplit` checks the **whole Invoice after the change**, not "no worse than before". So on an Invoice that a gateway overpayment carried over its total, **every** re-split is refused. That includes correcting a manual payment made earlier between water and electricity, which has nothing to do with rent.
+- Two other limits are old rules, not C5's. Invoices without a gateway payment have always worked this way: a full swap of two fully allocated payments can't be done one at a time. C5 only brings gateway Invoices under the same rule, and refusing the intermediate state is right, because it is posted (test 6).
+
+**R5-A2-1: (a) accepted. Usability cost: not a release blocker. The remedy text must change.**
+- **(b) must not be taken.** It would hide a pre-M1 duplicate WaafiPay payment inside the "total excess" allowance, and that is the exact class Tier 2 exists to show. That reason alone decides it.
+- **The listed row is true.** The excess really is credited to the Owner as rent (M1 note 4). A report that keeps showing it until it's settled is the report doing its job. It is not a usability regression in the money sense.
+- **The remedy the decision gives is a misposting.** It says "Clearing it means refunding the excess". The only refund path is the partial WaafiPay refund (`refundPaymentInBooks`, `rent-postings.service.ts:367-414`), which **is known-bugs row 11 / ADR-040 H7**:
+  - it marks the whole payment REFUNDED;
+  - it reverses the Owner's whole rent credit;
+  - it books the part kept as **4900 Other Income**.
+  - Following the decision's advice would turn an Owner's rent into Company revenue, against the rule that owner rent is a liability and never income.
+- **A better rule, for Phase 1 and not needed for this release:** refuse a correction only if it makes any charge's overage larger, or creates a new one. On the C5 tests:
+  - it still refuses tests 1, 2, 3, 4 and 6;
+  - in test 7, it still refuses the deposit-700 re-split and accepts only the no-op;
+  - it lets a correction that doesn't touch the excess go through.
+  - It can't take rent twice, because nothing over can grow.
+
+**R5-A2-2: the default (b) isn't enough. I recommend (a) as a release condition (a read-only count).**
+- Each hit is a payment that credited an Owner rent the tenant didn't owe, and some may have been paid out.
+- The human should know how many there are before the report shows them to staff.
+- The survey must report two groups apart:
+  - **total paid > total billed** (a gateway overpayment, true and expected);
+  - **rent over while the total is within billed** (the pre-C5 double count).
+- The report's own rule mixes the two.
+
+### Reconcile-alarm test (`900d6a8`)
+
+- **It tests the real path.**
+  - It calls `reconcileInFlightWaafiTransactions(INV)` on a PROCESSING transaction whose stored answer is `2001`/APPROVED. That takes the `isPaymentSuccessful` branch (`waafi-invoice-payment.service.ts:281-299` at `900d6a8`).
+  - The fault is injected by mocking `recordPaymentInBooks` in its own module, which is the import `finalizeWaafiPayTransaction` uses. The row's `errorMessage` "injected books posting fault" proves the error came through that path and out of finalize.
+- **It fails when the call is removed.**
+  - `WAAFI_RECONCILE_FINALIZE` is used at exactly one call site (`:290-296`). Nothing else writes that operation.
+  - Test 1 asserts `toEqual([one row with that operation])`, and test 2 asserts two such rows. Remove the call, and both get `[]`.
+  - The builder's mutant output (`c5-reconcile-alarm-mutant.txt`) shows exactly that: 2 failed, with the control passing. **I didn't repeat the mutation, because I may not edit code.** The reasoning above makes the result structural.
+- **The test also proves the rollback:** no payment, Account balance 0, still PROCESSING.
+- I ran it: 3/3. I also ran `payment-split.c5.test.ts` (7/7) and `payment-split.service.test.ts` (2/2).
+
+### A-3 item 1: the floor survey (`cdd67f0`)
+
+**Parity.** The survey's printed floor is what the generators would start from.
+- **Receipt:** `^RCP-(\d{4})-(\d+)$` against `receiptNumberFloor`'s `startsWith("RCP-YYYY-")` plus `/^\d+$/` tail. Every row of the Company counts, deleted included, and the client has no soft-delete filter.
+- **Invoice:** `^INV-(\d{2})-(\d{6})$` against `NEW_INVOICE_NUMBER` over `startsWith("INV-YY-")`.
+- Both read the same rows and take the same maximum. The two FakePrisma parity tests assert this through the real `generateReceiptNumber` and `generateInvoiceNumber`. I ran the unit file: 13/13.
+
+**Is the count claim right?** Yes.
+- At `676528b` the generator was `prisma.financialPayment.count({ where: { companyId } })` + 1: no year filter, no `isDeleted` filter, no soft-delete extension.
+- Its callers were `PaymentController.ts:500` and `:804`, `deposit-settlement.service.ts:207`, and the demo seed.
+- So an honest `RCP-YYYY-N` has N ≤ (the Company's rows at that time) + 1 ≤ (all its rows now) + 1, unless payment rows were hard-deleted. The factor 2 absorbs that.
+- A per-year count would flag every honest Company in its second year.
+
+**Is `2 × count + 10` a sound bound?** It is sound in the direction that matters. A floor that is too high **only ever leaves a gap**: the floor is at least the true maximum, and `takeNextNumber` skips any number already held. So a duplicate is impossible whatever the floor is. Gaps are not where the risk lies. The risk is format exhaustion or a runaway number:
+- **Invoices:** a floor near 999999 would make the 7-digit numbers that R5-A3-5 shows wrap in the dead pdfkit generator.
+- **Receipts:** a large leap.
+
+The bound catches any typo of that scale (×10) once a Company has more than a couple of rows.
+
+**Can a real typo slip under it?** Yes, in three ways. **None can cause a duplicate**, only a gap:
+1. A typo within the factor, such as a changed leading digit (`00612` → `01112` against 600 receipts, limit 1210).
+2. **A mistyped future year:** `RCP-2027-00900` typed in 2026 by a Company with 600 rows in total is not flagged. The next year's numbering then starts at 901.
+3. **Invoices.** Before M3, nothing ever generated a 6-digit `INV-YY-NNNNNN`. So **the honest pre-release invoice floor is always 0**, and any non-zero floor is typed or imported. The bound lets anything up to 2 × count + 10 through. **Recommendation, not a condition:** before the release, flag any invoice floor > 0.
+
+**Does the explanation mechanism stop "explaining away" without review?** Mechanically, it stops stale explanations, because each entry binds the exact floor. It doesn't stop self-review:
+- `reviewedBy` is any non-empty string, and the operator who runs the survey can write it.
+- The file is kept off the repo, so nothing records what was explained.
+- In practice an explanation is also the only way through. History can't be edited, and there is no floor override. So "explained" means "the gap is accepted". That is fine, provided a second person actually accepts it.
+
+That is a release condition (below).
+
+### A-3 item 2: the overpayment row (`5a4507e`)
+
+**The code is sound.**
+- The row is written only when `outcome.created`, after `withCashAndBankTransaction` commits.
+- The early `existingPayment` return, the in-transaction `existing` branch and the P2002 winner path all return before it. So a re-delivery or a racing finalize adds no row.
+- Writing it outside the transaction is right. A failed write inside a MongoDB transaction aborts the transaction even when it is caught, so a logging failure could lose the payment.
+- I ran the test: 4/4.
+
+**Can a crash between commit and row lose it?** Yes.
+- The `[WAAFI_OVERPAYMENT]` log line is written **before** the transaction. So it shows an attempt, not a recorded payment, and it isn't a substitute for the row.
+- **This is acceptable for this alarm, but only because C5 ships with it.** The condition can be derived again from data that is durable. With C5, the split report lists every Invoice whose rent is over, and a gateway overpayment always is (R5-A2-1, test 7). The split report is the backstop, in the spirit of ADR-045 control 3.
+- If item 2 were ever released without C5, a crash would lose the alarm silently.
+
+**A note (not blocking): `outstanding` is stale.**
+- It is `tx.invoice.balance`, read before the transaction, and it isn't re-read when `withCashAndBankTransaction` retries.
+- A retry happens precisely when another write to the same Invoice conflicts, for example a concurrent manual payment. That is the case where the stale balance can miss an overpayment or understate its excess.
+- The allocation has the same staleness, which was already so before M1.
+- **Recommendation:** decide from the committed state, `outcome.invoiceAfter` (paid > total + tolerance). C5's report catches the miss in the meantime.
+
+**Why it is rejected.**
+- **The rule in force:** "where the demo never exercises the defect, the delta must be shown by a probe run, uncommitted or committed separately".
+- **The gap:** the demo has no overpayment, and the only evidence is a unit test.
+- **R5-A3-4's reason doesn't hold:** it says a probe must be a reviewed harness commit (ADR-040 H2), but the rule explicitly allows an uncommitted one. C5's probe is the precedent.
+- **To accept it:** make an uncommitted `GM_BEFORE_EXERCISE` probe (a signed HPP approval for more than the balance, after the scenario's other writes, as C5's probe does). Run it on `ac957a7` and on `5a4507e`.
+- **The expected delta** between those two probe runs is **exactly one added row** in `05-alarms/posting-failures.json`:
+  - `WAAFI_OVERPAYMENT`, `OVERPAYMENT`, the reference, and the message with the amount, the invoice number, the amount owed and the excess.
+  - Nothing else: the payment's own effects are on both sides.
+  - (R5-A3-4's "plus the probe's own payment effects" is the delta against a run without the probe, not against the parent with it.)
+- I didn't make that probe, because this review may not add code.
+
+### A-3 item 3: `RELEASE_WINDOW_START` (`ddfe7d7`)
+
+**Every case, with W = the window start:**
+
+| Case | Result | Right? |
+|---|---|---|
+| T or W missing or malformed | exit 2, before connecting | yes |
+| T > now | exit 2 (RC3, checked first) | yes |
+| T < W | exit 2 | yes (Q4-6) |
+| W > now | any T ≥ W is > now, so exit 2 | yes, no gap |
+| W ≤ T ≤ now | accepted | **partly**: see below |
+| `--down` | needs neither | yes |
+
+- **T in (W, now] is accepted, and D1 forbids it.** D1 says T is "no later than the start of the release window", and Q4-6 says "not earlier". Together they mean T = W.
+- R5-A3-3 says the script "can't enforce 'no later than the start' separately, because the start is what it is given". **That is wrong.** Given W, refusing T > W is the same one-line comparison.
+- The practical harm is small. The script runs before the restart, so RC3's T ≤ now still puts every new-code document after T. It matters only if the script is run after the new code has started.
+- **Recommendation:** refuse T ≠ W.
+- **The check is only as good as W.** Both values come from the same operator in the same environment, so a wrong W makes the check vacuous. Hence the release condition below. The write-up's own "Not done" agrees.
+- **Minor, also present in `parseUniquenessCutoff`:** a calendar-invalid date that matches the pattern rolls over silently (`2026-02-30T00:00:00Z` → 2 March). The script prints the parsed instant, so the operator can see it. A round-trip check would refuse it.
+
+### A-3 item 4: M3 on the PDF
+
+I read `invoice-new-verdana-stress-html2canvas.png` and `receipt-new-verdana-stress-html2canvas.png`, the worst case.
+- **The invoice:**
+  - The heading `Invoice #INV-26-999999` is on one line and ends about 590 px (at scale 2) clear of "$1,850.00".
+  - The footer "INVOICE REFERENCE" `INV-26-999999` is on one line, well inside its column.
+- **The receipt:** "Applied to INV-26-999999" is on one line, well inside its column.
+- `measurements.json` agrees: the line count is 1 everywhere and `boxOverflowX` is false.
+- The heading's `h2` grows from 215 to 226 px because it is shrink-wrapped, so number-right = box-right is expected, not an overflow.
+- **"Fits" is supported.** The one thing still open is D3's confirmation by the human, as the write-up says.
+- **One addition.** `sukaan-web` also has a react-pdf family that prints invoice numbers (`components/pdf/financial/InvoicePdf.tsx`, `PaymentReceiptPdf.tsx`, `components/pdf/invoice/document.tsx`). The write-up didn't mention it. **No file outside `components/pdf/` imports it** (grep), so, like the API's pdfkit generator, it is dead and wasn't rendered. If it is ever revived, it needs the same check.
+
+### A-3 golden master
+
+My re-run `lr2-rel-tip`, at the branch tip `ddfe7d7` (all three commits), from `t2-seed`, against the builder's `rel-base` (`ac957a7`), is **31/31 identical**. Its log has no `[WAAFI_OVERPAYMENT]` line.
+- That confirms the demo never reaches the overpayment branch. It is also why item 2 needs a probe.
+- Items 1 and 3 are scripts that the harness never runs. Their probe evidence is the manual runs on a real mongod (`rel-floor-survey-run.txt`, `rel-q46-refusal.txt`) and the index-hook control (31/31). I checked those files, and they show what the write-up quotes.
+
+### Release conditions from this review (BASELINE-CUTOVER-plan §7)
+
+1. **A-3 item 2:** an uncommitted probe run showing exactly one added `WAAFI_OVERPAYMENT` row between parent and fix, and nothing else, reviewed by the ledger. Until then item 2 isn't accepted.
+2. **Items 1 and 2 ship with C5,** or a sweep of gateway Invoices with paid > total replaces C5 as the backstop for a lost overpayment row.
+3. **R5-A2-1's remedy text:** remove "clearing it means refunding the excess" or qualify it. The partial refund is known-bugs row 11 and moves Owner rent into Other Income. Until Phase 1, an over-total gateway Invoice stays listed, and no partial refund is made to clear it.
+4. **R5-A2-2:** run the read-only count before the release, per Company. Report "total paid > total billed" and "rent over within total" separately.
+5. **Floor survey explanations:** each one is accepted by the human, not by the operator who ran the survey. The file's sha256 and the explained rows (kind, year, floor; no ids) are recorded in the release record.
+6. **`RELEASE_WINDOW_START`:** written into plan §7.1 before the window opens. The `indexes-up` run uses that recorded value.
+
+**Recommendations (not conditions):**
+- refuse T ≠ W;
+- flag any invoice floor > 0 before the release;
+- decide the overpayment from `invoiceAfter`;
+- the Phase 1 "no overage may grow" correction rule.
+
+**Still open from the earlier review:** acceptance condition 6 (the M1 trial-balance sentence) wasn't in either brief. It remains open.
