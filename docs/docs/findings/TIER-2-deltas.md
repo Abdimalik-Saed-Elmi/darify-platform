@@ -1,0 +1,766 @@
+# Tier 2: golden-master deltas, one section per fix
+
+**Date:** 2026-11-06 · **Code:** `sukaan-api`, stacked spike branches from `spike/golden-master-harness` (`676528b`), ADR-048. Nothing is merged.
+**Rules:** ADR-034 (scope), ADR-037 (cutover), ADR-048 (a Tier 2 fix must change the golden master by exactly its reviewed delta).
+
+## Summary
+
+| Fix | Branch (tip) | Commits | Golden master against its parent | Delta |
+|---|---|---|---|---|
+| M4 | `spike/tier2-m4-posting-alarm` (`1b2fec9`) | `118784c` harness, `1b2fec9` fix | demo 29/29 identical (it never fails a posting); under the fault hook, only the alarm row (plus a raw-id fragment explained below) | §M4 |
+| M1 | `spike/tier2-m1-waafipay` (`033fe80`) | `197a87b` harness (probes), `033fe80` fix | 24/30: the W09 and W10 probes flip, and their money effects | §M1 |
+| M3 | `spike/tier2-m3-invoice-numbers` (`b2ac1ee`) | `b2ac1ee` | 18/30: invoice numbers only (plus the raw-id fragment and signatures) | §M3 |
+| M2 | `spike/tier2-m2-receipt-numbers` (`3d2e887`) | `3d2e887` | 17/30: receipt numbers only, from P09 on, each one lower | §M2 |
+| M9 | `spike/tier2-m9-no-hard-delete` (`87d2898`), and sukaan-web of the same name (`d177dc6`) | `1b87dbc` harness (probe), `87d2898` fix; web `cfdf441`, `d177dc6` | demo 30/31 (refusal text only); under the fault hook 28/31: the deleted invoice survives and is cancelled | §M9 |
+
+**Architecture test, checked without merging (ADR-048).** I checked the M9 tip, which contains every Tier 2 change, in a throwaway worktree:
+1. `git merge --no-commit --no-ff spike/architecture-test`, then `npx vitest run src/architecture`;
+2. `git merge --abort`, and the worktree was removed. Nothing was committed.
+
+**Result: 20 failed, 35 passed out of 55.** The root failure is "Model DocumentNumberCounter / PostingFailure is in schema.prisma but not in the area register". The other 19 failures cascade from it, because the negative tests assert on today's schema. I then added `e("PostingFailure", "books", …)` and `e("DocumentNumberCounter", "pm", …)` in that throwaway tree, never committed, and got **55/55 passed**. So the two register lines are all the architecture test needs when the branches meet. No Tier 2 code crosses an area boundary.
+
+**Commit messages.** The fix commits for M1, M3, M2 and M9 and the M1 and M9 harness commits point to this file for the golden-master result instead of stating it. M4's do state it. I prepared message-only rewrites with every tree identical: they state the results above. They are on the **local, unpushed** branch `spike/tier2-msg-rewrite-proposal` (`10f76c9`), in the `C:\dev\sukaan-wt\tier2` worktree. The force-push needed to publish them was refused by the permission system, so the pushed commits keep their original messages. That is for the human to decide.
+
+**Rows of `docs/known-bugs-phase0.md` that these fixes flip.** They weren't edited, because this run may write only this file.
+- Row 1 (M3) is fixed by M3. Its pinning tests were inverted.
+- Row 2 (M2) is fixed by M2. Its pinning tests were inverted, in both files.
+- Row 11's harness labels are unchanged, but its receipt number RCP-2025-00112 is now RCP-2025-00111 (M2).
+- The invoice numbers cited in rows 9, 10 and 13 for scenario-created March invoices (INV-25-6818, INV-25-4595, INV-25-3654, INV-25-4433) are now counter numbers. The M3 section has the map. Seeded February numbers (INV-25-8370, INV-25-0073) are unchanged.
+- A row for M1 (ADR-040 H9) was never added. The probes now pin the fixed behaviour.
+
+## Runs and where the evidence is
+
+- Every run uses its own `mongod`: `GM_MONGO_PORT=27118`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-tier2`. Two runs at once use two databases on it (`GM_DB_NAME=gm_t2_a` / `gm_t2_b`).
+- Output directories and compare files are in `C:\dev\sukaan-wt\tier2\golden-master-out\` (not committed). Every compare was run with `GM_DIFF_LINES=100000`, so the compare files hold every changed line.
+- **Seed.** `t2-seed` was saved once, at `676528b` (3423 documents). Every candidate and parent run below is `--from-seed golden-master-out/t2-seed`, unless a section says otherwise.
+
+### Baseline and determinism (unchanged tip `676528b`)
+
+| Run | Command | Result |
+|---|---|---|
+| `t2-base` | `--save-seed golden-master-out/t2-seed --out golden-master-out/t2-base` | exit 0, 27 outputs + manifest, leak check clean, 4 simulated provider calls |
+| `t2-base2` | a second fresh run, `--out golden-master-out/t2-base2` | exit 0 |
+| compare | `t2-base` vs `t2-base2` (`t2-determinism.compare.txt`) | **28/28 identical, exit 0.** Manifest sha256 `37de1812…5be918`, the same value as the revision 3 runs in `PHASE-0-harness-proof.md` |
+
+---
+
+## M4: a swallowed posting failure raises an alarm
+
+**Branch:** `spike/tier2-m4-posting-alarm`. **Commits:** `118784c` (harness only), `1b2fec9` (the fix).
+
+### What changed in the code (`1b2fec9`)
+
+Every place where a books posting failure is caught and the caller carries on now also:
+1. logs an error line that starts with the fixed tag **`[BOOKS_POSTING_FAILED]`**, followed by `company=… operation=… source=TYPE:id error=Name: message`; and
+2. writes a **`PostingFailure`** row: a new collection, area **books**, append-only. Its fields are `companyId`, `operation`, `sourceType`, `sourceId`, `errorName`, `errorMessage` and `createdAt`, with indexes on `{companyId, createdAt}` and `{companyId, sourceType, sourceId}`.
+
+Raising the alarm never throws. If the row itself can't be written, a second tagged line says `NOT RECORDED`. The user's request behaves exactly as before.
+
+| Swallow point | `operation` |
+|---|---|
+| `syncInvoiceBooksNow`: invoice create, edit, bulk, auto and recompute | `INVOICE_SYNC` |
+| `runBooksCatchUp`: one record fails (manual and background) | `CATCH_UP` |
+| `startBackgroundCatchUp`: the whole job stops | `CATCH_UP_BACKGROUND` |
+| `repostSupplierUtilities`: one Invoice fails | `SUPPLIER_UTILITY_REPOST` |
+| `reconcileInFlightWaafiTransactions`: an approved transaction fails to finalize (payment and books) | `WAAFI_RECONCILE_FINALIZE` |
+
+Two catches were looked at and left out on purpose. `ensureExpenseCategoriesLinked` in `ExpenseController` links accounts and posts nothing. The Rent Schedule refresh after a payment doesn't touch the books.
+
+**Operator query:** `db.PostingFailure.find({ companyId }).sort({ createdAt: -1 })`, or a log search for `[BOOKS_POSTING_FAILED]`. No HTTP endpoint was added. If one is wanted, it needs a route permission and a service-layer permission check.
+
+**Red, then green.** `src/services/books/posting-failure.test.ts` injects a fault: the posting transaction throws. It **failed 4/4 on `118784c`** (no tag in the log, no row, and the catch-up and re-post recorded nothing), and passes 4/4 on `1b2fec9`. Full suite: 66 files and 709 tests pass (705 before plus 4). `npm run typecheck` is clean.
+
+### The demo scenario never exercises M4
+
+Nothing fails to post in the demo scenario, so the fix alone can't change any existing output. To make the change visible, a **harness-only commit came first** (`118784c`, with no product code):
+- **A new output, `05-alarms/posting-failures.json`.** It reads the Company's `PostingFailure` rows raw, so it also runs on code that has no such model, and it resolves each source to its invoice number.
+- **A fault hook, `scripts/golden-master/faults/invoice-posting-fault.ts`,** used as `GM_BEFORE_EXERCISE`. The first Invoice journal plan after the seed throws once. That is the manual Invoice for Waberi Heights 305 (`INV-25-2433`), created through `POST /financial/invoices`. Invoice creation swallows the failure, the request still succeeds, and the Invoice is posted later, when W03's payment re-syncs it.
+
+**Re-capturing the baseline at `118784c`** (`m4h`) and comparing it with `t2-base` (`m4-harness.compare.txt`) gives **27/29 identical, exit 1**. Exactly two things differ:
+- `05-alarms/posting-failures.json` exists only in the candidate. Its content is `[]`.
+- `manifest.json` gains one `files[]` entry for that output (12 added lines: file, endpoint, screen and an empty register report). Its `documentCounts` are unchanged.
+
+### Delta 1: the fix on the demo scenario (`m4.compare.txt`)
+
+`m4h` (parent, `118784c`) against `m4` (`1b2fec9`): **29/29 identical, exit 0.** This is expected and correct. The demo scenario never fails to post, and the fix changes nothing else. The manifest sha256 is `f59e9fd4fb75e45e…` on both sides.
+
+### Delta 2: the fix under the fault (`m4-fault.compare.txt`)
+
+`m4h-fault` (parent with the hook) against `m4-fault` (fix with the hook): **25/29 identical, exit 1.** Four files differ.
+
+1. **`05-alarms/posting-failures.json`: this is the fix.** `[]` becomes one row:
+   ```
+   + { "errorMessage": "GM fault injection: the books posting of this Invoice failed", "errorName": "Error",
+   +   "operation": "INVOICE_SYNC", "source": "INV-25-2433", "sourceType": "INVOICE" }
+   ```
+   Both runs logged the old line (`Invoice … could not be posted to the books (will retry on its next change)`). Only the candidate also logged `[BOOKS_POSTING_FAILED] company=… operation=INVOICE_SYNC source=INVOICE:… error=Error: GM fault injection…` (`golden-master-out/m4-fault.log`).
+2. **`02-payment-allocation/waafipay.json` (9 lines), `payments.json` (6 lines) and `invoices-after.json` (2 lines).** Each `-` line has a matching `+` line, and every one of these 17 pairs is the same substitution, `INV-00000e5d-m8e9j1c0` → `INV-00000e5e-m8e9j1c0`. That string is W06's WaafiPay `referenceId`. It appears as `referenceId`, as `gatewayReference`, inside `notes` (`WaafiPay · INV-…`), and inside the receipt e-mail HTML that `payments.json` carries.
+   - **Why it moves:** `generateWaafiReferenceId` embeds the **last 8 hex digits of the Invoice's raw ObjectId** (`waafi-invoice-payment.service.ts:60-62`). The harness (control C4) hands out ids from one increasing counter. The alarm row is one more document, written right after the manual Invoice, so every id created after it is one higher. Waberi Heights 104's March Invoice is created later, by auto-generate. The R1 mask turns whole ObjectIds into per-collection ordinals, which absorbs the shift everywhere else: `Invoice#122` and `FinancialPayment#112` are the same on both sides. It can't absorb an 8-digit fragment inside a string.
+   - **So this is a consequence of writing the alarm row, not a behaviour change.** No amount, status, allocation, receipt number or posting differs. Every other line of the four files is identical.
+
+**Nothing else differs.** Both trial balances, the journal lines, all six Owner statements, Cash & Bank, the health check and the invoice outputs are identical between the two fault runs. The fix changes nothing but the alarm.
+
+**Unproven or not done for M4.**
+- Only `INVOICE_SYNC` has a golden-master fault run. `CATCH_UP` and `SUPPLIER_UTILITY_REPOST` are covered by unit tests only (`posting-failure.test.ts`). `WAAFI_RECONCILE_FINALIZE` and `CATCH_UP_BACKGROUND` have no test of their own; they call the same `raisePostingFailure` the tested paths call.
+- The architecture test needs `PostingFailure` added to `area-register.ts` as `books` (see the Summary for the check).
+
+---
+
+## M1: WaafiPay, at most one payment per transaction
+
+**Branch:** `spike/tier2-m1-waafipay`, stacked on M4. **Commits:** `197a87b` (harness only), `033fe80` (the fix).
+
+### What changed in the code (`033fe80`)
+
+- **Finalize is race-safe.** `finalizeWaafiPayTransaction` now does three things in **one** `withCashAndBankTransaction`:
+  - checks for an existing gateway payment;
+  - creates the payment, with its cash and its books;
+  - **marks the `WaafiPayTransaction` COMPLETED.**
+
+  Concurrent finalizes (webhook, poll, reconcile, synchronous success) all write the same transaction row. MongoDB aborts one of them with a write conflict, the wrapper re-runs it, and the re-run finds the payment. A P2002 from the new index is resolved the same way. The fast path outside the transaction (an existing payment found before the transaction opens) is kept as it was.
+- **`getOrCreateWaafiPayPaymentMethod`** was a find-then-create race. The race test found it. It now re-reads on P2002.
+- **Approval after a cancel or the stale auto-fail.** If a FAILED or CANCELLED transaction gets a fresh provider answer that says approved, the payment is recorded and `[WAAFI_LATE_APPROVAL]` is logged. With no such answer, it stays terminal, as before.
+- **The webhook amount is checked.** For an HPP authorization, the amount (within 0.005) and the currency (when it is sent) must match the transaction. If they don't, nothing is recorded, the transaction keeps its status, its `responseMsg` says why, and `[WAAFI_AMOUNT_MISMATCH]` is logged.
+- **The overpay check now applies.** `assertNotOverpaid` lets rent go over only for the gateway payment being recorded (`allowRentOver: !!payment.gatewayReference`). Before, one gateway payment on an Invoice exempted every later payment on it, including a duplicate WaafiPay payment. A gateway payment above the balance is still recorded, because the money is taken, with the excess on rent as before. It now logs `[WAAFI_OVERPAYMENT]`.
+- **`gatewayReference` is unique for new records.** A partial unique index, `FinancialPayment_companyId_gatewayReference_key`:
+  - key `{companyId: 1, gatewayReference: 1}`;
+  - `partialFilterExpression: {gatewayReference: {$type: "string"}, createdAt: {$gte: T}}`.
+
+  It is created by the new reviewed script **`scripts/indexes-up.ts`**, not by `db push`, and nothing is added to `schema.prisma`. The script:
+  - is idempotent;
+  - is all-or-nothing: it checks every index first, and if a later create still fails, it drops the ones it created in that run;
+  - supports `--dry-run` and `--down`;
+  - doesn't read `.env`;
+  - refuses with exit 2 unless `DATABASE_URL` is set in the environment, `--confirm-database <name>` matches it, and `UNIQUENESS_CUTOFF` is valid;
+  - exits 1, with the duplicate count and the latest duplicate's `createdAt`, when an index can't be built.
+
+  **T is configuration** (`src/config/uniqueness-cutoff.ts`). The environment variable `UNIQUENESS_CUTOFF` must hold an ISO 8601 instant with `Z` or an offset. It has **no default**.
+
+  The golden-master hook `scripts/golden-master/hooks/indexes-up.ts` runs the same `applyPartialUniqueIndexes`, through Prisma's `$runCommandRaw`.
+
+**Tests.**
+- `src/services/financial/waafi-invoice-payment.m1.test.ts` **failed 8/11 on `197a87b`**:
+  - two concurrent finalizes made 2 payments;
+  - nothing was recorded after CANCELLED or FAILED;
+  - a mismatched amount and a mismatched currency were recorded;
+  - a manual overpay was accepted;
+  - `webhookAmountMatches` didn't exist;
+  - "a finalize after the payment exists" failed through the race test's leftover second finalize, which wrote into the next fixture.
+
+  All 11 pass on `033fe80`.
+- `src/lib/partial-unique-indexes.mongo.test.ts` passes **11/11 against my own mongod** (`TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27118/?replicaSet=rs0&directConnection=true`, database `tier2_index_test`, synthetic documents):
+  - duplicates created before T are tolerated: the index builds, both documents are still read, and a re-run reports EXISTS;
+  - a collision after T fails with E11000;
+  - **with T earlier than an existing duplicate the index refuses to build**: state `DUPLICATES`, "1 duplicate group(s) (2 documents) … the latest duplicate was created 2026-12-11T00:00:00.000Z. The cutoff is set too early", and no index is left. As a process, the script **exits 1** with that message, prints "FAILED. No index was left half-built", and creates nothing;
+  - a non-partial unique on the same key (as `db push` would create) is a CONFLICT and isn't replaced;
+  - `--down` drops only its own indexes;
+  - the script's refusals exit 2;
+  - a re-run of the script reports EXISTS.
+
+  Without the variable, the 9 mongod cases are skipped.
+- Full suite: 68 files, 722 passed, 9 skipped. `npm run typecheck` is clean.
+
+### The demo scenario didn't exercise M1, so probes come first (`197a87b`, harness only)
+
+ADR-040 H9 asked for the M1 probe. The main WaafiPay steps W02 to W08 run one at a time and send the right amount, so today's code passes them. Two probes were added in their own output, `02-payment-allocation/waafipay-m1-probes.json`. They run after every other write in the scenario, so no earlier record moves.
+- **W09.** Initiate 100 on Waberi Heights 201 (`INV-25-1993`). The provider says PENDING. Then a **correctly signed** approval webhook says the amount is **1.00**.
+- **W10.** Initiate 80 on Waberi Heights 202 (`INV-25-9411`). The provider says PENDING. Staff cancel it (`POST …/waafi-cancel/:ref`), and then the **approval webhook arrives** (80).
+
+`waafipay.json`'s `providerCalls` became a snapshot taken when that output is pushed. Its content is unchanged, and `waafipay.json` is identical.
+
+**Baseline re-captured at `197a87b` (`m1h`), compared with `m4` (`m1-harness.compare.txt`): 23/30 identical, exit 1.** This pins today's behaviour. W09 records a **100** payment (RCP-2025-00113, PARTIAL) against an approval for 1.00. W10 records **nothing**: the transaction stays CANCELLED (its `responseMsg` reads "Payment approved"), and INV-25-9411 still owes 400. The other changes are W09's payment flowing through the money outputs:
+
+| File | Changed lines | What |
+|---|---|---|
+| `waafipay-m1-probes.json` | new file | the probes |
+| `owner-fadumo-ledger.json` | 72 | RENT_INCOME 100 and SERVICE_FEE 8 on Waberi Heights 201 |
+| `cash-and-bank.json` | 394 | EVC Plus +100, and the latest-50 movement window shifts by one |
+| `journal-lines.json` | 5 | the PAYMENT RCP-2025-00113 entry, e380 |
+| `trial-balance-2025-03-31.json` | 20 | |
+| `books-health-check.json` | 12 | |
+| `manifest.json` | 28 | the new file entry, plus counts: FinancialPayment 112→113, JournalEntry 379→380, AccountTransaction 197→198, OwnerLedgerTransaction 224→226, waafipay_transactions 2→4 |
+
+### Delta: the fix (`m1.compare.txt`)
+
+The fix was run with the release's index step, `GM_BEFORE_EXERCISE=scripts/golden-master/hooks/indexes-up.ts`, from `t2-seed`. The hook placed T at `2025-03-18T09:00:03.600Z`, 1 ms after the newest seeded FinancialPayment, and created the index (CREATED).
+
+**Control:** the same fix without the hook (`m1-nohook`) against `m1`: **30/30 identical, exit 0** (`m1-index-control.compare.txt`). The index itself changes no output.
+
+**`m1h` against `m1`: 24/30 identical, exit 1.** Six files differ, and the manifest doesn't (FinancialPayment stays at 113: one payment is gone and another appears).
+
+1. **`waafipay-m1-probes.json` (367 lines). This is the fix (#21, #22).**
+   - **W09 after:** the transaction is `PROCESSING`, with `responseMsg` "Webhook amount 1 does not match 100; not recorded". Its payments are `[]`. INV-25-1993 is `OVERDUE`, paid 0, balance 400. **Before:** COMPLETED, a 100 payment, PARTIALLY_PAID, balance 300.
+   - **W10 after:** `COMPLETED`, with one payment of **80**, RCP-2025-00113, PARTIAL. INV-25-9411 is `PARTIALLY_PAID`, paid 80, balance 320. **Before:** CANCELLED, no payment, balance 400.
+
+   The step responses (W09a, W09b, W10a, W10b, W10c) are byte-identical. All 367 lines are the payment detail block moving from W09 to W10, plus the status and invoice fields above.
+2. **`owner-fadumo-ledger.json` (24 lines).** Waberi Heights 201 belongs to Fadumo, and so does 202. RENT_INCOME 100 on Unit 201 becomes 80 on Unit 202. SERVICE_FEE 8.00 becomes 6.40 (her 8 %). The closing `balance` goes from 7972 to 7953.6, and the two `runningBalance` values move by the same amount.
+3. **`journal-lines.json` (10 lines).** Entry e380, PAYMENT RCP-2025-00113, keeps its ordinal. EVC Plus Dr 100.00 becomes Dr 80.00, Tenant Receivable Cr 100.00 becomes Cr 80.00, 2110 Dr 100.00 becomes Dr 80.00, 2100 Cr 92.00 becomes Cr 73.60, and 4100 Cr 8.00 becomes Cr 6.40. The unit changes from 201 to 202.
+4. **`trial-balance-2025-03-31.json` (20 lines).**
+   - EVC Plus debit: 25144.59 → 25124.59 (−20).
+   - Tenant Receivable debit: 14974.70 → 14994.70 (+20).
+   - Owner Funds Payable credit: 35038.32 → 35019.92 (−18.40).
+   - Uncollected Owner Rent credit: 11443.20 → 11463.20 (+20).
+   - Service Fee Income credit: 3840.98 → 3839.38 (−1.60).
+   - The per-account totals and the grand totals move by the same amounts.
+5. **`cash-and-bank.json` (8 lines).** The EVC Plus balance (list and detail) goes from 25144.59 to 25124.59, and its top movement from 100 to 80 (`balanceAfter` follows).
+6. **`books-health-check.json` (12 lines).** The same three balances (cash, Owner Funds Payable, Tenant Receivable) move on both the `expected` and the `actual` side. The existing 0.01 gap on Tenant Receivable (14974.70 against 14974.71, now 14994.70 against 14994.71) is unchanged.
+
+**What did not change:**
+- `waafipay.json` (W01 to W08) is byte-identical. That includes W04 and W05, the re-delivered approval, which still records nothing more.
+- No other file changed.
+- The `[WAAFI_OVERPAYMENT]` path and the new refusal of a manual overpayment never happen in the scenario. They are covered by unit tests only.
+
+**Decided, or not done, in M1:**
+- **The legacy callback** (`?token=`, no signature) carries no amount, so the amount check covers only the signed HPP webhook. Whether the legacy callback should still be able to finalize at all is an open question for the human.
+- **Webhook event dedupe is still check-then-record.** It is harmless now, because a double delivery can't make a second payment.
+- **A gateway overpayment is recorded, not refused**, because the money has already been taken. Refusing it would bring back #21. It logs `[WAAFI_OVERPAYMENT]` so staff refund the excess. It doesn't write a `PostingFailure` row, because it isn't a posting failure. If the human wants a durable record here too, it is a small addition.
+- **One side effect:** once a gateway overpayment has put rent over on an Invoice, a later manual payment on that Invoice is refused, even for another charge, because the overpay check is cumulative. This was judged rare and acceptable.
+- **The `m1h` run label** reads "uncommitted changes in src/". Three new, untracked files existed in `src/` at that moment (`src/config/uniqueness-cutoff.ts`, `src/lib/partial-unique-indexes.ts`, and a test). No code imported them, and the tracked tree was exactly `197a87b`.
+
+---
+
+## M3: invoice numbers from a counter
+
+**Branch:** `spike/tier2-m3-invoice-numbers`, stacked on M1. **Commit:** `b2ac1ee`. No harness commit: the scenario already creates invoices on every run.
+
+### What changed in the code
+
+- **A new collection, `DocumentNumberCounter`** (area **pm**): `{companyId, kind, period, lastNumber}`, with `@@unique([companyId, kind, period])`. M2 uses it too.
+- **`generateInvoiceNumber(companyId, db?)`:**
+  - takes the next number with **one atomic `$inc`**;
+  - formats it **`INV-<YY>-<6 digits>`**. This is the R3-5 / D3 default (a): a wider format for new numbers only;
+  - skips any number already held, so a collision can never fail the request (no 500);
+  - uses the caller's transaction when given one.
+- **On first use,** the counter is created with `lastNumber` = the highest `INV-YY-NNNNNN` the Company already holds for that year. That is the floor. The old random numbers are `INV-YY-NNNN`, a different format, so they can never collide, and they are **never renumbered**. Creating the counter is safe under P2002.
+- **The utility-only invoice** (`invoicePendingUtilityCharges`) now takes its number **inside its transaction**. That transaction now runs on the retrying `withCashAndBankTransaction` instead of a plain `prisma.$transaction`, so a counter write conflict re-runs it.
+- **Manual, bulk and auto invoice creation** aren't transactional today (backend-money §2; M4's scope is the alarm, not this). Their `$inc` is atomic on its own, so a create that then fails leaves a gap, never a duplicate.
+- **The year is still the server's (UTC).** Unchanged, and out of scope.
+- `Invoice @@unique([companyId, invoiceNumber])` is unchanged.
+
+**Pinning tests updated.** The three `KNOWN BUG M3` tests in `src/services/financial/account-ledger.service.known-bugs.test.ts` pinned exactly this bug. They are replaced by five "M3 FIXED" tests:
+- the numbers are sequential and draw no random number;
+- a number is reserved when it is handed out;
+- the floor sits above an existing `INV-26-000041`, and `INV-26-0007` is left alone;
+- a held number is skipped without an error;
+- each Company and each year has its own sequence.
+
+**These five failed 5/5 on `033fe80`** and pass on the fix. `docs/known-bugs-phase0.md` row 1 should be marked fixed by Tier 2. That edit isn't made here, because this run may write only this file. Full suite: 68 files, 724 passed, 9 skipped. Typecheck is clean.
+
+### Delta (`m3.compare.txt`: `m1` against `m3`, both with the index hook, from `t2-seed`)
+
+**Control:** `m3` against `m3-nohook`: **30/30 identical** (`m3-index-control.compare.txt`).
+
+**18/30 identical, exit 1. Twelve files differ, the manifest doesn't, and no document count changes.** Every changed line is one of three kinds:
+
+1. **Invoice numbers: this is the fix.** Each of the 34 invoices the scenario creates gets a counter number in creation order, where it used to get a random one:
+   - the manual invoice for Waberi Heights 305: INV-25-2433 → **INV-25-000001**;
+   - bulk: Bakara Plaza G01 to 203 → 000002–000011, Hodan Towers 101 to 403 → 000012–000025, and the 306 back-rent invoice INV-25-3654 → **000026**;
+   - auto: Waberi Heights 101 → 000027, 102 → 000028, 103 → 000029, 104 → 000030, 201 → 000031, 301 → 000032, 302 → 000033, 202 → 000034.
+
+   The full map comes from comparing `invoice-list-2025-03.json` in `m1` and `m3`. **522 old-format occurrences change into 522 new-format ones**, wherever an invoice number is printed:
+   - `invoiceNumber` fields;
+   - memos (`Invoice INV-…`);
+   - `journal-lines.json` source keys. That file is sorted by source key, so its lines also **reorder** (278 lines, the same entries);
+   - receipt and e-mail texts in `payments.json`;
+   - WaafiPay purchase descriptions.
+
+   **Seeded invoices keep their numbers.** The February invoices INV-25-0073, INV-25-8370 and INV-25-2261 are unchanged in `invoices-after.json`. That is the "never renumbered" rule, shown on real history.
+2. **WaafiPay references (100 lines): a consequence of the new counter document.**
+   - `INV-00000d61-m8e9j1c0` → `…d62…` (W02, Waberi Heights 305);
+   - `INV-00000e61-…` → `e62` (W06);
+   - `INV-00000e65-…` → `e66` (W09);
+   - `INV-00000e71-…` → `e72` (W10).
+
+   They appear as `referenceId`, `gatewayReference`, `reference_id` and `notes`. `generateWaafiReferenceId` embeds the last 8 hex digits of the invoice's **raw ObjectId**. The `DocumentNumberCounter` document is created by the first invoice of the run, so it takes one id from the harness's id counter (control C4), and every later raw id is one higher. R1 labels absorb that everywhere else; they can't absorb an id fragment inside a string. This is the same effect explained under M4.
+3. **`x-webhook-signature` headers (5 pairs).** These are in `waafipay.json` (W03, W04, W05) and `waafipay-m1-probes.json` (W09b, W10c). The harness signs each webhook body with HMAC-SHA256, and the bodies carry the references from item 2 (and, in `waafipay.json`, nothing else changed in them).
+
+**Nothing else changed.** No line outside these three kinds differs: a filter for `INV-25-NNNN(NN)`, the reference pattern and the signature key leaves nothing over. Amounts, statuses, balances, receipt numbers, both trial balances, every Owner statement, Cash & Bank and the health check are all identical.
+
+**A mask removed.** Invoice numbers no longer depend on the seeded `crypto.randomInt` stream, control C3. ADR-016 and ADR-034 said fixing M3 would remove a mask. Invoice numbers were already compared, not masked (ADR-040 H2), so what goes away is the dependence on the random stream, not a register entry.
+
+---
+
+## M2: receipt numbers from a counter, and the partial unique index
+
+**Branch:** `spike/tier2-m2-receipt-numbers`, stacked on M3. **Commit:** `3d2e887`. No harness commit.
+
+### What changed in the code
+
+- **`generateReceiptNumber(companyId, db?)`** now takes numbers from the per-Company, **per-year** `DocumentNumberCounter`, with kind `RECEIPT` and period `YYYY`.
+  - **The format is unchanged:** `RCP-YYYY-NNNNN`.
+  - **The floor (D2):** on first use, the counter starts at the highest sequence already issued with that year prefix. So a new receipt never reuses a number a customer holds (gap b4).
+  - It skips any number already held, whether historical or typed by a user.
+  - Historical duplicates are left as they are.
+  - **On D2, R2 and R4:** the floor is computed lazily, in code, from the same data the A3 survey reads. That replaces seeding counter documents as a separate data operation (R2). The values are the same, and R4's check ("floors in place") becomes "the counter document, once created, holds the A3 maximum". **This is a change to the plan, for the human to accept.** If the operator wants the floors visible before the release, a seeding script is a small addition.
+- **Every caller now takes the number inside the payment's own transaction:** manual and bulk payments (`PaymentController`), WaafiPay finalize, and deposit settlement. A refused payment uses no number.
+- **A counter created outside an already-started transaction** isn't in that transaction's snapshot. That is a MongoDB property, and the FakePrisma test reproduced it. So the generator reports it as a write conflict (P2034), and the retrying runner re-runs the transaction. `supplier-bill.service.ts` uses the same device. Every caller runs on `withCashAndBankTransaction`.
+- **Deposit settlement covering several invoices.** **Decided:** one receipt number **per payment row**. N invoices give N payments with N numbers. A single shared number would break the `{companyId, receiptNumber}` uniqueness the index enforces from T. Today, every row gets the same number.
+- **The partial unique index `FinancialPayment_companyId_receiptNumber_key`:**
+  - key `{companyId: 1, receiptNumber: 1}`, with `partialFilterExpression: {createdAt: {$gte: T}}`;
+  - added to `scripts/indexes-up.ts`, with Prisma's own name (plan §7.2);
+  - **no `@@unique`** in `schema.prisma`.
+- **A user-typed receipt number already used since T** is now refused cleanly: 409 for a single payment, a row failure for bulk, where it would otherwise be a P2002 and a 500. **Unproven:** there is no test of this handler branch, and the scenario never types a duplicate.
+
+**Tests.**
+- **Pinning tests updated.** These pinned exactly the bug fixed here and are inverted to "M2 FIXED":
+  - the three `KNOWN BUG M2` tests in `account-ledger.service.known-bugs.test.ts`, now four tests;
+  - the one in `deposit-settlement.service.known-bugs.test.ts`, which now runs on the retrying runner, as `LeaseController` does, and expects `…00002`, `…00003`.
+
+  **4 of the 5 failed on `b2ac1ee`.** The fifth, "the floor sits above the existing numbers", also held under count+1 in that fixture. `docs/known-bugs-phase0.md` row 2 should be marked fixed; that edit wasn't made here.
+- `partial-unique-indexes.mongo.test.ts` passes **14/14 on my mongod**, with both indexes:
+  - before-T duplicates are tolerated;
+  - a collision after T fails with E11000;
+  - **a wrong T refuses to build, the process exits 1, and no index is left**;
+  - **all-or-nothing:** a receipt duplicate after T stops the gateway index from being created too;
+  - a CONFLICT with a non-partial unique;
+  - `--down`;
+  - the script's refusals exit 2;
+  - a re-run reports EXISTS.
+- Full suite: 68 files, 725 passed, 12 skipped (the mongod cases). Typecheck is clean.
+
+### Delta (`m2.compare.txt`: `m3` against `m2`, both with the index hook, from `t2-seed`)
+
+The hook now reports **CREATED for both indexes** at T = `2025-03-18T09:00:03.600Z`.
+
+**Control:** `m2` against `m2-nohook`: **30/30 identical** (`m2-index-control.compare.txt`).
+
+**17/30 identical, exit 1. Thirteen files differ, the manifest doesn't, and no document count changes.**
+
+**Every changed line contains a receipt number, and every change is the same shift:** `RCP-2025-00096 … RCP-2025-00113` become `RCP-2025-00095 … RCP-2025-00112`. Each number moves down by exactly one, and the occurrence counts match number for number. For example, 00103 appears 34 times on the `-` side and its successor 00102 appears 34 times on the `+` side. A filter for `RCP-2025-NNNNN` leaves no other changed line.
+
+| File | Changed lines |
+|---|---|
+| `payments.json` | 226 |
+| `journal-lines.json` | 228 (memos and source keys; the file is sorted by source key) |
+| `cash-and-bank.json` | 38 |
+| `invoices-after.json` | 32 |
+| `transcript.json` | 28 |
+| `owner-khadija-ledger.json`, `owner-fadumo-ledger.json` | 8 each |
+| `owner-abdirahman-ledger.json` | 6 |
+| `owner-mohamed-ledger.json`, `owner-abdikarim-ledger.json` | 4 each |
+| `cancellation.json`, `waafipay.json`, `waafipay-m1-probes.json` | 4 each |
+
+**Where the shift starts, and why it is the fix.** From `transcript.json`:
+- P01 to P07 keep `RCP-2025-00090` to `…00094`, and P08 keeps the typed `MANUAL-0001`.
+- **From P09**, the sequence is one lower: P09 `…00096` → `…00095`, P10 `…00097–99` → `…00096–98`, and so on, to P24 `…00110` → `…00109`. The WaafiPay receipts (`…00111`, `…00112`) and probe W10's `…00113` move the same way.
+
+Under count+1, P08's user-typed receipt took a place in the count, so **`RCP-2025-00095` was never issued**: the sequence had a hole, and depended on how many rows existed rather than which numbers were issued. That is M2's "the count includes user-typed numbers" (known-bugs row 2). The counter is gapless. It starts at the floor, here 89, the highest `RCP-2025-` already issued in the seed, so P01 is still `…00090`.
+
+**No amount, allocation, status or balance changed.** Both trial balances and the health check are identical.
+
+**Not exercised by the scenario:** a deposit settlement (the scenario has none; covered by the unit test), concurrent payments (covered by the counter's atomic `$inc` and the unit tests), and a typed duplicate after T (unproven, above).
+
+---
+
+## M9: invoices are never hard-deleted
+
+**Branches:**
+- `sukaan-api` `spike/tier2-m9-no-hard-delete`, stacked on M2. Commits `1b87dbc` (harness only) and `87d2898` (the fix).
+- `sukaan-web` `spike/tier2-m9-no-hard-delete`, from `main` `09a6374`. Commits `cfdf441` and `d177dc6`.
+
+### What changed
+
+**API (`87d2898`).**
+- `DELETE /api/v1/admin/financial/invoices/:invoiceId` keeps its 404 and manager-scope checks, then **refuses**:
+  ```
+  409 { success: false, code: "INVOICE_DELETE_NOT_ALLOWED",
+        error: "Invoices can't be deleted. Cancel <number> instead (cancel its payments first): it stays listed as Cancelled." }
+  ```
+  This follows the API's existing refusal shape (status, `success: false`, `error` and `code`), as in `cancelPayment`'s `GATEWAY_PAYMENT_USE_REFUND`. The route stays so an old client gets a clear answer instead of a bare 404.
+- **`hardDeleteInvoice` is removed from `invoice.service.ts`.** That is the service layer, so no job, import or script can reach it.
+- Cancellation (`POST …/:invoiceId/cancel`) is unchanged.
+- The one other invoice row delete in the code is `src/prisma/purge-company-data.ts` (`db:purge`, a dev purge of a whole Company). It is untouched and outside the API.
+
+**Web (`cfdf441`, `d177dc6`).**
+- **Invoice detail:** the header "Delete" button, the side panel's "Delete permanently" button, the delete mutation and the `HardDeleteConfirmDialog` are removed.
+- **Invoices list:** the row "Delete invoice" action, its mutation, its dialog and the now-unused imports are removed. `getInvoiceColumns` no longer takes `onDelete`.
+- The `HardDeleteConfirmDialog` component itself is kept. Nothing uses it now; deleting the component is a separate decision.
+- **Typecheck** (`npx tsc --noEmit -p .`) passes.
+- **Lint couldn't run, and this was already so before the change.** The repo's `lint` script is `next lint`, which Next 16 no longer has. `npx eslint` with `eslint.config.mjs` crashes with "Converting circular structure to JSON", even on an untouched file (`app/layout.tsx`).
+
+**Tests (API).** `src/controller/admin/financial/invoice-delete.m9.test.ts` **failed 2/3 on `1b87dbc`**. The old path answered 400 in that in-memory fixture rather than 409; the golden master below shows what it really does, a 200 deletion. `hardDeleteInvoice` was still exported. 3/3 pass on the fix. Full suite: 69 files, 728 passed, 12 skipped. Typecheck is clean.
+
+**Commit message corrected.** `87d2898` is the fix commit with its message amended: the first version named a wrong parent hash. Its tree is identical to the unamended `c31d346` (`61243e82…`), at which the `m9` and `m9-fault` runs were taken. Their logs print `c31d346`.
+
+### Why a probe, and a fault hook
+
+The demo scenario never calls DELETE. Even when it does, every demo invoice is in the books, and today's code already refuses to delete an invoice that is in the books ("in the books … Cancel it instead"). **The destructive branch runs only for an invoice the books never saw.** That means one dated before the books start, or one whose posting failed and was swallowed (M4).
+
+So the harness-only commit `1b87dbc` adds `01-invoice-generation/invoice-delete-m9-probe.json`. It runs after every other write, in five steps:
+1. create an April invoice for Waberi Heights 305 (`INV-25-000035`), "issued early by mistake";
+2. DELETE it;
+3. GET it;
+4. cancel it;
+5. GET it.
+
+It also adds a fault hook, `scripts/golden-master/faults/m9-unposted-probe-invoice.ts`. The hook makes the journal plan throw for 305 invoices that carry no deposit, which matches only the probe. That leaves the probe invoice unposted, as a swallowed posting failure would.
+
+The M9 runs don't use the index hook. The M1, M3 and M2 controls showed that it changes no output. The parent for the harness compare is therefore `m2-nohook`.
+
+**Baseline re-captured at `1b87dbc` (`m9h`), compared with `m2-nohook` (`m9-harness.compare.txt`): 27/31 identical, exit 1.**
+- The new probe file. The DELETE is **409, "This Invoice is in the books and cannot be deleted. Cancel it instead (cancel its payments first)."** The old handler maps any message containing "payments" to 409. The invoice stays PENDING, and the cancel gives CANCELLED.
+- `journal-lines.json`: +4 lines. e381 INVOICE INV-25-000035 Dr 1100 550.00 / Cr 2110 550.00 (Khadija) `[REVERSED]`, and e382, its reversal `[REVERSAL]`.
+- `trial-balance-2025-03-31.json`, 8 lines. Only `totalDebit` and `totalCredit` of the two accounts move, by +550 (1100: debit 83107.8 → 83657.8 and credit 68113.1 → 68663.1; 2110: credit 54850 → 55400 and debit 43386.8 → 43936.8). The net balances are unchanged, because the posting and its reversal cancel out.
+- `manifest.json`: the new file entry, plus counts Invoice 126→127 and JournalEntry 380→382.
+
+**The parent's fault run (`m9h-fault`) shows the defect.** The DELETE answers **200 "Invoice INV-25-000035 permanently deleted"**. The GET, the cancel and the GET after it all answer **404**. The invoice row is gone. **The run then exits 1, through the harness's own check** ("2 ObjectId(s) in the outputs match no document in the database: 67d93610000000000000101c", in the probe file and in `05-alarms/posting-failures.json`). The M4 alarm row still points at the invoice that was deleted afterwards. The outputs were written, so the compare is still valid. The harness failing on a vanished document is itself the M9 evidence.
+
+### Delta 1: the fix, normal run (`m9.compare.txt`: `m9h` against `m9`)
+
+**30/31 identical, exit 1.** Only `invoice-delete-m9-probe.json` differs, by 3 lines in the DELETE response:
+```
+-       "error": "This Invoice is in the books and cannot be deleted. Cancel it instead (cancel its payments first).",
++       "code": "INVOICE_DELETE_NOT_ALLOWED",
++       "error": "Invoices can't be deleted. Cancel INV-25-000035 instead (cancel its payments first): it stays listed as Cancelled.",
+```
+The status stays 409. GET, cancel and GET are identical. For an invoice that is in the books, the only change is a refusal that no longer depends on whether the invoice was posted.
+
+### Delta 2: the fix under the fault (`m9-fault.compare.txt`: `m9h-fault` against `m9-fault`)
+
+**28/31 identical, exit 1.** The candidate run itself exits 0: no vanished document.
+
+1. **`invoice-delete-m9-probe.json` (208 lines). This is the fix.** The DELETE goes from 200 "permanently deleted" to **409 `INVOICE_DELETE_NOT_ALLOWED`**. The GET goes from 404 to **200, the invoice PENDING**. The cancel goes from 404 to **200 "Invoice cancelled"**. The final GET goes from 404 to **200, CANCELLED**. The create response's `id` changes from the raw `67d93610000000000000101c` (labelled as unknown, because the document was gone) to `Invoice#127`. The 208 lines are the three bodies, which hold full invoice detail now that the invoice exists.
+2. **`05-alarms/posting-failures.json` (2 lines).** The M4 alarm row for the probe invoice's failed posting (INVOICE_SYNC, present on both sides) now resolves its source to `INV-25-000035`. Before, it held an unknown id, because the invoice it named had been deleted.
+3. **`manifest.json` (14 lines).** The `unknownIds` lists of the two files above empty out, and the probe file's `idLabels` and `auditStamps` counts change from 5 to 6 and from 1 to 2. `documentCounts` Invoice goes from 126 to 127: the invoice still exists.
+
+Nothing else differs. With the fault, the probe invoice was never in the books, so the journal lines and trial balances are identical on both sides.
+
+---
+
+## Ledger review (2026-11-06)
+
+**Reviewer:** the ledger agent (money correctness). I had not seen the work before this review. I judged it from the code (`git diff <parent> <commit>`), the compare files and output trees in `C:\dev\sukaan-wt\tier2\golden-master-out\`, and my own re-runs. Nothing was committed or pushed. The worktree is back on `spike/tier2-m9-no-hard-delete` (`87d2898`), clean, with `prisma generate` re-run.
+
+### Verdicts
+
+| Fix | Verdict | One-line reason |
+|---|---|---|
+| M4 | **ACCEPTED WITH NOTES** | The delta is exactly the alarm row plus 17 pairs of a raw-id fragment. Notes are for the release, not the delta |
+| M1 | **ACCEPTED WITH NOTES** | W09 and W10 are correct and balanced. The follow-on effects are exactly what they imply. One write-up sentence is wrong, and two release conditions apply |
+| M3 | **ACCEPTED** | Mechanically, every changed line is an invoice-number map, one of four raw-id fragments, or an HMAC signature that recomputes from its body |
+| M2 | **ACCEPTED WITH NOTES** | The delta is exactly "every RCP-2025-N with N ≥ 96 becomes N−1". **A typed receipt number can still duplicate a pre-cutoff number after T.** That must be closed before the release |
+| M9 | **ACCEPTED** | Normal run: refusal text only. Fault run: the invoice survives and is cancelled. My re-run of the fault run matches 31/31 |
+
+No fix is rejected. Every compare changes no more than its delta describes, and every fix changes the golden master (M4 and M9 only under their fault hooks, as documented).
+
+### How I checked (independent of the write-up)
+
+**Mechanical replays of the M2 and M3 deltas** (scripts in my session scratchpad, not committed):
+- **M2.** In `m3`, every `RCP-2025-(\d{5})` with N ≥ 96 was replaced by N−1. The result is **byte-identical to `m2` in all 13 changed files**, with 0 unexplained.
+- **M3.** I built the old→new invoice-number map from every `Invoice#n` label in both trees: 34 changed, 22 unchanged. I applied it, plus the four reference fragments `d61→d62`, `e61→e62`, `e65→e66` and `e71→e72`. I masked **only** the `x-webhook-signature` value. All 12 changed files then match, with `journal-lines.json` as a pure reorder.
+
+**Re-runs on my own mongod** (`GM_MONGO_PORT=27122`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-ledger`, from `t2-seed`, `prisma generate` after each checkout; mongod stopped afterwards and port 27122 confirmed closed):
+
+| Re-run | Code | Compared with | Result |
+|---|---|---|---|
+| `rv-m1h` | `197a87b` | `golden-master-out/m1h` | **30/30 identical** |
+| `rv-m1` (index hook) | `033fe80` | `golden-master-out/m1` | **30/30 identical**; against `rv-m1h`, the same 6 files differ with the same sha256 values as `m1.compare.txt` |
+| `rv-m2` (index hook) | `3d2e887` | `golden-master-out/m2` | **30/30 identical**; both indexes CREATED at T = 2025-03-18T09:00:03.600Z |
+| `rv-m9-fault` (M9 fault hook) | `87d2898` | `golden-master-out/m9-fault` | **31/31 identical** |
+
+**Why `m1h` needed it.** `m1h.log` records `candidate code 1b2fec9 (uncommitted changes in src/ or prisma/)`, not `197a87b`. The write-up says the tracked tree was exactly `197a87b`, but the label can't show that, because `scripts/` changes are not part of it. The re-run at the committed `197a87b` reproduces `m1h` exactly, so the parent of the M1 delta stands.
+
+**A provenance discrepancy that doesn't matter.** The write-up says the `m9` and `m9-fault` logs print `c31d346`. They print `87d2898`.
+
+### M4 (`118784c` harness, `1b2fec9` fix)
+
+**Every line accounted for.**
+- `m4.compare.txt`: **29/29 identical** (manifest `f59e9fd4…` on both sides).
+- `m4-fault.compare.txt`: 4 files differ.
+  - `05-alarms/posting-failures.json`: `[]` becomes one row (`INVOICE_SYNC`, `INV-25-2433`, `Error`, `GM fault injection…`). **This is the fix.**
+  - `waafipay.json` (9 pairs), `payments.json` (6) and `invoices-after.json` (2) hold 17 pairs. Every one is the substitution `INV-00000e5d-m8e9j1c0 → INV-00000e5e-m8e9j1c0`, including the copy inside the receipt e-mail HTML.
+- **That string is W06's WaafiPay reference, built from a raw id.** `generateWaafiReferenceId` builds it as `` `INV-${invoiceId.slice(-8)}-${Date.now().toString(36)}` `` (`waafi-invoice-payment.service.ts:61-67` at `1b2fec9`). So it embeds the raw ObjectId tail.
+  - W06 is a synchronous `API_PURCHASE` (no webhook body), so **no signature depends on it**. `waafipay.json` lines 66-100 show it in the provider `reply` and `request` only.
+  - W02's reference `…d61…` does **not** move. That fits the alarm row being written after the manual invoice and before W06's invoice.
+  - Amounts (200), status (REFUNDED), receipt (RCP-2025-00112), `Invoice#122` and `FinancialPayment#112` are identical on both sides.
+- **No money moved:** both trial balances, `journal-lines.json`, the six Owner statements, Cash & Bank and the health check are identical.
+
+**Harness commit `118784c`.**
+- `m4-harness.compare.txt`: 27/29, the new file (`[]`) plus its manifest entry only.
+- The output is a raw `find` read, appended after every other output. It writes nothing and changes no mask.
+- The fault hook is used only in the `*-fault` runs. **It doesn't weaken the gate.**
+
+**Design.**
+- `PostingFailure` (area books, no update or delete path) is written outside the failed transaction: the global client, or the caller's plain client.
+- I checked the `db` passed in by the catch-up and re-post callers. It is `prisma` (`accounting.service.ts:61` `const db = () => prisma`), so the row survives the rollback.
+- Invoice cancellation (`InvoiceController.ts:952-967`) is transactional and not a swallow point. The exclusion is correct.
+
+**Notes (not blocking).**
+1. **The gap the builder admits: only `INVOICE_SYNC` has a golden-master fault run.** This doesn't block the delta.
+   - Each other swallow point is one call to the same `raisePostingFailure`.
+   - `CATCH_UP` and `SUPPLIER_UTILITY_REPOST` have unit tests.
+   - **`WAAFI_RECONCILE_FINALIZE` should get a unit test before the release.** It is the one alarm that means the customer's money was taken and nothing was recorded.
+2. **A record that stays stuck writes a new row on every background catch-up start.** The minimum interval is 5 minutes, while the books page is open. That is noise, not money, but the operator query should group by `sourceType, sourceId`.
+3. **The harness output reads only `cursor.firstBatch`, which holds 101 documents by default.** That is harmless on the demo seed. At the production rehearsal it would truncate silently past 101 rows.
+
+### M1 (`197a87b` probes, `033fe80` fix)
+
+**Every line accounted for** (`m1.compare.txt`, 6 files; the manifest doesn't differ).
+- **`waafipay-m1-probes.json`.** I parsed both sides. `steps` (W09a, W09b, W10a, W10b, W10c) are **identical**. Every change is in `after`:
+
+  | | Transaction | Payment | Invoice |
+  |---|---|---|---|
+  | W09, before | COMPLETED | FinancialPayment#113, RCP-2025-00113, 100, PARTIAL | INV-25-1993 PARTIALLY_PAID, paid 100, balance 300 |
+  | W09, after | PROCESSING, "Webhook amount 1 does not match 100; not recorded" | none | OVERDUE, paid 0, balance 400 |
+  | W10, before | CANCELLED | none | INV-25-9411 OVERDUE, paid 0, balance 400 |
+  | W10, after | COMPLETED | FinancialPayment#113, RCP-2025-00113, 80, PARTIAL | PARTIALLY_PAID, paid 80, balance 320 |
+
+  The remaining lines are the payment detail block moving from W09 to W10. The reference fragments `e65` (W09) and `e71` (W10) appear on both sides unchanged.
+- **`journal-lines.json`.** e380 goes from Dr EVC 100 / Cr 1100 100 / Dr 2110 100 / Cr 2100 92.00 / Cr 4100 8.00 (Dr 200 = Cr 200), on Waberi Heights 201, to Dr 80 / Cr 80 / Dr 80 / Cr 73.60 / Cr 6.40 (Dr 160 = Cr 160), on 202. **Balanced on both sides.** The owner dimension stays Fadumo, which is correct: both Units are hers.
+- **`trial-balance-2025-03-31.json`** (10 pairs).
+  - EVC Plus debit −20.00. 1100 debit +20.00 (and totalCredit −20.00). 2100 credit −18.40. 2110 credit +20.00 (and totalDebit −20.00). 4100 credit −1.60.
+  - Net per column: debits −20 + 20 = 0; credits −18.40 + 20 − 1.60 = 0.
+  - **Correction to the write-up.** Under M1 §4 it says "the per-account totals and the grand totals move by the same amounts". **The grand totals don't move.** `totals` is `{debit: 111002.6, credit: 111002.6}` and `balanced: true` in both `m1h` and `m1`. That is what double entry requires, and the compare correctly shows no `totals` line.
+- **`owner-fadumo-ledger.json`.** RENT_INCOME 100 → 80 and SERVICE_FEE 8.00 → 6.40 (8 % of 80) for `FinancialPayment#113`; Unit#33/201 → Unit#34/202. Running balances 7980 → 7960 and 7972 → 7953.60. Closing balance 7972 → 7953.60 (−18.40, equal to the 2100 change).
+- **`cash-and-bank.json`.** EVC Plus 25144.59 → 25124.59 (list and detail), and its top movement 100 → 80 with `balanceAfter` following.
+- **`books-health-check.json`.** Cash −20, Owner Funds Payable −18.40, Tenant Receivable +20, on both the expected and the actual side. The pre-existing 0.01 Tenant Receivable gap is unchanged.
+- **Ledger rules.** Owner rent stays a liability (2110 → 2100), and only the fee is income (4100). No deposit, Association book or Fund is touched.
+
+**Harness commit `197a87b`.**
+- `m1-harness.compare.txt`: 23/30. The probes run after every output that precedes them, and `payments.json`, `invoices-after.json` and `waafipay.json` are identical. Only outputs read later receive the W09 payment.
+- No mask is added or changed.
+- **One coverage note.** `cash-and-bank.json` keeps the latest 50 movements, so the probe payment pushes `AccountTransaction#6` (Payment RCP-2025-00002, 700.00, Account#4) out of the compared window. R2 ranks in that file shift by one (`t#182 → t#181` …). That seeded movement is still covered through `journal-lines.json` and the trial balance, so this doesn't weaken the gate in a way that matters.
+
+**Design.**
+- **Transactional finalize.** The existence check, the payment, its Cash & Bank, its books and the `WaafiPayTransaction` COMPLETED update are now in one `withCashAndBankTransaction` (`033fe80`, `waafi-invoice-payment.service.ts:807-877`). Two concurrent finalizes both write the same transaction row and the same Account balance, so MongoDB aborts one with a write conflict.
+- **The retry.** `isRetryableWriteConflict` (`cash-and-bank-rules.ts:331-337`: P2034 or WriteConflict/TransientTransactionError) re-runs it, and the re-run finds the first payment. P2002 is resolved to the winner, or re-thrown if none is found. **No lost payment and no double count.**
+- **The partial unique index on `gatewayReference`** (`$type: "string"`, `createdAt >= T`) is a correct second line of defence. No code path supplies `createdAt` on `FinancialPayment` (checked: all four `financialPayment.create` callers).
+
+**Notes.**
+1. **Release condition: late approval is reachable from the legacy callback.**
+   - `handleLegacyCallback` (`src/controller/public/WaafiPayWebhookController.ts:89-135`) is authenticated by a query-string token only. It has no signature and no amount.
+   - It passes its own `waafiResponse` to `finalizeWaafiPayTransaction` (line 122). After `033fe80`, a 2001/APPROVED legacy callback now **records a payment of `tx.amount` on a CANCELLED or FAILED transaction** (`waafi-invoice-payment.service.ts:678-696`). Before, those were terminal.
+   - FAILED transactions accumulate for ever, so a misdirected or forged legacy callback can now turn any old failed attempt into recorded money that was never received.
+   - Before the release, restrict late approval to the signed, amount-checked HPP webhook. Or decide the open legacy-callback question (M1 "Decided, or not done") first.
+2. **A refused mismatched approval leaves only a log line.**
+   - The transaction stays PROCESSING with `rawResponse {webhook, refused: "AMOUNT_MISMATCH"}`. Poll and reconcile never finalize it, because `isPaymentSuccessful` needs `responseCode === "2001"` on the stored response, and the stored response has none. That part is correct.
+   - After 5 minutes the stale auto-fail (`:277-284`) sets FAILED and overwrites `responseMsg` with "Payment timed out…".
+   - **Money may really have arrived** (1.00 in the probe), and the only durable trace is the `rawResponse` flag. Recommend a durable record (a `PostingFailure`-style row) so staff reconcile it.
+3. **Split corrections still use the old exemption.** `payment-split.service.ts:54` and `:141` (`87d2898`) keep `allowRentOver: list.some((p) => !!p.gatewayReference)`, so the split-problem report and split corrections still let any payment put rent over once one gateway payment exists. The claim "one gateway payment no longer exempts every later payment" holds for new payments only.
+4. **Excess on rent is unchanged and only logged now.** A gateway overpayment still puts the excess on rent, so the Owner is credited money that is really a tenant credit (`[WAAFI_OVERPAYMENT]`). This is pre-existing, not introduced, and stays on the Phase 1 list.
+
+### M3 (`b2ac1ee`)
+
+**Every line accounted for** (`m3.compare.txt`, 12 files; the manifest and document counts don't differ). In the mechanical replay above, nothing is left over.
+- **Invoice numbers.** 34 changes, from `INV-25-2433 → INV-25-000001` to `INV-25-9411 → INV-25-000034`, in creation order, matching the write-up's map. **The 22 seeded numbers are unchanged**, including INV-25-0073, INV-25-8370 and INV-25-2261.
+- **Raw-id fragments.** `d61/e61/e65/e71 → d62/e62/e66/e72`. They come from `invoiceId.slice(-8)`, as above. The new `DocumentNumberCounter` document is created before the first invoice is inserted, so every later raw id is one higher. R1 labels are unchanged, and the replay proves it.
+- **Signatures.** I recomputed HMAC-SHA256(`whsec-golden-master-simulated`, `timestamp.eventId.JSON(payload)`) for W03, W04, W05, W09b and W10c from the recorded bodies, using the payload order of `scenario.ts:552-556`. **All 10 (5 per side) match their recorded signature.** Amounts (1100, 1100, 1100, 1, 80) are identical. They are pure artefacts of the reference string.
+
+**Design.**
+- One atomic `$inc` per number. A number not saved is a gap, never a duplicate.
+- The floor only reads the 6-digit format, and old 4-digit numbers can't collide with it. Issued numbers are never renumbered. Utility-only invoices take the number inside a retrying transaction. That is sound.
+- **D3 layout check, partial.** No backend or `sukaan-web` (`d177dc6`) code parses, slices or pads invoice numbers by format; only preview fixtures hard-code `INV-26-4829`. I did **not** render a PDF to check that the two extra characters fit. D3 also still awaits the human's confirmation.
+
+### M2 (`3d2e887`)
+
+**Every line accounted for** (`m2.compare.txt`, 13 files).
+- The replay "N ≥ 96 → N−1" explains every changed byte.
+- **The claim checks out.** In `m3` the issued set is `00001–00094, 00096–00113` (`transcript.json`: P07 `…00094`, P08 `MANUAL-0001`, P09 `…00096`). `00095` appears in no `m3` output. In `m2` the set is gapless, `00001–00112`.
+- The floor is 89 (the seed's highest), so P01 stays `…00090`.
+- `…00109` (in `m3`) isn't in the transcript, because it belongs to a Fadumo payment shown in `payments.json`. It shifts like the rest.
+- No amount, allocation, status or balance changed.
+
+**Design.**
+- **Counter and floor-on-first-use.**
+  - `receiptNumberFloor` (`account-ledger.service.ts:17-29`) reads every `RCP-<year>-` receipt of the Company, deleted ones included, and takes the highest numeric tail. That is the A3 maximum, so the values equal R2's.
+  - Creation is safe under P2002. The P2034 device for a counter that the open transaction can't see re-runs on the retrying runner, and every caller runs on it (`PaymentController.ts:525, 841`, `LeaseController.ts:1108`, `waafi-invoice-payment.service.ts:820`, `deposit-settlement.service.ts:208`).
+  - Generated numbers skip any number already held, historical included (`findFirst` with no `createdAt` or `isDeleted` filter).
+  - **I accept replacing R2 with the lazy floor**, subject to the human accepting the plan change. Two side effects to know:
+    - nothing is verified before the release (R4 becomes "check the counter after first use");
+    - a historical typed value that happens to match `RCP-YYYY-\d+` (for example a typo `RCP-2025-99999`) sets the floor for that year.
+
+    Recommend that `indexes-up --dry-run` or the A3 survey prints each Company's floor, so the operator sees it before the release.
+- **Release condition: a typed receipt number can duplicate history after T.**
+  - A typed receipt number is used as typed (`PaymentController.ts:525`, `:841`: `typedReceiptNumber || generate…`), with **no lookup against existing receipts**.
+  - The partial index covers only documents with `createdAt >= T`, so it can't see a pre-cutoff receipt.
+  - So a user who types a number a customer already holds from before T (for example `RCP-2025-00090`) **gets a second receipt with that number after the cutoff, and nothing refuses it.**
+  - M2's own defect statement (backend-money #17) names user-typed collisions.
+  - **Fix before the release:** inside the payment transaction, `findFirst({companyId, receiptNumber: typed})` (any `createdAt`, any `isDeleted`), refusing with the same 409.
+- **A misleading 409 in a rare race.** A generated number and a concurrently typed one can collide after T. The index refuses one, and if the generated row loses, it gets the "typed number already used" 409. That is rare and has no money effect: the transaction rolls back.
+- **The cutoff `UNIQUENESS_CUTOFF`.**
+  - It has no default and must be a zoned ISO instant. A T that is too early is refused (DUPLICATES, exit 1, nothing built), and a different T on re-run is a CONFLICT. That is correct.
+  - **A T in the future is accepted.** Receipts and gateway references created between the release and T would then be uncovered. Recommend refusing T > now in `scripts/indexes-up.ts`, and also bounding it by the release window (D1).
+- **Multi-invoice deposit settlement, one number per payment row.** This is correct.
+  - Each `FinancialPayment` is a receipt, and a shared number would break the `{companyId, receiptNumber}` uniqueness from T.
+  - `applyDepositSettlement` returns `void`, so no response shape changes (ADR-018).
+  - Not in the golden-master scenario; covered by the unit test only.
+- **The builder's gap: the typed-duplicate 409 has no handler test.** This doesn't block the delta.
+  - The failure mode if the P2002 target text doesn't match is a 500 after the transaction rolls back. No money is affected.
+  - It should be tested together with the history check above, because both belong to the same release condition.
+
+### M9 (`1b87dbc` probe, `87d2898` fix)
+
+**Every line accounted for.**
+- **`m9.compare.txt`:** 30/31, one hunk. `error` text changes and `code: "INVOICE_DELETE_NOT_ALLOWED"` is added. Status stays 409. GET, cancel and GET are identical.
+- **`m9-fault.compare.txt`:** 28/31.
+  - **Probe file.** Parent: DELETE 200 "permanently deleted", then 404, 404, 404, with create id `UnknownId(67d93610000000000000101c)`. Fix: DELETE 409, GET 200 PENDING, cancel 200 CANCELLED, GET 200 CANCELLED, with create id `Invoice#127`. The candidate's probe file has the same sha256 as the normal run's (`4796bc78…`): **the answer no longer depends on whether the invoice was posted.**
+  - **`posting-failures.json`.** `UnknownId(…)` becomes `INV-25-000035` (2 lines).
+  - **`manifest.json`** (14 lines). The two `unknownIds` lists empty out, `idLabels` 5→6, `auditStamps` 1→2, and Invoice 126→127.
+  - Journal lines and trial balances are identical: the unposted invoice is never in the books.
+- **The code.**
+  - `hardDeleteInvoice` is removed from `invoice.service.ts`.
+  - The only remaining `invoice.delete*` is `src/prisma/purge-company-data.ts:70` (the dev `db:purge`), outside the API.
+  - Cancellation is untouched.
+
+**Harness commit `1b87dbc`.**
+- `m9-harness.compare.txt`: 27/31. e381 (Dr 1100 550.00 / Cr 2110 550.00 `[REVERSED]`) and e382 (its reversal) net to zero. 1100 and 2110 `totalDebit` and `totalCredit` each rise by 550 on both sides, and the balances are unchanged.
+- **One line the write-up didn't list.** The manifest also changes `journal-lines.json`'s `idLabels` 371 → 372, a consequence of the new invoice label.
+- **The fault hook matches only the probe.** `m9h-fault/05-alarms/posting-failures.json` holds exactly one row (the probe invoice), and every swallowed invoice-posting failure writes one.
+- No mask changes, and **the gate isn't weakened**.
+
+**Note.** M9's other half in EXISTING-DEFECTS (cancelled documents keep `paidAmount` with `balance: 0`, and edits in place) is outside ADR-034's Tier 2 scope, which is the hard-delete path only. It remains Phase 1. I did not review the `sukaan-web` diff beyond the D3 grep above.
+
+### Acceptance conditions carried to the baseline release (BASELINE-CUTOVER-plan §7)
+
+1. **M2:** refuse a typed receipt number already held by **any** receipt, pre-T included, inside the payment transaction. Add handler tests for the single and bulk 409.
+2. **M1:** keep late approval (FAILED/CANCELLED → payment) away from the unsigned legacy callback, or decide that callback's future first.
+3. **`scripts/indexes-up.ts`:** refuse `UNIQUENESS_CUTOFF` later than now.
+4. **M1:** leave a durable record of a refused mismatched approval.
+5. **M4:** add a unit test for `WAAFI_RECONCILE_FINALIZE`.
+6. **Write-up:** correct the M1 trial-balance sentence. The grand totals don't move, and stay at 111,002.60 on both sides.
+
+---
+
+## Release conditions 1-3 (2026-11-06)
+
+**Code:** `sukaan-api`. Three new spike branches, stacked on `spike/tier2-m9-no-hard-delete` (`87d2898`) in the order RC1 → RC2 → RC3, one commit each, pushed. Nothing is merged or force-pushed, and no existing branch was changed. The worktree `C:\dev\sukaan-wt\tier2` is left on `spike/tier2-rc3-cutoff-not-in-future` (`ac957a7`), clean, with `prisma generate` run.
+
+**Runs.** My own `mongod`: `GM_MONGO_PORT=27123`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-tier2-rc`, database `gm_rc`. Every run is `--from-seed golden-master-out/t2-seed`, without the index hook unless stated, like the M9 runs. Compares use `GM_DIFF_LINES=100000`. Outputs, logs and compare files are in `C:\dev\sukaan-wt\tier2\golden-master-out\` (not committed). Each RC was run once before its commit, to write the message, and again at the commit, so each log names its commit.
+
+**Parent baseline.** `rc0`, at `87d2898`, against the earlier `m9` (port 27118): **31/31 identical** (`rc0-vs-m9.compare.txt`). So each delta below is measured on a reproduced parent.
+
+| RC | Branch | Commit | Red (on its parent) | Green | Golden master against its parent |
+|---|---|---|---|---|---|
+| 1 | `spike/tier2-rc1-typed-receipt-lookup` | `b4faa60` | 4 failed, 5 passed (of 9) | 9/9 | `rc0` → `rc1`: **31/31 identical** |
+| 2 | `spike/tier2-rc2-late-approval-signed-only` | `b494c71` | 4 failed, 2 passed (of 6) | 6/6 | `rc1` → `rc2`: **30/31**, only `posting-failures.json` (+1 row) |
+| 3 | `spike/tier2-rc3-cutoff-not-in-future` | `ac957a7` | 2 failed, 14 passed (of 16, mongod) | 16/16 | `rc2` → `rc3`: **31/31 identical** |
+
+Full suite and `npm run typecheck` on each commit (no mongod variable set):
+- RC1: 70 files, 737 passed, 12 skipped.
+- RC2: 71 files, 743 passed, 12 skipped.
+- RC3: 71 files, 744 passed, 13 skipped.
+
+Typecheck is clean on all three.
+
+### RC1 (M2): a typed receipt number is checked against every receipt
+
+**Branch** `spike/tier2-rc1-typed-receipt-lookup`, **commit** `b4faa60`.
+
+**What changed.**
+- **`resolveReceiptNumber(companyId, typed, db)`** is new, in `src/services/financial/account-ledger.service.ts`, next to `generateReceiptNumber`.
+  - Both handlers in `PaymentController.ts` (`createPayment`, `createBulkPayments`) call it **inside the Payment's own `withCashAndBankTransaction`**. These are the two lines the ledger named, formerly `typedReceiptNumber || generate…`.
+  - A typed number is looked up with `findFirst({ companyId, receiptNumber })`. That covers **any `createdAt`, before or after T, deleted rows included**. If a receipt is found, it throws `ReceiptNumberTakenError`.
+  - With nothing typed, it is the counter, exactly as M2 left it.
+- **`isReceiptNumberTaken`** now also accepts `ReceiptNumberTakenError`. So the refusal is the **same** 409 `{ success: false, error: "This receipt number is already used. Leave it empty to get the next number." }` and the same bulk row failure as the index's P2002 path.
+- The check is in the service function, not only the route. These two handlers are the only callers that accept a typed number (`FinancialValidation.ts` `paymentCreateSchema`). Every other caller generates.
+
+**Tests** (`src/controller/admin/financial/receipt-number-typed.rc1.test.ts`).
+- These are handler-level tests on FakePrisma. A proxy simulates the partial index from T on creates in a transaction, and only it can raise P2002.
+- **Red on `87d2898`: 4 failed, 5 passed** (`golden-master-out/rc1-red.txt`). The four failures are the defect:
+  - single, held from before T: 201;
+  - single, held by a deleted receipt: 201;
+  - bulk, held from before T: 201;
+  - bulk, two rows typing one new number before the index exists: 201.
+- The five that passed on the parent:
+  - held after T: 409 through the index;
+  - **the index's own P2002, single and bulk: the same 409 or row failure.** This is the handler test the M2 write-up said was missing; it now exists;
+  - two controls: a free typed number, and no typed number.
+- **Green: 9/9.**
+
+**Golden master: `rc0` against `rc1`, 31/31 identical, exit 0** (`rc1.compare.txt`). This was expected, and it says so in the commit message. The scenario types one receipt number, P08's `MANUAL-0001`, and nothing already holds it. The effect is shown only by the test.
+
+**Left open.**
+- **The rare race** the ledger noted is unchanged. A generated number and a concurrently typed one can collide after T. That still gives the "already used" 409 to whichever row loses, with no money effect.
+- **Before T, between two concurrent requests,** two transactions typing the same new number can both pass the lookup. A read doesn't conflict in a MongoDB transaction. Before the index exists, nothing stops the second one. After T the index does.
+- **The match is exact and case-sensitive** after `trim()`, as the index is.
+
+### RC2 (M1): late approval only on the signed, amount-checked webhook; refused approvals leave a durable record
+
+**Branch** `spike/tier2-rc2-late-approval-signed-only`, **commit** `b494c71`.
+
+**What changed (condition 2).**
+- **`finalizeWaafiPayTransaction(referenceId, response, { lateApprovalVerified })`** has a new option. Only `handleWaafiPayHppWebhook` passes `true`, at its finalize call. By then the controller has verified the HMAC signature, and the handler has passed its own amount and currency check (`webhookAmountMatches`).
+- **Every other caller** leaves a CANCELLED or FAILED transaction final, as before M1:
+  - the legacy `?token=` callback, which is unchanged in the controller;
+  - poll;
+  - reconcile;
+  - the synchronous purchase answer.
+- **The rule is in the service,** so no route, job or later caller can reach the late branch without the flag.
+- **Unchanged:** the legacy callback still finalizes a PENDING or PROCESSING transaction, as it did before M1.
+
+**What changed (condition 4). I reused `PostingFailure`; there is no new model and no new field.**
+- Both refusals now write an append-only `PostingFailure` row through `raisePostingFailure`:
+  - operation **`WAAFI_APPROVAL_REFUSED`**;
+  - `sourceType` `WAAFI_PAY_TRANSACTION`;
+  - `sourceId` = the WaafiPay `referenceId`;
+  - `errorName` **`AMOUNT_MISMATCH`** (signed webhook, wrong amount or currency) or **`LATE_APPROVAL_UNVERIFIED`** (approved after CANCELLED/FAILED on any other path);
+  - `errorMessage` gives the amounts or the status, and tells staff to check with WaafiPay.
+- **Why `PostingFailure`:**
+  - It is already the durable "money the provider may have taken that the books don't show" queue: `WAAFI_RECONCILE_FINALIZE` is in it.
+  - It is append-only, in area books, and already has an operator query and a golden-master output.
+  - The stale auto-fail writes only the `WaafiPayTransaction` row, so it can't overwrite the record. A status field on the transaction could be overwritten.
+- **`schema.prisma`** changes only the comment that lists operations. Nothing in the database changes, and the area register needs no new line.
+- **A cost of this choice:** `raisePostingFailure` also logs the line with the `[BOOKS_POSTING_FAILED]` tag. The specific tags are logged too: `[WAAFI_AMOUNT_MISMATCH]`, and the new `[WAAFI_LATE_APPROVAL_REFUSED]`.
+
+**Tests** (`src/services/financial/waafi-late-approval.rc2.test.ts`).
+- **Red on `b4faa60`: 4 failed, 2 passed** (`golden-master-out/rc2-red.txt`). The four failures:
+  - the legacy callback recorded a payment on CANCELLED;
+  - the legacy callback recorded a payment on FAILED;
+  - a direct finalize (poll or reconcile racing a terminal status) recorded one on FAILED;
+  - a mismatched approval wrote no row.
+- The two that passed are controls: the signed webhook records a late approval (W10), and the legacy callback still finalizes PROCESSING.
+- **Green: 6/6.**
+- **Two M1 tests changed.** The tests in `waafi-invoice-payment.m1.test.ts` that called `finalize` directly for a late approval now pass `lateApprovalVerified: true`, and are renamed to the signed-webhook case. M1 is narrowed on purpose, not reverted.
+- **One fact differs from the ledger's wording.** The stale auto-fail's code `5309` resolves to **CANCELLED** in this code, not FAILED. The test asserts what the code does, and that the refusal row survives the auto-fail unchanged.
+
+**Golden master: `rc1` against `rc2`, 30/31 identical, exit 1** (`rc2.compare.txt`). One file differs: `05-alarms/posting-failures.json`.
+```
+- []
++ [ { "errorMessage": "Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.",
++     "errorName": "AMOUNT_MISMATCH", "operation": "WAAFI_APPROVAL_REFUSED",
++     "source": "INV-00000e66-m8e9j1c0", "sourceType": "WAAFI_PAY_TRANSACTION" } ]
+```
+Line by line:
+- **The row is the fix (condition 4).** It is probe W09: a signed approval for 1.00 against 100. `INV-00000e66-m8e9j1c0` is W09's reference, the same `e66` fragment given for W09 in the M3 section.
+- **The probe output is unchanged.** `waafipay-m1-probes.json` is byte-identical, including W10. W10 is a late approval through the signed webhook, still COMPLETED with an 80 payment, which is the path RC2 keeps.
+- **No money output changes,** and the manifest is identical.
+- **No raw-id fragment moves.** The extra document is written after W09's references exist. W10's reference embeds an existing invoice's id. The M9 probe invoice created later is labelled (`Invoice#127`).
+
+The unexplained count is zero. The pre-commit run `rc2-pre` matches `rc2` 31/31.
+
+**The legacy-callback restriction isn't exercised by the demo scenario.** It has no legacy callback, so the effect there is shown by the test only. I did not make an uncommitted probe run for it.
+
+**Left open.**
+- **The legacy callback can still finalize an in-flight transaction** at `tx.amount`, with no signature and no amount. That includes one the signed webhook refused for a mismatched amount, which stays PROCESSING. This was so before M1 and is outside this condition. Whether the legacy callback should finalize at all is still the human's question (M1 "Decided, or not done").
+- **A mismatched approval that is re-delivered** under a new event id writes another row. Rows are append-only, so the operator query should group by `sourceId`, as M4's note 2 already says.
+- `[WAAFI_OVERPAYMENT]` still has no row (M1's note). That is out of scope here.
+
+### RC3: `indexes-up` refuses a cutoff later than now
+
+**Branch** `spike/tier2-rc3-cutoff-not-in-future`, **commit** `ac957a7`.
+
+**What changed.**
+- **`assertCutoffNotInFuture(cutoff, now = new Date())`** is new, in `src/config/uniqueness-cutoff.ts`.
+- **`scripts/indexes-up.ts` calls it right after parsing T and before connecting,** also under `--dry-run`. It uses the script's existing refusal shape: `indexes-up: REFUSED: UNIQUENESS_CUTOFF=<T> is later than now (<now>). …`, **exit 2**, and nothing changed. `--down` takes no cutoff and is unaffected.
+- **The golden-master hook is deliberately left alone.** It runs under the harness's frozen clock (2025-03-18T09:00) and places T 3.6 s after it, from the seed. Applying the check there would refuse every hook run.
+
+**Tests** (`src/lib/partial-unique-indexes.mongo.test.ts`, run against my mongod at `127.0.0.1:27123`, database `tier2_index_test`, synthetic documents).
+- **New process test.** T = now + 1 day, with and without `--dry-run`: exit 2, the message, and no index and no collection created.
+- **New unit test** of the function, at the boundary: now + 1 ms is refused; now and earlier are accepted.
+- **The three existing script tests used T = `2026-12-04T06:00:00Z`,** which is later than today. They now use a past T, `2026-01-04T06:00:00Z`. The duplicate case's synthetic documents (2026-12-10) are still after it, so it still exits 1.
+- **Red on `b494c71`: 2 failed, 14 passed** (`golden-master-out/rc3-red.txt`). The script exited **0** and built the indexes with a T one day ahead. **Green: 16/16.**
+- **A manual run** is in `golden-master-out/rc3-refusal.txt`. It prints the REFUSED line with exit 2, and the target database `rc3_probe` was never created (the databases on 27123 were `admin, config, gm_rc, local`).
+
+**Golden master: `rc2` against `rc3`, 31/31 identical, exit 0** (`rc3.compare.txt`). This was expected: the harness never runs `scripts/indexes-up.ts`.
+- **Control:** `rc3-hook` (with `GM_BEFORE_EXERCISE=scripts/golden-master/hooks/indexes-up.ts`) against `rc3`: **31/31 identical** (`rc3-index-control.compare.txt`). Both indexes were CREATED at T = 2025-03-18T09:00:03.600Z, so the hook is unaffected.
+
+**Left open.**
+- **"Bounded by the release window (D1)",** the ledger's second half of this recommendation, is not done. The script knows no window. T in the past is still accepted however far back, and a T that is too early is caught by the existing DUPLICATES check only if duplicates exist after it.
+- **"Now" is the clock of the machine running the script.**
+
+### Not done, or unproven, across RC1-3
+
+- **The architecture test was not re-run** against these branches. No new model was added. RC2 reuses `PostingFailure`, which already needs the register line noted in the Summary, so the expected outcome is unchanged. That is unverified.
+- **Ledger conditions 5 and 6 are not touched:** a `WAAFI_RECONCILE_FINALIZE` unit test, and the M1 trial-balance sentence.
+- **Probe output.** The probe output for RC2's legacy path and RC1's typed duplicate exists only as tests. The demo scenario has neither case.
+- **My mongod was stopped at the end** (`local-mongo.ts down`, port 27123). `status` reports it not running, and nothing listens on the port.
