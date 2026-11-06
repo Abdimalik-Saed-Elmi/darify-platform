@@ -1546,3 +1546,168 @@ So (a) is right only if the refusal row reliably reaches a person with a written
 - **R1:** a real-mongod interleave test for R5-A1-6. Commit the refusal between finalize's first read and its transaction (a hook), and assert no payment, no receipt number and one row.
 - **R2:** the refusal fallback (`:1494`) should not overwrite a COMPLETED or REFUNDED transaction's `rawResponse`/`responseMsg`.
 - **R3:** correct R5-A1-3's "it never shows a success".
+
+---
+
+## Ledger conditions closed (brief 6)
+
+**Scope:** the ledger review "C5 and A-3", release conditions **1, 3, 4 and 6**, plus the item 3 edge. **Code:** `sukaan-api` `spike/tier2-release-checks`, two new commits on `ddfe7d7`, pushed with a normal push. Nothing was merged, force-pushed or rewritten. **Worktree:** `C:\dev\sukaan-wt\tier2-rel`. Its only untracked file is the probe.
+**Runs:** my own mongod, `GM_MONGO_PORT=27130`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-rel2`, database `gm_rel2`. It was stopped at the end: `local-mongo.ts status` reports it not running, and nothing listens on 27130. Every run is `--from-seed golden-master-out/t2-seed`, and compares use `GM_DIFF_LINES=100000`. Outputs are in `golden-master-out\` (`q45-probe*`, `rel2-*`), not committed.
+
+| Condition | Commit | Red | Green | Golden master |
+|---|---|---|---|---|
+| 1. Q4-5 probe run | none (probe uncommitted) | — | — | `q45-probe-parent` (`ac957a7`) → `q45-probe-fix` (`5a4507e`): **31/32, one row added** |
+| item 3 edge (D1: T = W) | `066e2fb` | **2 failed, 20 passed** (of 22, mongod) | 22/22 | `rel-q46` (`ddfe7d7`) → `rel2-edge`: **31/31 identical** |
+| 4. pre-release survey | `b949406` | none: new script, new tests | 7 unit + 3 mongod | `rel2-edge` → `rel2-survey`: **31/31 identical**; under the probe, `q45-probe-fix` → `q45-probe-tip`: **32/32 identical** |
+| 6. `RELEASE_WINDOW_START` in plan §7.1 | docs | — | — | — |
+| 3. R5-A2-1's remedy | docs (`## R5-A2-1a`) | — | — | — |
+
+**Full suite and `npm run typecheck`, with the mongod cases on** (`TIER2_INDEX_TEST_URL` at 127.0.0.1:27130):
+- `066e2fb`: 74 files, **784 passed**, typecheck clean;
+- `b949406`: 76 files, **794 passed**, typecheck clean.
+
+### Condition 1: the Q4-5 overpayment probe
+
+**The probe.** `scripts/golden-master/faults/q45-overpayment-probe.ts` is used as `GM_BEFORE_EXERCISE`. It is **untracked and never committed**. Its shape is the C5 probe's:
+- It patches `OwnerFinanceController.getOwnerLedger`, so it runs once, after every other write of the scenario and before the first owner-statement read.
+- It patches `runScenario` to capture the network guard and to append its record as `06-probes/q45-overpayment-probe.json`.
+- It reads no `PostingFailure` row itself, so the row can show only in `05-alarms/posting-failures.json`.
+
+It drives the production race through the real handlers:
+- **Q45a** `POST /invoices/:invoiceId/pay-waafi` for the whole balance of the first open March Invoice that WaafiPay never touched. That is **INV-25-000002**, 565.40 (rent 500, electricity 60.40, waste 5; Nimco's Unit). The simulated provider answers PENDING.
+- **Q45b** `POST /payments`: staff record **100 cash** on the same Invoice. This is 201 on both sides.
+- **Q45c** the customer approves. The signed authorization webhook carries the transaction's own amount (565.40), and the response is 200 `OK`.
+- **The overpayment:** WaafiPay took 565.40 on an Invoice that now owed 465.40. The payment is recorded with rent 500 → 600 paid (excess 100 on rent), and the Invoice is paid 665.40 of 565.40.
+
+Both logs carry the `[WAAFI_OVERPAYMENT] … 565.40 taken for INV-25-000002, which owes 465.40` line, once each.
+
+**The compare (`q45-probe.compare.txt`, `q45-probe-parent` against `q45-probe-fix`): 31/32 identical, exit 1. One file differs.** Below, `+` is `5a4507e`:
+```
+=== 05-alarms/posting-failures.json ===
+      "operation": "WAAFI_APPROVAL_REFUSED",          (W09's existing row, unchanged)
+      ...
++   },
++   {
++     "errorMessage": "WaafiPay took 565.40 for INV-25-000002, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Refund the excess to the tenant or settle it.",
++     "errorName": "OVERPAYMENT",
++     "operation": "WAAFI_OVERPAYMENT",
++     "source": "INV-00000d67-m8e9j1c0",
++     "sourceType": "WAAFI_PAY_TRANSACTION"
+    }
+```
+- **Exactly one added `WAAFI_OVERPAYMENT` row, and nothing else in the outputs.** The source is the probe's WaafiPay referenceId, and the message has the amount, the invoice number, the amount owed and the excess.
+- `manifest.json` is identical. The manifest's collection counts don't include `PostingFailure`, so the count change shows nowhere else.
+- The probe's own record, the owner statements, the journal lines, both trial balances, the health check and Cash & Bank are all identical. The payment's effects are on both sides.
+
+**Outside the outputs, the run logs differ in exactly three ways.** I compared them after stripping colour codes and the timing line:
+1. `5a4507e` adds one `[BOOKS_POSTING_FAILED] … operation=WAAFI_OVERPAYMENT source=WAAFI_PAY_TRANSACTION:INV-00000d67-m8e9j1c0 error=OVERPAYMENT: …` line, with its stack. That is `raisePostingFailure`'s own log of the same row.
+2. "engine defaults supplied: 774 ids, 1081 audit stamps" becomes **775 ids, 1082 audit stamps**. That is the new row's id and `createdAt`.
+3. One stack line number in an existing W09 trace (`waafi-invoice-payment.service.ts:1444` → `:1481`), because the file grew.
+
+Every other log line is the same, apart from paths, pids and timings.
+
+**Context, not the condition (`q45-probe-vs-noprobe.compare.txt`, `rel-base` against `q45-probe-parent`): 25/32.** These are the probe's own effects on the parent:
+- the probe file is added;
+- `owner-nimco-ledger.json`, `journal-lines.json`, `trial-balance-2025-03-31.json`, `books-health-check.json`, `cash-and-bank.json` and `manifest.json` change.
+
+They are the same on both sides of the condition's compare, which is why it shows only the row.
+**Re-run at the tip:** `q45-probe-tip` (`b949406`) against `q45-probe-fix` is **32/32 identical** (`q45-probe-tip.compare.txt`). So the two new commits change nothing under the probe either.
+
+### Item 3 edge: T must equal `RELEASE_WINDOW_START` (`066e2fb`)
+
+**Decision: T must equal the window start exactly**, as instants compared to the millisecond after parsing. `2026-11-06T22:00:00+03:00` equals `2026-11-06T19:00:00Z` and is accepted. A T one millisecond after the start is refused. I did not choose "within the window's start instant" (a tolerance such as the same minute), for three reasons:
+- A tolerance re-admits a T after W, which D1 forbids. The ledger's recommendation was "refuse T ≠ W".
+- With condition 6, both values are the one instant written in §7.1, so exact equality costs the operator nothing.
+- A T after W leaves payments recorded between W and T outside the indexes.
+
+**What changed:**
+- `assertCutoffNotAfterReleaseWindowStart` was added in `src/config/uniqueness-cutoff.ts`. It is the one-line comparison.
+- `scripts/indexes-up.ts` calls it right after the Q4-6 check, before connecting, also under `--dry-run`. A refusal is exit 2, and nothing changes.
+- The wording of the existing "earlier than" refusal now ends "T must be the instant the release window opened … i.e. equal to RELEASE_WINDOW_START". Its tested prefix is unchanged.
+- The golden-master hook is left alone, as RC3 and Q4-6 left it.
+
+**Tests** (`src/lib/partial-unique-indexes.mongo.test.ts`):
+- **new:** T one hour after W gives exit 2 with the message, with and without `--dry-run`. T one millisecond after W gives exit 2. No collection is created.
+- **new:** T = W written as `+03:00` gives exit 0, and both print as the same instant. `--down` still runs without either value.
+- **new unit test:** the boundary start − 1 ms is refused ("earlier"), the start is accepted, and start + 1 ms is refused ("later").
+- **replaced:** the old case "a T inside the window (after its start) is accepted" asserted exactly the behaviour D1 forbids. Its T (07:00 against a 06:00 window) is now the refusal case.
+- **Red at `ddfe7d7`: 2 failed, 20 passed** (`golden-master-out/rel2-edge-red.txt`). The script exited 0, and the new function didn't exist. **Green: 22/22** (`rel2-edge-green.txt`).
+
+**A manual run** (`golden-master-out/rel2-edge-refusal.txt`):
+```
+UNIQUENESS_CUTOFF=2026-11-06T19:30:00Z RELEASE_WINDOW_START=2026-11-06T19:00:00Z
+indexes-up: REFUSED: UNIQUENESS_CUTOFF=2026-11-06T19:30:00.000Z is later than the release window start RELEASE_WINDOW_START=2026-11-06T19:00:00.000Z. T must be the instant the release window opened (BASELINE-CUTOVER-plan.md D1), i.e. equal to RELEASE_WINDOW_START.   exit 2
+UNIQUENESS_CUTOFF=2026-11-06T22:00:00+03:00 (same instant), --dry-run: cutoff T = window start = 2026-11-06T19:00:00.000Z, WOULD_CREATE x2   exit 0
+databases on 27130: admin, config, gm_rel2, local      (rel2_edge_probe was never created)
+```
+
+**Golden master:** `rel-q46` (`ddfe7d7`, the parent's recorded output) against `rel2-edge` (`066e2fb`) is **31/31 identical, exit 0** (`rel2-edge.compare.txt`). This was expected, because the harness never runs `scripts/indexes-up.ts`, and the index hook uses `parseUniquenessCutoff` only.
+
+### Condition 4: the pre-release survey (`b949406`)
+
+**What it is.** The script is `scripts/gateway-overpayment-survey.ts`, with its logic in `src/lib/gateway-overpayment-survey.ts`. Its shape follows `scripts/counter-floor-survey.ts`.
+- **Guards:** `DATABASE_URL` must be set explicitly (`.env` is not read), and `--confirm-database` must name its database. A refusal is exit 2, before connecting.
+- **Read-only:** it uses `find` only.
+- **Exit 0 when it ran.** It is a count for the release record, not a gate.
+
+**The rule** is the split report's own:
+- **Selection:** Invoices not deleted and not CANCELLED. Their Payments not deleted and not REFUNDED, ordered by paidAt then createdAt.
+- **Arithmetic:** `invoiceChargeAmounts`, then `allocatePaymentsChronologically`, then `overpaidCharges` with **nothing exempted**, as C5 does. The tolerance is 0.02.
+- **Gateway-paid:** an Invoice is gateway-paid when one of those Payments has a `gatewayReference`.
+
+For each Company it prints:
+- `gatewayInvoices`;
+- **`OVER_TOTAL`**: total paid > total billed, with the summed excess;
+- **`RENT_OVER_WITHIN_TOTAL`**: otherwise, rent paid > rent billed, with the summed rent excess;
+- one line per hit: the invoice number and the amounts, with no tenant data.
+
+An Invoice over its total is counted in `OVER_TOTAL` only, never in both groups.
+
+**Tests:**
+- `src/lib/gateway-overpayment-survey.test.ts`, 7 pure tests:
+  - a 1300 gateway payment on a 1200 Invoice is `OVER_TOTAL` (excess 100);
+  - the pre-C5 correction (manual 600 re-split onto rent a gateway 600 paid) is `RENT_OVER_WITHIN_TOTAL` (600);
+  - over-total with rent over counts once;
+  - a clean gateway Invoice is surveyed but not a hit; so is +0.02; manual-only Invoices are not surveyed;
+  - REFUNDED and deleted Payments, and CANCELLED and deleted Invoices, are left out;
+  - Companies are counted apart, and another Company's Payment never counts;
+  - legacy rows with no stored split are allocated rent-first.
+- `src/lib/gateway-overpayment-survey.mongo.test.ts`, 3 tests, as a process on the local mongod with synthetic data:
+  - two Companies with every case gives the exact `COMPANY` and hit lines, and exit 0;
+  - an empty database gives 0/0, and nothing is created;
+  - refusals exit 2;
+  - in each case the database is byte-identical before and after (documents and indexes).
+
+**Evidence on realistic data** (`golden-master-out/rel2-survey-run.txt`). The survey ran on `gm_rel2` after the `q45-probe-tip` run, which is the demo plus the probe's overpayment:
+```
+COMPANY     67d936100000000000000001  3  1  100.00  0  0.00
+OVER_TOTAL  67d936100000000000000001  INV-25-000002  565.40  665.40  500.00  600.00  1  2
+1 Company(ies); 3 gateway-paid Invoice(s); OVER_TOTAL 1; RENT_OVER_WITHIN_TOTAL 0.   exit 0
+(wrong --confirm-database)  REFUSED …   exit 2
+```
+The three gateway-paid Invoices are:
+- INV-25-000001: W03, 1100, clean;
+- INV-25-000034: W10c's recorded 80, partial;
+- INV-25-000002: the probe.
+
+W06 (INV-25-000030) is left out because its only gateway payment is REFUNDED. That matches the split report's selection.
+
+**Golden master:** `rel2-edge` against `rel2-survey` (`b949406`) is **31/31 identical**. The script and the library are never loaded by the API or the harness.
+
+### Conditions 6 and 3 (docs)
+
+- **Condition 6:** `BASELINE-CUTOVER-plan.md` §7 item 1 has a "(brief 6)" sub-bullet. It holds a blank for the instant, which is written before the window opens. `indexes-up` uses that recorded value for `RELEASE_WINDOW_START`, and the same instant for `UNIQUENESS_CUTOFF`.
+- **Condition 3:** `PHASE-0-questions-round-5.md` has a new **`## R5-A2-1a`** section, inserted directly after R5-A2-1. No other text was edited. It says that until Phase 1, no partial refund is used to clear an over-total gateway Invoice, because known-bugs row 11 (ADR-040 H7) moves the Owner's rent into Company Other Income. Until then the Invoice stays listed.
+
+### Not done, or unproven
+
+- **The probe is uncommitted, by instruction.** Re-creating the condition 1 delta needs that untracked file in `C:\dev\sukaan-wt\tier2-rel`. **The ledger hasn't reviewed it yet.** Condition 1 says "reviewed by the ledger".
+- **The probe covers one path only:** the signed HPP webhook after a race with a cash payment. The legacy callback and the reconcile path to the row are proven by `waafi-overpayment.q45.test.ts` only.
+- **The survey's parity with the post-C5 report is by construction, not by test.** This branch doesn't carry C5, so its `listSplitProblems` still exempts gateway rent, and a parity test against it would be wrong. The survey calls the same pure functions with nothing exempted.
+- **The survey hasn't been run on production.** That is the operator's job before the release.
+- **The parent golden master for the edge was not re-run on my mongod.** I compared against the recorded `rel-q46` output of `ddfe7d7`. The plain-run identity (31/31) and the probe re-run at the tip (32/32 against `5a4507e`) both held.
+- **The architecture test was not run.** No model was added. The survey library imports `services/financial/charges.ts` (pure, no imports) from `src/lib`.
+- **Not touched:**
+  - this review's conditions 2 (items 1 and 2 ship with C5) and 5 (floor-survey explanations accepted by the human), which are release-time conditions;
+  - re-stacking this branch onto the r2 stack (`60e6e24`; the M1 re-cut review's condition 5);
+  - the `invoiceAfter` and "invoice floor > 0" recommendations.

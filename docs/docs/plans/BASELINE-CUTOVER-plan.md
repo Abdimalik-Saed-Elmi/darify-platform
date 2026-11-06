@@ -166,6 +166,7 @@ This runs from `sukaan-api`, on a release branch merged to `main` by the human. 
    node dist/scripts/indexes-up.js        # idempotent; prints each index's state
    ```
    It is reviewed with the release. `--dry-run` is supported (ADR-001).
+   - **`RELEASE_WINDOW_START` (brief 6; ledger review condition 6).** The operator writes the instant the window opens (payment entry paused, D1) here, as an ISO 8601 instant with a zone, **before the window opens**: `RELEASE_WINDOW_START = ____-__-__T__:__:__Z`. The `indexes-up` run uses this recorded value for `RELEASE_WINDOW_START`, and the same instant for `UNIQUENESS_CUTOFF`. The script refuses a missing or zone-less value, a T before or after this instant (T must equal it, `066e2fb`), and a T later than now (exit 2, nothing changed).
 2. The **M2 receipt uniqueness** is **not** an `@@unique` in `schema.prisma`. Prisma can't declare a partial index for Mongo, and a coexisting `@@unique` makes every later push fail (UNIQUE-INDEX §4). It is created by the index script:
    ```js
    createIndex({ companyId: 1, receiptNumber: 1 },

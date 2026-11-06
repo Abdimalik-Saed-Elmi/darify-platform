@@ -228,6 +228,13 @@ The full list is `docs/plans/STEP-5-remainder.md`.
 - If you want (b): change the two `overpaidCharges` calls in `payment-split.service.ts` to tolerate rent over up to the Invoice's total excess, and invert that one test. Everything else stands. The golden-master delta is unchanged, because the probe has no total excess.
 - If the listed-but-unfixable row is the problem rather than the rule: the fix belongs in the web app (a "refund the excess" action on that row) or in the report's wording. It does not belong in the overpay rule.
 
+## R5-A2-1a. Correction to R5-A2-1's remedy (brief 6; ledger review condition 3)
+
+**Correction.** R5-A2-1 (a) says "Clearing it means refunding the excess." **Until Phase 1, no partial refund is used to clear an over-total gateway Invoice.** The only refund path is the partial WaafiPay refund (`refundPaymentInBooks`), which is known-bugs row 11 (ADR-040 H7). It marks the whole Payment REFUNDED and reverses the Owner's whole rent credit, and it books the part kept as 4900 Other Income. So it **moves the Owner's rent into Company Other Income**, which breaks the rule that owner rent is a liability and never income.
+**Until Phase 1:** the over-total gateway Invoice stays listed in the split report, and no partial refund is made to clear it. The Phase 1 fix of row 11 decides how it is cleared.
+**What it does not change:** decision (a) itself, which the ledger review accepted, and R5-A2-1's text above. The web-app "refund the excess" action suggested under "If wrong" must also wait for the row 11 fix.
+**Counting them:** `scripts/gateway-overpayment-survey.ts` (`b949406`, release condition 4) counts these Invoices per Company as `OVER_TOTAL`, apart from `RENT_OVER_WITHIN_TOTAL`.
+
 ## R5-A2-2. C5: Invoices that pre-C5 corrections already left with rent taken twice
 
 **Question.** Before C5, a split correction on an Invoice with a WaafiPay payment could put rent over what was billed, and the split report hid it. Any such Invoice in production appears in the split report the first time it loads after the release. Should they be counted before the release?
