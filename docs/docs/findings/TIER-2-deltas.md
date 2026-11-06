@@ -1919,3 +1919,95 @@ Each test also checks that the stored row keeps the provider's answer.
 - **No fault-hook, index-hook or architecture-test run.** No model, enum value or index changed.
 - **The web half (3(b))** is §"RC4 web". After RC4-3, the API no longer sends the fields the old web read as "paid", so on these paths the live web is safe from the API side too.
 - **Branches on the old tip.** `spike/tier2-c5-split-once` and `spike/tier2-release-checks` are not re-stacked here (condition 5).
+
+---
+
+## Re-stack of C5 and release checks onto r2 (brief 6)
+
+**Why.** This closes condition 5 of the M1 re-cut ledger review. C5, the reconcile-alarm test and the five release-check commits sat on the old tip `ac957a7`. They are now re-picked onto the r2 stack tip `60e6e24`, as new branches under ADR-048 condition 4. **No existing branch moved.** `spike/tier2-c5-split-once` is still `900d6a8`, `spike/tier2-release-checks` is still `b949406`, and `spike/tier2-rc3-cutoff-not-in-future-r2` is still `60e6e24`, locally and on `origin`. Nothing was merged or force-pushed.
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27118`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-tier2`, database `gm_rs`. The vitest mongod cases also ran on it (`TIER2_INDEX_TEST_URL`), each in its own database.
+- Every run is `--from-seed golden-master-out/t2-seed`, with no hook unless one is named. Compares use `GM_DIFF_LINES=100000`.
+- Outputs are `C:\dev\sukaan-wt\tier2\golden-master-out\rs-*`, and compares are `restack-*.compare.txt`. None of it is committed.
+- The mongod was stopped at the end: `status` reports it not running, and nothing listens on 27118.
+- **The parent was reproduced first.** `rs-parent` (`60e6e24`) against A-1's `a1-rc3r2` is **31/31 identical**.
+- **The two probes were copied in untracked.** Their sha256 equals the originals: C5 `acc0a292…`, Q4-5 `9d5461e1…`. They are the only untracked files in the worktree.
+
+### Branches and commits (`sukaan-api`, pushed with `-u`)
+
+| Branch | New | From | Pre-amend (named in run logs; same tree) | Conflict | Full vitest (mongod cases on) | Golden master against its parent |
+|---|---|---|---|---|---|---|
+| `spike/tier2-c5-split-once-r2` | `4c6e1fd` | `0c68bab` | `513143a` | none | 73 files, 776 passed | demo **31/31**; C5 probe **26/32** = the reviewed delta |
+| | **`60bf592`** | `900d6a8` | `44289a9` | none | 74 / 779 | demo **31/31**; C5 probe **32/32** |
+| `spike/tier2-release-checks-r2` | `7ecd0b2` | `cdd67f0` | `1ac88ff` | none | 76 / 796 | demo **31/31**; Q4-5 probe **32/32** against `60e6e24`'s probe run |
+| | `90d164a` | `5a4507e` | `59df16b` | none (auto-merged, checked by hand) | 77 / 800 | demo **31/31**; Q4-5 probe **31/32** = the reviewed delta |
+| | `a312c2e` | `ddfe7d7` | `adc2d68` | none | 77 / 804 (index mongo 20/20) | demo **31/31**; index-hook control 31/31 |
+| | `e060552` | `066e2fb` | `d805736` | none | 77 / 806 (index mongo 22/22) | demo **31/31**; index-hook control 31/31 |
+| | **`fd7d692` (tip)** | `b949406` | `56c2e90` | none | 79 / 816 | demo **31/31** (also 31/31 against `60e6e24`); both probes **32/32** |
+
+- **Typecheck is clean on every commit.** The test-count increments equal the originals': +7, +3, +17, +4, +4, +2, +10. There were no skips, because the mongod cases were on.
+- **`git patch-id --stable` of every new commit equals its original.**
+- Each message keeps the original text, with an r2 paragraph appended that states the conflicts (none) and the golden-master result. **Only the message was amended,** before each branch's first push. Every pre-amend tree equals its pushed tree.
+- **`1ac88ff` is not a pushed commit.** It is the pre-amend Q4-3-r2. The runbook's third-review resolution cites "`tier2` `1ac88ff`'s Cancel payment", which it must have read from this worktree's HEAD mid-run. The pushed commit with the identical tree is `7ecd0b2`.
+
+### Conflicts and their resolution
+
+**No cherry-pick conflicted textually.** A `git merge-tree` preview against `60e6e24` flagged `066e2fb`, but only because `ddfe7d7` wasn't beneath it in the preview. In the real sequence it applied cleanly. The two picks the brief named as risky were checked by hand, not just textually:
+- **`5a4507e` (overpayment row) and M1-r2.**
+  - `schema.prisma` and `waafi-invoice-payment.service.ts` auto-merged.
+  - The PostingFailure comment and the `AMOUNT_REFUSED` enum value are separate places.
+  - `recordOverpayment` lands **after** r2's `if (outcome.amountRefused) return` and `if (!outcome.created) return`. So a finalize refused by the terminal guard, or by r2's in-transaction re-check, never writes an overpayment row.
+  - **The red check was repeated on r2:** the service files at `7ecd0b2` with the test kept give **3 failed, 1 passed**, as on `cdd67f0`.
+  - Green is 4/4, and the WaafiPay suites (M1-r2 12, RC2 6, M1 11, Q4-5 4) pass **33/33**.
+  - **One staleness is unchanged:** the `[WAAFI_OVERPAYMENT]` log line is still written before the transaction, as on the original.
+- **`900d6a8` (reconcile-alarm test) and M1-r2.**
+  - The reconcile catch and its one `WAAFI_RECONCILE_FINALIZE` call site are unchanged.
+  - The mocked `recordPaymentInBooks` is still called inside r2's payment transaction.
+  - **The mutation check was repeated on r2:** with that `raisePostingFailure` call disabled, **2 failed, 1 passed** (the control). It was reverted with `git checkout` (`restack-c5-reconcile-alarm-mutant.txt`).
+
+### The probe compares against the originals
+
+**C5** (`restack-c5-probe.compare.txt`: `rs-parent-c5probe` at `60e6e24` against `rs-c5-c5probe` at `513143a`): **26/32, the same six files.**
+- Against the original `tier2-c5\golden-master-out\c5-probe.compare.txt`, every hunk and every DIFFERS hash is line for line the same. Only two things differ:
+  1. the header paths (and the original's npm banner);
+  2. **the hash of `02-payment-allocation/waafipay-m1-probes.json`, which is `identical` on both sides of each compare.** It carries W09's `AMOUNT_REFUSED`, which is already in the parent. So W09's status is not an extra line in the delta.
+- The four money files under fix plus probe are **byte-identical to the no-probe parent**, with the same hashes as originally: `de1a8d9f`, `bd994caa`, `68272da9`, `7646734c`.
+- Context: `rs-parent-c5probe` against the old `c5-parent-probe` (`restack-c5-parent-probe-vs-old.compare.txt`) is 31/32, and the one line is W09's `status` PROCESSING → `AMOUNT_REFUSED`.
+
+**Q4-5** (`restack-q45-probe.compare.txt`: `rs-q43-q45probe` at `1ac88ff` against `rs-q45-q45probe` at `59df16b`): **31/32, exactly one added `WAAFI_OVERPAYMENT` row** in `05-alarms/posting-failures.json`.
+- Against the original `tier2-rel\golden-master-out\q45-probe.compare.txt` (54 lines each), only the header paths and the same `identical` `waafipay-m1-probes.json` hash differ. The row is byte-for-byte the original's: 565.40 for INV-25-000002, owed 465.40, excess 100.00, source `INV-00000d67-m8e9j1c0`.
+- **The run logs differ in the same three ways as before:**
+  1. the row's `[BOOKS_POSTING_FAILED]` line with its stack;
+  2. `774 ids, 1081 audit stamps` → `775, 1082`;
+  3. one W09 stack line number, +37 lines (`:1498` → `:1535`; originally `:1444` → `:1481`).
+- **C5 beneath it changes nothing under this probe.** `rs-parent-q45probe` (`60e6e24`) against `rs-q43-q45probe` is 32/32 (`restack-q43-q45probe-vs-60e6e24.compare.txt`).
+
+**At the tip** (`fd7d692`'s tree), both probes are **32/32** against the commit that introduced their delta (`restack-tip-c5probe`, `restack-tip-q45probe`). The survey, run on the database the tip Q4-5 probe run left, prints the same COMPANY, OVER_TOTAL and summary lines as `rel2-survey-run.txt` (`restack-survey-run.txt`). This time C5 is beneath it, so the post-C5 report rule and the survey are on one tree. Their parity is still by construction, not by a test.
+
+### Architecture test at the tip: one new crossing, from `b949406`
+
+Checked without merging (ADR-048). In a throwaway worktree, `spike/architecture-test` (`dfd3459`) was merged with `--no-commit --no-ff`, then `npx vitest run src/architecture` was run, then `git merge --abort`. The worktree was removed, and nothing was committed.
+
+| Tree | As merged | With the two known register lines (`PostingFailure` books, `DocumentNumberCounter` pm; throwaway only) |
+|---|---|---|
+| `e060552` (Q4-3 to D1 edge, C5, r2) | 20 failed, 35 passed (the Summary's result) | **55/55** |
+| `fd7d692` tip | 21 failed, 34 passed | **54/55** |
+
+**The one extra failure is real:**
+```
+New cross-area code dependency: src/lib/gateway-overpayment-survey.ts:29 (platform) imports
+src/services/financial/charges.ts (pm). platform may not read pm.
+```
+- `b949406`'s write-up said "the architecture test was not run" and that `charges.ts` is pure. Being pure doesn't matter here: the test maps `src/lib` to platform and `services/financial` to pm.
+- `counter-floor-survey.ts` makes no such crossing.
+- **I did not change it.** This re-stack picks `b949406` faithfully, and the same import is on the original branch, because the patch-id is identical.
+- **To clear it,** the survey library has to move into pm (for example, beside `charges.ts`), or the dependency has to be inverted. Adding an allowlist entry would break ADR-041's non-weakening rule. Evidence: `restack-arch-test*.txt`.
+
+### Not done, or unproven
+
+- **RC4 isn't in this stack.** `spike/tier2-rc4-refusal-hardening-r2` (`7b2dbd0`) is a sibling branch from `60e6e24`. A `git merge-tree` of it with `fd7d692` reports no conflict, but nothing was run on the combination.
+- **The ledger hasn't re-reviewed these branches,** which condition 5 requires. The Q4-5 probe is still unreviewed by the ledger.
+- **No M4 or M9 fault-hook runs** on this stack, as for A-1.
+- **The probes remain uncommitted, by instruction.** They are untracked in `C:\dev\sukaan-wt\tier2`.
+- The worktree is left on `spike/tier2-release-checks-r2` (`fd7d692`), clean apart from the two probes, with `prisma generate` run.
