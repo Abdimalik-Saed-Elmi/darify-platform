@@ -1,6 +1,58 @@
-# Phase 1 tasks (scheduled, with acceptance criteria)
+# Phase 1 tasks (scheduled, with estimates, an order and acceptance criteria)
 
 Each task here is scheduled work for Phase 1. It is not a reminder.
+
+**Revision 2 (2026-11-06, brief 5).** Revision 1 held only P1-T1. This revision adds every item Phase 1 currently owns, with an estimate, its dependencies and an order. **The estimates are rough** (engineer-days, build plus tests, excluding review). Each was made from the defect reports and the counted call sites in `docs/conventions/*`, `EXISTING-DEFECTS.md` and `M6-M10-owner-money-defects.md`. None comes from a site-by-site reading of the code. Each one is re-estimated when its task is picked up, and the *Confidence* column says how far to trust it.
+
+## Order at a glance
+
+Phase 1 starts after the Phase 0 cutover has baked (ADR-017). The order follows three rules:
+1. **What Phase 0 left half-done comes first,** because Phase 0 changed structure and these items are where it changes behaviour.
+2. **Money is fixed only where the period lock already holds** (P1-M5 first). Otherwise every correction fix rewrites history, the defect it is meant to stop.
+3. **Anything the client must be told is batched** into one announced release (the S3 manager-scope tightening and the ADR-008 Wind-down).
+
+| Order | Task | Item | Estimate (days) | Confidence | Depends on |
+|---|---|---|---|---|---|
+| 0 | P1-T0 | Collection rename (conditional, first commit) | 2–3 + rehearsal | Medium | The three conditions in ADR-021 |
+| 1 | P1-T1 | Surfaces teams forget: routes, reports, exports, jobs | 8–12 | Low | Step 10/11 checks exist |
+| 1 | P1-S3 | Manager scope on about 14 controllers | 4–6 | Medium | P1-T1 route enumeration; the client notice |
+| 1 | P1-T2 | Unlinked-login admin screen | 3–4 | Medium | Step 5 logs |
+| 2 | P1-SEC | Token blacklist shared across processes (F2, R7, R9) | 2–3 | Medium | Q1 (Tier 2 if more than one API instance) |
+| 2 | P1-S5 | One sanitisation path for JSON and multipart | 3–5 + data survey | Low | A survey of stored `&amp;` values |
+| 2 | P1-S2R | S2 residuals R5 (token validity) and R6 (route glue test) | 1–2 | High | A frontend test runner |
+| 2 | P1-C | Company access: C2 audit + Wind-down (ADR-008), C5 trigger, F3 404 | 6–9 | Low | P1-T1 criterion 5 |
+| 3 | P1-M5 | Period lock and immutable owner statements | 10–15 | Low | — |
+| 4 | P1-M4 | Posting made transactional; catch-up covers every document | 6–9 | Medium | Tier 2 M4 alarm; P2-1's shape agreed |
+| 4 | P1-M6 | Corrections use the Invoice's period, not today's settings | 5–8 | Medium | P1-M5; the Mandate (step 8); the policy questions in the M6 finding |
+| 4 | P1-M10 | Rounding once; a FIXED fee once per Invoice | 4–6 | Medium | P1-M5; the ADR-010 decision |
+| 4 | P1-M7 | Utility charges released when their Invoice dies | 2–3 | High | P1-M5 |
+| 4 | P1-M8 | Partial WaafiPay refunds | 3–4 | Medium | The gateway supports partial reversal (to confirm) |
+| 5 | P1-M11 | One currency per Company | 4–6 | Medium | A data survey of the three sources |
+| 6 | P1-ADR010 | Money in integer minor units | sized after P1-M11 | — | P1-M10, P1-M11 |
+
+**Total, excluding P1-ADR010:** about 63–95 engineer-days, roughly three to four months for two engineers before review. The range is wide because of the Low-confidence rows. It narrows once P1-T1 and P1-M5 have been read site by site.
+
+**Backlog with no order yet (1–3 days each):**
+- O2: hard deletes orphan data, and the purge misses about 14 models.
+- O3: upload errors return 500.
+- O4: money audit rows are invisible, and lease audit rows have no actor.
+- O5: the tenant list stops at 100, and read-only mode is invisible.
+- O6: the broken migration script and `db:migrate`.
+- The hygiene list in `EXISTING-DEFECTS.md` §4.
+
+---
+
+## P1-T0. Collection rename (ADR-021). Conditional, and the first commit if it happens
+
+**Scope:** existing collections are renamed to `<area>_<snake_case_plural>`, and the four maintenance scripts change in the same commit.
+**Estimate:** 2–3 days, plus one full restore-from-backup rehearsal.
+**Go/no-go:** this happens only if all three conditions hold:
+- the human confirms nothing outside the repo reads collection names (answers file §4.4);
+- the scripts change in the same commit;
+- the rehearsal passes.
+
+**If any condition fails, it is dropped, not deferred again.**
+**Acceptance:** the golden master is unchanged; the area register maps each renamed collection to its old area; the rehearsal log is attached.
 
 ---
 
@@ -31,3 +83,127 @@ Each task here is scheduled work for Phase 1. It is not a reminder.
 5. **Exports respect Current Use.** A test proves that a Company whose Module is `read_only` can still export, and one that is `suspended` or `archived` can't. The archived export path is the exception, if ADR-043's retention allows it.
 6. **Mirror use in code is checked outside core.** The code check's mirror-use rule is extended to platform and books files (ADR-041 (i) covered only the schema). It uses type-aware matching instead of name matching, so it doesn't raise a flood of false alarms on Company's 72 mirrors.
 7. Both architecture-test failure modes are re-proved with fresh edits after the change (ADR-041, the non-weakening rule).
+
+---
+
+## P1-S3. Manager scope on the controllers the manager router reaches (ADR-034 Tier 3)
+
+**Scope:** the controllers listed in `backend-http.md` Observations #5:
+- `LeaseDocumentController`, `TenantDocumentController`, `LeaseTenantController`;
+- `OwnerController`, `OwnerFinanceController`;
+- `FacilityCompanyController`, `UnitTypeCompanyController`, `PosController`, `ProductController`, `SupplierController`;
+- the financial `AccountController`, `PaymentMethodController`, `BankDepositController` and `WaafiPayInvoiceController`.
+
+Some may be company-wide by design (catalogues). That is decided per controller and written down.
+**Estimate:** 4–6 days.
+**Ships with:** step 10's service-layer role checks and P1-T1 criterion 3. **The client is told before release** that manager scope is tightening.
+**Acceptance:**
+1. Every manager-reachable route is either scoped to the manager's buildings or listed as company-wide with a reason. P1-T1's route test enforces this.
+2. One test per route group proves a manager of building A can't read or change building B's leases, tenant documents, owners or owner finance.
+3. A before-and-after access matrix is produced for the client notice.
+
+## P1-T2. The unlinked-login admin screen (ADR-024)
+
+**Scope:** step 5 leaves some logins without a Person (a login with several tenant profiles), and it logs the owner-occupier candidate pairs. The screen shows each candidate and lets staff choose. Every choice is audited, and nothing is linked automatically.
+**Estimate:** 3–4 days (an API and one page built from existing components).
+**Acceptance:** after resolving, a fixture Company's unlinked-login log is empty; each link records who made it and when; a wrong link can be undone.
+
+## P1-SEC. A shared token blacklist (ADR-047 (c): F2, R7, R9)
+
+**Scope:** the blacklist moves from process memory to a shared store, and `blacklistAllUserTokens` really revokes.
+**Estimate:** 2–3 days. **It becomes Tier 2** if Q1 shows more than one API instance.
+**Acceptance:** a token revoked on one process is refused by another (a two-process test); "log out everywhere" refuses every earlier token of that user.
+
+## P1-S5. One sanitisation path (S5)
+
+**Scope:** multipart text fields get the same handling as JSON, and output escaping replaces input escaping.
+**Estimate:** 3–5 days, plus a survey of stored values (records holding `&amp;` and similar), because this changes what is stored from then on.
+**Acceptance:** `A & B` is stored the same way through JSON and multipart. The survey says how many stored values are double-escaped, and whether they are corrected (a separate, reversible data operation) or left as they are.
+
+## P1-S2R. The S2 residuals R5 and R6 (ADR-047 (d))
+
+**Scope:**
+- **R5:** the proxy accepts any `auth_token` cookie that is present. It is checked against the backend, or replaced by the NextAuth session.
+- **R6:** the route glue gets an automated test. That needs a frontend test runner, and there is none today.
+
+**Estimate:** 1–2 days.
+**Acceptance:** a revoked backend token with a live NextAuth session is refused; the 413, 415 and redirect-loop paths are tested.
+
+## P1-C. Company access follow-ups (ADR-047 (e), (f); ADR-008)
+
+**Scope:**
+- **C2:** the Company switch's audit log, and the full ADR-008 Wind-down that replaces the whole-Company read-only lock.
+- **C5:** a platform-staff trigger for `membership-expiry`.
+- **F3:** the utility portal's Automation page returns 404.
+
+**Estimate:** 6–9 days, most of it the Wind-down.
+**Acceptance:**
+- A switched-off Module follows ADR-008 on a fixture Company, with exports allowed in `read_only` (P1-T1 criterion 5).
+- Every switch writes an `EntitlementChange` row and an audit row.
+- Only platform staff can trigger `membership-expiry`.
+- F3's page loads.
+
+## P1-M5. Period lock and immutable owner statements (M5)
+
+**Why it comes first among the money fixes:** M6, M7 and M10 correct records. Without a lock, every correction rewrites a statement someone already holds, which is M5 itself.
+**Scope:**
+- A period close per Company.
+- Owner ledger rows are never edited after their period closes. Corrections post as contra rows in an open period.
+- The running-balance race is removed (backend-money #19).
+- The owner ledger gets a business date (#9).
+- The statement GET stops writing (#35).
+
+**Estimate:** 10–15 days.
+**Acceptance:**
+1. A printed statement for a closed period reproduces byte for byte after a later correction.
+2. Two concurrent postings never fork the running balance (a concurrency test).
+3. A back-dated payment lands on its business date.
+4. The statement read performs no write.
+5. The golden master changes only as a reviewed delta describes (the Tier 2 discipline, ADR-048).
+
+## P1-M4. Posting made whole (M4 proper)
+
+**Scope:** Tier 2 only makes a failed posting raise an alarm. This task goes further:
+- Invoice creation and its posting become one transaction.
+- Catch-up covers deposit settlements, refunds, the part kept from a partial refund, and advance entries.
+- The per-lease keys on settlement and refund entries are replaced, so that a second settlement or refund posts (backend-money #24–26).
+
+**Estimate:** 6–9 days.
+**Acceptance:**
+- Fault injection: a posting failure either rolls back the invoice, or leaves an alarm row that catch-up clears.
+- With a failure forced for each document type, every type posts after catch-up on the demo seed.
+- A second settlement on one lease posts.
+
+## P1-M6. Corrections use the Invoice's period (M6)
+
+**Scope:** a Payment's Owner and Service Fee are resolved from the Invoice's rent period and the Owner it was posted to, using the step-8 Mandate history. Split corrections and catch-up do the same, and arrears follow `expectedAmount`.
+**Estimate:** 5–8 days. The policy questions in `M6-M10-owner-money-defects.md` must be answered first.
+**Acceptance:** harness P09 and P19 change exactly as the finding's "correct behaviour" says; the known-bugs row 9 pin flips; the finding's suggested tests pass.
+
+## P1-M10. Rounding once, and a FIXED fee charged once (M10)
+
+**Scope:**
+- There is one rounding point (ADR-010) and one tolerance.
+- WaafiPay rounds rather than truncates.
+- A negative charge is refused with an error instead of clamped to 0.
+- A FIXED Service Fee is charged once per Invoice, not once per part-payment.
+
+**Estimate:** 4–6 days.
+**Acceptance:** harness P20 and P21 show Mohamed charged 25.00 once; the known-bugs row 10 pin flips; a negative-charge test fails loudly.
+
+## P1-M7. Utility charges released when their Invoice is cancelled or deleted (M7)
+
+**Estimate:** 2–3 days.
+**Acceptance:** cancelling an invoice makes its utility charges pending again, and the overlap check lets them be billed again. A read-only report lists the charges stranded today.
+
+## P1-M8. Partial WaafiPay refunds (M8)
+
+**Scope:** the refunded amount is sent to the gateway. For the part that wasn't refunded, the refunded payment stays in `recomputeInvoiceTotals`.
+**Estimate:** 3–4 days. **First confirm the gateway supports a partial reversal.** If it doesn't, partial refunds are refused, not faked.
+**Acceptance:** a partial refund reverses only that amount at the (simulated) gateway, and the invoice reopens only by that amount.
+
+## P1-M11. One currency per Company (M11)
+
+**Scope:** the three sources (Company, WaafiPay settings, `Lease.currency`) and the hard-coded `$` become one Company currency (ADR-010).
+**Estimate:** 4–6 days, plus a read-only survey of the sources that disagree in production.
+**Acceptance:** PDFs, shop rules and audit text use the Company's currency. A Company whose sources disagree is listed by the survey and decided by the human, not guessed.
