@@ -314,3 +314,153 @@ The full list is `docs/plans/STEP-5-remainder.md`.
 
 **Default followed:** no change to any template. D3 remains for you to confirm.
 **If wrong** (you want headroom past 999,999 invoices per Company per year, or the dead generator removed): that is a separate, small change.
+
+## R5-A1-1. Does a later signed webhook re-open an `AMOUNT_REFUSED` transaction?
+
+**Question.** RC2's rule for CANCELLED and FAILED is "only the signed, amount-checked webhook may record a late approval". Applied word for word to `AMOUNT_REFUSED`, a later signed webhook carrying the transaction's own amount would turn a refused transaction into a recorded payment. Q4-4 says "a refusal must be terminal".
+**Options:**
+- (a) **Fully terminal.** No path records a payment for `AMOUNT_REFUSED`, the signed webhook included. A later signed approval appends another `WAAFI_APPROVAL_REFUSED` row (`AMOUNT_MISMATCH`) for staff to reconcile with WaafiPay.
+- (b) **Exactly RC2's rule.** The legacy callback, poll, reconcile and the synchronous answer are refused, but a later signed webhook with the matching amount records the payment.
+
+**Default followed:** (a). Two signed messages that disagree about the amount aren't settled automatically. The first one has already been judged, and the refusal row is how staff reach it. (a) is also the narrower behaviour. Test: "not even a later signed webhook with the right amount re-opens it" in `waafi-amount-refused.m1r2.test.ts`.
+**If wrong:** in `finalizeWaafiPayTransaction`, drop `|| refusedForAmount` from the guard and invert that one test. The demo scenario never sends a second signed webhook for W09, so the golden master doesn't move.
+
+## R5-A1-2. Does the refusal set `completedAt`?
+
+**Question.** Every other terminal transition (`markWaafiTransactionTerminal`) sets `completedAt`. The refusal moves the transaction to a terminal state. The status endpoint returns `completedAt`, so setting it adds one line to the golden-master delta, and brief 6 allows only refusal rows and the terminal status.
+**Options:** (a) leave `completedAt` null; (b) set it in the same write.
+**Default followed:** (a). Nothing reads `completedAt` for a non-COMPLETED transaction: the refund lookup orders COMPLETED rows only. The golden-master delta stays exactly the status line and the row.
+**If wrong:** add `completedAt: new Date()` to the `updateMany` in `handleWaafiPayHppWebhook`. The golden master then also shows W09 `"completedAt": null` → a time label, and nothing else.
+
+## R5-A1-3. The web app doesn't know `AMOUNT_REFUSED`
+
+**Question.** `sukaan-web` has no status label for WaafiPay transactions. It turns a status into an outcome in `lib/waafipay-errors.ts` and `app/dashboard/_components/WaafiPayPayDialog.tsx`. For `AMOUNT_REFUSED` (with the stored `responseCode` "2001"), none of its stop conditions match. The pay dialog keeps polling the status every 3 s and shows the attempt as still waiting until the user closes it. It never shows a success, because `isWaafiPaymentSuccessful` needs COMPLETED or a COMPLETED state in `rawResponse`. Before the re-cut, the same transaction stayed PROCESSING. The dialog polled the same way until the poll's stale auto-fail turned it CANCELLED after 5 minutes, and then it stopped and showed the timeout. Now nothing ends the polling but closing the dialog.
+**Options:**
+- (a) Change nothing in `sukaan-web` tonight, and report it.
+- (b) A `sukaan-web` branch that:
+  - adds `AMOUNT_REFUSED` to the `WaafiPayResult["status"]` union;
+  - adds it to `isWaafiTerminalStatus` and the `refetchInterval` stop list;
+  - maps it to an outcome in `resolveWaafiOutcome` ("failed", or a new "amount refused" message).
+
+**Default followed:** (a). This isn't a label: it is four behavioural edits in another repo, outside this brief's API scope. ADR-018 freezes response shapes, not values, but the web change still needs its own review.
+**If wrong:** (b) is a small `sukaan-web` spike branch from `main` `09a6374`, with no API change.
+
+## R5-A1-4. `AMOUNT_REFUSED` lands in an enum that two models share
+
+**Question.** `WaafiPayTransactionStatus` is the status type of both `WaafiPayTransaction` (invoice payments, PM) and `PlatformWaafiPayTransaction` (subscription payments, platform). Adding the value to the existing enum, as instructed, also widens the platform model's type. A separate enum would be a restructure.
+**Default followed:** the existing enum, with a schema comment that only `WaafiPayTransaction` uses the value. `PlatformWaafiPayController` never sets it, and its status logic has no default branch that it could fall into: `nextStatus` starts at the current status, and COMPLETED/FAILED/CANCELLED are explicit.
+**If wrong:** splitting the enum is a schema change for Phase 0 step work, not for M1.
+
+## R5-A1-5. A mismatched signed approval on an already-terminal transaction keeps its status
+
+**Question.** Only an in-flight (PENDING/PROCESSING) transaction moves to `AMOUNT_REFUSED`. The write is conditioned on that. A mismatched signed approval for a CANCELLED or FAILED transaction still only writes the refusal row, as under RC2, and the status stays CANCELLED or FAILED. A **later** signed approval with the right amount can then still record it, by RC2's late-approval rule. That is a signed path only; the legacy callback can't do it.
+**Options:** (a) only in-flight transactions move, as the brief words it ("does not return to PENDING or PROCESSING"); (b) a mismatch also moves CANCELLED and FAILED to `AMOUNT_REFUSED`.
+**Default followed:** (a). It is the smaller change, and the unsigned bypass Q4-4 names is closed either way. COMPLETED and REFUNDED are never relabelled.
+**If wrong:** widen the `updateMany` condition to include CANCELLED and FAILED, and add a test. The golden master doesn't move, because W10's mismatch case doesn't exist in the scenario.
+
+## R5-A1-6. Finalize re-reads the status inside its own transaction
+
+**Question.** "No new mechanism" was asked for. A refusal that lands between finalize's first read and its payment write (a legacy callback racing the signed webhook) would otherwise still record the payment. I added one read inside the existing `withCashAndBankTransaction`. A concurrent refusal write aborts the transaction on the write conflict, and the re-run sees `AMOUNT_REFUSED`. This is the same rule, evaluated where the money is written. It adds no new collection, flag or path.
+**Default followed:** kept. It has no golden-master effect, because reads allocate no ids.
+**If wrong:** delete the `current` read and the `amountRefused` branch (about 20 lines). The race window reopens; nothing else changes.
+
+## R5-B-1. The flip can't be made green without adding exemptions, so it stopped at step 3
+
+**Question.** The count (R = 6, Q = 8, W = 14) selected flip, and Q4-14's premise was "if `companyId` on core models can be an opaque id, core depends on nothing". Measured on `e04ee14` with the flipped table applied in memory, core still depends on platform in three ways the count did not measure:
+- **2 stored links to User:** `Ownership.owner` (ADR-003's `ownerId → User`) and `Document.uploadedBy`.
+- **The 6 `companyId` fields themselves.** ADR-041(j) counts an id-named `@db.ObjectId` with no relation as an implied link, so dropping the relation turns each into `implied link core -> platform`. Each would need an `opaque-references.ts` entry.
+- **33 code dependencies in 9 core files:** `src/lib/prisma.ts` (9), the logger (6), `createAuditLog` (6), `company-context` (6), the `User` model (3), `digitalocean-spaces` (2), the `Company` model (1).
+
+The brief says adding an allowlist entry is a weakening, and to stop and report.
+
+**Options:**
+- (a) Add the 41 entries (6 opaque, 2 schema, 33 code). This weakens the test, which the brief forbids.
+- (b) Stop at step 3, change no rule, and report.
+- (c) Re-map the infrastructure out of platform: move the Prisma client, logger, errors, `company-context` and the audit writer into a "kernel" that every area reads. Make the User links opaque, or move them to Person, which is ADR-026's direction. This is a rules redesign beyond this task.
+- (d) Take the port after all.
+
+**Default followed:** (b). `areas.ts`, `ruleInvariantFailures`, `known-violations.ts`, `known-code-violations.ts` and `opaque-references.ts` are untouched. Steps 1–2 are built and proven, and held (R5-B-2).
+
+**If the default is wrong:**
+- If (c) is what you want, it is a decision about what "platform" contains. Platform currently holds both "who manages" (Company, User) and the machinery every area uses (the client, the logger, the audit writer). The flip only works once those are separated. The held branch is reused unchanged, and the rules change is a new, reviewed revision.
+- If (d), the held branch is dropped. The two test commits on `spike/p0-layering-flip` still pin the 8 endpoints and are worth keeping on either path.
+- R5-0's result stands as pre-registered. This is a new question about what the measurement measured, not a re-run of it.
+
+## R5-B-2. Where the built-but-not-green rewrite lives
+
+**Question.** Steps 1–2 (the schema change and the 8 rewritten sites) are proven equivalent: real MongoDB byte-identical, characterisation tests 7/7, golden master 28/28, `db push` changes no index. But under today's rules the architecture test fails 1/55. Explicit queries in `company-core-lists.ts` show 3 platform → core reads (Building, Document, Unit). Relation `include`s made the same reads, but the code check can't see an include. Committing it on `spike/p0-layering-flip` would leave that branch's tip red.
+
+**Options:**
+- (a) Commit it on `spike/p0-layering-flip`, red.
+- (b) Allowlist the 3 reads. This is an addition, so it is forbidden.
+- (c) Put it on its own branch, so `spike/p0-layering-flip` stays green.
+
+**Default followed:** (c). `spike/p0-layering-flip-rewrite-held` at `454dada`, pushed. `spike/p0-layering-flip` is `b23c7ea`, with test-only commits, green.
+
+**If wrong:** cherry-pick `454dada` onto `spike/p0-layering-flip` once the rules allow platform → core. That branch then becomes 55/55 with no other change.
+
+## R5-B-3. The code check can't see relation traversals, and this hid a billing → core read
+
+**Question.** All 8 Q4-14 sites were platform → core reads through `include`/`_count`. Site 1 (`MembershipController.ts:29`) was a **billing → core** read, which no rule allows. The code check passed them because it doesn't follow nested relation loads (a revision-1 limit). Rewritten as explicit queries, they appear. So for Company's lists the shrink-only allowlists understate today's real crossings, and the same is likely for other relation includes.
+
+**Options:**
+- (a) Leave it as a known limit.
+- (b) Extend the code check to follow `include`/`select`/`_count` into relations. The count's AST walker already does this, and it would add allowlist entries as a snapshot of crossings newly brought under the check, which ADR-041's non-weakening rule allows.
+
+**Default followed:** (a) tonight, because nothing was in scope to change the checker. In the rewrite, billing reads no core model: it imports the platform helper.
+
+**If wrong:** (b) is a P1-T1-sized task (`docs/plans/PHASE-1-tasks.md`). Expect the code allowlist to grow by the number of hidden traversals. That growth is the measurement, not a weakening.
+
+## R5-B-4. The first characterisation test leaned on the in-memory fake; it was fixed by a new commit, not rewritten
+
+**Question.** `cda1f63` snapshotted responses from FakePrisma. FakePrisma returns whole rows for `select` (for example, `units: { select: { id } }`), and it shared one database across tests. So on the rewrite, three snapshots differed in fields that real Prisma never returns, and one differed in ids. These were artefacts, not changes.
+
+**Options:**
+- (a) Amend `cda1f63`.
+- (b) Fix the test in a new commit, and recapture the snapshots on the parent code.
+
+**Default followed:** (b), as `b23c7ea`:
+- a fresh database per test;
+- each endpoint's own selection applied in the test;
+- sorted-key JSON, so a match means deep equality.
+
+The snapshots were recaptured with the parent's schema and client, and are stable over two runs. The real-MongoDB check, byte-for-byte including key order, is the stronger proof.
+
+**One disclosure.** The held commit's message wrongly reported 20 failing negative tests. It was corrected with `--amend` before it was ever pushed, on a branch created minutes earlier. No pushed history was rewritten.
+
+**If wrong:** nothing depends on it; both commits are test-only.
+
+## R5-B-5. ADR-019 and ADR-041 are not amended
+
+**Question.** The brief asks for amendments saying the layering changed and that Q4-14's port no longer exists. Neither is true tonight: the rules didn't change, and the port-vs-flip question is open again (R5-B-1).
+
+**Options:**
+- (a) Amend them anyway, as "pending".
+- (b) Leave them unamended, and record the halt here and in `ARCHITECTURE-TEST-report.md` Revision 3.
+
+**Default followed:** (b). An accepted ADR describing a rule that the code doesn't enforce would mislead the next reader.
+
+**If wrong:** once R5-B-1 is decided, the amendment text is short. Under (c) it states the kernel split and the flipped rows. Under (d) it states the port and its single-edge test.
+
+## R5-B-6 (orchestrator). Q4-14 after the flip halted: the brief's premise was incomplete
+
+**Correction to the brief, with evidence.** Round 4's Q4-14 argued that core's only dependency on platform was `companyId` on core records ("because core records carry `companyId`, and Company is in platform"). The flip build measured more, with the real checkers and the flipped rules applied in memory (R5-B-1, `ARCHITECTURE-TEST-report.md` revision 3). Core also depends on platform through:
+- 2 stored links to User: `Ownership.owner`, `Document.uploadedBy`;
+- 33 code dependencies on platform machinery: the Prisma client, the logger, the audit writer, company context, the Spaces client.
+
+The pre-registered count measured what R5-0 defined, and its result stands. But R5-0 measured the `Company` relations only, so "below the threshold" didn't mean "the flip is cheap".
+
+**Options:**
+- (a) the port;
+- (b) a "kernel" split: separate the shared machinery from "who manages" (Company, User), then flip;
+- (c) leave Q4-14 unresolved.
+
+**Default followed: both are built, and neither is chosen for you.**
+- The flip's rewrite of the 8 sites, proven equivalent, is held on `spike/p0-layering-flip-rewrite-held`.
+- The port is being built on `spike/p0-q4-14-port` (from the rehearsal at `8e1eee3`).
+- **The default for shipping is (a), the port.** It is the brief's own fallback, and it needs no restructuring. Requirement 1 says restructuring is your decision, not the run's.
+- The Phase 1 layering task (P1-L) carries the full count.
+
+**If wrong (you want (b)):** the port branch is set aside. The held rewrite is reused. A kernel area is designed as a new reviewed revision of the rules (ADR-019, ADR-041), and both failure modes are re-proved.
+
+**Gate finding to note (R5-B-3).** The architecture test's code check doesn't follow Prisma `include`. The flip exposed 3 platform → core reads and 1 billing → core read that it had never seen. The test is weaker than its report claimed for nested includes. *Default:* add include-following to P1-T1 (Phase 1). New violations it finds go on the shrink-only allowlist with a basis, and that is recorded as a known weakening of the claim, not of the rule.

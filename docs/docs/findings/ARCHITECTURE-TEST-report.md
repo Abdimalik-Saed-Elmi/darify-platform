@@ -230,3 +230,125 @@ The task is `docs/plans/PHASE-1-tasks.md`, P1-T1.
 - **Directions still denied, because nothing decides them:** Module ↔ utility/shop, utility ↔ shop, stock ↔ hr, billing → core/books, and anything → billing.
 - **`Company.currentPlan` and `currentMembership`** (platform → billing) are tagged (b), but no Phase 0 step removes them (round 3, R3-3).
 - **A reservation never goes stale.** Moving a reserved placement later means editing the reservation list too.
+
+---
+
+# Revision 3: the layering flip (brief 6)
+
+**Date:** 2026-11-06, 22:29–23:45 EAT. **Worktree:** `C:\dev\sukaan-wt\flip`. **Base:** `e04ee14` (`a5f87bf` harness r4 + architecture test `0b67cfd`, `e04ee14`). Own mongod on port 27127, dbpath `C:\dev\sukaan-wt\.mongo-flip`, stopped at the end.
+**Result: HALTED at step 3. The rules table was not changed.** "Core reads nothing" can't be made green without adding exemptions, and the brief says to stop and report rather than add one. Steps 1 and 2 (schema and API rewrite) are built and proven equivalent. They sit on a held branch, because under today's rules they too need an addition (see "Why no green commit exists").
+
+| Branch | Tip | State |
+|---|---|---|
+| `spike/p0-layering-flip` | `b23c7ea` | green. Two test-only commits on `e04ee14`: `cda1f63` and `b23c7ea`, the characterisation tests for the 8 sites |
+| `spike/p0-layering-flip-rewrite-held` | `454dada` | **architecture test 54/55**. On `b23c7ea`: the schema change and the 8 rewritten sites. Do not stack on it |
+
+## Base runs on the unchanged tip (`e04ee14`)
+
+- Architecture test: **55/55**.
+- Full suite: **67 files, 760 tests**; `tsc --noEmit` clean. `npm ci` doesn't generate the Prisma client, so `npx prisma generate` comes first; without it 56 tests fail.
+- Golden master `--save-seed golden-master-out/flip-seed --out golden-master-out/flip-base`: manifest **`37de1812717bf761…`**, 27 outputs + manifest. The first attempt died with `NotWritablePrimary` on a fresh replica set and was simply re-run.
+
+## The rules table, before and proposed
+
+Only two rows would change. Every other row and every other invariant stays as revision 2.
+
+| Area | Reads today (`areas.ts`) | Proposed by the flip |
+|---|---|---|
+| core | platform | **nothing** |
+| platform | nothing | **core** |
+| books, billing, pm, assoc, sales, utility, shop, stock, hr | unchanged | unchanged |
+
+`ruleInvariantFailures` would change in two lines only: "platform reads nothing" becomes "platform reads only core", and "core reads only platform" becomes "core reads nothing". Not applied.
+
+## What the proposed table reports (measured in memory, no file edited)
+
+`golden-master-out/measure-flip.ts` (scratch, untracked) mutates `ALLOWED_READS` in memory and runs the real `checkSchema`/`checkCode` over the real tree.
+
+**On the unchanged tip,** the flipped table gives 10 schema failures and 33 new code violations:
+- The 6 Company relations, as expected (`Building.company`, `UnitType.company`, `Unit.company`, `Ownership.company`, `Facility.company`, `Document.company -> Company (core -> platform)`).
+- **Two more core → platform stored links that the count did not measure,** because R5-0 counted Company relations only:
+  - `New cross-area stored link: Ownership.owner -> User (core -> platform) at schema.prisma:828.`
+  - `New cross-area stored link: Document.uploadedBy -> User (core -> platform) at schema.prisma:1273.`
+- 2 stale schema entries: `SmsBatch.building`, `SmsMessage.building`, which may be removed.
+- **33 new core → platform code dependencies in 9 core files:**
+
+| Target | Count |
+|---|---|
+| `import src/lib/prisma.ts` (the Prisma client is mapped to platform) | 9 |
+| `src/utils/logger.ts` | 6 |
+| `src/controller/global/audit/AuditLogController.ts` (`createAuditLog`) | 6 |
+| `src/utils/company-context.ts` | 6 |
+| `User` model | 3 |
+| `src/lib/digitalocean-spaces.ts` | 2 |
+| `Company` model | 1 |
+
+  The files are `BuildingController`, `BuildingUnitController`, `FacilityCompanyController`, `UnitTypeCompanyController`, `OwnershipController`, `UnitCompanyController`, `ownership-creation.service`, `building-access`, `unit-access`.
+- 6 stale code entries, which may be removed: `CompanyProfileController -> model:Document`, `SmsAdminController -> model:Building`, `CompanyUsers.Controller -> model:Building`, `CompanyController -> model:Document`, `SettingsController -> model:Ownership`, `communication-report.service -> model:Building`.
+
+**After the schema change,** removing a relation does not make `companyId` opaque to the checker. ADR-041(j) counts an id-named `@db.ObjectId` with no relation as an implied link. So the six become `New cross-area implied link: <Model>.companyId -> Company (core -> platform)`, and each would need an entry in `opaque-references.ts`, which is an exemption list.
+
+**So the flip needs, at minimum,** 6 opaque-reference entries, 2 schema allowlist entries (or two more relations removed: Ownership's owner is ADR-003's `ownerId → User`) and 33 code allowlist entries (or a re-mapping of `src/lib/prisma.ts`, the logger and the audit writer out of platform). Each is an addition or a weakening. **Stopped here.**
+
+## Why no green commit exists for steps 1–2 either
+
+Under **today's** rules, the schema change alone is clean apart from 6 stale platform mirror entries (`Company.buildings`, `.documents`, `.facilities`, `.ownerships`, `.unitTypes`, `.units`), which may be removed. The rewrite is not clean. A relation `include` is invisible to the code check ("nested relation loads in non-core files are not checked", revision 1 limits), and an explicit query is not. The 8 sites were platform → core reads all along; the check just couldn't see them. Rewritten, they appear:
+
+```
+New cross-area code dependency: src/controller/global/company/company-core-lists.ts:45 (platform) uses the Building model (core). platform may not read core. [src/controller/global/company/company-core-lists.ts -> model:Building]
+New cross-area code dependency: src/controller/global/company/company-core-lists.ts:46 (platform) uses the Document model (core). platform may not read core. [src/controller/global/company/company-core-lists.ts -> model:Document]
+New cross-area code dependency: src/controller/global/company/company-core-lists.ts:47 (platform) uses the Unit model (core). platform may not read core. [src/controller/global/company/company-core-lists.ts -> model:Unit]
+```
+
+The same blind spot hid a **billing → core** read. `MembershipController.ts:29` (billing) counted Buildings and Units through `Company._count`. In the rewrite, billing imports the platform helper and reads no core model itself.
+
+## Steps 1–2 as built (held branch `454dada`)
+
+- **Schema.** On Building, Unit, UnitType, Facility, Ownership and Document, `company Company @relation(...)` is removed, and `companyId String @db.ObjectId` stays with a comment. Company loses its 6 back-lists. `prisma format --check` and `prisma validate` are clean.
+- **Indexes (`prisma db push` on MongoDB).** The old schema was pushed to an empty scratch database, then the new schema over it: `The database is already in sync with the Prisma schema.` The new schema was also pushed to a fresh database. Index lists were compared in all three states: **431 indexes on 96 collections, byte-identical.** Every `@@index([companyId])` and `@@unique([companyId, name])` is kept. Relations on MongoDB are client-side, and nothing is dropped or changed.
+- **The 8 sites.** They are explicit queries on `companyId`, all in one platform file: `src/controller/global/company/company-core-lists.ts`. Each uses the parent-id `$in` filter that Prisma's relation loader used, with the same nested `where`/`select`/`include`.
+  - Site 1 (`_count.buildings/units`) uses `groupBy` and rebuilds `_count` in the same key position and order.
+  - Site 2 writes `companyId` instead of `company: { connect }`.
+  - With the relations gone, `tsc` flagged **exactly the 3 files holding the 8 sites** (28 errors) and nothing else, which independently confirms Q = 8 for `src/`.
+- **Responses frozen (ADR-018), proven three ways:**
+  1. **Characterisation tests** (`src/controller/global/company-core-lists.characterisation.test.ts`, 7 tests) cover sites 1–8 for two Companies with live and deleted rows, the 404, and site 2's stored Document rows. Snapshots were captured on the parent code. On the rewrite: **7/7 pass**, deep-equal, including `_count` and `buildings[].units`.
+     - The first version (`cda1f63`) leaned on two behaviours of the in-memory fake: it ignores `select` for scalars, and its counters were shared across tests. Run on the rewrite, it showed differences that were artefacts.
+     - `b23c7ea` fixes the test (a fresh database per test, the endpoint's own selection applied, sorted keys), and its snapshots were recaptured on the parent code.
+  2. **Real MongoDB** (`golden-master-out/real-db-equivalence.ts`, scratch).
+     - The database is a copy of the golden-master database plus a second Company whose ObjectIds are lower than the seed's and whose rows are inserted out of `_id` order, with deleted rows.
+     - All 8 endpoints were called for both Companies through the app's own Prisma client, and site 2's nested write was done in a transaction and read back raw.
+     - Parent vs rewrite: **11 files, 95,870 bytes, byte-identical**, key order and row order included. The capture is reproducible on the parent (two runs identical).
+     - Observed: Prisma on MongoDB returns relation children in natural order, not `_id` order, and the explicit `$in` query returns the same order.
+  3. **Golden master** `--from-seed flip-seed --out flip-cand`: **28/28 files identical** to `flip-base`, manifest `37de1812…`. That proves nothing about these endpoints, because the golden master doesn't call them, but it proves nothing else moved.
+- **Gates on `454dada`.**
+  - Full suite: 767 tests, **766 pass**. The one failure is the architecture test above.
+  - `tsc --noEmit` clean, and the golden-master typecheck is clean.
+
+## Allowlist and snapshot diffs
+
+| | Revision 2 | Held branch (today's rules) | If the flip were applied |
+|---|---|---|---|
+| Schema allowlist | 19 | 19 (unchanged) | 17 (`SmsBatch.building`, `SmsMessage.building` stale), **plus 2 additions needed** |
+| Opaque references | 1 | 1 | **7 (6 `companyId` additions needed)** |
+| Code allowlist | 207 | 207, **plus 3 additions needed** | 201 (6 stale), **plus 33 additions needed** |
+| Mirror snapshot | 152 | **146** (the 6 `Company.*` core lists removed) | 146 |
+
+Nothing was added anywhere. The only change made to any list is the removal of the 6 stale mirror entries.
+
+## Failure modes re-proved (fresh edits, each reverted with `git checkout`, on `454dada`)
+
+Each edit was run through the real `architecture.test.ts` (today's rules) and through the flipped table in memory. The three standing failures of the held branch (the `company-core-lists.ts` lines above) appear in every real run and are omitted below. After the reverts: 54/55 again, and the tree is clean.
+
+| Edit | Today's rules (real test) | Flipped rules (in memory) |
+|---|---|---|
+| (a) Facility given `company Company @relation(fields: [companyId], references: [id])` again, with `Company.facilities Facility[]` | ✖ `Platform model gained a mirror list not in the snapshot: Company.facilities -> Facility. ADR-020, ADR-041(i): a new platform mirror is a decision someone has to argue for. If it is agreed, add it to mirror-snapshot.json.` | ✖ `New cross-area stored link: Facility.company -> Company (core -> platform) at schema.prisma:896. core may not read platform (src/architecture/areas.ts). Remove the link, or record a decision and allowlist it.` ✖ plus the same mirror failure |
+| (b) Mirror `Facility.probeSuppliers → Supplier` (with `Supplier.probeFacility`) | ✖ `Core model gained a mirror list not in the snapshot: Facility.probeSuppliers -> Supplier. ADR-020: a new core mirror is a decision someone has to argue for. If it is agreed, add it to mirror-snapshot.json.` | ✖ the same message |
+| (c) platform → core: `Notification.probeUnitId String? @db.ObjectId` | ✖ `New cross-area implied link: Notification.probeUnitId -> Unit (platform -> core) at schema.prisma:943. platform may not read core (src/architecture/areas.ts). Remove the link, or record a decision and allowlist it.` | ✔ **passes**: no failure names it. Schema failures are 10, all the standing flip ones listed above |
+
+So, after the schema change and without any rule change, a core model re-acquiring a Company relation already fails the build, through the pruned platform mirror snapshot. Under the flip it would fail on the link itself as well. These proofs were made by the author of the change, not by someone else as ADR-041's non-weakening rule asks. The orchestrator should re-prove them with its own edits.
+
+## Not proven
+
+- The fake-based snapshots are committed with LF endings, and the repo converts to CRLF on checkout. Whether `toMatchFileSnapshot` passes on a fresh Windows checkout with `core.autocrlf=true` was not tested.
+- The real-MongoDB check ran on the demo seed plus a hand-built second Company, not on anonymised production data. Production row order for these endpoints follows the same `$in` query plan, but that was not observed on production.
+- `src/routes/**` and `scripts/` were not checked for `Company.<core list>` use beyond what `tsc` reports. `tsc` covers `src/`, and the golden-master tsconfig covers `scripts/golden-master`; both are clean. The other `scripts/` are not in either tsconfig.
