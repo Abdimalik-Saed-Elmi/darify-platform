@@ -317,3 +317,194 @@ Round 2 Q4 asks "in which region". Neither 6.3 nor 7 records it.
 - **Switch-off time.** It assumes pm2 id 14 ran the 2026-06-14 build until the 09-30 restart. The reading table returns "not answerable" when `API_ID` isn't 14, but a restart of id 14 onto other code in between can't be seen from GitHub.
 - **Redact coverage.** `redact` masks known shapes only. A bare password typed as a command argument (for example `mongosh -p xyz`) isn't caught; masking `-p` would destroy ordinary lines such as `mkdir -p`.
 - **Username search.** 3.4 finds other uses of a username only in `://user:` form. Other uses rely on the 6.4 K1/K4 override.
+
+---
+
+## Second review (brief 6)
+
+**Date:** 2026-11-06, 23:45 EAT. **Reviewer:** a second independent verifier. I didn't write the runbook, the first review or the resolution. I read the whole runbook (1610 lines), the first review and its resolution table, ADR-036, ADR-037 and ADR-047, and the live code at `C:\dev\sukaan-wt\live-api` (`aebf690`, `3ddd551`, `337d6fc`) and `live-web` (`79e1274`).
+**External reads, all read-only:** `gh run view 36680898448 --log`, `gh run list`, and `gh run view --log-failed` on the six September deploy runs of `aksitsinc/server-skyproperty`. Nothing was run against the droplet, Atlas, a bucket or a database. The runbook was not edited.
+**Counts:** 1 BLOCKER · 9 MUST-FIX · 6 NIT. Of the first review's 26: **24 RESOLVED, 2 PARTLY (B1, M2), 0 NOT.**
+
+### What I re-verified and holds
+- **Syntax.** All 54 `bash` blocks pass `bash -n` once placeholders are filled with dummy values. Both Python programs compile. The mongosh heredoc is exactly **100 lines** (so the "Expected" in 7.3 is right) and passes `node --check`.
+- **`redact`.** Its self-test prints `REDACT-OK`. I ran it locally on the lines the runbook reads (3.1 header, 3.4 lines, S7 values, `NEXT_PUBLIC_API_URL`, the 14.2 counts), and it doesn't damage any of them.
+- **No credential values.** None of the four leaked passwords from `copyData.js` history occurs in the runbook or in this review (exact-string count: 0 each). The only token-shaped string is the self-test dummy `ghp_AAAAbbbbCCCCdddd1111` (L108). The only connection string is masked (L1099).
+- **Time totals in the checklist.** Part A 150 min, B 40 (+30) and C 135 add up to 5 h 25 (5 h 55 SHARED). But see NM9: real elapsed time is longer.
+
+### B2, checked against GitHub run 36680898448
+- **The time is confirmed.** Run `36680898448` ("Deploy server to DigitalOcean", push, `3ddd551`, success) logs:
+  - `2026-09-30T07:02:29.05Z ==> [server] pm2 restart 14`
+  - `07:02:30.11Z [PM2] Applying action restartProcessId on app [14]`
+  - `07:02:30.26Z [PM2] [skysafar-server](14) ✓`
+
+  The build (`tsc && tsc-alias`) ran from 06:58:07 to 07:02:29. At `3ddd551`, `src/index.ts:339` is `// startAutomationScheduler();`. So `OFF = 2026-09-30T07:02:30Z` is correct to the second.
+- **Nothing switched it off earlier.** All six deploy runs between 2 and 28 September (`337d6fc`, `db189cf`, `07d723c`, `140ca6d`, `f87e3fc`, `fc03d69`) fast-forwarded the checkout and then failed at `==> [server] validate DATABASE_URL`, before the build and before `pm2 restart`. None of them restarted id 14 onto the commented-out code. `337d6fc~1` still has the live call (`src/index.ts:367`).
+- **The query logic is right.** `ran` (L871) uses only traces on or after `OFF`. Sections 3, 4 and 5 split at `OFF`. `Nbefore` counts only 2 Sep → `OFF`. The Q1 table (L944–949) reads LIVE or UNKNOWN as not answerable, and so does an `API_ID` other than 14.
+- **The premise is not checked.** See NM1 and NM2.
+
+### Verdicts on the first review
+
+| Finding | Verdict | Note |
+|---|---|---|
+| B1 | **PARTLY** | **What holds:** every droplet block that saves through `tee /root/runbook/…` begins with `. /root/runbook/redact.sh &&`, and `&&` binds the whole pipeline, so a missing filter means the block doesn't run. **Two gaps:** L255's `ps aux … \| tee -a /root/runbook/02-s1-s7.txt` bypasses `redact` entirely, and the S5 crontab (L201) is saved with password arguments that `redact` doesn't mask (NB1). |
+| B2 | RESOLVED | The time is verified (above). New issues NM1 and NM2 concern the premise and the wording, not the time. |
+| B3 | RESOLVED | L876–882: the baseline is the mean of the June–August months that have invoices, and `LOW` is when `5t < 4b`. The example (L933, L935) matches the rule: 211 → ok(213), LOW(2 of ~211); 38 → ok. |
+| B4 | RESOLVED | **P1–P9:** first match wins. Every path to a password change needs either (a) P6: a different username (in Atlas, a different user from the app's) with 0 other files and no K1/K4 success, or (b) P8: the app's own user, moved to a new user first, with the dashboard checked. **The `?` host case:** if a `copyData.js` host carried `?…`, P5 would ABORT, which is safe. I found no row that sends the app's own user down DIFFERENT. |
+| B5 | RESOLVED | L145 skips 2, 3, 7, 10, 11 and Part C, and 4.2 still works (`bucketcheck` is in block 1.2). L177 sends a failed `redact` install to the same path. |
+| M1 | RESOLVED | L65, L126 |
+| M2 | **PARTLY** | See NM5. |
+| M3 | RESOLVED | L241–247 |
+| M4 | RESOLVED | Measured: 100 lines. |
+| M5 | RESOLVED | Every `$dateToString` has `timezone: TZ` (L818, L843, L848, L857). |
+| M6 | RESOLVED | L1267, L1534 |
+| M7 | RESOLVED | 13.1. The guard `[ … ] && { … } \| tee` sends nothing unless `COMPANY_B_VERIFIED=yes`. |
+| M8 | RESOLVED | L42, L45, L1590 |
+| M9 | RESOLVED | L1389–1392 for step 15. Step 14 has no disk check (NM3). |
+| M10 | RESOLVED | 14.2 and 15.2 build only when HEAD is the target SHA. |
+| M11 | RESOLVED | L144, G7, and step 17's sudo path |
+| M12 | RESOLVED | L147 |
+| M13 | RESOLVED | L614, L620 |
+| M14 | RESOLVED | L750, L1594 |
+| M15 | RESOLVED | L701–704 |
+| M16 | RESOLVED | L346 |
+| M17 | RESOLVED | L965 |
+| M18 | RESOLVED | L1531 |
+| M19 | RESOLVED | L1271, L1459, L1475, L1523 |
+| M20 | RESOLVED | 3.5 (L486–496) |
+| M21 | RESOLVED | L720, L757, L975 |
+
+### New findings
+
+#### BLOCKER
+
+**NB1. Two droplet outputs can still carry a password into the tarball (L201, L255; L14 claims otherwise).**
+- **L201, S5 `crontab -l`.** `redact` masks `://user:pass@`, `KEY=`/`PASSWORD=` forms and `Bearer`. It does not mask a space-separated or flag-form secret. Checked locally:
+
+  | Input line | After `redact` |
+  |---|---|
+  | `mongodump --username u --password Hunter…` | unchanged |
+  | `mongosh -u admin -p Hunter4444 host` | unchanged |
+  | `curl -u user:Pw5555 https://x` | unchanged |
+  | `{"password":"Hunter2222x"}` | unchanged |
+
+  A nightly `mongodump` or `curl -u` backup line in root's crontab is ordinary on a droplet that hosts about 20 pm2 apps. The resolution table admits the `-p` gap, but only in the review file. The runbook itself still tells him (L14) "No block prints a password".
+- **L255.** `ps aux | grep -E "PM2|node" | grep -v grep | tee -a /root/runbook/02-s1-s7.txt` has no `redact` at all. Any node or mongo process with a URI or a password in its arguments is saved verbatim.
+
+**Failure scenario.** Root's crontab holds `0 2 * * * mongodump --uri … --password XYZ`. `02-s1-s7.txt` keeps `XYZ`, step 17 tars it, and he sends it.
+
+**Fix text.**
+- In S5, replace `crontab -l 2>/dev/null;` with:
+  ```bash
+  crontab -l 2>/dev/null | grep -v '^#' | awk 'NF{print $1,$2,$3,$4,$5,$6,"(+" (NF>6?NF-6:0) " args hidden)"}'; echo "crontab lines with curl or wget: $(crontab -l 2>/dev/null | grep -cE 'curl|wget')";
+  ```
+  The command is unchanged; only what is saved is narrowed.
+- In L255, use instead:
+  ```bash
+  . /root/runbook/redact.sh && ps -eo user,pid,comm | grep -E "PM2|node" | grep -v grep | tee -a /root/runbook/02-s1-s7.txt
+  ```
+  This saves the command names only.
+- Change L14's "No block prints a password" to "No block saves a password in any form this runbook knows; crontab and process arguments are saved without their arguments."
+
+#### MUST-FIX
+
+**NM1. The "Activity between 2 and 30 September was the scheduler" premise is never checked (L940, L946–949, L874).**
+`scheduler.ts:13-16` does nothing when `AUTOMATION_DISABLED=true`. `SCHEDULER-in-production.md` Q5 asks whether it is set, and the runbook never looks. If it was set in September, every pre-switch-off trace in sections 3 and 6 is labelled "(scheduler)" but was a person.
+
+**Fix text.**
+- Add to step 3.2's block:
+  ```bash
+  echo "== automation env"; grep -cE '^AUTOMATION_DISABLED=true' .env; grep -E '^AUTOMATION_CRON=' .env
+  pm2 jlist | python3 -c 'import json,sys;[print("pm2 env AUTOMATION_DISABLED:",(p["pm2_env"].get("env") or {}).get("AUTOMATION_DISABLED",p["pm2_env"].get("AUTOMATION_DISABLED","-"))) for p in json.load(sys.stdin) if str(p["pm_id"])=="'"$API_ID"'"]'
+  ```
+- Add a first row to the 7.5 Q1 table: "`AUTOMATION_DISABLED` count is not `0`, or pm2 env shows `true` → 'Not answerable from data (the scheduler may never have run in September); record and send'."
+- Add a second row: "section 6 shows `scheduler reminders 2 Sep to switch-off 0` for **every** Company → the same 'Not answerable' sentence."
+
+**NM2. A `YES` is reported as "Run now", but the Invoices page's Auto-generate button leaves the identical trace (L828, L949).**
+`POST /api/v1/admin/financial/invoices/auto-generate` (`InvoiceController.ts:1071`, linked from `invoices/_components/List.tsx:293`) calls the same `autoGenerateInvoicesForCompany`. It writes `notes: 'Auto-generated from lease rent'`, so `li >= OFF` gives `YES`.
+
+**Failure scenario.** Staff used the Invoices → Auto-generate page in October. He records "Run now was pressed" in answer to ADR-047.
+
+**Fix text.**
+- In L828, replace "A = auto-generate job or Run now" with "A = the job (cron or Run now) or the Invoices → Auto-generate page".
+- In L949, use the answer sentence: "Invoices were generated by hand (Run now, the Invoices → Auto-generate page, or a direct API call) for `<labels>` after 2026-09-30 10:02; section 3's `AFTER SWITCH-OFF` lines give the minutes".
+- Leave the label `MANUAL RUN …` as it is.
+
+**NM3. Step 14's rollback can delete the only `dist` (L1305, L1335–1337, L1362, L1598).**
+- Step 14 has no disk check.
+- `cp -a dist /root/runbook/api-dist-before-$STAMP && echo …` can fail silently, because the next lines run anyway.
+- Every rollback then does `rm -rf dist && cp -a <missing backup> dist`. `rm` succeeds, `cp` fails, and `dist` is gone. L1362 and the L1598 row then `pm2 restart`, and the API doesn't start.
+
+**Failure scenario.** The disk is nearly full. The backup copy fails, and `tsc` fails with ENOSPC. He pastes the rollback, and the API goes down.
+
+**Fix text.**
+- Put M9's disk-check block before 14.2, with `WEB_DIR=/root/server-skyproperty`.
+- In 14.2, wrap the fetch, checkout and build in `if [ -d /root/runbook/api-dist-before-$STAMP ]; then … else echo "BACKUP FAILED: nothing changed"; fi`, and add `BACKUP FAILED` to L1335's abort list (no rollback needed).
+- In L1337, L1362 and the L1598 row, change `rm -rf dist && cp -a …` to `[ -d /root/runbook/api-dist-before-<<STAMP>> ] && rm -rf dist && cp -a …`.
+- Apply the same guard to `.next` in L1438 and the L1599 row.
+
+**NM4. Step 15.3's rollback needs a hand-edit of a literal, and the unedited block restores the wrong host's build (L1438, L1468).**
+L1438 hard-codes `web-skynova-next-before-<<STAMP>>`, and L1468 says "with `WEB2_*` and `elitews`". That edits text that isn't a placeholder, which L12 forbids. Pasted unedited for elitews, it copies skynova's `.next` into `WEB2_DIR`. G4 allows the two dirs to be on different commits (`72fd83c` or `304e093`), so elitews then serves another checkout's build.
+
+**Fix text.** Replace L1438 with this, run in the same window where `WEB_DIR`, `WEB_ID` and `LABEL` are set:
+```bash
+cd "$WEB_DIR" && git checkout <<old HEAD SHA>> && [ -d /root/runbook/web-$LABEL-next-before-<<STAMP>> ] && rm -rf .next && cp -a /root/runbook/web-$LABEL-next-before-<<STAMP>> .next && pm2 restart $WEB_ID
+```
+In L1468, delete "(with `WEB2_*` and `elitews`)".
+
+**NM5. Resuming on another night isn't paste-able, and the GATE can't be taken (L16, L990).**
+- "Step 2's S1 and S3 lines" are lines inside the 2.3 block. Running them alone means editing a block, and they would run without `redact` and `tee`.
+- 3.2 and 3.3 aren't re-run, yet G2–G4 rest on them (HEAD, reflog, BUILD_IDs). Re-running 2.3 and 3.1 overwrites night 1's `02-s1-s7.txt` and `03-1-host-map.txt`, which haven't been sent yet.
+- On night 2, G6 ("when you finish step 11") can't be evaluated.
+
+**Fix text.** Replace L16's "On that other night…" with: "**On that other night, before step 12:** block 1.2; block 1.3 (must say GO); 2.1 and 2.2; then on the droplet `cd /root/runbook && mkdir -p night1 && cp -n 0*.txt night1/`, then the whole 2.3 block and 3.1, 3.2 and 3.3 again. Take the GATE again with the new values. **G6 is true on this night.** If `API_ID`, `WEB1_ID`, `WEB2_ID`, `WEB1_DIR` or `WEB2_DIR` changed, use the new ones."
+
+**NM6. Step 7 runs even when 3.4's host may not be the app's database (L766).**
+Row P3 (`DATABASE_URL` in the pm2 env) means the `.env` host may not be what the app uses. Step 7's ABORT lists only P1 and P2, so it can query the wrong database, and he records the result as fact.
+
+**Fix text.** In L766, change "matched row P1 or P2" to "matched row P1, P2 or P3".
+
+**NM7. The sent tarball can include a full clone holding the four leaked credentials (L1297, L1380, L1551, L1562).**
+The fallbacks clone bare repos into `~/runbook/ssp.git` and `~/runbook/fr.git`. Step 17's laptop `tar` excludes only `runbook/sweep` and `*.bundle`, so `ssp.git` (the `copyData.js` history) goes into `runbook-YYYYMMDD.tgz`.
+
+**Fix text.**
+- In L1297 and L1380, clone into `~/runbook/sweep/ssp.git` and `~/runbook/sweep/fr.git`, which are already excluded.
+- Also add `--exclude='runbook/*.git'` to both `tar czf runbook-…` lines.
+
+**NM8. `SPACES_HOST` can't be filled when S7 was empty (L256, L1239, L1242, L1495).**
+L256 allows "S7 empty". Then 13.2 and 16 need `<<BK>>.<<REGION>>`, and nothing says what to type, which is a judgement.
+
+**Fix text.** Add under L1239: "If step 2 recorded 'S7 empty', use `skynova.ams3.digitaloceanspaces.com`. The S2a probes only need a host the allowlist would accept; the status code is what is read."
+
+**NM9. The time totals leave out step 11's 30-minute wait, and the stop rule then always fires (L39, L47, L1137).**
+- Step 11 must start "at least 30 min after step 10", and that wait isn't in any total. The real minimum is **5 h 55 min** (6 h 25 min SHARED).
+- Part A + B with the wait is 3 h 40 min. Started at 23:00, step 11 ends at about 02:40. So G6 always stops him before Part C, and Part C is always a second night.
+
+**Fix text.**
+- Change L39's time to "10 min + a 30 min wait after step 10 + 10 min tomorrow". Use it in the L47 total: **5 h 55 min (6 h 25 min SHARED); Part B 1 h 10 min (+30)**.
+- Add to L16: "If you start after 22:00, Part C will be on another night; plan for it."
+
+#### NIT
+
+- **N-a (L153).** Step 2's header says 15 min; the checklist (L28) says 20. Make both 20.
+- **N-b (L98–105).** `redact` doesn't mask JSON-quoted secrets (`"password":"…"`, `"token":"…"`) or a bare JWT (`eyJ…`). The pm2 log tails at L1110, L1349 and L1447 are the exposure. **Fix:** add these patterns:
+  - `-e 's#("(password|passwd|token|secret|apiKey|api_key)"[[:space:]]*:[[:space:]]*")[^"]*#\1***#Ig'`
+  - `-e 's#eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+#eyJ***#g'`
+
+  Add a sample of each to `redact_selftest`.
+- **N-c (L993).** "you may still do the other deploy" contradicts the pre-made "skip Part C entirely" in the same paragraph. Delete the first sentence.
+- **N-d (L452, L900).** The example says `db=skyproperty`. The 2026-09-30 Actions log shows Prisma's datasource as database `skypro` at `cluster0.sth5l7s.mongodb.net`. Change the example to `skypro`, so that a copied example isn't wrong.
+- **N-e (L900–901).** Unverified: `mongosh`'s hidden password prompt, run in Git Bash's mintty with stdout piped to `tee`, may not see a TTY. Add to the Bad list: "No password prompt appears, or the command exits at once → run the same command prefixed with `winpty `."
+- **N-f (L1009, L1032).** The laptop blocks pipe to `redact` without `. ~/runbook/redact.sh &&`. In a new window without block 1.2, the push still runs, but its output is lost (nothing leaks). Prefix them as on the droplet.
+
+### Judgement leaks still in the text
+- **L16 and L990:** "step 2's S1 and S3 lines", and G6 on another night (NM5).
+- **L1468:** "Same abort and rollback (with `WEB2_*` and `elitews`)" (NM4).
+- **L1242 and L1495:** `<<BK>>.<<REGION>>` when "S7 empty" (NM8).
+- **L993:** "you may still do the other deploy" (N-c).
+
+Everything else I read is pre-decided, or is recording-only.
+
+### Note on my own scratch work
+- **Overwritten files.** My syntax checks wrote `redact.sh`, `p1.py`, `p2.py` and `sc.js` into the shared session scratchpad, which may have overwritten another agent's same-named copies. They were extracts of the same runbook lines.
+- **Credential list deleted.** A temporary list of the leaked credentials, used for the exact-string count, was deleted straight after use.
