@@ -106,11 +106,38 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/**
+ * Timestamps are compared by rank, not by value. FakePrisma stamps every write from ONE clock that
+ * ticks a second per write in any collection, so a write to a collection outside the comparison
+ * (core_persons) shifts the stamp values of later User writes, which a real database (wall-clock
+ * stamps) would not. Ranking keeps the order of every stamp in the output and drops the gaps; the
+ * same reasoning as the golden master's mask register R2. Captured on the parent code with it.
+ */
+function rankTimestamps<T>(value: T): T {
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const stamps = new Set<string>();
+  const collect = (v: unknown): void => {
+    if (typeof v === "string" && iso.test(v)) stamps.add(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(collect);
+  };
+  collect(value);
+  const rank = new Map([...stamps].sort().map((s, i) => [s, `t${i + 1}`]));
+  const swap = (v: unknown): unknown =>
+    typeof v === "string" && rank.has(v)
+      ? rank.get(v)
+      : Array.isArray(v)
+        ? v.map(swap)
+        : v && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]))
+          : v;
+  return swap(value) as T;
+}
+
 /** Runs one scenario and returns everything that must stay frozen (responses, User/Tenant rows, audit calls). */
 async function frozen(steps: (w: ReturnType<typeof world>) => Promise<unknown[]>) {
   const w = world();
   const responses = await steps(w);
-  return JSON.parse(JSON.stringify({ responses, users: usersOf(w.db), tenants: tenantsOf(w.db), audit: auditCalls() }));
+  return rankTimestamps(JSON.parse(JSON.stringify({ responses, users: usersOf(w.db), tenants: tenantsOf(w.db), audit: auditCalls() })));
 }
 
 describe("CHARACTERISATION: company user screens (src/controller/admin/user/CompanyUsers.Controller.ts)", () => {
