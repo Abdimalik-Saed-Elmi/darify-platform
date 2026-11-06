@@ -1711,3 +1711,57 @@ W06 (INV-25-000030) is left out because its only gateway payment is REFUNDED. Th
   - this review's conditions 2 (items 1 and 2 ship with C5) and 5 (floor-survey explanations accepted by the human), which are release-time conditions;
   - re-stacking this branch onto the r2 stack (`60e6e24`; the M1 re-cut review's condition 5);
   - the `invoiceAfter` and "invoice floor > 0" recommendations.
+
+## RC4 web (brief 6)
+
+**Why.** Release condition 3(b) of "Ledger review: M1 re-cut (brief 6)", and R5-A1-3. The web pay dialog could show **"paid"** for a transaction that recorded nothing: `isWaafiPaymentSuccessful` accepted a stored `responseCode "2001"` with a SUCCESS/APPROVED state whatever our status was. The dialog also had no outcome for `AMOUNT_REFUSED`.
+
+**The change (same in both repos).**
+- `lib/waafipay-errors.ts`:
+  - `isWaafiPaymentSuccessful` is true **only for `status === "COMPLETED"`**. The provider's code and state (top-level, `params` or `rawResponse.mapped`) are ignored. The signature is unchanged, so no caller changed.
+  - `resolveWaafiOutcome` returns a new outcome, `"amount_refused"`, for `AMOUNT_REFUSED`, before any response-code check.
+  - `isWaafiTerminalStatus` includes `AMOUNT_REFUSED`.
+- `app/dashboard/_components/WaafiPayPayDialog.tsx`:
+  - The PROCESSING shortcut that returned "success" on a provider APPROVED/SUCCESS state is removed. The status poll no longer promotes the status to COMPLETED on a provider answer; it keeps the API's status.
+  - Polling stops on `AMOUNT_REFUSED` (`refetchInterval` lists it with FAILED and CANCELLED; `shouldPoll` was already false for it).
+  - `amount_refused` uses the existing red outcome panel (`XCircle`, the same classes as `failed` and `config_error`). Title "Payment not recorded". Staff text: "The amount WaafiPay reported does not match this payment, so nothing was recorded. Contact the office before paying again." The tenant text ends "Contact your property manager before paying again", matching the tenant wording of `config_error` (R5-W-1).
+  - Footer: **Close only, no "Try again"** (R5-W-2). The stored provider message is not shown for this outcome, because after a later approval it can read "Payment successful" (R5-W-3).
+  - CANCELLED and FAILED keep their outcomes (tested).
+- No new component, style, dependency or data-fetching pattern. The panel, the button and the colours are the existing ones.
+
+**What the old dialog did on `AMOUNT_REFUSED`, by reading the code (not run in a browser).** It did not poll for ever. The first poll that returns `AMOUNT_REFUSED` makes `shouldPoll` false, so the query is disabled. The outcome then falls through to the generic **"Payment failed"** panel with "Try again", and it shows the stored message. That is wrong too, and after a later 2001/SUCCESS answer it became "Payment approved". So R5-A1-3's "polls every 3 s until it is closed" is, for this dialog, "a generic failure with a retry button". The fix is the same either way.
+
+### Branches and commits (nothing merged, nothing force-pushed)
+
+| Repo | Branch | Base | Commit |
+|---|---|---|---|
+| `sukaan-web` | `spike/tier2-rc4-refused-not-paid` | `main` `09a6374` | **`c6d0c04`** |
+| `aksitsinc/fr-skyproperty` (live) | `fix/waafipay-refused-not-paid-served` | **`72fd83c`** (served) | **`1848576`** |
+
+Worktrees: `C:\dev\sukaan-wt\rc4-web` and `C:\dev\sukaan-wt\rc4-live-web`, both clean. Their `node_modules` are junctions to `C:\dev\sukaan property\Frontend\node_modules` and `C:\dev\sukaan-wt\live-web\node_modules`. No `npm install` was run.
+
+**No adaptation was needed for the live web.** At `72fd83c`, `lib/waafipay-errors.ts` and `WaafiPayPayDialog.tsx` are byte-identical to `sukaan-web` `main` (`diff` of the committed blobs), and the dialog is the only importer in both. The same patch applied with `git apply --check` clean. On the live web, the `AMOUNT_REFUSED` half does nothing until the API sends that status (R5-W-4).
+
+### Tests
+
+- New `lib/waafipay-errors.test.mjs` in both repos (neither had a test for this file). It uses Node's built-in runner, the way `lib/proxy-image-url.test.mjs` does on the S2 branch: `node --experimental-strip-types --test lib/waafipay-errors.test.mjs`.
+  - Five tests: COMPLETED is paid; a 2001 answer in each of the three stored shapes (legacy `params.state APPROVED`, signed `mapped.params.state SUCCESS`, top-level `state SUCCESS`) is **not** paid on AMOUNT_REFUSED, CANCELLED, FAILED, PROCESSING, PENDING, REFUNDED or no status; AMOUNT_REFUSED gives `amount_refused` whatever the code; AMOUNT_REFUSED is terminal; CANCELLED/FAILED/in-flight outcomes are unchanged.
+  - **Red, then green.** Against the parent's `waafipay-errors.ts`, 3 of 5 fail (the three new rules). With the fix, 5 of 5 pass, in both repos.
+- `npx tsc --noEmit -p .`: clean in both worktrees (exit 0).
+- Not covered by a test: the dialog itself. It is a `.tsx` client component and the app has no component test runner. Its decisions go through the three tested functions, plus the one `AMOUNT_REFUSED` line in `refetchInterval`. `npx eslint` could not be run: the repo's ESLint config fails to load, before it reads any file (this was already so).
+
+### Is the live-web change safe against the live API?
+
+**Yes.** I checked against `C:\dev\sukaan-wt\live-api` (`release/tier1-live`). Its WaafiPay files and `prisma/schema.prisma` are identical to the served `aebf690` (`git diff --stat` is empty).
+- **The status values:** `enum WaafiPayTransactionStatus { PENDING PROCESSING COMPLETED FAILED CANCELLED REFUNDED }`. `COMPLETED` exists, and the web reads the field `status`.
+- **The status endpoint** (`GET …/waafi-status/:referenceId`, admin and tenant) returns the Prisma row as `data`, so `data.status` is the stored status. For a PENDING/PROCESSING row whose stored answer is a success (`isPaymentSuccessful(raw)`), it **calls `finalizeWaafiPayTransaction` first** and returns the re-read row, which is COMPLETED (`waafi-invoice-payment.service.ts:1027-1052`).
+- **Every path that records a payment writes `status: COMPLETED`:** finalize's existing-payment branch (`:696`) and its normal end (`:779`). The synchronous pay answer returns `status: COMPLETED` after finalize (`:976-985`); the signed webhook and the legacy callback finalize, and the next poll reads COMPLETED.
+- **So a non-COMPLETED row with a 2001 success answer is always one where nothing was recorded.** That happens when finalize threw (the webhook and the callback swallow it and leave the row in flight, and the stale timeout then fails it), or when the row was already CANCELLED or FAILED when a late webhook or callback wrote its body (`:1269`, `WaafiPayWebhookController.ts:112`; finalize returns early at `:644-654`). Each of these showed "paid" on the old web. Now it shows processing, then the API's own terminal status.
+- **A delay, not a loss:** a signed webhook's stored shape `{webhook, mapped}` has no top-level `responseCode`, so the API's poll-time finalize doesn't fire on it. But the webhook finalizes itself, so the row is COMPLETED by the next poll.
+
+### Findings for the API (not fixed here, outside the web's scope)
+
+- **F-W1: the synchronous pay answer says COMPLETED whatever finalize decided.** In both live (`:976-985`) and `60e6e24` (`:1172-1181`), `initiateInvoiceWaafiPayment` returns `status: COMPLETED` after `finalizeWaafiPayTransaction`, without reading `finalized.status`. Finalize can return without recording, for example when the row is no longer in flight, or on the r2 stack when it is `AMOUNT_REFUSED`. The web now trusts `status`, so that answer would still read as paid. Suggested fix: return `finalized.status`. This belongs with condition 3(a).
+- **F-W2: the synchronous answer writes the mapped status before finalize.** Both `mapWaafiStatus` and the update before finalize (live `:958`, `60e6e24` `:1154`) store COMPLETED for 2001/APPROVED **before** a payment exists. If finalize then throws, the row stays COMPLETED with no `financialPaymentId`, and any reader that trusts `status`, the web included, sees paid. On the r2 stack this is also the unconditional write that condition 1 already names. Its fix should also stop writing COMPLETED here.
+
+Decisions: R5-W-1 to R5-W-4 in `PHASE-0-questions-round-5.md`.
