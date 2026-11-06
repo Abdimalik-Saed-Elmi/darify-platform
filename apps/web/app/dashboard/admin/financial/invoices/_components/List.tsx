@@ -5,7 +5,7 @@ import Link from "@/lib/portal-link";
 import { useRouter } from "@/lib/portal-nav";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Clock,
@@ -25,8 +25,6 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { StatCard } from "../../_components/StatCard";
 import { ReminderDialog } from "../../_components/ReminderDialog";
-import { adminToast } from "@/lib/admin-toast";
-import { invalidateFinancialInvoiceCaches } from "@/lib/admin-query-invalidation";
 import type { InvoiceRow } from "../../_components/types";
 import { summarizeInvoiceRows } from "../../_components/list-stats";
 import { getInvoiceColumns } from "./Column";
@@ -70,7 +68,6 @@ function endOfMonthIso(year: number, month: number) {
 }
 
 export function InvoiceList() {
-  const queryClient = useQueryClient();
   const router = useRouter();
   const searchParams = useSearchParams();
 
