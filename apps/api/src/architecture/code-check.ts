@@ -16,6 +16,7 @@
 import * as ts from "typescript";
 import { type Area, mayRead } from "./areas";
 import type { AllowlistEntry } from "./schema-check";
+import { isDecidedEdgeImport } from "./ruled-edge-decision";
 
 export type CodeViolationKind = "model" | "import" | "mirror";
 
@@ -47,7 +48,8 @@ export interface CodeCheckInput {
   allowlist: readonly AllowlistEntry[];
   /**
    * Ruled edges (ruled-edges.ts): an import of the edge's port from one of its named callers is not
-   * a violation. Nothing else is exempted: a non-caller importing the port, or a caller importing
+   * a violation, but only for the single decided edge and its decided callers (ruled-edge-decision.ts).
+   * Nothing else is exempted: a non-caller importing the port, or a caller importing
    * any other file of the port's area, is an ordinary new crossing. Omitted means none.
    */
   ruledEdges?: readonly { from: Area; to: Area; port: string; callers: readonly string[] }[];
@@ -166,7 +168,13 @@ export function checkCode(input: CodeCheckInput): CodeCheckResult {
     const seen = new Set<string>();
     const add = (kind: CodeViolationKind, target: string, toArea: Area, line: number) => {
       if (mayRead(fromArea, toArea)) return;
-      const ruled = kind === "import" && (input.ruledEdges ?? []).some((e) => e.from === fromArea && e.to === toArea && e.port === target && e.callers.includes(file.path));
+      // Only the single decided edge exempts (ruled-edge-decision.ts): the import must match an entry
+      // in ruledEdges AND the decision. A second ruled edge, or a caller added only to ruledEdges,
+      // exempts nothing and is reported here as an ordinary new crossing.
+      const ruled =
+        kind === "import" &&
+        isDecidedEdgeImport(fromArea, toArea, target, file.path) &&
+        (input.ruledEdges ?? []).some((e) => e.from === fromArea && e.to === toArea && e.port === target && e.callers.includes(file.path));
       if (ruled) {
         ruledEdgeUses.push(`${file.path} -> ${target}`);
         return;

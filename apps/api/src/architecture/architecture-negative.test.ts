@@ -408,8 +408,8 @@ describe("Q4-14: the Person identity port is the one platform -> core edge (ADR-
   const PLATFORM_PROBE = "src/controller/admin/setting/ProbePortCaller.ts";
   const withFile = (path: string, text: string) => [...files.filter((f) => f.path !== path), { path, text }];
   const code = (fs: typeof files) => checkCode({ files: fs, areaOfFile, areaOfModel, coreMirrors: run(REAL_SCHEMA).coreMirrors, allowlist: KNOWN_CODE_VIOLATIONS, ruledEdges: RULED_EDGES });
-  const ruled = (fs: typeof files, edges = RULED_EDGES, keys: string[] = [...PRE_PORT_PLATFORM_TO_CORE]) =>
-    ruledEdgeFailures({ edges, files: fs, areaOfFile, platformToCoreKeys: keys });
+  const ruled = (fs: typeof files, edges = RULED_EDGES, keys: string[] = [...PRE_PORT_PLATFORM_TO_CORE], prePort?: string[]) =>
+    ruledEdgeFailures({ edges, files: fs, areaOfFile, platformToCoreKeys: keys, prePort });
 
   it("passes on today's code", () => {
     expect(code(files).failures).toEqual([]);
@@ -462,5 +462,37 @@ describe("Q4-14: the Person identity port is the one platform -> core edge (ADR-
   it("fails on a stale caller (the caller list may only shrink)", () => {
     const edges = [{ ...RULED_EDGES[0], callers: [...RULED_EDGES[0].callers, "src/controller/admin/setting/CompanyProfileController.ts"] }];
     expect(ruled(files, edges).join("\n")).toMatch(/Named caller src\/controller\/admin\/setting\/CompanyProfileController\.ts no longer imports/);
+  });
+
+  // Revision 4a: the two lists are pinned to ruled-edge-decision.ts, so they cannot grow.
+  it("fails when a caller is added to the edge, even an unmapped one that imports the port (gap 4d2)", () => {
+    const unmapped = "src/services/report/probe-unmapped-report.ts";
+    const fs = withFile(unmapped, 'import { loginReleased } from "@/areas/core/person-identity.port";\nexport const x = loginReleased;\n');
+    expect(areaOfFile(unmapped)).toBeUndefined();
+    const edges = [{ ...RULED_EDGES[0], callers: [...RULED_EDGES[0].callers, unmapped] }];
+    expect(ruled(fs, edges)).toEqual([
+      expect.stringMatching(/^Caller added to the Person identity port \(Q4-14\): src\/services\/report\/probe-unmapped-report\.ts is in RULED_EDGES but not in DECIDED_CALLERS/),
+    ]);
+    // Removal is allowed, and the decision then has to shrink with it.
+    const shrunk = [{ ...RULED_EDGES[0], callers: RULED_EDGES[0].callers.slice(0, 2) }];
+    expect(ruled(files, shrunk).join("\n")).toMatch(/Decided caller src\/controller\/admin\/branch\/BranchUsers\.Controller\.ts was removed from RULED_EDGES\. Delete it from DECIDED_CALLERS/);
+  });
+
+  it("fails when an entry is added to PRE_PORT_PLATFORM_TO_CORE, even with the crossing allowlisted (gap 4c2)", () => {
+    const key = "src/services/sms/sms-recipient-resolve.service.ts -> model:Building";
+    expect(ruled(files, RULED_EDGES, [...PRE_PORT_PLATFORM_TO_CORE, key], [...PRE_PORT_PLATFORM_TO_CORE, key])).toEqual([
+      expect.stringMatching(/^Entry added to PRE_PORT_PLATFORM_TO_CORE: src\/services\/sms\/sms-recipient-resolve\.service\.ts -> model:Building is not one of the 8 decided/),
+    ]);
+  });
+
+  it("exempts only the decided edge in the code check: a second ruled edge's import is an ordinary crossing", () => {
+    const lease = "src/services/lease.service.ts";
+    const caller = "src/controller/admin/sms/SmsAdminController.ts";
+    const text = files.find((f) => f.path === caller)!.text;
+    const fs = withFile(caller, `import * as probeLease from "@/services/lease.service";\n${text}\nexport const probe = probeLease;\n`);
+    const second = { ...RULED_EDGES[0], name: "probe", to: "pm" as const, port: lease, callers: [caller] };
+    const result = checkCode({ files: fs, areaOfFile, areaOfModel, coreMirrors: run(REAL_SCHEMA).coreMirrors, allowlist: KNOWN_CODE_VIOLATIONS, ruledEdges: [...RULED_EDGES, second] });
+    expect(result.failures.join("\n")).toMatch(/SmsAdminController\.ts:1 \(platform\) imports src\/services\/lease\.service\.ts \(pm\)\. platform may not read pm/);
+    expect(result.ruledEdgeUses.some((u) => u.includes(lease))).toBe(false);
   });
 });

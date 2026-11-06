@@ -14,13 +14,16 @@
  * Callers ARE restricted (R5-P-2). Only the files below may import the port. A platform file that
  * imports it, or any other core file, fails the code check as an ordinary new crossing; any other
  * file that imports it fails `ruledEdgeFailures`. The list may only shrink: a caller that no longer
- * imports the port is stale and fails.
+ * imports the port is stale and fails, and a caller that is not in DECIDED_CALLERS
+ * (ruled-edge-decision.ts) fails as an addition (revision 4a). PRE_PORT_PLATFORM_TO_CORE is pinned
+ * the same way, to DECIDED_PRE_PORT_PLATFORM_TO_CORE.
  *
  * This file is pure. The test supplies the source files.
  */
 import type { Area } from "./areas";
 import { analyseSource, type SourceFile } from "./code-check";
 import { isCompositionRoot } from "./code-area-map";
+import { DECIDED_CALLERS, DECIDED_FROM, DECIDED_PORT, DECIDED_PRE_PORT_PLATFORM_TO_CORE, DECIDED_TO } from "./ruled-edge-decision";
 
 export interface RuledEdge {
   name: string;
@@ -35,7 +38,7 @@ export interface RuledEdge {
   basis: string;
 }
 
-export const PERSON_IDENTITY_PORT = "src/areas/core/person-identity.port.ts";
+export const PERSON_IDENTITY_PORT = DECIDED_PORT;
 
 export const RULED_EDGES: readonly RuledEdge[] = [
   {
@@ -76,7 +79,7 @@ export const PRE_PORT_PLATFORM_TO_CORE: readonly string[] = [
 ];
 
 /** The one edge the decision allows. Anything else in RULED_EDGES is a second edge. */
-const THE_ONE_EDGE = { from: "platform", to: "core", port: PERSON_IDENTITY_PORT } as const;
+const THE_ONE_EDGE = { from: DECIDED_FROM, to: DECIDED_TO, port: DECIDED_PORT } as const;
 
 export interface RuledEdgeInput {
   edges: readonly RuledEdge[];
@@ -84,6 +87,8 @@ export interface RuledEdgeInput {
   areaOfFile: (path: string) => Area | undefined;
   /** Keys of every platform -> core crossing the checkers found (code and schema), allowlisted or not. */
   platformToCoreKeys: readonly string[];
+  /** The frozen pre-port crossings; defaults to PRE_PORT_PLATFORM_TO_CORE (tests pass an edited copy). */
+  prePort?: readonly string[];
 }
 
 function resolveImport(spec: string, fromPath: string, known: ReadonlySet<string>): string | undefined {
@@ -120,6 +125,24 @@ export function ruledEdgeFailures(input: RuledEdgeInput): string[] {
       out.push(`Ruled edge "${e.name}" (${e.from} -> ${e.to} through ${e.port}) is not the one decided edge (platform -> core through ${PERSON_IDENTITY_PORT}).`);
     }
     if (!e.basis.trim()) out.push(`Ruled edge "${e.name}" has no basis.`);
+  }
+
+  // 1b. The decided edge's callers are pinned to DECIDED_CALLERS: they may only shrink (revision 4a).
+  const decidedEdges = edges.filter((e) => e.from === THE_ONE_EDGE.from && e.to === THE_ONE_EDGE.to && e.port === THE_ONE_EDGE.port);
+  for (const e of decidedEdges) {
+    for (const c of e.callers) {
+      if (!DECIDED_CALLERS.includes(c)) {
+        out.push(
+          `Caller added to the ${e.name}: ${c} is in RULED_EDGES but not in DECIDED_CALLERS (ruled-edge-decision.ts). ` +
+            "The caller list may only shrink; a new caller is a new decision (ADR-019 and ADR-041 amendments, Q4-14), not a test edit.",
+        );
+      }
+    }
+  }
+  for (const c of DECIDED_CALLERS) {
+    if (decidedEdges.length && !decidedEdges.some((e) => e.callers.includes(c))) {
+      out.push(`Decided caller ${c} was removed from RULED_EDGES. Delete it from DECIDED_CALLERS in ruled-edge-decision.ts too, so it cannot come back.`);
+    }
   }
 
   const known = new Set(files.map((f) => f.path));
@@ -218,13 +241,28 @@ export function ruledEdgeFailures(input: RuledEdgeInput): string[] {
     }
   }
 
-  // 7. The platform -> core crossings that predate the port may only shrink.
+  // 7. The platform -> core crossings that predate the port may only shrink, and the frozen list is
+  // pinned to DECIDED_PRE_PORT_PLATFORM_TO_CORE (revision 4a), so it cannot grow either.
+  const prePort = input.prePort ?? PRE_PORT_PLATFORM_TO_CORE;
+  for (const key of prePort) {
+    if (!DECIDED_PRE_PORT_PLATFORM_TO_CORE.includes(key)) {
+      out.push(
+        `Entry added to PRE_PORT_PLATFORM_TO_CORE: ${key} is not one of the ${DECIDED_PRE_PORT_PLATFORM_TO_CORE.length} decided pre-port crossings ` +
+          "(DECIDED_PRE_PORT_PLATFORM_TO_CORE, ruled-edge-decision.ts). The frozen list may only shrink; a new platform -> core crossing is not allowed (ADR-019 and ADR-041 amendments).",
+      );
+    }
+  }
+  for (const key of DECIDED_PRE_PORT_PLATFORM_TO_CORE) {
+    if (!prePort.includes(key)) {
+      out.push(`Decided pre-port crossing ${key} was removed from PRE_PORT_PLATFORM_TO_CORE. Delete it from DECIDED_PRE_PORT_PLATFORM_TO_CORE in ruled-edge-decision.ts too, so it cannot come back.`);
+    }
+  }
   for (const key of input.platformToCoreKeys) {
-    if (!PRE_PORT_PLATFORM_TO_CORE.includes(key)) {
+    if (!prePort.includes(key)) {
       out.push(`New platform -> core crossing: ${key}. The Person identity port is the only platform -> core edge (ADR-019 and ADR-041 amendments); allowlisting another one is not allowed.`);
     }
   }
-  for (const key of PRE_PORT_PLATFORM_TO_CORE) {
+  for (const key of prePort) {
     if (!input.platformToCoreKeys.includes(key)) out.push(`Pre-port platform -> core crossing ${key} no longer exists. Delete it from PRE_PORT_PLATFORM_TO_CORE (the list may only shrink).`);
   }
   return out;

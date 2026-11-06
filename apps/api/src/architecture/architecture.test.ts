@@ -137,10 +137,16 @@ describe("code dependencies between areas", () => {
     });
 
     it("is used, by exactly its platform callers (the unmapped caller is held by ruledEdgeFailures)", () => {
-      expect(RULED_EDGES).toHaveLength(1);
-      expect([...codeResult.ruledEdgeUses].sort()).toEqual(
-        ["src/controller/admin/user/CompanyUsers.Controller.ts", "src/controller/global/user/UserController.ts"].map((f) => `${f} -> ${PERSON_IDENTITY_PORT}`),
-      );
+      expect(RULED_EDGES.length, `There are ${RULED_EDGES.length} ruled edges; exactly one is allowed (ADR-019 and ADR-041 amendments, Q4-14).`).toBe(1);
+      const expected = ["src/controller/admin/user/CompanyUsers.Controller.ts", "src/controller/global/user/UserController.ts"].map((f) => `${f} -> ${PERSON_IDENTITY_PORT}`);
+      const actual = [...codeResult.ruledEdgeUses].sort();
+      const added = actual.filter((u) => !expected.includes(u));
+      const gone = expected.filter((u) => !actual.includes(u));
+      const explain = [
+        ...added.map((u) => `Port use added: ${u}. Only the decided platform callers may use the port; the caller list may only shrink (ADR-019 and ADR-041 amendments, Q4-14).`),
+        ...gone.map((u) => `Port use gone: ${u}. Delete the caller from RULED_EDGES, DECIDED_CALLERS and this pin (the caller list may only shrink).`),
+      ];
+      expect(actual, report(explain)).toEqual(expected);
     });
   });
 
