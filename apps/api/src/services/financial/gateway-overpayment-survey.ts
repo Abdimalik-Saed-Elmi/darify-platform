@@ -34,7 +34,7 @@ import {
   sumCharges,
   totalOfCharges,
   type ChargeAmounts,
-} from "../services/financial/charges";
+} from "./charges";
 
 /** The tolerance charges.ts (TOLERANCE) and the WaafiPay overpayment check use: Float noise only. */
 export const SURVEY_TOLERANCE = 0.02;

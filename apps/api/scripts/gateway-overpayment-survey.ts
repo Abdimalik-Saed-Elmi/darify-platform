@@ -1,7 +1,7 @@
 /**
  * Pre-release survey: gateway-paid Invoices paid over what they billed, per
  * Company (ledger review "C5 and A-3", release condition 4; round 5 R5-A2-2).
- * The rules are in src/lib/gateway-overpayment-survey.ts.
+ * The rules are in src/services/financial/gateway-overpayment-survey.ts (pm).
  *
  *   DATABASE_URL=<url> npx ts-node -r tsconfig-paths/register scripts/gateway-overpayment-survey.ts \
  *     --confirm-database <db name>
@@ -23,7 +23,7 @@
  * Read-only: find, nothing else.
  */
 import { MongoClient } from "mongodb";
-import { collectGatewayOverpayments, SURVEY_TOLERANCE } from "../src/lib/gateway-overpayment-survey";
+import { collectGatewayOverpayments, SURVEY_TOLERANCE } from "../src/services/financial/gateway-overpayment-survey";
 
 const argValue = (flag: string) => {
   const i = process.argv.indexOf(flag);

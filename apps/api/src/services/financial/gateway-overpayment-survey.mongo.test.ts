@@ -7,7 +7,7 @@ import { BSON, MongoClient, type Db } from "mongodb";
  * Ledger release condition 4: scripts/gateway-overpayment-survey.ts as a process, against a REAL
  * local mongod with synthetic data only. Runs only when TIER2_INDEX_TEST_URL is set, and only
  * against 127.0.0.1 (the same switch as counter-floor-survey.mongo.test.ts), e.g.
- *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27130/?replicaSet=rs0&directConnection=true npx vitest run src/lib/gateway-overpayment-survey.mongo.test.ts
+ *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27130/?replicaSet=rs0&directConnection=true npx vitest run src/services/financial/gateway-overpayment-survey.mongo.test.ts
  * It uses its own database (tier2_gateway_survey_test), dropped before each case.
  */
 const URL = process.env.TIER2_INDEX_TEST_URL;
@@ -37,7 +37,7 @@ const payment = (companyId: BSON.ObjectId, invoiceId: BSON.ObjectId, amount: num
 describe.skipIf(!local)("scripts/gateway-overpayment-survey.ts on a real mongod", () => {
   let client: MongoClient;
   let db: Db;
-  const root = path.resolve(__dirname, "..", "..");
+  const root = path.resolve(__dirname, "..", "..", "..");
   const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
   const survey = (env: Record<string, string | undefined>, args: string[]) =>
     spawnSync(process.execPath, [require.resolve("ts-node/dist/bin.js"), "--transpile-only", "scripts/gateway-overpayment-survey.ts", ...args], {
