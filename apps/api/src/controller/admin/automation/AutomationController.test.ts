@@ -21,15 +21,15 @@ vi.mock("@/services/financial/auto-invoice.service", async (importOriginal) => {
     ...real,
     autoGenerateInvoicesForCompany: vi.fn(async (companyId: string) => {
       generated.push(companyId);
-      return { createdCount: 1 };
+      return { createdCount: companyId === "company-b" ? 5 : 1 };
     }),
   };
 });
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import type { AuthRequest } from "@/middlewares/auth";
-import { runAutomationJob } from "./AutomationController";
-import { runJobNowForCompany } from "@/services/jobs/runner";
+import { listAutomationJobs, runAutomationJob } from "./AutomationController";
+import { executeJob, runJobNowForCompany } from "@/services/jobs/runner";
 
 const A = "company-a";
 const B = "company-b";
@@ -168,5 +168,47 @@ describe("S1 variant: membership-expiry run by a company ADMIN stays in their Co
     await call({ companyId: A }, {}, "membership-expiry");
 
     expect(membership(db, A)?.status).toBe("EXPIRED");
+  });
+});
+
+describe("S1 variant: GET /admin/automation/jobs shows only the caller's own last runs", () => {
+  async function list(companyId: string) {
+    const req = {
+      query: {},
+      user: { id: "u1", email: "a@x", name: "Admin", role: "ADMIN", companyId },
+    } as unknown as AuthRequest;
+    const out: { status?: number; body?: any } = {};
+    const res = {
+      status(code: number) {
+        out.status = code;
+        return this;
+      },
+      json(body: unknown) {
+        out.body = body;
+        return this;
+      },
+    } as unknown as Response;
+    await listAutomationJobs(req, res);
+    const job = out.body?.data?.jobs?.find((j: { name: string }) => j.name === "auto-generate-invoices");
+    return { out, lastRun: job?.lastRun ?? null };
+  }
+
+  it("company A doesn't see company B's later Run now summary", async () => {
+    setup();
+    await call({ companyId: A });
+    await call({ companyId: B }); // B's run: itemsAffected 5
+
+    const { out, lastRun } = await list(A);
+    expect(out.status).toBe(200);
+    expect(lastRun?.itemsAffected).toBe(1);
+  });
+
+  it("a Company that never ran a job sees no last run, not another Company's or the scheduler's", async () => {
+    setup();
+    await call({ companyId: B });
+    await executeJob("auto-generate-invoices"); // scheduler-style run over all Companies
+
+    const { lastRun } = await list("company-c");
+    expect(lastRun).toBeNull();
   });
 });
