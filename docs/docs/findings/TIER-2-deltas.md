@@ -1272,3 +1272,131 @@ My re-run `lr2-rel-tip`, at the branch tip `ddfe7d7` (all three commits), from `
 - the Phase 1 "no overage may grow" correction rule.
 
 **Still open from the earlier review:** acceptance condition 6 (the M1 trial-balance sentence) wasn't in either brief. It remains open.
+
+
+---
+
+## A-1: M1 re-cut with a terminal refusal (brief 6)
+
+**Why.** Round 4 Q4-4 rejected part of the default. After RC2, the unsigned legacy `?token=` callback could still finalize a PENDING or PROCESSING transaction. That included one the signed webhook had just refused for a mismatched amount, because the refusal left it PROCESSING. Under ADR-048 condition 4, M1 is **redone, not patched**: re-cut from M4's tip as new `-r2` branches, with RC2 folded in. **No old branch was moved:** all eight old Tier 2 branch tips, local and remote, are as they were.
+
+**Runs.** My own `mongod`: `GM_MONGO_PORT=27118`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-tier2`, database `gm_a1`. Every run is `--from-seed golden-master-out/t2-seed`, with no index hook, like the RC runs. Compares use `GM_DIFF_LINES=100000`. Outputs, logs and compare files are `C:\dev\sukaan-wt\tier2\golden-master-out\a1-*` (not committed). The mongod was stopped at the end: `status` reports it not running, and nothing listens on 27118. The worktree `C:\dev\sukaan-wt\tier2` is left on `spike/tier2-rc3-cutoff-not-in-future-r2` (`60e6e24`), clean, with `prisma generate` run.
+
+### Branches and commits (`sukaan-api`, all pushed with `-u`, nothing merged, nothing force-pushed)
+
+| Branch | Commit | From | Full vitest (typecheck clean on every row) | Golden master against the old run of the same step |
+|---|---|---|---|---|
+| `spike/tier2-m1-waafipay-r2` | `4020846` | `197a87b` (probes) | harness only; its tree is identical to `197a87b` (`67e09ec9…`) | = `m1h`, by tree identity |
+| | **`d950ff1`** | **new: M1 + RC2 + `AMOUNT_REFUSED`** | 70 files, 740 passed, 9 skipped; mongod index test 11/11 | old M1 `m1-nohook`: **28/30**, A-1 delta only |
+| `spike/tier2-m3-invoice-numbers-r2` | `48930d5` | `b2ac1ee` | 70 files, 742 passed, 9 skipped | `m3-nohook`: **28/30**, A-1 delta only |
+| `spike/tier2-m2-receipt-numbers-r2` | `9718c7e` | `3d2e887` | 70 files, 743 passed, 12 skipped | `m2-nohook`: **28/30**, A-1 delta only |
+| `spike/tier2-m9-no-hard-delete-r2` | `6055d8e` | `1b87dbc` | 70 files, 743 passed, 12 skipped | `m9h`: **29/31**, A-1 delta only |
+| | `faa6241` | `87d2898` | 71 files, 746 passed, 12 skipped | `rc0`: **29/31**, A-1 delta only |
+| `spike/tier2-rc1-typed-receipt-lookup-r2` | `aea985d` | `b4faa60` | 72 files, 755 passed, 12 skipped | `rc1`: **29/31**, A-1 delta only |
+| `spike/tier2-rc3-cutoff-not-in-future-r2` | **`60e6e24` (tip)** | `ac957a7` | 72 files, 756 passed, 13 skipped; mongod index test 16/16 | fresh `ac957a7`: **30/31, one line** |
+
+- **"A-1 delta only"** means exactly the 12 changed lines of `a1-m3r2-vs-m3-nohook.compare.txt`: W09's `"status"` goes from PROCESSING to `AMOUNT_REFUSED`, and `posting-failures.json` goes from `[]` to RC2's one W09 row. The old M1 to RC1 runs predate RC2, so they have no row. Old RC3 already has it, which is why the tip shows one line.
+- RC2 (`b494c71`) is folded into `d950ff1` and isn't re-picked.
+- **No cherry-pick conflicted.** M2's change to `finalizeWaafiPayTransaction` (the receipt number taken inside the transaction) auto-merged after the new status re-check, so a refused finalize uses no receipt number.
+- Each re-picked commit keeps its original message, with an r2 paragraph appended that states its golden-master result. The amends were made before each branch was first pushed.
+- **One message is incomplete.** `48930d5`'s message says its delta against its parent is M3's reviewed delta. That was checked after the push, and it also includes the one refusal-row `source` fragment described in item 4 below.
+
+### What `d950ff1` is
+
+1. **Everything in `033fe80`, unchanged.** It applied cleanly to `4020846`.
+2. **RC2 (`b494c71`), unchanged:**
+   - `finalizeWaafiPayTransaction(…, { lateApprovalVerified })`, passed only by the signed HPP webhook after its amount check;
+   - `WAAFI_APPROVAL_REFUSED` `PostingFailure` rows (`AMOUNT_MISMATCH`, `LATE_APPROVAL_UNVERIFIED`);
+   - the schema comment.
+3. **New: the refusal is terminal.**
+   - **`AMOUNT_REFUSED`** is added to `enum WaafiPayTransactionStatus` (`prisma/schema.prisma`), as the existing values are, with a `///` comment.
+   - **`handleWaafiPayHppWebhook`, amount mismatch.** It used to be one `update` of `rawResponse` and `responseMsg`. It is now one **`updateMany` conditioned on `status ∈ {PENDING, PROCESSING}`** that also sets `status: AMOUNT_REFUSED`. If nothing matched (the transaction is already CANCELLED, FAILED or COMPLETED), the old `update` runs and the status is kept (R5-A1-5). RC2's row is written either way, unchanged. Because the condition is in the write, a transaction that completed in the meantime is never relabelled. `completedAt` is not set (R5-A1-2).
+   - **`finalizeWaafiPayTransaction`.** RC2's terminal guard (`FAILED || CANCELLED`) now also covers `AMOUNT_REFUSED`:
+     - with no approval in hand, it returns the status unchanged;
+     - with an approval from any path, it records nothing and appends a refusal row: `LATE_APPROVAL_UNVERIFIED`, or `AMOUNT_MISMATCH` if the signed webhook sent it (R5-A1-1: not even the signed webhook re-opens it).
+   - **Inside the payment transaction, finalize re-reads the status** before it writes anything. A refusal that lands after the first read aborts the transaction on the write conflict, and the re-run sees `AMOUNT_REFUSED`: no payment, no receipt number, and a refusal row (R5-A1-6).
+
+### Every place that switches on the transaction status
+
+| Place | What it does with `AMOUNT_REFUSED` | Changed? |
+|---|---|---|
+| `schema.prisma` `enum WaafiPayTransactionStatus` | the new value | yes |
+| `handleWaafiPayHppWebhook`, amount mismatch | sets it, from PENDING/PROCESSING only | yes |
+| `finalizeWaafiPayTransaction`, terminal guard | refuses; appends a refusal row on an approval | yes |
+| `finalizeWaafiPayTransaction`, inside the transaction | re-reads it and refuses | yes |
+| `handleLegacyCallback` (`WaafiPayWebhookController.ts`) | unchanged; it overwrites `rawResponse`/`responseCode`/`responseMsg` as it does for every status, then calls finalize, which refuses | no |
+| `reconcileInFlightWaafiTransactions` (reconcile and the **stale auto-fail**) | `findMany` is `status in [PENDING, PROCESSING]`, so it is never selected, finalized or auto-failed | no |
+| `getWaafiPayTransactionStatus` (poll; admin and tenant `waafi-status`) | acts only on PROCESSING/PENDING; otherwise returns the stored row, `status: "AMOUNT_REFUSED"` | no |
+| `initiateInvoiceWaafiPayment`, in-flight block | `status in [PENDING, PROCESSING]`: a refused attempt doesn't block a new one, like FAILED/CANCELLED | no |
+| `initiateInvoiceWaafiPayment` synchronous answer, `mapWaafiStatus`, `markWaafiTransactionTerminal` | provider codes never map to it; a new transaction is never `AMOUNT_REFUSED` | no |
+| `adminPayInvoiceWaafi` / `payTenantInvoiceWaafi` `success` and `message` | judge the initiate result only, which can't be `AMOUNT_REFUSED` | no |
+| `cancelWaafiPayTransaction` (admin and tenant cancel) | not PENDING/PROCESSING, so it returns `AMOUNT_REFUSED` unchanged | no |
+| `refundWaafiPayPayment`, `resolveWaafiRefundTarget`, `PaymentController` `canRefund` | require COMPLETED (and a payment): not refundable, `canRefund: false` | no |
+| `PlatformWaafiPayController` (shares the enum) | never sets it; `nextStatus` starts at the current status, and COMPLETED/FAILED/CANCELLED are explicit, so there is no default branch | no (R5-A1-4) |
+| **`sukaan-web`** pay dialog (`WaafiPayPayDialog.tsx`, `lib/waafipay-errors.ts`) | **no label map exists.** The status is turned into an outcome, and `AMOUNT_REFUSED` matches none of the stop conditions, so the dialog polls every 3 s until it is closed. It never shows success. Under old RC2, the poll's stale auto-fail ended the polling after 5 minutes | **not changed: reported** (R5-A1-3) |
+
+No list or filter endpoint exposes WaafiPay transactions by status, and the API has no status-to-label map for them.
+
+### Red and green
+
+`src/services/financial/waafi-amount-refused.m1r2.test.ts`, 12 tests (FakePrisma; the legacy callback goes through the real controller, `waafiPayCallbackWebhook`):
+- **Red on the parent `4020846` (M4 + probes): 10 failed, 2 passed** (`golden-master-out/a1-red-parent.txt`). There, the signed webhook already records the 1.00 approval.
+- **Red on old M1 + RC2** (`033fe80` + `b494c71`, staged, without the new code): **10 failed, 2 passed** (`golden-master-out/a1-red-old-m1-rc2.txt`). **"THE BYPASS"** fails with `expected [ { … } ] to have a length of +0 but got 1`. **The legacy callback recorded a payment on the transaction the signed webhook had refused.** That is the hole Q4-4 names, reproduced.
+- The 2 that passed both times are controls: the legacy callback still finalizes an ordinary PROCESSING transaction, and the signed webhook with the right amount still records.
+- **Green on `d950ff1`: 12/12** (`golden-master-out/a1-green.txt`).
+
+Two tests that came in from old M1/RC2 were changed, because they pinned the rejected behaviour:
+- `waafi-invoice-payment.m1.test.ts`: a mismatch now expects `AMOUNT_REFUSED`, not PROCESSING;
+- `waafi-late-approval.rc2.test.ts` condition 4: the stale auto-fail now leaves the transaction `AMOUNT_REFUSED`, with its "does not match" message. It used to end CANCELLED.
+
+### Golden-master deltas, line by line
+
+**1. The stack tip against a fresh run of the old tip** (`a1-tip-vs-old-tip.compare.txt`: `a1-oldtip` at `ac957a7` against `a1-rc3r2` at `60e6e24`): **30/31 identical, exit 1.** The fresh `a1-oldtip` first reproduced the earlier `rc3` run 31/31 (`a1-oldtip-vs-rc3.compare.txt`). The whole delta is one line:
+```
+=== 02-payment-allocation/waafipay-m1-probes.json ===
+@@ line 115 @@   (W09 after: GET …/waafi-status for INV-00000e66-m8e9j1c0)
+-             "status": "PROCESSING",
++             "status": "AMOUNT_REFUSED",
+```
+- **That line is the fix.** W09 is the signed approval for 1.00 against 100. Its refusal now leaves the transaction terminal.
+- **`05-alarms/posting-failures.json` is identical:** both sides hold the one `WAAFI_APPROVAL_REFUSED` / `AMOUNT_MISMATCH` row for `INV-00000e66-m8e9j1c0`, which old RC2 already wrote.
+- On W09, `responseMsg`, `responseCode`, `rawResponse`, `completedAt` (null) and `updatedAt` (`t#4`) are identical. The refusal is still one write.
+- W10, every money output, every invoice and receipt number, and the manifest (document counts included) are identical.
+
+**2. M1-r2 against old M1** (`a1-m1r2-pre-vs-old-m1.compare.txt`: `m1-nohook` at `033fe80` against `a1-m1r2-pre`): **28/30 identical, exit 1.**
+- W09 `"status"` goes from PROCESSING to `AMOUNT_REFUSED`.
+- `posting-failures.json` goes from `[]` to the one row, with source `INV-00000e65-m8e9j1c0` (the `e65` fragment from before M3).
+- The manifest is identical.
+
+**3. M1-r2 against its own parent** (`a1-m1r2-pre-vs-m1h.compare.txt`: `m1h` at `197a87b`, whose tree equals `4020846`, against `a1-m1r2-pre`): **23/30 identical, exit 1, 7 files.** This is the full M1 delta, as §M1 gives it for `m1.compare.txt`. A `diff` of the two compare files leaves exactly W09's status and the new alarm file:
+1. **`waafipay-m1-probes.json` (367 lines, as in §M1):**
+   - W09 after: the transaction is **`AMOUNT_REFUSED`**. Under old M1 it was PROCESSING; on the parent it was COMPLETED with a 100 payment. `responseMsg` is "Webhook amount 1 does not match 100; not recorded", and payments are `[]`. INV-25-1993 is OVERDUE, paid 0, balance 400.
+   - W10 after: COMPLETED, with one 80 payment, RCP-2025-00113, PARTIAL. INV-25-9411 is PARTIALLY_PAID, paid 80, balance 320. **The same as old M1.**
+2. **`owner-fadumo-ledger.json` (24 lines), `journal-lines.json` (10), `trial-balance-2025-03-31.json` (20), `cash-and-bank.json` (8), `books-health-check.json` (12):** byte for byte the old M1 lines. W09's 100 payment becomes W10's 80:
+   - EVC Plus −20; Tenant Receivable +20;
+   - Owner Funds Payable −18.40; Uncollected Owner Rent +20;
+   - Service Fee Income −1.60.
+
+   The grand totals don't move: 111,002.60 on both sides, as the ledger review corrected.
+3. **`05-alarms/posting-failures.json` (new for M1, from RC2):** `[]` becomes the one W09 row, `WAAFI_APPROVAL_REFUSED`, `AMOUNT_MISMATCH`, source `INV-00000e65-m8e9j1c0`.
+4. **Manifest:** identical, so no document count moves. `PostingFailure` isn't among the counts, as under RC2.
+
+**Provenance of the M1-r2 run.** `a1-m1r2-pre` was taken on the uncommitted tree immediately before `d950ff1` was committed, so its log says "uncommitted changes". Between the run and the commit, only the vitest suites ran, and no file changed. Every later run (M3-r2 onwards) is on a committed tree, and each inherits this code unchanged. The tip run proves the same behaviour on committed code.
+
+**4. Each re-stacked commit against its own parent** (`a1-<step>-vs-parent.compare.txt`). Every one gives, line for line, the delta its section above reviewed. I checked this with `diff` against `m3.compare.txt`, `m2.compare.txt`, `m9-harness.compare.txt` and `m9.compare.txt`; RC1 and RC3 are 31/31 identical, as before. **One addition, under M3-r2:** in `posting-failures.json` (1 line), the row's `source` moves `INV-00000e65-…` → `INV-00000e66-…`. That is M3's documented raw-id fragment shift for W09 (§M3, item 2). It now also shows in the refusal row, because the row carries W09's reference. It is not a new effect, and it is why M3-r2 shows 13 differing files to old M3's 12.
+
+**Nothing else moves.** No amount, receipt number, invoice number, other status or document count differs between the old stack and the new one. **The only delta is the refusal row and W09's terminal status.**
+
+### Not done, or unproven
+
+- **No fault-hook runs** were repeated for the r2 stack: neither M4's `invoice-posting-fault` nor M9's `m9-unposted-probe-invoice`. M9's two commits are the same trees on top of a parent that differs only in W09's status and one alarm row. Unproven.
+- **No index-hook run** was made for the r2 stack. The old controls showed that the hook changes no output.
+- **The architecture test was not re-run.** No model was added, only an enum value.
+- **The legacy-callback refusal isn't in the demo scenario.** It is shown by unit tests only.
+- **The in-transaction re-check (R5-A1-6) has no concurrency test.** FakePrisma can't interleave a refusal between finalize's first read and its transaction.
+- **`sukaan-web`** isn't changed (R5-A1-3).
+- **Branches built on the old tip.** Two branches sit on the old RC3 tip `ac957a7`, which is the stack this section replaces:
+  - `spike/tier2-c5-split-once` (`0c68bab` C5, `900d6a8` the reconcile-alarm test);
+  - `spike/tier2-release-checks` (`cdd67f0` Q4-3, `5a4507e` Q4-5, `ddfe7d7` Q4-6).
+
+  They need re-stacking onto `60e6e24`. `5a4507e` (the overpayment row) and `900d6a8` touch the same WaafiPay service, so conflicts are possible there. Their golden-master deltas would also gain W09's terminal status. I didn't touch them.
