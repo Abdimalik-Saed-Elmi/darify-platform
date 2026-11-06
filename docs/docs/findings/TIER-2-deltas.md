@@ -201,7 +201,7 @@ The fix was run with the release's index step, `GM_BEFORE_EXERCISE=scripts/golde
    - Owner Funds Payable credit: 35038.32 → 35019.92 (−18.40).
    - Uncollected Owner Rent credit: 11443.20 → 11463.20 (+20).
    - Service Fee Income credit: 3840.98 → 3839.38 (−1.60).
-   - The per-account totals and the grand totals move by the same amounts.
+   - The per-account totals move by the same amounts on both sides. *(Corrected by the ledger review, condition 6, brief 6: the grand totals do **not** move. They stay at 111,002.60 debit and credit, `balanced: true`. The original sentence said they moved.)*
 5. **`cash-and-bank.json` (8 lines).** The EVC Plus balance (list and detail) goes from 25144.59 to 25124.59, and its top movement from 100 to 80 (`balanceAfter` follows).
 6. **`books-health-check.json` (12 lines).** The same three balances (cash, Owner Funds Payable, Tenant Receivable) move on both the `expected` and the `actual` side. The existing 0.01 gap on Tenant Receivable (14974.70 against 14974.71, now 14994.70 against 14994.71) is unchanged.
 
@@ -1400,3 +1400,149 @@ Two tests that came in from old M1/RC2 were changed, because they pinned the rej
   - `spike/tier2-release-checks` (`cdd67f0` Q4-3, `5a4507e` Q4-5, `ddfe7d7` Q4-6).
 
   They need re-stacking onto `60e6e24`. `5a4507e` (the overpayment row) and `900d6a8` touch the same WaafiPay service, so conflicts are possible there. Their golden-master deltas would also gain W09's terminal status. I didn't touch them.
+
+---
+
+## Ledger review: M1 re-cut (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't build this, so I checked it against the code (`git diff 4020846 d950ff1`, and the tip `60e6e24`), the compare files, and my own re-runs, not against the write-up. Nothing was committed, pushed or edited in `sukaan-api`. The worktree `C:\dev\sukaan-wt\tier2` is back on `spike/tier2-rc3-cutoff-not-in-future-r2` (`60e6e24`), clean, with `prisma generate` re-run.
+
+### Verdict: **ACCEPTED WITH NOTES**
+
+The golden-master delta is exactly the one allowed line. Nothing else moves, and I reproduced it on committed code. On every **sequential** path, `AMOUNT_REFUSED` is terminal and records no payment, and the Q4-4 bypass (the unsigned legacy callback finalizing a refused transaction) is closed.
+
+It isn't REJECTED, because the control the owner asked for is there and works. It isn't clean either, for three reasons:
+- **Terminality isn't atomic.** Several pre-existing writers read PENDING/PROCESSING and then write a status unconditionally, so a race can still take a transaction out of `AMOUNT_REFUSED`. One of those races puts it back in flight, which re-opens the Q4-4 bypass.
+- **Inconsistent rule (R5-A1-5).** A signed amount mismatch is final or not depending on which status the transaction held when the mismatch arrived.
+- **The web app can show "paid".** After a refused approval it can show success, not just "waiting" as R5-A1-3 says, and production's web app has the same code.
+
+These are release conditions 1 to 3 below.
+
+### 1. The code: is `AMOUNT_REFUSED` terminal?
+
+**On every sequential path, yes.** I read every writer of `WaafiPayTransaction.status` at `60e6e24`:
+
+| Path | With `AMOUNT_REFUSED` | Verified at |
+|---|---|---|
+| Signed webhook, mismatch | `updateMany` with `status ∈ {PENDING, PROCESSING}` sets it. A COMPLETED transaction is never relabelled. The RC2 row is written either way | `waafi-invoice-payment.service.ts:1487-1501` |
+| Signed webhook, approval for the right amount | the finalize guard refuses (even with `lateApprovalVerified`) and appends an `AMOUNT_MISMATCH` row | `:722-764` |
+| Signed webhook, failure status | the guard returns the status unchanged | `:722-735` |
+| Legacy `?token=` callback | overwrites `rawResponse`/`responseCode`/`responseMsg` (not `status`). Finalize then refuses and appends `LATE_APPROVAL_UNVERIFIED` | `WaafiPayWebhookController.ts:112-119`, service `:722-764` |
+| Poll (`getWaafiPayTransactionStatus`) | acts only on PENDING/PROCESSING | `:1223-1226` |
+| Reconcile and the stale auto-fail | `findMany` takes PENDING/PROCESSING only | `:267-274` |
+| Synchronous purchase answer | writes only the transaction it just created | `:1105`, `:1154-1171` |
+| Cancel | returns the status unchanged | `:663-668` |
+| Refund (`refundWaafiPayPayment`, `resolveWaafiRefundTarget`, `canRefund`) | needs COMPLETED with a payment | `:499`, `:611`, `:631` (refund at `:434`) |
+| `PlatformWaafiPayController` | a different model. `nextStatus` starts at the current status, and COMPLETED/FAILED/CANCELLED are explicit | `PlatformWaafiPayController.ts:153-197` |
+
+**Is the transition write conditional?** Yes. The status condition is inside the `updateMany`, so a transaction that completed first is never relabelled.
+
+**Does the in-transaction re-check close the refusal-vs-finalize race (R5-A1-6)?** Yes, in both orders:
+- *The refusal commits first, or after finalize's transaction has started but before finalize writes the row.* Finalize ends by writing the same `WaafiPayTransaction` document (`:946-949`). A document changed after the transaction's snapshot gives a WriteConflict. `isRetryableWriteConflict` re-runs the transaction, and the re-run reads `AMOUNT_REFUSED` at `:890`. Result: no payment, no receipt number (`generateReceiptNumber` is at `:907`, after the check), and one refusal row.
+- *Finalize writes the row first.* The refusal's `updateMany` waits for the commit and then matches nothing (COMPLETED). Result: one payment at `tx.amount`, plus an `AMOUNT_MISMATCH` row for staff.
+
+Neither order can produce a double payment or a lost payment. **No test proves this on real MongoDB:** FakePrisma can't interleave the two writes, so the proof rests on standard MongoDB write-conflict behaviour (recommendation R1).
+
+**Can anything move a transaction out of `AMOUNT_REFUSED`? Yes, through races in code this change didn't touch.** Each writer below reads PENDING/PROCESSING and later writes `update({ where: { id } })` with no status condition. If the refusal lands between that read and the write, the write overwrites `AMOUNT_REFUSED`:
+
+| Writer | Callers | Overwrites `AMOUNT_REFUSED` with | Consequence |
+|---|---|---|---|
+| `markWaafiTransactionTerminal` (`:228-258`) | reconcile's failure-code and stale branches (`:301-317`), poll's (`:1253`, `:1280`), cancel (`:670`) | CANCELLED or FAILED | The legacy callback is still refused (RC2). But a **later signed approval with the right amount now records the payment** by RC2's late-approval rule, which contradicts R5-A1-1 (a) |
+| Finalize's failure branch (`:775-798`) | any finalize with a failure answer that read the transaction before the refusal | CANCELLED or FAILED | as above |
+| Synchronous purchase answer (`:1154-1171`) | `initiateInvoiceWaafiPayment`, when the signed webhook arrives while the purchase call is still waiting for its answer | **PENDING/PROCESSING**, or COMPLETED | **PENDING/PROCESSING re-opens the Q4-4 bypass:** the unsigned legacy callback can then finalize at `tx.amount`. With COMPLETED, finalize records `tx.amount` on the synchronous answer, overriding the signed refusal |
+
+The last row is a narrow window driven by the provider's timing, not by an attacker. But the owner's test was "a fix whose central control can be walked around", so it must be closed before release (condition 1). The fix is small: the same compare-and-set the refusal already uses.
+
+**A smaller point (recommendation R2).** When the refusal's `updateMany` matches nothing (`:1494`), the fallback `update` overwrites `rawResponse` and `responseMsg` on a transaction of any status, COMPLETED included. After the second ordering above, a COMPLETED transaction with a real payment says "does not match …; not recorded". Its stored provider answer is also replaced, and `resolveWaafiRefundTarget` reads that answer to match a refund by transaction id (`:622`). This was already in old M1 and isn't a regression, but it edits the evidence on a completed money record. The refusal row is the durable record, so the fallback should leave COMPLETED and REFUNDED transactions alone.
+
+### 2. The golden master
+
+| Check | Result |
+|---|---|
+| `a1-tip-vs-old-tip.compare.txt` | 30/31, **one line**: `waafipay-m1-probes.json` line 118, W09 `"status": "PROCESSING"` → `"AMOUNT_REFUSED"`. A raw `diff -r a1-oldtip a1-rc3r2`, which doesn't go through the compare tool's masks, shows the same single line. |
+| **My re-run of the tip** (`lr-a1-tip`, committed `60e6e24`, from `t2-seed`, own mongod `GM_MONGO_PORT=27132`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-ledger3`, database `gm_ledger3`, no hook) | against the agent's `a1-rc3r2`: **31/31 identical** (`diff -r` empty). Against `a1-oldtip`: the same single line. |
+| **My re-run of committed `d950ff1`** (`lr-a1-m1r2`) | against the agent's `a1-m1r2-pre`, which ran on an uncommitted tree: **byte-identical**. That closes the write-up's provenance gap. |
+| Agent's M1-r2 against the reviewed M1 delta | Normalising `a1-m1r2-pre-vs-m1h` against `m1.compare.txt` leaves only W09's status and the new `posting-failures.json` row. `diff -r m1-nohook a1-m1r2-pre` is exactly those two. |
+| Re-picked commits | `git patch-id --stable` of each r2 commit **equals** its old reviewed commit: `48930d5`=`b2ac1ee`, `9718c7e`=`3d2e887`, `6055d8e`=`1b87dbc`, `faa6241`=`87d2898`, `aea985d`=`b4faa60`, `60e6e24`=`ac957a7`. |
+| Per-step compares against the old reviewed compares (hashes normalised) | M2-r2, M9h-r2, M9-r2: identical to `m2`, `m9-harness` and `m9`. RC1-r2 and RC3-r2: 31/31, as before. M3-r2: the old M3 delta plus W09's status (a context line) and the refusal row's `source` `e65`→`e66`, which is M3's documented raw-id shift. **Nothing unexplained.** |
+| `d950ff1` scope | `git diff 033fe80 d950ff1` touches the RC2 files plus the new test, the enum and the service. `rent-postings.service.ts` isn't touched. The two inherited test edits only narrow (PROCESSING → `AMOUNT_REFUSED`; the stale auto-fail no longer reaches the transaction). |
+| Tests at the tip | `waafi-amount-refused.m1r2`, `waafi-late-approval.rc2`, `waafi-invoice-payment.m1`: **29/29**. |
+
+**A provenance note, harmless.** The agent's r2 run logs name `f71d24f`, `cc88755`, `d1beed2`, `97e1b05`, `149d259` and `a3558db`, not the pushed commits. These are the pre-amend commits (only the messages were amended). I checked each one's tree: **all six equal the pushed commit's tree.**
+
+The mongod was stopped (`local-mongo.ts down`; `status`: not running; no listener on 27132, only TIME_WAIT sockets). My outputs `golden-master-out/lr-a1-tip` and `lr-a1-m1r2`, with their logs, are untracked and left there as evidence.
+
+### 3. The decisions
+
+**R5-A1-1 (fully terminal): accept (a), with conditions 2 and 4.** Two signed messages that disagree about the amount shouldn't be settled by whichever arrives last. In the W09 shape the customer was asked for 100 and the provider reported 1.00:
+- Recording 100 could book money that was never received.
+- Recording 1.00 automatically would trust the message we already doubt.
+
+**What happens to the customer whose money was really taken?** Under (a), their only route to a receipt is staff:
+- Their invoice keeps showing the debt, and reminders and arrears still run.
+- The money can't be refunded through the system's WaafiPay refund, because that requires a COMPLETED transaction.
+
+So (a) is right only if the refusal row reliably reaches a person with a written procedure (condition 4), and only if the rule holds whatever status the transaction is in (condition 2). Otherwise it is a dead end.
+
+**R5-A1-2 (`completedAt` left null): accept (a).** The only readers of `completedAt` order COMPLETED rows (`:615`, `:635`), and the refusal time is on the PostingFailure row. The golden-master constraint shouldn't be the reason for a data choice, but here it costs nothing.
+
+**R5-A1-3 (the web app): yes, the release must fix it, and the write-up understates it.**
+- **Polling for ever.** I confirmed the case the write-up gives. W09's stored row is `responseCode "2001"` with `rawResponse {webhook, refused}`, which has no state. `resolveWaafiOutcome` returns null for an unknown status, so the dialog polls every 3 s until it is closed. Under old RC2 the stale auto-fail ended it after 5 minutes with "timeout".
+- **It can show success. This contradicts "it never shows a success".** After the refusal, any later approval overwrites the stored answer while the status stays `AMOUNT_REFUSED`:
+  - a legacy callback writes its body as `rawResponse` and `responseCode` "2001";
+  - a signed webhook with the right amount writes `rawResponse.mapped` = `{responseCode "2001", params.state "SUCCESS"}`.
+
+  `isWaafiPaymentSuccessful` (`lib/waafipay-errors.ts:432-447`) returns true for `responseCode === "2001"` with a SUCCESS/APPROVED state **whatever the status**, and it reads `rawResponse.mapped` (`:410-412`). The dialog then sets COMPLETED and calls `onSuccess`. So the very forged legacy callback that Q4-4 is about makes the payer's screen say "paid", while the API records nothing.
+- **Production has the same code.** `live-web` (`fr-skyproperty` `79e1274`) has a `waafipay-errors.ts` identical to `sukaan-web`'s.
+- **Why it matters:** a payer told "paid" stops paying, and a payer left waiting may start a second attempt (a refused attempt doesn't block a new one).
+
+  This was already true for RC2's refused late approvals on CANCELLED/FAILED. The re-cut adds a new trigger.
+
+**R5-A1-4 (shared enum): accept.** I verified `PlatformWaafiPayController.ts:153-197`. It never sets the value and has no default branch for it to fall into.
+
+**R5-A1-5 (CANCELLED/FAILED plus a mismatch keeps its status): not acceptable as the release rule. Change it to (b) or an equivalent.**
+- A signed amount mismatch then binds or not depending only on whether it arrived before or after a cancel or the stale auto-fail. In the "after" case, a later signed approval for the right amount records the payment, which is exactly what R5-A1-1 (a) forbids.
+- The race above produces the same state (a refused transaction overwritten to CANCELLED/FAILED).
+- One rule covers both: **a transaction that has had a signed amount refusal is never completed automatically, whatever its status.** The mechanism is the builder's choice. One option is widening the `updateMany` to CANCELLED/FAILED. Another is finalize's late-approval branch consulting the append-only `AMOUNT_MISMATCH` row for that reference, which the auto-fail can't overwrite.
+- Either way the golden master doesn't move.
+
+**R5-A1-6 (in-transaction re-check): accept.** It is correct in both orders (§1). It is the same rule, evaluated where the money is written.
+
+### 4. Earlier conditions: what the re-cut keeps
+
+| Item from the earlier ledger review | At `60e6e24` |
+|---|---|
+| W09: no payment, INV-25-1993 OVERDUE, paid 0, balance 400 | kept. Every money output is byte-identical to the old tip, which carried it. |
+| W10: COMPLETED, one 80 payment RCP-2025-00113, INV-25-9411 PARTIALLY_PAID 80/320 | kept (same) |
+| e380 balanced (Dr 160 = Cr 160); trial-balance totals 111,002.60 both sides; owner rent to 2100, fee to 4100 | kept (same files) |
+| Overpay exemption: only the gateway payment being recorded (`allowRentOver: !!payment.gatewayReference`) | kept. `rent-postings.service.ts` is unchanged between `033fe80` and `d950ff1`. |
+| Transactional finalize, P2002 resolution, `getOrCreateWaafiPayPaymentMethod` re-read, partial index | kept (`033fe80` applied cleanly; the code is as reviewed, with the re-check and the receipt number now after it) |
+| Condition 2 (late approval only on the signed webhook) and condition 4 (durable refusal row) | kept (RC2 is folded in; the tests pass) |
+| Conditions 1 and 3 (RC1, RC3) | kept (identical patch-ids) |
+| Condition 5 (`WAAFI_RECONCILE_FINALIZE` test, `900d6a8`) and C5 (`0c68bab`) | **not on the r2 stack.** They sit on `spike/tier2-c5-split-once`, on the old tip `ac957a7`. |
+| A-3 items (`cdd67f0`, `5a4507e`, `ddfe7d7`) | **not on the r2 stack** (`spike/tier2-release-checks`, on `ac957a7`). `5a4507e` is still REJECTED as submitted, for its missing probe run. |
+| Condition 6 (the M1 trial-balance sentence) | the A-1 write-up states the totals correctly, but the original §M1 sentence has had no appended correction. **Still open.** |
+
+### Release conditions from this review (BASELINE-CUTOVER-plan §7)
+
+1. **Every status write that leaves PENDING/PROCESSING is a compare-and-set.** That means `markWaafiTransactionTerminal` (reconcile, poll, cancel), finalize's failure branch, and the synchronous purchase answer's update. Each writes with `status ∈ {PENDING, PROCESSING}` in the filter, and if nothing matched it re-reads and doesn't overwrite. Each gets a test that stubs the first read to return the stale in-flight row while the stored row is `AMOUNT_REFUSED`, and asserts the status stays `AMOUNT_REFUSED`. **The synchronous answer is the one that re-opens the Q4-4 bypass.**
+2. **A signed amount refusal binds whatever the status** (R5-A1-5 changed to (b) or an equivalent), with a test: mismatch on CANCELLED, then a signed approval for the right amount, records nothing and appends a row.
+3. **A refused approval never reads as paid, and the dialog stops.**
+   - (a) **API:** after a refused approval, a transaction that isn't COMPLETED must not be returned with `responseCode "2001"` and a SUCCESS/APPROVED state (top-level, `params` or `mapped`). For example, skip the pre-finalize field update when the transaction is `AMOUNT_REFUSED`, or restore the refusal's fields after the refusal. Test this through the real legacy controller and the status endpoint.
+   - (b) **Web:** whichever web app is live at the cutover (today `fr-skyproperty`, and `sukaan-web`) treats `AMOUNT_REFUSED` as terminal, with its own message, and treats only `status === "COMPLETED"` as success.
+
+   (a) alone removes the false success for every client. (b) is still needed to stop the endless polling.
+4. **The operator procedure for `WAAFI_APPROVAL_REFUSED` rows is written into the runbook before release.** Steps:
+   - query by `sourceId`;
+   - confirm with WaafiPay what was taken;
+   - record the money taken as a **new** manual payment at the confirmed amount, citing the reference, or refund it outside the system;
+   - expect that the in-system WaafiPay refund is unavailable for that money.
+
+   Without this, fully terminal strands the customer whose money was taken.
+5. **Re-stack `spike/tier2-c5-split-once` and `spike/tier2-release-checks` onto `60e6e24`** (as `-r2` branches, under ADR-048 condition 4). Each re-picked commit's delta against its new parent must equal its reviewed delta. The only exception is W09's status where an output contains it. They need the ledger agent's re-review, and `5a4507e` still needs its probe run.
+6. Carried over: condition 6 (append a correction to the §M1 trial-balance sentence).
+
+**Recommendations (not conditions).**
+- **R1:** a real-mongod interleave test for R5-A1-6. Commit the refusal between finalize's first read and its transaction (a hook), and assert no payment, no receipt number and one row.
+- **R2:** the refusal fallback (`:1494`) should not overwrite a COMPLETED or REFUNDED transaction's `rawResponse`/`responseMsg`.
+- **R3:** correct R5-A1-3's "it never shows a success".
