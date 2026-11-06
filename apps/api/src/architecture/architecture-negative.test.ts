@@ -4,12 +4,14 @@
  * schema (or in-memory source files), never touching the files on disk.
  */
 import { describe, expect, it } from "vitest";
-import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS } from "./area-register";
+import { ALLOWED_READS, ruleInvariantFailures } from "./areas";
+import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
 import { checkCode } from "./code-check";
 import { CODE_AREA_MAP, globToRegExp, makeAreaResolver } from "./code-area-map";
-import mirrorSnapshot from "./core-mirror-snapshot.json";
+import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
 import { readSchema } from "./load-repo";
+import { OPAQUE_REFERENCE_FIELDS } from "./opaque-references";
 import { parsePrismaSchema } from "./prisma-schema";
 import { checkSchema, resolveIdFieldTarget } from "./schema-check";
 
@@ -35,7 +37,16 @@ function removeFromModel(schema: string, model: string, pattern: RegExp): string
 }
 
 const run = (schemaText: string, overrides: Partial<Parameters<typeof checkSchema>[0]> = {}) =>
-  checkSchema({ schemaText, register: AREA_REGISTER, allowlist: KNOWN_SCHEMA_VIOLATIONS, mirrorSnapshot, opaqueReferenceModels: OPAQUE_REFERENCE_MODELS, ...overrides });
+  checkSchema({
+    schemaText,
+    register: AREA_REGISTER,
+    allowlist: KNOWN_SCHEMA_VIOLATIONS,
+    mirrorSnapshot,
+    opaqueReferenceModels: OPAQUE_REFERENCE_MODELS,
+    reservedPlacements: RESERVED_PLACEMENTS,
+    opaqueReferenceFields: OPAQUE_REFERENCE_FIELDS,
+    ...overrides,
+  });
 
 describe("schema checker on today's schema", () => {
   it("passes", () => {
@@ -205,5 +216,184 @@ describe("helpers", () => {
     expect(globToRegExp("src/services/books/**").test("src/services/books/a/b.ts")).toBe(true);
     expect(globToRegExp("src/utils/unit-*.ts").test("src/utils/unit-access.ts")).toBe(true);
     expect(globToRegExp("src/utils/unit-*.ts").test("src/utils/x/unit-access.ts")).toBe(false);
+  });
+});
+
+// ------------------------------------------------------------------ ADR-041
+
+/** A bare model block for a test-only model. */
+const model = (name: string, ...lines: string[]) => `\nmodel ${name} {\n  id String @id @default(auto()) @map("_id") @db.ObjectId\n  ${lines.join("\n  ")}\n}\n`;
+const reg = (name: string, area: (typeof AREA_REGISTER)[number]["area"]) => ({ model: name, area, collection: name, basis: "test" });
+
+describe("ADR-041(c), (d): Modules, Shared Capabilities and the empty assoc and sales areas", () => {
+  const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
+  const coreMirrors = run(REAL_SCHEMA).coreMirrors;
+  const check = (files: { path: string; text: string }[]) => checkCode({ files, areaOfFile: makeAreaResolver(CODE_AREA_MAP), areaOfModel, coreMirrors, allowlist: [] });
+  const target = { path: "src/areas/sales/instalment.ts", text: "export const i = 1;" };
+
+  it("fails when assoc code imports sales code", () => {
+    const result = check([{ path: "src/areas/assoc/levy.ts", text: 'import { i } from "../sales/instalment";\nexport const l = i;' }, target]);
+    expect(result.failures).toEqual([expect.stringMatching(/src\/areas\/assoc\/levy\.ts:1 \(assoc\) imports src\/areas\/sales\/instalment\.ts \(sales\)\. assoc may not read sales/)]);
+  });
+
+  it("fails when sales code uses a pm model", () => {
+    const result = check([{ path: "src/areas/sales/s.ts", text: "export const q = (db: any) => db.lease.findMany({});" }]);
+    expect(result.failures).toEqual([expect.stringMatching(/\(sales\) uses the Lease model \(pm\)\. sales may not read pm/)]);
+  });
+
+  it("fails when pm code imports assoc code", () => {
+    const result = check([
+      { path: "src/services/lease.service.ts", text: 'import { a } from "@/areas/assoc/levy";\nexport const b = a;' },
+      { path: "src/areas/assoc/levy.ts", text: "export const a = 1;" },
+    ]);
+    expect(result.failures).toEqual([expect.stringMatching(/src\/services\/lease\.service\.ts:1 \(pm\) imports src\/areas\/assoc\/levy\.ts \(assoc\)\. pm may not read assoc/)]);
+  });
+
+  it("still fails when stock code uses a pm model", () => {
+    const result = check([{ path: "src/services/stock/new-thing.ts", text: "export const q = (tx: any) => tx.lease.count({});" }]);
+    expect(result.failures).toEqual([expect.stringMatching(/\(stock\) uses the Lease model \(pm\)\. stock may not read pm/)]);
+  });
+
+  it("still fails when hr code uses a pm model", () => {
+    const result = check([{ path: "src/services/hrm/new-thing.ts", text: "export const q = (prisma: any) => prisma.tenant.findMany({});" }]);
+    expect(result.failures).toEqual([expect.stringMatching(/\(hr\) uses the Tenant model \(pm\)\. hr may not read pm/)]);
+  });
+
+  it("still fails when stock code uses an hr model (stock <-> hr undecided, restrictive)", () => {
+    const result = check([{ path: "src/services/stock/x.ts", text: "export const q = (db: any) => db.employee.findMany({});" }]);
+    expect(result.failures).toEqual([expect.stringMatching(/\(stock\) uses the Employee model \(hr\)\. stock may not read hr/)]);
+  });
+
+  it("lets pm, assoc, sales, utility and shop read stock and hr", () => {
+    const text = "export const q = (db: any) => Promise.all([db.supplier.findMany({}), db.employee.findMany({})]);";
+    const result = check(["src/areas/pm/a.ts", "src/areas/assoc/a.ts", "src/areas/sales/a.ts", "src/areas/utility/a.ts", "src/areas/shop/a.ts"].map((path) => ({ path, text })));
+    expect(result.violations).toEqual([]);
+  });
+
+  it("fails on schema links assoc -> sales, sales -> pm and pm -> assoc", () => {
+    const edited = addToModel(`${REAL_SCHEMA}${model("AssocLevy", "salesInstalmentId String? @db.ObjectId")}${model("SalesInstalment", "leaseId String? @db.ObjectId")}`, "Lease", "assocLevyId String? @db.ObjectId");
+    const result = run(edited, { register: [...AREA_REGISTER, reg("AssocLevy", "assoc"), reg("SalesInstalment", "sales")] });
+    expect(result.newViolations.map((v) => `${v.key} (${v.fromArea} -> ${v.toArea})`).sort()).toEqual([
+      "AssocLevy.salesInstalmentId -> SalesInstalment (assoc -> sales)",
+      "Lease.assocLevyId -> AssocLevy (pm -> assoc)",
+      "SalesInstalment.leaseId -> Lease (sales -> pm)",
+    ]);
+  });
+
+  it("rule invariants fail when the table is loosened", () => {
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, stock: [...ALLOWED_READS.stock, "pm"] })).toEqual([expect.stringMatching(/^stock may read pm, but a Shared Capability may not read a Module/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, hr: [...ALLOWED_READS.hr, "stock"] })).toEqual([expect.stringMatching(/^hr may read stock, but stock <-> hr is not decided/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, pm: [...ALLOWED_READS.pm, "assoc"] })).toEqual([expect.stringMatching(/^pm may read assoc, but a Module never reads another Module/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, assoc: [...ALLOWED_READS.assoc, "sales"] })).toEqual([expect.stringMatching(/^assoc may read sales/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, books: [...ALLOWED_READS.books, "pm"] })).toEqual([expect.stringMatching(/^books may read pm/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, platform: ["core"] })).toEqual([expect.stringMatching(/^platform may read core/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, hr: [...ALLOWED_READS.hr, "billing"] })).toEqual([expect.stringMatching(/^hr may read billing/)]);
+  });
+});
+
+describe("ADR-041(i): mirror lists on platform and books models are snapshotted", () => {
+  it("fails when a platform model (Company) gains a mirror list not in the snapshot", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Tenant", "probeCompanyId String? @db.ObjectId", 'probeCompany Company? @relation("TenantProbeCompany", fields: [probeCompanyId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "Company",
+      'probeTenants Tenant[] @relation("TenantProbeCompany")',
+    );
+    const result = run(edited);
+    expect(result.newViolations).toEqual([]); // pm -> platform is allowed
+    expect(result.failures).toEqual([expect.stringMatching(/^Platform model gained a mirror list not in the snapshot: Company\.probeTenants -> Tenant\. ADR-020, ADR-041\(i\)/)]);
+  });
+
+  it("fails when a books model (JournalEntry) gains a mirror list not in the snapshot", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Invoice", "probeJournalEntryId String? @db.ObjectId", 'probeJournalEntry JournalEntry? @relation("InvoiceProbeJournal", fields: [probeJournalEntryId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "JournalEntry",
+      'probeInvoices Invoice[] @relation("InvoiceProbeJournal")',
+    );
+    const result = run(edited);
+    expect(result.newViolations).toEqual([]); // pm -> books is allowed
+    expect(result.failures).toEqual([expect.stringMatching(/^Books model gained a mirror list not in the snapshot: JournalEntry\.probeInvoices -> Invoice/)]);
+  });
+
+  it("still fails on a new core mirror with the core message", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Invoice", "probeBuildingId String? @db.ObjectId", 'probeBuilding Building? @relation("InvoiceProbeBuilding", fields: [probeBuildingId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "Building",
+      'probeInvoices Invoice[] @relation("InvoiceProbeBuilding")',
+    );
+    expect(run(edited).failures).toEqual([expect.stringMatching(/^Core model gained a mirror list not in the snapshot: Building\.probeInvoices -> Invoice\. ADR-020:/)]);
+  });
+
+  it("fails on a platform snapshot entry whose mirror is gone", () => {
+    const result = run(REAL_SCHEMA, { mirrorSnapshot: { ...(mirrorSnapshot as Record<string, string>), "User.ghosts": "Tenant" } });
+    expect(result.failures).toEqual([expect.stringMatching(/^Snapshot lists platform mirror User\.ghosts -> Tenant, which no longer exists/)]);
+  });
+});
+
+describe("ADR-041(a), (b): reserved placements of planned models", () => {
+  it("fails when a reserved model is registered in the wrong area", () => {
+    const edited = `${REAL_SCHEMA}${model("RoleAssignment", "userId String @db.ObjectId")}`;
+    const result = run(edited, { register: [...AREA_REGISTER, reg("RoleAssignment", "pm")] });
+    expect(result.failures).toEqual([expect.stringMatching(/^Reserved model RoleAssignment is registered in pm, but it is reserved for platform/)]);
+  });
+
+  it("fails for Entitlement in billing too, even before the model is in the schema", () => {
+    const result = run(REAL_SCHEMA, { register: [...AREA_REGISTER, reg("Entitlement", "billing")] });
+    expect(result.failures.join("\n")).toMatch(/Reserved model Entitlement is registered in billing, but it is reserved for platform/);
+  });
+
+  it("names the reserved area when the model arrives unregistered", () => {
+    const result = run(`${REAL_SCHEMA}${model("EntitlementChange")}`);
+    expect(result.failures).toEqual([
+      expect.stringMatching(/^Model EntitlementChange is in schema\.prisma but not in the area register/),
+      expect.stringMatching(/^Reserved model EntitlementChange is in schema\.prisma; register it in platform/),
+    ]);
+  });
+
+  it("passes when the reserved model is registered in its reserved area", () => {
+    const edited = `${REAL_SCHEMA}${model("RoleAssignment", "userId String @db.ObjectId")}`;
+    expect(run(edited, { register: [...AREA_REGISTER, reg("RoleAssignment", "platform")] }).failures).toEqual([]);
+  });
+});
+
+describe("ADR-041(e), (g): declared opaque references", () => {
+  it("fails when an opaque-listed field does not exist (stale)", () => {
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [...OPAQUE_REFERENCE_FIELDS, { field: "JournalLine.vendorId", rationale: "test" }] });
+    expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.vendorId no longer exists in schema\.prisma\. Delete it/)]);
+  });
+
+  it("fails when the listed field is removed from the schema", () => {
+    const edited = removeFromModel(REAL_SCHEMA, "JournalLine", /^\s+supplierId\s+String\?/);
+    expect(run(edited).failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId no longer exists/)]);
+  });
+
+  it("exempts only listed fields: without the list, JournalLine.supplierId is a books -> stock implied link", () => {
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [] });
+    expect(result.failures).toEqual([expect.stringMatching(/^New cross-area implied link: JournalLine\.supplierId -> Supplier \(books -> stock\)/)]);
+  });
+
+  it("fails when an opaque field gains a declared relation", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "JournalLine", 'supplier Supplier? @relation("JournalLineSupplier", fields: [supplierId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "Supplier",
+      'journalLines JournalLine[] @relation("JournalLineSupplier")',
+    );
+    const text = run(edited).failures.join("\n");
+    expect(text).toMatch(/Opaque reference JournalLine\.supplierId declares or backs a relation, so it is not opaque/);
+    expect(text).toMatch(/New cross-area stored link: JournalLine\.supplier -> Supplier \(books -> stock\)/);
+  });
+
+  it("fails when an opaque entry is not needed (target readable, or name resolves to no model)", () => {
+    const result = run(REAL_SCHEMA, {
+      opaqueReferenceFields: [...OPAQUE_REFERENCE_FIELDS, { field: "JournalLine.unitId", rationale: "test" }, { field: "JournalEntry.createdById", rationale: "test" }],
+    });
+    expect(result.failures).toEqual([
+      expect.stringMatching(/^Opaque reference JournalLine\.unitId would not be flagged/),
+      expect.stringMatching(/^Opaque reference JournalEntry\.createdById would not be flagged/),
+    ]);
+  });
+
+  it("fails when an opaque entry has no rationale", () => {
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [{ field: "JournalLine.supplierId", rationale: " " }] });
+    expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId has no rationale/)]);
   });
 });
