@@ -225,6 +225,37 @@ function mapWaafiStatus(
   return WaafiPayTransactionStatus.PROCESSING;
 }
 
+const IN_FLIGHT_STATUSES: WaafiPayTransactionStatus[] = [
+  WaafiPayTransactionStatus.PENDING,
+  WaafiPayTransactionStatus.PROCESSING,
+];
+
+/**
+ * RC4 (ledger condition 1): a status write by a writer that read the
+ * transaction as PENDING or PROCESSING. It is a compare-and-set, like the
+ * amount refusal's own write: the in-flight condition is in the write itself,
+ * so a refusal (or any other settlement) that committed after the writer's
+ * read is never overwritten. Returns the status the row holds afterwards.
+ */
+async function writeIfStillInFlight(
+  txId: string,
+  data: Prisma.WaafiPayTransactionUpdateManyMutationInput & { status: WaafiPayTransactionStatus },
+): Promise<{ written: boolean; status: WaafiPayTransactionStatus }> {
+  const moved = await prisma.waafiPayTransaction.updateMany({
+    where: { id: txId, status: { in: IN_FLIGHT_STATUSES } },
+    data,
+  });
+  if (moved.count > 0) return { written: true, status: data.status };
+  const current = await prisma.waafiPayTransaction.findUnique({
+    where: { id: txId },
+    select: { status: true, referenceId: true },
+  });
+  Logger.warn(
+    `WaafiPay ${current?.referenceId ?? txId}: no longer in flight (${current?.status ?? "missing"}); ${data.status} not written`,
+  );
+  return { written: false, status: current?.status ?? data.status };
+}
+
 async function markWaafiTransactionTerminal(
   txId: string,
   responseCode: string,
@@ -243,20 +274,18 @@ async function markWaafiTransactionTerminal(
       : (responseMsg ?? undefined),
   );
 
-  await prisma.waafiPayTransaction.update({
-    where: { id: txId },
-    data: {
-      status,
-      responseCode,
-      responseMsg: friendlyMsg,
-      rawResponse: rawResponse
-        ? (rawResponse as unknown as Prisma.InputJsonValue)
-        : undefined,
-      completedAt: new Date(),
-    },
+  // RC4: only while still in flight; a refusal that landed after the caller's read wins.
+  const written = await writeIfStillInFlight(txId, {
+    status,
+    responseCode,
+    responseMsg: friendlyMsg,
+    rawResponse: rawResponse
+      ? (rawResponse as unknown as Prisma.InputJsonValue)
+      : undefined,
+    completedAt: new Date(),
   });
 
-  return status;
+  return written.status;
 }
 
 function isWaafiTransactionStale(updatedAt: Date): boolean {
@@ -667,7 +696,8 @@ export async function cancelWaafiPayTransaction(input: {
     return { referenceId: tx.referenceId, status: tx.status };
   }
 
-  await markWaafiTransactionTerminal(
+  // RC4: the status the row actually holds (CANCELLED, or whatever settled it first).
+  const status = await markWaafiTransactionTerminal(
     tx.id,
     "5306",
     "Payment cancelled — you can start a new attempt",
@@ -676,7 +706,7 @@ export async function cancelWaafiPayTransaction(input: {
 
   return {
     referenceId: tx.referenceId,
-    status: WaafiPayTransactionStatus.CANCELLED,
+    status,
   };
 }
 
@@ -777,25 +807,24 @@ export async function finalizeWaafiPayTransaction(
         ? WaafiPayTransactionStatus.CANCELLED
         : WaafiPayTransactionStatus.FAILED;
 
-    await prisma.waafiPayTransaction.update({
-      where: { id: tx.id },
-      data: {
-        status: failedStatus,
-        responseCode: responseCode || tx.responseCode,
-        responseMsg: getUserFriendlyWaafiMessage(
-          responseCode,
-          response ? getErrorMessage(response) : (tx.responseMsg ?? undefined),
-        ),
-        rawResponse: response
-          ? (response as unknown as Prisma.InputJsonValue)
-          : tx.rawResponse ?? undefined,
-        completedAt: new Date(),
-      },
+    // RC4: only while still in flight. A refusal that landed after the read
+    // above wins, and a row that is no longer in flight keeps its status.
+    const written = await writeIfStillInFlight(tx.id, {
+      status: failedStatus,
+      responseCode: responseCode || tx.responseCode,
+      responseMsg: getUserFriendlyWaafiMessage(
+        responseCode,
+        response ? getErrorMessage(response) : (tx.responseMsg ?? undefined),
+      ),
+      rawResponse: response
+        ? (response as unknown as Prisma.InputJsonValue)
+        : tx.rawResponse ?? undefined,
+      completedAt: new Date(),
     });
 
     return {
       transactionId: tx.id,
-      status: failedStatus,
+      status: written.status,
       alreadyCompleted: false,
     };
   }
@@ -1131,13 +1160,11 @@ export async function initiateInvoiceWaafiPayment(input: {
     const message =
       error instanceof Error ? error.message : "Failed to initiate payment";
 
-    await prisma.waafiPayTransaction.update({
-      where: { id: tx.id },
-      data: {
-        status: WaafiPayTransactionStatus.FAILED,
-        responseMsg: message,
-        completedAt: new Date(),
-      },
+    // RC4: the provider may have answered the webhook before this call failed.
+    await writeIfStillInFlight(tx.id, {
+      status: WaafiPayTransactionStatus.FAILED,
+      responseMsg: message,
+      completedAt: new Date(),
     });
 
     throw new WaafiPayInvoiceError(message, "INITIATE_FAILED", 502);
@@ -1151,30 +1178,56 @@ export async function initiateInvoiceWaafiPayment(input: {
     waafiMessageContextFromResponse(waafiResponse),
   );
 
-  await prisma.waafiPayTransaction.update({
-    where: { id: tx.id },
-    data: {
-      status: mappedStatus,
-      responseCode,
-      responseMsg: userMessage,
-      waafiRequestId: waafiResponse.params?.requestId
-        ? String(waafiResponse.params.requestId)
+  // RC4 (ledger condition 1): the signed webhook can arrive while this call is
+  // still waiting for its answer. Written unconditionally, the answer would put
+  // an AMOUNT_REFUSED transaction back in flight (re-opening the Q4-4 bypass)
+  // or mark it COMPLETED. So it is written only while the row is still in flight.
+  // F-W2: an approval is stored as PROCESSING. Only finalize writes COMPLETED,
+  // in the same transaction that records the payment, so a recording that
+  // throws leaves the row in flight (reconcile and poll retry it), never
+  // COMPLETED without a payment.
+  const written = await writeIfStillInFlight(tx.id, {
+    status:
+      mappedStatus === WaafiPayTransactionStatus.COMPLETED
+        ? WaafiPayTransactionStatus.PROCESSING
+        : mappedStatus,
+    responseCode,
+    responseMsg: userMessage,
+    waafiRequestId: waafiResponse.params?.requestId
+      ? String(waafiResponse.params.requestId)
+      : undefined,
+    rawResponse: waafiResponse as unknown as Prisma.InputJsonValue,
+    completedAt:
+      mappedStatus === WaafiPayTransactionStatus.FAILED ||
+      mappedStatus === WaafiPayTransactionStatus.CANCELLED
+        ? new Date()
         : undefined,
-      rawResponse: waafiResponse as unknown as Prisma.InputJsonValue,
-      completedAt:
-        mappedStatus === WaafiPayTransactionStatus.FAILED ||
-        mappedStatus === WaafiPayTransactionStatus.CANCELLED
-          ? new Date()
-          : undefined,
-    },
   });
+
+  if (!written.written) {
+    // Settled first by another path. An approval here is refused by finalize's
+    // terminal guard like any unsigned late approval, and leaves its row.
+    if (isPaymentSuccessful(waafiResponse)) {
+      await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    }
+    const current = await prisma.waafiPayTransaction.findUnique({ where: { id: tx.id } });
+    return {
+      referenceId,
+      transactionId: tx.id,
+      status: current?.status ?? written.status,
+      responseCode: current?.responseCode ?? "",
+      responseMsg: current?.responseMsg ?? "",
+      financialPaymentId: current?.financialPaymentId ?? undefined,
+    };
+  }
 
   if (isPaymentSuccessful(waafiResponse)) {
     const finalized = await finalizeWaafiPayTransaction(referenceId, waafiResponse);
     return {
       referenceId,
       transactionId: tx.id,
-      status: WaafiPayTransactionStatus.COMPLETED,
+      // RC4: what finalize recorded (COMPLETED unless a refusal won the race).
+      status: finalized.status,
       responseCode,
       responseMsg: waafiResponse.responseMsg ?? "Payment successful",
       financialPaymentId: finalized.financialPaymentId,
