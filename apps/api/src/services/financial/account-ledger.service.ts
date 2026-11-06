@@ -45,6 +45,38 @@ export async function generateReceiptNumber(companyId: string, db: Db = prisma a
   );
 }
 
+/**
+ * Release condition 1 (ledger review of M2): a typed receipt number that a
+ * receipt of this Company already holds. The partial unique index sees only
+ * receipts created from the cutoff T, so this is checked here for all of them.
+ */
+export class ReceiptNumberTakenError extends Error {
+  readonly code = "RECEIPT_NUMBER_TAKEN";
+  constructor(readonly receiptNumber: string) {
+    super(`Receipt number ${receiptNumber} is already used`);
+    this.name = "ReceiptNumberTakenError";
+  }
+}
+
+/**
+ * The receipt number for a new Payment. Call it inside the Payment's own
+ * transaction, as `db`. A typed number is used as typed only if no receipt of
+ * the Company holds it: created before or after T, deleted or not (a customer
+ * may still hold a deleted receipt). Otherwise ReceiptNumberTakenError. With
+ * nothing typed, the next counter number (generateReceiptNumber).
+ */
+export async function resolveReceiptNumber(
+  companyId: string,
+  typed: string | null | undefined,
+  db: Db,
+): Promise<string> {
+  const receiptNumber = typed?.trim();
+  if (!receiptNumber) return generateReceiptNumber(companyId, db);
+  const held = await db.financialPayment.findFirst({ where: { companyId, receiptNumber }, select: { id: true } });
+  if (held) throw new ReceiptNumberTakenError(receiptNumber);
+  return receiptNumber;
+}
+
 type Db = Prisma.TransactionClient;
 
 const isUniqueViolation = (err: unknown) =>
