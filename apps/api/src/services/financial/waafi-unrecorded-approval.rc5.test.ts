@@ -307,3 +307,47 @@ describe("RC5 (N2): reconcile and poll recognise the signed webhook's stored app
     expect(payments()).toHaveLength(0);
   });
 });
+
+/**
+ * R-RC5-2 (ledger review of RC5 and RC6): the WAAFI_APPROVED_NOT_RECORDED rows
+ * said "record it by hand". Followed while the transaction is still in flight,
+ * that records the money twice: reconcile or poll records it again once the
+ * cause is fixed. The text now says the system retries, not to record it by
+ * hand, and to follow the runbook's T4 procedure. Only the text changes.
+ */
+describe("R-RC5-2: the WAAFI_APPROVED_NOT_RECORDED text never directs staff to record it by hand", () => {
+  const BY_HAND = /or record it by hand|record it by hand if/i;
+  const expectRetryText = (message: string) => {
+    expect(message).not.toMatch(BY_HAND);
+    expect(message).toContain("Do not record it by hand");
+    expect(message).toContain("the system retries it (reconcile and poll) and records it once the cause is fixed");
+    expect(message).toContain("a manual payment would be a second one");
+    expect(message).toContain("Follow the runbook's T4 procedure (WaafiPay approvals stored but never recorded)");
+  };
+
+  it("FINALIZE_FAILED (the synchronous pay call): the amount and the cause are kept, and the instruction is the retry one", async () => {
+    h.fault = true;
+    h.purchase = async () => approved(h.db.all("waafiPayTransaction")[0].referenceId as string);
+    await adminPay();
+    const message = String(unrecorded()[0].errorMessage);
+    expect(message).toContain("WaafiPay approved 100 USD (the synchronous pay call), but the payment could not be recorded: injected books posting fault.");
+    expectRetryText(message);
+  });
+
+  it("FINALIZE_FAILED (the signed webhook): the same instruction", async () => {
+    seedTx(awaiting("REF1"), { responseMsg: "RCS_SUCCESS" });
+    h.fault = true;
+    await expect(handleWaafiPayHppWebhook(signed())).rejects.toThrow();
+    const message = String(unrecorded()[0].errorMessage);
+    expect(message).toContain("(the signed webhook)");
+    expectRetryText(message);
+  });
+
+  it("CANCEL_REFUSED: the refusal and the amount are kept, and the instruction is the retry one", async () => {
+    seedTx(approved("REF1"));
+    await adminCancel();
+    const message = String(unrecorded()[0].errorMessage);
+    expect(message).toContain("Cancel refused: WaafiPay approved 100 USD for this transaction, and no payment is recorded yet.");
+    expectRetryText(message);
+  });
+});

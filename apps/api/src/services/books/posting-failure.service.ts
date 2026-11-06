@@ -59,8 +59,9 @@ export const POSTING_FAILURE_OPERATION = {
    * or the legacy callback's finalize threw after the approval; the transaction
    * stays in flight with the approval stored, for reconcile and poll to retry.
    * errorName CANCEL_REFUSED: someone tried to cancel such a transaction; it was
-   * left in flight (R5-RC5-1). sourceId is the WaafiPay referenceId. Staff
-   * check it is recorded (reconcile retries it) or record it by hand.
+   * left in flight (R5-RC5-1). sourceId is the WaafiPay referenceId. The
+   * system retries an in-flight one (reconcile and poll); staff never record it
+   * by hand, and follow the runbook's T4 procedure (R-RC5-2).
    */
   WAAFI_APPROVED_NOT_RECORDED: "WAAFI_APPROVED_NOT_RECORDED",
 } as const;

@@ -112,6 +112,17 @@ class WaafiApprovedNotRecorded extends Error {
 }
 
 /**
+ * R-RC5-2: what a WAAFI_APPROVED_NOT_RECORDED row tells staff to do. Recording
+ * an in-flight approval by hand would record it twice, because reconcile or
+ * poll records it once the cause is fixed. So the row says the system retries,
+ * not to record it by hand, and to follow the runbook's T4 procedure.
+ */
+const APPROVED_NOT_RECORDED_INSTRUCTION =
+  "Do not record it by hand. While the transaction is in flight, the system retries it (reconcile and poll) " +
+  "and records it once the cause is fixed; a manual payment would be a second one. " +
+  "Follow the runbook's T4 procedure (WaafiPay approvals stored but never recorded).";
+
+/**
  * RC5 (ledger condition N2): the provider approved, so the money was taken,
  * and no payment is recorded. Unlike WAAFI_APPROVAL_REFUSED this is not on
  * purpose: the transaction stays in flight, with its approval stored, for
@@ -176,8 +187,8 @@ export async function finalizeWaafiApprovalOrAlarm(
         tx,
         WAAFI_APPROVED_NOT_RECORDED.FINALIZE_FAILED,
         `WaafiPay approved ${tx.amount} ${tx.currency} (${via}), but the payment could not be recorded: ` +
-          `${error instanceof Error ? error.message : String(error)}. An in-flight transaction is retried by reconcile and poll; ` +
-          `an ended one is not. Check with WaafiPay and record it by hand if it is still unrecorded.`,
+          `${error instanceof Error ? error.message : String(error)}. ${APPROVED_NOT_RECORDED_INSTRUCTION} ` +
+          `T4 also covers a transaction that has already ended, which the system does not retry.`,
       );
     }
     throw error;
@@ -902,7 +913,7 @@ export async function cancelWaafiPayTransaction(input: {
       tx,
       WAAFI_APPROVED_NOT_RECORDED.CANCEL_REFUSED,
       `Cancel refused: WaafiPay approved ${tx.amount} ${tx.currency} for this transaction, and no payment is recorded yet. ` +
-        `It is left in flight for reconcile to record. Check it is recorded, or record it by hand.`,
+        `It is left in flight. ${APPROVED_NOT_RECORDED_INSTRUCTION}`,
     );
     return { referenceId: tx.referenceId, status: tx.status };
   }
