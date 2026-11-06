@@ -113,7 +113,7 @@ describe("Hamar Homes: the books balance", () => {
       const C = summary.companyId;
       const of = (model: string) => db.all(model).filter((d) => d.companyId === C || d.parentCompanyId === C);
       expect(of("building").map((b) => b.name)).toEqual(["Hodan Towers", "Bakara Plaza", "Waberi Heights"]);
-      expect(of("unit")).toHaveLength(40);
+      expect(of("unit")).toHaveLength(42); // 40, plus Waberi Heights 305 and 306 added after the history
       expect(of("tenant")).toHaveLength(32);
       expect(of("lease")).toHaveLength(32);
       expect(db.all("user").filter((u) => u.role === "PROPERTY_OWNER")).toHaveLength(6);

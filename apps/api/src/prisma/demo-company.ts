@@ -1,5 +1,5 @@
 /**
- * Demo Company "Hamar Homes": three Buildings, forty Units, six
+ * Demo Company "Hamar Homes": three Buildings, forty-two Units, six
  * Owners, thirty-two Tenants, five staff and three months of history, built entirely through
  * the services the app's screens use — so its books are exactly what real use
  * produces (ticket 16).
@@ -113,7 +113,7 @@ type UnitSpec = { building: BuildingKey; unitNumber: string; floor: number; type
 const floor = (building: BuildingKey, floorNumber: number, numbers: string[], type: UnitTypeKey, rent: (i: number) => number, owner: (i: number) => number | null): UnitSpec[] =>
   numbers.map((unitNumber, i) => ({ building, unitNumber, floor: floorNumber, type, rent: rent(i), owner: owner(i) }));
 
-/** Forty Units in three Buildings. `owner` indexes OWNERS; null = the Company's own Unit. */
+/** Forty Units in three Buildings (two more, Waberi Heights 305-306, are added after the history). `owner` indexes OWNERS; null = the Company's own Unit. */
 const UNITS: UnitSpec[] = [
   // Hodan Towers: four floors of four flats, penthouses on top.
   ...floor("hodan", 1, ["101", "102", "103", "104"], "2+1", (i) => (i < 2 ? 350 : 360), () => 0),
@@ -1351,6 +1351,46 @@ export async function seedDemoCompany(options: {
   await ownerPayout(4, 400, cal.at(3, 16), "premier");
   await transfer(800, "cash", "premier", cal.at(3, 20), "DEP-0003");
   await runPayroll(3);
+
+  // ------------------------------------- Two Units added this month (Waberi Heights 305 and 306)
+  // Added last, so every record above keeps its place. Both are vacant, owned by Khadija from the
+  // 1st of this month, and sit at the end of every unit list (Waberi Heights, top floor).
+  //  - 305: a 4+1 flat whose fee settings were entered and then deleted (a soft-deleted
+  //    UnitFeeSettings row), so no Service Fee applies to it.
+  //  - 306: a rooftop studio not yet given a Unit Type ("Other"), so it has no Owner Service
+  //    Charge rate and must be invoiced by hand.
+  const addedOn = cal.start(4);
+  const added: Array<{ unitNumber: string; type: UnitTypeKey | null; rent: number; meters: boolean; deletedFee?: { type: "PERCENTAGE" | "FIXED"; value: number } }> = [
+    { unitNumber: "305", type: "4+1", rent: 550, meters: true, deletedFee: { type: "PERCENTAGE", value: 10 } },
+    { unitNumber: "306", type: null, rent: 300, meters: false },
+  ];
+  for (const a of added) {
+    const t = a.type ? unitTypes[a.type] : null;
+    const b = buildings.waberi;
+    const unit = await db.unit.create({
+      data: {
+        companyId: C,
+        buildingId: b.id,
+        unitNumber: a.unitNumber,
+        floorNumber: 3,
+        unitType: t ? t.name : "Other",
+        ...(t ? { unitTypeId: t.id, sizeSqm: t.unitSizeSm, rooms: t.rooms, bathrooms: t.bathrooms, kitchens: t.kitchens } : { sizeSqm: 32, rooms: 1, bathrooms: 1, kitchens: 1 }),
+        monthlyRent: a.rent,
+        annualRent: a.rent * 12,
+        usagePurpose: "Residential",
+        electricityMeterSerial: a.meters ? `EM-${b.code}-${a.unitNumber}` : null,
+        waterMeterSerial: a.meters ? `WM-${b.code}-${a.unitNumber}` : null,
+      },
+    });
+    await db.$transaction(async (tx) => {
+      await createOwnershipRecord({ unitId: unit.id, companyId: C, ownerId: owners[3].id, startDate: addedOn, isActive: true }, tx);
+      if (a.deletedFee) {
+        await tx.unitFeeSettings.create({
+          data: { companyId: C, unitId: unit.id, serviceFeeType: a.deletedFee.type, serviceFeeValue: a.deletedFee.value, additionalFees: [], isDeleted: true },
+        });
+      }
+    });
+  }
   await monthEnd(3);
 
   return {
