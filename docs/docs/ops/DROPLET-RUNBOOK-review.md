@@ -844,3 +844,67 @@ Nothing was run against the droplet, Atlas, a bucket or a database. No credentia
 - **"T2.6 undo" needs his own Record line** when he skipped step 5's re-run on the day. D0b catches it only if the receipt was written down.
 - **The token check rests on the company name.** It assumes nobody renames test Company A, and no client Company is called `ZZ RUNBOOK TEST A`.
 - **Carried over from the second resolution, still open:** `mawk` is untested; a few lines are masked rather than stripped; 17.2 checks one secret shape; `AUTOMATION_DISABLED` is read as it is today.
+
+---
+
+## Final blocker check (brief 6)
+
+**Date:** 2026-11-07, 01:05 EAT. **Reviewer:** a fourth independent verifier, blockers only. I didn't write the runbook or any review or resolution. I read all 2005 lines of the runbook, the third review and its resolution, `CONTEXT.md` and `docs/decisions/`. In `C:\dev\sukaan-wt\live-api` I read `AuthController.ts` (`getProfile`, `checkAuth`, `formatCompanyForClient`), `company-access.ts`, `authRoutes.ts` and the `/health` handler in `src/index.ts`, at `aebf690` and `dd51458`. Nothing was run against the droplet, Atlas, a bucket or a database. No credential was written to any file. The runbook wasn't edited.
+
+### Verdict: **NOT READY TO HAND OVER**: one BLOCKER, on the SHARED path of step 10 (night 1)
+
+#### FB1. In 10S.3, a restart that misses the public API still reads as "passed", and 10S.4 then kills the password the live process is still using (L1142–1149, L1151, L1154, L1164)
+- **What the block shows.** 10S.3 restarts `pm2 restart <<API_ID>>`, a typed placeholder. `/health` (`src/index.ts:228–233`) returns `"status":"OK"` and `process.uptime()` and **never touches the database**. So `after:` is `OK` whichever process was restarted. The only sign that the restart hit the public API is `"uptime":` below 60, and that is in **Expected** (L1151) only.
+- **What the ABORT line checks.** The ABORT line (L1154) checks only "`after:` isn't OK, the logs show an auth error, or the dashboard won't load". 10S.4 (L1164) says "Only after 10S.3 passed". Unlike 14.3 (L1478–1481), 10S.3 has no pre-made reading of the uptime.
+- **Failure scenario.** He types `<<API_ID>>` wrong, for example `11` (`property-server`, which S3 shows with the same cwd) or `41` for `14`. Some other process restarts.
+  - `after:` shows `"status":"OK"` with uptime in the hundreds of thousands.
+  - The other process's log lines show no `bad auth`.
+  - The dashboard loads, because the **untouched** live API still holds the old password in memory.
+  - Nothing matches ABORT, so he does 10S.4 and changes the old password.
+  - 10S.5 checks `/health` only, which is `OK`.
+  - From then on, every new database connection the live API opens (pool growth, an Atlas failover or maintenance, a dropped idle connection) fails authentication. The API serves errors until someone restarts the right id. Nothing in the runbook connects that outage to tonight. The rollback row "SHARED, after 10S.4" assumes the *new* user is failing. It sends him to re-run 10S.2/10S.3, which works only if this time he types the right id.
+- **Rubric:** item 7 (a placeholder whose wrong value leads to 2), and item 6 (a safety check, the uptime, that is skipped without notice).
+- **Fix text** (two sentences, no block change):
+  - In L1154, after "or the dashboard won't load", add: "**, or `after:` shows `"uptime":` of 60 or more** (the restart did not reach the public API, which is still on the old password; send me `10-shared-restart.txt` and `03-1-host-map.txt` too)".
+  - In L1164, replace "Only after 10S.3 passed" with: "Only if 10S.3's `after:` showed `"status":"OK"` **with `"uptime":` below 60**, its log lines showed no `Authentication failed` / `bad auth` / `P1000` / `P1001`, and the dashboard loaded".
+
+  The 10S rollback block then restores the old `.env`, so the file again matches what the live process holds. It is safe even if the wrong id is passed again.
+
+### TB1 and TM2: verified resolved, by reading the blocks
+- **TB1 is RESOLVED.**
+  - **Reset on every new token.** Every `read -rs TOKEN_A` block (L1279, L1661) starts with `TOKEN_A_VERIFIED=no`.
+  - **The check block** (L1286, L1666) sets `yes` only if `/auth/profile` returns `"companyName":"ZZ RUNBOOK TEST A"`.
+  - **Every probe block is guarded:** 13.2 (L1328–1329), the S1a retry (L1368), the post-rollback check (L1494) and step 16 (L1675–1676).
+  - **In code:** `getProfile` returns only the caller's own `company` (`formatCompanyForClient`, `companyName: company.name`), and `companyAccess` for a GLOBAL_ADMIN is `{ readOnly: false }` with no names. So no platform-admin or client token can match. `/profile` is behind `authenticate`, so a logged-out token gets `no`.
+  - **Stub test** (made-up JSON): `ZZ RUNBOOK TEST AB` → `no`, and step 16 sent **0** probes and printed `STOP`. The right name → `yes`, and all 13 probes ran and were saved.
+  - L1152, L1623 and L1644 now say whom to sign in as.
+- **TM2 is RESOLVED.**
+  - **10S.2** (L1123) writes the backup's path to `/root/runbook/env-rotation-backup.txt`. Once `.env` holds the new user, it keeps the first backup.
+  - **The 10S rollback** (L1158) reads that file. It refuses unless the backup has `DATABASE_URL=` and does **not** contain `sukaan-app-2026-11`.
+  - **Step 14:** 14.2 (L1417) writes `api-rollback.txt` only while HEAD isn't `dd51458`, and checks nothing out without a record (L1419). Both step 14 rollbacks (L1457–1459, L1486–1488) read it and refuse an incomplete record.
+  - **Step 15:** the build (L1544) writes `web-<label>-rollback.txt` on the same rule, and both host rollbacks (L1593–1603) read it.
+  - No `<STAMP>`, `<<STAMP>>` or typed SHA is left in any block.
+
+### Checked and found no blocker
+- **Syntax.** All **76** `bash` blocks pass `bash -n` (Git Bash) with every `<<…>>` filled with a dummy value. No placeholder is left unfilled.
+- **Secrets in sent files.**
+  - Every saved droplet output passes through `redact`, or saves only paths, counts or command words.
+  - 17.1 excludes `*-before-*` (which covers `env-before-rotation-*`), bundles and `redact.sh`, and counts what slipped through.
+  - 17.2 excludes `sweep/`, `after-tier2/`, `*.git` and bundles, and counts `user:password@` strings.
+  - The label-to-name list (L1007) and 6.2's usernames are terminal-only.
+  - `/auth/check` (saved in `12-token.txt`, `13-before.txt`, `16-after.txt`) returns `userId` and `role` only, and no token.
+- **Real-client jobs.** S1 runs only with both guards. `membership-expiry` is forbidden. 7.5 forbids Run now and bulk-generate.
+- **Scheduler yes/no.** The Q1 table's first two rows catch a disabled scheduler and an empty September. The API_ID-is-14 row catches the wrong process. LOW/MISSING use exact rules, and November draws no conclusion.
+- **Database lockout, apart from FB1.** P1–P9 make every unclear case ABORT. TM1's two 6.4 rows skip 10S.4 when another system may share the user.
+
+**Not a blocker, noted:** 10S.2 accepts an empty password (Enter with nothing pasted). The 10S.3 dashboard check then fails and the 10S rollback restores the old `.env`, so the API is down for about a minute at most.
+
+**With FB1's two sentences applied, the runbook is ready to hand over.** Nothing else I found meets the blocker bar.
+
+## Resolution of the final blocker check (brief 6)
+
+| Id | Resolution |
+|---|---|
+| FB1 | **FIXED** by the orchestrator, using the reviewer's exact fix text:<br>• 10S.3's ABORT line now also aborts when `after:` shows an uptime of 60 or more.<br>• 10S.4 now runs only when 10S.3 showed OK with uptime below 60, no auth errors in the logs, and the dashboard loaded.<br>No block changed. |
+
+With FB1 fixed, the final check's verdict becomes **READY TO HAND OVER**. That is what the reviewer said would follow from these two edits. The edits weren't reviewed again.

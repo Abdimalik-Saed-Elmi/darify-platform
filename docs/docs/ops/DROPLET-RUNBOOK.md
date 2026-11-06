@@ -1151,7 +1151,7 @@ API_ID=<<API_ID>>
 **Expected:** `after:` shows `"status":"OK"` with `"uptime":` below 60; the log lines include `Server running on port …` and **no** `Authentication failed` / `bad auth` / `P1000` / `P1001`.
 Then, on your laptop browser, sign in at https://property.skynova.dev **with your platform admin account** and open the dashboard. **Expected:** it loads with data. (Login reads the database, so this proves the new user works.)
 
-**ABORT and roll back now** if `after:` isn't OK, or the logs show an auth error, or the dashboard won't load. Paste the **10S rollback block** in the same droplet window (`<<API_ID>>` is the same id as in 10S.3). It reads the backup's name from the file 10S.2 wrote, checks that the backup holds a `DATABASE_URL=` line and is **not** already the new user, and only then copies it back and restarts:
+**ABORT and roll back now** if `after:` isn't OK, or the logs show an auth error, or the dashboard won't load, **or `after:` shows `"uptime":` of 60 or more** (the restart did not reach the public API, which is still on the old password; send me `10-shared-restart.txt` and `03-1-host-map.txt` too). Paste the **10S rollback block** in the same droplet window (`<<API_ID>>` is the same id as in 10S.3). It reads the backup's name from the file 10S.2 wrote, checks that the backup holds a `DATABASE_URL=` line and is **not** already the new user, and only then copies it back and restarts:
 
 ```bash
 API_ID=<<API_ID>>
@@ -1161,7 +1161,7 @@ API_ID=<<API_ID>>
 **Expected:** `restored from /root/runbook/env-before-rotation-2026…; health now: {"status":"OK",…}`. **`NO ENV BACKUP FOUND`** → change nothing more on the droplet; send me `10-shared-restart.txt` and `10-shared-rollback.txt`. **`restored` but health not OK** → the same: send both files; don't touch Atlas.
 Then stop step 10 for this cluster (the old password stays as it was) and send me `10-shared-restart.txt`.
 
-**10S.4 Atlas: kill the old password.** Only after 10S.3 passed, and **only if 6.4 did not say "skip 10S.4"** for this cluster (if it did, stop here and record "SHARED, stopped before 10S.4"): do the DIFFERENT path's four clicks on the **old** leaked user.
+**10S.4 Atlas: kill the old password.** Only if 10S.3's `after:` showed `"status":"OK"` **with `"uptime":` below 60**, its log lines showed no `Authentication failed` / `bad auth` / `P1000` / `P1001`, and the dashboard loaded, and **only if 6.4 did not say "skip 10S.4"** for this cluster (if it did, stop here and record "SHARED, stopped before 10S.4"): do the DIFFERENT path's four clicks on the **old** leaked user.
 
 **10S.5 Prove the API still works** (laptop):
 ```bash
