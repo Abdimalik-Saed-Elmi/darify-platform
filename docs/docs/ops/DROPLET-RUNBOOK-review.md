@@ -563,3 +563,214 @@ Nothing was run against the droplet, Atlas, a bucket or a database. No credentia
 - **The 17.2 check covers one shape.** It counts only `scheme://user:password@`. Other secret shapes in saved output rely on `redact`.
 - **M1-L4 rests on unconfirmed assumptions.** The payment-method and account names are assumed to contain `Waafi`, `EVC` or `Mobile`; if none does, the procedure stops and sends. The form's Notes field is assumed to be saved to `FinancialPayment.notes`. That was not confirmed end to end, and T2.6 step 5's re-run catches it if it isn't.
 - **Night 2 has no late-start rule.** Part C is 2 h 45 min with the resume; nothing stops a night-2 start at, say, 01:00.
+
+---
+
+## Third review (brief 6)
+
+**Date:** 2026-11-07, 00:27 EAT. **Reviewer:** a third independent verifier. I didn't write the runbook, either earlier review or either resolution. I read all 1900 lines of the runbook, this whole file, `CONTEXT.md`, ADR-034 to ADR-039, ADR-047 and ADR-048, and the code at:
+- `C:\dev\sukaan-wt\live-api` (`dd51458` = `release/tier1-live`, and `aebf690`);
+- `live-web`, `rc4-web` and `tier2-web`;
+- `tier2` (`60e6e24`).
+
+Nothing was run against the droplet, Atlas, a bucket or a database. No credential value was written to any file. Every scratch test used made-up values, such as `FakeC1`, and the scratch extracts live under the session scratchpad's `r3/` folder.
+
+**Counts:** **1 BLOCKER · 9 MUST-FIX · 10 NIT.**
+- Of the second review's NB1 and NM1–NM9: **10 RESOLVED, 0 PARTLY, 0 NOT.**
+- Of T2.1–T2.7: **4 RESOLVED, 3 PARTLY (T2.3, T2.4, T2.6), 0 NOT.**
+
+### What I re-verified and holds
+- **Syntax.** All **69** `bash` blocks pass `bash -n` (Git Bash) with every `<<…>>`, `<STAMP>` and `<API_ID>` filled with a dummy value. The two `python3 - <<'PY'` programs and all **6** inline `python3 -c` programs parse; I checked the inline ones through a stub that parses the argument bash actually passes. `scheduler-check.js` is **100** lines and `refused-check.js` is **38** lines; both match their "Expected" and pass `node --check`.
+- **`redact`.** `redact_selftest` prints `REDACT-OK`. **23 lines the runbook reads** come through byte-identical, among them the 3.4 lines, the 3.1 header, `AUTOMATION_*`, `UNTRACKED SECRET-SHAPED: .env`, S7, `NEXT_PUBLIC_API_URL`, the 14.2 and 15.2 lines, a crontab summary and `/health`. On 14 made-up secret shapes it masks `*_URI=`, `*_SECRET=`, `newPassword: '…'`, YAML `password:`, `?access_token=`, `?api_key=`, `Basic …` and JSON `"secret":`. What it misses is in N2.
+- **NB1's crontab `awk`** (run with gawk 5.0) hides every made-up value: comments; `MAILTO=`; `X = y`; `DB_PASSWORD=`; `@daily curl -u u:p`; `@reboot TOKEN=…`; `*/5 … PGPASSWORD=…`; `mongodump --uri …:p@ --password p`; tab-separated fields; leading spaces. **0** values survive.
+- **The 17.2 package check**, on a fake `~/runbook`:
+  - `sweep/ssp.git`, another `*.git`, a `.bundle`, `redact.sh` and `after-tier2/` are all left out.
+  - Masked `user:***@` and `://***@` don't count.
+  - A planted dummy `jdbc:mysql://root:Fake@h` in `droplet/runbook/night1/` gives a count of **1**, and the names block names the file. Removed, the count is **0**.
+- **Totals.** Part A = 10+20+20+10+35+20+30+5 = **150**. Part B = 5+5+20+(10+30) = **70** (+30). Night 1 = 150+70+5 = **225 = 3 h 45** (4 h 15). Part C = 20+15+30+50+15+5 = **135**. Night 2 = 30+135 = **165 = 2 h 45**. Grand total = 225+165+10 = **400 = 6 h 40** (7 h 10). Item 6's "3 h 40" is 150+70, and its "2 h 15" is Part C without the resume. Every figure is consistent.
+- **Night 2's GATE inputs are all fresh.**
+  - G1 comes from 3.1, re-run at N2.4.
+  - G2 comes from 2.3 S1 and 3.2, both re-run.
+  - G3 and G4 come from 3.1 and 3.3, both re-run.
+  - G5 and G7 come from 1.3 and 1.4, re-run at N2.1.
+  - G6 is true by construction.
+  - Part C's other inputs (`04-bucket-prod.txt` for `SPACES_HOST`, and 12.1's `COMPANY_B`) are either kept on the laptop or made that same night. 3.4 isn't needed by Part C.
+  - The step references in item 6, the checklist, step 11's end, the head of Part C, G6 and 17's intro all agree.
+- **Step 7 against the code at `dd51458`.**
+  - `invoice_due:`, `invoice_overdue:`, `lease_expiring:` and `maint_idle:` are written only by the jobs.
+  - `NotificationDelivery.companyId` exists.
+  - `autoInvoiceLastRunAt` is set by the job (`auto-invoice.job.ts:61`).
+  - Q1 row 2 also catches the vacuous case of a database with no Companies.
+- **The T2 query against `tier2` `60e6e24`.**
+  - `recordRefusedApproval` writes `sourceId: tx.referenceId` and `errorName` = `AMOUNT_MISMATCH` / `LATE_APPROVAL_UNVERIFIED`.
+  - `waafipay_transactions` is the `@@map` of `WaafiPayTransaction`, and every field read exists.
+  - `amount` is a `Float` in major units, so there is no ×100 trap.
+  - **The resolution's open assumption is now confirmed:** `PaymentController.ts:549` and `:868` store `notes: body.notes`. `sanitizeInput` only trims and HTML-escapes, and the referenceId format (`INV-<8>-<base36>`, `[A-Za-z0-9._-]`) survives it, so the `WAAFI-REFUSED <ref>( |$)` match works.
+  - The form labels match `RecordPaymentForm.tsx`, which is identical in `live-web`, `rc4-web` and `tier2-web`.
+
+### Verdicts on the second review
+
+| Finding | Verdict | Note |
+|---|---|---|
+| NB1 | RESOLVED | **The crontab line (L209) and its count line (L210)** were tested as above. **L268** is `ps -eo user,pid,comm` through `redact`. **3.3 (L423)** uses `grep -nHoE`, so only command words are saved. **L14** now states what is and isn't saved. |
+| NM1 | RESOLVED | **3.2 (L382–383):** `.env` count (quoted forms too) and pm2 env, both re-checked by hand on a fake `.env`. **Q1 table (L976–977):** rows 1 and 2 come first. |
+| NM2 | RESOLVED | L846 legend, L981 sentence. |
+| NM3 | RESOLVED | **Disk check:** a separate block (L1378). **Backup:** `if cp -a dist …` (L1388). **Rollback guard:** `index.js` (L1424, L1449). A new, smaller gap is in TM3. |
+| NM4 | RESOLVED | One rollback block, L1537–1539, with `NOT SET` and `NO BACKUP` guards. The disk-check edit in 15.3 is new (TM6). |
+| NM5 | RESOLVED | N2.1–N2.5; G6 redefined (L1022). |
+| NM6 | RESOLVED | L784. |
+| NM7 | RESOLVED | **Fallback clones:** L1367 and L1469 go into `sweep/`. **Excludes:** L1679. Tested. |
+| NM8 | RESOLVED | L1307, L1595. |
+| NM9 | RESOLVED | Arithmetic above. "Two nights, always" removes the stop-rule judgement. |
+
+### Verdicts on "After the Tier 2 release, not tonight: refused WaafiPay approvals"
+
+| Item | Verdict | Note |
+|---|---|---|
+| T2.1 | RESOLVED | Reuses 7.1 and 7.2. |
+| T2.2 | RESOLVED | The schema, field names, the `sourceId` link and the 38-line count all hold (see above). When `t` is null, `rs[0]` always exists, because such a ref can only come from a refusal row. |
+| T2.3 | **PARTLY** | **The fallback is an edit** (TM7). |
+| T2.4 | **PARTLY** | **The message assumes the wrong merchant** (TM9). |
+| T2.5 | RESOLVED | The order of D0–D8 is sound. D3 and D4 catch a later system payment, which covers the ledger review's status-write race, because the query also lists refs from refusal rows. Its only weak point is inherited from T2.6 (TM8). |
+| T2.6 | **PARTLY** | **What holds:** the fields and labels are right, and the notes are stored. **The gap:** its failure branch can't be done, and the step has no rollback row (TM8). |
+| T2.7 | RESOLVED | N7 is a NIT on what may be sent. |
+
+### New findings
+
+#### BLOCKER
+
+**TB1. After the S1 fix, step 16 runs the invoice job on whatever Company the browser's token belongs to, and nothing checks which Company that is (L1588–1602; also L1270–1277, L1313, L1559).**
+- **How the fix behaves.** At `dd51458`, `AutomationController.ts:35–39` takes the Company from the token only (`getCompanyIdOrRespond` → `req.user.companyId`). `auto-invoice.job.ts:40–42` says a Run now with a `companyId` "skips day/hour and month gates". So both `S1-0 after` and `S1a after` run `auto-generate-invoices` **on the token's own Company, at once**.
+- **What step 16 checks.** It reads a fresh token (L1593) and fires both S1 probes with no check. Its only `auth/check` (`S4b`) comes after them. 12.3's check (L1277) accepts any `role: ADMIN`, and a real client's admin is also `ADMIN`. 13.1 verified B's id, but nothing verifies A's token.
+- **How the browser ends up as someone else.** Between 13 and 16, step 15.2 says "open https://property.skynova.dev, **sign in**, see the dashboard" (L1559), without saying as whom. 10S.3 expects the dashboard to "load with data", and test Company A has none. T2.6 assumes he holds admin logins for client Companies.
+
+**Failure scenario.** At 01:30 he signs in for 15.2's dashboard check with a client's admin login, to see real data. At step 16 he copies `auth_token` as told. `S1-0 after` runs the auto-invoice job on that client, and November's rent invoices are created and sent to its tenants. That is exactly what 7.5 forbids ("Do not press Run now"). The probe then reads `companiesProcessed: 1` as "still acting on B".
+
+**Fix text.**
+- In 12.3 and step 16, right after each `read -rs TOKEN_A …` block, add this block (it saves nothing and prints one word):
+  ```bash
+  TOKEN_A_VERIFIED=no; n=$(curl -s -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/auth/profile" | grep -o '"companyName":"ZZ RUNBOOK TEST A"' | wc -l); [ "$n" -ge 1 ] && TOKEN_A_VERIFIED=yes; echo "token belongs to ZZ RUNBOOK TEST A: $TOKEN_A_VERIFIED"
+  ```
+  **Expected:** `yes`. **`no` →** sign out, sign in as Runbook Admin A, copy the token again, and re-run both blocks. (`/auth/profile` returns `company.companyName`; see `AuthController.ts:157`.)
+- In 13.2 (L1311–1312) and 16 (L1599–1600), change both guards to `[ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ]`, and the STOP text to "run 13.1 and the token check first; nothing was sent".
+- In L1559 and L1147, write "sign in **as Runbook Admin A**" (L1147, on night 1: "with your platform admin account").
+- In L1303 and L1588, add "and the token check" after "13.1".
+
+#### MUST-FIX
+
+**TM1. On the SHARED cluster, a successful login by the app's user from one of *your other* known IPs doesn't stop 10S.4, which then breaks that system (L768, L1155; L1703).**
+- **The override.** 6.4's override covers DIFFERENT clusters only. On SHARED, K1 successes are the app, but K2–K4 successes aren't. A K4 success (another server of yours, logged in as the app's user) means that server breaks at 10S.4.
+- **The open question.** Round 2 Q1's "is anything served from Vercel" is asked only in step 17 (L1703), after the rotation. Yet `Backend/vercel.json` exists, and `SCHEDULER-in-production.md` Q6 is still open.
+
+**Fix text.**
+- Add a 6.4 row: "Any **successful** login by the leaked user from **K2, K3 or K4** on a cluster whose 3.4 path is **SHARED** → on that cluster do 10S.1–10S.3 only, and **skip 10S.4**. Record 'SHARED, stopped before 10S.4: IP ____'. (The app is then on the new user; the old password stays as it is tonight.)"
+- Add to the 6.1 Record line: "Something of mine on Vercel or any host other than the droplet uses the production database: no / yes / don't know." Add to the 6.4 table: "**yes** or **don't know** → the same: skip 10S.4 on the SHARED cluster."
+
+**TM2. The SHARED rollbacks, which are the only way back when the app is down, use a STAMP that is named nowhere, saved nowhere, and not guarded (L1133, L1151, L1719).**
+- **Where STAMP appears.** 10S.2 prints `backup: …-$STAMP` to the terminal only; that block has no `tee`. The 10S Record line (L1163) doesn't ask for it.
+- **The placeholders.** L1133 writes `<STAMP>`, and L1151 and L1719 write `<<STAMP>>`, so the rule "a placeholder always says which output fills it" (L12) is broken.
+- **What a mistyped STAMP does.** `cp` fails, `&&` skips the restart, and the API stays on a `.env` whose new user doesn't work. Nothing pre-made covers this.
+
+**Failure scenario.** 10S.3 shows `bad auth`, so the app is down. The terminal has scrolled, he types the minute wrong, gets `cp: cannot stat`, and has no next step.
+
+**Fix text.** Replace L1151 (and the L1133 and L1719 commands) with a block that needs no typing, run in the same droplet window as 10S.2:
+```bash
+B=$(ls -t /root/runbook/env-before-rotation-* 2>/dev/null | head -1); if [ -n "$B" ] && grep -q '^DATABASE_URL=' "$B"; then cp -a "$B" /root/server-skyproperty/.env && pm2 restart <<API_ID>> && echo "restored from $B"; else echo "NO ENV BACKUP FOUND: change nothing; send me 10-shared-restart.txt"; fi
+```
+Add `STAMP ______` to L1163.
+
+**TM3. A failed backup copy can leave the droplet's disk full, yet the runbook says "nothing changed" (L1388/L1396, L1495/L1506, L1420, L1531).**
+- **Why it happens.** `cp -a` that fails on ENOSPC leaves the partial copy behind. `.next` usually holds `cache/` (often 0.5–2 GB), and the disk check only asks for 2 GB, rounded up (N5).
+- **What it hurts.** "ABORT, nothing to roll back" then leaves a full disk under the ~20 pm2 apps for the rest of the night.
+
+**Fix text.**
+- In both `else` branches, use `else rm -rf /root/runbook/api-dist-before-$STAMP; echo "BACKUP FAILED: nothing changed (partial copy removed)"; fi`. For 15.2, use `web-$LABEL-next-before-$STAMP`.
+- In 15.2's disk check, compare with the size of `.next`:
+  ```bash
+  WEB_DIR=<<WEB1_DIR>>; WEB_ID=<<WEB1_ID>>; LABEL=skynova
+  a=$(df --output=avail -BM "$WEB_DIR" | tail -1 | tr -dc 0-9); s=$(du -sm "$WEB_DIR/.next" | cut -f1); echo "avail ${a}M, .next ${s}M"; [ "${a:-0}" -ge $(( 3 * ${s:-0} + 2048 )) ] && echo DISK-OK || echo "DISK-LOW: stop step 15"
+  ```
+
+**TM4. After a step 14 abort or rollback, nothing says whether step 15 still happens (L1420–1426, L1444–1451).**
+- Only `BACKUP FAILED` says "(and step 15)".
+- "Then run step 13's S1-0 and S4 lines again: they must show the old values" means running lines cut out of a guarded block. Running S4 logs the token out again, and no outcome is given if the values aren't the old ones.
+
+**Fix text.**
+- After L1426 and at the end of L1451, add: "After any step 14 abort or rollback: **no step 15 or 16 tonight.** Go to step 17."
+- Replace "Then run step 13's S1-0 and S4 lines…" with a pre-filled block:
+  ```bash
+  probe "S1-0 after rollback" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=runbook-not-an-id" | tee ~/runbook/14-rollback-check.txt
+  ```
+  Then say: "Expected: `HTTP 500` with `ObjectID`. Anything else → record it and send `14-rollback-check.txt`." Under TB1, guard this block with `[ "$TOKEN_A_VERIFIED" = yes ] &&`.
+
+**TM5. The S1a retry isn't saved, so the bake rule can never see it (L1335, L1637).**
+L1335 says "Re-run only the S1a line". That line, cut out of the block, has no `tee`, and `13-before.txt` keeps the `0`. L1637 then requires "`13-before.txt` showed S1a `companiesProcessed: 1`". A good retry therefore leaves the bake clock "not started", and running a single line is an edit of the block.
+
+**Fix text.** In L1335, replace "Re-run only the S1a line" with:
+```bash
+[ "$COMPANY_B_VERIFIED" = yes ] && [ "$TOKEN_A_VERIFIED" = yes ] && probe "S1a retry" -X POST -H "Authorization: Bearer $TOKEN_A" "$API/api/v1/admin/automation/run/auto-generate-invoices?companyId=$COMPANY_B" | tee -a ~/runbook/13-before.txt
+```
+In L1637, write "the **last** S1a line in `13-before.txt`".
+
+**TM6. 15.3 asks for an edit: "with the disk check's first line replaced by" (L1565).**
+Pasting 15.2's disk block unchanged, as rule L12 says, sets `WEB1` again. The build then rebuilds skynova, and the elitews laptop check fails, which sends him into a rollback of the wrong host. The NM7 resolution removed the same pattern elsewhere.
+
+**Fix text.** In 15.3, write out the full disk-check block pre-filled with `<<WEB2_DIR>>`, `<<WEB2_ID>>` and `LABEL=elitews` (the TM3 version), then say "then 15.2's build block and restart block, unchanged".
+
+**TM7. T2.3's error fallback is an edit: "the `RO_PW` blocks there work here too, with this file name" (L1819).**
+Pasted unchanged, 7.4's block runs `scheduler-check.js` and overwrites `07-scheduler.txt`. He sees scheduler output and no refusals.
+
+**Fix text.** Replace L1819 with two pre-filled blocks: `read -rs RO_PW && echo "password length: ${#RO_PW}"`, and the T2.3 command with `--password "$RO_PW"` and `refused-check.js` / `after-tier2/refused-$(date +%Y%m%d).txt`.
+
+**TM8. T2.6's fallback can't be done, and a wrong manual payment has no rollback, which leads to a double payment (L1883; L20; L1709–1723).**
+- **No edit exists.** There is no payment update route in `tier2` (`Financial.Routes.ts:129–134`: list, bulk, create, get, cancel). No web worktree has an edit either (only **Cancel payment**). "Open the payment, correct the Notes, save" is impossible.
+- **What follows.** A payment saved with a mistyped note stays "handled already: no" forever. The next weekly T2.3 then says "ask WaafiPay, then T2.5", and T2.5 leads to D6, a second payment for the same money.
+- **The label rule.** L20 promises a rollback row for every CHANGES SOMETHING step. T2.6 has none.
+
+**Fix text.**
+- Replace L1883's "If it still says `no` … run T2.3 again" with: "If it still says `no`: **don't cancel it and don't record another.** Write in T2.7 'recorded, notes wrong: receipt ____' and send me the block. Payments can't be edited; I correct it in daylight."
+- Add D0b after D0: "**Your T2.7 Record lines already show a payment for this referenceId** → nothing; send me the block."
+- Add a rollback row: "T2.6 manual payment | Wrong amount, wrong invoice or wrong notes → don't cancel, don't edit, don't record again. Send me the receipt number and the block | —".
+
+**TM9. T2.4 has him write to WaafiPay as the merchant, but each Company is its own WaafiPay merchant (L1825–1843).**
+`waafi-invoice-payment.service.ts:1094` reads `companyWaafiPaySettings` for the invoice's Company, which holds its own `merchantUid`, `apiUserId` and API key. "Merchant: ____ (your merchant name, as on your WaafiPay contract)" is therefore not his to fill. WaafiPay merchant support normally answers only the merchant, and whom to ask becomes a judgement.
+
+**Fix text.**
+- Add to the T2.2 block, per Company: `print("   WaafiPay merchant: the Company's own account (" + (db.CompanyWaafiPaySettings.countDocuments({ companyId: t.companyId }) ? "configured" : "NOT configured") + ")");`. Update "Expected: saved: 39 lines".
+- Reword T2.4's first line: "**The merchant is the Company, not Sukaan.** Send this message to that Company's admin and ask them to send it to WaafiPay from their merchant account and forward the reply to you. Fill 'Merchant' with the Company's name."
+- Add a D-row: "`NOT configured` → D8."
+
+#### NIT
+
+- **N1 (L404).** "or the reflog's newest line is a … dated after 2026-10-01 that moved HEAD to another commit" can never be true once HEAD is `aebf690`, because the newest reflog entry is always the current HEAD. As written, it reads as a judgement. Delete it, or write "or the newest reflog line's SHA isn't `aebf690`".
+- **N2 (L104–110).** `redact` misses three shapes (tested):
+  - an unencoded `@` in a URL password, `://u:pa@ss@h` → `://***@ss@h`, which leaks the tail;
+  - a single-quoted key, `'password': 'x'`;
+  - path-borne webhook secrets (`hooks.slack.com/services/…`).
+
+  Add `-e "s#('(password|passwd|token|secret)'[[:space:]]*:[[:space:]]*')[^']*#\1***#Ig"` and `-e 's#://[^[:space:]]*@#://***@#g'` (greedy to the last `@`), plus a sample of each to the self-test. All three only matter in the pm2 log greps.
+- **N3 (L1688).** `for f in $(tar tzf …)` splits on spaces. A leaking file whose name has a space (for example a screenshot saved as `06 access before.png`) is counted but not named. Tested: count 1, no name. The package is still deleted, so this is safe. Use `tar tzf "$T" | grep -v '/$' | while IFS= read -r f; do …; done`.
+- **N4 (L203, L1422).** pm2 `watch` isn't checked. If the API runs under watch, 14.2's in-place `tsc` restarts it onto half-built `dist`, and "users never saw anything" is false. Add `p["pm2_env"].get("watch")` to S3's print, and add to 14.2's ABORT list "S3 shows `watch` True for `API_ID` → no step 14".
+- **N5 (L1378, L1483).** `df -BG` rounds **up**, so 1.1 GB free prints `2` and passes. Use `-BM` and compare with 2048 (TM3 does this for 15).
+- **N6 (L1440).** "`uptime before` ~ hundreds of thousands". On night 2 after a SHARED night 1, it is about 86 400 (one day). It isn't a rule, but it looks like a mismatch. Write "`uptime before` large (thousands or more)".
+- **N7 (L1821, L1887–1889).** T2.3 says "Company names … Never send it to me", but T2.7's Record line, which he does send, carries "Company ______". Say "Company (name is fine in the Record line)", or label Companies there too.
+- **N8 (L18).** As the second resolution noted, night 2 has no latest start. Pre-decide it: "Start night 2 no later than 22:00; later → another night."
+- **N9 (L759, L1699, L1705).** The `06-access-before-*.png` screenshots, which are filtered on the leaked username, are sent. "Never send: usernames from 6.2" says the opposite. Either crop the Username column or drop the item from "Never send".
+- **N10 (L1339 vs L1025).** S2 before-probes failing twice gives "no step 15 tonight", but step 14 may still ship alone. The GATE's rationale is "the bake clock starts only when both deploys have landed". Say "no steps 14–16 tonight".
+
+### Judgement leaks still in the text
+- **L1559:** "open https://property.skynova.dev, sign in, see the dashboard". As whom? This feeds TB1.
+- **L1147:** "it loads with data". Signed in as whom? (TB1 fix)
+- **L1133 / L1151 / L1719:** `<STAMP>` / `<<STAMP>>`, with no source and no guard (TM2).
+- **L1426–1451:** after a step 14 rollback, is step 15 still on? And "run step 13's S1-0 and S4 lines again: they must show the old values", with no outcome otherwise (TM4).
+- **L1335:** "Re-run only the S1a line" (TM5).
+- **L1565:** "with the disk check's first line replaced by" (TM6).
+- **L1819:** "with this file name" (TM7).
+- **L1883:** "open the payment, correct the Notes, save" (TM8).
+- **L1832:** "Merchant: ____ (your merchant name, as on your WaafiPay contract)" (TM9).
+- **L404:** "that moved HEAD to another commit" (N1).
+
+Everything else I read is pre-decided, or is recording-only.
+
+### Verdict
+**Not ready to hand over until TB1 is fixed.** It is one block and two guard edits. With TB1 fixed, night 1 (Parts A and B, and step 17) can be handed over as it stands: TM1 and TM2 affect only the SHARED path, and their failure is recoverable (TM2) or limited to a system other than the live API (TM1). They should still be fixed first, because the SHARED path is the expected one (3.4's guess). TM3–TM6 affect night 2. TM7–TM9 affect only the after-Tier-2 procedure, which isn't run until Tier 2 is released.
