@@ -925,3 +925,114 @@ Two after-release procedures for the ledger review's AT-RELEASE items N1 and N2 
   - A9 reuses T2.4, T2.5 (D0–D8) and T2.6 unchanged, with T4.3 run in place of T2.3. T4.5 is the Record line.
 - **Other edits:** the "Never send" line now names `approved-*.txt` and `overpay-*.txt`. The rollback table has a row for the A2 cancel.
 - **Checks:** both JS files pass `node --check`. All 8 new `bash` blocks pass `bash -n` with the placeholders filled. Running the two save blocks into a scratch `HOME` printed `saved: 33 lines` and `saved: 51 lines`, and the files they wrote are byte-identical to the sources. The approval-shape and excess parsing were unit-checked in node on sample answers. Nothing was run against any server or database. No credential value was added.
+
+## Ledger review of T3/T4 (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't write T3 or T4. I judged them against the release candidate `352e869` (`C:\dev\sukaan-wt\tier2`, clean apart from the two untracked probes): `prisma/schema.prisma`, `src/services/financial/waafi-invoice-payment.service.ts`, `src/services/waafipay.service.ts` and `src/controller/public/WaafiPayWebhookController.ts`. I also checked them against the ledger review's N1 and N2 (`TIER-2-deltas.md`, lines 2282–2283) and known-bugs row 11. Nothing was run against any server or database, and the runbook wasn't edited. Line numbers are `DROPLET-RUNBOOK.md` lines.
+
+### Verdict: **NOT READY. 2 BLOCKERS, both in T3.** T4 has no blocker but needs 5 MUST-FIX items before it is used.
+
+N1 stays AT-RELEASE until LB1 and LB2 are fixed. N2 is met by T4's query, but LM3–LM6 must land before the owner runs it alone.
+
+### The scripts (check 2)
+
+- **Names, all correct at `352e869`.**
+  - Collections: `PostingFailure`, `Company`, `Invoice` and `FinancialPayment` have no `@@map`. `waafipay_transactions` and `company_waafipay_settings` match their `@@map`.
+  - The operation strings `WAAFI_OVERPAYMENT` and `WAAFI_APPROVAL_REFUSED` match `posting-failure.service.ts:45,52`.
+  - The fields match the schema: `sourceId` = `tx.referenceId` (`:96`, `:124`), `errorMessage`, `financialPaymentId`, `gatewayReference`, `isDeleted`, `cancelledAt`, `status` (PAID/PARTIAL/REFUNDED), and `totalAmount`/`paidAmount`/`balance`.
+  - The excess regex matches `recordOverpayment`'s `toFixed(2)` text (`:127`).
+- **Both stored approval shapes are detected correctly.**
+  - **The synchronous answer** (`:1296`, stored as PROCESSING) and **the legacy callback** (`WaafiPayWebhookController.ts:112`, `{responseCode, responseMsg, params:{referenceId, state}}`) are both caught by the top-level test. That test reproduces `isPaymentSuccessful` exactly: strict `"2001"`; `params.state`, then top-level `state`; normalised as `normalizeWaafiPaymentState` does (`waafipay.service.ts:431`).
+  - **The signed webhook** (`:1714`, `{webhook, mapped}`) is caught by the `mapped` branch, since `mapHppPaymentStatusToWaafiResponse` gives `"2001"` with `params.state "SUCCESS"`.
+  - The stale branch, poll's failure branch and cancel all pass the stored `raw` back to `markWaafiTransactionTerminal` (`:441`, `:1469`, `:801`). So the approval survives the moves to CANCELLED and FAILED that N2 names. The blind spots are in LM6.
+- **Read-only: yes.** The only database calls are `find`, `findOne`, `countDocuments`, `sort` and `toArray`. Nothing calls insert, update, delete, aggregate, `$out`/`$merge`, `runCommand` or `findOneAnd*`. `replace` is used on strings only.
+- **`node --check`** (v22.13.0) passes on both, extracted from the heredocs. The line counts are 33 and 51, as the `Expected:` lines say.
+
+### Money (check 1), row by row
+
+| Rows | Double-recorded payment | Owner rent → Company income (row 11) | Excess paid out twice | Wrong invoice |
+|---|---|---|---|---|
+| O0 | no | **yes, hidden: LM1** | no | no |
+| O1, O3, O6 | no | no | no | no |
+| O2 (the T3.5 message) | no | no (the refund prohibitions are right and complete; the merchant-portal refund does reach `reverseFinancialPaymentForRefund`, `:1605`) | **yes: LB1, LB2** | no |
+| O4 | no | no | **yes: LB2** | no |
+| O5 | **yes: LM2** (excess counted again on a later invoice) | no | no | no |
+| A0, A1, A4–A8 | no | no | no | no |
+| A2 | no (it removes one) | no | no | **possible: LM3** |
+| A3 | no | no | no | no, but the re-entry steps leak (LM5) |
+| A9 → T2.5 → T2.6 | **yes, in a window: LM4** (and LB1 follows from it) | no (T2.5 never refunds) | via LB1 | no (`away` check, D5) |
+
+### BLOCKER
+
+**LB1 (L2043–2056, L2101–2111; session order L2003/L2142). T3 can tell the Company to refund an "excess" that is really the rent.**
+- **How it happens.** A T2.6 manual `WAAFI-REFUSED` payment (from T2.3 D6/D7, or T4 A9) settles the invoice. Later the signed webhook records the same money: finalize accepts a late signed approval on a CANCELLED or FAILED row (`:853–895`, gate at `:874`). Finalize doesn't look at manual payments, and it allows overpayment (`:986`). So the system's payment is an overpayment by construction, and `recordOverpayment` writes a `WAAFI_OVERPAYMENT` row whose "excess" is the whole amount.
+- **What the procedures then do.** T3 runs first in the weekly session (T4 is "straight after T2.3", T3 is "in the same session"), and it sends O2's message: "give back exactly ____". Then T4 A2 cancels the manual payment, so the real excess is 0.
+- **The result.** The tenant is refunded money they owed. The books still credit the Owner with that rent. Nothing in T3 sees it, because the alarm row is append-only and T3 never looks for `WAAFI-REFUSED` payments.
+- **Fix, in `overpay-check.js`.** After the `inv` line (L2051), add the two lines below. Then make `bad`'s first test `man.length ? "recorded twice: a WAAFI-REFUSED payment exists for this referenceId, the excess may not be real" : …`, and change `Expected:` to `saved: 35 lines`.
+  ```js
+    const man = db.FinancialPayment.find({ companyId: rs[0].companyId, notes: { $regex: "^WAAFI-REFUSED " + ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)" } }, { receiptNumber: 1, isDeleted: 1 }).toArray();
+    print("   manual WAAFI-REFUSED payments for this referenceId (cancelled ones too): " + (man.length ? man.map((q) => q.receiptNumber + (q.isDeleted ? " (cancelled)" : "")).join("; ") : "none"));
+  ```
+  The query deliberately includes cancelled payments, because after A2 the manual payment is cancelled.
+- **Fix, in the runbook.** Add to O1's text: "`recorded twice` means the excess may be the manual payment. Don't send T3.5." At L2003, write "in the same session as T2.3, **after T4.3 and any A2 cancel**".
+
+**LB2 (L2123–2128, O4 at L2109). The excess is paid out twice when the Owner has already been paid.**
+- **How it happens.** The excess sits in Owner Funds Payable as rent less the fee. Up to a week (the weekly run) plus the Company's reply time can pass before T3.5's item 3 ("don't pay that part out") arrives. Owner payouts exist (`OwnerFinanceController`). If the Owner was paid out in that time, item 2 still says "give back exactly ____".
+- **The result.** The excess goes out twice, once to the Owner and once to the tenant. O4 then records "Nothing in the system".
+- **Fix, in T3.5.** Make item 2 start: "First check whether the Owner has been paid out since ____ (the alarm date). If yes, don't give anything back yet; reply 'Owner already paid on ____'." Add that reply to item 4.
+- **Fix, in T3.4.** Insert a row before O4: "**The Company says the Owner has already been paid** → **Nothing in the system, and nothing given back.** Send me the block and the reply."
+
+### MUST-FIX
+
+**LM1 (L2105–2106). O0 wins before O1.**
+- **The problem.** Once a referenceId has a final result, a later **Refund WaafiPay** or **Cancel payment** on it turns the block into `NEXT: O1 (… REFUNDED / payment cancelled)`, but O0 says "Nothing". That is exactly the known-bugs row 11 movement (Owner rent into Other Income), and T3 is the only reader that would catch it.
+- **Fix.** Make O1 the first row, and O0 the second, reading "Your T3.6 Record lines already show … **and NEXT is not O1**".
+
+**LM2 (L2110, L2128). "Left as it is" isn't defined.**
+- **The problem.** A tenant who overpaid will often pay less next month. With no credit mechanism (L2013), the Company admin then either records a full payment on the later invoice that the tenant didn't hand over, which counts the excess as rent twice and credits the Owner twice, or leaves the invoice owing and the reminders running.
+- **Fix, in T3.5.** Add an item: "Don't record a payment on a later invoice for this excess, and don't lower a later invoice. If the tenant wants it taken off a later rent, reply 'tenant wants it off a later rent'."
+- **Fix, in O5.** "The Company says the tenant agreed to leave it **and won't deduct it from a later rent**". Add "tenant wants it off a later rent" to O6's list.
+
+**LM3 (L2207–2211, L2266, rollback row L1801). A2 cancels the manual payment without comparing it with the system's.**
+- **The problem.** The `RECORDED TWICE` line doesn't show the system's receipt, amount or invoice. Under D7 the manual payment is at WaafiPay's confirmed amount, while the signed webhook records only an amount equal to "asked" (`:1658`). The two can differ, and they can sit on different invoices. Cancelling the manual one then leaves a figure WaafiPay contradicted. And the rollback row's check ("you cancelled the system's payment instead") can't be made from the output.
+- **Fix, in `approved-check.js`.**
+  - Fetch the twin: `const sp = db.FinancialPayment.findOne({ companyId: p.companyId, gatewayReference: ref, isDeleted: { $ne: true } }, { receiptNumber: 1, amount: 1, invoiceId: 1 })`. Add `invoiceId: 1` to the `twice` projection.
+  - Print `| system receipt ` + `sp.receiptNumber` + ` ` + `sp.amount` on each line.
+  - Print `NEXT: A2` only when `sp.amount === p.amount && hx(sp.invoiceId) === hx(p.invoiceId)`. Otherwise print `NEXT: A6 (send me this row)`.
+- **Fix, in the runbook.** In A2: "Cancel the receipt **before** `| system receipt`."
+
+**LM4 (L2203–2204, A9 at L2273). A9 is offered at once on a CANCELLED or FAILED row.**
+- **The problem.** The runbook itself says (L2150) that a late signed webhook can still record these. The webhook handler re-throws non-`WaafiPayInvoiceError` finalize errors (`:1740`), so the provider retries. A manual payment made in that window is recorded twice. That credits the Owner twice until next week's A2, and it creates LB1's false excess.
+- **Fix.** Use the same 24 h rule as A5 for every status. Replace `live ? (hours < 24 ? "A5 (wait)" : "A6 (send me this block)") :` with `hours < 24 ? "A5 (wait)" : live ? "A6 (send me this block)" :`. The line count is unchanged. In A5's row, write "Nothing. The system can still record it by itself (in flight, or a late signed webhook)".
+
+**LM5 (L2267, L2273, via L1982 and L1988). "T2.6 undo, unchanged" sends the reader to T2.3.**
+- **The problem.** A T4 transaction never appears in T2.3, so undo step 3 ("that referenceId must show `handled already: no`") can't be done. At night, the reader either stops with nothing to check, or re-enters blind. T2.6 step 5 also says to record the receipt in T2.7, not T4.5.
+- **Fix, for A3 and A9.** Append: "In T2.6 step 5 and in undo step 3, run **T4.3** instead of T2.3. After the cancel, expect `handled already: no` and `NEXT: A9`. After the re-entry, expect `NEXT: A4`. Write the receipt in T4.5, not T2.7."
+
+**LM6 (L2146–2150). Two blind spots are not stated, so the owner will read "none" as "no stranded payment".**
+1. **An approval that a later write overwrote is invisible.** The legacy callback writes `rawResponse` on any status (`WaafiPayWebhookController.ts:112`). The signed webhook's pre-finalize write (`:1714`) does too. A later CANCELED, DECLINED or empty answer therefore erases the stored approval (R-RC-2).
+2. **The first run will also list COMPLETED rows with no payment.** The live code wrote COMPLETED whatever finalize did (F-W1).
+
+**Fix.** Add both to "Why this exists".
+- (1): "A later non-approval answer from WaafiPay overwrites the stored one, so this list can miss a payment. A customer's 'I paid' still goes through T2.4."
+- (2): "The first run may list old `COMPLETED` rows from before the release. Treat them the same way. A7 stops you if someone already recorded them by hand on that invoice."
+
+Recommended, not required: also list `PostingFailure` rows with operation `WAAFI_RECONCILE_FINALIZE` whose transaction has no `financialPaymentId`. Those rows survive an overwrite.
+
+### NIT
+
+- **LN1 (L2047, L2049).** The transaction projection omits `companyId`, so the `gatewayReference` fallback filters on `companyId: undefined`. That is safe: it ends in `payment: NOT FOUND` → O1. Fix: add `companyId: 1` to the projection.
+- **LN2 (L2080).** The example shows `WaafiPay took 565.4`, but the message uses `toFixed(2)`. Fix: `WaafiPay took 565.40`.
+- **LN3 (L2144).** The header says "only rows A3 and A9" change something, but A2 is also a cancel. Fix: "only rows A2, A3 and A9 …: a cancel, or a cancel and one manual payment by T2.6".
+- **LN4 (L2125).** "Each of these would book the Owner's rent as your company's income" is true of the two refunds, not of Cancel payment. Fix: "A refund would book part of the Owner's rent as your company's income. Cancel payment would show the tenant owing money they have already paid."
+- **LN5 (L2134).** An off-system give-back leaves the Cash & Bank Account overstated by the excess, and the fee on it in Service Fee Income. Phase 1 must post that as a dated correction document. Fix: add `· paid from (account) ______ · fee on the excess ______` to the T3.6 Record line, so the correction can be posted from the record.
+
+### Judgement leaks and blocks that need editing (check 3)
+
+These are LM5 (A3/A9 re-entry), LM2 (O5) and LM6 (what "none" means). LB1 needs `overpay-check.js` edited, and LM3 and LM4 need `approved-check.js` edited. After the edits, re-run `node --check` and correct the `saved: N lines` lines (T3 becomes 35; T4 changes by LM3's lines).
+
+### Secrets (check 4)
+
+- **No credential values.** The connection strings are `<<APP HOST from 3.4>>` placeholders, the password is read with `read -rs` or prompted, and neither script prints a key or secret.
+- `company_waafipay_settings` is projected to `merchantUid` only, which is an identifier. `apiKeyEncrypted` and `webhookSigningSecretEncrypted` are never read.
+- The `--password "$RO_PW"` fallback is visible in the laptop's process list while mongosh runs. It is the same as T2.3, accepted before.
