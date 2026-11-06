@@ -46,8 +46,10 @@ export const POSTING_FAILURE_OPERATION = {
   /**
    * WaafiPay: a payment WAS recorded, but the provider took more than the
    * Invoice owed (round 4 Q4-5). The excess still goes on rent, as before, so
-   * the Owner is credited money that is really the tenant's: staff refund it
-   * or settle it. errorName OVERPAYMENT; sourceId is the WaafiPay referenceId.
+   * the Owner is credited money that is really the tenant's: staff settle it
+   * outside the system or hold it as credit, never by the in-system WaafiPay
+   * refund until Phase 1 (known-bugs row 11; RC5, ledger N1). errorName
+   * OVERPAYMENT; sourceId is the WaafiPay referenceId.
    */
   WAAFI_OVERPAYMENT: "WAAFI_OVERPAYMENT",
   /**

@@ -72,7 +72,7 @@ function legacyCallback(body: object) {
 beforeEach(() => setup(300));
 
 describe("Q4-5: a WaafiPay overpayment leaves a durable row", () => {
-  it("500 taken against 300 owed: the payment is recorded as before, AND one WAAFI_OVERPAYMENT row says what to refund", async () => {
+  it("500 taken against 300 owed: the payment is recorded as before, AND one WAAFI_OVERPAYMENT row says what to settle", async () => {
     setup(500);
     const out = await handleWaafiPayHppWebhook(hppWebhook(500));
     expect(out.handled).toBe(true);
@@ -81,10 +81,18 @@ describe("Q4-5: a WaafiPay overpayment leaves a durable row", () => {
       expect.objectContaining({ companyId: C, sourceType: "WAAFI_PAY_TRANSACTION", sourceId: "REF1", errorName: "OVERPAYMENT" }),
     ]);
     expect(overpayments()[0].errorMessage).toBe(
-      "WaafiPay took 500.00 for INV-25-0001, which owed 300.00. The payment was recorded with the excess 200.00 on rent. Refund the excess to the tenant or settle it.",
+      "WaafiPay took 500.00 for INV-25-0001, which owed 300.00. The payment was recorded with the excess 200.00 on rent. " +
+        "Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.",
     );
     // The log line is still written too.
-    expect(h.logs.some((l) => l.startsWith("[WAAFI_OVERPAYMENT] REF1: 500.00 taken"))).toBe(true);
+    const logLine = h.logs.find((l) => l.startsWith("[WAAFI_OVERPAYMENT] REF1: 500.00 taken"));
+    expect(logLine).toBeDefined();
+    // RC5 (ledger N1): neither directs staff to the in-system refund, which
+    // (known-bugs row 11) moves the Owner's rent into Company Other Income.
+    for (const text of [String(overpayments()[0].errorMessage), logLine!]) {
+      expect(text).not.toMatch(/refund the excess/i);
+    }
+    expect(logLine).toContain("settle the excess outside the system");
   });
 
   it("a re-delivered approval (or a racing poll) finds the payment and adds no second row", async () => {

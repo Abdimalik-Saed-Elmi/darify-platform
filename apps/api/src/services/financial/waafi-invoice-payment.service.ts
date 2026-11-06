@@ -195,8 +195,12 @@ class WaafiOverpayment extends Error {
  * Round 4 Q4-5: money taken beyond what the Invoice owed leaves a durable,
  * append-only PostingFailure row (operation WAAFI_OVERPAYMENT), not only the
  * [WAAFI_OVERPAYMENT] log line. The payment itself is recorded as before (the
- * excess on rent); the row is what staff work from to refund or settle it.
- * Never throws.
+ * excess on rent); the row is what staff work from to settle it.
+ * RC5 (ledger N1): the text never directs staff to the in-system WaafiPay
+ * refund. A partial refund reverses the whole Payment and books the part kept
+ * as Company Other Income (known-bugs row 11), which takes the Owner's rent.
+ * Until Phase 1 fixes that, the excess is settled outside the system or held
+ * as credit. Never throws.
  */
 function recordOverpayment(
   tx: { companyId: string; referenceId: string },
@@ -210,7 +214,8 @@ function recordOverpayment(
     sourceId: tx.referenceId,
     error: new WaafiOverpayment(
       `WaafiPay took ${o.amount.toFixed(2)} for ${o.invoiceNumber}, which owed ${o.outstanding.toFixed(2)}. ` +
-        `The payment was recorded with the excess ${excess.toFixed(2)} on rent. Refund the excess to the tenant or settle it.`,
+        `The payment was recorded with the excess ${excess.toFixed(2)} on rent. ` +
+        `Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.`,
     ),
   });
 }
@@ -1077,9 +1082,10 @@ export async function finalizeWaafiPayTransaction(
   const overpaid = tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE;
   if (overpaid) {
     // M1: the money is already taken, so it is still recorded (the excess on
-    // rent, as before), but never silently: staff refund the excess.
+    // rent, as before), but never silently: staff settle the excess (RC5, N1:
+    // outside the system, never by the in-system refund until Phase 1).
     Logger.error(
-      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; refund the excess`,
+      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; settle the excess outside the system`,
     );
   }
   // Online payments take the default split (deposit → rent → utilities).
