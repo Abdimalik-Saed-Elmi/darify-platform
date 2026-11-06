@@ -1036,3 +1036,37 @@ These are LM5 (A3/A9 re-entry), LM2 (O5) and LM6 (what "none" means). LB1 needs 
 - **No credential values.** The connection strings are `<<APP HOST from 3.4>>` placeholders, the password is read with `read -rs` or prompted, and neither script prints a key or secret.
 - `company_waafipay_settings` is projected to `merchantUid` only, which is an identifier. `apiKeyEncrypted` and `webhookSigningSecretEncrypted` are never read.
 - The `--password "$RO_PW"` fallback is visible in the laptop's process list while mongosh runs. It is the same as T2.3, accepted before.
+
+## Resolution of the T3/T4 review
+
+All 13 findings are applied in `DROPLET-RUNBOOK.md`: 2 BLOCKER, 6 MUST-FIX and all 5 NITs (LN5 in part). Names were checked against `352e869`, and no code was changed. Where my fix differs from the review's text, the reason is given.
+
+**BLOCKER**
+- **LB1: fixed.** `overpay-check.js` now reads the `WAAFI-REFUSED` payments for the referenceId, cancelled ones included, and prints them on a `manual WAAFI-REFUSED payments …` line. Any of them sends the block to O1 (`recorded twice: …`). The T3 header now says to run T3 **after T4.3 and any A2 cancel**, and A2 ends with "Then do T3". O1 now says "Don't send T3.5". If T3.5 went out in an earlier week, O1 also gives a fixed hold line to send to the Company ("please don't give anything back yet").
+  - *Better fix, and why:* `bad` now joins **every** reason that applies (`recorded twice`, `not found or unreadable`, `payment cancelled`, `REFUNDED`) and doesn't stop at the first. With the review's chain, a permanent `recorded twice` would have hidden a later `REFUNDED`, which is the row 11 movement LM1 exists to catch. O1 asks for the block once per bracket text, so a new reason is always sent, and an unchanged one isn't sent again every week.
+- **LB2: fixed.** T3.5 item 2 now starts with the Owner check against the alarm date (the `first:` date). If the Owner has been paid, nothing is given back and the reply is "Owner already paid on ____". The new row **O7** ("Owner already paid out → nothing in the system, nothing given back, send me the block and the reply") comes before O4. I added it as O7, not by renumbering, so `NEXT: O1` and the existing Record lines stay valid. The table states that its rows are checked top to bottom.
+
+**MUST-FIX**
+- **LM1: fixed.** O1 is the first row. O0 now reads "… **and NEXT is not O1**", and it also counts "Owner already paid …" as a final result.
+- **LM2: fixed.** There is a new item 4 in T3.5: no payment on a later invoice, no lowering of a later invoice, and the reply "tenant wants it off a later rent". O5 now says "**and won't deduct it from a later rent**". O6 lists that reply.
+- **LM3: fixed as written.** The `twice` projection now includes `invoiceId`. Each row fetches the system's payment by `gatewayReference` and prints `receipt <manual> <amount> | system receipt <sys> <amount>`. It says `NEXT: A2` only when the amount and invoice match, and `A6 (send me this row)` otherwise. `amount` is `Float` in the schema, so strict equality compares the stored values. A2 says to cancel the receipt **before** `| system receipt`, and to write both receipts in T4.5 first. T4.3 shows an example row. The rollback row's check is now made in **Financial → Payments** against those two receipts. After the cancel the row is no longer listed, so it can't be checked from T4.3's output. A6 covers the mismatched row ("don't record or cancel anything").
+- **LM4: fixed in the runbook script only** (no code change, as briefed). The `NEXT` chain is now `hours < 24 ? "A5 (wait)" : live ? "A6 …" : …`. A5's text names the late signed webhook. "Why this exists" states the 24 h rule for every status. The code-side retry window (the `:1740` re-throw) is unchanged and is still open (see below).
+- **LM5: fixed.** A3 and A9 now say to run T4.3 in place of T2.3 in T2.6 step 5 and in undo step 3, with the expected lines. After a payment: `handled already: YES, <amount> …` and `NEXT: A4`. After a cancel: `handled already: no` and `NEXT: A9`. After the re-entry: `NEXT: A4`. Any other `NEXT` means stop and send the block. Receipts go in T4.5, not T2.7, and that includes undo step 4's line. A3 takes the re-entry amount from the T4.5 line.
+- **LM6: fixed as written.** Both blind spots are in T4's "Why this exists". The recommended extra (`WAAFI_RECONCILE_FINALIZE` rows) was **not** added. It is a new query, outside this fix's scope.
+
+**NIT**
+- **LN1:** `companyId: 1` was added to the transaction projection. **LN2:** the example now says `565.40` (checked: `toFixed(2)` at `:126`). **LN3:** the header now says "only rows A2, A3 and A9 …: a cancel, or a cancel and one manual payment by T2.6". **LN4:** item 1 now has the review's two sentences.
+- **LN5: partly applied.** The T3.6 line has `paid from (account, from the Company's reply)`, and T3.5's "given back" reply asks for the account. I left out the "fee on the excess" field: the owner can't fill it without working it out, and it can be computed in daylight from the receipt and the fee setting.
+
+**Checks**
+- **`node --check`** passes on both scripts, extracted from the heredocs. **Line counts:** `overpay-check.js` **36** (was 33: +2 for `man`, +1 because `bad` is split over two lines), `approved-check.js` **56** (was 51: the `RECORDED TWICE` loop went from 1 line to 6). The `Expected:` lines now say `saved: 36 lines` and `saved: 56 lines`.
+- **`bash -n`** passes on all 8 `bash` blocks in T3/T4, with the placeholders filled. Both save blocks were run into a scratch `HOME`. They printed 36 and 56, and the files are byte-identical to the extracted sources.
+- **Mock run.** The logic was exercised in node against an in-memory fake `db`. An alarm with a manual twin gives `NEXT: O1 (… recorded twice …)`. A fresh CANCELLED approval gives `A5 (wait)`. Equal twins give `A2`. Different amounts give `A6 (send me this row)`.
+- **Incident (mine), recorded honestly.** While running the save blocks, I also ran one T3.3 `mongosh` block by mistake. Its host was the dummy placeholder `host.example`. It stopped at the hidden password prompt (nothing was entered), and was stopped. It failed `querySrv ENOTFOUND _mongodb._tcp.host.example`. No server or database was reached, and no credential was used. The stray output file in the scratch `HOME` was deleted.
+- No credential values were added.
+
+**Still open**
+- **Code (not changed here):** a late signed webhook can still record a CANCELLED or FAILED row after 24 h if the provider keeps retrying (the `:874` gate and the `:1740` re-throw). The runbook's 24 h wait narrows that window but does not close it. LB1's O1 routing and A2 are the backstop.
+- The `WAAFI_RECONCILE_FINALIZE` extra query (LM6's recommendation) has not been added.
+- The fee-on-excess figure (LN5) is left to daylight.
+- T3/T4 haven't been re-reviewed since these edits.
