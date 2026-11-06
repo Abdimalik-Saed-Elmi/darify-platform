@@ -17,7 +17,7 @@
 | 7 | A disposable MongoDB replica set is available (Docker or a throwaway Atlas cluster) | Not started |
 | 8 | Branch `phase-0/boundaries` is cut in `sukaan-api` (and in `sukaan-web` only for step 12) **after** item 3. Nothing is committed to `main` during Phase 0 except logged emergency fixes (ADR-017) | — |
 
-**Step 1 doesn't begin until gate items 3 and 5 are met:** Tier 1 has been deployed and running for three working days, and the mask register has been written and reviewed. If Tier 2 is approved, it also lands and bakes before the baseline.
+**Step 1 is split (ADR-035).** **Step 1a** builds the harness, proves it on the demo seed, drafts the mask register and writes the pinning tests. It is *not* gated, and it runs on a spike branch. **Step 1b** captures the baseline on the anonymised production snapshot, and it waits for gate items 3 to 7: Tier 1 has been deployed and running for three working days, Tier 2 has landed and baked if it is approved, the mask register has been reviewed, and the anonymisation procedure has been approved.
 
 ## Steps
 
