@@ -67,6 +67,55 @@ export function assertCutoffNotInFuture(cutoff: Date, now: Date = new Date()): v
   }
 }
 
+/**
+ * Round 4 Q4-6: the start of the release window (BASELINE-CUTOVER-plan.md D1)
+ * is explicit configuration, read from RELEASE_WINDOW_START by the index
+ * script only. Like T it has NO default and must be an ISO 8601 instant with
+ * an explicit zone. It is the instant payment entry is paused for the release.
+ */
+export const RELEASE_WINDOW_START_ENV = "RELEASE_WINDOW_START";
+
+/** Parse and validate the release window start. Throws UniquenessCutoffError; never falls back to a default. */
+export function parseReleaseWindowStart(raw: string | undefined | null): Date {
+  const value = (raw ?? "").trim();
+  if (!value) {
+    throw new UniquenessCutoffError(
+      `${RELEASE_WINDOW_START_ENV} is not set. It has no default: set it to the instant the release window opened ` +
+        `(payment entry paused; BASELINE-CUTOVER-plan.md D1), e.g. 2026-12-04T06:00:00Z.`,
+    );
+  }
+  if (!ISO_INSTANT.test(value)) {
+    throw new UniquenessCutoffError(
+      `${RELEASE_WINDOW_START_ENV}="${value}" is not an ISO 8601 instant with an explicit zone (Z or ±hh:mm).`,
+    );
+  }
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime())) {
+    throw new UniquenessCutoffError(`${RELEASE_WINDOW_START_ENV}="${value}" is not a valid date.`);
+  }
+  return at;
+}
+
+/**
+ * Round 4 Q4-6: T must not be earlier than the start of the release window.
+ * A T earlier than the window would leave the partial indexes covering
+ * receipts and gateway references the old code wrote before the release, and
+ * a T far in the past defeats the cutoff's purpose. Together with
+ * assertCutoffNotInFuture, T lies within [window start, now]; D1's default,
+ * T = the minute the window opens, is the lower edge and is accepted. There is
+ * no upper bound on the window's age, so a later deploy re-running the script
+ * with the same T and window start still reports EXISTS.
+ */
+export function assertCutoffNotBeforeReleaseWindow(cutoff: Date, windowStart: Date): void {
+  if (cutoff.getTime() < windowStart.getTime()) {
+    throw new UniquenessCutoffError(
+      `${UNIQUENESS_CUTOFF_ENV}=${cutoff.toISOString()} is earlier than the release window start ` +
+        `${RELEASE_WINDOW_START_ENV}=${windowStart.toISOString()}. T must lie within the release window ` +
+        `(BASELINE-CUTOVER-plan.md D1): not before it opens, and not after now.`,
+    );
+  }
+}
+
 /** T from the environment (see the file comment). */
 export function uniquenessCutoffFromEnv(env: NodeJS.ProcessEnv = process.env): Date {
   return parseUniquenessCutoff(env[UNIQUENESS_CUTOFF_ENV]);

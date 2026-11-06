@@ -2,7 +2,12 @@ import { spawnSync } from "child_process";
 import path from "path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { BSON, MongoClient, type Db } from "mongodb";
-import { assertCutoffNotInFuture, parseUniquenessCutoff } from "@/config/uniqueness-cutoff";
+import {
+  assertCutoffNotBeforeReleaseWindow,
+  assertCutoffNotInFuture,
+  parseReleaseWindowStart,
+  parseUniquenessCutoff,
+} from "@/config/uniqueness-cutoff";
 import { applyPartialUniqueIndexes, dropPartialUniqueIndexes, PARTIAL_UNIQUE_INDEXES, type RunCommand } from "./partial-unique-indexes";
 
 /**
@@ -123,6 +128,8 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
     const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
     /** A T the script accepts: not later than now (RC3). The synthetic duplicates below are after it. */
     const PAST_T = "2026-01-04T06:00:00Z";
+    /** Q4-6: the release window opened at T (D1's default), so T is accepted. */
+    const WINDOW = PAST_T;
 
     it("RC3: refuses (exit 2) a UNIQUENESS_CUTOFF later than now, says so, and creates nothing (also with --dry-run)", async () => {
       const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
@@ -139,6 +146,37 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
       expect(await db.listCollections().toArray()).toEqual([]);
     }, 120_000);
 
+    it("Q4-6: refuses (exit 2) a UNIQUENESS_CUTOFF earlier than RELEASE_WINDOW_START, says so, and creates nothing (also with --dry-run)", async () => {
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2025-06-01T00:00:00Z", RELEASE_WINDOW_START: WINDOW };
+      for (const args of [["--confirm-database", DB], ["--confirm-database", DB, "--dry-run"]]) {
+        const r = script(env, args);
+        expect(r.status).toBe(2);
+        expect(r.stderr).toMatch(
+          /REFUSED: UNIQUENESS_CUTOFF=2025-06-01T00:00:00\.000Z is earlier than the release window start RELEASE_WINDOW_START=2026-01-04T06:00:00\.000Z/,
+        );
+        expect(r.stdout).not.toMatch(/CREATED|EXISTS|WOULD_CREATE/);
+      }
+      expect(await db.listCollections().toArray()).toEqual([]);
+    }, 120_000);
+
+    it("Q4-6: refuses (exit 2) without RELEASE_WINDOW_START (no default) or with a zone-less one, and creates nothing", async () => {
+      const missing = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T }, ["--confirm-database", DB]);
+      expect(missing.status).toBe(2);
+      expect(missing.stderr).toMatch(/REFUSED: RELEASE_WINDOW_START is not set/);
+      const zoneless = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T, RELEASE_WINDOW_START: "2026-01-04T06:00:00" }, ["--confirm-database", DB, "--dry-run"]);
+      expect(zoneless.status).toBe(2);
+      expect(zoneless.stderr).toMatch(/RELEASE_WINDOW_START="2026-01-04T06:00:00" is not an ISO 8601 instant with an explicit zone/);
+      expect(await db.listCollections().toArray()).toEqual([]);
+    }, 120_000);
+
+    it("Q4-6: a T inside the window (after its start, before now) is accepted; --down needs no window", async () => {
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-01-04T07:00:00Z", RELEASE_WINDOW_START: WINDOW };
+      const r = script(env, ["--confirm-database", DB]);
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toMatch(/release window start \(RELEASE_WINDOW_START\) = 2026-01-04T06:00:00\.000Z/);
+      expect(script({ DATABASE_URL: dbUrl() }, ["--confirm-database", DB, "--down"]).status).toBe(0);
+    }, 120_000);
+
     it("exits non-zero with a clear message when T is earlier than a duplicate, and creates nothing", async () => {
       const index = PARTIAL_UNIQUE_INDEXES[0];
       const field = Object.keys(index.key).find((k) => k !== "companyId")!;
@@ -146,7 +184,7 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:00Z") },
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:01Z") },
       ]);
-      const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T }, ["--confirm-database", DB]);
+      const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T, RELEASE_WINDOW_START: WINDOW }, ["--confirm-database", DB]);
       expect(r.status).toBe(1);
       expect(r.stdout + r.stderr).toMatch(/DUPLICATES.*too early/);
       expect(r.stderr).toMatch(/FAILED/);
@@ -162,7 +200,7 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
     }, 120_000);
 
     it("builds, then reports EXISTS on a re-run (idempotent)", async () => {
-      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T };
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: PAST_T, RELEASE_WINDOW_START: WINDOW };
       expect(script(env, ["--confirm-database", DB]).status).toBe(0);
       const again = script(env, ["--confirm-database", DB]);
       expect(again.status).toBe(0);
@@ -185,6 +223,17 @@ describe("UNIQUENESS_CUTOFF parsing (no default)", () => {
     expect(() => assertCutoffNotInFuture(new Date("2026-12-04T06:00:00Z"), now)).toThrow(/later than now/);
     expect(() => assertCutoffNotInFuture(now, now)).not.toThrow();
     expect(() => assertCutoffNotInFuture(new Date("2026-11-01T00:00:00Z"), now)).not.toThrow();
+  });
+  it("Q4-6: RELEASE_WINDOW_START has no default; T earlier than it is refused, T at or after it accepted", () => {
+    expect(() => parseReleaseWindowStart(undefined)).toThrow(/RELEASE_WINDOW_START is not set/);
+    expect(() => parseReleaseWindowStart("2026-12-04")).toThrow(/explicit zone/);
+    expect(() => parseReleaseWindowStart("2026-13-45T06:00:00Z")).toThrow(/not a valid date/);
+    const start = parseReleaseWindowStart("2026-12-04T09:00:00+03:00");
+    expect(start.toISOString()).toBe("2026-12-04T06:00:00.000Z");
+    expect(() => assertCutoffNotBeforeReleaseWindow(new Date("2026-12-04T05:59:59.999Z"), start)).toThrow(/earlier than the release window start/);
+    expect(() => assertCutoffNotBeforeReleaseWindow(new Date("2025-01-01T00:00:00Z"), start)).toThrow(/earlier than the release window start/);
+    expect(() => assertCutoffNotBeforeReleaseWindow(start, start)).not.toThrow();
+    expect(() => assertCutoffNotBeforeReleaseWindow(new Date("2026-12-04T06:30:00Z"), start)).not.toThrow();
   });
   it("accepts an ISO instant with Z or an offset", () => {
     expect(parseUniquenessCutoff("2026-12-04T06:00:00Z").toISOString()).toBe("2026-12-04T06:00:00.000Z");
