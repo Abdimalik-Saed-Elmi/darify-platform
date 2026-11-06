@@ -496,8 +496,7 @@ export const createPayment = async (req: Request, res: Response) => {
       return;
     }
 
-    const receiptNumber =
-      body.receiptNumber?.trim() || (await generateReceiptNumber(companyId));
+    const typedReceiptNumber = body.receiptNumber?.trim();
 
     const outstanding = invoice?.balance ?? body.amount;
     const status = resolvePaymentStatus(body.amount, outstanding);
@@ -522,6 +521,8 @@ export const createPayment = async (req: Request, res: Response) => {
 
     // The Payment and the money landing in its Cash & Bank Account save together.
     const created = await withCashAndBankTransaction(async (tx) => {
+      // M2: a counter number, taken in this transaction (a refused Payment uses none).
+      const receiptNumber = typedReceiptNumber || (await generateReceiptNumber(companyId, tx));
       const payment = await tx.financialPayment.create({
         data: {
           companyId,
@@ -589,10 +590,21 @@ export const createPayment = async (req: Request, res: Response) => {
   } catch (error) {
     const ruleError = cashAndBankRuleMessage(error);
     if (ruleError) return res.status(400).json({ success: false, error: ruleError });
+    if (isReceiptNumberTaken(error)) {
+      return res.status(409).json({ success: false, error: "This receipt number is already used. Leave it empty to get the next number." });
+    }
     logger.error("Error creating payment:", error);
     return res.status(500).json({ success: false, error: "Failed to record payment" });
   }
 };
+
+/** M2: P2002 on FinancialPayment_companyId_receiptNumber_key (a typed receipt number already used since the cutoff). */
+function isReceiptNumberTaken(err: unknown): boolean {
+  if (!err || typeof err !== "object" || (err as { code?: unknown }).code !== "P2002") return false;
+  const target = (err as { meta?: { target?: unknown } }).meta?.target;
+  const text = Array.isArray(target) ? target.join(",") : String(target ?? (err as Error).message ?? "");
+  return /receiptNumber/.test(text);
+}
 
 type BulkPaymentItem = z.infer<typeof paymentBulkCreateSchema>["payments"][number];
 
@@ -800,8 +812,7 @@ export const createBulkPayments = async (req: Request, res: Response) => {
 
       try {
         const unitId = body.unitId ?? invoice.unitId;
-        const receiptNumber =
-          body.receiptNumber?.trim() || (await generateReceiptNumber(companyId));
+        const typedReceiptNumber = body.receiptNumber?.trim();
         const outstanding = invoice.balance;
         const status = resolvePaymentStatus(body.amount, outstanding);
 
@@ -826,6 +837,8 @@ export const createBulkPayments = async (req: Request, res: Response) => {
         }
 
         const created = await withCashAndBankTransaction(async (tx) => {
+          // M2: a counter number, taken in this row's transaction.
+          const receiptNumber = typedReceiptNumber || (await generateReceiptNumber(companyId, tx));
           const payment = await tx.financialPayment.create({
             data: {
               companyId,
@@ -877,7 +890,7 @@ export const createBulkPayments = async (req: Request, res: Response) => {
           index,
           invoiceId: body.invoiceId,
           paymentId: created.id,
-          receiptNumber,
+          receiptNumber: created.receiptNumber,
           amount: body.amount,
         });
       } catch (rowErr) {
@@ -885,8 +898,11 @@ export const createBulkPayments = async (req: Request, res: Response) => {
         failures.push({
           index,
           invoiceId: body.invoiceId,
-          error:
-            rowErr instanceof Error ? rowErr.message : "Failed to record payment",
+          error: isReceiptNumberTaken(rowErr)
+            ? "This receipt number is already used. Leave it empty to get the next number."
+            : rowErr instanceof Error
+              ? rowErr.message
+              : "Failed to record payment",
         });
       }
     }

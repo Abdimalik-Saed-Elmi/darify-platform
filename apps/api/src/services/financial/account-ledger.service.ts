@@ -3,11 +3,46 @@ import prisma from "@/lib/prisma";
 
 // Cash & Bank balances change only through postCashAndBank (cash-and-bank-posting.service.ts).
 
-export async function generateReceiptNumber(companyId: string): Promise<string> {
-  const count = await prisma.financialPayment.count({ where: { companyId } });
-  const seq = String(count + 1).padStart(5, "0");
-  const year = new Date().getFullYear();
-  return `RCP-${year}-${seq}`;
+/**
+ * Tier 2 M2 (BASELINE-CUTOVER-plan.md D2, §7.3): receipt numbers keep their
+ * format, RCP-<4-digit year>-<5+ digit sequence>, but come from a per-Company,
+ * per-year counter instead of count + 1. The counter starts above the highest
+ * sequence already issued with that year prefix (the floor), so a new receipt
+ * never reuses a number a customer holds. Historical duplicates stay as they are.
+ */
+export const RECEIPT_NUMBER_KIND = "RECEIPT";
+export const formatReceiptNumber = (year4: string, seq: number) => `RCP-${year4}-${String(seq).padStart(5, "0")}`;
+
+/** Highest RCP-YYYY-N sequence the Company already holds for this year prefix. */
+async function receiptNumberFloor(companyId: string, year4: string): Promise<number> {
+  const prefix = `RCP-${year4}-`;
+  const rows = await prisma.financialPayment.findMany({
+    where: { companyId, receiptNumber: { startsWith: prefix } },
+    select: { receiptNumber: true },
+  });
+  let max = 0;
+  for (const r of rows) {
+    const tail = r.receiptNumber.slice(prefix.length);
+    if (/^\d+$/.test(tail) && Number(tail) > max) max = Number(tail);
+  }
+  return max;
+}
+
+/**
+ * The next receipt number. Pass the Payment's transaction as `db`: the number
+ * is then taken in the same transaction as the Payment, so a refused Payment
+ * uses no number. One atomic $inc, so two Payments never share a number; a
+ * number already held (a historical or user-typed one) is skipped.
+ */
+export async function generateReceiptNumber(companyId: string, db: Db = prisma as unknown as Db): Promise<string> {
+  const year4 = String(new Date().getFullYear());
+  const counterId = await ensureDocumentNumberCounter(companyId, RECEIPT_NUMBER_KIND, year4, () => receiptNumberFloor(companyId, year4));
+  return takeNextNumber(
+    db,
+    counterId,
+    (seq) => formatReceiptNumber(year4, seq),
+    async (receiptNumber) => !!(await db.financialPayment.findFirst({ where: { companyId, receiptNumber }, select: { id: true } })),
+  );
 }
 
 type Db = Prisma.TransactionClient;
@@ -55,6 +90,36 @@ export async function ensureDocumentNumberCounter(
   }
 }
 
+/**
+ * Take the next number from a counter through `db` (the caller's transaction,
+ * or the global client). A counter created outside an already-started
+ * transaction is not in that transaction's snapshot (MongoDB reads at a
+ * snapshot), so it is reported as a write conflict (P2034): the retrying
+ * runner (withCashAndBankTransaction) re-runs the transaction, which then sees
+ * it. Skips numbers already held. The same device as supplier-bill.service.ts.
+ */
+async function takeNextNumber(
+  db: Db,
+  counterId: string,
+  format: (seq: number) => string,
+  taken: (candidate: string) => Promise<boolean>,
+): Promise<string> {
+  const visible = await db.documentNumberCounter.findFirst({ where: { id: counterId }, select: { id: true } });
+  if (!visible) {
+    throw Object.assign(new Error("Write conflict: the number counter was created outside this transaction"), { code: "P2034" });
+  }
+  for (let i = 0; i < 1000; i++) {
+    const { lastNumber } = await db.documentNumberCounter.update({
+      where: { id: counterId },
+      data: { lastNumber: { increment: 1 } },
+      select: { lastNumber: true },
+    });
+    const candidate = format(lastNumber);
+    if (!(await taken(candidate))) return candidate;
+  }
+  throw new Error("Unable to allocate a free document number");
+}
+
 /** Highest INV-YY-NNNNNN sequence the Company already holds for this year. */
 async function invoiceNumberFloor(companyId: string, year2: string): Promise<number> {
   const rows = await prisma.invoice.findMany({
@@ -80,17 +145,12 @@ async function invoiceNumberFloor(companyId: string, year2: string): Promise<num
 export async function generateInvoiceNumber(companyId: string, db: Db = prisma as unknown as Db): Promise<string> {
   const year2 = String(new Date().getFullYear()).slice(-2);
   const counterId = await ensureDocumentNumberCounter(companyId, INVOICE_NUMBER_KIND, year2, () => invoiceNumberFloor(companyId, year2));
-  for (let i = 0; i < 1000; i++) {
-    const { lastNumber } = await db.documentNumberCounter.update({
-      where: { id: counterId },
-      data: { lastNumber: { increment: 1 } },
-      select: { lastNumber: true },
-    });
-    const invoiceNumber = formatInvoiceNumber(year2, lastNumber);
-    const taken = await db.invoice.findFirst({ where: { companyId, invoiceNumber }, select: { id: true } });
-    if (!taken) return invoiceNumber;
-  }
-  throw new Error("Unable to allocate a free invoice number");
+  return takeNextNumber(
+    db,
+    counterId,
+    (seq) => formatInvoiceNumber(year2, seq),
+    async (invoiceNumber) => !!(await db.invoice.findFirst({ where: { companyId, invoiceNumber }, select: { id: true } })),
+  );
 }
 
 /**

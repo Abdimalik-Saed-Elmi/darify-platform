@@ -78,25 +78,34 @@ describe("M3 FIXED (Tier 2): invoice numbers come from a per-Company counter, IN
   });
 });
 
-describe("KNOWN BUG M2 (pinned until Phase 1 / Tier 2): generateReceiptNumber is count + 1", () => {
-  it("PINS M2: the receipt number is the count of ALL the company's payments (cancelled ones too) + 1", async () => {
+// M2 was pinned here until Tier 2 fixed it (spike/tier2-m2-receipt-numbers); inverted in that change.
+describe("M2 FIXED (Tier 2): receipt numbers come from a per-Company, per-year counter", () => {
+  it("the counter starts above the highest sequence already issued with this year prefix (cancelled ones count too)", async () => {
     holder.db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2026-00001", isDeleted: false });
     holder.db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2026-00002", isDeleted: true });
-    holder.db.seed("financialPayment", { companyId: "other", receiptNumber: "RCP-2026-00001", isDeleted: false });
+    holder.db.seed("financialPayment", { companyId: "other", receiptNumber: "RCP-2026-00009", isDeleted: false });
     expect(await generateReceiptNumber(C)).toBe("RCP-2026-00003");
   });
 
-  it("PINS M2: two receipts drawn before either payment is saved get the same number", async () => {
+  it("two receipts handed out before either payment is saved differ", async () => {
     const a = await generateReceiptNumber(C);
     const b = await generateReceiptNumber(C);
     expect(a).toBe("RCP-2026-00001");
-    expect(b).toBe(a);
+    expect(b).toBe("RCP-2026-00002");
   });
 
-  it("PINS M2: a user-typed receipt number still counts, and the year never resets the sequence", async () => {
+  it("a user-typed number does not move the sequence; a typed number equal to the next one is skipped", async () => {
     holder.db.seed("financialPayment", { companyId: C, receiptNumber: "MANUAL-0001", isDeleted: false });
+    holder.db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2026-00001", isDeleted: false });
+    holder.db.seed("documentNumberCounter", { companyId: C, kind: "RECEIPT", period: "2026", lastNumber: 1 });
+    holder.db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2026-00002", isDeleted: false }); // typed by a user
+    expect(await generateReceiptNumber(C)).toBe("RCP-2026-00003");
+  });
+
+  it("a new year starts its own sequence above that year's history (historical numbers are never reused)", async () => {
+    holder.db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2027-00113", isDeleted: false }); // count+1 era
     vi.setSystemTime(new Date("2027-01-10T12:00:00Z"));
-    expect(await generateReceiptNumber(C)).toBe("RCP-2027-00002");
+    expect(await generateReceiptNumber(C)).toBe("RCP-2027-00114");
   });
 });
 
