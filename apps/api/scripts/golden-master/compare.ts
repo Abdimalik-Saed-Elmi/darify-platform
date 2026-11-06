@@ -54,12 +54,12 @@ export function lineDiff(a: string[], b: string[], context = 3): string[] {
         ops.push({ t: " ", s: A[i], ai: pre + i, bi: pre + j });
         i++;
         j++;
-      } else if (j < B.length && (i >= A.length || dp[i][j + 1] >= dp[i + 1][j])) {
-        ops.push({ t: "+", s: B[j], ai: -1, bi: pre + j });
-        j++;
-      } else {
+      } else if (i < A.length && (j >= B.length || dp[i + 1][j] >= dp[i][j + 1])) {
         ops.push({ t: "-", s: A[i], ai: pre + i, bi: -1 });
         i++;
+      } else {
+        ops.push({ t: "+", s: B[j], ai: -1, bi: pre + j });
+        j++;
       }
     }
   }
@@ -110,7 +110,7 @@ function main() {
   for (const f of differing) {
     const a = path.join(left, f);
     const b = path.join(right, f);
-    console.log(`\n=== ${f} ===`);
+    console.log(`\n=== ${f} ===  (- baseline, + candidate)`);
     if (!fs.existsSync(a) || !fs.existsSync(b)) {
       console.log(fs.existsSync(a) ? "  only in baseline" : "  only in candidate");
       continue;
