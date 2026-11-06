@@ -116,11 +116,11 @@ export async function listOccupiedUnits(
     },
   });
 
-  return sortByUnit(units, (u) => u.building.name, (u) => u.unitNumber).map((u) => ({
+  return sortByUnit(units, (u) => u.building!.name, (u) => u.unitNumber).map((u) => ({
     id: u.id,
     unitNumber: u.unitNumber,
     floorNumber: u.floorNumber,
-    building: u.building,
+    building: u.building!,
     tenant: selectBillableTenant(u.leases[0]?.tenants ?? []),
   }));
 }
@@ -216,8 +216,8 @@ export async function resolveCustomerForUnit(
   if (existing) {
     const patch = customerRefreshFor(existing, {
       unitNumber: occupied.unitNumber,
-      buildingId: occupied.buildingId,
-      buildingName: occupied.building.name,
+      buildingId: occupied.buildingId!,
+      buildingName: occupied.building!.name,
       tenant: occupied.tenant,
     });
     if (!patch) return existing;
@@ -236,7 +236,7 @@ export async function resolveCustomerForUnit(
       tenantId: occupied.tenant.id,
       houseNo: occupied.unitNumber,
       customerName: occupied.tenant.displayName ?? occupied.unitNumber,
-      area: occupied.building.name,
+      area: occupied.building!.name,
     },
   });
 }
@@ -426,7 +426,7 @@ export async function getUnitStatementProfile(
     status: unitStatusCache(occupancy),
     occupancy,
     monthlyRent: unit.monthlyRent,
-    building: unit.building,
+    building: unit.building!,
     tenant: selectBillableTenant(unit.leases[0]?.tenants ?? []),
   };
 }

@@ -10,5 +10,5 @@ export async function assertUnitInCompany(
     where: { id: unitId, companyId, isDeleted: false },
     select: { id: true, buildingId: true, status: true },
   });
-  return u;
+  return u as { id: string; buildingId: string; status: UnitStatus } | null;
 }

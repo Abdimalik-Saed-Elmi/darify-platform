@@ -306,7 +306,7 @@ export async function getBulkInvoicePreview(
     }
   }
   const selectedLeases = [...leaseByUnit.values()].sort((a, b) => {
-    const buildingCmp = a.unit.building.name.localeCompare(b.unit.building.name);
+    const buildingCmp = a.unit.building!.name.localeCompare(b.unit.building!.name);
     if (buildingCmp !== 0) return buildingCmp;
     return a.unit.unitNumber.localeCompare(b.unit.unitNumber, undefined, {
       numeric: true,
@@ -439,10 +439,10 @@ export async function getBulkInvoicePreview(
       rowStatus = "NO_ACTION";
     }
 
-    let rates = ratesByBuilding.get(lease.unit.building.id);
+    let rates = ratesByBuilding.get(lease.unit.building!.id);
     if (!rates) {
-      rates = await inHouseRatesForBuilding(companyId, lease.unit.building.id);
-      ratesByBuilding.set(lease.unit.building.id, rates);
+      rates = await inHouseRatesForBuilding(companyId, lease.unit.building!.id);
+      ratesByBuilding.set(lease.unit.building!.id, rates);
     }
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {
@@ -484,7 +484,7 @@ export async function getBulkInvoicePreview(
       leaseId: lease.id,
       contractNumber: lease.contractNumber,
       tenant: primaryTenant,
-      unit: lease.unit,
+      unit: lease.unit as typeof lease.unit & { building: NonNullable<typeof lease.unit.building> },
       utilities,
       rentAmount: currentRentAmount,
       securityDeposit: depositAmount,
@@ -792,7 +792,7 @@ export async function bulkGenerateInvoices(
       companyId,
       lease,
       tenantId,
-      buildingId: lease.unit.buildingId,
+      buildingId: lease.unit.buildingId!,
       rentPeriods,
       fallbackPeriod: { periodStart: pStart, periodEnd: pEnd },
       dueDate,

@@ -1233,7 +1233,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         leaseId: lt.lease.id,
         unitId: lt.lease.unit.id,
         unitNumber: lt.lease.unit.unitNumber,
-        buildingName: lt.lease.unit.building.name,
+        buildingName: lt.lease.unit.building!.name,
         rentAmount: monthlyRent,
         periodRentAmount: periodRent,
         paymentFrequency: lt.lease.paymentFrequency,

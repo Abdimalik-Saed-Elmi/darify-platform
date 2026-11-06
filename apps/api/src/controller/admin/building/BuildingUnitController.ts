@@ -1,5 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
+import { ensureBuildingProperty } from "@/areas/core/property/property.service";
+import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import type { Prisma } from "@prisma/client";
 import {
   OCCUPANCY_LEASE_SELECT,
@@ -461,6 +463,8 @@ export const createUnit = async (req: Request, res: Response) => {
     }
 
     try {
+      // Phase 0 step 3 (ADR-006): the Unit belongs to its Building's Property.
+      const propertyId = await ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
       const unit = await prisma.unit.create({
         data: {
           ...unitScalarCreateData({
@@ -471,6 +475,7 @@ export const createUnit = async (req: Request, res: Response) => {
           ...(body.unitTypeId ? { unitTypeId: body.unitTypeId } : {}),
           companyId,
           buildingId,
+          ...(propertyId ? { propertyId } : {}),
         },
         include: unitFacilityInclude,
       });
@@ -777,6 +782,8 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
     }
 
     try {
+      // Phase 0 step 3 (ADR-006): the Units belong to their Building's Property.
+      const propertyId = await ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
       const created = await prisma.$transaction(
         toCreate.map((m) =>
           prisma.unit.create({
@@ -784,6 +791,7 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
               ...m,
               companyId,
               buildingId,
+              ...(propertyId ? { propertyId } : {}),
             },
             include: unitFacilityInclude,
           }),

@@ -76,7 +76,7 @@ export async function runLeaseExpiryRemindersJob(input?: {
           if (!lease.endDate) continue;
           const endDate = lease.endDate.toISOString().slice(0, 10);
           const unitLabel = lease.unit
-            ? `${lease.unit.unitNumber} at ${lease.unit.building.name}`
+            ? `${lease.unit.unitNumber} at ${lease.unit.building!.name}`
             : 'your unit';
 
           const tenant = await resolveLeasePrimaryTenantRecipient(lease.id);

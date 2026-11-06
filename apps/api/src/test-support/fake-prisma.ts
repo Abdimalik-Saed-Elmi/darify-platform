@@ -12,7 +12,7 @@
  * _avg) and groupBy (by, _sum, _count, _min, _max).
  * Where operators: equals, in, notIn, not, gt, gte, lt, lte, isSet, contains,
  * startsWith, endsWith (+ mode), has, hasSome; AND / OR / NOT.
- * Data operators: increment, decrement, multiply, divide, set, push.
+ * Data operators: increment, decrement, multiply, divide, set, push, unset (MongoDB optional fields).
  *
  * Without a schema, `select` / `include` are ignored (whole documents come back).
  * With `new FakePrisma({ schema: true })` it reads the Prisma schema (DMMF) and
@@ -216,9 +216,10 @@ function applyData(doc: Doc, data: Record<string, unknown>) {
     if (v === undefined) continue;
     if (
       isOps(v) &&
-      ("increment" in v || "decrement" in v || "multiply" in v || "divide" in v || "set" in v || "push" in v)
+      ("increment" in v || "decrement" in v || "multiply" in v || "divide" in v || "set" in v || "push" in v || "unset" in v)
     ) {
-      if (v.increment !== undefined) doc[k] = ((doc[k] as number) ?? 0) + (v.increment as number);
+      if (v.unset === true) delete doc[k];
+      else if (v.increment !== undefined) doc[k] = ((doc[k] as number) ?? 0) + (v.increment as number);
       else if (v.decrement !== undefined) doc[k] = ((doc[k] as number) ?? 0) - (v.decrement as number);
       else if (v.multiply !== undefined) doc[k] = ((doc[k] as number) ?? 0) * (v.multiply as number);
       else if (v.divide !== undefined) doc[k] = ((doc[k] as number) ?? 0) / (v.divide as number);
@@ -618,7 +619,8 @@ export class FakePrisma {
         if (rel.from.length) applyBelongsTo(model, doc, rel, ops);
         else applyBack(doc, rel, ops);
       }
-      doc.updatedAt = now();
+      // Like Prisma's @updatedAt: a value the caller supplies wins.
+      if (scalars.updatedAt === undefined) doc.updatedAt = now();
       assertUnique(model, doc);
       onWrite();
     };

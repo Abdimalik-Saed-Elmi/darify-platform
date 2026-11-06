@@ -291,7 +291,7 @@ export async function prepareUtilityCharge(input: {
     throw new UtilityChargeError("Utilities can only be billed on the unit's active lease");
   }
 
-  const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId);
+  const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId!);
   const rate = rates[input.type];
   if (!rate) {
     throw new UtilityChargeError(
