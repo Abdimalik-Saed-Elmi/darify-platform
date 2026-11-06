@@ -78,6 +78,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/admin/setting/WaafiIntegrarion"),
     import("../../src/controller/public/WaafiPayWebhookController"),
   ]);
+  const accountCtl = await import("../../src/controller/admin/financial/AccountController");
 
   const company = await db.company.findFirstOrThrow({ where: { email: DEMO_COMPANY_EMAIL } });
   const admin = await db.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL } });
@@ -736,6 +737,23 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     endpoint: "GET /api/v1/admin/accounting/reports/health-check",
     screen: "Accounting > Books health check (ledger against Owner Ledger, Cash & Bank, stock, receivables)",
     value: ok(await call(accountingCtl.getHealthCheck as Handler, {}), "health check"),
+  });
+
+  // Cash & Bank as its screens show it: every account's balance, and each account's latest 50
+  // movements. Refunds, cancellations and WaafiPay write here directly (postCashAndBank), and the
+  // trial balance and journal lines are drawn from the journal, not from these movements.
+  log("  Cash & Bank: balances and latest movements");
+  const cashBank: Record<string, Call> = {
+    list: ok(await call(accountCtl.listAccounts as Handler, {}), "cash and bank accounts"),
+  };
+  for (const a of [...accounts].sort((x, y) => (x.code ?? x.name).localeCompare(y.code ?? y.name))) {
+    cashBank[a.code ?? a.name] = ok(await call(accountCtl.getAccountById as Handler, { params: { accountId: a.id } }), "cash and bank account");
+  }
+  outputs.push({
+    file: "04-trial-balance/cash-and-bank.json",
+    endpoint: "GET /api/v1/admin/financial/accounts, GET /api/v1/admin/financial/accounts/:accountId (every account; latest 50 movements, createdAt desc)",
+    screen: "Financial > Cash & Bank: account balances and each account's movements",
+    value: cashBank,
   });
 
   log("  journal lines: every line, natural keys");
