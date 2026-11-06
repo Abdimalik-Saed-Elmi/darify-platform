@@ -142,7 +142,10 @@ export async function refreshMembershipStatuses(companyId?: string) {
   }
 }
 
-export async function processExpiredMemberships(): Promise<{
+/** All companies (scheduler), or only `companyId` (a company admin's Run now). */
+export async function processExpiredMemberships(opts?: {
+  companyId?: string;
+}): Promise<{
   expired: number;
   disabled: number;
   errors: string[];
@@ -157,6 +160,7 @@ export async function processExpiredMemberships(): Promise<{
     where: {
       endDate: { lt: now },
       status: { notIn: [MembershipStatus.EXPIRED, MembershipStatus.CANCELLED] },
+      ...(opts?.companyId ? { companyId: opts.companyId } : {}),
     },
     include: {
       company: { select: { id: true, name: true, isActive: true } },
