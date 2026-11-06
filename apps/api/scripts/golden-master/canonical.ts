@@ -2,13 +2,15 @@
  * Golden-master harness: canonical JSON. Every transformation here is a mask-register entry
  * (docs/plans/PHASE-0-mask-register.md); nothing else is changed.
  *
- *   R1  ObjectIds -> stable labels `<Model>#<n>`, numbered by first appearance in the file
- *       (walk order = canonical key order, array order as delivered).
- *   R2  `createdAt` / `updatedAt` values -> `t#<rank>`: the rank of the stamp among all audit
- *       stamps in the file. Order and equality survive; the absolute value (a synthetic audit
- *       clock, see controls.ts C4) does not.
- *   Rn  Explicit array sorts, declared per output by the scenario (SortRule), for arrays whose
- *       order the code does not fix.
+ *   R1  ObjectIds -> `<collection>#<n>`, where n is the document's CREATION ORDINAL within its
+ *       collection (its rank by _id in the database at the end of the run). The same entity has the
+ *       same label in every file, and a reference redirected to another record changes its label.
+ *       Also applied to ids embedded in strings.
+ *   R2  `createdAt` / `updatedAt` values written by the harness (>= the frozen instant) ->
+ *       `t#<rank>` among those stamps in the file. Earlier values (real stamps on a restored
+ *       production snapshot) are compared raw.
+ *   R3+ Declared tie-sorts (SortRule): the delivered array MUST already be ordered by the code's
+ *       own primary key (the run fails if not); only rows that tie on it are re-ordered.
  *
  * Output: keys sorted (code-point order) at every level, 2-space indent, LF, trailing newline.
  * The input is first passed through JSON.stringify/parse, i.e. exactly what Express would send.
@@ -18,8 +20,10 @@ export type SortRule = {
   register: string;
   /** Dotted path to the array; `*` matches every element of an array on the way. */
   path: string;
-  /** Sort key, computed on the wire element BEFORE R1/R2 (so it must not rely on raw ids). */
-  key: (el: unknown) => string;
+  /** The code's own order, as an ascending string key (invert for descending). Asserted, not imposed. */
+  primary: (el: unknown) => string;
+  /** Tie-break within equal primary keys (natural keys only; never raw ids). */
+  tie: (el: unknown) => string;
   describe: string;
 };
 
@@ -28,43 +32,44 @@ const OBJECT_ID_IN_TEXT = /\b[0-9a-f]{24}\b/g;
 const AUDIT_KEYS = new Set(["createdAt", "updatedAt"]);
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-export type CanonicalReport = { idLabels: number; unknownIds: string[]; auditStamps: number; sorts: string[] };
+export type CanonicalReport = { idLabels: number; unknownIds: string[]; auditStamps: number; rawStamps: number; sorts: string[] };
+
+/** ISO-string key for descending order: every digit inverted. */
+export const desc = (iso: string) => iso.replace(/\d/g, (d) => String(9 - Number(d)));
 
 export function canonicalize(
   value: unknown,
-  ids: Map<string, string>,
+  labels: Map<string, string>,
   sorts: SortRule[] = [],
+  harnessStampsFrom = "",
 ): { json: string; report: CanonicalReport } {
   const wire = JSON.parse(JSON.stringify(value ?? null));
-  const report: CanonicalReport = { idLabels: 0, unknownIds: [], auditStamps: 0, sorts: [] };
+  const report: CanonicalReport = { idLabels: 0, unknownIds: [], auditStamps: 0, rawStamps: 0, sorts: [] };
 
-  // Declared sorts first: labels (R1) are numbered by first appearance, so the order must be fixed before.
   for (const rule of sorts) {
-    if (applySort(wire, rule.path.split("."), rule.key)) report.sorts.push(`${rule.register} ${rule.path}`);
+    const n = applySort(wire, rule.path.split("."), rule);
+    if (n) report.sorts.push(`${rule.register} ${rule.path} (${n} array(s))`);
   }
 
-  // R2: collect audit stamps, rank them.
+  // R2: rank only harness-written stamps.
   const stamps = new Set<string>();
+  const raw = new Set<string>();
   walk(wire, (k, v) => {
-    if (k !== null && AUDIT_KEYS.has(k) && typeof v === "string" && ISO.test(v)) stamps.add(v);
+    if (k !== null && AUDIT_KEYS.has(k) && typeof v === "string" && ISO.test(v)) (v >= harnessStampsFrom ? stamps : raw).add(v);
   });
   const rank = new Map([...stamps].sort().map((s, i) => [s, `t#${i + 1}`]));
   report.auditStamps = stamps.size;
+  report.rawStamps = raw.size;
 
-  // R1: labels by first appearance, in canonical (sorted-key) walk order.
-  const labels = new Map<string, string>();
-  const perModel = new Map<string, number>();
+  // R1: creation-ordinal labels.
+  const used = new Set<string>();
   const label = (id: string) => {
-    let l = labels.get(id);
+    const l = labels.get(id);
     if (!l) {
-      const model = ids.get(id);
-      if (!model && !report.unknownIds.includes(id)) report.unknownIds.push(id);
-      const m = model ?? "UnknownId";
-      const n = (perModel.get(m) ?? 0) + 1;
-      perModel.set(m, n);
-      l = `${m}#${n}`;
-      labels.set(id, l);
+      if (!report.unknownIds.includes(id)) report.unknownIds.push(id);
+      return `UnknownId(${id})`;
     }
+    used.add(id);
     return l;
   };
   const transform = (v: unknown, key: string | null): unknown => {
@@ -79,33 +84,37 @@ export function canonicalize(
       if (OBJECT_ID.test(v)) return label(v);
       if (OBJECT_ID_IN_TEXT.test(v)) {
         OBJECT_ID_IN_TEXT.lastIndex = 0;
-        return v.replace(OBJECT_ID_IN_TEXT, (m) => (ids.has(m) ? label(m) : m));
+        return v.replace(OBJECT_ID_IN_TEXT, (m) => (labels.has(m) ? label(m) : m));
       }
     }
     return v;
   };
   const out = transform(wire, null);
-  report.idLabels = labels.size;
+  report.idLabels = used.size;
   return { json: JSON.stringify(out, null, 2) + "\n", report };
 }
 
-function applySort(node: unknown, path: string[], key: (el: unknown) => string): number {
+function applySort(node: unknown, path: string[], rule: SortRule, at = ""): number {
   if (path.length === 0) {
     if (!Array.isArray(node)) return 0;
-    node.sort((a, b) => {
-      const ka = key(a);
-      const kb = key(b);
-      return ka < kb ? -1 : ka > kb ? 1 : 0;
-    });
+    const keys = node.map((el) => rule.primary(el));
+    for (let i = 1; i < keys.length; i++) {
+      if (keys[i - 1] > keys[i]) {
+        throw new Error(`${rule.register}: ${rule.path}${at} is not in the code's primary order at row ${i}; the handler's ordering changed`);
+      }
+    }
+    const indexed = node.map((el, i) => ({ el, p: keys[i], t: rule.tie(el), i }));
+    indexed.sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : a.t < b.t ? -1 : a.t > b.t ? 1 : a.i - b.i));
+    indexed.forEach((x, i) => (node[i] = x.el));
     return 1;
   }
   const [head, ...rest] = path;
   if (head === "*") {
     if (!Array.isArray(node)) return 0;
-    return node.reduce((n: number, el) => n + applySort(el, rest, key), 0);
+    return node.reduce((n: number, el, i) => n + applySort(el, rest, rule, `${at}[${i}]`), 0);
   }
   if (node && typeof node === "object" && head in (node as object)) {
-    return applySort((node as Record<string, unknown>)[head], rest, key);
+    return applySort((node as Record<string, unknown>)[head], rest, rule, at);
   }
   return 0;
 }
@@ -114,4 +123,25 @@ function walk(v: unknown, visit: (key: string | null, value: unknown) => void, k
   visit(key, v);
   if (Array.isArray(v)) v.forEach((x) => walk(x, visit, null));
   else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, visit, k);
+}
+
+/** R1 labels from the database: every document's rank by _id within its collection. */
+export async function labelsFromDatabase(url: string): Promise<Map<string, string>> {
+  const { MongoClient } = await import("mongodb");
+  const mc = new MongoClient(url);
+  const labels = new Map<string, string>();
+  try {
+    await mc.connect();
+    const db = mc.db();
+    const names = (await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name).sort();
+    for (const name of names) {
+      let n = 0;
+      for await (const d of db.collection(name).find({}, { projection: { _id: 1 } }).sort({ _id: 1 })) {
+        labels.set(String(d._id), `${name}#${++n}`);
+      }
+    }
+  } finally {
+    await mc.close();
+  }
+  return labels;
 }

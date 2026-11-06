@@ -12,7 +12,7 @@
  */
 import type { Request, Response } from "express";
 import type { PrismaClient } from "@prisma/client";
-import type { SortRule } from "./canonical";
+import { desc, type SortRule } from "./canonical";
 
 type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
 export type Call = { status: number; body: unknown };
@@ -31,12 +31,11 @@ const INVOICE_LIST_SORT: SortRule = {
   register: "R3",
   path: "body.data",
   describe:
-    "GET /invoices sorts by invoiceDate only; invoices generated in one run share it, so ties are re-sorted by invoiceDate desc, Building name, Unit number, periodStartDate",
-  key: (el) => {
-    const i = el as { invoiceDate: string; unit?: { unitNumber?: string; building?: { name?: string } }; periodStartDate: string };
-    // invoiceDate descending: invert the ISO string's digits.
-    const inv = i.invoiceDate.replace(/\d/g, (d) => String(9 - Number(d)));
-    return [inv, i.unit?.building?.name ?? "", (i.unit?.unitNumber ?? "").padStart(8, " "), i.periodStartDate].join("|");
+    "GET /invoices sorts by invoiceDate desc only (InvoiceController.ts:255). Asserted; rows tying on invoiceDate are ordered by Building name, Unit number, periodStartDate",
+  primary: (el) => desc((el as { invoiceDate: string }).invoiceDate),
+  tie: (el) => {
+    const i = el as { unit?: { unitNumber?: string; building?: { name?: string } }; periodStartDate: string };
+    return [i.unit?.building?.name ?? "", (i.unit?.unitNumber ?? "").padStart(8, " "), i.periodStartDate].join("|");
   },
 };
 
@@ -45,11 +44,11 @@ const OWNERSHIPS_SORT: SortRule = {
   register: "R4",
   path: "*.body.data.ownerships",
   describe:
-    "GET /owners/:ownerId/ledger orders Ownerships by startDate only (OwnerFinanceController.getOwnerLedger); equal start dates are re-sorted by startDate desc, Building name, Unit number",
-  key: (el) => {
-    const o = el as { startDate: string; unit: { unitNumber: string; building: { name: string } } };
-    const inv = o.startDate.replace(/\d/g, (d) => String(9 - Number(d)));
-    return [inv, o.unit.building.name, o.unit.unitNumber.padStart(8, " ")].join("|");
+    "GET /owners/:ownerId/ledger orders Ownerships by startDate desc only (OwnerFinanceController.ts:225). Asserted; ties are ordered by Building name, Unit number",
+  primary: (el) => desc((el as { startDate: string }).startDate),
+  tie: (el) => {
+    const o = el as { unit: { unitNumber: string; building: { name: string } } };
+    return [o.unit.building.name, o.unit.unitNumber.padStart(8, " ")].join("|");
   },
 };
 

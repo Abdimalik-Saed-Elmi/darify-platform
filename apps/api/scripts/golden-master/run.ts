@@ -22,7 +22,7 @@ import fs from "fs";
 import path from "path";
 import { assertHarnessUrl, dropDatabase, ensureReplicaSet, harnessDatabaseUrl, pushSchema } from "./local-mongo";
 import { engineDefaults, FROZEN_NOW_ISO, installClock, installRandomness, RealDate, realNow, SEEDS } from "./controls";
-import { canonicalize, type CanonicalReport } from "./canonical";
+import { canonicalize, labelsFromDatabase, type CanonicalReport } from "./canonical";
 
 const argOut = (() => {
   const i = process.argv.indexOf("--out");
@@ -91,13 +91,29 @@ async function main() {
   if (process.env.GM_BEFORE_EXERCISE) {
     const hook = await import(path.resolve(process.env.GM_BEFORE_EXERCISE));
     console.log(`  running GM_BEFORE_EXERCISE ${process.env.GM_BEFORE_EXERCISE}`);
+    const before = await collectionCounts(url);
     await (hook.default ?? hook)(client);
+    const after = await collectionCounts(url);
+    // R1 numbers ids by creation order within a collection: a hook that inserts into an EXISTING
+    // collection shifts the labels of everything the scenario creates there afterwards. That is a
+    // signal to review, so it fails unless the collection is named in GM_ALLOW_EXISTING_INSERTS.
+    const allowed = new Set((process.env.GM_ALLOW_EXISTING_INSERTS ?? "").split(",").map((x) => x.trim()).filter(Boolean));
+    const grew = [...before].filter(([c, n]) => n > 0 && (after.get(c) ?? 0) > n && !allowed.has(c));
+    if (grew.length) {
+      throw new Error(
+        `GM_BEFORE_EXERCISE inserted into existing collection(s): ${grew.map(([c, n]) => `${c} ${n}->${after.get(c)}`).join(", ")}. ` +
+          "Review, then list them in GM_ALLOW_EXISTING_INSERTS to accept.",
+      );
+    }
   }
 
   const { runScenario } = await import("./scenario");
   const outputs = await runScenario(client, log);
 
-  // ------------------------------------------------------------ write
+  // ------------------------------------------------------------ real clock again, then write
+  await client.$disconnect();
+  (globalThis as { Date: unknown }).Date = RealDate;
+  const labels = await labelsFromDatabase(url);
   fs.rmSync(OUT, { recursive: true, force: true });
   const manifest: {
     frozenNow: string;
@@ -108,15 +124,15 @@ async function main() {
     frozenNow: FROZEN_NOW_ISO,
     seeds: SEEDS,
     register: {
-      R1: "ObjectIds -> <Model>#<n> by first appearance in the file (also inside strings)",
-      R2: "createdAt/updatedAt -> t#<rank> among the audit stamps in the file",
+      R1: "ObjectIds -> <collection>#<n>, n = creation ordinal (rank by _id) within the collection; also inside strings",
+      R2: "createdAt/updatedAt written by the harness (>= frozenNow) -> t#<rank> among those stamps in the file; earlier stamps raw",
     },
     files: [],
   };
   for (const o of outputs) for (const r of o.sorts ?? []) manifest.register[r.register] = r.describe;
   const unknown: string[] = [];
   for (const o of outputs) {
-    const { json, report } = canonicalize(o.value, engine.ids, o.sorts ?? []);
+    const { json, report } = canonicalize(o.value, labels, o.sorts ?? [], FROZEN_NOW_ISO);
     unknown.push(...report.unknownIds.map((id) => `${o.file}: ${id}`));
     const file = path.join(OUT, o.file);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -125,15 +141,13 @@ async function main() {
   }
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
-  // ------------------------------------------------------------ leak check (real clock again)
-  await client.$disconnect();
-  (globalThis as { Date: unknown }).Date = RealDate;
+  // ------------------------------------------------------------ leak check
   const realEnd = realNow();
   const leaks = await leakCheck(url, realStart - 10 * 60_000, realEnd + 10 * 60_000);
   console.log(`  engine defaults supplied: ${engine.stats.ids} ids, ${engine.stats.audit} audit stamps, ${engine.stats.now} business 'now' stamps`);
   console.log(`  wrote ${outputs.length} outputs + manifest.json (${((realEnd - t0) / 1000).toFixed(1)}s total)`);
   if (unknown.length) {
-    console.error(`FAIL: ${unknown.length} ObjectId(s) in the outputs were not created through the harness client:`);
+    console.error(`FAIL: ${unknown.length} ObjectId(s) in the outputs match no document in the database:`);
     for (const u of unknown.slice(0, 20)) console.error(`  ${u}`);
     process.exitCode = 1;
   }
@@ -143,6 +157,20 @@ async function main() {
     process.exitCode = 1;
   } else {
     console.log("  leak check: no stored Date or ObjectId timestamp falls in the real run window");
+  }
+}
+
+async function collectionCounts(url: string): Promise<Map<string, number>> {
+  const { MongoClient } = await import("mongodb");
+  const mc = new MongoClient(url);
+  try {
+    await mc.connect();
+    const db = mc.db();
+    const out = new Map<string, number>();
+    for (const c of await db.listCollections({}, { nameOnly: true }).toArray()) out.set(c.name, await db.collection(c.name).countDocuments());
+    return out;
+  } finally {
+    await mc.close();
   }
 }
 
