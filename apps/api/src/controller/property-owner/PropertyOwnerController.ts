@@ -6,6 +6,10 @@ import {
   unitsByStatusFromCounts,
 } from "@/services/unit-occupancy.service";
 import prisma from "@/lib/prisma";
+import {
+  BUILDING_ADDRESS_ID_SELECT,
+  rebuildBuildingAddressFields,
+} from "@/areas/core/address/building-address-compat";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getPropertyOwnerScopeOrRespond } from "@/utils/property-owner-scope";
@@ -120,6 +124,7 @@ export const getPropertyOwnerDashboard = async (
                     address: true,
                     city: true,
                     country: true,
+                    ...BUILDING_ADDRESS_ID_SELECT,
                   },
                 },
               },
@@ -165,6 +170,8 @@ export const getPropertyOwnerDashboard = async (
           },
         }),
       ]);
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, ownershipRows.map((o) => o.unit?.building));
 
     const maintenanceByStatus: Record<MaintenanceStatus, number> = {
       OPEN: 0,
@@ -266,6 +273,7 @@ export const listPropertyOwnerUnits = async (
                 address: true,
                 city: true,
                 country: true,
+                ...BUILDING_ADDRESS_ID_SELECT,
                 buildingKind: true,
               },
             },
@@ -274,6 +282,9 @@ export const listPropertyOwnerUnits = async (
       },
       orderBy: { startDate: "desc" },
     });
+
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, rows.map((o) => o.unit?.building));
 
     return res.status(200).json({ success: true, data: rows });
   } catch (error) {
@@ -324,6 +335,7 @@ export const getPropertyOwnerUnitById = async (
                 address: true,
                 city: true,
                 country: true,
+                ...BUILDING_ADDRESS_ID_SELECT,
                 phone: true,
                 email: true,
                 floors: true,
@@ -341,6 +353,8 @@ export const getPropertyOwnerUnitById = async (
         error: "Unit not found",
       });
     }
+    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
+    await rebuildBuildingAddressFields(prisma, [ownership.unit.building]);
 
     return res.status(200).json({
       success: true,

@@ -621,6 +621,9 @@ export const getCompanyReport = async (req: Request, res: Response) => {
       where: { id: req.params.id },
       include: {
         users: true,
+        // Not repointed to Address (ADR-029): this file is in platform, and platform may not
+        // import core code (architecture test, ADR-019). The old fields stay equal to the Address
+        // until step 13 (scripts/p0-step4-address-check.ts); step 13 must decide this reader.
         buildings: true,
         units: { where: { isDeleted: false }, select: { id: true } },
         documents: true,
