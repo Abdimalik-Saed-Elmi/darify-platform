@@ -764,7 +764,38 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     value: await journalLines(db, company.id),
   });
 
+  // The M4 alarm (Tier 2): every books posting failure that the code caught and carried on from.
+  // Read raw, so this output also runs on code that predates the PostingFailure collection (then
+  // it is empty). Empty on the demo scenario, where nothing fails; a fault run fills it.
+  log("  posting-failure alarms");
+  outputs.push({
+    file: "05-alarms/posting-failures.json",
+    endpoint: "(database read) PostingFailure for the Company, in creation order; what the operator's alarm query returns",
+    screen: "none (operator query: the M4 alarm record)",
+    value: await postingFailures(db, company.id),
+  });
+
   return outputs;
+}
+
+/** PostingFailure rows (raw collection read), the source resolved to its natural key. */
+async function postingFailures(db: PrismaClient, companyId: string): Promise<unknown[]> {
+  const raw = (await db.$runCommandRaw({ find: "PostingFailure", filter: { companyId: { $oid: companyId } }, sort: { _id: 1 } })) as {
+    cursor?: { firstBatch?: Array<Record<string, unknown>> };
+  };
+  const rows = raw.cursor?.firstBatch ?? [];
+  const invoices = await db.invoice.findMany({ where: { companyId }, select: { id: true, invoiceNumber: true } });
+  const invoiceNumber = new Map(invoices.map((i) => [i.id, i.invoiceNumber]));
+  return rows.map((r) => {
+    const sourceId = typeof r.sourceId === "string" ? r.sourceId : null;
+    return {
+      operation: r.operation,
+      sourceType: r.sourceType,
+      source: sourceId ? invoiceNumber.get(sourceId) ?? sourceId : null,
+      errorName: r.errorName,
+      errorMessage: r.errorMessage,
+    };
+  });
 }
 
 /**
