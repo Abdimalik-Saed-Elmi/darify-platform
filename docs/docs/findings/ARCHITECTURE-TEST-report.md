@@ -499,3 +499,104 @@ I checked `git diff dfd3459 <tip> -- src/architecture/`.
 - **One real widening, by design:** the port import from the three named callers is a new platform -> core crossing that is exempted, not allowlisted. That is the decided ruled edge (ADR-019 and ADR-041 amendments), not a silent weakening. Gaps 2 and 3 above are about how tightly it is held.
 
 **Verdict: both branches pass the non-weakening rule.** On both, both of ADR-041's required failure modes (a new cross-area stored link, a new mirror list) and the code-import failure are re-proved with fresh edits by someone other than the author. The port's ruled-edge conditions (a)-(d) hold as claimed, with the exceptions of 4c2 and 4d2 and the known include gap (edit 5).
+
+---
+
+## Revision 4a: the port's lists pinned (brief 6)
+
+**Date:** 2026-11-07, 01:05 to 01:30 EAT. **Worktree:** `C:\dev\sukaan-wt\port`. **Branch:** `sukaan-api` `spike/p0-q4-14-port`, `15cb0f4` → **`36ed122`** (one commit, test only), pushed with a normal push, nothing merged. Own mongod on 127.0.0.1:27135, dbpath `C:\dev\sukaan-wt\.mongo-port2`, stopped at the end. Authored by abdimalik. It answers the gaps in "Independent re-proof (brief 6)": 4d2, 4d3, 4c2 and gap 4. The include gap (edit 5, R5-B-3) is **measured, not enforced**.
+
+| Commit | What | Architecture test | Full suite | Golden master |
+|---|---|---|---|---|
+| (base) `15cb0f4` | the port | 64/64 | 73 / 844 | `port-cand`: 28/28 identical to `port-base` |
+| **`36ed122`** | both lists pinned; the code-check exemption honours only the decided edge; named pin message; 3 permanent negative tests | **67/67** | **73 / 847**; `tsc`, `golden-master:typecheck`, `phase0:typecheck` clean | hookless `--from-seed port-seed --out port-4a`: **28/28 identical** to `port-base`, manifest `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918` |
+
+### What changed
+
+- **New `src/architecture/ruled-edge-decision.ts`.** It holds the decision: `DECIDED_PORT`, `DECIDED_FROM`/`DECIDED_TO` (platform → core), `DECIDED_CALLERS` (the 3 files) and `DECIDED_PRE_PORT_PLATFORM_TO_CORE` (the 8 keys). It imports nothing, so `code-check.ts` and `ruled-edges.ts` can both read it without a cycle. Its header says that growing either list is an amendment to ADR-019 and ADR-041, not a test edit.
+- **`ruledEdgeFailures` (`ruled-edges.ts`):**
+  - **1b (4d2).** A caller of the decided edge that isn't in `DECIDED_CALLERS` fails with `Caller added to the …`. A decided caller missing from `RULED_EDGES` fails with `Decided caller … was removed from RULED_EDGES. Delete it from DECIDED_CALLERS … too`. So removal is allowed, but the decision has to shrink with it, and the entry can't later come back as an "existing" one.
+  - **7 (4c2).** A key in `PRE_PORT_PLATFORM_TO_CORE` that isn't one of the decided 8 fails with `Entry added to PRE_PORT_PLATFORM_TO_CORE: …`, and the reverse fails with `Decided pre-port crossing … was removed …`. The existing two-way check against the live crossings is unchanged.
+  - A new optional input `prePort`, defaulting to `PRE_PORT_PLATFORM_TO_CORE`, lets the negative tests pass an edited copy.
+- **`code-check.ts` (gap 4).** The exemption now needs `isDecidedEdgeImport(...)`: from platform, to core, through the decided port, from a decided caller. It also still needs the matching `RULED_EDGES` entry. A second ruled edge, or a caller added only to `RULED_EDGES`, exempts nothing, so the ordinary code check reports it as a new crossing.
+- **`architecture.test.ts` (4d3).** The `ruledEdgeUses` pin now names each `Port use added: …` or `Port use gone: …`, and the edge-count check has a message.
+- **`architecture-negative.test.ts`:** three permanent tests: 4d2 (an unmapped caller added, and the shrink direction); 4c2 (an added frozen key, with the crossing allowlisted); a second ruled edge that the code check no longer exempts.
+
+**The non-weakening rule holds.** No allowlist, snapshot or opaque entry was added or removed. `areas.ts`, `code-area-map.ts`, `known-violations.ts`, `known-code-violations.ts`, `mirror-snapshot.json` and `opaque-references.ts` are byte-identical to `15cb0f4`; the only files changed are the four above plus the new decision file.
+
+### Fresh edits on the candidate, each reverted
+
+These are my own edits, not the reviewer's (different files and models). After each one I restored the candidate files and ran `git checkout` on the probe files; the tree was green again (67/67) before the next. Messages are copied from `--reporter=json` `failureMessages`. Edits to `RULED_EDGES`, `PRE_PORT_PLATFORM_TO_CORE` or the schema also fail some negative tests, because those read the real lists or schema; only the main test's messages are quoted. **The independent reviewer should re-prove these.**
+
+| # | Edit | Result (verbatim) |
+|---|---|---|
+| E1 (4d2) | Unmapped `src/services/report/occupancy-vacancy.service.ts` imports `loginReleased` from the port, **and** is appended to `RULED_EDGES[0].callers` | ✖ `Caller added to the Person identity port (Q4-14): src/services/report/occupancy-vacancy.service.ts is in RULED_EDGES but not in DECIDED_CALLERS (ruled-edge-decision.ts). The caller list may only shrink; a new caller is a new decision (ADR-019 and ADR-041 amendments, Q4-14), not a test edit.` (was NOT CAUGHT on `15cb0f4`) |
+| E2 (4d3) | Mapped platform `src/controller/global/audit/AuditLogController.ts` imports the port by a relative path, **and** is appended to the callers | ✖ `New cross-area code dependency: src/controller/global/audit/AuditLogController.ts:1 (platform) imports src/areas/core/person-identity.port.ts (core). platform may not read core. [src/controller/global/audit/AuditLogController.ts -> import:src/areas/core/person-identity.port.ts]`<br>✖ `Caller added to the Person identity port (Q4-14): src/controller/global/audit/AuditLogController.ts is in RULED_EDGES but not in DECIDED_CALLERS (ruled-edge-decision.ts). The caller list may only shrink; …`<br>✖ `New platform -> core crossing: src/controller/global/audit/AuditLogController.ts -> import:src/areas/core/person-identity.port.ts. The Person identity port is the only platform -> core edge (ADR-019 and ADR-041 amendments); allowlisting another one is not allowed.` (was only a bare deep-equal) |
+| E2b (4d3 pin) | E2, **plus** the same file added to `DECIDED_CALLERS` | ✖ `Port use added: src/controller/global/audit/AuditLogController.ts -> src/areas/core/person-identity.port.ts. Only the decided platform callers may use the port; the caller list may only shrink (ADR-019 and ADR-041 amendments, Q4-14).` (the rewritten pin; 66/67) |
+| E2c (residual) | E1, **plus** the same file added to `DECIDED_CALLERS` | **NOT CAUGHT**: 67/67. See "What the pin does not do". |
+| E3 (4c2) | Platform `src/middlewares/company-access.ts` gets `prisma.facility.findMany(...)`; `… -> model:Facility` added to `known-code-violations.ts` **and** to `PRE_PORT_PLATFORM_TO_CORE` | ✖ `Entry added to PRE_PORT_PLATFORM_TO_CORE: src/middlewares/company-access.ts -> model:Facility is not one of the 8 decided pre-port crossings (DECIDED_PRE_PORT_PLATFORM_TO_CORE, ruled-edge-decision.ts). The frozen list may only shrink; a new platform -> core crossing is not allowed (ADR-019 and ADR-041 amendments).` (was NOT CAUGHT on `15cb0f4`) |
+| E4 (second edge) | A second `RULED_EDGES` entry, platform → books through `src/services/books/accounting.service.ts`, caller `src/controller/settings/ThemeColors.Controller.ts`, which imports it | ✖ `New cross-area code dependency: src/controller/settings/ThemeColors.Controller.ts:1 (platform) imports src/services/books/accounting.service.ts (books). platform may not read books. [src/controller/settings/ThemeColors.Controller.ts -> import:src/services/books/accounting.service.ts]` (**the ordinary code check now refuses it; on `15cb0f4` it passed there**)<br>✖ `There are 2 ruled edges; exactly one is allowed: platform -> core through src/areas/core/person-identity.port.ts (ADR-019 and ADR-041 amendments, Q4-14). A second edge is a new decision about the layering (Phase 1 task P1-L), not a test edit.`<br>✖ `Ruled edge "probe E4: theme colours read the chart of accounts" (platform -> books through src/services/books/accounting.service.ts) is not the one decided edge (platform -> core through src/areas/core/person-identity.port.ts).`<br>✖ plus port-import, surface and two non-caller lines (`AccountingController.ts`, `src/prisma/demo-company.ts`), and `There are 2 ruled edges; exactly one is allowed (ADR-019 and ADR-041 amendments, Q4-14).: expected 2 to be 1` |
+| E5 (ADR-041: stored link) | `PosSale.probeLeaseId` + `probeLease Lease? @relation("ProbePosSaleLease", …)`, with `Lease.probePosSales` | ✖ `New cross-area stored link: PosSale.probeLease -> Lease (shop -> pm) at schema.prisma:3389. shop may not read pm (src/architecture/areas.ts). Remove the link, or record a decision and allowlist it.` |
+| E6 (ADR-041: mirror) | `Facility.probeRepairs MaintenanceRequest[]`, with the stored side on `MaintenanceRequest` (pm → core, allowed) | ✖ `Core model gained a mirror list not in the snapshot: Facility.probeRepairs -> MaintenanceRequest. ADR-020: a new core mirror is a decision someone has to argue for. If it is agreed, add it to mirror-snapshot.json.` |
+| After the reverts | | ✔ 67/67. `git status` showed only the candidate files, and the tree was clean after the commit |
+
+### What the pin does not do
+
+- **A two-file edit still passes (E2c).** If someone adds a caller to both `RULED_EDGES` and `DECIDED_CALLERS`, or a key to both frozen lists, the build stays green. For a mapped platform caller, the `ruledEdgeUses` pin in `architecture.test.ts` is a third place (E2b). For an unmapped caller, there is no third place. Any pin kept in the repository can be edited. What this revision buys is that a one-line addition fails with a message naming it, and that any addition needs an edit to a file whose only content is the decision. That is the same review-backed guarantee the allowlists have had since `dfd3459`, made explicit (R5-P-11).
+- **The include gap is still open.** It is measured below.
+
+### The include gap, measured (R5-B-3, not enforced)
+
+**Script:** `golden-master-out/measure-include-gap.ts` in the worktree. It is **uncommitted**, because `golden-master-out/` is gitignored. It parses every checked source file with the TypeScript parser. For each `<x>.<delegate>.<method>(arg)` call it follows `include`, `select` and `_count` (including `_count: true` and `_count: { select }`), nested to any depth, resolving each relation field to its target model and area from the schema. It follows spreads and identifiers bound to object literals in the same file or anywhere in the repository, including functions that return one (`companyUserSelect(companyId)`).
+- **Counted:** a traversal from a mapped file whose area may not read the target's area (`areas.ts`), unless the code check already sees it. The only thing it sees is the core-mirror key rule for core files.
+- **The key:** `file -> model:<Target>`, the code allowlist's granularity.
+- **NEW:** the key isn't on `known-code-violations.ts`.
+- **Not measured:** relation filters in `where` (`some`/`every`/`is`) and nested writes (`create: { rel: … }`).
+- **Positive control:** with the reviewer's edit 5 applied temporarily, NEW went from 23 to 25 (`sms-recipient-resolve.service.ts -> model:Building` and `-> model:Unit`), and then back.
+
+**Totals on `36ed122`:**
+
+| | Count |
+|---|---|
+| Prisma delegate calls | 1,864 |
+| …with at least one relation in `include`/`select`/`_count` | 359 |
+| Relation traversals found (all files) | 984 |
+| Cross-area traversals from mapped files | 89 sites |
+| …already seen by the core-mirror rule | 10 sites |
+| **Unseen** | **79 sites, 32 distinct file → model keys, in 17 files** |
+| …covered by an allowlisted crossing of the same file → model | 9 keys |
+| **NEW violations** | **23 keys, in 14 files** |
+| Unresolved `include`/`select` values | 8 (all `Object.fromEntries` selects of the 7 scalar address fields; no relation hidden) |
+| Unmapped (not composition-root) files, for scale only | 66 traversal sites in 16 files (no area, so no rule applies) |
+
+**Per (from-area → to-area):**
+
+| From → to | Unseen sites | Distinct keys | NEW keys |
+|---|---|---|---|
+| utility → pm | 14 | 5 | 5 |
+| platform → pm | 19 | 8 | 4 |
+| **platform → core** | **26** | **7** | **3** |
+| billing → core | 2 | 2 | 2 |
+| core → pm | 2 | 2 | 2 |
+| pm → utility | 4 | 2 | 2 |
+| stock → pm | 4 | 2 | 2 |
+| platform → billing | 1 | 1 | 1 |
+| shop → pm | 6 | 2 | 1 |
+| stock → shop | 1 | 1 | 1 |
+| **Total** | **79** | **32** | **23** |
+
+**The 23 NEW keys:**
+- **platform → core (3):** `global/company/CompanyController.ts -> Building` and `-> Unit` (`Company.buildings`, `Company.buildings.units`, `Company.units`; 10 sites), and `services/sms/sms-building-resolve.service.ts -> Unit` (`Lease.unit`, `Invoice.unit`, `FinancialPayment.unit`; 5 sites).
+- **platform → pm (4):** `CompanyController.ts -> StaffAssignment`, `messaging/automated-message.service.ts -> Tenant`, `sms-building-resolve.service.ts -> LeaseTenant` and `sms-recipient-resolve.service.ts -> LeaseTenant`.
+- **platform → billing (1):** `src/utils/company-access.ts -> CompanyMembership`.
+- **billing → core (2):** `global/billing/MembershipController.ts -> Building` and `-> Unit` (`_count`).
+- **core → pm (2):** `admin/unit/UnitCompanyController.ts -> LeaseTenant` and `-> Tenant`.
+- **utility → pm (5):** `controller/utility/UtilityCustomerController.ts -> Tenant`; `services/utility/utility-unit.service.ts -> Lease`, `-> LeaseTenant` and `-> Tenant`; `utility-usage.service.ts -> Invoice`.
+- **pm → utility (2):** `controller/tenant/TenantPortalController.ts -> UtilityCompany` and `-> UtilityCustomer`.
+- **stock → pm (2):** `admin/inventory/InventoryController.ts -> MaintenanceRequest` and `services/stock/stock-history.service.ts -> MaintenanceRequest`.
+- **stock → shop (1):** `stock-history.service.ts -> PosSale`.
+- **shop → pm (1):** `admin/pos/PosController.ts -> Lease`.
+
+**What it means:**
+- **The ADR-019 amendment's "only platform → core edge" is false for reads through `include`, by 3 keys today**: `CompanyController` × 2 and `sms-building-resolve`. None of them reaches Person, which still declares no relations.
+- Enforcing the include walk as it stands would add **23 new failures**. Each would then need a fix or an allowlist entry, and allowlist entries are what the brief and ADR-041 forbid adding for this. That decision is left open (R5-P-12).

@@ -713,3 +713,26 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 - If there is none, run 10S.4 the next morning. It is pre-written, about 5 minutes.
 
 **If wrong (you want (b)):** run 10S.4 on night 1 regardless. The rollback is in the runbook.
+
+## R5-P-11. The port's two lists are pinned by a separate decision file, and a two-file edit still passes
+
+**Question.** The independent re-proof found that `RULED_EDGES[0].callers` (4d2) and `PRE_PORT_PLATFORM_TO_CORE` (4c2) could each grow by a one-line edit with a green build. The brief asks that an addition fail with a clear message, and that only removal be allowed. Where does the pin live?
+**Options:**
+- (a) A separate file, `src/architecture/ruled-edge-decision.ts`, holds the decided callers and the decided 8. The working lists must equal it both ways: an addition fails as "added", and a removal tells you to shrink the decision too.
+- (b) Pin the lists inside the test with literal arrays or a hash.
+- (c) A ceiling only (the lists must be subsets), with no two-way equality.
+
+**Default followed:** (a), in `36ed122`. Each addition names its entry (E1 and E3, verbatim in `ARCHITECTURE-TEST-report.md` Revision 4a). The code check's exemption reads the same file, so it honours only the decided edge (E4). (b) is the same guarantee in a less obvious place. (c) would let a removed entry come back later without failing.
+**Known limit, proved (E2c):** adding the same caller to both `RULED_EDGES` and `DECIDED_CALLERS` stays green for an unmapped caller. A mapped platform caller is also stopped by the `ruledEdgeUses` pin (E2b). No pin kept in the repository can stop someone who edits the pin as well. This one turns a silent one-line addition into a named failure, or a deliberate edit to a file that holds nothing but the decision. That is the review-backed guarantee every allowlist has had since `dfd3459`.
+**If wrong:** if you want a pin outside this repository (for example a hash of the decision file in the docs repository, checked in CI), that is a CI change, not a test change. It isn't built.
+
+## R5-P-12. The include gap is measured at 23 new keys, and not enforced
+
+**Question.** R5-B-3 and the re-proof's edit 5 show that the code check doesn't follow Prisma `include`/`select`/`_count`. The brief asks for a count, and says not to enforce it or add allowlist entries.
+**Options:**
+- (a) Measure with an uncommitted script, report, and change nothing.
+- (b) Enforce now, allowlisting what it finds.
+- (c) Enforce now, fixing what it finds.
+
+**Default followed:** (a), as the brief says. On `36ed122`: 79 unseen cross-area traversal sites, 32 distinct file → model keys in 17 files. 9 keys are covered by an allowlisted crossing of the same file → model; **23 are new, in 14 files**. **platform → core: 26 sites, 7 keys, 3 new** (`CompanyController.ts -> Building` and `-> Unit`, `sms-building-resolve.service.ts -> Unit`). So the ADR-019 amendment's "only platform → core edge" doesn't hold for reads through `include`. Person isn't reachable, because it declares no relations. The breakdown is in Revision 4a. The script is `golden-master-out/measure-include-gap.ts` in the port worktree; it is gitignored, so it isn't committed. It doesn't measure `where` relation filters or nested writes.
+**If wrong:** (b) contradicts ADR-041's rule that a revision may add an entry only as a snapshot of mirrors newly brought under the check. Strictly, an include-following check is a new kind of check, so its first findings could be taken as a snapshot in that sense, but someone has to decide that. (c) is 23 code changes across 14 files, and most of them change behaviour in pm-adjacent screens that the golden master pins. R5-B-3's default (P1-T1, Phase 1) still stands. With this count, P1-T1 can be sized: 23 keys to fix or allowlist, 3 of them platform → core.
