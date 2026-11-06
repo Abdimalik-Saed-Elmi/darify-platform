@@ -341,3 +341,49 @@ describe("RC4 condition 1 controls: with no race, every writer behaves as before
     expect(payments()).toHaveLength(1);
   });
 });
+
+/** The signed HPP webhook for the transaction's own amount (100). */
+const signedApproval = (referenceId: string) => ({
+  companyId: C,
+  payload: { event: "authorization", merchant_uid: "M", payment: { status: "APPROVED", reference_id: referenceId, transaction_id: "WP-2", amount: 100, currency: "USD" } } as never,
+  rawPayload: { amount: 100 } as never,
+});
+
+describe("RC4 condition 2 (R5-A1-5a): a signed amount refusal binds whatever the status", () => {
+  for (const status of ["CANCELLED", "FAILED"] as const) {
+    it(`a mismatch on a ${status} transaction moves it to AMOUNT_REFUSED and leaves the row`, async () => {
+      txRow().status = status;
+      await handleWaafiPayHppWebhook(mismatch("REF1"));
+      expect(txRow().status).toBe("AMOUNT_REFUSED");
+      expect(payments()).toHaveLength(0);
+      expect(refusals().map((r) => r.errorName)).toEqual(["AMOUNT_MISMATCH"]);
+    });
+
+    it(`after a mismatch on ${status}, a signed approval for the right amount records nothing and appends a row`, async () => {
+      txRow().status = status;
+      await handleWaafiPayHppWebhook(mismatch("REF1"));
+      await handleWaafiPayHppWebhook(signedApproval("REF1"));
+      expect(payments()).toHaveLength(0);
+      expect(txRow().status).toBe("AMOUNT_REFUSED");
+      expect(refusals().map((r) => r.errorName)).toEqual(["AMOUNT_MISMATCH", "AMOUNT_MISMATCH"]);
+    });
+  }
+
+  it("control: without a mismatch, a signed approval on CANCELLED is still recorded (RC2's late approval)", async () => {
+    txRow().status = "CANCELLED";
+    await handleWaafiPayHppWebhook(signedApproval("REF1"));
+    expect(payments()).toHaveLength(1);
+    expect(txRow().status).toBe("COMPLETED");
+  });
+
+  it("COMPLETED is never touched: a mismatch after the payment keeps COMPLETED and the payment, and leaves the row", async () => {
+    await handleWaafiPayHppWebhook(signedApproval("REF1"));
+    const paid = { ...txRow() };
+    expect(paid.status).toBe("COMPLETED");
+    await handleWaafiPayHppWebhook(mismatch("REF1"));
+    expect(txRow().status).toBe("COMPLETED");
+    expect(txRow().financialPaymentId).toBe(paid.financialPaymentId);
+    expect(payments()).toHaveLength(1);
+    expect(refusals().map((r) => r.errorName)).toEqual(["AMOUNT_MISMATCH"]);
+  });
+});

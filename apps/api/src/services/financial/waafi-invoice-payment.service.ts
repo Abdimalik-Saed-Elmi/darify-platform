@@ -1572,12 +1572,22 @@ export async function handleWaafiPayHppWebhook(input: {
     // AMOUNT_REFUSED in the same write, never back to PENDING or PROCESSING,
     // so the legacy callback, poll, reconcile and stale auto-fail can't reach
     // it. The status condition is in the write itself, so a transaction that
-    // completed in the meantime is not relabelled. A transaction that is
-    // already terminal keeps its status, as before.
+    // completed in the meantime is not relabelled.
+    // RC4 (ledger condition 2, R5-A1-5a): the refusal binds whatever the
+    // status, so a CANCELLED or FAILED transaction (a staff cancel or the stale
+    // auto-fail that came first) also moves to AMOUNT_REFUSED; a later signed
+    // approval can then never record it. COMPLETED and REFUNDED are never moved.
     const moved = await prisma.waafiPayTransaction.updateMany({
       where: {
         id: tx.id,
-        status: { in: [WaafiPayTransactionStatus.PENDING, WaafiPayTransactionStatus.PROCESSING] },
+        status: {
+          in: [
+            WaafiPayTransactionStatus.PENDING,
+            WaafiPayTransactionStatus.PROCESSING,
+            WaafiPayTransactionStatus.CANCELLED,
+            WaafiPayTransactionStatus.FAILED,
+          ],
+        },
       },
       data: { ...refusedFields, status: WaafiPayTransactionStatus.AMOUNT_REFUSED },
     });
