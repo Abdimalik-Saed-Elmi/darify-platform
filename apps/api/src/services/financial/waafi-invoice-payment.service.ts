@@ -1309,6 +1309,35 @@ export async function initiateInvoiceWaafiPayment(input: {
 
   await reconcileInFlightWaafiTransactions(invoiceId);
 
+  // RC6: reconcile may just have recorded a stored approval (the web's "Cancel
+  // & try again" retries straight after a cancel RC5 refused). The new charge
+  // is sized from the Invoice as it stands now, never from the read above, so
+  // the customer is not asked a second time for what they have already paid.
+  // Same scope as the read above; same refusals, nothing owed first.
+  const current = await prisma.invoice.findFirst({
+    where: {
+      id: invoiceId,
+      companyId,
+      tenantId,
+      isDeleted: false,
+    },
+  });
+
+  if (!current) {
+    throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
+  }
+
+  if (current.balance <= 0) {
+    throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
+  }
+
+  if (current.status === "CANCELLED" || current.status === "PAID") {
+    throw new WaafiPayInvoiceError(
+      "This invoice cannot accept payments",
+      "INVOICE_CLOSED",
+    );
+  }
+
   const blocking = await prisma.waafiPayTransaction.findFirst({
     where: {
       invoiceId,
@@ -1332,7 +1361,7 @@ export async function initiateInvoiceWaafiPayment(input: {
   }
 
   const payAmount = truncateWaafiAmount(
-    input.amount != null ? Math.min(input.amount, invoice.balance) : invoice.balance,
+    input.amount != null ? Math.min(input.amount, current.balance) : current.balance,
   );
 
   if (payAmount <= 0) {
