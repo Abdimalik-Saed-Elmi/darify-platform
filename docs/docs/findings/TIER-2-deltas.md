@@ -2153,3 +2153,153 @@ src/services/financial/charges.ts (pm). platform may not read pm.
 - **The ledger hasn't reviewed this stack,** the move, or the Q4-5 probe.
 - The RC4 picks keep their original messages. Their r2-stack results are here, not in the commits.
 - **The worktree is left on `spike/tier2-release-candidate` (`352e869`),** clean apart from the two untracked probes, with `prisma generate` run.
+
+---
+
+## Ledger review: release candidate (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't build any of this. I judged it from the code (`git diff 60e6e24 7b2dbd0`, the candidate's three picks and `352e869`), the compare files, and my own re-runs, not from the write-ups. Nothing was committed, pushed or edited in `sukaan-api`, `sukaan-web` or `fr-skyproperty`.
+**Runs:** my own mongod, `GM_MONGO_PORT=27136`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-ledger4`, database `gm_ledger4`. `npx prisma generate` was run first, at `352e869`. Every run is `--from-seed golden-master-out/t2-seed`, and compares use `GM_DIFF_LINES=100000`. No throwaway worktree and no junction was used. The mongod is stopped: `local-mongo.ts status` reports it not running, and nothing listens on 27136. The worktree `C:\dev\sukaan-wt\tier2` is on `spike/tier2-release-candidate` `352e869`, clean apart from the two untracked probes. My outputs `golden-master-out/lr-rc-tip*`, with their logs and compares, are gitignored and left there as evidence.
+
+### Verdicts
+
+| Item | Verdict | One-line reason |
+|---|---|---|
+| RC4-1 (condition 1) | **CLOSED** | Every write that takes a row out of PENDING/PROCESSING after a stale read is now a compare-and-set. The unconditional COMPLETED writes that remain are covered by a committed payment |
+| RC4-2 (condition 2) | **CLOSED** | The refusal moves CANCELLED and FAILED too. Finalize's guard then refuses every later approval and appends a row. COMPLETED and REFUNDED are never moved |
+| RC4-3 (condition 3(a)) and R2 | **CLOSED** | A non-COMPLETED row is never returned with an approved state. An ended one is never returned with `2001`. The refusal fallback leaves paid rows alone |
+| F-W2 ("only finalize writes COMPLETED") | **ACCEPTED WITH A NOTE** | No new loss: the old state, COMPLETED with no payment, was a silent strand. But two exits still end a stored approval without recording it or raising an alarm (N2) |
+| R5-RC4-1 (b), "in-flight 2001 kept" | **ACCEPTED** | `2001` with no approved state can't read as paid on either web app, old or new |
+| RC4 web (condition 3(b)), both repos | **CLOSED in code; deploying it is AT-RELEASE** | Success only on `status === "COMPLETED"`, and `AMOUNT_REFUSED` is terminal with no retry. It is safe against the live API |
+| Q4-5 probe (C5/A-3 condition 1) | **CLOSED** | Both compares show exactly one added `WAAFI_OVERPAYMENT` row and nothing else, by the compare tool and by raw `diff -r`. I reviewed the probe |
+| Candidate gates | **REPRODUCED** | My tip run is byte-identical to the builder's. The tip's only delta against `60e6e24` is RC4's one line. The cumulative delta against `t2-base` is the reviewed chain |
+
+### 1. RC4
+
+**Every writer of `WaafiPayTransaction.status` at `352e869`** (`waafi-invoice-payment.service.ts` unless named):
+
+| Writer | Leaves PENDING/PROCESSING? | Conditional? |
+|---|---|---|
+| `markWaafiTransactionTerminal` (`:379`): reconcile, poll, cancel | yes | **CAS** (`writeIfStillInFlight`, `:272`). It returns the real status, so poll and cancel answer `AMOUNT_REFUSED` when the refusal won |
+| finalize's failure branch (`:913`) | yes | **CAS** |
+| synchronous purchase answer (`:1296`) and its `catch` (`:1271`) | yes | **CAS**. If the CAS isn't written (`:1314`), an approval goes to finalize, which refuses it and appends `LATE_APPROVAL_UNVERIFIED` |
+| the signed refusal (`:1680`) | yes, and now CANCELLED/FAILED too | **CAS**. The fallback (`:1700`) is now `updateMany` on `AMOUNT_REFUSED` only (R2) |
+| finalize's two COMPLETED writes inside the payment transaction (`:1030`, `:1077`) | yes | Inside the transaction, after the in-transaction re-read of `AMOUNT_REFUSED`. The write-conflict retry covers the race (R5-A1-6, accepted before) |
+| finalize's existing-payment branch (`:942`) and P2002-winner write (`:1091`) | can | Unconditional, but they run only when a payment for the reference exists. Since M1, a payment and COMPLETED are committed in one transaction, so a refusal can't land in between. See R-RC-1 for the REFUNDED case |
+| refund (`:538`) | no (COMPLETED → REFUNDED) | n/a |
+| legacy callback (`WaafiPayWebhookController.ts:112`) and the signed webhook's pre-finalize write (`:1714`) | no: they write no `status` | n/a. Both still overwrite `rawResponse`/`responseMsg` on any status (R-RC-2) |
+
+I checked the three picks against RC4's own branch. `git diff 60e6e24 7b2dbd0` and `git diff fd7d692 e7e2546` both touch the same three files with the same counts (+877/−56). The builder's identical patch-ids agree.
+
+**Tests at the tip, run by me:** the nine WaafiPay, C5 and survey suites pass, **85/85**:
+- `waafi-status-race.rc4` 25;
+- `waafi-never-paid.rc4` 10;
+- `m1r2` 12, `rc2` 6, `m1` 11, `q45` 4, `reconcile-alarm.m4` 3;
+- `payment-split.c5` 7;
+- `gateway-overpayment-survey` 7.
+
+The race tests stub the stale in-flight read and commit the real signed refusal before the writer continues, as condition 1 asked. "THE BYPASS" is among them: the synchronous answer, then the unsigned legacy callback. So is condition 2's case, a mismatch on CANCELLED/FAILED followed by a right-amount signed approval, which records nothing and appends a row. R1, a real-mongod interleave test for R5-A1-6, is still not done. It remains a recommendation.
+
+**F-W2: does it create a path where a paid customer's transaction is never completed?** The case is: the provider approves the synchronous call, and finalize throws (a books or database failure). The row is now PROCESSING, holding the approved answer `{responseCode 2001, params.state APPROVED}`. Before, it was COMPLETED with no payment, which reconcile and poll skip, and which the web showed as paid.
+- **Retry works where it is reached.** Reconcile finalizes a stored success before it checks for staleness (`:411` before `:441`), raises `WAAFI_RECONCILE_FINALIZE` on each failure, and never stale-fails such a row. Poll finalizes first too (`:1420` before `:1469`). A new pay attempt on the invoice runs reconcile, so it both retries and raises the alarm, then refuses with 409 while the row is in flight. A second charge can't start.
+- **If finalize keeps throwing and nobody polls or starts a new attempt, nothing happens.** Reconcile runs only from `initiateInvoiceWaafiPayment` (`:1199`), with no scheduled job. The synchronous path raises no alarm when finalize throws (it returns a 500), and neither does poll. The row waits, in flight and recoverable, and nobody is told. That is no worse than before, when it waited as COMPLETED and was never retried.
+- **Two exits end it with nothing recorded and no alarm. That is condition N2 below.**
+  - **(i) Cancel.** `cancelWaafiPayTransaction` (`:776`) cancels any PENDING/PROCESSING row without looking at a stored approval. A staff or tenant "cancel" after the 500 turns the paid attempt CANCELLED. This exit is newly reachable, because the old COMPLETED row wasn't cancellable. After that, only a signed webhook can record the money (RC2). A legacy callback would at least leave a `LATE_APPROVAL_UNVERIFIED` row.
+  - **(ii) The stale auto-fail after a signed webhook.** If the signed approval arrives and its finalize throws too, the pre-finalize write (`:1714`) replaces the stored answer with `{webhook, mapped}`, which has no top-level `responseCode`. `isPaymentSuccessful(raw)` is then false. Reconcile and poll fall through to the stale branch and mark the row FAILED with 5309 "timed out" after 5 minutes. This shape existed before RC4 for webhook-only payments. F-W2's "reconcile and poll retry it" is true only while the synchronous answer is still the stored one.
+- **Neither exit moves money wrongly.** The invoice keeps its debt, and the books are untouched. The harm is a payment taken and known nowhere in the system. Today's live code is worse, so this doesn't block. But the release must be able to find these transactions (N2).
+
+**R5-RC4-1 (b), "in-flight 2001 kept": safe.**
+- For PENDING/PROCESSING, the presenter keeps `responseCode "2001"` only with the approved state stripped. `rawResponse` becomes `null` when it carries SUCCESS/APPROVED (top-level, `params` or `mapped`), and `responseMsg` becomes "Payment not recorded yet".
+- The old web's success rule needs `2001` **and** an approved state, so it can't fire. The new web ignores the code.
+- REFUNDED keeping `2001/APPROVED` is true history. The new web doesn't read it as paid.
+- So condition 3(a) holds for every client, the unfixed live web included.
+
+### 2. The RC4 web change
+
+- **Both repos carry the same change.** `fr-skyproperty` `1848576` (on the served `72fd83c`) and `sukaan-web` `c6d0c04` have identical `+`/`−` lines in all three files. `lib/waafipay-errors.ts` and `WaafiPayPayDialog.tsx` are the only importers in both.
+- **The success rule.** `isWaafiPaymentSuccessful` is now `status === "COMPLETED"`. The dialog's PROCESSING shortcut is gone, and the poll no longer promotes the status on a provider answer.
+- **`AMOUNT_REFUSED`** is resolved first and is terminal. It stops polling (`refetchInterval`), shows "Payment not recorded", offers Close only, and hides the stored provider message.
+- **Safe against the live API (`C:\dev\sukaan-wt\live-api`, `dd51458`).** The live enum has no `AMOUNT_REFUSED`, so that half does nothing there. Every live path that records a payment writes `status: COMPLETED`: finalize's normal end, its existing-payment branch, and the synchronous answer. The live status endpoint finalizes a stored success before it returns. So in the normal flow the new rule shows success exactly when a payment exists.
+- **One false negative on live, and harmless.** Live finalize isn't transactional. If it throws after creating the payment, and the stored answer is the webhook's `{webhook, mapped}` shape, the stale auto-fail can label a recorded payment FAILED. The new dialog then says "failed" and offers a retry. That retry can take only what the invoice still owes, and a PAID invoice refuses it. So there is no double charge beyond the balance. The old dialog said "paid" there, by luck.
+- **What the live web still can't fix.** Live's synchronous answer returns COMPLETED whatever finalize did (F-W1). The web trusts it until this candidate's API ships. That is the API's half, and the candidate fixes it.
+
+### 3. The Q4-5 probe (C5/A-3 condition 1)
+
+- **`tier2-rel\…\q45-probe.compare.txt`** (`ac957a7` against `5a4507e`) and **`restack-q45-probe.compare.txt`** (`1ac88ff` against `59df16b`): both are **31/32**. The only differing file is `05-alarms/posting-failures.json`, with one added row:
+  ```
+  WAAFI_OVERPAYMENT / OVERPAYMENT / WAAFI_PAY_TRANSACTION / INV-00000d67-m8e9j1c0
+  "WaafiPay took 565.40 for INV-25-000002, which owed 465.40. The payment was recorded with the excess 100.00 on rent. …"
+  ```
+  The raw `diff -r` of each output pair, without the compare tool's masks, is that one 7-line insertion and nothing else. The candidate file's hash, `ff9fa5d2…`, is the same in both. The arithmetic holds: 565.40 − 465.40 = 100.00.
+- **The probe** (`9d5461e1…`, the same in `tier2-rel` and `tier2`) drives the real handlers: pay-waafi, then a 100 cash payment, then the signed authorization webhook at the transaction's own amount. It reads no `PostingFailure` and changes no code. Its effects are the same on both sides of each compare. Under the probe, Nimco's owner ledger gains rent 100 − fee 12 and rent 500 − fee 60, so the 100 excess sits in Owner Funds Payable, a liability, as Q4-5 decided. It is not income.
+- **My re-run of the tip under the probe** (`lr-rc-tip-q45probe`) is **32/32 identical** to the builder's `rc-tip-q45probe`, by the compare tool and by `diff -r`.
+
+### 4. The candidate's gates
+
+| Re-run (mine) | Compared with | Result |
+|---|---|---|
+| `lr-rc-tip` (`352e869`, no hook), exit 0 | builder's `rc-move` (tree of `352e869`) and `rc-rc4-3` | **31/31 identical**; `diff -r` empty for both |
+| `lr-rc-tip` | builder's `rc-parent` (`fd7d692`) | **30/31**: one line, W09 `responseCode "2001"` → `null`, `waafipay-m1-probes.json:116` |
+| `lr-rc-tip` | **my own** `lr-a1-tip` (`60e6e24`, previous review) | **30/31**: the same single line. C5, the release checks, RC4-1, RC4-2 and the move change nothing on the demo |
+| `lr-rc-tip-q45probe` | builder's `rc-tip-q45probe` | **32/32 identical** |
+
+**The cumulative delta against `t2-base`.** `diff -rq t2-base lr-rc-tip` lists the same **24 files** as `diff -rq t2-base lr-a1-tip`. Apart from `waafipay-m1-probes.json`, every candidate file is byte-identical to my `60e6e24` run. The previous review traced that run, commit by commit, to the reviewed M4, M1, M1-r2, M3, M2, M9, RC1 and RC3 deltas. So the cumulative delta is that reviewed chain plus RC4's one line. No file is unaccounted for. Spot checks:
+- **`owner-fadumo-ledger.json` (+73.60)** is W10's 80 (RCP-2025-00112): rent 80 credited to the Owner, fee 6.40 debited.
+- **`trial-balance-2025-03-31.json`**:
+  - EVC Plus Dr +80, Tenant Receivable −80;
+  - 2110 Uncollected Owner Rent −80, 2100 Owner Funds Payable +73.60, 4100 Service Fee Income +6.40;
+  - `balanced: true`, `difference: 0`, grand totals **111,002.60 both sides**.
+
+  Owner rent stays a liability, and only the fee is income.
+
+**The architecture test was not re-run.** That needs a throwaway worktree with its own `node_modules`, and the brief forbids junctions. Instead:
+- I read `352e869`. It is a pure rename plus 5 path lines. `src/services/financial/gateway-overpayment-survey.ts` now imports only `mongodb` and `./charges`, and no allowlist, register, snapshot or map file changed.
+- The builder's logs show 54/55 at `e7e2546` (the survey crossing) and 55/55 at the move. Both runs used the two known register lines (`PostingFailure`, `DocumentNumberCounter`), which still have to land when the branches meet (Summary).
+
+### 5. The condition ledger
+
+| # | Condition (source) | Status | Evidence or what remains |
+|---|---|---|---|
+| F1 | M2: a typed receipt number is refused against every receipt, in the transaction, with the 409 tests (first review) | **CLOSED** | RC1 `aea985d` (patch-id = reviewed) on the stack |
+| F2 | M1: late approval only off the unsigned callback (first review) | **CLOSED** | RC2, folded into M1-r2; `rc2` 6/6 at the tip |
+| F3 | `indexes-up` refuses a cutoff later than now (first review) | **CLOSED** | RC3 `60e6e24`, plus Q4-6 and the T = W edge |
+| F4 | M1: a durable record of a refused approval (first review) | **CLOSED** | `WAAFI_APPROVAL_REFUSED` rows; W09's row in the golden master |
+| F5 | M4: a unit test for `WAAFI_RECONCILE_FINALIZE` (first review) | **CLOSED** | `60bf592`; 3/3 at the tip; the mutation was repeated on r2 |
+| F6 | The M1 trial-balance sentence (first review) | **CLOSED** | Corrected at §M1 (line 204) with the original wording stated; 111,002.60 re-verified on my tip run |
+| C1 | Q4-5 probe: exactly one added `WAAFI_OVERPAYMENT` row (C5/A-3) | **CLOSED** | §3 above |
+| C2 | Items 1 and 2 ship with C5 (C5/A-3) | **CLOSED** | All three are on the one stack: C5 `4c6e1fd`, Q4-3 `7ecd0b2`, Q4-5 `90d164a`. **The stack ships as a whole.** A partial revert must go top-down past C5 |
+| C3 | R5-A2-1's remedy text qualified (C5/A-3) | **CLOSED** | `## R5-A2-1a`. Its operator-facing twin is N1 |
+| C4 | R5-A2-2: the read-only count per Company before release (C5/A-3) | **AT-RELEASE** | The tool is `scripts/gateway-overpayment-survey.ts` (now pm). Run it on production; record `OVER_TOTAL` and `RENT_OVER_WITHIN_TOTAL` per Company in the release record |
+| C5 | Floor-survey explanations accepted by the human; the sha256 and the explained rows in the release record (C5/A-3) | **AT-RELEASE** | `counter-floor-survey` must exit 0. The human, not the operator, accepts each explanation |
+| C6 | `RELEASE_WINDOW_START` written into plan §7.1 before the window opens (C5/A-3) | **AT-RELEASE** | The blank is in `BASELINE-CUTOVER-plan.md` §7 item 1. `indexes-up` enforces T = W (`e060552`) |
+| R1 | Every status write leaving PENDING/PROCESSING is a CAS, with the stale-read tests (M1 re-cut) | **CLOSED** | §1 |
+| R2 | A signed amount refusal binds whatever the status (M1 re-cut) | **CLOSED** | §1, R5-A1-5a |
+| R3a | API: a refused approval is never returned as paid (M1 re-cut) | **CLOSED** | §1, R5-RC4-1 (b) |
+| R3b | Web: the live web app treats `AMOUNT_REFUSED` as terminal and only COMPLETED as success (M1 re-cut) | **AT-RELEASE** | The code is closed (`1848576`, `c6d0c04`), and it is safe to deploy ahead of the API. **The web build that is live at the cutover must carry it** |
+| R4 | The operator procedure for `WAAFI_APPROVAL_REFUSED` rows in the runbook (M1 re-cut) | **CLOSED** | `DROPLET-RUNBOOK.md` "After the Tier 2 release …: refused WaafiPay approvals" (T2.1–T2.6), written. Running it weekly is post-release |
+| R5 | Re-stack C5 and the release checks onto r2, with the ledger's re-review (M1 re-cut) | **CLOSED** | This review: C5 and the Q4-5 probe deltas hold on r2; the stack and the move are reviewed |
+| R6 | Condition 6 carried (M1 re-cut) | **CLOSED** | = F6 |
+| **N1** | **new:** the `WAAFI_OVERPAYMENT` row tells staff "Refund the excess to the tenant or settle it". The only in-system refund is the partial WaafiPay refund, known-bugs row 11, which moves Owner rent into Company Other Income. That breaks "owner rent is a liability, not income" | **AT-RELEASE** | Before release, the runbook needs a procedure for `WAAFI_OVERPAYMENT` rows: find them, and **never clear them with the in-system partial refund until Phase 1** (R5-A2-1a). Settle outside the system, or leave them listed. No UI reads `PostingFailure`, so the runbook is the only reader. Recommended: correct the message too. Under the probe, that moves only this row's `errorMessage` |
+| **N2** | **new:** an approval that is stored and not recorded can be ended with no record and no alarm, by cancel or by the stale auto-fail after a webhook overwrite (§1) | **AT-RELEASE** | Add a read-only query to the weekly T2 procedure: `WaafiPayTransaction` with no `financialPaymentId` whose stored answer is an approval (top-level `responseCode "2001"` with `params.state` SUCCESS/APPROVED, or `rawResponse.mapped.params.state` SUCCESS/APPROVED), whatever the status. Each hit is handled like a refused approval: ask WaafiPay, then record it by hand. Code fix, recommended for the next unit: cancel and the stale branch finalize-or-alarm on a stored approval of either shape, and the synchronous path raises the alarm when finalize throws |
+
+**Recommendations, not conditions:**
+- **R1 (carried):** a real-mongod interleave test for R5-A1-6.
+- **R-RC-1:** finalize's existing-payment branch (`:942`) finds a REFUNDED payment (refunds keep `isDeleted: false`). It then writes COMPLETED over a REFUNDED transaction, on any approved answer, the unsigned legacy callback included. No money moves: `refundWaafiPayPayment` checks `payment.status` before calling the provider. But the record lies, and the web would show "paid". This is pre-existing and also live. Condition the write on the payment not being REFUNDED, and the transaction not being REFUNDED.
+- **R-RC-2:** the signed webhook's pre-finalize write (`:1714`) and the legacy callback (`WaafiPayWebhookController.ts:112`) still overwrite `rawResponse`/`responseMsg` on COMPLETED, REFUNDED and `AMOUNT_REFUSED` rows. That is R2's evidence-editing on two more paths. The append-only rows and the presenter contain the damage. Give them the same status guard.
+- **The `[WAAFI_OVERPAYMENT]` log line** is still written before the payment's transaction commits (as the re-stack noted). Only the row counts.
+
+### Overall verdict: **RELEASABLE once the AT-RELEASE steps are done**
+
+**No condition is OPEN.** The candidate `352e869` changes the golden master by exactly its reviewed deltas, and I reproduced that on my own mongod. Every code condition from the three earlier reviews is closed. Nothing in it breaks a non-negotiable:
+- Owner rent and the overpayment excess stay liabilities, and only fees are income.
+- e380 balances, and the trial balance closes at 111,002.60.
+- Nothing is deleted (M9). Refusals and alarms are append-only rows.
+
+**The AT-RELEASE steps, all before the window opens unless stated:**
+1. **C4:** run the gateway overpayment survey on production and record it.
+2. **C5:** the floor survey exits 0, with the human's acceptance of each explanation recorded.
+3. **C6:** write `RELEASE_WINDOW_START` into plan §7.1, and use that same instant for `UNIQUENESS_CUTOFF`.
+4. **R3b:** deploy `fix/waafipay-refused-not-paid-served` (`1848576`) to the live web. It is safe before the API.
+5. **N1:** add the `WAAFI_OVERPAYMENT` runbook procedure: no in-system partial refund until Phase 1.
+6. **N2:** add the stored-but-unrecorded approval query to the weekly T2 procedure.
+7. **Ship the stack as a whole** (C2), with the two architecture register lines when the branches meet.
