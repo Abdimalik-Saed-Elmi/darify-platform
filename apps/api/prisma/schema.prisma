@@ -1354,6 +1354,51 @@ model Tenant {
   @@index([isActive])
 }
 
+// ==================== UNIT HISTORY (core; Phase 0 step 7) ====================
+// ADR-012 (core timeline, separate from the audit log), ADR-032 (minimum backfill set),
+// ADR-044 (authorisedByPersonId, null in the backfill). Written only by
+// src/areas/core/unit-history.service.ts. Appended, never edited or deleted.
+
+enum UnitEventType {
+  OWNERSHIP_BEGAN
+  OWNERSHIP_ENDED
+  LEASED
+  LEASE_TERMINATED
+  CORRECTION
+}
+
+/// Links are plain ObjectId scalars with no declared Prisma relation, so no model gains a mirror
+/// list (ADR-020). The record an event is about is opaque (sourceKind + sourceRef): an event never
+/// references a module table and reads correctly with that module switched off (ADR-012).
+model UnitEvent {
+  id                   String        @id @default(auto()) @map("_id") @db.ObjectId
+  type                 UnitEventType
+  /// The business date the event happened on.
+  occurredOn           DateTime
+  /// The Module (or core) whose record the event is about: "core" or "pm". A label, not a link.
+  module               String
+  /// Self-contained snapshot in business language: { text, names, facts }.
+  summary              Json
+  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE"), opaque.
+  sourceKind           String
+  /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
+  sourceRef            String
+  /// ADR-030: the source row was soft-deleted when the event was written by the backfill.
+  sourceDeleted        Boolean       @default(false)
+  /// The Persons involved.
+  personIds            String[]      @db.ObjectId
+  /// ADR-044: who authorised it, when known. Null in the backfill.
+  authorisedByPersonId String?       @db.ObjectId
+  unitId               String        @db.ObjectId
+  companyId            String        @db.ObjectId
+  createdAt            DateTime      @default(now())
+
+  @@index([unitId, sourceKind])
+  @@index([companyId])
+  @@index([sourceKind, sourceRef])
+  @@map("core_unit_events")
+}
+
 // ==================== PERSON (core; Phase 0 step 5) ====================
 // ADR-003 (Person is core identity), ADR-022 (one Company), ADR-024 (owner-occupier link),
 // ADR-026 (identity details move here; User.email and Person.email are never synced),
