@@ -1,0 +1,77 @@
+# Phase 0 questions, round 5 (brief 6, the overnight run)
+
+**Date:** 2026-11-06 (opened 22:15, East Africa Time; questions are added as the run finds them)
+**Shape:** for each question: the question, the options, **the default followed**, and what changes if the default is wrong. Under ADR-048 condition 4, an answer that contradicts a default means that piece is **redone, not patched**.
+
+---
+
+## R5-0. Pre-registered threshold for the Q4-14 measurement (written before any count)
+
+**Written at 22:15, before any count was taken.** This file is committed and pushed before the counting agent starts, so the commit time proves the order. The threshold doesn't change after the count. If it turns out to be badly calibrated, that becomes a new question, and the pre-registered result still stands.
+
+**What is counted.** The core models are those the area register (`spike/architecture-test` `dfd3459`, `src/architecture/areas.ts`) assigns to `core`, plus the new core models from steps 3 to 7 (Property, Address, Person, UnitEvent).
+- **R:** the number of core models that declare a Prisma relation to `Company`, i.e. a field of type `Company` / `Company?` with `@relation`.
+- **Q:** the number of distinct source locations (file:line of the Prisma call) in `sukaan-api` `src/` and `scripts/` whose query arguments traverse one of those relations, from either side:
+  - the core model's relation field (usually `company`) in `include`, `select`, `where`, `orderBy`, `_count`, or nested `data` (`connect`/`create`);
+  - **or** the matching back-relation list on `Company` (for example `Company.units`) used the same way.
+
+  Each location counts once, however many relations it traverses.
+- **W:** the number of distinct source locations **outside the API repo** (`sukaan-web`, plus any script or tool in the workspace outside `sukaan-api`) that read data shaped by such a traversal. For example, the web app reading `unit.company.name` from a response the API built with `include: { company }`. Under ADR-018 the API must keep returning that shape, so each one needs the shim to rebuild it.
+
+**The threshold, fixed now:**
+- **Flip the layering** (core reads nothing, platform reads core) if **R ≤ 12 and Q + 2·W ≤ 60**. W counts double, because each one is a frozen response the shim must rebuild and test.
+- **Take the port** (one named port, the only platform → core edge, enforced by the architecture test, plus a Phase 1 task to revisit) if **R > 12 or Q + 2·W > 60**.
+- **Exactly at the threshold, flip.**
+
+**Why 60.** Each traversal rewritten as a separate lookup, with its test, is about half an hour to an hour. So 60 weighted sites is about 4 to 6 engineer-days. That is the most step 5 can absorb without becoming the largest step in Phase 0; step 9 is about 40 files and is already the largest. The R ≤ 12 bound is there because each declared relation also removes a mirror list from `Company`, which changes the mirror snapshot and the platform half of the architecture test.
+
+**Default followed:** the threshold above, applied mechanically.
+**If the threshold is wrong** (you would have set it elsewhere): the branch it selected is redone the other way. The count itself stands.
+
+---
+
+## R5-1. Brief 6 names six assignments; it contains four
+
+**Question.** The handover prompt says `BRIEF-6.md` holds "six assignments" and asks "how far E got", with the order "A, then B and C, then D, then E, then F". `BRIEF-6.md` defines only **A, B, C and D**. Nothing in the docs defines E or F.
+**Options:**
+- (a) Invent E and F.
+- (b) Treat them as absent, and spend spare capacity on independent review of A to D.
+
+**Default followed:** (b). No work is invented. **"How far E got": E does not exist, so 0 of 0.**
+**If wrong:** E and F are briefed and run next time. Nothing done tonight depends on them.
+
+## R5-2. C asks to replay onto `phase-0/boundaries`, which may not be cut yet
+
+**Question.** Assignment C says "replay steps 3 to 7 onto `phase-0/boundaries`". Three things say that branch can't be cut yet:
+- gate item 8 cuts it only after Tier 1 is deployed;
+- ADR-048 condition 1 says nothing is merged into it;
+- Tier 1 is not deployed.
+
+**Options:**
+- (a) Cut `phase-0/boundaries` tonight and replay onto it.
+- (b) Rehearse the replay on a spike branch, `spike/p0-boundaries-rehearsal`, built exactly as `phase-0/boundaries` would be:
+  - the harness (`spike/golden-master-harness-r4`);
+  - the architecture test commits, cherry-picked;
+  - the one-shim commit;
+  - steps 3 to 7 in order;
+  - with the architecture test and the golden master on each step.
+
+**Default followed:** (b). When the gate opens, the branch is cut and the rehearsal's commits are cherry-picked onto it unchanged.
+**If wrong** (you meant (a) tonight): cut the branch from the rehearsal's tip. The work is identical; only the name differs.
+
+## R5-3. Q4-1 says delete two branches; tonight's rules forbid branch deletions
+
+**Question.** Q4-1's answer was "delete both". The run's prohibitions say "No branch deletions".
+**Default followed:** they are not deleted. The command is item 0 of `docs/ops/DROPLET-RUNBOOK.md` for you to run:
+
+```
+git push origin --delete spike/p0-step3-property spike/p0-step4-address
+```
+
+**If wrong:** nothing is lost. They are still there to delete.
+
+## R5-4. Assignment D's books count was already a named prerequisite
+
+**Question.** D asks to count the books → source-document reads precisely ("Q9(h) estimated 107") and to write the result into the Phase 2 plan as a named prerequisite. That was done in round 2: `docs/plans/PHASE-2-prerequisites.md` P2-1 holds 107 allowlist entries, 143 call sites in 17 files, 8 to 12 engineer-days, owner abdimalik, and five acceptance criteria. 107 is a counted allowlist size, not an estimate.
+**Default followed:** the count is re-taken independently, by a different agent, on the current code. It separates the *reconciliation reads* D names from the posting-adapter reads and the writes, and the ledger agent reviews it. P2-1 is updated only where the new count differs, and the difference is stated.
+**If wrong:** no change. P2-1 already exists.
