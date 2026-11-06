@@ -98,7 +98,10 @@ async function main() {
   installRandomness();
   const net = installNetworkGuard();
   const { PrismaClient } = await import("@prisma/client");
-  const base = new PrismaClient({ datasources: { db: { url } }, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
+  // The app's own construction options (transaction timeouts, the ADR-018 omit list), so the
+  // harness client returns exactly what src/lib/prisma.ts's client would.
+  const { sharedPrismaClientOptions } = await import("../../src/lib/prisma-client-options");
+  const base = new PrismaClient({ ...sharedPrismaClientOptions, datasources: { db: { url } } }) as unknown as InstanceType<typeof PrismaClient>;
   const engine = engineDefaults(frozen);
   const client = engine.extend(base);
   // src/lib/prisma.ts reuses globalThis.__prisma, so every service shares the controlled client.

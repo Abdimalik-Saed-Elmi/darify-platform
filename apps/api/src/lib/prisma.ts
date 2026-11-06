@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import logger from './logger';
+import { sharedPrismaClientOptions } from './prisma-client-options';
 
 declare global {
   var __prisma: PrismaClient | undefined;
@@ -7,9 +8,8 @@ declare global {
 
 const prisma =
   globalThis.__prisma ||
-  new PrismaClient({
-    // Atlas round-trips are slow; the 5s default expires multi-step transactions.
-    transactionOptions: { maxWait: 10_000, timeout: 20_000 },
+  (new PrismaClient({
+    ...sharedPrismaClientOptions,
     log:
       process.env.NODE_ENV === 'development'
         ? [
@@ -18,7 +18,7 @@ const prisma =
             { emit: 'event', level: 'warn' },
           ]
         : [{ emit: 'event', level: 'error' }],
-  });
+  }) as unknown as PrismaClient);
 
 // Logging
 if (process.env.NODE_ENV === 'development') {
