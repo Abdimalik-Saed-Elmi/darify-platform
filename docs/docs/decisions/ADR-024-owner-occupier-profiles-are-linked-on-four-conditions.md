@@ -11,7 +11,7 @@
 The profile and the Owner share one Person only when **all four** of these hold:
 1. The profile was created by the system's own owner-occupier flow.
 2. It is in the same Company.
-3. It has the same email, **and that email doesn't match a placeholder pattern** (ADR-022).
+3. It has the same email, **and that email isn't on a domain marked fabricated** (ADR-022, as amended by ADR-038).
 4. The owner-occupied label ("Owner-occupied profile for &lt;name&gt;") is present.
 
 If any one fails, they are two Persons, and the pair is logged as a candidate for a later admin merge.

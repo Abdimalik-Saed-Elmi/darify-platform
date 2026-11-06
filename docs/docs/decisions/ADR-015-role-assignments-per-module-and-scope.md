@@ -10,3 +10,5 @@
 **Considered options.**
 - Adding values to `User.role` was rejected, because a User can hold only one role, which contradicts ADR-003.
 - Company-configurable fine-grained permissions were rejected for now as a new pattern. They can be layered under Role Assignments later.
+
+**Amendment (2026-11-06, ADR-041 (a)).** The Role Assignment model lives in **platform**, so every Module can read its own grants. StaffAssignment stays in pm until step 11 backfills it.

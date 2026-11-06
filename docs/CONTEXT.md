@@ -70,9 +70,13 @@ _Avoid_: Owner record, title (reserved for the evidence chain)
 A Person with a current Ownership of a Unit.
 _Avoid_: Landlord, property owner (as a role name)
 
-**Ownership Share**:
-The fraction of a Unit one Owner holds. The Ownership Shares of a Unit's concurrent Owners sum to exactly 100%.
-_Avoid_: Percentage, stake
+**Owner's Share**:
+The fraction of a Unit one Owner holds. The Owner's Shares of a Unit's concurrent Owners sum to exactly 100%.
+_Avoid_: Ownership share (the specification uses it for Participation Quota), percentage, stake
+
+**Participation Quota**:
+A Unit's slice of a whole building, by floor area, by title-deed area or by a fixed share value. It decides what each Unit pays an Association and how much its vote weighs. It arrives with Associations.
+_Avoid_: Ownership share, Unit Entitlement (collides with Entitlement), Owner's Share (that is a slice of a Unit, not of a building)
 
 **Management Mandate**:
 The effective-dated agreement under which the Company manages a Unit for its Owner(s). It is Property Management's role on a Unit. A Unit can be let only while it has an active Management Mandate. Units the Company owns itself have a Mandate with the Company as Owner. A change of Owner ends one Mandate and begins another.
@@ -127,8 +131,12 @@ A dated grant to a User of one role in one Module over one scope (Company, Prope
 _Avoid_: Staff assignment, user role (reserved for the platform-level login type)
 
 **Entitlement**:
-A Company's dated right to use a Module.
+A Company's dated right to use a Module. It has a source (plan, add-on, trial, manual override or grandfathered) and a status (trial, active, past due, read-only, suspended or archived). Every change to it is kept, with who made it and why.
 _Avoid_: Licence, subscription (a subscription is what pays for Entitlements)
+
+**Current Use**:
+What a Company can do with a Module right now: full, read-only or none. It follows from the Entitlement's status and dates, and can differ from what the Company is entitled to.
+_Avoid_: Access level, plan
 
 **Wind-down Period**:
 The time after a Module is switched off during which the Company may still settle existing money (collect, pay out, reverse) but not create new business. After it ends, the Module is read-only.

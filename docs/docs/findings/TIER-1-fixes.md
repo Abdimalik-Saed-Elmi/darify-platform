@@ -282,3 +282,34 @@ Tests  7 passed (7)
 - `membership.service.getMembershipStatus`, used by `createMembershipPeriod` (no stored status passed, so unaffected) and `refreshMembershipStatuses` (its query excludes CANCELLED and EXPIRED rows, so unaffected).
 - `processExpiredMemberships` (`membership.service.ts:159`) does not call the function and still skips CANCELLED rows. So a cancelled-and-lapsed row stays **stored** CANCELLED, while the lock comes from the derived value. Consequence: it gets no `MEMBERSHIP_EXPIRED` audit row, and `autoDisableOnExpiry` does not fire for it. This was left unchanged to keep the fix minimal. Revisit it if a cancel flow is ever built.
 - Every other `=== "CANCELLED"` / `not: "CANCELLED"` in `src/` is on Invoice, OwnerInvoice, Bill, Payment, Expense or WaafiPay statuses, not `MembershipStatus`, so it is unaffected. The Frontend has no reads of `membershipStatus` or `MEMBERSHIP_EXPIRED`.
+
+---
+
+## Ported to `aebf690`, the live code (ADR-036, 2026-11-06)
+
+**Same shape [E].** Every file S1 and S4 touch has the same git blob at `aebf690` and `bb33179`:
+- `AutomationController.ts`
+- `services/jobs/runner.ts`
+- `membership-expiry.job.ts`
+- `membership.service.ts`
+- `middlewares/auth.ts`
+- `utils/company-context.ts`
+- `lib/token-blacklist.ts`
+
+So the vulnerabilities are identical, and **the fix diffs apply unchanged**. Earlier this file and DEPLOY-PATH said S1's `membership-expiry` part "differs at aebf690". **That was wrong.** The only differences:
+- `fake-prisma.ts` doesn't exist there, so each test carries its own small Prisma mock, with the same cases and assertions;
+- the registry has no `owner-invoice-overdue` job, which is irrelevant to the fix.
+
+| Branch (`aksitsinc/server-skyproperty`) | Commits | Red → green (re-run by the orchestrator) |
+|---|---|---|
+| `fix/s1-automation-company-scope-live` | `1ef57d8` test, `5c6f201` fix | 7 failed / 2 passed → **9/9** |
+| `fix/s4-optional-auth-blacklist-live` | `790ad61` test, `62bdd59` fix | 3 failed / 8 passed → **11/11** |
+| **`release/tier1-live`** (deployable) | `aebf690` + `560e79f` `54729e5` `48a5599` `dd51458` | full suite **159/159** (`aebf690` alone: 139/139); `tsc --noEmit` clean |
+
+**S2** (`aksitsinc/fr-skyproperty`): `fix/s2-proxy-image-live` = `04602d2` + `0ec50d1` (test) + `51bed6d` (fix). Red: 21 passed / 15 failed of 36. Green: 36/36. `tsc` is clean.
+- The route is unchanged since `71351d2` (2026-08-17), and the fix applies cleanly to `4b8d2e1` and `71351d2`.
+- **Which frontend commit is live is unknown.** No GitHub deploy, deployment or commit status exists; Q1 decides.
+
+**Push safety.** Both repos' only workflow triggers on `push: main` and `workflow_dispatch`. After the pushes, no run started (the latest run is still 2026-10-15). `main` is untouched in both repos.
+
+**Deploy** waits for Q1. The from-outside checks are in `docs/plans/TIER-1-bake-log.md`.

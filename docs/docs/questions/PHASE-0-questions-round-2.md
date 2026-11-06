@@ -1,7 +1,9 @@
 # Phase 0 questions, round 2
 
 **Date:** 2026-11-06
-**Status:** for the human. There are 12 questions, and each has a default; if you leave one unanswered, its default stands.
+**Status:** **answered 2026-11-06** in `PHASE-0-answers-round-2.md`, and recorded as ADR-036 to ADR-047. Q1, Q4, Q5 and Q12(a) wait for the human's infrastructure.
+
+~~For the human. There are 12 questions, and each has a default; if you leave one unanswered, its default stands.~~
 
 **Supersedes** `docs/questions/PHASE-0-questions-round-2-DRAFT.md`. The appendix maps every draft item to where it went.
 

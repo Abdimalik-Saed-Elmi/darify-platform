@@ -1,0 +1,209 @@
+# Baseline cutover plan: from `aebf690` to the Sukaan baseline
+
+**Date:** 2026-11-06 · **Status:** plan. Nothing in it runs until the human says go. **Decision:** ADR-037 (round 2 Q3, as amended).
+**Evidence:**
+- `docs/findings/DEPLOY-PATH.md` (the repos, what production runs, the process name)
+- `docs/findings/UNIQUE-INDEX-cutover-check.md` (all 11 new unique indexes, how `db push` behaves, the partial-index proof)
+- `docs/findings/M2-M3-historical-survey.md`
+
+**Ordering:** survey → decide the cutoff → data remediation as its own operation → code step one (pull forward, staged) → code step two (switch origin, a no-op) → the baseline release (Tier 2, S6, partial indexes) → bake across one month-end → the step 1b snapshot (ADR-039).
+
+---
+
+## 0. What the evidence changed in this plan
+
+1. **All 11 new unique indexes build on production as they are** [E].
+   - Each sits on a collection that doesn't exist at `aebf690`, and arrives on the first-parent line in the same commit as its model.
+   - Every key field is a required string, so there is no null-collision case.
+   - The only condition: production really is at `aebf690`, with none of those collections present. Survey A2 checks this.
+   - **None needs a cutoff, and none is dropped.** The code depends on all of them: the owner-invoice number retry, the `periodKey` guard, the find-then-create-then-catch-P2002 helpers and the journal catch-up's idempotency.
+2. **DEPLOY-PATH §2 was wrong on one point**, now corrected there. `Invoice @@unique([companyId, invoiceNumber])` isn't new. It has been in the schema since `ed65b86` (2026-06-08) and in production since at least the 2026-10-01 push ("already in sync"). So M3 collisions in production are **failed creates** (P2002 after 20 retries), not duplicate rows.
+3. **The duplicates that can't be indexed live in Tier 2, not in this cutover.** `FinancialPayment.receiptNumber` has no unique index at either commit. The M2 fix adds one, and history almost certainly holds duplicate receipt numbers that customers hold (count+1 races; a deposit settlement giving every invoice it covers the same number). **That index is the one that needs the partial-by-cutoff design**, and it is where hole one (remediation) and hole two (the circularity) actually apply. §3, §4 and §7 handle it.
+4. **A hole in step one that the round-2 answer didn't name.** After Tier 1, the droplet is checked out on `aebf690` **plus the `-live` fix commits**, not on `main`. A plain `git pull` of `aksitsinc` `main`, which doesn't contain the Tier 1 fixes, would either refuse (diverged) or, if merged carelessly, **regress the security fixes**. Each stage of step one must carry the Tier 1 fixes. See §5.
+5. **`db push` drops every non-partial index that isn't in the schema, silently** [E, local]. If anyone ever hand-made an index on production (a performance index, for example), the first push of step one removes it. Survey A2 lists every index on every collection first.
+6. **`deploy.sh` has no step between `db push` and `pm2 restart`** where an index script can run. The release in §6 adds one.
+
+---
+
+## 1. Preconditions
+
+| # | Precondition | Owner |
+|---|---|---|
+| 1.1 | The Tier 1 bake has passed (`TIER-1-bake-log.md` §4) | human |
+| 1.2 | Q1 answered: the real API pm2 id, the checkout HEAD, what serves the web app | human |
+| 1.3 | Q4 answered: a read-only production user, and the operator who runs the surveys | human |
+| 1.4 | **Which database is production?** `scripts/upgrade-xamar-demo.ts` refuses the database name `skyproperty` as "the production database". `M2-M3-historical-survey.md` looked at a `skyproperty` database with 1 Company and 2 Invoices and called it development. Settle this before any survey: cluster host and database name, with no credentials in the answer | human |
+| 1.5 | The `aksitsinc/server-skyproperty` deploy workflow is **disabled**. Every stage runs by hand, by id. Otherwise, if the SSH secret is ever fixed, a push to `main` triggers `git pull --ff-only origin main` on the droplet in the middle of the staging | human |
+| 1.6 | **The Tier 2 code exists and has been reviewed** (M1, M2, M3, M9 and the M4 alarm; ADR-034). It isn't built yet. It is pre-Phase-0 defect work, built on its own branches, red/green, like Tier 1 | builder, ledger |
+| 1.7 | No cutover day falls between the 1st and the 3rd of a month | human |
+
+---
+
+## 2. Surveys (read-only, run by the operator; aggregates only come back)
+
+| # | Survey | Script / query | Decides |
+|---|---|---|---|
+| A1 | Droplet: `git log -1`, `git status`, and `pm2 jlist` (DEPLOY-PATH S1 and S3) | DEPLOY-PATH | The real starting point |
+| A2 | For the 11 indexes: `collectionExists`, `dupGroups` and `nullKeyDocs`. **Plus a full `getIndexes()` listing of every collection**, names and keys only | `UNIQUE-INDEX-cutover-check.md` §3 (script in full), extended by a loop over `db.getCollectionNames()` | Whether step one's pushes are safe; which hand-made indexes a push would drop |
+| A3 | **M2 receipts:** group `FinancialPayment` by `{companyId, receiptNumber}` with more than one row. Per Company: the number of groups, the rows involved, `firstDupCreatedAt`, `lastDupCreatedAt`, how many groups span several Invoices (deposit settlement) and how many fall within one day (races). **Also the highest numeric receipt sequence per Company per year prefix.** Count rows whose `createdAt` is missing or isn't a Date | M2-M3 survey query 1, extended | The cutoff; the counter floors; whether there are any partial-index escapes |
+| A4 | **M3 invoice number space:** per Company per year, the count of `INV-YY-NNNN` numbers used, out of 10,000 | M2-M3 survey query 2 | The M3 fix's number space (§3, decision D3) |
+| A5 | Production API logs: P2002 on `Invoice_companyId_invoiceNumber_key` per day | grep | How often M3 bites today |
+| A6 | Did the pre-`aebf690` migration scripts ever run on production? (`migrate-owner-ledger-types`, `backfill-warehouse-kind-and-retail-stock`, `migrate-business-type-to-pm`) A count query for each script's "not yet migrated" predicate | the scripts' own `--dry-run` | Whether step one must run them first |
+
+The operator pastes back counts and dates only. No ids or names leave production.
+
+---
+
+## 3. Decisions taken before the cutover (not during it)
+
+| # | Decision | Default |
+|---|---|---|
+| D1 | **The cutoff instant `T`**, for the M2 receipt index. It must be later than A3's `lastDupCreatedAt`, and no later than the start of the release window (§6), so the data written under the old generator before the release can't fall after it | The minute the release window opens, written into this plan beforehand. Payment entry is paused for the window |
+| D2 | **The receipt counter floors.** For each Company and year prefix, the new M2 counter starts **above** the highest historical sequence (A3). A new receipt can then never reuse a historical number. The partial index alone wouldn't stop that (UNIQUE-INDEX §6, gap b4) | Floor = historical maximum + 1 |
+| D3 | **The M3 number space.** Random 4-digit numbers are spread across 0000–9999, so a counter that starts above the historical maximum would overflow at once. Options: (a) a counter in a new, wider format, such as `INV-YY-NNNNNN`; (b) a counter that skips numbers already taken. Issued numbers are never changed | **(a)**, a wider format for new numbers only. The ledger agent checks the PDF and statement layouts. To be confirmed by the human |
+| D4 | Hand-made indexes found by A2: move each one into `schema.prisma`, make it partial, or accept that it is dropped | Into the schema, so the push keeps it |
+| D5 | The stage boundaries for step one (§4). The human may approve a single move instead | Five stages |
+
+---
+
+## 4. Data remediation: its own operation, before any code changes
+
+It is reversible on its own, and it changes no existing row.
+
+| # | Action | Reverse |
+|---|---|---|
+| R1 | **The duplicate register.** A3's duplicate receipt groups are recorded in `docs/findings/M2-duplicate-register.md` as counts and dates per Company, by pseudonymous Company label. The operator keeps the id-level list off the repo. **No receipt is renumbered**, because customers hold them | — (documentation) |
+| R2 | **Seed the receipt counters** at the D2 floors, one counter document per Company and year prefix, in the counter collection the Tier 2 M2 fix reads. The old code doesn't read it, so seeding it changes no behaviour | Delete the seeded counter documents |
+| R3 | **Fix `createdAt` escapes, if A3 finds any** (missing, or stored as a string). These are historical, so they fall before `T`; the partial filter `createdAt: {$gte: T}` excludes them, and nothing needs changing. **Record them** instead: a document missing `createdAt` would also escape any later check | — |
+| R4 | Re-run A3 after R2. Expect the same groups and the floors in place | — |
+
+The data operation is finished, and checked, before step one starts. If step one is abandoned, R2 is reversed by its delete, and nothing else was touched.
+
+---
+
+## 5. Code step one: move production forward on the repository it already has
+
+**The mechanism.** `deploy.sh` honours `BRANCH`. It runs `git fetch`, `git pull origin $BRANCH`, `npm ci`, the URL check, `prisma generate`, `db push`, the build, then `pm2 restart $PM2_ID`. Each stage is a branch on `aksitsinc/server-skyproperty`, pushed by the builder (not to `main`), and run by the root holder:
+
+```bash
+cd /root/server-skyproperty
+git status --short          # must be clean
+git log -1 --format=%H      # record it: the stage's rollback point
+BRANCH=cutover/stage-N PM2_ID=<id from Q1> bash scripts/deploy.sh
+```
+
+**The stage branches carry the Tier 1 fixes (hole four, §0 item 4).**
+- `cutover/stage-0` is the deployed Tier 1 head, `release/tier1-live` (`aebf690` plus the S1 and S4 pairs).
+- Each `cutover/stage-N` is `cutover/stage-(N-1)` with the stage's last `main` commit **merged in**, so each is a fast-forward of the one before. Conflicts with the Tier 1 fixes are resolved once, in that merge, and tested there (red/green tests from the `-live` branches, plus the suite).
+- By the last stage, the tree equals `14553b0` plus the Tier 1 fixes. That is exactly sukaan-api `main` once the baseline versions of S1 and S4 are merged there, minus `copyData.js`.
+
+**The proposed stages** (D5; first-parent commits from `aebf690` to `14553b0`):
+
+| Stage | Commits (first-parent) | What arrives | Run after `deploy.sh` |
+|---|---|---|---|
+| 1 | `282d61a`, `a710d6b` | T02 cash & bank foundation; T03 units of measure and stock batches. New collections: UnitOfMeasure and others | `migrate-units-of-measure-and-stock-batches.ts --dry-run`, then for real |
+| 2 | `bb6fdaa`, `d9a41ca` | Owner Invoices, service charge rates, per-charge billing periods; T04 | — |
+| 3 | `11f06a1` … `df80bb9` | T05–T08: suppliers, stock usage and adjustments, shop on stock batches, shop payments | `open-shop-product-stock-batches.ts --dry-run`, then for real |
+| 4 | `c969375` … `81f1cd8` | T11–T15: **the books engine**, with postings from invoices, payments, owner money, stock and shop; opening balances and reports | `migrate-books-chart-of-accounts.ts --dry-run`, then for real |
+| 5 | `0cdb683` … `14553b0` | T16 seeds (demo only); System Start and catch-up; the over-split payment block | The books catch-up and the health check (the ledger agent writes the runbook) |
+
+**After every stage:**
+1. The pm2 uptime postdates the deploy.
+2. Re-run the Tier 1 outside probes (`TIER-1-bake-log.md` §3), so a stage can't quietly lose a security fix.
+3. Smoke-test that stage's feature on a test Company.
+4. Watch the error log for one working day before the next stage.
+
+**Rollback of a stage:**
+1. `git reset --hard <recorded rollback point>`, rebuild, `pm2 restart <id>`.
+2. Collections and indexes the stage created stay. They're new and unread by the older code, so they're harmless.
+3. Rows those collections gained are listed for the ledger agent before any re-run.
+4. `db push` never drops a collection. Its index drops are limited to the A2 list, by D4.
+
+**Before stage 4 (a hazard the ledger agent must clear).**
+- From stage 4, the books engine posts every new document. From stage 5, **reading the books settings starts a background catch-up** (known-bugs row 14), which re-posts history.
+- On production that is a large, unattended write, triggered by whoever first opens the page.
+- The runbook decides who triggers the catch-up, when, and how its output is checked (the trial balance and the books health check) before users see the books.
+
+**Single move instead of stages.** Approving D5 as "one stage" runs `cutover/stage-5` straight from stage 0. Staging stays available as the fallback: if the single move fails, roll back to stage 0 and stage it.
+
+---
+
+## 6. Code step two: switch the origin to `sukaan-api` (a no-op)
+
+Preconditions:
+- The final stage has baked for at least one working day.
+- `sukaan-api` `main` holds the baseline plus the S1/S4 fix commits, merged by the human.
+- `git diff --stat` between the droplet's HEAD tree and `sukaan-api` `main` shows **only** the deletion of `copyData.js`. Unrelated histories still diff by tree. If anything else differs, stop.
+
+```bash
+cd /root/server-skyproperty
+git branch pre-origin-switch                                   # keep the old history reachable
+git remote rename origin aksitsinc
+git remote add origin https://github.com/Abdimalik-Saed-Elmi/sukaan-api.git
+git fetch origin
+git diff --stat HEAD origin/main                               # expect: copyData.js | 285 ---
+git reset --hard origin/main                                   # tree changes by one deleted file
+npm run build && pm2 restart <id>                              # rebuild to prove it; behaviour unchanged
+```
+
+- `.env` is untracked, so it is unaffected.
+- `copyData.js` isn't imported at run time. Check that with `grep -rn copyData src dist` before the switch.
+- **Rollback:** `git reset --hard pre-origin-switch`, and restore the old remote.
+- Then: deploy secrets go on `sukaan-api` only, its workflow is re-enabled with `PM2_ID` set to the real id, and the `aksitsinc` workflow stays disabled.
+
+---
+
+## 7. The baseline release: Tier 2, S6 and the partial receipt index
+
+This runs from `sukaan-api`, on a release branch merged to `main` by the human. Payment entry is paused for the window (D1).
+
+1. **`deploy.sh` gains an index step** between `db push` and `pm2 restart`:
+   ```bash
+   node dist/scripts/indexes-up.js        # idempotent; prints each index's state
+   ```
+   It is reviewed with the release. `--dry-run` is supported (ADR-001).
+2. The **M2 receipt uniqueness** is **not** an `@@unique` in `schema.prisma`. Prisma can't declare a partial index for Mongo, and a coexisting `@@unique` makes every later push fail (UNIQUE-INDEX §4). It is created by the index script:
+   ```js
+   createIndex({ companyId: 1, receiptNumber: 1 },
+     { unique: true, name: "FinancialPayment_companyId_receiptNumber_key",
+       partialFilterExpression: { createdAt: { $gte: T } } })
+   ```
+   - It uses Prisma's own name, so P2002 handling keeps working.
+   - `db push` ignores partial indexes, so later pushes leave it alone [E].
+3. **The M2 counter** issues numbers from the R2 floors, by atomic increment. It never issues a number at or below a historical one, which closes gap b4. `createdAt` comes only from `@default(now())` (gaps b6–b8).
+4. **The M3 counter** issues numbers in the D3 format. The existing `Invoice` unique stays as it is.
+5. S6 (`fix/s6-cancelled-membership`), and Tier 2's M1, M9 and the M4 alarm, go into the same release, with their red/green tests.
+6. After the restart:
+   - check `getIndexes()` on FinancialPayment;
+   - make a test payment on a test Company, and check its number is above the floor;
+   - attempt a duplicate insert on a test Company, which must be refused;
+   - re-run the Tier 1 probes;
+   - run the books health check.
+7. **The circularity is gone.**
+   - The data the index protects was fixed in §4, before any code moved.
+   - The index is created by the same release as the generator that can't collide.
+   - It covers only records from `T`, so history can't break it.
+   - Each piece reverses on its own: the index by `indexes-down`, the code by the release rollback, and the counters by R2's delete.
+
+---
+
+## 8. Bake
+
+- The bake spans **one month-end invoicing run** (ADR-037).
+- Watched daily:
+  - the error log, with P2002 broken out by index;
+  - the books health check;
+  - the trial balance;
+  - the over-split report (`64fec5e`);
+  - the Tier 1 probes, weekly.
+- It passes when the month-end run completes with no new kind of error and the health check is clean.
+- **Then the step 1b snapshot is taken** (ADR-039: the one snapshot for Phase 0).
+
+---
+
+## 9. Still open (for the human)
+
+1. §1.4: which database is production.
+2. D3: the M3 number format.
+3. D5: five stages, or a single move with staging as the fallback.
+4. Who writes and runs the books catch-up runbook (§5, before stage 4). The ledger agent drafts it; the human approves it.

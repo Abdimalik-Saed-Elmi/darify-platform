@@ -128,3 +128,105 @@ Any future file under `src/areas/<area>/**` is mapped automatically.
 9. Should an id-named `@db.ObjectId` field with no declared relation count as a stored link? It is enforced as one today.
 10. Do reports and dashboards need a convention that allows cross-area reads? Is leaving routes unchecked right?
 11. Should stale allowlist and snapshot entries fail the build, as they do now, or only warn?
+
+---
+
+# Revision 2: the ADR-041 rules (round 2 Q9 (a)–(l))
+
+**Date:** 2026-11-06 · **Commit:** `dfd3459` on `spike/architecture-test` (on `ddfbd54`), pushed and not merged. Authored by abdimalik.
+**Result:** the architecture tests go from 26 to **55**. The full suite is **61 files and 739 tests**, all passing; `tsc --noEmit` is clean.
+
+## What changed
+
+- **Areas.** `assoc` and `sales` now exist, empty, and are mapped from `src/areas/assoc/**` and `src/areas/sales/**`.
+- **The rules table** (`areas.ts`) changed in exactly two ways:
+  - the Modules (pm, assoc, sales) and utility and shop gain `stock` and `hr` (rule d);
+  - the new areas get their rules (rule c).
+- **A rule-invariant test** fails the build if the table is ever loosened beyond the ADRs. It covers:
+  - platform reading anything;
+  - core reading beyond platform;
+  - books reading a Module or a Shared Capability;
+  - billing reading beyond platform;
+  - Module ↔ Module;
+  - stock or hr reading a Module, utility, shop, each other or billing;
+  - anything reading billing;
+  - Module ↔ utility or shop, and utility ↔ shop.
+
+  Seven loosening edits are tested, and each one fails.
+- **Reserved placements (a, b).** `RoleAssignment`, `Entitlement` and `EntitlementChange` → platform. A reserved model registered elsewhere fails the build, even before the model exists. So does one present in the schema but unregistered.
+- **The opaque-reference list (e, g).** It is new and holds one entry, `JournalLine.supplierId`. It fails on any of these:
+  - a missing field, or an empty rationale;
+  - a listed field that gains a relation;
+  - an entry that isn't needed.
+- **The mirror snapshot (i)** now covers platform and books: 28 → 152 entries (core 28, platform 103, books 21). The file was renamed `mirror-snapshot.json`.
+- **Every remaining allowlist entry carries a `basis`**: the rule letter or ADR, and the step that removes it, or "no step scheduled". A test fails if any entry lacks one.
+
+## The allowlist diff: nothing was weakened
+
+| | Before | After |
+|---|---|---|
+| Schema allowlist | 26 | **19** |
+| Code allowlist | 226 | **207** |
+| Mirror snapshot | 28 | 152 (only (i) coverage was added) |
+| Opaque list | — | 1 |
+
+**26 entries were removed, and every removal is explained by a rule:**
+- **(d), 6 schema:** `Expense.supplier`, `UtilityCompany.supplier`, `BulkUtilityBill.supplier`, `SaleProduct.baseUnit`, `SaleProduct.buyingUnit`, `SaleProductStockReceipt.stockBatchId`.
+- **(d), 19 code:** pm, utility and shop reaching stock services and models.
+- **(g), 1 schema:** `JournalLine.supplierId` moved to the opaque list.
+
+**No allowlist entry was added.** The stale-entry rule (l) means an entry can only disappear once the rules table permits its crossing. I read the rules table myself, and it changed only as (c) and (d) require.
+
+## Failure modes re-proved by the orchestrator
+
+I used fresh edits, different from the agent's. Each was reverted with `git checkout`, and the clean tree gave 55/55 again.
+
+| Edit | Result |
+|---|---|
+| `InventoryItem.probeTenant → Tenant` (stock → pm, a direction still denied after (d)) | ✖ `New cross-area stored link: InventoryItem.probeTenant -> Tenant (stock -> pm) at schema.prisma:2708. stock may not read pm` |
+| Mirror `User.probeLeases → Lease` (platform, newly covered by (i)) | ✖ `Platform model gained a mirror list not in the snapshot: User.probeLeases -> Lease. ADR-020, ADR-041(i)…` |
+| Mirror `Unit.probeSaleProducts → SaleProduct` (core) | ✖ `Core model gained a mirror list not in the snapshot: Unit.probeSaleProducts -> SaleProduct. ADR-020…` |
+| `import "@/services/financial/charges"` added to `services/stock/stock.service.ts` | ✖ `New cross-area code dependency: src/services/stock/stock.service.ts:1 (stock) imports src/services/financial/charges.ts (pm). stock may not read pm.` |
+
+The agent's own proofs used `Ownership.probeLease → Lease` (core → pm) and the mirror `Facility.probeExpenses → Expense`, with the same outcome.
+
+## (h): books reaching into module documents, counted exactly
+
+- **107 allowlist entries.**
+  - By target area: pm 59, stock 23, utility 10, shop 9, hr 6.
+  - By kind: 85 model accesses, 22 imports.
+- **143 call sites in 17 files.** That is 111 model reads, **10 model writes** and 22 imports. The schema side adds 3 more entries: `WaafiPayTransaction` → Invoice, Tenant and FinancialPayment.
+- **The 10 writes break (h)'s "read-only" premise.** I verified them by reading the code:
+  - `ExpenseCategory` create and update: `accounting.service.ts:302, 307, 347`; `books.service.ts:255, 286`.
+  - `PayrollLine` marked paid: `event-postings.service.ts:193`.
+  - `SalaryAdvance` repaid or cancelled: `event-postings.service.ts:247, 333`.
+  - `FinancialPayment` voided or refunded: `rent-postings.service.ts:309, 362`.
+
+  These 5 entries are tagged "not covered by ADR-041(h)". **They need a decision** (round 3, R3-1).
+- **Estimate: 8 to 12 engineer-days plus review.** It is in `docs/plans/PHASE-2-prerequisites.md`, P2-1.
+
+## (k): unchecked surfaces, listed exactly
+
+Of 460 production files, 314 are checked and **146 are not**.
+- **80 composition roots:** `src/routes/**` (79) and `src/index.ts`.
+- **66 unmapped files:**
+  - `services/report/**`: 27
+  - admin controllers (automation, branch, dashboard, reports): 7
+  - utils: 7
+  - `src/prisma`: 5
+  - `services/jobs/**`: 4
+  - validation: 8
+  - global controllers: 3
+  - types: 3
+  - `services/ai`: 2
+- **Exports.** 8 files produce Excel, CSV or PDF files. Three are unmapped (`utils/pdfGenerator.ts`, `AdminCommunicationReportController.ts`, `global/reports/ReportsController.ts`).
+
+The task is `docs/plans/PHASE-1-tasks.md`, P1-T1.
+
+## Known limits, read restrictively
+
+- **`JournalLine.ownerId` is a User id**, and its name resolves to no model, so it is unchecked rather than "typed" as (g) intends. It is enforceable only after a relation or a rename to `ownerUserId` (round 3, R3-2).
+- **Mirror *use* in code is still checked only in core files.** Extending the check to platform and books code would have needed new allowlist entries, which the non-weakening rule forbids, and name matching on Company's 72 mirrors would raise many false alarms. So (i) covers the schema only. This goes into P1-T1.
+- **Directions still denied, because nothing decides them:** Module ↔ utility/shop, utility ↔ shop, stock ↔ hr, billing → core/books, and anything → billing.
+- **`Company.currentPlan` and `currentMembership`** (platform → billing) are tagged (b), but no Phase 0 step removes them (round 3, R3-3).
+- **A reservation never goes stale.** Moving a reserved placement later means editing the reservation list too.

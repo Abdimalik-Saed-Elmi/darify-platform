@@ -1,0 +1,15 @@
+# ADR-046 — Owner money policy for M6 and M10, and a period-apportionment setting on the Mandate
+
+**Date:** 2026-11-06
+**Status:** accepted. Fixed in Phase 1; Phase 0 reproduces both bugs (known-bugs rows 9 and 10).
+**Answers:** round 2 Q11, with one structural change to M6-Q3.
+**Amends:** plan step 8 (one Mandate field). **Defects:** `docs/findings/M6-M10-owner-money-defects.md`.
+
+**Answer.**
+- **M6-Q1.** Rent for a period before a change of Owner, collected after the change, goes to the Owner whose Ownership covers the rent period, at that Mandate's Service Fee. If a sale assigns arrears to the buyer, that is recorded explicitly on the new Mandate and never inferred.
+- **M6-Q2.** A back-dated change of Owner is allowed only as a correction. It reverses and re-posts the Owner side of the open Invoices it covers. If covered rent has already been paid out, the correction is refused until an Owner-to-Owner transfer is recorded. Management Charges for the affected periods are re-issued under the same rule.
+- **M6-Q3.** A split period goes wholly to the Owner holding the Unit on its first day, which matches today's Management Charge rule. **It is a setting, not a constant:** the Mandate carries **`periodApportionment`**, either `whole_period` (the default) or `pro_rata`, from step 8 onward. Phase 1 behaves as `whole_period`. Phase 2 associations apportion by days (`seller_share = levy × days_owned ÷ days_in_period`) by setting `pro_rata`, with no migration. A rentals client who wants pro-rata can have it too. That way the platform never holds two hard-coded answers to the same question in two modules.
+- **M10-Q1.** A FIXED Service Fee is charged per rent period. It is accrued in proportion to the rent collected and computed cumulatively, so it lands exact to the cent once the period is fully paid.
+- **M10-Q2.** Historical over-charges are refunded in Phase 1 as dated correction documents, counted by M10-E1. Old rows are never recomputed.
+
+**Why the field is added now.** It costs nothing today, and it can't be retrofitted cheaply once Mandates exist in production. Step 8 backfills every Mandate as `whole_period`, which is what the system does today, so the golden master is unaffected.

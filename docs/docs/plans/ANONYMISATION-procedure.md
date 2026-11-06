@@ -1,6 +1,6 @@
 # Anonymisation procedure for the Phase 0 production snapshot
 
-**Date:** 2026-11-06 · **Status:** draft, waiting for approval (Phase 0 gate item 6, ADR-013, ADR-035)
+**Date:** 2026-11-06 · **Status:** defaults **approved** 2026-11-06 (ADR-039). The run still waits for round 2 Q4 (access, approver, operator) and Q5 (law and client contracts). §4.2's placeholder class is replaced by the domain report (ADR-038). **Read §8 before planning the run.**
 **Inputs:** `CONTEXT.md`, ADR-013, ADR-016, ADR-022, ADR-024, ADR-026, ADR-030, ADR-035, `docs/plans/PHASE-0-plan.md`, `Backend/prisma/schema.prisma` (96 models, read in full for §3), `docs/conventions/backend-data.md`, `docs/conventions/backend-money.md`
 **Implements as:** `Backend/scripts/anonymise-snapshot.ts` (step 1b). §6 sketches it.
 
@@ -736,3 +736,26 @@ No test fixture may contain a real value.
 | Q-A12 | **Breach handling.** If a raw copy turns up outside the isolated host, or the 24-hour limit is broken, who besides you must be told (clients, the regulator)? | You, the same day. Further steps decided by you |
 | Q-A13 | **Can AI agents run the anonymiser?** The procedure says no: only a human with production access runs it, and agents never see raw data or the key | No |
 | Q-A14 | **Security observation, out of scope here.** `lib/digitalocean-spaces.ts:295` uploads every file `ACL: 'public-read'`, so tenant ID scans and photos can be fetched by anyone who has the URL. The snapshot replaces the URLs, but production still exposes the files. Add this to the defect triage (ADR-034)? | Logged for triage. Nothing changed here |
+
+
+## 8. One snapshot for the whole of Phase 0 (ADR-039)
+
+**The constraint.** The HMAC key is destroyed at the end of the run, with no escrow (Q-A4, approved). So **no later snapshot can be made consistent with this one**.
+- A second run uses a new key, so the same Person, phone, email or company name gets a different pseudonym.
+- Nothing can be joined or compared across two snapshots: not golden-master outputs, not backfill censuses, not per-Owner statements.
+
+**What follows.**
+1. **Phase 0 takes exactly one snapshot.** It is taken once and kept, as the encrypted archive (§2 E), for the whole phase. It serves both the step 1b baseline and rehearsal, and the cutover check.
+2. **Timing.**
+   - **Not before the baseline cutover's bake has ended** (ADR-037). The data must include Book postings and one month-end invoicing run, or the trial balance and owner statements are trivial.
+   - **Not after step 3 starts.** Steps 3 to 13 each need it, through the rehearsal.
+   - The target is the first working days after the cutover bake closes. They must not fall between the 1st and the 3rd of a month, while Run-now invoicing may be writing.
+   - The frozen instant is the snapshot's newest write plus one day (ADR-040 H3).
+3. **A failed run before export is not a second snapshot.** If verification fails (§2 A4), everything is destroyed and the run starts again from a fresh copy. Nothing was exported, so nothing is lost. Only an exported, verified archive counts as "the snapshot".
+4. **If a second snapshot is ever genuinely needed** (for example, if the archive is lost, or the cutover is delayed so long that the data is unrepresentative), it is a **clean break**:
+   - a new key;
+   - a new approval;
+   - and **every comparison made against the first snapshot is redone** from scratch: the step 1b baseline, the backfill censuses and the rehearsal.
+
+   That is recorded in `PHASE-0-anonymisation-log.md` as a new run, not a continuation.
+5. **The archive's retention** (cutover + 30 days, Q-A5) is the life of the only copy. Losing it before the cutover means rule 4 applies.

@@ -1,7 +1,7 @@
 # ADR-022 — A Person belongs to one Company; made-up emails are not copied into Person
 
 **Date:** 2026-11-06
-**Status:** accepted. The email rule is **conditional** on management naming a placeholder pattern (answers file §4.1 and §4.2).
+**Status:** accepted. Amended 2026-11-06 by ADR-038: there is no placeholder pattern; "matches a placeholder pattern" reads **"is on a domain marked fabricated"** in the domain report.
 **Answers:** Q0.7.
 
 **Question.** Is a Person global or per Company? And what happens to Owner logins whose emails staff made up?

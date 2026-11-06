@@ -16,3 +16,5 @@ Like any area, they depend on `core` and `books`. Their existing references into
 **Considered options.**
 - Folding them all into `pm` was rejected. The Utility Provider portal isn't property management, and Association or Real Estate customers would have to buy PM to get stock or payroll.
 - Putting them in `core` was rejected, because core holds nothing with module-specific meaning.
+
+**Note (2026-11-06, ADR-041).** One crossing had no ADR: `UtilityCharge.utilityCompanyId` (pm → utility), the in-house utility charge billed on the rent Invoice. It stays on the shrink-only allowlist and is decided with the utility placement in Phase 1.

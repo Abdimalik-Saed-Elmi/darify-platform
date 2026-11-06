@@ -1,7 +1,7 @@
 # ADR-034 — Defect triage before Phase 0
 
 **Date:** 2026-11-06
-**Status:** Tier 1 and Tier 3 are **accepted**. Tier 2 is **proposed** and waiting for the human's decision.
+**Status:** all three tiers **accepted**. Tier 2 was accepted on 2026-11-06 (round 2 Q3) and lands in the separate baseline cutover after a data-remediation operation (ADR-037). Its scope gains F1, S2 R2 and R3 (ADR-047).
 **Answers:** gate item 3 of `docs/plans/PHASE-0-plan.md`, decided in `docs/plans/PHASE-0-plan-review.md` §3.
 **Defect references:** `docs/findings/EXISTING-DEFECTS.md`.
 

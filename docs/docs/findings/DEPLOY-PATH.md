@@ -37,9 +37,9 @@ These come from GitHub Actions on `aksitsinc/server-skyproperty`, the workflow "
 
 - **[I]** So the droplet checkout is probably at **`aebf690`** (2026-10-01), unless someone pulled by hand since then.
 - **Gap from `aebf690` to the Sukaan baseline:** 20 commits, **218 files, +36,362 / −3,923 lines**. They include the whole books engine (T11–T16), stock batches, Owner Invoices, the posting of invoices and payments to the books, and "cancel/reverse replaces delete".
-- **Schema gap:** 79 → 96 models, +1,428/−569 schema lines. There are 11 new unique indexes, among them `Invoice @@unique([companyId, invoiceNumber])`, `@@unique([companyId, receiptNumber])`, `JournalEntry.postingKey @unique` and `@@unique([ownerId, periodKey])`.
+- **Schema gap:** 79 → 96 models, +1,428/−569 schema lines. There are 11 new unique indexes, among them `OwnerInvoice @@unique([companyId, invoiceNumber])`, `OwnerInvoicePayment @@unique([companyId, receiptNumber])`, `JournalEntry.postingKey @unique` and `@@unique([ownerId, periodKey])`.
 
-**What this means for Tier 1:** a deploy of the S1/S4 branches is not a four-line change. **It is a cutover carrying six weeks of money code**, and `deploy.sh` runs **`prisma db push`** against the production database. If the existing invoices already hold duplicate `(companyId, invoiceNumber)` pairs (M3: random 4-digit numbers), building that unique index fails part-way through `db push` [I]. There is also the M2/M3 survey that couldn't be run. Behaviour on this path changes for every user, not just for the security fix.
+**What this means for Tier 1:** a deploy of the S1/S4 branches is not a four-line change. **It is a cutover carrying six weeks of money code**, and `deploy.sh` runs **`prisma db push`** against the production database. ~~If the existing invoices already hold duplicate `(companyId, invoiceNumber)` pairs, building that unique index fails part-way through `db push` [I].~~ **Corrected 2026-11-06 [E]:** that index isn't new. It has been in the schema since `ed65b86` (2026-06-08) and in production since at least 2026-10-01. All 11 new unique indexes sit on collections that don't exist at `aebf690`, so they build as they are (`UNIQUE-INDEX-cutover-check.md`). The index that history can break is Tier 2's receipt-number unique (`BASELINE-CUTOVER-plan.md` §0). There is also the M2/M3 survey that couldn't be run. Behaviour on this path changes for every user, not just for the security fix.
 
 ### 3. Which process serves production [E, with an I]
 
@@ -85,7 +85,7 @@ The pm2 table printed by the 2026-10-01 deploy shows:
 The first Tier 1 deploy has to be planned as a **repo cutover with a schema push**, or deliberately avoided. Two options, for the human to choose (round 2):
 
 - **(a) Hot-fix on what is live.** Cherry-pick the S1, S2 and S4 diffs onto `aebf690` in `aksitsinc/server-skyproperty` (or onto the droplet's actual HEAD), and deploy only that. The bake then measures the security fix alone.
-  - The S1 diff touches `services/jobs/*`. Its `membership-expiry` part doesn't exist at `aebf690`, so it must be re-cut and re-tested there.
+  - The S1 diff touches `services/jobs/*`. ~~Its `membership-expiry` part doesn't exist at `aebf690`, so it must be re-cut and re-tested there.~~ **Corrected 2026-11-06 [E]:** every file S1 and S4 touch has the same blob at `aebf690` and `bb33179`, so the fix code applies unchanged. Only the tests were re-cut, because `src/test-support/fake-prisma.ts` doesn't exist there. See TIER-1-fixes.md, "Ported to aebf690".
   - The cutover to sukaan-api happens later, as its own change, with the M2/M3 duplicate survey first.
 - **(b) Cut over now.** Re-point the droplet to sukaan-api with a fresh clone (not a pull, because the histories are unrelated), fix `PM2_ID`, and run the duplicate-number survey before `db push`. This ships six weeks of money code inside the "security" bake, which is what ADR-017's clean bake is meant to avoid.
 
