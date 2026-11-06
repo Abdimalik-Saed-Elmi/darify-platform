@@ -102,6 +102,10 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void): P
       user,
       headers: {},
       ip: "127.0.0.1",
+      // A real request always has a socket; createAuditLogger reads its address. Without these the
+      // audit row of a cancel or an Owner Invoice action was silently lost (revision 2 did that).
+      socket: { remoteAddress: "127.0.0.1" },
+      connection: { remoteAddress: "127.0.0.1" },
       get: (h: string) => (h.toLowerCase() === "user-agent" ? "golden-master" : undefined),
     };
     await handler(req as unknown as Request, res as unknown as Response);
