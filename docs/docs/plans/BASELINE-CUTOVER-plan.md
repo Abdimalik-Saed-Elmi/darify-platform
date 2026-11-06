@@ -52,6 +52,8 @@
 
 The operator pastes back counts and dates only. No ids or names leave production.
 
+**A3/A4 floor bound (brief 6, round 4 Q4-3).** Run `scripts/counter-floor-survey.ts` (read-only; explicit `DATABASE_URL` and `--confirm-database`, like `indexes-up`). It prints, per Company and year, the floor M2 and M3 would derive and the counts, and flags any floor `> 2 × count + 10` (receipt count = all the Company's payments, the old count+1 base; invoice count = that year's `INV-YY-` invoices). It exits 1 while a flagged floor has no reviewed entry in the operator's explanations file (`--explanations <file>`; Company id, kind, year, floor, reason, reviewer; kept off the repo like R1's id-level list). Exit 0 is a release precondition. Decision: round 5 R5-A3-1.
+
 ---
 
 ## 3. Decisions taken before the cutover (not during it)
@@ -76,6 +78,8 @@ It is reversible on its own, and it changes no existing row.
 | R2 | **Seed the receipt counters** at the D2 floors, one counter document per Company and year prefix, in the counter collection the Tier 2 M2 fix reads. The old code doesn't read it, so seeding it changes no behaviour | Delete the seeded counter documents |
 | R3 | **Fix `createdAt` escapes, if A3 finds any** (missing, or stored as a string). These are historical, so they fall before `T`; the partial filter `createdAt: {$gte: T}` excludes them, and nothing needs changing. **Record them** instead: a document missing `createdAt` would also escape any later check | — |
 | R4 | Re-run A3 after R2. Expect the same groups and the floors in place | — |
+
+**R4 note (brief 6).** With the lazy floor (round 4 Q4-3), "floors in place" is checked by the floor survey in §2 (A3/A4 floor bound): it must exit 0 before the release, and after the release its `counter` column shows each created counter next to the floor it started from.
 
 The data operation is finished, and checked, before step one starts. If step one is abandoned, R2 is reversed by its delete, and nothing else was touched.
 

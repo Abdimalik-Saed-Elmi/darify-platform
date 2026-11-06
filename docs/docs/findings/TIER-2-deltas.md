@@ -764,3 +764,173 @@ The unexplained count is zero. The pre-commit run `rc2-pre` matches `rc2` 31/31.
 - **Ledger conditions 5 and 6 are not touched:** a `WAAFI_RECONCILE_FINALIZE` unit test, and the M1 trial-balance sentence.
 - **Probe output.** The probe output for RC2's legacy path and RC1's typed duplicate exists only as tests. The demo scenario has neither case.
 - **My mongod was stopped at the end** (`local-mongo.ts down`, port 27123). `status` reports it not running, and nothing listens on the port.
+
+---
+
+## A-3: release checks (brief 6)
+
+**Code:** `sukaan-api`, the new branch **`spike/tier2-release-checks`**, stacked on RC3 (`ac957a7`). It has three commits, one per item, and it is pushed. Nothing is merged or force-pushed, and no existing branch was changed. Each commit is self-contained, so it can be cherry-picked onto the `-r2` stack.
+
+| Item | Commit | Red (on its parent) | Green | Golden master |
+|---|---|---|---|---|
+| 1. Q4-3 floor bound | `cdd67f0` | none: new script, new tests | 13 unit + 4 mongod | no application code changed; not run separately |
+| 2. Q4-5 overpayment row | `5a4507e` | 3 failed, 1 passed (of 4) | 4/4 | `rel-base` → `rel-q45`: **31/31 identical** |
+| 3. Q4-6 window start | `ddfe7d7` | 4 failed, 16 passed (of 20, mongod) | 20/20 | `rel-q45` → `rel-q46`: **31/31 identical**; `rel-base` → `rel-q46`: 31/31 |
+| 4. M3 on the printed PDF | no commit | — | — | — (rendered, see below) |
+
+**Full suite and `npm run typecheck` on each commit,** with the mongod cases enabled (`TIER2_INDEX_TEST_URL` at 127.0.0.1:27125):
+- `cdd67f0`: 73 files, 774 passed;
+- `5a4507e`: 74 files, 778 passed;
+- `ddfe7d7`: 74 files, 782 passed.
+
+Typecheck is clean on all three. For reference, the parent `ac957a7` without the mongod (RC3's count) was 71 files, 744 passed, 13 skipped.
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27125`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-rel`, database `gm_rel`.
+- `t2-seed` was copied read-only from `C:\dev\sukaan-wt\tier2\golden-master-out\`. Every run is `--from-seed golden-master-out/t2-seed`. Compares use `GM_DIFF_LINES=100000`.
+- Outputs, logs and compare files are in `C:\dev\sukaan-wt\tier2-rel\golden-master-out\` (not committed).
+- **The parent was reproduced first.** `rel-base` ran at `ac957a7` on a clean detached checkout. Against the earlier `rc3` output it is **31/31 identical** (`rel-base-vs-rc3.compare.txt`).
+- The mongod was stopped at the end: `local-mongo.ts down`, `status` reports it not running, and nothing listens on 27125.
+
+### Item 1: the Q4-3 floor bound (`cdd67f0`)
+
+**What it is.** `scripts/` had no survey (A3/A4 live as queries in `M2-M3-historical-survey.md`), so the script is new: `scripts/counter-floor-survey.ts`, with its logic in `src/lib/counter-floor-survey.ts`. Its shape follows `scripts/indexes-up.ts` + `src/lib/partial-unique-indexes.ts`.
+- **Guards:** `DATABASE_URL` must be set explicitly (`.env` is not read), and `--confirm-database` must name its database. Refusals exit 2.
+- **Read-only:** it uses `find` only.
+- **Output.** For each Company, kind (RECEIPT / INVOICE) and year, it prints:
+  - the floor, parsed exactly as `receiptNumberFloor` / `invoiceNumberFloor` parse it;
+  - the year's count;
+  - the count the bound uses;
+  - the limit;
+  - any counter document already created.
+- **The bound:** `floor > 2 × count + 10` (R5-A3-1). The receipt count is all the Company's payments, because the old generator was count+1 with no year filter. The invoice count is that year's `INV-YY-` invoices.
+- **Exit 1** while a flagged floor has no matching entry in the `--explanations` file. An entry holds the Company id, the kind, the year, the exact floor, the reason and `reviewedBy` (R5-A3-2).
+- **Plan:** a short "(brief 6)" note was added to `BASELINE-CUTOVER-plan.md` §2 (after the survey table) and §4 (R4).
+
+**Tests.**
+- `src/lib/counter-floor-survey.test.ts`, 13 tests:
+  - the bound;
+  - the typo is flagged;
+  - year two under count+1 is not flagged;
+  - typed numbers never set a floor;
+  - each Company is judged on its own count;
+  - M3's 6-digit-only parse;
+  - explanations match one floor value only;
+  - malformed files are refused;
+  - **parity:** on FakePrisma, the floor the survey prints is the one `generateReceiptNumber` and `generateInvoiceNumber` actually start from (`RCP-2025-40001`, `INV-25-000042`).
+- `src/lib/counter-floor-survey.mongo.test.ts`, 4 tests, local mongod only, run as a process:
+  - **a sane Company passes** (600 receipts `…00001–00600`, exit 0);
+  - **the typo blocks** (`RCP-2025-40000` against 600 receipts: FLAGGED, limit 1210, exit 1);
+  - **an explained floor passes** (exit 0), and an explanation for floor 39999 doesn't explain 40000 (exit 1, NOTE);
+  - **refusals exit 2**;
+  - in each case the database is byte-identical before and after (documents and indexes).
+
+**Evidence:** a manual run on synthetic data is in `golden-master-out/rel-floor-survey-run.txt`:
+```
+OK        …05a1  INVOICE  25    4      2    2   14  -
+OK        …05a1  RECEIPT  2025  600  600  600 1210  -
+FLAGGED   …07b0  RECEIPT  2025  40000 600 600 1210  -
+counter-floor-survey: BLOCKED: 1 flagged floor(s) have no explanation. …   exit 1
+(with --explanations)  EXPLAINED …07b0 RECEIPT 2025 40000 …               exit 0
+```
+
+**Golden master:** not run for this commit on its own. It adds a script, a library nobody imports and tests, so the API's code paths are unchanged. `rel-q45` and `rel-q46` include it, and both are identical to `rel-base`.
+
+### Item 2: Q4-5, the WaafiPay overpayment row (`5a4507e`)
+
+**What changed.**
+- `finalizeWaafiPayTransaction` still logs `[WAAFI_OVERPAYMENT]` and records the payment as before, with the excess on rent.
+- When the amount taken is more than the balance + 0.02, it now also writes an append-only `PostingFailure` row through `raisePostingFailure`:
+  - operation **`WAAFI_OVERPAYMENT`** (new in `POSTING_FAILURE_OPERATION`);
+  - `sourceType` `WAAFI_PAY_TRANSACTION`;
+  - `sourceId` = the referenceId;
+  - `errorName` `OVERPAYMENT`;
+  - the message gives the amount taken, the invoice number, the amount owed and the excess, and tells staff to refund it or settle it.
+- There is no new model or field. `schema.prisma` changes only the comment that lists operations.
+- **The row is written only by the finalize that created the payment, after its commit** (R5-A3-4). A re-delivered webhook or a racing poll or reconcile adds none.
+- The message holds **no raw id**, so harness labels (R1) stay stable.
+
+**Tests** (`src/services/financial/waafi-overpayment.q45.test.ts`, FakePrisma, the RC2 test's set-up). **Red on `ac957a7`: 3 failed, 1 passed** (`golden-master-out/rel-q45-red.txt`). **Green: 4/4.**
+- 500 taken against 300 owed: the payment of 500 is recorded, with one row and its exact message. The log line is still written.
+- A re-delivery plus two later finalizes give one payment and one row.
+- The legacy callback finalizing an in-flight overpaid transaction (450) writes the row too, so the rule is in the service, not the route.
+- Control: exact (300), under (120) and +0.01 (300.01, inside the tolerance) write no row. This is the one that passed on the parent.
+
+**Golden master: `rel-base` (`ac957a7`) against `rel-q45` (`5a4507e`): 31/31 identical, exit 0** (`rel-q45.compare.txt`). **No changed line, so nothing needs explaining line by line.**
+- That is expected and is not a regression. The demo scenario's WaafiPay steps (W02–W10) are never overpaid: the excess branch isn't reached, and `rel-q45.log` has no `[WAAFI_OVERPAYMENT]` line.
+- The effect is shown by the test only, as RC1's was.
+- A probe that would show it in the golden master belongs in a reviewed harness commit (R5-A3-4). Its expected delta is one `posting-failures.json` row plus the probe payment's own effects.
+
+### Item 3: Q4-6, the cutoff is not earlier than the release window (`ddfe7d7`)
+
+**Mechanism (R5-A3-3):**
+- The **required environment variable `RELEASE_WINDOW_START`** has no default and is validated like `UNIQUENESS_CUTOFF`: an ISO 8601 instant with an explicit zone. It is in `src/config/uniqueness-cutoff.ts` (`parseReleaseWindowStart`, `assertCutoffNotBeforeReleaseWindow`).
+- `scripts/indexes-up.ts` checks it right after RC3's check and **before connecting**, also under `--dry-run`. A missing or malformed value, or T < window start, gives `indexes-up: REFUSED: …`, **exit 2**, and nothing changed.
+- With RC3, T must lie within [window start, now]. D1's default (T = window start) is accepted.
+- `--down` needs neither value.
+- There is no maximum age, because a later deploy re-runs the script with the same values. The golden-master hook is left alone, as RC3 left it.
+
+**Tests** (`src/lib/partial-unique-indexes.mongo.test.ts`, mongod).
+- The existing script tests now also pass `RELEASE_WINDOW_START = T`.
+- New tests:
+  - a T earlier than the window start gives exit 2 and the message, creates nothing (no collection at all), with and without `--dry-run`;
+  - a missing or zone-less window start gives exit 2 and creates nothing;
+  - a T inside the window gives exit 0 and prints the window start; `--down` runs without it;
+  - a unit test of the boundary: start − 1 ms is refused; the start and later are accepted.
+- **Red on `5a4507e`: 4 failed, 16 passed** (`golden-master-out/rel-q46-red.txt`): the parent exited 0 and built the indexes with a T a year before the window. **Green: 20/20.**
+
+**A manual run** (`golden-master-out/rel-q46-refusal.txt`):
+```
+UNIQUENESS_CUTOFF=2025-06-01T00:00:00Z RELEASE_WINDOW_START=2026-11-06T19:00:00Z
+indexes-up: REFUSED: UNIQUENESS_CUTOFF=2025-06-01T00:00:00.000Z is earlier than the release window start RELEASE_WINDOW_START=2026-11-06T19:00:00.000Z. T must lie within the release window (BASELINE-CUTOVER-plan.md D1): not before it opens, and not after now.   exit 2
+(no RELEASE_WINDOW_START) indexes-up: REFUSED: RELEASE_WINDOW_START is not set. …   exit 2
+databases on 27125: admin, config, gm_rel, local      (rel_q46_probe was never created)
+```
+
+**Golden master.**
+- `rel-q45` against `rel-q46` (`ddfe7d7`): **31/31 identical, exit 0** (`rel-q46.compare.txt`).
+- `rel-base` against `rel-q46`: **31/31 identical** (`rel-base-vs-q46.compare.txt`).
+
+This was expected, because the harness never runs `scripts/indexes-up.ts`. **Control:** `rel-q46-hook`, with `GM_BEFORE_EXERCISE=scripts/golden-master/hooks/indexes-up.ts`, against `rel-q46` is **31/31 identical** (`rel-q46-index-control.compare.txt`). Both indexes were CREATED at T = 2025-03-18T09:00:03.600Z, so the hook is unaffected.
+
+**Not done:** `RELEASE_WINDOW_START` is not written into plan §7.1 or `deploy.sh`. `deploy.sh` has no index step yet in this repo.
+
+### Item 4: M3's two extra characters on the printed PDF (rendered, not measured)
+
+**Where invoice numbers are printed.**
+- **Web (`C:\dev\sukaan-wt\tier2-web`, `d177dc6`).** Tenant invoice numbers from M3's `generateInvoiceNumber` print in:
+  - `components/pdf-html/InvoicePdfTemplate.tsx`: the heading `Invoice #…` (20 px bold), and the footer "Invoice reference" (`PdfFooter`, 10 px);
+  - `PaymentReceiptPdfTemplate.tsx`: "Applied to …" (12 px).
+- **Not affected by M3.** `OwnerInvoicePdfTemplate` and `OwnerReceiptPdfTemplate` print **owner** invoice numbers, which have their own generator (`owner-invoice.service.ts`, `OWNER_INVOICE_NUMBER_PREFIX`).
+- **API.** `src/utils/pdfGenerator.ts` (pdfkit) has **no callers**. It is a leftover booking/ticket invoice.
+
+**How it was rendered.** Nothing was installed. The script is `golden-master-out/rel-pdf-render/render-invoice-number.js`, run with the system Node.
+- It uses `tier2-web`'s existing `node_modules`: `typescript` to compile the TSX, `react-dom/server`, `@tailwindcss/postcss` over `app/globals.css`, `puppeteer-core`, and `html2canvas-pro`.
+- It drives the system Chrome.
+- The real templates are rendered with the app's own preview fixtures (`app/dashboard/admin/settings/pdf/_components/preview-fixtures.ts`), with only `invoiceNumber` changed.
+- They are laid out at A4 width (794 px, as `generatePdf.ts` sets), then captured with **html2canvas-pro at scale 2, the image `generatePdf.ts` puts into jsPDF**.
+- Numbers: `INV-26-4829` (old, 4 digits; every old number has this length) and `INV-26-999999` (the longest new one).
+- Each was rendered in the template's font stack, and again with a **Verdana stress font** forced. Verdana is wider than Inter.
+- I looked at the PNGs. The new number is on one line in the heading and the footer, and in the receipt's "Applied to" line. Nothing is truncated, and nothing overlaps the "Amount due" column.
+
+| Place | Font | Old: width / lines | New: width / lines | Box width | Overflow |
+|---|---|---|---|---|---|
+| Invoice heading (20 px) | template | 123 px / 1 | 147 px / 1 | shrink-wrapped; ≥ 290 px clear of the "Amount due" column in both fonts (read off the PNGs) | no |
+| Invoice heading | Verdana | 147 / 1 | 175 / 1 | as above | no |
+| Invoice footer reference (10 px) | template | 62 / 1 | 74 / 1 | 223.7 | no |
+| Invoice footer reference | Verdana | 74 / 1 | 88 / 1 | 223.7 | no |
+| Receipt "Applied to" (12 px) | template | 73 / 1 | 87 / 1 | 339.5 | no |
+| Receipt "Applied to" | Verdana | 91 / 1 | 109 / 1 | 339.5 | no |
+
+**Two caveats.**
+1. **Inter wasn't available locally.** The templates name `"Inter"`, but `next/font` registers Inter under a generated family name, so in the app the literal name likely falls back to the system UI font as well. The Verdana run bounds the font risk.
+2. **The dead API generator is tight.** Measured with pdfkit and rendered (`api-pdfkit-INV-26-999999.pdf`, read): `Invoice #: INV-26-999999` is 111.6 pt in a 112 pt box, so it fits on one line. The old number is 100.5 pt.
+
+**Evidence:** `C:\dev\sukaan-wt\tier2-rel\golden-master-out\rel-pdf-render\`. It holds 8 html2canvas PNGs, 8 DOM screenshots, `measurements.json`, the two pdfkit PDFs and the render scripts. **Nothing is committed for item 4.** The render script depends on the web repo's `node_modules` and the local Chrome, so it is not a repeatable test for `sukaan-api` (R5-A3-5).
+
+### Left open (A-3)
+
+- **Item 2's effect isn't in the golden master.** The scenario has no overpayment, and a probe is a separate harness commit (R5-A3-4).
+- **`RELEASE_WINDOW_START` isn't yet in plan §7.1** or in a `deploy.sh` index step.
+- **The architecture test was not re-run.** No model was added; `PostingFailure` already needs its register line (Summary).
+- **Ledger conditions 5 and 6** (the `WAAFI_RECONCILE_FINALIZE` unit test, and the M1 sentence) and **Q4-7's split-correction item** were not in this brief, and are not touched.

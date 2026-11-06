@@ -237,3 +237,80 @@ The full list is `docs/plans/STEP-5-remainder.md`.
 
 **Default followed:** (b) tonight, because this run has no production access and makes no production read. I recommend (a) for the operator's survey. Each one is a payment that credited an Owner rent the tenant never owed, so it may already have been paid out.
 **If wrong:** nothing in the code changes. The survey query is the report's own rule (`overpaidCharges` with no exemption) run over every Company. Correcting a manual payment's split is the existing "Fix split", which now accepts only splits within what was billed. The web app offers no "Fix split" on a gateway payment, so a gateway payment's own split can be corrected only through the API (`POST /accounting/payments/:paymentId/split`).
+
+## R5-A3-1. The floor sanity bound: factor, slack, and which count (Q4-3, brief 6 item 1)
+
+**Question.** Q4-3 asks to flag any counter floor that exceeds the Company's count "by more than a small factor". Which factor, and which count?
+**Options:**
+- (a) `floor > 2 × count + 10`, with the receipt count = **every** `FinancialPayment` row of the Company (all years, any format, deleted included), and the invoice count = the Company's `INV-YY-` invoices for that year.
+- (b) The same factor, with the receipt count = only that year's `RCP-YYYY-` receipts.
+- (c) A tighter factor (for example 1.2 × count + 5).
+
+**Default followed:** (a), in `scripts/counter-floor-survey.ts` (`cdd67f0`).
+- **Why that count.** Before M2 the generator was `count({ companyId }) + 1`, with no year filter (`b2ac1ee:src/services/financial/account-ledger.service.ts:6-11`). So an honest `RCP-2026-N` can be as high as the Company's total payments. A per-year count (b) would flag every honest Company in its second year. The unit test "year two is not flagged" pins this.
+- **Why 2 and 10.** The factor 2 absorbs gaps and lost rows up to half the count, and the slack 10 stops a Company with a handful of receipts being flagged. A slipped or extra digit multiplies a number by about 10, so it is always caught once a Company has more than a couple of rows: `RCP-2025-40000` against 600 receipts has limit 1,210.
+- **What it can't catch.** A typo that stays below the bound (for example a transposed `00612` → `00621`). Such a floor only leaves a small gap in numbering, never a duplicate.
+
+**If wrong:** change `FLOOR_FACTOR`, `FLOOR_SLACK` or the count in `src/lib/counter-floor-survey.ts`, and the expected values in its two tests. The survey is read-only, so nothing in the database depends on it.
+
+## R5-A3-2. What counts as an explanation, and which years block (brief 6 item 1)
+
+**Question.** "Require that flagged floors are explained before release." What is an explanation, and does a flagged floor in a past year block?
+**Default followed:**
+- An explanation is an entry in a JSON file the operator passes with `--explanations`. It names the Company id, the kind, the year, **the exact floor**, a reason (at least 10 characters) and `reviewedBy`.
+  - If the floor later moves, the entry no longer matches, and the floor is flagged again.
+  - An entry that matches nothing is reported as a NOTE and doesn't block.
+  - A malformed file is refused (exit 2).
+- **The file is kept off the repo.** It holds production Company ids, which plan §2 says don't leave production (the same rule as R1's id-level list). It holds no secrets.
+- **Every year blocks, past years included.** The code derives a floor only for the server's current year. But a typo can carry a future year (for example `RCP-2027-…` typed in 2026), and the brief asks for every year.
+
+**If wrong:**
+- To block only the current and later years, filter `judgeFloors`' `unexplained` by period.
+- To keep the file in the repo, pseudonymise the ids first.
+
+## R5-A3-3. How `indexes-up` learns the release window start (Q4-6, brief 6 item 3)
+
+**Question.** Q4-6 says `indexes-up` refuses a cutoff earlier than the release window that D1 fixes. The script knew no window. What is the mechanism?
+**Options:**
+- (a) A required environment variable, `RELEASE_WINDOW_START`, validated exactly like `UNIQUENESS_CUTOFF`.
+- (b) A required flag, `--release-window-start`.
+- (c) Derive the window from the clock (for example, T must be within N hours of now).
+
+**Default followed:** (a).
+- It has no default. It must be an ISO 8601 instant with an explicit zone.
+- A value that is missing or malformed, or a T earlier than it, is refused before the script connects: `REFUSED`, exit 2, nothing changed. This also applies to `--dry-run`. `--down` needs neither value.
+- **Why an environment variable:** T is already one, and plan §7.1's `deploy.sh` step runs the script with its environment, not with hand-typed flags.
+- Together with RC3, T must lie within [window start, now]. D1's default, T = the minute the window opens, is accepted.
+- **There is no maximum age**, so (c) is rejected. Plan §7.1 re-runs the script on every later deploy, and those runs must still report EXISTS with the same T and window start. A maximum age would break every deploy after the window.
+- **Reading D1.** D1 says T is "no later than the start of the release window", and Q4-6 says "not earlier than the window". Together they pin T to the window's start, which is D1's own default. The script enforces the lower edge (Q4-6) and RC3's "not after now". It can't enforce "no later than the start" separately, because the start is what it is given.
+
+**If wrong:**
+- For (b), swap the environment read for `argValue("--release-window-start")` in `scripts/indexes-up.ts` and change the test env to args.
+- For a maximum age, add it to `assertCutoffNotBeforeReleaseWindow`, and make the deploy step skip `indexes-up` once its indexes exist.
+
+**Not done:** `RELEASE_WINDOW_START` is not yet written into plan §7.1. The operator needs it in the release environment.
+
+## R5-A3-4. Where the overpayment row is written, and the golden master that can't see it (Q4-5, brief 6 item 2)
+
+**Question.** Should the `WAAFI_OVERPAYMENT` row be written inside the payment's transaction, or after it? And the demo scenario has no WaafiPay overpayment, so the golden master is unchanged (31/31). ADR-048 says a Tier 2 fix must change the golden master.
+**Default followed:**
+- **After the commit,** with the global client, and only by the finalize that created the payment.
+  - `raisePostingFailure` swallows its own write errors. A failed write inside a MongoDB transaction would still abort the commit, so a logging failure could lose a payment.
+  - A re-delivered webhook or a racing poll adds no row.
+  - The cost: a crash between the commit and the row write loses the row. The `[WAAFI_OVERPAYMENT]` log line is written before the transaction and survives.
+- **The proof is the unit test** (red 3/4 on the parent, green 4/4), as RC1's was. No harness probe was added: a probe is a reviewed harness commit (ADR-040 H2), not part of a fix commit.
+
+**If wrong:**
+- To get a golden-master delta: add a probe in a separate harness commit (a WaafiPay HPP approval for more than the balance). Its expected delta is +1 row in `05-alarms/posting-failures.json`, plus the probe's own payment effects.
+- To write the row in the transaction: move the call inside `withCashAndBankTransaction` with `db`, and accept the abort risk above.
+
+## R5-A3-5. M3's two extra characters: rendered, and they fit (Q4-7, brief 6 item 4)
+
+**Question.** Do `INV-YY-NNNNNN` numbers fit wherever a tenant invoice number is printed?
+**Finding (rendered, not assumed).** They fit everywhere a tenant invoice number is printed: the `InvoicePdfTemplate` heading and footer reference, and the `PaymentReceiptPdfTemplate` "Applied to" line. `INV-26-999999` stays on one line with no overflow, in the template's font stack and under a wider Verdana stress font. Evidence is in `TIER-2-deltas.md` §A-3.
+**Two things to know:**
+1. **The font.** The templates ask for `"Inter"` by name. `app/layout.tsx` loads Inter through `next/font/google`, which registers it under a generated family name, so the literal name likely matches nothing unless Inter is installed on the user's machine. The PDF then uses the next font in the stack (Segoe UI on Windows). Inter wasn't available locally (no file, and no installs allowed), so the renders use that fallback. Verdana, which is wider than Inter, was rendered as the worst case.
+2. **`src/utils/pdfGenerator.ts`** in the API is a leftover booking/ticket invoice generator with **no callers**. Its header fits `Invoice #: INV-26-999999` in 111.6 of 112 pt (measured with pdfkit and rendered). A 7-digit sequence would wrap there.
+
+**Default followed:** no change to any template. D3 remains for you to confirm.
+**If wrong** (you want headroom past 999,999 invoices per Company per year, or the dead generator removed): that is a separate, small change.
