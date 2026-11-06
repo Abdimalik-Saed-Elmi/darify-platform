@@ -107,6 +107,8 @@ function main() {
     console.log(`${f.padEnd(width)}  ${ha.padEnd(64)}  ${same ? "identical" : `DIFFERS (candidate ${hb.slice(0, 16)}…)`}`);
     if (!same) differing.push(f);
   }
+  const note = documentCountNote(left, right);
+  if (note) console.log(`\n${note}`);
   for (const f of differing) {
     const a = path.join(left, f);
     const b = path.join(right, f);
@@ -119,8 +121,42 @@ function main() {
     diff.slice(0, MAX_DIFF_LINES).forEach((l) => console.log(l));
     if (diff.length > MAX_DIFF_LINES) console.log(`… ${diff.length - MAX_DIFF_LINES} more diff lines (GM_DIFF_LINES to show more)`);
   }
+  if (note) console.log(`\n${note}`);
   console.log(`\n${files.length - differing.length}/${files.length} files identical${differing.length ? `; ${differing.length} differ` : ""}.`);
   process.exit(differing.length ? 1 : 0);
+}
+
+/**
+ * Explanation only (it never changes the exit code): when a collection the outputs reference holds
+ * a different number of documents, R1's creation-ordinal labels shift for every later document in it,
+ * so the line diff is much larger than the change. Counts come from each run's manifest.json.
+ */
+export function documentCountNote(left: string, right: string): string | null {
+  const read = (dir: string): Record<string, number> | null => {
+    const p = path.join(dir, "manifest.json");
+    if (!fs.existsSync(p)) return null;
+    try {
+      return (JSON.parse(fs.readFileSync(p, "utf8")) as { documentCounts?: Record<string, number> }).documentCounts ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const a = read(left);
+  const b = read(right);
+  if (!a || !b) return a || b ? "NOTE: only one side's manifest.json has document counts, so counts were not compared" : null;
+  return countChangeNote(a, b);
+}
+
+export function countChangeNote(a: Record<string, number>, b: Record<string, number>): string | null {
+  const changed = [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .sort()
+    .filter((c) => (a[c] ?? 0) !== (b[c] ?? 0))
+    .map((c) => `${c} ${a[c] ?? 0} -> ${b[c] ?? 0}`);
+  if (!changed.length) return null;
+  return (
+    `NOTE: document count changed: ${changed.join(", ")}; R1 id labels are creation ordinals, ` +
+    "so every later id label shifts and the diff will look much larger than the change"
+  );
 }
 
 if (require.main === module) main();

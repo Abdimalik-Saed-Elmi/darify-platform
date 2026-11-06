@@ -165,6 +165,7 @@ async function main() {
     seeds: typeof SEEDS;
     register: Record<string, string>;
     files: Array<{ file: string; endpoint: string; screen: string; register: CanonicalReport }>;
+    documentCounts?: Record<string, number>;
   } = {
     frozenNow: FROZEN_NOW_ISO,
     seeds: SEEDS,
@@ -176,14 +177,26 @@ async function main() {
   };
   for (const o of outputs) for (const r of o.sorts ?? []) manifest.register[r.register] = r.describe;
   const unknown: string[] = [];
+  const labelled = new Set<string>();
+  const collectionOf = (label: string) => label.slice(0, label.lastIndexOf("#"));
+  const known = new Set([...labels.values()].map(collectionOf));
   for (const o of outputs) {
     const { json, report } = canonicalize(o.value, labels, o.sorts ?? [], FROZEN_NOW_ISO);
     unknown.push(...report.unknownIds.map((id) => `${o.file}: ${id}`));
+    for (const m of json.matchAll(/\b([A-Za-z][A-Za-z0-9_]*)#\d+\b/g)) if (known.has(m[1])) labelled.add(m[1]);
     const file = path.join(OUT, o.file);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, json, "utf8");
     manifest.files.push({ file: o.file, endpoint: o.endpoint, screen: o.screen, register: report });
   }
+  // Documents per collection, for every collection whose R1 labels appear in the outputs. compare.ts
+  // prints a NOTE when these differ: R1 labels are creation ordinals, so one extra document shifts
+  // every later label in that collection and the diff looks much larger than the change. Collections
+  // the outputs never reference (a Phase 0 step's new collections, the audit log) are not listed, so
+  // a backfill that writes only to them leaves the manifest unchanged.
+  const counts = new Map<string, number>();
+  for (const l of labels.values()) counts.set(collectionOf(l), (counts.get(collectionOf(l)) ?? 0) + 1);
+  manifest.documentCounts = Object.fromEntries([...labelled].sort().map((c) => [c, counts.get(c) ?? 0]));
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
   // ------------------------------------------------------------ leak check
