@@ -481,3 +481,81 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 
 **Default followed:** (a). Changing the code map wasn't in the replay's steps, and the brief says not to restructure.
 **If wrong:** (b) is one line in `code-area-map.ts`, plus whatever allowlist entries the test then reports, recorded under ADR-041's non-weakening rule.
+
+## R5-C-9. How the step 7 down script tells backfilled Unit Events from live ones, and when it may delete live ones
+
+**Question.** `scripts/phase0-step7-unit-history-down.ts` deleted every `core_unit_events` row (independent review, finding 2). After the cutover, that includes events written by live code: `LEASE_RENEWED`, `CORRECTION`, `OWNERSHIP_ENDED`, `LEASE_TERMINATED`, and new `OWNERSHIP_BEGAN` and `LEASED`. No backfill can recreate them, and ADR-012 says Unit Events are never deleted. To delete only what the backfill wrote, the script needs a marker. `UnitEvent` had none: no origin or source field. `sourceKind` and `sourceRef` describe the record an event is about, not who wrote it. The backfill and live code write through the same call (`recordSourceStates`), so nothing in a row told them apart.
+
+**Options for the marker:**
+- (a) **A provenance field on UnitEvent:** `origin UnitEventOrigin` (`BACKFILL` | `RECORDED`), `@default(RECORDED)`. The backfill passes `BACKFILL`, and application code passes nothing. This is the `PersonOrigin` pattern from step 5.
+- (b) **A cut-off time:** delete events with `createdAt` up to the end of the backfill run (the review's suggestion). It needs the run's end time stored somewhere or typed in by hand. Live events written during the run would be misclassified, and a re-run of the backfill moves the line.
+- (c) **A run record:** a separate collection holding the backfill run's event ids. That is a second collection to keep consistent, for what one field on the row says.
+
+**Options for live events:**
+- (i) **Refuse** while any event isn't `BACKFILL`. Delete nothing, and exit 1. `--include-live-events` prints the count and refuses again unless `--confirm` is also given. With both flags, it deletes everything.
+- (ii) Delete the `BACKFILL` events and leave the live ones. The result is a history that begins in the middle (a `LEASE_RENEWED` with no `LEASED`), which a later re-run of the backfill would then add to.
+- (iii) Delete everything, but say so (the old behaviour, with a header).
+
+**Default followed:** (a) and (i), committed on `spike/p0-boundaries-rehearsal` as `628cf7d`.
+- **The marker is the smallest one that is decided by the writer, not by the clock.** It is one enum field. An event with no `origin` counts as live, which is the safe side; nothing deployed has such rows.
+- `UnitEvent` is new in step 7, and no existing response returns it. So it needs no `FROZEN_RESPONSE_OMIT` entry, and the golden master is unchanged: 28/28 identical to `reh-base`.
+- ADR-032 limits the event *types* backfilled, not the fields, as ADR-044 already relied on.
+- `--dry-run` reports the refusal too, and deletes nothing.
+- **Proven:**
+  - On the post-scenario golden-master database (72 `BACKFILL`, 8 live), the down script refuses. With `--include-live-events` alone it refuses and gives the count, 8. With `--confirm` added, as a dry run, it would delete 80.
+  - The round trip over steps 3–7 deletes 72 `BACKFILL` events and 0 live ones, and is reversible.
+  - 9 new unit tests failed first, then passed.
+
+**If wrong:**
+- (b) instead of (a): the field goes, which is one schema line and two pass-throughs. The script takes a cut-off argument, and the refusal logic stays.
+- (ii) instead of (i): the refusal branch becomes a warning and the raw delete keeps its `{ origin: "BACKFILL" }` filter. It is one condition.
+- (iii) restores the old behaviour, against ADR-012. It shouldn't be chosen without amending ADR-012 to allow a migration reversal to delete live history.
+- Whatever is chosen, revert order is unchanged: the down runs before the step 7 schema commit is reverted.
+
+## R5-W-1. The wording of the `AMOUNT_REFUSED` panel in the pay dialog
+
+**Question.** The dialog needs its own text for a refused amount. What do staff and tenants see?
+**Options:**
+- (a) The brief's suggested text for both.
+- (b) The suggested text for staff, and a tenant variant in the dialog's existing tenant wording.
+- (c) Reuse the generic "Payment failed" text.
+
+**Default followed:** (b).
+- Title: "Payment not recorded".
+- Staff: "The amount WaafiPay reported does not match this payment, so nothing was recorded. Contact the office before paying again."
+- Tenant: the same sentence ending "Contact your property manager before paying again". `config_error`'s tenant text already says "Contact your property manager". A tenant has no "office" in the portal's language.
+- The panel is red with `XCircle`, like `failed`.
+
+(c) was rejected: "check the number and try again" invites a second payment, and that is exactly what must not happen.
+**If wrong:** two strings in `WaafiPayPayDialog.tsx` (`OUTCOME_UI.amount_refused`, and the tenant map), in both branches. No logic changes.
+
+## R5-W-2. No "Try again" on a refused amount
+
+**Question.** Every other terminal failure in the dialog offers Close and "Try again". Should `AMOUNT_REFUSED`?
+**Options:**
+- (a) Close only.
+- (b) Close and "Try again", like the others.
+
+**Default followed:** (a). The money may already have been taken. The message tells the payer to contact the office before paying again, and a retry button one line below would contradict it. Release condition 4's operator procedure is how this gets resolved. A refused attempt doesn't block a new one in the API, so a determined user can still re-open the dialog.
+**If wrong:** remove `outcome !== "amount_refused"` from `canRetry` and drop the Close-only block. It is one line each.
+
+## R5-W-3. The stored provider message is not shown on a refused amount
+
+**Question.** For most outcomes the dialog shows the stored `responseMsg`/`userMessage` instead of, or under, its own text. After a refusal, a later legacy callback or signed approval can overwrite that message with "Payment successful". Should it be shown?
+**Options:**
+- (a) Never show it for `amount_refused`; show only the dialog's own text.
+- (b) Show it under the text, as `failed` does.
+
+**Default followed:** (a). A refusal panel that says "Payment successful" in small print is the same false success this fix removes. The reference ID is still shown.
+**If wrong:** add `amount_refused` to the secondary-message list in the panel. It would be better done after condition 3(a) stops the API storing a success message on a refused row.
+
+## R5-W-4. The live web gets the `AMOUNT_REFUSED` handling now, not only "success only on COMPLETED"
+
+**Question.** The live API (`aebf690`) has no `AMOUNT_REFUSED`. Should `fix/waafipay-refused-not-paid-served` carry only the success rule, or the whole change?
+**Options:**
+- (a) The whole change, identical to `sukaan-web`.
+- (b) Only the success rule; add the refusal outcome when Tier 2 ships.
+
+**Default followed:** (a). Release condition 3(b) applies to "whichever web app is live at the cutover", and today that is `fr-skyproperty`. The refusal half does nothing until the API sends the status, so shipping it early costs nothing. It also means one patch, byte-identical in both repos, and no second web deploy that has to be timed with the API cutover.
+**Checked:** safe against the live API (`TIER-2-deltas.md`, "RC4 web (brief 6)"). Every path that records a payment writes COMPLETED to the field the web reads, and the status endpoint finalizes an in-flight success before it answers.
+**If wrong:** drop the `AMOUNT_REFUSED` lines from the live branch. The test's two refusal cases then need removing too.

@@ -161,3 +161,135 @@ None of them writes an identity that Person holds.
 5. Only then can step 13 drop the Tenant identity fields.
 
 Under ADR-018, every frozen response keeps its keys: the rebuild overwrites values and never adds or removes a key.
+
+## Revised count (brief 6, after independent review)
+
+**Date:** 2026-11-07, 00:13–00:19 EAT. **Measured on:** `sukaan-api` `spike/p0-boundaries-rehearsal` at `628cf7d` (the step 7 down fix; no reader changed since `1f32eac`).
+**Why:** the independent review (`SPIKE-steps-5-7.md`, "Independent review of the rehearsal (brief 6)", §4) found 39 reader files, not 37. It also found that the 43 h above covers readers only. It leaves out the writers, step 5's copy code, the demo seed and owner identity on User, so it is a floor. This section adds all of them, gives one total, and calibrates the method against the one repointing actually done (step 4's Address readers). **The sections above are left as they were.**
+
+### The number
+
+| | Files | Hours |
+|---|---|---|
+| **Step 5 finished, repointable now** (readers, pm writers, copy code, seed, owner identity, foundation, baseline re-capture) | **50** (48–52) | **67–88 h** |
+| Platform readers and writers, blocked on Q4-14 (default now the port, R5-B-6) | 8 distinct | 11–15 h |
+| **Step 5 finished, everything** | **58 files (56–60)** | **78–102 h, about 10 to 13 engineer-days** |
+
+The low end uses the per-file rates above. The high end scales every per-file item by the step 4 yardstick (×1.35, derived in §7). Fixed costs (the foundation, the baseline re-capture) are not scaled. **The earlier "37 files, 43 h" was readers only. It sits inside the readers line below and is not a total.**
+
+### 1. Readers: 39 files (37–40), 40–54 h
+
+The doc's 37 files, plus the two the review found:
+
+| # | File | Reads | Frozen path | Est. |
+|---|---|---|---|---|
+| 38 | `src/areas/pm/lease-history.ts:28` | `tenant.displayName`, written into every lease Unit Event's `summary.names` (step 7 code, `b48b525`). So "readers are unchanged since `330aaf2`" was wrong for this branch | no response; it is the Unit History snapshot, which is permanent once written | 1 h |
+| 39 | `src/controller/admin/unit/UnitCompanyController.ts:67` | `tenantWithUserSelect` inside the unit's lease tenants. A select constant can't rebuild anything, so this response needs its own rebuild call, as each `BUILDING_ADDRESS_ID_SELECT` site has | yes, GM (`units-and-owner-units`) | 0.5 h |
+
+**Borderline (they decide the 37–40 range):**
+- `src/utils/tenant-access.ts:7` (+1, 0.5 h). It returns the whole Tenant row, and `getTenantById` spreads it into its response. It counts only if the rebuild is placed here rather than in TenantController (#1).
+- `src/services/shop/shop-account-rules.ts` (#36) and `src/services/utility/utility-customer-rules.ts` (#30) (−2, −1 h). They are pure functions over Tenant-shaped objects. Under this doc's own design (rebuild the old keys at the read), they need no edit.
+
+**Readers at the per-file rates: 38.5 h + 1.5 h = 40 h.** The step 4 yardstick (§7) gives 54 h.
+
+### 2. Writers of the old Tenant fields (pm): 2 new files, 6 h
+
+ADR-026 says to repoint readers **and writers**. Today every pm write still writes the old Tenant fields, and `person-links.ts` copies them to Person afterwards. Finished means the writer writes Person (through core) and no longer writes the identity on Tenant. It is done after the readers, because the old fields go stale from the first repointed writer.
+
+| File | Writes | Counted above as a reader? | Est. |
+|---|---|---|---|
+| `src/controller/admin/tenant/TenantController.ts` | create (:526), bulk create (:659), update (:796), link a login (:945, `userId` only, but it drives `Person.userId`), soft-delete (:1058, the flag to Person, ADR-030) | yes (#1); the writes are extra work | 4 h |
+| `src/controller/admin/tenant/TenantDocumentController.ts:151` | `photoUrl` on upload | no: **new file** | 0.5 h |
+| `src/services/ownership-creation.service.ts:120` | the owner-occupier profile create (`displayName`, `contactEmail`, `contactPhone` from the owner User) | yes (#25, its lookup at :110); the create is extra | 1 h |
+| `src/services/lease.service.ts` (:239, :414) | calls `ensureTenantProfileForOwner`; no field of its own, but its owner-occupier tests change with the writer | no: **new file, borderline** (0 or +1) | 0.5 h |
+
+Not writers of identity: `CompanyUsers.Controller.ts` :212–:240 (platform; C1 above), `shop-account.service.ts:130` (`updatedAt` only).
+
+### 3. Step 5's own copy code: 2 files, 2.5 h
+
+`src/areas/pm/person-links.ts` (142 lines, 17 identity-field references) and the copy helpers in `src/areas/core/person.service.ts` keep Person equal to Tenant after every pm write. When the writers in §2 write Person directly, the Tenant → Person copy is retired: 1.5 h and 1 h. The `userId` link logic (ADR-024) stays. The backfill code (`person-backfill-rules.ts`, `scripts/phase0-step5-person-up.ts`) stays too, because it is the migration.
+
+### 4. The demo seed and the scenario: 1 file, 4 h, and a new golden-master baseline
+
+- **`src/prisma/demo-company.ts:551`** writes Tenants directly with `displayName`, `gender`, `contactPhone`, `idType`, `nationalId`, `nationality` and `contactEmail`, and owner and tenant Users with `phone`. When the fields move, the seed writes the Person as live code would (Person, then Tenant with `personId`), with the same values. That is 1.5 h, plus 0.5 h for `demo-company.test.ts`.
+- **`scripts/golden-master/scenario.ts:181`** needs **no change**. `tenantBody` is an HTTP request body to the Tenant create endpoint, and that input shape is frozen (ADR-018). The scenario keeps posting the old keys, and the controller maps them to Person.
+- **How the baseline change is handled.** Every step gate runs `--from-seed reh-seed`, and that seed was saved with the base commit's seed code. So a seed-code change doesn't show in those runs at all. It shows only when a baseline is re-captured with `--save-seed`. The handling follows the §0 precedent (`a5f87bf`, a harness-only commit):
+  1. **A harness-only commit**, on its own, before the writer commits, holding only the seed change. No API code changes in it.
+  2. **Re-capture the baseline** on that commit: `golden-master:run -- --save-seed golden-master-out/<new>-seed --out golden-master-out/<new>-base`, plus a plain run from the new seed.
+  3. **Compare the new base with the old** `reh-base`. The expected result is 28/28 identical, because the outputs are drawn from the same values. If ids or stamps move (for example, whether new Person rows take ids from the side range, §0), the commit carries a reviewed delta (ADR-048) listing the files and lines. The ledger agent reviews it.
+  4. **Every later commit gates against the new base and seed.** The old `reh-base` is kept, because the earlier gates were proven against it.
+
+  That is 2 h: two runs at 7–10 minutes each, the compare, and the write-up for review.
+
+### 5. Owner identity on User: 7 new files, about 8 h
+
+ADR-026 moves `phone` to Person ("Stays on User: email and name, for sign-in"). For an owner, the phone lives on `User.phone` (the User model has no other moved field). Step 5 copies it to the owner's Person (`OwnerController.ts:345`), but every owner-phone reader still reads `User.phone`. **`User.phone` itself can't be dropped in Phase 0**, because staff and tenant logins keep it (staff get no Person, Q4-13). So the work is to repoint the owner-context reads and writes, not to drop a field.
+
+Method: a search for `owner….phone` and for `phone: true` within four lines of `owner`, in non-test `src/**`. It is coarser than §1: each hit was opened, but not classified site by site.
+
+| File | Reads or writes | Est. |
+|---|---|---|
+| `src/controller/admin/owner/OwnerController.ts` | owner list and detail select `phone` (:36, :172, :259, :355); **writes** on create (:250) and update (:347) | 1.5 h |
+| `src/controller/admin/owner/OwnerFinanceController.ts` | owner `phone` in its select | 0.5 h |
+| `src/controller/admin/unit/OwnershipController.ts` | owner `phone` in the unit's ownership list | 0.5 h |
+| `src/controller/property-owner/PropertyOwnerController.ts` | the owner's own profile (owner portal) | 1 h |
+| `src/services/owner-invoice/owner-invoice.service.ts` | owner `phone` on invoices | 1 h |
+| `src/services/owner-invoice/owner-invoice-messaging.service.ts` | recipient (outbound) | 1.5 h |
+| `src/services/jobs/owner-invoice-overdue.job.ts` | recipient (outbound) | 1 h |
+| Already counted, with an extra owner-phone site in each: `OwnerProfileController.ts` (#5), `UnitAssignmentController.ts` (#6), `accounting.service.ts` (#26), `ownership-creation.service.ts` (#25) | owner `phone` next to the tenant fields | 1 h |
+| `sms-recipient-resolve.service.ts` (B5) | the owner phone, inside the blocked platform work | in B |
+
+**Not counted, and open:** owner **names**. ADR-026 moves "name" to Person but keeps `User.name` "for sign-in". Every owner name a response shows is `User.name` today, and so is `unit-history.service.ts:172`, which writes it into Ownership Unit Events. This count assumes owner names stay on `User.name` in Phase 0. If they must come from `Person.name`, that is roughly the same 7 to 12 files again, about +8 h, and it needs a decision first.
+
+### 6. Foundation and the blocked platform work
+
+- **Foundation: 6.5 h** (fixed, not scaled). The 4.5 h above, plus:
+  - a core Person write (`updatePerson`, company-scoped), so pm writers don't write Person rows themselves: 1 h;
+  - `personForOwnerUser(db, userId)` for §5: 0.5 h;
+  - extending the scramble proof to writers (scramble the old fields, run the scenario, outputs unchanged): 0.5 h.
+- **Platform (B and C above): 8 distinct files, 11 h** at the doc's rates (15 h scaled). The table above says "9 files", but `CompanyUsers.Controller.ts` is both B1 and C1. They still wait on Q4-14, whose shipping default is now the port (R5-B-6).
+
+### 7. Calibration against step 4's Address repointing
+
+**The yardstick:** `git show --stat 9ff3a87` on this branch.
+
+| | Step 4 (done) | Step 5 readers (to do) |
+|---|---|---|
+| Reader files repointed | 8 (BuildingController, UnitAssignment, UnitCompany, Reports, Manager, PropertyOwner, TenantPortal, utility-unit; CompanyController's +3 is the reverted, marked reader) | 39 |
+| Lines changed in those files | 95 added, 5 removed: **about 100** | — |
+| Rebuild call sites | 16 `rebuildBuildingAddressFields(` calls, plus 17 select and 7 omit edits | — |
+| Old-field mention lines before the change | 32 (`location`, `streetAddress`, `city`, `postalCode`, `country`, `state`, at `1242356`) | **244** (the 8 Tenant-only fields plus `tenantWithUserSelect`) |
+| Shim | 46 lines (`building-address-compat.ts`) | in the foundation |
+| Search filters repointed | 0 (the Building list's city/address filter was deferred) | about 6 files have identity searches |
+| Outbound recipients | 0 | 7 files |
+
+**Step 4 has no recorded engineer-hours.** It was built by an agent in about 17 minutes between the step 3 and step 4 commits, and that says nothing about an engineer's pace. So the yardstick is **size**, and hours come from this doc's own rates applied to step 4:
+- Re-estimated the way §A does it, step 4's 8 files come to **7 h**: BuildingController's 6 sites 2.5 h, Manager 1 h, PropertyOwner 1 h, five single-site files at 0.5 h each. For about 100 changed lines with their tests, that is **about 14 changed lines an hour**. The doc's rates assume this pace.
+- **Step 5 readers by size per file:** 39 × 12.5 lines = about 490 lines, which is **35 h**. That is below the doc's 40 h, so the per-file rates aren't optimistic per file.
+- **Step 5 readers by size per field mention:** 244 × 3.1 lines = about 760 lines, which is **54 h**. Step 5's mentions sit nested two levels down (Tenant under Lease or Invoice), and searches and recipients need a Person query first. Step 4 had none of these. So the per-mention projection is the better upper bound, even though step 4's ratio is inflated by whole-row readers that had no mentions.
+- **Factor: 54 / 40 = 1.35.** It is applied to every per-file line item for the high end.
+
+| Item | Low (doc rates) | High (×1.35) |
+|---|---|---|
+| Readers (§1) | 40 | 54 |
+| pm writers (§2) | 6 | 8.1 |
+| Copy code (§3) | 2.5 | 3.4 |
+| Seed code (§4) | 2 | 2.7 |
+| Owner identity (§5) | 8 | 10.8 |
+| Foundation (§6), fixed | 6.5 | 6.5 |
+| Baseline re-capture (§4), fixed | 2 | 2 |
+| **Repointable now** | **67** | **87.5** |
+| Platform, blocked (§6) | 11 | 14.9 |
+| **Everything** | **78** | **102.4** |
+
+**Step 5 finished: 58 files (56–60), about 78–102 engineer-hours (10 to 13 days).** Of that, 50 files and 67–88 h can start now.
+
+The order is the doc's, with the writers after the readers:
+1. the foundation;
+2. readers A1 → A5;
+3. the seed's harness-only commit, with its re-captured baseline;
+4. the writers and the copy-code retirement;
+5. owner identity;
+6. B and C, after Q4-14.
+
+Only then can step 13 drop the fields.
