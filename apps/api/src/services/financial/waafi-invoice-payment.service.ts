@@ -758,10 +758,9 @@ export async function finalizeWaafiPayTransaction(
     throw new WaafiPayInvoiceError("Linked invoice not found", "INVOICE_NOT_FOUND", 404);
   }
 
-  const [paymentMethod, accountId, receiptNumber] = await Promise.all([
+  const [paymentMethod, accountId] = await Promise.all([
     getOrCreateWaafiPayPaymentMethod(tx.companyId),
     resolveWaafiPayAccountId(tx.companyId),
-    generateReceiptNumber(tx.companyId),
   ]);
 
   const paidAt = new Date();
@@ -817,6 +816,8 @@ export async function finalizeWaafiPayTransaction(
         return { paymentId: existing.id, created: false, invoiceAfter: null };
       }
 
+      // M2: the receipt number is taken in the Payment's transaction.
+      const receiptNumber = await generateReceiptNumber(tx.companyId, db);
       const created = await db.financialPayment.create({
         data: {
           companyId: tx.companyId,

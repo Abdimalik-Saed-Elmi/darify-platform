@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 /**
- * PINNING TEST for known bug M2 (docs/known-bugs-phase0.md, ADR-016). It asserts today's
- * behaviour ON PURPOSE: one deposit settlement that covers several unpaid invoices gives every
- * payment it creates the SAME receipt number. Scheduled for Phase 1 (or Tier 2, ADR-034). When it
- * is fixed, delete or invert this test and update docs/known-bugs-phase0.md in the same change.
+ * M2 FIXED (Tier 2). This file pinned known bug M2: one deposit settlement covering several unpaid
+ * invoices gave every payment it created the SAME receipt number (a count on the global client that
+ * could not see the open transaction's writes). Inverted in the fixing change: the settlement now
+ * takes one counter number per payment row, inside its transaction.
  *
- * Why: applyDepositSettlement (deposit-settlement.service.ts) calls generateReceiptNumber inside
- * its loop, and generateReceiptNumber counts payments through the GLOBAL client
- * (account-ledger.service.ts), which cannot see the payments the open transaction has written.
+ * Decision (BASELINE-CUTOVER-plan.md §7; Tier 2 M2): a settlement covering N invoices creates N
+ * payments with N receipt numbers. One shared number for several payment rows would break the
+ * {companyId, receiptNumber} uniqueness the M2 index enforces from the cutoff.
  */
 
 const holder = vi.hoisted(() => ({ db: null as unknown as { asGlobalClient: Record<string | symbol, unknown> } }));
@@ -23,17 +23,18 @@ vi.mock("@/services/books/rent-postings.service", async (importOriginal) => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { withCashAndBankTransaction } from "./cash-and-bank-posting.service";
 import { applyDepositSettlement } from "./deposit-settlement.service";
 
 const C = "c1";
 const day = (d: string) => new Date(`${d}T00:00:00Z`);
 
-describe("KNOWN BUG M2 (pinned until Phase 1 / Tier 2): applyDepositSettlement receipt numbers", () => {
-  it("PINS M2: a settlement covering two invoices gives both payments the same receipt number", async () => {
+describe("M2 FIXED (Tier 2): applyDepositSettlement receipt numbers", () => {
+  it("a settlement covering two invoices gives each payment its own receipt number, above the existing ones", async () => {
     const db = new FakePrisma();
     holder.db = db;
     db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 0, isDeleted: false, isActive: true });
-    // One earlier payment exists, so the count is 1 and the next number is ...00002.
+    // One earlier receipt exists this year, so the counter starts at 1 and the next number is ...00002.
     db.seed("financialPayment", { companyId: C, receiptNumber: "RCP-2026-00001", isDeleted: false, leaseId: "other" });
     for (const [id, month] of [["i1", "2026-08-01"], ["i2", "2026-09-01"]] as const) {
       db.seed("invoice", {
@@ -42,7 +43,8 @@ describe("KNOWN BUG M2 (pinned until Phase 1 / Tier 2): applyDepositSettlement r
       });
     }
 
-    await db.runner.$transaction((tx) =>
+    // As LeaseController runs it: on the retrying runner (the counter is created on first use).
+    await withCashAndBankTransaction((tx) =>
       applyDepositSettlement(tx, {
         companyId: C,
         leaseId: "l1",
@@ -60,10 +62,12 @@ describe("KNOWN BUG M2 (pinned until Phase 1 / Tier 2): applyDepositSettlement r
           ],
         },
       }),
+      { client: db.runner },
     );
 
     const fromDeposit = db.all("financialPayment").filter((p) => p.fromSecurityDeposit === true);
     expect(fromDeposit.map((p) => p.invoiceId)).toEqual(["i1", "i2"]);
-    expect(fromDeposit.map((p) => p.receiptNumber)).toEqual(["RCP-2026-00002", "RCP-2026-00002"]);
+    const year = new Date().getFullYear();
+    expect(fromDeposit.map((p) => p.receiptNumber)).toEqual([`RCP-${year}-00002`, `RCP-${year}-00003`]);
   });
 });
