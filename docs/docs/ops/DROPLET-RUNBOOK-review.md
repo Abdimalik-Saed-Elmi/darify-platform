@@ -1240,3 +1240,31 @@ N2 (T4) stays AT-RELEASE until FB1 is fixed. T3 (N1) has no open blocker of its 
 | Id | Resolution |
 |---|---|
 | FB1 | **FIXED** by the orchestrator, using the reviewer's fix:<br>• `sp`'s projection now includes the four `allocated*` fields.<br>• The A2 test is now `!rentOnly(p) \|\| !rentOnly(sp)`.<br>• The A2 text says "both payments rent only".<br>• The A6 text adds "or the system's payment covered a utility".<br>`approved-check.js` is still 59 lines and passes `node --check` (extracted, not executed). |
+
+## FB1 confirmation (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't make the FB1 fix. I read `approved-check.js` (L2201–2259), T4.4 (L2296–2312) and the FB1 resolution above. I checked names against `352e869` (`C:\dev\sukaan-wt\tier2`, HEAD confirmed) in `prisma/schema.prisma` (`FinancialPayment`) and `src/services/financial/charges.ts` (`chargesToPaymentFields`), read only. **Nothing from the runbook was executed.** I ran no `mongosh`, no bash block and no script. The only command run on runbook content was `node --check` (v22.13.0), on a copy extracted with `awk` into the session scratchpad.
+
+### Verdict: **READY for T3/T4. FB1 is RESOLVED. No new money blocker. 1 NIT, which doesn't block.**
+
+| Check | Result | What I read |
+|---|---|---|
+| `sp` projects the split | **Yes** | L2239: `sp`'s projection holds `allocatedDeposit`, `allocatedWater`, `allocatedElectricity` and `allocatedWaste`, with `receiptNumber`, `amount` and `invoiceId`. Without them, `rentOnly(sp)` would always be false. |
+| A2 needs both payments rent only | **Yes** | L2241–2242, in this order: amount or invoice differ → `A6 (… amount or invoice differ)`. Then `!rentOnly(p) \|\| !rentOnly(sp)` → `A6 (… not rent only)`. Otherwise `A2`. So A2 needs `rentOnly(p) && rentOnly(sp)`. `rentOnly` (L2231) needs each of the four fields `=== 0`, so a null or missing split goes to A6, which is the safe side. |
+| Fields complete | **Yes** | Schema `FinancialPayment` has exactly five `allocated*` fields: `allocatedRent` plus the four checked. `chargesToPaymentFields` (`charges.ts:137–145`) writes all five on every system payment, so a rent-only system split stores real zeros and A2 can be reached. |
+| FB1 case | **Now A6** | Rent 400 + water 50, paid 300. The manual split is rent 300 and the system split is rent 250 + water 50. `rentOnly(sp)` is false, so the row goes to A6 and nothing is cancelled. Rent 400 + water 200 (no alarm) goes the same way. |
+| A2 is safe when it fires | **Yes** | Two payments of the same amount on the same invoice, both with zero deposit and zero utility, hold the same booking (rent = amount, overflow included). Cancelling the manual one leaves exactly what one payment would book. `twice`'s filter uses the same query as `sp`'s `findOne`, so `sp` exists. |
+| A2 text | **Matches** | L2304: "**both payments rent only** (neither the manual payment nor the system's payment put anything on a deposit, water, electricity or waste; the script checks both)". It still says to cancel only the receipt before `\| system receipt`, never the system's, then re-run T4.3, then T3. |
+| A6 text | **Matches** | L2308 adds "or the system's payment covered a utility (part of the rent would stay booked as water or power)". "Don't record or cancel anything" is unchanged. |
+| Lead line | **Matches** | L2298 lists `A2`, `A6 (send me this row: amount or invoice differ)` and `A6 (send me this row: not rent only)`. These are the script's strings exactly. |
+| Script | **OK** | It extracts to **59** lines, which matches `Expected: saved: 59 lines`. `node --check` passes. A text scan finds no insert, update, delete, aggregate, `$out`, `$merge`, `runCommand`, `findOneAnd*`, drop or bulkWrite. The only hit is the field `updatedAt`. The other names (`waafipay_transactions`, `company_waafipay_settings`, `Company`, `Invoice`, `FinancialPayment`, `PostingFailure`) match `352e869`. |
+
+### No new money blocker
+
+- **Only the A2 test and the `sp` projection changed in the script.** The `hits` block, `done`, `others`, `away`, the A0–A9 routing and the `twice` filter are as the final check read them.
+- **The fix only narrows A2.** Every case that now leaves A2 goes to A6, and A6 records and cancels nothing. No path cancels the system's payment, records a payment, or moves deposit or utility money into Owner rent.
+- **T3 is unaffected.** It still runs after T4.3 and any A2 cancel, and it still sees the cancelled manual twin (`man`, cancelled payments included), so it routes to O1.
+
+### NIT
+
+- **FN1 (A6 text, L2308).** The parenthetical names only "the system's payment covered a utility". The script also sends a system split with a deposit part to A6, for example after a manual payment with a custom allocation while a deposit was owing. The routing is correct and the A2 text already names deposits for both payments, so this is wording only. Optional: "covered a deposit or a utility".
