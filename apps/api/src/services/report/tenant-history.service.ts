@@ -131,7 +131,7 @@ export async function getTenantHistoryReport(
       id: l.id,
       contractNumber: l.contractNumber,
       unit: l.unit.unitNumber,
-      building: l.unit.building.name,
+      building: l.unit.building!.name,
       startDate: l.startDate.toISOString(),
       endDate: l.endDate?.toISOString() ?? null,
       rentAmount: l.rentAmount,

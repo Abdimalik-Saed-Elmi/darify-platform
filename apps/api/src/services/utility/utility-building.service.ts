@@ -72,7 +72,7 @@ export async function assertUnitBuildingAssigned(
   if (!unit) return false;
   return assertBuildingAssigned(
     parentCompanyId,
-    unit.buildingId,
+    unit.buildingId!,
     assignedBuildingIds,
   );
 }

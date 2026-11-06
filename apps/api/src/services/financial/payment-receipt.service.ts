@@ -258,7 +258,7 @@ export async function getPaymentReceiptContext(
     remainingBalance: formatAmount(remainingBalance, payment.company.currency),
     receiptNumber: payment.receiptNumber,
     invoiceNumber: payment.invoice?.invoiceNumber || "—",
-    property: payment.unit?.building.name || "—",
+    property: payment.unit?.building!.name || "—",
     unit: payment.unit?.unitNumber || "—",
     company: payment.company.name,
     companyLogo: decodeStoredUrl(payment.company.logo) || "",

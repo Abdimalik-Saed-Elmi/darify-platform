@@ -24,6 +24,10 @@ import {
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import {
+  createPropertyForBuildingTx,
+  syncBuildingPropertyDeletedFlag,
+} from "@/areas/core/property/property.service";
+import {
   generateUnitsFromConfig,
   totalUnitsFromPerFloor,
   type UnitNumberingScheme,
@@ -41,6 +45,7 @@ function getUploadedFiles(req: Request): Express.Multer.File[] {
 
 async function autoGenerateBuildingUnits(
   buildingId: string,
+  propertyId: string,
   companyId: string,
   floors: number,
   config: {
@@ -95,6 +100,7 @@ async function autoGenerateBuildingUnits(
     unitType: "Other",
     companyId,
     buildingId,
+    propertyId,
     ...(sizeSqm != null ? { sizeSqm } : {}),
     ...(monthlyRent != null ? { monthlyRent } : {}),
   }));
@@ -460,20 +466,28 @@ export const createBuilding = async (req: Request, res: Response) => {
 
     const buildingData = buildingDataFromBody(body);
 
-    const building = await prisma.building.create({
-      data: {
-        ...buildingData,
-        buildingKind: body.buildingKind ?? undefined,
-        email: emailClean,
-        isActive: true,
-        companyId,
-      },
+    // Phase 0 step 3 (ADR-006): a new Building gets its own Property, as the backfill gave every
+    // existing one. propertyId is not in the response (FROZEN_RESPONSE_OMIT, ADR-018).
+    const { building, propertyId } = await prisma.$transaction(async (tx) => {
+      const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
+      const building = await tx.building.create({
+        data: {
+          ...buildingData,
+          buildingKind: body.buildingKind ?? undefined,
+          email: emailClean,
+          isActive: true,
+          companyId,
+          propertyId,
+        },
+      });
+      return { building, propertyId };
     });
 
     let unitsCreated = 0;
     if (body.autoGenerate?.enabled) {
       unitsCreated = await autoGenerateBuildingUnits(
         building.id,
+        propertyId,
         companyId,
         buildingData.floors ?? 1,
         {
@@ -744,6 +758,8 @@ export const deleteBuilding = async (req: Request, res: Response) => {
       where: { id: buildingId },
       data: { isDeleted: true },
     });
+    // Its Property carries the deleted flag (ADR-030), as the backfill does.
+    await syncBuildingPropertyDeletedFlag(prisma, buildingId);
 
     await createAuditLog({
       action: "DELETE",

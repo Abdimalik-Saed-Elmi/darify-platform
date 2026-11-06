@@ -130,11 +130,11 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
     const pendingByLease = new Map(pendingCounts.map((p) => [p.leaseId, p]));
 
     const data: Array<Record<string, unknown>> = [];
-    for (const u of sortByUnit(units, (x) => x.building.name, (x) => x.unitNumber)) {
-      let rates = ratesByBuilding.get(u.building.id);
+    for (const u of sortByUnit(units, (x) => x.building!.name, (x) => x.unitNumber)) {
+      let rates = ratesByBuilding.get(u.building!.id);
       if (!rates) {
-        rates = await inHouseRatesForBuilding(companyId, u.building.id);
-        ratesByBuilding.set(u.building.id, rates);
+        rates = await inHouseRatesForBuilding(companyId, u.building!.id);
+        ratesByBuilding.set(u.building!.id, rates);
       }
       const lease = u.leases[0];
       const previousReadings: Partial<Record<UtilityChargeType, number>> = {};
@@ -239,7 +239,7 @@ export const listUtilityCharges = async (req: Request, res: Response) => {
         .sort(
           (a, b) =>
             b.periodEnd.getTime() - a.periodEnd.getTime() ||
-            (a.unit?.building.name ?? "").localeCompare(b.unit?.building.name ?? "") ||
+            (a.unit?.building!.name ?? "").localeCompare(b.unit?.building!.name ?? "") ||
             compareUnitNumbers(a.unit?.unitNumber, b.unit?.unitNumber) ||
             TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type),
         ),
@@ -298,7 +298,7 @@ export const createUtilityChargesBulk = async (req: Request, res: Response) => {
           where: { id: row.unitId, isDeleted: false },
           select: { buildingId: true },
         });
-        if (!unit || !req.managerScope.buildingIds.includes(unit.buildingId)) {
+        if (!unit || !req.managerScope.buildingIds.includes(unit.buildingId!)) {
           failures.push({ index, ...row, error: "Building not in your assignments" });
           continue;
         }
@@ -457,7 +457,7 @@ export const getMeterReport = async (req: Request, res: Response) => {
       units: units.map((u) => ({
         unitId: u.id,
         unitNumber: u.unitNumber,
-        buildingName: u.building.name,
+        buildingName: u.building!.name,
         category: unitCategory(u),
         meterSerial: q.type === "ELECTRICITY" ? u.electricityMeterSerial : u.waterMeterSerial,
       })),

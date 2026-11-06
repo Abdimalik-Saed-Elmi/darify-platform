@@ -200,8 +200,8 @@ function toDraftLine(unit: DraftUnit): DraftLine {
   return {
     unitId: unit.id,
     unitLabel: unit.unitNumber,
-    buildingId: unit.building.id,
-    buildingName: unit.building.name,
+    buildingId: unit.building!.id,
+    buildingName: unit.building!.name,
     unitTypeId: unit.unitTypeCatalog?.id ?? null,
     unitTypeName: unit.unitTypeCatalog?.name ?? unit.unitType ?? "",
     rate: resolved.amount,

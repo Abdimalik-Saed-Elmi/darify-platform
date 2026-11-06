@@ -13,7 +13,11 @@ import type { Prisma } from '@prisma/client';
  * Exit condition (ADR-018): at the end of Phase 1 the human decides whether the frontend moves onto
  * the new shapes; entries leave this list then.
  */
-export const FROZEN_RESPONSE_OMIT = {} satisfies Prisma.GlobalOmitConfig;
+export const FROZEN_RESPONSE_OMIT = {
+  // Phase 0 step 3 (ADR-006): the Property links.
+  building: { propertyId: true },
+  unit: { propertyId: true },
+} satisfies Prisma.GlobalOmitConfig;
 
 /**
  * Construction options shared by the app's client (src/lib/prisma.ts) and the golden-master

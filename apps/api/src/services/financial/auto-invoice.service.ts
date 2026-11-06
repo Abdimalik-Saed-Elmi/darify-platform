@@ -124,7 +124,7 @@ export async function autoGenerateInvoicesForCompany(
         companyId,
         tenantId: primaryTenant.id,
         unitId: lease.unitId,
-        buildingId: lease.unit.building.id,
+        buildingId: lease.unit.building!.id,
         leaseId: lease.id,
         invoiceNumber,
         totalAmount: periodRent,
