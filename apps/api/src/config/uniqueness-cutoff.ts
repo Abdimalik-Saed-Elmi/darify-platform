@@ -100,18 +100,37 @@ export function parseReleaseWindowStart(raw: string | undefined | null): Date {
  * Round 4 Q4-6: T must not be earlier than the start of the release window.
  * A T earlier than the window would leave the partial indexes covering
  * receipts and gateway references the old code wrote before the release, and
- * a T far in the past defeats the cutoff's purpose. Together with
- * assertCutoffNotInFuture, T lies within [window start, now]; D1's default,
- * T = the minute the window opens, is the lower edge and is accepted. There is
- * no upper bound on the window's age, so a later deploy re-running the script
- * with the same T and window start still reports EXISTS.
+ * a T far in the past defeats the cutoff's purpose. With
+ * assertCutoffNotAfterReleaseWindowStart (below), T equals the window start,
+ * and assertCutoffNotInFuture then also requires the window to have opened.
+ * There is no upper bound on the window's age, so a later deploy re-running
+ * the script with the same T and window start still reports EXISTS.
  */
 export function assertCutoffNotBeforeReleaseWindow(cutoff: Date, windowStart: Date): void {
   if (cutoff.getTime() < windowStart.getTime()) {
     throw new UniquenessCutoffError(
       `${UNIQUENESS_CUTOFF_ENV}=${cutoff.toISOString()} is earlier than the release window start ` +
-        `${RELEASE_WINDOW_START_ENV}=${windowStart.toISOString()}. T must lie within the release window ` +
-        `(BASELINE-CUTOVER-plan.md D1): not before it opens, and not after now.`,
+        `${RELEASE_WINDOW_START_ENV}=${windowStart.toISOString()}. T must be the instant the release window opened ` +
+        `(BASELINE-CUTOVER-plan.md D1), i.e. equal to ${RELEASE_WINDOW_START_ENV}.`,
+    );
+  }
+}
+
+/**
+ * Ledger review of Q4-6 (brief 6, item 3 edge): D1 says T is "no later than
+ * the start of the release window". With assertCutoffNotBeforeReleaseWindow,
+ * T must therefore EQUAL the window start: the same instant, compared to the
+ * millisecond after parsing (so 2026-12-04T09:00:00+03:00 equals
+ * 2026-12-04T06:00:00Z). There is no tolerance: both values are the one
+ * instant recorded in BASELINE-CUTOVER-plan.md §7.1, and a T after the start
+ * would leave payments recorded between the two outside the indexes.
+ */
+export function assertCutoffNotAfterReleaseWindowStart(cutoff: Date, windowStart: Date): void {
+  if (cutoff.getTime() > windowStart.getTime()) {
+    throw new UniquenessCutoffError(
+      `${UNIQUENESS_CUTOFF_ENV}=${cutoff.toISOString()} is later than the release window start ` +
+        `${RELEASE_WINDOW_START_ENV}=${windowStart.toISOString()}. T must be the instant the release window opened ` +
+        `(BASELINE-CUTOVER-plan.md D1), i.e. equal to ${RELEASE_WINDOW_START_ENV}.`,
     );
   }
 }
