@@ -908,3 +908,20 @@ Nothing was run against the droplet, Atlas, a bucket or a database. No credentia
 | FB1 | **FIXED** by the orchestrator, using the reviewer's exact fix text:<br>• 10S.3's ABORT line now also aborts when `after:` shows an uptime of 60 or more.<br>• 10S.4 now runs only when 10S.3 showed OK with uptime below 60, no auth errors in the logs, and the dashboard loaded.<br>No block changed. |
 
 With FB1 fixed, the final check's verdict becomes **READY TO HAND OVER**. That is what the reviewer said would follow from these two edits. The edits weren't reviewed again.
+
+## N1/N2 procedures added (brief 6)
+
+Two after-release procedures for the ledger review's AT-RELEASE items N1 and N2 (`TIER-2-deltas.md` § "Ledger review: release candidate (brief 6)"), placed after T2.7 in `DROPLET-RUNBOOK.md`. Names were checked against the release candidate `352e869` (`prisma/schema.prisma`, `waafi-invoice-payment.service.ts`, `waafipay.service.ts`, `WaafiPayWebhookController.ts`). Not reviewed yet.
+
+- **N1: "After the Tier 2 release, not tonight: WaafiPay overpayments" (T3.1–T3.6), read-only.**
+  - T3.2 saves `overpay-check.js` (33 lines, `find` only): every `PostingFailure` row with operation `WAAFI_OVERPAYMENT`, per Company and referenceId, with the excess read from the row's message, the transaction, the invoice and the recorded payment. `NEXT: O1` when the payment is cancelled, REFUNDED, or not found.
+  - T3.4 decision table O0–O6. No row uses Refund WaafiPay, Cancel payment or Record Payment, and the Company must not refund through its WaafiPay merchant account either, because the refund webhook reaches the same code (known-bugs row 11, R5-A2-1a). The only settlement is the Company giving the excess back outside the system. **No tenant-credit mechanism exists** at `352e869`: there is no credit field on Tenant, Lease or Invoice, and nothing carries an excess forward.
+  - T3.5 is a pre-written message to the Company's admin. It includes "don't pay the excess out to the Owner": the Owner's balance includes it as rent, less the fee.
+  - T3.6 is the Record line.
+- **N2: "After the Tier 2 release, not tonight: WaafiPay approvals stored but never recorded" (T4.1–T4.5).**
+  - T4.2 saves `approved-check.js` (51 lines, `find`/`countDocuments` only): `waafipay_transactions` with no `financialPaymentId`, whatever the status, whose `rawResponse` is an approval in either stored shape. The two shapes are the synchronous answer or legacy callback (`responseCode "2001"` with `params.state`, or a top-level `state`, of SUCCESS/APPROVED), and the signed webhook (`mapped.responseCode "2001"` with `mapped.params.state` SUCCESS). States are normalised as `isWaafiPaymentCompletedState` does.
+  - It sends T2.3's own transactions to T2.3 (A1), and skips ones that already have a gateway payment (A0). Rows still in flight wait, or are sent to me after 24 h (A5/A6), because a manual payment there would be recorded twice. It refuses when other payments landed on the invoice after the request (A7).
+  - It also lists `RECORDED TWICE`: a `WAAFI-REFUSED` manual payment whose referenceId the system later recorded itself, which a late signed webhook can do on a CANCELLED or FAILED row. A2 cancels the manual one only, using T2.6 undo steps 1–2. This also covers T2.6 payments.
+  - A9 reuses T2.4, T2.5 (D0–D8) and T2.6 unchanged, with T4.3 run in place of T2.3. T4.5 is the Record line.
+- **Other edits:** the "Never send" line now names `approved-*.txt` and `overpay-*.txt`. The rollback table has a row for the A2 cancel.
+- **Checks:** both JS files pass `node --check`. All 8 new `bash` blocks pass `bash -n` with the placeholders filled. Running the two save blocks into a scratch `HOME` printed `saved: 33 lines` and `saved: 51 lines`, and the files they wrote are byte-identical to the sources. The approval-shape and excess parsing were unit-checked in node on sample answers. Nothing was run against any server or database. No credential value was added.

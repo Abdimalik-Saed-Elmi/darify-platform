@@ -1778,7 +1778,7 @@ Send me only the two numbers and the names it printed. Don't open those files.
 9. `10-*.txt` (SHARED path only), `13-before.txt`, `14-api-build.txt`, `14-api-restart.txt`, `15-*-build.txt`, `15-*-restart.txt`, `15-*-after.txt`, `16-after.txt`, and the bake clock start time.
 10. Your answers to the four things the server can't tell (round 2 Q1): **why the deploy SSH login has failed since 2026-10-06 (key rotated on purpose, or lost?), and who holds root; is anything served from Vercel; does the client believe invoicing and reminders run automatically, and does anyone have a script or bookmark that passes `?companyId=`; is `skynova.dev` still used for anything besides these hostnames.**
 
-**Never send:** any password, the `auth_token`, the `.env` backup, usernames from 6.2, the label-to-Company-name list, or (after Tier 2) the `refused-*.txt` outputs, which hold customer phone numbers.
+**Never send:** any password, the `auth_token`, the `.env` backup, usernames from 6.2, the label-to-Company-name list, or (after Tier 2) the `refused-*.txt`, `approved-*.txt` and `overpay-*.txt` outputs (the first two hold customer phone numbers).
 
 ---
 
@@ -1798,6 +1798,7 @@ Send me only the two numbers and the names it printed. Don't open those files.
 | 14 API hot-fix | "Rollback for step 14" block (end of step 14), unchanged. It reads `/root/runbook/api-rollback.txt` and touches nothing unless the old commit, the backup (with its `index.js`) and the pm2 id are all there; otherwise it prints `NO USABLE ROLLBACK RECORD`. Then the pre-filled "S1-0 after rollback" check. **No step 15 or 16 tonight** | `rolled back to aebf690…`, `/health` uptime < 60 and `"status":"OK"`; `14-rollback-check.txt` shows 500/`ObjectID`. Record time and reason in bake log §5 |
 | 15 Web (each host) | That host's pre-filled block in "The step 15 rollback" (15.2), unchanged, in any droplet window. It reads `/root/runbook/web-<host>-rollback.txt` and touches nothing unless the record is complete (no rebuild needed) | That host's `/api/proxy-image` gives 400 again and its buildId is the old one; the site signs in |
 | T2.6 Manual payment (after Tier 2) | Wrong notes, wrong amount or wrong invoice → **"T2.6 undo"**: on the payment's page, **Cancel payment** with the reason `WAAFI-REFUSED entered wrongly, re-entered`, then record it again (T2.6 steps 1–5). At most twice; a second failure → cancel that one too and send me the block. If **Cancel payment** shows an error → stop and send | The payment shows **Cancelled**; T2.3 shows `handled already: no` before the re-entry, and `YES, <WaafiPay's amount>` with no `ON ANOTHER INVOICE` after it |
+| T4.4 A2 Cancelled duplicate (after Tier 2) | None: a cancel can't be undone. If you cancelled the **system's** payment instead of the manual one → stop; record both receipt numbers and send me the T4.3 block. Don't record anything new | T4.3 shows the receipt gone from `RECORDED TWICE`, and the system's receipt not Cancelled |
 
 **General rule:** if anything happens that this document doesn't describe, stop, don't try to fix it, run `pm2 jlist | python3 -c 'import json,sys;[print(p["pm_id"],p["name"],p["pm2_env"]["status"]) for p in json.load(sys.stdin)]'` and `curl -s https://propertyapi.skynova.dev/health`, and send me those two outputs with the step number.
 
@@ -1992,6 +1993,290 @@ Fill each `____` from that transaction's block. For **Merchant**, use the name o
 **Record:** referenceId ______ · Company (its name is fine here; this line has no phone number) ______ · invoice ______ · asked ______ ______ · refusal reason (`AMOUNT_MISMATCH` / `LATE_APPROVAL_UNVERIFIED`) ______ · asked WaafiPay on ______ · WaafiPay's answer: taken ______ ______ (or "nothing taken"), their transaction ID ______, taken on ______ · decision row D__ · result: payment recorded at ______ on ______ by ______, receipt ______ (cancelled receipts, if any: ______) / "no money" / "sent to you" / "waiting on WaafiPay"
 
 Keep these lines with the outputs. Send me the Record lines (without phone numbers) after each run that ends in D4, D5, D7 or D8, and once a month for the rest.
+
+The temporary user deletes itself after 6 hours. To remove it sooner, see the rollback row for step 7.
+
+---
+
+# After the Tier 2 release, not tonight: WaafiPay overpayments
+
+**Not part of night 1 or night 2. Use this only after Tier 2 (the M1 re-cut) is live in production, and then once a week, in the same session as T2.3.**
+
+**READ-ONLY (in the system, nothing changes; you send one message per overpayment to that Company's admin) · 10 min, plus the Company's reply time · Atlas web + LAPTOP + email**
+
+**Why this exists.** After Tier 2, when WaafiPay takes more than the invoice still owes, the system records the whole payment anyway, because the money is already taken. The excess is recorded as extra rent on that invoice, owed to the unit's Owner (not Company income). The system leaves one trace: a `PostingFailure` row with operation `WAAFI_OVERPAYMENT`. No screen shows these rows. This section is the only place they are read.
+
+The row's message ends "Refund the excess to the tenant or settle it". **Don't follow the refund half of it.** Until the Phase 1 fix of known-bugs row 11:
+- **Never click Refund WaafiPay** on that payment's page. A WaafiPay refund of part of a payment cancels the whole payment, takes the Owner's whole rent back, and books the part kept as the Company's Other Income. The Owner's rent becomes Company income.
+- **The Company must not refund it from its WaafiPay merchant account either.** WaafiPay reports a refund back to the system, and the system then does the same as the button.
+- **Never click Cancel payment** on it. That takes out the whole amount and reopens the invoice, although the money was taken.
+- **The system has no way to hold the excess as tenant credit.** (Checked at `352e869`: no credit field on Tenant, Lease or Invoice, and nothing carries an excess to a later invoice.) So nothing is moved to a later invoice, and a later invoice is never recorded as paid with money the tenant didn't hand over.
+
+The only settlement is outside the system: the Company gives the excess back to the tenant in cash or by a separate transfer. In the system, the payment stays as it is and the row stays listed. That is expected until Phase 1.
+
+### T3.1 A temporary read-only user (Atlas UI)
+
+The same as T2.1. If you are running this in the same session as T2.3, the user from T2.1 is still there: skip this.
+
+### T3.2 Save the query (laptop)
+
+Paste the whole block. It writes `~/runbook/after-tier2/overpay-check.js`.
+
+```bash
+mkdir -p ~/runbook/after-tier2 && cat > ~/runbook/after-tier2/overpay-check.js <<'EOF'
+// READ-ONLY. find only. WaafiPay overpayment alarm rows (WAAFI_OVERPAYMENT), per Company.
+const hx = (id) => (id && id.toHexString ? id.toHexString() : String(id));
+const iso = (d) => (d ? new Date(d).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "-");
+const rows = db.getCollection("PostingFailure").find({ operation: "WAAFI_OVERPAYMENT" }).sort({ createdAt: 1 }).toArray();
+const byCo = {};
+for (const r of rows) {
+  const co = hx(r.companyId), ref = r.sourceId || "(none)";
+  byCo[co] = byCo[co] || {};
+  (byCo[co][ref] = byCo[co][ref] || []).push(r);
+}
+const nRefs = Object.values(byCo).reduce((n, m) => n + Object.keys(m).length, 0);
+print("== WaafiPay overpayments: " + nRefs + " transaction(s) in " + Object.keys(byCo).length + " Company(ies), " + rows.length + " alarm row(s)");
+for (const co of Object.keys(byCo)) {
+  const c = db.Company.findOne({ _id: ObjectId(co) }, { name: 1 });
+  print("\n== Company: " + (c ? c.name : "(not found) " + co));
+  for (const ref of Object.keys(byCo[co])) {
+    const rs = byCo[co][ref], m = /excess (\d+(?:\.\d+)?)/.exec(rs[0].errorMessage || "");
+    print("-- referenceId: " + ref);
+    print("   alarm rows: " + rs.length + " | first: " + iso(rs[0].createdAt) + " | " + rs[0].errorMessage);
+    print("   excess (from the alarm): " + (m ? m[1] : "UNREADABLE"));
+    const t = db.waafipay_transactions.findOne({ referenceId: ref }, { status: 1, amount: 1, currency: 1, invoiceId: 1, financialPaymentId: 1, createdAt: 1 });
+    if (!t) { print("   transaction: NOT FOUND"); print("   NEXT: O1 (send me this block)"); continue; }
+    const p = db.FinancialPayment.findOne(t.financialPaymentId ? { _id: t.financialPaymentId } : { companyId: t.companyId, gatewayReference: ref },
+      { receiptNumber: 1, amount: 1, status: 1, isDeleted: 1, cancelledAt: 1, paidAt: 1 });
+    const inv = db.Invoice.findOne({ _id: t.invoiceId }, { invoiceNumber: 1, totalAmount: 1, paidAmount: 1, balance: 1, status: 1 });
+    print("   transaction: " + t.status + " | taken: " + t.amount + " " + t.currency + " | requested: " + iso(t.createdAt));
+    print("   invoice: " + (inv ? inv.invoiceNumber + " (total " + inv.totalAmount + ", paid " + inv.paidAmount + ", balance " + inv.balance + ", " + inv.status + ")" : "NOT FOUND"));
+    print("   payment: " + (p ? "receipt " + p.receiptNumber + " | " + p.amount + " | " + p.status + " | paid " + iso(p.paidAt) + (p.isDeleted || p.cancelledAt ? " | CANCELLED " + iso(p.cancelledAt) : "") : "NOT FOUND"));
+    const bad = !m || !inv || !p ? "not found or unreadable" : p.isDeleted || p.cancelledAt ? "payment cancelled" : p.status === "REFUNDED" || t.status === "REFUNDED" ? "REFUNDED" : "";
+    print("   NEXT: " + (bad ? "O1 (send me this block: " + bad + ")" : "the table in T3.4"));
+  }
+}
+print("\n== done " + new Date().toISOString());
+EOF
+echo "saved: $(wc -l < ~/runbook/after-tier2/overpay-check.js) lines"
+```
+
+**Expected:** `saved: 33 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+
+### T3.3 Run it (laptop)
+
+Fill the host and database from step 3.4's Record line, as in T2.3. The password prompt is hidden; paste the `runbook-ro` password from T2.1.
+
+```bash
+mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=secondaryPreferred&appName=runbook-ro" \
+  --username runbook-ro --quiet --file ~/runbook/after-tier2/overpay-check.js 2>&1 | tee ~/runbook/after-tier2/overpay-$(date +%Y%m%d).txt
+```
+
+**Expected:** a first line `== WaafiPay overpayments: N transaction(s) …`. Then, for each Company, one block per transaction:
+
+```
+== Company: <name>
+-- referenceId: <ref>
+   alarm rows: 1 | first: 2026-12-03 09:15 UTC | WaafiPay took 565.4 for INV-0042, which owed 465.40. The payment was recorded with the excess 100.00 on rent. Refund the excess to the tenant or settle it.
+   excess (from the alarm): 100.00
+   transaction: COMPLETED | taken: 565.4 USD | requested: 2026-12-03 09:14 UTC
+   invoice: INV-0042 (total 465.4, paid 565.4, balance 0, PAID)
+   payment: receipt RCP-2026-00123 | 565.4 | PAID | paid 2026-12-03 09:15 UTC
+   NEXT: the table in T3.4
+```
+
+**`N` is 0** → nothing to do. Record "no overpayments on <date>" and stop.
+**Bad:** the same three errors as T2.3, with the same fixes (`bad auth` → run again, then a new password in Atlas; `not whitelisted` → 7.2; `not authorized` → fix the role). If no password prompt appears, run these two blocks instead:
+  ```bash
+  read -rs RO_PW && echo "password length: ${#RO_PW}"
+  ```
+  ```bash
+  mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=secondaryPreferred&appName=runbook-ro" \
+    --username runbook-ro --password "$RO_PW" --quiet --file ~/runbook/after-tier2/overpay-check.js 2>&1 | tee ~/runbook/after-tier2/overpay-$(date +%Y%m%d).txt
+  ```
+Any other error, or the same error a third time → stop. Send me only the first error line.
+
+**This output holds Company names and invoice numbers. Keep it on your laptop. Never send it to me whole.** If a row says "send me this block", send that block.
+
+### T3.4 The decision (pre-made; first matching row wins)
+
+| # | The block, and the Company's reply | Do |
+|---|---|---|
+| O0 | Your T3.6 Record lines already show this referenceId with a final result ("given back …" or "left as it is") | Nothing. The block comes back every week until Phase 1; that is expected |
+| O1 | `NEXT: O1 (send me this block: …)` | **Nothing in the system.** Send me the block. (`REFUNDED` means someone has already used a WaafiPay refund on it. `payment cancelled` means the money taken is now recorded nowhere. I deal with both in daylight) |
+| O2 | No T3.5 message sent yet for this referenceId | Send the T3.5 message to that Company's admin. Record "Company told on ____" |
+| O3 | The Company hasn't replied | Nothing. Record "waiting on the Company since ____" |
+| O4 | The Company says it gave back **exactly the excess**, outside the system | **Nothing in the system.** Record how, the amount and the date |
+| O5 | The Company says the tenant agreed to leave it | **Nothing in the system.** Record "left as it is, tenant agreed on ____" |
+| O6 | Anything else (a different amount given back, a refund through WaafiPay, a request to change or cancel the payment, or to move the excess to another invoice) | **Nothing in the system.** Send me the block and the Company's reply |
+
+**In no row do you click Refund WaafiPay, Cancel payment, or Record Payment for this money.**
+
+### T3.5 The message to the Company's admin (one per referenceId)
+
+Fill each `____` from the block. "Taken" and "owed" are the two amounts in the `alarm rows:` message. Change nothing else.
+
+> **Subject:** WaafiPay took too much for invoice ____: please don't refund it in the system
+>
+> Hello,
+>
+> WaafiPay took ____ for invoice ____, which owed ____ at the time. The excess is ____. The system recorded the whole payment (receipt ____), with the excess as extra rent on that invoice.
+>
+> 1. Please don't click **Refund WaafiPay** or **Cancel payment** on that payment, and don't refund it from your WaafiPay merchant account. Each of these would book the Owner's rent as your company's income. We will fix this in a later update.
+> 2. If the tenant wants the excess back, give back exactly ____ in cash or by a separate transfer, not as a WaafiPay refund. Don't record it in the system.
+> 3. Until our fix, the Owner's balance in the system includes this excess as rent (less the service fee). Please don't pay that part out to the Owner.
+> 4. Reply with one of: "given back: amount, how, date", or "left as it is, the tenant agreed".
+>
+> Thank you.
+
+### T3.6 What to record (one line per referenceId)
+
+**Record:** referenceId ______ · Company ______ · invoice ______ · receipt ______ · taken ______ · owed ______ · excess ______ · decision row O__ · Company told on ______ · result: given back ______ by ______ on ______ / "left as it is, tenant agreed on ______" / "sent to you" / "waiting on the Company"
+
+Keep these lines with the outputs. Send me the Record lines after each run that ends in O1 or O6, and once a month for the rest.
+
+---
+
+# After the Tier 2 release, not tonight: WaafiPay approvals stored but never recorded
+
+**Not part of night 1 or night 2. Use this only after Tier 2 (the M1 re-cut) is live in production, and then once a week, straight after T2.3.**
+
+**CHANGES SOMETHING (only rows A3 and A9 of the table below: a cancel, or one manual payment by T2.6) · 15 min, plus WaafiPay's reply time · Atlas web + LAPTOP + browser**
+
+**Why this exists.** Sometimes WaafiPay answers "approved", the system stores that answer on the WaafiPay transaction, and then recording the payment fails (a books or database error). Two things can then end the transaction with nothing recorded and no alarm: a staff or tenant **cancel**, or the 5-minute time-out after the signed webhook. The customer has paid. Their invoice keeps the debt. The stored answer has one of two shapes:
+- **the synchronous answer** (and the unsigned legacy callback): `rawResponse.responseCode` is `"2001"` and `rawResponse.params.state` is `APPROVED` or `SUCCESS`;
+- **the signed webhook**: `rawResponse.mapped.responseCode` is `"2001"` and `rawResponse.mapped.params.state` is `SUCCESS`.
+
+The query lists every WaafiPay transaction with either shape and no `financialPaymentId`, whatever its status. Each one is handled like a refused approval (T2.4–T2.6). It also lists any `WAAFI-REFUSED` manual payment that the system later recorded itself too (a late signed webhook can still record a cancelled or timed-out transaction).
+
+### T4.1 A temporary read-only user (Atlas UI)
+
+The same as T2.1. If you are running this in the same session as T2.3, the user from T2.1 is still there: skip this.
+
+### T4.2 Save the query (laptop)
+
+Paste the whole block. It writes `~/runbook/after-tier2/approved-check.js`.
+
+```bash
+mkdir -p ~/runbook/after-tier2 && cat > ~/runbook/after-tier2/approved-check.js <<'EOF'
+// READ-ONLY. find only. WaafiPay approvals stored on a transaction but never recorded as a payment, per Company.
+const MARK = "WAAFI-REFUSED ";
+const hx = (id) => (id && id.toHexString ? id.toHexString() : String(id));
+const iso = (d) => (d ? new Date(d).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "-");
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const okState = (s) => typeof s === "string" && ["SUCCESS", "APPROVED"].includes(s.trim().toUpperCase().replace(/[\s_-]/g, ""));
+const st = (r) => (r && typeof r === "object" ? (r.params && typeof r.params.state === "string" && r.params.state.trim() ? r.params.state : r.state) : undefined);
+const shape = (r) => { if (!r || typeof r !== "object") return "";
+  if (r.responseCode === "2001" && okState(st(r))) return "synchronous answer (or legacy callback)";
+  return r.mapped && r.mapped.responseCode === "2001" && okState(st(r.mapped)) ? "signed webhook" : ""; };
+const ptx = (r) => { const p = (r && (r.params || (r.mapped && r.mapped.params))) || {}, w = (r && r.webhook && r.webhook.payment) || {};
+  const id = p.transactionId != null ? p.transactionId : w.transaction_id; return id != null && String(id).trim() ? String(id).trim() : "-"; };
+const hits = db.waafipay_transactions.find({ financialPaymentId: null, $or: [{ "rawResponse.responseCode": "2001" }, { "rawResponse.mapped.responseCode": "2001" }] })
+  .sort({ createdAt: 1 }).toArray().filter((t) => shape(t.rawResponse));
+const byCo = {};
+for (const t of hits) (byCo[hx(t.companyId)] = byCo[hx(t.companyId)] || []).push(t);
+print("== Stored approvals with no recorded payment: " + hits.length + " transaction(s) in " + Object.keys(byCo).length + " Company(ies)");
+for (const co of Object.keys(byCo)) {
+  const c = db.Company.findOne({ _id: ObjectId(co) }, { name: 1 });
+  const ws = db.company_waafipay_settings.findOne({ companyId: ObjectId(co) }, { merchantUid: 1 });
+  print("\n== Company: " + (c ? c.name : "(not found) " + co));
+  print("   WaafiPay merchant: this Company's own account" + (ws ? ", merchant UID " + ws.merchantUid + " (configured)" : " (NOT configured)"));
+  for (const t of byCo[co]) {
+    const ref = t.referenceId, live = t.status === "PENDING" || t.status === "PROCESSING";
+    const inv = db.Invoice.findOne({ _id: t.invoiceId }, { invoiceNumber: 1, balance: 1, status: 1 });
+    const sys = db.FinancialPayment.findOne({ companyId: t.companyId, gatewayReference: ref, isDeleted: { $ne: true } }, { receiptNumber: 1 });
+    const refused = db.getCollection("PostingFailure").countDocuments({ operation: "WAAFI_APPROVAL_REFUSED", sourceId: ref }) > 0 || t.status === "AMOUNT_REFUSED";
+    const done = db.FinancialPayment.find({ companyId: t.companyId, isDeleted: { $ne: true }, notes: { $regex: "^" + MARK + esc(ref) + "( |$)" } }, { amount: 1, paidAt: 1, createdAt: 1, invoiceId: 1 }).toArray();
+    const others = db.FinancialPayment.find({ invoiceId: t.invoiceId, isDeleted: { $ne: true }, createdAt: { $gte: t.createdAt }, notes: { $not: /^WAAFI-REFUSED / } },
+      { receiptNumber: 1, amount: 1, createdAt: 1 }).toArray().filter((p) => !sys || hx(p._id) !== hx(sys._id));
+    const hours = Math.floor((Date.now() - new Date(t.updatedAt).getTime()) / 3600000);
+    print("-- referenceId: " + ref);
+    print("   status: " + t.status + " | last change: " + iso(t.updatedAt) + " (" + hours + " h ago) | asked: " + t.amount + " " + t.currency + " | customer phone: " + t.phone + " | requested: " + iso(t.createdAt));
+    print("   stored approval: " + shape(t.rawResponse) + " | waafiRequestId: " + (t.waafiRequestId || "-") + " | WaafiPay transactionId: " + ptx(t.rawResponse));
+    print("   invoice: " + (inv ? inv.invoiceNumber + " (balance " + inv.balance + ", " + inv.status + ")" : "NOT FOUND"));
+    print("   payment recorded by the system (by reference): " + (sys ? "YES, receipt " + sys.receiptNumber : "no") + " | in T2.3's list: " + (refused ? "YES" : "no"));
+    print("   other payments on this invoice since the request: " + (others.length ? others.map((p) => "receipt " + p.receiptNumber + " " + p.amount + " on " + iso(p.createdAt)).join("; ") : "none"));
+    print("   handled already (a payment whose notes start \"" + MARK + ref + "\"): " +
+          (done.length ? "YES, " + done.map((p) => p.amount + " on " + iso(p.paidAt || p.createdAt) + (hx(p.invoiceId) === hx(t.invoiceId) ? "" : " ON ANOTHER INVOICE")).join("; ") : "no"));
+    const away = done.filter((p) => hx(p.invoiceId) !== hx(t.invoiceId));
+    print("   NEXT: " + (sys ? "A0 (nothing to do)" : refused ? "A1 (T2.3 handles it, not this list)" : away.length ? "A3 (T2.6 undo: a payment with this note is on another invoice)"
+      : done.length ? "A4 (nothing to do)" : live ? (hours < 24 ? "A5 (wait)" : "A6 (send me this block)") : others.length ? "A7 (send me this block)"
+      : !inv || !ws ? "A8 (send me this block)" : "A9: ask WaafiPay (T2.4), then the table in T2.5"));
+  }
+}
+const twice = db.FinancialPayment.find({ isDeleted: { $ne: true }, notes: { $regex: "^" + MARK } }, { notes: 1, receiptNumber: 1, amount: 1, companyId: 1 }).toArray().filter((p) => {
+  const ref = p.notes.slice(MARK.length).split(" ")[0];
+  return db.FinancialPayment.countDocuments({ companyId: p.companyId, gatewayReference: ref, isDeleted: { $ne: true } }) > 0; });
+print("\n== RECORDED TWICE (a " + MARK.trim() + " payment whose referenceId the system also recorded): " + (twice.length ? "" : "none"));
+for (const p of twice) print("   receipt " + p.receiptNumber + " | " + p.amount + " | Company " + (db.Company.findOne({ _id: p.companyId }, { name: 1 }) || { name: hx(p.companyId) }).name + " | referenceId " + p.notes.slice(MARK.length).split(" ")[0] + " | NEXT: A2");
+print("\n== done " + new Date().toISOString());
+EOF
+echo "saved: $(wc -l < ~/runbook/after-tier2/approved-check.js) lines"
+```
+
+**Expected:** `saved: 51 lines`. **Bad:** any other number → paste the block again. Same again → stop; send me that line.
+
+### T4.3 Run it (laptop)
+
+Fill the host and database from step 3.4's Record line, as in T2.3. The password prompt is hidden; paste the `runbook-ro` password from T2.1.
+
+```bash
+mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=secondaryPreferred&appName=runbook-ro" \
+  --username runbook-ro --quiet --file ~/runbook/after-tier2/approved-check.js 2>&1 | tee ~/runbook/after-tier2/approved-$(date +%Y%m%d).txt
+```
+
+**Expected:** a first line `== Stored approvals with no recorded payment: N transaction(s) …`. Then, for each Company, one block per transaction, and at the end the `RECORDED TWICE` list:
+
+```
+== Company: <name>
+   WaafiPay merchant: this Company's own account, merchant UID <uid> (configured)
+-- referenceId: <ref>
+   status: CANCELLED | last change: 2026-12-03 09:40 UTC (98 h ago) | asked: 100 USD | customer phone: 2526XXXXXXXX | requested: 2026-12-03 09:14 UTC
+   stored approval: signed webhook | waafiRequestId: <id> | WaafiPay transactionId: <id or ->
+   invoice: INV-0042 (balance 100, PENDING)
+   payment recorded by the system (by reference): no | in T2.3's list: no
+   other payments on this invoice since the request: none
+   handled already (a payment whose notes start "WAAFI-REFUSED <ref>"): no
+   NEXT: A9: ask WaafiPay (T2.4), then the table in T2.5
+
+== RECORDED TWICE (a WAAFI-REFUSED payment whose referenceId the system also recorded): none
+```
+
+**`N` is 0 and `RECORDED TWICE` says `none`** → nothing to do. Record "none on <date>" and stop.
+**Bad:** the same three errors as T2.3, with the same fixes (`bad auth` → run again, then a new password in Atlas; `not whitelisted` → 7.2; `not authorized` → fix the role). If no password prompt appears, run these two blocks instead:
+  ```bash
+  read -rs RO_PW && echo "password length: ${#RO_PW}"
+  ```
+  ```bash
+  mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?readPreference=secondaryPreferred&appName=runbook-ro" \
+    --username runbook-ro --password "$RO_PW" --quiet --file ~/runbook/after-tier2/approved-check.js 2>&1 | tee ~/runbook/after-tier2/approved-$(date +%Y%m%d).txt
+  ```
+Any other error, or the same error a third time → stop. Send me only the first error line (the file may hold phone numbers).
+
+**This output holds customer phone numbers and Company names. Keep it on your laptop. Never send it to me.** If a row says "send me this block", send that block with the phone number crossed out.
+
+### T4.4 The decision (pre-made; first matching row wins)
+
+Read the block's `NEXT:` line. Each row under `RECORDED TWICE` is A2.
+
+| # | NEXT says | Do |
+|---|---|---|
+| A0 | `A0 (nothing to do)` | Nothing: the system recorded this payment. Record "system recorded it" |
+| A1 | `A1 (T2.3 handles it, not this list)` | Nothing here. The transaction is in T2.3's output; handle it there only |
+| A2 | a row under `RECORDED TWICE`, `NEXT: A2` | The system recorded this money, and so did a manual `WAAFI-REFUSED` payment. **Cancel the manual one only**, the receipt on that row: "T2.6 undo" steps 1 and 2, with the reason `WAAFI-REFUSED recorded by the system too`. Don't do steps 3 and 4 (no re-entry). Never cancel the system's payment. Then run T4.3 again: the receipt is gone from `RECORDED TWICE`. If **Cancel payment** shows an error → stop and send me the row |
+| A3 | `A3 (T2.6 undo: …)` | "T2.6 undo", unchanged, on the payment that is on the other invoice |
+| A4 | `A4 (nothing to do)` | Nothing. Record "done earlier" |
+| A5 | `A5 (wait)` | Nothing. The system can still record it by itself. Look again at the next weekly run |
+| A6 | `A6 (send me this block)` | **Don't record anything** (if the system finishes it later, yours would be a second payment). Send me the block |
+| A7 | `A7 (send me this block)` | **Don't record anything.** Someone may already have recorded this money by hand. Send me the block |
+| A8 | `A8 (send me this block)` | **Don't record anything.** The invoice or the Company's WaafiPay settings are missing. Send me the block |
+| A9 | `A9: ask WaafiPay (T2.4), then the table in T2.5` | Do T2.4 with this block, unchanged. When WaafiPay has answered, use T2.5's table (D0–D8), unchanged. For D6 or D7, do T2.6, unchanged, with one difference: wherever T2.6 says "run T2.3 again", run **T4.3** again, and read this transaction's block there (where T2.6 expects `NEXT: D0`, T4.3 shows `NEXT: A4`). The notes still start `WAAFI-REFUSED <referenceId>` |
+
+### T4.5 What to record (one line per transaction)
+
+**Record:** referenceId ______ · Company ______ · invoice ______ · asked ______ ______ · status ______ · stored approval (`synchronous answer` / `signed webhook`) ______ · decision row A__ · asked WaafiPay on ______ · WaafiPay's answer: taken ______ ______ (or "nothing taken"), their transaction ID ______, taken on ______ · T2.5 row D__ · result: payment recorded at ______ on ______ by ______, receipt ______ (cancelled receipts, if any: ______) / "no money" / "sent to you" / "waiting on WaafiPay" / "waiting on the system" / "duplicate receipt ______ cancelled"
+
+Keep these lines with the outputs. Send me the Record lines (without phone numbers) after each run that ends in A2, A6, A7, A8, or T2.5's D4, D5, D7 or D8, and once a month for the rest.
 
 The temporary user deletes itself after 6 hours. To remove it sooner, see the rollback row for step 7.
 
