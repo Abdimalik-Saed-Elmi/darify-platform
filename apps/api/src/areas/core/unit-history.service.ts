@@ -51,6 +51,8 @@ function describe(kind: SourceKind, facts: EventFacts, names: string[]): string 
       return `Leased to ${who}, from ${day(facts.state.startDate)}${facts.state.endDate ? ` to ${day(facts.state.endDate)}` : ""}`;
     case "LEASE_TERMINATED":
       return `Lease terminated: ${who}, on ${day(facts.terminatedAt)}`;
+    case "LEASE_RENEWED":
+      return `Lease renewed: ${who}, ${facts.endDate ? `to ${day(facts.endDate)}` : "with no end date"}`;
     case "CORRECTION":
       return facts.state
         ? `Correction to the ${kind === "OWNERSHIP" ? "ownership" : "lease"} of ${who}`
