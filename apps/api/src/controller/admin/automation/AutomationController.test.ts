@@ -53,9 +53,13 @@ function setup() {
   return db;
 }
 
-function call(user: { companyId?: string }, query: Record<string, string> = {}) {
+function call(
+  user: { companyId?: string },
+  query: Record<string, string> = {},
+  jobName = "auto-generate-invoices",
+) {
   const req = {
-    params: { jobName: "auto-generate-invoices" },
+    params: { jobName },
     query,
     user: { id: "u1", email: "a@x", name: "Admin", role: "ADMIN", ...user },
   } as unknown as AuthRequest;
@@ -128,5 +132,41 @@ describe("S1 part B: another Company's schedule gates can't be skipped", () => {
     expect(out.body.data.companiesProcessed).toBe(1);
     expect(generated).toEqual([A]);
     expect(lastRunOf(db, A)).toEqual(NOW);
+  });
+});
+
+describe("S1 variant: membership-expiry run by a company ADMIN stays in their Company", () => {
+  function seedExpiredMemberships(db: FakePrisma) {
+    db.seed("platformIntegrationSettings", { autoDisableOnExpiry: true });
+    for (const id of [A, B]) {
+      db.seed("companyMembership", {
+        id: `m-${id}`,
+        companyId: id,
+        status: "ACTIVE",
+        endDate: new Date("2026-10-01T00:00:00Z"),
+        company: { id, name: id, isActive: true },
+      });
+    }
+  }
+  const membership = (db: FakePrisma, companyId: string) =>
+    db.all("companyMembership").find((m) => m.companyId === companyId);
+  const company = (db: FakePrisma, id: string) => db.all("company").find((c) => c.id === id);
+
+  it("does not expire or disable another Company", async () => {
+    const db = setup();
+    seedExpiredMemberships(db);
+    const out = await call({ companyId: A }, {}, "membership-expiry");
+
+    expect(out.status).toBe(200);
+    expect(membership(db, B)?.status).toBe("ACTIVE");
+    expect(company(db, B)?.isActive).toBe(true);
+  });
+
+  it("still processes the caller's own overdue membership (Run now)", async () => {
+    const db = setup();
+    seedExpiredMemberships(db);
+    await call({ companyId: A }, {}, "membership-expiry");
+
+    expect(membership(db, A)?.status).toBe("EXPIRED");
   });
 });
