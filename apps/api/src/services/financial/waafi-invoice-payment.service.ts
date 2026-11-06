@@ -58,6 +58,35 @@ export class WaafiPayInvoiceError extends Error {
   }
 }
 
+/** Searchable log tags for the M1 cases staff must look at (Tier 2). */
+export const WAAFI_LATE_APPROVAL_TAG = "[WAAFI_LATE_APPROVAL]";
+export const WAAFI_OVERPAYMENT_TAG = "[WAAFI_OVERPAYMENT]";
+export const WAAFI_AMOUNT_MISMATCH_TAG = "[WAAFI_AMOUNT_MISMATCH]";
+/** Gateway amounts are truncated to cents (truncateWaafiAmount); this absorbs Float noise only. */
+const WAAFI_AMOUNT_TOLERANCE = 0.005;
+/** The tolerance the payment allocation allows (charges.ts TOLERANCE). */
+const WAAFI_OVERPAY_TOLERANCE = 0.02;
+
+const isUniqueViolation = (err: unknown) =>
+  !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
+
+/**
+ * M1: does a webhook's amount (and currency, when given) match what the
+ * transaction asked the customer to pay? A missing amount does not match.
+ */
+export function webhookAmountMatches(
+  expected: { amount: number; currency: string },
+  reported: { amount?: unknown; currency?: unknown },
+): boolean {
+  const amount = typeof reported.amount === "string" ? Number(reported.amount) : reported.amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount)) return false;
+  if (Math.abs(amount - expected.amount) > WAAFI_AMOUNT_TOLERANCE) return false;
+  if (reported.currency != null && String(reported.currency).trim().toUpperCase() !== expected.currency.trim().toUpperCase()) {
+    return false;
+  }
+  return true;
+}
+
 export function generateWaafiReferenceId(invoiceId: string): string {
   const suffix = Date.now().toString(36);
   const ref = `INV-${invoiceId.slice(-8)}-${suffix}`.replace(
@@ -85,14 +114,22 @@ export async function getOrCreateWaafiPayPaymentMethod(companyId: string) {
   });
   if (existing) return existing;
 
-  return prisma.paymentMethod.create({
-    data: {
-      companyId,
-      name: "WaafiPay",
-      description: "Mobile wallet payments via WaafiPay (EVC/ZAAD)",
-      isActive: true,
-    },
-  });
+  try {
+    return await prisma.paymentMethod.create({
+      data: {
+        companyId,
+        name: "WaafiPay",
+        description: "Mobile wallet payments via WaafiPay (EVC/ZAAD)",
+        isActive: true,
+      },
+    });
+  } catch (err) {
+    // M1: two finalizes at once both found none; the other one created it.
+    if (!isUniqueViolation(err)) throw err;
+    return prisma.paymentMethod.findFirstOrThrow({
+      where: { companyId, isDeleted: false, name: { equals: "WaafiPay", mode: "insensitive" } },
+    });
+  }
 }
 
 export async function resolveWaafiPayAccountId(companyId: string): Promise<string> {
@@ -642,11 +679,20 @@ export async function finalizeWaafiPayTransaction(
     tx.status === WaafiPayTransactionStatus.FAILED ||
     tx.status === WaafiPayTransactionStatus.CANCELLED
   ) {
-    return {
-      transactionId: tx.id,
-      status: tx.status,
-      alreadyCompleted: false,
-    };
+    // M1: the customer may approve after staff cancelled the attempt or it was
+    // auto-failed as stale. A fresh provider answer that says "approved" means the
+    // money was taken, so it is recorded; anything else stays terminal as before.
+    if (!waafiResponse || !isPaymentSuccessful(waafiResponse)) {
+      return {
+        transactionId: tx.id,
+        status: tx.status,
+        alreadyCompleted: false,
+      };
+    }
+    Logger.warn(`${WAAFI_LATE_APPROVAL_TAG} approved after it was ${tx.status}; recording the payment`, {
+      referenceId,
+      companyId: tx.companyId,
+    });
   }
 
   const response = waafiResponse ?? (tx.rawResponse as WaafiPayResponse | null);
@@ -721,6 +767,13 @@ export async function finalizeWaafiPayTransaction(
   const paidAt = new Date();
   const outstanding = invoice.balance;
   const paymentStatus = resolvePaymentStatus(tx.amount, outstanding);
+  if (tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE) {
+    // M1: the money is already taken, so it is still recorded (the excess on
+    // rent, as before), but never silently: staff refund the excess.
+    Logger.error(
+      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; refund the excess`,
+    );
+  }
   // Online payments take the default split (deposit → rent → utilities).
   const allocation = await resolveNewPaymentAllocation({
     companyId: tx.companyId,
@@ -729,68 +782,110 @@ export async function finalizeWaafiPayTransaction(
     // The money has already been taken; never reject it here.
     allowOverpayment: true,
   });
+  const completedFields = {
+    status: WaafiPayTransactionStatus.COMPLETED,
+    responseCode: responseCode || "2001",
+    responseMsg: response?.responseMsg ?? "Payment successful",
+    waafiRequestId:
+      extractWaafiTransactionId(response) ??
+      (response?.params?.requestId ? String(response.params.requestId) : tx.waafiRequestId),
+    rawResponse: response ? (response as unknown as Prisma.InputJsonValue) : tx.rawResponse ?? undefined,
+    completedAt: new Date(),
+  };
 
-  // The Payment and the money landing in its Cash & Bank Account save together.
-  const payment = await withCashAndBankTransaction(async (db) => {
-    const created = await db.financialPayment.create({
-      data: {
+  // M1: one database transaction checks for the gateway payment, saves it with
+  // its cash and books, AND marks the WaafiPayTransaction COMPLETED. Two
+  // finalizes at once (webhook, poll, reconcile, synchronous success) therefore
+  // write the same WaafiPayTransaction row: MongoDB aborts one with a write
+  // conflict, withCashAndBankTransaction re-runs it, and the re-run finds the
+  // payment the first one saved. The partial unique index
+  // FinancialPayment_companyId_gatewayReference_key (scripts/indexes-up.ts)
+  // refuses a second payment for the same reference regardless.
+  type Outcome = { paymentId: string; created: boolean; invoiceAfter: Parameters<typeof afterPaymentCommitted>[0] };
+  let outcome: Outcome;
+  try {
+    outcome = await withCashAndBankTransaction(async (db): Promise<Outcome> => {
+      const existing = await db.financialPayment.findFirst({
+        where: { companyId: tx.companyId, gatewayReference: referenceId, isDeleted: false },
+        select: { id: true },
+      });
+      if (existing) {
+        await db.waafiPayTransaction.update({
+          where: { id: tx.id },
+          data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: existing.id, completedAt: new Date() },
+        });
+        return { paymentId: existing.id, created: false, invoiceAfter: null };
+      }
+
+      const created = await db.financialPayment.create({
+        data: {
+          companyId: tx.companyId,
+          invoiceId: tx.invoiceId,
+          tenantId: tx.tenantId,
+          unitId: invoice.unitId,
+          leaseId: invoice.leaseId,
+          amount: tx.amount,
+          billedAmount: invoice.totalAmount,
+          ...chargesToPaymentFields(allocation),
+          paymentMethodId: paymentMethod.id,
+          accountId,
+          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentPeriod: `${invoice.periodStartDate.toISOString().slice(0, 10)} – ${invoice.periodEndDate.toISOString().slice(0, 10)}`,
+          paidAt,
+          status: paymentStatus,
+          receiptNumber,
+          notes: `WaafiPay · ${referenceId}`,
+          gatewayReference: referenceId,
+          recordedById: tx.initiatedByUserId,
+        },
+      });
+
+      await postCashAndBank(db, {
         companyId: tx.companyId,
-        invoiceId: tx.invoiceId,
-        tenantId: tx.tenantId,
-        unitId: invoice.unitId,
-        leaseId: invoice.leaseId,
-        amount: tx.amount,
-        billedAmount: invoice.totalAmount,
-        ...chargesToPaymentFields(allocation),
-        paymentMethodId: paymentMethod.id,
-        accountId,
-        paymentMonth: calendarMonthKey(invoice.periodStartDate),
-        paymentPeriod: `${invoice.periodStartDate.toISOString().slice(0, 10)} – ${invoice.periodEndDate.toISOString().slice(0, 10)}`,
-        paidAt,
-        status: paymentStatus,
-        receiptNumber,
-        notes: `WaafiPay · ${referenceId}`,
-        gatewayReference: referenceId,
+        entries: planPaymentEntries({ accountId, amount: tx.amount }),
+        description: `WaafiPay payment ${receiptNumber}`,
+        referenceType: CASH_AND_BANK_REFERENCE.PAYMENT,
+        referenceId: created.id,
+      });
+
+      const books = await recordPaymentInBooks(db, {
+        companyId: tx.companyId,
+        payment: { ...created, unitId: invoice.unitId },
+        allocation,
         recordedById: tx.initiatedByUserId,
-      },
-    });
+      });
 
-    await postCashAndBank(db, {
-      companyId: tx.companyId,
-      entries: planPaymentEntries({ accountId, amount: tx.amount }),
-      description: `WaafiPay payment ${receiptNumber}`,
-      referenceType: CASH_AND_BANK_REFERENCE.PAYMENT,
-      referenceId: created.id,
+      await db.waafiPayTransaction.update({
+        where: { id: tx.id },
+        data: { ...completedFields, financialPaymentId: created.id },
+      });
+      return { paymentId: created.id, created: true, invoiceAfter: books.invoice };
     });
-
-    const books = await recordPaymentInBooks(db, {
-      companyId: tx.companyId,
-      payment: { ...created, unitId: invoice.unitId },
-      allocation,
-      recordedById: tx.initiatedByUserId,
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err;
+    // Another finalize saved this reference's payment first: use it.
+    const winner = await prisma.financialPayment.findFirst({
+      where: { companyId: tx.companyId, gatewayReference: referenceId, isDeleted: false },
+      select: { id: true },
     });
-    return { ...created, books };
-  });
-  await afterPaymentCommitted(payment.books.invoice);
+    if (!winner) throw err;
+    await prisma.waafiPayTransaction.update({
+      where: { id: tx.id },
+      data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: winner.id, completedAt: new Date() },
+    });
+    outcome = { paymentId: winner.id, created: false, invoiceAfter: null };
+  }
 
-  await prisma.waafiPayTransaction.update({
-    where: { id: tx.id },
-    data: {
+  if (!outcome.created) {
+    return {
+      transactionId: tx.id,
+      financialPaymentId: outcome.paymentId,
       status: WaafiPayTransactionStatus.COMPLETED,
-      financialPaymentId: payment.id,
-      responseCode: responseCode || "2001",
-      responseMsg: response?.responseMsg ?? "Payment successful",
-      waafiRequestId:
-        extractWaafiTransactionId(response) ??
-        (response?.params?.requestId
-          ? String(response.params.requestId)
-          : tx.waafiRequestId),
-      rawResponse: response
-        ? (response as unknown as Prisma.InputJsonValue)
-        : tx.rawResponse ?? undefined,
-      completedAt: new Date(),
-    },
-  });
+      alreadyCompleted: true,
+    };
+  }
+  await afterPaymentCommitted(outcome.invoiceAfter);
+  const payment = { id: outcome.paymentId };
 
   Logger.info(`WaafiPay payment finalized: ${referenceId} → ${payment.id}`);
 
@@ -1262,6 +1357,28 @@ export async function handleWaafiPayHppWebhook(input: {
 
   const paymentStatus = payload.payment?.status?.trim().toUpperCase() ?? "";
   const waafiResponse = mapHppPaymentStatusToWaafiResponse(referenceId, paymentStatus);
+
+  // M1: an approval is believed only for the amount this transaction asked for.
+  if (
+    isPaymentSuccessful(waafiResponse) &&
+    !webhookAmountMatches(
+      { amount: tx.amount, currency: tx.currency },
+      { amount: payload.payment?.amount, currency: payload.payment?.currency },
+    )
+  ) {
+    Logger.error(
+      `${WAAFI_AMOUNT_MISMATCH_TAG} ${referenceId}: the webhook reports ${String(payload.payment?.amount)} ${String(payload.payment?.currency ?? "")}, the transaction is ${tx.amount} ${tx.currency}; no payment recorded`,
+      { companyId },
+    );
+    await prisma.waafiPayTransaction.update({
+      where: { id: tx.id },
+      data: {
+        rawResponse: { webhook: rawPayload, refused: "AMOUNT_MISMATCH" } as unknown as Prisma.InputJsonValue,
+        responseMsg: `Webhook amount ${String(payload.payment?.amount)} does not match ${tx.amount}; not recorded`,
+      },
+    });
+    return { handled: false, referenceId };
+  }
 
   await prisma.waafiPayTransaction.update({
     where: { id: tx.id },
