@@ -3,6 +3,7 @@ import path from "path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { BSON, MongoClient, type Db } from "mongodb";
 import {
+  assertCutoffNotAfterReleaseWindowStart,
   assertCutoffNotBeforeReleaseWindow,
   assertCutoffNotInFuture,
   parseReleaseWindowStart,
@@ -169,10 +170,28 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
       expect(await db.listCollections().toArray()).toEqual([]);
     }, 120_000);
 
-    it("Q4-6: a T inside the window (after its start, before now) is accepted; --down needs no window", async () => {
+    it("ledger item 3 edge (D1): refuses (exit 2) a UNIQUENESS_CUTOFF LATER than RELEASE_WINDOW_START, says so, and creates nothing (also with --dry-run)", async () => {
+      // One hour into the window, still before now: RC3 and Q4-6's lower bound accept it; D1 does not.
       const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-01-04T07:00:00Z", RELEASE_WINDOW_START: WINDOW };
+      for (const args of [["--confirm-database", DB], ["--confirm-database", DB, "--dry-run"]]) {
+        const r = script(env, args);
+        expect(r.status).toBe(2);
+        expect(r.stderr).toMatch(
+          /REFUSED: UNIQUENESS_CUTOFF=2026-01-04T07:00:00\.000Z is later than the release window start RELEASE_WINDOW_START=2026-01-04T06:00:00\.000Z/,
+        );
+        expect(r.stdout).not.toMatch(/CREATED|EXISTS|WOULD_CREATE/);
+      }
+      // One millisecond after the start is refused too: T must BE the start instant.
+      const ms = script({ ...env, UNIQUENESS_CUTOFF: "2026-01-04T06:00:00.001Z" }, ["--confirm-database", DB, "--dry-run"]);
+      expect(ms.status).toBe(2);
+      expect(await db.listCollections().toArray()).toEqual([]);
+    }, 120_000);
+
+    it("D1: T equal to the window start is accepted, also written in another zone; --down needs no window", async () => {
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-01-04T09:00:00+03:00", RELEASE_WINDOW_START: WINDOW };
       const r = script(env, ["--confirm-database", DB]);
       expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toMatch(/cutoff T \(UNIQUENESS_CUTOFF\) = 2026-01-04T06:00:00\.000Z/);
       expect(r.stdout).toMatch(/release window start \(RELEASE_WINDOW_START\) = 2026-01-04T06:00:00\.000Z/);
       expect(script({ DATABASE_URL: dbUrl() }, ["--confirm-database", DB, "--down"]).status).toBe(0);
     }, 120_000);
@@ -234,6 +253,23 @@ describe("UNIQUENESS_CUTOFF parsing (no default)", () => {
     expect(() => assertCutoffNotBeforeReleaseWindow(new Date("2025-01-01T00:00:00Z"), start)).toThrow(/earlier than the release window start/);
     expect(() => assertCutoffNotBeforeReleaseWindow(start, start)).not.toThrow();
     expect(() => assertCutoffNotBeforeReleaseWindow(new Date("2026-12-04T06:30:00Z"), start)).not.toThrow();
+  });
+  it("ledger item 3 edge (D1): T later than RELEASE_WINDOW_START is refused, so with the lower bound T must equal it", () => {
+    const start = parseReleaseWindowStart("2026-12-04T09:00:00+03:00");
+    expect(() => assertCutoffNotAfterReleaseWindowStart(new Date("2026-12-04T06:00:00.001Z"), start)).toThrow(
+      /later than the release window start/,
+    );
+    expect(() => assertCutoffNotAfterReleaseWindowStart(new Date("2026-12-04T06:30:00Z"), start)).toThrow(/later than the release window start/);
+    expect(() => assertCutoffNotAfterReleaseWindowStart(parseUniquenessCutoff("2026-12-04T06:00:00Z"), start)).not.toThrow();
+    // Both checks together: exactly one instant passes.
+    const both = (t: string) => {
+      const cutoff = new Date(t);
+      assertCutoffNotBeforeReleaseWindow(cutoff, start);
+      assertCutoffNotAfterReleaseWindowStart(cutoff, start);
+    };
+    expect(() => both("2026-12-04T05:59:59.999Z")).toThrow(/earlier/);
+    expect(() => both("2026-12-04T06:00:00.000Z")).not.toThrow();
+    expect(() => both("2026-12-04T06:00:00.001Z")).toThrow(/later/);
   });
   it("accepts an ISO instant with Z or an offset", () => {
     expect(parseUniquenessCutoff("2026-12-04T06:00:00Z").toISOString()).toBe("2026-12-04T06:00:00.000Z");

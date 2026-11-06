@@ -14,8 +14,9 @@
  *  - UNIQUENESS_CUTOFF (src/config/uniqueness-cutoff.ts) has no default.
  *  - UNIQUENESS_CUTOFF must not be later than now (also with --dry-run).
  *  - RELEASE_WINDOW_START (the instant the release window opened, D1) has no
- *    default, and UNIQUENESS_CUTOFF must not be earlier than it (round 4 Q4-6;
- *    also with --dry-run). --down needs neither.
+ *    default, and UNIQUENESS_CUTOFF must not be earlier than it (round 4 Q4-6)
+ *    nor later than it (D1; ledger review, brief 6): T equals the window
+ *    start, as an instant. Also with --dry-run. --down needs neither.
  * Failure (exit code 1): an index can't be built (duplicates after the cutoff,
  * or a conflicting index). It prints why, and leaves no index of this run behind.
  * Idempotent: an index already in place with the same definition is reported
@@ -23,6 +24,7 @@
  */
 import { BSON, MongoClient } from "mongodb";
 import {
+  assertCutoffNotAfterReleaseWindowStart,
   assertCutoffNotBeforeReleaseWindow,
   assertCutoffNotInFuture,
   parseReleaseWindowStart,
@@ -73,6 +75,8 @@ async function main() {
       // Q4-6: nor earlier than the release window start; also before connecting.
       windowStart = parseReleaseWindowStart(process.env[RELEASE_WINDOW_START_ENV]);
       assertCutoffNotBeforeReleaseWindow(cutoff, windowStart);
+      // Ledger item 3 edge (D1): nor later than it, so T equals the window start.
+      assertCutoffNotAfterReleaseWindowStart(cutoff, windowStart);
     } catch (err) {
       if (err instanceof UniquenessCutoffError) refuse(err.message);
       throw err;
