@@ -1,84 +1,57 @@
 {
-  "status": 200,
   "body": {
-    "success": true,
     "data": [
       {
-        "isActive": true,
-        "isDeleted": false,
-        "createdAt": "2026-10-01T00:00:06.000Z",
-        "maxBuildings": 5,
-        "primaryColor": "#000000",
-        "secondaryColor": "#FFFFFF",
-        "id": "id0003",
-        "name": "Company A",
-        "email": "a@company.test",
-        "phone": "0611111111",
-        "businessType": "PROPERTY_MANAGEMENT",
-        "currency": "USD",
-        "timezone": "Africa/Mogadishu",
-        "logo": null,
-        "currentPlanId": "id0002",
-        "currentMembershipId": "id0004",
-        "currentPlan": {
-          "isActive": true,
-          "isDeleted": false,
-          "sortOrder": 0,
-          "createdAt": "2026-10-01T00:00:04.000Z",
-          "id": "id0002",
-          "name": "Standard",
-          "monthlyPrice": 50,
-          "maxBuildings": 5,
-          "maxUnits": 100,
-          "maxStaffUsers": 10
-        },
-        "currentMembership": {
-          "status": "ACTIVE",
-          "createdAt": "2026-10-01T00:00:08.000Z",
-          "id": "id0004",
-          "companyId": "id0003",
-          "planId": "id0002",
-          "startDate": "2026-10-01T00:00:00.000Z",
-          "endDate": "2026-12-31T00:00:00.000Z"
-        },
         "_count": {
           "buildings": 2,
           "units": 6,
           "users": 3
         },
-        "staffCount": 3,
         "buildingCount": 2,
-        "unitCount": 6,
+        "currentMembership": {
+          "endDate": "2026-12-31T00:00:00.000Z",
+          "id": "id0004",
+          "startDate": "2026-10-01T00:00:00.000Z",
+          "status": "ACTIVE"
+        },
+        "currentMembershipId": "id0004",
+        "currentPlan": {
+          "id": "id0002",
+          "maxBuildings": 5,
+          "maxStaffUsers": 10,
+          "maxUnits": 100,
+          "monthlyPrice": 50,
+          "name": "Standard"
+        },
+        "currentPlanId": "id0002",
+        "email": "a@company.test",
+        "id": "id0003",
+        "isActive": true,
+        "membershipStatus": "ACTIVE",
+        "name": "Company A",
         "paymentStatus": "Paid",
-        "membershipStatus": "ACTIVE"
+        "staffCount": 3,
+        "unitCount": 6
       },
       {
-        "isActive": true,
-        "isDeleted": false,
-        "createdAt": "2026-10-01T00:01:08.000Z",
-        "maxBuildings": 5,
-        "primaryColor": "#000000",
-        "secondaryColor": "#FFFFFF",
-        "id": "id0031",
-        "name": "Company B",
-        "email": "b@company.test",
-        "phone": "0611111111",
-        "businessType": "PROPERTY_MANAGEMENT",
-        "currency": "USD",
-        "timezone": "Africa/Mogadishu",
-        "logo": null,
-        "currentPlan": null,
-        "currentMembership": null,
         "_count": {
           "buildings": 1,
           "units": 4,
           "users": 3
         },
-        "staffCount": 3,
         "buildingCount": 1,
-        "unitCount": 4,
-        "paymentStatus": "None"
+        "currentMembership": null,
+        "currentPlan": null,
+        "email": "b@company.test",
+        "id": "id0031",
+        "isActive": true,
+        "name": "Company B",
+        "paymentStatus": "None",
+        "staffCount": 3,
+        "unitCount": 4
       }
-    ]
-  }
+    ],
+    "success": true
+  },
+  "status": 200
 }

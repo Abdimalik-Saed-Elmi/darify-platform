@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, Response } from "express";
 
 /**
@@ -12,10 +12,15 @@ import type { Request, Response } from "express";
  * captured on the parent commit, before any rewrite, and is compared
  * deep-equal afterwards, including `_count` values and nested `buildings[].units`.
  *
- * The data runs on the in-memory database in schema mode, with a fixed clock.
- * Key order and real-MongoDB row order are outside what an in-memory fake can
- * prove; they were checked separately against the harness mongod (see the
- * Revision 3 section of docs/findings/ARCHITECTURE-TEST-report.md).
+ * The data runs on the in-memory database in schema mode, with a fixed clock
+ * and a fresh database per test. Two limits of the fake, handled here:
+ * - It ignores `select` for scalar fields (it returns whole rows). Each test
+ *   therefore applies the endpoint's own selection to the response (`pick`),
+ *   which is what real Prisma returns, so only selected fields are compared.
+ * - Its key order is not Prisma's. Responses are written with sorted keys, so
+ *   a snapshot match means deep equality.
+ * Key order and real-MongoDB row order were checked separately against the
+ * harness mongod (Revision 3 of docs/findings/ARCHITECTURE-TEST-report.md).
  */
 
 const holder = vi.hoisted(() => ({ db: null as unknown as { asGlobalClient: Record<string | symbol, unknown> } }));
@@ -112,6 +117,8 @@ let ids: Record<string, string>;
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-01T12:00:00Z"));
+});
+beforeEach(() => {
   db = new FakePrisma({ schema: true });
   holder.db = db as unknown as typeof holder.db;
   ids = seed(db);
@@ -121,18 +128,44 @@ afterAll(() => {
 });
 
 const snap = (name: string) => `./__characterisation__/company-core-lists.${name}.json`;
-const asFile = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
+/** JSON with sorted keys: a snapshot match is deep equality, whatever the key order. */
+const sortKeys = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sortKeys)
+    : v && typeof v === "object"
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]))
+      : v;
+const asFile = (v: unknown) => JSON.stringify(sortKeys(v), null, 2) + "\n";
+
+type Json = Record<string, unknown>;
+/** The endpoint's own `select`, applied to a row (the fake returns whole rows). */
+const pick = (row: unknown, keys: string[]): Json =>
+  Object.fromEntries(keys.filter((k) => k in (row as Json)).map((k) => [k, (row as Json)[k]]));
+const idsOnly = (rows: unknown) => (rows as unknown[]).map((r) => pick(r, ["id"]));
+const body = (r: { body: unknown }) => r.body as { data: unknown };
+/** `buildings[].units` and `units` select `{ id }` on /company/get and /company/get-by-id. */
+const projectCompanyPage = (c: Json): Json => ({
+  ...c,
+  buildings: (c.buildings as Json[]).map((b) => ({ ...b, units: idsOnly(b.units) })),
+  units: idsOnly(c.units),
+});
 
 describe("platform reads of core rows through Company (frozen responses, ADR-018)", () => {
   it("site 1: GET /companies/billing keeps _count.buildings/units and buildingCount/unitCount", async () => {
     const r = await call(getCompaniesBilling as Handler);
     expect(r.status).toBe(200);
+    body(r).data = (body(r).data as Json[]).map((c) => ({
+      ...pick(c, ["id", "name", "email", "isActive", "currentPlanId", "currentMembershipId", "_count", "staffCount", "buildingCount", "unitCount", "paymentStatus", "membershipStatus"]),
+      currentPlan: c.currentPlan && pick(c.currentPlan, ["id", "name", "monthlyPrice", "maxBuildings", "maxUnits", "maxStaffUsers"]),
+      currentMembership: c.currentMembership && pick(c.currentMembership, ["id", "startDate", "endDate", "status"]),
+    }));
     await expect(asFile(r)).toMatchFileSnapshot(snap("site1-billing"));
   });
 
   it("site 3: GET /company/get keeps buildings[].units[], documents[] and units[]", async () => {
     const r = await call(getAllCompanies as Handler);
     expect(r.status).toBe(200);
+    body(r).data = (body(r).data as Json[]).map(projectCompanyPage);
     await expect(asFile(r)).toMatchFileSnapshot(snap("site3-get"));
   });
 
@@ -140,6 +173,7 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
     for (const tag of ["A", "B"]) {
       const r = await call(getCompanyById as Handler, { params: { id: ids[tag] } });
       expect(r.status).toBe(200);
+      body(r).data = projectCompanyPage(body(r).data as Json);
       await expect(asFile(r)).toMatchFileSnapshot(snap(`site4-get-by-id-${tag}`));
     }
     expect((await call(getCompanyById as Handler, { params: { id: "000000000000000000000000" } })).status).toBe(404);
@@ -154,6 +188,14 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
   it("site 6: GET /company/branches/:id keeps buildings, staff and unit metrics", async () => {
     const r = await call(getCompanyBranches as Handler, { params: { id: ids.A } });
     expect(r.status).toBe(200);
+    const data = body(r).data as Json;
+    const project = (b: Json) => ({
+      ...b,
+      staffAssignments: (b.staffAssignments as Json[]).map((a) => ({ user: pick(a.user, ["id", "name", "email", "role", "isActive"]) })),
+      units: idsOnly(b.units),
+    });
+    data.buildings = (data.buildings as Json[]).map(project);
+    data.branches = (data.branches as Json[]).map(project);
     await expect(asFile(r)).toMatchFileSnapshot(snap("site6-branches"));
   });
 
@@ -162,6 +204,13 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
     const perf = await call(getPerformanceReport as Handler, { query: { companyId: ids.A } });
     expect(companies.status).toBe(200);
     expect(perf.status).toBe(200);
+    const report = body(companies).data as { companies: Json[] };
+    report.companies = report.companies.map((c) => ({
+      ...c,
+      users: (c.users as Json[]).map((u) => pick(u, ["id", "name", "email", "role", "isActive"])),
+      buildings: (c.buildings as Json[]).map((b) => pick(b, ["id", "name", "address", "isActive"])),
+      units: idsOnly(c.units),
+    }));
     await expect(asFile({ companies, perf })).toMatchFileSnapshot(snap("site7-8-reports"));
   });
 

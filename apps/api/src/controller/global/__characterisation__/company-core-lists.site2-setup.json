@@ -1,86 +1,86 @@
 {
   "response": {
-    "status": 201,
     "body": {
-      "success": true,
       "data": {
         "company": {
+          "businessType": "PROPERTY_MANAGEMENT",
+          "city": "Mogadishu",
+          "code": "CC",
+          "country": "Somalia",
+          "createdAt": "2026-10-01T00:01:49.000Z",
+          "currency": "USD",
+          "email": "c@company.test",
+          "id": "id0050",
           "isActive": false,
           "isDeleted": false,
-          "createdAt": "2026-10-01T00:01:51.000Z",
+          "logo": "https://files.test/logo/logo.png",
+          "name": "Company C",
+          "phone": "0612345678",
           "primaryColor": null,
           "secondaryColor": null,
-          "updatedAt": "2026-10-01T00:01:51.000Z",
-          "businessType": "PROPERTY_MANAGEMENT",
-          "name": "Company C",
-          "code": "CC",
-          "phone": "0612345678",
-          "email": "c@company.test",
-          "logo": "https://files.test/logo/logo.png",
           "timezone": "Africa/Mogadishu",
-          "country": "Somalia",
-          "city": "Mogadishu",
-          "currency": "USD",
-          "id": "id0051"
-        },
-        "superAdmin": {
-          "isActive": true,
-          "isDeleted": false,
-          "twoFactorEnabled": false,
-          "createdAt": "2026-10-01T00:02:17.000Z",
-          "utilityCompanyIds": [],
-          "updatedAt": "2026-10-01T00:02:17.000Z",
-          "name": "Admin",
-          "email": "admin@c.test",
-          "password": "hashed-password",
-          "role": "ADMIN",
-          "companyId": "id0051",
-          "id": "id0064"
+          "updatedAt": "2026-10-01T00:01:49.000Z"
         },
         "emails": {
-          "welcomeSent": false,
-          "credentialsSent": false
+          "credentialsSent": false,
+          "welcomeSent": false
+        },
+        "superAdmin": {
+          "companyId": "id0050",
+          "createdAt": "2026-10-01T00:02:15.000Z",
+          "email": "admin@c.test",
+          "id": "id0063",
+          "isActive": true,
+          "isDeleted": false,
+          "name": "Admin",
+          "password": "hashed-password",
+          "role": "ADMIN",
+          "twoFactorEnabled": false,
+          "updatedAt": "2026-10-01T00:02:15.000Z",
+          "utilityCompanyIds": []
         }
       },
-      "message": "Company and super admin created successfully"
-    }
+      "message": "Company and super admin created successfully",
+      "success": true
+    },
+    "status": 201
   },
   "stored": [
     {
-      "status": "PENDING",
-      "isRequired": false,
-      "uploadedAt": "2026-10-01T00:02:14.000Z",
-      "isDeleted": false,
-      "createdAt": "2026-10-01T00:02:13.000Z",
-      "updatedAt": "2026-10-01T00:02:13.000Z",
-      "name": "Licence",
-      "fileName": "licence.pdf",
+      "companyId": "id0050",
+      "createdAt": "2026-10-01T00:02:11.000Z",
       "description": "OTHER document for Company C",
-      "type": "OTHER",
-      "url": "https://files.test/document_1/licence.pdf",
+      "fileName": "licence.pdf",
       "fileSize": 7,
       "fileType": "application/pdf",
-      "id": "id0062",
+      "id": "id0061",
+      "isDeleted": false,
+      "isRequired": false,
+      "name": "Licence",
+      "status": "PENDING",
+      "type": "OTHER",
+      "updatedAt": "2026-10-01T00:02:11.000Z",
+      "uploadedAt": "2026-10-01T00:02:12.000Z",
       "uploadedById": "id0001",
-      "companyId": "id0051"
+      "url": "https://files.test/document_1/licence.pdf"
     },
     {
-      "status": "PENDING",
-      "isRequired": false,
-      "uploadedAt": "2026-10-01T00:02:16.000Z",
-      "isDeleted": false,
-      "createdAt": "2026-10-01T00:02:15.000Z",
-      "updatedAt": "2026-10-01T00:02:15.000Z",
-      "name": "Tax certificate",
-      "fileName": "tax.pdf",
+      "companyId": "id0050",
+      "createdAt": "2026-10-01T00:02:13.000Z",
       "description": "OTHER document for Company C",
-      "type": "OTHER",
-      "url": "https://files.test/document_2/tax.pdf",
+      "fileName": "tax.pdf",
       "fileSize": 9,
       "fileType": "application/pdf",
-      "id": "id0063",
+      "id": "id0062",
+      "isDeleted": false,
+      "isRequired": false,
+      "name": "Tax certificate",
+      "status": "PENDING",
+      "type": "OTHER",
+      "updatedAt": "2026-10-01T00:02:13.000Z",
+      "uploadedAt": "2026-10-01T00:02:14.000Z",
       "uploadedById": "id0001",
-      "companyId": "id0051"
+      "url": "https://files.test/document_2/tax.pdf"
     }
   ]
 }
