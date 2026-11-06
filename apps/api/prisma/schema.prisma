@@ -3450,6 +3450,30 @@ model JournalLine {
   @@index([companyId, supplierId])
 }
 
+/// Area: books (ADR-009). The M4 alarm (Tier 2, ADR-034): one row each time a
+/// books posting failed and the code that caught it carried on (the user's
+/// request still succeeded), so the record is unposted until something re-posts
+/// it. Written by services/books/posting-failure.service.ts only, together with
+/// an error log tagged "[BOOKS_POSTING_FAILED]". Append-only: never edited or
+/// deleted. Operator query: PostingFailure.find({ companyId }).sort({ createdAt: -1 }).
+model PostingFailure {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId    String   @db.ObjectId
+  /// Where the failure was swallowed: INVOICE_SYNC, CATCH_UP, CATCH_UP_BACKGROUND,
+  /// SUPPLIER_UTILITY_REPOST, WAAFI_RECONCILE_FINALIZE.
+  operation    String
+  /// The record that should have posted: a JOURNAL_SOURCE type (INVOICE…) or WAAFI_PAY_TRANSACTION.
+  sourceType   String
+  /// Its id (opaque reference, never a relation); null when the whole run stopped.
+  sourceId     String?
+  errorName    String
+  errorMessage String
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([companyId, sourceType, sourceId])
+}
+
 /// One per Company: the Books Start Date and Chart of Accounts seeding state.
 model BooksSettings {
   id                      String    @id @default(auto()) @map("_id") @db.ObjectId

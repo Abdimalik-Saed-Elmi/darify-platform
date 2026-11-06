@@ -9,6 +9,7 @@ import {
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import { collectionOf } from "@/services/owner-ledger.service";
 import logger from "@/utils/logger";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { syncJournalEntry } from "./books.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { planInvoiceJournal, planPaymentJournal } from "./rent-posting-plans";
@@ -85,6 +86,14 @@ export async function repostSupplierUtilities(
     } catch (err) {
       failed += 1;
       logger.error(`Supplier utility re-post: Invoice ${invoiceId} failed:`, err);
+      await raisePostingFailure({
+        companyId,
+        operation: POSTING_FAILURE_OPERATION.SUPPLIER_UTILITY_REPOST,
+        sourceType: JOURNAL_SOURCE.INVOICE,
+        sourceId: invoiceId,
+        error: err,
+        db,
+      });
     }
   }
 

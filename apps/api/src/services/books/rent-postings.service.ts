@@ -28,6 +28,7 @@ import {
 import { JournalRuleError } from "./journal-rules";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import {
   planDepositSettlementJournal,
   planInvoiceJournal,
@@ -128,7 +129,7 @@ export async function syncInvoiceBooks(
  * `syncInvoiceBooks` in its own transaction, for the many paths that build an
  * Invoice in several steps (create, utility charges, bulk generation). Never
  * fails the caller: the entry is reconciled again on the Invoice's next change
- * or Payment.
+ * or Payment. A failure raises the M4 alarm (tagged log + PostingFailure row).
  */
 export async function syncInvoiceBooksNow(
   companyId: string,
@@ -139,6 +140,13 @@ export async function syncInvoiceBooksNow(
     await withCashAndBankTransaction((tx) => syncInvoiceBooks(tx, { companyId, invoiceId, ...options }));
   } catch (err) {
     logger.error(`Invoice ${invoiceId} could not be posted to the books (will retry on its next change):`, err);
+    await raisePostingFailure({
+      companyId,
+      operation: POSTING_FAILURE_OPERATION.INVOICE_SYNC,
+      sourceType: JOURNAL_SOURCE.INVOICE,
+      sourceId: invoiceId,
+      error: err,
+    });
   }
 }
 

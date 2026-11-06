@@ -1,0 +1,81 @@
+import type { Prisma } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import logger from "@/utils/logger";
+
+/**
+ * The M4 alarm (Tier 2, ADR-034; backend-money #24-25).
+ *
+ * Some paths post to the books in a step that may fail without failing the
+ * user's request: an Invoice is created first and posted afterwards
+ * (`syncInvoiceBooksNow`), the catch-up posts one record at a time, the
+ * Supplier-utility re-post goes Invoice by Invoice, and WaafiPay reconcile
+ * finalizes in the background. Posting itself is not rebuilt here. What
+ * changes is that such a failure is never silent again:
+ *
+ *  1. an error log line that starts with the fixed, searchable tag
+ *     `[BOOKS_POSTING_FAILED]`, and
+ *  2. a durable `PostingFailure` row (area: books) the operator can query.
+ *
+ * Raising the alarm never throws: the caller behaves exactly as before.
+ * If the row itself cannot be written, a second tagged line says so.
+ */
+
+export const POSTING_FAILURE_TAG = "[BOOKS_POSTING_FAILED]";
+
+/** Where the failure was caught and swallowed. */
+export const POSTING_FAILURE_OPERATION = {
+  /** `syncInvoiceBooksNow`: Invoice create / edit / bulk / auto / recompute. */
+  INVOICE_SYNC: "INVOICE_SYNC",
+  /** One record in a books catch-up run (manual or background). */
+  CATCH_UP: "CATCH_UP",
+  /** The background catch-up job stopped as a whole. */
+  CATCH_UP_BACKGROUND: "CATCH_UP_BACKGROUND",
+  /** One Invoice in the Supplier-utility re-post. */
+  SUPPLIER_UTILITY_REPOST: "SUPPLIER_UTILITY_REPOST",
+  /** WaafiPay reconcile: an approved transaction could not be finalized (payment + books). */
+  WAAFI_RECONCILE_FINALIZE: "WAAFI_RECONCILE_FINALIZE",
+} as const;
+export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
+
+type AlarmDb = Pick<Prisma.TransactionClient, "postingFailure">;
+
+export type PostingFailureInput = {
+  companyId: string;
+  operation: PostingFailureOperation;
+  sourceType: string;
+  sourceId?: string | null;
+  error: unknown;
+  /**
+   * Where to write the row. Never the failed transaction's `tx` (it rolled back):
+   * the caller's plain client, or the global client by default.
+   */
+  db?: AlarmDb;
+};
+
+const errorParts = (error: unknown) =>
+  error instanceof Error
+    ? { errorName: error.name || "Error", errorMessage: error.message }
+    : { errorName: typeof error, errorMessage: String(error) };
+
+/** Log the tagged alarm line and record the failure. Never throws. */
+export async function raisePostingFailure(input: PostingFailureInput): Promise<void> {
+  const { errorName, errorMessage } = errorParts(input.error);
+  const where = `company=${input.companyId} operation=${input.operation} source=${input.sourceType}:${input.sourceId ?? "-"}`;
+  logger.error(`${POSTING_FAILURE_TAG} ${where} error=${errorName}: ${errorMessage}`, input.error);
+  try {
+    const db = input.db ?? (prisma as unknown as AlarmDb);
+    await db.postingFailure.create({
+      data: {
+        companyId: input.companyId,
+        operation: input.operation,
+        sourceType: input.sourceType,
+        sourceId: input.sourceId ?? null,
+        errorName,
+        errorMessage,
+      },
+    });
+  } catch (recordError) {
+    const message = recordError instanceof Error ? recordError.message : String(recordError);
+    logger.error(`${POSTING_FAILURE_TAG} NOT RECORDED (the alarm row could not be written: ${message}) ${where}`);
+  }
+}

@@ -23,6 +23,7 @@ import {
   recordPaymentInBooks,
   refundPaymentInBooks,
 } from "@/services/books/rent-postings.service";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import {
   extractWaafiPaymentState,
@@ -213,6 +214,14 @@ export async function reconcileInFlightWaafiTransactions(
         Logger.warn("WaafiPay reconcile finalize", {
           referenceId: tx.referenceId,
           error: error instanceof Error ? error.message : String(error),
+        });
+        // The customer approved, but the payment and its books did not save.
+        await raisePostingFailure({
+          companyId: tx.companyId,
+          operation: POSTING_FAILURE_OPERATION.WAAFI_RECONCILE_FINALIZE,
+          sourceType: "WAAFI_PAY_TRANSACTION",
+          sourceId: tx.referenceId,
+          error,
         });
       }
       continue;
