@@ -173,6 +173,8 @@ export type RecordedPayment = {
   invoiceId: string | null;
   unitId: string | null;
   fromSecurityDeposit?: boolean | null;
+  /** Set on a WaafiPay payment (its transaction's referenceId). */
+  gatewayReference?: string | null;
 };
 
 /**
@@ -192,7 +194,9 @@ export async function recordPaymentInBooks(
 ) {
   const { companyId, payment, allocation } = input;
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "The payment date");
-  if (payment.invoiceId) await assertNotOverpaid(tx, companyId, payment.invoiceId);
+  if (payment.invoiceId) {
+    await assertNotOverpaid(tx, companyId, payment.invoiceId, { allowRentOver: !!payment.gatewayReference });
+  }
 
   const invoice = payment.invoiceId ? await recomputeInvoiceTotals(tx, payment.invoiceId) : null;
   if (invoice) {
@@ -264,15 +268,22 @@ const CHARGE_NAME: Record<string, string> = {
  * the deposit. Checked here, not only before, so two submits of the same
  * payment cannot both pass (the second one's retry sees the first).
  */
-export async function assertNotOverpaid(tx: Db, companyId: string, invoiceId: string): Promise<void> {
+export async function assertNotOverpaid(
+  tx: Db,
+  companyId: string,
+  invoiceId: string,
+  options: { allowRentOver?: boolean } = {},
+): Promise<void> {
   const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId } });
   if (!invoice) return;
   const payments = (
     await tx.financialPayment.findMany({ where: { companyId, invoiceId, isDeleted: false, status: { not: "REFUNDED" } } })
   ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
   const over = overpaidCharges(invoiceChargeAmounts(invoice), payments, {
-    // A gateway payment already taken puts its excess on rent (WaafiPay).
-    allowRentOver: payments.some((p) => !!p.gatewayReference),
+    // M1: only the gateway payment being recorded (money already taken) may put
+    // its excess on rent. Before, ONE gateway payment on the Invoice exempted
+    // every later payment on it, a duplicate WaafiPay payment included.
+    allowRentOver: options.allowRentOver === true,
   });
   if (over.length) {
     const o = over[0];

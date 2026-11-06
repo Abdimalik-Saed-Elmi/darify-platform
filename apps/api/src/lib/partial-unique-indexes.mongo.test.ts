@@ -1,0 +1,169 @@
+import { spawnSync } from "child_process";
+import path from "path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { BSON, MongoClient, type Db } from "mongodb";
+import { parseUniquenessCutoff } from "@/config/uniqueness-cutoff";
+import { applyPartialUniqueIndexes, dropPartialUniqueIndexes, PARTIAL_UNIQUE_INDEXES, type RunCommand } from "./partial-unique-indexes";
+
+/**
+ * Tier 2 partial unique indexes against a REAL local mongod (synthetic data only).
+ * Runs only when TIER2_INDEX_TEST_URL is set, and only against 127.0.0.1, e.g.
+ *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27118/?replicaSet=rs0&directConnection=true npx vitest run src/lib/partial-unique-indexes.mongo.test.ts
+ * It uses its own database (tier2_index_test), dropped before each case.
+ */
+const URL = process.env.TIER2_INDEX_TEST_URL;
+const DB = "tier2_index_test";
+const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
+
+const C = new BSON.ObjectId("000000000000000000000c01");
+const at = (iso: string) => new Date(iso);
+const T = at("2026-12-04T06:00:00Z");
+
+describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
+  let client: MongoClient;
+  let db: Db;
+  let run: RunCommand;
+
+  beforeAll(async () => {
+    client = new MongoClient(URL!);
+    await client.connect();
+    db = client.db(DB);
+    run = async (command) => BSON.EJSON.serialize(await db.command(BSON.EJSON.deserialize(command, { relaxed: false })), { relaxed: false });
+  });
+  afterAll(async () => {
+    await db?.dropDatabase();
+    await client?.close();
+  });
+  beforeEach(async () => {
+    await db.dropDatabase();
+  });
+
+  const names = async (collection: string) => (await db.collection(collection).indexes()).map((i) => i.name);
+
+  for (const index of PARTIAL_UNIQUE_INDEXES) {
+    const field = Object.keys(index.key).find((k) => k !== "companyId")!;
+    const doc = (value: string, createdAt: Date) => ({ companyId: C, [field]: value, createdAt, amount: 1 });
+
+    describe(index.name, () => {
+      it("tolerates duplicates created before T: the index builds and reads are unaffected", async () => {
+        await db.collection(index.collection).insertMany([doc("DUP-1", at("2026-11-01T00:00:00Z")), doc("DUP-1", at("2026-11-02T00:00:00Z"))]);
+        const out = await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+        expect(out.ok).toBe(true);
+        expect(out.reports[0].state).toBe("CREATED");
+        expect(await names(index.collection)).toContain(index.name);
+        expect(await db.collection(index.collection).countDocuments({ [field]: "DUP-1" })).toBe(2);
+        // Idempotent: a second run leaves it alone.
+        const again = await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+        expect(again.reports[0].state).toBe("EXISTS");
+      });
+
+      it("refuses a collision after T (E11000), and a historical value may be reused only before T", async () => {
+        await db.collection(index.collection).insertOne(doc("OLD-1", at("2026-11-01T00:00:00Z")));
+        await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+        await db.collection(index.collection).insertOne(doc("NEW-1", at("2026-12-05T00:00:00Z")));
+        await expect(db.collection(index.collection).insertOne(doc("NEW-1", at("2026-12-06T00:00:00Z")))).rejects.toThrow(/E11000/);
+        // The index covers only documents from T: it cannot stop a new document reusing a HISTORICAL
+        // value. That is why the counters start above the historical maximum (plan D2, gap b4).
+        await expect(db.collection(index.collection).insertOne(doc("OLD-1", at("2026-12-06T00:00:00Z")))).resolves.toBeTruthy();
+      });
+
+      it("REFUSES TO BUILD when T is earlier than an existing duplicate, says why, and leaves nothing behind", async () => {
+        await db.collection(index.collection).insertMany([doc("DUP-2", at("2026-12-10T00:00:00Z")), doc("DUP-2", at("2026-12-11T00:00:00Z"))]);
+        const out = await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+        expect(out.ok).toBe(false);
+        expect(out.reports[0].state).toBe("DUPLICATES");
+        expect(out.reports[0].detail).toMatch(/1 duplicate group\(s\) \(2 documents\).*2026-12-11T00:00:00\.000Z.*too early/);
+        expect(await names(index.collection)).not.toContain(index.name);
+      });
+    });
+  }
+
+  it("all or nothing: when one index fails its check, no other index is created", async () => {
+    if (PARTIAL_UNIQUE_INDEXES.length < 2) return; // meaningful once M2 adds the receipt index
+    const [first, second] = PARTIAL_UNIQUE_INDEXES;
+    const f2 = Object.keys(second.key).find((k) => k !== "companyId")!;
+    await db.collection(second.collection).insertMany([
+      { companyId: C, [f2]: "X", createdAt: at("2026-12-10T00:00:00Z") },
+      { companyId: C, [f2]: "X", createdAt: at("2026-12-10T00:00:01Z") },
+    ]);
+    const out = await applyPartialUniqueIndexes(run, T);
+    expect(out.ok).toBe(false);
+    expect(await names(first.collection)).not.toContain(first.name);
+  });
+
+  it("a non-partial unique on the same key (e.g. an @@unique pushed by db push) is a CONFLICT, not replaced", async () => {
+    const index = PARTIAL_UNIQUE_INDEXES[0];
+    await db.collection(index.collection).createIndex(index.key, { unique: true, name: "pushed_by_prisma" });
+    const out = await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+    expect(out.ok).toBe(false);
+    expect(out.reports[0].state).toBe("CONFLICT");
+    expect(await names(index.collection)).toEqual(expect.arrayContaining(["pushed_by_prisma"]));
+    expect(await names(index.collection)).not.toContain(index.name);
+  });
+
+  it("--down drops only its own indexes", async () => {
+    const index = PARTIAL_UNIQUE_INDEXES[0];
+    await db.collection(index.collection).insertOne({ companyId: C, createdAt: at("2026-11-01T00:00:00Z") });
+    await db.collection(index.collection).createIndex({ createdAt: 1 }, { name: "someone_elses" });
+    await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+    await dropPartialUniqueIndexes(run, { indexes: [index] });
+    expect(await names(index.collection)).toEqual(expect.arrayContaining(["someone_elses"]));
+    expect(await names(index.collection)).not.toContain(index.name);
+  });
+
+  describe("scripts/indexes-up.ts as a process", () => {
+    const root = path.resolve(__dirname, "..", "..");
+    const script = (env: Record<string, string | undefined>, args: string[]) =>
+      spawnSync(process.execPath, [require.resolve("ts-node/dist/bin.js"), "--transpile-only", "scripts/indexes-up.ts", ...args], {
+        cwd: root,
+        env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...env },
+        encoding: "utf8",
+        timeout: 120_000,
+      });
+    const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
+
+    it("exits non-zero with a clear message when T is earlier than a duplicate, and creates nothing", async () => {
+      const index = PARTIAL_UNIQUE_INDEXES[0];
+      const field = Object.keys(index.key).find((k) => k !== "companyId")!;
+      await db.collection(index.collection).insertMany([
+        { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:00Z") },
+        { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:01Z") },
+      ]);
+      const r = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", DB]);
+      expect(r.status).toBe(1);
+      expect(r.stdout + r.stderr).toMatch(/DUPLICATES.*too early/);
+      expect(r.stderr).toMatch(/FAILED/);
+      expect(await names(index.collection)).not.toContain(index.name);
+    }, 120_000);
+
+    it("refuses (exit 2) without UNIQUENESS_CUTOFF, without DATABASE_URL, or with the wrong --confirm-database", () => {
+      expect(script({ DATABASE_URL: dbUrl() }, ["--confirm-database", DB]).status).toBe(2);
+      expect(script({ UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", DB]).status).toBe(2);
+      const wrong = script({ DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" }, ["--confirm-database", "production"]);
+      expect(wrong.status).toBe(2);
+      expect(wrong.stderr).toMatch(/--confirm-database must be "tier2_index_test"/);
+    }, 120_000);
+
+    it("builds, then reports EXISTS on a re-run (idempotent)", async () => {
+      const env = { DATABASE_URL: dbUrl(), UNIQUENESS_CUTOFF: "2026-12-04T06:00:00Z" };
+      expect(script(env, ["--confirm-database", DB]).status).toBe(0);
+      const again = script(env, ["--confirm-database", DB]);
+      expect(again.status).toBe(0);
+      expect(again.stdout).toMatch(/EXISTS/);
+    }, 120_000);
+  });
+});
+
+describe("UNIQUENESS_CUTOFF parsing (no default)", () => {
+  it("refuses a missing, zone-less or invalid value", () => {
+    expect(() => parseUniquenessCutoff(undefined)).toThrow(/not set/);
+    expect(() => parseUniquenessCutoff("")).toThrow(/not set/);
+    expect(() => parseUniquenessCutoff("2026-12-04T06:00:00")).toThrow(/explicit zone/);
+    expect(() => parseUniquenessCutoff("2026-12-04")).toThrow(/explicit zone/);
+    expect(() => parseUniquenessCutoff("2026-13-45T06:00:00Z")).toThrow(/not a valid date/);
+  });
+  it("accepts an ISO instant with Z or an offset", () => {
+    expect(parseUniquenessCutoff("2026-12-04T06:00:00Z").toISOString()).toBe("2026-12-04T06:00:00.000Z");
+    expect(parseUniquenessCutoff("2026-12-04T09:00:00+03:00").toISOString()).toBe("2026-12-04T06:00:00.000Z");
+  });
+});
