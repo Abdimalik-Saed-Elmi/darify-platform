@@ -301,3 +301,69 @@ Also not covered by the golden master: the Tenant create-login handler. It was r
    - Person counts 1/6/32, all live;
    - 72 Unit Events (40 `OWNERSHIP_BEGAN`, 32 `LEASED`);
    - the rebuilt history matches on every Unit.
+
+## Rehearsal replay (brief 6)
+
+**Date:** 2026-11-06, 22:15–23:41 EAT.
+**Branch and worktree:** `sukaan-api` `spike/p0-boundaries-rehearsal`, worktree `C:\dev\sukaan-wt\rehearsal`. It starts from `a5f87bf` (`spike/golden-master-harness-r4`) and is pushed with normal pushes only. Nothing was merged, and `phase-0/boundaries` was not cut (R5-2).
+**Mongod:** its own, at `127.0.0.1:27126` with dbpath `C:\dev\sukaan-wt\.mongo-rehearsal`. It was stopped at the end.
+**How it was built:**
+- The conflicts were resolved in a second, detached worktree (`C:\dev\sukaan-wt\rehearsal-prep`, removed at the end).
+- Each commit was then cherry-picked onto the rehearsal and gated there, one at a time.
+- Each commit message was amended with its results before it was pushed. No pushed commit was rewritten.
+
+**Every gate:**
+- **Architecture test:** `vitest run src/architecture`.
+- **Full suite:** `vitest run`, plus `tsc --noEmit`, `golden-master:typecheck`, and from step 5 `phase0:typecheck`.
+- **Golden master:** `GM_BEFORE_EXERCISE=<cumulative hook> golden-master:run --from-seed golden-master-out/reh-seed`, compared with `reh-base`. The compare reports are `golden-master-out/reh-<x>.compare.txt`.
+- **Round trip:** from step 5, `scripts/phase0-roundtrip.ts` runs every up from step 3 onward twice, then every down in reverse.
+
+**Baseline.** `reh-base` was run on `a364644` with `--save-seed golden-master-out/reh-seed`.
+- Against a plain run (`reh-plain`): **28/28 identical**.
+- Against the earlier `s57-base`: **28/28 identical**.
+- Manifest sha256: `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918`, the same as the harness proof.
+
+| Commit | From | What | Architecture test | Golden master vs `reh-base` | vitest (files / tests) | Round trip |
+|---|---|---|---|---|---|---|
+| `13c87b6` | `ddfbd54` | area register and architecture test | gated with the next commit (as a pair) | gated with the next commit | gated with the next commit | — |
+| `a364644` | `dfd3459` | ADR-041 rules | **55/55** | base, and plain run: 28/28 identical | 67 / 760 | — |
+| `2ecbedf` | `a923c2c` | shared Prisma client options (the `FROZEN_RESPONSE_OMIT` mechanism) | 55/55 (with the next commit) | no hook: **28/28 identical** (`reh-harness`) | 67 / 760 | — |
+| `f505908` | `fbff519` | harness types allow a null Building | **55/55** | as above | 67 / 760 | — |
+| `1242356` | `d4660f3` | **step 3** Property, plus the register entry | **55/55** | `p0-step3-property-up.ts`: **28/28 identical** | 68 / 772 | proven in step 5's run |
+| `9ff3a87` | `5f4fd17` | **step 4** Address, plus the register entry | **55/55** | `p0-step4-address-hook.ts` (3+4): **28/28 identical** | 69 / 784 | proven in step 5's run |
+| `7aae176` | `330aaf2` | **step 5** Person, **with the one-shim fold**, plus the register entry and `phase0-through-step5.ts` | **55/55** | `phase0-through-step5.ts` (3–5): **28/28 identical** | 70 / 806 | 3–5: idempotent, reversible |
+| `976a57b` | `c78ddbb` | **step 6** Ownership; its omit entries go in `FROZEN_RESPONSE_OMIT` | **55/55** | `phase0-through-step6.ts` (3–6): **28/28 identical** | 71 / 810 | 3–6: idempotent, reversible |
+| `b48b525` | `9696ac6` | **step 7** Unit History, plus the register entry | **55/55** | `phase0-through-step7.ts` (3–7): **28/28 identical**; post-scenario verify 42/42 Units | 72 / 821 | 3–7: idempotent, reversible |
+| **`1f32eac`** | new | **`LEASE_RENEWED`** (Q4-12), with the renewal proof | **55/55** | `phase0-through-step7.ts`: **28/28 identical**; renewal proof passes | 72 / 827 | 3–7: idempotent, reversible |
+
+**No step failed, so the replay ran to the end.**
+
+**Backfill counts, the same as on the original branches:**
+- Properties 3, Units linked 42;
+- Addresses 3;
+- Persons 1/6/32, with 0 candidates and 0 unlinked logins;
+- Ownerships 40;
+- Unit Events 72 (40 `OWNERSHIP_BEGAN`, 32 `LEASED`).
+
+After the scenario there are 43 `OWNERSHIP_BEGAN`, 2 `OWNERSHIP_ENDED`, 34 `LEASED` and 1 `LEASE_TERMINATED`, each needed.
+
+**What the replay changed, against the source commits:**
+1. **One shim (Q4-8).** The fold is in step 5's own commit (R5-C-3).
+   - `src/lib/frozen-responses.ts` is never created.
+   - `Tenant.personId` (step 5) and `Ownership.personId` and `ownerShare` (step 6) are in `FROZEN_RESPONSE_OMIT` in `src/lib/prisma-client-options.ts`.
+   - `src/lib/prisma.ts`, `scripts/golden-master/run.ts` and `scripts/phase0-roundtrip.ts` all build their clients from `sharedPrismaClientOptions`.
+
+   The address *rebuild* (`building-address-compat.ts`, "shim, part 2") is still a second file, because platform can't import core. That is R5-C-2.
+2. **Area register entries** for Property, Address, Person and UnitEvent, as given in the SPIKE docs. They are in `src/architecture/area-register.ts` (`AREA_REGISTER`). `areas.ts` holds only the read rules (R5-C-1).
+3. **Cumulative hooks.** `phase0-through-step5.ts` is new. The step 6 and 7 hooks now run step 4's hook (steps 3 and 4) first (R5-C-4).
+4. **`LEASE_RENEWED`** (Q4-12, R5-C-5).
+   - It is written when a running lease's contract end moves later or becomes open-ended, and nothing else changes.
+   - The fold applies it to the end date only. The backfill never writes it, and the step 7 check fails if it does.
+   - It is justified as the other types are. There are 6 unit tests. There is also `scripts/phase0-step7-renewal-proof.ts`, which drives `lease.update` → `syncUnitOccupancy` on the golden-master database after a run. The proof gave: `LEASE_RENEWED` written 1, needed by 1; `CORRECTION` (the shortening) written 1, needed by 1; history rebuilt on 42/42 Units.
+
+**Not done in the replay:**
+- **Step 5's readers are still not repointed.** `docs/plans/STEP-5-remainder.md` gives the count:
+  - **37 files, about 43 hours**, repointable now;
+  - plus 6 platform readers and 3 writers that wait on Q4-14.
+- **The step 3 and step 4 round trips** are proven inside the step 5–7 round trips, which run their up and down scripts. Neither step was re-run alone with `GM_STEP4_ROUNDTRIP=1`.
+- **Under machine load, each golden-master run took 7 to 10 minutes** (537 s for the base).

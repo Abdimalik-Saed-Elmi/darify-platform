@@ -464,3 +464,13 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 **If wrong (you want (b)):** the port branch is set aside. The held rewrite is reused. A kernel area is designed as a new reviewed revision of the rules (ADR-019, ADR-041), and both failure modes are re-proved.
 
 **Gate finding to note (R5-B-3).** The architecture test's code check doesn't follow Prisma `include`. The flip exposed 3 platform → core reads and 1 billing → core read that it had never seen. The test is weaker than its report claimed for nested includes. *Default:* add include-following to P1-T1 (Phase 1). New violations it finds go on the shrink-only allowlist with a basis, and that is recorded as a known weakening of the claim, not of the rule.
+
+## R5-C-8. `BranchUsers.Controller.ts` creates owner logins, and the architecture test doesn't check it
+
+**Question.** Counting step 5's remainder turned up a third writer of user identity, beside the company and global user screens: `src/controller/admin/branch/BranchUsers.Controller.ts`. It creates, updates and soft-deletes `PROPERTY_OWNER` logins (:173, :312, :415). It matches no rule in `src/architecture/code-area-map.ts`, so the architecture test leaves it unchecked. It reads and writes `User` today. If it is ever repointed to Person, nothing would stop that crossing.
+**Options:**
+- (a) Leave it unmapped and list it in STEP-5-remainder.md §C (done).
+- (b) Map `src/controller/admin/branch/**` to platform, like `src/controller/admin/user/**`, in a register commit. The code map gains a line. This is a test change and doesn't touch the allowlist, unless the file already crosses an area.
+
+**Default followed:** (a). Changing the code map wasn't in the replay's steps, and the brief says not to restructure.
+**If wrong:** (b) is one line in `code-area-map.ts`, plus whatever allowlist entries the test then reports, recorded under ADR-041's non-weakening rule.
