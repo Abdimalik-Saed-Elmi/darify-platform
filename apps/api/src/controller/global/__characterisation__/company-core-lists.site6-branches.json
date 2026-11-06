@@ -1,0 +1,484 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "company": {
+        "id": "id0003",
+        "name": "Company A"
+      },
+      "buildings": [
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-10-01T00:00:20.000Z",
+          "id": "id0010",
+          "name": "A Block 1",
+          "address": "1 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:27.000Z",
+              "createdAt": "2026-10-01T00:00:29.000Z",
+              "id": "id0014",
+              "userId": "id0007",
+              "buildingId": "id0010",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            },
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:30.000Z",
+              "createdAt": "2026-10-01T00:00:32.000Z",
+              "id": "id0015",
+              "userId": "id0008",
+              "buildingId": "id0010",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:16.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0008",
+                "name": "Owner A",
+                "email": "owner@A.test",
+                "password": "x",
+                "role": "PROPERTY_OWNER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:22.000Z",
+              "id": "id0011",
+              "unitNumber": "101",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0010"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:24.000Z",
+              "id": "id0012",
+              "unitNumber": "102",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0010"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 2,
+            "activeUsers": 2,
+            "totalUnits": 2,
+            "propertyOwners": 1
+          }
+        },
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "2026-10-01T00:00:36.000Z",
+          "id": "id0017",
+          "name": "A Block 2",
+          "address": "2 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:43.000Z",
+              "createdAt": "2026-10-01T00:00:45.000Z",
+              "id": "id0021",
+              "userId": "id0007",
+              "buildingId": "id0017",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:38.000Z",
+              "id": "id0018",
+              "unitNumber": "201",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0017"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:40.000Z",
+              "id": "id0019",
+              "unitNumber": "202",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0017"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 2,
+            "propertyOwners": 0
+          }
+        },
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": true,
+          "createdAt": "2026-10-01T00:00:52.000Z",
+          "id": "id0024",
+          "name": "A Block 3",
+          "address": "3 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:59.000Z",
+              "createdAt": "2026-10-01T00:01:01.000Z",
+              "id": "id0028",
+              "userId": "id0007",
+              "buildingId": "id0024",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:54.000Z",
+              "id": "id0025",
+              "unitNumber": "301",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0024"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:56.000Z",
+              "id": "id0026",
+              "unitNumber": "302",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0024"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 2,
+            "propertyOwners": 0
+          }
+        }
+      ],
+      "branches": [
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-10-01T00:00:20.000Z",
+          "id": "id0010",
+          "name": "A Block 1",
+          "address": "1 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:27.000Z",
+              "createdAt": "2026-10-01T00:00:29.000Z",
+              "id": "id0014",
+              "userId": "id0007",
+              "buildingId": "id0010",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            },
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:30.000Z",
+              "createdAt": "2026-10-01T00:00:32.000Z",
+              "id": "id0015",
+              "userId": "id0008",
+              "buildingId": "id0010",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:16.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0008",
+                "name": "Owner A",
+                "email": "owner@A.test",
+                "password": "x",
+                "role": "PROPERTY_OWNER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:22.000Z",
+              "id": "id0011",
+              "unitNumber": "101",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0010"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:24.000Z",
+              "id": "id0012",
+              "unitNumber": "102",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0010"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 2,
+            "activeUsers": 2,
+            "totalUnits": 2,
+            "propertyOwners": 1
+          }
+        },
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": false,
+          "isDeleted": false,
+          "createdAt": "2026-10-01T00:00:36.000Z",
+          "id": "id0017",
+          "name": "A Block 2",
+          "address": "2 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:43.000Z",
+              "createdAt": "2026-10-01T00:00:45.000Z",
+              "id": "id0021",
+              "userId": "id0007",
+              "buildingId": "id0017",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:38.000Z",
+              "id": "id0018",
+              "unitNumber": "201",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0017"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:40.000Z",
+              "id": "id0019",
+              "unitNumber": "202",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0017"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 2,
+            "propertyOwners": 0
+          }
+        },
+        {
+          "buildingKind": "MIXED_USE",
+          "amenities": [],
+          "isHeadOffice": false,
+          "isActive": true,
+          "isDeleted": true,
+          "createdAt": "2026-10-01T00:00:52.000Z",
+          "id": "id0024",
+          "name": "A Block 3",
+          "address": "3 Road",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "staffAssignments": [
+            {
+              "role": "MANAGER",
+              "isActive": true,
+              "isDeleted": false,
+              "startedAt": "2026-10-01T00:00:59.000Z",
+              "createdAt": "2026-10-01T00:01:01.000Z",
+              "id": "id0028",
+              "userId": "id0007",
+              "buildingId": "id0024",
+              "companyId": "id0003",
+              "user": {
+                "isActive": true,
+                "isDeleted": false,
+                "twoFactorEnabled": false,
+                "createdAt": "2026-10-01T00:00:14.000Z",
+                "utilityCompanyIds": [],
+                "id": "id0007",
+                "name": "Manager A",
+                "email": "manager@A.test",
+                "password": "x",
+                "role": "MANAGER",
+                "companyId": "id0003"
+              }
+            }
+          ],
+          "units": [
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:54.000Z",
+              "id": "id0025",
+              "unitNumber": "301",
+              "floorNumber": 0,
+              "companyId": "id0003",
+              "buildingId": "id0024"
+            },
+            {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:56.000Z",
+              "id": "id0026",
+              "unitNumber": "302",
+              "floorNumber": 1,
+              "companyId": "id0003",
+              "buildingId": "id0024"
+            }
+          ],
+          "metrics": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalUnits": 2,
+            "propertyOwners": 0
+          }
+        }
+      ],
+      "summary": {
+        "totalBuildings": 3,
+        "activeBuildings": 2,
+        "totalBranches": 3,
+        "activeBranches": 2
+      }
+    }
+  }
+}

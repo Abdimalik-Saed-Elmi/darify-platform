@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": {
+      "id": "id0003",
+      "name": "Company A",
+      "businessType": "PROPERTY_MANAGEMENT",
+      "totalUsers": 4,
+      "totalBuildings": 3,
+      "totalBranches": 3,
+      "totalUnits": 6,
+      "propertyOwners": 1,
+      "totalDocuments": 3,
+      "isActive": true
+    }
+  }
+}
