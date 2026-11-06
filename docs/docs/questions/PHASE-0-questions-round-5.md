@@ -166,3 +166,74 @@ The ledger flagged these points itself and still sided with (i).
 **Question.** The independent re-count confirms 107 / 143 / 111 / 10 / 22 / 17 exactly. Reading each file raises the inversion estimate from 8–12 to **10.5–18 engineer-days** (tests and review fixes included). It also finds that criteria 3 and 4 check only balances, which covers 23 of the 91 reconciliation reads and none of the 10 writes.
 **Default followed:** P2-1 now states the new estimate (old figure kept beside it) and adds criterion 6 (catch-up, opening balances, analysis views and re-post give the same outputs) and criterion 7 (each former write keeps the module record's state). Owner and criteria 1–5 unchanged. The ledger agent reviews the count.
 **If wrong:** revert P2-1 to the old estimate and five criteria. The count file stands.
+
+## R5-C-3. Where the one-shim fold (Q4-8) lands: inside step 5's commit
+
+**Question.** The brief allows the fold of `src/lib/frozen-responses.ts` into the Prisma global `omit` either in step 5's commit or in a separate commit just before it.
+**Options:**
+- (a) Fold inside the replayed step 5 commit. Step 5's `Tenant.personId` goes straight into `FROZEN_RESPONSE_OMIT` (`src/lib/prisma-client-options.ts`, from `a923c2c`). `frozen-responses.ts` is never created. The two step 5 conflicts (`scripts/golden-master/run.ts`, `src/lib/prisma.ts`) resolve to the shared-options version. `scripts/phase0-roundtrip.ts` builds its client with `sharedPrismaClientOptions`.
+- (b) A separate commit before step 5. There is nothing to fold before step 5 exists, so this would be a no-op commit, or step 5 would have to land first and the fold after it.
+
+**Default followed:** (a). On the rehearsal, `frozen-responses.ts` never exists. Step 6's additions (`Ownership.personId`, `ownerShare`) go into the same list in step 6's replayed commit. Each commit message says so.
+**If wrong:** split the step 5 replay into "step 5 as on `330aaf2`" plus a fold commit. The tree after both is the same as the rehearsal's step 5 tree.
+
+## R5-C-4. The step 5–7 golden-master hooks are made cumulative from step 3
+
+**Question.** Steps 5–7 were built on their own stack, so their hooks (`phase0-through-step6.ts`, `-step7.ts`) run steps 5..N only. On the rehearsal, the gate is "each step's cumulative backfill from `reh-seed`".
+**Options:**
+- (a) In each replayed commit, make the hook run step 4's hook first (`p0-step4-address-hook.ts`, which runs step 3 and then step 4). Step 5 gains `scripts/phase0-through-step5.ts`.
+- (b) Leave the hooks alone and add one rehearsal-only hook.
+
+**Default followed:** (a). It is 20 lines across three scripts, and each commit message names it. The hooks are what the cutover runs, so they should be the real order.
+**If wrong:** revert those lines. Steps 5–7 then gate as they did on their own stack.
+
+## R5-C-5. What counts as a renewal for `LEASE_RENEWED` (Q4-12)
+
+**Question.** Renewals and extensions have no endpoint of their own. They are an ordinary lease update that changes `endDate` (`LeaseController` update; no job extends leases). Which changes are `LEASE_RENEWED`, and which stay `CORRECTION`?
+**Options:**
+- (a) `LEASE_RENEWED` when a lease that is **not terminated** has **only** its contract end changed, and the end moves **later** or becomes open-ended (null). It is dated on the day it is recorded. Shortening the end, setting an end on an open-ended lease, or changing anything else at the same time (for example, the tenants) stays `CORRECTION`.
+- (b) Any change to `endDate` alone is `LEASE_RENEWED`, shortening included.
+- (c) Date the renewal on the old contract end, not on the day it was recorded.
+
+**Default followed:** (a). Shortening a lease isn't a renewal. An end date that moves earlier is either an error (a Correction) or the start of a termination, and termination has its own type. The day it is recorded is the only date the system knows.
+**If wrong:** (b) is one condition in `planSourceEvents`. (c) changes `occurredOn` only. Neither affects the backfill, which never writes `LEASE_RENEWED`.
+
+## R5-C-6. The step 5 remainder is a list, not finished tonight
+
+**Question.** The brief says finish repointing step 5's readers, or list them if finishing would take more than about 1.5 hours.
+**Count:**
+- **37 files** can be repointed now, about **43 hours** including a 4.5-hour shared foundation;
+- **6 platform readers** and **3 writers** wait on Q4-14.
+
+The full list is `docs/plans/STEP-5-remainder.md`.
+**Default followed:** the list. No reader was repointed.
+**If wrong** (you wanted a start made): A1 #1–#3 with the foundation is a natural first slice, about 12 hours.
+
+## R5-C-7. The two harness commits get their own golden-master run
+
+**Question.** `a923c2c` (shared client options) and `fbff519` (type-only `!` in the scenario) aren't Phase 0 steps. Do they need their own gate on the rehearsal?
+**Default followed:** yes. One run with no hook, from `reh-seed`, on the tip of the pair (`golden-master-out/reh-harness`), compared with `reh-base`. Both commit messages carry the result.
+**If wrong:** nothing. The run is extra evidence.
+
+## R5-A2-1. C5: a split correction gets no gateway exemption at all, so a gateway overpayment's excess shows in the split report and can't be re-split away
+
+**Question.** M1 left one exemption in the overpay check: the gateway payment **being recorded** may put its excess on rent, because the money has already been taken. C5 removes the Invoice-wide exemption from split corrections and the split-problem report (`payment-split.service.ts`). What, if anything, replaces it there?
+**Options:**
+- (a) **No exemption** in either place. A correction takes no new money, so nothing justifies rent over what was billed. *Cost:* an Invoice that a WaafiPay overpayment carried over its total (M1's `[WAAFI_OVERPAYMENT]`) is now **listed** in the split report (`over: RENT`), and every re-split on that Invoice is refused, because some charge must stay over whatever the split. The web app shows no "Fix split" button on a gateway payment ("Online payment", `SplitProblemsAlert.tsx`), so if that payment is the Invoice's only one, the row can't be cleared from the screen. Clearing it means refunding the excess.
+- (b) **Exempt only the unavoidable part:** rent may exceed what it billed by at most the Invoice's total excess (total paid − total billed), and only when the Invoice has a gateway payment. The legitimate overpayment stays hidden, and rent taken twice inside the total is still caught. *Cost:* it is a new rule, not M1's. And it would also hide a pre-M1 duplicate WaafiPay payment (two payments from one transaction), which is exactly the double count Tier 2 exists to show.
+- (c) **M1's rule taken literally:** exempt the correction when the payment being re-split is a gateway payment. Rejected: a gateway payment re-split onto rent that a manual payment already paid would still take rent twice. The C5 test "re-splitting the gateway payment itself onto rent already paid is refused" covers that case.
+
+**Default followed:** (a). It is the literal reading of "M1's rule, without the gateway exemption". It also matches M1's accepted side effect: after a gateway overpayment, a later manual payment on that Invoice is refused. Pinned by the test "a gateway overpayment's excess on rent is listed, and no re-split on that Invoice can hide it (decision R5-A2-1)" in `src/services/financial/payment-split.c5.test.ts`.
+**If wrong:**
+- If you want (b): change the two `overpaidCharges` calls in `payment-split.service.ts` to tolerate rent over up to the Invoice's total excess, and invert that one test. Everything else stands. The golden-master delta is unchanged, because the probe has no total excess.
+- If the listed-but-unfixable row is the problem rather than the rule: the fix belongs in the web app (a "refund the excess" action on that row) or in the report's wording. It does not belong in the overpay rule.
+
+## R5-A2-2. C5: Invoices that pre-C5 corrections already left with rent taken twice
+
+**Question.** Before C5, a split correction on an Invoice with a WaafiPay payment could put rent over what was billed, and the split report hid it. Any such Invoice in production appears in the split report the first time it loads after the release. Should they be counted before the release?
+**Options:**
+- (a) Count them read-only before the release, alongside the A3 duplicate survey. Per Company: Invoices whose payments' splits put rent over what was billed, with at least one gateway payment.
+- (b) Let the report find them after the release.
+
+**Default followed:** (b) tonight, because this run has no production access and makes no production read. I recommend (a) for the operator's survey. Each one is a payment that credited an Owner rent the tenant never owed, so it may already have been paid out.
+**If wrong:** nothing in the code changes. The survey query is the report's own rule (`overpaidCharges` with no exemption) run over every Company. Correcting a manual payment's split is the existing "Fix split", which now accepts only splits within what was billed. The web app offers no "Fix split" on a gateway payment, so a gateway payment's own split can be corrected only through the API (`POST /accounting/payments/:paymentId/split`).

@@ -552,3 +552,137 @@ for (const s of testSites) console.log(fmt(s));
 console.log("# NESTED TRAVERSALS " + traversals.length);
 for (const t of traversals) console.log(["TRAV", t.file, t.line, t.area, t.model, t.via, t.nested ? "inside-counted-site@" + t.rootLine : "own-site"].join("\t"));
 ```
+
+## Ledger review (brief 6)
+
+**Reviewer:** ledger agent. **Date:** 2026-11-06. **Code:** `C:\dev\sukaan-wt\archtest` at `dfd3459` (clean tree). Read-only: no code, database or branch was touched. The scratch scripts sit in the session scratchpad, not in the repo.
+
+### My method (independent of `count-books.js`)
+
+- **Models.** I took each model's area by regex from the `e("Model", "area"` lines of `area-register.ts`: 96 models, the same 96 as `prisma/schema.prisma`. Forbidden to books: 63 delegates (pm 17, stock 11, hr 11, utility 9, billing 8, shop 7).
+- **Files.** I expanded the books globs of `code-area-map.ts` by hand and checked that no earlier rule claims any of the files. That gives 34 production files, the same as the finding.
+- **Model access.** A Perl text scan, not an AST, over each whole file with comments stripped. One hit is every `<receiver>.<forbiddenDelegate>` property access, with any receiver, any method and any whitespace or newline between the parts. Any method name was accepted, not only the 18 known ones. The scan also looked for bracket access (`db["invoice"]`) and for `$queryRaw`, `$executeRaw`, `$runCommandRaw`, `findRaw` and `aggregateRaw`.
+- **Imports.** Every `import … from`, `export … from`, side-effect `import`, `require()` and dynamic `import()`, as whole statements so multi-line imports are caught. Each was resolved to a file and given an area from the map.
+- **Nested access.** I listed every relation field on a books, core or platform model that points at a forbidden model (112 fields; 18 on books models), then grepped books files for each field name used as an object key.
+- **Writes.** I grepped for `upsert`, `delete*`, `createMany`, `connect*` and `set:`. I also followed every imported module function that books calls with its own `tx` or `db`, to find module writes made inside books' transactions.
+
+### My counts
+
+| Measure | Mine | Finding | Agree? |
+|---|---|---|---|
+| Production books files | 34 (17 with a site) | 34 (17) | yes |
+| Delegate calls on forbidden models | 121 = 111 reads + 10 writes | 111 + 10 | yes |
+| Imports of module code | 22 (pm 21, stock 1; 2 `import type`) | 22 | yes |
+| **Sites** | **143** | 143 | **yes, to the file, line and model** |
+| False positives (property reads on plain objects) | 11 | 10 | see D1 |
+| Own-site nested traversals | 0 | 0 | yes |
+| `upsert`, nested writes, raw access, bracket access | 0 | not reported | yes (none exist) |
+| Distinct file → target pairs | 107 = the 107 allowlist entries, with an empty `diff` | 107 | yes |
+| Allowlist entries by area | pm 59 (38 model, 21 import), stock 23 (22 + 1), utility 10, shop 9, hr 6 | same | yes |
+| Sites by area | pm 89, stock 26, utility 10, shop 10, hr 8 | same | yes |
+| Schema entries | 3 (`WaafiPayTransaction` → Invoice, Tenant, FinancialPayment) | 3 | yes |
+
+Diff: I built my 143 sites (file:line, model or target, R/W/import) and diffed them against Appendix A. The diff is empty. Every write in my list is in (c), every import is in (d), and every read is in (a) or (b). On the first pass my per-area allowlist split came out pm 60 / stock 22. That was a bug in my own one-liner (it missed the `import:` prefix), not a disagreement.
+
+### Disagreements and gaps
+
+**D1 (cosmetic).** I found 11 property-read false positives, not 10. The extra one is `accounting.service.ts:604` (`context.get(l.id)?.tenant`). The scanner's regex misses it because the receiver is a call result. No count changes.
+
+**D2 (wording, no count change).** The finding says "the only books model with relations into a module is `WaafiPayTransaction`". That is true of **stored** links only. `Account` (9), `PaymentMethod` (6) and `LedgerAccount` (1, `expenseCategories`) carry **16 mirror lists** into pm, stock, shop, utility and hr. No books file traverses them today: the `include` blocks in `AccountController.ts:51` and `BankDepositController.ts:29, 99` stay inside books. But ADR-020's mirror snapshot covers core only (ADR-041(i) extends it to the books and platform models), so a future `include: { payments: … }` on `Account` would open a new reach. Criterion 1 should also state that no books code traverses a books-side mirror into a module.
+
+**D3 (material: missed module writes).** The 10 (c) sites are all real writes (6 `update`, 3 `updateMany`, 2 `create`, of which 5 are ExpenseCategory). No `upsert`, `deleteMany`, `createMany`, nested write or raw write is missed. **But books also changes module state through module functions it imports and calls with its own transaction client.** Each of these is hidden behind a (d) import site, and criterion 7 doesn't cover any of them:
+
+| Books call site | Module function | Module write |
+|---|---|---|
+| `rent-postings.service.ts:189` (`recordPaymentInBooks`), `:338` (`cancelPaymentInBooks`), `:394` (`refundPaymentInBooks`) | `recomputeInvoiceTotals` | `Invoice.update` (paid amount, balance, status), `invoice.service.ts:107` |
+| `owner-postings.service.ts:39` (`recordOwnerTopUp`), `:75` (`recordOwnerPayout`); `rent-postings.service.ts:435` (`postDepositSettlement`) | `postOwnerLedgerEntry` | `OwnerLedgerTransaction.create`, `owner-ledger.service.ts:90` |
+| `event-postings.service.ts:125` (`syncExpenseMoney`) | `syncExpenseOwnerCharge` | `OwnerLedgerTransaction.updateMany { isDeleted: true }` (`owner-charge.service.ts:86`), then a new entry |
+| `AccountingController.ts:136` | `fixPaymentSplit` | `FinancialPayment.update` (`payment-split.service.ts:149`), then a re-post |
+| `WaafiPayWebhookController.ts:122, :200` | `finalizeWaafiPayTransaction`, `handleWaafiPayHppWebhook` | `FinancialPayment.create` (`waafi-invoice-payment.service.ts:726`) and more |
+| `AccountingController.ts:211, :219` (Opening Balances, **GET** and POST) | `openLegacyStockItems` in the **unmapped** `services/report/stock-valuation.service.ts` | `ensureStockOpened`: creates an OPENING `StockBatch` and updates the item |
+
+The last row is outside every count: the architecture test never sees it, because the file in the middle is unmapped. A `GET` on a books screen writes stock records.
+
+**D4 (material: the unmapped back door).** The finding lists `services/report/accounting-reports.service.ts` under "outside the count". It misses its sibling `services/report/stock-valuation.service.ts`, which the books controller imports. That file makes 7 reads of stock and shop models (lines 49, 54, 72, 89, 96, 114, 125) plus the write path in D3. The health check that criterion 4 relies on (`accounting-reports.service.ts:229-287`) also lives in an unmapped file. As written, **criterion 1 can be met by moving books code into `src/services/report/**`**, where nothing is checked.
+
+**D5 (minor).** The estimate's catch-up row says "12 document types". `findPending` posts **16 module document types**: 11 with their own kind, plus StockBatch, InventoryUsage and StockAdjustment as STOCK, and PosSale and PosTenantPayment as SHOP. It also carries a cross-type ordering rule ("Invoices first", line 486).
+
+**D6 (sequencing, no count change).** `rent-postings.service` isn't a free-standing mechanical move. `books-catch-up.service` and `supplier-utility-repost.service` import `invoicePostedRentSide` and `PAYMENT_OWNER_LEDGER_REFERENCE` from it, and `supplier-utility.service`'s two (b) helpers are also called by the subledgers (`books-subledgers.service.ts:214`) and by catch-up. Move them before catch-up and subledgers are inverted, and those become new books → pm imports. The order is ports first, then the adapters.
+
+### Judgement on the classification
+
+- **(b) is right.** All 20 (b) reads serve the posting of one identified document event or guard it. None of them is a scan, and no (a) read is a hidden per-event adapter. Three (b) helpers in `supplier-utility.service` serve the (a) paths too (D6). That is a dependency, not a misclassification.
+- **(a) is a residual class, and its label overstates it.** By the brief's test ("books reading module documents to check or rebuild balances"), the 91 split as follows:
+  - **(a1) 69 check or rebuild balances:**
+    - subledgers 23;
+    - catch-up 21;
+    - opening balances 12;
+    - bulk re-post 3;
+    - the start-date set-up reads that decide what catch-up and opening balances cover: `getFirstActivity` 8 and `previewSystemStart` 2.
+  - **(a2) 18 display enrichment:** chart 1, `lineContexts` 4, `sourceLinks` 8, `tenantOfLines` 3, `accountParties` 2. These name and link the module document behind a journal line. They check no balance.
+  - **(a3) 4 ExpenseCategory sync reads:** `accounting.service.ts:297`, `books.service.ts:267, 275, 280`. They belong to the write paths of (c), as the finding already suspects.
+
+  The total of 91 stands. The relabelling matters because (a2) needs its own port ("describe this source document"), which the estimate's port-design row doesn't name.
+- **(c) is right as far as it goes:** 10 direct writes, none missed. Books-initiated module writes are at least **6 more paths** (D3), outside the count's definition.
+
+### Judgement on the estimate
+
+- **Arithmetic is correct:**
+  - The sites sum to 143 and the files to 17.
+  - Low 10.4 and high 17.75 add up correctly. Without tests and review they are 9.15 and 15.5.
+  - Per site, 0.073 and 0.124 days, about 35 and 60 minutes.
+  - The group totals match P2-1 (17, 25, 26, 24, 13, 32, 6).
+  - Rounding 10.4 up to 10.5 is conservative and acceptable.
+- **The method is sound.** Pricing per file group by the kind of work is better than pricing per site, and most rates are plausible.
+- **It misses four pieces of work that criterion 1 or the ADRs require:**
+  1. **Schema entries.** Criterion 1 makes the 3 `WaafiPayTransaction` relations opaque, but no row prices it. pm's `waafi-invoice-payment.service.ts` traverses `invoice` and `tenant` through this relation in about 10 places (lines 382, 500, 518, 537, 557, 615, 1000, 1027, 1054, 1081). They are in the payment path that Tier 2's M1 just reworked. **+0.5 to 1.0.**
+  2. **The WaafiPay webhook isn't a mechanical move.** ADR-009 keeps the payment rail in books, and `assoc` Levies will be paid through the same rail. Moving `WaafiPayWebhookController` into pm breaks ADR-009. Leaving it means building a rail → module dispatch port keyed on the opaque source. **+0.5 to 0.75** over the 0.15 to 0.25 already in the row.
+  3. **A third port.** The (a2) source-description port (links and party names across pm, stock, shop, utility and hr) is design work. The port-design row prices two ports. **+0.25 to 0.5.**
+  4. **Mapping the books-like report files** (D4), and moving the stock-opening side effect out of the books controller (D3). **+0.25 to 0.5.**
+- **Tests:** the extra module-state tests for the D3 paths add **+0.25 to 0.5.**
+- **Corrected estimate:**
+  - low 10.4 + 1.75 = **12.15**;
+  - high 17.75 + 3.25 = **21.0**;
+  - **12 to 21 engineer-days**, tests and review fixes included.
+  - Port design should also come first and be reviewed before any adapter moves (D6).
+- **The catch-up row (1.0 to 1.75 for 16 types, not 12)** is tight but within judgement. I leave it as it is and note the risk.
+
+### Judgement on criteria 6 and 7
+
+**Both are needed.** Criteria 3 and 4 compare balances only. A catch-up that drops a document type, or a module that stops voiding the Payment it reverses in books, would pass them. **As written, both have testability defects:**
+
+- **Criteria 4 and 6 name "the rehearsal snapshot". By Phase 2 it won't exist.** ADR-039 keeps the encrypted archive only until the cutover plus 30 days, and with the key destroyed it can't be remade. Both criteria need either "an anonymised snapshot taken for P2-1 under a new key (ADR-039's clean break)" or "the demo seed plus fixtures".
+- **Criterion 6 is vacuous on a caught-up database.** Its own rationale says so ("a catch-up that misses a document type moves no balance on a caught-up snapshot"), and the pending list on such a database is empty before and after. It becomes testable if it reads:
+  - "`previewBooksCatchUp` is run with `startOverride` at the Company's first activity, so the existing documents are pending."
+  - "The list is non-empty for each of the 16 document types present."
+  - "It is identical before and after."
+  - "`gatherOpeningLines` is compared at no fewer than three start dates."
+  - "The source links and party names are compared for every journal line."
+  - "The supplier-utility re-post is compared only on a disposable database (it writes)."
+- **Criterion 7 is testable but incomplete.**
+  - It names the 10 direct writes. It must also cover the six paths in D3: Invoice totals, owner-ledger entries, the expense owner-charge sync, the payment-split fix, WaafiPay payment creation and stock opening.
+  - **It must require atomicity.** Today each module write happens in the same transaction as its journal posting, because books holds `tx`. After the inversion the module must hold one transaction for both, with a test that a failed posting leaves the module record unchanged. Otherwise a Payment can be voided with no reversal posted, and the ledger and its Source Documents disagree.
+- **A note so that criterion 7 isn't read as endorsement.** "The same state as before" is right for an inversion, which must change no behaviour. But some of those states are edits in place:
+  - `FinancialPayment` voided by `updateMany` (`rent-postings.service.ts:309`);
+  - owner-ledger rows soft-deleted by `syncExpenseOwnerCharge`.
+
+  Both conflict with "nothing is deleted or edited; corrections are reversals" and belong to the Phase 1 reversal and period-lock work (M5, ADR-034). Criterion 7 pins them for the inversion only. It doesn't make them the target behaviour.
+
+### Verdict
+
+**ACCEPTED WITH CORRECTIONS.**
+
+- **The count is accepted unchanged:**
+  - 143 sites in 17 files;
+  - (a) 91, (b) 20, (c) 10, (d) 22;
+  - 107 allowlist entries (pm 59, stock 23, utility 10, shop 9, hr 6);
+  - 3 schema entries.
+
+  I reproduced it by an independent method, and it agrees to the line.
+- **Corrections:**
+  1. **(a) is relabelled** "reconciliation, display and sync reads" and sub-split **69 / 18 / 4**. Only 69 check or rebuild balances.
+  2. **Books-initiated module writes:** 10 direct (c) sites **plus 6 indirect write paths** (D3), one of them through an unmapped file and triggered by a GET.
+  3. **The estimate is 12 to 21 engineer-days** (12.15 to 21.0), not 10.5 to 18. The added work is the WaafiPayTransaction opaque links, the rail dispatch port, a source-description port, mapping the report files, and tests for the indirect writes.
+  4. **Criterion 1** adds: "and no books code reaches a module through an unmapped file or a books-side mirror list". `services/report/accounting-reports.service.ts` and `services/report/stock-valuation.service.ts` are mapped first.
+  5. **Criteria 4 and 6** name a snapshot that will exist in Phase 2, and criterion 6 runs catch-up from the first activity with a non-empty list per document type.
+  6. **Criterion 7** covers the 6 indirect paths and requires the module write and its posting to be in one transaction.
