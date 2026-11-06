@@ -1765,3 +1765,157 @@ Worktrees: `C:\dev\sukaan-wt\rc4-web` and `C:\dev\sukaan-wt\rc4-live-web`, both 
 - **F-W2: the synchronous answer writes the mapped status before finalize.** Both `mapWaafiStatus` and the update before finalize (live `:958`, `60e6e24` `:1154`) store COMPLETED for 2001/APPROVED **before** a payment exists. If finalize then throws, the row stays COMPLETED with no `financialPaymentId`, and any reader that trusts `status`, the web included, sees paid. On the r2 stack this is also the unconditional write that condition 1 already names. Its fix should also stop writing COMPLETED here.
 
 Decisions: R5-W-1 to R5-W-4 in `PHASE-0-questions-round-5.md`.
+
+---
+
+## RC4: refusal hardening (brief 6)
+
+**Why.** "Ledger review: M1 re-cut (brief 6)" accepted the re-cut with notes. This section does the API work in its release conditions 1, 2 and 3(a), plus its recommendation R2. The orchestrator added two defects that the RC4 web agent found (§"RC4 web", F-W1 and F-W2). They belong to conditions 1 and 3(a).
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27134`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-rc4`, database `gm_rc4`.
+- Every run is `--from-seed golden-master-out/t2-seed`, with no hook. The seed was copied read-only from `C:\dev\sukaan-wt\tier2`.
+- Every compare uses `GM_DIFF_LINES=100000`.
+- Outputs, logs, red/green and compare files are in `C:\dev\sukaan-wt\tier2-rc4\golden-master-out\rc4-*`. They aren't committed.
+- The mongod is stopped. `status` reports it not running, and nothing listens on 27134.
+- The worktree `C:\dev\sukaan-wt\tier2-rc4` is clean, on the branch tip.
+
+### Branch and commits
+
+`sukaan-api` `spike/tier2-rc4-refusal-hardening-r2`, from `60e6e24`. Pushed with `-u`; nothing merged, nothing force-pushed.
+
+| Commit | What | Red on its parent | Green | Full vitest (tsc and golden-master typecheck clean on every row) | Golden master against its parent's run |
+|---|---|---|---|---|---|
+| (base) `60e6e24` | the r2 stack tip | | | | `rc4-parent`: **byte-identical** (`diff -r` empty) to the ledger's `lr-a1-tip` |
+| **`35c18a7`** RC4-1 | condition 1: compare-and-set on every status write that leaves PENDING/PROCESSING; F-W1; F-W2 | 12 failed / 5 passed (the 5 are controls); the 2 F-W2 tests: 2 failed | 19/19 | 73 files, 775 passed, 13 skipped | `rc4-1-vs-parent`: **31/31 identical**, `diff -r` empty |
+| **`132189e`** RC4-2 | condition 2: a signed refusal binds CANCELLED and FAILED too (R5-A1-5a) | 4 failed / 21 passed | 25/25 | 73 files, 781 passed, 13 skipped | `rc4-2-vs-parent`: **31/31 identical**, `diff -r` empty |
+| **`7b2dbd0`** RC4-3 (tip) | condition 3(a): never returned as paid; R2 | 6 failed / 4 passed | 10/10 | 74 files, 791 passed, 13 skipped | `rc4-3-vs-parent`: **30/31, one line** (below) |
+
+**Whole stack:** `rc4-tip-vs-parent.compare.txt` (`rc4-parent` against `rc4-3`) is **30/31, the same single line**.
+
+**Provenance.**
+- Each candidate run was taken on the working tree just before its commit, so its log says "uncommitted changes in src/". Between the run and the commit, only test files were run, and no source file changed.
+- RC4-1 was run twice. The first run, before F-W2 (`rc4-1-prefw2`), was also 31/31. The committed RC4-1 is the second run (`rc4-1`), with F-W2.
+
+### RC4-1: every status write that leaves PENDING/PROCESSING is a compare-and-set
+
+One helper, `writeIfStillInFlight(txId, data)`, does it, with the same shape the refusal's own write already had:
+1. It writes with `updateMany({ where: { id, status: { in: [PENDING, PROCESSING] } }, data })` and checks the count.
+2. If the count is 0, it re-reads the row and overwrites nothing.
+3. It logs a warning and returns the status the row holds.
+
+| Writer | Callers | Before | After |
+|---|---|---|---|
+| `markWaafiTransactionTerminal` | reconcile (failure-code, stale), poll (failure-code, stale), cancel | `update` by id | `writeIfStillInFlight`. It returns the real status, so poll and cancel answer `AMOUNT_REFUSED` when the refusal won. Cancel used to return CANCELLED hard-coded, and poll overrode the re-read status |
+| finalize's failure branch | any finalize with a failure answer | `update` by id | `writeIfStillInFlight`; returns the real status |
+| synchronous purchase answer | `initiateInvoiceWaafiPayment` | `update` by id, after the purchase call | `writeIfStillInFlight`. If it isn't written (the row was settled first), an approval goes to finalize, which refuses it and appends `LATE_APPROVAL_UNVERIFIED`. The call then returns the stored row |
+| purchase call's `catch` (FAILED) | same | `update` by id | `writeIfStillInFlight`, because the provider may already have answered the webhook |
+
+**F-W1.** The synchronous approval path returned `status: COMPLETED` without reading what finalize decided. It now returns `finalized.status`. In RC4-3, when that isn't COMPLETED, it returns the stored row, presented.
+
+**F-W2.** The synchronous answer wrote COMPLETED **before** the payment existed. Now:
+- An approval is written as **PROCESSING**. Only finalize writes COMPLETED, inside the transaction that records the payment.
+- So a recording that throws leaves the row in flight, never COMPLETED without a payment. Reconcile and poll retry it, because they finalize a stored success answer.
+- This also closes the window the ledger accepted as "finalize writes first". A refusal that lands between the synchronous answer and finalize now moves the row to `AMOUNT_REFUSED`, and finalize's in-transaction re-read refuses it (tested).
+
+**Left as they are:**
+- the COMPLETED writes inside finalize's transaction, which its in-transaction re-read and the write conflict guard (R5-A1-6);
+- finalize's existing-payment branch and the P2002-winner write. They set COMPLETED only when a payment for the reference exists, so COMPLETED is true there.
+
+**A side effect, from reading the code.** Finalize's failure branch used to overwrite whatever status it had read with FAILED/CANCELLED, including a COMPLETED row with no payment yet, or a REFUNDED one. Now a row that is no longer in flight keeps its status. No test pinned the old behaviour.
+
+**The race tests** are in `src/services/financial/waafi-status-race.rc4.test.ts`. They hook the mocked global client:
+- The code under test makes its first `findUnique` or `findMany` of the transaction, and the test returns the in-flight copy.
+- Before that code continues, the real signed-webhook refusal (`handleWaafiPayHppWebhook`, 1.00 against 100) commits. The test asserts that the row is `AMOUNT_REFUSED` at that moment.
+- This covers reconcile (two branches), poll (two branches), cancel, and finalize's failure branch.
+- **The synchronous answer:** the mocked `initiatePurchase` runs the refusal while the call is "waiting". It then answers awaiting, approved or declined, or throws.
+
+**On `60e6e24`, "THE BYPASS" failed.** The synchronous answer put the refused transaction back to PROCESSING, and the unsigned legacy callback then recorded a payment. The approved variant recorded a payment directly.
+
+One more test shows what condition 1 means for RC2: after the race, a later signed approval for the right amount still records nothing.
+
+### RC4-2: a signed amount refusal binds whatever the status
+
+The refusal's `updateMany` filter is widened from `{PENDING, PROCESSING}` to `{PENDING, PROCESSING, CANCELLED, FAILED}`. COMPLETED and REFUNDED are never in it. Finalize's existing guard then refuses every later approval and appends a row. The decision is recorded as **R5-A1-5a**, default (b).
+
+Tests:
+- A mismatch on CANCELLED, and on FAILED, moves it to `AMOUNT_REFUSED` with one row.
+- A later signed approval for the right amount records nothing and appends a second `AMOUNT_MISMATCH` row.
+- Control: a signed approval on CANCELLED with no mismatch is still recorded (RC2).
+- A mismatch after COMPLETED keeps COMPLETED and its payment.
+
+On RC4-1, the right-amount approval after a mismatch on CANCELLED **recorded a payment**.
+
+### RC4-3: never "paid" when not paid (API)
+
+**Where stored provider answers are returned.** I searched `src` for every reader of `WaafiPayTransaction`:
+
+| Endpoint | Returns the stored answer? | Changed? |
+|---|---|---|
+| `GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId` | yes, the whole row (`getWaafiPayTransactionStatus`) | **yes** |
+| `GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId` | yes, through the same function | **yes** |
+| `POST …/admin/…/pay-waafi`, `POST /api/v1/tenant/invoices/:invoiceId/pay-waafi` | `responseCode`, `responseMsg`, and `userMessage`, which is derived from them | **yes, but only when the transaction did not end as the purchase answer said** |
+| `POST …/waafi-cancel/:referenceId` (admin, tenant) | `referenceId` and `status` only | no (RC4-1 made `status` real) |
+| `PaymentController` `canRefund` | `status`, `referenceId` and `amount` only | no |
+| `POST /api/v1/webhooks/waafipay/callback` | `"OK"` text | no |
+| platform `GET` payment by id (`PlatformWaafiPayTransaction`) | yes, but a different model | no: it never gets `AMOUNT_REFUSED` (R5-RC4-1) |
+
+**What changes, exactly.** `presentWaafiTransactionForClient` sits in the service layer. The stored row is untouched, and the keys and types stay the same, so ADR-018's shape holds and only these values change:
+
+| Transaction status | Stored `responseCode "2001"` | Stored approved state in `rawResponse` (top-level `state`, `params.state`, `mapped.…`) |
+|---|---|---|
+| COMPLETED, REFUNDED | returned as is | returned as is |
+| FAILED, CANCELLED, AMOUNT_REFUSED | returned as **`null`**. On the pay call it is `""`, because that field was always a string | `rawResponse` is returned as **`null`**, and `responseMsg` as **"Payment not recorded: …"** (wording below) |
+| PENDING, PROCESSING | returned as is: `2001` with a waiting state means "request accepted" | `rawResponse` is returned as `null`, and `responseMsg` as "Payment not recorded yet" |
+
+The "Payment not recorded" wording:
+- `AMOUNT_REFUSED`: "WaafiPay reported a different amount for this payment. Staff will check with WaafiPay."
+- FAILED/CANCELLED: "the approval arrived after this attempt had ended. Staff will check with WaafiPay."
+
+Why this is (b) and not the brief's literal wording is recorded in **R5-RC4-1**.
+
+**R2 (done, because it was small).** When the refusal's conditional write matches nothing, the fallback `update` by id is now `updateMany` with `status: AMOUNT_REFUSED`:
+- A re-delivered refusal refreshes the refused fields, as before.
+- A COMPLETED or REFUNDED transaction's stored provider answer and message are left alone.
+- The refusal row is written in every case.
+
+**Tests** are in `src/services/financial/waafi-never-paid.rc4.test.ts`. They go through the real `adminGetWaafiPaymentStatus`, `getTenantWaafiPaymentStatus`, `adminPayInvoiceWaafi` and legacy `waafiPayCallbackWebhook`:
+- the forged legacy callback after a refusal;
+- a right-amount signed approval after a refusal (`mapped` SUCCESS);
+- W09's shape;
+- a refused late callback on CANCELLED;
+- the raced pay call (`success: false`, and no "success" message);
+- controls: in-flight `2001/PENDING`, COMPLETED and REFUNDED come back unchanged;
+- R2, on COMPLETED and on REFUNDED.
+
+Each test also checks that the stored row keeps the provider's answer.
+
+### Golden-master delta, line by line
+
+`rc4-3-vs-parent.compare.txt` and `rc4-tip-vs-parent.compare.txt` are both **30/31, exit 1**. `diff -r` shows the same single line:
+```
+=== 02-payment-allocation/waafipay-m1-probes.json ===
+@@ line 116 @@   (W09 after: GET …/waafi-status for INV-00000e66-m8e9j1c0, status AMOUNT_REFUSED)
+-             "responseCode": "2001",
++             "responseCode": null,
+```
+- **That line is the fix.** W09's stored `2001` is the purchase answer's "request accepted", from before the refusal. A refused transaction is no longer returned with it. The stored row still holds `2001`; the probe reads the response, not the row.
+- **On W09, these are unchanged:**
+  - `responseMsg` ("Webhook amount 1 does not match 100; not recorded");
+  - `rawResponse` (`{refused: "AMOUNT_MISMATCH", webhook}`, which has no approved state where a client reads one);
+  - `status`, `completedAt` (null) and `updatedAt`.
+- **Everything else is unchanged:**
+  - every money output, and every invoice and receipt number;
+  - `posting-failures.json`;
+  - the manifest, document counts included;
+  - W10 (CANCELLED → signed late approval → COMPLETED);
+  - W08 (REFUNDED, still `2001`/`APPROVED`).
+- RC4-1 and RC4-2 move nothing. The scenario has no race, no approved synchronous answer whose recording fails, and no mismatch on a cancelled transaction.
+
+### Not done, or unproven
+
+- **No real-mongod interleave test.** The races are proven on FakePrisma, with the refusal committed at the exact point. RC4 adds no transaction: each guard is a single conditional `updateMany` on one document, which MongoDB applies atomically. The ledger's R1, an interleave test for R5-A1-6 on real MongoDB, is still open.
+- **The legacy callback still overwrites `rawResponse`, `responseCode` and `responseMsg` on a COMPLETED transaction.** It does this before finalize returns `alreadyCompleted` (`WaafiPayWebhookController.ts`). It is the same evidence-editing as R2, on another path. The brief didn't ask for it, so I'm reporting it and haven't changed it.
+- **No fault-hook, index-hook or architecture-test run.** No model, enum value or index changed.
+- **The web half (3(b))** is §"RC4 web". After RC4-3, the API no longer sends the fields the old web read as "paid", so on these paths the live web is safe from the API side too.
+- **Branches on the old tip.** `spike/tier2-c5-split-once` and `spike/tier2-release-checks` are not re-stacked here (condition 5).

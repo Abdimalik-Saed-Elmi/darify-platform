@@ -665,3 +665,37 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 
 **Default followed:** (a). Only the sukaan-api branch was named for commits and pushes. The changes are append-only: ADR-019, ADR-041, `PHASE-1-tasks.md` (P1-L), `ARCHITECTURE-TEST-report.md` (Revision 4), `BRIEF-6-progress.md` and this file.
 **If wrong:** commit those six files as one docs commit.
+
+## R5-A1-5a. R5-A1-5 is changed: a signed amount refusal binds whatever the status (RC4)
+
+**Question.** The ledger review of the M1 re-cut rejected R5-A1-5 (a) as the release rule (condition 2). Under (a), a signed, amount-mismatched approval moved only an in-flight transaction to `AMOUNT_REFUSED`. On a CANCELLED or FAILED one it wrote only the refusal row, so a **later** signed approval for the right amount still recorded the payment under RC2's late-approval rule. Whether the mismatch bound the transaction depended only on whether a cancel or the stale auto-fail had come first. Which rule ships?
+**Options:**
+- (a) As before: only PENDING/PROCESSING move to `AMOUNT_REFUSED`.
+- (b) The refusal's conditional `updateMany` also matches CANCELLED and FAILED, so they move to `AMOUNT_REFUSED` too. Finalize's existing terminal guard then refuses every later approval and appends a row.
+- (c) Leave the status alone, and have finalize's late-approval branch look up an append-only `AMOUNT_MISMATCH` row for the reference before recording.
+
+**Default followed:** (b), on `spike/tier2-rc4-refusal-hardening-r2` (commit RC4-2). It is the ledger's first suggested mechanism. It is one widened filter in a write that is already conditional, and it needs no new read. COMPLETED and REFUNDED are never in the filter, so a transaction with a real payment is never relabelled. The refusal row is written in every case, as before. `completedAt` is left as it was (R5-A1-2), so a CANCELLED or FAILED transaction keeps the `completedAt` its earlier terminal write set. Tests in `waafi-status-race.rc4.test.ts`: a mismatch on CANCELLED, and on FAILED, moves it to `AMOUNT_REFUSED`; a signed approval for the right amount afterwards records nothing and appends a second `AMOUNT_MISMATCH` row; COMPLETED stays COMPLETED with its payment. The control still holds: a signed approval on CANCELLED with no mismatch is recorded (RC2). Golden master: 31/31 identical, because the demo has no mismatch on a cancelled transaction.
+**What changes if wrong:**
+- If you want (a) back, remove CANCELLED and FAILED from the filter in `handleWaafiPayHppWebhook` and invert the two tests. Nothing else depends on them.
+- If you want (c), the status stays CANCELLED/FAILED. The guard then has to read PostingFailure rows by `sourceId`, and the stale-auto-fail race in RC4-1 would need this second check as well.
+- **Historical rows.** Under (b), a CANCELLED/FAILED transaction refused before RC4 shipped keeps its old status. None exists in production, because the refusal hasn't shipped.
+
+## R5-RC4-1. "Never 2001 when not COMPLETED": which statuses and which fields (RC4)
+
+**Question.** Brief 6 words condition 3 as: a transaction that isn't COMPLETED is never returned "with response code "2001" **or** a SUCCESS/APPROVED state field". The ledger's condition 3(a) says "2001 **and** a SUCCESS/APPROVED state (top-level, `params` or `mapped`)". Read literally, the brief's wording also covers two things:
+- Every in-flight transaction. A PENDING/PROCESSING purchase answer is `2001` with state `PENDING`, which is the provider's "request accepted, approve on your phone", and every pay call returns it (golden-master W10a and others).
+- REFUNDED transactions. They were paid, then refunded. Their stored `2001`/`APPROVED` answers are true (golden-master W08).
+
+**Options:**
+- (a) The literal brief: withhold `2001` and approved states from every non-COMPLETED status.
+- (b) Withhold by meaning. FAILED, CANCELLED and `AMOUNT_REFUSED` (ended, no payment) are never returned with `responseCode "2001"`. No status except COMPLETED and REFUNDED is returned with an approved state in `rawResponse` (top-level, `params`, `mapped`). PENDING/PROCESSING keep `2001` with a waiting state.
+
+**Default followed:** (b), in RC4-3 (`presentWaafiTransactionForClient`). It is stricter than the ledger's "and" for ended transactions: W09's bare stored `2001` is withheld too. It doesn't turn true answers into false ones. When an approved state is withheld, `rawResponse` is returned as `null`, and `responseMsg` as "Payment not recorded: …", because the same write stored the provider's "Payment approved". `responseCode` is returned as `null` on the status endpoints (a nullable field) and as `""` on the pay call (where it was always a string). The stored row keeps the provider's answer. Golden master: one line (W09 poll `responseCode` `"2001"` → `null`).
+
+**Not changed:**
+- A `{refused, webhook}` evidence blob keeps its nested `webhook.payment.status: "APPROVED"`. That is the refused signed payload, labelled `refused`, at a path no client reads as a state.
+- The platform subscription model (`PlatformWaafiPayTransaction`, `GET` platform payment by id) is not covered. It never gets `AMOUNT_REFUSED`, and it is a separate flow.
+
+**If wrong:**
+- Under (a), add PENDING, PROCESSING and REFUNDED to the withheld set in `presentWaafiTransactionForClient`. The golden master then also moves every in-flight pay answer and poll (`responseCode`, and `userMessage`, which is derived from it) and W08's refund poll. The web treats a missing code on PROCESSING as still waiting.
+- If you want the nested webhook status gone too, return `rawResponse: null` for every `AMOUNT_REFUSED` row. W09's `rawResponse` lines then move as well.
