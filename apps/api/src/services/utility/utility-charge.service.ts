@@ -1,4 +1,5 @@
 import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { LeaseStatus, UtilityType, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
@@ -158,7 +159,6 @@ export async function invoicePendingUtilityCharges(input: {
     where: { id: input.leaseId },
     select: { unitId: true, unit: { select: { buildingId: true } } },
   });
-  const invoiceNumber = await generateInvoiceNumber(input.companyId);
   const amounts = addChargesToInvoice(
     { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: 0, paidAmount: 0 },
     pending,
@@ -167,7 +167,10 @@ export async function invoicePendingUtilityCharges(input: {
   const periodStart = new Date(Math.min(...pending.map((c) => c.periodStart.getTime())));
   const periodEnd = new Date(Math.max(...pending.map((c) => c.periodEnd.getTime())));
 
-  const invoice = await prisma.$transaction(async (tx) => {
+  // M3: the number comes from the Company's counter inside the transaction; the
+  // retrying runner re-runs the whole invoice on a write conflict.
+  const invoice = await withCashAndBankTransaction(async (tx) => {
+    const invoiceNumber = await generateInvoiceNumber(input.companyId, tx);
     const created = await tx.invoice.create({
       data: {
         companyId: input.companyId,
