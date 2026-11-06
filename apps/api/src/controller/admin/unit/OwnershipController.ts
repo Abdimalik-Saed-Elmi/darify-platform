@@ -1,3 +1,4 @@
+import { changeOwnership } from "@/areas/core/ownership.service";
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
@@ -201,13 +202,11 @@ export const updateOwnership = async (req: Request, res: Response) => {
 
     const body = parsed.data;
     // Occupancy is derived from the active Lease; body.occupancyType is ignored.
-    await prisma.ownership.update({
-      where: { id: ownershipId },
-      data: {
-        ...(body.startDate !== undefined && { startDate: body.startDate }),
-        ...(body.endDate !== undefined && { endDate: body.endDate }),
-        ...(body.isActive !== undefined && { isActive: body.isActive }),
-      },
+    // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
+    await changeOwnership(prisma, ownershipId, {
+      startDate: body.startDate,
+      endDate: body.endDate,
+      isActive: body.isActive,
     });
     await syncUnitOccupancy(existing.unitId);
     const updated = await prisma.ownership.findUniqueOrThrow({
@@ -270,10 +269,7 @@ export const deleteOwnership = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
 
-    await prisma.ownership.update({
-      where: { id: ownershipId },
-      data: { isDeleted: true },
-    });
+    await changeOwnership(prisma, ownershipId, { isDeleted: true });
 
     await createAuditLog({
       action: "DELETE",

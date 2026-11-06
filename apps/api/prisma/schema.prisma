@@ -887,9 +887,19 @@ model Ownership {
   ownerId String @db.ObjectId
   owner   User   @relation("OwnershipOwner", fields: [ownerId], references: [id])
 
+  /// Owner's Share (ADR-042): this Owner's fraction of the Unit, in basis points (10000 = 100%).
+  /// Integer so a Unit's concurrent shares sum to exactly 10000 (no Decimal on MongoDB; ADR-010).
+  /// Optional only so the field is additive; the step 6 backfill sets 10000 on every row and the
+  /// core Ownership service (src/areas/core/ownership.service.ts), the only writer, always sets it.
+  ownerShare Int?
+  /// The Owner's core Person (ADR-003, ADR-004), beside ownerId (the login), not in its place.
+  /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020).
+  personId   String? @db.ObjectId
+
   @@index([companyId])
   @@index([unitId])
   @@index([ownerId])
+  @@index([personId])
   @@index([isActive])
   @@index([occupancyType])
 }

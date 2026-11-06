@@ -20,6 +20,8 @@ export const FROZEN_RESPONSE_OMIT = {
   // personId: Phase 0 step 5, beside the existing userId (ADR-003). Folded in from step 5's own
   // src/lib/frozen-responses.ts (330aaf2), which is not kept: one hiding list, not two (round 4 Q4-8).
   tenant: { personId: true },
+  // personId and ownerShare (Owner's Share, basis points): Phase 0 step 6 (ADR-004, ADR-042).
+  ownership: { personId: true, ownerShare: true },
 } satisfies Prisma.GlobalOmitConfig;
 
 /**
