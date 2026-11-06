@@ -201,7 +201,12 @@ Tier 2 (ADR-034: M1, M2, M3, M9 and the M4 alarm) is **approved** and lands in t
   - Middleware and manager scope are covered by step 11's tests for each route group.
   - Concurrency is out of the golden master's scope; it belongs with M2 in Tier 2.
 
-> The harness revision 3 results, and any questions they raise, are folded in here.
+- **From harness revision 3:**
+  - **H6. Deleted fee settings mean no fee.** If fee settings are soft-deleted, the Unit charges no fee. Should step 8's Mandate keep that rule? The default is yes. The Mandate records the deleted fee as history with `fees_are_assumed=false`, and it charges nothing.
+  - **H7. The kept part of a partial WaafiPay refund.** Known-bugs row 11: today it is booked as the Company's Other Income. The default is to pin it as it is, with the correct treatment (it stays against the Invoice and the Owner) decided in Phase 1.
+  - **H8. Document counts in the manifest.** These counts make the gate fail on any extra or missing document in a collection the outputs reference. The default is to keep them; that is stricter, and the NOTE line explains why the diff looks large.
+  - **H9. Probing M1.** M1 is a webhook amount that differs from the transaction's. The default is yes: add the probe now as a known bug, and its output flips when Tier 2 fixes M1.
+  - **H10. A seed fix that changes an existing record.** The CLI text says "40 Units", and Waberi Heights stores `totalUnits: 12`. The default is no: leave both until the human says otherwise, because D1 allows adding only.
 
 **Why it matters.** ADR-016 requires your review before the first baseline.
 
@@ -358,6 +363,7 @@ Tier 2 (ADR-034: M1, M2, M3, M9 and the M4 alarm) is **approved** and lands in t
 | G2 §4.3 | Default stands (ADR-023 `backfill_assumed`); counted through the Q4 queries |
 | G2 §4.4 | Deferred to Phase 1, because it matters only for the collection rename (ADR-021) |
 | H1–H5 | Merged into Q8 |
+| Harness revision 3 questions 1–5 | Merged into Q8 as H6–H10 |
 | I1 Build S6 | Dropped: answered by D3 (held; ships in the Q3 cutover) |
 | I2 S1: ignore the parameter, or allow GLOBAL_ADMIN; callers passing `companyId` | Merged into Q2 (confirm) and Q1 (item 3) |
 | I3 Amend ADR-022 and ADR-024 to the domain report | Merged into Q6 |

@@ -2,7 +2,7 @@
 
 **Status:** DRAFT, revision 2 (after the ledger review, `PHASE-0-harness-ledger-review.md`). For human review before the first baseline (ADR-016).
 **Cap:** 10 entries. If the register needs more than ten, work stops and the human is asked. A gate with many holes is not a gate.
-**Entries used:** 4 of 10. Revision 2 tightened R1 to R4. It added none.
+**Entries used:** 4 of 10. Revision 2 tightened R1 to R4. It added none. Revision 3 (proof "Revision 3") added none either. Its new outputs need no mask: the WaafiPay provider is simulated (control C5), the settings save's random secret and IVs are seeded (C3b), and the harness's own request inputs are recorded raw.
 **Harness:** `sukaan-api` branch `spike/golden-master-harness`, `scripts/golden-master/` (`canonical.ts`). How it runs and what it covers: `docs/plans/PHASE-0-harness-proof.md`.
 
 ## What counts as an entry

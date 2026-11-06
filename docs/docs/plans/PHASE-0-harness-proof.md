@@ -457,3 +457,260 @@ These are review §1.3 items 9 to 12, which carry lower step 8/9 risk.
 
 The orchestrator ran two fresh runs at `820114b` (`orch-r2-1`, `orch-r2-2`). **23/23 files were identical**, compare exited 0, and the `manifest.json` sha256 was `8d6f64ddbacaf4256444dbaefe95c0bfbd9ae3bc9522c343e91725bf5bad2a01`. mongod was stopped afterwards.
 
+
+---
+
+# Revision 3 (2026-11-06, the remaining gaps for steps 8 and 9)
+
+Revision 3 closes what revision 2 left open for plan steps 8 (Mandate) and 9 (rental fields move). That is the two states that needed a seed edit, which the user approved, plus cancel, refund, WaafiPay, the manual `createInvoice`, back rent and cancelling a balance-paid Owner Invoice payment. It also adds a document-count NOTE to the compare tool and re-proves determinism and failure. Everything above is unchanged and still proves revisions 1 and 2.
+
+**Commits** (`spike/golden-master-harness`, author `abdimalik`, not pushed). The only product-area file changed is the demo seed, together with its test's Unit count.
+
+| Commit | What |
+|---|---|
+| `dde72a4` | Compare NOTE. `manifest.json` gets `documentCounts` for every collection whose R1 labels appear in the outputs, and `compare` prints the NOTE when they differ. Explanation only: the exit code is unchanged. There is a test, `src/test-support/golden-master-compare.test.ts` (3 tests). |
+| `f393025` | Demo seed: Waberi Heights 305 and 306 (R3.1). `demo-company.test.ts` now expects 42 Units. |
+| `395f49c` | Harness fidelity fix. The request double gets a `socket` (R3.5). |
+| `f6cd859` | Controls C5 (no network, simulated WaafiPay) and C3b (seeded `randomBytes` for one call). Two pinned environment variables (R3.2). |
+| `fcbeba7` | Scenario: cancel, refund, WaafiPay callback, manual invoice, back rent, Owner Invoice payment cancel (R3.3). |
+| `676528b` | Output `04-trial-balance/cash-and-bank.json` (R3.4). |
+
+## R3.1 Seed additions, and why
+
+Both are added in one block **after the three months of history** (`src/prisma/demo-company.ts`, just before the last month-end), so every existing record keeps its id, its number and its place.
+
+| Addition | Why (ledger review) | Data |
+|---|---|---|
+| **Waberi Heights 305**: a 4+1 flat whose fee settings were entered and then deleted | §5.4: "a soft-deleted `UnitFeeSettings`". No endpoint deletes fee settings. Step 8 must not copy a deleted row into live Mandate fees (ADR-030 carries the flag). | Ownership Khadija from the 1st of the current month (1 Mar 2025 in the harness). `UnitFeeSettings` PERCENTAGE 10 with `isDeleted: true`. Meters EM-WH-305 and WM-WH-305. Rent 550. |
+| **Waberi Heights 306**: a rooftop studio with no Unit Type | §5.5: "a Unit with no `unitTypeId`", the null Management Charge rate path. Step 9 moves `UnitType.serviceChargeRate` and `serviceChargeOverride` to `pm`. | `unitType: "Other"` (what the unit screen stores when no type is chosen), no `unitTypeId`. Ownership Khadija from the same day. No fee settings, no meters. Rent 300. |
+
+**What a demonstrator sees.** Both Units are vacant in the demo, because the leases are created only by the harness scenario. They sort last in every unit list (the last Building, top floor). The Building, Owner and Tenant lists don't change. Two things on screen do change: Waberi Heights shows 14 Units against its static `totalUnits: 12`, and Khadija's profile lists two more Units. `scripts/seed-demo-company.ts` still prints "40 Units", because that file was outside this task's licence (round-2 question 2). The history Owner Invoices (December to February) don't include the Units, which is consistent with Ownerships from 1 March.
+
+**Proof that the edit only appends.** A seed saved at `820114b` (before the edit, 3418 documents) was compared document by document with one saved after it (3423 documents). Unit gained 40 → 42, Ownership 38 → 40 and UnitFeeSettings 38 → 39, all appended at the end. Every other field of every existing document is identical, apart from the fields below, and those differ in exactly the same way between **two seeds saved from the same code** (`r2-seed` against `r3-pre-seed`, both `820114b`):
+- bcrypt password salts;
+- ids that the stock service generates in JS, and the references to them (new row 15 in `known-bugs-phase0.md`);
+- one audit-stamp swap between the first Cash & Bank Account and `BooksSettings` (new row 14).
+
+The February trial balance (`01c8afcd…`) and Mohamed's statement (`7cbe55c7…`) also keep their revision 2 hashes.
+
+## R3.2 Controls added
+
+| # | Control | Why |
+|---|---|---|
+| C3b | `crypto.randomBytes` from its own seeded stream (`SEEDS.randomBytes`), **only for the duration of one call** (`withSeededRandomBytes`). It is used around the WaafiPay settings save. | The save draws a webhook secret (`randomBytes(24)`, shown in the response as the webhook URL hint) and AES-GCM IVs. Replacing `randomBytes` for the whole process was rejected: the mongodb driver draws session ids from it, and replayed session ids on the shared harness mongod could make the server treat a new write as a retry of an old one. |
+| C5 | **No network.** axios (the default instance and every instance created afterwards) and `fetch` are answered in-process. A call to the WaafiPay API host gets the reply the scenario scripted for its `serviceName`, in order, and is recorded. Any other outbound call is refused and recorded. The run fails if anything was refused or a scripted reply was left unused. It is installed before the seed. | The provider is simulated, and nothing leaves the machine. Every run so far reports `simulated provider calls: 4; refused outbound calls: 0`. |
+| C1 (extended) | `SMS_CREDENTIALS_KEY` is pinned to a fixed harness-only value. `API_PUBLIC_URL` and `PORT` are unset. | The WaafiPay settings screen refuses to store credentials without the key. The demo Company has no SMS, WhatsApp or e-mail settings, so nothing is sent. The URL hint in the settings response uses `API_PUBLIC_URL` and `PORT`. |
+
+Known callers per random stream so far: `randomInt` is invoice numbers (`generateInvoiceNumber`). `randomUUID` is journal posting keys and custom ledger keys. `Math.random` is the WaafiPay purchase `invoiceId` suffix (`initiatePurchase`, new in this revision), plus anything else that calls it unseen. `randomBytes` is only the WaafiPay settings save. This isn't yet a full static list (ledger review §3).
+
+## R3.3 New scenario steps (all through the real handlers, in-process)
+
+| Step | What | Endpoint (handler) | Output |
+|---|---|---|---|
+| S07–S10 | Tenants and leases for 305 (from 1 Mar) and 306 (**backdated to 1 Jan**, so January and February are back rent) | `POST /tenants`, `POST /units/:unitId/leases` | `00-setup/actions.json` |
+| M (manual) | "New Invoice" for 305: March rent 550 + deposit 550, `allowWaafiPay`. The same period again is refused with 409. | `POST /financial/invoices` (`createInvoice`), `GET /invoices/:id` | `01-invoice-generation/manual-invoice.json` |
+| Back rent | 306 is in the bulk selection with `includeBackRent`. The preview shows `HAS_ARREARS` (Jan 300, Feb 300; `arrearsLeaseCount: 1`, and `unpaidDepositCount: 1` for 306's deposit). Bulk creates one invoice, INV-25-3654, for Jan, Feb, Mar + deposit + waste = 1205. 305 is `NO_ACTION`, and auto-generate skips it. | bulk preview / generate | `bulk-preview.json`, `bulk-generate.json` |
+| P24 | 306's back-rent invoice paid in full (1205). Khadija is credited 900, fee 0 (no fee settings). | `POST /financial/payments` | `transcript.json`, `payments.json` (`payment-21`) |
+| C01–C04 | Cancel P16 by Reversal (Nimco's G01, PERCENTAGE 12): cash, Owner Ledger share and Journal Entry reversed, invoice owing 565.40 again. Then refused cases: again (404), no reason (400 `REASON_REQUIRED`), a WaafiPay payment (409 `GATEWAY_PAYMENT_USE_REFUND`). | `POST /payments/:id/cancel` | `02-payment-allocation/cancellation.json` |
+| W01 | WaafiPay settings saved and verified (`API_GETSERVICES`, simulated), deposits into EVC Plus, with a webhook signing secret | `PUT /settings/waafipay` | `waafipay.json` |
+| W02–W05 | 305's manual invoice paid online for 1100. The provider answers "awaiting approval" (`PROCESSING`). The **signed authorization webhook** (HMAC-SHA256 of timestamp.eventId.body, as `verifyWaafiPayWebhookSignature` checks) records and allocates the payment: deposit 550, rent 550, **fee 0 because 305's fee settings are deleted**. The same event id again is acknowledged with nothing recorded. The same approval under a new event id finds the payment, and no second one is made. | `POST /invoices/:id/pay-waafi`, `POST /webhooks/waafipay/callback` | `waafipay.json`, `payments.json` (`payment-22`) |
+| W06 | Waberi Heights 104 part-paid online, 200 (Abdirahman, PERCENTAGE 10). The provider approves at once. | `POST /invoices/:id/pay-waafi` | `waafipay.json`, `payments.json` (`payment-23`) |
+| R01–R02 | Partial refund of W06, 60 of 200 (`API_REVERSAL`, simulated). The payment is REFUNDED and its postings reversed, and **the 140 kept is booked as Other Income**. The refund again is refused (`ALREADY_REFUNDED`). | `POST /payments/:id/refund-waafi` | `waafipay.json` |
+| W07–W08 | Transaction status for both references | `GET /invoices/:id/waafi-status/:ref` | `waafipay.json` |
+| OI manual | 306 has no rate, so generate skips Khadija (`MISSING_RATES`, "create this invoice manually"). Her March Owner Invoice is created by hand, with 25 typed for 306 and the other lines at their rates (OSC-2025-0018, 315). | `POST /financial/owner-invoices` | `owner-invoices-2025-03.json` |
+| OI cancel | Cancel Abdirahman's January Owner Invoice payment, taken from his balance on 12 Feb (400), then again (409) | `POST /owner-invoice-payments/:id/cancel`, `GET …/:id`, `GET /owner-invoices/:id` | `02-payment-allocation/owner-invoice-payment-cancel.json` |
+
+The downstream money effects of every step show in the existing outputs: `payments.json`, `invoices-after.json` (now including `Waberi Heights|306|2025-01`, the back-rent invoice), all six Owner statements, `journal-lines.json`, both trial balances, the health check and the new Cash & Bank output. The back-rent invoice's period starts on 1 January, so the March invoice list (33 rows) and the March invoice details don't include it. That is how the handler filters, recorded as is.
+
+## R3.4 New outputs
+
+| File | Endpoint | Covers |
+|---|---|---|
+| `01-invoice-generation/manual-invoice.json` | `POST /financial/invoices` (request recorded), the same period again, `GET /invoices/:id` | the manual invoice and its duplicate-period refusal |
+| `02-payment-allocation/cancellation.json` | `POST /payments/:id/cancel` | cancel by Reversal and three refusals |
+| `02-payment-allocation/waafipay.json` | settings, initiate, webhook, refund and status, plus `providerCalls` (every request the app sent to the simulated WaafiPay API and the reply it got) | the WaafiPay path end to end |
+| `02-payment-allocation/owner-invoice-payment-cancel.json` | Owner Invoice payment before and after cancel, the cancel twice, the Owner Invoice after | cancelling a balance-paid Owner Invoice payment |
+| `04-trial-balance/cash-and-bank.json` | `GET /financial/accounts`, `GET /financial/accounts/:id` (latest 50 movements) | Cash & Bank balances and movements. Refund, cancel and WaafiPay write here directly, and the TB and journal lines can't see it (fault F1). |
+
+**No mask-register entry was added** (still 4 of 10). The harness's own request inputs (the signature headers and the simulated API key) are recorded raw. They are fixed or derived from fixed inputs.
+
+## R3.5 A harness fidelity fix found on the way
+
+The request double had no `socket`, so `createAuditLogger` threw on `req.socket.remoteAddress`. `PaymentController` logged the error and carried on. `OwnerInvoiceController`'s `audit()` swallowed it and returned null. Either way, the audit row that a real request writes was silently missing, and revision 2's Owner Invoice generate lost its rows this way. The double now has `socket` and `connection` with `127.0.0.1`. AuditLog appears in no output.
+
+## R3.6 Determinism proof
+
+Fresh databases, `676528b`, clean tree (Git Bash, from the worktree root):
+
+```text
+$ npm run -s golden-master:run -- --save-seed golden-master-out/r3f-seed --out golden-master-out/r3f-run-A   # 2026-11-06T11:05:54Z – 11:07:57Z
+  seeded (56.3s) …; saved seed … (3423 documents, code 676528b)
+  engine defaults supplied: 4107 ids, 4976 audit stamps, 49 business 'now' stamps
+  wrote 27 outputs + manifest.json (119.6s total)
+  simulated provider calls: 4; refused outbound calls: 0
+  leak check: no stored Date or ObjectId timestamp falls in the real run window
+$ npm run -s golden-master:run -- --out golden-master-out/r3f-run-B                                           # 11:07:57Z – 11:09:48Z
+  (same four lines)
+$ npm run -s golden-master:compare -- golden-master-out/r3f-run-A golden-master-out/r3f-run-B
+28/28 files identical.        (exit 0)
+$ npm run -s golden-master:run -- --from-seed golden-master-out/r3f-seed --out golden-master-out/r3f-run-C       # 11:09:50Z – 11:10:30Z
+  engine defaults supplied: 726 ids, 953 audit stamps, 49 business 'now' stamps
+$ npm run -s golden-master:compare -- golden-master-out/r3f-run-A golden-master-out/r3f-run-C
+28/28 files identical.        (exit 0)
+```
+
+**28 files (27 outputs + `manifest.json`). The `manifest.json` sha256 is `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918` in run A, run B and the restored run C.** Before `676528b` added the Cash & Bank output, the same proof at `fcbeba7` gave 27/27 identical over three runs (manifest `21bd10e4…`). Six more unchanged-code runs from that seed were also identical; they came from an attempt where the fault script failed to apply (`golden-master-out/r3-faults-noop.log`).
+
+| File | sha256 (run A = run B = run C) |
+|---|---|
+| `00-setup/actions.json` | `e1c45390bd223e697e162912f7d67a8c872e3e2e8f1dab44ee39503a03ada252` |
+| `01-invoice-generation/auto-generate.json` | `3ae65786743663466f8efdb8cf986533e4db2ec08446d70308e0fc0fbdde049a` |
+| `01-invoice-generation/bulk-generate.json` | `310dbef58c54a1fce1d054ea198d5704b0cff1db7fe68980b16968b853fb5ac5` |
+| `01-invoice-generation/bulk-preview.json` | `613019bd5d1ac9d0f4a7873c9d71a938d09c960f76743a5b80ce44c66d6d3acf` |
+| `01-invoice-generation/invoice-details-2025-03.json` | `77074ecd36bf7aae6c94ecf71fa43641618e442f6e2be04b7114538bdac864b9` |
+| `01-invoice-generation/invoice-list-2025-03.json` | `14ccd6ccb2c64b2f827c195c74046e123d8769d4a4ad1a9395a270f03dfed9b0` |
+| `01-invoice-generation/manual-invoice.json` | `c23b686d02d8471f92c2f0e097f2501009ea0d81ae08e09741629d1deb10aae1` |
+| `02-payment-allocation/cancellation.json` | `28b1274af3e8b268fdd483d892c8e5a4047cc8501ec3becd437a559c8099f9a3` |
+| `02-payment-allocation/invoices-after.json` | `9a34ab7cc9b92e22c7a915d73bf6e6398bc0f57ebb75ce0de0973bb0177391c9` |
+| `02-payment-allocation/owner-invoice-payment-cancel.json` | `40f25f7d2e1c7513644f9f154433c644570a594286d27759e1f1e7691ec4c8a0` |
+| `02-payment-allocation/owner-invoices-2025-03.json` | `7d2f798a35a3b4de7d874a3d0d807a6ec40d8385032b90423cb2485fe18be4c7` |
+| `02-payment-allocation/payments.json` | `cd9e4d1fe3881be3518d55bdcc3ab3e6f74230c72972415d0067ca281d15fe32` |
+| `02-payment-allocation/transcript.json` | `8cbe34b0ca486c0cbed2b3337af067cbec0622215c09e95d3b6f13003f2f01c2` |
+| `02-payment-allocation/waafipay.json` | `5a8c5608c6cc9d8da1851280211a1b5f776b1e863333253bc9751440a6a83cb0` |
+| `03-owner-statement/owner-abdikarim-ledger.json` | `4f7a1f4df429759877a1373fe735595a9e8747ca4545223f65e1afb1c6408a40` |
+| `03-owner-statement/owner-abdirahman-ledger.json` | `403411b5ffaec3d5848a4636b2a0c6f584ea3894910591c112c9672cd406127c` |
+| `03-owner-statement/owner-fadumo-ledger.json` | `29343f937528da8d057891a9a7ba616a7fc6ffc48650fccb953eef01a763fa33` |
+| `03-owner-statement/owner-khadija-ledger.json` | `c5ac03c68bde897464722821210e2d3c18598f05793c0a7606535ee772a3c5ca` |
+| `03-owner-statement/owner-mohamed-ledger.json` | `7cbe55c7dd61a64c0969cb1866f33b797e507b352ab58bd9cc44b66e7ba0b112` |
+| `03-owner-statement/owner-nimco-ledger.json` | `78c316c1b5f7fb80d2555b54f604abbb1ccb969072640e31e91f13d887630a96` |
+| `04-trial-balance/books-health-check.json` | `0ed6f9d0ab43cb4f33985a53f1d9ae43792f7b62613f06901687d6c7c92192b4` |
+| `04-trial-balance/cash-and-bank.json` | `1244896408e8f60e2b7223074d4579959188d074158d64b992d6e34c279796f2` |
+| `04-trial-balance/journal-lines.json` | `bbbcdcd7352a03fe4b4802d7eb359af7b3d121d07afee03e6e04f2a19912c32b` |
+| `04-trial-balance/trial-balance-2025-02-28.json` | `01c8afcd0ee04c334bcaf8407c98bc65d3d26e325dd3ab429415ebeccb9329bc` |
+| `04-trial-balance/trial-balance-2025-03-31.json` | `7d38b336778c6da7adf11d154b8bed518ef711af721f1bb69856d4a73734adeb` |
+| `05-unit-and-owner-screens/owner-profiles-stored-occupancy.json` | `91aafa9d9144bbc70dce256bfa568c5f6259e09e7eb5f897ae64fc50b807483c` |
+| `05-unit-and-owner-screens/units-and-owner-units.json` | `5148a1b2121df583a3ce668706aaef4c04572fa8267746c14f77918b85cf6668` |
+| `manifest.json` | `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918` |
+
+## R3.7 Failure proof: five faults that steps 8 and 9 could plausibly cause
+
+Each fault is a one- or two-line, **uncommitted** change to product code, in a different newly covered path. Each was applied, run as a candidate (`--from-seed golden-master-out/r3f-seed`), compared with run A, and reverted with `git checkout -- src/services`. After each revert, `git status` showed a clean tree. Log: `golden-master-out/r3-final.log`. Compare reports: `golden-master-out/r3f-F<n>.compare.txt`.
+
+| Fault | Path | Plausible step 8/9 cause | Caught? | Files that differ | Files that would **not** have caught it |
+|---|---|---|---|---|---|
+| **F1**: the refund takes the whole payment out of Cash & Bank, not the refunded amount (`refundPaymentInBooks`, `amount: payment.amount`) | refund | Reversal re-derived from the stored payment instead of the refund request | **Yes** (exit 1) | `books-health-check.json`, `cash-and-bank.json` | **Both trial balances, journal lines, every Owner statement, payments, invoices-after, waafipay.json.** The journal reversal is unchanged; only the cash movement is wrong. Before `676528b`, the health check alone caught it. |
+| **F2**: the WaafiPay callback allocates against the tenant's oldest invoice, not the one paid (`finalizeWaafiPayTransaction`) | WaafiPay allocation | The invoice resolved by tenant (or Person) instead of the transaction's invoice | **Yes** | `invoices-after.json`, `payments.json`, `waafipay.json` | Trial balances, journal lines, Owner statements, health check. The payment is later refunded, which reverses its postings, and journal lines carry no invoice dimension. |
+| **F3**: back rent attributed by period, so the invoice's rent side is the Owner who held the Unit at the period start (`syncInvoiceBooks`) | back rent | Step 8's Mandate lookup "covering the invoice period" | **Yes** | `journal-lines.json`, `trial-balance-2025-03-31.json` | **The TB's net per account** (Rent Income and Uncollected Owner Rent each move 900 on both sides; only `totalDebit`/`totalCredit` differ), payments, Owner statements, health check. |
+| **F4**: a soft-deleted fee setting is picked up (the fee lookup loses `isDeleted: false`) | the new soft-deleted `UnitFeeSettings` (305) | The Mandate backfill or fee read ignores ADR-030's deleted flag | **Yes** | `owner-invoices-2025-03.json`, `payments.json`, `owner-khadija-ledger.json`, `books-health-check.json`, `journal-lines.json`, `trial-balance-2025-03-31.json`, `manifest.json` (**NOTE fires**) | Cash & Bank, waafipay.json, invoices-after |
+| **F5**: WaafiPay finalize loses its idempotency guards, so the re-sent approval records a **second** payment | WaafiPay callback | A repointed lookup no longer finds the existing payment | **Yes** | 11 files: cancellation, invoices-after, owner-invoices, payments, waafipay, Khadija's statement, health check, cash-and-bank, journal lines, March TB, manifest (**NOTE fires**) | the February TB, the other Owners' statements, the unit screens |
+
+After the five reverts, a candidate run from the same seed against run A:
+
+```text
+$ npm run -s golden-master:compare -- golden-master-out/r3f-run-A golden-master-out/r3f-reverted
+28/28 files identical.        (exit 0)
+```
+
+**Excerpts** (`- baseline`, `+ candidate`):
+
+```text
+F1  04-trial-balance/cash-and-bank.json
+            "code": "EVC",
+-           "balance": 25044.59,
++           "balance": 24904.59,
+              "description": "WaafiPay refund RCP-2025-00112",
+-             "amount": 60,
++             "amount": 200,
+    04-trial-balance/books-health-check.json
+-       "mismatches": 0,
++       "mismatches": 1,
+            "key": "cash:Account#4",  "label": "Cash & Bank: EVC Plus",
+-           "difference": 0,   "expected": 25044.59,
++           "difference": 140, "expected": 24904.59,
+
+F2  02-payment-allocation/payments.json (payment-23, the WaafiPay payment on Waberi Heights 104)
+-           "billedAmount": 320,
++           "billedAmount": 640,
+-           "paymentMonth": "2025-03",
+-           "paymentPeriod": "2025-03-01 – 2025-03-31",
++           "paymentMonth": "2024-12",
++           "paymentPeriod": "2024-12-01 – 2024-12-31",
+
+F3  04-trial-balance/journal-lines.json
+-   "… | INVOICE INV-25-3654 (Invoice#118) | e334 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 900.00 | owner=khadija.owner@hamarhomes.test unit=Waberi Heights|306 …",
++   "… | INVOICE INV-25-3654 (Invoice#118) | e334 L1 | 4000 Rent Income | Dr 0.00 Cr 900.00 | unit=Waberi Heights|306 …",
+-   "… | PAYMENT RCP-2025-00110 (FinancialPayment#110) | e367 L2 | 2110 Uncollected Owner Rent | Dr 900.00 Cr 0.00 | owner=khadija… unit=Waberi Heights|306 …",
++   "… | PAYMENT RCP-2025-00110 (FinancialPayment#110) | e367 L2 | 4000 Rent Income | Dr 900.00 Cr 0.00 | owner=khadija… unit=Waberi Heights|306 …",
+    04-trial-balance/trial-balance-2025-03-31.json
+            "name": "Rent Income",
+-           "totalCredit": 3850,  "totalDebit": 0
++           "totalCredit": 4750,  "totalDebit": 900
+
+F4  02-payment-allocation/payments.json (payment-22, the WaafiPay payment on Waberi Heights 305)
+-             "feesTotal": 0,   "netAmount": 550,
++             "feesTotal": 55,  "netAmount": 495,
+    04-trial-balance/journal-lines.json
++   "… | PAYMENT RCP-2025-00111 (FinancialPayment#111) | e369 L4 | 4100 Service Fee Income | Dr 0.00 Cr 55.00 | owner=khadija.owner@hamarhomes.test unit=Waberi Heights|305 …",
+    NOTE: document count changed: OwnerLedgerTransaction 224 -> 225; R1 id labels are creation ordinals, so every later id label shifts and the diff will look much larger than the change
+
+F5  04-trial-balance/journal-lines.json
++   "… | PAYMENT RCP-2025-00112 (FinancialPayment#112) | e370 L0 | ---- EVC Plus | Dr 1100.00 Cr 0.00 | unit=Waberi Heights|305 …",
+    02-payment-allocation/waafipay.json (every later label shifts by one)
+-             "financialPaymentId": "FinancialPayment#112",
++             "financialPaymentId": "FinancialPayment#113",
+    NOTE: document count changed: AccountTransaction 197 -> 198, FinancialPayment 112 -> 113, JournalEntry 379 -> 380, OwnerLedgerTransaction 224 -> 225; R1 id labels are creation ordinals, so every later id label shifts and the diff will look much larger than the change
+```
+
+The NOTE is printed after the sha256 table and again before the summary. It never changes the exit code: F4 and F5 exit 1 because the files differ.
+
+**What the faults teach about the outputs.** No single output catches all five. The March trial balance catches F3, F4 and F5, F3 only through its gross totals. Journal lines catch F3, F4 and F5. The health check catches F1, F4 and F5. `payments.json` catches F2, F4 and F5. So the gate depends on the whole set, and no output should be dropped to make a diff smaller.
+
+## R3.8 Tests and type check
+
+```text
+$ npx vitest run                  → Test Files 65 passed (65); Tests 705 passed (705)
+$ npx tsc --noEmit                → exit 0
+$ npm run golden-master:typecheck → exit 0
+```
+
+Revision 2 had 64 files and 702 tests. Revision 3 adds the 3 compare-NOTE tests. `demo-company.test.ts` now expects 42 Units and passes; its month-end books checks cover the new block, because the block runs before the last month-end. mongod was stopped afterwards (`golden-master:mongo -- down`).
+
+## R3.9 Pinned behaviour that is now visible
+
+These were added to `docs/known-bugs-phase0.md`:
+- **Row 11** (new): a partial WaafiPay refund reverses the whole payment. The invoice is owing in full again, the Owner loses the credit, and the 140 kept becomes the Company's Other Income.
+- **Row 12** (M5): cancelling a balance-paid Owner Invoice payment deletes its Owner Ledger row and rewrites the running balances. No reversal row is added.
+- **Row 13** (M6): back rent for months before the Owner held the Unit is posted to, and collected for, the current Owner.
+- **Rows 14 and 15** (nondeterminism): a background catch-up started by a read, and stock ids generated in JS. Both are harmless to the outputs today.
+
+Rows 9 and 10 cite revision 2 labels. The known-bugs file now says which ones moved: every March invoice number moves one invoice later, because the manual invoice takes the first draw of the invoice-number stream.
+
+## R3.10 Remaining gaps
+
+- **The owner portal** (`getPropertyOwnerFinancials`, review §1.3 item 10) and a **utility-only invoice** are not covered.
+- **A change of Owner whose new Owner gets a different fee type on the same Unit** is still impossible: `UnitFeeSettings.unitId` is unique.
+- **Seed-time money on the new Units.** 305 and 306 carry no seed-time payments (they are vacant in the demo), so the soft-deleted fee and the missing type meet money only in the scenario. Under `--from-seed`, the Phase 0 backfill sees them as data, and candidate code is exercised on them afterwards. That is the intended order.
+- **The WaafiPay legacy callback** (`?token=`, `handleLegacyCallback`) and the refund webhook (`event: "refund"`) are not exercised. The admin refund endpoint and the HPP authorization webhook are.
+- **M1 (unchecked webhook amount) isn't probed.** The simulated webhook sends the transaction's own amount. A mismatched amount would pin M1, but entangles the gate with a Tier 2 fix.
+- **The Cash & Bank output** shows each account's latest 50 movements, ordered by `createdAt` alone. That is unique in the harness thanks to C4's ticking clock, but could tie at the rehearsal (known bug 5 pattern). No register entry for now.
+- **Stamps not controlled** (known-bugs rows 14 and 15): not visible in any output today.
+
+## Questions for round 2
+
+1. **A soft-deleted `UnitFeeSettings` reads as fee 0 on the fee-settings screen, and as `feeSettings: null` on the Owner statement**, the same as "no fee settings" (306). Is "deleted means no fee" the rule the Mandate must keep (ADR-030 carries the flag), or should the Mandate keep the deleted fee as history?
+2. **Seed licence.** The demo seed's test (`demo-company.test.ts`, the Unit count) had to change with the seed. `scripts/seed-demo-company.ts` still prints "40 Units", and Waberi Heights' static `totalUnits` says 12. May the CLI line and that field be corrected? The second is a change to an existing seed record.
+3. **The document counts in `manifest.json`** cover only the collections the outputs reference. A candidate that adds or loses a document there now fails the gate through the manifest even if no other output changes. That is a small strengthening, beyond "explanation only". Keep it, or move the counts to a file the compare tool reads but doesn't gate on?
+4. **Row 11, the partial refund.** Is the kept part meant to be Company income, or should it stay against the invoice and the Owner? The gate pins today's behaviour either way.
+5. **Should the scenario probe M1** with a webhook whose amount differs from the transaction's? It is cheap, but the output would change when Tier 2 fixes M1.
+
+## Revision 3: the orchestrator's independent re-run (2026-11-06)
+
+I ran these myself, at `676528b`, with script `orch-r3.sh` in the scratchpad.
+
+- **Two fresh runs.** `orch-r3-1` (run with `--save-seed`) against `orch-r3-2`: **28/28 identical, compare exit 0.** The manifest sha256 is `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918`, the same as the agent's runs A, B and C.
+- **My own fault, different from F1–F5.**
+  - The change: in `services/financial/payment-delete.service.ts`, payment cancel always skips the Invoice recompute (`skipInvoiceRecompute: true`).
+  - The result: compare **exit 1**. Four files differ: `cancellation.json`, `invoices-after.json`, `payments.json` and `books-health-check.json`. The cancelled payment's Invoice no longer returns to OVERDUE with balance 565.40.
+- **Reverted** with `git checkout -- src/services`, which left a clean tree. A `--from-seed` run against `orch-r3-1` then gave **28/28 identical, exit 0**.
+- **Checks:** vitest 65 files and 705 tests passed; `golden-master:typecheck` passed.
+- **Seed diff (820114b..HEAD):** only additions to `demo-company.ts` (two comment lines were reworded), plus the 40 → 42 Unit count in its test.
