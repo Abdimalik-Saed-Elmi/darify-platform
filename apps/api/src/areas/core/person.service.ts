@@ -108,6 +108,30 @@ export async function clearLoginFromPersons(db: Db, userId: string): Promise<voi
   await db.person.updateMany({ where: { userId }, data: { userId: null } });
 }
 
+/**
+ * ADR-024 for a login at runtime, given the Persons of every tenant profile that holds the login
+ * (deleted profiles included, ADR-030; a profile with no Person yet is passed as null). A login with
+ * exactly one profile belongs to that profile's Person; a login with several, or none, belongs to
+ * none. An owner's login is held by the owner's Person and is left alone.
+ *
+ * Core cannot read a Tenant, so the caller reads the profiles and passes their Person ids: pm's
+ * `relinkTenantLogin` and the platform port (`person-identity.port.ts`) both end here, so the rule
+ * has one implementation.
+ */
+export async function relinkLoginToProfilePersons(db: Db, userId: string, profilePersonIds: readonly (string | null)[]): Promise<void> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (!user || user.role === "PROPERTY_OWNER") return;
+  const current = await findPersonIdByLogin(db, userId);
+  const only = profilePersonIds.length === 1 ? profilePersonIds[0] : null;
+  if (only) {
+    if (current === only) return;
+    if (current) await clearLoginFromPersons(db, userId);
+    await setPersonLogin(db, only, userId);
+  } else if (current) {
+    await clearLoginFromPersons(db, userId);
+  }
+}
+
 export async function findCompanySelfPersonId(db: Db, companyId: string): Promise<string | null> {
   const row = await db.person.findFirst({ where: { companyId, isCompanySelf: true }, select: { id: true } });
   return row?.id ?? null;

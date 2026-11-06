@@ -45,6 +45,12 @@ export interface CodeCheckInput {
   /** `Model.field` -> target model for mirrors on core models. */
   coreMirrors: Readonly<Record<string, string>>;
   allowlist: readonly AllowlistEntry[];
+  /**
+   * Ruled edges (ruled-edges.ts): an import of the edge's port from one of its named callers is not
+   * a violation. Nothing else is exempted: a non-caller importing the port, or a caller importing
+   * any other file of the port's area, is an ordinary new crossing. Omitted means none.
+   */
+  ruledEdges?: readonly { from: Area; to: Area; port: string; callers: readonly string[] }[];
 }
 
 export interface CodeCheckResult {
@@ -55,6 +61,8 @@ export interface CodeCheckResult {
   mappedFiles: string[];
   unmappedFiles: string[];
   filesByArea: Record<string, number>;
+  /** Imports permitted by a ruled edge (`file -> port`), reported so the test can pin them. */
+  ruledEdgeUses: string[];
 }
 
 const PRISMA_METHODS = new Set([
@@ -143,6 +151,7 @@ export function checkCode(input: CodeCheckInput): CodeCheckResult {
   const mappedFiles: string[] = [];
   const unmappedFiles: string[] = [];
   const filesByArea: Record<string, number> = {};
+  const ruledEdgeUses: string[] = [];
 
   for (const file of input.files) {
     const fromArea = input.areaOfFile(file.path);
@@ -157,6 +166,11 @@ export function checkCode(input: CodeCheckInput): CodeCheckResult {
     const seen = new Set<string>();
     const add = (kind: CodeViolationKind, target: string, toArea: Area, line: number) => {
       if (mayRead(fromArea, toArea)) return;
+      const ruled = kind === "import" && (input.ruledEdges ?? []).some((e) => e.from === fromArea && e.to === toArea && e.port === target && e.callers.includes(file.path));
+      if (ruled) {
+        ruledEdgeUses.push(`${file.path} -> ${target}`);
+        return;
+      }
       const key = `${file.path} -> ${kind}:${target}`;
       if (seen.has(key)) return; // one entry per file and target; first line reported
       seen.add(key);
@@ -196,5 +210,5 @@ export function checkCode(input: CodeCheckInput): CodeCheckResult {
   }
   if (allowed.size !== input.allowlist.length) failures.push("Code allowlist has duplicate keys.");
 
-  return { failures, violations, newViolations, staleAllowlist, mappedFiles, unmappedFiles, filesByArea };
+  return { failures, violations, newViolations, staleAllowlist, mappedFiles, unmappedFiles, filesByArea, ruledEdgeUses };
 }

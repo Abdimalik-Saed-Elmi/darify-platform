@@ -10,7 +10,9 @@ import { checkCode } from "./code-check";
 import { CODE_AREA_MAP, globToRegExp, makeAreaResolver } from "./code-area-map";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
-import { readSchema } from "./load-repo";
+import { readSchema, readSourceFiles } from "./load-repo";
+import { KNOWN_CODE_VIOLATIONS } from "./known-code-violations";
+import { PERSON_IDENTITY_PORT, PRE_PORT_PLATFORM_TO_CORE, RULED_EDGES, ruledEdgeFailures } from "./ruled-edges";
 import { OPAQUE_REFERENCE_FIELDS } from "./opaque-references";
 import { parsePrismaSchema } from "./prisma-schema";
 import { checkSchema, resolveIdFieldTarget } from "./schema-check";
@@ -395,5 +397,70 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   it("fails when an opaque entry has no rationale", () => {
     const result = run(REAL_SCHEMA, { opaqueReferenceFields: [{ field: "JournalLine.supplierId", rationale: " " }] });
     expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId has no rationale/)]);
+  });
+});
+
+describe("Q4-14: the Person identity port is the one platform -> core edge (ADR-019, ADR-041 amendments)", { timeout: 120_000 }, () => {
+  // Real source files, with one file added or changed in memory per case.
+  const files = readSourceFiles();
+  const areaOfFile = makeAreaResolver(CODE_AREA_MAP);
+  const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
+  const PLATFORM_PROBE = "src/controller/admin/setting/ProbePortCaller.ts";
+  const withFile = (path: string, text: string) => [...files.filter((f) => f.path !== path), { path, text }];
+  const code = (fs: typeof files) => checkCode({ files: fs, areaOfFile, areaOfModel, coreMirrors: run(REAL_SCHEMA).coreMirrors, allowlist: KNOWN_CODE_VIOLATIONS, ruledEdges: RULED_EDGES });
+  const ruled = (fs: typeof files, edges = RULED_EDGES, keys: string[] = [...PRE_PORT_PLATFORM_TO_CORE]) =>
+    ruledEdgeFailures({ edges, files: fs, areaOfFile, platformToCoreKeys: keys });
+
+  it("passes on today's code", () => {
+    expect(code(files).failures).toEqual([]);
+    expect(ruled(files)).toEqual([]);
+  });
+
+  it("fails when a second platform file imports the port", () => {
+    const fs = withFile(PLATFORM_PROBE, 'import { loginIdentityChanged } from "@/areas/core/person-identity.port";\nexport const x = loginIdentityChanged;\n');
+    expect(code(fs).failures.join("\n")).toMatch(/ProbePortCaller\.ts:1 \(platform\) imports src\/areas\/core\/person-identity\.port\.ts \(core\)\. platform may not read core/);
+    expect(ruled(fs).join("\n")).toMatch(/ProbePortCaller\.ts:1 \(platform\) imports the Person identity port .* is not one of its named callers/);
+  });
+
+  it("fails when a named caller imports core other than the port, or uses Person directly", () => {
+    const caller = "src/controller/global/user/UserController.ts";
+    const text = files.find((f) => f.path === caller)!.text;
+    const fs = withFile(caller, `import { createPerson } from "@/areas/core/person.service";\n${text}\nexport const probe = (db: any) => db.person.findMany({});\n`);
+    const msgs = code(fs).failures.join("\n");
+    expect(msgs).toMatch(/UserController\.ts:1 \(platform\) imports src\/areas\/core\/person\.service\.ts \(core\)/);
+    expect(msgs).toMatch(/UserController\.ts:\d+ \(platform\) uses the Person model \(core\)/);
+    const r = ruled(fs).join("\n");
+    expect(r).toMatch(/Named caller .*UserController\.ts:1 imports src\/areas\/core\/person\.service\.ts \(core\)/);
+    expect(r).toMatch(/UserController\.ts uses the Person model directly/);
+  });
+
+  it("fails when the unmapped caller reaches Person except through the port", () => {
+    const caller = "src/controller/admin/branch/BranchUsers.Controller.ts";
+    const text = files.find((f) => f.path === caller)!.text;
+    const fs = withFile(caller, `${text}\nexport const probe = (db: any) => db.$runCommandRaw({ update: "core_persons", updates: [] });\n`);
+    expect(ruled(fs).join("\n")).toMatch(/BranchUsers\.Controller\.ts names the core_persons collection/);
+  });
+
+  it("fails when platform reaches core through an unmapped file", () => {
+    const hop = "src/types/probe-hop.ts";
+    const fs = [...withFile(hop, 'export { createPerson } from "@/areas/core/person.service";\n'), { path: PLATFORM_PROBE, text: 'import { createPerson } from "@/types/probe-hop";\nexport const x = createPerson;\n' }];
+    expect(code(fs).failures).toEqual([]); // the code check cannot see through an unmapped file
+    expect(ruled(fs).join("\n")).toMatch(/platform reaches core through unmapped files: src\/controller\/admin\/setting\/ProbePortCaller\.ts -> src\/types\/probe-hop\.ts -> src\/areas\/core\/person\.service\.ts/);
+  });
+
+  it("fails on a second ruled edge, on a widened port, and on a new allowlisted platform -> core crossing", () => {
+    const second = { ...RULED_EDGES[0], name: "probe", port: "src/areas/core/ownership.service.ts", callers: [] };
+    expect(ruled(files, [...RULED_EDGES, second]).join("\n")).toMatch(/There are 2 ruled edges; exactly one is allowed/);
+    const port = files.find((f) => f.path === PERSON_IDENTITY_PORT)!;
+    const widened = withFile(PERSON_IDENTITY_PORT, `${port.text}\nexport async function probeWiden() {}\n`);
+    expect(ruled(widened).join("\n")).toMatch(/exports \[.*probeWiden.*\], but the decided surface is/);
+    expect(ruled(files, RULED_EDGES, [...PRE_PORT_PLATFORM_TO_CORE, "src/controller/admin/sms/SmsAdminController.ts -> model:Unit"]).join("\n")).toMatch(
+      /New platform -> core crossing: src\/controller\/admin\/sms\/SmsAdminController\.ts -> model:Unit/,
+    );
+  });
+
+  it("fails on a stale caller (the caller list may only shrink)", () => {
+    const edges = [{ ...RULED_EDGES[0], callers: [...RULED_EDGES[0].callers, "src/controller/admin/setting/CompanyProfileController.ts"] }];
+    expect(ruled(files, edges).join("\n")).toMatch(/Named caller src\/controller\/admin\/setting\/CompanyProfileController\.ts no longer imports/);
   });
 });

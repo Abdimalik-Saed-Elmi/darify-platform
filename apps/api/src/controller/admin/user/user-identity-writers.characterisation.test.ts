@@ -208,3 +208,83 @@ describe("CHARACTERISATION: branch user screens (src/controller/admin/branch/Bra
     expect(out).toMatchSnapshot();
   });
 });
+
+/**
+ * Q4-14: the platform writers keep Person in step through the one named port
+ * (src/areas/core/person-identity.port.ts). Name and phone follow an owner login (ADR-026); email is
+ * never synced in either direction (ADR-026, round 4 Q4-15); a tenant login's Person is the one of
+ * the profile it is linked to (ADR-024).
+ */
+describe("Person follows the platform user screens (Q4-14 port)", () => {
+  const persons = (db: FakePrisma) => db.all("person");
+  const personOf = (db: FakePrisma, userId: unknown) => persons(db).filter((p) => p.userId === userId);
+
+  it("company screens: an owner login gets a Person; name and phone follow; email does not; delete marks it deleted", async () => {
+    const w = world();
+    const created = await call(companyUsers.createCompanyUser as Handler, {
+      body: { name: "Omar Owner", email: "Omar@x.test", password: "secret123", role: "PROPERTY_OWNER", phone: "0630" },
+    });
+    const id = (created.body as { data: { id: string } }).data.id;
+    expect(personOf(w.db, id)).toEqual([
+      expect.objectContaining({ companyId: C, origin: "RECORDED", name: "Omar Owner", phone: "0630", email: "omar@x.test", emailNeedsReview: true, isDeleted: false }),
+    ]);
+    await call(companyUsers.updateCompanyUser as Handler, { params: { userId: id }, body: { name: "Omar O. Owner", phone: "0631", email: "new-login@x.test" } });
+    expect(personOf(w.db, id)).toEqual([expect.objectContaining({ name: "Omar O. Owner", phone: "0631", email: "omar@x.test" })]);
+    await call(companyUsers.deleteCompanyUser as Handler, { params: { userId: id } });
+    expect(personOf(w.db, id)).toEqual([expect.objectContaining({ isDeleted: true })]);
+    expect(persons(w.db)).toHaveLength(3); // the two tenant Persons and the owner's: nothing else created
+  });
+
+  it("company screens: relinking a tenant login moves it between Persons; making it an owner releases it and gives a new Person", async () => {
+    const w = world();
+    const login = w.db.seed("user", { companyId: C, name: "Asha Login", email: "asha2@x.test", password: "x", role: "TENANT", isActive: true, isDeleted: false });
+    w.db.all("tenant").find((t) => t.id === w.t1.id)!.userId = login.id;
+    w.db.all("person").find((p) => p.id === w.p1.id)!.userId = login.id;
+
+    await call(companyUsers.updateCompanyUser as Handler, { params: { userId: login.id }, body: { tenantId: w.t2.id } });
+    expect(personOf(w.db, login.id).map((p) => p.id)).toEqual([w.p2.id]);
+    // The tenant Person's identity is the profile's, not the login's (ADR-026).
+    expect(persons(w.db).find((p) => p.id === w.p2.id)).toEqual(expect.objectContaining({ name: "Bile Tenant", phone: "0612" }));
+
+    await call(companyUsers.updateCompanyUser as Handler, { params: { userId: login.id }, body: { role: "PROPERTY_OWNER", phone: "0640" } });
+    const mine = personOf(w.db, login.id);
+    expect(mine).toHaveLength(1);
+    expect(mine[0].id).not.toBe(w.p1.id);
+    expect(mine[0].id).not.toBe(w.p2.id);
+    expect(mine[0]).toEqual(expect.objectContaining({ name: "Asha Login", phone: "0640", origin: "RECORDED" }));
+    // The tenant Persons are untouched apart from losing the login.
+    expect(persons(w.db).find((p) => p.id === w.p2.id)).toEqual(expect.objectContaining({ name: "Bile Tenant", phone: "0612", userId: null }));
+  });
+
+  it("global screens: an owner's name and phone follow; a manager made owner gets a Person; a hard-deleted login is released", async () => {
+    const w = world();
+    const owner = w.db.seed("user", { companyId: C, name: "Hawa Owner", email: "hawa@x.test", password: "x", role: "PROPERTY_OWNER", phone: "0650", isActive: true, isDeleted: false });
+    const ownerPerson = w.db.seed("person", { companyId: C, origin: "BACKFILL_OWNER_USER", name: "Hawa Owner", phone: "0650", email: "hawa@x.test", userId: owner.id, isDeleted: false });
+    const tenantLogin = w.db.seed("user", { companyId: C, name: "Bile Login", email: "bile@x.test", password: "x", role: "TENANT", isActive: true, isDeleted: false });
+    w.db.all("tenant").find((t) => t.id === w.t2.id)!.userId = tenantLogin.id;
+    w.db.all("person").find((p) => p.id === w.p2.id)!.userId = tenantLogin.id;
+
+    await call(globalUsers.updateUser as Handler, { params: { id: owner.id }, body: { name: "Hawa H. Owner", phone: "0651", email: "hawa-login@x.test" }, user: GLOBAL });
+    expect(persons(w.db).find((p) => p.id === ownerPerson.id)).toEqual(expect.objectContaining({ name: "Hawa H. Owner", phone: "0651", email: "hawa@x.test" }));
+
+    await call(globalUsers.changeUserRole as Handler, { params: { id: w.manager.id }, body: { role: "PROPERTY_OWNER" }, user: GLOBAL });
+    expect(personOf(w.db, w.manager.id)).toEqual([expect.objectContaining({ name: "Mona Manager", phone: "0620", email: "mona@x.test", emailNeedsReview: true })]);
+
+    await call(globalUsers.deleteUser as Handler, { params: { id: tenantLogin.id }, user: GLOBAL });
+    expect(personOf(w.db, tenantLogin.id)).toEqual([]);
+    expect(persons(w.db).find((p) => p.id === w.p2.id)).toEqual(expect.objectContaining({ name: "Bile Tenant", isDeleted: false }));
+  });
+
+  it("branch screens: an owner login created for a branch gets its Person", async () => {
+    const w = world();
+    const created = await call(branchUsers.createBranchUser as Handler, {
+      params: { branchId: w.building.id },
+      body: { name: "Idil Owner", email: "idil@x.test", password: "secret123", role: "PROPERTY_OWNER", phone: "0660" },
+    });
+    const id = (created.body as { data: { id: string } }).data.id;
+    expect(personOf(w.db, id)).toEqual([expect.objectContaining({ name: "Idil Owner", phone: "0660", email: "idil@x.test" })]);
+    // A manager edited on the branch screen has no Person (staff get none in Phase 0, Q4-13).
+    await call(branchUsers.updateBranchUser as Handler, { params: { branchId: w.building.id, userId: w.manager.id }, body: { name: "Mona M. Manager" } });
+    expect(personOf(w.db, w.manager.id)).toEqual([]);
+  });
+});

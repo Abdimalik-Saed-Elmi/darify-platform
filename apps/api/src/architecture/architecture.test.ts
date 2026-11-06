@@ -13,6 +13,7 @@ import { KNOWN_CODE_VIOLATIONS } from "./known-code-violations";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
 import { readSchema, readSourceFiles } from "./load-repo";
 import { OPAQUE_REFERENCE_FIELDS } from "./opaque-references";
+import { PERSON_IDENTITY_PORT, RULED_EDGES, ruledEdgeFailures } from "./ruled-edges";
 import { checkSchema } from "./schema-check";
 
 const schemaResult = checkSchema({
@@ -117,10 +118,30 @@ describe("code dependencies between areas", () => {
     areaOfModel: new Map(AREA_REGISTER.map((e) => [e.model, e.area])),
     coreMirrors: schemaResult.coreMirrors,
     allowlist: KNOWN_CODE_VIOLATIONS,
+    ruledEdges: RULED_EDGES,
   });
 
   it("adds no cross-area model access, import or core mirror use beyond the shrink-only allowlist", () => {
     expect(codeResult.failures, report(codeResult.failures)).toEqual([]);
+  });
+
+  describe("the one platform -> core edge: the Person identity port (Q4-14; ADR-019, ADR-041 amendments)", () => {
+    const platformToCoreKeys = [
+      ...codeResult.violations.filter((v) => v.fromArea === "platform" && v.toArea === "core").map((v) => v.key),
+      ...schemaResult.violations.filter((v) => v.fromArea === "platform" && v.toArea === "core").map((v) => v.key),
+    ];
+    const failures = ruledEdgeFailures({ edges: RULED_EDGES, files, areaOfFile: makeAreaResolver(CODE_AREA_MAP), platformToCoreKeys });
+
+    it("is the only ruled edge; only its named callers import the port; nothing else in platform reaches core or Person", () => {
+      expect(failures, report(failures)).toEqual([]);
+    });
+
+    it("is used, by exactly its platform callers (the unmapped caller is held by ruledEdgeFailures)", () => {
+      expect(RULED_EDGES).toHaveLength(1);
+      expect([...codeResult.ruledEdgeUses].sort()).toEqual(
+        ["src/controller/admin/user/CompanyUsers.Controller.ts", "src/controller/global/user/UserController.ts"].map((f) => `${f} -> ${PERSON_IDENTITY_PORT}`),
+      );
+    });
   });
 
   it("checks most production files; the rest are composition roots or not yet mapped", () => {

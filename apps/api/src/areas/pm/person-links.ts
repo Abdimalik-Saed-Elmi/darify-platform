@@ -1,10 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import {
-  clearLoginFromPersons,
   createPerson,
   ensureOwnerPerson,
-  findPersonIdByLogin,
-  setPersonLogin,
+  relinkLoginToProfilePersons,
   updatePersonIdentity,
 } from "@/areas/core/person.service";
 import { normaliseEmail } from "@/areas/pm/person-backfill-rules";
@@ -108,14 +106,8 @@ export async function relinkTenantLogin(db: Db, userId: string): Promise<void> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (!user || user.role === "PROPERTY_OWNER") return;
   const profiles = await db.tenant.findMany({ where: { userId }, select: { id: true, personId: true } });
-  const current = await findPersonIdByLogin(db, userId);
-  if (profiles.length === 1 && profiles[0].personId) {
-    if (current === profiles[0].personId) return;
-    if (current) await clearLoginFromPersons(db, userId);
-    await setPersonLogin(db, profiles[0].personId, userId);
-  } else if (current) {
-    await clearLoginFromPersons(db, userId);
-  }
+  // The rule itself is core's, shared with the platform port (Q4-14), so it has one implementation.
+  await relinkLoginToProfilePersons(db, userId, profiles.map((p) => p.personId));
 }
 
 /**

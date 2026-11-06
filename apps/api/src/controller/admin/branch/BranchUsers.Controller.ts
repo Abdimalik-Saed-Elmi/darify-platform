@@ -4,6 +4,9 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+// The Q4-14 Person identity port. This file is unmapped (no area), so it is listed as a caller by
+// name in src/architecture/ruled-edges.ts (R5-P-3).
+import { loginIdentityChanged } from "@/areas/core/person-identity.port";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -200,6 +203,7 @@ export const createBranchUser = async (req: Request, res: Response) => {
           },
         });
       }
+      await loginIdentityChanged(tx, created.id);
       return created;
     });
 
@@ -328,6 +332,7 @@ export const updateBranchUser = async (req: Request, res: Response) => {
         updatedAt: true,
       },
     });
+    await loginIdentityChanged(prisma, userId);
 
     await createAuditLog({
       action: "UPDATE",
@@ -416,6 +421,7 @@ export const deleteBranchUser = async (req: Request, res: Response) => {
       where: { id: userId },
       data: { isDeleted: true },
     });
+    await loginIdentityChanged(prisma, userId);
 
     await createAuditLog({
       action: "DELETE",

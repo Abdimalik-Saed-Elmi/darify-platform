@@ -17,6 +17,12 @@ import {
   managerVisibleUsersWhere,
 } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+// The one named platform -> core edge (Q4-14; ADR-019, ADR-041 amendments).
+import {
+  loginIdentityChanged,
+  loginProfilesChanged,
+  loginReleased,
+} from "@/areas/core/person-identity.port";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -233,6 +239,18 @@ async function unlinkUserFromTenants(
     where: { companyId, userId, isDeleted: false },
     data: { userId: null },
   });
+}
+
+/** The Persons of every tenant profile that holds the login, deleted ones included (ADR-024, ADR-030). */
+async function tenantProfilePersonIds(
+  tx: Prisma.TransactionClient,
+  userId: string,
+): Promise<(string | null)[]> {
+  const profiles = await tx.tenant.findMany({
+    where: { userId },
+    select: { personId: true },
+  });
+  return profiles.map((p) => p.personId);
 }
 
 async function syncManagerStaffAssignments(
@@ -481,7 +499,9 @@ export const createCompanyUser = async (req: Request, res: Response) => {
           tenantId: linkTenantId,
           companyId,
         });
+        await loginProfilesChanged(tx, user.id, await tenantProfilePersonIds(tx, user.id));
       }
+      await loginIdentityChanged(tx, user.id);
       return user.id;
     });
 
@@ -784,9 +804,12 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
             companyId,
           });
         }
+        await loginProfilesChanged(tx, userId, await tenantProfilePersonIds(tx, userId));
       } else if (user.role === UserRole.TENANT) {
         await unlinkUserFromTenants(tx, userId, companyId);
+        await loginReleased(tx, userId);
       }
+      await loginIdentityChanged(tx, userId);
     });
 
     const updatedUser = await prisma.user.findFirst({
@@ -1040,6 +1063,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
       where: { id: userId },
       data: { isDeleted: true },
     });
+    await loginIdentityChanged(prisma, userId);
 
     await createAuditLog({
       action: "DELETE",

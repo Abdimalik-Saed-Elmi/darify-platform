@@ -5,6 +5,8 @@ import { z } from "zod";
 import { blacklistAllUserTokens } from "@/lib/token-blacklist";
 import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
+// The one named platform -> core edge (Q4-14; ADR-019, ADR-041 amendments).
+import { loginIdentityChanged, loginReleased } from "@/areas/core/person-identity.port";
 
 // Define custom interface for authenticated requests
 interface Request extends ExpressRequest {
@@ -257,6 +259,8 @@ export const updateUser = async (req: Request, res: Response) => {
       },
     });
 
+    await loginIdentityChanged(prisma, id);
+
     // If password was changed, blacklist all user tokens
     if (isPasswordChange) {
       await blacklistAllUserTokens(id);
@@ -325,6 +329,7 @@ export const deleteUser = async (req: Request, res: Response) => {
     await prisma.user.delete({
       where: { id },
     });
+    await loginReleased(prisma, id);
 
     // Create audit log for user deletion
     await createAuditLog({
@@ -447,6 +452,7 @@ export const changeUserRole = async (req: Request, res: Response) => {
         isActive: true,
       },
     });
+    await loginIdentityChanged(prisma, id);
 
     return res.status(200).json({
       success: true,
