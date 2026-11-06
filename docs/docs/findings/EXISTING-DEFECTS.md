@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-06
 **Source:** the five reports in `docs/conventions/`, Observations sections. The references below (for example `backend-money #20`) point to those items.
-**Status:** recorded, **not fixed**. Mandate §5 lists "something looks like a bug in the existing system" as a stop-and-ask item, and §2.5 forbids fixing anything during Phase 0. Every item here needs a decision from the human: hot-fix now, fix in Phase 1, or accept.
+**Status:** recorded, **not fixed**. **Triage decided 2026-11-06 in ADR-034** (see the end of this file). Mandate §5 lists "something looks like a bug in the existing system" as a stop-and-ask item, and §2.5 forbids fixing anything during Phase 0. Every item here needs a decision from the human: hot-fix now, fix in Phase 1, or accept.
 
 Ranked by harm. Items marked ✔ were checked directly in the code by the orchestrator. The rest are as reported and still need confirming before any fix.
 
@@ -52,3 +52,12 @@ Dead code (`utils/softDelete.ts`, unmounted SystemFee controllers of about 2,100
 
 - **M2 and M3 make "byte-identical" comparisons nondeterministic.** Random invoice numbers and race-prone receipt numbers differ between runs. The golden-master harness must pin or mask them (see `docs/questions/PHASE-0-questions.md`).
 - **S1 to S6 are live security exposures.** Mandate §2.5 ("one pass, nothing else in flight") would freeze them for the whole of Phase 0. The recommendation is to hot-fix S1 to S4 on `main` **before** the Phase 0 branch is cut, so the characterisation baseline already includes the fixes.
+
+## Triage (ADR-034, 2026-11-06)
+
+| Tier | Items | When |
+|---|---|---|
+| 1 (accepted) | S1, S2, S4, S6 | Hot-fixed on `main` before the Phase 0 branch is cut, then three working days in production before the baseline |
+| 2 (**proposed**, waiting for the human) | M1, M2, M3, M9, and part of M4 (swallowed posting failures raise an alarm) | A remediation sprint of two to three weeks before the baseline. M2 and M3 remove two golden-master masks |
+| 3 (accepted) | **S3** (moved out of the hot-fix group), S5, M5 to M8, M10, M11, O2 to O6, hygiene | Phase 1. S3 is done with the service-layer role checks, and the client is told that manager scope is tightening |
+| Human question | O1 (the scheduler is off) | Confirm how production runs invoicing and reminders |

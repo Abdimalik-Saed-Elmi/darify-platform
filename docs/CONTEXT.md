@@ -34,6 +34,10 @@ _Avoid_: Audit log, activity feed, change log
 One entry in Unit History, such as Ownership began, Mandate began, Leased, Listed, Sold, Joined Association, Derived from or Correction. It is never edited or deleted.
 _Avoid_: Log entry, audit record
 
+**Address**:
+A postal or physical location, recorded once and shared by everything at it, such as a Building and its Units, or a Person.
+_Avoid_: Location (ambiguous with a Property)
+
 **Facility**:
 A named physical asset or amenity of the Company that Units can be linked to. It is part of the shared core.
 _Avoid_: Amenity (as a model name)
@@ -45,11 +49,11 @@ _Avoid_: Unit status, availability
 ### People
 
 **Person**:
-A real human or organisation known to the Company, recorded once, whatever roles they hold over time.
+A real human or organisation known to one Company, recorded once within that Company, whatever roles they hold over time. The same human at two Companies is two Persons. A Person's email is a contact address.
 _Avoid_: Contact, party, customer, user (for the human)
 
 **User**:
-A login account. A User belongs to at most one Person, and it is never the identity of a human.
+A login account. A User belongs to at most one Person, and it is never the identity of a human. Its email is for signing in only, and it may differ from the Person's contact email.
 _Avoid_: Person, account holder
 
 **Tenant**:
@@ -71,7 +75,7 @@ The fraction of a Unit one Owner holds. The Ownership Shares of a Unit's concurr
 _Avoid_: Percentage, stake
 
 **Management Mandate**:
-The effective-dated agreement under which the Company manages a Unit for its Owner(s). It is Property Management's role on a Unit. A Unit can be let only while it has an active Management Mandate. Units the Company owns itself have a Mandate with the Company as Owner.
+The effective-dated agreement under which the Company manages a Unit for its Owner(s). It is Property Management's role on a Unit. A Unit can be let only while it has an active Management Mandate. Units the Company owns itself have a Mandate with the Company as Owner. A change of Owner ends one Mandate and begins another.
 _Avoid_: Rental role, management contract, listing
 
 **Representative Owner**:
@@ -132,4 +136,5 @@ _Avoid_: Grace period (ambiguous with invoice grace)
 
 ## Flagged ambiguities
 
+- "Head office" is a label on a Building. It says nothing about who owns the Units in it.
 - "Service charge" has meant the Company's fee in the existing system. It must never be used for a Levy. Resolved: the fee is a **Management Charge** (see ADR-002).

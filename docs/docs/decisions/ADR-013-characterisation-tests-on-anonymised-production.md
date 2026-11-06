@@ -15,3 +15,5 @@ It runs before the Phase 0 merge and again in the production cutover rehearsal. 
 **Considered options.**
 - Demo-seed-only was rejected as the gate, because the demo lacks legacy rows (old ledger types, null `rentPeriods`, retired statuses).
 - Fake-prisma-only was rejected because it misses the riskiest class of bug.
+
+**Amendment (2026-11-06, ADR-016, answering Q0.1).** "PDF bytes" in step 1 above means **the data each PDF is drawn from**, not the literal bytes of the file. PDFs are drawn in the browser and stamp their own creation time, so their bytes can never match. CI compares that JSON on every commit, and the rehearsal compares it once on the anonymised snapshot. Masked fields are governed by the mask register in ADR-016.

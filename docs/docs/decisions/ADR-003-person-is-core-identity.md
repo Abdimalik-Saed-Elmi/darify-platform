@@ -12,3 +12,5 @@
 - Keeping `User`/`Tenant` and adding a party record per module was rejected. People would have no history across lines, and the combined owner statement couldn't know who is who.
 
 **What changed because of it.** Existing references keep their meaning. `Ownership.ownerId` still points at a `User`, and `personId` is added beside it, not in its place.
+
+**Clarification (2026-11-06, ADR-024, answering Q0.9).** "No merging" bans *guessing*. An owner-occupier Tenant profile that the system itself created from a specific Owner is linked to that Owner's Person when four conditions all hold (the system's own flow, the same Company, the same non-placeholder email, the owner-occupied label). That is reading a recorded fact, not deduplicating. A login linked to several tenant profiles is left without a Person. Persons are per Company (ADR-022), and identity details move to Person (ADR-026).
