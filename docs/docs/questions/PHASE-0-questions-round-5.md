@@ -559,3 +559,109 @@ The pre-registered count measured what R5-0 defined, and its result stands. But 
 **Default followed:** (a). Release condition 3(b) applies to "whichever web app is live at the cutover", and today that is `fr-skyproperty`. The refusal half does nothing until the API sends the status, so shipping it early costs nothing. It also means one patch, byte-identical in both repos, and no second web deploy that has to be timed with the API cutover.
 **Checked:** safe against the live API (`TIER-2-deltas.md`, "RC4 web (brief 6)"). Every path that records a payment writes COMPLETED to the field the web reads, and the status endpoint finalizes an in-flight success before it answers.
 **If wrong:** drop the `AMOUNT_REFUSED` lines from the live branch. The test's two refusal cases then need removing too.
+
+## R5-P-1. The port's golden master runs without the step 3–7 hook
+
+**Question.** The brief asks for the base with `--save-seed port-seed --out port-base` on the unchanged tip. The rehearsal gated its steps with `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts`. On this tip, a fresh seed plus that hook refuses to run: `GM_BEFORE_EXERCISE inserted into existing collection(s): core_persons 6->39`. The tip's own seed already writes 6 owner Persons through step 5's writers, so the backfill adds to an existing collection.
+**Options:**
+- (a) Base and candidate both without the hook.
+- (b) Allow `core_persons` in `GM_ALLOW_EXISTING_INSERTS`.
+- (c) Take the seed on pre-step-5 code, as the rehearsal did.
+
+**Default followed:** (a), which is exactly the command the brief names. Base `port-base` and candidate `port-cand` (`--from-seed port-seed`) are both hookless: **28/28 identical**, manifest `37de1812…be918`.
+**If wrong:** run (c). The port changes no code that the scenario reaches, so the expected result is the same 28/28, but it hasn't been run.
+
+## R5-P-2. Callers of the port are restricted
+
+**Question.** The brief leaves it open whether the port may be imported from any platform file or only from named ones.
+**Options:**
+- (a) Restricted: three named callers, and the list may only shrink.
+- (b) Any platform file may import the port.
+
+**Default followed:** (a). `RULED_EDGES[0].callers` in `src/architecture/ruled-edges.ts` names `CompanyUsers.Controller.ts`, `global/user/UserController.ts` and `BranchUsers.Controller.ts`. Any other file importing the port fails, in any area or none, and so does a stale caller. With (b), the port would become a general platform → core door that grows one caller at a time, which is the failure Q4-14 warned about.
+**If wrong:** delete the caller check (rule 3 in `ruledEdgeFailures`) and the exemption's `callers` condition. The single-edge and surface checks still hold.
+
+## R5-P-3. `BranchUsers.Controller.ts` is repointed, and stays unmapped
+
+**Question.** R5-C-8 found a third writer of owner logins, which no area maps. Is it repointed? And does it get mapped to platform?
+**Options:**
+- (a) Repoint it, list it as a named caller, and leave it unmapped.
+- (b) Map it to platform as well (R5-C-8 (b)).
+- (c) Leave it alone.
+
+**Default followed:** (a). Mapping it would surface its existing Building and StaffAssignment reads as new platform crossings. Those would need allowlist additions, and the brief says the allowlists may only shrink. As a named caller, its use of the port is checked anyway: `ruledEdgeFailures` checks callers whatever their area, including Person delegate use and the `core_persons` name.
+**If wrong:** (b) is one line in `code-area-map.ts`, plus whatever allowlist entries it then reports, recorded under ADR-041's non-weakening rule. (c) is reverting three lines and dropping it from the caller list.
+
+## R5-P-4. "The only platform → core edge" with 8 older crossings on the allowlists
+
+**Question.** Six platform → core code crossings (all model reads, none an import of core code) and two schema links (`SmsBatch.building`, `SmsMessage.building`) predate the port, on the shrink-only allowlists. Read literally, "the ONLY platform → core edge" is false on day one.
+**Options:**
+- (a) The port is the only edge *by rule*. The 8 are frozen in `PRE_PORT_PLATFORM_TO_CORE`, and any other platform → core crossing fails, even if someone allowlists it.
+- (b) Remove the 8 first.
+- (c) Leave the allowlists as the only guard.
+
+**Default followed:** (a). Proof (a2) in Revision 4: a new `prisma.unit` read in a platform file, added to `known-code-violations.ts`, still fails. (b) is restructuring beyond the task. With (c), "a second edge fails" would depend on nobody editing an allowlist.
+**If wrong:** if (b) is wanted, each of the 8 needs its own repointing; P1-L criterion 3 asks for a removal step or a reason for each.
+
+## R5-P-5. A tenant login moved to another role is released before it can become an owner
+
+**Question.** On the company screen, changing a TENANT login to PROPERTY_OWNER unlinks its profiles. Then `ensureOwnerPerson` would find the tenant profile's Person still holding the login, and adopt it as the owner's Person, overwriting its name and phone from the User.
+**Options:**
+- (a) Release the login (`loginReleased`) when it leaves TENANT, so the owner gets a new Person.
+- (b) Let it adopt the tenant's Person.
+
+**Default followed:** (a). Adopting it is a guess at identity (ADR-003, ADR-024), and it would rename a tenant Person from a login. The same human is then two Persons, and ADR-003 leaves merging to a later admin action.
+**Edge not changed:** the **global** role change doesn't unlink tenant profiles, so a TENANT login made an owner there still holds its one profile's Person, and `ensureOwnerPerson` adopts it. That matches ADR-024's "a login with one profile belongs to that profile's Person", but its name and phone then follow the User.
+**If wrong:** for (b), drop the `loginReleased` call from `updateCompanyUser`. For the global edge, release there too (one line), at the cost of the login holding no profile's Person while Tenant.userId still points at it.
+
+## R5-P-6. Creating a TENANT login with a `tenantId` answers 500 on the fake
+
+**Question.** The characterisation test found it. `createCompanyUser` runs `validateUserForTenantProfile(user.id, …)` inside its transaction, but that function reads through the global client. Outside the transaction the new login isn't visible, so it throws `User not found`, and the handler answers 500.
+**Options:**
+- (a) Pin it as observed and change nothing.
+- (b) Investigate and fix.
+
+**Default followed:** (a). The port doesn't change it, and the fix changes behaviour. It wasn't checked on real MongoDB. If it reproduces there, the company screen can't create a tenant login with a profile today. That belongs in `EXISTING-DEFECTS.md` and triage, not in this branch.
+**If wrong:** run the endpoint against the harness mongod. If it answers 201, the fake differs from MongoDB here, and the snapshot pins a fake artefact; recapture that case.
+
+## R5-P-7. The characterisation test compares the fake's timestamps by rank
+
+**Question.** FakePrisma stamps every write from one clock, so the port's Person writes shifted later User `updatedAt` values by a few fake seconds. Real MongoDB uses wall-clock time.
+**Options:**
+- (a) Rank-normalise every stamp in the compared output.
+- (b) Keep exact values and accept the diffs.
+- (c) Move the test to real MongoDB.
+
+**Default followed:** (a), fixed in a new commit (`3d53378`) with the snapshots recaptured on the parent code, the way R5-B-4 fixed the flip's test. Order is still compared; only the gaps are dropped, as with mask register R2.
+**If wrong:** (c) is about 2 h. A real-database run of the three writers' endpoints, like `real-db-equivalence.ts` for the flip, would also settle R5-P-6.
+
+## R5-P-8. A hard-deleted login keeps its Person
+
+**Question.** The global screen hard-deletes Users. What happens to the Person?
+**Options:**
+- (a) The Person stays, and its `userId` is cleared.
+- (b) Mark the Person deleted.
+- (c) Do nothing.
+
+**Default followed:** (a). A Person is never deleted by the app, and Ownerships and Unit Events refer to it. Pointing at a login that no longer exists would be a dangling link. (b) would hide an Owner's identity from history because a login went.
+**If wrong:** for (b), add `setPersonDeleted` to `loginReleased`'s hard-delete caller only. That widens the port by one function, which is a reviewed change (the surface is pinned).
+
+## R5-P-9. The 6 platform readers are not repointed through the port
+
+**Question.** STEP-5-remainder §B lists 6 platform readers of Tenant identity that also wait on Q4-14. The brief names the writers.
+**Options:**
+- (a) Writers only; the port stays at three write functions.
+- (b) Add read functions to the port now.
+
+**Default followed:** (a). Readers would widen the port's surface, which is pinned. They are also part of the 39–50-file reader repointing (STEP-5-remainder, revised count), not a separate piece.
+**If wrong:** add one batched read function (for example `personsByLogin`), list it in `RULED_EDGES[0].exports`, and add the 6 files as callers. That is about 5 h at the remainder's rates. Each addition is visible in the diff of `ruled-edges.ts`.
+
+## R5-P-10. The docs edits are left uncommitted in the docs repository
+
+**Question.** Other agents are committing to `C:\dev\sukaan property` tonight.
+**Options:**
+- (a) Leave the appended docs uncommitted for the orchestrator.
+- (b) Commit them myself.
+
+**Default followed:** (a). Only the sukaan-api branch was named for commits and pushes. The changes are append-only: ADR-019, ADR-041, `PHASE-1-tasks.md` (P1-L), `ARCHITECTURE-TEST-report.md` (Revision 4), `BRIEF-6-progress.md` and this file.
+**If wrong:** commit those six files as one docs commit.

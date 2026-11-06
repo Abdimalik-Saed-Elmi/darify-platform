@@ -207,3 +207,29 @@ Some may be company-wide by design (catalogues). That is decided per controller 
 **Scope:** the three sources (Company, WaafiPay settings, `Lease.currency`) and the hard-coded `$` become one Company currency (ADR-010).
 **Estimate:** 4–6 days, plus a read-only survey of the sources that disagree in production.
 **Acceptance:** PDFs, shop rules and audit text use the Company's currency. A Company whose sources disagree is listed by the survey and decided by the human, not guessed.
+
+## P1-L. Revisit the platform/core layering (Q4-14; ADR-019 and ADR-041 amendments)
+
+**Added 2026-11-07 (brief 6).** It isn't in "Order at a glance" above, because this file is appended to and not edited. **Proposed order: 1**, with P1-T1, because both are about what the architecture test can see, and the count below should be re-taken with the include-following that P1-T1 adds.
+
+**Why it exists.** Phase 0 ships Q4-14 as one named platform -> core port (`src/areas/core/person-identity.port.ts`, `sukaan-api` `spike/p0-q4-14-port`), asserted by the architecture test to be the only platform -> core edge. Round 4 Q4-14 named the risk: an exception that exists because the layering is wrong doesn't stay single. This task decides, with the numbers, whether the layering is wrong.
+
+**The count, as measured in Phase 0:**
+- **Pre-registered (R5-0), for the Company relations of core models:** **R = 6** core models declare a Company relation, **Q = 8** queries traverse them, **W = 14** response sites read them. Q + 2·W = 36 ≤ 60 and R ≤ 12, so the rule selected *flip* (`docs/findings/Q4-14-company-relation-count.md`, confirmed by the ledger agent; R5-B0 records the W definition).
+- **What the count didn't measure (R5-B-1, `ARCHITECTURE-TEST-report.md` Revision 3):** core also depends on platform through **2 stored links to User** (`Ownership.owner`, `Document.uploadedBy`) and **33 code dependencies in 9 core files** on platform machinery: the Prisma client (9), the logger (6), `createAuditLog` (6), `company-context` (6), the `User` model (3), the Spaces client (2) and the `Company` model (1). With the 6 `companyId` fields becoming implied links, the flip needs about **41 exemptions**.
+- **Held work that this task can reuse:** `spike/p0-layering-flip` `b23c7ea` (the characterisation tests for the 8 sites) and `spike/p0-layering-flip-rewrite-held` `454dada` (the 8 sites rewritten as explicit queries, proven byte-identical on real MongoDB).
+- **The blind spot (R5-B-3):** the code check doesn't follow Prisma `include`, which hid 3 platform -> core reads and 1 billing -> core read. Counts taken without include-following understate.
+
+**The work.**
+1. Re-take the counts on the then-current tip, with include-following (P1-T1): R, Q, W, the User links and the core -> platform code dependencies.
+2. Decide between (a) keeping the port, and (b) a "kernel" area for the shared machinery (Prisma client, logger, errors, company context, the audit writer, the Spaces client), read by every area, after which platform is only "who manages" (Company, User) and the flip becomes possible. Record it as an ADR amending ADR-019 and ADR-041.
+3. If (b): move the machinery to the kernel; make `Document.uploadedBy` opaque and resolve `Ownership.owner` (opaque, or owner identity on Person, ADR-026's direction); declare the 6 `companyId` fields opaque or drop the relations; apply `454dada`; flip the two rows of `areas.ts` and `ruleInvariantFailures`; delete the ruled edge; repoint the port's three callers to call core directly.
+4. If (a): nothing structural; the frozen pre-port crossings (`PRE_PORT_PLATFORM_TO_CORE`, 8 today) each get a removal step or a recorded reason.
+
+**Estimate:** **7 to 11 engineer-days** for (b): 1.5–2 kernel design and rules revision with both failure modes re-proved; 1–2 re-mapping the 33 code dependencies (9 files, mostly map and import changes); 0.5 `Document.uploadedBy`; 0.5 (opaque) to 3 (Person) for `Ownership.owner`; 0.5 the `companyId` fields; 0.5 applying `454dada` with its tests; 0.5 removing the port; 1 golden-master and characterisation runs; plus the step 1 re-count, 0.5–1. **(a) is 1 to 2 days** (the re-count and the decision). **Confidence:** Low. The 33 dependencies were counted, not read for how hard each move is.
+
+**Acceptance:**
+1. An ADR records the choice, citing the re-taken counts by number, and says what would make the other choice right.
+2. **If (b):** `RULED_EDGES` is empty and the test still fails on any platform -> core edge it no longer allows; no allowlist, snapshot or opaque entry is added except entries the ADR names by key; `ruleInvariantFailures` encodes "core reads nothing" (or "core reads only kernel"); both failure modes are re-proved with fresh edits by someone other than the author, and the allowlist diff is recorded.
+3. **If (a):** the ruled edge is unchanged, still the only one, and still fails on a second; every entry left in `PRE_PORT_PLATFORM_TO_CORE` has a removal step or a recorded reason.
+4. Either way: the golden master is identical to its base, and the user-writer characterisation test (`user-identity-writers.characterisation.test.ts`) and the 8-site characterisation tests pass unchanged.

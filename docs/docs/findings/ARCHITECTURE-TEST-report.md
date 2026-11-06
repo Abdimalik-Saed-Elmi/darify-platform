@@ -352,3 +352,93 @@ So, after the schema change and without any rule change, a core model re-acquiri
 - The fake-based snapshots are committed with LF endings, and the repo converts to CRLF on checkout. Whether `toMatchFileSnapshot` passes on a fresh Windows checkout with `core.autocrlf=true` was not tested.
 - The real-MongoDB check ran on the demo seed plus a hand-built second Company, not on anonymised production data. Production row order for these endpoints follows the same `$in` query plan, but that was not observed on production.
 - `src/routes/**` and `scripts/` were not checked for `Company.<core list>` use beyond what `tsc` reports. `tsc` covers `src/`, and the golden-master tsconfig covers `scripts/golden-master`; both are clean. The other `scripts/` are not in either tsconfig.
+
+---
+
+# Revision 4: the Q4-14 port (brief 6)
+
+**Date:** 2026-11-06 23:42 to 2026-11-07 00:25 EAT. **Worktree:** `C:\dev\sukaan-wt\port`. **Branch:** `sukaan-api` `spike/p0-q4-14-port`, from the rehearsal at `8e1eee3` (steps 3–7 and `LEASE_RENEWED`), pushed with a normal push, nothing merged. Own mongod on port 27129, dbpath `C:\dev\sukaan-wt\.mongo-port`, stopped at the end. Authored by abdimalik.
+**Result: built and green.** One named platform -> core port; the architecture test asserts it is the only platform -> core edge and fails on a second. ADR-019 and ADR-041 are amended. Phase 1 task P1-L revisits the layering.
+
+| Commit | What | Architecture test | Full suite | Golden master |
+|---|---|---|---|---|
+| (base) `8e1eee3` | unchanged rehearsal tip | 55/55 | 72 files / 827 | `port-base`, saved seed `port-seed`: manifest `37de1812…be918` |
+| `2f0697a` | test only: characterisation of the three user-identity writers, captured on the parent code | 55/55 | 73 / 831 | no product code changed |
+| `3d53378` | test only: the fake's timestamps compared by rank (fixed in a new commit, R5-P-7) | 55/55 | 73 / 831 | no product code changed |
+| `15cb0f4` | the port, the repointed writers, the ruled edge and its tests | **64/64** | **73 / 844**; `tsc`, `golden-master:typecheck`, `phase0:typecheck` clean | `--from-seed port-seed --out port-cand`: **28/28 identical** to `port-base` |
+
+## The port
+
+`src/areas/core/person-identity.port.ts`, three functions. Each is a call into the step 5 Person service that pm's writers already use, so there is one implementation of each rule:
+
+| Function | Calls | Used after |
+|---|---|---|
+| `loginIdentityChanged(db, userId)` | `ensureOwnerPerson` (pm's `syncOwnerPerson` calls the same). An owner login's Person is created if missing; name, phone and deleted flag follow. Any other login: nothing | create, edit, soft delete, role change |
+| `loginProfilesChanged(db, userId, profilePersonIds)` | `relinkLoginToProfilePersons`, the ADR-024 rule, **moved from pm's `relinkTenantLogin` into core** so pm and the port share it. pm still reads its Tenants and passes the Person ids | linking a tenant login to a profile, or moving it |
+| `loginReleased(db, userId)` | `clearLoginFromPersons` | a hard delete; a tenant login changed to another role and unlinked (R5-P-5) |
+
+Email is never synced in either direction (ADR-026, Q4-15). The port returns nothing.
+
+**Repointed writers.** The calls go inside the existing transaction where there is one:
+- `CompanyUsers.Controller.ts`: create (tx), update (tx), soft delete.
+- global `UserController.ts`: update, hard delete, role change. Its create makes only `GLOBAL_ADMIN` logins, so it has no Person and isn't repointed.
+- `BranchUsers.Controller.ts` (unmapped): create (tx), update, soft delete.
+
+Readers (the 6 platform readers, STEP-5-remainder §B) aren't repointed; they would widen the port (R5-P-9).
+
+## The ruled edge, in the test
+
+`src/architecture/ruled-edges.ts` declares `RULED_EDGES`, exactly one entry: platform -> core, through the port, with named callers, a pinned export surface and its ADR basis. It is **not** an allowlist entry. The code check (`code-check.ts`) gains one exemption: an import of an edge's port from one of its named callers. It reports those uses (`ruledEdgeUses`), and the test pins them to the two platform callers.
+
+`ruledEdgeFailures` fails the build on:
+1. more than one ruled edge, or an edge other than platform -> core through the port;
+2. the port importing anything outside core, or exporting more than its three functions;
+3. any file, in any area or none, importing the port without being a named caller, and a named caller that no longer imports it (stale; the list may only shrink);
+4. a named caller importing any other core file;
+5. a platform file or a named caller using the `person` delegate, or naming `core_persons` (raw commands);
+6. a platform file reaching core through unmapped files. 0 such chains exist today;
+7. **a platform -> core crossing outside `PRE_PORT_PLATFORM_TO_CORE`, even if it is allowlisted.** The 8 that predate the port are frozen there and may only shrink: `CompanyProfileController -> model:Document`, `SmsAdminController -> model:Building`, `CompanyUsers.Controller -> model:Building`, `CompanyController -> model:Document`, `SettingsController -> model:Ownership`, `communication-report.service -> model:Building`, `SmsBatch.building`, `SmsMessage.building`. None of them is an import of core code.
+
+**Callers are restricted (R5-P-2).** "The only platform -> core edge" is read as "the only one by rule": the 8 inherited crossings are debt on the shrink-only allowlists, not edges, and they can't grow (R5-P-4).
+
+## The allowlist diff: nothing was weakened
+
+| | Revision 2 / rehearsal | Revision 4 |
+|---|---|---|
+| Schema allowlist | 19 | 19 |
+| Code allowlist | 207 | 207 |
+| Mirror snapshot | 152 | 152 |
+| Opaque references | 1 | 1 |
+| Ruled edges | — | 1 (new list; fails on a second) |
+| Frozen pre-port platform -> core crossings | — | 8 (new list; shrink-only) |
+
+`areas.ts`, `ruleInvariantFailures` and `code-area-map.ts` are unchanged.
+
+## Failure modes re-proved (fresh edits on `15cb0f4`, each reverted with `git checkout`)
+
+| Edit | Result (verbatim) |
+|---|---|
+| (a) `NotificationSettingsController.ts` (platform) imports `loginReleased` from the port | ✖ `New cross-area code dependency: src/controller/admin/setting/NotificationSettingsController.ts:1 (platform) imports src/areas/core/person-identity.port.ts (core). platform may not read core. [src/controller/admin/setting/NotificationSettingsController.ts -> import:src/areas/core/person-identity.port.ts]`<br>✖ `src/controller/admin/setting/NotificationSettingsController.ts:1 (platform) imports the Person identity port (Q4-14) at src/areas/core/person-identity.port.ts, but is not one of its named callers. A second platform -> core edge fails the build (ADR-019 and ADR-041 amendments).`<br>✖ `New platform -> core crossing: src/controller/admin/setting/NotificationSettingsController.ts -> import:src/areas/core/person-identity.port.ts. The Person identity port is the only platform -> core edge (ADR-019 and ADR-041 amendments); allowlisting another one is not allowed.` |
+| (a2) the same file reads `prisma.unit`, **and** the crossing is added to `known-code-violations.ts` | ✖ `New platform -> core crossing: src/controller/admin/setting/NotificationSettingsController.ts -> model:Unit. The Person identity port is the only platform -> core edge (ADR-019 and ADR-041 amendments); allowlisting another one is not allowed.` |
+| (b) mirror `Address.probeTenants -> Tenant` (with `Tenant.probeAddress`) | ✖ `Core model gained a mirror list not in the snapshot: Address.probeTenants -> Tenant. ADR-020: a new core mirror is a decision someone has to argue for. If it is agreed, add it to mirror-snapshot.json.` |
+| After the reverts | ✔ 64/64 |
+
+The permanent negative tests (`architecture-negative.test.ts`, "Q4-14 …", 7 tests) also cover: a caller importing `person.service.ts` and using `db.person`; the unmapped caller naming `core_persons`; laundering through an unmapped file (`ProbePortCaller.ts -> src/types/probe-hop.ts -> src/areas/core/person.service.ts`, which the code check passes and `ruledEdgeFailures` catches); a second ruled edge; a widened port; a stale caller.
+
+These proofs were made by the author, not by someone else as ADR-041's non-weakening rule asks. **The orchestrator should re-prove them with its own edits.**
+
+## The golden master, and why a characterisation test
+
+- **The base ran without `GM_BEFORE_EXERCISE`** (R5-P-1). With the step 3–7 hook on a fresh seed of this tip, the run refuses (`GM_BEFORE_EXERCISE inserted into existing collection(s): core_persons 6->39`), because the tip's own seed already writes 6 owner Persons through step 5's writers. Base and candidate both ran hookless.
+- `port-cand` against `port-base`: **28/28 identical**, manifest `37de1812717bf761b0e78972bcea129d0afbde315d96f0d132a8cb4f7d5be918` (the same as `reh-base`).
+- **The demo scenario never calls the three writers**, so that result proves nothing about them, only that nothing else moved. Their proof is `src/controller/admin/user/user-identity-writers.characterisation.test.ts`:
+  - 4 characterisation tests. Responses, User and Tenant rows and audit calls were captured on the parent code and pass unchanged on the port.
+  - 4 tests that Person follows: owner create, edit (email not synced) and delete; relinking a tenant login and making it an owner; the global edit, role change and hard delete; branch create.
+- The snapshot file was checked out with CRLF endings (`core.autocrlf=true`) and still passes, which settles Revision 3's line-ending question for this file.
+
+## Not proven
+
+- **Real MongoDB.** The characterisation runs on the in-memory FakePrisma. That fake returns whole rows for scalar `select`, and it stamps every write from one clock, so timestamps are compared by rank (R5-P-7). Nothing was run on the harness database through these endpoints.
+- **Creating a TENANT login with a `tenantId` answers 500 on the fake** (R5-P-6). `validateUserForTenantProfile` reads the new login through the global client, outside the creating transaction. Whether real MongoDB behaves the same wasn't checked. It is pinned as observed, and the port doesn't change it.
+- **The partial unique index `core_persons_userId_unique`** exists only in the real database. A port write that would break it (two Persons on one login) can't be seen on the fake. By construction, every port path clears before it sets.
+- **The rehearsal moved on.** `spike/p0-boundaries-rehearsal` is now `628cf7d` (step 7 down fix); this branch starts from `8e1eee3`, as the brief says. A rebase or replay onto `628cf7d` wasn't attempted.
