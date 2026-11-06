@@ -2387,3 +2387,56 @@ The race tests stub the stale in-flight read and commit the real signed refusal 
 - **The architecture test was not re-run.** That needs a throwaway worktree with its own `node_modules`. The change adds no import across areas: the controller already imported this service, and the service already imported `posting-failure.service`. The model, `PostingFailure`, is the same, and no allowlist, register or map file changed.
 - **The ledger hasn't reviewed RC5.**
 - The worktree is left on `603dded`, clean apart from the untracked probe.
+
+## RC6: no second charge after a recorded approval (brief 6)
+
+**Why.** This is "A possible second charge" from RC5. `initiateInvoiceWaafiPayment` read the Invoice before it called `reconcileInFlightWaafiTransactions`, then sized the new charge as `min(amount, invoice.balance)` from that earlier read. Since RC5, a cancel leaves a stored approval in flight. The web's "Cancel & try again" then starts a new attempt straight away, and that attempt's reconcile records the approval. The new charge was still for the old balance, so the customer was asked to pay a second time, and that was recorded as an overpayment.
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27137`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-rc5`, database `gm_rc5`. The vitest mongod cases ran on it too (`TIER2_INDEX_TEST_URL`).
+- Worktree `C:\dev\sukaan-wt\tier2-rc5`, with its own `node_modules`. No junction, and no throwaway worktree.
+- Every run is `--from-seed golden-master-out/t2-seed`. Compares use `GM_DIFF_LINES=100000`.
+- Outputs, compares and logs are in `tier2-rc5\golden-master-out\rc6-*`, gitignored.
+- **The parent was run first,** on `603dded` code (the service file was checked out at `603dded` for the run). `rc6-base` is byte-identical (`diff -r` empty) to RC5's `rc5-n1`, and `rc6-base-q45probe` is byte-identical to `rc5-n1-q45probe`.
+- The mongod is stopped: `status` reports it not running, and nothing listens on 27137.
+
+### Branch and commit (`sukaan-api`, normal push; nothing merged, nothing force-pushed)
+
+`spike/tier2-rc5-unrecorded-approval-alarm`, **tip `eda7092`**, on `603dded`.
+
+| Commit | What | Red first | Full vitest (mongod cases on) | Typecheck, golden-master typecheck | Golden master against `603dded`: no hook / Q4-5 probe |
+|---|---|---|---|---|---|
+| **`eda7092`** | RC6 | new `waafi-second-charge.rc6.test.ts`: **4 failed, 3 passed** (the 3 controls) on `603dded` code | 83 files, 874 passed | clean | **31/31** / **32/32**, `diff -r` empty for both |
+
+### What changed (`waafi-invoice-payment.service.ts`, `initiateInvoiceWaafiPayment` only)
+
+- **After reconcile, the Invoice is read again,** with the same scope as the first read: id, `companyId`, `tenantId`, not deleted. The charge is sized from this second read, as `min(amount, balance)` or the whole balance.
+- **If reconcile paid it in full, no charge is started.** The response is the existing "nothing owed" refusal: `WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE")`, so 400 `{success: false, error, code: "NO_BALANCE"}` from both the admin and tenant controllers. No transaction row is created and the provider isn't called.
+- After that come the existing `INVOICE_CLOSED` and `INVOICE_NOT_FOUND` refusals, the same as on the first read. No new error code, message or shape.
+- **The first read and its refusals are unchanged.** I chose re-reading over moving reconcile ahead of the read. Moving it would run reconcile for an invoice id before the code has checked that the caller's Company and Tenant may pay it.
+- **The refusals after reconcile check what is owed first.** A reconcile that pays the Invoice in full usually also sets it to PAID. With this order, the customer gets "no outstanding balance" rather than "cannot accept payments". On the first read, the order is as before.
+- No change to the controllers, finalize, reconcile, cancel, poll or the webhooks. No new import.
+
+### Tests (`waafi-second-charge.rc6.test.ts`, 7 tests, through the real admin and tenant controllers)
+
+- **"Cancel & try again" after a full approval (300 of 300):** the admin cancel is refused (RC5), and the retry records the stored approval. It answers 400 `NO_BALANCE` with no provider call, so there is one payment, one transaction (COMPLETED) and a balance of 0. **On `603dded`, the provider was asked for 300 again.**
+- **A full approval in the signed webhook's `{webhook, mapped}` shape, retried from the tenant portal:** `NO_BALANCE`, no provider call. On `603dded` the provider was again asked for 300.
+- **A partial approval (100 of 300), then a retry for the whole balance:** the charge is 200, not 300. On `603dded` it was 300, which would have overpaid by 100.
+- **A partial approval, then a retry asking for 250:** capped at 200. On `603dded` it was 250.
+- **Controls, which pass on both versions:** with nothing stored, the charge is 300. A smaller request (50) is charged as asked. An Invoice that owed nothing before reconcile is refused `NO_BALANCE` as before.
+
+### Golden master: 31/31 and 32/32 identical, against `603dded`
+
+There is no changed line to explain. `diff -r` is empty for both pairs:
+- **No hook (`rc6-vs-603dded`):** in the demo, no pay call has a stored approval for reconcile to record. The second read therefore returns the same balance as the first, and every charge amount is the same.
+- **Q4-5 probe (`rc6-q45probe-vs-603dded`):** the probe's pay call (Q45a) is the first WaafiPay attempt on its Invoice, so its reconcile has nothing to record. Its overpayment comes from the cash recorded *after* that call (Q45b), before the webhook (Q45c). RC6 doesn't touch that path, and its `WAAFI_OVERPAYMENT` row is unchanged.
+- A Tier 2 fix normally changes the golden master (ADR-048). This one can't, because neither the seed nor the probe reaches the condition. The new test is the evidence of the fix. A golden-master probe for "Cancel & try again" would need a new uncommitted hook, which wasn't asked for.
+
+### Not done, or left for the human
+
+- **A narrower window remains, and it is the Q4-5 case.** The second read and the provider call aren't one atomic step. A cash payment, or an approval that lands between them, still produces an overpayment. That is recorded with its `WAAFI_OVERPAYMENT` row and handled by runbook T3. RC6 closes the window that our own code opened, where the approval was recorded in the same call.
+- **The web.** `WaafiPayPayDialog.tsx` will now get a 400 `NO_BALANCE` after "Cancel & try again" when the earlier approval paid the Invoice in full. I haven't checked what the dialog shows for that code (no web repo in this run). The message is the existing "Invoice has no outstanding balance".
+- **The architecture test was not re-run.** That needs a throwaway worktree with its own `node_modules`. The change adds no import, model or file outside the test.
+- **The runbook's T3 note on the old overpayment text** (RC5 "Not done") is unchanged by RC6.
+- **The ledger hasn't reviewed RC5 or RC6.**
+- The worktree is left on `eda7092`, clean apart from the untracked probe.
