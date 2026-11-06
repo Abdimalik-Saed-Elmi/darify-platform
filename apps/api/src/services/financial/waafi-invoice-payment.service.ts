@@ -96,6 +96,37 @@ function recordRefusedApproval(
     error: new WaafiApprovalRefused(reason, message),
   });
 }
+
+class WaafiOverpayment extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OVERPAYMENT";
+  }
+}
+
+/**
+ * Round 4 Q4-5: money taken beyond what the Invoice owed leaves a durable,
+ * append-only PostingFailure row (operation WAAFI_OVERPAYMENT), not only the
+ * [WAAFI_OVERPAYMENT] log line. The payment itself is recorded as before (the
+ * excess on rent); the row is what staff work from to refund or settle it.
+ * Never throws.
+ */
+function recordOverpayment(
+  tx: { companyId: string; referenceId: string },
+  o: { invoiceNumber: string; amount: number; outstanding: number },
+): Promise<void> {
+  const excess = o.amount - o.outstanding;
+  return raisePostingFailure({
+    companyId: tx.companyId,
+    operation: POSTING_FAILURE_OPERATION.WAAFI_OVERPAYMENT,
+    sourceType: "WAAFI_PAY_TRANSACTION",
+    sourceId: tx.referenceId,
+    error: new WaafiOverpayment(
+      `WaafiPay took ${o.amount.toFixed(2)} for ${o.invoiceNumber}, which owed ${o.outstanding.toFixed(2)}. ` +
+        `The payment was recorded with the excess ${excess.toFixed(2)} on rent. Refund the excess to the tenant or settle it.`,
+    ),
+  });
+}
 /** Gateway amounts are truncated to cents (truncateWaafiAmount); this absorbs Float noise only. */
 const WAAFI_AMOUNT_TOLERANCE = 0.005;
 /** The tolerance the payment allocation allows (charges.ts TOLERANCE). */
@@ -828,7 +859,8 @@ export async function finalizeWaafiPayTransaction(
   const paidAt = new Date();
   const outstanding = invoice.balance;
   const paymentStatus = resolvePaymentStatus(tx.amount, outstanding);
-  if (tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE) {
+  const overpaid = tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE;
+  if (overpaid) {
     // M1: the money is already taken, so it is still recorded (the excess on
     // rent, as before), but never silently: staff refund the excess.
     Logger.error(
@@ -946,6 +978,11 @@ export async function finalizeWaafiPayTransaction(
       status: WaafiPayTransactionStatus.COMPLETED,
       alreadyCompleted: true,
     };
+  }
+  if (overpaid) {
+    // Q4-5: only the finalize that created the payment writes the row, after
+    // its commit, so a re-delivered or racing finalize adds none.
+    await recordOverpayment(tx, { invoiceNumber: invoice.invoiceNumber, amount: tx.amount, outstanding });
   }
   await afterPaymentCommitted(outcome.invoiceAfter);
   const payment = { id: outcome.paymentId };

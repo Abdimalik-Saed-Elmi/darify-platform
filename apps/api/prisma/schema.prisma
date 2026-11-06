@@ -3479,7 +3479,8 @@ model PostingFailure {
   companyId    String   @db.ObjectId
   /// Where the failure was swallowed: INVOICE_SYNC, CATCH_UP, CATCH_UP_BACKGROUND,
   /// SUPPLIER_UTILITY_REPOST, WAAFI_RECONCILE_FINALIZE; and WAAFI_APPROVAL_REFUSED, a WaafiPay
-  /// approval deliberately not recorded (amount mismatch, or late and unverified) for staff to reconcile.
+  /// approval deliberately not recorded (amount mismatch, or late and unverified) for staff to reconcile;
+  /// and WAAFI_OVERPAYMENT, a WaafiPay payment recorded for more than the Invoice owed, for staff to refund.
   operation    String
   /// The record that should have posted: a JOURNAL_SOURCE type (INVOICE…) or WAAFI_PAY_TRANSACTION.
   sourceType   String
