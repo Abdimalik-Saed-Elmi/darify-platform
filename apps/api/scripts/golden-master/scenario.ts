@@ -126,7 +126,9 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   };
 
   const outputs: Output[] = [];
-  const unitKey = (u: { unitNumber: string; building: { name: string } }) => `${u.building.name}|${u.unitNumber}`;
+  // `building` is typed nullable from Phase 0 step 3 (ADR-028: Unit.buildingId becomes optional); every
+  // demo Unit has one. Type-only: the emitted JavaScript is unchanged.
+  const unitKey = (u: { unitNumber: string; building: { name: string } | null }) => `${u.building!.name}|${u.unitNumber}`;
 
   // ================================================================ 0. set-up through handlers
   // Changes of Owner, fee variety and Management Charge rate variety, each through the endpoint a
@@ -789,7 +791,7 @@ async function journalLines(db: PrismaClient, companyId: string): Promise<string
   const cashNames = new Map((await db.account.findMany({ where: { companyId } })).map((a) => [a.id, a.name]));
   const acc = new Map(accounts.map((a) => [a.id, `${a.code ?? "----"} ${(a.cashAndBankAccountId && cashNames.get(a.cashAndBankAccountId)) || a.name}`]));
   const email = new Map(users.map((u) => [u.id, u.email]));
-  const unit = new Map(units.map((u) => [u.id, `${u.building.name}|${u.unitNumber}`]));
+  const unit = new Map(units.map((u) => [u.id, `${u.building!.name}|${u.unitNumber}`]));
   const building = new Map(buildings.map((b) => [b.id, b.name]));
   const supplier = new Map(suppliers.map((x) => [x.id, x.name]));
   const sourceKey = new Map<string, string>([
