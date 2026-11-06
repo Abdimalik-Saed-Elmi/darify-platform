@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyBuildingsForPerformanceReport, companyListsForCompaniesReport } from "@/controller/global/company/company-core-lists";
 
 /**
  * Global reporting — aligned with property-management schema
@@ -9,7 +10,7 @@ import prisma from "@/lib/prisma";
 
 export const getCompaniesReport = async (req: Request, res: Response) => {
   try {
-    const companies = await prisma.company.findMany({
+    const found = await prisma.company.findMany({
       where: { isDeleted: false },
       include: {
         users: {
@@ -22,17 +23,12 @@ export const getCompaniesReport = async (req: Request, res: Response) => {
             isActive: true,
           },
         },
-        buildings: {
-          where: { isDeleted: false },
-          select: { id: true, name: true, address: true, isActive: true },
-        },
-        units: {
-          where: { isDeleted: false },
-          select: { id: true },
-        },
       },
       orderBy: { createdAt: "desc" },
     });
+    // Core holds no relation to Company (Q4-14): its lists are loaded by companyId.
+    const listsOf = await companyListsForCompaniesReport(found.map((c) => c.id));
+    const companies = found.map((c) => ({ ...c, ...listsOf(c.id) }));
 
     const companiesWithMetrics = companies.map((company) => ({
       ...company,
@@ -91,19 +87,17 @@ export const getPerformanceReport = async (req: Request, res: Response) => {
   try {
     const { companyId } = req.query;
 
-    const companies = await prisma.company.findMany({
+    const found = await prisma.company.findMany({
       where: createCompanyWhere(companyId),
       include: {
         users: {
           where: { isDeleted: false },
           select: { id: true, isActive: true },
         },
-        buildings: {
-          where: { isDeleted: false },
-          select: { id: true, isActive: true },
-        },
       },
     });
+    const buildingsOf = await companyBuildingsForPerformanceReport(found.map((c) => c.id));
+    const companies = found.map((c) => ({ ...c, buildings: buildingsOf(c.id) }));
 
     const performanceData = companies.map((company) => ({
       company: {

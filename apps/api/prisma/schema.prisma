@@ -38,14 +38,8 @@ model Company {
   pdfSettings    CompanyPdfSettings?
 
   users                        User[]
-  buildings                    Building[]                    @relation("CompanyBuildings")
-  documents                    Document[]
   expenseCategories            ExpenseCategory[]
   expenses                     Expense[]
-  units                        Unit[]
-  ownerships                   Ownership[]
-  facilities                   Facility[]
-  unitTypes                    UnitType[]
   maintenanceRequests          MaintenanceRequest[]
   notifications                Notification[]
   tenants                      Tenant[]
@@ -672,8 +666,8 @@ model Building {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation("CompanyBuildings", fields: [companyId], references: [id])
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
+  companyId String @db.ObjectId
 
   expenses            Expense[]
   units               Unit[]
@@ -734,8 +728,8 @@ model UnitType {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation(fields: [companyId], references: [id])
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
+  companyId String @db.ObjectId
   units     Unit[]
 
   @@unique([companyId, name])
@@ -773,8 +767,8 @@ model Unit {
   createdAt              DateTime   @default(now())
   updatedAt              DateTime   @updatedAt
 
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
   companyId       String    @db.ObjectId
-  company         Company   @relation(fields: [companyId], references: [id])
   buildingId      String    @db.ObjectId
   building        Building  @relation(fields: [buildingId], references: [id])
   facilityId      String?   @db.ObjectId
@@ -818,8 +812,8 @@ model Ownership {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation(fields: [companyId], references: [id])
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
+  companyId String @db.ObjectId
 
   unitId String @db.ObjectId
   unit   Unit   @relation(fields: [unitId], references: [id])
@@ -896,8 +890,8 @@ model Facility {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation(fields: [companyId], references: [id])
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
+  companyId String @db.ObjectId
   units     Unit[]
 
   @@unique([companyId, name])
@@ -1272,8 +1266,8 @@ model Document {
   uploadedById String @db.ObjectId
   uploadedBy   User   @relation("UserUploadedDocuments", fields: [uploadedById], references: [id])
 
-  company   Company @relation(fields: [companyId], references: [id])
-  companyId String  @db.ObjectId
+  // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
+  companyId String @db.ObjectId
 
   buildingId String?   @db.ObjectId
   building   Building? @relation("BuildingDocuments", fields: [buildingId], references: [id])
