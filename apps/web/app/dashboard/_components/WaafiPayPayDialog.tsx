@@ -17,9 +17,7 @@ import {
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import {
-  extractWaafiPaymentState,
   getWaafiFriendlyMessage,
-  isWaafiPaymentCompletedState,
   isWaafiPaymentSuccessful,
   isWaafiTerminalStatus,
   resolveWaafiOutcome,
@@ -43,7 +41,13 @@ import { formatMoney } from "@/lib/money";
 export type WaafiPayResult = {
   referenceId: string;
   transactionId: string;
-  status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  status:
+    | "PENDING"
+    | "PROCESSING"
+    | "COMPLETED"
+    | "FAILED"
+    | "CANCELLED"
+    | "AMOUNT_REFUSED";
   responseCode: string;
   responseMsg: string;
   userMessage?: string;
@@ -138,8 +142,6 @@ function resolveOutcome(
   if (isWaafiPaymentSuccessful(result)) return "success";
   if (result.status === "PENDING") return "pending";
   if (result.status === "PROCESSING") {
-    const paymentState = extractWaafiPaymentState(result.rawResponse);
-    if (isWaafiPaymentCompletedState(paymentState)) return "success";
     const codeOutcome = resolveWaafiOutcome({
       status: result.status,
       responseCode: result.responseCode,
@@ -240,6 +242,13 @@ const OUTCOME_UI: Record<
     description:
       "Waafi Pay is not configured correctly. Contact your administrator before trying again.",
     icon: Settings2,
+    className: "text-red-800 bg-red-50 border-red-200",
+  },
+  amount_refused: {
+    title: "Payment not recorded",
+    description:
+      "The amount WaafiPay reported does not match this payment, so nothing was recorded. Contact the office before paying again.",
+    icon: XCircle,
     className: "text-red-800 bg-red-50 border-red-200",
   },
   failed: {
@@ -409,6 +418,7 @@ export function WaafiPayPayDialog({
         status === "COMPLETED" ||
         status === "FAILED" ||
         status === "CANCELLED" ||
+        status === "AMOUNT_REFUSED" ||
         resolveWaafiOutcome({
           status: status ?? "",
           responseCode: code,
@@ -440,17 +450,15 @@ export function WaafiPayPayDialog({
       responseCode: nextCode,
       rawResponse: nextRawResponse,
     });
-    const resolvedStatus = paymentSucceeded ? "COMPLETED" : nextStatus;
-
     if (
-      resolvedStatus !== result.status ||
+      nextStatus !== result.status ||
       nextCode !== result.responseCode ||
       nextMsg !== result.responseMsg ||
       nextRawResponse !== result.rawResponse
     ) {
       const updated: WaafiPayResult = {
         ...result,
-        status: resolvedStatus,
+        status: nextStatus,
         responseCode: nextCode,
         responseMsg: nextMsg,
         rawResponse: nextRawResponse,
@@ -484,8 +492,11 @@ export function WaafiPayPayDialog({
     outcome === "insufficient_balance" ||
     outcome === "invalid_account" ||
     outcome === "config_error" ||
+    outcome === "amount_refused" ||
     outcome === "failed";
-  const canRetry = isTerminal && outcome !== "success";
+  // A refused amount must be resolved by the office, so no retry is offered.
+  const canRetry =
+    isTerminal && outcome !== "success" && outcome !== "amount_refused";
   const outcomeMeta =
     outcome !== "input" &&
     outcome !== "confirm" &&
@@ -518,6 +529,8 @@ export function WaafiPayPayDialog({
             "No payment route was found for this number. Check that you entered the correct mobile wallet number.",
           config_error:
             "Online payments are not set up correctly. Contact your property manager for help.",
+          amount_refused:
+            "The amount WaafiPay reported does not match this payment, so nothing was recorded. Contact your property manager before paying again.",
           failed:
             "The payment could not be completed. Check your mobile number and try again.",
         }[outcome as keyof typeof OUTCOME_UI] ?? outcomeMeta.description)
@@ -741,6 +754,7 @@ export function WaafiPayPayDialog({
                 <p className="font-semibold">{outcomeMeta.title}</p>
                 <p className="mt-1 text-sm opacity-90">
                   {displayMessage &&
+                  outcome !== "amount_refused" &&
                   outcome !== "failed" &&
                   outcome !== "invalid_account" &&
                   outcome !== "insufficient_balance" &&
@@ -871,6 +885,12 @@ export function WaafiPayPayDialog({
               onClick={() => onOpenChange(false)}
             >
               Done
+            </Button>
+          )}
+
+          {outcome === "amount_refused" && (
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Close
             </Button>
           )}
 

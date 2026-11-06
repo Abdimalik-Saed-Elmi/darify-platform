@@ -14,6 +14,8 @@ export type WaafiPayOutcomeKey =
 
   | "config_error"
 
+  | "amount_refused"
+
   | "failed";
 
 
@@ -301,6 +303,11 @@ export function resolveWaafiOutcome(input: {
 
 
 
+  /** Terminal: the signed webhook reported a different amount; nothing was recorded. */
+  if (status === "AMOUNT_REFUSED") return "amount_refused";
+
+
+
   if (responseCode === "5027" || input.errorCode === "E10105") {
 
     return "invalid_account";
@@ -349,7 +356,17 @@ export function resolveWaafiOutcome(input: {
 
 export function isWaafiTerminalStatus(status: string): boolean {
 
-  return status === "COMPLETED" || status === "FAILED" || status === "CANCELLED";
+  return (
+
+    status === "COMPLETED" ||
+
+    status === "FAILED" ||
+
+    status === "CANCELLED" ||
+
+    status === "AMOUNT_REFUSED"
+
+  );
 
 }
 
@@ -429,6 +446,11 @@ export function isWaafiPaymentCompletedState(state?: string): boolean {
 
 
 
+/**
+ * Paid only when our transaction is COMPLETED. The provider's responseCode
+ * and state are ignored: a stored "2001"/SUCCESS answer can sit on a
+ * transaction that recorded nothing (e.g. AMOUNT_REFUSED, CANCELLED, FAILED).
+ */
 export function isWaafiPaymentSuccessful(input: {
 
   status?: string;
@@ -439,11 +461,7 @@ export function isWaafiPaymentSuccessful(input: {
 
 }): boolean {
 
-  if (input.status === "COMPLETED") return true;
-
-  if (input.responseCode !== "2001") return false;
-
-  return isWaafiPaymentCompletedState(extractWaafiPaymentState(input.rawResponse));
+  return input.status === "COMPLETED";
 
 }
 
