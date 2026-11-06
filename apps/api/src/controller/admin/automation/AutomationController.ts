@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import type { AuthRequest } from '@/middlewares/auth';
-import { executeJob, listJobStatuses } from '@/services/jobs/runner';
+import { listJobStatuses, runJobNowForCompany } from '@/services/jobs/runner';
+import { getCompanyIdOrRespond } from '@/utils/company-context';
 import { JOB_NAMES } from '@/services/jobs/registry';
 
 /** GET /admin/automation/jobs */
@@ -28,12 +29,11 @@ export const runAutomationJob = async (req: AuthRequest, res: Response) => {
         available: JOB_NAMES,
       });
     }
-    const companyId =
-      typeof req.query.companyId === 'string' && req.query.companyId.trim()
-        ? req.query.companyId.trim()
-        : req.user?.companyId;
+    // The Company comes from the logged-in user only; a ?companyId= is ignored.
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
 
-    const summary = await executeJob(jobName, { companyId });
+    const summary = await runJobNowForCompany(jobName, companyId);
     return res.status(200).json({ success: true, data: summary });
   } catch (e) {
     console.error('runAutomationJob', e);
