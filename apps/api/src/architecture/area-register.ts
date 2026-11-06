@@ -72,12 +72,16 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("OwnerInvoice", "pm", "ADR-002 (Management Charge billing)"),
   e("OwnerInvoiceLine", "pm", "ADR-002"),
   e("OwnerInvoicePayment", "pm", "ADR-002"),
-  e("StaffAssignment", "pm", "judgement: MANAGER-only Building scoping, backfilled as PM Role Assignments (ADR-015)", {
-    note: "Role Assignments (ADR-015) span Modules; their eventual area is a round-2 question.",
+  e("StaffAssignment", "pm", "ADR-041(a): stays in pm until step 11 backfills it into Role Assignments (ADR-015)", {
+    note: "The generalised RoleAssignment is reserved for platform (RESERVED_PLACEMENTS below).",
   }),
   e("MaintenanceRequest", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared work-order core vs assoc-owned." }),
   e("Expense", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared expense core vs assoc-owned." }),
   e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
+
+  // --------------------------------------------------------- assoc, sales
+  // Empty until their first models arrive (ADR-041(c)). Their rules already
+  // exist in areas.ts.
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -93,9 +97,9 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("WaafiPayWebhookEvent", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_webhook_events" }),
 
   // ------------------------------------------------------------- billing
-  e("SubscriptionPlan", "billing", "ADR-009 (billing = platform subscriptions)"),
-  e("SubscriptionFeatureDefinition", "billing", "ADR-009"),
-  e("SubscriptionPlanFeature", "billing", "ADR-009"),
+  e("SubscriptionPlan", "billing", "ADR-009 (billing = platform subscriptions); ADR-041(b) (the plan catalogue stays in billing)"),
+  e("SubscriptionFeatureDefinition", "billing", "ADR-009; ADR-041(b) (plan catalogue)"),
+  e("SubscriptionPlanFeature", "billing", "ADR-009; ADR-041(b) (plan catalogue)"),
   e("CompanyMembership", "billing", "ADR-009"),
   e("PlatformPayment", "billing", "ADR-009"),
   e("PromoCode", "billing", "ADR-009"),
@@ -151,6 +155,25 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Payroll", "hr", "ADR-011"),
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
+];
+
+/**
+ * Placements decided for models that do not exist yet (ADR-041(a), (b)).
+ * When a model with one of these names appears in the schema, the register
+ * must put it in the reserved area, or the build fails. A reservation is never
+ * stale: it stays after the model arrives, so the placement cannot be moved
+ * later without editing this list (and so recording a decision).
+ */
+export interface ReservedPlacement {
+  model: string;
+  area: Area;
+  basis: string;
+}
+
+export const RESERVED_PLACEMENTS: readonly ReservedPlacement[] = [
+  { model: "RoleAssignment", area: "platform", basis: "ADR-041(a), ADR-015: Role Assignments span Modules; built in step 11" },
+  { model: "Entitlement", area: "platform", basis: "ADR-041(b): the Entitlement store is the access source every area reads; built in step 12" },
+  { model: "EntitlementChange", area: "platform", basis: "ADR-041(b), Q10(b): the append-only Entitlement log; built in step 12" },
 ];
 
 /**
