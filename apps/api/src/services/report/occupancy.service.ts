@@ -81,7 +81,7 @@ export async function getOccupancySnapshot(
   }
 
   for (const row of totalsByBuilding) {
-    const bid = row.buildingId;
+    const bid = row.buildingId!;
     if (!byBuilding.has(bid)) {
       const b = await prisma.building.findFirst({
         where: { id: bid, companyId: scope.companyId, isDeleted: false },

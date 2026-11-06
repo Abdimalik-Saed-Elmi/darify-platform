@@ -134,7 +134,7 @@ export async function getPropertyOwnerFinancials(input: {
     perUnit.push({
       unitId: u.id,
       unitNumber: u.unitNumber,
-      buildingName: u.building.name,
+      buildingName: u.building!.name,
       activeLeaseId: lid,
       rentCollectedYTD: round2(ry),
       outstanding: round2(out),

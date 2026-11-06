@@ -150,8 +150,8 @@ export async function getOverdueSchedules(
       agingBucket,
       daysPastDue,
       unitNumber: inv.unit.unitNumber,
-      buildingId: inv.unit.building.id,
-      buildingName: inv.unit.building.name,
+      buildingId: inv.unit.building!.id,
+      buildingName: inv.unit.building!.name,
       primaryTenantName: primary,
     });
 
@@ -183,8 +183,8 @@ export async function getOverdueSchedules(
       agingBucket,
       daysPastDue,
       unitNumber: s.lease.unit.unitNumber,
-      buildingId: s.lease.unit.building.id,
-      buildingName: s.lease.unit.building.name,
+      buildingId: s.lease.unit.building!.id,
+      buildingName: s.lease.unit.building!.name,
       primaryTenantName: primary,
     });
 

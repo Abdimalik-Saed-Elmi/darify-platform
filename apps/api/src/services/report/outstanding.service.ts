@@ -194,13 +194,13 @@ export async function getOutstandingByLeaseAndBuilding(
       rentOutstanding: o.rentOutstanding,
       depositOutstanding: o.depositOutstanding,
       unitNumber: l.unit.unitNumber,
-      buildingId: l.unit.building.id,
-      buildingName: l.unit.building.name,
+      buildingId: l.unit.building!.id,
+      buildingName: l.unit.building!.name,
       status: l.status,
     });
-    const bid = l.unit.building.id;
+    const bid = l.unit.building!.id;
     const ex = byB.get(bid) ?? {
-      name: l.unit.building.name,
+      name: l.unit.building!.name,
       outstanding: 0,
       count: 0,
     };

@@ -359,7 +359,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     if (!unit) {
       return res.status(400).json({ success: false, error: "Unit not found" });
     }
-    if (denyIfManagerBuildingDenied(req, res, unit.building.id)) return;
+    if (denyIfManagerBuildingDenied(req, res, unit.building!.id)) return;
 
     let leaseSecurityDeposit: number | null = null;
     if (body.leaseId) {
@@ -486,7 +486,7 @@ export const createInvoice = async (req: Request, res: Response) => {
         companyId,
         tenantId: body.tenantId,
         unitId: body.unitId,
-        buildingId: unit.building.id,
+        buildingId: unit.building!.id,
         leaseId: body.leaseId,
         invoiceNumber,
         totalAmount: utilityAmounts.totalAmount,
@@ -634,8 +634,8 @@ export const updateInvoice = async (req: Request, res: Response) => {
       if (!unit) {
         return res.status(400).json({ success: false, error: "Unit not found" });
       }
-      if (denyIfManagerBuildingDenied(req, res, unit.building.id)) return;
-      nextBuildingId = unit.building.id;
+      if (denyIfManagerBuildingDenied(req, res, unit.building!.id)) return;
+      nextBuildingId = unit.building!.id;
     }
 
     let leaseSecurityDeposit: number | null = null;

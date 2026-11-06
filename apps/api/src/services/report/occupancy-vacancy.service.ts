@@ -83,7 +83,7 @@ export async function getOccupancyVacancyReport(
     return {
       id: u.id,
       unitNumber: u.unitNumber,
-      building: u.building.name,
+      building: u.building!.name,
       tenantName,
       occupancy,
       status: occupancyLabel(occupancy),

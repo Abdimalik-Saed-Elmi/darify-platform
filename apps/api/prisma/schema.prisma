@@ -639,6 +639,26 @@ enum UserRole {
   UTILITY_ADMIN
 }
 
+// ==================== PROPERTY (core, Phase 0 step 3) ====================
+/// A site or parcel of land (ADR-006, CONTEXT.md "Property"). It holds zero or more Buildings and
+/// Units. Phase 0 backfills one Property per Building (1:1) and nothing reads it yet.
+/// References are plain id fields with no declared relation, so no existing model gains a mirror
+/// list (ADR-020). New collection, so it takes the area prefix (ADR-021).
+model Property {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// The Building's name when the Property was created; not kept in step with it.
+  name      String
+  /// Carries the source Building's deleted flag (ADR-030).
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companyId String @db.ObjectId
+
+  @@index([companyId])
+  @@map("core_properties")
+}
+
 // ==================== BUILDING MANAGEMENT ====================
 model Building {
   id              String       @id @default(auto()) @map("_id") @db.ObjectId
@@ -672,8 +692,10 @@ model Building {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation("CompanyBuildings", fields: [companyId], references: [id])
+  companyId  String  @db.ObjectId
+  company    Company @relation("CompanyBuildings", fields: [companyId], references: [id])
+  /// The Property this Building stands on (ADR-006). Hidden from responses (FROZEN_RESPONSE_OMIT).
+  propertyId String? @db.ObjectId
 
   expenses            Expense[]
   units               Unit[]
@@ -691,6 +713,7 @@ model Building {
   @@index([isActive])
   @@index([buildingKind])
   @@index([code])
+  @@index([propertyId])
 }
 
 model StaffAssignment {
@@ -775,8 +798,12 @@ model Unit {
 
   companyId       String    @db.ObjectId
   company         Company   @relation(fields: [companyId], references: [id])
-  buildingId      String    @db.ObjectId
-  building        Building  @relation(fields: [buildingId], references: [id])
+  /// Optional in the schema from Phase 0 step 3 (ADR-028): no existing Unit has none, and no code
+  /// path creates one without a Building. Plots (ADR-006) will.
+  buildingId      String?   @db.ObjectId
+  building        Building? @relation(fields: [buildingId], references: [id])
+  /// The Property this Unit belongs to (ADR-006). Hidden from responses (FROZEN_RESPONSE_OMIT).
+  propertyId      String?   @db.ObjectId
   facilityId      String?   @db.ObjectId
   facility        Facility? @relation(fields: [facilityId], references: [id])
   unitTypeId      String?   @db.ObjectId
@@ -801,6 +828,7 @@ model Unit {
   @@unique([buildingId, unitNumber])
   @@index([companyId])
   @@index([buildingId])
+  @@index([propertyId])
   @@index([facilityId])
   @@index([unitTypeId])
   @@index([status])

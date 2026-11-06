@@ -162,10 +162,10 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
       seen.add(unit.id);
       const occupancy = deriveOccupancy(unit.leases[0] ?? null);
       addOccupancy(totals, occupancy);
-      let bucket = byBuilding.get(unit.building.id);
+      let bucket = byBuilding.get(unit.building!.id);
       if (!bucket) {
-        bucket = { ...unit.building, ...emptyCounts() };
-        byBuilding.set(unit.building.id, bucket);
+        bucket = { ...unit.building!, ...emptyCounts() };
+        byBuilding.set(unit.building!.id, bucket);
       }
       addOccupancy(bucket, occupancy);
       const rate = resolveServiceChargeRate(unit);

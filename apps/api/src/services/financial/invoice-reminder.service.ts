@@ -322,7 +322,7 @@ export async function getInvoiceReminderContext(
     dueDate: invoice.dueDate,
     periodStartDate: invoice.periodStartDate,
     periodEndDate: invoice.periodEndDate,
-    property: invoice.unit.building.name,
+    property: invoice.unit.building!.name,
     unit: invoice.unit.unitNumber,
     invoiceNumber: invoice.invoiceNumber,
     company: invoice.company.name,
