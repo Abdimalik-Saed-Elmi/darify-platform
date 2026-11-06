@@ -2011,3 +2011,145 @@ src/services/financial/charges.ts (pm). platform may not read pm.
 - **No M4 or M9 fault-hook runs** on this stack, as for A-1.
 - **The probes remain uncommitted, by instruction.** They are untracked in `C:\dev\sukaan-wt\tier2`.
 - The worktree is left on `spike/tier2-release-checks-r2` (`fd7d692`), clean apart from the two probes, with `prisma generate` run.
+
+---
+
+## Tier 2 release candidate (brief 6)
+
+**Why.** RC4 (§"RC4: refusal hardening") and the re-stack (§"Re-stack of C5 and release checks onto r2") were sibling branches on `60e6e24`. This puts them into one stack and clears the architecture-test crossing the re-stack found.
+
+**Runs.**
+- My own `mongod`: `GM_MONGO_PORT=27118`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-tier2`, database `gm_rc`. The vitest mongod cases ran on it too (`TIER2_INDEX_TEST_URL`), each in its own database.
+- Every run is `--from-seed golden-master-out/t2-seed`, with no hook unless one is named. Compares use `GM_DIFF_LINES=100000`.
+- Outputs are `C:\dev\sukaan-wt\tier2\golden-master-out\rc-*`, compares `rc-*.compare.txt`, and test logs `rc-*-vitest.log` / `rc-*-typecheck.log`. None of it is committed.
+- The mongod was stopped at the end: `status` reports it not running, and nothing listens on 27118.
+- **The parent was reproduced first.** `rc-parent` (`fd7d692`) against the re-stack's `rs-tip` is **31/31 identical**. With the C5 probe and the Q4-5 probe, against `rs-tip-c5probe` and `rs-tip-q45probe`, both are **32/32**.
+- The two probes are still untracked in `C:\dev\sukaan-wt\tier2` and unchanged. They are the only untracked files.
+
+### Branch and commits (`sukaan-api`, pushed with `-u`; nothing merged, nothing force-pushed)
+
+`spike/tier2-release-candidate`, from `fd7d692` (`spike/tier2-release-checks-r2`). **Tip `352e869`.** No other branch moved: `spike/tier2-release-checks-r2` is still `fd7d692`, `spike/tier2-rc4-refusal-hardening-r2` still `7b2dbd0` and `spike/architecture-test` still `dfd3459`, locally and on `origin`.
+
+| Commit | What | From | Full vitest (mongod cases on) | Typecheck, golden-master typecheck | Golden master against its parent |
+|---|---|---|---|---|---|
+| (base) `fd7d692` | the re-stack tip | | 79 / 816 (re-stack) | clean | `rc-parent`: = `rs-tip`, 31/31 |
+| `f36e931` | RC4-1 | `35c18a7` | 80 files, 835 passed | clean | `rc-rc4-1-vs-parent`: **31/31** |
+| `c9c9f4e` | RC4-2 | `132189e` | 80 / 841 | clean | `rc-rc4-2-vs-parent`: **31/31** |
+| `e7e2546` | RC4-3 | `7b2dbd0` | 81 / 851 | clean | `rc-rc4-3-vs-parent`: **30/31, one line** (below) |
+| **`352e869` (tip)** | the survey library moves to pm | new | 81 / 851 | clean | `rc-move-vs-parent`: **31/31 identical** |
+
+- **The test-count increments equal RC4's own:** +1 file and +19 tests, +6, then +1 file and +10. There were no skips.
+- **`git patch-id --stable` of each RC4 pick equals its original:** `46c13414…`, `ef37a0c7…`, `f4de5fac…`. The RC4 picks keep their original messages. The results are recorded here.
+- **`352e869` is `3e3002b` with only its message amended,** to state its results. The tree is identical. The `rc-move` run and its logs name `3e3002b`.
+
+### Conflicts and their resolution
+
+**None.** All three picks applied cleanly. Git auto-merged `waafi-invoice-payment.service.ts` each time, so it was checked by hand:
+- **RC4's changed lines are the same on both bases.** The `+`/`-` lines of `git diff fd7d692 e7e2546` and of `git diff 60e6e24 7b2dbd0` on that file are identical.
+- **The Q4-5 overpayment row (`90d164a`) and RC4 touch separate regions.** `recordOverpayment` still runs only after finalize's `if (outcome.amountRefused) return` and `if (!outcome.created) return`. RC4 doesn't change that region.
+  - RC4-1's F-W2 makes finalize the only writer of COMPLETED. The row is written by the finalize that creates the payment, as before.
+  - The Q4-5 probe at the tip confirms it (below).
+- `src/services/financial/waafi-status-race.rc4.test.ts` and `waafi-never-paid.rc4.test.ts` are new files.
+
+### The golden master on each RC4 commit: RC4's reviewed delta, exactly
+
+- RC4-1 and RC4-2: **31/31** (`diff -r` empty).
+- RC4-3, and the three together (`rc-rc4-stack-vs-parent`): **30/31, the single W09 line**, at the same place as RC4's own compare:
+  ```
+  === 02-payment-allocation/waafipay-m1-probes.json ===   (line 116, W09 after: GET …/waafi-status, AMOUNT_REFUSED)
+  -             "responseCode": "2001",
+  +             "responseCode": null,
+  ```
+- **The file is byte-identical to RC4's own run.** `waafipay-m1-probes.json` here hashes to `d57581da…`, the same as `tier2-rc4\golden-master-out\rc4-3`. The parent's file is `fee1e4b6…`, the same as `rc4-parent`.
+- C5 and the release checks beneath RC4 don't change W09's response.
+
+### The architecture-test violation, cleared (`352e869`)
+
+**The move.**
+- `src/lib/gateway-overpayment-survey.ts`, with its `.test.ts` and `.mongo.test.ts`, is renamed into `src/services/financial/`, beside `charges.ts`.
+- Its rules are pm's: the split report's own selection and arithmetic. The area map makes `src/services/financial/**` pm. pm may read platform, so nothing else needed changing.
+- **The diff is 5 lines** (`git diff -M`):
+  - the library imports `./charges`;
+  - the mongod test resolves the repo root one level further up;
+  - the mongod test's comment path;
+  - `scripts/gateway-overpayment-survey.ts`'s import and header comment.
+- The script stays the composition root, in no area.
+- **No allowlist, register, snapshot or map entry was added.**
+
+**Where the sibling stays.** "Matching where its sibling `counter-floor-survey` belongs" has no single answer. `counter-floor-survey.ts` is in `src/lib` (platform) and makes no crossing. So it stays, and the gateway survey goes where the area register makes it pm-owned. Whether the floor survey's rules (pm's `DocumentNumberCounter`) should move to pm as well is a placement question, not a violation. I've left it unasked here.
+
+**The survey still works from its new path.**
+- The 7 unit tests and the 3 mongod process tests run from `src/services/financial/` (`rc-move-vitest.log`).
+- On the database the tip Q4-5 probe run left, `scripts/gateway-overpayment-survey.ts` exits 0 (`rc-survey-run.txt`). It prints the same COMPANY, OVER_TOTAL and summary lines as the re-stack's `restack-survey-run.txt`: INV-25-000002, 565.40 billed and 665.40 paid, OVER_TOTAL 1, RENT_OVER_WITHIN_TOTAL 0.
+
+**Architecture test, checked without merging (ADR-048).**
+- **How.** In a throwaway worktree at the commit, `spike/architecture-test` (`dfd3459`) was merged with `--no-commit --no-ff`, `npx vitest run src/architecture` was run, and the merge was aborted with `git merge --abort`. Nothing was committed.
+- **The register lines.** The only edit in that tree was the two known lines, which were never committed:
+  ```
+  e("PostingFailure", "books", …)
+  e("DocumentNumberCounter", "pm", …)
+  ```
+
+| Tree | As merged | With the two register lines |
+|---|---|---|
+| `e7e2546` (RC4 on the re-stack) | n/a | **54/55**: the one failure is `src/lib/gateway-overpayment-survey.ts:29 (platform) imports src/services/financial/charges.ts (pm)` (`rc-arch-test-at-e7e2546-with-register-lines.txt`). RC4 adds no crossing |
+| `3e3002b` = `352e869` tree (tip) | 20 failed / 35 passed: the two unregistered models and their cascade, as in the Summary (`rc-arch-test-at-move.txt`) | **55/55** (`rc-arch-test-at-move-with-register-lines.txt`) |
+
+### At the tip
+
+**C5 and Q4-5 probes: parent `fd7d692` against the tip, each with its probe.** Both compares are **31/32**: `rc-tip-c5probe-vs-parent`, `rc-tip-q45probe-vs-parent`.
+- The one line in each is RC4-3's W09 `responseCode "2001"` → `null`, and `diff -r` shows nothing else.
+- **The brief expected identical.** The probes' own effects are already in the parent, and they are identical: the C5 probe file, the four C5 money files, and the `WAAFI_OVERPAYMENT` row with its 100.00 excess are unchanged. But the parent `fd7d692` doesn't carry RC4, and W09 runs under every hook. So this line is RC4's delta, not a probe effect.
+
+**M4 and M9 fault hooks.** Both are in `scripts/golden-master/faults/` and tracked: `invoice-posting-fault.ts` and `m9-unposted-probe-invoice.ts`.
+
+- **Tip against parent, each with its hook.** Both compares are **30/31**: `rc-tip-m4fault-vs-parent`, `rc-tip-m9fault-vs-parent`. The one line in each is the same W09 line. Both runs exit 0.
+- **M9's reviewed delta holds.** Under the hook, the probe file `invoice-delete-m9-probe.json` is **byte-identical (`4796bc78…`) to the reviewed fix run `m9-fault`**:
+  - DELETE answers 409 `INVOICE_DELETE_NOT_ALLOWED`;
+  - the GET answers 200 PENDING;
+  - the cancel answers 200 "Invoice cancelled";
+  - the final GET answers 200 CANCELLED.
+
+  No document vanishes: the harness check passes and the run exits 0. The M4 row for the probe invoice resolves to `INV-25-000035`.
+- **M4's reviewed delta holds.** There is no pre-fix commit on this stack, so the control is a **throwaway mutant**. At the tip, with only the `raisePostingFailure` call in `syncInvoiceBooksNow` deleted (7 lines, reverted with `git checkout`), it was run under the hook as `rc-tip-m4fault-mutant`.
+  - `rc-tip-m4fault-vs-mutant` is **26/31**, and the differences are exactly the reviewed delta's shape:
+    1. **`05-alarms/posting-failures.json` gains the row:** INVOICE_SYNC, source `INV-25-000001`, "GM fault injection: the books posting of this Invoice failed". This is the manual Invoice for Waberi Heights 305, which was `INV-25-2433` before M3 numbered it. The tagged `[BOOKS_POSTING_FAILED] … operation=INVOICE_SYNC` line is in the candidate's log, and not in the mutant's (2 tag lines against 1).
+    2. **The raw-id fragment.** In `waafipay.json`, `payments.json`, `invoices-after.json`, `waafipay-m1-probes.json` and the alarm file's `WAAFI_APPROVAL_REFUSED` source, every `-`/`+` pair is one of three WaafiPay reference ids, each shifted by one: `…0e5e`→`…0e5f`, `…0e62`→`…0e63`, `…0e6e`→`…0e6f`. There are also the two probe `x-webhook-signature` values, which sign bodies containing those ids. This is the same cause as the reviewed delta: one more document, one more id. There are three references now because the M1 probes exist.
+  - **No amount, status, allocation, receipt number, journal line or trial balance differs.**
+
+**The cumulative Tier 2 delta: `t2-base` (`676528b`, pre-Tier 2) against the tip** (`rc-tip-vs-t2-base.compare.txt`): **7/31 identical, 24 differ, 3 of them new files.** Counts are changed lines, `-` baseline / `+` candidate. `diff` and the compare file agree.
+
+| File | Lines | File | Lines |
+|---|---|---|---|
+| `01-invoice-generation/auto-generate.json` | −8 +8 | `03-owner-statement/owner-abdikarim-ledger.json` | −2 +2 |
+| `01-invoice-generation/bulk-generate.json` | −25 +25 | `03-owner-statement/owner-abdirahman-ledger.json` | −3 +3 |
+| `01-invoice-generation/bulk-preview.json` | −1 +1 | `03-owner-statement/owner-fadumo-ledger.json` | −5 +73 |
+| `01-invoice-generation/invoice-details-2025-03.json` | −33 +33 | `03-owner-statement/owner-khadija-ledger.json` | −4 +4 |
+| `01-invoice-generation/invoice-list-2025-03.json` | −33 +33 | `03-owner-statement/owner-mohamed-ledger.json` | −2 +2 |
+| `01-invoice-generation/manual-invoice.json` | −4 +4 | `04-trial-balance/books-health-check.json` | −6 +6 |
+| `01-invoice-generation/invoice-delete-m9-probe.json` | **new**, 285 lines (M9 probe) | `04-trial-balance/cash-and-bank.json` | −215 +215 |
+| `02-payment-allocation/cancellation.json` | −2 +2 | `04-trial-balance/journal-lines.json` | −248 +257 |
+| `02-payment-allocation/invoices-after.json` | −39 +39 | `04-trial-balance/trial-balance-2025-03-31.json` | −12 +12 |
+| `02-payment-allocation/payments.json` | −193 +193 | `05-alarms/posting-failures.json` | **new**, 9 lines (M4) |
+| `02-payment-allocation/transcript.json` | −29 +29 | `manifest.json` | −9 +45 |
+| `02-payment-allocation/waafipay.json` | −29 +29 | | |
+| `02-payment-allocation/waafipay-m1-probes.json` | **new**, 538 lines (M1 probes) | | |
+
+- **Unchanged (7):**
+  - `00-setup/actions.json`
+  - `02-payment-allocation/owner-invoice-payment-cancel.json`
+  - `02-payment-allocation/owner-invoices-2025-03.json`
+  - `03-owner-statement/owner-nimco-ledger.json`
+  - `04-trial-balance/trial-balance-2025-02-28.json`
+  - both `05-unit-and-owner-screens` files
+- **No new review here.** This is the sum of the per-fix deltas reviewed above (M4, M1 and the M1 re-cut, M3, M2, M9, C5, the release checks, RC4), taken from one run. I didn't re-attribute every line here. Each per-commit compare on the way equals its reviewed delta.
+
+### Not done, or unproven
+
+- **An incident, my fault, now repaired.** The throwaway architecture worktree used a junction to `tier2\node_modules`. `git worktree remove` deleted through the junction and emptied `C:\dev\sukaan-wt\tier2\node_modules`. Only installed dependencies were lost, with no tracked file, output or seed.
+  - I restored them with `npm ci` from the lockfile, which ran `patch-package` (`whatsapp-web.js` applied), then `prisma generate`.
+  - The restore happened between the RC4-3 gate and the move-commit gate. Every run after it is byte-identical where it should be: the move against RC4-3 is 31/31, the tip hook runs equal the pre-restore parent runs except the W09 line, and vitest is 851 against 851.
+  - Next time, link `node_modules` some other way, or delete the junction before removing the worktree.
+- **The ledger hasn't reviewed this stack,** the move, or the Q4-5 probe.
+- The RC4 picks keep their original messages. Their r2-stack results are here, not in the commits.
+- **The worktree is left on `spike/tier2-release-candidate` (`352e869`),** clean apart from the two untracked probes, with `prisma generate` run.
