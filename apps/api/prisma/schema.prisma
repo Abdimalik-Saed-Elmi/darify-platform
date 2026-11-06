@@ -1428,12 +1428,23 @@ enum UnitEventType {
   CORRECTION
 }
 
+/// Who wrote a Unit Event. A record of provenance, not a link: it stores no id (as PersonOrigin).
+enum UnitEventOrigin {
+  /// Written by the step 7 backfill (scripts/phase0-step7-unit-history-up.ts). The only events its
+  /// down script removes.
+  BACKFILL
+  /// Written by application code. No backfill can recreate it, and nothing deletes it (ADR-012).
+  RECORDED
+}
+
 /// Links are plain ObjectId scalars with no declared Prisma relation, so no model gains a mirror
 /// list (ADR-020). The record an event is about is opaque (sourceKind + sourceRef): an event never
 /// references a module table and reads correctly with that module switched off (ADR-012).
 model UnitEvent {
-  id                   String        @id @default(auto()) @map("_id") @db.ObjectId
+  id                   String          @id @default(auto()) @map("_id") @db.ObjectId
   type                 UnitEventType
+  /// Who wrote it: the step 7 backfill or application code. The down script treats a missing value as live.
+  origin               UnitEventOrigin @default(RECORDED)
   /// The business date the event happened on.
   occurredOn           DateTime
   /// The Module (or core) whose record the event is about: "core" or "pm". A label, not a link.
@@ -1445,14 +1456,14 @@ model UnitEvent {
   /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
   sourceRef            String
   /// ADR-030: the source row was soft-deleted when the event was written by the backfill.
-  sourceDeleted        Boolean       @default(false)
+  sourceDeleted        Boolean         @default(false)
   /// The Persons involved.
-  personIds            String[]      @db.ObjectId
+  personIds            String[]        @db.ObjectId
   /// ADR-044: who authorised it, when known. Null in the backfill.
-  authorisedByPersonId String?       @db.ObjectId
-  unitId               String        @db.ObjectId
-  companyId            String        @db.ObjectId
-  createdAt            DateTime      @default(now())
+  authorisedByPersonId String?         @db.ObjectId
+  unitId               String          @db.ObjectId
+  companyId            String          @db.ObjectId
+  createdAt            DateTime        @default(now())
 
   @@index([unitId, sourceKind])
   @@index([companyId])

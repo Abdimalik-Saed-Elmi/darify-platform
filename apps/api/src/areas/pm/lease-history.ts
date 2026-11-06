@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, UnitEventOrigin } from "@prisma/client";
 import { recordSourceStates } from "@/areas/core/unit-history.service";
 import { leaseState } from "@/areas/core/unit-history-rules";
 
@@ -12,7 +12,7 @@ import { leaseState } from "@/areas/core/unit-history-rules";
  */
 type Db = Prisma.TransactionClient;
 
-export async function syncLeaseHistoryForUnit(db: Db, unitId: string, opts: { now?: Date } = {}): Promise<number> {
+export async function syncLeaseHistoryForUnit(db: Db, unitId: string, opts: { now?: Date; origin?: UnitEventOrigin } = {}): Promise<number> {
   const unit = await db.unit.findUnique({ where: { id: unitId }, select: { companyId: true } });
   if (!unit) return 0;
   const leases = await db.lease.findMany({
@@ -49,6 +49,7 @@ export async function syncLeaseHistoryForUnit(db: Db, unitId: string, opts: { no
     })),
     authorisedByPersonId: null,
     now: opts.now,
+    origin: opts.origin,
   });
 }
 

@@ -8,7 +8,8 @@
  *   OWNERSHIP_BEGAN, plus OWNERSHIP_ENDED when the Ownership has ended;
  *   LEASED, plus LEASE_TERMINATED when the Lease was terminated.
  * The backfill never writes a CORRECTION or a LEASE_RENEWED (checked). authorisedByPersonId is null on every backfilled
- * event (ADR-044: history does not record who authorised past events).
+ * event (ADR-044: history does not record who authorised past events). Every event it appends has
+ * origin BACKFILL; application code writes RECORDED. The down script removes BACKFILL events only.
  *
  * Then it checks, Unit by Unit, that the Unit History view rebuilt from the events equals the view
  * from the rows (src/areas/core/unit-history-rules.ts says what the view is and why), and that every
@@ -84,8 +85,8 @@ export async function unitHistoryUp(db: Db, opts: { dryRun: boolean; log: (m: st
 
   let appended = 0;
   for (const unitId of unitIds) {
-    appended += await syncOwnershipHistory(db, unitId);
-    appended += await syncLeaseHistoryForUnit(db, unitId);
+    appended += await syncOwnershipHistory(db, unitId, { origin: "BACKFILL" });
+    appended += await syncLeaseHistoryForUnit(db, unitId, { origin: "BACKFILL" });
   }
   const check = await checkUnitHistory(db);
   const problems: string[] = [];

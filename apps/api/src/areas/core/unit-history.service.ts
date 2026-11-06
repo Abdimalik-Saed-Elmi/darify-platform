@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, UnitEventOrigin } from "@prisma/client";
 import {
   foldEvents,
   ownershipState,
@@ -91,6 +91,8 @@ export async function recordSourceStates(
     authorisedByPersonId?: string | null;
     /** The business date a CORRECTION is dated on (the frozen "now" in the harness). */
     now?: Date;
+    /** BACKFILL only from the step 7 backfill; application code leaves it unset (RECORDED). */
+    origin?: UnitEventOrigin;
   },
 ): Promise<number> {
   const existing = await loadUnitEvents(db, args.unitId, args.sourceKind);
@@ -111,6 +113,7 @@ export async function recordSourceStates(
           companyId: args.companyId,
           unitId: args.unitId,
           type: d.facts.type,
+          origin: args.origin ?? "RECORDED",
           occurredOn: new Date(d.occurredOn),
           module: args.module,
           sourceKind: args.sourceKind,
@@ -157,7 +160,11 @@ export async function recordSourceStates(
 }
 
 /** The Ownership half: core reads its own Ownerships, the owners' names (platform) and Persons (core). */
-export async function syncOwnershipHistory(db: Db, unitId: string, opts: { authorisedByPersonId?: string | null; now?: Date } = {}): Promise<number> {
+export async function syncOwnershipHistory(
+  db: Db,
+  unitId: string,
+  opts: { authorisedByPersonId?: string | null; now?: Date; origin?: UnitEventOrigin } = {},
+): Promise<number> {
   const rows = await db.ownership.findMany({
     where: { unitId },
     select: { id: true, companyId: true, ownerId: true, personId: true, startDate: true, endDate: true, isActive: true, isDeleted: true },
@@ -185,5 +192,6 @@ export async function syncOwnershipHistory(db: Db, unitId: string, opts: { autho
     })),
     authorisedByPersonId: opts.authorisedByPersonId ?? null,
     now: opts.now,
+    origin: opts.origin,
   });
 }
