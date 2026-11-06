@@ -934,3 +934,127 @@ This was expected, because the harness never runs `scripts/indexes-up.ts`. **Con
 - **`RELEASE_WINDOW_START` isn't yet in plan §7.1** or in a `deploy.sh` index step.
 - **The architecture test was not re-run.** No model was added; `PostingFailure` already needs its register line (Summary).
 - **Ledger conditions 5 and 6** (the `WAAFI_RECONCILE_FINALIZE` unit test, and the M1 sentence) and **Q4-7's split-correction item** were not in this brief, and are not touched.
+
+
+---
+
+## C5: split corrections take rent once (brief 6)
+
+**Date:** 2026-11-06, overnight (brief 6). **Code:** `sukaan-api`. New branch **`spike/tier2-c5-split-once`**, stacked on RC3 (`ac957a7`), pushed. Nothing is merged, force-pushed or rewritten. The worktree is `C:\dev\sukaan-wt\tier2-c5`.
+**Defect:** ledger review, M1 note 3. Round 4 Q4-7: "condition 5 is not waivable".
+**Scope rule:** the two commits are self-contained and touch only what C5 and acceptance condition 5 need, so they can be cherry-picked onto the M1 `-r2` stack.
+
+| Commit | What | Red on its parent | Green | Golden master against `ac957a7` |
+|---|---|---|---|---|
+| `0c68bab` | C5 fix + `payment-split.c5.test.ts` | **6 failed, 1 passed** (of 7; the passing one is the control) | 7/7 | demo **31/31 identical**; with the uncommitted probe, **26/32**, exactly the reviewed delta below |
+| `900d6a8` | test only: `waafi-reconcile-alarm.m4.test.ts` (ledger acceptance condition 5) | n/a (test-only). Mutation check: with the alarm call disabled, **2 failed, 1 passed** | 3/3 | demo **31/31 identical** (`c5-alarm-test.compare.txt`) |
+
+Full suite: at `0c68bab`, 72 files, 751 passed, 13 skipped. At `900d6a8`, 73 files, 754 passed, 13 skipped. `npm run typecheck` is clean at both commits.
+
+### What changed (`0c68bab`)
+
+`src/services/financial/payment-split.service.ts`, two lines:
+- `listSplitProblems` (was `:54`): `overpaidCharges(billed, list, { allowRentOver: list.some((p) => !!p.gatewayReference) })` becomes `overpaidCharges(billed, list)`.
+- `fixPaymentSplit` (was `:141`): `overpaidCharges(invoiceChargeAmounts(invoice), after, { allowRentOver: after.some((p) => !!p.gatewayReference) })` becomes `overpaidCharges(invoiceChargeAmounts(invoice), after)`.
+
+This applies M1's rule with nothing exempted. Under M1, only a gateway payment **being recorded** may put its excess on rent (`assertNotOverpaid`, `allowRentOver: !!payment.gatewayReference`), because the money is already taken. A correction or a report records no money, so nothing is exempt. Everything else stays as it was:
+- the error shape (`JournalRuleError` → 400, the same message);
+- the transaction boundary (the route's `withCashAndBankTransaction`);
+- the response shapes (ADR-018);
+- `overpaidCharges` and `assertNotOverpaid`.
+
+The rule sits in the service, so every caller of the route gets it.
+
+**The decision taken: R5-A2-1** (round 5 file). An Invoice that a WaafiPay overpayment carried over its total (`[WAAFI_OVERPAYMENT]`) is now **listed** in the split report. No re-split is accepted on it, because some charge must stay over whatever the split. The web app has no "Fix split" button on a gateway payment, so if that payment is the Invoice's only one, the row stays until the excess is refunded. The alternative (rent over allowed up to the Invoice's total excess) is described there with what changes. **R5-A2-2:** Invoices that pre-C5 corrections already left with rent taken twice appear in the report after the release. A read-only survey before the release is recommended. None was made tonight.
+
+### Tests (`src/services/financial/payment-split.c5.test.ts`, FakePrisma, the shape of `payment-split.service.test.ts`)
+
+The Invoice is rent 600 + Security Deposit 600. Red on `ac957a7` (`golden-master-out/c5-red.txt`): 6 failed, 1 passed.
+1. A manual payment re-split onto rent the gateway payment already paid is **refused**. On the parent it was accepted. The Owner ledger stays 600, as do Owner Funds Payable and Deposits Held.
+2. The gateway payment itself re-split onto rent a manual payment already paid is refused. This rules out option (c) in R5-A2-1.
+3. The only payment, a gateway payment of 1200, re-split as rent 1200, is refused.
+4. The split report lists rent 1200 of 600 on an Invoice with a gateway payment. The parent listed nothing. Putting the manual payment on the deposit is accepted and clears the report.
+5. *Control (it passed on the parent too):* swapping two payments' splits one at a time, each step within what was billed, is accepted.
+6. A re-split that **passes through** rent 900 of 600 is refused, even though a second re-split would end within what was billed. Corrections are made one Payment at a time, so the intermediate state is real: the Owner is credited and the books are re-posted.
+7. R5-A2-1, pinned: a gateway overpayment (1300 on 1200) is listed (rent 700 of 600), and no re-split hides it.
+
+Green: 7/7 (`golden-master-out/c5-green.txt`). The existing `payment-split.service.test.ts` passes unchanged (2/2).
+
+### Golden master
+
+**Runs.** My own `mongod`: `GM_MONGO_PORT=27124`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-c5`, databases `gm_c5` (`gm_c5_a`/`gm_c5_b` for the two pre-commit runs). The seed `t2-seed` was copied unchanged from `C:\dev\sukaan-wt\tier2\golden-master-out\t2-seed`. Every run is `--from-seed`, without the index hook, like the RC runs. Compares use `GM_DIFF_LINES=100000`. Outputs, logs and compare files are in `C:\dev\sukaan-wt\tier2-c5\golden-master-out\` and are not committed.
+
+| Run | Code (as its log prints it) | Hook |
+|---|---|---|
+| `c5-parent` | `ac957a7` | none |
+| `c5-parent-probe` | `ac957a7` | C5 probe |
+| `c5-fix` | `0c68bab` | none |
+| `c5-fix-probe` | `0c68bab` | C5 probe |
+| `c5-fix-pre`, `c5-fix-pre-probe` | `ac957a7 (uncommitted changes in src/)`: the fix before its commit | none / probe |
+| `c5-alarm-test` | `900d6a8` | none |
+
+**Delta 1: the demo (`c5.compare.txt`, `c5-parent` against `c5-fix`): 31/31 identical, exit 0.** This was expected:
+- the demo's only split correction, P22, re-splits P06 on Hodan Towers 104, which has no gateway payment;
+- the split-problem report is not an output.
+
+So the demo never exercises C5. The pre-commit run matches too (`c5-pre-vs-commit.compare.txt`, 31/31).
+
+**The probe (uncommitted).** `scripts/golden-master/faults/c5-split-correction-probe.ts` is used as `GM_BEFORE_EXERCISE`. It is untracked and was never committed. It patches two in-process exports:
+- `OwnerFinanceController.getOwnerLedger`: on the first call, which is the first owner-statement read and comes after every other write of the scenario, the probe runs first.
+- `runScenario`: the probe's record is appended as one more output, `06-probes/c5-split-correction-probe.json`.
+
+It takes **W03's WaafiPay payment**: `FinancialPayment#111`, RCP-2025-00110, 1100, on Waberi Heights 305's manual Invoice **INV-25-000001** (deposit 550 + rent 550), split deposit 550 / rent 550. Then:
+- **C5a** reads the split report.
+- **C5b** calls `POST /accounting/payments/:paymentId/split` with rent 1100 and deposit 0.
+- **C5c** reads the report again.
+- **C5d** writes the split C5b would have stored, raw, as pre-C5 code left it in production. Where C5b already stored it, nothing is written. **C5e** reads the report, and then the raw write is undone.
+
+C5b calls the API directly, because the web app offers no "Fix split" on a gateway payment. In the UI, the same defect is reached by re-splitting a **manual** payment on such an Invoice (test 1).
+
+**The hook's effect on the parent (`c5-probe-on-parent.compare.txt`, `c5-parent` against `c5-parent-probe`): 26/32.** This is the defect, made visible.
+- The parent **accepts** C5b. The Owner (Khadija) is credited 1100 of rent on a 550 rent charge, and the report stays `[]` at C5a, C5c and C5e.
+- `owner-khadija-ledger.json`, `journal-lines.json`, `trial-balance-2025-03-31.json` and `books-health-check.json` change.
+- The probe file appears, and the manifest changes (JournalEntry 382→384, OwnerLedgerTransaction 226→227).
+
+**Delta 2: the fix under the probe (`c5-probe.compare.txt`, `c5-parent-probe` against `c5-fix-probe`): 26/32 identical, exit 1.** Six files differ. Below, `-` is the parent and `+` is the fix.
+
+1. **`06-probes/c5-split-correction-probe.json` (28 removed, 63 added). This is the fix.**
+   - **C5b:** `200 { data: { paymentId: FinancialPayment#111, reposted: 1, split: { RENT: 1100, SECURITY_DEPOSIT: 0, … } }, message: "Payment split fixed" }` becomes **`400 { success: false, error: "Rent would still be paid 1100.00 of 550.00 billed on INV-25-000001. Change this or another Payment's split." }`**. The correction that took rent twice is refused.
+   - **The `afterCorrection` and `end` snapshots.** The payment's `allocatedRent 1100 / allocatedDeposit 0` becomes `550 / 550`, unchanged from `before`. Its Owner-ledger row `OwnerLedgerTransaction#227, 1100, "Rent payment RCP-2025-00110 (split corrected)", runningBalance 4528.91` becomes `#222, 550, "Rent payment RCP-2025-00110", 3978.91`, the original row, never reversed.
+   - **C5d:** "no write: the correction above already stored this split" becomes "split written raw as rent only (the correction above was refused)". This is how the probe works: under the fix it has to write the pre-C5 state itself.
+   - **C5e:** `data: []` becomes one problem: INV-25-000001, `over: [{ type: RENT, billed: 550, paid: 1100 }]`, its one payment `gateway: true` with split rent 1100, and the suggestion deposit 550 / rent 550. **The report now shows rent taken twice on an Invoice with a gateway payment.** That is the report half of the fix.
+   - **One raw id.** The `suggestion` object is keyed by the payment's raw ObjectId (`67d936100000000000000f83`). R1 labels ids in values and inside strings, but not object keys. It is the same document as `FinancialPayment#111` and the same on both sides. It shows up only because the parent's report is empty. This is a limit of the harness for this probe, not a change.
+   - C5a, C5c (`[]` on both sides), the request and `before` are identical.
+2. **`owner-khadija-ledger.json` (5 lines removed, 5 added).** The closing `balance` goes from 4528.91 to **3978.91** (−550). The RCP-2025-00110 row: 1100 → **550**, `OwnerLedgerTransaction#227` → `#222`, the note loses "(split corrected)", and `runningBalance` 4528.91 → 3978.91. Khadija is credited the 550 rent once, not 1100.
+3. **`journal-lines.json` (16 lines: 12 removed, 4 added).** The parent's re-post marks e369 (RCP-2025-00110) `[REVERSED]`, adds its reversal e383, and adds e384 with 2110 Dr **1100** / 2100 Cr **1100**. The fix keeps e369 as it was: EVC Plus Dr 1100 / 1100 Tenant Receivable Cr 1100 / 2110 Dr 550 / 2100 Cr 550. Both sides balance. The change is that the re-post doesn't happen.
+4. **`trial-balance-2025-03-31.json` (10 removed, 10 added; 4 accounts).**
+   - **2100 Owner Funds Payable:** credit 35569.92 → **35019.92** (−550); totalCredit 41302.42 → 40202.42; totalDebit 5732.5 → 5182.5.
+   - **2110 Uncollected Owner Rent:** credit 10913.20 → **11463.20** (+550); totalCredit 55950 → 55400; totalDebit 45036.8 → 43936.8.
+   - **EVC Plus and 1100 Tenant Receivable: the balances don't change.** Only their gross totals drop by 1100 on each side (EVC Plus 28140.59/3016 → 27040.59/1916; 1100 84757.8/69763.1 → 83657.8/68663.1), because the reversal and the re-post are gone.
+   - **The grand totals don't move:** `{ debit: 111002.6, credit: 111002.6 }` on both sides.
+   - On the parent, 550 of the tenant's Security Deposit moved into the Owner's payable: 2110 was debited 550 beyond what the Invoice billed. The fix leaves it where it was.
+5. **`books-health-check.json` (2 removed, 2 added).** Owner Funds Payable `expected` and `actual` go from 35569.92 to 35019.92. The check balanced on both sides, so it never caught the double count. The split report is the only thing that detects it, and only with the fix.
+6. **`manifest.json` (2 removed, 2 added).** JournalEntry 384 → 382 (no reversal or re-post) and OwnerLedgerTransaction 227 → 226 (no "(split corrected)" row). No R1 label in any other file shifted, because the probe's documents are the last ones created.
+
+**The strongest check.** With the fix and the probe, files 2 to 5 are **byte-identical to the parent run without the probe** (`c5-parent`), checked with `cmp`. Their sha256 values are `de1a8d9f…`, `bd994caa…`, `68272da9…` and `7646734c…`. Under the fix, the attempted correction, plus the probe's raw write and its undo, leaves the books exactly as if nothing had been tried. Every other file (26) is identical. **Unexplained lines: 0.** The pre-commit probe run matches the commit's run 32/32 (`c5-probe-pre-vs-commit.compare.txt`).
+
+### Acceptance condition 5: the WaafiPay reconcile alarm (`900d6a8`, test only)
+
+`src/services/financial/waafi-reconcile-alarm.m4.test.ts` runs on FakePrisma with the schema, like the RC2 test. A PROCESSING `WaafiPayTransaction` holds a stored provider answer of 2001/APPROVED, so `reconcileInFlightWaafiTransactions` finalizes it. The fault: `recordPaymentInBooks` throws inside finalize's transaction.
+1. **Reconcile still resolves.**
+   - Nothing is recorded: no payment, no cash, and the transaction stays PROCESSING (rolled back).
+   - **One `PostingFailure` row:** `operation WAAFI_RECONCILE_FINALIZE, sourceType WAAFI_PAY_TRANSACTION, sourceId REF1, errorName Error, errorMessage "injected books posting fault"`.
+   - The `[BOOKS_POSTING_FAILED] … operation=WAAFI_RECONCILE_FINALIZE source=WAAFI_PAY_TRANSACTION:REF1` line is logged.
+2. A second failing reconcile writes a second row (append-only; M4's note 2: group by `sourceId`).
+3. Control: with no fault, there is one payment, COMPLETED, no row, no tag.
+
+3/3 pass. It is test-only, so there is no red on its parent. **The mutation check:** with the `raisePostingFailure` call in the reconcile catch disabled, tests 1 and 2 fail and the control passes (`golden-master-out/c5-reconcile-alarm-mutant.txt`). The edit was reverted with `git checkout`. The golden master at `900d6a8`, against `c5-parent`, is **31/31 identical**. The harness never loads a test file.
+
+### Not done, or unproven
+
+- **The architecture test was not re-run.** No model or import crossing was added; the fix only removes an option argument.
+- **Only one probe case went through the golden master:** the gateway payment re-split through the API. The manual-payment case (the UI path) and the report over a two-payment pre-C5 state are proven by unit tests only.
+- **The probe is uncommitted, by instruction.** Re-creating the delta needs that file, which is in this worktree, untracked.
+- **No production survey** of Invoices already in the pre-C5 state (R5-A2-2).
+- `docs/known-bugs-phase0.md` was not edited. This run may only append to this file, the progress log and the round 5 file.
+- **The ledger's acceptance condition 6** (the M1 trial-balance sentence) is not touched.
