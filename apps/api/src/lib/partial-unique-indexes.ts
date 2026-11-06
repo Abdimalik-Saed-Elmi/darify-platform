@@ -39,6 +39,13 @@ export const PARTIAL_UNIQUE_INDEXES: PartialUniqueIndex[] = [
     reason: "M1: one WaafiPay transaction gives at most one payment",
     extraFilter: { gatewayReference: { $type: "string" } },
   },
+  {
+    // BASELINE-CUTOVER-plan.md §7.2: the name Prisma would give @@unique([companyId, receiptNumber]).
+    collection: "FinancialPayment",
+    name: "FinancialPayment_companyId_receiptNumber_key",
+    key: { companyId: 1, receiptNumber: 1 },
+    reason: "M2: no two receipts of a Company share a number (from the cutoff)",
+  },
 ];
 
 export const partialFilterFor = (index: PartialUniqueIndex, cutoff: Date): Record<string, unknown> => ({
