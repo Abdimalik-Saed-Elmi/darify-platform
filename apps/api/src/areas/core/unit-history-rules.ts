@@ -20,9 +20,15 @@
  *   LEASED            on startDate:   the lease period exists (tenants, start, contract end).
  *   LEASE_TERMINATED  on terminatedAt: the lease was ended early (termination also moves the
  *                     contract end to the move-out date, so the event carries that end too).
+ *   LEASE_RENEWED     on the day it is recorded: a lease that is not terminated has its contract end
+ *                     moved later, or made open-ended (a renewal or an extension). Only the end moves.
  *   CORRECTION        any other change to a period, or its removal (soft delete) or reappearance.
- * The backfill writes only the first four. CORRECTION is written only by application code after the
- * backfill (ADR-012: an error is fixed by a later Correction; events are never edited).
+ * The backfill writes only the first four. LEASE_RENEWED and CORRECTION are written only by
+ * application code after the backfill: the backfill sees each row once, as it stands, so it cannot
+ * see a renewal. ADR-012: an error is fixed by a later Correction; events are never edited. A renewal
+ * is not an error, so it is not a Correction (round 4 Q4-12): recording it as one would make every
+ * later reading of the stream count renewals as mistakes. Shortening a contract end, or setting an
+ * end on an open-ended lease, is not a renewal and stays a CORRECTION.
  * `neededTypes` (and the step 7 test) proves each type the backfill wrote is needed: rebuilding
  * without it breaks the match.
  */
@@ -40,8 +46,8 @@ export type LeaseState = {
   terminatedAt: string | null;
 };
 export type SourceKind = "OWNERSHIP" | "LEASE";
-export type EventType = "OWNERSHIP_BEGAN" | "OWNERSHIP_ENDED" | "LEASED" | "LEASE_TERMINATED" | "CORRECTION";
-export const EVENT_TYPES: readonly EventType[] = ["OWNERSHIP_BEGAN", "OWNERSHIP_ENDED", "LEASED", "LEASE_TERMINATED", "CORRECTION"];
+export type EventType = "OWNERSHIP_BEGAN" | "OWNERSHIP_ENDED" | "LEASED" | "LEASE_TERMINATED" | "LEASE_RENEWED" | "CORRECTION";
+export const EVENT_TYPES: readonly EventType[] = ["OWNERSHIP_BEGAN", "OWNERSHIP_ENDED", "LEASED", "LEASE_TERMINATED", "LEASE_RENEWED", "CORRECTION"];
 
 /** What an event says about its source period. `state: null` in a CORRECTION removes the period. */
 export type EventFacts =
@@ -49,6 +55,7 @@ export type EventFacts =
   | { type: "OWNERSHIP_ENDED"; endDate: string | null }
   | { type: "LEASED"; state: LeaseState }
   | { type: "LEASE_TERMINATED"; terminatedAt: string; endDate: string | null }
+  | { type: "LEASE_RENEWED"; endDate: string | null }
   | { type: "CORRECTION"; state: OwnershipState | LeaseState | null };
 
 export type FoldableEvent = {
@@ -97,6 +104,9 @@ export function foldEvents(events: readonly FoldableEvent[], skip: ReadonlySet<E
       case "LEASE_TERMINATED":
         if (cur) next = { ...(cur as LeaseState), terminatedAt: e.facts.terminatedAt, endDate: e.facts.endDate };
         break;
+      case "LEASE_RENEWED":
+        if (cur) next = { ...(cur as LeaseState), endDate: e.facts.endDate };
+        break;
       case "CORRECTION":
         next = e.facts.state;
         deleted.delete(key);
@@ -135,6 +145,13 @@ export function viewFromRows(
     ownerships: ownerships.filter((o) => !o.isDeleted).map((o) => ({ ownershipId: o.id, ...ownershipState(o) })).sort(byStartDesc("ownershipId")),
     leases: leases.filter((l) => !l.isDeleted).map((l) => ({ leaseId: l.id, ...leaseState(l) })).sort(byStartDesc("leaseId")),
   };
+}
+
+/** True when the contract end moves later: a later date, or from a date to open-ended (null). */
+export function endsLater(before: string | null, after: string | null): boolean {
+  if (before === null) return false;
+  if (after === null) return true;
+  return after > before;
 }
 
 export type EventDraft = { facts: EventFacts; occurredOn: string; sourceDeleted: boolean; dateUnknown?: true };
@@ -193,6 +210,10 @@ export function planSourceEvents(args: {
     const c = current as LeaseState;
     if (f.terminatedAt === null && c.terminatedAt !== null && sameJson({ ...f, terminatedAt: c.terminatedAt, endDate: c.endDate }, c)) {
       return [{ facts: { type: "LEASE_TERMINATED", terminatedAt: c.terminatedAt, endDate: c.endDate }, occurredOn: c.terminatedAt, sourceDeleted: false }];
+    }
+    // A renewal or an extension: a running lease whose contract end moves later or becomes open-ended.
+    if (f.terminatedAt === null && c.terminatedAt === null && sameJson({ ...f, endDate: c.endDate }, c) && endsLater(f.endDate, c.endDate)) {
+      return [{ facts: { type: "LEASE_RENEWED", endDate: c.endDate }, occurredOn: now, sourceDeleted: false }];
     }
   }
   return [{ facts: { type: "CORRECTION", state: current }, occurredOn: now, sourceDeleted: false }];

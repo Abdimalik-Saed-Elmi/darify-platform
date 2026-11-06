@@ -127,3 +127,43 @@ describe("the rebuilt view and the necessity of each type", () => {
     });
   });
 });
+
+describe("LEASE_RENEWED (round 4 Q4-12): a renewal or extension is not a Correction", () => {
+  const renewedEnd = "2026-01-31T00:00:00.000Z";
+  it("moving a running lease's contract end later is LEASE_RENEWED, dated when it is recorded", () => {
+    const ev = play("LEASE", "l1", [{ state: lease() }, { state: lease({ endDate: renewedEnd }) }]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["LEASED", "LEASE_RENEWED"]);
+    expect(ev[1].facts).toEqual({ type: "LEASE_RENEWED", endDate: renewedEnd });
+    expect(viewFromFold(foldEvents(ev)).leases[0]).toMatchObject({ endDate: renewedEnd, terminatedAt: null });
+  });
+  it("making a running lease open-ended is an extension: LEASE_RENEWED with no end", () => {
+    const ev = play("LEASE", "l1", [{ state: lease() }, { state: lease({ endDate: null }) }]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["LEASED", "LEASE_RENEWED"]);
+    expect(viewFromFold(foldEvents(ev)).leases[0].endDate).toBeNull();
+  });
+  it("renewing twice, then terminating, keeps each happening as its own event", () => {
+    const ev = play("LEASE", "l1", [
+      { state: lease() },
+      { state: lease({ endDate: renewedEnd }) },
+      { state: lease({ endDate: "2027-01-31T00:00:00.000Z" }) },
+      { state: lease({ endDate: "2026-06-05T00:00:00.000Z", terminatedAt: "2026-06-01T00:00:00.000Z" }) },
+    ]);
+    expect(ev.map((e) => e.facts.type)).toEqual(["LEASED", "LEASE_RENEWED", "LEASE_RENEWED", "LEASE_TERMINATED"]);
+  });
+  it("shortening the end, setting an end on an open-ended lease, or changing anything else with it stays a CORRECTION", () => {
+    const shorter = play("LEASE", "l1", [{ state: lease() }, { state: lease({ endDate: "2024-12-31T00:00:00.000Z" }) }]);
+    const endSet = play("LEASE", "l1", [{ state: lease({ endDate: null }) }, { state: lease() }]);
+    const withTenants = play("LEASE", "l1", [{ state: lease() }, { state: lease({ endDate: renewedEnd, tenantIds: ["t1", "t9"] }) }]);
+    for (const ev of [shorter, endSet, withTenants]) expect(ev.map((e) => e.facts.type)).toEqual(["LEASED", "CORRECTION"]);
+  });
+  it("the backfill never writes one: first sight of a renewed lease is a single LEASED", () => {
+    expect(play("LEASE", "l1", [{ state: lease({ endDate: renewedEnd }) }]).map((e) => e.facts.type)).toEqual(["LEASED"]);
+  });
+  it("is needed when written: rebuilding a renewed lease without LEASE_RENEWED breaks the match", () => {
+    const events = play("LEASE", "l1", [{ state: lease() }, { state: lease({ endDate: renewedEnd }) }]);
+    const rows = viewFromRows([], [{ id: "l1", tenantIds: ["t1"], startDate: new Date("2024-02-01"), endDate: new Date(renewedEnd), terminatedAt: null, isDeleted: false }]);
+    const unit = { unitId: "unit2", rows, events };
+    expect(mismatches([unit])).toEqual([]);
+    expect(neededTypes([unit])).toEqual({ LEASED: { written: 1, neededBy: 1 }, LEASE_RENEWED: { written: 1, neededBy: 1 } });
+  });
+});

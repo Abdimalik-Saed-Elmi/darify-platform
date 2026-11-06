@@ -7,7 +7,7 @@
  * syncLeaseHistoryForUnit). On rows with no events yet that writes only the minimum set (ADR-032):
  *   OWNERSHIP_BEGAN, plus OWNERSHIP_ENDED when the Ownership has ended;
  *   LEASED, plus LEASE_TERMINATED when the Lease was terminated.
- * The backfill never writes a CORRECTION (checked). authorisedByPersonId is null on every backfilled
+ * The backfill never writes a CORRECTION or a LEASE_RENEWED (checked). authorisedByPersonId is null on every backfilled
  * event (ADR-044: history does not record who authorised past events).
  *
  * Then it checks, Unit by Unit, that the Unit History view rebuilt from the events equals the view
@@ -91,6 +91,7 @@ export async function unitHistoryUp(db: Db, opts: { dryRun: boolean; log: (m: st
   const problems: string[] = [];
   if (check.mismatchedUnits.length) problems.push(`${check.mismatchedUnits.length} Units whose rebuilt history differs: ${check.mismatchedUnits.slice(0, 10).join(", ")}`);
   if (check.eventsByType.CORRECTION) problems.push("the backfill wrote a CORRECTION (ADR-032: the minimum set has none)");
+  if (check.eventsByType.LEASE_RENEWED) problems.push("the backfill wrote a LEASE_RENEWED (ADR-032: the minimum set has none)");
   if (check.unneededTypes.length) problems.push(`event types written but not needed for the match: ${check.unneededTypes.join(", ")}`);
   if (check.authorisedSet) problems.push(`${check.authorisedSet} backfilled events have authorisedByPersonId (ADR-044: null in the backfill)`);
   opts.log(`appended ${appended} Unit Events; by type (live/source-deleted): ${JSON.stringify(check.eventsByType)}`);

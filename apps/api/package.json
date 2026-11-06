@@ -47,7 +47,8 @@
     "db:phase0:step7-unit-history:up:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step7-unit-history-up.ts --dry-run",
     "db:phase0:step7-unit-history:down": "ts-node -r tsconfig-paths/register scripts/phase0-step7-unit-history-down.ts",
     "db:phase0:step7-unit-history:down:dry-run": "ts-node -r tsconfig-paths/register scripts/phase0-step7-unit-history-down.ts --dry-run",
-    "phase0:step7:verify": "ts-node -r tsconfig-paths/register --transpile-only scripts/phase0-step7-verify.ts"
+    "phase0:step7:verify": "ts-node -r tsconfig-paths/register --transpile-only scripts/phase0-step7-verify.ts",
+    "phase0:step7:renewal-proof": "ts-node -r tsconfig-paths/register --transpile-only scripts/phase0-step7-renewal-proof.ts"
   },
   "keywords": [
     "express",
