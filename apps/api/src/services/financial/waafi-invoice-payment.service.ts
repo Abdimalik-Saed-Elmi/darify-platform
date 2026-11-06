@@ -98,6 +98,92 @@ function recordRefusedApproval(
   });
 }
 
+/** Why an approval is still unrecorded (the errorName of its WAAFI_APPROVED_NOT_RECORDED row). */
+export const WAAFI_APPROVED_NOT_RECORDED = {
+  FINALIZE_FAILED: "FINALIZE_FAILED",
+  CANCEL_REFUSED: "CANCEL_REFUSED",
+} as const;
+
+class WaafiApprovedNotRecorded extends Error {
+  constructor(reason: (typeof WAAFI_APPROVED_NOT_RECORDED)[keyof typeof WAAFI_APPROVED_NOT_RECORDED], message: string) {
+    super(message);
+    this.name = reason;
+  }
+}
+
+/**
+ * RC5 (ledger condition N2): the provider approved, so the money was taken,
+ * and no payment is recorded. Unlike WAAFI_APPROVAL_REFUSED this is not on
+ * purpose: the transaction stays in flight, with its approval stored, for
+ * reconcile and poll. The append-only row is how staff learn of it, so a paid
+ * approval never sits unrecorded with nobody told. Never throws.
+ */
+function recordApprovedNotRecorded(
+  tx: { companyId: string; referenceId: string },
+  reason: (typeof WAAFI_APPROVED_NOT_RECORDED)[keyof typeof WAAFI_APPROVED_NOT_RECORDED],
+  message: string,
+): Promise<void> {
+  return raisePostingFailure({
+    companyId: tx.companyId,
+    operation: POSTING_FAILURE_OPERATION.WAAFI_APPROVED_NOT_RECORDED,
+    sourceType: "WAAFI_PAY_TRANSACTION",
+    sourceId: tx.referenceId,
+    error: new WaafiApprovedNotRecorded(reason, message),
+  });
+}
+
+/**
+ * RC5 (N2): the approval a transaction's stored provider answer holds, in
+ * either stored shape, or null:
+ * - top-level { responseCode "2001", params.state SUCCESS/APPROVED }: the
+ *   synchronous purchase answer, or the legacy callback's body;
+ * - { webhook, mapped }: the signed, amount-checked webhook's pre-finalize write.
+ * The amount refusal's evidence { webhook, refused } is never an approval.
+ */
+function storedWaafiApproval(raw: unknown): WaafiPayResponse | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r = raw as WaafiPayResponse & { mapped?: unknown; refused?: unknown };
+  if (r.refused) return null;
+  if (isPaymentSuccessful(r)) return r;
+  const mapped = r.mapped;
+  if (mapped && typeof mapped === "object" && !Array.isArray(mapped) && isPaymentSuccessful(mapped as WaafiPayResponse)) {
+    return mapped as WaafiPayResponse;
+  }
+  return null;
+}
+
+/**
+ * RC5 (N2): finalize an approval from a path that answers the caller with the
+ * error (the synchronous pay call, the signed webhook, the legacy callback).
+ * If finalize throws after an approval, the WAAFI_APPROVED_NOT_RECORDED row is
+ * written and the error is rethrown, so the caller answers exactly as before.
+ * Usually the row is still in flight (reconcile and poll retry it); after a
+ * signed late approval on CANCELLED/FAILED (RC2) it is not, and only the row
+ * and staff will find it.
+ * Reconcile keeps its own WAAFI_RECONCILE_FINALIZE row (M4).
+ */
+export async function finalizeWaafiApprovalOrAlarm(
+  tx: { companyId: string; referenceId: string; amount: number; currency: string },
+  waafiResponse: WaafiPayResponse,
+  via: "the synchronous pay call" | "the signed webhook" | "the legacy callback",
+  options: { lateApprovalVerified?: boolean } = {},
+): ReturnType<typeof finalizeWaafiPayTransaction> {
+  try {
+    return await finalizeWaafiPayTransaction(tx.referenceId, waafiResponse, options);
+  } catch (error) {
+    if (isPaymentSuccessful(waafiResponse)) {
+      await recordApprovedNotRecorded(
+        tx,
+        WAAFI_APPROVED_NOT_RECORDED.FINALIZE_FAILED,
+        `WaafiPay approved ${tx.amount} ${tx.currency} (${via}), but the payment could not be recorded: ` +
+          `${error instanceof Error ? error.message : String(error)}. An in-flight transaction is retried by reconcile and poll; ` +
+          `an ended one is not. Check with WaafiPay and record it by hand if it is still unrecorded.`,
+      );
+    }
+    throw error;
+  }
+}
+
 class WaafiOverpayment extends Error {
   constructor(message: string) {
     super(message);
@@ -407,10 +493,12 @@ export async function reconcileInFlightWaafiTransactions(
   for (const tx of inFlight) {
     const raw = tx.rawResponse as WaafiPayResponse | null;
     const responseCode = raw?.responseCode ?? tx.responseCode ?? "";
+    // RC5 (N2): either stored shape, so the stale branch below never ends an approval.
+    const approval = storedWaafiApproval(tx.rawResponse);
 
-    if (raw && isPaymentSuccessful(raw)) {
+    if (approval) {
       try {
-        await finalizeWaafiPayTransaction(tx.referenceId, raw);
+        await finalizeWaafiPayTransaction(tx.referenceId, approval);
       } catch (error) {
         Logger.warn("WaafiPay reconcile finalize", {
           referenceId: tx.referenceId,
@@ -794,6 +882,23 @@ export async function cancelWaafiPayTransaction(input: {
     tx.status !== WaafiPayTransactionStatus.PENDING &&
     tx.status !== WaafiPayTransactionStatus.PROCESSING
   ) {
+    return { referenceId: tx.referenceId, status: tx.status };
+  }
+
+  // RC5 (N2, R5-RC5-1): the provider has approved this one, so the money was
+  // taken. A cancel would end it with nothing recorded. It is left in flight
+  // for reconcile and poll, answered with its status as a settled row is
+  // above, and the refusal leaves an append-only row for staff.
+  if (storedWaafiApproval(tx.rawResponse)) {
+    Logger.warn(`WaafiPay ${tx.referenceId}: approved by the provider and not recorded yet; cancel refused`, {
+      companyId: tx.companyId,
+    });
+    await recordApprovedNotRecorded(
+      tx,
+      WAAFI_APPROVED_NOT_RECORDED.CANCEL_REFUSED,
+      `Cancel refused: WaafiPay approved ${tx.amount} ${tx.currency} for this transaction, and no payment is recorded yet. ` +
+        `It is left in flight for reconcile to record. Check it is recorded, or record it by hand.`,
+    );
     return { referenceId: tx.referenceId, status: tx.status };
   }
 
@@ -1315,13 +1420,14 @@ export async function initiateInvoiceWaafiPayment(input: {
     // Settled first by another path. An approval here is refused by finalize's
     // terminal guard like any unsigned late approval, and leaves its row.
     if (isPaymentSuccessful(waafiResponse)) {
-      await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+      await finalizeWaafiApprovalOrAlarm(tx, waafiResponse, "the synchronous pay call");
     }
     return storedPurchaseResult(referenceId, tx.id, written.status);
   }
 
   if (isPaymentSuccessful(waafiResponse)) {
-    const finalized = await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    // RC5 (N2): if this throws, the row stays PROCESSING with the approval and the alarm row is written.
+    const finalized = await finalizeWaafiApprovalOrAlarm(tx, waafiResponse, "the synchronous pay call");
     if (finalized.status !== WaafiPayTransactionStatus.COMPLETED) {
       // RC4 (condition 3a): not recorded, so not answered with the provider's "approved".
       return storedPurchaseResult(referenceId, tx.id, finalized.status);
@@ -1416,9 +1522,11 @@ async function readWaafiPayTransactionStatus(referenceId: string) {
   ) {
     const raw = tx.rawResponse as WaafiPayResponse | null;
     const responseCode = raw?.responseCode ?? tx.responseCode ?? "";
+    // RC5 (N2): either stored shape, so the stale branch below never ends an approval.
+    const approval = storedWaafiApproval(tx.rawResponse);
 
-    if (raw && isPaymentSuccessful(raw)) {
-      const finalized = await finalizeWaafiPayTransaction(referenceId, raw);
+    if (approval) {
+      const finalized = await finalizeWaafiPayTransaction(referenceId, approval);
       return prisma.waafiPayTransaction.findUnique({
         where: { referenceId },
         include: {
@@ -1729,7 +1837,8 @@ export async function handleWaafiPayHppWebhook(input: {
   try {
     // Signed (verified by the controller) and amount-checked (above): the one
     // path on which an approval after a cancel or auto-fail is recorded (RC2).
-    await finalizeWaafiPayTransaction(referenceId, waafiResponse, { lateApprovalVerified: true });
+    // RC5 (N2): an approval whose finalize throws leaves the WAAFI_APPROVED_NOT_RECORDED row.
+    await finalizeWaafiApprovalOrAlarm(tx, waafiResponse, "the signed webhook", { lateApprovalVerified: true });
   } catch (error) {
     if (error instanceof WaafiPayInvoiceError && error.code !== "NOT_FOUND") {
       Logger.warn("WaafiPay webhook finalize", {

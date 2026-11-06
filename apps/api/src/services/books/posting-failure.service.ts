@@ -50,6 +50,17 @@ export const POSTING_FAILURE_OPERATION = {
    * or settle it. errorName OVERPAYMENT; sourceId is the WaafiPay referenceId.
    */
   WAAFI_OVERPAYMENT: "WAAFI_OVERPAYMENT",
+  /**
+   * WaafiPay: the provider approved (money was taken) and the payment was NOT
+   * recorded, by accident rather than on purpose (ledger condition N2, RC5).
+   * errorName FINALIZE_FAILED: the synchronous pay call's, the signed webhook's
+   * or the legacy callback's finalize threw after the approval; the transaction
+   * stays in flight with the approval stored, for reconcile and poll to retry.
+   * errorName CANCEL_REFUSED: someone tried to cancel such a transaction; it was
+   * left in flight (R5-RC5-1). sourceId is the WaafiPay referenceId. Staff
+   * check it is recorded (reconcile retries it) or record it by hand.
+   */
+  WAAFI_APPROVED_NOT_RECORDED: "WAAFI_APPROVED_NOT_RECORDED",
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 
