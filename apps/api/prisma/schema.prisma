@@ -3310,6 +3310,24 @@ model PosSaleCounter {
   updatedAt  DateTime @updatedAt
 }
 
+/// Area: pm. Hands out a Company's document numbers by kind and period, e.g.
+/// kind INVOICE, period "25" (Tier 2 M3) and kind RECEIPT, period "2025" (M2).
+/// lastNumber is incremented atomically ($inc), so two documents never get the
+/// same number. Created on first use with lastNumber = the highest number of
+/// that kind and period already issued in the counter's format (the floor), so
+/// it never hands out a number a customer already holds. Never decremented.
+model DocumentNumberCounter {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @db.ObjectId
+  kind       String
+  period     String
+  lastNumber Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([companyId, kind, period])
+}
+
 model PosTenantPayment {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   amount       Float
