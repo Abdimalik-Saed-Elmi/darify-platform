@@ -295,12 +295,10 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void): P
   });
 
   // ================================================================ 3. owner statement
-  log("  owner statement: two Owners, every page");
-  for (const [label, email] of [
-    ["owner-abdirahman", "abdirahman.owner@hamarhomes.test"],
-    ["owner-mohamed", "mohamed.owner@hamarhomes.test"],
-  ] as const) {
-    const owner = await db.user.findFirstOrThrow({ where: { email } });
+  log("  owner statement: every Owner, every page");
+  const ownerUsers = await db.user.findMany({ where: { companyId: company.id, role: "PROPERTY_OWNER" }, orderBy: { email: "asc" } });
+  for (const owner of ownerUsers) {
+    const label = `owner-${owner.email.split(".")[0]}`;
     const pages: Call[] = [];
     for (let page = 1; page <= 20; page++) {
       const c = ok(
@@ -331,5 +329,72 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void): P
     });
   }
 
+  outputs.push({
+    file: "04-trial-balance/books-health-check.json",
+    endpoint: "GET /api/v1/admin/accounting/reports/health-check",
+    screen: "Accounting > Books health check (ledger against Owner Ledger, Cash & Bank, stock, receivables)",
+    value: ok(await call(accountingCtl.getHealthCheck as Handler, {}), "health check"),
+  });
+
+  log("  journal lines: every line, natural keys");
+  outputs.push({
+    file: "04-trial-balance/journal-lines.json",
+    endpoint: "(database read) JournalEntry + JournalLine for the Company; what the trial balance, ledger account history and journal screens are drawn from",
+    screen: "Accounting > Ledger account history / Journal entry detail (one row per journal line)",
+    value: await journalLines(db, company.id),
+  });
+
   return outputs;
+}
+
+/**
+ * Every journal line as one readable string, dimensions resolved to natural keys:
+ *   <entry date> | <sourceType> <source natural key> (<sourceId>) | e<entry ordinal> L<position> | <code> <account>
+ *   | Dr <debit> Cr <credit> | owner=<email> unit=<Building|Unit> building=<name> supplier=<name> | <entry memo> [reversal flags]
+ * Order: entry date, sourceType, source key, entry creation ordinal, position. The entry ordinal is its
+ * rank by _id (creation order), so the list is fully determined without relying on raw ids.
+ */
+async function journalLines(db: PrismaClient, companyId: string): Promise<string[]> {
+  const entries = await db.journalEntry.findMany({ where: { companyId }, orderBy: { id: "asc" }, include: { lines: true } });
+  const [accounts, users, units, buildings, suppliers, invoices, payments, ownerInvoices] = await Promise.all([
+    db.ledgerAccount.findMany({ where: { companyId } }),
+    db.user.findMany({ where: { companyId }, select: { id: true, email: true } }),
+    db.unit.findMany({ where: { companyId }, select: { id: true, unitNumber: true, building: { select: { name: true } } } }),
+    db.building.findMany({ where: { companyId }, select: { id: true, name: true } }),
+    db.supplier.findMany({ where: { companyId }, select: { id: true, name: true } }),
+    db.invoice.findMany({ where: { companyId }, select: { id: true, invoiceNumber: true } }),
+    db.financialPayment.findMany({ where: { companyId }, select: { id: true, receiptNumber: true } }),
+    db.ownerInvoice.findMany({ where: { companyId }, select: { id: true, invoiceNumber: true } }),
+  ]);
+  const cashNames = new Map((await db.account.findMany({ where: { companyId } })).map((a) => [a.id, a.name]));
+  const acc = new Map(accounts.map((a) => [a.id, `${a.code ?? "----"} ${(a.cashAndBankAccountId && cashNames.get(a.cashAndBankAccountId)) || a.name}`]));
+  const email = new Map(users.map((u) => [u.id, u.email]));
+  const unit = new Map(units.map((u) => [u.id, `${u.building.name}|${u.unitNumber}`]));
+  const building = new Map(buildings.map((b) => [b.id, b.name]));
+  const supplier = new Map(suppliers.map((x) => [x.id, x.name]));
+  const sourceKey = new Map<string, string>([
+    ...invoices.map((i) => [i.id, i.invoiceNumber] as [string, string]),
+    ...payments.map((p) => [p.id, p.receiptNumber] as [string, string]),
+    ...ownerInvoices.map((o) => [o.id, o.invoiceNumber] as [string, string]),
+  ]);
+  const money = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+  const rows: Array<{ k: string; s: string }> = [];
+  entries.forEach((e, ordinal) => {
+    const key = e.sourceId ? sourceKey.get(e.sourceId) ?? "-" : "-";
+    const flags = [e.reversalOfId ? "REVERSAL" : "", e.reversedById ? "REVERSED" : "", e.isManual ? `MANUAL#${e.number ?? ""}` : ""].filter(Boolean).join(" ");
+    for (const l of [...e.lines].sort((a, b) => a.position - b.position)) {
+      const dims = [
+        l.ownerId ? `owner=${email.get(l.ownerId) ?? l.ownerId}` : "",
+        l.unitId ? `unit=${unit.get(l.unitId) ?? l.unitId}` : "",
+        l.buildingId ? `building=${building.get(l.buildingId) ?? l.buildingId}` : "",
+        l.supplierId ? `supplier=${supplier.get(l.supplierId) ?? l.supplierId}` : "",
+      ].filter(Boolean).join(" ");
+      const date = e.date.toISOString();
+      rows.push({
+        k: [date, e.sourceType, key, String(ordinal).padStart(6, "0"), String(l.position).padStart(3, "0")].join("|"),
+        s: `${date} | ${e.sourceType} ${key} (${e.sourceId ?? "-"}) | e${ordinal + 1} L${l.position} | ${acc.get(l.ledgerAccountId) ?? l.ledgerAccountId} | Dr ${money(l.debit)} Cr ${money(l.credit)} | ${dims || "-"} | ${e.memo}${flags ? ` [${flags}]` : ""}`,
+      });
+    }
+  });
+  return rows.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0)).map((r) => r.s);
 }
