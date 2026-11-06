@@ -28,7 +28,11 @@
     "db:dedupe-units:dry-run": "ts-node -r tsconfig-paths/register scripts/dedupe-units.ts --dry-run",
     "db:backfill:staff-assignments": "ts-node scripts/backfill-staff-assignments.ts",
     "db:backfill:staff-assignments:null-non-staff": "ts-node scripts/backfill-staff-assignments.ts --null-out-non-staff",
-    "postinstall": "patch-package"
+    "golden-master:run": "ts-node -r tsconfig-paths/register --transpile-only scripts/golden-master/run.ts",
+    "golden-master:compare": "ts-node --transpile-only scripts/golden-master/compare.ts",
+    "golden-master:mongo": "ts-node --transpile-only scripts/golden-master/local-mongo.ts",
+    "postinstall": "patch-package",
+    "golden-master:typecheck": "tsc -p scripts/golden-master/tsconfig.json"
   },
   "keywords": [
     "express",

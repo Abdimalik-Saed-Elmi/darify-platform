@@ -1,0 +1,247 @@
+/**
+ * Golden-master harness: the determinism controls. Each is applied IN THE HARNESS PROCESS only;
+ * no product code is changed. Every control is listed in docs/plans/PHASE-0-harness-proof.md.
+ *
+ *  C1  TZ=UTC for the process (production runs in UTC; date-fns and getFullYear use it).
+ *  C2  Frozen JS clock: `new Date()` / `Date.now()` / `Date()` return FROZEN_NOW. Dates built
+ *      from arguments are untouched.
+ *  C3  Seeded randomness: Math.random, crypto.randomInt and crypto.randomUUID each get their own
+ *      seeded stream (so an extra call to one never shifts the others).
+ *  C4  Engine-side defaults. Prisma's query engine (Rust) fills `@default(auto())` ids,
+ *      `@default(now())` and `@updatedAt` itself, from the REAL clock and a random ObjectId
+ *      counter, out of reach of C2/C3. A Prisma query extension on the harness client fills them
+ *      in first, exactly as the engine would under a frozen clock:
+ *        - ids: deterministic ObjectIds, strictly increasing in creation order (as real ones are);
+ *        - `createdAt` and every `@updatedAt` field: an audit clock that starts at FROZEN_NOW and
+ *          moves forward 1 ms per stamp, so creation order is preserved for the many queries that
+ *          order or break ties on createdAt (deposit settlement FIFO, stock FIFO, schedules);
+ *        - every other `@default(now())` field (invoiceDate, soldAt, usedAt, …): FROZEN_NOW,
+ *          the same instant `new Date()` returns to the app.
+ *      A value the code supplies itself is never replaced.
+ *
+ * The leak check in run.ts proves C2–C4 hold: after the run no stored Date or ObjectId timestamp
+ * may fall inside the real wall-clock window of the run.
+ */
+import crypto from "crypto";
+import { Prisma, PrismaClient } from "@prisma/client";
+
+export const FROZEN_NOW_ISO = "2025-03-18T09:00:00.000Z";
+export const SEEDS = { mathRandom: 0x5eed0001, randomInt: 0x5eed0002, randomUUID: 0x5eed0003 } as const;
+
+/** Real clock, captured before the freeze (used only for the leak check and timings). */
+export const realNow: () => number = Date.now.bind(Date);
+export const RealDate = Date;
+
+// ------------------------------------------------------------------ C1 + C2
+
+export function installClock(iso = FROZEN_NOW_ISO): number {
+  process.env.TZ = "UTC";
+  const fixed = RealDate.parse(iso);
+  if (Number.isNaN(fixed)) throw new Error(`bad frozen time ${iso}`);
+  function FrozenDate(this: unknown, ...args: unknown[]) {
+    if (!new.target) return new RealDate(fixed).toString();
+    return args.length === 0 ? new RealDate(fixed) : new (RealDate as unknown as new (...a: unknown[]) => Date)(...args);
+  }
+  FrozenDate.prototype = RealDate.prototype;
+  Object.defineProperties(FrozenDate, {
+    now: { value: () => fixed, writable: true, configurable: true },
+    parse: { value: RealDate.parse, writable: true, configurable: true },
+    UTC: { value: RealDate.UTC, writable: true, configurable: true },
+  });
+  (globalThis as { Date: unknown }).Date = FrozenDate;
+  if (new Date().toISOString() !== new RealDate(fixed).toISOString()) throw new Error("clock freeze failed");
+  return fixed;
+}
+
+// ------------------------------------------------------------------------- C3
+
+/** mulberry32: small, fast, good enough for test determinism. */
+export function prng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function installRandomness(): void {
+  Math.random = prng(SEEDS.mathRandom);
+
+  const nextInt = prng(SEEDS.randomInt);
+  const seededRandomInt = (a: number, b?: number | ((e: Error | null, n: number) => void), cb?: (e: Error | null, n: number) => void) => {
+    let min = 0;
+    let max = a;
+    let callback = cb;
+    if (typeof b === "number") {
+      min = a;
+      max = b;
+    } else if (typeof b === "function") {
+      callback = b;
+    }
+    const n = min + Math.floor(nextInt() * (max - min));
+    if (callback) {
+      process.nextTick(() => callback!(null, n));
+      return undefined;
+    }
+    return n;
+  };
+  const nextUuid = prng(SEEDS.randomUUID);
+  const seededRandomUUID = () => {
+    const hex = Array.from({ length: 32 }, () => Math.floor(nextUuid() * 16).toString(16));
+    hex[12] = "4";
+    hex[16] = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+    const h = hex.join("");
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+  // TypeScript compiles `import { randomInt } from "crypto"` to a property read at call time,
+  // so replacing the module's export reaches every caller.
+  (crypto as unknown as Record<string, unknown>).randomInt = seededRandomInt;
+  (crypto as unknown as Record<string, unknown>).randomUUID = seededRandomUUID;
+  if ((require("crypto") as typeof crypto).randomInt !== (seededRandomInt as unknown)) {
+    throw new Error("could not replace crypto.randomInt");
+  }
+}
+
+// ------------------------------------------------------------------------- C4
+
+type Field = Prisma.DMMF.Field;
+type ModelInfo = {
+  name: string;
+  idField: string | null;
+  nowFields: string[];
+  auditFields: string[];
+  relations: Map<string, string>; // relation field -> related model
+};
+
+export type IdRegistry = Map<string, string>; // ObjectId hex -> model name
+
+export function buildModelInfo(): Map<string, ModelInfo> {
+  const out = new Map<string, ModelInfo>();
+  for (const m of Prisma.dmmf.datamodel.models) {
+    const info: ModelInfo = { name: m.name, idField: null, nowFields: [], auditFields: [], relations: new Map() };
+    for (const f of m.fields as Field[]) {
+      const def = f.default as { name?: string } | undefined;
+      if (f.isId && def && def.name === "auto") info.idField = f.name;
+      if (f.isUpdatedAt || (f.name === "createdAt" && def && def.name === "now")) info.auditFields.push(f.name);
+      else if (def && def.name === "now") info.nowFields.push(f.name);
+      if (f.kind === "object") info.relations.set(f.name, f.type);
+    }
+    out.set(m.name, info);
+  }
+  return out;
+}
+
+export type EngineDefaults = {
+  ids: IdRegistry;
+  stats: { ids: number; audit: number; now: number };
+  extend: (client: PrismaClient) => PrismaClient;
+};
+
+export function engineDefaults(frozenMs: number): EngineDefaults {
+  const models = buildModelInfo();
+  const ids: IdRegistry = new Map();
+  const stats = { ids: 0, audit: 0, now: 0 };
+  const tsHex = Math.floor(frozenMs / 1000).toString(16).padStart(8, "0");
+  let idCounter = 0;
+  let auditTick = 0;
+  const nextId = (model: string) => {
+    idCounter++;
+    const id = tsHex + idCounter.toString(16).padStart(16, "0");
+    ids.set(id, model);
+    stats.ids++;
+    return id;
+  };
+  const nextAudit = () => {
+    stats.audit++;
+    return new RealDate(frozenMs + auditTick++);
+  };
+
+  const asList = <T>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
+
+  function fillCreate(model: string, data: Record<string, unknown> | undefined): void {
+    if (!data || typeof data !== "object") return;
+    const info = models.get(model);
+    if (!info) return;
+    if (info.idField && data[info.idField] === undefined) data[info.idField] = nextId(model);
+    else if (info.idField && typeof data[info.idField] === "string") ids.set(data[info.idField] as string, model);
+    const stamp = info.auditFields.length ? nextAudit() : null;
+    for (const f of info.auditFields) if (data[f] === undefined) data[f] = stamp;
+    for (const f of info.nowFields) {
+      if (data[f] === undefined) {
+        data[f] = new RealDate(frozenMs);
+        stats.now++;
+      }
+    }
+    nested(info, data);
+  }
+
+  function fillUpdate(model: string, data: Record<string, unknown> | undefined): void {
+    if (!data || typeof data !== "object") return;
+    const info = models.get(model);
+    if (!info) return;
+    const updatedAt = info.auditFields.filter((f) => f !== "createdAt");
+    if (updatedAt.length) {
+      const stamp = nextAudit();
+      for (const f of updatedAt) if (data[f] === undefined) data[f] = stamp;
+    }
+    nested(info, data);
+  }
+
+  function nested(info: ModelInfo, data: Record<string, unknown>): void {
+    for (const [field, related] of info.relations) {
+      const ops = data[field] as Record<string, unknown> | undefined;
+      if (!ops || typeof ops !== "object") continue;
+      if (ops.create) for (const d of asList(ops.create)) fillCreate(related, d as Record<string, unknown>);
+      if (ops.createMany) for (const d of asList((ops.createMany as { data: unknown }).data)) fillCreate(related, d as Record<string, unknown>);
+      if (ops.connectOrCreate) for (const c of asList(ops.connectOrCreate)) fillCreate(related, (c as { create: Record<string, unknown> }).create);
+      if (ops.upsert) {
+        for (const u of asList(ops.upsert) as Array<{ create: Record<string, unknown>; update: Record<string, unknown> }>) {
+          fillCreate(related, u.create);
+          fillUpdate(related, u.update);
+        }
+      }
+      if (ops.update) {
+        for (const u of asList(ops.update) as Array<Record<string, unknown>>) {
+          fillUpdate(related, ("data" in u && "where" in u ? u.data : u) as Record<string, unknown>);
+        }
+      }
+      if (ops.updateMany) for (const u of asList(ops.updateMany) as Array<{ data: Record<string, unknown> }>) fillUpdate(related, u.data);
+    }
+  }
+
+  const extend = (client: PrismaClient): PrismaClient =>
+    client.$extends({
+      name: "golden-master-engine-defaults",
+      query: {
+        $allModels: {
+          async $allOperations({ model, operation, args, query }) {
+            const a = args as Record<string, unknown>;
+            switch (operation) {
+              case "create":
+                fillCreate(model, a.data as Record<string, unknown>);
+                break;
+              case "createMany":
+                for (const d of asList(a.data)) fillCreate(model, d as Record<string, unknown>);
+                break;
+              case "upsert":
+                fillCreate(model, a.create as Record<string, unknown>);
+                fillUpdate(model, a.update as Record<string, unknown>);
+                break;
+              case "update":
+              case "updateMany":
+                fillUpdate(model, a.data as Record<string, unknown>);
+                break;
+              default:
+                break;
+            }
+            return query(args);
+          },
+        },
+      },
+    }) as unknown as PrismaClient;
+
+  return { ids, stats, extend };
+}

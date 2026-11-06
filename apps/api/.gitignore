@@ -102,3 +102,6 @@ copyData.js
 
 # Prisma
 prisma/migrations/
+
+# Golden-master harness output (scripts/golden-master)
+golden-master-out/
