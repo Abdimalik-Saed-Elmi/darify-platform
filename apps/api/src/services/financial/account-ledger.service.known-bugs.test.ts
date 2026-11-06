@@ -39,31 +39,42 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("KNOWN BUG M3 (pinned until Phase 1 / Tier 2): generateInvoiceNumber draws a random 4-digit number", () => {
-  it("PINS M3: the number is INV-<2-digit server year>-<4 random digits from randomInt(0, 10000)>, not a sequence", async () => {
-    draws.next = [7, 4521];
-    expect(await generateInvoiceNumber(C)).toBe("INV-26-0007");
-    expect(await generateInvoiceNumber(C)).toBe("INV-26-4521"); // the next invoice is not 0008
-    expect(draws.calls).toEqual([
-      [0, 10000],
-      [0, 10000],
-    ]);
+// M3 was pinned here until Tier 2 fixed it (spike/tier2-m3-invoice-numbers). The pinning tests were
+// inverted in the same change: they now state the fixed behaviour.
+describe("M3 FIXED (Tier 2): invoice numbers come from a per-Company counter, INV-<YY>-<6 digits>", () => {
+  it("numbers are sequential from the counter, in the wider format, and draw no random number", async () => {
+    expect(await generateInvoiceNumber(C)).toBe("INV-26-000001");
+    expect(await generateInvoiceNumber(C)).toBe("INV-26-000002");
+    expect(draws.calls).toEqual([]);
+    expect(holder.db.all("documentNumberCounter")).toEqual([expect.objectContaining({ companyId: C, kind: "INVOICE", period: "26", lastNumber: 2 })]);
   });
 
-  it("PINS M3: a number already used is redrawn, checked with a separate read (no transaction, no lock)", async () => {
-    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-0007" });
-    draws.next = [7, 7, 8];
-    expect(await generateInvoiceNumber(C)).toBe("INV-26-0008");
-    // Nothing is reserved: asking again before the invoice is saved can hand out the same number.
-    draws.next = [8];
-    expect(await generateInvoiceNumber(C)).toBe("INV-26-0008");
+  it("a number is reserved when it is handed out: two asked for before either invoice is saved differ", async () => {
+    const a = await generateInvoiceNumber(C);
+    const b = await generateInvoiceNumber(C);
+    expect(a).not.toBe(b);
   });
 
-  it("PINS M3: after 20 colliding draws it gives up with an error (the request fails)", async () => {
-    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-0042" });
-    draws.next = Array.from({ length: 20 }, () => 42);
-    await expect(generateInvoiceNumber(C)).rejects.toThrow("Unable to generate a unique invoice number");
-    expect(draws.calls).toHaveLength(20);
+  it("the counter starts above the highest number already issued in the new format; old random numbers are left alone", async () => {
+    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-0007" }); // historical random 4-digit: never renumbered
+    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-000041" });
+    holder.db.seed("invoice", { companyId: "other", invoiceNumber: "INV-26-000900" });
+    expect(await generateInvoiceNumber(C)).toBe("INV-26-000042");
+    expect(holder.db.all("invoice").map((i) => i.invoiceNumber)).toEqual(["INV-26-0007", "INV-26-000041", "INV-26-000900"]);
+  });
+
+  it("a number already held is skipped, never an error (no 500 on a collision)", async () => {
+    holder.db.seed("documentNumberCounter", { companyId: C, kind: "INVOICE", period: "26", lastNumber: 4 });
+    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-000005" });
+    holder.db.seed("invoice", { companyId: C, invoiceNumber: "INV-26-000006" });
+    expect(await generateInvoiceNumber(C)).toBe("INV-26-000007");
+  });
+
+  it("each Company and each year has its own sequence", async () => {
+    expect(await generateInvoiceNumber("other")).toBe("INV-26-000001");
+    expect(await generateInvoiceNumber(C)).toBe("INV-26-000001");
+    vi.setSystemTime(new Date("2027-01-02T12:00:00Z"));
+    expect(await generateInvoiceNumber(C)).toBe("INV-27-000001");
   });
 });
 
