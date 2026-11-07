@@ -20,7 +20,7 @@
 
 **R6-0a. "Reuse the invoice run, the payment service, the receipt counter, the split service, the owner statement, the arrears ageing."** These are all **pm-area code**:
 - `src/services/financial/**`, `src/services/owner-invoice/**` and `src/services/owner-ledger*.ts` (the owner statement) are pm, by the code map.
-- *Corrected after the architecture review (06:50):*
+- *Corrected after the architecture review (06:42):*
   - `src/services/report/**` is **unmapped**, and so unchecked under ADR-041(k). Assoc importing it would pass only because the test can't see it, so nothing builds on it.
   - **The ageing buckets are already books** (`books-subledgers.service.ts`), and they are reused directly.
   - **The WaafiPay rails are not reusable:** `WaafiPayTransaction` requires a pm Invoice and Tenant. Tonight's levy and deposit payments are recorded by staff, and the gateway is a gap until P2-1.

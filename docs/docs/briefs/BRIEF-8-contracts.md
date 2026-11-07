@@ -103,7 +103,7 @@ When a section needs PM machinery that sits in a pm-mapped file:
   - It contains: the branch and tip; what is done against the brief's "done when"; the reuse table (R5); the golden-master and architecture-test results; tests; RUN-DECISIONS lines; round 6 candidates; and anything in the brief that is wrong, with why.
 - **Mongo ports:** A 27140 · B 27141 · C 27142 · D 27143 · E 27144 · F 27145 · G 27146 · H 27147 · I 27148 · J 27149 · ledger 27150 · architecture reviewer 27151 · integration 27152.
 
-## 5. Amendment 1 (06:50), after the architecture review of the base (`b8/ARCH-REVIEW-base.md`)
+## 5. Amendment 1 (06:42), after the architecture review of the base (`b8/ARCH-REVIEW-base.md`)
 
 These override §1–§3 where they differ. The sections have already branched, so these come as rules rather than as a new base commit.
 
