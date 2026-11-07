@@ -20,9 +20,11 @@ import {
 } from "@/services/financial/payment-allocation.service";
 import { chargesToPaymentFields } from "@/services/financial/charges";
 import {
+  assertInvoiceRentGoesToLiveOwner,
   recordPaymentInBooks,
   refundPaymentInBooks,
 } from "@/services/books/rent-postings.service";
+import { JournalRuleError } from "@/services/books/journal-rules";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import {
@@ -1259,6 +1261,30 @@ export async function finalizeWaafiPayTransaction(
   };
 }
 
+// ----- brief 9 B1 -----
+/**
+ * Ledger re-review N3: the refusal finalize would give (books' assertInvoiceRentGoesToLiveOwner,
+ * D1's standing check), asked before the provider is called. An Invoice with no rent on it is not
+ * checked, as at finalize (the check guards the rent share). With no handover after the Invoice's
+ * period, nothing is refused: today's behaviour.
+ */
+async function refuseInvoicePeriodBeforeHandover(invoice: {
+  companyId: string;
+  unitId: string;
+  periodStartDate: Date;
+  invoiceNumber: string;
+  rentAmount: number | null;
+}): Promise<void> {
+  if (!((invoice.rentAmount ?? 0) > 0)) return;
+  try {
+    await assertInvoiceRentGoesToLiveOwner(prisma, invoice.companyId, invoice);
+  } catch (err) {
+    if (!(err instanceof JournalRuleError)) throw err;
+    throw new WaafiPayInvoiceError(err.message, "PERIOD_BEFORE_HANDOVER", 409);
+  }
+}
+// ----- end brief 9 B1 -----
+
 export async function initiateInvoiceWaafiPayment(input: {
   companyId: string;
   invoiceId: string;
@@ -1317,6 +1343,14 @@ export async function initiateInvoiceWaafiPayment(input: {
   if (invoice.balance <= 0) {
     throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
   }
+
+  // ----- brief 9 B1 -----
+  // Ledger re-review N3: rent on an Invoice for a period before the Unit was sold is refused by
+  // recordPaymentInBooks at finalize (D1's standing check), which is AFTER the customer's money was
+  // taken: captured, not recorded, RC5 alarm. The same refusal runs here, before anything is written
+  // and before the provider is called, so the charge is never started.
+  await refuseInvoicePeriodBeforeHandover(invoice);
+  // ----- end brief 9 B1 -----
 
   await reconcileInFlightWaafiTransactions(invoiceId);
 

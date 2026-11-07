@@ -6,14 +6,13 @@ import {
   invoiceChargeAmounts,
   storedPaymentCharges,
 } from "@/services/financial/charges";
-import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import { collectionOf } from "@/services/owner-ledger.service";
 import logger from "@/utils/logger";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { syncJournalEntry } from "./books.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { planInvoiceJournal, planPaymentJournal } from "./rent-posting-plans";
-import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import type { SupplierShare } from "./supplier-utility-rules";
 
@@ -61,7 +60,9 @@ export async function repostSupplierUtilities(
         const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId } });
         if (!invoice || invoice.isDeleted || invoice.status === "CANCELLED") return;
         const posted = await invoicePostedRentSide(tx, companyId, invoice.id);
-        const ownerId = posted ? posted.ownerId : await findActiveUnitOwnerId(tx, companyId, invoice.unitId);
+        // Brief 9 B1, ledger re-review N4: an Invoice not yet posted takes the Owner of its period
+        // across a handover (the same rule as syncInvoiceBooks and the catch-up), not the live Owner.
+        const ownerId = posted ? posted.ownerId : await invoiceOwnerForPosting(tx, companyId, invoice);
         const shares = await invoiceSupplierSharesFor(tx, companyId, invoice);
         const result = await syncJournalEntry(tx, {
           companyId,

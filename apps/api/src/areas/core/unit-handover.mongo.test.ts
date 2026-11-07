@@ -18,7 +18,31 @@ import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
 import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
 import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
+import { repostSupplierUtilities } from "@/services/books/supplier-utility-repost.service";
+import { initiateInvoiceWaafiPayment } from "@/services/financial/waafi-invoice-payment.service";
 
+
+// Brief 9 B1, ledger re-review N3: the WaafiPay initiation reads the app's Prisma client and calls
+// the provider. Here the client is this file's own (the test mongod), and the provider is a stub that
+// counts its calls and answers by throwing: the N3 test proves it is never reached for a pre-handover
+// Invoice. Nothing in this file's import graph touches the app client at import time.
+const waafi = vi.hoisted(() => ({ db: null as unknown as Record<string | symbol, unknown>, providerCalls: 0 }));
+vi.mock("@/lib/prisma", () => ({
+  default: new Proxy({}, {
+    get: (_t, prop) => {
+      const v = waafi.db[prop];
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(waafi.db) : v;
+    },
+  }),
+}));
+vi.mock("@/services/waafipay.service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/waafipay.service")>()),
+  getCompanyWaafiPayCredentials: async () => ({ merchantUid: "M", apiUserId: "U", apiKey: "K", environment: "SANDBOX" }),
+  initiatePurchase: async () => {
+    waafi.providerCalls += 1;
+    throw new Error("provider reached");
+  },
+}));
 
 /**
  * Brief 8 section I: the unit handover against a REAL local mongod (synthetic data only), through the
@@ -52,6 +76,8 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     "sales_inventory_items", "sales_deals", "assoc_associations", "assoc_units", "assoc_quotas",
     // Brief 9 B1: the books catch-up and the Owner Charge cases write these.
     "JournalEntry", "JournalLine", "LedgerAccount", "BooksSettings", "PostingFailure", "AccountTransaction", "Account", "Expense", "ExpenseCategory",
+    // Brief 9 B1, N3 and N4.
+    "UtilityCompany", "UtilityCharge", "WaafiPayTransaction", "company_waafipay_settings",
   ];
 
   beforeAll(async () => {
@@ -62,6 +88,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     // Transactions cannot create a collection on every server version: create them up front.
     for (const c of COLLECTIONS) await raw.createCollection(c);
     db = new PrismaClient({ ...sharedPrismaClientOptions, datasourceUrl: URL!.replace(/\/(\?|$)/, `/${DB}$1`) });
+    waafi.db = db as unknown as Record<string | symbol, unknown>;
   });
   afterAll(async () => {
     await db?.$disconnect();
@@ -756,6 +783,39 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await expect(db.$transaction((tx) => fixPaymentSplit(tx, { companyId: x.C, paymentId: pay.id, split: { RENT: 500 } }), LONG)).rejects.toThrow(/before the Unit was sold/);
     expect(await getOwnerBalance(x.seller.userId, x.C, db as unknown as Tx)).toBe(500);
     expect(await getOwnerBalance(third.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 N3: an online (WaafiPay) payment for a late pre-handover Invoice is refused at initiation, before the provider is called; the buyer's month still reaches it", async () => {
+    const x = await soldLetUnit(["Jamaal", "Kaafi"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500); // raised after the handover, for the seller's month
+    const pay = (invoiceId: string) => initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId, tenantId: x.L.tenantId, phone: "612345678", fromTenantPortal: true });
+    waafi.providerCalls = 0;
+    await expect(pay(late.id)).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER", message: expect.stringMatching(/before the Unit was sold/) });
+    expect(waafi.providerCalls).toBe(0);
+    expect(await db.waafiPayTransaction.count({ where: { invoiceId: late.id } })).toBe(0); // no charge was started
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+    // April is the buyer's: the initiation reaches the provider as today (the stub answers by throwing).
+    const april = await invoice(x.C, x.U, x.L, "2025-04", 500);
+    await expect(pay(april.id)).rejects.toMatchObject({ code: "INITIATE_FAILED", message: "provider reached" });
+    expect(waafi.providerCalls).toBe(1);
+  });
+
+  it("B9 N4: the supplier-utility re-post posts an unposted late pre-handover Invoice to the SELLER's 2110, not the live Owner's", async () => {
+    const x = await soldLetUnit(["Liibaan", "Maryan"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    // A March Invoice raised after the handover whose first posting failed (never posted), with a charge from an in-house utility.
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500);
+    const water = await db.utilityCompany.create({ data: { name: "Water (in-house)", type: "WATER", parentCompanyId: x.C }, select: { id: true } });
+    await db.utilityCharge.create({
+      data: { companyId: x.C, unitId: x.U, leaseId: x.L.leaseId, tenantId: x.L.tenantId, utilityCompanyId: water.id, invoiceId: late.id, type: "WATER", periodStart: day("2025-03-01"), periodEnd: day("2025-03-31"), amount: 0 },
+    });
+    expect(await invoiceEntryOwners(x.C, late.id)).toBeNull();
+    const r = await repostSupplierUtilities(x.C, { db: db as unknown as Tx, run: (work) => db.$transaction(work, LONG) });
+    expect(r).toEqual({ invoices: 1, payments: 0, failed: 0 });
+    expect(await invoiceEntryOwners(x.C, late.id)).toEqual([x.seller.userId]);
   });
 
 });
