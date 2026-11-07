@@ -9,6 +9,7 @@ import {
   type OwnershipState,
   type SourceKind,
 } from "@/areas/core/unit-history-rules";
+import { UNIT_ROLE_KINDS, type UnitRoleKind } from "@/areas/core/unit-roles";
 
 /**
  * Core Unit History service (Phase 0 step 7; ADR-012, ADR-032, ADR-044). Every Unit Event is written
@@ -193,5 +194,57 @@ export async function syncOwnershipHistory(
     authorisedByPersonId: opts.authorisedByPersonId ?? null,
     now: opts.now,
     origin: opts.origin,
+  });
+}
+
+/**
+ * Brief 8 F: a Module attached or detached its role on a Unit (unit-roles.ts). Written by the Module's
+ * own role service, through this one core writer, in the same transaction as the role row. One event
+ * per change, never edited:
+ *   ROLE_ATTACHED  on effectiveFrom: the role period began.
+ *   ROLE_DETACHED  on effectiveTo:   the role period ended.
+ * `module` is the role's Module ("pm", "sales", "assoc"); `sourceKind` is the role kind
+ * (PM_RENTAL_UNIT, SALES_INVENTORY_ITEM, ASSOC_UNIT) and `sourceRef` the role row's id, both opaque
+ * (ADR-012). Role events name no Person. They are a separate stream from the Ownership and Lease
+ * periods: recordSourceStates reads only its own sourceKind, so they never enter that fold.
+ */
+export async function recordUnitRoleChange(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    kind: UnitRoleKind;
+    roleId: string;
+    change: "ATTACHED" | "DETACHED";
+    effectiveFrom: Date;
+    effectiveTo: Date | null;
+    /** ADR-044: the Person who authorised it, when known. */
+    authorisedByPersonId?: string | null;
+  },
+): Promise<{ id: string }> {
+  const { label, module } = UNIT_ROLE_KINDS[args.kind];
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const type = args.change === "ATTACHED" ? "ROLE_ATTACHED" : "ROLE_DETACHED";
+  const occurredOn = args.change === "ATTACHED" ? args.effectiveFrom : (args.effectiveTo ?? args.effectiveFrom);
+  const text = args.change === "ATTACHED" ? `Attached as ${label}, from ${day(args.effectiveFrom)}` : `Detached as ${label}, on ${day(occurredOn)}`;
+  return db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type,
+      origin: "RECORDED",
+      occurredOn,
+      module,
+      sourceKind: args.kind,
+      sourceRef: args.roleId,
+      personIds: [],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: {
+        text,
+        names: [],
+        facts: { type, role: args.kind, effectiveFrom: args.effectiveFrom.toISOString(), effectiveTo: args.effectiveTo ? args.effectiveTo.toISOString() : null },
+      } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
   });
 }

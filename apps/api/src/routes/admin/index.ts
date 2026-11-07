@@ -64,6 +64,7 @@ import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import accountingRoutes from "./accounting/Accounting.Routes";
+import salesRoutes from "./sales/Sales.Routes";
 
 
 const adminRoutes = Router();
@@ -150,5 +151,7 @@ adminRoutes.use("/supplier-accounts", supplierAccountRoutes);
 adminRoutes.use("/audit-logs", auditRoutes);
 adminRoutes.use("/reports", reportRoutes);
 adminRoutes.use("/automation", automationRoutes);
+// Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
+adminRoutes.use("/sales", salesRoutes);
 
 export default adminRoutes;

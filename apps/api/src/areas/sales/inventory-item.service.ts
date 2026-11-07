@@ -1,0 +1,66 @@
+import type { Prisma } from "@prisma/client";
+import { attachUnitRole, detachUnitRole } from "@/areas/core/unit-role.service";
+import { OPEN_LISTING_STATES } from "@/areas/sales/listing-rules";
+
+/**
+ * sales's role table (brief 8 F): `SalesInventoryItem` (`sales_inventory_items`) says "this Unit is in
+ * the Company's sales inventory from effectiveFrom to effectiveTo". It attaches to the core Unit by
+ * `unitId`, and the Unit's identity never changes. Rows are never deleted: detaching sets
+ * `effectiveTo`, and selling the Unit again later is a new row. The rules and the Unit Event are the
+ * core role service's (unit-role.service.ts), shared with pm's RentalUnit and assoc's AssocUnit.
+ *
+ * Holding this role alongside pm's RentalUnit is correct: a tenanted Unit may be for sale, and the
+ * buyer buys subject to the tenancy. sales never reads pm to know that (see listing.service.ts).
+ *
+ * Section I (handover) calls detachInventoryItem when a sale closes; section G reads the open item
+ * through activeInventoryItem.
+ */
+
+type Db = Prisma.TransactionClient;
+
+export class InventoryItemRuleError extends Error {
+  constructor(
+    readonly code: "OPEN_LISTING",
+    message: string,
+  ) {
+    super(message);
+    this.name = "InventoryItemRuleError";
+  }
+}
+
+export const listInventoryItemPeriods = (db: Db, companyId: string, unitId: string) =>
+  db.salesInventoryItem.findMany({ where: { companyId, unitId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
+
+/** The open inventory item of the Unit (no effectiveTo), if any. */
+export const activeInventoryItem = (db: Db, companyId: string, unitId: string) =>
+  db.salesInventoryItem.findFirst({ where: { companyId, unitId, effectiveTo: null }, orderBy: { effectiveFrom: "desc" } });
+
+export async function attachInventoryItem(
+  db: Db,
+  args: { companyId: string; unitId: string; effectiveFrom: Date; byUserId?: string | null; authorisedByPersonId?: string | null },
+) {
+  return attachUnitRole(db, { ...args, kind: "SALES_INVENTORY_ITEM" }, {
+    periods: () => listInventoryItemPeriods(db, args.companyId, args.unitId),
+    create: (effectiveFrom) =>
+      db.salesInventoryItem.create({
+        data: { companyId: args.companyId, unitId: args.unitId, effectiveFrom, ...(args.byUserId ? { attachedByUserId: args.byUserId } : {}) },
+      }),
+  });
+}
+
+/** Refused while the item has an open listing (DRAFT, LISTED or UNDER_OFFER): withdraw it, or close the sale, first. */
+export async function detachInventoryItem(
+  db: Db,
+  args: { companyId: string; unitId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null },
+) {
+  const open = await activeInventoryItem(db, args.companyId, args.unitId);
+  if (open) {
+    const openListing = await db.listing.count({ where: { companyId: args.companyId, salesInventoryItemId: open.id, state: { in: [...OPEN_LISTING_STATES] } } });
+    if (openListing) throw new InventoryItemRuleError("OPEN_LISTING", "This unit has an open listing. Withdraw it, or close the sale, before taking the unit out of sales inventory.");
+  }
+  return detachUnitRole(db, { ...args, kind: "SALES_INVENTORY_ITEM" }, {
+    periods: () => listInventoryItemPeriods(db, args.companyId, args.unitId),
+    close: (id, effectiveTo) =>
+      db.salesInventoryItem.update({ where: { id }, data: { effectiveTo, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
+  });
+}

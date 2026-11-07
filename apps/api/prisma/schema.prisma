@@ -1425,6 +1425,10 @@ enum UnitEventType {
   LEASED
   LEASE_TERMINATED
   LEASE_RENEWED
+  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
+  ROLE_ATTACHED
+  /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
+  ROLE_DETACHED
   CORRECTION
 }
 
@@ -1447,11 +1451,12 @@ model UnitEvent {
   origin               UnitEventOrigin @default(RECORDED)
   /// The business date the event happened on.
   occurredOn           DateTime
-  /// The Module (or core) whose record the event is about: "core" or "pm". A label, not a link.
+  /// The Module (or core) whose record the event is about: "core", "pm", "sales" or "assoc". A label, not a link.
   module               String
   /// Self-contained snapshot in business language: { text, names, facts }.
   summary              Json
-  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE"), opaque.
+  /// Kind of the record the event is about ("OWNERSHIP", "LEASE", or a role kind such as
+  /// "PM_RENTAL_UNIT" / "SALES_INVENTORY_ITEM"), opaque.
   sourceKind           String
   /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
   sourceRef            String
@@ -3798,4 +3803,86 @@ model BulkUtilityBillPayment {
   @@index([companyId])
   @@index([bulkUtilityBillId])
   @@index([paidAt])
+}
+
+// ===== brief 8 section F =====
+// The role-object pattern (CONTEXT.md "Unit"): one core Unit, a role table per Module keyed on
+// unitId. A role row is effective-dated and never deleted (src/areas/core/unit-roles.ts). Links are
+// plain ObjectId scalars with no declared relation to core or platform, like UnitEvent, so no core
+// or platform model gains a mirror list (ADR-020). New collections take their area prefix (ADR-021).
+
+/// pm's role table, MINIMAL: the period only. No rental field has moved here; that is step 9
+/// (ADR-005). No existing Unit has a row: nothing backfills it and no PM code reads it yet.
+model RentalUnit {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  unitId           String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo). Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, unitId])
+  @@index([unitId, effectiveTo])
+  @@map("pm_rental_units")
+}
+
+/// sales's role table: the Unit is in the Company's sales inventory over the period. Named
+/// SalesInventoryItem because `InventoryItem` is already stock's model (ADR-011); the collection is
+/// the contract's `sales_inventory_items`.
+model SalesInventoryItem {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  unitId           String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo). Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, unitId])
+  @@index([unitId, effectiveTo])
+  @@map("sales_inventory_items")
+}
+
+enum ListingState {
+  DRAFT
+  LISTED
+  UNDER_OFFER
+  WITHDRAWN
+  SOLD
+}
+
+/// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
+model Listing {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String             @db.ObjectId
+  /// The SalesInventoryItem this listing offers (same area; a plain scalar, as contract A3 asks).
+  salesInventoryItemId String          @db.ObjectId
+  unitId           String             @db.ObjectId
+  /// Integer minor units (cents) of `currency` (ADR-010).
+  askingPriceMinor Int
+  /// ISO code: the Company's currency when the listing was made.
+  currency         String
+  state            ListingState       @default(DRAFT)
+  stateChangedAt   DateTime
+  /// First time it was LISTED.
+  listedAt         DateTime?
+  /// The Company's own date from which the Unit is offered. Possession (vacant or subject to a
+  /// tenancy) is read at request time from pm through the composition root, never stored here.
+  availableFrom    DateTime?
+  notes            String?
+  createdByUserId  String?            @db.ObjectId
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([companyId, state])
+  @@index([salesInventoryItemId, state])
+  @@index([unitId])
+  @@map("sales_listings")
 }

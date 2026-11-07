@@ -95,6 +95,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
 
+  // ----- brief 8 section F -----
+  // Everything else F adds is under src/areas/{core,pm,sales}/** (the first rules) or is the
+  // composition root src/routes/admin/sales/** (unchecked by design, CODE_UNCHECKED_GLOBS).
+  ...r("platform", "src/middlewares/module-switch.ts"),
+  // ----- end brief 8 section F -----
+
   // ---- folders
   ...r("core",
     "src/controller/admin/building/**",
