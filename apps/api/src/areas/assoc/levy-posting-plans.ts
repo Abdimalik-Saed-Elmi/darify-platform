@@ -31,7 +31,8 @@ export function planLevyPaymentJournal(p: {
   amountMinor: number;
   appliedMinor: number;
   overpaymentMinor: number;
-  cashAndBankAccountId: string;
+  /** The bank's Ledger Account in the association's Book (E's `bankAccountId`). */
+  bankLedgerAccountId: string;
   leviesReceivableId: string;
   ownerCreditId: string;
   memo?: string;
@@ -40,7 +41,7 @@ export function planLevyPaymentJournal(p: {
     throw new Error(`Applied ${p.appliedMinor} + excess ${p.overpaymentMinor} must equal the payment ${p.amountMinor} (minor units)`);
   }
   if (p.amountMinor === 0) return null;
-  const lines: JournalLineInput[] = [{ cashAndBankAccountId: p.cashAndBankAccountId, debit: major(p.amountMinor), memo: p.memo }];
+  const lines: JournalLineInput[] = [{ ledgerAccountId: p.bankLedgerAccountId, debit: major(p.amountMinor), memo: p.memo }];
   if (p.appliedMinor > 0) lines.push({ ledgerAccountId: p.leviesReceivableId, credit: major(p.appliedMinor), memo: p.memo });
   if (p.overpaymentMinor > 0) {
     lines.push({ ledgerAccountId: p.ownerCreditId, credit: major(p.overpaymentMinor), memo: p.memo ? `${p.memo} (owner credit)` : "Owner credit" });

@@ -203,7 +203,7 @@ describe("levy payments: applied oldest due first, posted like a rent payment", 
     expect(credit.kind).toBe("LIABILITY");
     const rows = ctx.db.all("postingFailure");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ operation: "WAAFI_OVERPAYMENT", sourceType: "WAAFI_PAY_TRANSACTION", sourceId: "WP-REF-1", errorName: "OVERPAYMENT" });
+    expect(rows[0]).toMatchObject({ operation: "WAAFI_OVERPAYMENT", sourceType: "LEVY_GATEWAY_PAYMENT", sourceId: "WP-REF-1", errorName: "OVERPAYMENT" });
     expect(rows[0].errorMessage).toMatch(/excess 50\.00 held as Owner Credit/);
     // At most one payment per gateway transaction: the same reference returns the first, with no second row.
     const again = await recordGatewayLevyPayment(input, { client: ctx.db.runner });
@@ -228,6 +228,9 @@ describe("levy payments: applied oldest due first, posted like a rent payment", 
     const rows = ctx.db.all("postingFailure");
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ operation: "WAAFI_APPROVED_NOT_RECORDED", sourceId: "WP-REF-2", errorName: "FINALIZE_FAILED" });
+    // Ledger review D-3: told apart from rent rows by a field, and no false promise of a retry.
+    expect(rows[0].sourceType).toBe("LEVY_GATEWAY_PAYMENT");
+    expect(rows[0].errorMessage).toMatch(/Nothing retries a levy payment/);
     // Atomic: no payment, allocation, cash or journal from either attempt.
     expect(ctx.db.all("levyPayment")).toHaveLength(0);
     expect(ctx.db.all("levyAllocation")).toHaveLength(0);
@@ -249,6 +252,16 @@ describe("levy payments: applied oldest due first, posted like a rent payment", 
   it("a levy payment lands only in the association's own Cash & Bank Account", async () => {
     const ctx = await setup();
     await expect(ctx.pay(100, { accountId: "other" })).rejects.toThrow(/association's own Cash & Bank Account/);
+  });
+
+  it("ledger review D-1: with no money Account of its own, an association takes no levy, never into the Company's bank", async () => {
+    const ctx = await setup();
+    ctx.db.all("association").find((a) => a.id === ASSOC)!.moneyAccountId = null;
+    await expect(ctx.pay(100, { accountId: "other" })).rejects.toThrow("This association has no Cash & Bank Account to receive levies");
+    await expect(ctx.pay(100)).rejects.toThrow("This association has no Cash & Bank Account to receive levies");
+    expect(ctx.db.all("account").find((a) => a.id === "other")!.balance).toBe(0);
+    expect(ctx.db.all("accountTransaction")).toHaveLength(0);
+    expect(ctx.db.all("levyPayment")).toHaveLength(0);
   });
 
   it("C5 under concurrency: two payments for the last 100.00 cannot both take it", async () => {

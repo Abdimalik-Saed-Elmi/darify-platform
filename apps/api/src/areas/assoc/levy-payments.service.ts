@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { applyOldestFirst, isOverpaymentRefused, overAppliedNoExemption, APPLICATION_ORDER } from "@/utils/payment-application";
 import { assertBooksOpenFor, postJournalEntry, reverseJournalEntry, type PostJournalEntryInput } from "@/services/books/books.service";
-import { ensureAssociationAccounts } from "@/services/books/association-accounts";
+import { associationAccounts } from "./association-books";
 import { nextDocumentNumber } from "@/services/books/document-numbering";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
@@ -28,12 +28,11 @@ import { LEVY_JOURNAL_SOURCE, planLevyPaymentJournal } from "./levy-posting-plan
 type Db = Prisma.TransactionClient;
 
 /**
- * Amendment A7: the posting goes into the association's Book (`bookRef` from
- * ensureAssociationAccounts). Section E adds `bookRef` to the books posting
- * input; until integration the base `postJournalEntry` ignores the field, so in
- * this branch alone the entry lands in the Company's Book (stated in the report).
+ * Amendment A7: the posting goes into the association's Book because its lines'
+ * Ledger Accounts are the association's (E's `writeEntry` stamps the Book from
+ * them). On this branch alone, without E's books change, they are in the
+ * Company's Book (stated in the report).
  */
-type BookedEntry = PostJournalEntryInput & { bookRef: string };
 
 /** Amendment A6: RECEIPT is PM's; the period key is `<associationId>:<year>`, so each association numbers its own. */
 export const LEVY_RECEIPT_KIND = "ASSOC_RECEIPT";
@@ -170,17 +169,20 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
     const existing = await tx.levyPayment.findFirst({ where: { companyId, gatewayReference } });
     if (existing) {
       const allocations = await tx.levyAllocation.findMany({ where: { levyPaymentId: existing.id }, orderBy: { sequence: "asc" } });
-      return { payment: existing, allocations, fit: existing.overpaymentMinor > 0 ? "OVER" : "EXACT", owedBeforeMinor: 0, created: false };
+      return { payment: existing, allocations, fit: existing.overpaymentMinor > 0 ? "OVER" : "PART", owedBeforeMinor: 0, created: false };
     }
   }
 
-  const accounts = await ensureAssociationAccounts(tx, { companyId, associationId });
-  const home = association.moneyAccountId ?? accounts.bankAccountId ?? null;
+  // Ledger review D-2: E's caller reads the Association and moves its bank into the association's Book.
+  const accounts = await associationAccounts(tx, { companyId, associationId });
+  // Ledger review D-1: no home account, no levy; and never any other account (never the Company's bank).
+  const home = accounts.moneyAccountId ?? null;
+  if (!home || !accounts.bankAccountId) throw new LevyPaymentError("This association has no Cash & Bank Account to receive levies");
   const accountId = input.accountId?.trim() || home;
-  if (!accountId) throw new LevyPaymentError("This association has no Cash & Bank Account to receive levies");
-  if (home && accountId !== home) {
+  if (accountId !== home) {
     throw new LevyPaymentError("A levy payment goes into the association's own Cash & Bank Account");
   }
+  const bankLedgerAccountId = accounts.bankAccountId;
   if (input.paymentMethodId) {
     const method = await tx.paymentMethod.findFirst({ where: { id: input.paymentMethodId, companyId, isDeleted: false, isActive: true } });
     if (!method) throw new LevyPaymentError("Payment method not found");
@@ -255,15 +257,15 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
     amountMinor: input.amountMinor,
     appliedMinor: applied.appliedMinor,
     overpaymentMinor: applied.overpaymentMinor,
-    cashAndBankAccountId: accountId,
+    bankLedgerAccountId,
     leviesReceivableId: accounts.leviesReceivableId,
     ownerCreditId: accounts.ownerCreditId,
     memo: `Levy payment ${receiptNumber}`,
   });
   if (lines) {
-    const entry: BookedEntry = {
+    // E stamps the Book from the lines' Ledger Accounts (and refuses mixed Books).
+    const entry: PostJournalEntryInput = {
       companyId,
-      bookRef: accounts.bookRef,
       date: input.paidAt,
       source: { type: LEVY_JOURNAL_SOURCE.LEVY_PAYMENT, id: payment.id },
       memo: `Levy payment ${receiptNumber}`,
@@ -370,6 +372,12 @@ export function correctLevyPaymentNow(input: Parameters<typeof correctLevyPaymen
 }
 
 const WAAFI_OVERPAYMENT_TAG = "[WAAFI_OVERPAYMENT]";
+/**
+ * Ledger review D-3: a levy alarm row is told apart from a rent one by a field,
+ * not only by its text. sourceId is the gateway reference. A levy has no
+ * WaafiPayTransaction and nothing retries it, so its rows never promise a retry.
+ */
+export const LEVY_GATEWAY_SOURCE_TYPE = "LEVY_GATEWAY_PAYMENT";
 
 /**
  * THE GATEWAY INTERFACE (not wired tonight; see the section D report). What a
@@ -390,11 +398,12 @@ export async function recordGatewayLevyPayment(
     await raisePostingFailure({
       companyId: input.companyId,
       operation: POSTING_FAILURE_OPERATION.WAAFI_APPROVED_NOT_RECORDED,
-      sourceType: "WAAFI_PAY_TRANSACTION",
+      sourceType: LEVY_GATEWAY_SOURCE_TYPE,
       sourceId: input.gatewayReference,
       error: Object.assign(
         new Error(
-          `WaafiPay took ${money(input.amountMinor)} for a levy payment that could not be recorded: ${err instanceof Error ? err.message : String(err)}. Do not record it by hand.`,
+          `WaafiPay took ${money(input.amountMinor)} for a levy payment that could not be recorded: ${err instanceof Error ? err.message : String(err)}. ` +
+            `Nothing retries a levy payment: reconcile it with the provider by this gateway reference and, once the cause is fixed, record it by hand.`,
         ),
         { name: "FINALIZE_FAILED" },
       ),
@@ -408,7 +417,7 @@ export async function recordGatewayLevyPayment(
     await raisePostingFailure({
       companyId: input.companyId,
       operation: POSTING_FAILURE_OPERATION.WAAFI_OVERPAYMENT,
-      sourceType: "WAAFI_PAY_TRANSACTION",
+      sourceType: LEVY_GATEWAY_SOURCE_TYPE,
       sourceId: input.gatewayReference,
       error: Object.assign(
         new Error(

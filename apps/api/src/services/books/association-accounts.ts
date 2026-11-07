@@ -1,47 +1,84 @@
 // ===== STUB of section E (contract) =====
-// Brief 8 contract §3: section E owns `ensureAssociationAccounts` and the
-// account codes. Section D writes against this interface only; integration
-// takes E's file in place of this one. The names and codes below are
-// placeholders, not a decision. Amendment A7: E creates these in the
-// association's own Book; this stub has no `bookRef` field to write, so it
-// only returns the reference.
+// Interface-identical to section E's file at spike/b8-e-assoc-statements-fund
+// @ b05c6b1 (exports, input and return shape). It cannot be byte-identical:
+// E's version writes `bookRef` on LedgerAccount and Account, fields E adds to
+// the books schema, which this branch does not have. So this stub keeps every
+// account in the Company's Book. Integration takes E's file in place of this
+// one, together with E's schema and books.service changes.
 import type { Prisma } from "@prisma/client";
+import { ensureCashAndBankLedgerAccount } from "./books.service";
 
 type Db = Prisma.TransactionClient;
 
+export const ASSOCIATION_ACCOUNT = {
+  LEVIES_RECEIVABLE: "LEVIES_RECEIVABLE",
+  FUND: "FUND",
+  OWNER_CREDIT: "OWNER_CREDIT",
+} as const;
+export type AssociationAccountRole = (typeof ASSOCIATION_ACCOUNT)[keyof typeof ASSOCIATION_ACCOUNT];
+
+const DEFS: readonly { role: AssociationAccountRole; kind: "ASSET" | "LIABILITY"; name: string }[] = [
+  { role: "LEVIES_RECEIVABLE", kind: "ASSET", name: "Levies Receivable" },
+  { role: "FUND", kind: "LIABILITY", name: "Association Fund" },
+  { role: "OWNER_CREDIT", kind: "LIABILITY", name: "Owner Credit" },
+];
+
+export function associationBookRef(associationId: string): string {
+  return `assoc:${associationId}`;
+}
+
+export function associationLedgerUniqueKey(companyId: string, associationId: string, role: AssociationAccountRole): string {
+  return `${companyId}:assoc:${associationId}:${role}`;
+}
+
 export type AssociationAccounts = {
+  bookRef: string;
   leviesReceivableId: string;
   fundId: string;
-  /** Money an owner paid beyond what was owed: a liability, never income. */
   ownerCreditId: string;
+  /** The bank's Ledger Account (the Cash & Bank mirror of moneyAccountId). */
   bankAccountId?: string;
-  /** Amendment A7: the association's own Book; every posting for it carries this. */
-  bookRef: string;
+  /** The books money Account itself (Account.id), for cash & bank postings. */
+  moneyAccountId?: string;
 };
 
-const SEEDS = [
-  { slot: "leviesReceivableId", key: "LEVIES_RECEIVABLE", kind: "ASSET", name: "Levies Receivable" },
-  { slot: "fundId", key: "FUND", kind: "LIABILITY", name: "Association Fund" },
-  { slot: "ownerCreditId", key: "OWNER_CREDIT", kind: "LIABILITY", name: "Owner Credit" },
-] as const;
-
-/** The association's Ledger Accounts (created if missing). */
 export async function ensureAssociationAccounts(
   db: Db,
-  input: { companyId: string; associationId: string },
+  input: { companyId: string; associationId: string; moneyAccountId?: string | null; associationName?: string | null },
 ): Promise<AssociationAccounts> {
-  const out: Record<string, string> = {};
-  for (const s of SEEDS) {
-    const uniqueKey = `${input.companyId}:assoc:${input.associationId}:${s.key}`;
-    const found = await db.ledgerAccount.findFirst({ where: { uniqueKey }, select: { id: true } });
-    out[s.slot] =
+  const ids = {} as Record<AssociationAccountRole, string>;
+  const suffix = input.associationName?.trim() ? ` – ${input.associationName.trim()}` : "";
+  for (const d of DEFS) {
+    const uniqueKey = associationLedgerUniqueKey(input.companyId, input.associationId, d.role);
+    const found = await db.ledgerAccount.findFirst({ where: { companyId: input.companyId, uniqueKey }, select: { id: true } });
+    ids[d.role] =
       found?.id ??
       (
         await db.ledgerAccount.create({
-          data: { companyId: input.companyId, kind: s.kind, name: s.name, uniqueKey, isBuiltIn: false, isActive: true },
+          data: {
+            companyId: input.companyId,
+            kind: d.kind,
+            name: `${d.name}${suffix}`.slice(0, 80),
+            code: null,
+            systemKey: null,
+            cashAndBankAccountId: null,
+            uniqueKey,
+            isBuiltIn: true,
+            isActive: true,
+          },
           select: { id: true },
         })
       ).id;
   }
-  return { ...(out as unknown as Omit<AssociationAccounts, "bookRef">), bookRef: `assoc:${input.associationId}` };
+  const out: AssociationAccounts = {
+    bookRef: associationBookRef(input.associationId),
+    leviesReceivableId: ids.LEVIES_RECEIVABLE,
+    fundId: ids.FUND,
+    ownerCreditId: ids.OWNER_CREDIT,
+  };
+  if (input.moneyAccountId) {
+    out.bankAccountId = (await ensureCashAndBankLedgerAccount(db, input.companyId, input.moneyAccountId)).id;
+    out.moneyAccountId = input.moneyAccountId;
+  }
+  return out;
 }
