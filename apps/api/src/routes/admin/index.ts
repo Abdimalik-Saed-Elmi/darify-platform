@@ -72,6 +72,7 @@ import assocLevyRoutes from "./assoc/Levy.Routes";
 import associationStatementRoutes from "./association/AssociationStatement.Routes";
 // ----- brief 8 section D -----
 import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
+import salesDealRoutes from "./sales/Deal.Routes";
 
 
 const adminRoutes = Router();
@@ -172,5 +173,7 @@ adminRoutes.use("/reports", reportRoutes);
 adminRoutes.use("/automation", automationRoutes);
 // Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
 adminRoutes.use("/sales", salesRoutes);
+// Real Estate: sale Deals (brief 8 G), behind the sales module switch
+adminRoutes.use("/sales/deals", salesDealRoutes);
 
 export default adminRoutes;

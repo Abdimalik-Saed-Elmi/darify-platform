@@ -116,6 +116,13 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // ----- end brief 8 integration -----
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
+  // ----- brief 8 section G -----
+  // The sales Deal controller (its service lives in src/areas/sales). src/routes/admin/sales/** is
+  // under the composition root (CODE_UNCHECKED_GLOBS). Matches no existing glob.
+  ...r("sales", "src/controller/admin/sales/**"),
+  // A byte-identical copy of section F's module switch (bb120a0), with F's own map line.
+  ...r("platform", "src/middlewares/module-switch.ts"),
+  // ----- end brief 8 section G -----
 
   // ----- brief 8 section F -----
   // Everything else F adds is under src/areas/{core,pm,sales}/** (the first rules) or is the

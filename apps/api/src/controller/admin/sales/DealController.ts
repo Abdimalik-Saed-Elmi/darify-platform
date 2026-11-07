@@ -1,0 +1,194 @@
+import { Request as ExpressRequest, Response } from "express";
+import logger from "@/utils/logger";
+import { AppError } from "@/utils/errors";
+import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
+import {
+  attachSignedPaper,
+  close,
+  DealStateChanged,
+  fallThrough,
+  forfeit,
+  getDeal,
+  listDeals,
+  openOffer,
+  reserve,
+  startClosing,
+  withdraw,
+} from "@/areas/sales/deal.service";
+import { DealRuleError, IllegalDealTransition } from "@/areas/sales/deal-rules";
+
+/**
+ * Sales Deals (brief 8 G): /admin/sales/deals. Behind the sales module switch (routes). Every
+ * change is a named transition; the body carries its date (`occurredAt`, default now) and a `note`,
+ * and the signed-in user is recorded as who made it.
+ */
+interface Request extends ExpressRequest {
+  user?: { id: string; email: string; role: string; companyId?: string; name?: string };
+}
+
+function respondError(res: Response, error: unknown, what: string) {
+  if (error instanceof IllegalDealTransition || error instanceof DealStateChanged) {
+    return res.status(409).json({ success: false, error: error.message });
+  }
+  if (error instanceof DealRuleError) return res.status(400).json({ success: false, error: error.message });
+  const money = cashAndBankRuleMessage(error);
+  if (money) return res.status(400).json({ success: false, error: money });
+  if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message });
+  logger.error(`Error ${what}:`, error);
+  return res.status(500).json({ success: false, error: `Failed to ${what}` });
+}
+
+const attribution = (req: Request, companyId: string) => ({
+  companyId,
+  byUserId: req.user?.id ?? null,
+  occurredAt: (req.body?.occurredAt as string | undefined) ?? null,
+  note: typeof req.body?.note === "string" ? req.body.note : null,
+});
+
+/** GET /sales/deals?state=&listingId=&unitId= */
+export const listSalesDeals = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await listDeals({ companyId, state: req.query.state, listingId: req.query.listingId, unitId: req.query.unitId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "list deals");
+  }
+};
+
+/** GET /sales/deals/:dealId (with its events and signed papers) */
+export const getSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await getDeal({ companyId, dealId: req.params.dealId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "load the deal");
+  }
+};
+
+/** POST /sales/deals  { listingId, buyerPersonId, sellerPersonId?, offerPriceMinor, occurredAt?, note? } */
+export const createSalesOffer = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const b = req.body ?? {};
+    const data = await openOffer({
+      ...attribution(req, companyId),
+      listingId: b.listingId,
+      buyerPersonId: b.buyerPersonId,
+      sellerPersonId: b.sellerPersonId,
+      offerPriceMinor: b.offerPriceMinor,
+    });
+    return res.status(201).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "record the offer");
+  }
+};
+
+/** POST /sales/deals/:dealId/reserve  { depositMinor, moneyAccountId, paymentMethodId?, agreedPriceMinor? } */
+export const reserveSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const b = req.body ?? {};
+    const data = await reserve({
+      ...attribution(req, companyId),
+      dealId: req.params.dealId,
+      depositMinor: b.depositMinor,
+      moneyAccountId: b.moneyAccountId,
+      paymentMethodId: b.paymentMethodId,
+      agreedPriceMinor: b.agreedPriceMinor,
+    });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "reserve the deal");
+  }
+};
+
+/** POST /sales/deals/:dealId/withdraw  { refundAccountId? } */
+export const withdrawSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await withdraw({ ...attribution(req, companyId), dealId: req.params.dealId, refundAccountId: req.body?.refundAccountId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "withdraw the deal");
+  }
+};
+
+/** POST /sales/deals/:dealId/fall-through  { refundAccountId? } */
+export const fallThroughSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await fallThrough({ ...attribution(req, companyId), dealId: req.params.dealId, refundAccountId: req.body?.refundAccountId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "record the deal as fallen through");
+  }
+};
+
+/** POST /sales/deals/:dealId/forfeit */
+export const forfeitSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await forfeit({ ...attribution(req, companyId), dealId: req.params.dealId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "forfeit the deposit");
+  }
+};
+
+/** POST /sales/deals/:dealId/start-closing */
+export const startClosingSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await startClosing({ ...attribution(req, companyId), dealId: req.params.dealId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "start closing");
+  }
+};
+
+/** POST /sales/deals/:dealId/close: 200 when closed; 409 with the hold record when a double sale blocks it. */
+export const closeSalesDeal = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const result = await close({ ...attribution(req, companyId), dealId: req.params.dealId });
+    if (!result.closed) {
+      return res.status(409).json({ success: false, error: result.reason, data: { deal: result.deal, hold: result.hold } });
+    }
+    return res.status(200).json({ success: true, data: result.deal });
+  } catch (error) {
+    return respondError(res, error, "close the deal");
+  }
+};
+
+/** POST /sales/deals/:dealId/documents  multipart: file, kind, name? */
+export const attachSalesDealPaper = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    if (!req.user?.id) return res.status(401).json({ success: false, error: "Authenticated user is required to upload documents" });
+    if (!req.file) return res.status(400).json({ success: false, error: "Attach the signed paper as `file`" });
+    const data = await attachSignedPaper({
+      companyId,
+      dealId: req.params.dealId,
+      kind: req.body?.kind,
+      name: req.body?.name ?? null,
+      file: req.file,
+      uploadedById: req.user.id,
+    });
+    return res.status(201).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "attach the signed paper");
+  }
+};

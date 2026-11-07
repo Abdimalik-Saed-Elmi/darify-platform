@@ -93,6 +93,11 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ----- brief 8 section D -----
   e("LevyPayment", "assoc", "brief 8 D: a payment to an association, applied to levies oldest due first", { collection: "assoc_levy_payments" }),
   e("LevyAllocation", "assoc", "brief 8 D: one numbered step of a levy payment's application", { collection: "assoc_levy_allocations" }),
+  // ----- brief 8 section G -----
+  e("Deal", "sales", "brief 8 G (contracts §3): the sale Deal pipeline", { collection: "sales_deals" }),
+  e("DealEvent", "sales", "brief 8 G (contracts §3): append-only Deal transitions", { collection: "sales_deal_events" }),
+  e("DealDocument", "sales", "ADR-014 (a module attaches core Documents by its own link rows); brief 8 G", { collection: "sales_deal_documents" }),
+  // ----- end brief 8 section G -----
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -188,7 +193,6 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ----- brief 8 section I -----
   // STUBS of sections F, B and G (BRIEF-8-contracts.md section 3, amendment A1). Integration keeps
   // the owners' entries; these name the same models, areas and collections.
-  e("Deal", "sales", "ADR-041(c); BRIEF-8 G (stub in section I)", { collection: "sales_deals" }),
   // ----- end brief 8 section I -----
   // ----- brief 8 section C -----
   // Section C's own models.

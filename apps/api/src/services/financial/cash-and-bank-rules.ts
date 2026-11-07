@@ -60,6 +60,10 @@ export const CASH_AND_BANK_REFERENCE = {
   LEVY_PAYMENT: "LEVY_PAYMENT",
   /** A cancelled levy payment taken back out (DEBIT); referenceId is the LevyPayment id. */
   LEVY_PAYMENT_CANCEL: "LEVY_PAYMENT_CANCEL",
+  /** A sales reservation deposit received (CREDIT); referenceId is the Deal id. Brief 8 G. */
+  SALES_DEPOSIT: "SALES_DEPOSIT",
+  /** A sales reservation deposit refunded to the buyer (DEBIT); referenceId is the Deal id. */
+  SALES_DEPOSIT_REFUND: "SALES_DEPOSIT_REFUND",
 } as const;
 
 export type CashAndBankReference =
