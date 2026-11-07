@@ -24,7 +24,20 @@ type Problem = {
   over: { type: keyof Charges; label: string; billed: number; paid: number }[];
   payments: { id: string; receiptNumber: string; paidAt: string; amount: number; split: Charges; gateway: boolean }[];
   suggestion: Record<string, Charges>;
+  /**
+   * The report's two groups (round 5 R5-A2-1, the addition): RENT_OVER_WITHIN_TOTAL is a charge
+   * paid twice inside the invoice's total (fix now); OVER_TOTAL is the payer paying more than the
+   * invoice billed (expected, waiting for the refund fix). An API without the field: act-now.
+   */
+  group?: "RENT_OVER_WITHIN_TOTAL" | "OVER_TOTAL";
+  /** OVER_TOTAL: total paid minus total billed. */
+  excess?: number;
+  /** OVER_TOTAL: what is also over inside the total, beyond what the excess explains. */
+  overWithinTotal?: number;
+  groupReason?: string;
 };
+const OVER_TOTAL_REASON =
+  "The payer paid more than the invoice billed (usually a WaafiPay payment above the balance), and the extra was recorded on a charge. No split can clear it, and it must not be cleared with a partial refund yet: today's refund would move the owner's rent into company income. These stay here, apart from the list above, until the refund fix ships.";
 const KEYS: { key: keyof Charges; label: string }[] = [
   { key: "RENT", label: "Rent" },
   { key: "SECURITY_DEPOSIT", label: "Security deposit" },
@@ -38,9 +51,13 @@ const splitText = (s: Charges) =>
     .join(" · ") || "—";
 
 /**
- * Payments split so that a charge was paid more than its Invoice billed (e.g.
- * "deposit" chosen twice). Shown as an error — the figures by charge are wrong
- * until fixed — with each Payment's split and a Fix split dialog.
+ * Payments split so that a charge was paid more than its Invoice billed, in the report's two
+ * groups (round 5 R5-A2-1, the addition):
+ *  - act now (RENT_OVER_WITHIN_TOTAL): a charge paid twice inside the invoice's total, e.g.
+ *    "deposit" chosen twice or rent taken twice. Shown as an error, with a Fix split dialog. This
+ *    list can reach empty.
+ *  - acknowledged (OVER_TOTAL): the payer paid more than the invoice billed. Expected; no split can
+ *    clear it until the refund fix, so it is shown apart, with its reason and no Fix split.
  */
 export function SplitProblemsAlert({ className }: { className?: string }) {
   const { data } = useQuery({
@@ -49,61 +66,98 @@ export function SplitProblemsAlert({ className }: { className?: string }) {
   });
   const [fixing, setFixing] = useState<{ problem: Problem; paymentId: string } | null>(null);
   if (!data?.length) return null;
+  const actNow = data.filter((p) => p.group !== "OVER_TOTAL");
+  const overTotal = data.filter((p) => p.group === "OVER_TOTAL");
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-rose-200 bg-rose-50/60 dark:border-rose-500/30 dark:bg-rose-500/10", className)}>
-      <div className="flex items-start gap-3 px-4 py-3">
-        <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
-            {data.length} invoice{data.length === 1 ? " has" : "s have"} payments split wrongly
-          </p>
-          <p className="mt-0.5 text-xs text-rose-800/90 dark:text-rose-300">
-            A charge was paid more than the invoice billed, so the amounts owed by charge (rent, deposit, utilities) are wrong. The total paid is right — fix
-            which charge each payment settled. New payments can no longer be split this way.
-          </p>
-        </div>
-      </div>
-      <ul className="divide-y divide-rose-100 border-t border-rose-100 bg-white dark:divide-border dark:border-border dark:bg-card">
-        {data.map((p) => (
-          <li key={p.invoiceId} className="px-4 py-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-sm">
-                <Link href={`/dashboard/admin/financial/invoices/${p.invoiceId}`} className="font-semibold text-slate-900 hover:text-primary hover:underline">
-                  {p.invoiceNumber} <ArrowUpRight className="inline h-3 w-3 text-slate-400" />
-                </Link>{" "}
-                <span className="text-slate-500">· {p.tenant}</span>
-              </span>
-              <span className="text-xs font-medium text-rose-700">
-                {p.over.map((o) => `${o.label}: paid ${money(o.paid)} of ${money(o.billed)} billed`).join(" · ")}
-              </span>
+    <div className={cn("space-y-3", className)}>
+      {actNow.length ? (
+        <div className="overflow-hidden rounded-xl border border-rose-200 bg-rose-50/60 dark:border-rose-500/30 dark:bg-rose-500/10">
+          <div className="flex items-start gap-3 px-4 py-3">
+            <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
+                {actNow.length} invoice{actNow.length === 1 ? " has" : "s have"} payments split wrongly
+              </p>
+              <p className="mt-0.5 text-xs text-rose-800/90 dark:text-rose-300">
+                A charge was paid more than the invoice billed, so the amounts owed by charge (rent, deposit, utilities) are wrong. The total paid is right — fix
+                which charge each payment settled. New payments can no longer be split this way.
+              </p>
             </div>
-            <table className="mt-2 w-full text-xs">
-              <tbody>
-                {p.payments.map((pay) => (
-                  <tr key={pay.id} className="border-t border-slate-100 first:border-0">
-                    <td className="py-1.5 pr-3 font-mono text-slate-700">{pay.receiptNumber}</td>
-                    <td className="py-1.5 pr-3 text-slate-500">{fmtDay(pay.paidAt)}</td>
-                    <td className="py-1.5 pr-3 tabular-nums text-slate-900">{money(pay.amount)}</td>
-                    <td className="py-1.5 pr-3 text-slate-600">{splitText(pay.split)}</td>
-                    <td className="py-1.5 text-right">
-                      {pay.gateway ? (
-                        <span className="text-[11px] text-slate-400">Online payment</span>
-                      ) : (
-                        <Button size="sm" variant="outline" className="h-7 border-rose-200 text-rose-700 hover:bg-rose-50" onClick={() => setFixing({ problem: p, paymentId: pay.id })}>
-                          Fix split
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </li>
-        ))}
-      </ul>
+          </div>
+          <ul className="divide-y divide-rose-100 border-t border-rose-100 bg-white dark:divide-border dark:border-border dark:bg-card">
+            {actNow.map((p) => (
+              <ProblemRow key={p.invoiceId} problem={p} onFix={(paymentId) => setFixing({ problem: p, paymentId })} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {overTotal.length ? (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 dark:border-border dark:bg-card">
+          <div className="flex items-start gap-3 px-4 py-3">
+            <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                {overTotal.length} invoice{overTotal.length === 1 ? " was" : "s were"} paid more than {overTotal.length === 1 ? "it" : "they"} billed — known, waiting for a fix
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{overTotal[0].groupReason || OVER_TOTAL_REASON}</p>
+            </div>
+          </div>
+          <ul className="divide-y divide-slate-100 border-t border-slate-100 bg-white dark:divide-border dark:border-border dark:bg-card">
+            {overTotal.map((p) => (
+              <ProblemRow key={p.invoiceId} problem={p} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <FixSplitDialog value={fixing} onClose={() => setFixing(null)} />
     </div>
+  );
+}
+
+/** One invoice of the report. Without `onFix` (the acknowledged group) no payment offers Fix split. */
+function ProblemRow({ problem: p, onFix }: { problem: Problem; onFix?: (paymentId: string) => void }) {
+  return (
+    <li className="px-4 py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-sm">
+          <Link href={`/dashboard/admin/financial/invoices/${p.invoiceId}`} className="font-semibold text-slate-900 hover:text-primary hover:underline">
+            {p.invoiceNumber} <ArrowUpRight className="inline h-3 w-3 text-slate-400" />
+          </Link>{" "}
+          <span className="text-slate-500">· {p.tenant}</span>
+        </span>
+        <span className={cn("text-xs font-medium", onFix ? "text-rose-700" : "text-slate-600")}>
+          {p.over.map((o) => `${o.label}: paid ${money(o.paid)} of ${money(o.billed)} billed`).join(" · ")}
+          {!onFix && p.excess ? ` · paid ${money(p.excess)} over the invoice` : ""}
+        </span>
+      </div>
+      {!onFix && p.overWithinTotal ? (
+        <p className="mt-1 text-xs font-medium text-rose-700">
+          Also {money(p.overWithinTotal)} put on a charge already paid, inside the invoice&apos;s total. It is cleared with the same fix.
+        </p>
+      ) : null}
+      <table className="mt-2 w-full text-xs">
+        <tbody>
+          {p.payments.map((pay) => (
+            <tr key={pay.id} className="border-t border-slate-100 first:border-0">
+              <td className="py-1.5 pr-3 font-mono text-slate-700">{pay.receiptNumber}</td>
+              <td className="py-1.5 pr-3 text-slate-500">{fmtDay(pay.paidAt)}</td>
+              <td className="py-1.5 pr-3 tabular-nums text-slate-900">{money(pay.amount)}</td>
+              <td className="py-1.5 pr-3 text-slate-600">{splitText(pay.split)}</td>
+              <td className="py-1.5 text-right">
+                {pay.gateway ? (
+                  <span className="text-[11px] text-slate-400">Online payment</span>
+                ) : onFix ? (
+                  <Button size="sm" variant="outline" className="h-7 border-rose-200 text-rose-700 hover:bg-rose-50" onClick={() => onFix(pay.id)}>
+                    Fix split
+                  </Button>
+                ) : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </li>
   );
 }
 
