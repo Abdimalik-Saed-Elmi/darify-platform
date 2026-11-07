@@ -3,7 +3,7 @@
 import React, { forwardRef } from "react";
 import type { CompanyPdfContext } from "./types";
 import { PdfFooter } from "./shared/PdfFooter";
-import { PdfHeaderLogo } from "./shared/PdfHeaderLogo";
+import { PdfStatementHeader } from "./shared/PdfStatementHeader";
 import {
   brandGradient,
   formatPdfDate,
@@ -79,48 +79,17 @@ export const UnitUtilityStatementPdfTemplate = forwardRef<
           '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
-      <div className="flex justify-between items-start mb-3">
-        <div
-          className="flex items-center gap-4 shrink-0"
-          style={{ maxWidth: "60%" }}
-        >
-          <PdfHeaderLogo context={context} />
-          <div className="min-w-0">
-            <p
-              className="text-base font-bold uppercase"
-              style={{ color: "#0f172a", letterSpacing: "0.02em" }}
-            >
-              {context.companyName}
-            </p>
-            {context.show.subtitle && context.subtitle && (
-              <p className="text-[11px]" style={{ color: "#64748b" }}>
-                {context.subtitle}
-              </p>
-            )}
-            {context.show.website && context.contact.website && (
-              <p className="text-[11px]" style={{ color: "#64748b" }}>
-                {context.contact.website}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="text-right shrink-0">
-          <h1
-            className="font-bold tracking-tight"
-            style={{ color: "#0f172a", fontSize: "24px", letterSpacing: "0.02em" }}
-          >
-            UTILITY STATEMENT
-          </h1>
-          <p className="text-xs mt-1" style={{ color: "#64748b" }}>
-            Generated {formatPdfDate(generatedAt)}
-          </p>
-          <p className="text-[10px] mt-0.5" style={{ color: "#64748b" }}>
+      <PdfStatementHeader
+        context={context}
+        title="UTILITY STATEMENT"
+        generatedAt={generatedAt}
+        scope={
+          <>
             Pending unpaid bills only
             {pendingTypeLabels ? ` · ${pendingTypeLabels}` : ""}
-          </p>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="flex justify-between items-end mb-4">
         <div>

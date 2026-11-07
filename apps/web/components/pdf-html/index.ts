@@ -76,3 +76,10 @@ export {
 } from "./OwnerReceiptPdfTemplate";
 export { DownloadOwnerInvoicePdfButton } from "./DownloadOwnerInvoicePdfButton";
 export { DownloadOwnerReceiptPdfButton } from "./DownloadOwnerReceiptPdfButton";
+// ----- brief 8 section E: association owner statement -----
+export { PdfStatementHeader } from "./shared/PdfStatementHeader";
+export {
+  AssocOwnerStatementPdfTemplate,
+  type AssocOwnerStatementPdfTemplateProps,
+} from "./AssocOwnerStatementPdfTemplate";
+export { DownloadAssocOwnerStatementPdfButton } from "./DownloadAssocOwnerStatementPdfButton";
