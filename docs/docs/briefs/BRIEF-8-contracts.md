@@ -1,6 +1,6 @@
 # Brief 8: the contract every section works to
 
-**Written by the orchestrator at 06:20 on 2026-11-07, before any section started.** Ten sections build in parallel against this file. Where a section needs something another section owns, it writes against the interface below and says so in its report. It does not wait.
+**Written by the orchestrator at 06:03 on 2026-11-07, before any section started.** Ten sections build in parallel against this file. Where a section needs something another section owns, it writes against the interface below and says so in its report. It does not wait.
 
 ## 0. The base
 
