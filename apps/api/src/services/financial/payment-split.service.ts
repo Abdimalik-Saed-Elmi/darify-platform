@@ -5,6 +5,8 @@ import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.s
 import { repostInvoicePayments } from "@/services/books/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
 import { applyInOrder } from "@/utils/payment-application";
+
+import { assertResplitKeepsOwner } from "@/areas/pm/unit-handover";
 import {
   allocatePaymentsChronologically,
   CHARGE_LABELS,
@@ -151,6 +153,9 @@ export async function fixPaymentSplit(
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   const invoice = await tx.invoice.findFirst({ where: { id: payment.invoiceId, companyId } });
   if (!invoice) throw new JournalRuleError("Invoice not found");
+  // Brief 8 I, ledger review D2: never move a seller's rent to the buyer of a handed-over Unit.
+  const ownerUnitId = payment.unitId ?? invoice.unitId;
+  if (ownerUnitId) await assertResplitKeepsOwner(tx, { companyId, unitId: ownerUnitId, paymentId: payment.id });
 
   const split = emptyCharges();
   for (const t of CHARGE_TYPES) split[t] = num(input.split[t]);

@@ -26,6 +26,7 @@ import {
   syncJournalEntry,
 } from "./books.service";
 import { JournalRuleError } from "./journal-rules";
+import { ownershipHandover } from "@/areas/core/unit-history.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
@@ -204,6 +205,10 @@ export async function recordPaymentInBooks(
     await syncInvoiceBooks(tx, { companyId, invoiceId: invoice.id, createdById: input.recordedById });
   }
   const unitId = payment.unitId ?? invoice?.unitId ?? null;
+  // Brief 8 I, ledger review D3: rent with no Invoice, for a month the seller owned, must not be
+  // credited to the buyer of a handed-over Unit (the lookup below takes the live Owner, known-bugs
+  // row 9). Only Units whose current Ownership began by handover are checked.
+  if (!payment.invoiceId && unitId && allocation.RENT > 0) await assertRentMonthAfterHandover(tx, { companyId, unitId, paymentId: payment.id });
 
   const owner =
     unitId && allocation.RENT > 0
@@ -516,4 +521,28 @@ export async function postSecurityDepositRefund(
     lines,
     createdById: input.recordedById,
   });
+}
+
+/**
+ * Brief 8 I, ledger review D3: refuses a rent share on a Payment with no Invoice whose paymentMonth
+ * is in the seller's time, when the Unit's active Ownership began by a handover. Under WHOLE_PERIOD
+ * (ADR-046 M6-Q3) the month of a mid-month transfer is the seller's too. Core read only.
+ */
+async function assertRentMonthAfterHandover(tx: Db, args: { companyId: string; unitId: string; paymentId: string }): Promise<void> {
+  const active = await tx.ownership.findFirst({
+    where: { companyId: args.companyId, unitId: args.unitId, isDeleted: false, isActive: true },
+    orderBy: { startDate: "desc" },
+    select: { id: true },
+  });
+  const h = active ? await ownershipHandover(tx, active.id) : null;
+  if (!h) return;
+  const row = await tx.financialPayment.findFirst({ where: { id: args.paymentId }, select: { paymentMonth: true } });
+  const month = row?.paymentMonth?.slice(0, 7) ?? "";
+  const transferMonth = h.transferDate.slice(0, 7);
+  const firstOfMonth = h.transferDate.slice(8, 10) === "01";
+  if (month && (month < transferMonth || (month === transferMonth && !firstOfMonth))) {
+    throw new JournalRuleError(
+      `Rent for ${month} is for a period before the Unit was sold (handover on ${h.transferDate.slice(0, 10)}): it belongs to the seller, and recorded now it would be credited to the new Owner. Record it against the Invoice for that period, or as a correction.`,
+    );
+  }
 }

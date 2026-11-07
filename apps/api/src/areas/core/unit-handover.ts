@@ -88,6 +88,8 @@ export type OwnershipChangeFacts = {
   unitId: string;
   transferDate: Date;
   context: HandoverContext;
+  /** How many buyers take the Unit (ledger review D5: a listener may refuse joint buyers whatever the target). */
+  buyerCount: number;
 };
 
 /**
@@ -170,7 +172,7 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   const context: HandoverContext = {
     handover: { saleRef: input.saleRef, from: "sales", to: input.to, transferDate: transferDate.toISOString() },
   };
-  const facts: OwnershipChangeFacts = { companyId: input.companyId, unitId: input.unitId, transferDate, context };
+  const facts: OwnershipChangeFacts = { companyId: input.companyId, unitId: input.unitId, transferDate, context, buyerCount: buyers.length };
   for (const l of ports.listeners) await l.beforeOwnershipChange(db, facts);
 
   const detached = await ports.source.detach(db, { companyId: input.companyId, unitId: input.unitId, on: transferDate, context });
