@@ -18,8 +18,12 @@
 - **Representation.** `ownerShare` is an integer in **basis points**: 10000 = 100%. The shares of a Unit's concurrent Owners must sum to exactly 10000. A Float can't guarantee an exact sum, for the same reason ADR-010 holds money in integer minor units. Phase 0 backfills every Ownership at 10000 (step 6, `spike/p0-step6-ownership`).
 - **The known limit: thirds can't be held.** Three equal joint Owners is common, for example siblings inheriting a Unit. 10000 ÷ 3 isn't an integer.
 - **The resolution, recorded now and not built until joint ownership is switched on:**
-  - **Largest-remainder allocation.** This is the same method as levy apportionment. Each Owner gets the floor of their exact share in basis points, and the leftover basis points go one at a time to the largest remainders.
+  - **Largest-remainder allocation.** Each Owner gets the floor of their exact share in basis points, and the leftover basis points go one at a time to the largest remainders.
   - **Ties go to a designated owner.** Where remainders tie, as in exact thirds (3333 + 3333 + 3333 = 9999, with 1 left), the leftover basis point goes to **a designated owner recorded on the Ownership** (a field such as `residualShareHolder`). So the same Owner carries it every period, and it doesn't move unpredictably between statements.
   - The designated owner defaults to the Representative Owner (see the follow-up above).
 
   Whoever switches on joint ownership implements this. They don't rediscover it.
+
+**Amendment (Brief 9, 2026-11-07; round 6 R6-C-1). There are two rules, not one.** This ADR said the Owner's Share uses "the same method as levy apportionment". That phrase is withdrawn, because the two are different problems and take different rules:
+- **A standing share, the Owner's Share, takes a recorded designated holder.** A share is a fact of record, not something computed each period. Where largest remainder leaves a basis point that does not divide (for example, three siblings), the extra basis point goes to the Owner recorded on the Ownership as `residualShareHolder`, and stays there. Joint ownership may not be switched on for a share set that records no `residualShareHolder`, and a share set not computed by largest remainder is refused (section I's D8). A share that rotated would be an ownership percentage that changes with no transaction behind it.
+- **A periodic apportionment, a levy run, rotates.** The odd cent of each period goes by largest remainder, and ties rotate across owners using the run's recorded `residualHistory` (`src/utils/apportion.ts`). Over twelve periods each owner then carries it about equally, and the history makes that auditable. This is unchanged from Brief 8 section C.

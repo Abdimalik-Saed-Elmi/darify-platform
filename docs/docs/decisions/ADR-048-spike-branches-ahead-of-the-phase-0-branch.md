@@ -48,3 +48,8 @@
   - Q4-8: one shim, the Prisma global `omit`.
   - Q4-12: ADR-012 amended.
   - Q4-13, Q4-15.
+
+**Amendment to condition 1 (Brief 9, 2026-11-07; round 6 R6-0e).** Condition 1 forbids merges so that nothing reaches a branch that ships before the gate opens. **A merge onto a `spike/*` branch that ships nothing is permitted.** That covers a common base for parallel sections (`spike/three-lines-base`) and an integration pass (`spike/three-lines-integration`).
+- Source branches are never moved by such a merge.
+- Nothing on a `spike/*` branch reaches `phase-0/boundaries` or `main` except through the cut and replay this ADR describes.
+- No `assoc` code reaches either branch until P2-1 closes (ADR-041(h), R6-0d).

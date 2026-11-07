@@ -19,3 +19,7 @@ One of these is a rule; the four together are a system. All four must exist befo
 **Considered options.** "Enforced in the posting service", as a single sentence, was rejected. It names control 2 alone, and a defect there would move money silently.
 
 **What changed because of it.** ADR-001's last sentence is amended. For **structural** rules, "enforced in the database" means a native Mongo index where one exists, otherwise the architecture test. For **runtime money** rules, it means these four controls.
+
+**Amendment (Brief 9, 2026-11-07; round 6 R6-E-1). A named gap.**
+- PM's Cash & Bank pickers and Transfers now filter out every money Account in an association's Book (by `bookRef`). The books posting refusal of an entry that mixes Books stays as the second line.
+- **There is no posting today that moves money between the Company and an association.** That needs this ADR's control 2 posting, which is not built. Until it exists, such a movement cannot be recorded, and it must not be worked around with two unrelated entries.

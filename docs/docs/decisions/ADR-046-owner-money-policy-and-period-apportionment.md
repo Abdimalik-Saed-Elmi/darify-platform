@@ -13,3 +13,8 @@
 - **M10-Q2.** Historical over-charges are refunded in Phase 1 as dated correction documents, counted by M10-E1. Old rows are never recomputed.
 
 **Why the field is added now.** It costs nothing today, and it can't be retrofitted cheaply once Mandates exist in production. Step 8 backfills every Mandate as `whole_period`, which is what the system does today, so the golden master is unaffected.
+
+**Amendment (Brief 9, 2026-11-07; round 6 R6-0b). One live source for the setting.**
+- Until step 8 exists, `periodApportionment` lives on the **Association** (Brief 8 section B), with this ADR's enum and semantics.
+- When step 8 builds the Management Mandate, the setting **moves to the Mandate**. The Association's copy then becomes a **fallback**, read only when no Mandate exists for the Unit and period.
+- No code may read both and choose between them. The one function that resolves the setting, and the one function that applies it, are B's `src/areas/core/ownership-period.ts` (`ownersForPeriod`). Section C's separate copy is removed in Brief 9 so the rule has one implementation.
