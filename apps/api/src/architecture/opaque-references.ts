@@ -30,4 +30,11 @@ export const OPAQUE_REFERENCE_FIELDS: readonly OpaqueReferenceField[] = [
     rationale:
       "ADR-041(g): journal-line dimensions that point at a Module or a Shared Capability are opaque, like sourceId (ADR-009). books -> stock is not a read; Unit, Building and Owner dimensions stay typed.",
   },
+  // ----- brief 9 GU -----
+  {
+    field: "AuditLog.userId",
+    rationale:
+      "ARCH-REVIEW-J-F J-1; ADR-019: the audit log records who acted as an opaque id, so the kernel audit writer needs no platform read. It replaces the blanket opaque-model skip, which exempted every id-named AuditLog field (kernel split, KERNEL-SPLIT-design.md §4). companyId is the tenancy key and needs no line.",
+  },
+  // ----- end brief 9 GU -----
 ];

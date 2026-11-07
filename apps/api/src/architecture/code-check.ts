@@ -66,7 +66,7 @@ const CLIENT_NAMES = new Set(["prisma", "tx", "db", "client", "trx", "prismaClie
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-function resolveImport(spec: string, fromPath: string, known: ReadonlySet<string>): string | undefined {
+export function resolveImport(spec: string, fromPath: string, known: ReadonlySet<string>): string | undefined {
   let base: string;
   if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
   else if (spec.startsWith("./") || spec.startsWith("../")) {

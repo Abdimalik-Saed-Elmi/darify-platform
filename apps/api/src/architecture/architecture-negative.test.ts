@@ -370,7 +370,8 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   });
 
   it("exempts only listed fields: without the list, JournalLine.supplierId is a books -> stock implied link", () => {
-    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [] });
+    // brief 9 GU: keep the other entries (AuditLog.userId), drop only supplierId.
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: OPAQUE_REFERENCE_FIELDS.filter((o) => o.field !== "JournalLine.supplierId") });
     expect(result.failures).toEqual([expect.stringMatching(/^New cross-area implied link: JournalLine\.supplierId -> Supplier \(books -> stock\)/)]);
   });
 
@@ -396,7 +397,7 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   });
 
   it("fails when an opaque entry has no rationale", () => {
-    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [{ field: "JournalLine.supplierId", rationale: " " }] });
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: OPAQUE_REFERENCE_FIELDS.map((o) => (o.field === "JournalLine.supplierId" ? { ...o, rationale: " " } : o)) }); // brief 9 GU: keep AuditLog.userId
     expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId has no rationale/)]);
   });
 });
