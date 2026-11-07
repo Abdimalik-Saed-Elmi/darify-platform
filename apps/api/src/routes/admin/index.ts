@@ -73,6 +73,8 @@ import associationStatementRoutes from "./association/AssociationStatement.Route
 // ----- brief 8 section D -----
 import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 import salesDealRoutes from "./sales/Deal.Routes";
+// ----- brief 8 section H -----
+import salesTitleRoutes from "./sales/Title.Routes";
 
 
 const adminRoutes = Router();
@@ -175,5 +177,8 @@ adminRoutes.use("/automation", automationRoutes);
 adminRoutes.use("/sales", salesRoutes);
 // Real Estate: sale Deals (brief 8 G), behind the sales module switch
 adminRoutes.use("/sales/deals", salesDealRoutes);
+// ----- brief 8 section H -----
+// Title evidence and double-sale holds, behind the sales module switch (requireModule in the router).
+adminRoutes.use("/sales/title", salesTitleRoutes);
 
 export default adminRoutes;

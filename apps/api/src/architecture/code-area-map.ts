@@ -27,6 +27,13 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // (it imports no Module); the Modules' ports are wired in src/routes/admin/unit/UnitHandover.Routes.ts.
   ...r("core", "src/controller/admin/unit/UnitHandoverController.ts", "src/validation/admin/unit/UnitHandoverValidation.ts"),
   // ----- end brief 8 section I -----
+  // ----- brief 8 section H -----
+  ...r("sales",
+    "src/controller/admin/sales/TitleController.ts",
+    "src/controller/admin/sales/TitleController.test.ts",
+    "src/validation/admin/sales/TitleValidation.ts",
+  ),
+  ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),

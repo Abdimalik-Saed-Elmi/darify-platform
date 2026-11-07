@@ -26,7 +26,8 @@ import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rule
 import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
-import { assertNoDoubleSale, DoubleSaleBlocked, type DoubleSaleHoldRecord } from "./double-sale";
+import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
+import { assertNoDoubleSale, DoubleSaleBlocked } from "./double-sale";
 import { transitionListing } from "./listing.service";
 import {
   assertTransition,

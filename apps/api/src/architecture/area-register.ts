@@ -98,6 +98,11 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("DealEvent", "sales", "brief 8 G (contracts §3): append-only Deal transitions", { collection: "sales_deal_events" }),
   e("DealDocument", "sales", "ADR-014 (a module attaches core Documents by its own link rows); brief 8 G", { collection: "sales_deal_documents" }),
   // ----- end brief 8 section G -----
+  // ----- brief 8 section H -----
+  e("TitleChain", "sales", "Brief 8 H; ADR-006 (the title chain attaches to Property and Units)", { collection: "sales_title_chains" }),
+  e("TitleLink", "sales", "Brief 8 H (owners in sequence are core Persons, ADR-003)", { collection: "sales_title_links" }),
+  e("TitleEvidence", "sales", "Brief 8 H; ADR-014 (a module's own attachment row to a core Document)", { collection: "sales_title_evidence" }),
+  e("DoubleSaleHold", "sales", "Brief 8 H (double-sale detection)", { collection: "sales_title_holds" }),
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),

@@ -15,7 +15,7 @@ vi.mock("@/areas/sales/double-sale", async (importOriginal) => {
   return {
     ...real,
     assertNoDoubleSale: vi.fn(async () => {
-      if (block.hold) throw new real.DoubleSaleBlocked(block.hold, "Unit 12A is already in a sale to another buyer");
+      if (block.hold) throw new real.DoubleSaleBlocked(block.hold as never);
     }),
   };
 });
@@ -377,7 +377,7 @@ describe("a double sale blocks the closing", () => {
     block.hold = { id: "hold-1", matchedDealId: "other-deal" };
 
     const blocked = await close({ ...by, dealId: deal.id }, ctx.db);
-    expect(blocked).toMatchObject({ closed: false, hold: { id: "hold-1", matchedDealId: "other-deal" }, reason: "Unit 12A is already in a sale to another buyer" });
+    expect(blocked).toMatchObject({ closed: false, hold: { id: "hold-1", matchedDealId: "other-deal" }, reason: expect.stringMatching(/possible double sale/) });
     expect(blocked.deal).toMatchObject({ state: "CLOSING", depositOutcome: null });
     expect(await heldBalance(ctx)).toBe(25000);
     expect(postings(ctx)).toHaveLength(1);
