@@ -161,6 +161,17 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Payroll", "hr", "ADR-011"),
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
+
+  // ----- brief 8 section C -----
+  // STUB of section B (contract §3): integration takes B's lines instead.
+  e("Association", "assoc", "brief 8 contract §3 (section B owns it; stub)", { collection: "assoc_associations" }),
+  e("AssocUnit", "assoc", "brief 8 contract §3 (section B owns it; stub): the assoc role table", { collection: "assoc_units" }),
+  e("ParticipationQuota", "assoc", "ADR-042; brief 8 contract §3 (section B owns it; stub)", { collection: "assoc_quotas" }),
+  // Section C's own models.
+  e("AssocBudget", "assoc", "brief 8 §C: an association's budget per period", { collection: "assoc_budgets" }),
+  e("LevyRun", "assoc", "brief 8 §C: one levy run per association per period (idempotency)", { collection: "assoc_levy_runs" }),
+  e("Levy", "assoc", "ADR-009 (assoc Levies are assoc Source Documents); brief 8 §C", { collection: "assoc_levies" }),
+  // ----- end brief 8 section C -----
 ];
 
 /**

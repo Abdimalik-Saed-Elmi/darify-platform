@@ -24,6 +24,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
+  // ----- brief 8 section C ----- the assoc admin controllers (A2)
+  ...r("assoc", "src/controller/admin/assoc/**"),
+  // ----- end brief 8 section C -----
   ...r("books",
     "src/services/financial/cash-and-bank-*",
     "src/controller/admin/financial/AccountController.ts",

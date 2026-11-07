@@ -99,6 +99,8 @@ export const JOURNAL_SOURCE = {
    * start date (sourceId = "batch:<StockBatch.id>" or "cash:<Account.id>").
    */
   OPENING_CATCH_UP: "OPENING_CATCH_UP",
+  /** An association Levy (sourceId = Levy.id, assoc_levies), in the association's Book (levy-posting-plans.ts). */
+  ASSOC_LEVY: "ASSOC_LEVY",
 } as const;
 
 export type JournalSourceType = (typeof JOURNAL_SOURCE)[keyof typeof JOURNAL_SOURCE] | (string & {});

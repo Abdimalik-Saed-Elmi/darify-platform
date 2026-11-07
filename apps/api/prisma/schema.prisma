@@ -3590,6 +3590,8 @@ model LedgerAccount {
   uniqueKey            String            @unique
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
+  /// STUB of section E (contract §5 A7): the Book this account is in, opaque; null = the Company's own Book.
+  bookRef              String?
 
   lines             JournalLine[]
   expenseCategories ExpenseCategory[]
@@ -3626,6 +3628,8 @@ model JournalEntry {
   createdById  String?   @db.ObjectId
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  /// STUB of section E (contract §5 A7): the Book this entry is in, opaque; null = the Company's own Book.
+  bookRef      String?
 
   lines JournalLine[]
 
@@ -3798,4 +3802,136 @@ model BulkUtilityBillPayment {
   @@index([companyId])
   @@index([bulkUtilityBillId])
   @@index([paidAt])
+}
+
+// ===== STUB of section B (contract) =====
+// Only the fields the contract lists (§3), so the levy run can be written and
+// tested. Integration drops this block in favour of section B's models.
+
+enum PeriodApportionment {
+  WHOLE_PERIOD
+  PRO_RATA
+}
+
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment @default(WHOLE_PERIOD)
+  moneyAccountId      String?             @db.ObjectId
+  isDeleted           Boolean             @default(false)
+
+  @@index([companyId])
+  @@map("assoc_associations")
+}
+
+model AssocUnit {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  @@index([companyId, associationId])
+  @@map("assoc_units")
+}
+
+model ParticipationQuota {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  basisPoints   Int
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  @@index([companyId, associationId])
+  @@map("assoc_quotas")
+}
+
+// ===== brief 8 section C =====
+// The budget and the levy run (BRIEF-8 §C). Money in integer minor units (ADR-010).
+// Links are plain ObjectId scalars with no declared relation, so no core or
+// platform model gains a mirror list (ADR-020).
+
+/// One association's budget for one period: what the Levies of that period sum to, exactly.
+model AssocBudget {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  /// First day of the period (local midnight, as PM's billing periods).
+  periodStart   DateTime
+  /// Last day of the period (inclusive).
+  periodEnd     DateTime
+  /// Months the period covers (1 monthly, 3 quarterly, 12 annual…).
+  periodMonths  Int      @default(1)
+  totalMinor    Int
+  memo          String?
+  createdById   String?  @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([associationId, periodStart])
+  @@index([companyId, associationId])
+  @@map("assoc_budgets")
+}
+
+/// One levy run per association per period: the record that makes the run idempotent.
+model LevyRun {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId       String   @db.ObjectId
+  associationId   String   @db.ObjectId
+  budgetId        String   @db.ObjectId
+  periodStart     DateTime
+  periodEnd       DateTime
+  totalMinor      Int
+  levyCount       Int
+  dueDate         DateTime
+  /// ISSUING from claiming the period until the last planned Levy is posted; then ISSUED.
+  status          String
+  /// The plan, fixed when the run claims its period: [{ unitId, personId, amountMinor, residualMinor, basisPoints, ownerWeight }].
+  /// An interrupted run resumes from it, issuing only the Levies still missing.
+  plannedLevies   Json
+  /// Who took each residual cent, in award order: { units: unitId[], owners: { [unitId]: personId[] } }.
+  /// The next period's run passes it back as the tie-break (src/utils/apportion.ts).
+  residualHistory Json
+  /// Stage 1 of the apportionment, kept for review: [{ unitId, basisPoints, amountMinor, residualMinor }].
+  unitAllocations Json
+  createdById     String?  @db.ObjectId
+  createdAt       DateTime @default(now())
+
+  @@unique([associationId, periodStart])
+  @@index([companyId, associationId])
+  @@map("assoc_levy_runs")
+}
+
+/// A charge to one Owner (Person) for one Unit for one period. Posted Dr Levies Receivable / Cr Fund.
+model Levy {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  levyRunId     String   @db.ObjectId
+  unitId        String   @db.ObjectId
+  personId      String   @db.ObjectId
+  /// LVY-<period year>-<5+ digit sequence>, from the association's ASSOC_LEVY counter (document-numbering.ts,
+  /// period "<associationId>:<year>"), so unique per association, not per Company.
+  levyNumber    String
+  amountMinor   Int
+  /// Cents this Levy took from the remainder within its Unit (0 or 1).
+  residualMinor Int
+  /// Participation Quota of the Unit (basis points) and this Owner's weight, as apportioned.
+  basisPoints   Int
+  ownerWeight   Int
+  dueDate       DateTime
+  periodStart   DateTime
+  periodEnd     DateTime
+  createdAt     DateTime @default(now())
+
+  @@unique([associationId, levyNumber])
+  @@unique([levyRunId, unitId, personId])
+  @@index([companyId, associationId, periodStart])
+  @@index([companyId, personId])
+  @@map("assoc_levies")
 }
