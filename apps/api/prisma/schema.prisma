@@ -1357,6 +1357,13 @@ model Document {
   unitId String? @db.ObjectId
   unit   Unit?   @relation("UnitDocuments", fields: [unitId], references: [id])
 
+  // ----- brief 9 AC -----
+  /// brief 9 AC (ADR-047(b), R6-H-6): "PRIVATE" when the object was stored with a private ACL and
+  /// must be served through a signed URL (core documentReadUrl). Never written on a public upload:
+  /// absent or null means the legacy public-read object. Hidden from frozen responses.
+  visibility String?
+  // ----- end brief 9 AC -----
+
   @@index([companyId])
   @@index([buildingId])
   @@index([tenantId])

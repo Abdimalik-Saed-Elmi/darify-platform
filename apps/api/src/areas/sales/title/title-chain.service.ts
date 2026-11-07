@@ -19,6 +19,9 @@ import { createPerson, type PersonIdentity } from "@/areas/core/person.service";
 import { createAddressTx } from "@/areas/core/address/address.service";
 import type { AddressValues } from "@/areas/core/address/address";
 import { findCompanyDocument } from "@/areas/core/document/document.service";
+// ----- brief 9 AC -----
+import { signDocumentUrls } from "@/areas/core/document/document.service";
+// ----- end brief 9 AC -----
 import { appendUnitEvent } from "@/areas/core/unit-history.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
 import { scoreTitleChain, type ChainForScore, type CompletenessResult } from "./title-completeness";
@@ -296,7 +299,12 @@ export async function addTitleEvidence(db: Db, input: AddTitleEvidenceInput) {
 const PERSON_SELECT = { id: true, name: true, idType: true, nationalId: true, passportNumber: true, phone: true, isCompanySelf: true, isDeleted: true } as const;
 export type PersonView = { id: string; name: string | null; idType: string | null; nationalId: string | null; passportNumber: string | null; phone: string | null; isCompanySelf: boolean; isDeleted: boolean };
 
-const DOCUMENT_SELECT = { id: true, name: true, fileName: true, type: true, url: true, fileType: true, uploadedAt: true, isDeleted: true } as const;
+// ----- brief 9 AC -----
+// `visibility` is selected so that a private Document's URL is signed when the view is read
+// (R6-H-6, ADR-047(b)): the stored URL of a private object is a dead link, and is never returned.
+const DOCUMENT_SELECT = { id: true, name: true, fileName: true, type: true, url: true, fileType: true, uploadedAt: true, isDeleted: true, visibility: true } as const;
+type DocumentRow = Prisma.DocumentGetPayload<{ select: typeof DOCUMENT_SELECT }>;
+// ----- end brief 9 AC -----
 
 /**
  * Whole chains, batched: links with their owners, evidence with its Persons and Documents, the
@@ -321,7 +329,12 @@ export async function loadTitleChainViews(db: Db, where: { companyId: string; ti
   const documentIds = [...new Set(evidence.flatMap((e) => (e.documentId ? [e.documentId] : [])))];
   const [persons, documents] = await Promise.all([
     personIds.length ? db.person.findMany({ where: { id: { in: personIds } }, select: PERSON_SELECT }) : Promise.resolve([] as Prisma.PersonGetPayload<{ select: typeof PERSON_SELECT }>[]),
-    documentIds.length ? db.document.findMany({ where: { id: { in: documentIds } }, select: DOCUMENT_SELECT }) : Promise.resolve([] as Prisma.DocumentGetPayload<{ select: typeof DOCUMENT_SELECT }>[]),
+    // ----- brief 9 AC -----
+    // Signed at read time, with PRIVATE_URL_TTL_SECONDS expiry; public Documents keep their URL.
+    documentIds.length
+      ? db.document.findMany({ where: { id: { in: documentIds } }, select: DOCUMENT_SELECT }).then((rows) => signDocumentUrls(rows))
+      : Promise.resolve([] as Awaited<ReturnType<typeof signDocumentUrls<DocumentRow>>>),
+    // ----- end brief 9 AC -----
   ]);
   const personOf = new Map(persons.map((p) => [p.id, p as PersonView]));
   const docOf = new Map(documents.map((d) => [d.id, d]));

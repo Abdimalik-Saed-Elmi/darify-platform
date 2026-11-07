@@ -34,6 +34,10 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/sales/TitleValidation.ts",
   ),
   ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
+  // ----- brief 9 AC -----
+  // The ACL-change plan (pure) beside the Spaces storage it plans for; imports no area.
+  ...r("platform", "src/lib/private-acl-plan.ts"),
+  // ----- end brief 9 AC -----
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),

@@ -54,7 +54,9 @@ describe("title endpoints (Brief 8 H)", () => {
     expect(l1.status).toBe(201);
     const l2 = await call(C.addLink, { chainId }, { owner: { identity: { name: "Seller Invented", nationalId: "SO33334444" } }, acquiredOn: "2015-06-01" });
     expect(l2.json.data.sequence).toBe(2);
-    const doc = await g.document.create({ data: { companyId: COMPANY, uploadedById: USER, name: "deed", fileName: "deed.pdf", type: "TITLE_SALE_DEED", url: "fallback://deed", fileSize: 1, fileType: "application/pdf", unitId: unit.id } });
+    // brief 9 AC: an existing Document attached as evidence must be private (a public one is
+    // refused: TitleController.private-acl.test.ts), so the fixture is a private one.
+    const doc = await g.document.create({ data: { companyId: COMPANY, uploadedById: USER, name: "deed", fileName: "deed.pdf", type: "TITLE_SALE_DEED", url: "fallback://deed", fileSize: 1, fileType: "application/pdf", unitId: unit.id, visibility: "PRIVATE" } });
     const ev = await call(C.addEvidence, { chainId }, { kind: "SALE_DEED", titleLinkId: l2.json.data.id, documentId: doc.id });
     expect(ev.status).toBe(201);
     expect((await call(C.addEvidence, { chainId }, { kind: "SALE_DEED", documentId: "0000000000000000000000ff" })).status).toBe(404);
