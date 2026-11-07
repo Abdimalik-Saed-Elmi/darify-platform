@@ -2168,7 +2168,7 @@ Keep these lines with the outputs. Send me the Record lines after each run that 
 **If RC5 ships** (`41c904e`..`eda7092`; not on `352e869` alone), this changes:
 - A cancel no longer ends a transaction with a stored approval. The cancel is refused, and the transaction stays in flight.
 - The time-out no longer ends it either: reconcile and poll try to record the stored approval first, and retry until it records.
-- Each failure leaves an alarm: a `PostingFailure` row with operation `WAAFI_APPROVED_NOT_RECORDED`. Its `errorName` is `FINALIZE_FAILED` (recording failed) or `CANCEL_REFUSED` (someone tried to cancel). The script lists these rows too, per Company, after the first list. Their text says "record it by hand": **never do that while the transaction is in flight** (A6), because the system records it once the cause is fixed, and a manual payment would be a second one.
+- Each failure leaves an alarm: a `PostingFailure` row with operation `WAAFI_APPROVED_NOT_RECORDED`. Its `errorName` is `FINALIZE_FAILED` (recording failed) or `CANCEL_REFUSED` (someone tried to cancel). The script lists these rows too, per Company, after the first list. On `eda7092` their text says "record it by hand"; from `a083872` it says "Do not record it by hand". Either way: **never record by hand while the transaction is in flight** (A6), because the system records it once the cause is fixed, and a manual payment would be a second one.
 - Transactions ended before RC5 can still have been ended the old way. The first list still finds them.
 
 On `352e869` alone the alarm rows don't exist, and the alarm list prints `none`.
