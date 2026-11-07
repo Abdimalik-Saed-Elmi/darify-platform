@@ -273,6 +273,7 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
     leviesReceivableId: accounts.leviesReceivableId,
     ownerCreditId: accounts.ownerCreditId,
     memo: `Levy payment ${receiptNumber}`,
+    fundRef: accounts.fundRef, // brief 9 AS (A1 C-6)
   });
   if (lines) {
     // E stamps the Book from the lines' Ledger Accounts (and refuses mixed Books).

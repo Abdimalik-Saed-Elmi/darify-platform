@@ -36,15 +36,18 @@ export function planLevyPaymentJournal(p: {
   leviesReceivableId: string;
   ownerCreditId: string;
   memo?: string;
+  /** brief 9 AS (A1 C-6): the association's Fund, on every line. */
+  fundRef?: string;
 }): JournalLineInput[] | null {
   if (p.appliedMinor + p.overpaymentMinor !== p.amountMinor) {
     throw new Error(`Applied ${p.appliedMinor} + excess ${p.overpaymentMinor} must equal the payment ${p.amountMinor} (minor units)`);
   }
   if (p.amountMinor === 0) return null;
-  const lines: JournalLineInput[] = [{ ledgerAccountId: p.bankLedgerAccountId, debit: major(p.amountMinor), memo: p.memo }];
-  if (p.appliedMinor > 0) lines.push({ ledgerAccountId: p.leviesReceivableId, credit: major(p.appliedMinor), memo: p.memo });
+  const fund = p.fundRef ? { fundRef: p.fundRef } : {};
+  const lines: JournalLineInput[] = [{ ledgerAccountId: p.bankLedgerAccountId, debit: major(p.amountMinor), memo: p.memo, ...fund }];
+  if (p.appliedMinor > 0) lines.push({ ledgerAccountId: p.leviesReceivableId, credit: major(p.appliedMinor), memo: p.memo, ...fund });
   if (p.overpaymentMinor > 0) {
-    lines.push({ ledgerAccountId: p.ownerCreditId, credit: major(p.overpaymentMinor), memo: p.memo ? `${p.memo} (owner credit)` : "Owner credit" });
+    lines.push({ ledgerAccountId: p.ownerCreditId, credit: major(p.overpaymentMinor), memo: p.memo ? `${p.memo} (owner credit)` : "Owner credit", ...fund });
   }
   return lines;
 }

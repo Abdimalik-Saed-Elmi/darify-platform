@@ -368,7 +368,7 @@ const leviesOf = (db: Db, levyRunId: string) => db.levy.findMany({ where: { levy
  * the run, Unit and Person is skipped, so a resumed run never issues one twice.
  */
 async function issueLevy(
-  ctx: RunContext & { run: Prisma.LevyRunGetPayload<object>; accounts: { leviesReceivableId: string; fundId: string; bookRef: string } },
+  ctx: RunContext & { run: Prisma.LevyRunGetPayload<object>; accounts: { leviesReceivableId: string; fundId: string; bookRef: string; fundRef: string } },
   planned: StoredPlannedLevy,
   options: { client?: TransactionRunner },
 ): Promise<void> {
@@ -424,6 +424,7 @@ async function issueLevy(
           leviesReceivableId: ctx.accounts.leviesReceivableId,
           fundId: ctx.accounts.fundId,
           unitId: levy.unitId,
+          fundRef: ctx.accounts.fundRef, // brief 9 AS (A1 C-6)
         })!,
         createdById: ctx.createdById,
         // A7: into the association's Book, never the Company's (ADR-009).

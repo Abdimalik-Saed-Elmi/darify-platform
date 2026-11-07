@@ -3681,6 +3681,11 @@ model JournalLine {
   /// The Supplier the line belongs to (its utility share, Owed to Suppliers).
   supplierId      String?       @db.ObjectId
   createdAt       DateTime      @default(now())
+  // brief 9 AS (A1 C-6): the Fund the line belongs to, a first-class dimension on every association
+  /// line ("assoc:<associationId>:fund"; one fund per association today). NEVER SET on the Company's
+  /// own Book. writeEntry refuses an association entry whose debits and credits do not balance per fund,
+  /// or that carries a fund on some lines and not others. Hidden from frozen responses.
+  fundRef         String?
 
   @@index([companyId, ledgerAccountId, date])
   @@index([journalEntryId])

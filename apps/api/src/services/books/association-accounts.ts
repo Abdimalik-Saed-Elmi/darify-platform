@@ -61,6 +61,11 @@ export function associationBookRef(associationId: string): string {
   return `assoc:${associationId}`;
 }
 
+/** brief 9 AS (A1 C-6): the association's one Fund, as the `fundRef` on every line of its Book. A reserve fund later gets its own suffix. */
+export function associationFundRef(associationId: string): string {
+  return `${associationBookRef(associationId)}:fund`;
+}
+
 export function associationLedgerUniqueKey(companyId: string, associationId: string, role: AssociationAccountRole): string {
   return `${companyId}:assoc:${associationId}:${role}`;
 }
@@ -88,6 +93,8 @@ export function planAssociationAccounts(
 export type AssociationAccounts = {
   /** The association's Book: every posting C and D make carries it (through these accounts). */
   bookRef: string;
+  /** brief 9 AS (A1 C-6): the Fund every line of those postings carries. */
+  fundRef: string;
   leviesReceivableId: string;
   fundId: string;
   ownerCreditId: string;
@@ -157,6 +164,7 @@ export async function ensureAssociationAccounts(
   }
   const out: AssociationAccounts = {
     bookRef,
+    fundRef: associationFundRef(input.associationId),
     leviesReceivableId: ids.LEVIES_RECEIVABLE,
     fundId: ids.FUND,
     ownerCreditId: ids.OWNER_CREDIT,
@@ -171,6 +179,7 @@ export async function ensureAssociationAccounts(
 // ----- brief 9 AS (A2 E-5, E-9) -----
 export type AssociationAccountsFound = {
   bookRef: string;
+  fundRef: string;
   /** Undefined when the account was never created (nothing has posted to it): its balance is 0. */
   leviesReceivableId?: string;
   fundId?: string;
@@ -199,6 +208,7 @@ export async function findAssociationAccounts(
   const money = await db.account.findMany({ where: { companyId: input.companyId, bookRef }, select: { id: true } });
   return {
     bookRef,
+    fundRef: associationFundRef(input.associationId),
     leviesReceivableId: byRole("LEVIES_RECEIVABLE"),
     fundId: byRole("FUND"),
     ownerCreditId: byRole("OWNER_CREDIT"),

@@ -5,7 +5,9 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
-import { postJournalEntry } from "./books.service";
+import { postJournalEntry, reverseJournalEntryById } from "./books.service";
+import { planLevyJournal } from "./levy-posting-plans";
+import { planLevyPaymentJournal } from "@/areas/assoc/levy-posting-plans";
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
 import { ensureAssociationAccounts } from "./association-accounts";
 import { JOURNAL_SOURCE } from "./posting-plans";
@@ -175,3 +177,131 @@ describe("C-5 / E-8: an entry's bookRef must be the Book of its lines", () => {
     expect(ctx.db.all("journalLine").every((l) => l.bookRef === `assoc:${A}`)).toBe(true);
   });
 });
+
+// ----- brief 9 AS (A1 C-6) -----
+describe("C-6: the Fund is a dimension on every association line, and each fund balances on its own", () => {
+  const FUND = `assoc:${A}:fund`;
+  const linesOf = (db: FakePrisma, entryId: string) => db.all("journalLine").filter((l) => l.journalEntryId === entryId);
+
+  it("a levy posted through the levy plan carries the association's fund on both lines", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    expect(accounts.fundRef).toBe(FUND);
+    const out = await ctx.run((tx) =>
+      postJournalEntry(
+        tx,
+        {
+          companyId: C,
+          date: day("2026-03-01"),
+          source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id: "lf1" },
+          memo: "Levy lf1",
+          lines: planLevyJournal({ amountMinor: 10_000, leviesReceivableId: accounts.leviesReceivableId, fundId: accounts.fundId, fundRef: accounts.fundRef })!,
+          bookRef: accounts.bookRef,
+        },
+        { strict: true },
+      ),
+    );
+    expect(out.status).toBe("POSTED");
+    const lines = linesOf(ctx.db, (out as { entry: { id: string } }).entry.id);
+    expect(lines.map((l) => [l.fundRef, l.debit, l.credit])).toEqual([
+      [FUND, 100, 0],
+      [FUND, 0, 100],
+    ]);
+  });
+
+  it("a levy payment plan carries the fund on every line, and the reversal of such an entry keeps it", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A, moneyAccountId: "bank" }));
+    const lines = planLevyPaymentJournal({
+      amountMinor: 15_000,
+      appliedMinor: 10_000,
+      overpaymentMinor: 5_000,
+      bankLedgerAccountId: accounts.bankAccountId!,
+      leviesReceivableId: accounts.leviesReceivableId,
+      ownerCreditId: accounts.ownerCreditId,
+      fundRef: accounts.fundRef,
+    })!;
+    expect(lines.map((l) => l.fundRef)).toEqual([FUND, FUND, FUND]);
+    const out = await ctx.run((tx) =>
+      postJournalEntry(tx, {
+        companyId: C,
+        date: day("2026-03-10"),
+        source: { type: "LEVY_PAYMENT", id: "p1" },
+        memo: "Levy payment",
+        lines,
+        bookRef: accounts.bookRef,
+      }),
+    );
+    const entryId = (out as { entry: { id: string } }).entry.id;
+    const { reversal } = await ctx.run((tx) => reverseJournalEntryById(tx, { companyId: C, entryId, date: day("2026-03-12") }));
+    expect(linesOf(ctx.db, reversal.id).map((l) => [l.fundRef, l.debit, l.credit])).toEqual([
+      [FUND, 0, 150],
+      [FUND, 100, 0],
+      [FUND, 50, 0],
+    ]);
+  });
+
+  it("refuses an association entry whose debits and credits do not balance within a fund", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    await expect(
+      ctx.run((tx) =>
+        postJournalEntry(tx, {
+          companyId: C,
+          date: day("2026-03-01"),
+          source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id: "lf2" },
+          memo: "Levy across two funds",
+          lines: [
+            { ledgerAccountId: accounts.leviesReceivableId, debit: 100, fundRef: FUND },
+            { ledgerAccountId: accounts.fundId, credit: 100, fundRef: `${FUND}:reserve` },
+          ],
+          bookRef: accounts.bookRef,
+        }),
+      ),
+    ).rejects.toThrow(/does not balance within fund/);
+    expect(ctx.db.all("journalEntry").length).toBe(0);
+  });
+
+  it("refuses an association entry with a fund on some lines and not others, and a Company-Book line that carries a fund", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    await expect(
+      ctx.run((tx) =>
+        postJournalEntry(tx, {
+          companyId: C,
+          date: day("2026-03-01"),
+          source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id: "lf3" },
+          memo: "half dimensioned",
+          lines: [
+            { ledgerAccountId: accounts.leviesReceivableId, debit: 100, fundRef: FUND },
+            { ledgerAccountId: accounts.fundId, credit: 100 },
+          ],
+          bookRef: accounts.bookRef,
+        }),
+      ),
+    ).rejects.toThrow(/on every line or on none/);
+    await expect(
+      ctx.run((tx) =>
+        postJournalEntry(tx, {
+          companyId: C,
+          date: day("2026-03-05"),
+          source: { type: JOURNAL_SOURCE.EXPENSE, id: "e9" },
+          memo: "Company expense in a fund",
+          lines: [
+            { accountKey: "REPAIRS_MAINTENANCE", debit: 40, fundRef: FUND },
+            { cashAndBankAccountId: "bank", credit: 40, fundRef: FUND },
+          ],
+        }),
+      ),
+    ).rejects.toThrow(/Company-Book line cannot carry a Fund/);
+  });
+
+  it("a Company entry carries no fund on any line (the control: the golden master's rows are untouched)", async () => {
+    const ctx = setup();
+    await seedBooks(ctx);
+    const company = ctx.db.all("journalLine").filter((l) => !l.bookRef);
+    expect(company.length).toBe(2);
+    expect(company.every((l) => l.fundRef === undefined)).toBe(true);
+  });
+});
+// ----- end brief 9 AS (A1 C-6) -----

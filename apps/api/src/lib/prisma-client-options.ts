@@ -27,7 +27,7 @@ export const FROZEN_RESPONSE_OMIT = {
   account: { bookRef: true },
   ledgerAccount: { bookRef: true },
   journalEntry: { bookRef: true },
-  journalLine: { bookRef: true },
+  journalLine: { bookRef: true, fundRef: true }, // fundRef: brief 9 AS (A1 C-6), edited in place
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

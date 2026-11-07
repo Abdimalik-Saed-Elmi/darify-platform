@@ -28,6 +28,8 @@ export type JournalLineInput = {
   ownerId?: string | null;
   /** The Supplier the line belongs to (supplier utility share, Owed to Suppliers). */
   supplierId?: string | null;
+  /** brief 9 AS (A1 C-6): the Fund the line belongs to (association Books only; never on the Company's). */
+  fundRef?: string | null;
 };
 
 /**
