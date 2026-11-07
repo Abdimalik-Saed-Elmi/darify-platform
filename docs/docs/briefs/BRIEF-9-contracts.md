@@ -65,3 +65,48 @@ Ports: B1 27170 · AS 27171 · SA 27172 · GU 27173 · SW 27174 · AC 27175 · r
 - **`code-area-map.ts`:** GU maps everything unmapped. The other sections add only their own new files' lines in their own blocks. At integration GU's version is the base, and the others' lines are re-applied.
 - **`module-switch.ts`:** SW owns it. Nobody else touches it.
 - **`src/lib/digitalocean-spaces.ts`:** AC owns it. Additive only.
+
+---
+
+## 4. Amendment 1 (11:15), after the independent contract review (`b9/CONTRACT-REVIEW.md`, 24 errors)
+
+**All 24 recommended changes are accepted.** This amendment overrides §0–§3 wherever the two differ. No section has branched yet: this time the review came before the build, as intended.
+
+### Order (change 17)
+
+**GU starts first and commits its guard rules first.** Every other section starts at the same time, but before each commit it checks its tree against GU's latest tip, using ADR-048's check-without-merge:
+
+1. take a throwaway worktree;
+2. `merge --no-commit --no-ff` GU's branch;
+3. run the architecture test;
+4. `merge --abort`.
+
+Put the result in the commit message. **`spike/b9-gu-kernel` is not merged at integration.** GU has two ports, 27173 and 27178.
+
+### Who owns what (changes 1, 6–9, 12–16, 19, 23)
+
+| Section | Change |
+|---|---|
+| **AC** | AC owns these, each in a marked AC block. **SA must not touch them.**<br>• the upload call site `src/controller/admin/sales/TitleController.ts:173`;<br>• the read sites `src/areas/sales/title/title-chain.service.ts:299/324` (the URL is signed on read);<br>• `UnitCompanyController.ts:72-85`, the Unit documents list (decide whether title evidence appears there, and sign it if so);<br>• `recordDocument` in `src/areas/core/document/document.service.ts`.<br>The scope adds: refuse an existing public `documentId` attached as evidence (or re-ACL it); drop the `original-name` metadata; rule explicitly on deal papers (`deal.service.ts:436`): in, or out with the reason. Cite ADR-047(b). Test with a mocked S3 that the upload is `private` and the key contains no filename. The golden master does not run Spaces. |
+| **SW** | **The company-admin API writes user module access (layer 2) only.** Entitlements are written by a platform-staff path (global admin) and by fixtures. A company admin switching its own entitlement contradicts ADR-027, ADR-041(b) and `PHASE-0-plan.md:41`, so it is round 7 R7-SW-1.<br>• **ADR-043 in full:** `source`, the six statuses (Phase 0 writes only `active` and `read_only`), one derived Current Use function, and an append-only EntitlementChange in the same transaction with the actor and the reason. SW adds the architecture rule "no update/upsert/delete on EntitlementChange" in an SW block.<br>• **"assoc off" means Current Use = none.** `read_only` is tested separately: reads allowed, writes refused (ADR-008). **Unit History is exempt** (ADR-012).<br>• **Characterisation:** a route-level test that PM routes answer unchanged for a Company with no Entitlement rows. The golden master does not run middleware.<br>• **Synchronous switch:** keep a synchronous `isModuleEnabled` for `levy-arrears.service.ts:126`, add an async sibling, and say which callers move. PM is neither gated nor backfilled (RUN-DECISION: step 12's store is built early on a spike). |
+| **Layer 4 (record scope)** | A check in each Module's service: AS writes assoc's, SA writes sales'. Platform supplies only the refusal type and code, and imports no Module. |
+| **B1** | **Owns:**<br>• the core handover files (`core/unit-handover.ts`, `UnitHandoverController.ts`, `UnitHandoverValidation.ts`, `UnitHandover.Routes.ts` and its mongo test);<br>• `src/areas/core/ownership-period.ts` and `src/utils/apportion.ts`. AS asks B1 for any signature change through its report. D8's designated-holder tie-break is a separate function from `apportion.ts`'s levy rotation, so the two never share a code path.<br>SW gates the handover route on its source and target Modules, in a marked SW block.<br>**R6-LR-I-1:** pm exports a reader (extend `tenancy-encumbrance.ts`, or add a sibling) returning `{ depositHeld: boolean, leaseEndsOn }` with no tenant identity. `UnitHandover.Routes.ts` passes it to the handover. The disclosure is recorded on the handover's Unit Event `context`. B1 owns it.<br>The catch-up fix is at `books-catch-up.service.ts:187`: read core (`ownersForPeriod` or an Ownership by period) with no pm import. If output 04 moves, the golden-master stop rule applies. |
+| **`prisma-client-options.ts`** | Each section adds its own key, in its own block. **B1 edits the existing `ownership` key in place** and never adds a second one, which would un-hide `personId` and `ownerShare`. **The omit rule applies only to models that existed before Brief 8.** LevyRun, Levy, Deal, DealEvent and the other Brief 8 models are not omitted: hiding them would hide R6-B-1's exclusions and the reopened marker. |
+| **AS** | **Also owns:**<br>• `src/controller/admin/assoc/**` and `src/controller/admin/association/**`;<br>• `src/routes/admin/assoc/**` and `src/routes/admin/association/**`;<br>• `src/services/books/levy-posting-plans.ts`;<br>• the `bookRef` parts of `books.service.ts`;<br>• the sukaan-web levy-notice and receipt template (from `spike/b8-e-assoc-statement-pdf`, a new web branch `spike/b9-as-assoc-web`).<br>**The period-rule collapse:**<br>• collapse the *apply* function only; resolving the setting stays a parameter (ADR-046, as amended);<br>• **don't claim "identical"**: write a difference table (inactive Ownerships with no end date, shares that aren't whole, times that aren't midnight) for the ledger reviewer;<br>• wire `UNOWNED` into the R6-B-1 exclusion, and `SHARES_NOT_WHOLE` into a refusal.<br>**Levy notice:** AS defines it, and the "names its association" test covers the API's printable data and the web template. |
+| **SA** | **Also owns** `src/validation/admin/sales/**` and `src/routes/admin/sales/**`. **SA must not edit** `src/services/books/deposit-posting-plans.ts` (the lift is reviewed and accepted). For the deposit correction, add a new plan beside it. |
+| **GU** | Owns the checker in `src/architecture/**`. Other sections may add `area-register.ts` lines, and delete their own stale allowlist lines, each in a marked block and named in the commit message. |
+| **A4 and A** | Document defects belong to the orchestrator (already fixed and re-checked). Any code defect found in A's merged PM code goes to a named section, under the golden-master stop rule. A1's and A2's defects extend to every file in AS's list above. |
+
+### Also changed
+
+- **Gate list (change 21):** the release blocker goes in `docs/plans/PHASE-0-plan.md`, in the gate table. The orchestrator writes it from AC's report.
+- **G (change 22):** steps 8 and 9 need the human first (ADR-048:613: no step 8 or 9 before the baseline). **No section takes them, even if it finishes early.** This is Brief 9 being wrong, not a deferral.
+- **ADR-004 (change 20):** amended at 10:40, and the review read an older copy. ADR-046's amendment is now corrected: core applies the setting, Modules resolve it, and the Mandate fallback is round 7 R7-0a.
+- **Integration (change 18):**
+  - The orchestrator does it, in the order GU-guards, B1, AS, SA, SW, AC.
+  - GU's map is the base, and the other sections' lines are re-applied above GU's new folder rules.
+  - **The mongo-backed tests run against a live mongod and are reported separately** (A2's finding E-7, and A3's report that H's suite failed 20/23 on the Brief 8 integration).
+- **The defects the A reviews route here:**
+  - A2's 11 (E-1 to E-11) and A1's (still pending) go to AS;
+  - A3's 16 (H-1 to H-16) go to SA, except anything in AC's named lines;
+  - each fix gets a test that fails on the parent and passes after.
