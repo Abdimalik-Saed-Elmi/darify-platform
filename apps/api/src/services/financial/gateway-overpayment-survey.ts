@@ -28,12 +28,13 @@
 import type { Db } from "mongodb";
 import {
   allocatePaymentsChronologically,
+  classifySplitProblem,
   emptyCharges,
   invoiceChargeAmounts,
   overpaidCharges,
   sumCharges,
-  totalOfCharges,
   type ChargeAmounts,
+  type SplitProblemGroup,
 } from "./charges";
 
 /** The tolerance charges.ts (TOLERANCE) and the WaafiPay overpayment check use: Float noise only. */
@@ -73,7 +74,8 @@ export type SurveyPayment = {
   createdAt: Date;
 };
 
-export type SurveyGroup = "OVER_TOTAL" | "RENT_OVER_WITHIN_TOTAL";
+/** The split report's own two groups (charges.ts classifySplitProblem). */
+export type SurveyGroup = SplitProblemGroup;
 
 export type SurveyHit = {
   group: SurveyGroup;
@@ -85,6 +87,10 @@ export type SurveyHit = {
   paidRent: number;
   gatewayPayments: number;
   payments: number;
+  /** Rent paid minus rent billed, when rent is over (R5-A2-2); 0 otherwise. */
+  rentOver: number;
+  /** What is over inside the total beyond the excess (classifySplitProblem); on OVER_TOTAL, a charge also taken twice. */
+  overWithinTotal: number;
 };
 
 export type CompanySummary = {
@@ -97,6 +103,12 @@ export type CompanySummary = {
   rentOverWithinTotal: number;
   /** Sum over RENT_OVER_WITHIN_TOTAL Invoices of (rent paid - rent billed). */
   rentOverWithinTotalExcess: number;
+  /** R5-A2-2's own count: gateway-paid Invoices whose splits put rent over what was billed, either group. */
+  rentOverGateway: number;
+  /** Sum over those of (rent paid - rent billed). */
+  rentOverGatewayExcess: number;
+  /** OVER_TOTAL Invoices with a charge also over inside the total (overWithinTotal > 0). */
+  overTotalWithinOver: number;
 };
 
 /** Classify every gateway-paid Invoice. Pure, so it can be tested without a database. */
@@ -109,7 +121,10 @@ export function surveyGatewayOverpayments(invoices: SurveyInvoice[], payments: S
   const company = (companyId: string) => {
     let c = companies.get(companyId);
     if (!c) {
-      c = { companyId, gatewayInvoices: 0, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0 };
+      c = {
+        companyId, gatewayInvoices: 0, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0,
+        rentOverGateway: 0, rentOverGatewayExcess: 0, overTotalWithinOver: 0,
+      };
       companies.set(companyId, c);
     }
     return c;
@@ -128,19 +143,26 @@ export function surveyGatewayOverpayments(invoices: SurveyInvoice[], payments: S
     const billed = invoiceChargeAmounts(inv);
     let paid: ChargeAmounts = emptyCharges();
     for (const split of allocatePaymentsChronologically(billed, list).values()) paid = sumCharges(paid, split);
-    const billedTotal = totalOfCharges(billed);
-    const paidTotal = round2(list.reduce((s, p) => s + p.amount, 0));
-    const rentOver = overpaidCharges(billed, list).some((o) => o.type === "RENT");
+    const over = overpaidCharges(billed, list);
+    const rentOver = over.some((o) => o.type === "RENT");
+    const kind = classifySplitProblem(billed, list, over);
+    const { billedTotal, paidTotal } = kind;
 
     let group: SurveyGroup | null = null;
-    if (paidTotal > billedTotal + SURVEY_TOLERANCE) {
+    if (kind.group === "OVER_TOTAL") {
       group = "OVER_TOTAL";
       c.overTotal += 1;
-      c.overTotalExcess = round2(c.overTotalExcess + paidTotal - billedTotal);
+      c.overTotalExcess = round2(c.overTotalExcess + kind.excess);
+      if (kind.overWithinTotal > 0) c.overTotalWithinOver += 1;
     } else if (rentOver) {
       group = "RENT_OVER_WITHIN_TOTAL";
       c.rentOverWithinTotal += 1;
       c.rentOverWithinTotalExcess = round2(c.rentOverWithinTotalExcess + paid.RENT - billed.RENT);
+    }
+    const rentOverBy = rentOver ? round2(paid.RENT - billed.RENT) : 0;
+    if (rentOver) {
+      c.rentOverGateway += 1;
+      c.rentOverGatewayExcess = round2(c.rentOverGatewayExcess + rentOverBy);
     }
     if (group) {
       hits.push({
@@ -153,6 +175,8 @@ export function surveyGatewayOverpayments(invoices: SurveyInvoice[], payments: S
         paidRent: round2(paid.RENT),
         gatewayPayments: gateway,
         payments: list.length,
+        rentOver: rentOverBy,
+        overWithinTotal: kind.overWithinTotal,
       });
     }
   }

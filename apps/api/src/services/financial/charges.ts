@@ -243,6 +243,38 @@ export function overpaidCharges<T extends PaymentChargeFields & { id: string }>(
     .map((t) => ({ type: t, billed: round2(charges[t]), paid: round2(paid[t]) }));
 }
 
+export type SplitProblemGroup = "RENT_OVER_WITHIN_TOTAL" | "OVER_TOTAL";
+
+/**
+ * Which kind of split problem an Invoice has (round 5 R5-A2-1, the addition; brief 8 A). The
+ * split-problem report and the pre-release gateway survey both use it, so they cannot disagree.
+ *
+ *  OVER_TOTAL              total paid > total billed (+ TOLERANCE): the payer paid more than the
+ *                          Invoice. No re-split can clear it (some charge stays over whatever the
+ *                          split), and no partial refund may clear it until known-bugs row 11 is
+ *                          fixed (R5-A2-1a). Expected: acknowledged, not acted on.
+ *  RENT_OVER_WITHIN_TOTAL  otherwise: a charge paid more than it billed inside the total, so another
+ *                          charge is short by the same amount. Fixable now by a re-split. In the
+ *                          report this group holds any such charge: rent taken twice is the case C5
+ *                          named; a deposit chosen twice is the same defect with the same fix.
+ *
+ * `overWithinTotal` is the part of the charges' overpayment that the total's excess does not
+ * explain (the sum over the over charges of paid - billed, minus the excess): what is mis-split.
+ * On an OVER_TOTAL Invoice, a value above 0 means a charge was also taken twice inside the total.
+ */
+export function classifySplitProblem(
+  charges: ChargeAmounts,
+  payments: { amount: number }[],
+  over: { billed: number; paid: number }[],
+): { group: SplitProblemGroup; billedTotal: number; paidTotal: number; excess: number; overWithinTotal: number } {
+  const billedTotal = totalOfCharges(charges);
+  const paidTotal = round2(payments.reduce((s, p) => s + p.amount, 0));
+  const overTotal = paidTotal > billedTotal + TOLERANCE;
+  const excess = overTotal ? round2(paidTotal - billedTotal) : 0;
+  const mis = round2(over.reduce((s, o) => s + (o.paid - o.billed), 0) - excess);
+  return { group: overTotal ? "OVER_TOTAL" : "RENT_OVER_WITHIN_TOTAL", billedTotal, paidTotal, excess, overWithinTotal: mis > TOLERANCE ? mis : 0 };
+}
+
 /**
  * Split of each payment on one Invoice, oldest first: stored splits as recorded,
  * legacy rows rent-first against what is still owed.

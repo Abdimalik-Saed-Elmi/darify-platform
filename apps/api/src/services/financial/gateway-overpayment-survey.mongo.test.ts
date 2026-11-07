@@ -93,14 +93,15 @@ describe.skipIf(!local)("scripts/gateway-overpayment-survey.ts on a real mongod"
     expect(r.status, r.stderr).toBe(0);
     const a = A.toHexString();
     const b = B.toHexString();
-    expect(r.stdout).toContain(`COMPANY\t${a}\t3\t1\t100.00\t1\t600.00`);
-    expect(r.stdout).toContain(`COMPANY\t${b}\t1\t1\t50.00\t0\t0.00`);
-    expect(r.stdout).toContain(`OVER_TOTAL\t${a}\tINV-25-000001\t1200.00\t1300.00\t600.00\t700.00\t1\t1`);
-    expect(r.stdout).toContain(`RENT_OVER_WITHIN_TOTAL\t${a}\tINV-25-000002\t1200.00\t1200.00\t600.00\t1200.00\t1\t2`);
-    expect(r.stdout).toContain(`OVER_TOTAL\t${b}\tINV-25-000001\t1200.00\t1250.00\t600.00\t650.00\t1\t1`);
+    expect(r.stdout).toContain(`COMPANY\t${a}\t3\t1\t100.00\t1\t600.00\t2\t700.00\t0\n`);
+    expect(r.stdout).toContain(`COMPANY\t${b}\t1\t1\t50.00\t0\t0.00\t1\t50.00\t0\n`);
+    expect(r.stdout).toContain(`OVER_TOTAL\t${a}\tINV-25-000001\t1200.00\t1300.00\t600.00\t700.00\t1\t1\t100.00\t0.00\n`);
+    expect(r.stdout).toContain(`RENT_OVER_WITHIN_TOTAL\t${a}\tINV-25-000002\t1200.00\t1200.00\t600.00\t1200.00\t1\t2\t600.00\t600.00\n`);
+    expect(r.stdout).toContain(`OVER_TOTAL\t${b}\tINV-25-000001\t1200.00\t1250.00\t600.00\t650.00\t1\t1\t50.00\t0.00\n`);
     expect(r.stdout).not.toContain("INV-25-000003");
     expect(r.stdout).not.toContain("INV-25-000004");
     expect(r.stdout).toMatch(/2 Company\(ies\); 4 gateway-paid Invoice\(s\); OVER_TOTAL 2; RENT_OVER_WITHIN_TOTAL 1\./);
+    expect(r.stdout).toMatch(/R5-A2-2: 3 gateway-paid Invoice\(s\) with rent paid over what was billed, 750\.00 of rent over in all; 0 OVER_TOTAL Invoice\(s\) also have a charge over inside the total\./);
     expect(await snapshot()).toBe(before);
   }, 120_000);
 
@@ -108,6 +109,7 @@ describe.skipIf(!local)("scripts/gateway-overpayment-survey.ts on a real mongod"
     const r = survey({ DATABASE_URL: dbUrl() }, ["--confirm-database", DB]);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toMatch(/0 Company\(ies\); 0 gateway-paid Invoice\(s\); OVER_TOTAL 0; RENT_OVER_WITHIN_TOTAL 0\./);
+    expect(r.stdout).toMatch(/R5-A2-2: 0 gateway-paid Invoice\(s\) with rent paid over what was billed, 0\.00 of rent over in all; 0 OVER_TOTAL/);
     expect(await db.listCollections().toArray()).toEqual([]);
   }, 120_000);
 
