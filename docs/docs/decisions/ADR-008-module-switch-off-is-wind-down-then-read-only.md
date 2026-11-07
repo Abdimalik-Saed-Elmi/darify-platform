@@ -15,3 +15,11 @@ This extends the existing whole-Company read-only mode (`Backend/src/middlewares
 **Considered options.**
 - An immediate freeze was rejected, because it strands trust money (deposits, Owner balances) with no lawful way to pay it out.
 - Hiding the Module was rejected, because Owners would lose sight of their own money.
+
+**Amendment (Brief 11, 2026-11-07; round 7 R7-SW-2). "Shown locked, not hidden" is about the module, not its data.**
+
+The rule that a switched-off module is "shown locked, not hidden" is a commercial affordance: a Company can see that the module exists and is locked, so it knows there is something to buy.
+
+It does **not** extend to the module's data. Another business line's money (an association's bank account, its statements, its journal rows, a sales deposit) is **not reachable at all** by a Company without that module's entitlement. The Brief 9 switch built it this way: data is hidden at Current Use none and readable in `read_only`.
+
+Once that distinction is written down there is no conflict, only a distinction that had not been recorded before.

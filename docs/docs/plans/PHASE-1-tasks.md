@@ -255,3 +255,15 @@ Some may be company-wide by design (catalogues). That is decided per controller 
 ## P1-L update (brief 8 A)
 
 Step 2 of P1-L is **decided: (b), the kernel split** (round 5 answers, R5-B-6), and it is scheduled before any `assoc` or `sales` code. ADR-019 and ADR-041 are amended to say so: the port and its ruled-edge machinery are removed by that task, and the two-file ADR-018 shim dissolves with it (R5-C-2). The design is brief 8 section J.
+
+## P1-HOPS. The 21 crossings hidden behind unmapped files (round 7 R7-GU-1; Brief 9 GU)
+
+**What:** Brief 9's GU built a check that follows imports through unmapped files. It found **21 existing crossings that no check could see**:
+- **9 are core reading pm.** `BuildingController` and `UnitCompanyController` reach `Lease`, `Invoice`, `RentSchedule`, `Expense` and `FinancialPayment` through the unmapped report services.
+- **The rest are books reading stock or shop.**
+
+They predate Phase 0, and they break ADR-020, ADR-019 and ADR-041(d).
+
+**Why it is a task, not a snapshot:** the owner ruled that these are findings to fix, not entries to hold (round 7). The hop check and its 21-entry shrink-only snapshot exist on the kernel proof (`spike/b9-gu-kernel`). This task brings each crossing to zero by repointing it through a lawful reader, and lands the hop check on the main line.
+
+**Count:** 21. **Owner:** the Phase 1 architecture task owner, the same as P1-T1. **Acceptance:** the hop check runs on the main line with an empty snapshot.
