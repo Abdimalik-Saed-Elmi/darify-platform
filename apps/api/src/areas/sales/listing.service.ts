@@ -76,10 +76,11 @@ export async function createListing(
       currency: args.currency,
       state,
       stateChangedAt: now,
-      ...(state === "LISTED" ? { listedAt: now } : {}),
-      ...(args.availableFrom ? { availableFrom: args.availableFrom } : {}),
-      ...(args.notes ? { notes: args.notes } : {}),
-      ...(args.byUserId ? { createdByUserId: args.byUserId } : {}),
+      // Optional fields are written as explicit nulls, so a `field: null` query matches on MongoDB.
+      listedAt: state === "LISTED" ? now : null,
+      availableFrom: args.availableFrom ?? null,
+      notes: args.notes ?? null,
+      createdByUserId: args.byUserId ?? null,
     },
   });
 }

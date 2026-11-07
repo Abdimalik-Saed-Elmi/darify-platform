@@ -31,9 +31,13 @@ export class InventoryItemRuleError extends Error {
 export const listInventoryItemPeriods = (db: Db, companyId: string, unitId: string) =>
   db.salesInventoryItem.findMany({ where: { companyId, unitId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
 
-/** The open inventory item of the Unit (no effectiveTo), if any. */
+/**
+ * The open inventory item of the Unit (no effectiveTo), if any. On MongoDB `effectiveTo: null` does
+ * not match a document that lacks the field, so match both, the codebase convention
+ * (books.service.ts UNLINKED). Every create writes `effectiveTo: null` explicitly as well.
+ */
 export const activeInventoryItem = (db: Db, companyId: string, unitId: string) =>
-  db.salesInventoryItem.findFirst({ where: { companyId, unitId, effectiveTo: null }, orderBy: { effectiveFrom: "desc" } });
+  db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] }, orderBy: { effectiveFrom: "desc" } });
 
 export async function attachInventoryItem(
   db: Db,
@@ -43,7 +47,7 @@ export async function attachInventoryItem(
     periods: () => listInventoryItemPeriods(db, args.companyId, args.unitId),
     create: (effectiveFrom) =>
       db.salesInventoryItem.create({
-        data: { companyId: args.companyId, unitId: args.unitId, effectiveFrom, ...(args.byUserId ? { attachedByUserId: args.byUserId } : {}) },
+        data: { companyId: args.companyId, unitId: args.unitId, effectiveFrom, effectiveTo: null, attachedByUserId: args.byUserId ?? null, detachedByUserId: null },
       }),
   });
 }

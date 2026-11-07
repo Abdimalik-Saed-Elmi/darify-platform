@@ -26,7 +26,7 @@ export async function attachRentalUnit(db: Db, args: { companyId: string; unitId
   return attachUnitRole(db, { ...args, kind: "PM_RENTAL_UNIT" }, {
     periods: () => periodsOf(db, args.companyId, args.unitId),
     create: (effectiveFrom) =>
-      db.rentalUnit.create({ data: { companyId: args.companyId, unitId: args.unitId, effectiveFrom, ...(args.byUserId ? { attachedByUserId: args.byUserId } : {}) } }),
+      db.rentalUnit.create({ data: { companyId: args.companyId, unitId: args.unitId, effectiveFrom, effectiveTo: null, attachedByUserId: args.byUserId ?? null, detachedByUserId: null } }),
   });
 }
 
