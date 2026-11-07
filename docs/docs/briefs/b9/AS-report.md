@@ -207,3 +207,61 @@ E-7's condition is met: all three seed through C's run and D's services against 
 8. Layer 4 is in assoc's services with a marked stub of SW's refusal type.
 9. Gates on every commit: golden master 31/31 identical, architecture 102/102 against GU @ `b246a02` without merging, tsc clean; the mongo-backed tests run on a live mongod and are reported separately (§6).
 10. Open for the orchestrator: R7-AS-1 to R7-AS-8, RUN-DECISIONS 1 to 14; `RECORD_SCOPE_STUB` is replaced by SW's type at integration.
+
+---
+
+## Reopened after re-checks
+
+**Re-checks:** `RECHECK-A1-levy.md` (8/9 fixed, C-6 partly: N-1) and `RECHECK-A2-reconciliation.md` (11/11 fixed; NEW-1, NEW-2), both against `ef2b01d`. The fixes are in commit `272f835` on `spike/b9-as-assoc-money`. The scripts are still only in `C:\dev\sukaan-wt\.as-scripts\` (new: `red-on-ef2b01d.sh`, which detaches `b9-as-parent` at `ef2b01d`, copies the test files in, runs them, removes them and puts it back at `9fad621`; `recheck-fixtures.py`, the one-shot editor of the fixtures). My mongod is 27171 again (`.mongo-b9-as`), stopped at the end.
+
+Every test below **fails on `ef2b01d`** (`runs/red-recheck.txt`, the reviewers' tip) and **passes after** (`runs/full-c3.txt`). The parent line quoted is vitest's first assertion line for that test.
+
+| # | Fix | Test (file > name) | On `ef2b01d` | After |
+|---|---|---|---|---|
+| **A1 N-1** (medium) | `books.service.ts` `assertFundsBalance` now takes `reversalOfId`. In an association's Book **every line must carry a `fundRef` starting with `<bookRef>:`** (the shape of `associationFundRef`); a missing one is refused ("An association entry carries a Fund on every line"), and one from outside the Book is refused by name ("Fund assoc:...bad:fund is not a Fund of the entry's Book assoc:..."). **None is allowed in one case only:** a reversal (`reversalOfId` set) whose lines all carry none, which is the reversal of a row posted before brief 9 (its lines are copied from the original, so "all none" is exactly "the original had none"). A Company-Book line still never carries one. The per-fund Dr = Cr check is unchanged. RUN-DECISION 13 and R7-AS-8 are superseded (below). | `association-book-guards.test.ts` > N-1 > "P13 (a): an association entry with no Fund on any line is refused" | `promise resolved "{ status: 'POSTED', ...(2) }" instead of rejecting` | pass |
+| | | > "P13 (b): another association's Fund is refused by name" (`assoc:000000000000000000000bad:fund`) | `promise resolved "{ status: 'POSTED', ...(2) }" instead of rejecting` | pass |
+| | | > "P13 (c): free text ('x') is refused; the association's own Fund posts" | `promise resolved "{ status: 'POSTED', ...(2) }" instead of rejecting` | pass |
+| | | > "the one exception: the reversal of an entry posted before the Fund dimension (no Fund on any line) still posts, and carries none" (the control: pre-brief-9 rows seeded without `fundRef`, then `reverseJournalEntryById`) | passes on both | pass |
+| **A2 NEW-1** (medium) | `reconciliation.service.ts` RUN_TOTAL now ties both ways: after the per-run sums, **every Levy with `periodStart` on or before `periodEnd` must name one of the counted runs**; otherwise the line `levy <number> (<period>, <amount> minor units) stands on no issued levy run` is a RUN_TOTAL problem. | `reconciliation.b9.test.ts` > NEW-1 and NEW-2 > "P5c: a levy with its journal that no run issued is a MISMATCH on RUN_TOTAL, named (fund = levied, so FUND_LEVIED alone agrees)" (an extra 77.00 Levy on pA with its Dr LR / Cr Fund entry; fund 477.00 = levied 477.00) | `expected [] to deeply equal [ 'RUN_TOTAL' ]` | pass |
+| | | > "P5c with a counter-format number: RUN_TOTAL names it, and LEVY_NUMBERS sees it beyond the counter" | `expected [] to deeply equal [ 'RUN_TOTAL', 'LEVY_NUMBERS' ]` | pass |
+| **A2 NEW-2** (low) | A new tie **`LEVY_NUMBERS`**, against an independent record: the association's levy-number counters (`DocumentNumberCounter` kind `ASSOC_LEVY`, period `<associationId>:<year>`), whose `lastNumber` moves only inside a Levy's own transaction and is never decremented. For each counter, the Levies numbered `LVY-<year>-...` must be **exactly the sequences 1..lastNumber, each held once**; the line names the counter, the count, the missing numbers, those beyond the counter, and duplicates. It is a tie of now with now (every date), like CASH. Stored on the row's `checks` and printed on every run. | `reconciliation.b9.test.ts` > NEW-1 and NEW-2 > "P5b: February's run deleted with its Levies, Journal Entries and lines is a MISMATCH on LEVY_NUMBERS (the counter stays at 4)" (every other tie agrees: fund 200.00 = levied 200.00, RUN_TOTAL clean; the line is `2026: counter at 4, 2 Levies; missing 2 (LVY-2026-00003, LVY-2026-00004)`) | `expected [] to deeply equal [ 'LEVY_NUMBERS' ]` | pass |
+| | | > "the control: both runs intact, the counter at 4 and the Levies 1..4, LEVY_NUMBERS passes and is printed" | `expected undefined to deeply equal { check: 'LEVY_NUMBERS', ...(2) }` | pass |
+| | | A2 E-3 > "a Levy deleted together with its Journal Entry and lines: MISMATCH on RUN_TOTAL" now expects `["RUN_TOTAL", "LEVY_NUMBERS"]` (the deletion is seen twice) | `expected [ 'RUN_TOTAL' ] to deeply equal [ 'RUN_TOTAL', 'LEVY_NUMBERS' ]` | pass |
+
+**What LEVY_NUMBERS cannot catch is stated in `reconciliation-rules.ts`** (as P6 was): a deletion that also removes or rewinds the counter row, and a year in which no Levy was ever issued. A run deleted with its budget, its Levies, its journals and its counter can only be caught by a record outside this database (R6-E-4's bank statement, or the owners' own notices).
+
+**Fixtures touched by N-1** (each posted bare association lines through `postJournalEntry`; each now stamps `accounts.fundRef`, and asserts the same amounts): `association-book-guards.test.ts` (`seedBooks`, the C-5 cases), `reconciliation.b9.test.ts` (the E-3 mis-post), `levy-payments.service.test.ts`, `levy-payments.mongo.test.ts`, `assoc-statements-fund.mongo.test.ts` (levies, payments, the credit application). The C-6 mixed-lines test now expects "on every line". **One fixture touched by NEW-1:** `assoc-statements-fund.mongo.test.ts` seeded Levies naming two run ids that had no `LevyRun` row; on the first live run RUN_TOTAL named all six as orphans (`runs/mongo-c3.txt`, 5 failed), which is the control working. The fixture now creates its two ISSUED runs (1000.00 over 3 Levies, nothing excluded), and "a levy document one cent high" now also fails RUN_TOTAL (its run no longer adds up), as it should.
+
+**Item 4 (the Start Date race) was not built.** RUN-DECISION 16 says why.
+
+### Gates for the re-check commit
+
+| Commit | Golden master | Architecture (check-without-merge vs `b246a02`) | vitest | tsc | Mongo (27171) |
+|---|---|---|---|---|---|
+| `272f835` | 31/31 identical (slot 1, 15:30-15:32, run exit 0, compare exit 0; `golden-master-out/as-c3.compare.txt`) | 102/102, merge clean (`runs/arch-c3.txt`) | tsc clean; 1315 passed, 70 skipped, 1 timed out under load (`ownership-single-writer` at 5 s, as in c1; alone 4/4) (`runs/full-c3.txt`) | clean | 20/20: levy-run.mongo 7, levy-payments.mongo 2, assoc-statements-fund.mongo 11 (`runs/mongo-c3-final.txt`) |
+
+### The mongo-backed tests, separately (re-check)
+
+Run with `TIER2_INDEX_TEST_URL="mongodb://127.0.0.1:27171/?replicaSet=rs0&directConnection=true"` and `TZ=UTC`, on my own mongod (started with the harness's `local-mongo.ts up`, stopped after). 
+
+| File | At `ef2b01d` (this tree's first live run, `runs/mongo-c3.txt`) | `272f835` (`runs/mongo-c3-final.txt`) |
+|---|---|---|
+| `levy-run.mongo.test.ts` (C's run, 12 periods, concurrency, resume, the refusals) | 7/7 | 7/7 (93 s) |
+| `levy-payments.mongo.test.ts` (D's part payment and correction; two concurrent payments) | 2/2 | 2/2 (10 s) |
+| `assoc-statements-fund.mongo.test.ts` (E's Book, statements, reconciliation, the one-cent injections) | **5 failed**: RUN_TOTAL named the seed's six Levies as orphans (their run ids had no `LevyRun` row), the control doing its job | 11/11 (36 s), with the fixture's two ISSUED runs |
+
+Not part of the default `vitest run` (skipped without the variable): integration must set `TIER2_INDEX_TEST_URL`, as before.
+
+### RUN-DECISIONS (continued)
+
+15. **NEW-2 is tied to the levy-number counter, not to `AssocBudget`.** The re-check's suggestion ("each budget with `periodStart` on or before `periodEnd` must have an ISSUED run") would make a budget whose run has simply not been run yet a MISMATCH (a March budget keyed on 20 February, reconciled on 1 March), which is a normal state. The counter is advanced only inside the Levy's own transaction and never decremented, so "the Levies are exactly 1..lastNumber" is true of every legitimate state, including an interrupted and resumed run (P3 to P6 in A1).
+16. **The Start Date race (A1's residual) is left as stated, not narrowed.** The levy run and the settings update write different rows, so on MongoDB's snapshot isolation a re-check of `associationEntriesBefore` inside the settings-update transaction does not conflict with a levy committing beside it: it narrows the window to that one transaction, it does not close it. And the reversals of step 2 would already have run in their own transactions, so a refusal there would leave the Company's entries reversed with the date unmoved and no catch-up, a worse state than the residual (one association entry dated before the Company's date, which nothing reverses or miscounts). Closing it needs a shared write (the run touching the `BooksSettings` row) or the per-association start date (R6-C-3), both round 7.
+17. **RUN-DECISION 13 is superseded** by N-1: an association entry carries a Fund on every line, of its own Book, and "none" is accepted only on the reversal of a row that had none. **R7-AS-8 is closed** by the same fix: no backfill is needed, because every writer stamps the Fund and the pre-brief-9 rows reverse as they are. A `FUND_DIMENSION` reconciliation check is still not added (the pre-brief-9 rows would MISMATCH forever); it belongs with a backfill, if one is ever wanted.
+
+### Summary of the reopening
+
+1. N-1 closed: every association-Book line must carry a Fund of its own Book; the reviewer's P13 (no fund, another association's fund, "x") is refused, and only the reversal of a pre-brief-9 row posts without one.
+2. NEW-1 closed: a Levy that no counted run issued fails RUN_TOTAL by name (P5c), so the tie now runs from runs to Levies and from Levies to runs.
+3. NEW-2 closed: LEVY_NUMBERS ties the levy-number counter to the Levies 1..lastNumber (P5b); what it cannot see (the counter deleted or rewound with the run) is stated in the rules file.
+4. Each fix has tests that fail on ef2b01d and pass on 272f835; gates: golden master 31/31 identical, architecture 102/102 without merging, tsc clean, vitest 1315 passed, mongo 20/20 live on 27171.
+5. Not built: the Start Date race (RUN-DECISION 16); open for the orchestrator: RUN-DECISIONS 15 to 17, R7-AS-8 closed, RUN-DECISION 13 superseded.
