@@ -11,7 +11,7 @@
 | A second sale of the same unit is **refused with a record naming the first** | **Done** | `assertNoDoubleSale` throws `DoubleSaleBlocked`; the hold's `SAME_UNIT` match has key `SAME_UNIT:<first deal id>`, names the first deal, its state and its buyer, and the printed record shows both buyers. The first deal is blocked by the second as well. |
 | A **near-miss on coordinates** is caught | **Done** | 3 m apart caught (`distanceM ≈ 3`, radius 15 m), 500 m apart not; 14 m caught, 16 m not; two fixes each recording 20 m accuracy caught at 35 m (radius widened to 40 m). |
 | The **completeness score** is computed and exposed | **Done** | `GET /admin/sales/title/chains/:chainId/completeness` (and on every chain read): score /100, grade, all 12 checks with weight, earned and what is missing in words. Empty 0, partial 45 / 70 / 75, full 100. Weights in one table, `COMPLETENESS_WEIGHTS`. |
-| Covered by tests **including the awkward cases** | **Done** | 20 double-sale and chain cases run **twice**: on FakePrisma (always) and on a real mongod through the real Prisma client (20/20). Plus 13 matching-rule tests, 6 score tests and an HTTP-handler test. See Tests. |
+| Covered by tests **including the awkward cases** | **Done** | 20 double-sale and chain cases run **twice**: on FakePrisma (always) and on a real mongod through the real Prisma client, plus 3 mongo-only cases for rows with fields never written (**23/23** on the mongod). Plus 13 matching-rule tests, 6 score tests and an HTTP-handler test. See Tests. |
 
 The brief's awkward cases, each a named test in `src/test-support/double-sale-suite.ts`:
 
@@ -67,6 +67,7 @@ And the ones I added because they are where this goes wrong:
 - It writes a **`DoubleSaleHold`** (`sales_title_holds`) with: every match (kind, key, a one-sentence summary, the detail, the counterpart Unit, chain and deals), and a **self-contained printable record**: this sale (deal, buyer, seller = current owner on the chain, chain with owners and dates and its score) and each other side (Unit, chain, every deal with its buyer and dated state changes). It is a snapshot, so it reads the same after the records change.
 - It writes `DOUBLE_SALE_HOLD_RAISED` to **the sold Unit's history and every matched Unit's history**.
 - **The hold survives the caller's transaction.** When `db` is a transaction client, the hold is written through the global client, so G's rolled-back closing still leaves the record. (`opts.holdDb` overrides.)
+- **It fails closed.** A hold lifts the block only when it is positively `RESOLVED` and `CLEARED`; any other hold blocks, including one whose resolution fields were never written. No query filters on a nullable field (orchestrator note 3: on MongoDB `{ x: null }` does not match a missing field), every nullable field of a hold is written explicitly on create, and a deal row with an unknown or missing state counts as live. Three mongo-only tests insert raw rows to prove it: an OPEN hold with no resolution fields blocks; a hold with no status at all refuses the close; a second deal written outside the app is a live sale.
 - **Retrying never clears it.** The hold's identity is (deal, sha256 of its sorted match keys), unique in the schema; a retried close finds the same hold and throws again, and a concurrent duplicate collapses onto it. An open hold blocks **even when its hits have gone** (the other deal withdrawn): only a person can say the conflict is over.
 - **Resolution** (`resolveDoubleSaleHold`, `POST /holds/:holdId/resolve`): outcome `CLEARED` (not a double sale: those match keys stop blocking this deal) or `UPHELD` (it is: the deal stays blocked permanently); a note of at least 20 characters saying what the parties established; the business date (not in the future, not before the hold); the signed-in user and their Person. A hold is resolved once and never again. Writes `DOUBLE_SALE_HOLD_RESOLVED` to Unit History.
 - A **new** hit after a CLEARED resolution (say a third buyer) raises a new hold.
@@ -156,7 +157,8 @@ Everything new is about the new domain: evidence, matching, holds. The machinery
 
 - **Golden master: 31/31 identical** to the orchestrator's `base-steps` (9043585, `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts --from-seed t2-seed`), run the same way on my mongod: `h-c1` during the work, and **`h-c2` on the exact committed tree: __GM_C2__**. Compare files `C:\dev\sukaan-wt\b8-h\golden-master-out\h-c{1,2}.compare.txt`. The run reports the new models as side-range models (`TitleChain, TitleLink, TitleEvidence, DoubleSaleHold, Deal, DealEvent`): none is written by the scenario.
 - **Architecture test: 55/55.** `tsc --noEmit` clean.
-- **Full suite (`npx vitest run`): __VITEST_ALL__.**
+- **Full suite (`npx vitest run`) on the near-final tree: 1,024 passed, 2 failed, 25 skipped.** Both failures were 5-second timeouts under the saturated machine (`src/areas/core/ownership-single-writer.test.ts`, `src/services/books/stock-postings.service.test.ts`), not assertions; re-run alone they pass **10/10**. Neither touches sales.
+- **Slots and load.** After the orchestrator's 07:50 note I stopped a golden-master run I had started without a slot (and killed its orphaned process), and ran the final one holding `.gm-slot-*`, released afterwards. No `git stash` used.
 - Contract A3: every cross-area reference is a plain `String @db.ObjectId`, no `@relation`; `mirror-snapshot.json` untouched. Unit is read with an explicit select of `id, unitNumber, buildingId, propertyId` only. A4: no raw `db.collection` in module code (the mongo test's cleanup uses `$runCommandRaw`, test-only).
 
 ## Tests
@@ -164,7 +166,7 @@ Everything new is about the new domain: evidence, matching, holds. The machinery
 | File | Cases | Runs on |
 |---|---:|---|
 | `src/test-support/double-sale-suite.ts` via `src/areas/sales/double-sale.test.ts` | 20 | FakePrisma (schema mode: `@@unique` and defaults enforced), always |
-| the same suite via `src/areas/sales/double-sale.mongo.test.ts` | 20 | **a real mongod through the real Prisma client** when `TITLE_TEST_URL` is set; **20/20** on 27147 |
+| the same suite via `src/areas/sales/double-sale.mongo.test.ts`, plus 3 cases on raw rows with fields never written | 23 | **a real mongod through the real Prisma client** when `TITLE_TEST_URL` is set; **23/23** on 27147 |
 | `src/areas/sales/title/title-match-rules.test.ts` | 13 | pure |
 | `src/areas/sales/title/title-completeness.test.ts` | 6 | pure |
 | `src/controller/admin/sales/TitleController.test.ts` | 1 (end to end through the handlers: chain, owners, evidence by id and by multipart upload, score, preview, 409, print, retry, resolve, 200) | FakePrisma |
@@ -191,6 +193,7 @@ Two things the tests found and I fixed: the city leaked into the district compar
 - H-RD-14. The Company's own Person (`isCompanySelf`) is excluded from the shared-owner check.
 - H-RD-15. A resolution note is at least 20 characters; the resolution date is not in the future and not more than a day before the hold.
 - H-RD-16. An UPHELD hold blocks that deal permanently; a CLEARED one clears exactly its match keys for that deal.
+- H-RD-18. A hold blocks unless it is RESOLVED and CLEARED (fail closed on any missing field).
 - H-RD-17. Evidence counts toward the score only when backed by a stored Document that is not deleted; a witness counts only with an identity number on their Person **and** a stored identity document.
 
 ## Round 6 candidates

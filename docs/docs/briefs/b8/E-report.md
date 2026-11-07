@@ -204,7 +204,8 @@ __GM__
 - **R6-E-5 (user would notice). The association's money Account.** It must be an account of its own; the code refuses one that already holds Company money. It still appears in PM's Cash & Bank lists, because I filtered the books screens, not the financial ones.
   - **Options:** hide it from PM payment pickers, or not.
   - **Default:** visible.
-  - **If wrong:** staff could take a rent payment into the association's bank. The books would then refuse the entry as mixing Books, so the error shows rather than silently moving money.
+  - **If wrong:** staff could take a rent payment into the association's bank. The books would then refuse the entry as mixing Books. Where the journal posts inside the payment's own transaction, the payment rolls back. Where a path posts the books afterwards (the M4 paths), it raises the PostingFailure alarm. Either way the error shows rather than money moving silently. I have not traced every PM path for this.
+  - **The same holds for a Transfer** between a Company account and the association's account: it is refused. Moving money between the Company and an association needs a designed two-Book posting, which is ADR-045's "approved fee line, reimbursement or resolution" (control 2) and is not built.
 - **R6-E-6 (ADR-045). "A difference blocks the period close"** has nothing to block yet.
   - **Default:** alarm only.
   - **If wrong:** the period close, when it is built, must read the latest `AssocReconciliation` for the period and refuse unless it is MATCHED.

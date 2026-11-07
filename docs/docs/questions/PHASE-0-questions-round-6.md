@@ -95,3 +95,21 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (b) 10–11 opaque-reference entries.
 - **Default in the design: (a).**
 - **If wrong:** the 10 entries are added. They are mechanical.
+
+**R6-I-1. A tenanted Unit with unpaid rent from before the sale cannot be handed over.** *Qualifies because:* it is money.
+- Today's collection code (known-bugs row 9) would credit late pre-transfer rent to the buyer, which is wrong under ADR-046 M6-Q1.
+- **Options:**
+  - (a) Refuse the handover while any pre-transfer Invoice is open (built; utility-only Invoices count too).
+  - (b) Allow it and accept the misattribution.
+  - (c) Allow it, with the arrears assigned to the buyer explicitly on the Mandate (M6-Q1's own exception; needs step 8).
+- **Default followed: (a).**
+- **If wrong:** sales with arrears stay blocked until the arrears are settled or cancelled. Under (b), owner money goes to the wrong Owner on every such sale.
+
+**R6-I-2. A buyer must have an owner login.** *Qualifies because:* a user would notice.
+- `Ownership.ownerId` is still a required User link, and all of pm's owner money is keyed on it.
+- **Options:**
+  - (a) Require an owner login before the handover (built; it refuses with `BUYER_HAS_NO_OWNER_LOGIN`).
+  - (b) Make `ownerId` optional, so every pm owner-money reader handles a Person-only owner.
+  - (c) Key owner money on `personId` (the ADR-026 direction; it is in the step 5 remainder and the kernel split's R6-J-1).
+- **Default followed: (a).**
+- **If wrong:** the office cannot complete a sale to a buyer who never signs in until (b) or (c) is built.

@@ -1,6 +1,6 @@
 # Brief 8, section I: the unit handover (sales -> PM, sales -> association)
 
-**Branch:** `sukaan-api` `spike/b8-i-unit-handover`, from `spike/three-lines-base` (`9043585`). **Tip:** `__TIP__` (pushed).
+**Branch:** `sukaan-api` `spike/b8-i-unit-handover`, from `spike/three-lines-base` (`9043585`). **Tip:** `83201f1` (pushed).
 **Worktree:** `C:\dev\sukaan-wt\b8-i`. **Mongod:** 127.0.0.1:27148, dbpath `C:\dev\sukaan-wt\.mongo-b8-i`. It is stopped.
 **Commits:** one, authored as `abdimalik`, with no co-author or attribution line.
 
@@ -132,7 +132,7 @@ The new code is ports and orchestration only. Every write goes through an existi
 - **Architecture test:** `npx vitest run src/architecture`: **55/55**.
 - **Ownership single writer:** 4/4. It needed `--testTimeout` under load once; it is a timing issue, not a finding.
 - **tsc --noEmit:** clean.
-- **Full vitest:** __FULL__.
+- **Full vitest:** 988 passed, 32 skipped (the mongo-gated files, run separately), 0 failed (90 files).
 
 ## Tests
 

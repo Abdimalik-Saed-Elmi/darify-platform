@@ -34,3 +34,17 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - J-6: `pdfGenerator.ts` (section A deletes it) is mapped to platform, so the "no unmapped util" assertion holds on this branch.
 - J-7: The generic unmapped helpers go to kernel, because they have no model and no import.
 - J-8: The status page treats "owner" as who owes every open question (see §4).
+
+### Section I (unit handover)
+- I-1. Refuse a future-dated transfer. Opening the buyer's Ownership makes it active at once, which would credit them with rent for the seller's days. The alternative, scheduling a deferred handover, is larger.
+- I-2. A sale with no recorded seller (no active Ownership) is refused (`NO_RECORDED_SELLER`). Inventing the Company as seller is not done.
+- I-3. The transfer date is a UTC day. The seller's Ownership ends on it, exclusive, and the buyer's starts on it: the shape `openOwnership` already writes, and the day rule of `ownersForPeriod`.
+- I-4. The PM target CONTINUES an already-open RentalUnit (let while for sale) rather than closing and reopening it. The per-Owner record is the Mandate (ADR-025), not the role.
+- I-5. The assoc target CONTINUES an existing membership. A Unit new to the Association needs the caller's full new quota schedule, which B's `changeMembership` validates. Section I invents no quota.
+- I-6. The pm guard counts any open Invoice, utility-only ones included, as blocking. It errs toward refusing.
+- I-7. ADR-012's per-role visibility is not applied to `GET /units/:unitId/history`. The route is ADMIN-only, as all of `/admin` is.
+- I-8. The handover records `authorisedByPersonId` as null. Staff Users have no Person yet, as in step 7.
+- I-9. `effectiveTo: null` is written explicitly on role and quota rows in my stubs of F's and B's code, so `effectiveTo: null` filters match them (see "wrong in the brief").
+- I-10. (Orchestrator filter) A back-dated handover is refused until the ADR-046 M6-Q2 correction is built. That follows the ADR, so it is not a round 6 question.
+- I-11. (Orchestrator filter) Joint buyers into PM are refused, because ADR-004 has joint ownership off in Phase 0 (they are allowed into an association). That follows the ADR.
+- I-12. (Orchestrator) Role-event facts gain an opaque `scopeRef` (the associationId for ASSOC_UNIT) at integration, so the history names *which* Association with the Module switched off (ADR-012). This is the smaller fix, and it overrides I's 'leave it'.
