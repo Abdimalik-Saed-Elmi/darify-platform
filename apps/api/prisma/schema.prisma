@@ -1777,6 +1777,10 @@ model Account {
   description    String?
   isActive       Boolean     @default(true)
   isDeleted      Boolean     @default(false)
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef        String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -3585,6 +3589,10 @@ model LedgerAccount {
   cashAndBankAccountId String?           @db.ObjectId
   isBuiltIn            Boolean           @default(false)
   isActive             Boolean           @default(true)
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef              String?
   /// Unique per Company: "<companyId>:<systemKey>", "<companyId>:cash:<accountId>"
   /// or "<companyId>:custom:<uuid>", so seeding twice can never duplicate.
   uniqueKey            String            @unique
@@ -3603,6 +3611,10 @@ model LedgerAccount {
 model JournalEntry {
   id           String    @id @default(auto()) @map("_id") @db.ObjectId
   companyId    String    @db.ObjectId
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef      String?
   date         DateTime
   memo         String
   /// JOURNAL_SOURCE, e.g. EXPENSE, PAYROLL_LINE, TRANSFER, MANUAL.
@@ -3637,6 +3649,10 @@ model JournalEntry {
 model JournalLine {
   id              String        @id @default(auto()) @map("_id") @db.ObjectId
   companyId       String        @db.ObjectId
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef         String?
   journalEntryId  String        @db.ObjectId
   journalEntry    JournalEntry  @relation(fields: [journalEntryId], references: [id])
   ledgerAccountId String        @db.ObjectId
@@ -3798,4 +3814,112 @@ model BulkUtilityBillPayment {
   @@index([companyId])
   @@index([bulkUtilityBillId])
   @@index([paidAt])
+}
+
+// ===== STUB of section B (contract) =====
+enum PeriodApportionment {
+  WHOLE_PERIOD
+  PRO_RATA
+}
+
+/// STUB (brief 8 contract section 3): section B owns this model; integration takes B's version.
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment @default(WHOLE_PERIOD)
+  /// The books money Account (cash & bank) the association banks into.
+  moneyAccountId      String?             @db.ObjectId
+  isDeleted           Boolean             @default(false)
+
+  @@index([companyId])
+  @@map("assoc_associations")
+}
+
+// ===== STUB of section C (contract) =====
+/// STUB (brief 8 contract section 3): section C owns this model; integration takes C's version.
+model Levy {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  levyRunId     String   @db.ObjectId
+  unitId        String   @db.ObjectId
+  personId      String   @db.ObjectId
+  levyNumber    String
+  amountMinor   Int
+  residualMinor Int
+  dueDate       DateTime
+  periodStart   DateTime
+
+  @@index([companyId, associationId])
+  @@map("assoc_levies")
+}
+
+// ===== STUB of section D (contract) =====
+/// STUB (brief 8 contract section 3): section D owns this model; integration takes D's version.
+model LevyPayment {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  personId      String   @db.ObjectId
+  amountMinor   Int
+  receiptNumber String
+  paidAt        DateTime
+
+  @@index([companyId, associationId])
+  @@map("assoc_levy_payments")
+}
+
+/// STUB (brief 8 contract section 3): section D owns this model; integration takes D's version.
+model LevyAllocation {
+  id            String @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String @db.ObjectId
+  levyPaymentId String @db.ObjectId
+  levyId        String @db.ObjectId
+  amountMinor   Int
+  sequence      Int
+
+  @@index([companyId, levyPaymentId])
+  @@map("assoc_levy_allocations")
+}
+
+// ===== brief 8 section E =====
+/// Control 4 of ADR-001 / ADR-045: one three-way reconciliation of an association for a period.
+/// A row is written for every run (never edited), so a mismatch and its correction are both kept.
+/// All money in integer minor units (ADR-010). Sides as at periodEnd, inclusive.
+model AssocReconciliation {
+  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String   @db.ObjectId
+  associationId         String   @db.ObjectId
+  periodStart           DateTime
+  periodEnd             DateTime
+  /// Books: the association bank Ledger Account (Dr - Cr).
+  bankMinor             Int
+  /// Books: the association fund Ledger Account (Cr - Dr).
+  fundMinor             Int
+  /// Source documents: owners' net balance = arrearsMinor - ownerCreditMinor (positive = owners owe).
+  ownersMinor           Int
+  /// Source documents: levies charged less payments applied to them.
+  arrearsMinor          Int
+  /// Source documents: payments not applied to any levy (a liability to the owner).
+  ownerCreditMinor      Int
+  /// Books: the levies receivable Ledger Account (Dr - Cr).
+  booksReceivableMinor  Int
+  /// Books: the owner credit Ledger Account (Cr - Dr).
+  booksOwnerCreditMinor Int
+  /// The association's Book (contract A7) the books sides were read from.
+  bookRef                String
+  /// Books: sum(debit - credit) over every line of that Book; 0 when it balances on its own.
+  bookNetMinor           Int
+  /// bankMinor - (fundMinor - ownersMinor); 0 when the three sides agree.
+  differenceMinor       Int
+  /// MATCHED or MISMATCH.
+  status                String
+  /// One line per failed check, empty when MATCHED.
+  mismatches            String[]
+  createdAt             DateTime @default(now())
+
+  @@index([companyId, associationId, periodStart])
+  @@map("assoc_reconciliations")
 }

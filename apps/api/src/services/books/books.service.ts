@@ -49,6 +49,18 @@ import { getBusinessTimezone, getZonedParts } from "@/utils/business-timezone";
 
 type Db = Prisma.TransactionClient;
 
+/**
+ * The Company's own Book (brief 8 contract A7, ADR-009: "Books (the Company's own, plus one per
+ * Association)"). Rows of the Company's Book carry no `bookRef` (never written, or null); an association's rows carry
+ * "assoc:<associationId>". Company-level reads filter with this, so association money never
+ * reaches the Company's trial balance, chart, journal list or Manual Journals.
+ */
+// Prisma on MongoDB: `bookRef: null` does not match a field never written, and `isSet: false` does
+// not match an explicit null, so both are listed. Never spread this into a `where` that has its own OR.
+export const COMPANY_BOOK = { OR: [{ bookRef: null }, { bookRef: { isSet: false } }] } satisfies {
+  OR: Prisma.LedgerAccountWhereInput[] & Prisma.JournalLineWhereInput[] & Prisma.JournalEntryWhereInput[] & Prisma.AccountWhereInput[];
+};
+
 export type JournalSource = { type: JournalSourceType; id?: string | null };
 
 export type PostJournalEntryInput = {
@@ -141,7 +153,7 @@ export async function ensureBooksSettings(db: Db, companyId: string) {
 
 // ---------------------------------------------------------- chart seeding
 
-async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccountSeed) {
+export async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccountSeed) {
   try {
     return await db.ledgerAccount.create({
       data: {
@@ -154,6 +166,7 @@ async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccoun
         isBuiltIn: seed.isBuiltIn,
         isActive: true,
         uniqueKey: seed.uniqueKey,
+        ...(seed.bookRef ? { bookRef: seed.bookRef } : {}),
       },
     });
   } catch (err) {
@@ -172,8 +185,8 @@ async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccoun
 export async function ensureChartOfAccounts(db: Db, companyId: string): Promise<void> {
   const settings = await ensureBooksSettings(db, companyId);
   const [ledgerAccounts, cashAccounts] = await Promise.all([
-    db.ledgerAccount.findMany({ where: { companyId }, select: { id: true, uniqueKey: true, systemKey: true, name: true } }),
-    db.account.findMany({ where: { companyId, isDeleted: false }, select: { id: true } }),
+    db.ledgerAccount.findMany({ where: { companyId, ...COMPANY_BOOK }, select: { id: true, uniqueKey: true, systemKey: true, name: true } }),
+    db.account.findMany({ where: { companyId, isDeleted: false, ...COMPANY_BOOK }, select: { id: true } }),
   ]);
   const plan = planChartSeed(companyId, {
     existing: ledgerAccounts.map((a) => a.uniqueKey),
@@ -366,6 +379,15 @@ async function resolveLines(db: Db, companyId: string, lines: JournalLineInput[]
   return { lines: resolved, total };
 }
 
+/** The one Book every line's Ledger Account is in (null: the Company's own). An entry never mixes Books. */
+async function bookOfLines(tx: Db, companyId: string, lines: { ledgerAccountId: string }[]): Promise<string | null> {
+  const ids = [...new Set(lines.map((l) => l.ledgerAccountId))];
+  const accounts = await tx.ledgerAccount.findMany({ where: { companyId, id: { in: ids } }, select: { id: true, bookRef: true } });
+  const books = new Set(accounts.map((a) => a.bookRef ?? null));
+  if (books.size > 1) throw new JournalRuleError("A Journal Entry cannot post to two Books (an association's Book and another)");
+  return [...books][0] ?? null;
+}
+
 async function writeEntry(
   tx: Db,
   input: {
@@ -384,8 +406,11 @@ async function writeEntry(
     reason?: string | null;
   },
 ): Promise<{ entry: JournalEntry; lines: JournalLine[] }> {
+  const bookRef = await bookOfLines(tx, input.companyId, input.lines);
+  const book = bookRef ? { bookRef } : {};
   const entry = await tx.journalEntry.create({
     data: {
+      ...book,
       companyId: input.companyId,
       date: input.date,
       memo: input.memo,
@@ -402,6 +427,7 @@ async function writeEntry(
   });
   await tx.journalLine.createMany({
     data: input.lines.map((l, position) => ({
+      ...book,
       companyId: input.companyId,
       journalEntryId: entry.id,
       ledgerAccountId: l.ledgerAccountId,
@@ -611,16 +637,17 @@ export async function syncJournalEntry(
 
 export type LedgerTotals = { debit: number; credit: number };
 
-/** Σ debits and credits per Ledger Account (optionally from `from` and/or up to `asOf`, both inclusive). */
+/** Σ debits and credits per Ledger Account of the Company's Book (or `bookRef`'s) (optionally from `from` and/or up to `asOf`, both inclusive). */
 export async function getLedgerTotals(
   db: Db,
   companyId: string,
-  options: { from?: Date; asOf?: Date; ledgerAccountIds?: string[] } = {},
+  options: { from?: Date; asOf?: Date; ledgerAccountIds?: string[]; bookRef?: string } = {},
 ): Promise<Map<string, LedgerTotals>> {
   const rows = await db.journalLine.groupBy({
     by: ["ledgerAccountId"],
     where: {
       companyId,
+      ...(options.bookRef ? { bookRef: options.bookRef } : COMPANY_BOOK),
       ...(options.asOf || options.from
         ? {
             date: {

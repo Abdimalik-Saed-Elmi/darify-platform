@@ -149,6 +149,15 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("SupplierBill", "stock", "ADR-011 (supplier bills)"),
   e("SupplierPayment", "stock", "ADR-011 (supplier bills)"),
 
+  // --------------------------------------------------------------- assoc
+  // STUBS of sections B, C and D (brief 8 contract section 3); integration takes the owners' lines.
+  e("Association", "assoc", "ADR-041(c); brief 8 contract (STUB of section B)", { collection: "assoc_associations" }),
+  e("Levy", "assoc", "ADR-009 (assoc Levies are its Source Documents); brief 8 contract (STUB of section C)", { collection: "assoc_levies" }),
+  e("LevyPayment", "assoc", "brief 8 contract (STUB of section D)", { collection: "assoc_levy_payments" }),
+  e("LevyAllocation", "assoc", "brief 8 contract (STUB of section D)", { collection: "assoc_levy_allocations" }),
+  // ----- brief 8 section E -----
+  e("AssocReconciliation", "assoc", "ADR-001 / ADR-045 control 4; brief 8 contract section 3", { collection: "assoc_reconciliations" }),
+
   // ------------------------------------------------------------------ hr
   e("Designation", "hr", "ADR-011 (employees)"),
   e("Employee", "hr", "ADR-011"),

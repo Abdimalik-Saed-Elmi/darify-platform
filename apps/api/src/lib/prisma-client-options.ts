@@ -22,6 +22,12 @@ export const FROZEN_RESPONSE_OMIT = {
   tenant: { personId: true },
   // personId and ownerShare (Owner's Share, basis points): Phase 0 step 6 (ADR-004, ADR-042).
   ownership: { personId: true, ownerShare: true },
+  // ----- brief 8 section E -----
+  // bookRef: the association's Book (contract A7, ADR-009); never set on the Company's own Book.
+  account: { bookRef: true },
+  ledgerAccount: { bookRef: true },
+  journalEntry: { bookRef: true },
+  journalLine: { bookRef: true },
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

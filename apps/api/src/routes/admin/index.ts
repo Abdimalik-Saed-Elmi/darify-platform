@@ -64,6 +64,8 @@ import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import accountingRoutes from "./accounting/Accounting.Routes";
+// ----- brief 8 section E -----
+import associationStatementRoutes from "./association/AssociationStatement.Routes";
 
 
 const adminRoutes = Router();
@@ -88,6 +90,8 @@ adminRoutes.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
 adminRoutes.use("/unit-assignments", unitAssignmentListRoutes);
 adminRoutes.use("/ownerships", ownershipByIdRoutes);
 adminRoutes.use("/owners", ownerRoutes);
+// ----- brief 8 section E ----- association owner statements and the three-way reconciliation
+adminRoutes.use("/associations", associationStatementRoutes);
 
 // Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
 adminRoutes.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
