@@ -18,36 +18,13 @@
  */
 import type { Deal, DealDocument, DealEvent, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { uploadFile as spacesUploadFile } from "@/lib/digitalocean-spaces";
-import { recordDocument as coreRecordDocument, type RecordDocumentInput } from "@/areas/core/document/document.service";
+// brief 9 integration: AC's private upload (ADR-047(b)). Deal papers are stored private (AC-report
+// "Deal papers": a transfer deed becomes title evidence on the next resale); SA's stub of this
+// interface is gone, and attachSignedPaper below calls AC's real `uploadFile({ visibility })` and
+// `recordDocument({ visibility })`.
+import { uploadFile } from "@/lib/digitalocean-spaces";
+import { DOCUMENT_PRIVATE, recordDocument } from "@/areas/core/document/document.service";
 import { NotFoundError } from "@/utils/errors";
-
-// ----- STUB: AC's private-upload interface (brief 9 AC, spike/b9-ac-private-acl @ 73a37f6) -----
-// Deal papers are private (AC-report "Deal papers": a transfer deed becomes title evidence on the
-// next resale). `uploadFile({ visibility })`, `recordDocument({ visibility })`, `DOCUMENT_PRIVATE`
-// and `Document.visibility` exist only on AC's branch. These stand-ins have exactly AC's signatures,
-// so attachSignedPaper below is already written against AC's interface. At integration DELETE this
-// block and import `uploadFile` from "@/lib/digitalocean-spaces" and `DOCUMENT_PRIVATE`,
-// `recordDocument` from "@/areas/core/document/document.service" (AC's versions).
-// On this branch alone the visibility is dropped, because the base has no private upload and no
-// Document.visibility field to write it to.
-const DOCUMENT_PRIVATE = "PRIVATE" as const;
-type DocumentVisibility = typeof DOCUMENT_PRIVATE | null;
-type UploadVisibility = "public" | "private";
-async function uploadFile(
-  file: Express.Multer.File,
-  ownerId: string,
-  documentType: Parameters<typeof spacesUploadFile>[2],
-  metadata: Parameters<typeof spacesUploadFile>[3] & { visibility?: UploadVisibility },
-): Promise<Awaited<ReturnType<typeof spacesUploadFile>> & { document?: { fileUrl: string; visibility?: UploadVisibility } }> {
-  const { visibility: _visibility, ...rest } = metadata;
-  return spacesUploadFile(file, ownerId, documentType, rest);
-}
-async function recordDocument(db: Prisma.TransactionClient, input: RecordDocumentInput & { visibility?: DocumentVisibility }) {
-  const { visibility: _visibility, ...rest } = input;
-  return coreRecordDocument(db, rest);
-}
-// ----- END STUB -----
 import { companyCurrency } from "@/services/company-currency";
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE, isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
