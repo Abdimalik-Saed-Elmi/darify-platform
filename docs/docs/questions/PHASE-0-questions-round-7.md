@@ -73,3 +73,14 @@ Brief 9 G offers steps 8 and 9 as early-finish work. ADR-048 (line 613, "Startin
   - `--apply` needs your approval.
   - `--delete-old` needs a second, separate approval.
 - **If wrong:** nothing has been run, so nothing needs undoing.
+
+**R7-SA-1. How many sales the double-sale check may hold.** *(user-visible; money)*
+
+On a realistic clean book (120 plots, 15 owners with two plots each), round 6's "any shared owner, whatever the dates" holds **25% of sales**. Add one subdivider who first owned 80 plots, and it holds **67%** (re-check A3, N-2). A check that holds two in three clean sales will get bypassed.
+
+- **Options:**
+  - (a) As round 6 worded it: every shared owner matches, whatever the dates.
+  - (b) Match whatever the dates only when the shared owner **gave up title on at least one of the two chains**. This still catches the 2015-to-A, 2023-to-B case and the seller-still-owns case (P11, P12).
+  - (c) (b), plus an exemption for a recorded subdivider.
+- **Default followed: (b).** It is the narrowest rule that still catches every known double-sale case. The new hold rates are in SA's report.
+- **If wrong:** (a) is one condition back. (c) needs a subdivider record, which doesn't exist.
