@@ -22,6 +22,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // Future layout: one folder per area.
   ...AREAS.map((area) => ({ glob: `src/areas/${area}/**`, area })),
 
+  // ----- brief 8 section I -----
+  // Contract A2: each new file outside src/areas/** has its own line. The handover's HTTP layer is core
+  // (it imports no Module); the Modules' ports are wired in src/routes/admin/unit/UnitHandover.Routes.ts.
+  ...r("core", "src/controller/admin/unit/UnitHandoverController.ts", "src/validation/admin/unit/UnitHandoverValidation.ts"),
+  // ----- end brief 8 section I -----
+
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
   ...r("books",

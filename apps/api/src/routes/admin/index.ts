@@ -18,6 +18,7 @@ import {
 import unitCompanyRoutes from "./unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "./unit/OwnershipById.Routes";
+import { unitHandoverRoutes, unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
 import ownerRoutes from "./owner/Owner.Routes";
 import ownerBootstrapRoutes from "./owner/OwnerBootstrap.Routes";
 import unitAssignmentListRoutes from "./owner/UnitAssignment.Routes";
@@ -82,6 +83,9 @@ adminRoutes.use("/users", companyUsersRoutes);
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
 adminRoutes.use("/units/:unitId/leases", leaseUnderUnitRoutes);
 adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+// brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
+adminRoutes.use("/units/:unitId/handover", unitHandoverRoutes);
+adminRoutes.use("/units/:unitId/history", unitHistoryRoutes);
 adminRoutes.use("/units/:unitId/owners/bootstrap", ownerBootstrapRoutes);
 adminRoutes.use("/units/:unitId/assignment", unitAssignmentRoutes);
 adminRoutes.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);

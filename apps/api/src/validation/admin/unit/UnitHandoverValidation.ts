@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+/** POST /units/:unitId/handover (brief 8 section I). */
+export const unitHandoverSchema = z.object({
+  /** The closed sale (a Deal id). */
+  saleRef: z.string().trim().min(1, "The closed sale is required"),
+  to: z.enum(["pm", "assoc"]),
+  associationId: z.string().trim().min(1).optional(),
+  /** assoc, for a Unit new to the Association: its whole new Participation Quota schedule (section B). */
+  quotas: z.array(z.object({ unitId: z.string().trim().min(1), basisPoints: z.number().int() })).optional(),
+  transferDate: z.coerce.date(),
+  /** Joint buyers with Owner's Shares in basis points (10000 = 100%); default: the sale's buyer alone. */
+  buyers: z
+    .array(z.object({ personId: z.string().trim().min(1), ownerShare: z.number().int().positive().max(10_000) }))
+    .min(1)
+    .optional(),
+});
+
+export type UnitHandoverBody = z.infer<typeof unitHandoverSchema>;

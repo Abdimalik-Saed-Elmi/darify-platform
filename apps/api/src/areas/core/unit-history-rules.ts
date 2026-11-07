@@ -33,6 +33,8 @@
  * without it breaks the match.
  */
 
+import { UNIT_ROLE_KINDS } from "@/areas/core/unit-roles";
+
 export type OwnershipState = {
   ownerUserId: string;
   startDate: string;
@@ -236,4 +238,29 @@ export function neededTypes(units: Array<{ unitId: string; rows: UnitHistoryView
     out[t] = { written, neededBy: mismatches(units, new Set([t])).length };
   }
   return out;
+}
+
+/**
+ * Brief 8 I: Module role periods on a Unit, from the role Unit Events (ROLE_ATTACHED, ROLE_DETACHED)
+ * that each Module writes through recordUnitRoleChange (section F's writer). Each event carries the
+ * period as it stood (facts: { role, effectiveFrom, effectiveTo }), so a period is its latest event.
+ * The step 7 Ownership/Lease fold above is not involved: role events are their own stream.
+ */
+export type RolePeriodView = { roleKind: string; module: string; ref: string; effectiveFrom: string; effectiveTo: string | null };
+
+export function rolesFromEvents(events: ReadonlyArray<{ type: string; sourceKind: string; sourceRef: string; summary: unknown }>): RolePeriodView[] {
+  const byRef = new Map<string, RolePeriodView>();
+  for (const e of events) {
+    if (e.type !== "ROLE_ATTACHED" && e.type !== "ROLE_DETACHED") continue;
+    const f = (e.summary as { facts?: { effectiveFrom?: string; effectiveTo?: string | null } }).facts ?? {};
+    if (!f.effectiveFrom) continue;
+    byRef.set(`${e.sourceKind}:${e.sourceRef}`, {
+      roleKind: e.sourceKind,
+      module: (UNIT_ROLE_KINDS as Record<string, { module: string }>)[e.sourceKind]?.module ?? "unknown",
+      ref: e.sourceRef,
+      effectiveFrom: f.effectiveFrom,
+      effectiveTo: e.type === "ROLE_DETACHED" ? (f.effectiveTo ?? null) : null,
+    });
+  }
+  return [...byRef.values()].sort((a, b) => (a.effectiveFrom === b.effectiveFrom ? a.ref.localeCompare(b.ref) : a.effectiveFrom < b.effectiveFrom ? -1 : 1));
 }
