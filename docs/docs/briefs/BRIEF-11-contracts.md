@@ -77,3 +77,99 @@ All ten sections run on **Fable**. The ledger and architecture reviewers run on 
 1. Onto `phase-0/boundaries`, after section 4: merge S5, then S8, then S7, then S6's accepted slices.
 2. On the tip: the golden master, every mongo suite live (per suite, with skipped counts), full vitest, tsc, and the architecture test.
 3. **Each money section (6 and 8) is ledger-reviewed before it merges.** Section 5 is architecture-reviewed before it merges.
+
+---
+
+## 5. Amendment 1 (22:40), after the independent contract review (`b11/CONTRACT-REVIEW.md`, 18 errors)
+
+All 18 changes are accepted. Where the review offered options, the smaller one is taken. This amendment overrides §0–§4.
+
+**§0 addition.** The Tier 1 API fixes S1, S4 and S6 are on no line, and each merges cleanly onto `9043585`. S2 is in sukaan-web.
+
+**O-1, revised.**
+- **Section 4 makes `phase-0/boundaries` by fast-forward:** create it at `628cf7d`, then fast-forward it to `9043585`. The rehearsal's commits stay unchanged byte for byte.
+- **Section 4's evidence (review change 12):**
+  - the golden master at each step 3–7 commit against `reh-base`, with that step's hook;
+  - the architecture test from `13c87b6` on;
+  - `base-steps` only once `9043585` is on the branch;
+  - the Tier 2 delta re-verified once: `base-steps` against the step-7 output shows exactly the reviewed deltas.
+- **ADR-049 is corrected** to match.
+
+**O-5, decided.** Section 4 then merges the three Tier 1 API fix branches (S1, S4, S6), each with its golden-master result recorded. Each change must equal the fix's documented delta. Any unexplained difference holds that branch: it is not merged, and it is reported.
+
+**O-3, revised.** The first merge onto the line is a fast-forward. The orchestrator resolves the later merges.
+
+**Section 5 (kernel split): base and scope.**
+- **Base:** branch from `345758a`, J's proof. Cherry-pick J-1 and J-3 from `23c0f2f`, but not J-2's `known-hops.ts`, which R7-GU-1 holds.
+- **Build:** the kernel rules and the tenancy key, the `b082dbd` replay, the audit-writer move, K-S2 and K-C6.
+- **Not this run:** K-S1 and K-S3. They overlap the files sections 7 and 8 edit, so they are recorded as deferred.
+- **Do not drop `Person.userId`.** b9's `double-sale.ts:794` reads it.
+- **Nothing to retire.** The port and `ruled-edges.ts` were never on the line. The ADR-019/041 port amendments are superseded, unbuilt.
+- **Architecture review** before merge.
+
+**Sections 7 and 8: who owns which fields.**
+- **Section 7 (step 9)** owns the five Unit rent fields, `Unit.status` and `serviceChargeOverride`. Its fields go on a **separate 1:1 pm rental profile** (`RentalProfile`, collection `pm_rental_profiles`), leaving Brief 8 F's `RentalUnit` period table alone.
+  - No declared relation to Unit.
+  - Section 7 drops no Unit fields; step 13 does that.
+  - Ledger review.
+- **Section 8 (step 8)** owns `UnitFeeSettings` (including relaxing its unique `unitId`), `UnitType.serviceChargeRate`, the Mandate, `origin`, `fees_are_assumed` and `periodApportionment`.
+  - Its first commit brings in b9's `enum PeriodApportionment` and `src/areas/core/ownership-period.ts` **byte for byte, at the same anchor**, and uses `ownersForPeriod`. There is no second implementation.
+- Neither section edits the other's fields.
+
+**Shared files.** These files are edited by more than one section, so each section runs a check-without-merge against the other sections' tips before its final commit and reports the conflicts.
+
+| Sections | Shared files |
+|---|---|
+| 5 and 7 | `BuildingController`, `BuildingUnitController`, `UnitCompanyController`, `UnitTypeCompanyController`, `UnitAssignmentController`, `owner-invoice.service`, the Unit model, `area-register.ts`, `code-area-map.ts` |
+| 5 and 8 | `OwnerFinanceController`, `UnitAssignmentController`, `owner-ledger.service` |
+
+**Golden-master hooks.**
+- Sections 7 and 8 each add their own cumulative hook (`phase0-through-step8.ts`; a step 9 hook that doesn't import step 8) and compare against `base-steps`.
+- The orchestrator writes one combined hook at integration.
+
+**Section 8's behaviour rule.**
+- The fee comes from the Mandate active at payment time (known-bugs row 9).
+- `whole_period` reproduces today's attribution, M6 and M10 included.
+- The `pro_rata` path exists, but no seed or backfill sets it.
+- Mandate Unit Events must not change the Unit History screen's output.
+- Section 8 drafts ADR-046's gap closure in its report, **covering both sentences that still carry R6-0b's fallback**. The orchestrator applies it.
+- **Deferred to the next run** (RUN-DECISIONS): M6-Q2's correction path, and the underlying question behind R6-LR-I-1. B1 already built the disclosure.
+
+**Section 6 (P2-1): the slice rule.**
+- **Slice 0:** a recount on `9043585`, with a stop threshold written before counting.
+- **Every slice must shrink the allowlist on its own.** No adapter moves before its port.
+- **Slice 1:** the two ports, with stock and shop end to end.
+- **Slice 2:** event-postings.
+- **Last:** rent-postings and accounting.
+- **Each slice reports** its allowlist shrink and a `merge-tree` against `4c4008d`, with the conflict count.
+- Ledger review per slice.
+- **P2-1 will not close this run,** so assoc stays off the line (R6-0d).
+
+**Section 11 (new), the round 7 build items.**
+- Branch `spike/b11-r7` from `4c4008d`, on Fable.
+- **Build:**
+  - R7-SA-8: the shared-owner rule applies only when location and plot identity don't distinguish the chains, measured on the reviewer's books with P11/P12 still caught;
+  - R7-SA-4: a downward correction with `acknowledgeShortfall` and an alarm;
+  - R7-SA-7: forfeiture needs no open hold, but not a full chain;
+  - R7-AS-6: an append-only budget cancellation, refused once a LevyRun exists;
+  - R7-B1-1(c): hide pre-handover Invoices from the tenant portal;
+  - R7-AS-1: the shortfall on the association statement.
+- **Ledger review** for SA-4, AS-6 and AS-1.
+- **Docs (orchestrator):** R7-SW-2's ADR-008 amendment, and R7-GU-1's Phase 1 task.
+
+**Section 9 (demo): scope.**
+- **Seed through the module services,** not raw inserts. That includes Entitlements and a third user who can clear a hold.
+- **A local storage stub** for evidence uploads, with no credentials.
+- **Walkthroughs:** a scripted API walkthrough for association and real estate; PM on its existing screens.
+- **A refused same-plot double sale.** Both units need title chains with qualifying evidence, so the refusal is a real hold and not NO_TITLE_CHAIN.
+- **The handover buyer** needs an owner login, all pre-transfer rent settled, and a sole buyer.
+- **`docs/DEMO.md`** says which lines have no screens yet.
+- **sukaan-web is NOT in scope** this run (the smaller option).
+
+**Integration (§4), added:**
+- the combined hook;
+- Tier 1 (O-5);
+- stale-entry resolution on the merged tip;
+- the status-page generator fix (section 10);
+- agent-hours per model.
+- **Section 2 re-runs its table if round 8 is opened.**

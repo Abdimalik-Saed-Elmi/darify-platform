@@ -109,3 +109,9 @@ Each row: what stays, and the exact condition that puts the gate back on the pat
 ## One open point this ADR does not decide
 
 **Where Tier 2 lands.** Gate item 4 and ADR-034/037 put the Tier 2 stack (`spike/tier2-release-candidate` `352e869`, judged RELEASABLE by the ledger once the at-release steps are done) into a cutover that is now void. The rehearsal branch that section 4 cherry-picks does **not** contain Tier 2. Tier 2 changes the golden master (by reviewed deltas) while Phase 0 steps must leave it unchanged, so ordering matters. The sensible default is: land Tier 2 on `phase-0/boundaries` as its own commits **after** steps 3–7, each with its reviewed delta re-verified on the branch, and treat its at-release surveys as D3–D5 (dormant). This is recorded here as a default for `RUN-DECISIONS.md`, not decided, because Brief 11 does not name it.
+
+**Decided (Brief 11 contract amendment 1, 2026-11-07): where Tier 2 lands.**
+- `phase-0/boundaries` is fast-forwarded to the rehearsal `628cf7d` (steps 3–7, its commits unchanged byte for byte), then to `spike/three-lines-base` `9043585`. That second step lands the Tier 2 stack `a083872`, the ledger-accepted tip that supersedes `352e869` cited above, plus its two register lines.
+- **Why a fast-forward rather than re-cherry-picked commits:** sections 5–8 branch from `9043585`, and their merges onto the line stay clean only if `9043585` is an ancestor of it.
+- The Tier 2 delta is re-verified once on the branch.
+- **The section 5 gate sentence is amended to:** section 5 may branch now on a `spike/*` name (ADR-048 as amended), and merges after section 4.
