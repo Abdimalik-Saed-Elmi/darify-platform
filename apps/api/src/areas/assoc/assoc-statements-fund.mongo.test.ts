@@ -37,6 +37,8 @@ import { COMPANY_BOOK, getLedgerTotals, postJournalEntry } from "@/services/book
 import { ensureChartOfAccounts } from "@/services/books/books.service";
 import { toCents } from "@/services/books/journal-rules";
 import { associationAccounts } from "./association-books";
+import { postCashAndBank } from "@/services/financial/cash-and-bank-posting.service";
+import { CASH_AND_BANK_REFERENCE, planPaymentEntries } from "@/services/financial/cash-and-bank-rules";
 import { runAssocReconciliation } from "./reconciliation.service";
 import { getAssocOwnerStatement } from "./owner-statement.service";
 
@@ -64,6 +66,10 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
         residualMinor: 0,
         dueDate: d(m, 10),
         periodStart: d(m, 1),
+        // brief 9 AS (A2 E-7): the fields C's schema requires, which this seed predated.
+        periodEnd: new Date(Date.UTC(2025, m + 1, 0)),
+        basisPoints: 3333,
+        ownerWeight: 10_000,
       },
     });
     ids[key] = row.id;
@@ -85,9 +91,24 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
 
   /** D: a payment applied oldest first (the allocations are given here in that order), excess to credit. */
   const pay = async (key: string, personKey: string, paidAt: Date, amountMinor: number, allocs: [string, number][]) => {
+    const allocated = allocs.reduce((s, [, minor]) => s + minor, 0);
+    // brief 9 AS (A2 E-7): the fields D's schema requires, which this stub predated.
     const row = await db.levyPayment.create({
-      data: { companyId: ids.company, associationId: ids.assoc, personId: ids[personKey], amountMinor, receiptNumber: `ASSOC-RC-${key}`, paidAt },
+      data: {
+        companyId: ids.company, associationId: ids.assoc, personId: ids[personKey], amountMinor, receiptNumber: `ASSOC-RC-${key}`, paidAt,
+        appliedMinor: allocated, overpaymentMinor: amountMinor - allocated, accountId: ids.assocBank, applicationOrder: "OLDEST_DUE_FIRST",
+        status: "PAID", cancelledAt: null, replacesLevyPaymentId: null,
+      },
     });
+    // ... and the Cash & Bank movement D writes with it (E-2's CASH tie reads it).
+    await db.$transaction((tx) =>
+      postCashAndBank(tx, {
+        companyId: ids.company,
+        entries: planPaymentEntries({ accountId: ids.assocBank, amount: amountMinor / 100 }),
+        referenceType: CASH_AND_BANK_REFERENCE.LEVY_PAYMENT,
+        referenceId: row.id,
+      }),
+    );
     ids[key] = row.id;
     let applied = 0;
     for (const [i, [levyKey, minor]] of allocs.entries()) {
@@ -338,8 +359,9 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
   });
 
   it.each([
-    ["a levy document one cent high", ["THREE_WAY", "RECEIVABLE"]],
-    ["the bank line of a payment one cent high", ["THREE_WAY", "BOOK_BALANCE"]],
+    // brief 9 AS (A2 E-3, E-2): the ties added in brief 9 catch these too, each naming its own term.
+    ["a levy document one cent high", ["THREE_WAY", "RECEIVABLE", "FUND_LEVIED"]],
+    ["the bank line of a payment one cent high", ["THREE_WAY", "BOOK_BALANCE", "BANK_RECEIVED", "CASH"]],
     ["an allocation one cent short", ["RECEIVABLE", "OWNER_CREDIT"]], // arrears and credit both move a cent, so bank = fund - owners still holds
   ] as const)("an injected one-cent error (%s) is caught, recorded and alarmed; undone, it matches again", async (what, checks) => {
     const before = (await alarms()).length;

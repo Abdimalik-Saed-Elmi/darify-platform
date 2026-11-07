@@ -414,6 +414,13 @@ async function writeEntry(
   },
 ): Promise<{ entry: JournalEntry; lines: JournalLine[] }> {
   const bookRef = await bookOfLines(tx, input.companyId, input.lines);
+  // ----- brief 9 AS (A1 C-5, A2 E-8) -----
+  // The entry's Book is its lines' Book. A caller that names a Book (an association's, or null for
+  // the Company's) must name that one: never an entry header in one Book and its amounts in another.
+  if (input.bookRef !== undefined && (input.bookRef ?? null) !== bookRef) {
+    throw new JournalRuleError("The entry's Book does not match its lines' Book");
+  }
+  // ----- end brief 9 AS -----
   const book = bookRef ? { bookRef } : {};
   const entry = await tx.journalEntry.create({
     data: {
@@ -430,7 +437,6 @@ async function writeEntry(
       reversalOfId: input.reversalOfId ?? null,
       reason: input.reason ?? null,
       createdById: input.createdById ?? null,
-      ...(input.bookRef ? { bookRef: input.bookRef } : {}),
     },
   });
   await tx.journalLine.createMany({

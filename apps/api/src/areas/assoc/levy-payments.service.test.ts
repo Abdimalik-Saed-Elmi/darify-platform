@@ -282,7 +282,7 @@ describe("levy payment corrections: a Reversal, never a delete", () => {
     const ctx = await setup();
     const wrong = await ctx.pay(15000); // jan 100, feb 50
     const out = await correctLevyPaymentNow(
-      { companyId: C, levyPaymentId: wrong.payment.id, reason: "Typed 150 instead of 120", cancelledById: "admin1", replacement: { amountMinor: 12000, paidAt: day("2026-03-20") } },
+      { companyId: C, associationId: ASSOC, levyPaymentId: wrong.payment.id, reason: "Typed 150 instead of 120", cancelledById: "admin1", replacement: { amountMinor: 12000, paidAt: day("2026-03-20") } },
       { client: ctx.db.runner },
     );
     expect(out.cancelled).toMatchObject({ status: "CANCELLED", cancelReason: "Typed 150 instead of 120" });
@@ -316,7 +316,7 @@ describe("levy payment corrections: a Reversal, never a delete", () => {
   it("refuses a correction with no reason, a second cancel, and a gateway payment", async () => {
     const ctx = await setup();
     const p = await ctx.pay(5000);
-    const cancel = (id: string, reason: string) => correctLevyPaymentNow({ companyId: C, levyPaymentId: id, reason }, { client: ctx.db.runner });
+    const cancel = (id: string, reason: string) => correctLevyPaymentNow({ companyId: C, associationId: ASSOC, levyPaymentId: id, reason }, { client: ctx.db.runner });
     await expect(cancel(p.payment.id, "  ")).rejects.toThrow("Give a reason for cancelling this payment");
     await cancel(p.payment.id, "Duplicate entry");
     await expect(cancel(p.payment.id, "again")).rejects.toThrow("already cancelled");

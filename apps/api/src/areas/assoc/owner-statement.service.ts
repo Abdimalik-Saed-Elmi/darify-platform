@@ -3,7 +3,8 @@ import prisma from "@/lib/prisma";
 import { companyCurrency } from "@/services/company-currency";
 import { NotFoundError } from "@/utils/errors";
 import { assembleStatement, sortStatementEntries, type StatementEntry } from "@/utils/statement-lines";
-import { allocationsAsOf, openLeviesAsOf, ownerRegisterAsOf } from "./owner-balances";
+import { allocationsAsOf, openLeviesAsOf, ownerRegisterAsOf, paymentCountsFrom } from "./owner-balances";
+import { levyReopeningsOf } from "./levy-run.service";
 
 /**
  * An association owner's statement for one period: PM's owner statement with
@@ -32,7 +33,8 @@ export type AssocStatementAllocation = {
 
 export type AssocStatementLine = {
   date: string;
-  kind: "LEVY" | "PAYMENT" | "CREDIT_APPLIED";
+  /** brief 9 AS (A2 E-1): PAYMENT_CANCELLED is the cancellation of an earlier payment line (a debit). */
+  kind: "LEVY" | "PAYMENT" | "CREDIT_APPLIED" | "PAYMENT_CANCELLED";
   description: string;
   reference: string;
   debitMinor: number;
@@ -58,7 +60,18 @@ export type AssocOwnerStatement = {
   lines: AssocStatementLine[];
   arrears: {
     totalMinor: number;
-    levies: { levyId: string; levyNumber: string; periodStart: string; dueDate: string; amountMinor: number; paidMinor: number; outstandingMinor: number }[];
+    levies: {
+      levyId: string;
+      levyNumber: string;
+      periodStart: string;
+      dueDate: string;
+      amountMinor: number;
+      paidMinor: number;
+      outstandingMinor: number;
+      /** brief 9 AS (R6-D-1 addition): reopened by a cancelled payment, and when (the latest). */
+      reopened: boolean;
+      reopenedOn: string | null;
+    }[];
   };
   creditMinor: number;
   /** closing balance = arrears - credit, from the documents. */
@@ -88,7 +101,8 @@ export async function getAssocOwnerStatement(
     }),
     db.levyPayment.findMany({
       where: { companyId, associationId, personId },
-      select: { id: true, personId: true, amountMinor: true, receiptNumber: true, paidAt: true },
+      // brief 9 AS (A2 E-1, E-6): a cancelled payment stops counting when it was cancelled; a replacement counts from then.
+      select: { id: true, personId: true, amountMinor: true, receiptNumber: true, paidAt: true, cancelledAt: true, replacesLevyPaymentId: true },
       orderBy: [{ paidAt: "asc" }, { receiptNumber: "asc" }],
     }),
   ]);
@@ -126,9 +140,24 @@ export async function getAssocOwnerStatement(
       dueDate: l.dueDate.toISOString(),
     });
   }
+  const paymentsById = new Map(payments.map((p) => [p.id, p]));
   for (const p of payments) {
-    if (!inPeriod(p.paidAt)) continue;
-    const allocs = counted
+    const from = paymentCountsFrom(p, paymentsById);
+    // A cancellation in the period is its own debit line, dated when it was cancelled (E-1).
+    if (p.cancelledAt && inPeriod(p.cancelledAt) && from.getTime() < p.cancelledAt.getTime()) {
+      entries.push({
+        date: p.cancelledAt,
+        kind: "PAYMENT_CANCELLED",
+        description: `Payment ${p.receiptNumber} cancelled`,
+        reference: p.receiptNumber,
+        debit: p.amountMinor,
+        credit: 0,
+        paymentId: p.id,
+      });
+    }
+    if (!inPeriod(from) || (p.cancelledAt && p.cancelledAt.getTime() <= from.getTime())) continue;
+    // Its allocations as they stood when it counted (a cancelled payment's rows stay, and are shown).
+    const allocs = allocationsAsOf(levies, payments, allocations, p.cancelledAt && p.cancelledAt.getTime() <= to.getTime() ? new Date(p.cancelledAt.getTime() - 1) : to)
       .filter((a) => a.levyPaymentId === p.id)
       .sort((a, b) => a.sequence - b.sequence)
       .map((a) => {
@@ -142,9 +171,9 @@ export async function getAssocOwnerStatement(
         };
       });
     entries.push({
-      date: p.paidAt,
+      date: from,
       kind: "PAYMENT",
-      description: "Payment received",
+      description: from.getTime() === p.paidAt.getTime() ? "Payment received" : `Payment received ${p.paidAt.toISOString().slice(0, 10)} (recorded as a correction)`,
       reference: p.receiptNumber,
       debit: 0,
       credit: p.amountMinor,
@@ -188,6 +217,7 @@ export async function getAssocOwnerStatement(
   const statement = assembleStatement(openingBalanceMinor, entries);
 
   const open = openLeviesAsOf(levies, payments, allocations, to);
+  const reopenings = await levyReopeningsOf(db, companyId, open.map((l) => l.id));
   const arrearsMinor = mine(closing)?.arrearsMinor ?? 0;
   const creditMinor = mine(closing)?.creditMinor ?? 0;
 
@@ -217,6 +247,8 @@ export async function getAssocOwnerStatement(
         amountMinor: l.amountMinor,
         paidMinor: l.paidMinor,
         outstandingMinor: l.outstandingMinor,
+        reopened: (reopenings.get(l.id)?.length ?? 0) > 0,
+        reopenedOn: reopenings.get(l.id)?.at(-1)?.reopenedAt.toISOString() ?? null,
       })),
     },
     creditMinor,

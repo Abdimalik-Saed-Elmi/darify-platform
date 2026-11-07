@@ -167,3 +167,43 @@ export async function ensureAssociationAccounts(
   }
   return out;
 }
+
+// ----- brief 9 AS (A2 E-5, E-9) -----
+export type AssociationAccountsFound = {
+  bookRef: string;
+  /** Undefined when the account was never created (nothing has posted to it): its balance is 0. */
+  leviesReceivableId?: string;
+  fundId?: string;
+  ownerCreditId?: string;
+  /** EVERY Cash & Bank Ledger Account in the Book, current and former banks alike (E-5). */
+  bankLedgerAccountIds: string[];
+  /** Every Cash & Bank money Account (books Account) in the Book (E-2). */
+  moneyAccountIds: string[];
+};
+
+/**
+ * The association's Book accounts, looked up and never created or moved (E-9: a control does not
+ * write to what it checks). For the reconciliation; postings keep using ensureAssociationAccounts.
+ */
+export async function findAssociationAccounts(
+  db: Db,
+  input: { companyId: string; associationId: string },
+): Promise<AssociationAccountsFound> {
+  const bookRef = associationBookRef(input.associationId);
+  const ledgers = await db.ledgerAccount.findMany({
+    where: { companyId: input.companyId, bookRef },
+    select: { id: true, uniqueKey: true, cashAndBankAccountId: true },
+  });
+  const byRole = (role: AssociationAccountRole) =>
+    ledgers.find((l) => l.uniqueKey === associationLedgerUniqueKey(input.companyId, input.associationId, role))?.id;
+  const money = await db.account.findMany({ where: { companyId: input.companyId, bookRef }, select: { id: true } });
+  return {
+    bookRef,
+    leviesReceivableId: byRole("LEVIES_RECEIVABLE"),
+    fundId: byRole("FUND"),
+    ownerCreditId: byRole("OWNER_CREDIT"),
+    bankLedgerAccountIds: ledgers.filter((l) => !!l.cashAndBankAccountId).map((l) => l.id),
+    moneyAccountIds: money.map((m) => m.id),
+  };
+}
+// ----- end brief 9 AS -----

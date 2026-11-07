@@ -205,6 +205,12 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("LevyRun", "assoc", "brief 8 §C: one levy run per association per period (idempotency)", { collection: "assoc_levy_runs" }),
   e("Levy", "assoc", "ADR-009 (assoc Levies are assoc Source Documents); brief 8 §C", { collection: "assoc_levies" }),
   // ----- end brief 8 section C -----
+  // ----- brief 9 AS -----
+  e("AssocLevyExclusion", "assoc", "brief 9 AS, R6-B-1: a recorded, attributed exclusion of an unowned Unit from one period's levy run", { collection: "assoc_levy_exclusions" }),
+  e("AssocBudgetMonth", "assoc", "brief 9 AS, A1 C-3: a budget's claim on each month it covers (no overlapping budgets)", { collection: "assoc_budget_months" }),
+  e("LevyReopening", "assoc", "brief 9 AS, R6-D-1 addition: a levy reopened by a cancelled payment, with the date", { collection: "assoc_levy_reopenings" }),
+  e("AssocReconciliationResolution", "assoc", "brief 9 AS, A2 E-10: the attributed resolution of a reconciliation MISMATCH", { collection: "assoc_reconciliation_resolutions" }),
+  // ----- end brief 9 AS -----
 ];
 
 /**

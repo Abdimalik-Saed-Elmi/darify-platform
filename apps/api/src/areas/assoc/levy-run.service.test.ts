@@ -16,7 +16,8 @@ import { createAssocBudget, listLevies, runLevyRun } from "./levy-run.service";
 
 const C = "c1";
 const A = "assoc1";
-const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
+// brief 9 AS (A1 C-8): levy periods are UTC days.
+const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
 let db: FakePrisma;
 
 function seedAssociation(opts: { quotas?: number[]; joint?: boolean; booksStart?: Date | null; mode?: "WHOLE_PERIOD" | "PRO_RATA" } = {}) {
@@ -119,7 +120,10 @@ describe("runLevyRun: one Levy per Owner per Unit, numbered and posted", () => {
       runLevyRun({ companyId: C, associationId: A, periodStart: day(2026, 3, 1) }),
       runLevyRun({ companyId: C, associationId: A, periodStart: day(2026, 3, 1) }),
     ]);
-    expect([a.status, b.status].sort()).toEqual(["CREATED", "EXISTS"]);
+    // brief 9 AS (A1 C-9): the loser is told IN_PROGRESS while the winner is still issuing, EXISTS once it is ISSUED.
+    const [first, second] = [a.status, b.status].sort();
+    expect(first).toBe("CREATED");
+    expect(["EXISTS", "IN_PROGRESS"]).toContain(second);
     expect(db.all("levyRun")).toHaveLength(1);
     expect(db.all("levy")).toHaveLength(3);
     expect(entries()).toHaveLength(3);
@@ -246,7 +250,7 @@ describe("createAssocBudget", () => {
     seedAssociation();
     const q = await createAssocBudget({ companyId: C, associationId: A, periodStart: day(2026, 4, 1), periodMonths: 3, totalMinor: 300_000 });
     expect([q.periodStart, q.periodEnd]).toEqual([day(2026, 4, 1), day(2026, 6, 30)]);
-    await expect(createAssocBudget({ companyId: C, associationId: A, periodStart: day(2026, 4, 1), totalMinor: 1 })).rejects.toThrow(/already has a budget/);
+    await expect(createAssocBudget({ companyId: C, associationId: A, periodStart: day(2026, 4, 1), totalMinor: 1 })).rejects.toThrow(/overlaps the association's budget/);
   });
 
   it("refuses a period that does not start a billing window, and a non-integer amount", async () => {

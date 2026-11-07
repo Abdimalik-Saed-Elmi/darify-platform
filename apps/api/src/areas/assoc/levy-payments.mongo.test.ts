@@ -68,7 +68,9 @@ describe.skipIf(!h.local)("levy payments on a real mongod", () => {
     const levies: string[] = [];
     for (const [n, due, period] of [["LEV-01", "2026-01-05", "2026-01-01"], ["LEV-02", "2026-02-05", "2026-02-01"], ["LEV-03", "2026-03-05", "2026-03-01"]]) {
       const levy = await db.levy.create({
-        data: { companyId: company, associationId: assoc, levyRunId: oid(), unitId: oid(), personId: owner, levyNumber: n, amountMinor: 10000, residualMinor: 0, dueDate: day(due), periodStart: day(period) },
+        data: { companyId: company, associationId: assoc, levyRunId: oid(), unitId: oid(), personId: owner, levyNumber: n, amountMinor: 10000, residualMinor: 0, dueDate: day(due), periodStart: day(period),
+          // brief 9 AS (A2 E-7): the fields C's schema requires, which this seed predated.
+          periodEnd: new Date(Date.UTC(day(period).getUTCFullYear(), day(period).getUTCMonth() + 1, 0)), basisPoints: 10_000, ownerWeight: 10_000 },
       });
       levies.push(levy.id);
       await tx((t) =>
@@ -109,6 +111,7 @@ describe.skipIf(!h.local)("levy payments on a real mongod", () => {
 
     const out = await correctLevyPaymentNow({
       companyId: ids.company,
+      associationId: ids.assoc,
       levyPaymentId: first.payment.id,
       reason: "Wrong amount",
       replacement: { amountMinor: 30000, paidAt: day("2026-03-20") },
@@ -118,7 +121,8 @@ describe.skipIf(!h.local)("levy payments on a real mongod", () => {
     expect((await h.client.account.findFirst({ where: { id: ids.bank } }))!.balance).toBe(300);
     expect(await h.client.levyPayment.count({ where: { companyId: ids.company } })).toBe(2);
     expect(await h.client.levyAllocation.count({ where: { companyId: ids.company } })).toBe(6);
-    const lr = (await getLedgerTotals(h.client as unknown as Prisma.TransactionClient, ids.company)).get(ids.lr)!;
+    // brief 9 AS (A2 E-7): the association's Book, as the FakePrisma copy of this test already reads it (9fad621).
+    const lr = (await getLedgerTotals(h.client as unknown as Prisma.TransactionClient, ids.company, { bookRef: `assoc:${ids.assoc}` })).get(ids.lr)!;
     expect(Math.round(lr.debit * 100) - Math.round(lr.credit * 100)).toBe(0);
     await balanced();
 

@@ -3,6 +3,8 @@ import { requireModule } from "@/middlewares/module-switch";
 import {
   getAssociationOwnerStatement,
   listAssociationReconciliations,
+  listUnresolvedReconciliations,
+  resolveReconciliation,
   runAssociationReconciliation,
 } from "@/controller/admin/association/AssociationStatementController";
 
@@ -15,5 +17,9 @@ router.use(requireModule("assoc"));
 router.get("/:associationId/owners/:personId/statement", getAssociationOwnerStatement);
 router.get("/:associationId/reconciliations", listAssociationReconciliations);
 router.post("/:associationId/reconciliations", runAssociationReconciliation);
+// ----- brief 9 AS (A2 E-10) -----
+router.get("/:associationId/reconciliations/unresolved", listUnresolvedReconciliations);
+router.post("/:associationId/reconciliations/:reconciliationId/resolve", resolveReconciliation);
+// ----- end brief 9 AS -----
 
 export default router;
