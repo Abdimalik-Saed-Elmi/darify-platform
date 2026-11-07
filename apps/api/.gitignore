@@ -108,3 +108,6 @@ golden-master-out/
 
 # Phase 0 backfill logs (candidate and unlinked-login logs hold personal data; never commit)
 phase0-logs/
+
+# Runnable demo (scripts/demo): local database files, uploaded papers, ids for the walkthrough
+.demo/

@@ -4,7 +4,9 @@ import { PutObjectAclCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
 // ----- end brief 9 AC -----
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { nanoid } from 'nanoid';
+import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 // DigitalOcean Spaces configuration
 const spacesConfig = {
@@ -17,6 +19,29 @@ const spacesConfig = {
 
 // Check if DigitalOcean Spaces is properly configured
 const isSpacesConfigured = spacesConfig.accessKeyId && spacesConfig.secretAccessKey;
+
+// ----- brief 11 S9 (demo) -----
+/**
+ * Dev-only local storage, for the runnable demo (docs/DEMO.md). When LOCAL_STORAGE_DIR is set
+ * (scripts/demo sets it; nothing else does) every upload is written to that folder under its object
+ * key, with no credentials and no network, and is read back by a file:// URL. It takes precedence
+ * over Spaces so a developer's shell can never upload demo files to a real bucket. Never set it in
+ * production: the folder is on one machine and the URLs are not shareable.
+ */
+const localStorageDir = process.env.LOCAL_STORAGE_DIR ? path.resolve(process.env.LOCAL_STORAGE_DIR) : null;
+const LOCAL_URL_PREFIX = 'local://';
+const localPathForKey = (key: string) => path.join(localStorageDir!, ...key.split('/'));
+function writeLocalObject(key: string, body: Buffer): string {
+  const file = localPathForKey(key);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, body);
+  return `${LOCAL_URL_PREFIX}${key}`;
+}
+/** Where the local driver keeps its files, or null when it is off. */
+export function localStorageFolder(): string | null {
+  return localStorageDir;
+}
+// ----- end brief 11 S9 -----
 
 // Initialize S3 client for DigitalOcean Spaces (only if configured)
 const s3Client = isSpacesConfigured ? new S3Client({
@@ -348,10 +373,31 @@ export async function uploadFile(
   // Don't use temporary IDs in file paths
   const actualOwnerId = ownerId === 'temporary-company-id' ? '' : ownerId;
   try {
+    // ----- brief 11 S9 (demo) -----
+    if (localStorageDir) {
+      const validation = validateFile(file, documentType);
+      if (!validation.valid) return { success: false, error: validation.error };
+      const key = generateFileKey(actualOwnerId, actualDocumentType as DocumentType, file.originalname, metadata.context || 'company');
+      const document: DocumentMetadata = {
+        id: nanoid(),
+        name: metadata.name,
+        description: metadata.description,
+        documentType: actualDocumentType as DocumentType,
+        fileUrl: writeLocalObject(key, file.buffer),
+        fileType: file.mimetype,
+        fileSize: file.size,
+        uploadDate: new Date(),
+        required: DOCUMENT_TYPES[actualDocumentType as DocumentType].required,
+        uploadedBy: metadata.uploadedBy,
+        companyId: companyIdForMeta,
+      };
+      return { success: true, document };
+    }
+    // ----- end brief 11 S9 -----
     // Check if DigitalOcean Spaces is configured
     if (!isSpacesConfigured || !s3Client) {
       console.warn('DigitalOcean Spaces not configured, using fallback file storage');
-      
+
       // Fallback: Store file info without actual upload
       const document: DocumentMetadata = {
         id: nanoid(),
@@ -506,6 +552,13 @@ async function uploadPrivateFile(
   });
   try {
     const fileKey = generatePrivateFileKey(actualOwnerId, file.originalname, context);
+    // ----- brief 11 S9 (demo) -----
+    if (localStorageDir) {
+      const validation = validateFile(file, documentType);
+      if (!validation.valid) return { success: false, error: validation.error };
+      return build(writeLocalObject(fileKey, file.buffer));
+    }
+    // ----- end brief 11 S9 -----
     if (!isSpacesConfigured || !s3Client) {
       console.warn('DigitalOcean Spaces not configured, using fallback file storage (private)');
       return build(`fallback://${fileKey}`);
@@ -548,6 +601,12 @@ async function uploadPrivateFile(
 // Delete file from DigitalOcean Spaces
 export async function deleteFile(fileUrl: string): Promise<{ success: boolean; error?: string }> {
   try {
+    // ----- brief 11 S9 (demo) -----
+    if (localStorageDir && fileUrl.startsWith(LOCAL_URL_PREFIX)) {
+      fs.rmSync(localPathForKey(fileUrl.slice(LOCAL_URL_PREFIX.length)), { force: true });
+      return { success: true };
+    }
+    // ----- end brief 11 S9 -----
     // Check if DigitalOcean Spaces is configured
     if (!isSpacesConfigured || !s3Client) {
       console.warn('DigitalOcean Spaces not configured, skipping file deletion');
@@ -589,6 +648,12 @@ export async function deleteFile(fileUrl: string): Promise<{ success: boolean; e
 // Generate signed URL for private file access
 export async function generateSignedUrl(fileUrl: string, expiresIn: number = 3600): Promise<string> {
   try {
+    // ----- brief 11 S9 (demo) -----
+    // A local object is read straight from disk: a file:// URL on this machine, nothing signed.
+    if (localStorageDir && fileUrl.startsWith(LOCAL_URL_PREFIX)) {
+      return pathToFileURL(localPathForKey(fileUrl.slice(LOCAL_URL_PREFIX.length))).href;
+    }
+    // ----- end brief 11 S9 -----
     // Check if DigitalOcean Spaces is configured
     if (!isSpacesConfigured || !s3Client) {
       console.warn('DigitalOcean Spaces not configured, returning fallback URL');
