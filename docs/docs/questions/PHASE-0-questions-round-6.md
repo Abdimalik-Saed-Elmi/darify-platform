@@ -19,8 +19,11 @@
 *Qualifies because:* each contradicts an accepted ADR (ADR-041(c), ADR-046, round 5 R5-B-6) or the brief's instruction.
 
 **R6-0a. "Reuse the invoice run, the payment service, the receipt counter, the split service, the owner statement, the arrears ageing."** These are all **pm-area code**:
-- `src/services/financial/**` and `src/services/owner-invoice/**` (pm, by the code map);
-- `src/services/report/**` (unmapped, so no area check applies; every caller of PM statements is pm).
+- `src/services/financial/**`, `src/services/owner-invoice/**` and `src/services/owner-ledger*.ts` (the owner statement) are pm, by the code map.
+- *Corrected after the architecture review (06:50):*
+  - `src/services/report/**` is **unmapped**, and so unchecked under ADR-041(k). Assoc importing it would pass only because the test can't see it, so nothing builds on it.
+  - **The ageing buckets are already books** (`books-subledgers.service.ts`), and they are reused directly.
+  - **The WaafiPay rails are not reusable:** `WaafiPayTransaction` requires a pm Invoice and Tenant. Tonight's levy and deposit payments are recorded by staff, and the gateway is a gap until P2-1.
 
 ADR-041(c) says a Module never reads another Module, so assoc code calling them would fail the architecture test.
 
