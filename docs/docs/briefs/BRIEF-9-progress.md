@@ -20,3 +20,32 @@ Clock times are local (EAT). Each row is written when the thing it records close
 | 13:19 | **GU (guards) closed** (`spike/b9-gu-guards` @ `b246a02`, architecture 102/102; kernel proof `spike/b9-gu-kernel` @ `23c0f2f`, 76/76, not integrated) | **F-1:** all four occupancy bypasses closed (6 fail / 7 pass against the parent guard; 1 residual pinned). **F-2:** routes rules R1–R3 enforced. **Unmapped files now fail**; 60 are listed shrink-only. Threshold written at 11:01, before counting: more than 20 is erosion. Mapping all 60 would surface **37**, so it is **held** (R7-GU-1). **New: 21 existing crossings hidden by hops through unmapped files**, 9 of them core reading pm (R7-GU-2). J-1: the blanket skip removed; only `AuditLog.userId` is exempt. J-2 and J-3 closed; 65 old tests pass, and 8/8 adversarial edits are caught (3 were missed before). **Incident:** the shared scratchpad let GU run B1's overwritten golden-master script, which dropped and rebuilt B1's `gm_b9b1` once (about 13:01–13:07). The ledger re-reviewer is re-running B1's golden master independently, and every agent now keeps scripts in its own folder |
 | 13:27 | **Ledger re-review of B1** | D7 and D8 ACCEPTED (D1–D8 re-probed; 23/23 + 6/6 really run); shares ACCEPTED; the reviewer's own golden master on e006b52 is **31/31**, which settles the GU incident. **4 new defects:** N1 (string month compare, probed, 500 to the buyer), N2 (a later old-way owner change, probed), N3 (WaafiPay initiation), N4 (supplier-utility repost). B1 reopened |
 | 13:45 | **SA (sales) closed** (`spike/b9-sa-sales` @ `d6ddbfb`) | H-1 to H-16 closed except P3's datum (needs the owner's radius decision) and ids-not-names on the printed hold. 33/35 defect tests fail on the parent; 36/36 after. The double-sale mongo suite goes from 3/23 to 24/24, the deal mongo suite from 0/4 to 4/4. The buyer is appended to the chain at closing, and is safe only with H-1 (SA: the brief alone would have made the second sale the normal path). Deposit correction via a new plan; `deposit-posting-plans.ts` untouched. R6-H-1 and R6-H-5 built. Golden master 31/31; architecture 102/102 against GU; vitest 1,296. **The crash had also zeroed two files inside SA's worktree** (restored from git); AS, SW and B1 told to scan. Sent to the ledger (deposit) and to the A3 reviewer (re-check) |
+
+## Where the run stands at the usage limit (about 13:45)
+
+**Done:**
+- **Gate A:** all four reviews done. 51 defects (50 distinct).
+- **Runbook:** A4's 15 fixed and re-checked.
+- **Contract:** reviewed before the build, with 24 errors fixed.
+- **ADRs:** ADR-004, 045, 046 and 048 amended.
+- **Round 7 opened.**
+- **Sections:**
+  - AC done (`73a37f6`), and its blocker is in the gate table.
+  - GU done (`b246a02`; kernel proof `23c0f2f`).
+  - SA done (`d6ddbfb`).
+  - B1 done (`e006b52`). Its ledger re-review accepted D7 and D8 and found 4 new defects.
+
+**Still running when the limit hit (they may stop):**
+- AS (association money), with nothing pushed yet;
+- SW (per-company switch), with nothing pushed yet;
+- B1, fixing N1–N4;
+- ledger review of SA's deposit correction;
+- A3 reviewer re-checking SA's H fixes.
+
+**Not done:**
+- filing the section RUN-DECISIONS and round 7 candidates (B1, GU, SA, AC partly);
+- the integration pass, which needs AS and SW and runs the mongo tests live;
+- the regenerated status page.
+- G is not started (R7-G-1).
+
+**To resume:** send each running agent a message, check every worktree for crash-zeroed files first, then integrate in the order GU, B1, AS, SA, SW, AC.
