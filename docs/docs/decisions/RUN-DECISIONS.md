@@ -143,3 +143,23 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - E-10. (Orchestrator filter) E's R6-E-1, filtering the Company Book at the chokepoints only, is not filed. A7's escape clause allows it, Company totals go through `getLedgerTotals`, and LEDGER-REVIEW-D's integration check I-2 (Company TB, chart, journal list and Cash & Bank list byte-identical) tests it.
 - E-11. (Orchestrator filter) R6-E-4, the bank side read from the books rather than a bank statement, is not filed. No bank-statement import exists to choose; it is a known limit, not a choice.
 - E-12. (Orchestrator filter) R6-E-6, "a difference blocks the period close", is not filed. It follows ADR-045, and no period close exists yet. When one is built, it reads the latest `AssocReconciliation` and refuses unless MATCHED.
+
+## Brief 9 (2026-11-07)
+
+### Orchestrator
+- O9-1. The A reviews ran before the contract was written. They review existing code, so they need no contract.
+- O9-2. The contract was reviewed before any section branched (24 errors, all accepted as amendment 1).
+- O9-3. The runbook fixes from A4 went to a docs-only fixer and were re-checked by the A4 reviewer (14/15 fixed). The orchestrator closed R-4 and N-1 by rewording them.
+- O9-4. G was not started (R7-G-1, ADR-048).
+
+### Section AC (private ACL)
+- AC-1. A public `documentId` offered as evidence is refused (422 `DOCUMENT_NOT_PRIVATE`), not re-ACLed. Flipping a PM document's ACL would break its PM link, and wouldn't recall copies already handed out.
+- AC-2. Title evidence stays in the Unit documents list, signed (ADR-014).
+- AC-3. `Document.visibility` is a String field (`"PRIVATE"` or null), hidden from frozen responses. AC chose it over an enum or the key prefix.
+- AC-4. Signed URLs expire after 300 s. If signing fails, the read gets null, never the raw URL. *(Filter: R7-AC-3, the expiry against usability, is a smaller safe option, not a question.)*
+- AC-5. Private key layout `private/{context}/{owner}/{nanoid}{ext}`. No filename and no document type appear in the key, and the `original-name` and `document-type` metadata are dropped.
+- AC-6. Deal papers are in scope. AC handed SA the interface; SA applies it in `deal.service.ts`.
+- AC-7. The ACL-change script defaults to a dry run. `--apply --confirm-bucket`, `--rekey` and `--delete-old` are separate flags.
+- AC-8. *(Filter)* R7-AC-5 (one signing point or per-site signing) is a design choice for the all-uploads work, recorded in the estimate. It is not a question.
+- AC-9. *(Filter)* R7-AC-6 (platform staff seeing title-evidence rows): their URLs are dead now, so nothing leaks. Not a question.
+- AC-10. *(Filter)* R7-AC-7 is round 2's Q5 (which data-protection law applies), already open and owned by the human. It is not duplicated here.

@@ -44,3 +44,32 @@ Brief 9 G offers steps 8 and 9 as early-finish work. ADR-048 (line 613, "Startin
 
 - **Default followed:** G is not started. That is ADR-048 holding, not a deferral for lack of time.
 - **If wrong:** amend ADR-048 to allow steps 8 and 9 on spike branches against the anonymised baseline, and G becomes the next run's first assignment.
+
+---
+
+## From the sections
+
+**R7-AC-1. Who may see a witness's ID scan.** *Qualifies because:* it is the client's real data (third parties' identity documents), and a user would notice.
+- **Today:** any Company user who can open the Unit sees its title evidence, through a signed URL that lasts 300 s. That includes PM-only staff.
+- **Options:**
+  - (a) As built.
+  - (b) Sales roles only.
+  - (c) Sales roles, plus a named reviewer role.
+- **Default followed: (a)**, so ADR-014's "evidence stays visible whatever Modules are off" holds.
+- **If wrong:** (b) and (c) are a role check at the two read sites (the chain view and the Unit documents list).
+
+**R7-AC-2. Building and Unit cover images.** *Qualifies because:* a user would notice.
+- **What happens now:** these are uploaded with type `LOGO`, and stay public like Company logos. Two call sites.
+- **Options:**
+  - (a) Public by design: they appear on listings.
+  - (b) Private, the same as other documents.
+- **Default followed: (a)**, unchanged.
+- **If wrong:** they move into the all-uploads work. That work is about 9 engineer-days in total (AC-report).
+
+**R7-AC-4. Running the ACL-change script on production.** *Qualifies because:* it is irreversible, and it touches the client's real data.
+- `scripts/b9-ac-private-acl-batch.ts` is written and has not been run.
+- **Default followed:**
+  - Its dry run on production is a runbook step for you, after the bucket is confirmed.
+  - `--apply` needs your approval.
+  - `--delete-old` needs a second, separate approval.
+- **If wrong:** nothing has been run, so nothing needs undoing.
