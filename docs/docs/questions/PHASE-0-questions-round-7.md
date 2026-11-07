@@ -85,6 +85,10 @@ On a realistic clean book (120 plots, 15 owners with two plots each), round 6's 
   - (d) (SA's report) no hold when the shared owner's other link was itself recorded by a closed system sale: a resale through the system was already checked once.
 - **Default followed: (b).** It is the narrowest rule that still catches every known double-sale case. The new hold rates are in SA's report.
 - **If wrong:** (a) is one condition back. (c) needs a subdivider record, which doesn't exist. (d) is one condition on the link's origin.
+- **Result (built, `spike/b9-sa-sales` @ `7452248`, the reviewer's fixtures):**
+  - With (b) in place, the realistic book (120 plots, 15 two-plot owners) goes from **30/120 held to 0/120**, and P11/P12 are still caught.
+  - A subdivider who gave up title on 80 plots still holds **80/120**. That is now R7-SA-8, the owner's call.
+  - Coarse coordinates are capped at 50 m (N-1): plots 25 m apart go from 119/120 held to 13/120, and to 0/120 once precision is recorded at entry.
 
 **R7-GU-1. The unmapped files' crossings: 37 mapping entries held, 21 hidden hops.** *Qualifies because:* the 21 hops are core → pm and books → stock/shop reads against ADR-020, ADR-019 and ADR-041(d), and recording either set as allowlist entries is against ADR-041's non-weakening rule.
 - **Today:** an unmapped file fails (60 listed, shrink-only, `b246a02`). The mapping (37 entries, over GU's pre-registered threshold of 20) and the hop check's 21-entry snapshot are held, not on the integration line.

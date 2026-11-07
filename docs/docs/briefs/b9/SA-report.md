@@ -216,3 +216,111 @@ Afterwards: held 3000, bank ledger 3000, account balance 1000 + 3000. Every entr
 8. The mongo suites on a live mongod (27172): double-sale goes from 20/23 failing to 24/24, and G's deal suite from 4/4 failing to 4/4 passing.
 9. Gates: GU check-without-merge 102/102; tsc clean; vitest 1296 passed, 0 failed; golden master as in Commits.
 10. Two files zeroed by the 11:30 crash were restored from git. Seven round 7 candidates are listed above; the biggest is the hold volume that "whatever the dates" will produce.
+
+## Reopened after reviews
+
+**From `d6ddbfb` to `7452248`** on `spike/b9-sa-sales`, after the ledger review (`b9/LEDGER-REVIEW-SA-deposit.md`, defect SA-1 and the low note Q4) and the A3 re-check (`b9/RECHECK-A3-double-sale.md`, N-1 to N-4). Worktree `C:\dev\sukaan-wt\b9-sa`; mongod 127.0.0.1:27172 (stopped at the end); the throwaway worktree `b9-sa-scratch` for the d6ddbfb run and the GU check, left detached and clean. Scripts and raw outputs stay in `C:\dev\sukaan-wt\.sa-scripts\` (`out\d6ddbfb-reopened.txt`, `rev-probes-after.txt`, `rev-fixture-explicit-decimals.txt`, `mongo-reopened.txt`, `full-vitest-r1.txt`, `gm-r2.txt`). Committed as abdimalik, no co-author line.
+
+### Each fix, with its fail-then-pass test
+
+All in the new `src/areas/sales/b9-sa-reopened.test.ts` (FakePrisma with the schema, the real services, H's real check). **On `d6ddbfb`** (the file copied into the throwaway worktree, run, then removed): **17 failed, 5 passed (22)**. The 5 that pass are characterisation guards that must keep passing (a transition dated before the last transition is still refused; an owner current on both chains with the same acquisition day is still held; P11 and P12 are still caught; UPHELD is open to any login; a deed reused across two transfers, and the P15 photo, still back nothing). **After: 22/22.**
+
+| Defect | Test | On `d6ddbfb`: the failure | After |
+|---|---|---|---|
+| **SA-1** (probe 1) | `SA-1 (probe 1): a second correction dated before the first is refused, so the dated books never show a negative held deposit` | `promise resolved "{ depositMinor: 200000, … }" instead of rejecting` (accepted; Held as of 11-03 was −27,000) | pass: refused, Held as of 11-03 is 1000.00 and as of 11-05 is 30,000.00 |
+| **SA-1** (probe 2) | `SA-1 (probe 2): a withdraw dated before a correction is refused; dated after it, it goes through` | `promise resolved "{ depositMinor: 300000, … }" instead of rejecting` | pass |
+| **N-1** cap | `N-1: a reading recorded to 1 decimal place is compared within 50 m, not 7.9 km` | `expected { distanceM: 2764.4, … } to be null` (a chain 2.8 km away matched) | pass: radius 50 |
+| **N-1** 4 dp | `N-1: two readings recorded to 4 decimal places are compared within 15.8 m (7.9 m each), so plots 25 m apart stay apart` | `expected … to match object { radiusM: 15.8 }` (was 30.7) | pass |
+| **N-1** legacy row | `N-1: a reading with no recorded precision (a row from before) uses the cap, never more` | `expected … to match object { radiusM: 50 }` | pass |
+| **N-1** at entry | `N-1: the precision is recorded at entry (typed, or given), kept on an edit, and read by the check from the row, not the Float` | `typedDecimals is not a function` | pass |
+| **N-1** probe | `N-1 (the reviewer's probe): one chain at 2.03, 45.3 no longer matches every other chain in the Company` | `expected [ 'SAME_COORDINATES' ] to not include 'SAME_COORDINATES'` | pass |
+| **N-1** probe | `N-1 (the reviewer's probe): plots 25 m apart at 4 decimal places are not held on their coordinates` | `expected [ 'SAME_COORDINATES' ] to not include 'SAME_COORDINATES'` | pass (and a reading edited onto its neighbour's point is still caught) |
+| **N-1** replay | `N-1: a chain recorded before precision was kept is compared within the cap` | `expected [] to include 'SAME_COORDINATES'` | pass |
+| **N-2** | `N-2: an owner who is current on both chains, with acquisition dates years apart, is a person with two plots, not a double sale` | `expected [ 'SAME_COORDINATES', …(1) ] to not include 'SHARED_PRIOR_OWNER'` | pass |
+| **N-3** (P14b) | `N-3 (P14b): a login with no Person may not clear a hold at all` | `expected 'CLEARED' to be 'HOLD_SELF_CLEARANCE_REFUSED'` | pass |
+| **N-3** | `N-3: a second login of the human who opened the deal is refused; a login of another human clears` | `expected 'CLEARED' to be 'HOLD_SELF_CLEARANCE_REFUSED'` | pass |
+| **N-3** | `N-3: the buyer under a second Person row sharing their identity number is refused` | `expected 'CLEARED' to be 'HOLD_SELF_CLEARANCE_REFUSED'` | pass |
+| **N-4** | `N-4: one deed carrying the witnesses' signatures backs the transfer and both witnesses` | `expected [ 'TRANSFER_DOCUMENTS', …(4) ] to not include 'TRANSFER_DOCUMENTS'` (both zeroed) | pass |
+| **N-4** | `N-4: the same paper uploaded twice (two Document rows, one content key) behind two approvals backs neither` | `expected [ 'TRANSFER_DOCUMENTS', …(2) ] to include 'ELDERS_APPROVAL'` (both counted) | pass |
+| **N-4** service | `N-4 (through the service): two Document rows on one stored object are one paper` | `expected [ 'PRIOR_OWNER', …(4) ] to deeply equal ArrayContaining{…}` | pass |
+| **Q4** | `Q4: a write conflict that survives the retries is DealStateChanged (409) for a correction and for an exit` | `expected 'Error:-' to be 'DealStateChanged:409'` (a raw error, no status) | pass |
+
+### How each is fixed
+
+- **SA-1.** One helper, `dateMove` (`deal.service.ts`, marked block), dates every move against the later of `deal.stateChangedAt` and the latest `occurredAt` among the deal's dated moves (DealEvent kinds `TRANSITION` and `DEPOSIT_CORRECTED`). Both `transition` and `correctDeposit` call it; `transitionDate` itself is unchanged. `CLOSE_BLOCKED` and `FORFEIT_BLOCKED` are left out on purpose: they are stamped with the clock, not a business date, and move nothing.
+- **N-1.** `matchLocationLoose` now applies round 6's rule as written: radius = min(50 m, max(15 m, allowance A + allowance B)), where a reading's allowance is its stated accuracy plus the rounding error of the precision it was recorded to. The 15 m is untouched. The precision is a new `TitleChain.coordinateDecimals Int?` (schema, marked SA block, the first schema change by SA; `npx prisma generate` is needed after it): recorded at entry from an explicit `coordinateDecimals` (validation: integer 0..8) or, when the form gives none, from the values as typed (`typedDecimals`: a string keeps its trailing zeros, a number is read in its shortest form, and the greater of the two axes is taken, since a trailing zero on one axis is a zero, not a coarser reading). An edit of the reading records it again, and the `CHAIN_LOCATION_CHANGED` facts carry it, so the H-3 replay keeps each earlier reading's own precision; an earlier reading edited before this fix has none. A row with no recorded precision (null) is matched within the cap, 50 m, never more. Matching reads only the stored value: nothing infers precision from the Float any more (`recordedDecimals` is gone).
+- **N-2.** `SHARED_PRIOR_OWNER` matches whatever the dates only when the shared owner **gave up** title on at least one of the two chains (`la.relinquishedOn || lb.relinquishedOn`). An owner still current on both has sold neither, and matches only when the two acquisition dates are close (one deed recorded twice). `double-sale.ts:524-557`, as the reviewer proposed. This is the orchestrator's default; the question stays with round 7 (R7-SA-1).
+- **N-3.** `assertMayClear` (`double-sale.ts`, in the R6-H-5 block). A CLEARED needs a resolver with a Person (a login with none is refused: it cannot be told from anyone), and that Person is compared as the same human (`sameHuman`: the same row, or a shared identity number; never a look-alike) with the Person of every user who opened, moved or raised the deal, and with the deal's buyer and seller. The login comparison stays as well. Three existing fixtures (the defects test, `double-sale-suite.ts`, `TitleController.test.ts`) now give the clearing user a Person, as any real clearer must have.
+- **N-4.** The pure scorer takes a `documentKey` per item: what identifies the paper's content (a content hash when the upload records one, else its stored object, else the Document id). `chainForScore` passes the Document's `url` (the stored object), because nothing records a content hash today. One transfer's `SALE_DEED` and its `WITNESS` items may share one paper (the deed carries the witnesses' signatures); any other reuse, across kinds or across transfers, makes the paper back none of its items, as before. The P15 photo still scores 55.
+- **Q4.** `dealTransaction` wraps `withCashAndBankTransaction` for `transition` and `correctDeposit`: a write conflict that survives the five retries is thrown as `DealStateChanged` (409), not a raw Prisma error.
+
+### The reviewer's probes and fixture, re-run (`.sa-scripts\out\rev-probes-after.txt`)
+
+P0 to P20 as the reviewer left them (every deal naming the chain's current owner), on this tree:
+
+- P1, P2, P3b still match; P3 (150 m, another datum) still passes, the owner's radius.
+- P4, P4b, P5, P5b, P11, P12, P16, P17: still held on the same kinds. **P11 and P12 are still caught** (`SHARED_PRIOR_OWNER`): the owner gave up title on one chain.
+- P14a and P14b: `HOLD_SELF_CLEARANCE_REFUSED`, now because the login has no Person. P14c: refused.
+- P15: 55/100 PARTLY_EVIDENCED, unchanged.
+- P13 **no longer runs as written**: its `OTHERUSER` has no Person, so the clearance is refused (N-3). The scenario is kept by H-8's test, whose clearer now has one.
+
+**Hold rates on the reviewer's 120-plot fixture:**
+
+| Fixture | Before (reviewer) | After |
+|---|---|---|
+| B: 120 clean plots, 15 people owning 2 each, 6 dp | **30/120 (25%)** SHARED_PRIOR_OWNER | **0/120** |
+| A: the same plus one subdivider, first owner of 80 plots, 5 dp | **80/120 (67%)** SHARED_PRIOR_OWNER | **80/120**, all SHARED_PRIOR_OWNER: the subdivider gave up title on every one of the 80, so the rule still holds them; nothing on coordinates |
+| C: as B, coordinates at 4 dp, plots 25 m apart | **119/120** SAME_COORDINATES | **13/120** SAME_COORDINATES with the precision read from the JSON number (the 13 are plots where both 4-dp values happened to end in 0, read as 3 dp, so the cap, 50 m, reached a 49.7 m neighbour); **0/120** when the form gives `coordinateDecimals: 4` (`rev-fixture-explicit-decimals.txt`) |
+| The single 2.03, 45.3 chain | matched by every other chain (radius 7,885 m) | radius 50 m; matches only a chain within 50 m (test above) |
+
+The subdivider case is the one the reviewer said needs the owner's decision: see R7-SA-8.
+
+### RUN-DECISIONS (added)
+
+- **SA-RD-16.** N-1 is a schema change (`TitleChain.coordinateDecimals Int?`, nullable, in a marked SA block). Recording precision at entry has to live on the row; a Unit History fact alone would not survive a read of the chain. No `FROZEN_RESPONSE_OMIT` question: TitleChain is a Brief 8 model. The field is additive, so the golden master is untouched (31/31).
+- **SA-RD-17.** N-1, when the form sends no `coordinateDecimals`: the precision is read once, at entry, from the values as typed, taking the greater of the two axes. That is still a reading of what was typed, but it is fixed at entry and never re-derived; the web form should send the decimals explicitly, which gives 0/120 on fixture C against 13/120 without.
+- **SA-RD-18.** N-1, a reading recorded before the fix (null precision) is matched within the cap, 50 m, rather than 15 m: the safer side, for existing rows only.
+- **SA-RD-19.** N-3 refuses a CLEARED from any login with no Person. Consequence: in a company whose admins have no Person rows, no hold can be cleared until one is created and linked. UPHELD is unchanged.
+- **SA-RD-20.** N-4's content identity is the stored object (`Document.url`) today, because no content hash exists on Document and the upload call site is AC's. The scorer already keys on a hash when one is passed (`documentKey`); AC's `recordDocument` would need to record one for duplicate uploads to be caught as one paper. The legitimate-sharing group is narrow on purpose: one transfer's deed and its witnesses, nothing else.
+- **SA-RD-21.** SA-1 counts only `TRANSITION` and `DEPOSIT_CORRECTED` events as dated moves. A refused close or forfeiture is stamped with the clock and is not a move.
+
+### Round 7 candidates (added)
+
+- **R7-SA-8 (user-visible).** The subdivider: a person who was the first owner of 80 plots and sold each one holds 80/120 sales as SHARED_PRIOR_OWNER, under both the old rule and N-2's. One option: no hold where the shared owner's link on the *other* chain ended by a recorded sale whose buyer is that chain's next owner (the title passed on, in the record). It needs the owner's decision.
+- **R7-SA-9 (ops).** N-3: every user who may clear holds needs a Person linked to their login (ADR-024's single login per Person). Today's admin accounts may have none.
+- **R7-SA-10 (interface ask, AC).** A content hash on Document, recorded at upload, so the completeness score sees a file uploaded twice as one paper.
+
+### Gates for this commit
+
+- **Golden master:** `.sa-scripts/gm.sh r2` on the committed tree, slot 1 (15:11 to 15:13, released by the trap), hook `phase0-through-step7.ts`, `--from-seed three-base/golden-master-out/t2-seed`, compared with `three-base/golden-master-out/base-steps`: **31/31 files identical**, run exit 0, compare exit 0; simulated provider calls 6, refused 0; leak check clean (`gm-r2.txt`). An earlier run on the uncommitted tree with the same code (`gm-r1.txt`) was also 31/31.
+- **Architecture, check-without-merge against GU's `b246a02`:** `merge --no-commit --no-ff` in the throwaway worktree at `7452248`, `vitest run src/architecture` **102/102**, `merge --abort`, tree clean. On my own tree: 82/82.
+- **tsc --noEmit:** clean.
+- **Full vitest (FakePrisma):** **1319 passed, 0 failed**, 67 skipped (the mongo-backed files without a URL); 117 files passed, 10 skipped. The tree at `d6ddbfb` gave 1296. (`full-vitest-r1.txt`).
+- **Sales, sales controllers, books, financial, validation and test-support files:** 591 passed, 11 skipped (602).
+
+### Mongo-backed tests, live mongod 127.0.0.1:27172, reported separately
+
+| File | Result |
+|---|---|
+| `src/areas/sales/double-sale.mongo.test.ts` (`TITLE_TEST_URL`) | **24/24 passed** |
+| `src/areas/sales/deal.service.mongo.test.ts` (`TIER2_INDEX_TEST_URL`) | **4/4 passed** |
+| `src/areas/sales/role-tables.mongo.test.ts` (`TIER2_INDEX_TEST_URL`) | **3/3 passed** (3/3 alone, exit 0, `mongo-reopened-roles.txt`; the three-file run passed 31/31 but exited 1 on two vitest-worker `Timeout calling "onTaskUpdate"` RPC errors, because the full FakePrisma run overlapped it) |
+
+One false start, recorded: my first run gave the URLs a database path (`/sa_title_reopened?…`), and `role-tables.mongo.test.ts` then read its raw client from `b8f_role_tables_test` and its Prisma client from the path (`Unit not found`, 3/3 failed). The suites document a URL with no path; with it, all pass (`mongo-reopened.txt`).
+
+### Commit
+
+| Commit | What | Golden master | Architecture vs GU `b246a02` |
+|---|---|---|---|
+| `7452248` | SA-1, N-1 to N-4, ledger Q4, with the 22 tests above | **31/31 identical**, slot 1, run exit 0, compare exit 0, leak check clean (`golden-master-out/sa-r2*`, `.sa-scripts\out\gm-r2.txt`) | 102/102 |
+
+Pushed with `git push -u origin spike/b9-sa-sales`. The commit was made with a placeholder message, gated, then amended with the results before it was pushed; nothing pushed was rewritten. Left clean: mongod 27172 stopped, no slot held, `b9-sa-scratch` detached at `7452248` with no merge in progress, no stash, no force-push, nothing deleted or merged.
+
+### Summary
+
+1. SA-1 is closed: one dating helper serves `transition` and `correctDeposit`, and both ledger probes are now refused; the dated books never show a negative held deposit.
+2. N-1 is closed: the widening is capped at 50 m, precision is recorded at entry on a new nullable `coordinateDecimals`, rows without one use the cap, and the 2.03, 45.3 chain and the 4-dp grid no longer mass-hold (119/120 to 13/120, or 0/120 with the precision sent).
+3. N-2 is closed as the reviewer proposed: a shared owner matches whatever the dates only after giving up title on one chain; fixture B goes from 30/120 to 0/120, the subdivider's 80/120 stays and is R7-SA-8; P11 and P12 are still caught.
+4. N-3 and N-4 are closed: clearing compares Persons and refuses a login with no Person; a shared paper is known by its content key, and one transfer's deed may back its witnesses.
+5. Ledger Q4 is done: a surviving write conflict answers "deal changed" (409).
+6. Gates: 17 of 22 new tests fail on d6ddbfb and 22/22 pass after; golden master 31/31; GU check 102/102; tsc clean; mongo suites live and green on the documented URL.
