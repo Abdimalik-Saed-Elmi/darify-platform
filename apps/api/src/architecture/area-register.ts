@@ -83,7 +83,13 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Expense", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared expense core vs assoc-owned." }),
   e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
   // --------------------------------------------------------- assoc, sales
-  // ADR-041(c): their rules are in areas.ts. Their models are in the brief 8 section blocks at the end.
+  // Their rules exist in areas.ts (ADR-041(c)). New collections take the
+  // area prefix (ADR-021).
+  // ----- brief 8 section B -----
+  e("Association", "assoc", "ADR-041(c); CONTEXT.md (Association); brief 8 B", { collection: "assoc_associations" }),
+  e("AssocUnit", "assoc", "ADR-041(c); role-object pattern: assoc's role table on core Unit (brief 8 B)", { collection: "assoc_units" }),
+  e("ParticipationQuota", "assoc", "ADR-042 (Participation Quota arrives with Associations); ADR-004 basis points", { collection: "assoc_quotas" }),
+  // ----- end brief 8 section B -----
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -175,9 +181,6 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ----- brief 8 section I -----
   // STUBS of sections F, B and G (BRIEF-8-contracts.md section 3, amendment A1). Integration keeps
   // the owners' entries; these name the same models, areas and collections.
-  e("Association", "assoc", "ADR-041(c); BRIEF-8 B (stub in section I)", { collection: "assoc_associations" }),
-  e("AssocUnit", "assoc", "ADR-041(c); BRIEF-8 B (stub in section I)", { collection: "assoc_units" }),
-  e("ParticipationQuota", "assoc", "ADR-042; BRIEF-8 B (stub in section I)", { collection: "assoc_quotas" }),
   e("Deal", "sales", "ADR-041(c); BRIEF-8 G (stub in section I)", { collection: "sales_deals" }),
   // ----- end brief 8 section I -----
 ];

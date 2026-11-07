@@ -47,7 +47,8 @@ export enum EntityType {
   BUILDING = 'BUILDING',
   FINANCIAL_RECORD = 'FINANCIAL_RECORD',
   INVOICE = 'INVOICE',
-  REPORT = 'REPORT'
+  REPORT = 'REPORT',
+  ASSOCIATION = 'ASSOCIATION'
 }
 
 interface AuditLogData {

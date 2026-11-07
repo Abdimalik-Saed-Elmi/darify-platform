@@ -66,6 +66,7 @@ import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import accountingRoutes from "./accounting/Accounting.Routes";
 import salesRoutes from "./sales/Sales.Routes";
+import associationRoutes from "./association/Association.Routes";
 
 
 const adminRoutes = Router();
@@ -111,6 +112,9 @@ adminRoutes.use("/sms", smsAdminRoutes);
 adminRoutes.use("/messages", outboundMessageRoutes);
 adminRoutes.use("/communication", communicationAdminRoutes);
 adminRoutes.use("/units", unitCompanyRoutes);
+
+// Association Management (brief 8 B), behind its Module switch (requireModule in the router).
+adminRoutes.use("/associations", associationRoutes);
 
 // Building module (canonical)
 adminRoutes.use("/buildings", buildingCoreRoutes);

@@ -136,6 +136,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/rent/**",
     "src/validation/admin/owner/**",
   ),
+  // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/areas/assoc/**) -----
+  ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
+  // ----- end brief 8 section B -----
   ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**"),
   ...r("billing", "src/controller/global/billing/**", "src/controller/global/subscription/**", "src/controller/global/system-fee/**", "src/validation/global/subscription/**"),
   ...r("utility",

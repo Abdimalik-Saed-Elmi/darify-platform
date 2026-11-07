@@ -1,0 +1,136 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AddressInfo } from "net";
+import http from "http";
+import express from "express";
+
+/**
+ * Brief 8 B "done when": an Association with its Units, Owners and quotas is created, read,
+ * amended and listed THROUGH THE API: the real router (src/routes/admin/association), the real
+ * module gate, validation, controller and service, on the in-memory client standing in for the
+ * global prisma. Authentication is replaced by a stub that sets req.user, as `authenticate` does.
+ */
+
+const h = vi.hoisted(() => ({ db: null as unknown as import("@/test-support/fake-prisma").FakePrisma }));
+vi.mock("@/lib/prisma", () => ({
+  default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
+}));
+
+const C = "665f0000000000000000c001";
+const OTHER = "665f0000000000000000c002";
+let base = "";
+let server: http.Server;
+let asCompany = C;
+
+beforeAll(async () => {
+  const { default: associationRoutes } = await import("@/routes/admin/association/Association.Routes");
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => {
+    (req as unknown as { user: unknown }).user = { id: "665f0000000000000000a001", email: "admin@example.test", role: "ADMIN", name: "Admin", companyId: asCompany };
+    next();
+  });
+  app.use("/api/v1/admin/associations", associationRoutes);
+  server = app.listen(0);
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/admin/associations`;
+}, 120_000);
+afterAll(() => server?.close());
+
+let units: string[];
+beforeEach(async () => {
+  const { FakePrisma } = await import("@/test-support/fake-prisma");
+  h.db = new FakePrisma({ schema: true });
+  asCompany = C;
+  process.env.ENABLED_MODULES = "assoc";
+  units = [1, 2, 3].map((i) => h.db.seed("unit", { companyId: C, unitNumber: `0${i}`, floorNumber: i, buildingId: "665f0000000000000000b001" }).id as string);
+  // FakePrisma ids are not ObjectIds; give the seeded rows ObjectId-shaped ids the validator accepts.
+  units = units.map((id, i) => {
+    const oid = `665f00000000000000000${String(i + 1).padStart(3, "0")}`;
+    const row = h.db.all("unit").find((u) => u.id === id)!;
+    row.id = oid;
+    return oid;
+  });
+}, 60_000);
+
+const api = async (method: string, path: string, body?: unknown) => {
+  const res = await fetch(`${base}${path}`, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  return { status: res.status, body: (await res.json()) as { success: boolean; data?: any; error?: any; code?: string } };
+};
+
+describe("Association API", () => {
+  it("create -> read -> amend details -> change units and quotas -> list", async () => {
+    const created = await api("POST", "/", {
+      name: "Hodan Towers Owners",
+      effectiveFrom: "2026-01-01",
+      quotas: [
+        { unitId: units[0], basisPoints: 3334 },
+        { unitId: units[1], basisPoints: 3333 },
+        { unitId: units[2], basisPoints: 3333 },
+      ],
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.data).toMatchObject({ name: "Hodan Towers Owners", periodApportionment: "WHOLE_PERIOD", quotaSum: 10_000 });
+    const id = created.body.data.id as string;
+
+    const read = await api("GET", `/${id}?asOf=2026-02-01`);
+    expect(read.status).toBe(200);
+    expect(read.body.data.units.map((u: { quotaBasisPoints: number }) => u.quotaBasisPoints)).toEqual([3334, 3333, 3333]);
+
+    const amended = await api("PATCH", `/${id}`, { periodApportionment: "PRO_RATA", name: "Hodan Towers OA" });
+    expect(amended.status).toBe(200);
+    expect(amended.body.data).toMatchObject({ name: "Hodan Towers OA", periodApportionment: "PRO_RATA", quotaSum: 10_000 });
+
+    const changed = await api("POST", `/${id}/membership`, { effectiveFrom: "2026-07-01", detach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 5000 }] });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data.units).toHaveLength(2);
+    expect(changed.body.data.history.quotaSchedules.map((s: { version: number; sum: number }) => [s.version, s.sum])).toEqual([
+      [1, 10_000],
+      [2, 10_000],
+    ]);
+
+    const list = await api("GET", "/?asOf=2026-08-01");
+    expect(list.body.data).toEqual([expect.objectContaining({ id, name: "Hodan Towers OA", unitCount: 2, quotaSum: 10_000 })]);
+
+    const owners = await api("GET", `/${id}/period-owners?periodStart=2026-03-01&periodEnd=2026-03-31`);
+    expect(owners.status).toBe(200);
+    expect(owners.body.data.map((u: { quotaBasisPoints: number }) => u.quotaBasisPoints)).toEqual([3334, 3333, 3333]);
+    // No Ownerships seeded: every Unit is reported UNOWNED, never silently charged to nobody.
+    expect(owners.body.data.every((u: { result: { issues: { kind: string }[] } }) => u.result.issues[0]?.kind === "UNOWNED")).toBe(true);
+    expect(h.db.all("auditLog").map((a) => a.entityType)).toEqual(["ASSOCIATION", "ASSOCIATION", "ASSOCIATION"]);
+  });
+
+  it("refuses 3333 x 3 with 400 and the reason, and writes nothing", async () => {
+    const res = await api("POST", "/", { name: "Bad", effectiveFrom: "2026-01-01", quotas: units.map((unitId) => ({ unitId, basisPoints: 3333 })) });
+    expect(res.status).toBe(400);
+    expect(String(res.body.error)).toMatch(/sum to 9999 basis points/);
+    expect(h.db.all("association")).toEqual([]);
+  });
+
+  it("validates input (bad id, fractional quota, unknown setting, empty update)", async () => {
+    expect((await api("POST", "/", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: "nope", basisPoints: 10_000 }] })).status).toBe(400);
+    expect((await api("POST", "/", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 9999.5 }] })).status).toBe(400);
+    expect((await api("POST", "/", { name: "X", periodApportionment: "HALF", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] })).status).toBe(400);
+    const created = await api("POST", "/", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] });
+    expect((await api("PATCH", `/${created.body.data.id}`, {})).status).toBe(400);
+  });
+
+  it("is scoped to the caller's Company: another Company sees nothing and gets 404", async () => {
+    const created = await api("POST", "/", { name: "Mine", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] });
+    asCompany = OTHER;
+    expect((await api("GET", "/")).body.data).toEqual([]);
+    expect((await api("GET", `/${created.body.data.id}`)).status).toBe(404);
+    // ...and cannot attach this Company's Units.
+    const res = await api("POST", "/", { name: "Theirs", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[1], basisPoints: 10_000 }] });
+    expect(res.status).toBe(400);
+    expect(String(res.body.error)).toMatch(/not found in your company/);
+  });
+
+  it("is gated behind the Module switch (section F's requireModule): with assoc off every call is 403", async () => {
+    process.env.ENABLED_MODULES = "sales";
+    for (const [m, body] of [["GET", undefined], ["POST", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] }]] as const) {
+      const res = await api(m, "/", body);
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe("MODULE_DISABLED");
+    }
+    expect(h.db.all("association")).toEqual([]);
+  });
+});
