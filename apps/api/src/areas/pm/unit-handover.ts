@@ -163,6 +163,19 @@ export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET):
           );
         }
       }
+      // Ledger review D4: the seller lives in the Unit on an owner-occupier Lease (rent 0). After the
+      // sale the buyer's Ownership would be cached OWNER_OCCUPIED and the seller would stay rent-free.
+      const ownerLease = await db.lease.findFirst({
+        where: { companyId, unitId, isDeleted: false, occupantType: "OWNER", status: { in: ["ACTIVE", "PENDING"] } },
+        select: { id: true },
+      });
+      if (ownerLease) {
+        throw new HandoverRefused(
+          "OWNER_OCCUPIED_LEASE_OPEN",
+          "The seller occupies the Unit on an owner-occupier Lease. End that Lease, or replace it with a tenant Lease, before the handover.",
+          { leaseId: ownerLease.id },
+        );
+      }
       const b = await ownerChangeBlockers(db, { companyId, unitId, transferDate });
       if (b.openBeforeTransfer.length) {
         throw new HandoverRefused(

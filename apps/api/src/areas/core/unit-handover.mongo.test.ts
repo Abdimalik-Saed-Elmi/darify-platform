@@ -11,6 +11,7 @@ import { attachInventoryItem } from "@/areas/sales/inventory-item.service";
 import { attachRentalUnit } from "@/areas/pm/rental-unit.service";
 import { changeMembership } from "@/areas/assoc/association.service";
 import { fixPaymentSplit } from "@/services/financial/payment-split.service";
+import { recordPaymentInBooks } from "@/services/books/rent-postings.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { getOwnerBalance, postOwnerRentCollection } from "@/services/owner-ledger.service";
 import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
@@ -480,5 +481,44 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await list(C, U, "2025-02-01");
     const deal = await closedDeal(C, U, buyer.personId);
     await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "BACKDATED_TRANSFER_NEEDS_CORRECTION" });
+  });
+
+  it("D3: a rent Payment with no Invoice for a month before the handover is refused (it would be credited to the buyer)", async () => {
+    const C = await company();
+    const seller = await ownerLogin(C, "Kaafi");
+    const buyer = await ownerLogin(C, "Luul");
+    const U = await unit(C);
+    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
+    const L = await lease(C, U);
+    await syncUnitOccupancy(U, db as unknown as Tx);
+    for (const m of ["2025-01", "2025-02", "2025-03"]) await invoice(C, U, L, m, 0);
+    await list(C, U, "2025-02-01");
+    await handover({ companyId: C, unitId: U, saleRef: await closedDeal(C, U, buyer.personId), to: "pm", transferDate: day("2025-04-01") });
+    const pay = (paymentMonth: string, receiptNumber: string) =>
+      db.financialPayment.create({
+        data: { companyId: C, unitId: U, leaseId: L.leaseId, tenantId: L.tenantId, accountId: "0000000000000000000ac001", paymentMethodId: "0000000000000000000ac002", amount: 500, allocatedRent: 500, receiptNumber, paymentMonth, paidAt: day("2025-04-20"), status: "PAID" } as Prisma.FinancialPaymentUncheckedCreateInput,
+        select: { id: true, amount: true, accountId: true, paidAt: true, receiptNumber: true, invoiceId: true, unitId: true },
+      });
+    const rent = { RENT: 500, DEPOSIT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 } as Parameters<typeof recordPaymentInBooks>[1]["allocation"];
+    const march = await pay("2025-03", "RCP-2025-00031");
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: C, payment: march, allocation: rent }), { timeout: 30_000 })).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(buyer.userId, C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("D4: an owner-occupied Unit (the seller's own OWNER Lease running) is refused until that Lease ends", async () => {
+    const C = await company();
+    const seller = await ownerLogin(C, "Maryan");
+    const buyer = await ownerLogin(C, "Naasir");
+    const U = await unit(C);
+    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
+    const t = await db.tenant.create({ data: { companyId: C, displayName: "Maryan", isActive: true }, select: { id: true } });
+    const l = await db.lease.create({ data: { companyId: C, unitId: U, startDate: day("2024-01-01"), rentAmount: 0, status: "ACTIVE", occupantType: "OWNER" }, select: { id: true } });
+    await db.leaseTenant.create({ data: { leaseId: l.id, tenantId: t.id } });
+    await syncUnitOccupancy(U, db as unknown as Tx);
+    await list(C, U, "2025-02-01");
+    const deal = await closedDeal(C, U, buyer.personId);
+    const before = await snapshot();
+    await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "OWNER_OCCUPIED_LEASE_OPEN" });
+    expect(await snapshot()).toEqual(before);
   });
 });
