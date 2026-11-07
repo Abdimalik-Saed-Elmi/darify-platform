@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { InvoiceStatus } from "@prisma/client";
 import type { DateRange } from "./types";
+import { assembleStatement, sortStatementEntries } from "@/utils/statement-lines";
 
 export type TenantStatementRow = {
   date: string;
@@ -125,33 +126,24 @@ export async function getTenantStatementReport(
     });
   }
 
-  entries.sort((a, b) => a.date.getTime() - b.date.getTime());
+  sortStatementEntries(entries);
 
-  let running = openingBalance;
-  let totalDebit = 0;
-  let totalCredit = 0;
-  const rows: TenantStatementRow[] = [];
-
-  for (const e of entries) {
-    totalDebit += e.debit;
-    totalCredit += e.credit;
-    running = round2(running + e.debit - e.credit);
-    rows.push({
-      date: e.date.toISOString(),
-      description: e.description,
-      reference: e.reference,
-      debit: round2(e.debit),
-      credit: round2(e.credit),
-      balance: running,
-    });
-  }
+  const statement = assembleStatement(openingBalance, entries, { round: round2 });
+  const rows: TenantStatementRow[] = statement.lines.map((l) => ({
+    date: l.date.toISOString(),
+    description: l.description,
+    reference: l.reference,
+    debit: round2(l.debit),
+    credit: round2(l.credit),
+    balance: l.balance,
+  }));
 
   return {
     tenant: { id: tenant.id, displayName: tenant.displayName ?? "Tenant" },
     openingBalance,
-    closingBalance: running,
-    totalDebit: round2(totalDebit),
-    totalCredit: round2(totalCredit),
+    closingBalance: statement.closingBalance,
+    totalDebit: statement.totalDebit,
+    totalCredit: statement.totalCredit,
     rows,
   };
 }
