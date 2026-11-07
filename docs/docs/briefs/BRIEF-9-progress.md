@@ -64,3 +64,59 @@ Clock times are local (EAT). Each row is written when the thing it records close
 | 15:18 | **SA final** (`7452248`, Fable) and merged; integration `64ef475` holds all six sections | SA-1, N-1 to N-4 and Q4 closed (17/22 new tests fail on the parent, 22/22 after). Hold rates on the reviewer's fixtures: realistic book 30→0/120; 25 m plots 119→13/120 (0 with precision recorded); subdivider 80/120 stays (R7-SA-8). Golden master 31/31; 102/102; vitest 1,319/0; mongo 31/31 live. R7-SA-1 reconciled with these numbers. Integration finisher (Fable) replacing SA's and AS's stubs with SW's and AC's real code, SW-c, the inverted tripwire, the AS fix merge, then final gates with every mongo test live |
 | 15:36 | **AS final** (`272f835`, Fable) | A1 N-1 (every association line carries its Book's fund), A2 NEW-1 (an orphan levy fails RUN_TOTAL) and NEW-2 (a new LEVY_NUMBERS tie against the counter; what it can't catch is stated) closed, fail-then-pass (8 failed on the parent). Start Date race not built, with reasons (RUN-DECISION 16). Golden master 31/31; 102/102; mongo 20/20 live. Integration finisher told to merge it |
 | 15:51 | **Ledger confirmation of B1's N1–N4** (Opus, narrow) | **CONFIRMED 4/4, NEW 0.** N1 and N2 re-probed and refused; N3 and N4 confirmed by diff. Still open: supply-usage owner charges (R7-B1-3) |
+| 16:00 | **Integration complete: `spike/b9-integration` @ `9a78505`** (Fable finisher) | All six sections plus AS's re-check fixes merged. The stubs are replaced by SW's real layer 4 (404 RECORD_NOT_IN_SCOPE) and AC's real private upload (deal papers private, mocked-S3 test). SW-c: arrears follow the Company's Entitlement. R7-SW-f tripwire inverted. **Golden master 31/31. Mongo tests live: 12/12 suites, 114/114 passed, 0 skipped.** vitest 1,478 passed / 0 failed. Architecture 106/106. tsc clean. **Finding: `TIER2_INDEX_TEST_URL` gates only 10 of the 12 mongo suites** (`TITLE_TEST_URL` and `ASSOC_MONGO_TEST_URL` gate the other two), so a run that sets only the first still skips two suites silently |
+
+## Morning summary (Brief 9)
+
+**The number you'll look at first: the four A reviews found 51 defects** (A1 9, A2 11, A3 16, A4 15). One defect was found twice, so 50 are distinct. It is not zero, and it is six times section I's eight.
+- **What it says about Brief 8's gates.** They measured that PM didn't change (golden master), that the areas held (architecture test) and that unit tests passed. They didn't measure that the new money and detection code was correct.
+- **The mongo-backed tests were skipped.** Three suites were failing on Brief 8's integrated tree and nobody saw: E's reconciliation, H's double-sale check (20/23 failing) and I's handover (14/14 failing).
+
+**Closed, each with a test that fails on the parent and passes after:**
+- **All 51 gate defects.** The runbook fixes were re-checked by the original reviewer (14/15, then 15/15).
+- **The re-reviews then found 12 more, all now closed:**
+  - B1: N1–N4, confirmed 4/4;
+  - SA: SA-1 and N-1 to N-4;
+  - AS: N-1, NEW-1 and NEW-2.
+- **Brief 9 B:**
+  - D7 and D8;
+  - one implementation of the period rule;
+  - the buyer is appended to the title chain at closing (safe only together with A3's H-1);
+  - an attributed deposit correction.
+- **C, the guards:**
+  - the four occupancy bypasses;
+  - routes rules R1–R3;
+  - an unmapped file now fails the test;
+  - J's blanket skip removed (on the kernel proof).
+  - The mapping itself is **held**: 37 entries surfaced against a pre-registered threshold of 20 (R7-GU-1).
+- **D:** all of round 6's consequences.
+- **E:** a per-Company module switch with four refusal layers. It is proven over 50 switched routes (57 after merge), and 430 PM routes are byte-identical with or without Entitlement rows.
+- **F:** title evidence and deal papers are private, with signed URLs. The sales release blocker is in the gate table, with an estimate for every upload in AC's report.
+
+**Where the brief was wrong:**
+- A company admin switching its own entitlement contradicts ADR-041(b) (R7-SW-1).
+- G contradicts ADR-048, so it was not started (R7-G-1).
+- R6-0b's Mandate fallback can't be built inside a Module (R7-0a).
+- "Gave up title on both chains" misses the seller-still-owns case. The broad reading then held 25–67% of clean sales, and the narrow rule now holds 0% on the realistic book (R7-SA-1, R7-SA-8).
+- "Closing calls `addTitleLink`" on its own would have made the second sale the normal path.
+- The contract's architecture count was 102, not 82.
+- `TIER2_INDEX_TEST_URL` alone does not run every mongo suite.
+
+**Round 7: 18 entries** (35 candidates proposed). The ones that need you first:
+- the double-sale radius and datum, and the subdivider holds (R7-SA-8);
+- who switches modules (R7-SW-1);
+- steps 8 and 9 (R7-G-1);
+- the seed's GLOBAL_ADMIN login with a password written in the repo. **Its Gmail address may belong to a stranger, which makes it urgent if password reset exists.**
+
+**Incidents, none of which lost work:**
+- The previous session ended at 11:32 with the sukaan-api git config zeroed, plus two worktree files and two probe indexes. Everything was rebuilt and backups were kept.
+- The shared scratchpad let one section's golden-master script drop another's database once. The ledger re-ran that golden master independently: 31/31. Every agent's scripts now live in their own folders.
+- The usage limit stopped every agent twice.
+
+**Model split.** The figures are approximate agent-hours from wall-clock durations, which include waiting:
+- **Opus: about 10 agent-hours**, plus the orchestrator itself. That covers 4 gate reviews, the contract review, 6 sections before the limit, the runbook fixer, and 5 ledger or architecture re-reviews.
+- **Fable: about 4 agent-hours**, all after 14:12. That covers the AS, SW and B1 takeovers, the SA and AS fix passes, the filing clerk and the integration finisher.
+
+**Every section and bulk agent ran on Opus until 14:10. That was the failure your instruction names, and it is reported as one.** After the instruction, every new section and bulk agent ran on Fable, and Opus did only review work.
+
+**Nothing was deployed or merged to `main`, and no `assoc` code went to `phase-0/boundaries`. No branch was force-pushed or deleted.**
