@@ -233,3 +233,23 @@ Some may be company-wide by design (catalogues). That is decided per controller 
 2. **If (b):** `RULED_EDGES` is empty and the test still fails on any platform -> core edge it no longer allows; no allowlist, snapshot or opaque entry is added except entries the ADR names by key; `ruleInvariantFailures` encodes "core reads nothing" (or "core reads only kernel"); both failure modes are re-proved with fresh edits by someone other than the author, and the allowlist diff is recorded.
 3. **If (a):** the ruled edge is unchanged, still the only one, and still fails on a second; every entry left in `PRE_PORT_PLATFORM_TO_CORE` has a removal step or a recorded reason.
 4. Either way: the golden master is identical to its base, and the user-writer characterisation test (`user-identity-writers.characterisation.test.ts`) and the 8-site characterisation tests pass unchanged.
+
+## P1-PDF-FONT. The PDFs ask for "Inter" by a name that matches nothing (round 5 R5-A3-5)
+
+**Added 2026-11-07 (brief 8 A).** It isn't in "Order at a glance", because this file is appended to and not edited. **Proposed order: with the template work** (the PDF template changes in Phase 1). It doesn't stand alone.
+
+**The finding.** The `sukaan-web` PDF templates ask for the font by its literal name: `'"Inter", system-ui, -apple-system, "Segoe UI", Roboto, …'`. The templates are `components/pdf-html/InvoicePdfTemplate.tsx:101`, `PaymentReceiptPdfTemplate.tsx:59`, `BillPdfTemplate.tsx:84`, `OwnerInvoicePdfTemplate.tsx:32`, `OwnerReceiptPdfTemplate.tsx:76` and `UnitUtilityStatementPdfTemplate.tsx:79`, at `spike/tier2-m9-no-hard-delete`. But `app/layout.tsx` loads Inter through `next/font/google` with `variable: "--font-inter"`, which registers it under a **generated** family name. So `"Inter"` matches nothing unless Inter happens to be installed on the user's machine. **Every invoice and receipt PDF the client has received has therefore rendered in a fallback font** (Segoe UI on Windows). No number is wrong. It has simply looked wrong for a long time, and nobody saw it. Evidence: `TIER-2-deltas.md` §A-3 (the renders used the fallback, and Verdana as the wide worst case).
+
+**The fix.** One line per template, best done as one shared constant: put the registered family first, `var(--font-inter), "Inter", system-ui, …`, so the loaded font is used and the rest of the stack stays as the fallback.
+
+**Estimate:** under half a day, inside the template work.
+**Acceptance:**
+1. A rendered invoice and a rendered receipt show Inter. Check it in the browser's computed font, not by eye.
+2. `INV-YY-NNNNNN` and the receipt number still fit on one line in every template (re-run the R5-A3-5 fit check with the real font).
+3. The golden master is unchanged: the API doesn't render PDFs.
+
+**Related, done in brief 8 A:** `src/utils/pdfGenerator.ts` (the dead pdfkit booking/ticket invoice generator, with no callers) is deleted from `sukaan-api` (`spike/b8-a-round5`). Nobody can reuse it by mistake now.
+
+## P1-L update (brief 8 A)
+
+Step 2 of P1-L is **decided: (b), the kernel split** (round 5 answers, R5-B-6), and it is scheduled before any `assoc` or `sales` code. ADR-019 and ADR-041 are amended to say so: the port and its ruled-edge machinery are removed by that task, and the two-file ADR-018 shim dissolves with it (R5-C-2). The design is brief 8 section J.

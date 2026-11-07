@@ -63,3 +63,83 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - D-11. **The assoc switch** is F's, taken verbatim: `requireModule("assoc")` on every levy route (403 `MODULE_DISABLED`), and `isModuleEnabled("assoc", …)` in the reminder. `ENABLED_MODULES` unset means off. The levy router is mounted at `/associations/:associationId` with the gate on it, so with assoc off it also answers 403 for B's `/associations/:id/...` paths that reach it. B gates the same module, so the behaviour is the same.
 - D-12. **Paths:** the routes are mounted at `/admin/associations/:associationId/...`, beside B's.
 - D-13. **Journal source:** `LEVY_PAYMENT` is defined in assoc (`LEVY_JOURNAL_SOURCE`), not added to books' `JOURNAL_SOURCE`, because `JournalSourceType` accepts any string.
+
+### Section H (title evidence chain, double-sale detection)
+- H-1. Golden-master baseline is the orchestrator's `base-steps` and `t2-seed`; H stopped its own base run.
+- H-2. One title chain per Unit (`@@unique unitId`); a second is refused (409).
+- H-3. Links and evidence are append-only, with no edit or delete endpoints. A change to the plot's identification is allowed and recorded before and after in Unit History.
+- H-4. The double-sale hold is written outside the caller's transaction (global client), so a rolled-back close still leaves it.
+- H-5. A hold's identity is (deal, sha256 of sorted match keys), `@@unique`; a retry or a concurrent close reuses it.
+- H-6. Counterparts are every other chain of the Company, read in one batched pass and compared in memory. No geo index (Phase 1, if a Company has thousands of chains).
+- H-7. The G stub's `state` is a String; unknown states count as live.
+- H-8. Holds are not numbered (no `SALES_*` counter kind); the hold id is the reference.
+- H-9. No PDF: printable text plus the structured record (the API has no PDF route; templates are in sukaan-web).
+- H-10. The module switch is F's `ENABLED_MODULES` gate, copied byte-identically.
+- H-11. No AuditLog row: the hold (attributed and dated) and the Unit Events are the record.
+- H-12. A new core Document service (`recordDocument`, `findCompanyDocument`); the existing inline Unit upload handlers are not repointed.
+- H-13. National ID and passport number are compared as one set of identity numbers; values under 4 characters and placeholders (N/A, NONE, 0000…) are ignored.
+- H-14. The Company's own Person (`isCompanySelf`) is excluded from the shared-owner check.
+- H-15. A resolution note is at least 20 characters; its date is not in the future and not more than a day before the hold.
+- H-16. UPHELD blocks that deal permanently; CLEARED clears exactly its match keys for that deal.
+- H-17. Evidence counts toward the score only when backed by a stored, undeleted Document. A witness counts only with an identity number on their Person and a stored identity document.
+- H-18. A hold blocks unless it is RESOLVED and CLEARED (fail closed on any missing field).
+- H-19. (Orchestrator) H's candidates R6-H-1, -2, -5 and -10 are merged into one entry (R6-H-1, matching thresholds), and R6-H-7 and -9 into R6-H-5 (hold resolution).
+- H-20. (Orchestrator filter) H's note that PM's bulk payment fails a row on the 20 s interactive-transaction timeout under load is a pre-existing defect, not a question. It belongs in `EXISTING-DEFECTS.md`. A, B and C hit the same timeout in golden-master runs.
+
+### Section B (assoc role table, owners register)
+- B-1. `PeriodApportionment` and `ownersForPeriod` live in core, not assoc, so step 8's Mandate (pm) uses the same enum and function.
+- B-2. The period convention is pm's: both days inclusive, UTC day key, and an Ownership ending on a day belongs to the next Owner.
+- B-3. A null `ownerShare` (not yet backfilled) counts as 10000, the value step 6 backfills.
+- B-4. Overlapping Ownerships whose shares do not sum to 10000 are reported (`SHARES_NOT_WHOLE`), not resolved by pm's "latest wins".
+- B-5. A quota is a whole number of basis points from 1 to 10000 (no zero quotas).
+- B-6. Every membership or quota change writes a complete new schedule version. Old rows are closed once by `effectiveTo` and never otherwise edited.
+- B-7. Changes only move forward. A same-day replacement is allowed and leaves a zero-length closed schedule in history.
+- B-8. A Unit is in at most one Association at a time (F's core role rule, applied across Associations). If the Association has a Property, its Units must be on it.
+- B-9. Effective dates are stored as the UTC midnight of the day given.
+- B-10. The module gate is F's `requireModule("assoc")`. B deleted its own per-Company gate, so H's report of "two switches at integration" is out of date.
+- B-11. No delete endpoint.
+- B-12. (Orchestrator) B's candidates 1 and 2 are merged with C's R6-C-4 into R6-B-1 (what the period's first day decides).
+- B-13. (Orchestrator filter) B's candidate 3, that the assoc switch is deployment-wide and not per Company, is not filed. F-9 already records it, nothing is deployed with assoc on, and step 12 swaps in the Entitlement inside `isModuleEnabled`, which already receives `companyId`.
+
+### Section C (budget, levy run)
+- C-1. One budget per association per period, created once, with no edit (a unique index).
+- C-2. A zero-amount Levy is not created. A zero budget records a LevyRun with 0 Levies and posts nothing.
+- C-3. The Levy number is `LVY-<year of periodStart>-<5 digits>`. PM uses the issue year; the period's year makes a re-run deterministic.
+- C-4. Membership and quota are taken on the period's first day; a quota change mid-period applies from the next period (see R6-B-1).
+- C-5. An Ownership with `ownerShare` unset counts as 10000. An Owner with no `personId` refuses the run, naming the Units.
+- C-6. The due date is the Company's existing Invoice Due Day of the period's first month, through the lifted rule. No separate levy due day.
+- C-7. Levy has no `status` field; paid or unpaid is D's, derived from allocations.
+- C-8. The run issues each Levy in its own transaction and resumes from its stored plan. A single transaction ran past 20 s on the real mongod.
+- C-9. `nextDocumentNumber`'s default format is the bare sequence; every real caller passes `format` and `isTaken` (A6).
+- C-10. The assoc switch is F's `requireModule("assoc")`, as an identical copy; C's own env switch was dropped.
+- C-11. The `bookRef` fields and their omit lines are stubs of E's A7 work. `postJournalEntry` gained an optional `bookRef`, written only when given.
+- C-12. (Orchestrator) C's R6-C-3 (numbering per association) is a line on R6-D-3, not a new entry. C's R6-C-2 is merged with E's R6-E-2 and R6-E-3 into R6-C-2, and C's R6-C-5 with LEDGER-REVIEW-D's check I-3 into R6-C-3.
+- C-13. (Orchestrator filter) C's R6-C-6, two stages (Units by quota, then Owners) rather than one, is not filed. A Participation Quota belongs to the Unit, so a Unit's levy not depending on who owns it is what the quota means, and the one-stage alternative differs by at most a cent per owner.
+
+### Section A (round 5's build consequences)
+- A-1. The R5-A2-2 survey already existed (`fd7d692`). It was extended (R5-A2-2's own count, and the over-total-with-rent-taken-twice count) instead of written a second time.
+- A-2. `pdfkit` and `@types/pdfkit` stay after their only importer is deleted; removing them changes `package-lock.json` and is a separate change.
+- A-3. The split report gains fields only (`group`, `excess`, `overWithinTotal`, `groupReason`). The array, its order and older fields are unchanged, so an old web build still works.
+- A-4. The act-now group (`RENT_OVER_WITHIN_TOTAL`) holds any charge over within the total, a deposit chosen twice included, because the deciding property is "a re-split clears it". Round 5's name is kept.
+- A-5. The A7 survey goes in cutover plan §2 beside the A3 and counter-floor surveys. The runbook names the three but does not copy their blocks.
+- A-6. The runbook pre-flight sits before step 1 (the runbook has no step 0).
+- A-7. Demo logins are switched off with `isActive: false` (reversible, no delete) through a 6-hour scoped database user. The live UI has no platform-level deactivate, and the company-level one needs the leaked demo password.
+- A-8. The R5-P-6 evidence is a committed, skip-by-default mongo test on `spike/b8-a-p6`, not a one-off script.
+- A-9. The web half of the split report is on its own sukaan-web branch from `main`.
+- A-10. (Orchestrator filter) A's candidate 1, whether to land the branch-folder mapping (`d9ff804`, held), is not filed. The default (held) follows ADR-019/041's frozen 8, and the decided kernel split (R5-B-6) removes the port and makes platform → core legal, so the question dissolves there. Carried to the kernel split.
+- A-11. (Orchestrator filter) Candidate 3, letting a re-split clear the mis-split part of an OVER_TOTAL Invoice, is not filed. R5-A2-1 (a) already decided the overpay rule stays; the amount is shown in red and counted before the release.
+- A-12. (Orchestrator filter) Candidate 4, how `deploy.sh` gives `indexes-up` its `DATABASE_URL`, is not filed. It fails closed (exit 2 before `pm2 restart`), and it is flagged in cutover plan §7.1 for the release review, which owns it.
+
+### Section E (owner statements, fund, three-way reconciliation)
+- E-1. Association Ledger Accounts have no account code (`code: null`), like a Cash & Bank Ledger Account.
+- E-2. `ensureAssociationAccounts` takes `moneyAccountId` and `associationName` as inputs, because books may not read Association. The assoc-side `associationAccounts(db, { companyId, associationId })` reads them; C and D call that.
+- E-3. Posting dates for C and D: a levy on `Levy.periodStart`, a payment on `paidAt`, and credit applied to a later levy on that levy's `periodStart`. The reconciliation's document side uses the same dates.
+- E-4. The reconciliation runs on demand (API, or per period across a Company). No cron job and no period-close gate, because no period close exists.
+- E-5. The reconciliation alarm reuses `PostingFailure` and the `[BOOKS_POSTING_FAILED]` tag, under a new operation `ASSOC_RECONCILIATION_MISMATCH`.
+- E-6. Statement and reconciliation periods are whole UTC days, not the business timezone.
+- E-7. Assoc routes are mounted at `/admin/associations` behind a stub of F's `requireModule("assoc")`.
+- E-8. The web branch is based on `origin/main`; no other web spike touches the same files.
+- E-9. A7's escape clause: only the Company-level chokepoints are filtered, not all ~70 reads.
+- E-10. (Orchestrator filter) E's R6-E-1, filtering the Company Book at the chokepoints only, is not filed. A7's escape clause allows it, Company totals go through `getLedgerTotals`, and LEDGER-REVIEW-D's integration check I-2 (Company TB, chart, journal list and Cash & Bank list byte-identical) tests it.
+- E-11. (Orchestrator filter) R6-E-4, the bank side read from the books rather than a bank statement, is not filed. No bank-statement import exists to choose; it is a known limit, not a choice.
+- E-12. (Orchestrator filter) R6-E-6, "a difference blocks the period close", is not filed. It follows ADR-045, and no period close exists yet. When one is built, it reads the latest `AssocReconciliation` and refuses unless MATCHED.

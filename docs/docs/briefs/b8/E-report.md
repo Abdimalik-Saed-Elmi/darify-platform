@@ -7,13 +7,14 @@
 
 | Repo | Branch | Base | Tip |
 |---|---|---|---|
-| sukaan-api | `spike/b8-e-assoc-statements-fund` (worktree `C:\dev\sukaan-wt\b8-e`) | `spike/three-lines-base` @ `9043585` | __API_TIP__ |
-| sukaan-web | `spike/b8-e-assoc-statement-pdf` (worktree `C:\dev\sukaan-wt\b8-e-web`) | `origin/main` @ `09a6374` | __WEB_TIP__ |
+| sukaan-api | `spike/b8-e-assoc-statements-fund` (worktree `C:\dev\sukaan-wt\b8-e`) | `spike/three-lines-base` @ `9043585` | `b05c6b1` (pushed) |
+| sukaan-web | `spike/b8-e-assoc-statement-pdf` (worktree `C:\dev\sukaan-wt\b8-e-web`) | `origin/main` @ `09a6374` | `d7ff2dd` (pushed) |
 
 **Which web branch I based on, and why: `origin/main`.** The three sukaan-web spike branches (`spike/tier2-rc4-refused-not-paid`, `spike/tier2-m9-no-hard-delete` and `fix/s2-proxy-image`) are each one or two commits off `main`, and none of them touches `components/pdf-html/**`, `lib/money.ts` or anything owner-related. I checked with `git diff --name-only`: 0 files in each. So `main` gives the smallest diff, and the branch merges onto any of them without conflict.
 
 API commits:
-__API_COMMITS__
+- `91249f7`: lift statement line assembly to `src/utils/statement-lines.ts` (PM's owner ledger and tenant statement call it).
+- `b05c6b1`: the association Book (`bookRef`), the fund accounts, the owner statement, and the three-way reconciliation with its alarm.
 
 ## Against the brief's "done when"
 
@@ -151,7 +152,15 @@ It runs per association and per period, as at `periodEnd` inclusive (`POST` take
 
 ## Golden master and architecture test
 
-__GM__
+| Commit | Golden master vs the orchestrator's `base-steps` (`9043585`) | Architecture test |
+|---|---|---|
+| `91249f7` (tree of draft `0ef22e7`) | **31/31 identical**, compare exit 0 | 55/55 |
+| `b05c6b1` (tree of draft `4e180c5`) | **31/31 identical**, compare exit 0 | 55/55: assoc has 6 files mapped, and the unmapped count is unchanged at 67 |
+
+- **How the runs were made:** my own mongod on 27144, with `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts --from-seed golden-master-out/t2-seed` (the orchestrator's seed, copied) and `GM_DIFF_LINES=100000`. Each run held a `.gm-slot-N`. The logs confirm "restored seed … t2-seed" and the hook.
+- **Draft messages, then restamped.** I committed with draft messages and ran the golden master on each commit checked out detached (no `git stash`, per binding note 2). I then recreated the two commits with `git commit-tree` on the **same trees** (the same tree hashes), with the results in their messages, before the first push. Nothing pushed was rewritten.
+- **The first commit-2 run was killed** by the harness for low memory at about 08:40. I re-ran it at 09:23, after the rate-limit pause.
+- `tsc --noEmit` is clean on both repos.
 
 ## Tests
 
@@ -167,8 +176,9 @@ __GM__
   - The statements: lines, running balances, allocation order (B: 1. LV-B1 183.33, 2. LV-B2 116.67), the CREDIT_APPLIED line, arrears and credit.
   - **Statement totals tie to the ledger:** Σ owners' closing balance = receivable − owner credit; Σ levied = fund credits in the period; Σ paid = bank debits in the period.
   - **Three injected one-cent errors**, each caught, recorded as a row and alarmed (both the PostingFailure row and the tagged log line naming the row). Each matches again once undone.
+- **One flaky run, recorded.** In one combined run, the mongo file's `beforeAll` (`prisma db push`) failed under machine load and its 11 tests were skipped. Re-run, they pass 11/11, and 25/25 with the pure tests, after the final `COMPANY_BOOK` change.
 - **Full API suite:** 996 passed and 2 failed, then re-run: both failures were 5-second timeouts under machine load (`ownership-single-writer.test.ts`, `waafi-second-charge.rc6.test.ts`). Run alone, they pass 11/11. `tsc --noEmit` is clean.
-- **Web:** the markup-identity proof below. __WEBTSC__
+- **Web:** the markup-identity proof below. `tsc --noEmit` (web) is clean. The web repo has no test runner.
 
 **Web PDFs, existing ones unchanged.** `UnitUtilityStatementPdfTemplate` now renders its header through `PdfStatementHeader`. A throwaway esbuild script (scratchpad, not committed) rendered the **old** template (`git show HEAD:`) and the **new** one with `react-dom/server` `renderToStaticMarkup`. It used 2 statements × 3 branding contexts: subtitle and website on or off, logo, with and without tenant and bills. **6 of 6 had identical markup.** html2canvas rasterises that DOM, so the utility statement PDF is unchanged. No other existing template was touched.
 
@@ -218,6 +228,34 @@ __GM__
 
 ## Interfaces for C and D (what I wrote against)
 
+**Exact signatures, for integration to fix D's (and C's) calls.** D's stub passes neither the Book nor `moneyAccountId`.
+
+```ts
+// src/areas/assoc/association-books.ts  (assoc): THE ONE C AND D SHOULD CALL
+associationAccounts(db: Prisma.TransactionClient, input: { companyId: string; associationId: string })
+  : Promise<AssociationAccounts & { associationName: string }>
+// reads Association { name, moneyAccountId } and calls the books function below.
+
+// src/services/books/association-accounts.ts  (books)
+ensureAssociationAccounts(db: Prisma.TransactionClient, input: {
+  companyId: string; associationId: string;
+  moneyAccountId?: string | null;    // REQUIRED for a bankAccountId; books cannot read Association
+  associationName?: string | null;   // optional, for account names only
+}): Promise<AssociationAccounts>
+
+type AssociationAccounts = {
+  bookRef: string;                   // "assoc:<associationId>", never passed in: derived from associationId
+  leviesReceivableId: string; fundId: string; ownerCreditId: string;   // LedgerAccount ids
+  bankAccountId?: string;            // LedgerAccount id of the bank (in the association's Book)
+  moneyAccountId?: string;           // the books money Account id, for postCashAndBank
+};
+associationBookRef(associationId: string): string
+```
+
+- **Posting with the Book.** Callers do **not** pass `bookRef` to `postJournalEntry`. `writeEntry` derives it from the lines' Ledger Accounts and refuses a mix.
+- **What to post.** Use `ledgerAccountId` lines with the ids above (or `cashAndBankAccountId: moneyAccountId` for the bank line, which resolves to the same association-Book Ledger Account).
+- **What to fix in D.** D's calls of the form `ensureAssociationAccounts(db, { companyId, associationId })` must become `associationAccounts(db, { companyId, associationId })`. Otherwise `bankAccountId` is undefined.
+
 - C posts each levy as `Dr leviesReceivableId / Cr fundId`, dated `periodStart`, with source type `ASSOC_LEVY` or similar. Its accounts come from `associationAccounts(tx, { companyId, associationId })`.
 - D posts each payment as `Dr bankAccountId / Cr leviesReceivableId (applied) / Cr ownerCreditId (excess)`, dated `paidAt`. A later application of credit posts `Dr ownerCreditId / Cr leviesReceivableId`, dated the levy's `periodStart`. Allocations carry `sequence` in application order.
 - Every line must be on one association Book: `writeEntry` refuses a mix.
@@ -225,7 +263,7 @@ __GM__
 
 ## Environment
 
-- My mongod was on 27144 (`C:\dev\sukaan-wt\.mongo-b8-e`). __MONGOD__
+- My mongod was on 27144 (`C:\dev\sukaan-wt\.mongo-b8-e`). It is stopped: `local-mongo status` reports it not running.
 - Golden-master runs held a `.gm-slot-N` directory.
 - No `git stash`: I committed, then ran the golden master on each commit checked out detached.
 - No force-push, no branch deletion, no merge. No secrets in any file. Nothing was executed from the runbook.

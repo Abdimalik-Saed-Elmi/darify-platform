@@ -21,10 +21,37 @@
 
 ---
 
+## Pre-flight: before night 1, in daylight (the Vercel check)
+
+**READ-ONLY · 5 min · browser · do it on the day of night 1, before step 1** (round 5 R5-D-7, brief 8 A). It is here so that step 6.1 has a real answer instead of "don't know", and step 10S.4 then either runs on night 1 or is knowingly skipped. It needs no terminal and no output folder.
+
+**P1. Log in to Vercel.** Open `https://vercel.com/login`. Try **Continue with GitHub** first, then every email address you have ever used for a developer account. Then go to P2.
+- If no login works and you never made a Vercel account → **answer: no**. Skip P2 and P3.
+- If an account exists that you cannot get into (lost password, or someone else's) → **answer: don't know**. Write why. Skip P2 and P3.
+
+**P2. Look at every project, in every team.** Click the team name at the top left to see the list of teams, and open each one in turn. In each team, open each project on the dashboard and read two things. **Change nothing, and never click "reveal" on a value.**
+- **Settings → Git:** the connected repository's name.
+- **Settings → Environment Variables:** the **names** only.
+
+**P3. The answer (first matching row wins):**
+
+| You saw | Answer |
+|---|---|
+| A project whose environment variable names include `DATABASE_URL`, or any name containing `MONGO` | **yes** |
+| A project connected to `server-skyproperty` or `sukaan-api`, or to any repository named like the API (`*server*`, `*api*`, `*backend*`) | **yes** |
+| Projects exist, but none matches the two rows above | **no** |
+| No projects in any team | **no** |
+
+**Record (pre-flight):** Vercel uses the production database: no / yes (project ____, team ____, last deployment date from its Deployments tab ____) / don't know (why ____). **You copy this answer into step 6.1.** If you didn't do the pre-flight, the 6.1 answer is "don't know".
+
+---
+
 ## The checklist (one screen)
 
 | ☐ | Step | Brief item | Label | Where | Time |
 |---|---|---|---|---|---|
+| **Pre-flight (daylight, on the day of night 1, before step 1)** | | | | | |
+| ☐ | Pre-flight: the Vercel check (P1–P3) | R5-D-7 | READ-ONLY | browser | 5 min (not in the night totals) |
 | **Part A: find out (read-only, plus one temporary user)** | | | | | |
 | ☐ | 1. Prepare, and the date check | — | READ-ONLY | laptop | 10 min |
 | ☐ | 2. The S1–S7 server probes (outputs redacted) | 2 | READ-ONLY | droplet | 20 min |
@@ -41,6 +68,7 @@
 | ☐ | 11. Access logs **after** the rotation | 1 | READ-ONLY | Atlas web | 10 min + a 30 min wait after step 10 + 10 min tomorrow |
 | ☐ | 17. Send me the outputs (end of night 1) | — | READ-ONLY | laptop | 5 min |
 | **Part C: ship Tier 1 and S2 (night 2; not on the 1st–3rd)** | | | | | |
+| ☐ | N2.0 Demo logins off (**only if** step 7 showed active demo logins above 0; first thing on night 2, and on the next evening at the latest) | R5-D-5 | CHANGES SOMETHING (sets `isActive` false on those logins only) | Atlas web + laptop | 20 min (not in the night totals) |
 | ☐ | Night 2: resume here (re-run the GATE's inputs) | — | READ-ONLY | laptop + droplet | 30 min |
 | ☐ | 12. Two test Companies and your token | 6 | CHANGES SOMETHING (two new test Companies) | browser | 20 min |
 | ☐ | 13. Before-probes (prove the holes are open) | 5, 6 | CHANGES SOMETHING (test Companies A/B only: a job run and one logged-out token; no client data) | laptop + browser | 15 min |
@@ -722,7 +750,7 @@ Write these down now. Anything later that is not on this list counts as **unreco
 | K4 | IPs of other servers that are in Atlas's IP Access List **with a comment you wrote** (else "none") | ______ |
 | K5 | IPs from step 3.3's ssh logins that **also** appear as K2 or in the Atlas IP Access List. Write every other 3.3 IP in the Record line below as "unclassified"; don't add it to K | ______ |
 
-**Record:** Unclassified 3.3 IPs (not on K): ______ · Something of mine on Vercel or any host other than the droplet uses the production database: no / yes / don't know (round 2 Q1; the repo has a `Backend/vercel.json`, so "don't know" is an honest answer and is read as "yes" in 6.4)
+**Record:** Unclassified 3.3 IPs (not on K): ______ · Something of mine on Vercel or any host other than the droplet uses the production database: no / yes / don't know. **Vercel part:** copy the pre-flight answer (P3). If you didn't do the pre-flight, write "don't know". **Other hosts:** answer for any host you run besides the droplet and Vercel. Write **yes** if either part is yes, **don't know** if either part is don't know and neither is yes, otherwise **no** (round 2 Q1, R5-D-7; "don't know" is read as "yes" in 6.4)
 
 ### 6.2 See the usernames yourself (laptop; prints cluster and username, never the password)
 
@@ -1007,9 +1035,9 @@ Also: if section 0 says `reading from a secondary: false`, that's fine; record i
 mongosh "mongodb+srv://<<APP HOST>>/<<APP DB>>?readPreference=secondaryPreferred" --username runbook-ro --quiet --eval 'db.Company.find({isDeleted:{$ne:true}},{name:1}).sort({createdAt:1,_id:1}).toArray().forEach((c,i)=>print("C"+String(i+1).padStart(2,"0")+"  "+c.name))'
 ```
 
-**Demo logins line:** if it shows a number above 0, record it; the demo password is in the repo (step 5.3). Don't change anything tonight; it goes in the send-me list.
+**Demo logins line:** record both numbers (the demo password is in the repo, step 5.3). Don't change anything tonight. **If "of which active" is above 0, night 2 starts with N2.0**, ahead of everything else. If night 2 isn't the next evening, do N2.0 alone on the next evening. N2.0 needs neither the date rule nor the droplet (round 5 R5-D-5: a login anyone who has seen the repository can use is same-day, not daylight triage). Put it at the top of the send-me list as well.
 
-**Record:** Q1 answer (the exact sentence from the table) ______ · Companies with LOW or MISSING in 2026-09/10 (label, month, t, baseline): ______ · 2026-11 labels (in-progress): ______ · demo logins in production ______ · section 0: db ______ Company count ______ secondary yes/no · Atlas region of the app's cluster (from 6.3) ______
+**Record:** Q1 answer (the exact sentence from the table) ______ · Companies with LOW or MISSING in 2026-09/10 (label, month, t, baseline): ______ · 2026-11 labels (in-progress): ______ · demo logins in production ______, of which active ______ · section 0: db ______ Company count ______ secondary yes/no · Atlas region of the app's cluster (from 6.3) ______
 
 ---
 
@@ -1198,7 +1226,57 @@ Tomorrow, repeat once and record. Rotation stops future use; these two looks, an
 
 # Part C — ship Tier 1 and S2
 
-Only on night 2, after "Night 2: resume here", and only if that night's GATE allowed it (G1–G7).
+Only on night 2, after "Night 2: resume here", and only if that night's GATE allowed it (G1–G7). **N2.0 comes before all of it**, and doesn't depend on the GATE.
+
+## N2.0 Demo logins off (only if step 7 showed active demo logins)
+
+**CHANGES SOMETHING (sets `isActive: false` on the active logins whose email ends `@skydemo.test` or `@hamarhomes.test`, and nothing else) · 20 min · Atlas web + LAPTOP · round 5 R5-D-5, brief 8 A**
+
+**Do this only if** your step 7 Record line says "of which active" **above 0**. If it says 0, or step 7 was skipped, skip N2.0 and go to N2.1.
+
+**Why it is safe to do without a decision.** `.test` is a reserved name that can never be a real mailbox, so these logins are the demo seed's and nobody else's. A login with `isActive: false` is refused at sign-in, and so is every token it already holds (the auth middleware checks `isActive` on each request). Nothing is deleted, and the rollback below turns them back on one by one. It does not need the 1st–3rd rule, the 22:00 rule or the droplet.
+
+**N2.0.1 A temporary write user (Atlas UI).** Use the same project as step 7.1, with these differences:
+1. Username: `runbook-demo-off`. Click **Autogenerate Secure Password**, then **Copy**.
+2. **Database User Privileges → Specific Privileges → Add Specific Privilege**: role `readWrite`, database `<<APP DB from 3.4>>`, collection left empty.
+3. **Temporary User → 6 hours**. Then **Add User**.
+4. If the IP Access List has neither `0.0.0.0/0` nor your laptop IP (K2), do 7.2 again.
+
+**N2.0.2 Save the script (laptop).** Replace `<<ACTIVE FROM STEP 7>>` with your step 7 "of which active" number, then paste the whole block:
+
+```bash
+cat > ~/runbook/demo-off.js <<'EOF'
+// CHANGES SOMETHING: isActive=false on active, non-deleted Users whose email ends @skydemo.test or @hamarhomes.test. Nothing else.
+const EXPECTED = <<ACTIVE FROM STEP 7>>;
+const q = { email: { $regex: "@(skydemo|hamarhomes)\\.test$" }, isActive: true, isDeleted: { $ne: true } };
+const ids = db.User.find(q, { _id: 1 }).toArray().map((d) => d._id);
+print("database: " + db.getName() + " | active demo logins found: " + ids.length + " | expected (step 7): " + EXPECTED);
+if (ids.length !== EXPECTED) { print("ABORT: the count differs from step 7. Nothing changed."); quit(3); }
+print("ROLLBACK-IDS " + JSON.stringify(ids.map((i) => i.toHexString())));
+const r = db.User.updateMany({ _id: { $in: ids }, isActive: true }, { $set: { isActive: false } });
+print("deactivated: " + r.modifiedCount);
+print("still active demo logins: " + db.User.countDocuments(q));
+EOF
+echo saved
+```
+
+**N2.0.3 Run it (laptop).** The password prompt is hidden: paste the `runbook-demo-off` password. If no prompt appears, use the `read -rs` form from 7.4's "Bad" list, with `runbook-demo-off` in place of `runbook-ro`.
+
+```bash
+mongosh "mongodb+srv://<<APP HOST from 3.4>>/<<APP DB from 3.4>>?appName=runbook-demo-off" \
+  --username runbook-demo-off --quiet --file ~/runbook/demo-off.js 2>&1 | tee ~/runbook/n2-0-demo-off.txt
+```
+
+**Expected:** `active demo logins found: N | expected (step 7): N`, then `ROLLBACK-IDS [...]`, then `deactivated: N` and `still active demo logins: 0`, where N is your step 7 number.
+**Bad:**
+- `ABORT: the count differs from step 7` → nothing was changed. Don't run it again with another number. Send me `n2-0-demo-off.txt`, then go on to N2.1.
+- `deactivated:` less than N, or `still active` above 0 → send me the file and go on to N2.1. Don't run it again.
+- `bad auth`, `not whitelisted`, or no prompt → the same fixes as 7.4. `not authorized` → the privilege in N2.0.1 is wrong: fix it and run again.
+- Any other error → nothing more on N2.0. Send me the file and go on to N2.1.
+
+**N2.0.4 Remove the user now** (don't wait the 6 hours): Database Users → `runbook-demo-off` → **Delete**.
+
+**Record (N2.0):** found ______ · deactivated ______ · still active ______ · at ______ UTC. The ROLLBACK-IDS line stays in `n2-0-demo-off.txt` and goes to me with step 17.
 
 ## Night 2: resume here
 
@@ -1789,6 +1867,7 @@ Send me only the two numbers and the names it printed. Don't open those files.
 | 4.3 Closed bucket listing | DO panel → bucket → Settings → File Listing → Public. (Only if something you rely on needs anonymous listing; nothing in the code does) | `bucketcheck` shows 200 again |
 | 13 / 16 Probes | Nothing to undo: test data only (B's settings row and "last run" time; one logged-out token for A) | — |
 | 7 Temporary user / IP entry | Nothing: Atlas deletes both after 6 hours. To remove sooner: Database Users → `runbook-ro` → Delete; IP Access List → your entry → Delete | They are gone from the lists |
+| N2.0 Demo logins off | Only if a demo login turns out to be needed: N2.0.1 again (user `runbook-demo-off`), then `mongosh "mongodb+srv://<<APP HOST>>/<<APP DB>>" --username runbook-demo-off --quiet --eval 'const ids=<<the ROLLBACK-IDS list from n2-0-demo-off.txt>>; printjson(db.User.updateMany({_id:{$in:ids.map((h)=>ObjectId(h))}},{$set:{isActive:true}}))' \| tee ~/runbook/n2-0-rollback.txt`, then delete the user. Re-enabling puts the repo's password back in use, so it waits for daylight | `modifiedCount` equals the number of ids |
 | 8 Deleted branches | `cd "/c/dev/sukaan property/Backend" && git push origin b795bf77206ca4d81bfca1928ec7eff9a1242fa3:refs/heads/spike/p0-step3-property 410ff9dbe06c7777b64dc9fa665c6f82e1bbe089:refs/heads/spike/p0-step4-address` | `git ls-remote origin 'refs/heads/spike/p0-step*'` lists them again |
 | 9 Disabled workflows | `gh workflow enable "Deploy server to DigitalOcean" -R aksitsinc/server-skyproperty` (same for the other three). Don't, until the cutover plan says so | `gh workflow list --all` shows `active` |
 | 10 DIFFERENT path | Nobody legitimate should use the old user. If something of yours broke: re-run step 6.4 for that user, record the failing IP and the time, and send it to me. **Leave it broken until daylight. Don't restore the old password**; it is public to everyone who ever had the repo | You have recorded the IP and time and sent them |
@@ -2391,4 +2470,5 @@ The temporary user deletes itself after 6 hours. To remove it sooner, see the ro
 - **Round 2 Q5: which data-protection law applies, and whether client contracts allow an anonymised test copy.** It is a legal and commercial decision, not a terminal step. It is still the only default that waits: no snapshot is taken until you answer.
 - **Round 2 Q4, the rest:** who approves and who operates the anonymisation run, a second person for the spot-check, whether membership rows are edited directly in the database. Step 7 answers only the hosting part (host, version, secondary, which database).
 - **The other queued production queries** (the M2/M3 survey, S6 Q1–Q4, M6-E1..E3, M10-E1, L4, §4.3 owner counts, the cutover A2–A6 surveys). They need the read-only user and the operator role from Q4 and belong to the cutover's survey session, not this one.
-- **Network access `0.0.0.0/0`, public repository, unknown users in the audit log, demo logins in production:** each is recorded tonight and decided in daylight with the outputs in hand.
+- **The three pre-release surveys, which run together in that same session** (round 5 R5-A2-2; `BASELINE-CUTOVER-plan.md` §2): the **A3 duplicate-receipt survey**, the **counter-floor survey** (`scripts/counter-floor-survey.ts`) and the **gateway rent-over survey** (`scripts/gateway-overpayment-survey.ts`, cutover A7). All three are read-only, and all three come back as counts before the release is decided, not after. The third gives the size of the rent credited to Owners that tenants never owed, which may already have been paid out.
+- **Network access `0.0.0.0/0`, public repository, unknown users in the audit log:** each is recorded tonight and decided in daylight with the outputs in hand. **Demo logins in production are not on this list any more:** active ones are switched off by N2.0, first thing on night 2 (R5-D-5).

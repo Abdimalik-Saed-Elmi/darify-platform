@@ -1,7 +1,7 @@
 # Brief 8, section C: the budget and the levy run (report)
 
 **Branch:** `sukaan-api` `spike/b8-c-levy-run`, from `spike/three-lines-base` @ `9043585`. Worktree `C:\dev\sukaan-wt\b8-c`.
-**Commits:** `9816dc8` (the lifts and `apportion.ts`), `__TIP__` (the levy run). Both pushed.
+**Commits:** `9816dc8` (the lifts and `apportion.ts`), `25f21d1` (the levy run, tip). Both pushed.
 **Mongod:** my own, port 27142, dbpath `C:\dev\sukaan-wt\.mongo-b8-c`. Golden-master database `gm_b8_c`; mongo tests use `b8c_levy_run_test`. Stopped at the end.
 
 ## 1. Done against the brief's "done when"
@@ -153,8 +153,11 @@ Line counts are `git diff --numstat` against `9043585`: additions, with deletion
 
 - **Base.** My base run on `9043585` (`GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts --from-seed t2-seed`, own mongod) is 31/31 identical to the orchestrator's `base-steps`.
 - **`9816dc8` (lifts):** 31/31 identical to `base-steps` (`golden-master-out/c-lift.compare.txt`). Architecture test 55/55. tsc clean. The M2/M3 tests are unchanged and pass (`account-ledger.service.known-bugs.test.ts`, `counter-floor-survey.test.ts`).
-- **`__TIP__` (levy run):** __GM2__.
-- **Not run on `__TIP__`:** `npm test` over the whole repo. I ran `src/architecture`, `src/areas`, `src/utils`, `src/services/books`, `src/services/financial` and `src/lib`: __TESTS__.
+- **`25f21d1` (levy run):** 31/31 identical to `base-steps` (`golden-master-out/c-levy.compare.txt`, run at 09:18–09:23 holding slot 1). Architecture test 55/55. tsc clean.
+- **Tests on `25f21d1`:**
+  - `src/architecture`, `src/areas`, `src/utils`, `src/services/books`, `src/services/financial` and `src/lib`: 659 passed and 28 skipped. One test timed out at its 5 s limit under load (`ownership-single-writer.test.ts`, a repository scan); it passes 4/4 when run alone.
+  - `levy-run.mongo.test.ts` on my mongod: 4/4.
+  - Not run: `npm test` over the whole repository.
 
 ## 6. Every posting (for the ledger agent)
 
@@ -224,4 +227,6 @@ How to verify it:
   - **The orchestrator's later notes:** I queried open ends as `null OR unset` (`effectiveTo`, `endDate`), and the mongo test now leaves them unset. I replaced my own module switch with F's.
 - **Process:**
   - **`git stash`:** I used `git stash -u` / `git stash pop` once, at 06:35, before the rule against it. It was popped and dropped, and no other section's stash was touched.
-  - **A golden-master run outside the slot rule:** one candidate run was started before the slot rule arrived. It failed at connect (server selection timeout) and produced nothing. Every later run held a slot.
+  - **A golden-master run outside the slot rule:** one candidate run was started before the slot rule arrived. It failed at connect (server selection timeout) and produced nothing.
+  - **The memory reaper:** my queued, slot-waiting golden-master run was killed for low memory during the 08:40 rate-limit pause. On the orchestrator's 09:11 instruction I checked free memory (933 MB) and ran it once more, holding slot 1, at 09:18–09:23.
+  - **D's copy of `document-numbering.ts`:** the file is unchanged since `9816dc8`, so D's verbatim copy matches.

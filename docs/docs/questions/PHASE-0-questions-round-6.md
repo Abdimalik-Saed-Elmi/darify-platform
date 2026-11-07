@@ -142,6 +142,7 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (a) Per association, keyed `<associationId>:<year>` (built).
   - (b) One sequence per Company.
 - **If wrong:** under (b), the period key changes before first use. Nothing has been issued in production.
+- *Added from section C (its R6-C-3) and LEDGER-REVIEW-D:* Levy numbers work the same way. Two associations of one Company can both hold `LVY-2026-00001` (unique on `associationId, levyNumber`), so every printed receipt and levy notice must name its association.
 
 **R6-G-1. Who gets a forfeited sale deposit.** *Qualifies because:* it is money.
 - **Default followed:** the seller, as a payable (2060 Owed to Sellers, a liability). It is never Company income. At closing, the deposit is applied to the price and owed to the seller.
@@ -150,3 +151,89 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (b) The Company, as income.
   - (c) A split between them.
 - **If wrong:** posting P3 changes its credit account. Nothing else moves.
+
+**R6-A-1. When to fix O7: the company screen cannot create a tenant login.** *Qualifies because:* a user would notice.
+- Reproduced on real MongoDB: a TENANT login with `tenantId` answers 500 (`User not found`, read outside the transaction), and without one 400. It is live in production; the workaround is the tenant screen.
+- **Options:** (a) the next small release after the Tier 2 baseline, at High; (b) Phase 1.
+- **Default followed: (a)**, proposed in `EXISTING-DEFECTS.md` O7. Nothing is released tonight.
+- **If wrong:** (b), if the client confirms nobody makes tenant logins from that screen. The fix is one line (read through `tx`) plus its test.
+
+**R6-B-1. What the period's first day decides for a levy.** *Qualifies because:* it is money. (B's candidates 1 and 2, C's R6-C-4.)
+- **Built:** membership and quotas are those in force on the period's first day. A quota change mid-period applies next period, and a Unit joining mid-period pays from the next one.
+- A Unit with no Owner on the first day under WHOLE_PERIOD (a first sale mid-period, a new build) is reported UNOWNED by B's function, and C **refuses the whole run**, naming the Units.
+- **Options for the unowned Unit:** (a) refuse the run (built); (b) the first Owner in the period owes all of it; (c) PRO_RATA for that period; (d) charge the developer, the Company or a suspense account. **For quotas:** first day (built), or pro-rated by day.
+- **If wrong:** (b) is a few lines in the WHOLE_PERIOD branch. Pro-rated quotas mean C splits the budget by schedule segment and calls B's function per segment. Nothing is issued in production.
+
+**R6-C-1. Who takes the residual cent, and the designated residual holder.** *Qualifies because:* it is money, and it contradicts ADR-004. (C's R6-C-1; LEDGER-REVIEW-I D8.)
+- ADR-004 (Q4-11) gives ties to a designated Owner who "carries it every period", by "the same method as levy apportionment". The brief asked for rotation. **Built:** `apportion.ts` rotates ties from `LevyRun.residualHistory`; a larger fractional part still wins.
+- Section I switches joint ownership on for associations but records **no** `residualShareHolder`, and leaves the leftover basis point to the caller's arithmetic.
+- **Options:** (a) rotate (built); (b) ADR-004's designated holder, for levies and for Owner's Shares alike.
+- **Default followed: (a)** for levies, as the brief says. Thirds of a Unit are accepted without a designated holder until this is answered.
+- **If wrong:** under (b), `apportion.ts` takes a `designatedKey` instead of the history (a few lines), and the handover records `residualShareHolder` or refuses shares not computed by largest remainder. Issued Levies are not recomputed.
+
+**R6-C-2. How an association's levies are accounted for.** *Qualifies because:* it is money. (C's R6-C-2; E's R6-E-2 and R6-E-3.)
+- **Built:** a levy posts Dr Levies Receivable / Cr Fund in the association's Book, dated the period start (accrual). The Fund is a LIABILITY, "held for the owners". ADR-045's "bank = Σ fund = Σ owner balances" is read as `bank = fund − arrears + ownerCredit`, with the control-account ties.
+- **Options:** (a) as built; (b) the Fund as equity; (c) cash basis, the Fund credited only when collected, so bank = fund + credit literally; (d) date a levy on the run date.
+- **Default followed: (a).**
+- **If wrong:** (b) changes the kind of three accounts; (c) changes C's posting to Cr deferred levies and rewrites the identity, with the checks kept; (d) is one field in `issueLevy`. Entries already posted need a reversal and re-post; none exist in production.
+
+**R6-C-3. A levy run before the Books Start Date, and whose start date an association uses.** *Qualifies because:* a user would notice. (C's R6-C-5; LEDGER-REVIEW-D check I-3.)
+- **Built:** a levy run is refused without a Books Start Date, or for a period before it. PM instead skips the posting and catches up later. Levy payments follow PM: before the start date, the cash moves and the journal is skipped.
+- An association's Book uses the **Company's** start date (`booksGate` reads the Company's BooksSettings).
+- **Options:** (a) as built; (b) allow the run and post through catch-up, as PM does, which needs an `ASSOC_LEVY` catch-up path; (c) a start date per association Book.
+- **Default followed: (a).**
+- **If wrong:** (b) adds the catch-up path; (c) adds a setting the gate reads. Nothing already posted moves.
+
+**R6-E-1. The association's bank Account appears in PM's Cash & Bank lists.** *Qualifies because:* it is money, and staff would see it. (E's R6-E-5.)
+- E filtered the books screens, not the financial ones, so staff can pick the association's Account for a rent payment or a Transfer.
+- Once E is integrated, the books refuse the mixed-Book entry: the payment rolls back, or (on the M4 paths) raises a PostingFailure. Where the journal is skipped (before the Books Start Date), nothing refuses it. Not every PM path has been traced.
+- **Options:** (a) visible, with the books refusing (built); (b) hidden from PM payment pickers and Transfers.
+- **Default followed: (a).**
+- **If wrong:** (b) filters the PM Cash & Bank lists on `bookRef`. Moving money between the Company and an association needs ADR-045's control 2 posting, which is not built.
+
+**R6-H-1. How close counts as "the same land" in double-sale detection.** *Qualifies because:* staff would see refused closes, and a missed match is a double sale. (H's R6-H-1, -2, -5 and -10.)
+- **Built, each erring toward refusing:** coordinates within 15 m, widened to the two readings' accuracies and capped at 50 m; a shared prior owner within 30 days (+31 per side dated to the month, +366 to the year), and no dates counts as a match; "plot 12" with no district on one side matches any plot 12; Units in one Building are not compared on location, plot, Address or owner.
+- **Known misses:** readings at a 20 m plot's gate and its far corner (up to 28 m apart); one owner selling a plot to A in 2015 and to B in 2023; one flat recorded twice in a Building as `3A` and `3-A`.
+- **Options:** 10 m or 25 m; flag any shared owner who gave up title on both chains, whatever the dates; normalise unit numbers within a Building; a rule on where the reading is taken.
+- **If wrong:** each is a constant or one rule in `title-match-rules.ts`. A hold already raised is resolved by a person.
+
+**R6-H-2. The title completeness score's weights.** *Qualifies because:* a buyer sees the score, and wrong weights tell them a title is better or worse evidenced than it is.
+- **Built:** 12 checks summing to 100 (`COMPLETENESS_WEIGHTS`; the table is in `b8/H-report.md`). Elders' approval and municipal approval are 10 each. Grades: ≥ 80 WELL_EVIDENCED, ≥ 50 PARTLY, ≥ 1 POORLY.
+- **Needs:** someone who has done conveyancing in Mogadishu, on whether the two approvals are equal and whether a notary's stamp (today `OTHER`) belongs.
+- **Default followed:** as built.
+- **If wrong:** the weights are one table, and the score is computed on read.
+
+**R6-H-3. A Unit with no title chain cannot close.** *Qualifies because:* staff would notice.
+- **Built:** refused with `NO_TITLE_CHAIN`, resolvable by a person, because three of the four checks cannot run.
+- **Options:** (a) refuse (built); (b) allow, with those checks skipped.
+- **If wrong:** under (a), every sale without a chain needs a resolution note, and **G's end-to-end sale test will be refused at integration** until it opens a chain. That is this default, not a bug. Nothing yet appends the buyer to the chain at closing, so the next resale is held for a person until G or I calls `addTitleLink`.
+
+**R6-H-4. A plot's own Address.** *Qualifies because:* ADR-029's amendment says a Unit with its own address "is a new decision".
+- **Built:** a title chain may name a core Address, created through `createAddressTx` and never merged with a look-alike. Unit gains no field.
+- **Options:** (a) as built; (b) an Address on the Unit (a core field); (c) no Address for plots, description only.
+- **If wrong:** (b) moves one reference from the chain to the Unit; (c) drops the `SAME_ADDRESS` check.
+
+**R6-H-5. Who may clear a double-sale hold, and what clearing covers.** *Qualifies because:* a wrongly cleared hold lets a double sale close, which cannot in practice be undone. (H's R6-H-7 and R6-H-9.)
+- **Built:** any Company ADMIN, with a note of at least 20 characters, attributed and dated. CLEARED clears exactly its match keys for that deal, permanently, even if a chain's coordinates are edited later. UPHELD blocks the deal for good.
+- **Options:** someone other than whoever raised the deal; two people; platform staff for UPHELD; re-raise when the matched values change.
+- **If wrong:** today one person can clear their own double sale with one note. A second approver is a field and a check in `resolveDoubleSaleHold`.
+
+**R6-H-6. Scans of owners' and witnesses' ID cards are stored public-read.** *Qualifies because:* it is the client's real data, the personal data of real people.
+- `uploadFile` sets `ACL: 'public-read'` on every object (`digitalocean-spaces.ts`), so title evidence, ID documents included, is readable by anyone with the URL. H reused the service unchanged, as instructed.
+- **Options:** (a) as today; (b) a private ACL with signed URLs (`generateSignedUrl` exists) for title evidence; (c) the same for every upload.
+- **Default followed: (a)**, on a spike only. No real evidence is uploaded tonight.
+- **If wrong:** (b) or (c) must land before any real evidence is uploaded. Objects already public need their ACL changed.
+
+## From the reviews
+
+`b8/ARCH-REVIEW-J-F.md` raises defects (J-1, F-1, F-2 and others), not questions; they are in `BRIEF-8-progress.md`. `b8/LEDGER-REVIEW-D.md`'s check I-3 is in R6-C-3, and its receipt-naming point is on R6-D-3. `b8/LEDGER-REVIEW-I.md` rejects Q1 and Q2 with defects D1–D8; section I is fixing D1, D2 and D5 now, and D8 is in R6-C-1. Its one open policy question is below.
+
+**R6-LR-I-1. Who gets the move-out damage deduction for damage done before a sale.** From `b8/LEDGER-REVIEW-I.md` (P1). *Qualifies because:* it is money.
+- The deposit liability is the Company's, held for the Tenant, so a sale does not move it. But the damage deduction at move-out is credited to whoever owns the Unit at move-out (`findActiveUnitOwnerId`), so damage done in the seller's tenure pays the buyer. ADR-046 does not decide it.
+- **Options:** (a) the Owner at move-out (today's pm code); (b) the Owner who held the Unit when the damage was done, as staff record it; (c) when the Lease spans a handover, staff assign the deduction by hand.
+- **Default followed: (a)**, unchanged.
+- **If wrong:** the move-out posting takes an `ownerId` from staff or from a date, instead of the live lookup. Decide it alongside M6-Q1.
+
+---
+
+**Count.** Round 6 holds **28 entries**: R6-0a–f (6), the 9 filed earlier from F, J, I, D and G, and **13 filed now**: 12 from sections A, B, C, E and H, and 1 from the reviews (R6-LR-I-1). Those five sections proposed **29 candidates**. 20 went into the 12 entries (by merging), 1 became a line on R6-D-3, and 8 were filtered to `RUN-DECISIONS.md`.

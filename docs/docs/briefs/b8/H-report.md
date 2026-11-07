@@ -1,6 +1,6 @@
 # Brief 8, section H: the title evidence chain and double-sale detection
 
-**Branch:** `spike/b8-h-title-evidence` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `__TIP__` (pushed).
+**Branch:** `spike/b8-h-title-evidence` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `b77a65c` (pushed, one commit).
 **Worktree:** `C:\dev\sukaan-wt\b8-h`. **Mongod:** 127.0.0.1:27147, dbpath `C:\dev\sukaan-wt\.mongo-b8-h` (stopped at the end).
 **Contract:** BRIEF-8-contracts.md §1–§4 and Amendment 1 (A1–A9), applied before the first commit.
 
@@ -155,7 +155,8 @@ Everything new is about the new domain: evidence, matching, holds. The machinery
 
 ## Golden master and architecture test
 
-- **Golden master: 31/31 identical** to the orchestrator's `base-steps` (9043585, `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts --from-seed t2-seed`), run the same way on my mongod: `h-c1` during the work, and **`h-c2` on the exact committed tree: __GM_C2__**. Compare files `C:\dev\sukaan-wt\b8-h\golden-master-out\h-c{1,2}.compare.txt`. The run reports the new models as side-range models (`TitleChain, TitleLink, TitleEvidence, DoubleSaleHold, Deal, DealEvent`): none is written by the scenario.
+- **Golden master: 31/31 identical** to the orchestrator's `base-steps` (9043585, `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts --from-seed t2-seed`), run the same way on my mongod: `h-c1` during the work (31/31), and **`h-c5` on the exact committed tree: 31/31 identical, compare exit 0**, run 08:34-08:36 holding `.gm-slot-2`, released afterwards. Compare files in `C:\dev\sukaan-wt\b8-h\golden-master-out\`. The run reports the new models as side-range models (`TitleChain, TitleLink, TitleEvidence, DoubleSaleHold, Deal, DealEvent`): none is written by the scenario.
+- **Two gate runs on the same tree failed on load and are not counted.** `h-c4` stopped at S02 (a change of Owner) with the same error: `Failed to create ownership`, the ownership transaction ran 20,156 ms against a 20,000 ms limit. `h-c3` was 28/31: Step P10's bulk payment failed one row with Prisma's `Transaction already closed ... timeout for this transaction was 20000 ms, however 21007 ms passed`: a PM interactive transaction ran past its 20 s limit on the saturated machine. The three differing files (`payments.json`, `transcript.json`, `manifest.json`) are exactly that one missing payment and its knock-on (one `updatedAt` rank). Nothing in this branch is on that path; I re-ran rather than argue it. **Worth a line of its own for round 6: under load, PM's bulk payment fails a row on the 20 s transaction timeout, which a client on a slow day would also see.**
 - **Architecture test: 55/55.** `tsc --noEmit` clean.
 - **Full suite (`npx vitest run`) on the near-final tree: 1,024 passed, 2 failed, 25 skipped.** Both failures were 5-second timeouts under the saturated machine (`src/areas/core/ownership-single-writer.test.ts`, `src/services/books/stock-postings.service.test.ts`), not assertions; re-run alone they pass **10/10**. Neither touches sales.
 - **Slots and load.** After the orchestrator's 07:50 note I stopped a golden-master run I had started without a slot (and killed its orphaned process), and ran the final one holding `.gm-slot-*`, released afterwards. No `git stash` used.
@@ -251,6 +252,10 @@ Grades: ≥ 80 WELL_EVIDENCED, ≥ 50 PARTLY, ≥ 1 POORLY, 0 NO_EVIDENCE. **Thi
 - A2: explicit code-map lines for the controller, validation, controller test and the switch (I had relied on nothing; they would have been unchecked).
 - A3: already plain ObjectIds and physical Unit fields; nothing to redo. A1 (InventoryItem rename): I stub only G's Deal and DealEvent, so nothing to redo.
 - Separately, on finding F's committed switch, I replaced mine with F's.
+
+## Timeline note
+
+No commit until 09:12: I held the commit for a golden master that was identical on the exact tree, and two such runs were defeated by machine load (above). Then the API rate limit stopped every agent at about 08:40 to 09:11. The one commit, `b77a65c`, carries everything in this report; nothing is missing from it.
 
 ## Finished
 

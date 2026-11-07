@@ -54,6 +54,12 @@ The operator pastes back counts and dates only. No ids or names leave production
 
 **A3/A4 floor bound (brief 6, round 4 Q4-3).** Run `scripts/counter-floor-survey.ts` (read-only; explicit `DATABASE_URL` and `--confirm-database`, like `indexes-up`). It prints, per Company and year, the floor M2 and M3 would derive and the counts, and flags any floor `> 2 × count + 10` (receipt count = all the Company's payments, the old count+1 base; invoice count = that year's `INV-YY-` invoices). It exits 1 while a flagged floor has no reviewed entry in the operator's explanations file (`--explanations <file>`; Company id, kind, year, floor, reason, reviewer; kept off the repo like R1's id-level list). Exit 0 is a release precondition. Decision: round 5 R5-A3-1.
 
+**A7: rent credited twice on gateway-paid Invoices (round 5 R5-A2-2, changed default; brief 8 A).** Run `scripts/gateway-overpayment-survey.ts`. It is read-only, and it takes an explicit `DATABASE_URL` and `--confirm-database` like the two above. **It runs in the same session as A3 and the counter-floor survey. The three run together, before the release, not after it.** For each Company it prints the Invoices whose Payments' splits put rent over what was billed and that have at least one gateway (WaafiPay) payment (`rentOverGateway`), with the rent paid over (`rentOverGatewayExcess`). It also prints them in the split report's two groups:
+- `RENT_OVER_WITHIN_TOTAL`: rent taken twice inside the Invoice's total. This is the defect, and staff clear it with "Fix split".
+- `OVER_TOTAL`: the payer paid more than the Invoice billed. This is expected, and it waits for the row 11 fix (R5-A2-1a).
+
+It also counts `overTotalWithinOver`: OVER_TOTAL Invoices where a charge is also over *inside* the total, beyond what the excess explains. Each hit line names the Invoice by its number and amounts only. **Exit 0 means it ran. It is a count for the release decision, not a gate.** The operator pastes back counts and amounts only, as for every survey in this section: the summary line and each COMPANY line's numbers, with no Company id and no Invoice number. **Why it runs before the release:** every row credited an Owner with rent the tenant never owed, and that rent may already have been paid out. Twelve is a correction exercise. Four hundred is a conversation with the client, and possibly with Owners, so the number goes to the human before he decides to release.
+
 ---
 
 ## 3. Decisions taken before the cutover (not during it)
@@ -161,12 +167,20 @@ npm run build && pm2 restart <id>                              # rebuild to prov
 
 This runs from `sukaan-api`, on a release branch merged to `main` by the human. Payment entry is paused for the window (D1).
 
-1. **`deploy.sh` gains an index step** between `db push` and `pm2 restart`:
+1. **`deploy.sh` gains an index step** between `db push` and `pm2 restart`. The script's own invocation (its header, `scripts/indexes-up.ts`) is:
    ```bash
-   node dist/scripts/indexes-up.js        # idempotent; prints each index's state
+   npx ts-node -r tsconfig-paths/register scripts/indexes-up.ts --confirm-database <db name>   # idempotent; prints each index's state
    ```
    It is reviewed with the release. `--dry-run` is supported (ADR-001).
-   - **`RELEASE_WINDOW_START` (brief 6; ledger review condition 6).** The operator writes the instant the window opens (payment entry paused, D1) here, as an ISO 8601 instant with a zone, **before the window opens**: `RELEASE_WINDOW_START = ____-__-__T__:__:__Z`. The `indexes-up` run uses this recorded value for `RELEASE_WINDOW_START`, and the same instant for `UNIQUENESS_CUTOFF`. The script refuses a missing or zone-less value, a T before or after this instant (T must equal it, `066e2fb`), and a T later than now (exit 2, nothing changed).
+   - *Corrected (brief 8 A).* This line used to read `node dist/scripts/indexes-up.js`. That file is never built: `tsconfig.json` has `rootDir: ./src`, so `npm run build` emits nothing from `scripts/`. The script also refuses to run without `--confirm-database`, and without `DATABASE_URL` set explicitly in its environment: it does **not** read `.env`, and today's `deploy.sh` has `DATABASE_URL` only in `.env` (`validate-database-url.js` loads it from there). **How the release's `deploy.sh` puts `DATABASE_URL` into this step's environment is not decided yet, and the release review must decide it.** As written before, the step would have exited 2 on the night.
+   - **`RELEASE_WINDOW_START` and `UNIQUENESS_CUTOFF` (round 5 R5-A3-3; ledger review condition 6; brief 8 A).** Both are **required environment variables with no default.** A missing value refuses the run (exit 2, nothing changed), and so does a malformed one or one without an explicit zone. **The two must be equal**: the same instant, the minute the release window opens (D1). The script refuses a cutoff before the window start (Q4-6), a cutoff after it (T must equal it, `066e2fb`), and a cutoff later than now (RC3). It applies these checks with `--dry-run` as well. `--down` needs neither value.
+     - **What the operator sets.** One instant, written as ISO 8601 with a zone (for example `2026-11-20T19:00:00Z`), recorded here: `RELEASE_WINDOW_START = ____-__-__T__:__:__Z`. Then, in the shell that runs `deploy.sh`, before it starts, he sets both variables to that **same text**:
+       ```bash
+       export RELEASE_WINDOW_START=<the recorded instant>
+       export UNIQUENESS_CUTOFF=<the same recorded instant>
+       ```
+     - **When.** He may write the instant down beforehand, as the planned opening. He **sets** the two variables and runs `deploy.sh` only **after** that instant has passed and payment entry is paused (D1). Before it has passed, the script refuses, because T would be later than now. If the window opens late, he records the real opening minute instead and uses that in both variables, never the planned one.
+     - **Every later deploy.** `deploy.sh` re-runs this step each time. Each run needs the **same two values**, and reports `EXISTS` (there is no maximum age, R5-A3-3). So the recorded instant is kept in the release record for good, and every later deploy sets it again. If a later deploy sets a different instant, the index already in place no longer matches it. The run reports `CONFLICT`, changes nothing and exits 1 (`src/lib/partial-unique-indexes.ts`). With `set -euo pipefail`, that stops the deploy before `pm2 restart`.
 2. The **M2 receipt uniqueness** is **not** an `@@unique` in `schema.prisma`. Prisma can't declare a partial index for Mongo, and a coexisting `@@unique` makes every later push fail (UNIQUE-INDEX §4). It is created by the index script:
    ```js
    createIndex({ companyId: 1, receiptNumber: 1 },
