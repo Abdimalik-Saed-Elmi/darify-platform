@@ -86,6 +86,14 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // --------------------------------------------------------- assoc, sales
   // Empty until their first models arrive (ADR-041(c)). Their rules already
   // exist in areas.ts.
+  // ----- brief 8 section G -----
+  e("Deal", "sales", "brief 8 G (contracts §3): the sale Deal pipeline", { collection: "sales_deals" }),
+  e("DealEvent", "sales", "brief 8 G (contracts §3): append-only Deal transitions", { collection: "sales_deal_events" }),
+  e("DealDocument", "sales", "ADR-014 (a module attaches core Documents by its own link rows); brief 8 G", { collection: "sales_deal_documents" }),
+  // ===== STUB of section F (contract) =====
+  e("SalesInventoryItem", "sales", "brief 8 contracts §3 + A1 (section F owns it; stub of the listed fields)", { collection: "sales_inventory_items" }),
+  e("Listing", "sales", "brief 8 contracts §3 (section F owns it; stub of the listed fields)", { collection: "sales_listings" }),
+  // ----- end brief 8 section G -----
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),

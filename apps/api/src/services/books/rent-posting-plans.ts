@@ -15,6 +15,14 @@
 import { roundMoney } from "./journal-rules";
 import type { JournalLineInput } from "./posting-plans";
 import type { ChargeAmounts } from "@/services/financial/charges";
+import {
+  planHeldDepositRefundJournal,
+  planHeldDepositReleaseJournal,
+  type HeldDepositAccount,
+} from "./deposit-posting-plans";
+
+/** Where PM holds a Tenant's Security Deposit (the held-deposit plans: deposit-posting-plans.ts). */
+const SECURITY_DEPOSITS_HELD: HeldDepositAccount = { accountKey: "SECURITY_DEPOSITS_HELD" };
 
 const amt = (n: number | null | undefined) => roundMoney(Math.max(0, n ?? 0));
 
@@ -209,18 +217,18 @@ export function planDepositSettlementJournal(s: {
   unitId?: string | null;
   buildingId?: string | null;
 }): JournalLineInput[] | null {
-  const damages = amt(s.damages);
-  const retained = amt(s.retainedByCompany);
-  const total = roundMoney(damages + retained);
-  if (total <= 0) return null;
   const d = dims(s);
-  return nonEmpty([
-    { accountKey: "SECURITY_DEPOSITS_HELD", debit: total, ...d },
-    s.damagesOwnerId
-      ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: damages, ownerId: s.damagesOwnerId, ...d }
-      : { accountKey: "OTHER_INCOME", credit: damages, ...d },
-    { accountKey: "OTHER_INCOME", credit: retained, ...d },
-  ]);
+  const damages = amt(s.damages);
+  return planHeldDepositReleaseJournal({
+    held: SECURITY_DEPOSITS_HELD,
+    dims: d,
+    credits: [
+      s.damagesOwnerId
+        ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: damages, ownerId: s.damagesOwnerId, ...d }
+        : { accountKey: "OTHER_INCOME", credit: damages, ...d },
+      { accountKey: "OTHER_INCOME", credit: amt(s.retainedByCompany), ...d },
+    ],
+  });
 }
 
 /** Refunding a Security Deposit to the Tenant: Security Deposits Held down, cash out. */
@@ -230,13 +238,12 @@ export function planSecurityDepositRefundJournal(r: {
   unitId?: string | null;
   buildingId?: string | null;
 }): JournalLineInput[] | null {
-  const amount = amt(r.amount);
-  if (amount <= 0) return null;
-  const d = dims(r);
-  return [
-    { accountKey: "SECURITY_DEPOSITS_HELD", debit: amount, ...d },
-    { cashAndBankAccountId: r.accountId, credit: amount, ...d },
-  ];
+  return planHeldDepositRefundJournal({
+    held: SECURITY_DEPOSITS_HELD,
+    accountId: r.accountId,
+    amount: r.amount,
+    dims: dims(r),
+  });
 }
 
 // --------------------------------------------------------- Owner Invoice

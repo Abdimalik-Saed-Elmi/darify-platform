@@ -141,7 +141,8 @@ export async function ensureBooksSettings(db: Db, companyId: string) {
 
 // ---------------------------------------------------------- chart seeding
 
-async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccountSeed) {
+/** Create one Ledger Account by its unique key (or return the one a concurrent request just made). */
+export async function createLedgerAccount(db: Db, companyId: string, seed: LedgerAccountSeed) {
   try {
     return await db.ledgerAccount.create({
       data: {

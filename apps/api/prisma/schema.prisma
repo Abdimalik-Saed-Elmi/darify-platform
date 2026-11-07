@@ -3799,3 +3799,125 @@ model BulkUtilityBillPayment {
   @@index([bulkUtilityBillId])
   @@index([paidAt])
 }
+
+// ===== brief 8 section G =====
+// The sale Deal pipeline (src/areas/sales/deal.service.ts, the only writer). Area: sales.
+// Every link is a plain ObjectId scalar with no declared relation, so no core, platform or books
+// model gains a mirror list (ADR-020) and the deal reads correctly with no other module present.
+// Money is integer minor units (cents; ADR-010); the books side is in Journal Entries.
+
+/// The Deal pipeline (deal-rules.ts). LISTED is the start of every Deal and is never stored on a
+/// Deal: the first DealEvent records LISTED -> OFFER.
+enum SalesDealState {
+  LISTED
+  OFFER
+  RESERVATION
+  CLOSING
+  CLOSED
+  WITHDRAWN
+  FALLEN_THROUGH
+  FORFEITED
+}
+
+/// One buyer's deal on one Listing. Its state changes only by a named transition, written with a
+/// DealEvent in the same transaction (a compare-and-set on `state` and `version`).
+model Deal {
+  id                      String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String         @db.ObjectId
+  listingId               String         @db.ObjectId
+  /// The core Unit being sold (copied from the Listing when the offer is made; never changes).
+  unitId                  String         @db.ObjectId
+  buyerPersonId           String         @db.ObjectId
+  /// The seller (core Person): named on the offer, or the Unit's one owner then.
+  sellerPersonId          String?        @db.ObjectId
+  state                   SalesDealState
+  offerPriceMinor         Int
+  agreedPriceMinor        Int?
+  /// The Company's currency when the offer was made.
+  currency                String
+  /// The reservation deposit received, in minor units (0 until reserved).
+  depositMinor            Int            @default(0)
+  /// The Cash & Bank Account (books Account) the deposit was paid into.
+  depositAccountId        String?        @db.ObjectId
+  depositPaymentMethodId  String?        @db.ObjectId
+  depositReceivedAt       DateTime?
+  /// What became of the deposit: REFUNDED | FORFEITED | APPLIED_TO_PRICE; null while held.
+  depositOutcome          String?
+  depositSettledAt        DateTime?
+  /// The Cash & Bank Account a refund was paid from.
+  depositSettledAccountId String?        @db.ObjectId
+  /// Business date of the last transition.
+  stateChangedAt          DateTime
+  /// Bumped by every transition (the compare-and-set).
+  version                 Int            @default(0)
+  createdById             String?        @db.ObjectId
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  @@index([companyId, state])
+  @@index([listingId])
+  @@index([unitId])
+  @@map("sales_deals")
+}
+
+/// Append-only: one row per transition (kind TRANSITION) and per refused close (CLOSE_BLOCKED,
+/// fromState = toState = CLOSING). Never edited or deleted.
+model DealEvent {
+  id         String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String         @db.ObjectId
+  dealId     String         @db.ObjectId
+  kind       String         @default("TRANSITION")
+  fromState  SalesDealState
+  toState    SalesDealState
+  /// The business date of the change.
+  occurredAt DateTime
+  byUserId   String?        @db.ObjectId
+  note       String?
+  /// What it did: the deposit effect, amounts in minor units, the Journal Entry and Cash & Bank row ids, a hold id.
+  facts      Json?
+  createdAt  DateTime       @default(now())
+
+  @@index([dealId, createdAt])
+  @@index([companyId])
+  @@map("sales_deal_events")
+}
+
+/// A signed paper of a Deal: the sales attachment link to a core Document (ADR-014).
+model DealDocument {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @db.ObjectId
+  dealId     String   @db.ObjectId
+  documentId String   @db.ObjectId
+  /// OFFER_LETTER | RESERVATION_AGREEMENT | DEPOSIT_RECEIPT | SALE_AGREEMENT | TRANSFER_DEED | REFUND_RECEIPT | FORFEITURE_NOTICE | OTHER
+  kind       String
+  byUserId   String?  @db.ObjectId
+  attachedAt DateTime @default(now())
+
+  @@index([dealId])
+  @@index([documentId])
+  @@map("sales_deal_documents")
+}
+
+// ===== STUB of section F (contract) =====
+// Only the contract's fields (BRIEF-8-contracts §3, as renamed by amendment A1). Integration drops
+// this block for F's models.
+model SalesInventoryItem {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  @@map("sales_inventory_items")
+}
+
+model Listing {
+  id                   String @id @default(auto()) @map("_id") @db.ObjectId
+  companyId            String @db.ObjectId
+  salesInventoryItemId String @db.ObjectId
+  unitId               String @db.ObjectId
+  askingPriceMinor     Int
+  state                String
+
+  @@map("sales_listings")
+}
