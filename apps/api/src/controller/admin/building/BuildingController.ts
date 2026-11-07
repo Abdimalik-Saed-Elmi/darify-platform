@@ -11,7 +11,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import logger from "@/utils/logger";
-import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";

@@ -3,7 +3,7 @@ import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
 import logger from "@/utils/logger";
-import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";

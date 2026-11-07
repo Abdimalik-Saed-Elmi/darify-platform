@@ -2,7 +2,7 @@ import { Request as ExpressRequest, Response } from "express";
 import type { Prisma, UnitType } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
-import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
   unitTypeBulkCreateSchema,

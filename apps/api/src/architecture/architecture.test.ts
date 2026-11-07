@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { AREAS, ruleInvariantFailures } from "./areas";
 import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
 import { checkCode } from "./code-check";
-import { CODE_AREA_MAP, isCompositionRoot, makeAreaResolver } from "./code-area-map";
+import { CODE_AREA_MAP, isCompositionRoot, makeAreaResolver, unmappedMachineryFiles } from "./code-area-map";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_CODE_VIOLATIONS } from "./known-code-violations";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
@@ -41,7 +41,7 @@ describe("area rules", () => {
 });
 
 describe("area register", () => {
-  it("lists every schema model exactly once, in one of the eleven areas, with its collection name", () => {
+  it("lists every schema model exactly once, in one of the twelve areas, with its collection name", () => {
     const registerFailures = schemaResult.failures.filter((f) => /^Register|^Model .* not in the area register/.test(f));
     expect(registerFailures, report(registerFailures)).toEqual([]);
     expect(AREA_REGISTER.length).toBe(schemaResult.schema.models.size);
@@ -53,12 +53,13 @@ describe("area register", () => {
       expect(byModel.get(m)).toMatchObject({ area: "pm", provisional: true });
     }
     expect(byModel.get("UnitType")?.area).toBe("core");
-    expect(byModel.get("AuditLog")?.area).toBe("platform");
+    // Kernel split: the audit writer is kernel machinery, so the model it writes is kernel.
+    expect(byModel.get("AuditLog")?.area).toBe("kernel");
     // ADR-041(a): StaffAssignment stays in pm until step 11.
     expect(byModel.get("StaffAssignment")?.area).toBe("pm");
     // ADR-041(b): the plan catalogue stays in billing.
     for (const m of ["SubscriptionPlan", "SubscriptionFeatureDefinition", "SubscriptionPlanFeature"]) expect(byModel.get(m)?.area).toBe("billing");
-    expect(AREAS).toHaveLength(11);
+    expect(AREAS).toHaveLength(12);
   });
 
   it("places every reserved planned model in its reserved area (ADR-041(a), (b))", () => {
@@ -121,6 +122,12 @@ describe("code dependencies between areas", () => {
 
   it("adds no cross-area model access, import or core mirror use beyond the shrink-only allowlist", () => {
     expect(codeResult.failures, report(codeResult.failures)).toEqual([]);
+  });
+
+  it("leaves no file under src/lib or src/utils unmapped (kernel split; contract amendment A2)", () => {
+    // An unmapped file is silently unchecked, so a new util would be a laundering path.
+    const unmapped = unmappedMachineryFiles(files.map((f) => f.path), makeAreaResolver(CODE_AREA_MAP));
+    expect(unmapped, report(unmapped)).toEqual([]);
   });
 
   it("checks most production files; the rest are composition roots or not yet mapped", () => {

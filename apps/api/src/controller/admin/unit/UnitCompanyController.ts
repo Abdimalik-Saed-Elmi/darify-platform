@@ -22,7 +22,7 @@ import {
 } from "@/utils/manager-scope";
 import { companyUnitListQuerySchema } from "@/validation/admin/unit/UnitCompanyValidation";
 import { bulkAssignUnitTypeSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
-import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { unitAttributesFromType } from "@/utils/unit-type-attrs";
 import { uploadFile } from "@/lib/digitalocean-spaces";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";

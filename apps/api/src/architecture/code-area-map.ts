@@ -21,6 +21,40 @@ const r = (area: Area, ...globs: string[]): CodeAreaRule[] => globs.map((glob) =
 export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // Future layout: one folder per area.
   ...AREAS.map((area) => ({ glob: `src/areas/${area}/**`, area })),
+  // The kernel's own folder, once the build moves the machinery (KERNEL-SPLIT-design.md §2.3).
+  { glob: "src/kernel/**", area: "kernel" },
+
+  // ---- the kernel: machinery with no business meaning, read by every area (KERNEL-SPLIT-design.md §2).
+  // Mapped where the files stand today; the build moves them under src/kernel/** (design §2.3).
+  ...r("kernel",
+    "src/lib/prisma.ts",
+    "src/lib/prisma-client-options.ts",
+    "src/lib/logger.ts",
+    "src/utils/logger.ts",
+    "src/utils/errors.ts",
+    "src/utils/errorHandler.ts",
+    "src/utils/company-context.ts",
+    "src/lib/audit-logger.ts",
+    "src/lib/audit-log-writer.ts",
+    "src/lib/digitalocean-spaces.ts",
+    "src/lib/file-validation.ts",
+    "src/lib/sanitize.ts",
+    "src/lib/config.ts",
+    "src/lib/env-validation.ts",
+    "src/utils/money.ts",
+    "src/utils/mongo-filters.ts",
+    "src/utils/business-timezone.ts",
+    // generic helpers with no model and no import (they were unmapped, so unchecked)
+    "src/lib/utils.ts",
+    "src/utils/date-buckets.ts",
+    "src/utils/softDelete.ts",
+    "src/utils/validators.ts",
+    "src/utils/generateUniqueId.ts",
+    "src/utils/pdf-attachment.ts",
+    "src/utils/cache-bust-url.ts",
+  ),
+  // Dead code that Brief 8 section A deletes; mapped only so no file under src/lib or src/utils is unchecked.
+  ...r("platform", "src/utils/pdfGenerator.ts"),
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
@@ -82,12 +116,6 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/otp-delivery.service.ts",
     "src/services/company-currency.ts",
     "src/utils/company-*.ts",
-    "src/utils/business-timezone.ts",
-    "src/utils/errorHandler.ts",
-    "src/utils/errors.ts",
-    "src/utils/logger.ts",
-    "src/utils/money.ts",
-    "src/utils/mongo-filters.ts",
     "src/utils/pdf-settings.ts",
     "src/utils/platform-integration-settings.ts",
     "src/utils/sms-*.ts",
@@ -195,4 +223,18 @@ export function makeAreaResolver(rules: readonly CodeAreaRule[], unchecked: read
 
 export function isCompositionRoot(path: string, unchecked: readonly string[] = CODE_UNCHECKED_GLOBS): boolean {
   return unchecked.some((g) => globToRegExp(g).test(path));
+}
+
+/**
+ * The machinery folders (kernel split, KERNEL-SPLIT-design.md §2.4): every file in them must
+ * resolve to an area. A file that resolves to none is silently unchecked by the code check,
+ * which is the hole contract amendment A2 names. Composition roots are not in these folders.
+ */
+export const MACHINERY_FOLDERS: readonly string[] = ["src/lib/**", "src/utils/**", "src/kernel/**"];
+
+export function unmappedMachineryFiles(paths: readonly string[], resolve: (path: string) => Area | undefined): string[] {
+  const inFolders = MACHINERY_FOLDERS.map(globToRegExp);
+  return paths
+    .filter((p) => inFolders.some((re) => re.test(p)) && !resolve(p))
+    .map((p) => `${p} is in a machinery folder but maps to no area, so the code check skips it. Map it in code-area-map.ts (kernel if it has no business meaning).`);
 }

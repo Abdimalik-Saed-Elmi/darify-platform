@@ -4,7 +4,7 @@
  * Pure: takes schema text and the register/rules/fixtures as arguments, so the
  * negative tests can run it over modified in-memory copies of the schema.
  */
-import { type Area, isArea, mayRead } from "./areas";
+import { type Area, TENANCY_KEY, isArea, mayRead } from "./areas";
 import type { AreaRegisterEntry, ReservedPlacement } from "./area-register";
 import type { OpaqueReferenceField } from "./opaque-references";
 import { type PrismaSchema, isMirror, isRelationField, isStoredLink, parsePrismaSchema } from "./prisma-schema";
@@ -38,7 +38,7 @@ export interface AllowlistEntry {
  * ADR-041(i) adds platform and books). A mirror on one of these models that
  * is not in the snapshot fails the build.
  */
-export const MIRROR_SNAPSHOT_AREAS: readonly Area[] = ["core", "platform", "books"];
+export const MIRROR_SNAPSHOT_AREAS: readonly Area[] = ["kernel", "core", "platform", "books"];
 
 /** `Model.field` -> target model, for every mirror field on a snapshotted model. */
 export type MirrorSnapshot = Readonly<Record<string, string>>;
@@ -184,6 +184,7 @@ export function checkSchema(input: SchemaCheckInput): SchemaCheckResult {
     violations.push({ kind, model, field, target, fromArea, toArea, line, key: `${model}.${field} -> ${target}` });
   };
 
+  const opaqueModels = new Set(input.opaqueReferenceModels ?? []);
   for (const model of schema.models.values()) {
     const linkScalars = new Set(model.fields.flatMap((f) => f.relationFields ?? []));
     for (const f of model.fields) {
@@ -191,6 +192,10 @@ export function checkSchema(input: SchemaCheckInput): SchemaCheckResult {
         push("stored", model.name, f.name, f.type, f.line);
       } else if (!isRelationField(schema, f) && f.name !== "id" && !linkScalars.has(f.name) && !opaqueFields.has(`${model.name}.${f.name}`) && /@db\.ObjectId\b/.test(f.attributes) && /Ids?$/.test(f.name)) {
         const target = resolveIdFieldTarget(f.name, modelNames);
+        // The tenancy key is kernel data, not a link to platform's Company (areas.ts TENANCY_KEY).
+        if (f.name === TENANCY_KEY.field && target === TENANCY_KEY.model) continue;
+        // An opaque-reference model (the audit log, ADR-019) holds every reference as an opaque value.
+        if (opaqueModels.has(model.name)) continue;
         if (target) push("implied", model.name, f.name, target, f.line);
         else unresolvedIdFields.push(`${model.name}.${f.name}`);
       }
