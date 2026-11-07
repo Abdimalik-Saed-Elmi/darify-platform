@@ -70,6 +70,8 @@ import associationRoutes from "./association/Association.Routes";
 import assocLevyRoutes from "./assoc/Levy.Routes";
 // ----- brief 8 section E -----
 import associationStatementRoutes from "./association/AssociationStatement.Routes";
+// ----- brief 8 section D -----
+import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 
 
 const adminRoutes = Router();
@@ -158,6 +160,8 @@ adminRoutes.use("/hrm", hrmRoutes);
 adminRoutes.use("/accounting", accountingRoutes);
 // Association Management (brief 8 section C), behind the assoc module switch.
 adminRoutes.use("/assoc", assocLevyRoutes);
+// ----- brief 8 section D -----
+adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 // Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);

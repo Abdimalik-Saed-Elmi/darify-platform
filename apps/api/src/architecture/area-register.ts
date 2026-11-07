@@ -90,6 +90,9 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("AssocUnit", "assoc", "ADR-041(c); role-object pattern: assoc's role table on core Unit (brief 8 B)", { collection: "assoc_units" }),
   e("ParticipationQuota", "assoc", "ADR-042 (Participation Quota arrives with Associations); ADR-004 basis points", { collection: "assoc_quotas" }),
   // ----- end brief 8 section B -----
+  // ----- brief 8 section D -----
+  e("LevyPayment", "assoc", "brief 8 D: a payment to an association, applied to levies oldest due first", { collection: "assoc_levy_payments" }),
+  e("LevyAllocation", "assoc", "brief 8 D: one numbered step of a levy payment's application", { collection: "assoc_levy_allocations" }),
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -154,9 +157,6 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("SupplierPayment", "stock", "ADR-011 (supplier bills)"),
 
   // --------------------------------------------------------------- assoc
-  // STUBS of sections B, C and D (brief 8 contract section 3); integration takes the owners' lines.
-  e("LevyPayment", "assoc", "brief 8 contract (STUB of section D)", { collection: "assoc_levy_payments" }),
-  e("LevyAllocation", "assoc", "brief 8 contract (STUB of section D)", { collection: "assoc_levy_allocations" }),
   // ----- brief 8 section E -----
   e("AssocReconciliation", "assoc", "ADR-001 / ADR-045 control 4; brief 8 contract section 3", { collection: "assoc_reconciliations" }),
 

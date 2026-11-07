@@ -4,6 +4,7 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.service";
 import { repostInvoicePayments } from "@/services/books/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
+import { applyInOrder } from "@/utils/payment-application";
 import {
   allocatePaymentsChronologically,
   CHARGE_LABELS,
@@ -60,13 +61,12 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
     const left = { ...billed };
     const suggestion: Record<string, ChargeAmounts> = {};
     for (const p of list) {
-      let amount = round2(p.amount);
       const s = emptyCharges();
-      for (const t of CHARGE_TYPES) {
-        const take = round2(Math.min(amount, left[t]));
-        s[t] = take;
-        left[t] = round2(left[t] - take);
-        amount = round2(amount - take);
+      // The lifted application order (brief 8 D), charge by charge in CHARGE_TYPES order.
+      const { parts, left: amount } = applyInOrder(round2(p.amount), CHARGE_TYPES.map((t) => ({ key: t, owed: left[t] })), round2);
+      for (const part of parts) {
+        s[part.key] = part.amount;
+        left[part.key] = round2(left[part.key] - part.amount);
       }
       if (amount > 0) s.RENT = round2(s.RENT + amount);
       suggestion[p.id] = s;

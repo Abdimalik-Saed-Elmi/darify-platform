@@ -4095,34 +4095,6 @@ model Levy {
   @@map("assoc_levies")
 }
 
-// ===== STUB of section D (contract) =====
-/// STUB (brief 8 contract section 3): section D owns this model; integration takes D's version.
-model LevyPayment {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String   @db.ObjectId
-  associationId String   @db.ObjectId
-  personId      String   @db.ObjectId
-  amountMinor   Int
-  receiptNumber String
-  paidAt        DateTime
-
-  @@index([companyId, associationId])
-  @@map("assoc_levy_payments")
-}
-
-/// STUB (brief 8 contract section 3): section D owns this model; integration takes D's version.
-model LevyAllocation {
-  id            String @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String @db.ObjectId
-  levyPaymentId String @db.ObjectId
-  levyId        String @db.ObjectId
-  amountMinor   Int
-  sequence      Int
-
-  @@index([companyId, levyPaymentId])
-  @@map("assoc_levy_allocations")
-}
-
 // ===== brief 8 section E =====
 /// Control 4 of ADR-001 / ADR-045: one three-way reconciliation of an association for a period.
 /// A row is written for every run (never edited), so a mismatch and its correction are both kept.
@@ -4161,4 +4133,71 @@ model AssocReconciliation {
 
   @@index([companyId, associationId, periodStart])
   @@map("assoc_reconciliations")
+}
+
+// ===== brief 8 section D =====
+/// A levy payment's state. A correction cancels it by a Reversal; nothing is deleted.
+enum LevyPaymentStatus {
+  PAID
+  CANCELLED
+}
+
+/// A payment by an owner (a Person) to an association, applied to that owner's
+/// open levies oldest due first (brief 8 D). Money in integer minor units (ADR-010).
+/// Its cash is an AccountTransaction (referenceType LEVY_PAYMENT) and its journal
+/// entry has sourceType LEVY_PAYMENT, sourceId = this id.
+model LevyPayment {
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String            @db.ObjectId
+  associationId         String            @db.ObjectId
+  personId              String            @db.ObjectId
+  amountMinor           Int
+  /// What reached levies (the sum of its LevyAllocation rows).
+  appliedMinor          Int
+  /// What no open levy owed: credited to Owner Credit, a liability (amountMinor = applied + overpayment).
+  overpaymentMinor      Int               @default(0)
+  /// LRC-<year>-<seq>, from the DocumentNumberCounter kind ASSOC_RECEIPT, period `<associationId>:<year>`.
+  receiptNumber         String
+  paidAt                DateTime
+  /// The Cash & Bank Account (books Account) the money landed in.
+  accountId             String            @db.ObjectId
+  paymentMethodId       String?           @db.ObjectId
+  /// Set on a gateway (WaafiPay) payment: its transaction's referenceId. At most one payment per reference.
+  gatewayReference      String?
+  /// The rule that ordered its allocations (OLDEST_DUE_FIRST), stored so a later change of rule never re-reads history.
+  applicationOrder      String
+  status                LevyPaymentStatus @default(PAID)
+  cancelledAt           DateTime?
+  cancelReason          String?
+  cancelledById         String?           @db.ObjectId
+  /// A correction's replacement points at the payment it replaces.
+  replacesLevyPaymentId String?           @db.ObjectId
+  notes                 String?
+  recordedById          String?           @db.ObjectId
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  /// Each association numbers its own receipts (amendment A6: period `<associationId>:<year>`).
+  @@unique([associationId, receiptNumber])
+  @@index([companyId, associationId, personId])
+  @@index([companyId, gatewayReference])
+  @@map("assoc_levy_payments")
+}
+
+/// One step of a levy payment's application: `sequence` 1, 2, 3… is the order
+/// the payment reached the levies (oldest due first), shown on the owner's
+/// statement. Never edited or deleted; a cancelled payment's rows stay and no
+/// longer count.
+model LevyAllocation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  levyPaymentId String   @db.ObjectId
+  levyId        String   @db.ObjectId
+  amountMinor   Int
+  sequence      Int
+  createdAt     DateTime @default(now())
+
+  @@unique([levyPaymentId, sequence])
+  @@index([companyId, levyId])
+  @@map("assoc_levy_allocations")
 }

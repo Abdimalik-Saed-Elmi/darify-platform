@@ -256,6 +256,23 @@ export type TenantReceivableRow = {
 
 const DAY = 86_400_000;
 
+export type ReceivableAging = TenantReceivableRow["aging"];
+export type ReceivableAgeBucket = keyof ReceivableAging;
+
+/** Whole days an amount due on `dueDate` is late at `now` (0 or less: not due yet). */
+export function daysLate(dueDate: Date, now: Date): number {
+  return Math.floor((now.getTime() - dueDate.getTime()) / DAY);
+}
+
+/**
+ * The ageing bucket of an amount `late` days late: not due yet / 1-30 / 31-60 /
+ * over 60. Exported so every Module ages receivables the same way (brief 8 D:
+ * assoc levy arrears reuse it).
+ */
+export function receivableAgeBucket(late: number): ReceivableAgeBucket {
+  return late <= 0 ? "current" : late <= 30 ? "d1_30" : late <= 60 ? "d31_60" : "d60plus";
+}
+
 /**
  * Tenant Receivable Tenant by Tenant: what each one still owes, split by
  * charge (rent, Security Deposit, water, electricity, waste), with its Units,
@@ -294,8 +311,7 @@ export async function tenantReceivableByTenant(db: Db, companyId: string, now = 
     r.owed = { ...sum, total: sumCents(Object.values(sum)) };
     r.openInvoices += 1;
     if (!r.oldestDue || inv.dueDate < r.oldestDue) r.oldestDue = inv.dueDate;
-    const late = Math.floor((now.getTime() - inv.dueDate.getTime()) / DAY);
-    const bucket = late <= 0 ? "current" : late <= 30 ? "d1_30" : late <= 60 ? "d31_60" : "d60plus";
+    const bucket = receivableAgeBucket(daysLate(inv.dueDate, now));
     r.aging[bucket] = (toCents(r.aging[bucket]) + toCents(open.total)) / 100;
     if (!r.units.some((u) => u.id === inv.unitId)) r.units.push({ id: inv.unitId, label: "", buildingId: inv.buildingId ?? null, building: null });
     unitIds.add(inv.unitId);
