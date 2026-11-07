@@ -41,9 +41,15 @@ const CATCH_UP_BUDGET_MS = 20_000;
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
 import { UTILITY_SUPPLIER_VERSION } from "./supplier-utility-repost.service";
 import { accountOpeningEligibility, getAccountOpening, setAccountOpening } from "./account-opening.service";
+// ----- brief 9 SW -----
+import { journalEntryVisible, ledgerAccountVisible } from "./book-access";
+// ----- end brief 9 SW -----
 
 /** Set an account's opening balance (admin): posted on the System Start Date against Opening Balances. */
 export async function setLedgerAccountOpening(companyId: string, ledgerAccountId: string, input: { amount?: unknown }, createdById?: string | null) {
+  // ----- brief 9 SW ----- a Module's Book is written only while the Company may write that Module
+  if (!(await ledgerAccountVisible(companyId, ledgerAccountId, "write"))) throw new JournalRuleError("Ledger Account not found");
+  // ----- end brief 9 SW -----
   return withCashAndBankTransaction((tx) => setAccountOpening(tx, companyId, ledgerAccountId, input, { createdById }));
 }
 import {
@@ -323,6 +329,9 @@ export async function updateLedgerAccount(
   return withCashAndBankTransaction(async (tx) => {
     const account = await tx.ledgerAccount.findFirst({ where: { id, companyId } });
     if (!account) throw new JournalRuleError("Ledger Account not found");
+    // ----- brief 9 SW -----
+    if (!(await ledgerAccountVisible(companyId, id, "write"))) throw new JournalRuleError("Ledger Account not found");
+    // ----- end brief 9 SW -----
     const data: Prisma.LedgerAccountUpdateInput = {};
     if (input.name !== undefined) {
       if (account.cashAndBankAccountId) {
@@ -522,6 +531,9 @@ export async function getLedgerAccountHistory(
   id: string,
   options: { from?: Date; to?: Date } = {},
 ) {
+  // ----- brief 9 SW ----- a Module's Book shows only while the Company may read that Module
+  if (!(await ledgerAccountVisible(companyId, id, "read"))) throw new JournalRuleError("Ledger Account not found");
+  // ----- end brief 9 SW -----
   const account = await prisma.ledgerAccount.findFirst({ where: { id, companyId } });
   if (!account) throw new JournalRuleError("Ledger Account not found");
   const kind = account.kind as LedgerAccountKind;
@@ -729,6 +741,9 @@ async function accountParties(
 
 /** One Journal Entry with its lines and account names. */
 export async function getJournalEntryDetail(companyId: string, id: string) {
+  // ----- brief 9 SW ----- a Module's Book shows only while the Company may read that Module
+  if (!(await journalEntryVisible(companyId, id, "read"))) throw new JournalRuleError("Journal Entry not found");
+  // ----- end brief 9 SW -----
   const entry = await prisma.journalEntry.findFirst({ where: { id, companyId } });
   if (!entry) throw new JournalRuleError("Journal Entry not found");
   const lines = await prisma.journalLine.findMany({

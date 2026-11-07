@@ -1268,6 +1268,10 @@ model SmsMessage {
   user           User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
   notificationId String?       @db.ObjectId
   notification   Notification? @relation(fields: [notificationId], references: [id])
+  /// brief 9 SW: what the message is about (the sender's relatedEntityType, e.g. "ASSOC_ASSOCIATION"), so
+  /// a Module the Company may not read leaves no SMS in its lists. Written only when the sender names
+  /// one; never set on older rows. Hidden from frozen responses (FROZEN_RESPONSE_OMIT).
+  relatedEntityType String?
 
   @@index([companyId, createdAt])
   @@index([companyId, batchId])
@@ -4430,3 +4434,97 @@ model DoubleSaleHold {
   @@index([unitId])
   @@map("sales_title_holds")
 }
+
+// ----- brief 9 SW -----
+// The Entitlement store (Phase 0 step 12, built early on a spike: SW-RD-1; ADR-041(b), ADR-043) and
+// user module access (layer 2 of the four, ADR-027). All three are platform models. Every link is a
+// plain ObjectId scalar with no declared relation, so Company and User gain no mirror list
+// (ADR-020, ADR-041(i)). Capability keys, never plan names (Plan p.25). New collections take the
+// platform_ prefix (ADR-021).
+
+/// Where an Entitlement came from (ADR-043). Phase 0's PM backfill would be `grandfathered`; it is not built tonight.
+enum EntitlementSource {
+  plan
+  add_on
+  trial
+  manual_override
+  grandfathered
+}
+
+/// The six statuses (ADR-043). All are defined; Phase 0 WRITES only `active` and `read_only`.
+/// What the Company can use right now is never stored: it is derived (src/areas/platform/entitlements/current-use.ts).
+enum EntitlementStatus {
+  trial
+  active
+  past_due
+  read_only
+  suspended
+  archived
+}
+
+/// One per Company per capability: what the Company is entitled to. Written only by platform
+/// staff (global admin) and by billing later, never by a Company admin (ADR-027; R7-SW-1).
+model Entitlement {
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId   String            @db.ObjectId
+  /// A capability key from the platform catalogue ("assoc", "sales"), never a plan name.
+  capability  String
+  source      EntitlementSource
+  status      EntitlementStatus
+  /// Entitled from this date (inclusive).
+  startsOn    DateTime
+  /// Entitled until this date (exclusive), or open. Past it the Current Use lapses to read only.
+  endsOn      DateTime?
+  /// A trial's end (status `trial` only; not written in Phase 0).
+  trialEndsOn DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([companyId, capability])
+  @@map("platform_entitlements")
+}
+
+/// Append-only: one row per change to an Entitlement, written in the same transaction (ADR-043).
+/// Never updated or deleted; the architecture test forbids update, upsert and delete on its delegate.
+model EntitlementChange {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  entitlementId String             @db.ObjectId
+  companyId     String             @db.ObjectId
+  capability    String
+  /// Null on the change that created the Entitlement.
+  fromStatus    EntitlementStatus?
+  toStatus      EntitlementStatus
+  fromSource    EntitlementSource?
+  toSource      EntitlementSource
+  /// The User who made the change (platform staff, or a fixture's user).
+  actorUserId   String             @db.ObjectId
+  /// Required free text.
+  reason        String
+  /// The billing event that caused the change, when one did.
+  paymentRef    String?
+  at            DateTime           @default(now())
+
+  @@index([entitlementId, at])
+  @@index([companyId, capability, at])
+  @@map("platform_entitlement_changes")
+}
+
+/// Layer 2: may this user enter this capability? Written by the Company's own administrator, and
+/// only within what the Company is entitled to. With no row, the Company's ADMIN users may enter and
+/// every other user may not (SW-RD-4).
+model UserModuleAccess {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId       String   @db.ObjectId
+  userId          String   @db.ObjectId
+  capability      String
+  granted         Boolean
+  changedByUserId String   @db.ObjectId
+  reason          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, capability])
+  @@index([companyId, capability])
+  @@map("platform_user_module_access")
+}
+// ----- end brief 9 SW -----

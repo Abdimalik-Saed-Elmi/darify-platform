@@ -41,7 +41,10 @@ beforeEach(async () => {
   h.db = new FakePrisma({ schema: true });
   asCompany = C;
   process.env.ENABLED_MODULES = "assoc";
-  units = [1, 2, 3].map((i) => h.db.seed("unit", { companyId: C, unitNumber: `0${i}`, floorNumber: i, buildingId: "665f0000000000000000b001" }).id as string);
+  // ----- brief 9 SW ----- the gate now reads the Company's Entitlement on every request
+  for (const companyId of [C, OTHER]) h.db.seed("entitlement", { companyId, capability: "assoc", status: "active", source: "manual_override", startsOn: new Date("2026-01-01T00:00:00Z"), endsOn: null, trialEndsOn: null });
+  // ----- end brief 9 SW -----
+  units =[1, 2, 3].map((i) => h.db.seed("unit", { companyId: C, unitNumber: `0${i}`, floorNumber: i, buildingId: "665f0000000000000000b001" }).id as string);
   // FakePrisma ids are not ObjectIds; give the seeded rows ObjectId-shaped ids the validator accepts.
   units = units.map((id, i) => {
     const oid = `665f00000000000000000${String(i + 1).padStart(3, "0")}`;

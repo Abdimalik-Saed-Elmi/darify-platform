@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+// ----- brief 9 SW -----
+import { hiddenAuditEntityTypes } from "@/areas/platform/access/hidden-traces";
+// ----- end brief 9 SW -----
 
 const parseDate = (value: unknown): Date | undefined => {
   if (!value) return undefined;
@@ -30,6 +33,10 @@ export const getCompanyAuditLogs = async (req: Request, res: Response) => {
 
     if (action) where.action = action;
     if (entityType) where.entityType = entityType;
+    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its audit list
+    const hidden = await hiddenAuditEntityTypes(companyId);
+    if (hidden.length) where.NOT = [{ entityType: { in: hidden } }];
+    // ----- end brief 9 SW -----
 
     if (startDate || endDate) {
       where.timestamp = {};
@@ -82,7 +89,10 @@ export const getCompanyAuditStats = async (req: Request, res: Response) => {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
-    const where = { companyId, isDeleted: false };
+    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its audit stats
+    const hidden = await hiddenAuditEntityTypes(companyId);
+    const where = { companyId, isDeleted: false, ...(hidden.length ? { NOT: [{ entityType: { in: hidden } }] } : {}) };
+    // ----- end brief 9 SW -----
 
     const [totalLogs, recentActivity, actionLogs, entityLogs] = await Promise.all([
       prisma.auditLog.count({ where }),

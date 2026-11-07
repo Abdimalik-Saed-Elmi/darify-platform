@@ -32,6 +32,9 @@ import plansRoutes from "./plansRoutes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
 import promoCodesRoutes from "./promoCodesRoutes";
+// ----- brief 9 SW -----
+import entitlementRoutes from "./entitlementRoutes";
+// ----- end brief 9 SW -----
 
 const globalRoutes = Router();
 
@@ -76,5 +79,8 @@ globalRoutes.use("/plans", plansRoutes);
 globalRoutes.use("/companies", billingRoutes);
 globalRoutes.use("/payments", paymentsRoutes);
 globalRoutes.use("/promo-codes", promoCodesRoutes);
+// ----- brief 9 SW ----- platform staff hold the Module switches (ADR-027, ADR-043)
+globalRoutes.use("/entitlements", entitlementRoutes);
+// ----- end brief 9 SW -----
 
 export default globalRoutes;

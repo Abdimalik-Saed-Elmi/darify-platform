@@ -1,4 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
+// ----- brief 9 SW -----
+import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/areas/platform/access/hidden-traces";
+// ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import {
   OutboundMessageChannel,
@@ -73,8 +76,14 @@ export const listOutboundMessages = async (req: Request, res: Response) => {
       }
     }
 
+    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its message log
+    const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
+    // ----- end brief 9 SW -----
     const where: Prisma.OutboundMessageWhereInput = {
       companyId,
+      // ----- brief 9 SW -----
+      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated)] } : {}),
+      // ----- end brief 9 SW -----
       ...(channel ? { channel } : {}),
       ...(status ? { status } : {}),
       ...(Object.keys(createdAt).length ? { createdAt } : {}),
@@ -134,8 +143,11 @@ export const getOutboundMessage = async (req: Request, res: Response) => {
       });
     }
 
+    // ----- brief 9 SW -----
+    const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
+    // ----- end brief 9 SW -----
     const row = await prisma.outboundMessage.findFirst({
-      where: { id: parsed.data.id, companyId },
+      where: { id: parsed.data.id, companyId, ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated)] } : {}) },
       ...messageInclude,
     });
 

@@ -1,4 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
+// ----- brief 9 SW -----
+import { hiddenSmsRelatedEntityTypes, optionalFieldNotIn } from "@/areas/platform/access/hidden-traces";
+// ----- end brief 9 SW -----
 import type { Prisma } from "@prisma/client";
 import { SmsMessageSource } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -169,10 +172,16 @@ export const listSmsMessages = async (req: Request, res: Response) => {
     const { page = 1, limit = 25, status, batchId } = parsed.data;
     const skip = (page - 1) * limit;
 
+    // ----- brief 9 SW ----- a Module the Company may not read leaves no trace in its SMS log
+    const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
+    // ----- end brief 9 SW -----
     const where: Prisma.SmsMessageWhereInput = {
       companyId,
       ...(status ? { status } : {}),
       ...(batchId ? { batchId } : {}),
+      // ----- brief 9 SW -----
+      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated)] } : {}),
+      // ----- end brief 9 SW -----
     };
 
     const [rows, total] = await Promise.all([

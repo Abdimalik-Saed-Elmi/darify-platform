@@ -138,6 +138,9 @@ export async function sendSmsLogged(
       body: input.body,
       senderId: auth.senderId,
       status: SmsOutboundStatus.PENDING,
+      // ----- brief 9 SW ----- only when the sender names one (older rows never carry it)
+      ...(input.relatedEntityType ? { relatedEntityType: input.relatedEntityType } : {}),
+      // ----- end brief 9 SW -----
     },
   });
 
