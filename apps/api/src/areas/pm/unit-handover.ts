@@ -5,7 +5,7 @@ import { NO_MANDATE_YET, type ManagementMandatePort } from "@/areas/pm/managemen
 import { ownershipHandover } from "@/areas/core/unit-history.service";
 import { businessDay, findActiveJournalEntry, getBooksStartDate } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
-import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
+import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
@@ -154,11 +154,26 @@ export async function assertResplitKeepsOwner(db: Db, args: { companyId: string;
     select: { id: true, ownerId: true },
   });
   if (!active || active.ownerId === posted.ownerId) return;
+  // Brief 8: the current Ownership came from a handover.
   const h = await ownershipHandover(db, active.id);
-  if (!h) return;
+  // Brief 9 B1, ledger re-review N2: or a handover lies after the Payment's period (or the day it was
+  // paid), even when an old-way change of Owner came later: the rent was credited before that sale.
+  const across = h ? null : await handoverAfterPaymentDays(db, args);
+  const transferDate = h?.transferDate ?? across?.transferDate;
+  if (!transferDate) return;
   throw new JournalRuleError(
-    `This Payment's rent was credited to the Owner before the Unit was sold (handover on ${h.transferDate.slice(0, 10)}). Re-splitting it now would move that rent to the new Owner, so it is refused. Record a correction instead.`,
+    `This Payment's rent was credited to the Owner before the Unit was sold (handover on ${transferDate.slice(0, 10)}). Re-splitting it now would move that rent to the new Owner, so it is refused. Record a correction instead.`,
   );
+}
+
+/** Brief 9 B1, N2: the first handover after the Payment's period start or its paid day, if any. */
+async function handoverAfterPaymentDays(db: Db, args: { companyId: string; unitId: string; paymentId: string }) {
+  const pay = await db.financialPayment.findFirst({ where: { id: args.paymentId, companyId: args.companyId }, select: { invoiceId: true, paymentMonth: true, paidAt: true } });
+  if (!pay) return null;
+  const inv = pay.invoiceId ? await db.invoice.findFirst({ where: { id: pay.invoiceId, companyId: args.companyId }, select: { periodStartDate: true } }) : null;
+  const month = /^(\d{4})-(0[1-9]|1[0-2])(?!\d)/.exec(pay.paymentMonth ?? "");
+  const days = [inv ? businessDay(inv.periodStartDate) : month ? `${month[1]}-${month[2]}-01` : null, businessDay(pay.paidAt)].filter((d): d is string => !!d).sort();
+  return handoverAfterDay(db, { companyId: args.companyId, unitId: args.unitId, day: days[0] });
 }
 
 export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET): { target: HandoverTarget; listener: OwnershipChangeListener } {

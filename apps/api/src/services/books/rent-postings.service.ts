@@ -27,8 +27,7 @@ import {
   syncJournalEntry,
 } from "./books.service";
 import { JournalRuleError } from "./journal-rules";
-import { ownershipHandover } from "@/areas/core/unit-history.service";
-import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
+import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
@@ -115,7 +114,7 @@ export async function invoiceOwnerForPosting(
  * to the seller (M6-Q1), and crediting the seller from here would change pm's collection code, so it
  * is refused (the round 6 policy for late pre-transfer money paths: record a correction).
  */
-async function assertInvoiceRentGoesToLiveOwner(
+export async function assertInvoiceRentGoesToLiveOwner(
   tx: Db,
   companyId: string,
   invoice: { unitId: string; periodStartDate: Date; invoiceNumber: string },
@@ -255,7 +254,7 @@ export async function recordPaymentInBooks(
   const unitId = payment.unitId ?? invoice?.unitId ?? null;
   // Brief 8 I, ledger review D3: rent with no Invoice, for a month the seller owned, must not be
   // credited to the buyer of a handed-over Unit (the lookup below takes the live Owner, known-bugs
-  // row 9). Only Units whose current Ownership began by handover are checked.
+  // row 9). Checked when a handover lies after the month (Brief 9 B1, N1 and N2).
   if (!payment.invoiceId && unitId && allocation.RENT > 0) await assertRentMonthAfterHandover(tx, { companyId, unitId, paymentId: payment.id });
   // Brief 9 B1 (D1's standing check): the same, for rent on an Invoice of a pre-handover period.
   if (invoice && allocation.RENT > 0) await assertInvoiceRentGoesToLiveOwner(tx, companyId, invoice);
@@ -575,24 +574,31 @@ export async function postSecurityDepositRefund(
 
 /**
  * Brief 8 I, ledger review D3: refuses a rent share on a Payment with no Invoice whose paymentMonth
- * is in the seller's time, when the Unit's active Ownership began by a handover. Under WHOLE_PERIOD
- * (ADR-046 M6-Q3) the month of a mid-month transfer is the seller's too. Core read only.
+ * is in the seller's time. Under WHOLE_PERIOD (ADR-046 M6-Q3) the month of a mid-month transfer is
+ * the seller's too. Core read only.
+ *
+ * Brief 9 B1, ledger re-review N1 and N2: the month is parsed, not compared as a string ("March 2025"
+ * got past the check), and the test is "a handover lies after the month's first day and its Owner on
+ * that day is not the live Owner" (core ownership-handover.ts), not "the CURRENT Ownership came from
+ * a handover" (a later old-way change of Owner let the seller's month reach the third Owner). A month
+ * that cannot be read is refused only on a Unit that has a handover; elsewhere today's behaviour.
  */
 async function assertRentMonthAfterHandover(tx: Db, args: { companyId: string; unitId: string; paymentId: string }): Promise<void> {
-  const active = await tx.ownership.findFirst({
-    where: { companyId: args.companyId, unitId: args.unitId, isDeleted: false, isActive: true },
-    orderBy: { startDate: "desc" },
-    select: { id: true },
-  });
-  const h = active ? await ownershipHandover(tx, active.id) : null;
-  if (!h) return;
   const row = await tx.financialPayment.findFirst({ where: { id: args.paymentId }, select: { paymentMonth: true } });
-  const month = row?.paymentMonth?.slice(0, 7) ?? "";
-  const transferMonth = h.transferDate.slice(0, 7);
-  const firstOfMonth = h.transferDate.slice(8, 10) === "01";
-  if (month && (month < transferMonth || (month === transferMonth && !firstOfMonth))) {
+  const raw = row?.paymentMonth ?? "";
+  const m = /^(\d{4})-(0[1-9]|1[0-2])(?!\d)/.exec(raw);
+  if (!m) {
+    const any = await handoverAfterDay(tx, { companyId: args.companyId, unitId: args.unitId, day: "0001-01-01" });
+    if (!any) return;
     throw new JournalRuleError(
-      `Rent for ${month} is for a period before the Unit was sold (handover on ${h.transferDate.slice(0, 10)}): it belongs to the seller, and recorded now it would be credited to the new Owner. Record it against the Invoice for that period, or as a correction.`,
+      `Rent with no Invoice needs its month as YYYY-MM on a Unit that was sold (handover on ${any.transferDate.slice(0, 10)}): "${raw}" cannot be placed before or after the sale, so it is refused. Record it against the Invoice for that period.`,
     );
   }
+  const month = `${m[1]}-${m[2]}`;
+  const across = await dayOwnerAcrossHandover(tx, { companyId: args.companyId, unitId: args.unitId, day: `${month}-01` });
+  if (!across) return;
+  if (across.ownerId && across.ownerId === (await findActiveUnitOwnerId(tx, args.companyId, args.unitId))) return;
+  throw new JournalRuleError(
+    `Rent for ${month} is for a period before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}): it belongs to the Owner of that month, and recorded now it would be credited to the current Owner. Record it against the Invoice for that period, or as a correction.`,
+  );
 }

@@ -19,6 +19,7 @@ import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
 import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
 
+
 /**
  * Brief 8 section I: the unit handover against a REAL local mongod (synthetic data only), through the
  * same ports the HTTP route wires (UNIT_HANDOVER_PORTS) and inside a real transaction.
@@ -716,4 +717,45 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     expect(text).not.toContain(x.L.tenantId);
     expect(text).not.toContain("Hodan");
   });
+  // ------------------------------------------------- brief 9 B1, reopened after the ledger re-review (N1 to N4)
+  /** soldLetUnit, handed over on 1 April, then a third Owner by the OLD path (openOwnership) from 1 June. */
+  async function soldThenChangedOldWay(names: [string, string, string]) {
+    const x = await soldLetUnit([names[0], names[1]]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const third = await ownerLogin(x.C, names[2]);
+    await openOwnership(db as unknown as Tx, { unitId: x.U, companyId: x.C, ownerId: third.userId, startDate: day("2025-06-01") });
+    return { ...x, third };
+  }
+
+  it("B9 N1: a no-Invoice rent Payment whose month is not YYYY-MM ('March 2025') is refused on a handed-over Unit, not credited to the buyer", async () => {
+    const x = await soldLetUnit(["Abshir", "Bisharo"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const pay = await rentPayment(x, { receiptNumber: "RCP-2025-00401", paymentMonth: "March 2025", paidAt: "2025-04-20" });
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: pay, allocation: RENT_ONLY(500) }), LONG)).rejects.toThrow(/YYYY-MM/);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 N2 (D3): after a later old-way change of Owner, a no-Invoice Payment for the seller's March is refused, not credited to the third Owner", async () => {
+    const x = await soldThenChangedOldWay(["Caaliya", "Dalmar", "Faarax"]);
+    const pay = await rentPayment(x, { receiptNumber: "RCP-2025-00402", paymentMonth: "2025-03", paidAt: "2025-06-20" });
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: pay, allocation: RENT_ONLY(500) }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.third.userId, x.C, db as unknown as Tx)).toBe(0);
+    // A month after the old-way change is the third Owner's, as today.
+    const june = await rentPayment(x, { receiptNumber: "RCP-2025-00403", paymentMonth: "2025-06", paidAt: "2025-06-20" });
+    await db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: june, allocation: RENT_ONLY(500) }), LONG);
+    expect(await getOwnerBalance(x.third.userId, x.C, db as unknown as Tx)).toBe(500);
+  });
+
+  it("B9 N2 (D2): after a later old-way change of Owner, re-splitting the seller's credited March Payment is refused; the seller keeps the rent", async () => {
+    const x = await soldLetUnit(["Gacal", "Hibo"]);
+    const pay = await rentPayment(x, { invoiceId: x.inv[2].id, receiptNumber: "RCP-2025-00404", paymentMonth: "2025-03", paidAt: "2025-03-10" });
+    await db.$transaction((tx) => postOwnerRentCollection(tx, { companyId: x.C, unitId: x.U, rentAmount: 500, referenceType: "PAYMENT", referenceId: pay.id }));
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const third = await ownerLogin(x.C, "Ilhaan");
+    await openOwnership(db as unknown as Tx, { unitId: x.U, companyId: x.C, ownerId: third.userId, startDate: day("2025-06-01") });
+    await expect(db.$transaction((tx) => fixPaymentSplit(tx, { companyId: x.C, paymentId: pay.id, split: { RENT: 500 } }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.seller.userId, x.C, db as unknown as Tx)).toBe(500);
+    expect(await getOwnerBalance(third.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
 });
