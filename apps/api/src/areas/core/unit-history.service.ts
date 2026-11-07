@@ -313,3 +313,19 @@ export async function readUnitHistory(db: Db, args: { companyId: string; unitId:
     }),
   };
 }
+
+/**
+ * Brief 8 I (ledger review D1, D2): did this Ownership begin by a unit handover? Its OWNERSHIP_BEGAN
+ * event carries summary.context.handover (written by transferOwnership). pm uses this to keep its
+ * live-Owner lookups (known-bugs row 9) from moving a seller's money to the buyer, on handed-over
+ * Units only, so nothing changes for any Unit whose Owner changed the old way.
+ */
+export async function ownershipHandover(db: Db, ownershipId: string): Promise<{ saleRef: string; transferDate: string } | null> {
+  const e = await db.unitEvent.findFirst({
+    where: { sourceKind: "OWNERSHIP", sourceRef: ownershipId, type: "OWNERSHIP_BEGAN" },
+    select: { summary: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  const h = (e?.summary as { context?: { handover?: { saleRef: string; transferDate: string } } } | undefined)?.context?.handover;
+  return h ? { saleRef: h.saleRef, transferDate: h.transferDate } : null;
+}
