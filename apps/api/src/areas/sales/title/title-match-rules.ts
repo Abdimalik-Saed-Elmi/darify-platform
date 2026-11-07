@@ -15,8 +15,15 @@ export const MATCH_THRESHOLDS = {
    * typical 20 m x 20 m Mogadishu plot keeps neighbouring readings mostly apart.
    */
   sameLocationRadiusM: 15,
-  /** When both readings record their own accuracy, the radius widens to accA + accB, up to this. */
-  maxLocationRadiusM: 50,
+  /**
+   * Round 7, N-1 (the owner's rule): coarse coordinates are not weak location evidence, they are no
+   * location evidence. A reading counts only when it was recorded to at least this many decimal
+   * places (4: one step of the last digit is about 11 m, inside the 15 m radius) and its stated
+   * accuracy, when given, is within that radius. Otherwise the location check is dropped for that
+   * chain, in both directions, and the other checks decide. The radius is never widened and there
+   * is no cap: the circle is not grown until it matches the whole book.
+   */
+  minCoordinateDecimals: 4,
   /** Below this the two readings are reported as "the same coordinates", not "within N m". */
   identicalLocationM: 1,
   /**
@@ -42,7 +49,8 @@ export type Coordinates = {
   accuracyM?: number | null;
   /**
    * The decimal places the reading was recorded to, kept from entry (brief 9 SA, re-check N-1).
-   * `null` or absent: recorded before precision was kept, so unknown. Only matchLocationLoose reads it.
+   * `null` or absent: recorded before precision was kept, so unknown. Round 7 N-1: a reading with
+   * no stated precision, or one below minCoordinateDecimals, is no location evidence.
    */
   decimals?: number | null;
 };
@@ -70,20 +78,45 @@ export function validCoordinates(c: Partial<Coordinates> | null | undefined): c 
   );
 }
 
-/** The radius two readings are compared within: 15 m, or the sum of their recorded accuracies (max 50 m). */
-export function locationRadiusM(a: Coordinates, b: Coordinates): number {
+// ----- brief 9 SA (round 7, N-1: the owner's rule) -----
+/**
+ * Why a reading does not count as location evidence, in words; null when it does. A reading counts
+ * only when it is precise enough to fit inside the 15 m radius: recorded to at least
+ * minCoordinateDecimals places, and with a stated accuracy, if any, within the radius. A reading
+ * with no recorded precision (null: a row from before precision was kept) does not count, since the
+ * rule speaks of "a stated precision".
+ */
+export function locationEvidenceGap(c: Coordinates): string | null {
   const t = MATCH_THRESHOLDS;
-  const accA = a.accuracyM ?? 0;
-  const accB = b.accuracyM ?? 0;
-  return Math.min(t.maxLocationRadiusM, Math.max(t.sameLocationRadiusM, accA + accB));
+  if (typeof c.decimals !== "number" || !Number.isFinite(c.decimals)) {
+    return "coordinate precision not recorded";
+  }
+  if (c.decimals < t.minCoordinateDecimals) {
+    return `coordinate precision too coarse (${c.decimals} decimal place${c.decimals === 1 ? "" : "s"}; at least ${t.minCoordinateDecimals} are needed)`;
+  }
+  if (c.accuracyM !== null && c.accuracyM !== undefined && c.accuracyM > t.sameLocationRadiusM) {
+    return `coordinate accuracy (${c.accuracyM} m) worse than ${t.sameLocationRadiusM} m`;
+  }
+  return null;
 }
+
+/** Whether a reading counts as location evidence at all (round 7, N-1). */
+export function isLocationEvidence(c: Coordinates): boolean {
+  return locationEvidenceGap(c) === null;
+}
+// ----- end brief 9 SA (round 7, N-1) -----
 
 export type LocationMatch = { distanceM: number; radiusM: number; identical: boolean };
 
+/**
+ * Two readings are the same place when both count as location evidence and they lie within the
+ * 15 m radius. A reading that does not count neither matches nor blocks: the check is dropped.
+ */
 export function matchLocation(a: Coordinates | null, b: Coordinates | null): LocationMatch | null {
   if (!validCoordinates(a) || !validCoordinates(b)) return null;
+  if (!isLocationEvidence(a) || !isLocationEvidence(b)) return null;
   const distanceM = distanceMetres(a, b);
-  const radiusM = locationRadiusM(a, b);
+  const radiusM = MATCH_THRESHOLDS.sameLocationRadiusM;
   if (distanceM > radiusM) return null;
   return { distanceM: Math.round(distanceM * 10) / 10, radiusM, identical: distanceM <= MATCH_THRESHOLDS.identicalLocationM };
 }
@@ -384,39 +417,16 @@ export function typedDecimals(latitude: number | string, longitude: number | str
 }
 
 /**
- * How far off a reading recorded to `decimals` places can be from the rounding alone: half the last
- * digit, on both axes. 3 dp is up to about 79 m, 4 dp about 8 m; 5 dp and beyond is under a metre
- * and ignored.
- */
-export function roundingErrorM(decimals: number): number {
-  const d = Math.max(0, Math.floor(decimals));
-  if (d >= 5) return 0;
-  const halfStepM = (0.5 * 10 ** -d * Math.PI * EARTH_RADIUS_M) / 180;
-  return Math.round(Math.SQRT2 * halfStepM * 10) / 10;
-}
-
-/**
- * How far a reading may be from the point it records: its stated accuracy plus the rounding error
- * of the precision recorded at entry. A reading with no recorded precision (recorded before it was
- * kept) gets the cap, so it is compared within the widest radius the rule allows and never wider.
- */
-export function readingAllowanceM(c: Coordinates): number {
-  const rounding = typeof c.decimals === "number" && Number.isFinite(c.decimals) ? roundingErrorM(c.decimals) : MATCH_THRESHOLDS.maxLocationRadiusM;
-  return (c.accuracyM ?? 0) + rounding;
-}
-
-/**
  * matchLocation, also trying the other reading with latitude and longitude swapped and read as
- * degrees-minutes. The radius is round 6's rule, "15 m widened by accuracy and capped at 50 m",
- * where a reading's accuracy is its stated accuracy plus the rounding error of the precision it was
- * recorded to (readingAllowanceM). The 15 m is the owner's to set (R6-H-1) and is unchanged; the
- * widening never passes the 50 m cap (re-check N-1: an uncapped allowance read off the Float gave a
- * 2.03, 45.3 reading a 7.9 km radius).
+ * degrees-minutes. Round 7 N-1 (the owner): both readings must count as location evidence
+ * (isLocationEvidence), else the location check is dropped for the pair; the radius is exactly
+ * the 15 m of R6-H-1, never widened and never capped. (The 50 m cap that replaced the uncapped
+ * allowance, which had given a 2.03, 45.3 reading a 7.9 km radius, is gone with it.)
  */
 export function matchLocationLoose(a: Coordinates | null, b: Coordinates | null): (LocationMatch & { reading: CoordinateReading }) | null {
   if (!validCoordinates(a) || !validCoordinates(b)) return null;
-  const t = MATCH_THRESHOLDS;
-  const radiusM = Math.round(Math.min(t.maxLocationRadiusM, Math.max(t.sameLocationRadiusM, readingAllowanceM(a) + readingAllowanceM(b))) * 10) / 10;
+  if (!isLocationEvidence(a) || !isLocationEvidence(b)) return null;
+  const radiusM = MATCH_THRESHOLDS.sameLocationRadiusM;
   const tries: Array<[CoordinateReading, Coordinates, Coordinates]> = [
     ["AS_RECORDED", a, b],
     ["SWAPPED", a, { ...b, latitude: b.longitude, longitude: b.latitude }],

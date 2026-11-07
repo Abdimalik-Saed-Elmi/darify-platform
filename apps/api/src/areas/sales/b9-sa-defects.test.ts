@@ -276,18 +276,20 @@ describe("H-9 coordinates as commonly mis-entered", () => {
     await expect(w.chain(u.id, { latitude: MOG.longitude, longitude: MOG.latitude })).rejects.toThrow(/outside/);
   });
 
-  it("H-9 (P1, P2, P3b): swapped, degrees-minutes typed as decimal, and a 3-dp rounding all match", async () => {
+  it("H-9 (P1, P2, P3b): swapped and degrees-minutes typed as decimal match; a 3-dp rounding is no location evidence (round 7 N-1)", async () => {
     const w = world();
     await w.sale("A9", { chainExtra: { latitude: 2.04694, longitude: 45.31836 } });
-    const raw = async (label: string, lat: number, lng: number) => {
+    // Written straight to the row, past entry validation (a swapped pair is refused there), with the precision the row would carry.
+    const raw = async (label: string, lat: number, lng: number, decimals: number) => {
       const s = await w.sale(label, { chainExtra: { plotNumber: `Invented ${label}` } });
-      await w.db.titleChain.updateMany({ where: { id: s.chainId }, data: { latitude: lat, longitude: lng } });
+      await w.db.titleChain.updateMany({ where: { id: s.chainId }, data: { latitude: lat, longitude: lng, coordinateDecimals: decimals } });
       return s;
     };
-    const swapped = await raw("S9", 45.31836, 2.04694);
-    const dm = await raw("M9", 2.02817, 45.19101);
-    const rounded = await raw("R9", 2.047, 45.318);
-    for (const s of [swapped, dm, rounded]) expect(kindsOf(await blocked(w.db, s.dealId))).toContain("SAME_COORDINATES");
+    const swapped = await raw("S9", 45.31836, 2.04694, 5);
+    const dm = await raw("M9", 2.02817, 45.19101, 5);
+    const rounded = await raw("R9", 2.047, 45.318, 3);
+    for (const s of [swapped, dm]) expect(kindsOf(await blocked(w.db, s.dealId))).toContain("SAME_COORDINATES");
+    expect(kindsOf(await blocked(w.db, rounded.dealId))).not.toContain("SAME_COORDINATES");
   });
 });
 
@@ -335,7 +337,7 @@ describe("H-12 the completeness score cannot be gamed", () => {
   const d = (s: string) => new Date(`${s}T00:00:00Z`);
   const id = (k: string) => ({ nationalId: `SO${k}0000` });
   const base = (): ChainForScore => ({
-    latitude: 2.05, longitude: 45.32, coordinateAccuracyM: 5, plotNumber: "12",
+    latitude: 2.05, longitude: 45.32, coordinateAccuracyM: 5, coordinateDecimals: 5, plotNumber: "12",
     links: [
       { id: "l1", sequence: 1, ownerName: "First", owner: { id: "p1", ...id("1") }, acquiredOn: d("1998-01-01"), relinquishedOn: d("2010-03-01") },
       { id: "l2", sequence: 2, ownerName: "Second", owner: { id: "p2", ...id("2") }, acquiredOn: d("2010-03-10"), relinquishedOn: null },

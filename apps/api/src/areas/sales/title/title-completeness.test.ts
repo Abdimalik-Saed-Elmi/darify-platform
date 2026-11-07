@@ -9,6 +9,7 @@ function full(): ChainForScore {
     latitude: 2.05,
     longitude: 45.32,
     coordinateAccuracyM: 5,
+    coordinateDecimals: 5,
     plotNumber: "12",
     links: [
       { id: "l1", sequence: 1, ownerName: "First Invented", owner: id("1"), acquiredOn: d("1998-01-01"), relinquishedOn: d("2010-03-01") },
@@ -36,6 +37,25 @@ describe("completeness score", () => {
       expect(r.missing).toHaveLength(12);
       expect(r.checks.every((c) => !c.met && c.earned === 0)).toBe(true);
     }
+  });
+  it("coordinates that are not location evidence (round 7 N-1: precision unrecorded, too coarse, or accuracy worse than 15 m) earn nothing, and the gap is named", () => {
+    const coarse = full();
+    coarse.coordinateDecimals = 2;
+    expect(scoreTitleChain(coarse).score).toBe(95);
+    expect(scoreTitleChain(coarse).missing).toEqual(["The coordinates do not count as location evidence: coordinate precision too coarse (2 decimal places; at least 4 are needed)."]);
+    const unrecorded = full();
+    unrecorded.coordinateDecimals = null;
+    expect(scoreTitleChain(unrecorded).missing).toEqual(["The coordinates do not count as location evidence: coordinate precision not recorded."]);
+    const absent = full();
+    delete absent.coordinateDecimals;
+    expect(scoreTitleChain(absent).score).toBe(95);
+    const inaccurate = full();
+    inaccurate.coordinateAccuracyM = 20;
+    expect(scoreTitleChain(inaccurate).missing).toEqual(["The coordinates do not count as location evidence: coordinate accuracy (20 m) worse than 15 m."]);
+    const exact = full();
+    exact.coordinateDecimals = 4;
+    exact.coordinateAccuracyM = 15;
+    expect(scoreTitleChain(exact).score).toBe(100);
   });
   it("a full chain scores 100 with nothing missing", () => {
     const r = scoreTitleChain(full());

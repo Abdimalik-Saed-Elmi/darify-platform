@@ -187,11 +187,16 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       expect(farCheck.matches.filter((x) => x.kind === "SAME_COORDINATES")).toEqual([]);
     });
 
-    it("widens the radius by the readings' recorded accuracy (two 20 m fixes, 35 m apart)", async () => {
+    it("never widens the radius (round 7 N-1): two 20 m fixes 3 m apart are no location evidence and are not held; two 10 m fixes are, within 15 m", async () => {
       await reset();
-      await sale(db(), "R1", { coords: { ...MOG, accuracyM: 20 } });
-      const b = await sale(db(), "R2", { coords: { latitude: MOG.latitude + north(35), longitude: MOG.longitude, accuracyM: 20 } });
-      expect(kinds(await blocked(db(), b.dealId))).toEqual(["SAME_COORDINATES"]);
+      await sale(db(), "R1", { coords: { ...MOG, accuracyM: 20 }, chainExtra: { plotNumber: "Invented R1" } });
+      const b = await sale(db(), "R2", { coords: { latitude: MOG.latitude + north(3), longitude: MOG.longitude, accuracyM: 20 }, chainExtra: { plotNumber: "Invented R2" } });
+      expect((await findDoubleSaleHits(db(), { companyId: COMPANY, dealId: b.dealId })).matches.filter((x) => x.kind === "SAME_COORDINATES")).toEqual([]);
+      await sale(db(), "R3", { coords: { latitude: MOG.latitude + north(200), longitude: MOG.longitude, accuracyM: 10 } });
+      const d = await sale(db(), "R4", { coords: { latitude: MOG.latitude + north(210), longitude: MOG.longitude, accuracyM: 10 } });
+      const m = (await blocked(db(), d.dealId)).hold.matches as unknown as DoubleSaleMatch[];
+      expect(m.map((x) => x.kind)).toEqual(["SAME_COORDINATES"]);
+      expect(m[0].detail.radiusM).toBe(15);
     });
 
     it("catches the same plot under two descriptions, and not plot 12 in another district", async () => {
@@ -386,7 +391,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "ELDERS_APPROVAL", documentId: (await doc(db(), u.id, "elders")).id, issuer: "Invented elders' council" });
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "MUNICIPAL_APPROVAL", documentId: (await doc(db(), u.id, "municipal")).id, reference: "MUN-0001" });
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "TAX_RECEIPT", documentId: (await doc(db(), u.id, "tax")).id, issuedOn: D("2025-01-10"), reference: "TAX-77" });
-      await db().titleChain.update({ where: { id: c.id }, data: { latitude: MOG.latitude, longitude: MOG.longitude, coordinateAccuracyM: 5, plotNumber: "9" } });
+      await db().titleChain.update({ where: { id: c.id }, data: { latitude: MOG.latitude, longitude: MOG.longitude, coordinateAccuracyM: 5, coordinateDecimals: 4, plotNumber: "9" } });
       const full = titleChainCompleteness(await loadTitleChainView(db(), { companyId: COMPANY, titleChainId: c.id }));
       expect(full.missing).toEqual([]);
       expect(full.score).toBe(100);
