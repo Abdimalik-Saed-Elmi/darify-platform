@@ -11,6 +11,12 @@
  * Where a fact cannot be parsed reliably it shows "unparsed: <file>" instead of guessing, and the
  * list of everything unparsed is printed at the foot of the page and on stdout.
  *
+ * ADR-049 (2026-11-07): this system has no production. When docs/decisions/ADR-049-*.md exists, the
+ * headline says so, and the predecessor system's deploy history (DEPLOY-PATH, the bake log, the
+ * droplet runbook's server steps) is shown as the predecessor's, collapsed, never as this system's
+ * state. The page then leads with what is built and what is on the integration line
+ * (`phase-0/boundaries`), from the local git refs. Without ADR-049 the page behaves as before.
+ *
  * Override a checkout with STATUS_API_REPO, STATUS_WEB_REPO, STATUS_LIVE_API_REPO, STATUS_LIVE_WEB_REPO
  * (a path, or "none" to treat it as absent). STATUS_OUT writes the page somewhere else.
  */
@@ -40,6 +46,12 @@ function read(rel) {
   }
 }
 const exists = (rel) => fs.existsSync(path.join(DOCS, rel));
+
+// ADR-049: no production. Its presence re-points the whole page (see the file comment).
+const ADR049_REL = "decisions/ADR-049-no-production-re-baseline.md";
+const ADR049 = read(ADR049_REL);
+const NO_PRODUCTION = ADR049 !== null;
+const ADR049_DATE = ADR049 ? (ADR049.match(/\*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || null : null;
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Minimal inline markdown: `code`, **bold**, ~~strike~~; everything else escaped. */
@@ -222,6 +234,15 @@ function parseRunbook() {
   if (!t) return miss(rel, "runbook (file missing)");
   const tab = tables(t).find((x) => /checklist/i.test(x.heading) && col(x, /^Step$/) >= 0);
   if (!tab) return miss(rel, "the one-screen checklist table");
+  // ADR-049's superseded header names the steps that are still live ("Still live: steps 5, 6, 10 and 11 (...) and step 9 (...)").
+  let liveSteps = null;
+  const superseded = /^> \*\*Superseded/m.test(t);
+  if (superseded) {
+    const live = (t.match(/\*\*Still live:\*\*([\s\S]*?)(?:Execute nothing|\n)/) || [])[1];
+    const nums = live ? [...live.matchAll(/\bsteps?\s+((?:\d+(?:,\s*|\s+and\s+)?)+)/g)].flatMap((m) => m[1].match(/\d+/g) || []) : [];
+    if (nums.length) liveSteps = new Set(nums.map(Number));
+    else miss(rel, "the still-live steps in the superseded header");
+  }
   const is = col(tab, /^Step$/), il = col(tab, /^Label$/), iw = col(tab, /^Where$/), it = col(tab, /^Time$/);
   const items = [];
   let part = "";
@@ -235,12 +256,43 @@ function parseRunbook() {
     if (/Total/.test(plain(step))) continue;
     if (!step) continue;
     const done = /☑|✅|\[x\]|✔/i.test(box);
-    items.push({ part, done, step: plain(step).replace(/^\*\*|\*\*$/g, ""), label: plain(r[il] || ""), where: plain(r[iw] || ""), time: plain(r[it] || "") });
+    const stepText = plain(step).replace(/^\*\*|\*\*$/g, "");
+    const n = Number((stepText.match(/^(\d+)/) || [])[1]);
+    items.push({ part, done, n: Number.isFinite(n) ? n : null, step: stepText, label: plain(r[il] || ""), where: plain(r[iw] || ""), time: plain(r[it] || "") });
   }
-  return { rel, items };
+  return { rel, items, superseded, liveSteps };
 }
 
 // ---------------------------------------------------------------- 3. deployed vs built
+/** ADR-049: what is built (spike lines, from git) versus what is on the integration line `phase-0/boundaries`. */
+function builtVsIntegrationLine() {
+  const rows = [];
+  const api = REPOS.api;
+  const ref = (b) => (REFS.api ? REFS.api.get(b) : null);
+  const cell = (b, ifMissing = "not on origin") => (!api ? "unknown (no sukaan-api checkout)" : !REFS.api ? "unknown (git failed)" : ref(b) ? `\`${ref(b).sha}\` (${ref(b).date})` : ifMissing);
+  const contract = read("briefs/BRIEF-11-contracts.md");
+  const lineDef = contract ? (contract.match(/\*\*O-1\.[^\n]*/) || [])[0] : null;
+  rows.push({ what: "Integration line: `phase-0/boundaries` (sukaan-api)", value: `${cell("phase-0/boundaries", "**not on origin yet**: Brief 11 section 4 cuts it")}${lineDef ? `; ${clip(plain(lineDef.replace(/^\*\*O-1\.\*\*\s*/, "")), 160)}` : ""}`, src: "git: sukaan-api" + (contract ? ", briefs/BRIEF-11-contracts.md" : "") });
+  const built = [
+    ["main", "sukaan-api `main` (the owner's fresh baseline; the predecessor's code at `14553b0` minus `copyData.js`)"],
+    ["spike/p0-boundaries-rehearsal", "Built: steps 3–7 rehearsal (harness r4, architecture test, one shim, steps 3–7)"],
+    ["spike/three-lines-base", "Built: the rehearsal plus Tier 2 (ledger: releasable)"],
+    ["spike/b9-integration", "Built: three-lines-base plus the assoc and sales modules (Briefs 8 and 9)"],
+  ];
+  for (const [b, what] of built) rows.push({ what, value: cell(b), src: "git: sukaan-api" });
+  const b11 = REFS.api ? [...REFS.api.keys()].filter((b) => /^spike\/b11-/.test(b)).sort() : [];
+  rows.push({
+    what: "Brief 11 section branches (`spike/b11-*`)",
+    value: !api ? "unknown (no sukaan-api checkout)" : b11.length ? b11.map((b) => `\`${b}\` @ ${ref(b).sha}`).join("; ") : "none on origin yet",
+    src: "git: sukaan-api",
+  });
+  const t2 = parseTier2Stack();
+  rows.push({ what: "Tier 2 release stack (as code, ADR-049 U7)", value: isMiss(t2) ? t2 : `${t2}`, src: "findings/TIER-2-deltas.md" });
+  const wm = REFS.web?.get("main");
+  rows.push({ what: "sukaan-web `main`", value: !REPOS.web ? "unknown (no sukaan-web checkout)" : wm ? `\`${wm.sha}\` (${wm.date})` : "unknown (no origin/main ref)", src: REPOS.web ? "git: sukaan-web" : "" });
+  rows.push({ what: "Deployed anywhere", value: `**Nothing.** No deployment, no server, no database holding anyone's records (${ADR049_REL}${ADR049_DATE ? `, ${ADR049_DATE}` : ""})`, src: ADR049_REL });
+  return rows;
+}
 function deployedVsBuilt(dep) {
   const rows = [];
   const live = REPOS.liveApi;
@@ -308,7 +360,8 @@ function parseTier2Stack() {
   if (!ver && !stackTip) return miss(rel, "Tier 2 release verdict");
   const tip = stackTip ? stackTip[1] : null;
   const ref = tip && REFS.api ? [...REFS.api.entries()].find(([, v]) => v.sha.startsWith(tip) || tip.startsWith(v.sha)) : null;
-  return `${tip ? `tip \`${tip}\`${ref ? ` (\`${ref[0]}\`)` : ""}` : ""}; ledger: ${ver ? clip(plain(ver[1]), 150) : "unparsed"}; not deployed (the baseline cutover has not run)`;
+  const where = NO_PRODUCTION ? "no production (ADR-049); where it lands on `phase-0/boundaries` is ADR-049's open point" : "not deployed (the baseline cutover has not run)";
+  return `${tip ? `tip \`${tip}\`${ref ? ` (\`${ref[0]}\`)` : ""}` : ""}; ledger: ${ver ? clip(plain(ver[1]), 150) : "unparsed"}; ${where}`;
 }
 
 // ---------------------------------------------------------------- 4. Phase 0 steps
@@ -354,7 +407,9 @@ function parseTier1(bake) {
   const ported = tables(t).find((x) => /Ported/.test(x.heading) && col(x, /^Branch/) === 0);
   if (!tab) return [miss(rel, "Tier 1 branch table")];
   const ledger = /ledger (review|verdict)/i.test(t) ? miss(rel, "Tier 1 ledger verdict") : "none recorded (security fix; no ledger review in TIER-1-fixes.md)";
-  const live = bake && !isMiss(bake) ? (bake.observed > 0 ? `${bake.observed}/${bake.probes} refusals observed live` : `not deployed: 0 of ${bake.probes} after-probes observed (bake log)`) : bake;
+  const live = NO_PRODUCTION
+    ? "as code (ADR-049 U7): no production, no deploy, no bake"
+    : bake && !isMiss(bake) ? (bake.observed > 0 ? `${bake.observed}/${bake.probes} refusals observed live` : `not deployed: 0 of ${bake.probes} after-probes observed (bake log)`) : bake;
   const out = [];
   const ib = col(tab, /^Branch$/);
   for (const r of tab.rows) {
@@ -368,13 +423,16 @@ function parseTier1(bake) {
       item: fix,
       branch: `\`${branch}\` (sukaan-${fix === "S2" ? "web" : "api"})${liveBranch ? `; on the live code: \`${liveBranch}\` ${refCell(repoKey, liveBranch)}` : ""}`,
       ledger,
-      release: fix === "S2" ? `${live}; ships by hand to both web checkouts (runbook 15)` : `${live}; ships as \`release/tier1-live\` ${refCell("liveApi", "release/tier1-live")} (runbook 14)`,
+      release: NO_PRODUCTION
+        ? `${live}; lands on \`phase-0/boundaries\` like every fix (Brief 11 contract O-5)`
+        : fix === "S2" ? `${live}; ships by hand to both web checkouts (runbook 15)` : `${live}; ships as \`release/tier1-live\` ${refCell("liveApi", "release/tier1-live")} (runbook 14)`,
     });
   }
   const s6 = section(t, /S6 fix \(held\)/);
   if (s6) {
     const b = (s6.match(/branch `([^`]+)`/) || [])[1];
-    out.push({ item: "S6", branch: b ? `\`${b}\` ${refCell("api", b)}` : miss(rel, "S6 branch"), ledger, release: (s6.match(/\*\*HELD:([^*]+)\*\*/) || [, " held"])[1].trim() });
+    const held = (s6.match(/\*\*HELD:([^*]+)\*\*/) || [, " held"])[1].trim();
+    out.push({ item: "S6", branch: b ? `\`${b}\` ${refCell("api", b)}` : miss(rel, "S6 branch"), ledger, release: NO_PRODUCTION ? `${live}; was held for the cutover, which is void (ADR-049 V1)` : held });
   }
   return out;
 }
@@ -440,8 +498,9 @@ function parseTier2() {
   const atRelease = rv ? rv.rows.filter((r) => /AT-RELEASE/.test(r[col(rv, /^Status$/)])).map((r) => plain(r[0])) : null;
   const open = rv ? rv.rows.filter((r) => /\bOPEN\b/.test(r[col(rv, /^Status$/)])).map((r) => plain(r[0])) : [];
   const overall = [...t.matchAll(/^### Overall verdict:\s*([^\n]+)/gm)].pop();
+  const tail = NO_PRODUCTION ? "No production (ADR-049): the at-release surveys and the cutoff are dormant (D1–D5, docs/plans/DORMANT-INVENTORY.md)." : "Not deployed.";
   const release = rv
-    ? `${overall ? plain(overall[1]) : "verdict unparsed"}. Waiting at release: ${atRelease.join(", ") || "none"}${open.length ? `. OPEN: ${open.join(", ")}` : ""}. Not deployed.`
+    ? `${overall ? plain(overall[1]) : "verdict unparsed"}. ${NO_PRODUCTION ? "At-release steps (dormant)" : "Waiting at release"}: ${atRelease.join(", ") || "none"}${open.length ? `. OPEN: ${open.join(", ")}` : ""}. ${tail}`
     : miss(rel, "Tier 2 release-verdict table");
   return { items, release };
 }
@@ -562,45 +621,143 @@ function parseQuestions() {
     }
     rounds.push(r);
   }
+  // Rounds 7 and 8: entries are "**R7-XX-1. Title.**" or "## R7-XX-1 — Title" (either form; both files may be absent).
+  for (const n of [7, 8]) {
+    const f = `questions/PHASE-0-questions-round-${n}.md`;
+    const q = Q(`PHASE-0-questions-round-${n}.md`);
+    const a = exists(`questions/PHASE-0-answers-round-${n}.md`) ? Q(`PHASE-0-answers-round-${n}.md`) : null;
+    const partial = exists(`questions/PHASE-0-answers-round-${n}-partial.md`) ? Q(`PHASE-0-answers-round-${n}-partial.md`) : null;
+    const answers = [a, partial].filter(Boolean).join("\n");
+    const r = { round: n, file: f, open: [], answered: 0, total: 0, absent: !q };
+    if (q) {
+      const idRe = new RegExp(`R${n}-[A-Za-z0-9]+(?:-[0-9]+[a-z]?)?`);
+      const bold = [...q.matchAll(new RegExp(`^\\*\\*(${idRe.source})\\.?\\s+([^\\n]*?)\\*\\*`, "gm"))].map((m) => [m[1], m[2]]);
+      const heads = [...q.matchAll(new RegExp(`^##+ (${idRe.source})\\.?\\s*[—-]?\\s*([^\\n]+)`, "gm"))].map((m) => [m[1], m[2]]);
+      const seen = new Set();
+      const ids = [...bold, ...heads].filter(([id]) => (seen.has(id) ? false : (seen.add(id), true)));
+      r.total = ids.length;
+      for (const [id, title] of ids) {
+        if (answers && new RegExp(`\\b${id.replace(/[-]/g, "\\-")}\\b`).test(answers)) r.answered++;
+        else r.open.push({ id, title: clip(plain(title), 110), owes: "owner", note: answers ? "no answer found" : "no answers file yet" });
+      }
+      if (!ids.length) r.open.push(miss(f, `round ${n} entries`));
+      // The round 7 answers superseded one of their own entries (R7-G-1, ADR-049 V17): say so rather than count it as plain "answered".
+      if (n === 7 && ADR049 && a && /R7-G-1[^\n]*superseded/i.test(a)) r.note = "R7-G-1 superseded by ADR-049";
+    }
+    rounds.push(r);
+  }
   return rounds;
 }
 
-// ---------------------------------------------------------------- 7. Brief 8 sections (their reports, as they land)
-function parseBrief8() {
-  const dir = "briefs/b8";
-  const brief = read("briefs/BRIEF-8.md");
-  if (!brief) return [miss("briefs/BRIEF-8.md", "Brief 8 sections")];
-  const letters = [...brief.matchAll(/^## ([A-Z]) — ([^\n]+)/gm)].map((m) => [m[1], m[2]]);
-  if (!letters.length) return [miss("briefs/BRIEF-8.md", "section headings")];
-  return letters.map(([x, title]) => {
-    const rel = `${dir}/${x}-report.md`;
+/** docs/decisions/ALL-QUESTIONS-CLOSED.md (Brief 11 section 2): one table, every round, each row built / recorded only / moot. */
+function parseAllClosed() {
+  const rel = "decisions/ALL-QUESTIONS-CLOSED.md";
+  const t = read(rel);
+  if (!t) return null; // not written yet: not an error
+  const tabs = tables(t);
+  // The widest table whose header names a question-like column and a built/recorded/moot column.
+  const tab = tabs
+    .filter((x) => x.rows.length > 0)
+    .sort((a, b) => b.rows.length - a.rows.length)
+    .find((x) => x.header.some((h) => /question|id|entry/i.test(plain(h))) && x.header.some((h) => /built|recorded|moot|kind|state|status|how/i.test(plain(h))));
+  if (!tab) return miss(rel, "the one closed-questions table");
+  const ik = tab.header.findIndex((h) => /built|recorded|moot|kind|state|status|how/i.test(plain(h)));
+  const kinds = { built: 0, recorded: 0, moot: 0, other: 0 };
+  // The state is the cell's leading word ("recorded only — built by section 8" is recorded only); the rest is commentary.
+  for (const r of tab.rows) {
+    const k = (plain(r[ik] || "").match(/^(built|recorded|moot)\b/i) || [, "other"])[1].toLowerCase();
+    kinds[k]++;
+  }
+  const date = (t.match(/\*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || firstDate(t) || null;
+  return { rel, date, total: tab.rows.length, kinds };
+}
+
+// ---------------------------------------------------------------- 7. Brief sections (their reports, as they land)
+/**
+ * One row per "## <id> — <title>" heading of a brief, with its report under `dir` if written.
+ * Brief 8 uses letters and `<X>-report.md`; Brief 11 uses numbers and `S<n>-report.md`.
+ */
+function parseBriefSections(briefRel, dir, headingRe, reportName, docsSections = new Set()) {
+  const brief = read(briefRel);
+  if (!brief) return [miss(briefRel, "brief sections")];
+  const heads = [...brief.matchAll(headingRe)].map((m) => [m[1], m[2]]);
+  if (!heads.length) return [miss(briefRel, "section headings")];
+  return heads.map(([x, title]) => {
+    const rel = `${dir}/${reportName(x)}`;
     const t = read(rel);
-    if (!t) return { x, title, state: "no report yet", branch: "—", wrong: [] };
+    if (!t) return { x, title: clip(plain(title), 50), state: "no report yet", branch: "—", wrong: [] };
     const draft = /draft|in progress/i.test(t.split("\n")[0]);
-    const br = (t.match(/\*\*Branch:\*\*[^\n]*?`(spike\/[^`]+)`/) || [])[1];
+    const br = (t.match(/\*\*Branch(?: and worktree)?:\*\*[^\n]*?`((?:spike|phase-0)\/[^`]+)`/) || [])[1];
     const tip = (t.match(/\*\*Tip:\*\*\s*`([^`]+)`/) || [])[1];
     const ref = br && REFS.api ? REFS.api.get(br) : null;
-    const branch = br ? `\`${br}\` ${!REPOS.api ? "(git unknown)" : ref ? `@ ${ref.sha}` : "(not on origin)"}${tip && !/^_+TIP_+$/.test(tip) && ref && !ref.sha.startsWith(tip.slice(0, 7)) ? `; report says tip \`${tip}\`` : ""}` : "unparsed";
-    const sec = section(t, /wrong/i);
+    // A docs section has no branch by contract; its report naming none is not an unparsed fact.
+    const docsOnly = !br && (docsSections.has(x) || /\*\*(?:Docs only|No branch)/i.test(t));
+    const branch = br ? `\`${br}\` ${!REPOS.api ? "(git unknown)" : ref ? `@ ${ref.sha}` : "(not on origin)"}${tip && !/^_+TIP_+$/.test(tip) && ref && !ref.sha.startsWith(tip.slice(0, 7)) ? `; report says tip \`${tip}\`` : ""}` : docsOnly ? "docs only" : "unparsed";
+    const sec = section(t, /wrong|rest(?:s)? on a wrong/i);
     const wrong = sec
       ? [...sec.matchAll(/^(?:\d+\.|-)\s+(.+)$/gm)].map((m) => clip(plain(m[1]), 150)).filter((s) => s.length > 3).slice(0, 4)
       : [];
     return { x, title: clip(plain(title), 50), state: draft ? "draft" : "report written", branch, wrong, noWrongSection: !sec };
   });
 }
+const parseBrief8 = () => parseBriefSections("briefs/BRIEF-8.md", "briefs/b8", /^## ([A-Z]) — ([^\n]+)/gm, (x) => `${x}-report.md`);
+/** Brief 11's contract table says which sections are docs-only ("Where" = docs). */
+function brief11DocsSections() {
+  const c = read("briefs/BRIEF-11-contracts.md");
+  const tab = c ? tables(c).find((x) => col(x, /^Where$/) >= 0 && col(x, /^Section$/) >= 0) : null;
+  if (!tab) return new Set();
+  const iw = col(tab, /^Where$/);
+  return new Set(tab.rows.filter((r) => /^docs$/i.test(plain(r[iw]))).map((r) => plain(r[0])));
+}
+const parseBrief11 = () => parseBriefSections("briefs/BRIEF-11.md", "briefs/b11", /^## (\d+) — ([^\n]+)/gm, (x) => `S${x}-report.md`, brief11DocsSections());
+/** The last row of BRIEF-11-progress.md, so the page says where the run is. */
+function parseBrief11Progress() {
+  const rel = "briefs/BRIEF-11-progress.md";
+  const t = read(rel);
+  if (!t) return null;
+  const tab = tables(t).find((x) => col(x, /^Time$/) >= 0 && col(x, /closed/i) >= 0);
+  if (!tab || !tab.rows.length) return miss(rel, "progress table");
+  const last = tab.rows[tab.rows.length - 1];
+  return { rel, rows: tab.rows.length, time: plain(last[0]), what: clip(plain(last[1]), 160) };
+}
 
 // ---------------------------------------------------------------- render
 const b8 = parseBrief8();
+const b11 = NO_PRODUCTION ? parseBrief11() : null;
+const b11p = NO_PRODUCTION ? parseBrief11Progress() : null;
 const dep = parseDeploys();
 const bake = parseBake();
 const runbook = parseRunbook();
 const dvb = deployedVsBuilt(dep);
+const bvi = NO_PRODUCTION ? builtVsIntegrationLine() : null;
 const p0 = parsePhase0();
 const t1 = parseTier1(bake);
 const t2 = parseTier2();
 const qs = parseQuestions();
+const closed = parseAllClosed();
 
 function alarm() {
+  if (NO_PRODUCTION) {
+    // ADR-049: the predecessor's deploy state is not this system's. Say what is true instead.
+    const line = REFS.api?.get("phase-0/boundaries");
+    const built = ["spike/p0-boundaries-rehearsal", "spike/three-lines-base", "spike/b9-integration"].map((b) => {
+      const r = REFS.api?.get(b);
+      return `<code>${esc(b)}</code> ${!REPOS.api ? "(no checkout)" : r ? `@ <code>${esc(r.sha)}</code>` : "(not on origin)"}`;
+    });
+    const liveItems = !isMiss(runbook) && runbook.liveSteps ? runbook.items.filter((i) => i.n !== null && runbook.liveSteps.has(i.n) && !i.done) : null;
+    const liveText = liveItems === null
+      ? isMiss(runbook) ? md(runbook) : `<span class="unparsed">unparsed: ${esc(runbook.rel)} (still-live steps)</span>`
+      : liveItems.length
+        ? `Still yours to do (the credential leak, ADR-049 U13): ${liveItems.map((i) => `<b>${esc(i.step)}</b>`).join("; ")}.`
+        : "Every still-live runbook step is ticked.";
+    return `<div class="alarm" role="alert">
+  <div class="big">NO PRODUCTION DEPLOYMENT (ADR-049${ADR049_DATE ? `, ${esc(ADR049_DATE)}` : ""})</div>
+  <div>This system has <b>never been deployed</b>: no server, no database holding anyone's records. The deploy history in <code>findings/DEPLOY-PATH.md</code> and the bake log describe the <b>predecessor system</b> (<code>server-skyproperty</code>) and are superseded; they are shown collapsed below as the predecessor's, not as this system's state.</div>
+  <div><b>Integration line</b> <code>phase-0/boundaries</code>: ${!REPOS.api ? "unknown (no sukaan-api checkout)" : line ? `on origin @ <code>${esc(line.sha)}</code> (${esc(line.date)})` : "<b>not on origin yet</b> (Brief 11 section 4 cuts it)"}. <b>Built</b>, on spike lines: ${built.join("; ")}.</div>
+  <div>${liveText}</div>
+  <div class="src">from ${esc(ADR049_REL)}, git: sukaan-api${isMiss(runbook) ? "" : `, ${esc(runbook.rel)}`}</div>
+</div>`;
+  }
   if (isMiss(dep)) return `<div class="alarm"><div class="big">DEPLOY STATE UNKNOWN</div><div>The deploy history could not be read (${md(dep)}). Treat production as not updated.</div></div>`;
   const days = dep.failSince ? daysBetween(dep.failSince, today()) : null;
   const sinceOk = daysBetween(dep.lastSuccess.date, today());
@@ -623,16 +780,19 @@ const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${esc(h)
 function phase0Html() {
   if (isMiss(p0)) return md(p0);
   const rows = p0.steps.map((s) => tr([String(s.n), s.title, s.done ? `**${s.gm}**` : s.gm, s.arch ?? "—", s.where ? `\`${s.where}\`` : "—"], s.done ? "ok" : "todo"));
-  const gates = p0.gates.map((g) => (isMiss(g) ? tr([g, "", ""]) : tr([g.n, g.item, g.state], /done|✔/i.test(g.state) ? "ok" : "todo")));
+  // A VOID gate (ADR-049) is neither done nor waiting: no colour.
+  const gates = p0.gates.map((g) => (isMiss(g) ? tr([g, "", ""]) : tr([g.n, g.item, g.state], /done|✔|met in practice/i.test(g.state) ? "ok" : /\bVOID\b/.test(g.state) ? "" : "todo")));
   return `${table(["#", "Step", "Golden master", "Arch test", "Where"], rows)}${p0.rehMissing ? `<p>${md(miss("plans/SPIKE-steps-5-7.md", "rehearsal table"))}</p>` : ""}
   <details><summary>Gate before Phase 0 code (${p0.gates.length} items)</summary>${table(["#", "Gate item", "State"], gates)}</details>`;
 }
 function tiersHtml() {
-  const r1 = t1.map((x) => (isMiss(x) ? tr([x, "", "", ""]) : tr([x.item, x.branch, x.ledger, x.release], "todo")));
+  const r1 = t1.map((x) => (isMiss(x) ? tr([x, "", "", ""]) : tr([x.item, x.branch, x.ledger, x.release], NO_PRODUCTION ? "" : "todo")));
   const r2 = t2.items.map((x) => (isMiss(x) ? tr([x, "", ""]) : tr([x.item, x.branch, x.ledger], /ACCEPTED|CLOSED|RIGHT|MATCHES|REPRODUCED/.test(x.ledger) ? "ok" : "")));
-  return `<h3>Tier 1 (security, on the live code)</h3>${table(["Item", "Branch", "Ledger verdict", "Release state"], r1)}
-  <h3>Tier 2 (money, sukaan-api, ships with the baseline cutover)</h3>${table(["Item", "Branch", "Ledger verdict (latest)"], r2)}
-  <p class="state"><b>Tier 2 release state:</b> ${md(t2.release)}</p>`;
+  const h1 = NO_PRODUCTION ? "Tier 1 (security fixes, as code; ADR-049 U7)" : "Tier 1 (security, on the live code)";
+  const h2 = NO_PRODUCTION ? "Tier 2 (money, sukaan-api, as code; where it lands on phase-0/boundaries is ADR-049's open point)" : "Tier 2 (money, sukaan-api, ships with the baseline cutover)";
+  return `<h3>${esc(h1)}</h3>${table(["Item", "Branch", "Ledger verdict", NO_PRODUCTION ? "State" : "Release state"], r1)}
+  <h3>${esc(h2)}</h3>${table(["Item", "Branch", "Ledger verdict (latest)"], r2)}
+  <p class="state"><b>Tier 2 ${NO_PRODUCTION ? "state" : "release state"}:</b> ${md(t2.release)}</p>`;
 }
 function questionsHtml() {
   const rows = [];
@@ -647,34 +807,63 @@ function questionsHtml() {
       rows.push(isMiss(o) ? tr([`R${r.round}`, "", o, ""]) : tr([`R${r.round}`, o.id, `${md(o.title)}${o.note ? ` <span class="note">(${esc(o.note)})</span>` : ""}`, o.owes], "todo"));
     }
   }
-  const summary = qs.map((r) => (r.absent ? `R${r.round}: no file` : `R${r.round}: ${r.answered}/${r.total} answered, ${r.open.length} open`)).join(" · ");
-  return { html: `<p class="state">${esc(summary)}</p>${table(["Round", "Id", "Question or item", "Who owes it"], rows)}`, openTotal };
+  const summary = qs.map((r) => (r.absent ? `R${r.round}: no file` : `R${r.round}: ${r.answered}/${r.total} answered, ${r.open.length} open${r.note ? ` (${r.note})` : ""}`)).join(" · ");
+  let closedLine = "";
+  if (closed) {
+    closedLine = isMiss(closed)
+      ? `<p class="state">${md(closed)}</p>`
+      : `<p class="state"><b>Closed in one place:</b> <code>${esc(closed.rel)}</code>${closed.date ? ` (${esc(closed.date)})` : ""} holds <b>${closed.total}</b> entries: ${closed.kinds.built} built, ${closed.kinds.recorded} recorded only, ${closed.kinds.moot} moot${closed.kinds.other ? `, ${closed.kinds.other} with another state` : ""}. The per-round rows below are what the question files say on their own; where they disagree with that file, that file is the record.</p>`;
+  } else if (NO_PRODUCTION) {
+    closedLine = `<p class="state"><code>decisions/ALL-QUESTIONS-CLOSED.md</code> is not written yet (Brief 11 section 2).</p>`;
+  }
+  const tableHtml = table(["Round", "Id", "Question or item", "Who owes it"], rows);
+  const body = closed && !isMiss(closed) ? `<details><summary>Per-round rows (${openTotal} still open by the question files alone)</summary>${tableHtml}</details>` : tableHtml;
+  return { html: `${closedLine}<p class="state">${esc(summary)}</p>${body}`, openTotal, allClosed: !!closed && !isMiss(closed) };
 }
 function runbookHtml() {
   if (isMiss(runbook)) return md(runbook);
-  let part = "";
-  const rows = [];
-  runbook.items.forEach((i, k) => {
-    if (i.part !== part) {
-      part = i.part;
-      rows.push(`<tr class="part"><td colspan="5">${esc(part)}</td></tr>`);
-    }
-    rows.push(tr([i.done ? "done" : String(k + 1), i.step, i.label, i.where, i.time], i.done ? "ok" : "todo"));
-  });
+  const rowsOf = (items) => {
+    let part = "";
+    const rows = [];
+    items.forEach((i, k) => {
+      if (i.part !== part) {
+        part = i.part;
+        rows.push(`<tr class="part"><td colspan="5">${esc(part)}</td></tr>`);
+      }
+      rows.push(tr([i.done ? "done" : String(k + 1), i.step, i.label, i.where, i.time], i.done ? "ok" : "todo"));
+    });
+    return rows;
+  };
+  if (NO_PRODUCTION && runbook.superseded) {
+    if (!runbook.liveSteps) return `<p class="state"><span class="unparsed">unparsed: ${esc(runbook.rel)} (still-live steps)</span>. The runbook is superseded (ADR-049) and its live steps could not be read from its header.</p>`;
+    const live = runbook.items.filter((i) => i.n !== null && runbook.liveSteps.has(i.n));
+    const rest = runbook.items.filter((i) => !(i.n !== null && runbook.liveSteps.has(i.n)));
+    const left = live.filter((i) => !i.done).length;
+    return `<p class="state">${left} of ${live.length} still-live steps not done. These are about the <b>leaked database credentials</b> in the predecessor repository's history (ADR-047(a), ADR-049 U13), which a new repository does not un-leak. Everything else in ${esc(runbook.rel)} describes the predecessor's server and is superseded.</p>${table(["", "Step", "Label", "Where", "Time"], rowsOf(live))}
+    <details><summary>Superseded steps (the predecessor's server; execute nothing here) (${rest.length})</summary>${table(["", "Step", "Label", "Where", "Time"], rowsOf(rest))}</details>`;
+  }
   const left = runbook.items.filter((i) => !i.done).length;
-  return `<p class="state">${left} of ${runbook.items.length} steps not done. Run them in this order (${esc(runbook.rel)}).</p>${table(["", "Step", "Label", "Where", "Time"], rows)}`;
+  return `<p class="state">${left} of ${runbook.items.length} steps not done. Run them in this order (${esc(runbook.rel)}).</p>${table(["", "Step", "Label", "Where", "Time"], rowsOf(runbook.items))}`;
 }
 function dvbHtml() {
-  return `<p class="agreed"><b>Deployed and built last agreed:</b> ${md(dvb.agreed)}</p>${table(["What", "Commit / state", "Source"], dvb.rows.map((r) => tr([r.what, r.value, r.src ? `\`${r.src}\`` : ""])))}`;
+  const predecessor = `<p class="agreed"><b>Deployed and built last agreed:</b> ${md(dvb.agreed)}</p>${table(["What", "Commit / state", "Source"], dvb.rows.map((r) => tr([r.what, r.value, r.src ? `\`${r.src}\`` : ""])))}`;
+  if (!NO_PRODUCTION) return predecessor;
+  return `${table(["What", "Commit / state", "Source"], bvi.map((r) => tr([r.what, r.value, r.src ? `\`${r.src}\`` : ""])))}
+  <details><summary>Predecessor system (server-skyproperty / fr-skyproperty): superseded by ADR-049, kept for the record</summary>${predecessor}</details>`;
 }
 
-function brief8Html() {
-  const rows = b8.map((s) =>
+function briefHtml(sections, dir, intro) {
+  const rows = sections.map((s) =>
     isMiss(s)
       ? tr([s, "", "", ""])
       : tr([s.x, s.title, `${s.state}; ${s.branch}`, s.wrong.length ? s.wrong.map((w) => `• ${w}`).join("\n") : s.noWrongSection && s.state !== "no report yet" ? "no \"wrong in the brief\" section yet" : "—"], s.state === "report written" ? "ok" : "todo"),
   );
-  return `<p class="state">What each section found wrong in the brief, as written in its report (<code>docs/briefs/b8/&lt;X&gt;-report.md</code>). Nothing built tonight is deployed: it is on spike branches.</p>${table(["", "Section", "Report and branch", "Wrong in the brief (first items)"], rows)}`;
+  return `<p class="state">${intro} (<code>${esc(dir)}</code>).</p>${table(["", "Section", "Report and branch", "Wrong in the brief (first items)"], rows)}`;
+}
+const brief8Html = () => briefHtml(b8, "docs/briefs/b8/<X>-report.md", "What each section found wrong in the brief, as written in its report. Nothing built that night is deployed: it is on spike branches");
+function brief11Html() {
+  const progress = b11p ? (isMiss(b11p) ? md(b11p) : `Progress file: ${b11p.rows} entries; last at <b>${esc(b11p.time)}</b>: ${md(b11p.what)}`) : "no progress file yet";
+  return `<p class="state">${progress}</p>${briefHtml(b11, "docs/briefs/b11/S<n>-report.md", "Brief 11's ten sections and what each found wrong in the brief, as written in its report")}`;
 }
 const q = questionsHtml();
 const gitLine = Object.entries(REPOS).map(([k, r]) => `${k}: ${r ? esc(r.dir) : "unknown (not found)"}`).join(" · ");
@@ -714,12 +903,13 @@ footer { margin-top:14px; color:var(--muted); font-size:12px; }
 <div class="meta">Generated ${esc(NOW.toISOString())} by <code>node scripts/status/generate.mjs</code> (run from <code>${esc(ROOT)}</code>) from the docs and the local git refs. <b>Do not edit this file</b>: re-run the command. ${unparsed.length ? `<span class="unparsed">${unparsed.length} fact(s) could not be parsed (listed at the foot).</span>` : "Every fact on this page was parsed."}</div>
 ${alarm()}
 <div class="grid">
-<section><h2>Deployed versus built</h2>${dvbHtml()}</section>
-<section><h2>Waiting on you, in runbook order</h2>${runbookHtml()}</section>
+<section><h2>${NO_PRODUCTION ? "Built versus on the integration line" : "Deployed versus built"}</h2>${dvbHtml()}</section>
+<section><h2>${NO_PRODUCTION ? "Waiting on you (what is still live after ADR-049)" : "Waiting on you, in runbook order"}</h2>${runbookHtml()}</section>
 <section><h2>Phase 0 steps and their golden-master results</h2>${phase0Html()}</section>
 <section><h2>Tier 1 and Tier 2</h2>${tiersHtml()}</section>
-<section style="grid-column:1/-1"><h2>Brief 8 sections (tonight's spike work)</h2>${brief8Html()}</section>
-<section style="grid-column:1/-1"><h2>Open questions, rounds 1 to 6 (${q.openTotal} open)</h2>${q.html}</section>
+${NO_PRODUCTION ? `<section style="grid-column:1/-1"><h2>Brief 11 sections (this run)</h2>${brief11Html()}</section>` : ""}
+<section style="grid-column:1/-1"><h2>Brief 8 sections (${NO_PRODUCTION ? "earlier spike work" : "tonight's spike work"})</h2>${brief8Html()}</section>
+<section style="grid-column:1/-1"><h2>${q.allClosed ? `Questions, rounds 1 to 8: closed by ALL-QUESTIONS-CLOSED.md` : `Open questions, rounds 1 to 8 (${q.openTotal} open)`}</h2>${q.html}</section>
 </div>
 <footer>
 <div>Git checkouts read (read-only): ${gitLine}</div>
