@@ -10,7 +10,7 @@ import { checkCode } from "./code-check";
 import { CODE_AREA_MAP, globToRegExp, makeAreaResolver } from "./code-area-map";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
-import { readSchema } from "./load-repo";
+import { readSchema, readSourceFiles } from "./load-repo";
 import { OPAQUE_REFERENCE_FIELDS } from "./opaque-references";
 import { parsePrismaSchema } from "./prisma-schema";
 import { checkSchema, resolveIdFieldTarget } from "./schema-check";
@@ -395,5 +395,85 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   it("fails when an opaque entry has no rationale", () => {
     const result = run(REAL_SCHEMA, { opaqueReferenceFields: [{ field: "JournalLine.supplierId", rationale: " " }] });
     expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId has no rationale/)]);
+  });
+});
+
+// ------------------------------------------------------------------ brief 8 F
+
+describe("brief 8 F: sales cannot read pm, and pm cannot read sales (ADR-041(c)), on the real models and files", { timeout: 120_000 }, () => {
+  const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
+  const coreMirrors = run(REAL_SCHEMA).coreMirrors;
+  const check = (files: { path: string; text: string }[]) => checkCode({ files, areaOfFile: makeAreaResolver(CODE_AREA_MAP), areaOfModel, coreMirrors, allowlist: [] });
+  let source: ReturnType<typeof readSourceFiles> | undefined;
+  const real = (path: string) => ({ path, text: (source ??= readSourceFiles()).find((f) => f.path === path)!.text });
+  const prepend = (file: { path: string; text: string }, line: string) => ({ path: file.path, text: `${line}\n${file.text}` });
+  const append = (file: { path: string; text: string }, line: string) => ({ path: file.path, text: `${file.text}\n${line}\n` });
+
+  it("registers the role tables and the listing in their areas, with prefixed collections", () => {
+    const byModel = new Map(AREA_REGISTER.map((e) => [e.model, e]));
+    expect(byModel.get("RentalUnit")).toMatchObject({ area: "pm", collection: "pm_rental_units" });
+    expect(byModel.get("SalesInventoryItem")).toMatchObject({ area: "sales", collection: "sales_inventory_items" });
+    expect(byModel.get("Listing")).toMatchObject({ area: "sales", collection: "sales_listings" });
+    // stock's InventoryItem is a different model, and stays stock's.
+    expect(byModel.get("InventoryItem")?.area).toBe("stock");
+  });
+
+  it("schema: a Listing storing a Lease id (implied link) fails, sales -> pm", () => {
+    const result = run(addToModel(REAL_SCHEMA, "Listing", "leaseId String? @db.ObjectId"));
+    expect(result.failures).toEqual([expect.stringMatching(/^New cross-area implied link: Listing\.leaseId -> Lease \(sales -> pm\)/)]);
+  });
+
+  it("schema: a SalesInventoryItem declaring a relation to RentalUnit fails, sales -> pm", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "SalesInventoryItem", "rentalUnitId String? @db.ObjectId", 'rentalUnit RentalUnit? @relation("InventoryRental", fields: [rentalUnitId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "RentalUnit",
+      'inventoryItems SalesInventoryItem[] @relation("InventoryRental")',
+    );
+    expect(run(edited).newViolations.map((v) => `${v.key} (${v.fromArea} -> ${v.toArea})`)).toEqual(["SalesInventoryItem.rentalUnit -> RentalUnit (sales -> pm)"]);
+  });
+
+  it("schema: a RentalUnit storing a Listing id, or a Lease declaring a relation to a Listing, fails, pm -> sales", () => {
+    expect(run(addToModel(REAL_SCHEMA, "RentalUnit", "listingId String? @db.ObjectId")).failures).toEqual([
+      expect.stringMatching(/^New cross-area implied link: RentalUnit\.listingId -> Listing \(pm -> sales\)/),
+    ]);
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Lease", "saleListingId String? @db.ObjectId", 'saleListing Listing? @relation("LeaseSaleListing", fields: [saleListingId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "Listing",
+      'leases Lease[] @relation("LeaseSaleListing")',
+    );
+    expect(run(edited).newViolations.map((v) => `${v.key} (${v.fromArea} -> ${v.toArea})`)).toEqual(["Lease.saleListing -> Listing (pm -> sales)"]);
+  });
+
+  it("code: the real listing service importing pm's tenancy reader fails, sales -> pm", () => {
+    const edited = prepend(real("src/areas/sales/listing.service.ts"), 'import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";');
+    const result = check([edited, real("src/areas/pm/tenancy-encumbrance.ts")]);
+    expect(result.failures).toEqual([expect.stringMatching(/: src\/areas\/sales\/listing\.service\.ts:1 \(sales\) imports src\/areas\/pm\/tenancy-encumbrance\.ts \(pm\)\. sales may not read pm/)]);
+  });
+
+  it("code: sales reaching the occupancy reader (utils/occupancy.ts, pm) or a Lease or RentalUnit fails", () => {
+    const occupancy = check([prepend(real("src/areas/sales/listing.service.ts"), 'import { pickActiveLease } from "@/utils/occupancy";'), real("src/utils/occupancy.ts")]);
+    expect(occupancy.failures).toEqual([expect.stringMatching(/\(sales\) imports src\/utils\/occupancy\.ts \(pm\)\. sales may not read pm/)]);
+    const models = check([append(real("src/areas/sales/inventory-item.service.ts"), "export const leak = (db: any) => Promise.all([db.lease.findMany({}), db.rentalUnit.count({})]);")]);
+    expect(models.newViolations.map((v) => v.key).sort()).toEqual([
+      "src/areas/sales/inventory-item.service.ts -> model:Lease",
+      "src/areas/sales/inventory-item.service.ts -> model:RentalUnit",
+    ]);
+  });
+
+  it("code: pm's role service using a sales model, or pm code importing sales code, fails, pm -> sales", () => {
+    const models = check([append(real("src/areas/pm/rental-unit.service.ts"), "export const peek = (db: any) => Promise.all([db.listing.count({}), db.salesInventoryItem.findMany({})]);")]);
+    expect(models.newViolations.map((v) => `${v.key} (${v.fromArea} -> ${v.toArea})`).sort()).toEqual([
+      "src/areas/pm/rental-unit.service.ts -> model:Listing (pm -> sales)",
+      "src/areas/pm/rental-unit.service.ts -> model:SalesInventoryItem (pm -> sales)",
+    ]);
+    const imports = check([prepend(real("src/services/unit-occupancy.service.ts"), 'import { activeInventoryItem } from "@/areas/sales/inventory-item.service";'), real("src/areas/sales/inventory-item.service.ts")]);
+    expect(imports.failures).toEqual([expect.stringMatching(/: src\/services\/unit-occupancy\.service\.ts:1 \(pm\) imports src\/areas\/sales\/inventory-item\.service\.ts \(sales\)\. pm may not read sales/)]);
+  });
+
+  it("code: the composition root may import both (it is where they meet), and the real sales and pm files pass", () => {
+    const files = ["src/routes/admin/sales/Sales.Routes.ts", "src/areas/sales/listing.service.ts", "src/areas/sales/inventory-item.service.ts", "src/areas/sales/sales.controller.ts", "src/areas/pm/tenancy-encumbrance.ts", "src/areas/pm/rental-unit.service.ts"].map(real);
+    const result = check(files);
+    expect(result.failures).toEqual([]);
+    expect(result.unmappedFiles).toEqual(["src/routes/admin/sales/Sales.Routes.ts"]);
   });
 });

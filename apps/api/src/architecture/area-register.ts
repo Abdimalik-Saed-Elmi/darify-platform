@@ -82,10 +82,8 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("MaintenanceRequest", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared work-order core vs assoc-owned." }),
   e("Expense", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared expense core vs assoc-owned." }),
   e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
-
   // --------------------------------------------------------- assoc, sales
-  // Empty until their first models arrive (ADR-041(c)). Their rules already
-  // exist in areas.ts.
+  // ADR-041(c): their rules are in areas.ts. Their models are in the brief 8 section blocks at the end.
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -161,6 +159,19 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Payroll", "hr", "ADR-011"),
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
+
+  // ----- brief 8 section F -----
+  e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {
+    collection: "pm_rental_units",
+    note: "Period only. The rental fields move here in step 9 (ADR-005); no existing Unit has a row yet.",
+  }),
+
+  e("SalesInventoryItem", "sales", "brief 8 F; contracts section 3, renamed by amendment A1 (stock owns `InventoryItem`)", {
+    collection: "sales_inventory_items",
+    note: "The sales role table: a Unit in sales inventory over an effective-dated period, never deleted.",
+  }),
+  e("Listing", "sales", "brief 8 F; contracts section 3", { collection: "sales_listings" }),
+  // ----- end brief 8 section F -----
 ];
 
 /**
