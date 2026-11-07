@@ -4,6 +4,7 @@ import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import logger from "@/utils/logger";
 import { getAssocOwnerStatement } from "@/areas/assoc/owner-statement.service";
+import { getAssociationStatement } from "@/areas/assoc/association-statement.service"; // brief 11 S11 (R7-AS-1)
 import { listAssocReconciliations, listUnresolvedMismatches, resolveMismatch, runAssocReconciliation } from "@/areas/assoc/reconciliation.service";
 
 /**
@@ -53,6 +54,25 @@ export const getAssociationOwnerStatement = async (req: AuthRequest, res: Respon
     return fail(res, "getAssociationOwnerStatement", e);
   }
 };
+
+// ----- brief 11 S11 (round 7, R7-AS-1) -----
+/** GET /api/v1/admin/associations/:associationId/statement?from=YYYY-MM-DD&to=YYYY-MM-DD: the association's own statement, with each exclusion's shortfall. */
+export const getAssociationStatementHandler = async (req: AuthRequest, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const { associationId } = req.params;
+    if (!objectId.test(associationId ?? "")) return res.status(400).json({ success: false, error: "associationId must be an id" });
+    const parsed = periodQuery.safeParse(req.query);
+    const range = parsed.success ? period(parsed.data.from, parsed.data.to) : null;
+    if (!range) return res.status(400).json({ success: false, error: "from and to are required (YYYY-MM-DD, from <= to)" });
+    const data = await getAssociationStatement({ companyId, associationId, from: range.start, to: range.end });
+    return res.status(200).json({ success: true, data });
+  } catch (e) {
+    return fail(res, "getAssociationStatement", e);
+  }
+};
+// ----- end brief 11 S11 -----
 
 /** POST /api/v1/admin/associations/:associationId/reconciliations { periodStart, periodEnd } */
 export const runAssociationReconciliation = async (req: AuthRequest, res: Response) => {

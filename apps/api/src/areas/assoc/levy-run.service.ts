@@ -94,8 +94,10 @@ export async function createAssocBudget(input: CreateBudgetInput, options: { cli
   if (bounds.periodStart.getTime() !== input.periodStart.getTime()) {
     throw new ValidationError("periodStart must be the first day of a billing period (a UTC day)");
   }
+  // brief 11 S11 (R7-AS-6): a cancelled budget claims nothing; its months were released.
+  const cancelledIds = (await db.assocBudgetCancellation.findMany({ where: { associationId: input.associationId }, select: { budgetId: true } })).map((c) => c.budgetId);
   const overlapping = await db.assocBudget.findFirst({
-    where: { associationId: input.associationId, periodStart: { lte: bounds.periodEnd }, periodEnd: { gte: bounds.periodStart } },
+    where: { associationId: input.associationId, id: { notIn: cancelledIds }, periodStart: { lte: bounds.periodEnd }, periodEnd: { gte: bounds.periodStart } },
     select: { periodStart: true, periodEnd: true },
   });
   if (overlapping) {
@@ -128,9 +130,100 @@ export async function createAssocBudget(input: CreateBudgetInput, options: { cli
   }
 }
 
+/** Each budget with its cancellation, when it has one (brief 11 S11, R7-AS-6). */
 export async function listAssocBudgets(companyId: string, associationId: string, db: Db = prisma as unknown as Db) {
-  return db.assocBudget.findMany({ where: { companyId, associationId }, orderBy: { periodStart: "asc" } });
+  const [budgets, cancellations] = await Promise.all([
+    db.assocBudget.findMany({ where: { companyId, associationId }, orderBy: { periodStart: "asc" } }),
+    db.assocBudgetCancellation.findMany({ where: { companyId, associationId } }),
+  ]);
+  const byBudget = new Map(cancellations.map((c) => [c.budgetId, c]));
+  return budgets.map((b) => ({ ...b, cancellation: byBudget.get(b.id) ?? null }));
 }
+
+// ----- brief 11 S11 (round 7, R7-AS-6): a budget must be cancellable -----
+
+/** Shortest reason a cancellation must give: it says what was wrong (as the exclusion's, R6-B-1). */
+export const BUDGET_CANCELLATION_REASON_MIN = 10;
+
+/**
+ * The one live budget of a period: a cancelled budget is no budget, and the run and the exclusion
+ * say so by name. (AssocBudget is no longer unique on the period: a cancelled row stays, append-only,
+ * beside the budget that replaced it; the month claims keep one live budget per period.)
+ */
+async function liveBudgetFor(db: Db, companyId: string, associationId: string, periodStart: Date) {
+  const budgets = await db.assocBudget.findMany({ where: { companyId, associationId, periodStart }, orderBy: { createdAt: "asc" } });
+  if (!budgets.length) throw new NotFoundError("No budget for this association and period");
+  const cancellations = await db.assocBudgetCancellation.findMany({ where: { budgetId: { in: budgets.map((b) => b.id) } }, orderBy: { cancelledAt: "asc" } });
+  const cancelled = new Set(cancellations.map((c) => c.budgetId));
+  const live = budgets.filter((b) => !cancelled.has(b.id));
+  if (!live.length) {
+    const last = cancellations[cancellations.length - 1];
+    throw new NotFoundError(`No budget for this association and period: its budget was cancelled on ${dayKey(last.cancelledAt)}`);
+  }
+  return live[live.length - 1];
+}
+
+export type CancelBudgetInput = {
+  companyId: string;
+  associationId: string;
+  budgetId: string;
+  reason: string;
+  cancelledById: string | null | undefined;
+};
+
+/**
+ * Cancels a budget keyed to the wrong period through one append-only record (AssocBudgetCancellation:
+ * who, when, why), releasing the months it claimed (its AssocBudgetMonth rows are deleted in the
+ * same transaction) so they can be budgeted again. The budget row is never edited. Refused once a
+ * LevyRun exists against the budget: owners have been billed from it, and money has a trail to keep.
+ * Refused a second time (the record is unique per budget), without a reason, or unattributed.
+ */
+export async function cancelAssocBudget(input: CancelBudgetInput, options: { client?: TransactionRunner } = {}) {
+  const db = prisma as unknown as Db;
+  const { companyId, associationId, budgetId } = input;
+  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+  if (reason.length < BUDGET_CANCELLATION_REASON_MIN) {
+    throw new ValidationError(`Say why the budget is cancelled (at least ${BUDGET_CANCELLATION_REASON_MIN} characters)`);
+  }
+  if (!input.cancelledById) throw new ValidationError("A budget cancellation must be made by a signed-in user");
+  await findAssociation(db, companyId, associationId);
+  const budget = await db.assocBudget.findFirst({ where: { id: budgetId, companyId, associationId } });
+  if (!budget) throw new NotFoundError("Budget not found");
+  const refuse = async (tx: Db) => {
+    const already = await tx.assocBudgetCancellation.findFirst({ where: { budgetId } });
+    if (already) throw new ConflictError(`This budget was already cancelled on ${already.cancelledAt.toISOString().slice(0, 10)}`);
+    const run = await tx.levyRun.findFirst({ where: { budgetId }, select: { periodStart: true, periodEnd: true, status: true } });
+    if (run) {
+      throw new ConflictError(
+        `Levies were issued against this budget (the run for ${dayKey(run.periodStart)} to ${dayKey(run.periodEnd)}, ${run.status}): it can no longer be cancelled`,
+      );
+    }
+  };
+  await refuse(db);
+  try {
+    return await withCashAndBankTransaction(async (tx) => {
+      await refuse(tx);
+      const cancellation = await tx.assocBudgetCancellation.create({
+        data: {
+          companyId,
+          associationId,
+          budgetId,
+          periodStart: budget.periodStart,
+          periodEnd: budget.periodEnd,
+          totalMinor: budget.totalMinor,
+          reason,
+          cancelledById: input.cancelledById!,
+        },
+      });
+      const released = await tx.assocBudgetMonth.deleteMany({ where: { budgetId } });
+      return { cancellation, releasedMonths: released.count };
+    }, options);
+  } catch (err) {
+    if (isUniqueViolation(err)) throw new ConflictError("This budget was already cancelled");
+    throw err;
+  }
+}
+// ----- end brief 11 S11 -----
 
 // ---------------------------------------------------------------- the run's inputs
 
@@ -239,8 +332,7 @@ export async function recordLevyExclusion(input: RecordExclusionInput) {
   const unitIds = [...new Set(input.unitIds ?? [])];
   if (!unitIds.length) throw new ValidationError("Name the Units to exclude");
   const periodStart = utcDay(input.periodStart);
-  const budget = await db.assocBudget.findFirst({ where: { companyId, associationId, periodStart } });
-  if (!budget) throw new NotFoundError("No budget for this association and period");
+  const budget = await liveBudgetFor(db, companyId, associationId, periodStart); // brief 11 S11 (R7-AS-6)
   if (await db.levyRun.findFirst({ where: { associationId, periodStart }, select: { id: true } })) {
     throw new ConflictError("This period's levies have already been run; an exclusion can only be recorded before the run");
   }
@@ -534,8 +626,7 @@ export async function runLevyRun(input: RunLevyRunInput, options: { client?: Tra
     return { status: "RESUMED", run: resumed, levies: await leviesOf(db, resumed.id) };
   }
 
-  const budget = await db.assocBudget.findFirst({ where: { companyId, associationId, periodStart } });
-  if (!budget) throw new NotFoundError("No budget for this association and period");
+  const budget = await liveBudgetFor(db, companyId, associationId, periodStart); // brief 11 S11 (R7-AS-6): a cancelled budget is no budget
 
   // brief 9 AS (C-3), the second line: no run of another period may cover any of these days.
   const overlappingRun = await db.levyRun.findFirst({
