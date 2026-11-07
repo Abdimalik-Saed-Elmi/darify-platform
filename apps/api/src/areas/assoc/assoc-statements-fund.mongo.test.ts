@@ -81,8 +81,8 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
         source: { type: "ASSOC_LEVY", id: row.id },
         memo: `Levy ${row.levyNumber}`,
         lines: [
-          { ledgerAccountId: accounts.leviesReceivableId, debit: major(amountMinor), unitId: row.unitId },
-          { ledgerAccountId: accounts.fundId, credit: major(amountMinor), unitId: row.unitId },
+          { ledgerAccountId: accounts.leviesReceivableId, debit: major(amountMinor), unitId: row.unitId, fundRef: accounts.fundRef },
+          { ledgerAccountId: accounts.fundId, credit: major(amountMinor), unitId: row.unitId, fundRef: accounts.fundRef },
         ],
       }),
     );
@@ -123,9 +123,9 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
         source: { type: "ASSOC_LEVY_PAYMENT", id: row.id },
         memo: `Levy payment ${row.receiptNumber}`,
         lines: [
-          { ledgerAccountId: accounts.bankAccountId!, debit: major(amountMinor) },
-          ...(applied ? [{ ledgerAccountId: accounts.leviesReceivableId, credit: major(applied) }] : []),
-          ...(excess ? [{ ledgerAccountId: accounts.ownerCreditId, credit: major(excess) }] : []),
+          { ledgerAccountId: accounts.bankAccountId!, debit: major(amountMinor), fundRef: accounts.fundRef },
+          ...(applied ? [{ ledgerAccountId: accounts.leviesReceivableId, credit: major(applied), fundRef: accounts.fundRef }] : []),
+          ...(excess ? [{ ledgerAccountId: accounts.ownerCreditId, credit: major(excess), fundRef: accounts.fundRef }] : []),
         ],
       }),
     );
@@ -141,8 +141,8 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
         source: { type: "ASSOC_CREDIT_APPLIED", id: a.id },
         memo: "Owner credit applied to a levy",
         lines: [
-          { ledgerAccountId: accounts.ownerCreditId, debit: major(minor) },
-          { ledgerAccountId: accounts.leviesReceivableId, credit: major(minor) },
+          { ledgerAccountId: accounts.ownerCreditId, debit: major(minor), fundRef: accounts.fundRef },
+          { ledgerAccountId: accounts.leviesReceivableId, credit: major(minor), fundRef: accounts.fundRef },
         ],
       }),
     );
@@ -202,6 +202,16 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
     }
     ids.run0 = "6500000000000000000000a0";
     ids.run1 = "6500000000000000000000a1";
+    // brief 9 AS (re-check NEW-1): every Levy stands on an ISSUED LevyRun, so the runs the seed's
+    // levies name must exist (1000.00 over 3 Levies each, nothing excluded), or RUN_TOTAL names them.
+    for (const m of [0, 1]) {
+      await db.levyRun.create({
+        data: {
+          id: ids[`run${m}`], companyId: company.id, associationId: assoc.id, budgetId: `6500000000000000000000b${m}`, periodStart: d(m, 1), periodEnd: new Date(Date.UTC(2025, m + 1, 0)),
+          totalMinor: 100000, levyCount: 3, dueDate: d(m, 10), status: "ISSUED", plannedLevies: [], residualHistory: [], unitAllocations: [], exclusions: [], excludedMinor: 0,
+        },
+      });
+    }
     accounts = await db.$transaction((tx) => associationAccounts(tx, { companyId: company.id, associationId: assoc.id }));
 
     // January: a 1000.00 budget over quotas 3333/3333/3334 bp.
@@ -360,7 +370,7 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
 
   it.each([
     // brief 9 AS (A2 E-3, E-2): the ties added in brief 9 catch these too, each naming its own term.
-    ["a levy document one cent high", ["THREE_WAY", "RECEIVABLE", "FUND_LEVIED"]],
+    ["a levy document one cent high", ["THREE_WAY", "RECEIVABLE", "FUND_LEVIED", "RUN_TOTAL"]], // re-check NEW-1/E-3: its run no longer adds up either
     ["the bank line of a payment one cent high", ["THREE_WAY", "BOOK_BALANCE", "BANK_RECEIVED", "CASH"]],
     ["an allocation one cent short", ["RECEIVABLE", "OWNER_CREDIT"]], // arrears and credit both move a cent, so bank = fund - owners still holds
   ] as const)("an injected one-cent error (%s) is caught, recorded and alarmed; undone, it matches again", async (what, checks) => {

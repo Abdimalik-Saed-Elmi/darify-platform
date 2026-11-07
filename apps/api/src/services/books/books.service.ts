@@ -398,20 +398,28 @@ async function bookOfLines(tx: Db, companyId: string, lines: { ledgerAccountId: 
   return [...books][0] ?? null;
 }
 
-// ----- brief 9 AS (A1 C-6) -----
+// ----- brief 9 AS (A1 C-6, re-check N-1) -----
 /**
  * The Fund is a dimension on every association line, and each fund balances on its own. A Company-Book
- * line carries no fund (ADR-009: the Company's Book has none). An association entry either carries a
- * fund on every line or on none (an entry posted before brief 9, or its reversal); never on some.
+ * line carries no fund (ADR-009: the Company's Book has none). Every line of an association entry
+ * carries a Fund of its own Book (`<bookRef>:…`, the shape of `associationFundRef`): never none, never
+ * free text, never another association's. The one exception is the reversal of an entry that itself
+ * carried none (a row posted before brief 9): its lines are copied from the original, so a reversal
+ * (`reversalOfId` set) with no Fund on any line is the reversal of such a row and still posts.
  */
-function assertFundsBalance(bookRef: string | null, lines: ResolvedLine[]): void {
+function assertFundsBalance(bookRef: string | null, lines: ResolvedLine[], options: { reversalOfId?: string | null } = {}): void {
   const withFund = lines.filter((l) => !!l.fundRef);
   if (!bookRef) {
     if (withFund.length) throw new JournalRuleError("A Company-Book line cannot carry a Fund");
     return;
   }
-  if (withFund.length && withFund.length !== lines.length) {
-    throw new JournalRuleError("An association entry carries a Fund on every line or on none, never on some");
+  if (!(options.reversalOfId && withFund.length === 0)) {
+    for (const l of lines) {
+      if (!l.fundRef) throw new JournalRuleError("An association entry carries a Fund on every line");
+      if (!l.fundRef.startsWith(`${bookRef}:`)) {
+        throw new JournalRuleError(`Fund ${l.fundRef} is not a Fund of the entry's Book ${bookRef}`);
+      }
+    }
   }
   const net = new Map<string, number>();
   for (const l of lines) {
@@ -450,7 +458,7 @@ async function writeEntry(
   if (input.bookRef !== undefined && (input.bookRef ?? null) !== bookRef) {
     throw new JournalRuleError("The entry's Book does not match its lines' Book");
   }
-  assertFundsBalance(bookRef, input.lines);
+  assertFundsBalance(bookRef, input.lines, { reversalOfId: input.reversalOfId });
   // ----- end brief 9 AS -----
   const book = bookRef ? { bookRef } : {};
   const entry = await tx.journalEntry.create({

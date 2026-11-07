@@ -134,8 +134,8 @@ describe("A2 E-3: each term tied to a record the journal did not write", () => {
         source: { type: "MANUAL", id: "mj-1" },
         memo: "Mis-posted",
         lines: [
-          { ledgerAccountId: acc.bankAccountId!, debit: 500 },
-          { ledgerAccountId: acc.fundId, credit: 500 },
+          { ledgerAccountId: acc.bankAccountId!, debit: 500, fundRef: acc.fundRef },
+          { ledgerAccountId: acc.fundId, credit: 500, fundRef: acc.fundRef },
         ],
       }),
     );
@@ -150,9 +150,80 @@ describe("A2 E-3: each term tied to a record the journal did not write", () => {
     await db.direct.journalEntry.delete({ where: { id: entry.id as string } });
     await db.direct.levy.delete({ where: { id: levy.id as string } });
     const out = await reconcileAt("2026-03-31");
-    expect(out.result.failed).toEqual(["RUN_TOTAL"]);
+    // Re-check NEW-2: the levy-number counter now also shows the missing number.
+    expect(out.result.failed).toEqual(["RUN_TOTAL", "LEVY_NUMBERS"]);
   });
 });
+
+// ----- brief 9 AS (re-check A2 NEW-1, NEW-2) -----
+describe("NEW-1 and NEW-2: a levy no run issued, and a whole run deleted (the reviewer's probes P5c and P5b)", () => {
+  /** An extra Levy charged to pA with its journal (Dr Levies Receivable / Cr Fund, in the Fund), and no LevyRun behind it. */
+  const orphanLevy = async (levyNumber: string, amountMinor: number) => {
+    const acc = await run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A, moneyAccountId: "bank" }));
+    const levy = db.seed("levy", {
+      id: `orphan-${levyNumber}`, companyId: C, associationId: A, levyRunId: "run-that-does-not-exist", unitId: "u1", personId: "pA", levyNumber, amountMinor, residualMinor: 0,
+      dueDate: day("2026-02-10"), periodStart: day("2026-02-01"), periodEnd: day("2026-02-28"), basisPoints: 5000, ownerWeight: 10_000,
+    });
+    await run((tx) =>
+      postJournalEntry(tx, {
+        companyId: C,
+        date: day("2026-02-01"),
+        source: { type: "ASSOC_LEVY", id: levy.id as string },
+        memo: `Levy ${levyNumber}`,
+        lines: [
+          { ledgerAccountId: acc.leviesReceivableId, debit: amountMinor / 100, fundRef: acc.fundRef },
+          { ledgerAccountId: acc.fundId, credit: amountMinor / 100, fundRef: acc.fundRef },
+        ],
+      }),
+    );
+  };
+
+  it("P5c: a levy with its journal that no run issued is a MISMATCH on RUN_TOTAL, named (fund = levied, so FUND_LEVIED alone agrees)", async () => {
+    await orphanLevy("ADJ-2026-1", 7_700);
+    const out = await reconcileAt("2026-03-31");
+    expect(out.result.independent).toMatchObject({ leviedMinor: 47_700 });
+    expect(out.result.fundMinor).toBe(47_700);
+    expect(out.result.failed).toEqual(["RUN_TOTAL"]);
+    expect(out.result.mismatches).toEqual(["RUN_TOTAL: levy ADJ-2026-1 (2026-02-01, 7700 minor units) stands on no issued levy run"]);
+  });
+
+  it("P5c with a counter-format number: RUN_TOTAL names it, and LEVY_NUMBERS sees it beyond the counter", async () => {
+    await orphanLevy("LVY-2026-00005", 7_700);
+    const out = await reconcileAt("2026-03-31");
+    expect(out.result.failed).toEqual(["RUN_TOTAL", "LEVY_NUMBERS"]);
+    expect(out.result.mismatches[1]).toBe("LEVY_NUMBERS: 2026: counter at 4, 5 Levies; 1 beyond the counter (LVY-2026-00005)");
+  });
+
+  it("P5b: February's run deleted with its Levies, Journal Entries and lines is a MISMATCH on LEVY_NUMBERS (the counter stays at 4)", async () => {
+    const feb = db.all("levyRun").find((r) => (r.periodStart as Date).getTime() === day("2026-02-01").getTime())!;
+    const levies = db.all("levy").filter((l) => l.levyRunId === feb.id);
+    expect(levies).toHaveLength(2);
+    for (const levy of levies) {
+      const entry = db.all("journalEntry").find((e) => e.sourceId === levy.id)!;
+      await db.direct.journalLine.deleteMany({ where: { journalEntryId: entry.id as string } });
+      await db.direct.journalEntry.delete({ where: { id: entry.id as string } });
+      await db.direct.levy.delete({ where: { id: levy.id as string } });
+    }
+    await db.direct.levyRun.delete({ where: { id: feb.id as string } });
+    const out = await reconcileAt("2026-03-31");
+    // Every other tie agrees: the period is simply gone from documents and journal alike.
+    expect(out.result).toMatchObject({ fundMinor: 20_000, independent: expect.objectContaining({ leviedMinor: 20_000, runTotalProblems: [] }) });
+    expect(out.result.failed).toEqual(["LEVY_NUMBERS"]);
+    expect(out.result.mismatches).toEqual(["LEVY_NUMBERS: 2026: counter at 4, 2 Levies; missing 2 (LVY-2026-00003, LVY-2026-00004)"]);
+    expect((out.row.checks as { check: string; ok: boolean }[]).find((c) => c.check === "LEVY_NUMBERS")).toMatchObject({ ok: false });
+  });
+
+  it("the control: both runs intact, the counter at 4 and the Levies 1..4, LEVY_NUMBERS passes and is printed", async () => {
+    const out = await reconcileAt("2026-03-31");
+    expect(out.result.status).toBe("MATCHED");
+    expect((out.row.checks as { check: string; ok: boolean; line: string }[]).find((c) => c.check === "LEVY_NUMBERS")).toEqual({
+      check: "LEVY_NUMBERS",
+      ok: true,
+      line: "LEVY_NUMBERS: every levy-number counter is matched by the Levies 1..lastNumber",
+    });
+  });
+});
+// ----- end brief 9 AS (re-check A2 NEW-1, NEW-2) -----
 
 describe("A2 E-5: a change of the association's bank Account", () => {
   it("the old bank's lines still count: no false MISMATCH after moneyAccountId changes", async () => {

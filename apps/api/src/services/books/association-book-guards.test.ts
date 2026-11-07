@@ -46,8 +46,8 @@ async function seedBooks(ctx: ReturnType<typeof setup>) {
           source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id },
           memo: `Levy ${id}`,
           lines: [
-            { ledgerAccountId: accounts.leviesReceivableId, debit: 100 },
-            { ledgerAccountId: accounts.fundId, credit: 100 },
+            { ledgerAccountId: accounts.leviesReceivableId, debit: 100, fundRef: accounts.fundRef },
+            { ledgerAccountId: accounts.fundId, credit: 100, fundRef: accounts.fundRef },
           ],
           bookRef: accounts.bookRef,
         },
@@ -148,8 +148,8 @@ describe("C-5 / E-8: an entry's bookRef must be the Book of its lines", () => {
           source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id: "x2" },
           memo: "Levy, mislabelled",
           lines: [
-            { ledgerAccountId: accounts.leviesReceivableId, debit: 1 },
-            { ledgerAccountId: accounts.fundId, credit: 1 },
+            { ledgerAccountId: accounts.leviesReceivableId, debit: 1, fundRef: accounts.fundRef },
+            { ledgerAccountId: accounts.fundId, credit: 1, fundRef: accounts.fundRef },
           ],
           bookRef: null,
         }),
@@ -167,8 +167,8 @@ describe("C-5 / E-8: an entry's bookRef must be the Book of its lines", () => {
         source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id: "x3" },
         memo: "Levy",
         lines: [
-          { ledgerAccountId: accounts.leviesReceivableId, debit: 1 },
-          { ledgerAccountId: accounts.fundId, credit: 1 },
+          { ledgerAccountId: accounts.leviesReceivableId, debit: 1, fundRef: accounts.fundRef },
+          { ledgerAccountId: accounts.fundId, credit: 1, fundRef: accounts.fundRef },
         ],
       }),
     );
@@ -279,7 +279,7 @@ describe("C-6: the Fund is a dimension on every association line, and each fund 
           bookRef: accounts.bookRef,
         }),
       ),
-    ).rejects.toThrow(/on every line or on none/);
+    ).rejects.toThrow(/on every line/);
     await expect(
       ctx.run((tx) =>
         postJournalEntry(tx, {
@@ -305,3 +305,62 @@ describe("C-6: the Fund is a dimension on every association line, and each fund 
   });
 });
 // ----- end brief 9 AS (A1 C-6) -----
+
+// ----- brief 9 AS (re-check A1 N-1) -----
+describe("N-1: every association line carries a Fund of its own Book (the reviewer's probe P13)", () => {
+  const FUND = `assoc:${A}:fund`;
+  const levyLines = (accounts: { leviesReceivableId: string; fundId: string }, fundRef?: string) => [
+    { ledgerAccountId: accounts.leviesReceivableId, debit: 100, ...(fundRef === undefined ? {} : { fundRef }) },
+    { ledgerAccountId: accounts.fundId, credit: 100, ...(fundRef === undefined ? {} : { fundRef }) },
+  ];
+  const post = (ctx: ReturnType<typeof setup>, id: string, lines: ReturnType<typeof levyLines>) =>
+    ctx.run((tx) =>
+      postJournalEntry(tx, { companyId: C, date: day("2026-03-01"), source: { type: JOURNAL_SOURCE.ASSOC_LEVY, id }, memo: `Levy ${id}`, lines }),
+    );
+
+  it("P13 (a): an association entry with no Fund on any line is refused", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    await expect(post(ctx, "n1a", levyLines(accounts))).rejects.toThrow(/carries a Fund on every line/);
+    expect(ctx.db.all("journalEntry")).toHaveLength(0);
+  });
+
+  it("P13 (b): another association's Fund is refused by name", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    await expect(post(ctx, "n1b", levyLines(accounts, "assoc:000000000000000000000bad:fund"))).rejects.toThrow(
+      /Fund assoc:000000000000000000000bad:fund is not a Fund of the entry's Book assoc:assoc1/,
+    );
+    expect(ctx.db.all("journalEntry")).toHaveLength(0);
+  });
+
+  it("P13 (c): free text ('x') is refused; the association's own Fund posts", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    await expect(post(ctx, "n1c", levyLines(accounts, "x"))).rejects.toThrow(/Fund x is not a Fund of the entry's Book/);
+    expect(ctx.db.all("journalEntry")).toHaveLength(0);
+    const out = await post(ctx, "n1d", levyLines(accounts, FUND));
+    expect(out.status).toBe("POSTED");
+    expect(ctx.db.all("journalLine").map((l) => l.fundRef)).toEqual([FUND, FUND]);
+  });
+
+  it("the one exception: the reversal of an entry posted before the Fund dimension (no Fund on any line) still posts, and carries none", async () => {
+    const ctx = setup();
+    const accounts = await ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId: A }));
+    // A pre-brief-9 row of the association's Book: entry and lines without fundRef, as the database holds them.
+    ctx.db.seed("journalEntry", {
+      id: "old1", companyId: C, date: day("2026-02-01"), memo: "Levy payment (before brief 9)", sourceType: "ASSOC_LEVY_PAYMENT", sourceId: "op1",
+      postingKey: `${C}:ASSOC_LEVY_PAYMENT:op1`, number: null, isManual: false, totalAmount: 100, reversalOfId: null, reversedAt: null, reversedById: null, reason: null, bookRef: accounts.bookRef,
+    });
+    ctx.db.seed("journalLine", { id: "old1-0", companyId: C, journalEntryId: "old1", ledgerAccountId: accounts.leviesReceivableId, debit: 100, credit: 0, date: day("2026-02-01"), position: 0, bookRef: accounts.bookRef });
+    ctx.db.seed("journalLine", { id: "old1-1", companyId: C, journalEntryId: "old1", ledgerAccountId: accounts.fundId, debit: 0, credit: 100, date: day("2026-02-01"), position: 1, bookRef: accounts.bookRef });
+    const { reversal } = await ctx.run((tx) => reverseJournalEntryById(tx, { companyId: C, entryId: "old1", date: day("2026-03-12") }));
+    expect(reversal.reversalOfId).toBe("old1");
+    const lines = ctx.db.all("journalLine").filter((l) => l.journalEntryId === reversal.id);
+    expect(lines.map((l) => [l.fundRef, l.debit, l.credit])).toEqual([
+      [undefined, 0, 100],
+      [undefined, 100, 0],
+    ]);
+  });
+});
+// ----- end brief 9 AS (re-check A1 N-1) -----

@@ -73,8 +73,8 @@ async function setup() {
         source: { type: "LEVY", id: l.id as string },
         memo: `Levy ${l.levyNumber}`,
         lines: [
-          { ledgerAccountId: accounts.leviesReceivableId, debit: (l.amountMinor as number) / 100 },
-          { ledgerAccountId: accounts.fundId, credit: (l.amountMinor as number) / 100 },
+          { ledgerAccountId: accounts.leviesReceivableId, debit: (l.amountMinor as number) / 100, fundRef: accounts.fundRef },
+          { ledgerAccountId: accounts.fundId, credit: (l.amountMinor as number) / 100, fundRef: accounts.fundRef },
         ],
       }),
     );

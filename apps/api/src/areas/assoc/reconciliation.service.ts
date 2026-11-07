@@ -8,6 +8,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
 import { overAppliedAsOf, ownerRegisterAsOf, paymentCountsAt } from "./owner-balances";
 import { reconcile, type ReconciliationResult } from "./reconciliation-rules";
 import { assertInAssociationScope } from "./record-scope";
+import { LEVY_NUMBER_KIND, levyNumberPeriod } from "./levy-run.service";
 
 /**
  * Control 4 of ADR-001 / ADR-045: the three-way reconciliation of one
@@ -110,6 +111,41 @@ export async function reconciliationSides(
       );
     }
   }
+  // ----- brief 9 AS (re-check A2 NEW-1, NEW-2) -----
+  // NEW-1: the tie runs both ways. Every counted Levy stands on one of the counted runs; a Levy that
+  // no run issued (an extra charge posted with its journal) is named.
+  const runIds = new Set(runs.map((r) => r.id));
+  for (const l of levies) {
+    if (l.periodStart.getTime() > periodEnd.getTime() || runIds.has(l.levyRunId)) continue;
+    runTotalProblems.push(`levy ${l.levyNumber} (${l.periodStart.toISOString().slice(0, 10)}, ${l.amountMinor} minor units) stands on no issued levy run`);
+  }
+  // NEW-2: the levy-number counters, one per year, against the Levies that exist (every date: a
+  // counter is a record of now). `lastNumber` moves only inside a Levy's own transaction and is never
+  // decremented, so for each counter the Levies LVY-<year>-… must be exactly 1..lastNumber, each once.
+  const counters = await db.documentNumberCounter.findMany({
+    where: { companyId, kind: LEVY_NUMBER_KIND, period: { startsWith: levyNumberPeriod(associationId, "") } },
+    select: { period: true, lastNumber: true },
+  });
+  const levyNumberProblems: string[] = [];
+  for (const c of counters) {
+    const year4 = c.period.slice(levyNumberPeriod(associationId, "").length);
+    const prefix = `LVY-${year4}-`;
+    const held = levies.map((l) => l.levyNumber).filter((n) => n.startsWith(prefix) && /^\d+$/.test(n.slice(prefix.length)));
+    const seqs = new Set(held.map((n) => Number(n.slice(prefix.length))));
+    const missing: number[] = [];
+    for (let i = 1; i <= c.lastNumber; i++) if (!seqs.has(i)) missing.push(i);
+    const beyond = [...seqs].filter((n) => n > c.lastNumber).sort((a, b) => a - b);
+    if (missing.length || beyond.length || held.length !== seqs.size) {
+      const show = (xs: number[]) => xs.slice(0, 5).map((n) => `${prefix}${String(n).padStart(5, "0")}`).join(", ") + (xs.length > 5 ? ", …" : "");
+      levyNumberProblems.push(
+        `${year4}: counter at ${c.lastNumber}, ${held.length} Levies` +
+          (missing.length ? `; missing ${missing.length} (${show(missing)})` : "") +
+          (beyond.length ? `; ${beyond.length} beyond the counter (${show(beyond)})` : "") +
+          (held.length !== seqs.size ? `; ${held.length - seqs.size} duplicate number(s)` : ""),
+      );
+    }
+  }
+  // ----- end brief 9 AS -----
   // E-2: the Cash & Bank record of the association's Accounts, every row, and anything a levy did not write.
   const cash = accounts.moneyAccountIds.length
     ? await db.accountTransaction.findMany({
@@ -140,6 +176,7 @@ export async function reconciliationSides(
         foreignCashCount,
         overAppliedMinor: overApplied.totalMinor,
         runTotalProblems,
+        levyNumberProblems,
       },
     },
   };
