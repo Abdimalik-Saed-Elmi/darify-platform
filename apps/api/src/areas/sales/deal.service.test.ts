@@ -21,10 +21,10 @@ vi.mock("@/areas/sales/double-sale", async (importOriginal) => {
 });
 
 // F's Listing moves are stubbed; the tests record what the Deal asked of the Listing.
-vi.mock("@/areas/sales/listing-transition", () => ({ transitionListing: vi.fn(async () => null) }));
+vi.mock("@/areas/sales/listing.service", () => ({ transitionListing: vi.fn(async () => null) }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { transitionListing } from "@/areas/sales/listing-transition";
+import { transitionListing } from "@/areas/sales/listing.service";
 import { assertNoDoubleSale } from "@/areas/sales/double-sale";
 import { getLedgerTotals } from "@/services/books/books.service";
 import { SALES_DEPOSIT_ACCOUNTS } from "@/services/books/sales-deposit-accounts";

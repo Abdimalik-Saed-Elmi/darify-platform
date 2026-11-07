@@ -27,7 +27,7 @@ import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.ser
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
 import { assertNoDoubleSale, DoubleSaleBlocked, type DoubleSaleHoldRecord } from "./double-sale";
-import { transitionListing } from "./listing-transition";
+import { transitionListing } from "./listing.service";
 import {
   assertTransition,
   dealPaperKind,
