@@ -24,6 +24,9 @@ async function main() {
   console.log(`  local database 127.0.0.1:${DEMO_MONGO_PORT}, files under ${DEMO_DIR}`);
   const { dropDatabase, ensureReplicaSet, pushSchema } = await import("../golden-master/local-mongo");
   await ensureReplicaSet(log);
+  // Whatever answered on the port must be the demo's own server, serving the demo's own folder.
+  const { assertDemoMongod } = await import("./mongo-check");
+  await assertDemoMongod(log);
   console.log("  wiping the demo database and recreating its collections and indexes");
   await dropDatabase(url);
   pushSchema(url);

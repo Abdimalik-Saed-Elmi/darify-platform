@@ -18,6 +18,8 @@ export const DEMO_API_PORT = Number(process.env.DEMO_API_PORT || 4000);
 export const DEMO_REFS_FILE = path.join(DEMO_DIR, "refs.json");
 export const DEMO_UPLOADS_DIR = path.join(DEMO_DIR, "uploads");
 
+/** The demo's own MongoDB data folder (<repo>/.demo/mongo unless DEMO_MONGO_DBPATH says otherwise). */
+export const demoMongoDbPath = () => path.resolve(process.env.DEMO_MONGO_DBPATH || path.join(DEMO_DIR, "mongo"));
 export const demoDatabaseUrl = () => `mongodb://127.0.0.1:${DEMO_MONGO_PORT}/${DEMO_DB_NAME}?replicaSet=rs0&directConnection=true`;
 export const demoApiBase = () => `http://127.0.0.1:${DEMO_API_PORT}/api/v1`;
 export const demoApiHealth = () => `http://127.0.0.1:${DEMO_API_PORT}/health`;
@@ -35,7 +37,7 @@ const DEMO_SIGNING_KEY = "sukaan-demo-signing-key-for-one-machine-only-never-dep
  */
 export function applyDemoEnv(mode: "seed" | "serve"): void {
   process.env.GM_MONGO_PORT = String(DEMO_MONGO_PORT);
-  process.env.GM_MONGO_DBPATH = path.join(DEMO_DIR, "mongo");
+  process.env.GM_MONGO_DBPATH = demoMongoDbPath();
   process.env.GM_DB_NAME = DEMO_DB_NAME;
   process.env.DATABASE_URL = demoDatabaseUrl();
   process.env.NODE_ENV = mode === "seed" ? "test" : "development";

@@ -11,6 +11,8 @@ async function main() {
   const { ensureReplicaSet } = await import("../golden-master/local-mongo");
   console.log(`Sukaan demo: starting the local database on 127.0.0.1:${DEMO_MONGO_PORT} if needed`);
   await ensureReplicaSet((m) => console.log(m));
+  const { assertDemoMongod } = await import("./mongo-check");
+  await assertDemoMongod((m) => console.log(m));
   const { MongoClient } = await import("mongodb");
   const mc = new MongoClient(demoDatabaseUrl(), { serverSelectionTimeoutMS: 5000 });
   let companies = 0;
