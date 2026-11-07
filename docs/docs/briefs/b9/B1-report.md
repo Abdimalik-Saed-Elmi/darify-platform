@@ -155,6 +155,74 @@ Core, read-only, imports no Module. **Every check is scoped to "a handover lies 
 
 My mongod is stopped. No slot is held. Nothing was stashed, force-pushed, deleted or merged into another branch. No new file needs a `code-area-map.ts` line: all three are under `src/areas/core/**`.
 
+---
+
+## Reopened after ledger re-review (N1–N4)
+
+`docs/briefs/b9/LEDGER-REREVIEW-B1.md` reviewed `e006b52` and accepted items 1, 3 and 4, with four new defects on item 2. Each is closed below with a mongo test that fails on the parent and passes after. Two commits, both on `spike/b9-b1-handover-money`:
+
+| Commit | Closes |
+|---|---|
+| `3cd4643` | N1, N2 (`pm/unit-handover.ts`, `books/rent-postings.service.ts`, three tests) |
+| `00e9024` | N3, N4 (`financial/waafi-invoice-payment.service.ts`, `books/supplier-utility-repost.service.ts`, one allowlist line deleted, two tests). First made as `a731993`; amended **message-only** (unpushed, no force-push) to carry the golden-master result, so the tree `9f9a835` is the same one the run names. |
+
+**Interrupted again.** The session that made `3cd4643` stopped at the API limit with that commit's golden master (`b1-n12`) still running and its NUL-byte scan unfinished. The next session found the tree clean at `3cd4643`, read the `b1-n12` output (31/31 identical, candidate code `3cd4643`, seed `t2-seed` taken at `676528b`), and continued with N3 and N4. "Parent" below is `e006b52` for N1 and N2, and `3cd4643` for N3 and N4 (whose two code files are byte-identical to `e006b52`'s: `git diff e006b52 3cd4643 -- <the two files>` is empty). Parent runs were made in the throwaway `b9-b1-check` with the test file copied in and the parent's code, then restored.
+
+### Each defect, its test, fail then pass
+
+All in `src/areas/core/unit-handover.mongo.test.ts`, live mongod 27170.
+
+| # | Defect | Test (`it(...)` name) | On the parent | After |
+|---|---|---|---|---|
+| N1 | `paymentMonth "March 2025"` got past the D3 check (string compare) and the buyer was credited 500 | `B9 N1: a no-Invoice rent Payment whose month is not YYYY-MM ('March 2025') is refused on a handed-over Unit, not credited to the buyer` | **FAIL**: `AssertionError: promise resolved "{ invoice: null, …(1) }" instead of rejecting` (the Payment was recorded; the buyer was credited) | pass: refused (`…needs its month as YYYY-MM…`), buyer 0 |
+| N2 (D3) | After a later old-way change of Owner, the no-Invoice March Payment reached the third Owner (the check looked only at the current Ownership) | `B9 N2 (D3): after a later old-way change of Owner, a no-Invoice Payment for the seller's March is refused, not credited to the third Owner` | **FAIL**: `AssertionError: promise resolved "{ invoice: null, …(1) }" instead of rejecting` (credited to the third Owner) | pass: refused; third Owner 0; a June Payment still credits the third Owner 500 (today's behaviour after the old-way change) |
+| N2 (D2) | Same scope gap in `assertResplitKeepsOwner`'s posted-row branch: the seller's credited March Payment could be re-split after a later old-way change | `B9 N2 (D2): after a later old-way change of Owner, re-splitting the seller's credited March Payment is refused; the seller keeps the rent` | **FAIL**: `AssertionError: promise resolved "{ …(3) }" instead of rejecting` (the re-split went through) | pass: refused; seller 500, third Owner 0 |
+| N3 | WaafiPay initiation checked only status and balance; a tenant's online payment for a late pre-handover Invoice was captured, then refused at finalize (RC5 alarm) | `B9 N3: an online (WaafiPay) payment for a late pre-handover Invoice is refused at initiation, before the provider is called; the buyer's month still reaches it` | **FAIL**: `expected WaafiPayInvoiceError: provider reached { …(3) } to match object { Object (code, message) }` with `+ "code": "INITIATE_FAILED"`: the provider stub was reached for the March Invoice | pass: `PERIOD_BEFORE_HANDOVER`, provider calls 0, no `WaafiPayTransaction` row, buyer 0; the April Invoice reaches the provider (calls 1) |
+| N4 | `supplier-utility-repost.service.ts:64` posted an unposted Invoice to the live Owner | `B9 N4: the supplier-utility re-post posts an unposted late pre-handover Invoice to the SELLER's 2110, not the live Owner's` | **FAIL**: `expected [ '6aef0a27…fc63' ] to deeply equal [ '6aef0a26…fc61' ]` (the entry's Owner was the buyer, `…63`; the seller is `…61`) | pass: `{ invoices: 1, payments: 0, failed: 0 }`, the entry's only Owner is the seller |
+
+Parent logs: `C:\dev\sukaan-wt\.b1-scripts\n34-parent.log` (N3, N4) and `n12-parent.log` (N1, N2). Own-tree log: `n34-own.log`.
+
+### How each was fixed
+
+| # | Where | What |
+|---|---|---|
+| N1 | `rent-postings.service.ts` `assertRentMonthAfterHandover` | The month is parsed (`^(\d{4})-(0[1-9]\|1[0-2])(?!\d)`), not compared as a string. A month that cannot be read is refused **only on a Unit that has a handover** (`handoverAfterDay` from day `0001-01-01`); elsewhere today's behaviour, so the golden master cannot move. A readable month goes through `dayOwnerAcrossHandover` on its first day, like every other B1 check. |
+| N2 (D3) | same function | The gate is now "a handover lies after the month's first day and the Owner of that day is not the live Owner" (`dayOwnerAcrossHandover`), not "the current Ownership began by a handover". |
+| N2 (D2) | `pm/unit-handover.ts` `assertResplitKeepsOwner`, new `handoverAfterPaymentDays` | Besides Brief 8's "current Ownership came from a handover", the posted-row branch refuses when the first handover after the earlier of the Payment's period start (its Invoice's `periodStartDate`, or its `paymentMonth`'s first day) and its paid day exists. Without a handover in the history the result is unchanged. |
+| N3 | `financial/waafi-invoice-payment.service.ts` `initiateInvoiceWaafiPayment`, new `refuseInvoicePeriodBeforeHandover` (marked B1 block) | Right after the Invoice's own status and balance refusals, **before `reconcileInFlightWaafiTransactions`, before the `WaafiPayTransaction` row and before `initiatePurchase`**, the same books check finalize applies (`assertInvoiceRentGoesToLiveOwner`, exported in `3cd4643` for this) runs on the app client; its `JournalRuleError` becomes `WaafiPayInvoiceError("…before the Unit was sold…", "PERIOD_BEFORE_HANDOVER", 409)`. An Invoice with no rent on it is not checked, as at finalize (the check guards the rent share). With no handover after the period nothing changes. |
+| N4 | `books/supplier-utility-repost.service.ts:64` | `invoiceOwnerForPosting(tx, companyId, invoice)` replaces `findActiveUnitOwnerId`, so the three first-posting paths (`syncInvoiceBooks`, the catch-up, the re-post) share one rule. The repost no longer imports `owner-charge.service`, so its allowlist line `supplier-utility-repost.service.ts -> import:src/services/owner-charge.service.ts` is deleted from `known-code-violations.ts` (the list is shrink-only, and the architecture test fails on a stale line). |
+
+**Test harness change (N3).** `unit-handover.mongo.test.ts` now `vi.mock`s `@/lib/prisma` onto a Proxy over the file's own PrismaClient (bound methods) and `@/services/waafipay.service`'s `getCompanyWaafiPayCredentials` and `initiatePurchase` onto stubs; the provider stub counts its calls and answers by throwing, so the N3 test proves it is never reached. Nothing in the file's import graph touches the app client at import time (checked: no top-level `prisma.$…` in `src`). The 26 earlier tests are unchanged and pass (28/28).
+
+### RUN-DECISIONS (reopened work)
+
+9. **N3 refuses at initiation whenever the Invoice carries rent** (`rentAmount > 0`), even if what remains unpaid is a utility share only. Finalize checks the rent share of the actual allocation; initiation does not know the allocation yet. Over-refusing a pre-handover Invoice is the smaller safe option (the round 6 posture: record a correction). The portal still *offers* the Invoice: see R7-B1-5.
+10. **N1: an unreadable month is refused only on a Unit that has a handover.** Validation stays `z.string().min(1)`, so today's PM behaviour is untouched (the golden master's `paymentMonth` values are not all ISO).
+11. **N2 (D2): the handover looked for is the first one after the earlier of the period start and the paid day.** A Payment whose month is unreadable and has no Invoice is placed by its paid day alone.
+
+### Round 7 candidates (reopened work)
+
+- **R7-B1-5 (user-visible).** The tenant portal still lists a pre-handover Invoice as payable online; the tenant now gets a 409 `PERIOD_BEFORE_HANDOVER` at "Pay" instead of a captured-then-refused payment. The ledger's alternative, not offering it at all, needs the portal's Invoice list (pm, not B1's) to read `dayOwnerAcrossHandover` per Invoice.
+- **R7-B1-1 widens again:** the "correction to the previous Owner" path is now needed for online payments too.
+
+Still open, unchanged: supply usage (R7-B1-3).
+
+### Gates (reopened work)
+
+| Gate | `3cd4643` (N1, N2) | `00e9024` (N3, N4) |
+|---|---|---|
+| Golden master vs `three-base/golden-master-out/base-steps` (`t2-seed`, `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts`, mongod 27170, slot taken and released) | **31/31 identical** (run `b1-n12`, db `gm_b1_b1_n12`, log records candidate code `3cd4643`) | **31/31 identical**, compare exit 0 (run `b1-n34`, db `gm_b1_b1_n34`, slot 1 taken and released; the log records candidate code `a731993`, whose tree `9f9a835` is `00e9024`'s tree: `git rev-parse 00e9024^{tree}`). Output 04 (trial balance, journal lines) unmoved. Log and compare: `b9-b1/golden-master-out/b1-n34.log`, `b1-n34.compare.txt` |
+| Architecture test, own tree | 82/82 | 82/82 (`n34-arch-own.log`) |
+| Architecture test vs GU `b246a02`, check-without-merge in `b9-b1-check` (merge clean, diff applied, test, `merge --abort`, worktree restored to `3cd4643` clean) | 102/102 | **102/102** (`n34-arch-gu.log`) |
+| tsc --noEmit | clean | clean |
+| Mongo, live mongod 27170 | `unit-handover.mongo.test.ts` 26/26 | **28/28**; `ownership-shares.test.ts` 6/6 |
+| vitest (full) | — | 1,266 passed, 81 skipped (76 mongo-gated before, plus the five new N tests), 0 failed (`n34-vitest-full.log`) |
+| NUL-byte files (every blob of HEAD's tree, and every file of the worktree including `node_modules` and `golden-master-out`) | — | none: 766 blobs of tree `9f9a835`, and 29,527 worktree files (0 unreadable), none consisting entirely of NUL bytes |
+
+Pushed: `git push -u origin spike/b9-b1-handover-money`, `e006b52..00e9024` (a fast-forward of two commits; the amend was on an unpushed commit, so no force-push). Slot 1 is released (slot 2 was held by another section at the end, not by me); my mongod is stopped. Nothing was stashed, force-pushed, deleted or merged into another branch. The check worktree `b9-b1-check` is my throwaway, detached at `3cd4643` and clean.
+
+---
+
 ## Summary
 
 1. The handover mongo suite was 14/14 red at the base (`9fad621`) because of a Deal fixture drift. The gate skips mongo tests, so I's D1–D6 had no running proof. It is repaired, and all 14 pass.
@@ -167,3 +235,11 @@ My mongod is stopped. No slot is held. Nothing was stashed, force-pushed, delete
 8. **R6-LR-I-1:** pm's `readTenancyDisclosure` (with no identity) passes through `UnitHandover.Routes.ts` and is recorded in `context.disclosure` on the handover's Unit Events and the response. R6-I-2 is labelled as a temporary gate.
 9. **Golden master 31/31 identical, with output 04 unmoved.** The architecture test is 82/82 on my tree and 97/97 against GU's tip. vitest has 1,266 passing, and tsc is clean.
 10. AS sent no `ownersForPeriod` request, and `ownership-period.ts` is untouched. There are four round 7 candidates and five brief errors listed above.
+
+## Five lines on the reopened work
+
+1. All four re-review defects are closed on `spike/b9-b1-handover-money`: N1 and N2 in `3cd4643`, N3 and N4 in `00e9024` (pushed), each with a mongo test that fails on the parent code and passes after.
+2. The D3 and D2 checks now ask "does a handover lie after this day" through core's `dayOwnerAcrossHandover`, and a month is parsed, not string-compared; the WaafiPay initiation refuses a pre-handover Invoice (`PERIOD_BEFORE_HANDOVER`) before any row is written or the provider is called; the supplier-utility re-post uses `invoiceOwnerForPosting`, so all three first-posting paths share one rule.
+3. Golden master 31/31 identical on both commits (runs `b1-n12`, `b1-n34`), output 04 unmoved; architecture 82/82 own tree and 102/102 against GU `b246a02`; tsc clean; vitest 1,266 passed; mongo 28/28 and 6/6; no all-NUL file in the tree or the worktree.
+4. Three run-decisions (N3 refuses any pre-handover Invoice that carries rent; an unreadable month is refused only where a handover exists; D2 places a Payment by the earlier of its period start and paid day) and one new round 7 candidate, R7-B1-5 (the tenant portal still offers such an Invoice).
+5. Still open: supply usage (R7-B1-3), and the correction-to-previous-Owner path (R7-B1-1), which online payments now need too.
