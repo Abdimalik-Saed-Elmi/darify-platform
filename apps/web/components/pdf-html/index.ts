@@ -83,3 +83,6 @@ export {
   type AssocOwnerStatementPdfTemplateProps,
 } from "./AssocOwnerStatementPdfTemplate";
 export { DownloadAssocOwnerStatementPdfButton } from "./DownloadAssocOwnerStatementPdfButton";
+// ----- brief 9 AS: the levy notice and the levy receipt (R6-D-3) -----
+export { AssocLevyNoticePdfTemplate, type AssocLevyNoticePdfTemplateProps } from "./AssocLevyNoticePdfTemplate";
+export { AssocLevyReceiptPdfTemplate, type AssocLevyReceiptPdfTemplateProps } from "./AssocLevyReceiptPdfTemplate";

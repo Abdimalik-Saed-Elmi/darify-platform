@@ -15,7 +15,8 @@ export type AssocStatementAllocation = {
 
 export type AssocStatementLine = {
   date: string;
-  kind: "LEVY" | "PAYMENT" | "CREDIT_APPLIED";
+  /** brief 9 AS (A2 E-1): PAYMENT_CANCELLED is the cancellation of an earlier payment (a debit line). */
+  kind: "LEVY" | "PAYMENT" | "CREDIT_APPLIED" | "PAYMENT_CANCELLED";
   description: string;
   reference: string;
   debitMinor: number;
@@ -48,6 +49,9 @@ export type AssocOwnerStatement = {
       amountMinor: number;
       paidMinor: number;
       outstandingMinor: number;
+      /** brief 9 AS (R6-D-1): reopened by a cancelled payment, and when (the latest). */
+      reopened?: boolean;
+      reopenedOn?: string | null;
     }[];
   };
   creditMinor: number;

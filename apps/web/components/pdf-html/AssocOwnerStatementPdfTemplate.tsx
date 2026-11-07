@@ -202,7 +202,14 @@ export const AssocOwnerStatementPdfTemplate = forwardRef<
               <tbody>
                 {statement.arrears.levies.map((l) => (
                   <tr key={l.levyId} style={{ borderBottom: "1px solid #e5e7eb" }}>
-                    <td className="py-1">{l.levyNumber}</td>
+                    <td className="py-1">
+                      {l.levyNumber}
+                      {l.reopened && (
+                        <span className="ml-1 text-[9px] font-bold" style={{ color: "#92400e" }}>
+                          reopened {formatPdfDate(l.reopenedOn)}
+                        </span>
+                      )}
+                    </td>
                     <td className="py-1" style={{ color: "#475569" }}>due {formatPdfDate(l.dueDate)}</td>
                     <td className="py-1 text-right tabular-nums font-bold">{money(l.outstandingMinor)}</td>
                   </tr>
