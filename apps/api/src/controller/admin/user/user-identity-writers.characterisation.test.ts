@@ -161,8 +161,9 @@ describe("CHARACTERISATION: company user screens (src/controller/admin/user/Comp
       });
       // Pinned as observed on the fake: the create answers 500, because validateUserForTenantProfile
       // reads the new login through the global client, outside the transaction that created it.
-      // Whether real MongoDB does the same was not checked (R5-P-6). The relink below starts from a
-      // seeded tenant login instead.
+      // Checked on a real MongoDB replica set (R5-P-6, brief 8 A): it reproduces, so this pins a live
+      // defect, not a fake artefact (EXISTING-DEFECTS.md O7; create-tenant-login.r5p6.mongo.test.ts).
+      // The relink below starts from a seeded tenant login instead.
       const login = w.db.seed("user", { companyId: C, name: "Asha Login", email: "asha2@x.test", password: "x", role: "TENANT", isActive: true, isDeleted: false });
       w.db.all("tenant").find((t) => t.id === w.t1.id)!.userId = login.id;
       w.db.all("person").find((p) => p.id === w.p1.id)!.userId = login.id;
