@@ -9,7 +9,7 @@
  * The weights are user-visible, so they are a round 6 candidate (docs/briefs/b8/H-report.md).
  * They sum to 100. The order of the table is the order a buyer reads the result in.
  */
-import { identityKeys, validCoordinates, MATCH_THRESHOLDS } from "./title-match-rules";
+import { identityKeys, locationEvidenceGap, validCoordinates, MATCH_THRESHOLDS } from "./title-match-rules";
 
 export type CompletenessCheckKey =
   | "CURRENT_OWNER"
@@ -69,6 +69,8 @@ export type ChainForScore = {
   latitude?: number | null;
   longitude?: number | null;
   coordinateAccuracyM?: number | null;
+  /** The decimal places recorded at entry (brief 9 SA, N-1). Absent or null: not recorded, so no location evidence. */
+  coordinateDecimals?: number | null;
   plotNumber?: string | null;
   parcelNumber?: string | null;
   addressId?: string | null;
@@ -245,12 +247,15 @@ export function scoreTitleChain(chain: ChainForScore | null): CompletenessResult
         : `No tax receipt with a document.${sharedNote(["TAX_RECEIPT"])}`,
   );
 
-  const coords = { latitude: chain?.latitude ?? NaN, longitude: chain?.longitude ?? NaN, accuracyM: chain?.coordinateAccuracyM ?? null };
-  const coordinatesOk = validCoordinates(coords) && (coords.accuracyM === null || coords.accuracyM <= MATCH_THRESHOLDS.sameLocationRadiusM);
+  // Round 7 N-1 (the owner): coordinates earn the check only when they count as location evidence,
+  // the same rule the double-sale check applies (locationEvidenceGap). Coarse or unrecorded precision
+  // earns nothing, and the gap is named.
+  const coords = { latitude: chain?.latitude ?? NaN, longitude: chain?.longitude ?? NaN, accuracyM: chain?.coordinateAccuracyM ?? null, decimals: chain?.coordinateDecimals ?? null };
+  const coordinateGap = validCoordinates(coords) ? locationEvidenceGap(coords) : "no coordinates";
   add(
     "COORDINATES",
-    `Coordinates are recorded, to within ${MATCH_THRESHOLDS.sameLocationRadiusM} m when their accuracy is known.`,
-    coordinatesOk ? null : validCoordinates(coords) ? `The coordinates' recorded accuracy (${coords.accuracyM} m) is worse than ${MATCH_THRESHOLDS.sameLocationRadiusM} m.` : "No coordinates.",
+    `Coordinates are recorded to at least ${MATCH_THRESHOLDS.minCoordinateDecimals} decimal places, and to within ${MATCH_THRESHOLDS.sameLocationRadiusM} m when their accuracy is known.`,
+    coordinateGap === null ? null : coordinateGap === "no coordinates" ? "No coordinates." : `The coordinates do not count as location evidence: ${coordinateGap}.`,
   );
 
   add(

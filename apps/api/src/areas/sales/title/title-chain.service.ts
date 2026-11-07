@@ -188,6 +188,13 @@ export async function updateTitleChainLocation(db: Db, input: UpdateTitleChainLo
       after[k] = edits[k];
     }
   }
+  // Round 7 N-1: the precision is part of the reading. When the reading changes, the fact carries the
+  // precision even if it is unchanged, so the H-3 replay reads the earlier reading's own precision
+  // and never has to guess (a fact with the reading and no precision is from before this was kept).
+  if (readingChanged && !("coordinateDecimals" in after)) {
+    before.coordinateDecimals = chain.coordinateDecimals;
+    after.coordinateDecimals = edits.coordinateDecimals ?? chain.coordinateDecimals;
+  }
   if (input.addressId !== undefined && input.addressId !== chain.addressId) {
     if (input.addressId) {
       const a = await db.address.findFirst({ where: { id: input.addressId, companyId: input.companyId, isDeleted: false }, select: { id: true } });
@@ -470,6 +477,7 @@ export function chainForScore(view: TitleChainView | null): ChainForScore | null
     latitude: view.chain.latitude,
     longitude: view.chain.longitude,
     coordinateAccuracyM: view.chain.coordinateAccuracyM,
+    coordinateDecimals: view.chain.coordinateDecimals,
     plotNumber: view.chain.plotNumber,
     parcelNumber: view.chain.parcelNumber,
     addressId: view.chain.addressId,

@@ -43,6 +43,7 @@ import {
   dealStanding,
   describePlot,
   identityKeys,
+  isLocationEvidence,
   looseIdentityKeys,
   matchDescription,
   matchLocationLoose,
@@ -284,7 +285,8 @@ async function identifierHistory(db: Db, companyId: string, views: TitleChainVie
     for (const before of [...(changes.get(v.chain.id) ?? [])].reverse()) {
       state = { ...state };
       for (const k of IDENTIFIER_KEYS) if (k in before) (state as Record<string, unknown>)[k] = before[k] ?? null;
-      // An earlier reading whose edit recorded no precision (before re-check N-1) has none: the cap.
+      // An earlier reading whose edit recorded no precision (a fact from before re-check N-1) has
+      // none, and under round 7's N-1 a reading with no stated precision is no location evidence.
       if (("latitude" in before || "longitude" in before) && !("coordinateDecimals" in before)) state.coordinateDecimals = null;
       states.push(state);
     }
@@ -314,13 +316,20 @@ const coordsOf = (s: ChainIdentifiers) =>
   s.latitude !== null && s.longitude !== null ? { latitude: s.latitude, longitude: s.longitude, accuracyM: s.coordinateAccuracyM, decimals: s.coordinateDecimals } : null;
 const plotOf = (s: IdentifierState) => describePlot({ plotNumber: s.plotNumber, parcelNumber: s.parcelNumber, description: s.plotDescription, address: s.address });
 
-/** Whether a chain gives a check anything to compare (review A3 H-2): an owner, and some way to place the plot. */
+/**
+ * Whether a chain gives a check anything to compare (review A3 H-2): an owner, and some way to place
+ * the plot. Round 7 N-1 (the owner): coordinates place the plot only when they count as location
+ * evidence (precise enough for the 15 m radius); coarser ones are no location evidence at all.
+ */
 function emptyChainReason(view: TitleChainView): string | null {
   const c = view.chain;
-  const placed = (c.latitude !== null && c.longitude !== null) || !!c.plotNumber?.trim() || !!c.parcelNumber?.trim() || !!c.addressId || /\d/.test(c.plotDescription ?? "");
-  if (!view.links.length && !placed) return "no owner and nothing that places the plot (no coordinates, plot or parcel number, Address, or numbered description)";
+  const located =
+    c.latitude !== null && c.longitude !== null && isLocationEvidence({ latitude: c.latitude, longitude: c.longitude, accuracyM: c.coordinateAccuracyM, decimals: c.coordinateDecimals });
+  const placed = located || !!c.plotNumber?.trim() || !!c.parcelNumber?.trim() || !!c.addressId || /\d/.test(c.plotDescription ?? "");
+  const nothing = "nothing that places the plot (no coordinates precise enough to count, plot or parcel number, Address, or numbered description)";
+  if (!view.links.length && !placed) return `no owner and ${nothing}`;
   if (!view.links.length) return "no owner";
-  if (!placed) return "nothing that places the plot (no coordinates, plot or parcel number, Address, or numbered description)";
+  if (!placed) return nothing;
   return null;
 }
 // ----- end brief 9 SA -----

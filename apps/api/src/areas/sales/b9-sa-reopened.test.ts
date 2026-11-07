@@ -5,8 +5,12 @@ import { describe, expect, it, vi } from "vitest";
  * spike/b9-sa-sales @ d6ddbfb and PASS after.
  *
  * - SA-1 (ledger review): a move may not be dated before an earlier deposit correction.
- * - N-1 (A3 re-check): the coarse-coordinate widening is capped at 50 m, and a reading's precision is
- *   recorded at entry, never read off the stored Float.
+ * - N-1 (A3 re-check, then round 7's ruling): a reading's precision is recorded at entry, never read
+ *   off the stored Float. The owner (round 7, N-1): coarse coordinates are no location evidence at
+ *   all. Below 4 decimal places, with no recorded precision, or with a stated accuracy worse than
+ *   15 m, the location check is dropped for that chain in both directions and the other checks
+ *   decide; two qualifying readings are compared within exactly 15 m, never widened, no cap. The
+ *   N-1 tests below are written to FAIL on 7452248 (the 50 m cap) and PASS after.
  * - N-2: a shared owner matches whatever the dates only when they gave up title on one of the chains.
  * - N-3: the self-clearing rule compares Persons; a login with no Person may not clear a hold.
  * - N-4: a shared paper is known by its content key, not only its Document id; one transfer's deed
@@ -148,33 +152,36 @@ describe("SA-1: no move is dated before an earlier one, corrections included", (
 
 // ------------------------------------------------------------------ N-1
 
-describe("N-1: the coordinate widening is capped at 50 m, and precision is recorded at entry", () => {
+describe("N-1 (round 7, the owner's rule): coarse coordinates are no location evidence; the radius is 15 m, never widened", () => {
   const north = (c: { latitude: number; longitude: number }, m: number) => ({ ...c, latitude: c.latitude + m / M_PER_DEG });
-  const east = (c: { latitude: number; longitude: number }, m: number) => ({ ...c, longitude: c.longitude + m / (M_PER_DEG * Math.cos((c.latitude * Math.PI) / 180)) });
   const r = (x: number, dp: number) => Math.round(x * 10 ** dp) / 10 ** dp;
+  /** A fine reading, 6 decimal places. */
+  const F = { latitude: 2.046912, longitude: 45.318234 };
+  const sameCoords = async (db: Db, dealId: string) => (await findDoubleSaleHits(db, { companyId: C, dealId, now: NOW })).matches.find((x) => x.kind === "SAME_COORDINATES");
 
-  it("N-1: a reading recorded to 1 decimal place is compared within 50 m, not 7.9 km", () => {
-    const coarse = { latitude: 2.03, longitude: 45.3, decimals: 1 };
-    const fine = { latitude: 2.046912, longitude: 45.318234, decimals: 6 };
-    expect(matchLocationLoose(coarse, fine)).toBeNull(); // 2.8 km away
-    const m = matchLocationLoose(coarse, north(fine, 0));
-    expect(m).toBeNull();
-    expect(matchLocationLoose(coarse, { ...north(coarse, 45), decimals: 6 })).toMatchObject({ radiusM: MATCH_THRESHOLDS.maxLocationRadiusM });
-    expect(matchLocationLoose(coarse, { ...north(coarse, 55), decimals: 6 })).toBeNull();
+  it("N-1: a reading below 4 decimal places matches nothing by location, however near; two at 4 or more are compared within exactly 15 m", () => {
+    const coarse = { latitude: 2.03, longitude: 45.3, decimals: 2 };
+    expect(matchLocationLoose(coarse, { ...F, decimals: 6 })).toBeNull(); // 2.8 km away
+    expect(matchLocationLoose(coarse, { ...coarse, decimals: 6 })).toBeNull(); // the very same point read finely: dropped, not matched
+    expect(matchLocationLoose(coarse, { ...north(coarse, 45), decimals: 6 })).toBeNull(); // 45 m: inside the cap that is gone
+    expect(matchLocationLoose({ ...F, decimals: 3 }, { ...north(F, 5), decimals: 6 })).toBeNull(); // 3 dp, 5 m
+    expect(matchLocationLoose({ ...F, decimals: 4 }, { ...north(F, 10), decimals: 4 })).toMatchObject({ radiusM: 15 });
+    expect(matchLocationLoose({ ...F, decimals: 4 }, { ...north(F, 14), decimals: 8 })).toMatchObject({ radiusM: 15 });
+    expect(matchLocationLoose({ ...F, decimals: 4 }, { ...north(F, 16), decimals: 8 })).toBeNull();
+    expect(MATCH_THRESHOLDS).not.toHaveProperty("maxLocationRadiusM");
+    expect(MATCH_THRESHOLDS).toMatchObject({ sameLocationRadiusM: 15, minCoordinateDecimals: 4 });
   });
 
-  it("N-1: two readings recorded to 4 decimal places are compared within 15.8 m (7.9 m each), so plots 25 m apart stay apart", () => {
-    const a = { latitude: r(2.031234, 4), longitude: r(45.301234, 4), decimals: 4 };
-    const b = { latitude: r(2.031234 + 25 / M_PER_DEG, 4), longitude: r(45.301234, 4), decimals: 4 };
-    expect(matchLocationLoose(a, b)).toBeNull();
-    expect(matchLocationLoose(a, { ...a, latitude: a.latitude + 0.0001 })).toMatchObject({ radiusM: 15.8 }); // 11 m: one step of the last digit
+  it("N-1: a stated accuracy worse than 15 m makes a reading no location evidence; 15 m or better keeps it", () => {
+    expect(matchLocationLoose({ ...F, decimals: 6, accuracyM: 20 }, { ...north(F, 3), decimals: 6, accuracyM: 20 })).toBeNull();
+    expect(matchLocationLoose({ ...F, decimals: 6, accuracyM: 20 }, { ...north(F, 3), decimals: 6 })).toBeNull();
+    expect(matchLocationLoose({ ...F, decimals: 6, accuracyM: 15 }, { ...north(F, 3), decimals: 6, accuracyM: 5 })).toMatchObject({ radiusM: 15, distanceM: 3 });
   });
 
-  it("N-1: a reading with no recorded precision (a row from before) uses the cap, never more", () => {
-    const fine = { latitude: 2.046912, longitude: 45.318234, decimals: 5 };
-    expect(matchLocationLoose({ latitude: 2.047, longitude: 45.318 }, fine)).toMatchObject({ radiusM: 50 });
-    expect(matchLocationLoose({ latitude: 2.03, longitude: 45.3, decimals: null }, fine)).toBeNull();
-    expect(matchLocationLoose({ ...north(fine, 60), decimals: null }, fine)).toBeNull();
+  it("N-1: a reading with no recorded precision is no location evidence (SA-RD-22: the rule says 'a stated precision')", () => {
+    expect(matchLocationLoose({ ...F }, { ...F, decimals: 6 })).toBeNull();
+    expect(matchLocationLoose({ ...F, decimals: null }, { ...F, decimals: 6 })).toBeNull();
+    expect(matchLocationLoose({ ...F, decimals: 6 }, { ...north(F, 3), decimals: undefined })).toBeNull();
   });
 
   it("N-1: the precision is recorded at entry (typed, or given), kept on an edit, and read by the check from the row, not the Float", async () => {
@@ -196,41 +203,97 @@ describe("N-1: the coordinate widening is capped at 50 m, and precision is recor
     await expect(w.chain((await w.unit("N1c")).id, { latitude: 2.03, longitude: 45.3, coordinateDecimals: 9 })).rejects.toThrow(/decimals/);
   });
 
-  it("N-1 (the reviewer's probe): one chain at 2.03, 45.3 no longer matches every other chain in the Company", async () => {
+  it("N-1 (the reviewer's probe): the 2.03, 45.3 chain matches nothing by location, near or far, and alone it places nothing", async () => {
     const w = world();
     const coarse = await w.sale("CO", { chainExtra: { latitude: 2.03, longitude: 45.3 } });
-    const far = await w.sale("FAR", { chainExtra: { latitude: 2.046912, longitude: 45.318234 } }); // 2.8 km away
-    const near = await w.sale("NEAR", { chainExtra: { latitude: r(2.03 + 40 / M_PER_DEG, 6), longitude: 45.3 } }); // 40 m away
+    const far = await w.sale("FAR", { chainExtra: { latitude: F.latitude, longitude: F.longitude } }); // 2.8 km away
+    const near = await w.sale("NEAR", { chainExtra: { latitude: r(2.03 + 10 / M_PER_DEG, 6), longitude: 45.3 } }); // 10 m away
     expect(await hitKinds(w.db, far.dealId)).not.toContain("SAME_COORDINATES");
-    expect(await hitKinds(w.db, near.dealId)).toContain("SAME_COORDINATES");
-    expect(await hitKinds(w.db, coarse.dealId)).toEqual(["SAME_COORDINATES"]);
-    const m = (await findDoubleSaleHits(w.db, { companyId: C, dealId: coarse.dealId, now: NOW })).matches.find((x) => x.kind === "SAME_COORDINATES");
-    expect(m?.detail).toMatchObject({ radiusM: 50 });
+    expect(await hitKinds(w.db, near.dealId)).not.toContain("SAME_COORDINATES");
+    // Its own close: the chain has nothing that places the plot once its coordinates do not count (H-2), so it is held for that, not for a location.
+    expect(await hitKinds(w.db, coarse.dealId)).toEqual(["NO_TITLE_CHAIN"]);
+    const hold = (await findDoubleSaleHits(w.db, { companyId: C, dealId: coarse.dealId, now: NOW })).matches[0];
+    expect(hold.summary).toContain("no coordinates precise enough to count");
   });
 
-  it("N-1 (the reviewer's probe): plots 25 m apart at 4 decimal places are not held on their coordinates", async () => {
+  it("N-1 (the reviewer's probe): plots 25 m apart at 4 decimal places are not held on their coordinates; one edited onto its neighbour's point, at 4 dp, is", async () => {
     const w = world();
     const plots = [];
     for (let i = 0; i < 9; i++) {
       const lat = r(2.031234 + (Math.floor(i / 3) * 25) / M_PER_DEG, 4);
       const lng = r(45.301234 + ((i % 3) * 25) / M_PER_DEG, 4);
-      plots.push(await w.sale(`G${i}`, { chainExtra: { latitude: lat, longitude: lng, plotNumber: `Invented ${100 + i}` } }));
+      plots.push(await w.sale(`G${i}`, { chainExtra: { latitude: lat, longitude: lng, coordinateDecimals: 4, plotNumber: `Invented ${100 + i}` } }));
     }
     for (const p of plots) expect(await hitKinds(w.db, p.dealId)).not.toContain("SAME_COORDINATES");
-    // the same grid, with one reading edited onto its neighbour's point, is caught
     const nb = await w.db.titleChain.findFirstOrThrow({ where: { id: plots[1].chainId } });
-    await updateTitleChainLocation(w.db, { companyId: C, titleChainId: plots[0].chainId, latitude: nb.latitude, longitude: nb.longitude, byUserId: STAFF });
+    await updateTitleChainLocation(w.db, { companyId: C, titleChainId: plots[0].chainId, latitude: nb.latitude, longitude: nb.longitude, coordinateDecimals: 4, byUserId: STAFF });
     expect(await hitKinds(w.db, plots[0].dealId)).toContain("SAME_COORDINATES");
+    expect((await sameCoords(w.db, plots[0].dealId))?.detail).toMatchObject({ radiusM: 15 });
   });
 
-  it("N-1: a chain recorded before precision was kept is compared within the cap", async () => {
+  it("N-1: two qualifying chains 10 m apart are still held, within exactly 15 m; so are two 4-dp readings one step (11 m) apart", async () => {
     const w = world();
-    const a = await w.sale("OLD", { chainExtra: { latitude: 2.0469, longitude: 45.3182 } });
+    const a = { latitude: 2.0469, longitude: 45.3182 }; // 4 dp as typed
+    await w.sale("Q1", { chainExtra: { ...a, plotNumber: "Invented 21" } });
+    const b = await w.sale("Q2", { chainExtra: { ...north(a, 10), plotNumber: "Invented 22" } });
+    expect(await hitKinds(w.db, b.dealId)).toEqual(["SAME_COORDINATES"]);
+    const m = await sameCoords(w.db, b.dealId);
+    expect(m?.detail).toMatchObject({ radiusM: 15 });
+    expect(m?.detail.distanceM).toBeCloseTo(10, 0);
+    // one step of the last digit at 4 dp: 2.0470 is 11.1 m north of 2.0469 (the form sends the 4, since 2.047 reads as 3)
+    const c = await w.sale("Q3", { chainExtra: { latitude: 2.047, longitude: 45.3182, coordinateDecimals: 4, plotNumber: "Invented 23" } });
+    const mc = await sameCoords(w.db, c.dealId);
+    expect(mc?.detail).toMatchObject({ radiusM: 15 });
+    expect(mc?.detail.distanceM).toBeCloseTo(11.1, 0);
+  });
+
+  it("N-1: a coarse chain on the same plot number is still held, by SAME_PLOT alone", async () => {
+    const w = world();
+    await w.sale("CP1", { chainExtra: { latitude: 2.0469, longitude: 45.3182, plotNumber: "Invented 31" } });
+    const coarse = await w.sale("CP2", { chainExtra: { latitude: 2.047, longitude: 45.318, plotNumber: "Invented 31" } }); // 3 dp, about 25 m away
+    expect(await hitKinds(w.db, coarse.dealId)).toEqual(["SAME_PLOT"]);
+  });
+
+  it("N-1: P12 and P11 are still caught when every chain's coordinates are coarse: a shared owner who gave up title", async () => {
+    const w = world();
+    const x = await w.person("Xasan Invented P12c", { nationalId: "SO77665545" });
+    await w.sale("A12c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 61" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
+    const u = await w.unit("B12c");
+    const c = await w.chain(u.id, { latitude: 1.85, longitude: 45.3, plotNumber: "Invented 62" });
+    await w.link(c.id, x.id, D("2023-01-01"));
+    const buyer = await w.person("Buyer Invented P12c");
+    const d = await w.deal(u.id, buyer.id, "CLOSING", x.id);
+    expect(kindsOf(await blocked(w.db, d.id))).toEqual(["SHARED_PRIOR_OWNER"]);
+    const y = await w.person("Xasan Invented P11c", { nationalId: "SO11223345" });
+    await w.sale("A11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 63" }, prior: [[y.id, D("2010-01-01"), D("2015-01-01")]] });
+    const b = await w.sale("B11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 64" }, prior: [[y.id, D("2016-01-01"), D("2018-12-31")]] });
+    expect(kindsOf(await blocked(w.db, b.dealId))).toEqual(["SHARED_PRIOR_OWNER"]);
+  });
+
+  it("N-1: a chain recorded before precision was kept (null) is no location evidence: it neither matches nor blocks, and the other checks decide", async () => {
+    const w = world();
+    const a = await w.sale("OLD", { chainExtra: { latitude: 2.0469, longitude: 45.3182, plotNumber: "Invented 41" } });
     await w.db.titleChain.updateMany({ where: { id: a.chainId }, data: { coordinateDecimals: null } });
-    const b = await w.sale("NEW", { chainExtra: { ...east({ latitude: 2.0469, longitude: 45.3182 }, 40), plotNumber: "Invented 7" } });
-    expect(await hitKinds(w.db, b.dealId)).toContain("SAME_COORDINATES");
-    const far = await w.sale("NEW2", { chainExtra: { ...east({ latitude: 2.0469, longitude: 45.3182 }, 70), plotNumber: "Invented 8" } });
-    expect(await hitKinds(w.db, far.dealId)).not.toContain("SAME_COORDINATES");
+    const b = await w.sale("NEW", { chainExtra: { latitude: 2.0469, longitude: 45.3182, plotNumber: "Invented 42" } }); // the very same point
+    expect(await hitKinds(w.db, b.dealId)).toEqual([]);
+    expect(await hitKinds(w.db, a.dealId)).toEqual([]);
+    const c = await w.sale("NEW2", { chainExtra: { ...north({ latitude: 2.0469, longitude: 45.3182 }, 100), plotNumber: "Invented 41" } });
+    expect(await hitKinds(w.db, c.dealId)).toEqual(["SAME_PLOT"]);
+  });
+
+  it("N-1: coordinates that do not count as location evidence earn nothing in the completeness score, and the gap is named", async () => {
+    const w = world();
+    const u = await w.unit("N1s");
+    const c = await w.chain(u.id, { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 51" });
+    const score = async () => titleChainCompleteness(await loadTitleChainView(w.db, { companyId: C, unitId: u.id }));
+    expect((await score()).checks.find((x) => x.key === "COORDINATES")).toMatchObject({ met: false, earned: 0 });
+    expect((await score()).missing).toContain("The coordinates do not count as location evidence: coordinate precision too coarse (2 decimal places; at least 4 are needed).");
+    await w.db.titleChain.updateMany({ where: { id: c.id }, data: { coordinateDecimals: null } });
+    expect((await score()).missing).toContain("The coordinates do not count as location evidence: coordinate precision not recorded.");
+    await updateTitleChainLocation(w.db, { companyId: C, titleChainId: c.id, latitude: 2.0469, longitude: 45.3182, byUserId: STAFF });
+    expect((await score()).checks.find((x) => x.key === "COORDINATES")).toMatchObject({ met: true, earned: 5 });
+    const pure = scoreTitleChain({ latitude: 2.0469, longitude: 45.3182, coordinateAccuracyM: 20, coordinateDecimals: 6, links: [], evidence: [] });
+    expect(pure.missing).toContain("The coordinates do not count as location evidence: coordinate accuracy (20 m) worse than 15 m.");
   });
 });
 
@@ -240,8 +303,9 @@ describe("N-2: a shared owner matches whatever the dates only when they gave up 
   it("N-2: an owner who is current on both chains, with acquisition dates years apart, is a person with two plots, not a double sale", async () => {
     const w = world();
     const x = await w.person("Xasan Invented TwoPlots", { nationalId: "SO55667788" });
-    await w.sale("A2", { seller: x.id, chainExtra: { latitude: 2.05, longitude: 45.32 } });
-    const b = await w.sale("B2", { seller: x.id, chainExtra: { latitude: 2.06, longitude: 45.33 } });
+    // 4 dp: the plots are placed (round 7 N-1: a 2-dp reading alone would place nothing)
+    await w.sale("A2", { seller: x.id, chainExtra: { latitude: 2.0512, longitude: 45.3212 } });
+    const b = await w.sale("B2", { seller: x.id, chainExtra: { latitude: 2.0612, longitude: 45.3312 } });
     await w.db.titleLink.updateMany({ where: { titleChainId: b.chainId }, data: { acquiredOn: D("2023-06-01") } });
     expect(await hitKinds(w.db, b.dealId)).not.toContain("SHARED_PRIOR_OWNER");
     expect(await blocked(w.db, b.dealId)).toBeNull();
@@ -327,7 +391,7 @@ describe("N-4: a shared paper is known by its content, and one transfer's deed a
   const d = (s: string) => new Date(`${s}T00:00:00Z`);
   const id = (k: string) => ({ nationalId: `SO${k}0000` });
   const base = (): ChainForScore => ({
-    latitude: 2.05, longitude: 45.32, coordinateAccuracyM: 5, plotNumber: "12",
+    latitude: 2.05, longitude: 45.32, coordinateAccuracyM: 5, coordinateDecimals: 5, plotNumber: "12",
     links: [
       { id: "l1", sequence: 1, ownerName: "First", owner: { id: "p1", ...id("1") }, acquiredOn: d("1998-01-01"), relinquishedOn: d("2010-03-01") },
       { id: "l2", sequence: 2, ownerName: "Second", owner: { id: "p2", ...id("2") }, acquiredOn: d("2010-03-10"), relinquishedOn: null },
