@@ -184,7 +184,6 @@ export function checkSchema(input: SchemaCheckInput): SchemaCheckResult {
     violations.push({ kind, model, field, target, fromArea, toArea, line, key: `${model}.${field} -> ${target}` });
   };
 
-  const opaqueModels = new Set(input.opaqueReferenceModels ?? []);
   for (const model of schema.models.values()) {
     const linkScalars = new Set(model.fields.flatMap((f) => f.relationFields ?? []));
     for (const f of model.fields) {
@@ -194,8 +193,9 @@ export function checkSchema(input: SchemaCheckInput): SchemaCheckResult {
         const target = resolveIdFieldTarget(f.name, modelNames);
         // The tenancy key is kernel data, not a link to platform's Company (areas.ts TENANCY_KEY).
         if (f.name === TENANCY_KEY.field && target === TENANCY_KEY.model) continue;
-        // An opaque-reference model (the audit log, ADR-019) holds every reference as an opaque value.
-        if (opaqueModels.has(model.name)) continue;
+        // Brief 9 GU (J-1): the blanket opaque-model skip that stood here is removed. It exempted every
+        // id-named field on AuditLog, present and future; the one field that needs it, AuditLog.userId,
+        // is now a declared opaque reference (opaque-references.ts).
         if (target) push("implied", model.name, f.name, target, f.line);
         else unresolvedIdFields.push(`${model.name}.${f.name}`);
       }
