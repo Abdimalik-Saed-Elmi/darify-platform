@@ -8,6 +8,7 @@ import { applyInOrder } from "@/utils/payment-application";
 import {
   allocatePaymentsChronologically,
   CHARGE_LABELS,
+  classifySplitProblem,
   CHARGE_TYPES,
   chargesToPaymentFields,
   emptyCharges,
@@ -15,6 +16,7 @@ import {
   overpaidCharges,
   type ChargeAmounts,
   type ChargeType,
+  type SplitProblemGroup,
 } from "./charges";
 
 /**
@@ -36,6 +38,24 @@ export type SplitProblem = {
   payments: { id: string; receiptNumber: string; paidAt: Date; amount: number; split: ChargeAmounts; gateway: boolean }[];
   /** A split that would settle the Invoice exactly, oldest Payment first (a suggestion). */
   suggestion: Record<string, ChargeAmounts>;
+  /**
+   * Round 5 R5-A2-1, the addition (brief 8 A): RENT_OVER_WITHIN_TOTAL is the list staff work, and
+   * it can reach empty; OVER_TOTAL is shown apart, acknowledged, with `groupReason`. Fields are
+   * added only: the list, its order and every older field are unchanged.
+   */
+  group: SplitProblemGroup;
+  /** Total paid minus total billed (OVER_TOTAL only; 0 otherwise). */
+  excess: number;
+  /** What is also over inside the total, beyond what `excess` explains (classifySplitProblem). */
+  overWithinTotal: number;
+  groupReason: string;
+};
+
+export const SPLIT_PROBLEM_REASONS: Record<SplitProblemGroup, string> = {
+  RENT_OVER_WITHIN_TOTAL:
+    "A charge was paid more than the invoice billed while the total paid is within what it billed, so another charge is short by the same amount: a payment was put on the wrong charge (rent taken twice before C5, or a deposit chosen twice). Fix the split now.",
+  OVER_TOTAL:
+    "The payer paid more than the invoice billed (usually a WaafiPay payment above the balance; M1 records the excess on rent). Expected. No re-split can clear it, and no partial refund may be used to clear it until the partial WaafiPay refund (known-bugs row 11) is fixed in Phase 1 (R5-A2-1a): today's refund would move the Owner's rent into Company income.",
 };
 
 /** Every Invoice whose Payments' splits pay a charge more than it billed. */
@@ -56,6 +76,7 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
     // (assertNotOverpaid). One gateway payment no longer hides rent paid twice on its Invoice.
     const over = overpaidCharges(billed, list);
     if (!over.length) continue;
+    const kind = classifySplitProblem(billed, list, over);
     const splits = allocatePaymentsChronologically(billed, list);
     // Suggestion: settle each charge in the default order, oldest Payment first.
     const left = { ...billed };
@@ -86,6 +107,10 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
         gateway: !!p.gatewayReference,
       })),
       suggestion,
+      group: kind.group,
+      excess: kind.excess,
+      overWithinTotal: kind.overWithinTotal,
+      groupReason: SPLIT_PROBLEM_REASONS[kind.group],
     });
   }
   if (out.length) {

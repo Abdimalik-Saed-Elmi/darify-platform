@@ -29,9 +29,11 @@ describe("gateway overpayment survey (release condition 4)", () => {
   it("OVER_TOTAL: a WaafiPay 1300 on a 1200 Invoice (excess on rent) is counted, with its excess", () => {
     const out = surveyGatewayOverpayments([invoice("i1")], [payment("i1", 1300, { rent: 700, deposit: 600 }, gw("R1"))]);
     expect(out.hits).toEqual([
-      { group: "OVER_TOTAL", companyId: A, invoiceNumber: "INV-25-i1", billedTotal: 1200, paidTotal: 1300, billedRent: 600, paidRent: 700, gatewayPayments: 1, payments: 1 },
+      { group: "OVER_TOTAL", companyId: A, invoiceNumber: "INV-25-i1", billedTotal: 1200, paidTotal: 1300, billedRent: 600, paidRent: 700, gatewayPayments: 1, payments: 1, rentOver: 100, overWithinTotal: 0 },
     ]);
-    expect(out.companies).toEqual([{ companyId: A, gatewayInvoices: 1, overTotal: 1, overTotalExcess: 100, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0 }]);
+    expect(out.companies).toEqual([
+      { companyId: A, gatewayInvoices: 1, overTotal: 1, overTotalExcess: 100, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0, rentOverGateway: 1, rentOverGatewayExcess: 100, overTotalWithinOver: 0 },
+    ]);
   });
 
   it("RENT_OVER_WITHIN_TOTAL: the pre-C5 correction (manual 600 re-split onto rent a gateway 600 already paid) is counted apart", () => {
@@ -47,7 +49,9 @@ describe("gateway overpayment survey (release condition 4)", () => {
     expect(corrected.hits).toEqual([
       expect.objectContaining({ group: "RENT_OVER_WITHIN_TOTAL", billedTotal: 1200, paidTotal: 1200, billedRent: 600, paidRent: 1200, gatewayPayments: 1, payments: 2 }),
     ]);
-    expect(corrected.companies[0]).toEqual({ companyId: A, gatewayInvoices: 1, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 1, rentOverWithinTotalExcess: 600 });
+    expect(corrected.companies[0]).toEqual({
+      companyId: A, gatewayInvoices: 1, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 1, rentOverWithinTotalExcess: 600, rentOverGateway: 1, rentOverGatewayExcess: 600, overTotalWithinOver: 0,
+    });
   });
 
   it("an Invoice over its total is OVER_TOTAL only, even when its rent is over too (never counted in both groups)", () => {
@@ -96,8 +100,8 @@ describe("gateway overpayment survey (release condition 4)", () => {
       ],
     );
     expect(out.companies).toEqual([
-      { companyId: A, gatewayInvoices: 1, overTotal: 1, overTotalExcess: 100, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0 },
-      { companyId: B, gatewayInvoices: 2, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 1, rentOverWithinTotalExcess: 600 },
+      { companyId: A, gatewayInvoices: 1, overTotal: 1, overTotalExcess: 100, rentOverWithinTotal: 0, rentOverWithinTotalExcess: 0, rentOverGateway: 1, rentOverGatewayExcess: 100, overTotalWithinOver: 0 },
+      { companyId: B, gatewayInvoices: 2, overTotal: 0, overTotalExcess: 0, rentOverWithinTotal: 1, rentOverWithinTotalExcess: 600, rentOverGateway: 1, rentOverGatewayExcess: 600, overTotalWithinOver: 0 },
     ]);
   });
 
@@ -108,5 +112,31 @@ describe("gateway overpayment survey (release condition 4)", () => {
       [{ ...payment("i1", 700, { rent: 0, deposit: 0 }, gw("R1")), ...legacy }],
     );
     expect(out.hits).toEqual([expect.objectContaining({ group: "OVER_TOTAL", billedTotal: 600, paidTotal: 700, paidRent: 700 })]);
+  });
+
+  it("R5-A2-2's own count: rent over billed on a gateway-paid Invoice, both groups together, with the rent paid over", () => {
+    const out = surveyGatewayOverpayments(
+      [invoice("i1"), invoice("i2"), invoice("i3")],
+      [
+        payment("i1", 1300, { rent: 700, deposit: 600 }, gw("R1")), // OVER_TOTAL, rent over by 100
+        payment("i2", 600, { rent: 600, deposit: 0 }, gw("R2")), payment("i2", 600, { rent: 600, deposit: 0 }), // within, rent over by 600
+        payment("i3", 1300, { rent: 600, deposit: 700 }, gw("R3")), // OVER_TOTAL, excess on the deposit: not rent over
+      ],
+    );
+    expect(out.companies[0]).toEqual(
+      expect.objectContaining({ gatewayInvoices: 3, overTotal: 2, rentOverWithinTotal: 1, rentOverGateway: 2, rentOverGatewayExcess: 700, overTotalWithinOver: 0 }),
+    );
+    expect(out.hits.map((h) => [h.invoiceNumber, h.group, h.rentOver])).toEqual([
+      ["INV-25-i1", "OVER_TOTAL", 100],
+      ["INV-25-i3", "OVER_TOTAL", 0],
+      ["INV-25-i2", "RENT_OVER_WITHIN_TOTAL", 600],
+    ]);
+  });
+
+  it("an OVER_TOTAL Invoice that also took rent twice inside its total is counted in overTotalWithinOver, with the mis-split amount", () => {
+    // 1300 paid on 1200 billed, all of it on rent: 100 is the excess, 600 is rent put where the deposit was owed.
+    const out = surveyGatewayOverpayments([invoice("i1")], [payment("i1", 1300, { rent: 1300, deposit: 0 }, gw("R1"))]);
+    expect(out.hits).toEqual([expect.objectContaining({ group: "OVER_TOTAL", rentOver: 700, overWithinTotal: 600 })]);
+    expect(out.companies[0]).toEqual(expect.objectContaining({ overTotal: 1, overTotalExcess: 100, overTotalWithinOver: 1, rentOverGateway: 1, rentOverGatewayExcess: 700 }));
   });
 });
