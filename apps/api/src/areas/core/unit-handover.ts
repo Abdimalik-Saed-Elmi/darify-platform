@@ -36,7 +36,25 @@ export type RoleModule = "pm" | "assoc" | "sales";
 /** Written into every Unit Event of one handover (summary.context), so they read as one. */
 export type HandoverContext = {
   handover: { saleRef: string; from: "sales"; to: HandoverModule; transferDate: string };
+  /** Brief 9 B1 (round 6 R6-LR-I-1): what was disclosed to both parties about a running tenancy. */
+  disclosure?: HandoverDisclosure;
 };
+
+/**
+ * Brief 9 B1, round 6 R6-LR-I-1: at the handover, an active lease with a held deposit is disclosed to
+ * BOTH parties, so the Unit's condition (and the move-out deduction, which stays with the Owner at
+ * move-out) is priced into the sale rather than argued about afterwards. The tenancy facts are pm's
+ * (ADR-005: only pm may say whether a Unit is occupied), handed in by the composition root as plain
+ * values; they carry no tenant identity, rent or arrears (ADR-012 visibility).
+ */
+export type TenancyDisclosureFacts = { subjectToTenancy: boolean; depositHeld: boolean; leaseEndsOn: string | null };
+export type HandoverDisclosure = {
+  tenancy: TenancyDisclosureFacts;
+  /** The core Persons it was disclosed to: the Owners ending on the transfer date, and the buyers. */
+  disclosedTo: { sellers: string[]; buyers: string[] };
+};
+/** pm's reader, injected (src/routes/admin/unit/UnitHandover.Routes.ts); core imports no Module. */
+export type TenancyDisclosureReader = (db: Db, unit: { companyId: string; unitId: string }) => Promise<TenancyDisclosureFacts>;
 
 /** Why a handover was refused. Nothing has been written when this is thrown (the transaction rolls back). */
 export class HandoverRefused extends ConflictError {
@@ -108,6 +126,8 @@ export type HandoverPorts = {
   source: HandoverSource;
   targets: Partial<Record<HandoverModule, HandoverTarget>>;
   listeners: readonly OwnershipChangeListener[];
+  /** Brief 9 B1 (R6-LR-I-1). When absent, the handover records a disclosure of "nothing known". */
+  tenancyDisclosure?: TenancyDisclosureReader;
 };
 
 export type HandoverInput = {
@@ -121,6 +141,8 @@ export type HandoverInput = {
   transferDate: Date;
   /** Joint buyers with their Owner's Shares; default: the sale's buyer at 10000. */
   buyers?: TransferBuyer[];
+  /** Joint buyers (brief 9 B1, D8): the designated residual holder, one of the buyers' Persons. */
+  residualShareHolder?: string | null;
   /** ADR-044: who authorised the crossing, when known (no staff User has a Person in Phase 0). */
   authorisedByPersonId?: string | null;
   /** The clock (the frozen "now" under the harness). */
@@ -136,7 +158,12 @@ export type HandoverResult = {
   ownership: OwnershipTransferResult;
   attached: RoleChange;
   listeners: Record<string, Record<string, unknown>>;
+  /** Brief 9 B1 (R6-LR-I-1): the tenancy disclosure made to both parties, as recorded on the Unit Events. */
+  disclosure: HandoverDisclosure;
 };
+
+/** Used when no reader is wired: nothing known is disclosed as nothing (never guessed). */
+const NO_TENANCY: TenancyDisclosureFacts = { subjectToTenancy: false, depositHeld: false, leaseEndsOn: null };
 
 const DAY = 86_400_000;
 const startOfUtcDay = (d: Date) => new Date(Math.floor(d.getTime() / DAY) * DAY);
@@ -169,8 +196,20 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
 
   const ref = input.target ?? {};
   await target.check(db, { companyId: input.companyId, unitId: input.unitId, target: ref, on: transferDate });
+  // Brief 9 B1 (R6-LR-I-1): read before anything changes, so the sellers are the Owners being replaced.
+  const sellers = await db.ownership.findMany({
+    where: { companyId: input.companyId, unitId: input.unitId, isDeleted: false, isActive: true },
+    select: { personId: true },
+    orderBy: { id: "asc" },
+  });
+  const tenancy = ports.tenancyDisclosure ? await ports.tenancyDisclosure(db, { companyId: input.companyId, unitId: input.unitId }) : NO_TENANCY;
+  const disclosure: HandoverDisclosure = {
+    tenancy: { subjectToTenancy: tenancy.subjectToTenancy, depositHeld: tenancy.depositHeld, leaseEndsOn: tenancy.leaseEndsOn },
+    disclosedTo: { sellers: sellers.map((s) => s.personId).filter((p): p is string => !!p), buyers: buyers.map((b) => b.personId) },
+  };
   const context: HandoverContext = {
     handover: { saleRef: input.saleRef, from: "sales", to: input.to, transferDate: transferDate.toISOString() },
+    disclosure,
   };
   const facts: OwnershipChangeFacts = { companyId: input.companyId, unitId: input.unitId, transferDate, context, buyerCount: buyers.length };
   for (const l of ports.listeners) await l.beforeOwnershipChange(db, facts);
@@ -181,6 +220,7 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
     unitId: input.unitId,
     transferDate,
     buyers,
+    residualShareHolder: input.residualShareHolder ?? null,
     authorisedByPersonId: input.authorisedByPersonId ?? null,
     context,
   });
@@ -197,5 +237,6 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
     ownership,
     attached,
     listeners,
+    disclosure,
   };
 }

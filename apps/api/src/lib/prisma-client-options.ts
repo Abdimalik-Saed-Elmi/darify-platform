@@ -21,7 +21,9 @@ export const FROZEN_RESPONSE_OMIT = {
   // src/lib/frozen-responses.ts (330aaf2), which is not kept: one hiding list, not two (round 4 Q4-8).
   tenant: { personId: true },
   // personId and ownerShare (Owner's Share, basis points): Phase 0 step 6 (ADR-004, ADR-042).
-  ownership: { personId: true, ownerShare: true },
+  // ----- brief 9 B1 -----: residualShareHolder and ownerShareParts (D8, R6-C-1), added in place:
+  // one `ownership` key, never a second (a second would un-hide personId and ownerShare).
+  ownership: { personId: true, ownerShare: true, residualShareHolder: true, ownerShareParts: true },
   // ----- brief 8 section E -----
   // bookRef: the association's Book (contract A7, ADR-009); never set on the Company's own Book.
   account: { bookRef: true },

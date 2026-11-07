@@ -11,9 +11,18 @@ export const unitHandoverSchema = z.object({
   transferDate: z.coerce.date(),
   /** Joint buyers with Owner's Shares in basis points (10000 = 100%); default: the sale's buyer alone. */
   buyers: z
-    .array(z.object({ personId: z.string().trim().min(1), ownerShare: z.number().int().positive().max(10_000) }))
+    .array(
+      z.object({
+        personId: z.string().trim().min(1),
+        ownerShare: z.number().int().positive().max(10_000).optional(),
+        /** Brief 9 B1 (D8): joint buyers' parts (1:1:1, 2:1); the shares are computed from them. */
+        parts: z.number().int().positive().optional(),
+      }),
+    )
     .min(1)
     .optional(),
+  /** Brief 9 B1 (D8): joint buyers only, the buyer (Person id) who carries a leftover basis point. */
+  residualShareHolder: z.string().trim().min(1).optional(),
 });
 
 export type UnitHandoverBody = z.infer<typeof unitHandoverSchema>;

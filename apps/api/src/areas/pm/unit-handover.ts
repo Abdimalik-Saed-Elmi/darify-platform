@@ -3,7 +3,10 @@ import { HandoverRefused, type HandoverTarget, type OwnershipChangeListener } fr
 import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.service";
 import { NO_MANDATE_YET, type ManagementMandatePort } from "@/areas/pm/management-mandate.port";
 import { ownershipHandover } from "@/areas/core/unit-history.service";
-import { businessDay } from "@/services/books/books.service";
+import { businessDay, findActiveJournalEntry, getBooksStartDate } from "@/services/books/books.service";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
+import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 
@@ -58,7 +61,7 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
   const transferDay = transferDate.toISOString().slice(0, 10);
   const invoices = await db.invoice.findMany({
     where: { companyId, unitId, isDeleted: false, status: { not: "CANCELLED" } },
-    select: { id: true, leaseId: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentPeriods: true, balance: true, status: true },
+    select: { id: true, leaseId: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentPeriods: true, balance: true, status: true, invoiceDate: true, totalAmount: true },
     orderBy: { periodStartDate: "asc" },
   });
   const view = (i: (typeof invoices)[number]) => ({
@@ -102,7 +105,21 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
     const gap = daysBetween(first, last).filter((d) => !covered.has(d));
     if (gap.length) unbilledBeforeTransfer.push({ leaseId: l.id, fromDay: gap[0], toDay: gap[gap.length - 1], days: gap.length });
   }
-  return { openBeforeTransfer, issuedForLaterPeriods, managementChargesForLaterPeriods, unbilledBeforeTransfer };
+  // Brief 9 B1, ledger review D7: a pre-transfer Invoice that never got its INVOICE Journal Entry
+  // (a PostingFailure, or saved before the Books Start Date was set later in the past) would be posted
+  // later by the catch-up or a heal. Those now resolve the Owner by period (core
+  // ownership-handover.ts), but the handover still refuses: the books must be whole on the day the
+  // Unit changes hands, so the seller's statement closes on posted entries. Only Invoices the books
+  // would post count: dated on or after the Books Start Date, with something to post.
+  const booksStart = await getBooksStartDate(db, companyId);
+  const notPostedBeforeTransfer: ReturnType<typeof view>[] = [];
+  if (booksStart) {
+    for (const i of invoices) {
+      if (businessDay(i.periodStartDate) >= transferDay || i.invoiceDate.getTime() < booksStart.getTime() || !(i.totalAmount > MONEY_EPSILON)) continue;
+      if (!(await findActiveJournalEntry(db, companyId, { type: JOURNAL_SOURCE.INVOICE, id: i.id }))) notPostedBeforeTransfer.push(view(i));
+    }
+  }
+  return { openBeforeTransfer, issuedForLaterPeriods, managementChargesForLaterPeriods, unbilledBeforeTransfer, notPostedBeforeTransfer };
 }
 
 /**
@@ -116,18 +133,47 @@ export async function assertResplitKeepsOwner(db: Db, args: { companyId: string;
     where: { companyId: args.companyId, referenceId: args.paymentId, type: "RENT_INCOME", isDeleted: false },
     select: { ownerId: true },
   });
-  if (!posted) return;
+  if (!posted) {
+    // Brief 9 B1, ledger review D7: a Payment with NO Owner Ledger row yet (its rent share was 0, or
+    // it never posted) has no Owner to keep, so the check above saw nothing and the re-split put the
+    // rent on the live Owner. Use the Owner of the Invoice's period instead, when a handover lies
+    // after that period's first day (core ownership-handover.ts; WHOLE_PERIOD, ADR-046 M6-Q3).
+    const pay = await db.financialPayment.findFirst({ where: { id: args.paymentId, companyId: args.companyId }, select: { invoiceId: true } });
+    const inv = pay?.invoiceId ? await db.invoice.findFirst({ where: { id: pay.invoiceId, companyId: args.companyId }, select: { periodStartDate: true } }) : null;
+    if (!inv) return;
+    const across = await dayOwnerAcrossHandover(db, { companyId: args.companyId, unitId: args.unitId, day: businessDay(inv.periodStartDate) });
+    if (!across) return;
+    if (across.ownerId && across.ownerId === (await findActiveUnitOwnerId(db, args.companyId, args.unitId))) return;
+    throw new JournalRuleError(
+      `This Payment is for a period before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}). Re-splitting it now would credit its rent to the new Owner, so it is refused. Record a correction instead.`,
+    );
+  }
   const active = await db.ownership.findFirst({
     where: { companyId: args.companyId, unitId: args.unitId, isDeleted: false, isActive: true },
     orderBy: { startDate: "desc" },
     select: { id: true, ownerId: true },
   });
   if (!active || active.ownerId === posted.ownerId) return;
+  // Brief 8: the current Ownership came from a handover.
   const h = await ownershipHandover(db, active.id);
-  if (!h) return;
+  // Brief 9 B1, ledger re-review N2: or a handover lies after the Payment's period (or the day it was
+  // paid), even when an old-way change of Owner came later: the rent was credited before that sale.
+  const across = h ? null : await handoverAfterPaymentDays(db, args);
+  const transferDate = h?.transferDate ?? across?.transferDate;
+  if (!transferDate) return;
   throw new JournalRuleError(
-    `This Payment's rent was credited to the Owner before the Unit was sold (handover on ${h.transferDate.slice(0, 10)}). Re-splitting it now would move that rent to the new Owner, so it is refused. Record a correction instead.`,
+    `This Payment's rent was credited to the Owner before the Unit was sold (handover on ${transferDate.slice(0, 10)}). Re-splitting it now would move that rent to the new Owner, so it is refused. Record a correction instead.`,
   );
+}
+
+/** Brief 9 B1, N2: the first handover after the Payment's period start or its paid day, if any. */
+async function handoverAfterPaymentDays(db: Db, args: { companyId: string; unitId: string; paymentId: string }) {
+  const pay = await db.financialPayment.findFirst({ where: { id: args.paymentId, companyId: args.companyId }, select: { invoiceId: true, paymentMonth: true, paidAt: true } });
+  if (!pay) return null;
+  const inv = pay.invoiceId ? await db.invoice.findFirst({ where: { id: pay.invoiceId, companyId: args.companyId }, select: { periodStartDate: true } }) : null;
+  const month = /^(\d{4})-(0[1-9]|1[0-2])(?!\d)/.exec(pay.paymentMonth ?? "");
+  const days = [inv ? businessDay(inv.periodStartDate) : month ? `${month[1]}-${month[2]}-01` : null, businessDay(pay.paidAt)].filter((d): d is string => !!d).sort();
+  return handoverAfterDay(db, { companyId: args.companyId, unitId: args.unitId, day: days[0] });
 }
 
 export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET): { target: HandoverTarget; listener: OwnershipChangeListener } {
@@ -189,6 +235,13 @@ export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET):
           "RENT_UNBILLED_BEFORE_TRANSFER",
           "Rent for days before the transfer date has not been invoiced. It belongs to the seller (ADR-046 M6-Q1), but an Invoice raised after the handover would be posted to the buyer. Invoice and settle it before the handover.",
           { unbilled: b.unbilledBeforeTransfer },
+        );
+      }
+      if (b.notPostedBeforeTransfer.length) {
+        throw new HandoverRefused(
+          "RENT_NOT_POSTED_BEFORE_TRANSFER",
+          "Invoices for periods before the transfer date have no Journal Entry yet (a posting failed, or they were saved before the Books Start Date was set). Post them first (run the books catch-up), so the seller's books are complete on the day the Unit changes hands.",
+          { invoices: b.notPostedBeforeTransfer },
         );
       }
       if (b.issuedForLaterPeriods.length || b.managementChargesForLaterPeriods.length) {

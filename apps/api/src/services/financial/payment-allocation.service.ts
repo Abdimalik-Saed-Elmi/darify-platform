@@ -75,6 +75,8 @@ type AllocatablePayment = PaymentChargeFields & {
 export async function chargeSplitsForPayments(
   companyId: string,
   payments: AllocatablePayment[],
+  /** Brief 9 B1: the client to read through; today's callers pass none (the app's client). */
+  db: Pick<typeof prisma, "financialPayment"> = prisma,
 ): Promise<Map<string, ChargeAmounts>> {
   const result = new Map<string, ChargeAmounts>();
   const legacyInvoiceIds = new Set<string>();
@@ -90,7 +92,7 @@ export async function chargeSplitsForPayments(
   const invoiceById = new Map(
     payments.filter((p) => p.invoice).map((p) => [p.invoice!.id, p.invoice!] as const),
   );
-  const siblings = await prisma.financialPayment.findMany({
+  const siblings = await db.financialPayment.findMany({
     where: {
       companyId,
       isDeleted: false,

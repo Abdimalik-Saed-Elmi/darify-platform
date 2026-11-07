@@ -2,6 +2,7 @@ import type { OccupancyType, Prisma } from "@prisma/client";
 import { ensureOwnerPerson } from "@/areas/core/person.service";
 import { syncOwnershipHistory } from "@/areas/core/unit-history.service";
 import { ConflictError } from "@/utils/errors";
+import { standingSharesWithDesignatedHolder } from "@/areas/core/ownership-shares";
 
 /**
  * Core Ownership service: the ONLY code that writes Ownership (Phase 0 step 6; ADR-004, ADR-042).
@@ -110,7 +111,13 @@ export class OwnershipTransferRefused extends ConflictError {
   }
 }
 
-export type TransferBuyer = { personId: string; ownerShare: number };
+/**
+ * One buyer. A sole buyer takes 10000 (ownerShare may be left out). Joint buyers (brief 9 B1, D8;
+ * ADR-004 as amended, R6-C-1) give `parts` (2:1, 1:1:1): their Owner's Shares are COMPUTED from the
+ * parts by largest remainder with ties to the recorded `residualShareHolder`, and an `ownerShare`
+ * given beside them must equal the computed one.
+ */
+export type TransferBuyer = { personId: string; ownerShare?: number; parts?: number };
 
 export type OwnershipTransferInput = {
   companyId: string;
@@ -119,6 +126,8 @@ export type OwnershipTransferInput = {
   transferDate: Date;
   /** The buyers' Persons and Owner's Shares (basis points), summing to exactly 10000 (ADR-042). */
   buyers: TransferBuyer[];
+  /** Joint buyers only (brief 9 B1, D8): the buyer's Person who carries a leftover basis point, recorded on every Ownership of the set. */
+  residualShareHolder?: string | null;
   /** ADR-044. */
   authorisedByPersonId?: string | null;
   /** Stored on the Unit Events this writes (summary.context). */
@@ -126,7 +135,12 @@ export type OwnershipTransferInput = {
 };
 
 export type OwnershipRow = { ownershipId: string; personId: string | null; ownerId: string; ownerShare: number };
-export type OwnershipTransferResult = { ended: OwnershipRow[]; began: Array<OwnershipRow & { personId: string }> };
+export type OwnershipTransferResult = {
+  ended: OwnershipRow[];
+  began: Array<OwnershipRow & { personId: string }>;
+  /** Brief 9 B1 (D8): the recorded designated holder of a joint set; null for a sole buyer. */
+  residualShareHolder: string | null;
+};
 
 /**
  * A change of Owner by sale (brief 8 section I; ADR-004: "any module may call it, sales at
@@ -155,12 +169,13 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
   if (!buyers.length) refuse("NO_BUYER", "A sale needs at least one buyer.");
   const ids = buyers.map((b) => b.personId);
   if (new Set(ids).size !== ids.length) refuse("BUYER_TWICE", "A buyer appears twice.");
-  for (const b of buyers) {
+  const shares = buyerShares(buyers, input.residualShareHolder ?? null);
+  for (const b of shares.buyers) {
     if (!Number.isInteger(b.ownerShare) || b.ownerShare < 1 || b.ownerShare > OWNER_SHARE_WHOLE) {
       refuse("BAD_OWNER_SHARE", "Each Owner's Share is a whole number of basis points from 1 to 10000.", { buyer: b });
     }
   }
-  const total = buyers.reduce((n, b) => n + b.ownerShare, 0);
+  const total = shares.buyers.reduce((n, b) => n + b.ownerShare, 0);
   if (total !== OWNER_SHARE_WHOLE) refuse("SHARES_DO_NOT_SUM", "The buyers' Owner's Shares must sum to exactly 10000 (100%).", { total });
 
   const active = await db.ownership.findMany({
@@ -182,19 +197,22 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
     select: { id: true, role: true, companyId: true, isDeleted: true },
   });
   const loginOf = new Map(logins.map((u) => [u.id, u]));
-  const owners: Array<{ personId: string; ownerId: string; ownerShare: number }> = [];
-  for (const b of buyers) {
+  const owners: Array<{ personId: string; ownerId: string; ownerShare: number; parts: number | null }> = [];
+  for (const b of shares.buyers) {
     const p = byId.get(b.personId);
     if (!p || p.isDeleted || p.companyId !== input.companyId) refuse("BUYER_NOT_FOUND", "No live Person with that id in this company.", { personId: b.personId });
     const u = p!.userId ? loginOf.get(p!.userId) : undefined;
+    // TEMPORARY GATE (round 6 R6-I-2, approved as temporary and to be labelled so). The real fix keys
+    // owner money on personId (the step 5 remainder, R6-J-1). Until then the office cannot complete a
+    // sale to a buyer who never signs in: a limitation to tell the client about.
     if (!u || u.isDeleted || u.role !== "PROPERTY_OWNER" || u.companyId !== input.companyId) {
       refuse(
         "BUYER_HAS_NO_OWNER_LOGIN",
-        "The buyer has no owner login. An Ownership still links to a User (Ownership.ownerId), so create the buyer's owner login before completing the handover.",
-        { personId: b.personId, login: u ? { role: u.role, isDeleted: u.isDeleted } : null },
+        "Temporary gate (R6-I-2): the buyer has no owner login. An Ownership still links to a User (Ownership.ownerId), so create the buyer's owner login before completing the handover.",
+        { personId: b.personId, login: u ? { role: u.role, isDeleted: u.isDeleted } : null, temporaryGate: "R6-I-2" },
       );
     }
-    owners.push({ personId: b.personId, ownerId: u!.id, ownerShare: b.ownerShare });
+    owners.push({ personId: b.personId, ownerId: u!.id, ownerShare: b.ownerShare, parts: b.parts });
   }
 
   for (const o of active) {
@@ -211,6 +229,10 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
         ownerShare: o.ownerShare,
         startDate: input.transferDate,
         isActive: true,
+        // ----- brief 9 B1 (D8): on every Ownership of a joint set; written as null for a sole buyer
+        // (explicitly: `where: { x: null }` does not match a field that was never written).
+        ownerShareParts: o.parts,
+        residualShareHolder: shares.residualShareHolder,
       },
       select: { id: true },
     });
@@ -221,5 +243,56 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
   return {
     ended: active.map((o) => ({ ownershipId: o.id, personId: o.personId, ownerId: o.ownerId, ownerShare: o.ownerShare ?? OWNER_SHARE_WHOLE })),
     began,
+    residualShareHolder: shares.residualShareHolder,
   };
+}
+
+/**
+ * Brief 9 B1, D8 (ADR-004 as amended; round 6 R6-C-1): joint ownership is switched on only for a
+ * share set that records a `residualShareHolder` and is computed by largest remainder. The
+ * computation is core/ownership-shares.ts, NOT utils/apportion.ts (the levy rotation): a standing
+ * share never rotates. A sole buyer holds 10000 and records neither.
+ */
+function buyerShares(
+  buyers: TransferBuyer[],
+  residualShareHolder: string | null,
+): { buyers: Array<{ personId: string; ownerShare: number; parts: number | null }>; residualShareHolder: string | null } {
+  if (buyers.length === 1) {
+    const b = buyers[0];
+    return { buyers: [{ personId: b.personId, ownerShare: b.ownerShare ?? OWNER_SHARE_WHOLE, parts: null }], residualShareHolder: null };
+  }
+  if (!residualShareHolder) {
+    refuse(
+      "RESIDUAL_HOLDER_REQUIRED",
+      "Joint Owners need a designated residual holder (residualShareHolder): the buyer who carries a basis point that does not divide, recorded on the Ownership (ADR-004).",
+      { buyers: buyers.length },
+    );
+  }
+  const holder = residualShareHolder as string;
+  if (!buyers.some((b) => b.personId === holder)) {
+    refuse("RESIDUAL_HOLDER_NOT_A_BUYER", "The designated residual holder must be one of the buyers.", { residualShareHolder: holder });
+  }
+  const noParts = buyers.filter((b) => !Number.isSafeInteger(b.parts) || (b.parts as number) < 1);
+  if (noParts.length) {
+    refuse(
+      "SHARES_NOT_LARGEST_REMAINDER",
+      "Joint Owner's Shares are computed by largest remainder from each buyer's parts (for example 1:1:1 for thirds), so the set can be reproduced from the record. Give every buyer whole parts of 1 or more.",
+      { buyersWithoutParts: noParts.map((b) => b.personId) },
+    );
+  }
+  const computed = standingSharesWithDesignatedHolder(
+    buyers.map((b) => ({ key: b.personId, parts: b.parts as number })),
+    holder,
+  );
+  const differs = buyers
+    .map((b, i) => ({ personId: b.personId, given: b.ownerShare, computed: computed[i].basisPoints }))
+    .filter((d) => d.given !== undefined && d.given !== d.computed);
+  if (differs.length) {
+    refuse(
+      "SHARES_NOT_LARGEST_REMAINDER",
+      "These Owner's Shares are not the largest-remainder split of the parts with ties to the designated holder. Leave ownerShare out to have it computed, or correct it.",
+      { expected: computed.map((c) => ({ personId: c.key, parts: c.parts, ownerShare: c.basisPoints })), differs },
+    );
+  }
+  return { buyers: computed.map((c) => ({ personId: c.key, ownerShare: c.basisPoints, parts: c.parts })), residualShareHolder: holder };
 }
