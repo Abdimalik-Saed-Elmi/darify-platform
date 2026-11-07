@@ -18,13 +18,14 @@ export function deriveMembershipStatus(
   expiringSoonDays: number,
   storedStatus?: MembershipStatus,
 ): MembershipStatus {
-  if (storedStatus === MembershipStatus.CANCELLED) {
-    return MembershipStatus.CANCELLED;
-  }
-
   const now = new Date();
   if (endDate < now) {
     return MembershipStatus.EXPIRED;
+  }
+
+  // A cancelled membership keeps access until its paid period ends (S6).
+  if (storedStatus === MembershipStatus.CANCELLED) {
+    return MembershipStatus.CANCELLED;
   }
 
   const threshold = new Date(now);
