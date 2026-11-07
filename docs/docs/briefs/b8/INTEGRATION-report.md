@@ -59,3 +59,8 @@ Lines are non-test production code.
   - the per-company module switch (F, `requireModule`, a global environment switch);
   - a core Document service (H, 56 lines);
   - an ADR-004 thirds implementation (C, `apportion.ts`).
+
+**Correction (Brief 9, 2026-11-07, from review A2 finding E-7).**
+- "vitest 1,260 passed" was true, but the 67 skipped tests include the mongo-backed ones, which need a live mongod. They were not run on the integrated tree.
+- **E's real-mongod reconciliation test fails there** ("basisPoints is missing"), so control 4 had no passing database test after integration.
+- From Brief 9 on, the integration pass runs the mongo-backed tests against a live mongod, and reports them separately.
