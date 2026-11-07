@@ -111,6 +111,13 @@ export const JOURNAL_SOURCE = {
   SALES_DEPOSIT_FORFEIT: "SALES_DEPOSIT_FORFEIT",
   /** A held sales deposit applied to the price at closing, now owed to the seller (sourceId = Deal.id). */
   SALES_DEPOSIT_APPLIED: "SALES_DEPOSIT_APPLIED",
+  // ----- brief 9 SA -----
+  /**
+   * A held sales deposit's recorded amount corrected, up or down, by the difference
+   * (deposit-correction-posting-plans.ts; sourceId = "<Deal.id>:correction:<Deal.version>").
+   */
+  SALES_DEPOSIT_CORRECTION: "SALES_DEPOSIT_CORRECTION",
+  // ----- end brief 9 SA -----
 } as const;
 
 export type JournalSourceType = (typeof JOURNAL_SOURCE)[keyof typeof JOURNAL_SOURCE] | (string & {});

@@ -4394,6 +4394,10 @@ model TitleChain {
   longitude           Float?
   /// The reading's own stated accuracy, in metres, when known.
   coordinateAccuracyM Float?
+  // ----- brief 9 SA (re-check N-1) -----
+  /// The decimal places the reading was recorded to, kept at entry. Null: recorded before precision was kept (matched within the cap).
+  coordinateDecimals  Int?
+  // ----- end brief 9 SA -----
   createdByUserId     String?  @db.ObjectId
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt

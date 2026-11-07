@@ -17,6 +17,7 @@ import {
   planHeldDepositRefundJournal,
   planHeldDepositReleaseJournal,
 } from "@/services/books/deposit-posting-plans";
+import { planHeldDepositCorrectionJournal } from "@/services/books/deposit-correction-posting-plans";
 import type { JournalLineInput } from "@/services/books/posting-plans";
 import type { SalesDepositLedger } from "@/services/books/sales-deposit-accounts";
 import { minorToMajor } from "./deal-rules";
@@ -60,3 +61,21 @@ export function planDealDepositForfeit(p: Common): JournalLineInput[] | null {
 export function planDealDepositApplied(p: Common): JournalLineInput[] | null {
   return toSeller(p, "Deposit applied to the price, owed to the seller");
 }
+
+// ----- brief 9 SA (Brief 9 B: G's deposit correction) -----
+/**
+ * A held deposit's recorded amount corrected (src/services/books/deposit-correction-posting-plans.ts):
+ *   up    Dr Cash & Bank          / Cr Buyer Deposits Held   the difference
+ *   down  Dr Buyer Deposits Held  / Cr Cash & Bank           the difference
+ * Still only the held liability and the cash: the deposit stays a liability, never income.
+ */
+export function planDealDepositCorrection(p: { ledger: SalesDepositLedger; fromMinor: number; toMinor: number; unitId: string; accountId: string }): JournalLineInput[] | null {
+  return planHeldDepositCorrectionJournal({
+    held: held(p.ledger),
+    accountId: p.accountId,
+    fromAmount: minorToMajor(p.fromMinor),
+    toAmount: minorToMajor(p.toMinor),
+    dims: { unitId: p.unitId },
+  });
+}
+// ----- end brief 9 SA -----

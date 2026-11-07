@@ -40,6 +40,8 @@ export const titleChainCreateSchema = z.object({
   latitude: lat,
   longitude: lng,
   coordinateAccuracyM: z.coerce.number().min(0).max(100000).optional().nullable(),
+  // brief 9 SA (re-check N-1): the decimal places the reading was typed to; omitted, it is read from the values as typed.
+  coordinateDecimals: z.coerce.number().int().min(0).max(8).optional().nullable(),
   addressId: z.string().trim().min(1).optional().nullable(),
   address,
 });
@@ -71,8 +73,9 @@ export const holdResolveSchema = z.object({
   outcome: z.enum(["CLEARED", "UPHELD"]),
   note: z.string().trim().min(1).max(4000),
   resolvedOn: z.coerce.date(),
-  resolvedByPersonId: z.string().trim().min(1).optional().nullable(),
-});
+  // Brief 9 SA (review A3 H-6): no resolvedByPersonId. The resolver's Person is the signed-in
+  // user's own, so a body naming another Person is refused rather than silently ignored.
+}).strict();
 
 export const holdListSchema = z.object({
   status: z.enum(["OPEN", "RESOLVED"]).optional(),
