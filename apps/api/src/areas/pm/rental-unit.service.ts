@@ -22,7 +22,7 @@ type Db = Prisma.TransactionClient;
 const periodsOf = (db: Db, companyId: string, unitId: string) =>
   db.rentalUnit.findMany({ where: { companyId, unitId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
 
-export async function attachRentalUnit(db: Db, args: { companyId: string; unitId: string; effectiveFrom: Date; byUserId?: string | null; authorisedByPersonId?: string | null }) {
+export async function attachRentalUnit(db: Db, args: { companyId: string; unitId: string; effectiveFrom: Date; byUserId?: string | null; authorisedByPersonId?: string | null; context?: Record<string, unknown> }) {
   return attachUnitRole(db, { ...args, kind: "PM_RENTAL_UNIT" }, {
     periods: () => periodsOf(db, args.companyId, args.unitId),
     create: (effectiveFrom) =>
@@ -30,7 +30,7 @@ export async function attachRentalUnit(db: Db, args: { companyId: string; unitId
   });
 }
 
-export async function detachRentalUnit(db: Db, args: { companyId: string; unitId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null }) {
+export async function detachRentalUnit(db: Db, args: { companyId: string; unitId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null; context?: Record<string, unknown> }) {
   return detachUnitRole(db, { ...args, kind: "PM_RENTAL_UNIT" }, {
     periods: () => periodsOf(db, args.companyId, args.unitId),
     close: (id, effectiveTo) => db.rentalUnit.update({ where: { id }, data: { effectiveTo, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),

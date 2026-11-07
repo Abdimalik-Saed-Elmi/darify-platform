@@ -41,7 +41,7 @@ export const activeInventoryItem = (db: Db, companyId: string, unitId: string) =
 
 export async function attachInventoryItem(
   db: Db,
-  args: { companyId: string; unitId: string; effectiveFrom: Date; byUserId?: string | null; authorisedByPersonId?: string | null },
+  args: { companyId: string; unitId: string; effectiveFrom: Date; byUserId?: string | null; authorisedByPersonId?: string | null; context?: Record<string, unknown> },
 ) {
   return attachUnitRole(db, { ...args, kind: "SALES_INVENTORY_ITEM" }, {
     periods: () => listInventoryItemPeriods(db, args.companyId, args.unitId),
@@ -55,7 +55,7 @@ export async function attachInventoryItem(
 /** Refused while the item has an open listing (DRAFT, LISTED or UNDER_OFFER): withdraw it, or close the sale, first. */
 export async function detachInventoryItem(
   db: Db,
-  args: { companyId: string; unitId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null },
+  args: { companyId: string; unitId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null; context?: Record<string, unknown> },
 ) {
   const open = await activeInventoryItem(db, args.companyId, args.unitId);
   if (open) {

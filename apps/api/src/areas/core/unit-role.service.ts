@@ -37,7 +37,7 @@ async function assertUnit(db: Db, companyId: string, unitId: string): Promise<vo
 
 export async function attachUnitRole<T extends RolePeriod>(
   db: Db,
-  args: { companyId: string; unitId: string; kind: UnitRoleKind; effectiveFrom: Date; authorisedByPersonId?: string | null },
+  args: { companyId: string; unitId: string; kind: UnitRoleKind; effectiveFrom: Date; authorisedByPersonId?: string | null; context?: Record<string, unknown> },
   table: Pick<RoleTable<T>, "periods" | "create">,
 ): Promise<T> {
   await assertUnit(db, args.companyId, args.unitId);
@@ -49,7 +49,7 @@ export async function attachUnitRole<T extends RolePeriod>(
 
 export async function detachUnitRole<T extends RolePeriod>(
   db: Db,
-  args: { companyId: string; unitId: string; kind: UnitRoleKind; effectiveTo: Date; authorisedByPersonId?: string | null },
+  args: { companyId: string; unitId: string; kind: UnitRoleKind; effectiveTo: Date; authorisedByPersonId?: string | null; context?: Record<string, unknown> },
   table: Pick<RoleTable<T>, "periods" | "close">,
 ): Promise<T> {
   await assertUnit(db, args.companyId, args.unitId);

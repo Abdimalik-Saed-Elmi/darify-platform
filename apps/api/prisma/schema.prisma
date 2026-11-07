@@ -1451,12 +1451,12 @@ model UnitEvent {
   origin               UnitEventOrigin @default(RECORDED)
   /// The business date the event happened on.
   occurredOn           DateTime
-  /// The Module (or core) whose record the event is about: "core", "pm", "sales" or "assoc". A label, not a link.
+  /// The Module (or core) whose record the event is about: "core", "pm", "assoc" or "sales". A label, not a link.
   module               String
   /// Self-contained snapshot in business language: { text, names, facts }.
   summary              Json
-  /// Kind of the record the event is about ("OWNERSHIP", "LEASE", or a role kind such as
-  /// "PM_RENTAL_UNIT" / "SALES_INVENTORY_ITEM"), opaque.
+  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE" | a role kind: "PM_RENTAL_UNIT",
+  /// "ASSOC_UNIT", "SALES_INVENTORY_ITEM"), opaque.
   sourceKind           String
   /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
   sourceRef            String
@@ -3885,4 +3885,108 @@ model Listing {
   @@index([salesInventoryItemId, state])
   @@index([unitId])
   @@map("sales_listings")
+}
+
+// ===== STUB of section B (contract) =====
+// Copied from section B's branch (b8-b) at 07:10, so section I builds against B's real fields.
+
+/// ADR-046's setting: who owes a period in which a Unit's ownership changes. Held on the
+/// Association now; step 8's Management Mandate uses the same enum and the same core function
+/// (src/areas/core/ownership-period.ts), so the platform has one answer, not two.
+enum PeriodApportionment {
+  /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
+  WHOLE_PERIOD
+  /// Each Owner owes for the days they held the Unit.
+  PRO_RATA
+}
+
+/// A building (or site) whose floors or flats belong to different Owners, run as one Association.
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  /// The core Property it sits on, when there is one; its Units must then be on that Property.
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment @default(WHOLE_PERIOD)
+  /// The books money Account (cash, bank, wallet) the Association banks into (contract §3).
+  moneyAccountId      String?             @db.ObjectId
+  isDeleted           Boolean             @default(false)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([companyId])
+  @@index([propertyId])
+  @@map("assoc_associations")
+}
+
+/// The role table: a core Unit is in an Association from effectiveFrom until effectiveTo.
+/// Attaching writes a row; detaching sets effectiveTo once. Never deleted; the Unit's id never changes.
+model AssocUnit {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  /// UTC midnight of the first day in the Association.
+  effectiveFrom DateTime
+  /// UTC midnight of the first day out of it (exclusive). Null while attached.
+  effectiveTo   DateTime?
+  attachedById  String?   @db.ObjectId
+  detachedById  String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId, effectiveTo])
+  @@map("assoc_units")
+}
+
+/// A Unit's Participation Quota in an Association, in basis points (10000 = 100%; ADR-042, ADR-004).
+/// Written as schedules: every version covers exactly the Units attached from its effectiveFrom and
+/// sums to exactly 10000. A change is a new version; the old rows are closed (effectiveTo), never edited.
+model ParticipationQuota {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  basisPoints   Int
+  /// The schedule this row belongs to: 1, 2, 3 ... per Association.
+  version       Int
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  createdById   String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([associationId, version, unitId])
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId])
+  @@map("assoc_quotas")
+}
+
+// ===== STUB of section G (contract) =====
+// G's SalesDealState as on b8-g at 07:10, and only the Deal fields section I reads. listingId is left
+// out: this branch has no Listing for it to point at. Integration drops this block for G's own.
+
+enum SalesDealState {
+  LISTED
+  OFFER
+  RESERVATION
+  CLOSING
+  CLOSED
+  WITHDRAWN
+  FALLEN_THROUGH
+  FORFEITED
+}
+
+model Deal {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String         @db.ObjectId
+  unitId        String         @db.ObjectId
+  buyerPersonId String         @db.ObjectId
+  state         SalesDealState
+
+  @@index([unitId])
+  @@map("sales_deals")
 }

@@ -172,6 +172,14 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   }),
   e("Listing", "sales", "brief 8 F; contracts section 3", { collection: "sales_listings" }),
   // ----- end brief 8 section F -----
+  // ----- brief 8 section I -----
+  // STUBS of sections F, B and G (BRIEF-8-contracts.md section 3, amendment A1). Integration keeps
+  // the owners' entries; these name the same models, areas and collections.
+  e("Association", "assoc", "ADR-041(c); BRIEF-8 B (stub in section I)", { collection: "assoc_associations" }),
+  e("AssocUnit", "assoc", "ADR-041(c); BRIEF-8 B (stub in section I)", { collection: "assoc_units" }),
+  e("ParticipationQuota", "assoc", "ADR-042; BRIEF-8 B (stub in section I)", { collection: "assoc_quotas" }),
+  e("Deal", "sales", "ADR-041(c); BRIEF-8 G (stub in section I)", { collection: "sales_deals" }),
+  // ----- end brief 8 section I -----
 ];
 
 /**
