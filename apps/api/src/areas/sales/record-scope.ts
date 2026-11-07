@@ -19,20 +19,14 @@
  * sales screen to a manager cannot widen what they reach.
  */
 import type { Prisma } from "@prisma/client";
-import { ForbiddenError } from "@/utils/errors";
+// brief 9 integration: SW's layer-4 refusal replaces SA's stub. It answers like a record that does
+// not exist (404, RECORD_NOT_IN_SCOPE; src/areas/platform/access/access-refusal.ts).
+import { RecordNotInScope } from "@/areas/platform/access/access-refusal";
 
 type Db = Prisma.TransactionClient;
 
-// ----- STUB: SW's layer-4 refusal (brief 9 SW) -----
-// SW's tip (spike/b9-sw-module-switch) had no refusal type for layer 4 when this was written. At
-// integration, replace this block with an import of SW's type and code, and delete it. The class
-// keeps the shape a refusal needs: an HTTP status (403), a stable code, and the layer it comes from.
-export const RECORD_SCOPE_REFUSAL_CODE = "ACCESS_RECORD_SCOPE";
-export class RecordScopeRefused extends ForbiddenError {
-  readonly code = RECORD_SCOPE_REFUSAL_CODE;
-  readonly layer = 4 as const;
-}
-// ----- END STUB -----
+/** The Module named in sales' layer-4 refusals. */
+const SALES_MODULE = "sales";
 
 /** Whose records a caller may act on: the whole Company (buildingIds null), or these Buildings only. */
 export type SalesRecordScope = { companyId: string; buildingIds: string[] | null };
@@ -49,7 +43,7 @@ export function salesRecordScope(user: { role?: string | null; buildingIds?: str
 export async function assertSalesRecordInScope(db: Db, scope: SalesRecordScope, record: { unitId: string; what: string }): Promise<void> {
   if (scope.buildingIds === null) return;
   const unit = await db.unit.findFirst({ where: { id: record.unitId, companyId: scope.companyId }, select: { id: true, buildingId: true } });
-  if (!unit || !unit.buildingId || !scope.buildingIds.includes(unit.buildingId)) {
-    throw new RecordScopeRefused(`You are not assigned to the building of ${record.what}`);
-  }
+  // The refusal carries no detail about the record (`record.what` stays in the caller for its logs):
+  // the record simply does not appear.
+  if (!unit || !unit.buildingId || !scope.buildingIds.includes(unit.buildingId)) throw new RecordNotInScope(SALES_MODULE);
 }

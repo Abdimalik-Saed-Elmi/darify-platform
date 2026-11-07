@@ -20,6 +20,7 @@ import {
 import { DealRuleError, IllegalDealTransition } from "@/areas/sales/deal-rules";
 // ----- brief 9 SA -----
 import { salesRecordScope } from "@/areas/sales/record-scope";
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
 // ----- end brief 9 SA -----
 
 /**
@@ -38,6 +39,8 @@ function respondError(res: Response, error: unknown, what: string) {
   if (error instanceof DealRuleError) return res.status(400).json({ success: false, error: error.message });
   const money = cashAndBankRuleMessage(error);
   if (money) return res.status(400).json({ success: false, error: money });
+  // brief 9 integration: layer 4 is SW's refusal (RECORD_NOT_IN_SCOPE, 404), answered in SW's one shape.
+  if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
   // brief 9 SA: a refusal with a stable code (layer 4, a double-sale hold) carries it.
   if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, ...((error as { code?: unknown }).code ? { code: (error as { code?: unknown }).code } : {}) });
   logger.error(`Error ${what}:`, error);

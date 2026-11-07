@@ -16,7 +16,7 @@ import {
   runLevyRun,
 } from "@/areas/assoc/levy-run.service";
 import { getLevyNotice } from "@/areas/assoc/levy-printables";
-import { RecordScopeRefusal } from "@/areas/assoc/record-scope";
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
 import { parseUtcDay } from "@/areas/assoc/utc-period";
 
 /**
@@ -40,7 +40,7 @@ function handle(
     } catch (error) {
       if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message });
       // brief 9 AS: layer 4 (record scope), and a run left incomplete (C-4 / C-9).
-      if (error instanceof RecordScopeRefusal) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+      if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
       if (error instanceof LevyRunIncompleteError) return res.status(error.statusCode).json({ success: false, error: error.message, code: "LEVY_RUN_INCOMPLETE" });
       if (error instanceof LevyPlanError) {
         return res.status(400).json({ success: false, error: error.message, ...(error.details ? { details: error.details } : {}) });

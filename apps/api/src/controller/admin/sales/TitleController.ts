@@ -27,6 +27,7 @@ import { COMPLETENESS_WEIGHTS } from "@/areas/sales/title/title-completeness";
 import { MATCH_THRESHOLDS } from "@/areas/sales/title/title-match-rules";
 import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold } from "@/areas/sales/double-sale";
 import { salesRecordScope } from "@/areas/sales/record-scope"; // brief 9 SA: layer 4
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
 import {
   holdListSchema,
   holdResolveSchema,
@@ -51,6 +52,8 @@ function fail(res: Response, error: unknown, what: string) {
   // ----- brief 9 AC -----
   if (error instanceof DocumentNotPrivate) return res.status(error.statusCode).json({ success: false, code: error.code, error: error.message });
   // ----- end brief 9 AC -----
+  // brief 9 integration: layer 4 is SW's refusal (RECORD_NOT_IN_SCOPE, 404), answered in SW's one shape.
+  if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
   // brief 9 SA: a refusal with a stable code (layer 4, self-clearance) carries it.
   if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, ...((error as { code?: unknown }).code ? { code: (error as { code?: unknown }).code } : {}) });
   logger.error(`Error: ${what}:`, error);

@@ -231,12 +231,12 @@ describe("Layer 4 (record scope) in assoc's services", () => {
     const p = await pay("pA", 20_000, "2026-02-10");
     await expect(
       correctLevyPaymentNow({ companyId: C, associationId: "as2", levyPaymentId: p.payment.id, reason: "Wrong association" }, { client: db.runner }),
-    ).rejects.toMatchObject({ code: "RECORD_OUT_OF_SCOPE", layer: 4 });
+    ).rejects.toMatchObject({ code: "RECORD_NOT_IN_SCOPE", layer: 4, statusCode: 404 });
     expect(db.all("levyPayment")[0].status).toBe("PAID");
   });
 
   it("a payment for a Person of another Company is refused", async () => {
     db.seed("person", { id: "pX", companyId: "c2", name: "Elsewhere", phone: null, isDeleted: false });
-    await expect(pay("pX", 1_000, "2026-02-10")).rejects.toMatchObject({ code: "RECORD_OUT_OF_SCOPE" });
+    await expect(pay("pX", 1_000, "2026-02-10")).rejects.toMatchObject({ code: "RECORD_NOT_IN_SCOPE" });
   });
 });

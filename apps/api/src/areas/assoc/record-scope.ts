@@ -6,37 +6,30 @@
  * and code.
  */
 
-// ===== STUB of section SW (brief 9 contract §4: platform supplies the layer-4 refusal type and code) =====
-// SW's tip at the time of writing (9fad621, nothing committed) has no refusal type. This is the
-// smallest stand-in: integration replaces this block with SW's type and code, and the calls below
-// keep their shape. Named here so it is found: RECORD_SCOPE_STUB.
-export const RECORD_SCOPE_REFUSAL_CODE = "RECORD_OUT_OF_SCOPE";
+// brief 9 integration: SW's layer-4 refusal replaces AS's stub. It answers like a record that does
+// not exist (404, RECORD_NOT_IN_SCOPE; src/areas/platform/access/access-refusal.ts).
+import { RecordNotInScope, requireInScope } from "@/areas/platform/access/access-refusal";
 
-export class RecordScopeRefusal extends Error {
-  readonly statusCode = 404;
-  readonly code = RECORD_SCOPE_REFUSAL_CODE;
-  readonly layer = 4;
-  constructor(message: string) {
-    super(message);
-    this.name = "RecordScopeRefusal";
-  }
+/** The Module named in assoc's layer-4 refusals. */
+export const ASSOC_MODULE = "assoc";
+
+/** Layer 4's refusal for a record of this Company that is not where the request says it is. */
+export function recordNotInScope(): RecordNotInScope {
+  return new RecordNotInScope(ASSOC_MODULE);
 }
-// ===== end STUB of section SW =====
 
 export type AssociationScope = { companyId: string; associationId: string };
 
 /**
  * Refuse a record that is not in the Company AND the association the request names. A record of
  * another association of the same Company is refused like a record of another Company: it is
- * "not found" from where the caller stands, so the refusal reveals nothing about it.
+ * "not found" from where the caller stands, so the refusal reveals nothing about it. `what` names
+ * the record for the caller's own use; the refusal itself carries no detail.
  */
 export function assertInAssociationScope<T extends { companyId: string; associationId: string }>(
   record: T | null | undefined,
   scope: AssociationScope,
-  what: string,
+  _what: string,
 ): T {
-  if (!record || record.companyId !== scope.companyId || record.associationId !== scope.associationId) {
-    throw new RecordScopeRefusal(`${what} not found in this association`);
-  }
-  return record;
+  return requireInScope(record, (r) => r.companyId === scope.companyId && r.associationId === scope.associationId, ASSOC_MODULE);
 }

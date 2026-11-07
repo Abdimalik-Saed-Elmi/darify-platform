@@ -515,14 +515,17 @@ describe("B: G's deposit correction", () => {
 // ------------------------------------------------------------------ layer 4
 
 describe("Layer 4: the record scope of sales", () => {
-  it("Layer 4: a user scoped to one Building is refused a deal in another, with the layer-4 code", async () => {
-    const { RECORD_SCOPE_REFUSAL_CODE } = await import("./record-scope");
+  it("Layer 4: a user scoped to one Building is refused a deal in another, like a deal that does not exist (SW's 404 RECORD_NOT_IN_SCOPE)", async () => {
+    // brief 9 integration: SA's stub answered 403 ACCESS_RECORD_SCOPE; SW's layer 4 answers 404, and says nothing about the record.
+    const { RecordNotInScope } = await import("@/areas/platform/access/access-refusal");
     const w = world();
     const u = await w.unit("L4", hex(0xb2));
     const b = await w.person("Buyer Invented Scope");
     const d = await w.deal(u.id, b.id, "OFFER", null);
     const err = await getDeal({ companyId: C, dealId: d.id, scope: { companyId: C, buildingIds: [hex(0xb1)] } } as never, w.db).catch((e) => e);
-    expect([err?.statusCode, err?.code]).toEqual([403, RECORD_SCOPE_REFUSAL_CODE]);
+    expect(err).toBeInstanceOf(RecordNotInScope);
+    expect([err?.statusCode, err?.code, err?.layer, err?.module, err?.message]).toEqual([404, "RECORD_NOT_IN_SCOPE", 4, "sales", "Not found."]);
+    expect(String(err?.message)).not.toMatch(/deal|building/i);
     await expect(getDeal({ companyId: C, dealId: d.id, scope: { companyId: C, buildingIds: [hex(0xb2)] } } as never, w.db)).resolves.toBeTruthy();
     await expect(getDeal({ companyId: C, dealId: d.id, scope: { companyId: C, buildingIds: null } } as never, w.db)).resolves.toBeTruthy();
   });

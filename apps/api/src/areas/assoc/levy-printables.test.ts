@@ -77,7 +77,7 @@ describe("R6-D-3: the levy notice and the receipt name their association", () =>
   it("layer 4: one association's levy or receipt cannot be printed through another's", async () => {
     const a = await association("aaaaaaaaaaaaaaaaaaaaaaa1", "Waberi Heights Owners", "bank-a");
     await association("aaaaaaaaaaaaaaaaaaaaaaa2", "Hodan Towers Owners", "bank-b");
-    await expect(getLevyNotice({ companyId: C, associationId: "aaaaaaaaaaaaaaaaaaaaaaa2", levyId: a.levy.id })).rejects.toMatchObject({ code: "RECORD_OUT_OF_SCOPE" });
-    await expect(getLevyReceipt({ companyId: C, associationId: "aaaaaaaaaaaaaaaaaaaaaaa2", levyPaymentId: a.payment.id })).rejects.toMatchObject({ code: "RECORD_OUT_OF_SCOPE" });
+    await expect(getLevyNotice({ companyId: C, associationId: "aaaaaaaaaaaaaaaaaaaaaaa2", levyId: a.levy.id })).rejects.toMatchObject({ code: "RECORD_NOT_IN_SCOPE" });
+    await expect(getLevyReceipt({ companyId: C, associationId: "aaaaaaaaaaaaaaaaaaaaaaa2", levyPaymentId: a.payment.id })).rejects.toMatchObject({ code: "RECORD_NOT_IN_SCOPE" });
   });
 });

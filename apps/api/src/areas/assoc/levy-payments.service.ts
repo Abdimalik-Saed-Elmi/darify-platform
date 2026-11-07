@@ -9,7 +9,7 @@ import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE, planPaymentEntries, planPaymentReversalEntries } from "@/services/financial/cash-and-bank-rules";
 import { LEVY_JOURNAL_SOURCE, planLevyPaymentJournal } from "./levy-posting-plans";
-import { assertInAssociationScope, RecordScopeRefusal } from "./record-scope";
+import { assertInAssociationScope, recordNotInScope } from "./record-scope";
 
 /**
  * Levy payments (brief 8, section D). A levy payment is a payment: it reuses
@@ -171,7 +171,7 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
   if (!association) throw new LevyPaymentError("Association not found", 404);
   // brief 9 AS, layer 4 (record scope): the payer is a Person of this Company.
   if (!(await tx.person.findFirst({ where: { id: personId, companyId }, select: { id: true } }))) {
-    throw new RecordScopeRefusal("Owner not found in this Company");
+    throw recordNotInScope(); // the Owner is not a Person of this Company
   }
 
   const gatewayReference = input.gatewayReference?.trim() || null;

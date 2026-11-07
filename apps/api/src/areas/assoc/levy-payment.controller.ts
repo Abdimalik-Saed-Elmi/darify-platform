@@ -7,7 +7,7 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import { levyArrears, sendLevyArrearsReminders } from "./levy-arrears.service";
 import { correctLevyPaymentNow, LevyPaymentError, listLevyPayments, recordLevyPaymentNow } from "./levy-payments.service";
-import { RecordScopeRefusal } from "./record-scope";
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
 import { getLevyReceipt } from "./levy-printables";
 
 /**
@@ -51,7 +51,7 @@ export const levyPaymentCorrectSchema = z.object({
 function fail(res: Response, error: unknown, what: string) {
   if (error instanceof LevyPaymentError) return res.status(error.status).json({ success: false, error: error.message, code: error.code });
   // brief 9 AS, layer 4 (record scope).
-  if (error instanceof RecordScopeRefusal) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+  if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
   if (error instanceof JournalRuleError) return res.status(400).json({ success: false, error: error.message });
   const rule = cashAndBankRuleMessage(error);
   if (rule) return res.status(400).json({ success: false, error: rule });
