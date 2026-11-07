@@ -15,7 +15,10 @@
 **N-1, the 7,885 m radius: changed.**
 - "This one is mine." Coarse coordinates aren't weak location evidence; they are no location evidence.
 - **Below a stated precision, drop the location check for that chain entirely, and let the other checks decide.** Don't widen a circle until it matches the whole book.
-- *State:* the built rule is a cap at 50 m. It is to be replaced (Brief 9 follow-up, below).
+- *State:* **built** at `spike/b9-sa-sales` @ `1b89aa4`, and integrated at `spike/b9-integration` @ `4c4008d`.
+  - Coordinates count as location evidence only at 4 or more recorded decimals, with any stated accuracy at 15 m or better. Otherwise the location check is dropped for that chain, in both directions.
+  - The radius is exactly 15 m, with no widening and no cap. A null precision counts as no evidence.
+  - A chain placed only by coarse coordinates is held as NO_TITLE_CHAIN rather than closing uncompared.
 
 **N-3: compare people, not logins.** Two logins for one person is the ordinary case, not the attack.
 - *State:* built. No change needed.

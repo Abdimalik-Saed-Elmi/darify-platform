@@ -324,3 +324,87 @@ Pushed with `git push -u origin spike/b9-sa-sales`. The commit was made with a p
 4. N-3 and N-4 are closed: clearing compares Persons and refuses a login with no Person; a shared paper is known by its content key, and one transfer's deed may back its witnesses.
 5. Ledger Q4 is done: a surviving write conflict answers "deal changed" (409).
 6. Gates: 17 of 22 new tests fail on d6ddbfb and 22/22 pass after; golden master 31/31; GU check 102/102; tsc clean; mongo suites live and green on the documented URL.
+
+## N-1 per the owner's ruling
+
+**From `7452248` to `1b89aa4`** on `spike/b9-sa-sales`, pushed (`7452248..1b89aa4`). The owner (round 7, N-1, `docs/questions/PHASE-0-answers-round-7-partial.md`): *"Coarse coordinates are not weak location evidence, they are no location evidence: below a stated precision, drop the location check for that chain entirely and let the other checks decide, rather than widening a circle until it matches the whole book."* The 50 m cap built at `7452248` is replaced by that rule, in its smallest form. Worktree `C:\dev\sukaan-wt\b9-sa`; mongod 127.0.0.1:27172 (stopped at the end); the throwaway worktree `b9-sa-scratch` for the 7452248 runs and the GU check, left detached at `1b89aa4` and clean. Scripts and raw outputs in `C:\dev\sukaan-wt\.sa-scripts\out\` (`7452248-n1-owner.txt`, `rev-probes-7452248-before-n1.txt`, `rev-probes-after-n1.txt`, `rev-fixture-explicit-after-n1.txt`, `gm-n1.txt`, `mongo-n1.txt`, `tsc-n1.txt`, `gu-merge-n1.txt`, `gu-arch-n1.txt`, `full-vitest-n1.txt`). Committed as abdimalik, no co-author line.
+
+### The change
+
+- **A reading counts as location evidence only when it fits inside the 15 m radius**: recorded to at least 4 decimal places (`MATCH_THRESHOLDS.minCoordinateDecimals`; one step of the last digit is about 11 m) and, when a stated accuracy is given, that accuracy is 15 m or better. `isLocationEvidence` / `locationEvidenceGap` in `title-match-rules.ts` are the one place this is decided.
+- **Otherwise the location comparison is dropped for that chain in both directions**: `matchLocationLoose` (and the strict `matchLocation`) return null when either reading does not count. It neither matches nor blocks; same unit, same plot, same address and shared owner still run.
+- **No widening and no cap.** The radius between two qualifying readings is exactly `sameLocationRadiusM` (15 m, the owner's, unchanged). `maxLocationRadiusM`, `readingAllowanceM` and `roundingErrorM` are removed.
+- **Null `coordinateDecimals`** (no stated precision) is not location evidence (SA-RD-22 below).
+- **Completeness:** `COORDINATES` is earned only when the coordinates count; `chainForScore` passes `coordinateDecimals`; the missing line names the gap: "The coordinates do not count as location evidence: coordinate precision not recorded." / "...: coordinate precision too coarse (2 decimal places; at least 4 are needed)." / "...: coordinate accuracy (20 m) worse than 15 m."
+- **The H-2 empty-chain reason** counts coordinates as placing the plot only when they count (SA-RD-23).
+- **The H-3 replay:** `updateTitleChainLocation` writes the precision into the `CHAIN_LOCATION_CHANGED` fact whenever the reading changes, even if the precision itself is unchanged, so the replay reads the earlier reading's own precision instead of nulling it (SA-RD-24). Without this, H-3 (P10) failed under the new rule: a reading moved from one 4-dp point to another omitted the unchanged precision from the fact, the replay read it as null, and the earlier reading stopped counting.
+
+### Fail-then-pass tests
+
+Run on `7452248` with the new test files copied into `b9-sa-scratch` (`7452248-n1-owner.txt`): **15 failed, 89 passed (104)** across the five files. On `1b89aa4`: all pass (sales tree 153/153; full run below).
+
+| Test (file) | On `7452248`: the failure | After |
+|---|---|---|
+| `N-1: a reading below 4 decimal places matches nothing by location, however near; two at 4 or more are compared within exactly 15 m` (reopened) | `expected { distanceM: +0, radiusM: 50, ... } to be null` | pass: radius 15 |
+| `N-1: a stated accuracy worse than 15 m makes a reading no location evidence; 15 m or better keeps it` (reopened) | `expected { distanceM: 3, radiusM: 40, ... } to be null` | pass |
+| `N-1: a reading with no recorded precision is no location evidence (SA-RD-22)` (reopened) | `expected { distanceM: +0, radiusM: 50, ... } to be null` | pass |
+| `N-1 (the reviewer's probe): the 2.03, 45.3 chain matches nothing by location, near or far, and alone it places nothing` (reopened) | `expected [ 'SAME_COORDINATES' ] to not include 'SAME_COORDINATES'` (a chain 10 m away was held) | pass: no SAME_COORDINATES near or far; the coarse chain itself is held `NO_TITLE_CHAIN` ("no coordinates precise enough to count") |
+| `N-1 (the reviewer's probe): plots 25 m apart at 4 decimal places are not held on their coordinates; one edited onto its neighbour's point, at 4 dp, is` (reopened) | `expected { radiusM: 15.8, ... } to match object { radiusM: 15 }` | pass: 0 location holds on the grid; the edited neighbour is caught within 15 m |
+| `N-1: two qualifying chains 10 m apart are still held, within exactly 15 m; so are two 4-dp readings one step (11 m) apart` (reopened) | `expected { radiusM: 15.8 ... } to match object { radiusM: 15 }` | pass |
+| `N-1: a coarse chain on the same plot number is still held, by SAME_PLOT alone` (reopened) | `expected [ 'SAME_COORDINATES', 'SAME_PLOT' ] to deeply equal [ 'SAME_PLOT' ]` | pass |
+| `N-1: P12 and P11 are still caught when every chain's coordinates are coarse: a shared owner who gave up title` (reopened) | `expected [ 'SAME_COORDINATES', 'SHARED_PRIOR_OWNER' ] to deeply equal [ 'SHARED_PRIOR_OWNER' ]` | pass (the N-2 P11/P12 test with fine coordinates also still passes) |
+| `N-1: a chain recorded before precision was kept (null) is no location evidence: it neither matches nor blocks, and the other checks decide` (reopened) | `expected [ 'SAME_COORDINATES' ] to deeply equal []` | pass: the same point is not matched; the same plot number still is (SAME_PLOT) |
+| `N-1: coordinates that do not count as location evidence earn nothing in the completeness score, and the gap is named` (reopened) | `expected { key: 'COORDINATES', met: true, ... } to match object { met: false, earned: +0 }` | pass |
+| `never widens the radius (round 7 N-1): a stated accuracy worse than 15 m makes a reading no location evidence` (rules) | `expected { distanceM: 3, radiusM: 40, ... } to be null` | pass |
+| `a reading below 4 decimal places, or with no recorded precision, is no location evidence` (rules) | `TypeError: isLocationEvidence is not a function` | pass |
+| `coordinates that are not location evidence ... earn nothing, and the gap is named` (completeness) | `expected 100 to be 95` | pass |
+| `never widens the radius (round 7 N-1): two 20 m fixes 3 m apart are no location evidence and are not held; two 10 m fixes are, within 15 m` (double-sale suite, FakePrisma and mongo) | `expected [ { ...(5) } ] to deeply equal []` (held within 40 m) | pass, in both the FakePrisma and the live mongo run |
+| `H-9 (P1, P2, P3b): swapped and degrees-minutes typed as decimal match; a 3-dp rounding is no location evidence` (defects) | `expected [ 'SAME_COORDINATES' ] to not include 'SAME_COORDINATES'` | pass |
+
+Guards that pass before and after, kept: the N-2 P11/P12 test; `N-1: the precision is recorded at entry (typed, or given), kept on an edit, and read by the check from the row, not the Float`. Fixtures updated for the rule, not weakened: the completeness `full()` rows and the H-12 / N-4 `base()` rows now carry `coordinateDecimals: 5` (a `ChainForScore` without it earns no `COORDINATES`); the suite's 100/100 row carries `coordinateDecimals: 4`; the N-2 two-plots test places its chains at 4 dp (at 2 dp, alone, they would place nothing); H-9's raw rows carry the precision the row would have.
+
+### The reviewer's probes and fixture, before and after (`rev-probes-7452248-before-n1.txt`, `rev-probes-after-n1.txt`)
+
+P0 to P20 as the reviewer left them. Identical before and after except:
+
+- **P3b** (one reading rounded to 3 dp, no plot number): `BLOCKED:SAME_COORDINATES` -> `BLOCKED:NO_TITLE_CHAIN`. The 3-dp reading is no location evidence, and with nothing else on the chain it places nothing (SA-RD-23). It is still refused, for the right reason.
+- **P10** and **P18** (coordinates edited to a 1-dp point): `SAME_COORDINATES` -> `NO_TITLE_CHAIN,SAME_COORDINATES`. The earlier 4-dp reading still matches through the H-3 replay; the current 1-dp reading places nothing.
+- P0, P1, P2 (4 and 5 dp) still match; P3 (150 m) still passes; P4 to P9, P11, P12, P14, P15 (55/100), P16, P17, P19, P20 unchanged. P13 still does not run as written (its clearer has no Person, N-3).
+
+**Hold rates on the reviewer's 120-plot fixture:**
+
+| Fixture | `7452248` (before) | `1b89aa4` (after) |
+|---|---|---|
+| A: one subdivider, first owner of 80 plots, 5 dp | 80/120 SHARED_PRIOR_OWNER | **80/120** SHARED_PRIOR_OWNER (R7-SA-8, unchanged) |
+| B: 120 clean plots, 15 people owning 2 each, 6 dp | 0/120 | **0/120** |
+| C: as B, 4 dp, plots 25 m apart, precision read from the JSON number | 13/120 SAME_COORDINATES (values ending in 0 read as 3 dp; the cap reached a 49.7 m neighbour) | **0/120** |
+| C with `coordinateDecimals: 4` sent by the form | 0/120 | **0/120** (`rev-fixture-explicit-after-n1.txt`) |
+| The single 2.03, 45.3 chain | radius 50 m: matched any chain within 50 m | matches nothing by location; alone, held `NO_TITLE_CHAIN` |
+
+### RUN-DECISIONS (added)
+
+- **SA-RD-22.** A reading with no recorded precision (`coordinateDecimals` null: a row or an earlier fact from before precision was kept) is **not** location evidence. The owner's rule speaks of "a stated precision"; none is stated. Such a chain is still compared on plot, address and owners, and if it has a plot number, parcel number, Address or numbered description it is placed. The previous default (SA-RD-18, the cap for such rows) is withdrawn.
+- **SA-RD-23.** The H-2 empty-chain test counts coordinates as placing the plot only when they count as location evidence. A chain with only coarse coordinates has nothing any check can compare, so its sale is held `NO_TITLE_CHAIN` ("nothing that places the plot (no coordinates precise enough to count, ...)") until a plot number, Address or a precise reading is added: err toward refusing. The smaller option (treat coarse coordinates as placing the plot) would let such a chain close with no comparison made at all.
+- **SA-RD-24.** When a reading changes, its `CHAIN_LOCATION_CHANGED` fact carries `coordinateDecimals` before and after even when the precision is unchanged. The precision is part of the reading; the replay must not have to guess it. A fact with a reading and no precision is from before precision was kept and reads as none.
+- **SA-RD-25.** The strict `matchLocation` (exported, used by its tests) is given the same gate and the same fixed radius as `matchLocationLoose`, so there is one location rule, not two.
+
+### Round 7 candidates (added)
+
+- **R7-SA-11 (interface ask, web).** The form must send `coordinateDecimals` explicitly. SA-RD-17 made this advisable; the owner's rule makes it consequential: a 4-dp reading whose last digit is 0 (2.0470), sent as a JSON number, reads as 3 dp and is no location evidence. The API accepts the field today (`TitleValidation`, 0..8).
+
+### Gates for this commit
+
+- **Golden master:** `.sa-scripts/gm.sh n1` on `1b89aa4`, slot 1 (19:33:23 to 19:34:34, released by the trap), hook `phase0-through-step7.ts`, `--from-seed three-base/golden-master-out/t2-seed`, compared with `three-base/golden-master-out/base-steps`: **31/31 files identical**, run exit 0, compare exit 0 (`gm-n1.txt`).
+- **Mongo-backed tests, live mongod 127.0.0.1:27172** (`mongo-n1.txt`): `double-sale.mongo.test.ts` (`TITLE_TEST_URL`) **24/24**; `deal.service.mongo.test.ts` (`TIER2_INDEX_TEST_URL`) **4/4**; `role-tables.mongo.test.ts` (`TIER2_INDEX_TEST_URL`) **3/3**. The eight non-sales suites in this tree were run in the same pass: five pass; `assoc-statements-fund`, `levy-payments` and `unit-handover` fail with `PrismaClientValidationError` (`Argument listingId is missing` on `deal.create`, `Argument basisPoints is missing` on `levy.create`): the three-base-era copies of B1's and AS's suites on this branch, which pass none of those fields, against a schema that has required them since before `7452248` (`git show 7452248:...` has 0 occurrences of either in the suites). Pre-existing on this branch, untouched by `1b89aa4` (nine sales and test-support files, no schema), and all three pass on the integration tip (INTEGRATION-report, "Re-integration after N-1").
+- **tsc --noEmit:** clean (`tsc-n1.txt`).
+- **Architecture, check-without-merge against GU's `b246a02`:** in `b9-sa-scratch` detached at `1b89aa4`, `merge --no-commit --no-ff b246a02` ("Automatic merge went well"), `vitest run src/architecture` **102/102**, `merge --abort`, tree clean (`gu-merge-n1.txt`, `gu-arch-n1.txt`).
+- **Full vitest (FakePrisma, no database variables):** **1325 passed, 0 failed**, 67 skipped (the mongo-backed files without a URL); 117 files passed, 10 skipped. `7452248` gave 1319 (`full-vitest-n1.txt`).
+
+One interruption, recorded: the session was stopped once after the commit and before the push; a background full-vitest run died with it and was re-run in the foreground (the result above). The stop left `b9-sa-scratch`'s index file corrupt (`bad signature 0x00000000`); that cache file was removed and rebuilt with `git reset` (nothing else touched; the worktree was clean before and after). Left clean: mongod 27172 stopped, no slot held, no stash, no force-push, nothing deleted or merged on the SA branch.
+
+### Summary
+
+1. The owner's N-1 is built in its smallest form: a reading is location evidence only at 4 or more recorded decimal places with any stated accuracy within 15 m; otherwise the location check is dropped for that chain in both directions and the other checks decide; the radius is exactly 15 m, with no widening and no cap.
+2. Fifteen tests fail on `7452248` and pass on `1b89aa4`: the 2.03, 45.3 chain matches nothing by location, 4-dp plots 25 m apart give 0 location holds (13/120 -> 0/120 on the reviewer's fixture C), two qualifying chains 10 m apart are still held, a coarse chain on the same plot number is still held by SAME_PLOT, P11/P12 are still caught, and null precision is no location match.
+3. Run decisions: null precision is no evidence (SA-RD-22), coarse-only coordinates place nothing (SA-RD-23, which turns P3b from SAME_COORDINATES into NO_TITLE_CHAIN), the location fact carries the precision (SA-RD-24), one location rule (SA-RD-25). One round 7 candidate: the form must send the decimals (R7-SA-11).
+4. Gates: golden master 31/31, sales mongo suites live 31/31, tsc clean, GU check 102/102, full vitest 1325/0. Pushed `7452248..1b89aa4`.

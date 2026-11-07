@@ -180,3 +180,10 @@ On a realistic clean book (120 plots, 15 owners with two plots each), round 6's 
 ---
 
 **Count:** 18 entries: 4 from the contract review (R7-0a, SW-1, H-1, G-1) and 14 from the sections. The six reports proposed 35 candidates (AC 7, GU 2, B1 5, SA 7, SW 6, AS 8); 16 are filed in 14 entries (GU-1 and GU-2 merged, B1-1 and B1-5 merged) and 19 went to RUN-DECISIONS as orchestrator filters.
+
+**R7-SA-11. The web form must send `coordinateDecimals`.** *(user-visible; a missed match)*
+
+Under the owner's N-1 rule, a reading counts as location evidence only when its precision is stated. A JSON number drops trailing zeros: `2.0470` arrives as `2.047`, so it reads as 3 decimal places. Unless the form sends the precision explicitly, an accurate reading can be thrown away.
+
+- **Default followed:** the API takes an explicit `coordinateDecimals`, and falls back to the decimals of the value as typed.
+- **If wrong:** the sukaan-web title form adds one field (or sends the coordinates as strings). That is a web change, not built tonight.

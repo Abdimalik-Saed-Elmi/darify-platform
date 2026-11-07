@@ -126,3 +126,44 @@ None new. (SW-c's mode above is a run decision under ADR-008, not a money, data 
 6. Golden master on the tip: 31/31 identical to `three-base/golden-master-out/base-steps` (steps hook, t2-seed copy, mongod 27179, slot 1 taken and released).
 7. Mongo-backed tests live on 27179: 12/12 suites, 114/114 passed, 0 skipped (two suites use `TITLE_TEST_URL` / `ASSOC_MONGO_TEST_URL`, not the brief's one variable); full vitest 1478 passed, 0 failed, 86 skipped (= the mongo suites without a database); tsc clean; architecture 106/106.
 8. Run decisions in §4 (reminder mode "write"; no detail in the sales layer-4 message); no new round 7 candidate; nothing undone.
+
+## 7. Re-integration after N-1
+
+`spike/b9-integration` from `9a78505` to **`4c4008d`**, pushed (`9a78505..4c4008d`). SA's `1b89aa4` (N-1 per the owner's round 7 ruling: coarse coordinates are no location evidence; the 15 m radius is never widened; the 50 m cap is gone; see SA-report, "N-1 per the owner's ruling") merged with `git fetch origin` then `git -c user.name=abdimalik -c user.email=abdimaliksaedelmi@gmail.com merge --no-ff origin/spike/b9-sa-sales` in `C:\dev\sukaan-wt\b9-int`. **No conflicts**: nine files, all SA's own (`title-match-rules.ts`, `title-completeness.ts`, `title-chain.service.ts`, `double-sale.ts`, `double-sale-suite.ts`, and four test files), auto-merged by ort; no schema change, no `FROZEN_RESPONSE_OMIT` key touched. Commit "Integration 5: merge SA's N-1 per the owner's ruling (round 7) ...", as abdimalik, no co-author line. Scripts and logs in `C:\dev\sukaan-wt\.int-scripts\` (`gm-n1.txt`, `mongo-n1.txt`, `tsc-n1.txt`, `arch-n1.txt`, `full-vitest-n1.txt`; the golden-master run and table in `b9-int\golden-master-out\int-n1*`).
+
+### 7.1 Golden master: 31/31 identical
+
+`.int-scripts/gm-run.sh` on `4c4008d`: slot 1 taken 20:17:55 and released by the trap; mongod 127.0.0.1:27179; hook `scripts/phase0-through-step7.ts`; a fresh copy of `three-base/golden-master-out/t2-seed` (`.int-scripts/seed-copy-n1`); compared with `three-base/golden-master-out/base-steps`: run exit 0, compare exit 0, 31 files in base and 31 in the candidate, **31/31 files identical**.
+
+### 7.2 Mongo-backed tests on the live mongod 27179: 12/12 suites, 114/114, 0 skipped
+
+`.int-scripts/mongo-tests.sh` with `TIER2_INDEX_TEST_URL` and `TITLE_TEST_URL` = `mongodb://127.0.0.1:27179/?replicaSet=rs0&directConnection=true` and `ASSOC_MONGO_TEST_URL` = `mongodb://127.0.0.1:27179/b9_int_assoc_test?...`; exit 0.
+
+| Suite | Gate | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| `src/areas/assoc/association.mongo.test.ts` | ASSOC_MONGO_TEST_URL | 4 | 0 | 0 |
+| `src/areas/assoc/assoc-statements-fund.mongo.test.ts` | TIER2_INDEX_TEST_URL | 11 | 0 | 0 |
+| `src/areas/assoc/levy-payments.mongo.test.ts` | TIER2_INDEX_TEST_URL | 2 | 0 | 0 |
+| `src/areas/assoc/levy-run.mongo.test.ts` | TIER2_INDEX_TEST_URL | 7 | 0 | 0 |
+| `src/areas/core/unit-handover.mongo.test.ts` | TIER2_INDEX_TEST_URL | 28 | 0 | 0 |
+| `src/areas/platform/access/hidden-traces.mongo.test.ts` | TIER2_INDEX_TEST_URL | 2 | 0 | 0 |
+| `src/areas/sales/deal.service.mongo.test.ts` | TIER2_INDEX_TEST_URL | 4 | 0 | 0 |
+| `src/areas/sales/double-sale.mongo.test.ts` | TITLE_TEST_URL | 24 | 0 | 0 |
+| `src/areas/sales/role-tables.mongo.test.ts` | TIER2_INDEX_TEST_URL | 3 | 0 | 0 |
+| `src/lib/counter-floor-survey.mongo.test.ts` | TIER2_INDEX_TEST_URL | 4 | 0 | 0 |
+| `src/lib/partial-unique-indexes.mongo.test.ts` | TIER2_INDEX_TEST_URL | 22 | 0 | 0 |
+| `src/services/financial/gateway-overpayment-survey.mongo.test.ts` | TIER2_INDEX_TEST_URL | 3 | 0 | 0 |
+
+`double-sale.mongo` includes the rewritten location test ("never widens the radius (round 7 N-1) ..."), green on the real mongod. The three suites that fail on the SA branch alone (`assoc-statements-fund`, `levy-payments`, `unit-handover`: three-base-era copies missing `listingId` / `basisPoints`) pass here, where B1's and AS's versions live.
+
+### 7.3 Full vitest
+
+`npx vitest run` on `4c4008d`, no database variables: **exit 0; 135 files passed, 11 skipped (146); 1484 tests passed, 86 skipped (1570); 0 failed.** The 11 skipped files are the mongo-backed suites run live in 7.2. `9a78505` gave 1478 (the net +6 are SA's N-1 tests).
+
+### 7.4 tsc and the architecture test
+
+`npx tsc --noEmit` exit 0 (clean). `npx vitest run src/architecture`: 6 files, **106/106 passed** (GU's 102 + SW's 4, unchanged).
+
+### 7.5 Push, and what was left
+
+`git push -u origin spike/b9-integration`: `9a78505..4c4008d`, tracking set, working tree clean. mongod 27179 stopped (`mongo-up.sh down`); mongod 27172 (SA's) stopped; no golden-master slot held; nothing force-pushed, stashed, deleted or removed. No new run decision and no new round 7 candidate from the merge itself; SA's are in SA-report (SA-RD-22 to SA-RD-25, R7-SA-11).
