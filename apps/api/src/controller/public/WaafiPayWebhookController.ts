@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import {
-  finalizeWaafiPayTransaction,
+  finalizeWaafiApprovalOrAlarm,
   handleWaafiPayHppWebhook,
   WaafiPayInvoiceError,
 } from "@/services/financial/waafi-invoice-payment.service";
@@ -119,7 +119,8 @@ async function handleLegacyCallback(
   });
 
   try {
-    await finalizeWaafiPayTransaction(referenceId, waafiResponse);
+    // RC5 (N2): an approval whose finalize throws leaves the WAAFI_APPROVED_NOT_RECORDED row.
+    await finalizeWaafiApprovalOrAlarm(tx, waafiResponse, "the legacy callback");
   } catch (error) {
     if (error instanceof WaafiPayInvoiceError && error.code !== "NOT_FOUND") {
       logger.warn("WaafiPay legacy webhook finalize", {

@@ -2802,6 +2802,11 @@ enum WaafiPayTransactionStatus {
   FAILED
   CANCELLED
   REFUNDED
+  /// Terminal. The signed HPP webhook reported an approval whose amount or currency is not the
+  /// transaction's, so no payment was recorded (M1, round 4 Q4-4). No path records a payment for it
+  /// afterwards; a later approval only appends a WAAFI_APPROVAL_REFUSED PostingFailure row.
+  /// Set on WaafiPayTransaction only; PlatformWaafiPayTransaction never uses it.
+  AMOUNT_REFUSED
 }
 
 /// Tracks in-flight and completed WaafiPay invoice payments.
@@ -3499,6 +3504,24 @@ model PosSaleCounter {
   updatedAt  DateTime @updatedAt
 }
 
+/// Area: pm. Hands out a Company's document numbers by kind and period, e.g.
+/// kind INVOICE, period "25" (Tier 2 M3) and kind RECEIPT, period "2025" (M2).
+/// lastNumber is incremented atomically ($inc), so two documents never get the
+/// same number. Created on first use with lastNumber = the highest number of
+/// that kind and period already issued in the counter's format (the floor), so
+/// it never hands out a number a customer already holds. Never decremented.
+model DocumentNumberCounter {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @db.ObjectId
+  kind       String
+  period     String
+  lastNumber Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([companyId, kind, period])
+}
+
 model PosTenantPayment {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   amount       Float
@@ -3637,6 +3660,32 @@ model JournalLine {
   @@index([companyId, buildingId])
   @@index([companyId, ownerId])
   @@index([companyId, supplierId])
+}
+
+/// Area: books (ADR-009). The M4 alarm (Tier 2, ADR-034): one row each time a
+/// books posting failed and the code that caught it carried on (the user's
+/// request still succeeded), so the record is unposted until something re-posts
+/// it. Written by services/books/posting-failure.service.ts only, together with
+/// an error log tagged "[BOOKS_POSTING_FAILED]". Append-only: never edited or
+/// deleted. Operator query: PostingFailure.find({ companyId }).sort({ createdAt: -1 }).
+model PostingFailure {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId    String   @db.ObjectId
+  /// Where the failure was swallowed: INVOICE_SYNC, CATCH_UP, CATCH_UP_BACKGROUND,
+  /// SUPPLIER_UTILITY_REPOST, WAAFI_RECONCILE_FINALIZE; and WAAFI_APPROVAL_REFUSED, a WaafiPay
+  /// approval deliberately not recorded (amount mismatch, or late and unverified) for staff to reconcile;
+  /// and WAAFI_OVERPAYMENT, a WaafiPay payment recorded for more than the Invoice owed, for staff to refund.
+  operation    String
+  /// The record that should have posted: a JOURNAL_SOURCE type (INVOICE…) or WAAFI_PAY_TRANSACTION.
+  sourceType   String
+  /// Its id (opaque reference, never a relation); null when the whole run stopped.
+  sourceId     String?
+  errorName    String
+  errorMessage String
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([companyId, sourceType, sourceId])
 }
 
 /// One per Company: the Books Start Date and Chart of Accounts seeding state.

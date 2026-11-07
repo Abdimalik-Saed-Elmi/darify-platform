@@ -12,6 +12,7 @@ import { collectionOf } from "@/services/owner-ledger.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import logger from "@/utils/logger";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { ensureChartOfAccounts, getBooksStartDate, postJournalEntry, type JournalSource } from "./books.service";
 import { expenseDateOf } from "./event-postings.service";
 import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
@@ -564,6 +565,14 @@ export function startBackgroundCatchUp(companyId: string, db: Db, options: { min
       }
     } catch (err) {
       logger.error(`Books catch-up (background) for ${companyId} stopped:`, err);
+      await raisePostingFailure({
+        companyId,
+        operation: POSTING_FAILURE_OPERATION.CATCH_UP_BACKGROUND,
+        sourceType: "BOOKS_CATCH_UP",
+        sourceId: null,
+        error: err,
+        db,
+      });
     } finally {
       BACKGROUND.delete(companyId);
     }
@@ -607,6 +616,14 @@ async function runCatchUp(
       const error = err instanceof Error ? err.message : String(err);
       logger.error(`Books catch-up: ${item.source.type} ${item.source.id} could not be posted: ${error}`);
       failed.push({ kind: item.kind, id: item.source.id ?? "", error });
+      await raisePostingFailure({
+        companyId,
+        operation: POSTING_FAILURE_OPERATION.CATCH_UP,
+        sourceType: item.source.type,
+        sourceId: item.source.id ?? null,
+        error: err,
+        db,
+      });
     }
   }
   return {

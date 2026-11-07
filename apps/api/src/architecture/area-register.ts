@@ -98,6 +98,8 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("PaymentMethod", "books", "ADR-009 (payment rails)"),
   e("CompanyWaafiPaySettings", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "company_waafipay_settings" }),
   e("WaafiPayTransaction", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_transactions" }),
+  e("PostingFailure", "books", "Tier 2 M4: append-only alarm rows for failed books postings (TIER-2-deltas.md)"),
+  e("DocumentNumberCounter", "books", "Tier 2 M2/M3: per-Company document sequences; module-neutral so any Module may number its Source Documents (brief 8)"),
   e("WaafiPayWebhookEvent", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_webhook_events" }),
 
   // ------------------------------------------------------------- billing

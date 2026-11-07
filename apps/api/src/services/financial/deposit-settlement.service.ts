@@ -204,7 +204,8 @@ export async function applyDepositSettlement(
     if (!accountId) throw new Error("No Cash & Bank Account to record the deposit application against");
     for (const app of plan.rentApplications) {
       const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: app.invoiceId } });
-      const receiptNumber = await generateReceiptNumber(input.companyId);
+      // M2: one receipt number per Payment row, from the counter, in this transaction.
+      const receiptNumber = await generateReceiptNumber(input.companyId, tx);
       const allocation = { ...emptyCharges(), RENT: app.amount };
       const payment = await tx.financialPayment.create({
         data: {

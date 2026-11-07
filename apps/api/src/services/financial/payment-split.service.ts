@@ -51,7 +51,9 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
     const list = (byInvoice.get(inv.id) ?? []).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
     if (list.length === 0) continue;
     const billed = invoiceChargeAmounts(inv);
-    const over = overpaidCharges(billed, list, { allowRentOver: list.some((p) => !!p.gatewayReference) });
+    // C5 (M1's rule): only a gateway payment being recorded may put its excess on rent
+    // (assertNotOverpaid). One gateway payment no longer hides rent paid twice on its Invoice.
+    const over = overpaidCharges(billed, list);
     if (!over.length) continue;
     const splits = allocatePaymentsChronologically(billed, list);
     // Suggestion: settle each charge in the default order, oldest Payment first.
@@ -138,7 +140,9 @@ export async function fixPaymentSplit(
   });
   const fields = chargesToPaymentFields(split);
   const after = others.map((p) => (p.id === payment.id ? { ...p, ...fields } : p));
-  const over = overpaidCharges(invoiceChargeAmounts(invoice), after, { allowRentOver: after.some((p) => !!p.gatewayReference) });
+  // C5 (M1's rule): a correction takes no new money, so no gateway exemption. Before, one
+  // gateway payment on the Invoice let any re-split put rent over, i.e. take rent twice.
+  const over = overpaidCharges(invoiceChargeAmounts(invoice), after);
   if (over.length) {
     const o = over[0];
     throw new JournalRuleError(
