@@ -58,6 +58,11 @@ export type PostJournalEntryInput = {
   memo: string;
   lines: JournalLineInput[];
   createdById?: string | null;
+  /**
+   * The Book the entry is in (contract §5 A7, opaque): an association's Book.
+   * Omitted for the Company's own Book; the field is then not written at all.
+   */
+  bookRef?: string | null;
 };
 
 export type SkipReason = "BOOKS_NOT_STARTED" | "BEFORE_BOOKS_START" | "NOTHING_TO_POST";
@@ -382,6 +387,7 @@ async function writeEntry(
     isManual?: boolean;
     reversalOfId?: string | null;
     reason?: string | null;
+    bookRef?: string | null;
   },
 ): Promise<{ entry: JournalEntry; lines: JournalLine[] }> {
   const entry = await tx.journalEntry.create({
@@ -398,6 +404,7 @@ async function writeEntry(
       reversalOfId: input.reversalOfId ?? null,
       reason: input.reason ?? null,
       createdById: input.createdById ?? null,
+      ...(input.bookRef ? { bookRef: input.bookRef } : {}),
     },
   });
   await tx.journalLine.createMany({
@@ -465,6 +472,7 @@ export async function postJournalEntry(
     createdById: input.createdById,
     number: options.number,
     isManual: options.isManual,
+    bookRef: input.bookRef,
   });
   return { status: "POSTED", ...written };
 }

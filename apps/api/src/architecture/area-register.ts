@@ -183,6 +183,12 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // the owners' entries; these name the same models, areas and collections.
   e("Deal", "sales", "ADR-041(c); BRIEF-8 G (stub in section I)", { collection: "sales_deals" }),
   // ----- end brief 8 section I -----
+  // ----- brief 8 section C -----
+  // Section C's own models.
+  e("AssocBudget", "assoc", "brief 8 §C: an association's budget per period", { collection: "assoc_budgets" }),
+  e("LevyRun", "assoc", "brief 8 §C: one levy run per association per period (idempotency)", { collection: "assoc_levy_runs" }),
+  e("Levy", "assoc", "ADR-009 (assoc Levies are assoc Source Documents); brief 8 §C", { collection: "assoc_levies" }),
+  // ----- end brief 8 section C -----
 ];
 
 /**

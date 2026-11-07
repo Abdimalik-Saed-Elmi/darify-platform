@@ -1,0 +1,37 @@
+/**
+ * Posting plan for an association Levy (pure, no Prisma), in the
+ * posting-plans.ts pattern: postJournalEntry (books.service.ts) resolves,
+ * validates the balance and writes it.
+ *
+ *   Levy issued   Dr Levies Receivable (the association's) / Cr the association's Fund
+ *
+ * A Levy is never Company income (contract §3; the same rule as an Owner's
+ * rent, ADR-046 / R5-A2-1a): no REVENUE account appears. Both accounts are the
+ * association's own, from ensureAssociationAccounts (section E). Amounts are
+ * integer minor units on the Levy and leave as major units here, exactly
+ * (n / 100 of an integer is exact to the cent after roundMoney).
+ */
+import { roundMoney } from "./journal-rules";
+import type { JournalLineInput } from "./posting-plans";
+
+export function minorToMajor(amountMinor: number): number {
+  if (!Number.isSafeInteger(amountMinor)) throw new Error("A minor-unit amount must be an integer");
+  return roundMoney(amountMinor / 100);
+}
+
+export function planLevyJournal(levy: {
+  amountMinor: number;
+  leviesReceivableId: string;
+  fundId: string;
+  unitId?: string | null;
+  memo?: string;
+}): JournalLineInput[] | null {
+  if (levy.amountMinor <= 0) return null;
+  const amount = minorToMajor(levy.amountMinor);
+  const dims = levy.unitId ? { unitId: levy.unitId } : {};
+  const memo = levy.memo ? { memo: levy.memo } : {};
+  return [
+    { ledgerAccountId: levy.leviesReceivableId, debit: amount, ...dims, ...memo },
+    { ledgerAccountId: levy.fundId, credit: amount, ...dims, ...memo },
+  ];
+}
