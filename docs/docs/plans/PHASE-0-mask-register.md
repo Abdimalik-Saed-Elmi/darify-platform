@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** the register is unchanged (ADR-049 U2); it governs the comparison on the demo seed. Only R2's "at the rehearsal" clause is dormant, since there is no production snapshot to rehearse on (V11).
+
 # Phase 0 golden master: mask register
 
 **Status:** DRAFT, revision 2 (after the ledger review, `PHASE-0-harness-ledger-review.md`). For human review before the first baseline (ADR-016).

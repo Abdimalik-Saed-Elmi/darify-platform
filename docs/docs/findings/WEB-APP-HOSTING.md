@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** this describes what serves the **predecessor system's** web app (`property.skynova.dev`, `property.elitews.so`, the droplet's hand-run `next start`). The current system has no production and no hosted web app.
+
 # What serves the SkyProperty web app in production
 
 **Date:** 2026-11-06

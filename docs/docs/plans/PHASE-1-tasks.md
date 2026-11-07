@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** "Phase 1 starts after the Phase 0 cutover has baked" is void; there is no production and no cutover. Phase 1 starts when `phase-0/boundaries` holds steps 3–13 and the owner has tested the system. Every task below stands (ADR-049 U8).
+
 # Phase 1 tasks (scheduled, with estimates, an order and acceptance criteria)
 
 Each task here is scheduled work for Phase 1. It is not a reminder.

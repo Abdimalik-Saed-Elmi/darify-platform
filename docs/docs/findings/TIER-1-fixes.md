@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** the fixes below stand as code and land on `phase-0/boundaries` (ADR-049 U7). "Deploy, then bake for three working days" is void: this system has no production (V1, V7).
+
 # Tier 1 security fixes: S1, S2, S4
 
 **Date:** 2026-11-06

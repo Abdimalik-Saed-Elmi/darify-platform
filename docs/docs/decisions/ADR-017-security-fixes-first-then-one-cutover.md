@@ -15,3 +15,5 @@
 **Considered options.**
 - Freezing everything for the whole phase, security fixes included, was rejected (see ADR-034 on S1).
 - Deploying Phase 0 step by step was rejected. Every partial deploy would need its own rehearsal.
+
+**Amendment (2026-11-07, ADR-049).** §1–4 are **void**: there is no production to deploy to, no bake clock and no cutover. The Tier 1 fixes stay as code (ADR-049 U7) and land on `phase-0/boundaries` like everything else. The principle "one cutover, rehearsed first, with an emergency log and a month-end blackout" is **dormant** and returns on the first deploy to a machine with existing records (ADR-049 D12).

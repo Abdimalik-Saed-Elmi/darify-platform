@@ -21,3 +21,5 @@ The architecture test (step 2) may also be built and proven on a spike branch be
 - Keeping the whole of step 1 gated was rejected. It idles the critical path, and nothing in building a harness on demo data touches production or depends on the security fixes.
 
 **What changed because of it.** No baseline taken before Tier 1 and Tier 2 have baked is valid as the gate. Demo-seed runs prove the harness, not the cutover.
+
+**Amendment (2026-11-07, ADR-049).** Step 1a is done and is the gate. **Step 1b is void as a gate** (ADR-049 V10): there is no production snapshot to capture, and the golden master's baseline is the demo-seed run. The ability to run the harness on a copy of real data is dormant (ADR-049 D7).

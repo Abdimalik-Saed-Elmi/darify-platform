@@ -53,3 +53,5 @@
 - Source branches are never moved by such a merge.
 - Nothing on a `spike/*` branch reaches `phase-0/boundaries` or `main` except through the cut and replay this ADR describes.
 - No `assoc` code reaches either branch until P2-1 closes (ADR-041(h), R6-0d).
+
+**Amendment (2026-11-07, ADR-049). The gate this ADR worked around is void.** There is no production, so gate item 8's deploy can never happen and the "production baseline" that steps 8 and 9 waited for does not exist. Therefore: `phase-0/boundaries` **may be cut now** and the rehearsal (`spike/p0-boundaries-rehearsal` `628cf7d`) replayed onto it (ADR-049 V2, V4); **steps 8 and 9 may start now** (V3); **condition 4** (redo where the baseline contradicts) is void; **conditions 1–3** stand until the cut (U3). Round 7's R7-G-1, which held G unstarted on the strength of the baseline, is superseded (V17). The merge amendment above still governs the spike branches that remain.

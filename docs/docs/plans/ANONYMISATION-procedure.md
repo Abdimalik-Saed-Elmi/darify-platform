@@ -1,3 +1,5 @@
+> **Dormant 2026-11-07 (ADR-049 D7), not superseded:** there is no production snapshot to anonymise, so nothing here runs now and Q4/Q5 gate nothing. The procedure stays written for the first time a copy of real data is made for testing, after the client's data is imported.
+
 # Anonymisation procedure for the Phase 0 production snapshot
 
 **Date:** 2026-11-06 · **Status:** defaults **approved** 2026-11-06 (ADR-039). The run still waits for round 2 Q4 (access, approver, operator) and Q5 (law and client contracts). §4.2's placeholder class is replaced by the domain report (ADR-038). **Read §8 before planning the run.**

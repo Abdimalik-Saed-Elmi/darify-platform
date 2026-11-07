@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** P2-1 criterion 4's "dedicated P2-1 snapshot" has no production to come from. The criterion runs on the demo seed plus fixtures covering every document type, the alternative it already names; a snapshot-based run is dormant until real data is imported (ADR-049 D15).
+
 # Phase 2 prerequisites
 
 **Rule:** Phase 2 (associations, the `assoc` area) doesn't start any item below until that item's prerequisite is done and accepted. These are named work items with an owner and an estimate. They are not intentions written into an ADR.

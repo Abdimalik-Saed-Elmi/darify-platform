@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** "not possible yet" is now "not applicable yet": there is no production and no historical data to survey. The A3/A4 queries are **dormant** (ADR-049 D3) and run on the imported data the first time real data is imported.
+
 # M2 and M3: survey of historical duplicates (item 7)
 
 **Date:** 2026-11-06

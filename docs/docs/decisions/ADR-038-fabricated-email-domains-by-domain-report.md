@@ -16,3 +16,5 @@
 
 **Considered options.**
 - Inventing a pattern from samples was rejected. It would guess at data nobody has seen.
+
+**Amendment (2026-11-07, ADR-049).** "In production" is void; there is none. The domain report is **dormant** and runs on the imported owner emails the first time real data is imported (ADR-049 D7). Until then no domain is marked and the ADR-022 fallback (copy as is, flag for review) is what the seed exercises.

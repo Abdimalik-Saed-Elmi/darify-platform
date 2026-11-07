@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049)** as a question about production: the deploys and the "has anyone pressed Run now" worry belong to the predecessor system; the current system has no production. **Still true of this code:** `startAutomationScheduler()` is commented out (defect O1), which is now a Phase 1 decision about this system, not a question about a live server.
+
 # Is anything triggering automation in production?
 
 

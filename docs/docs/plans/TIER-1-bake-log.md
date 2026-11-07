@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** this bake log is for a hot-fix deploy to the predecessor system's production server (`release/tier1-live` on `aebf690`). The current system has no production, so no bake happens (ADR-049 V7). The template is dormant (D10): "a fix is live only when observed from outside" returns, re-pointed at this system's own URL, on its first real deploy.
+
 # Tier 1 bake log (template)
 
 **Rule (ADR-036):** a green deploy proves nothing. The deploy script's `PM2_ID=property-server` names a stopped process, and the last real deploy restarted `skysafar-server` (DEPLOY-PATH §3). **Each fix counts as live only when its refusal is observed from outside, against the public URL.** **The ADR-017 bake clock starts at the first observed refusal of the last fix to land**, not at any deploy.

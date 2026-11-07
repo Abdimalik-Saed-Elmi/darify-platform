@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** this plan moves the predecessor system's production droplet from `aebf690` to the Sukaan baseline. The current system has no production, so the cutover is void (ADR-049 V9). Its **data machinery is dormant, not deleted**: §2 surveys, §3 cutoff, §4 remediation, §7.1 `UNIQUENESS_CUTOFF`/`RELEASE_WINDOW_START` (ADR-049 D1–D6, D8, D11), reactivated by the first import of real data or the first deploy to a machine with existing records.
+
 # Baseline cutover plan: from `aebf690` to the Sukaan baseline
 
 **Date:** 2026-11-06 · **Status:** plan. Nothing in it runs until the human says go. **Decision:** ADR-037 (round 2 Q3, as amended).

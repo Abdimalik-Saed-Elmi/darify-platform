@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** every fix and its reviewed delta stands (ADR-049 U7). The **at-release conditions** that assume historical data (the cutoff and release window, the counter-floor, duplicate and gateway-overpayment surveys) are **dormant** (D1–D5), reactivated by the first import of real data. Where the Tier 2 stack lands on `phase-0/boundaries` is ADR-049's open point.
+
 # Tier 2: golden-master deltas, one section per fix
 
 **Date:** 2026-11-06 · **Code:** `sukaan-api`, stacked spike branches from `spike/golden-master-harness` (`676528b`), ADR-048. Nothing is merged.

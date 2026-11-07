@@ -1,3 +1,5 @@
+> **Note 2026-11-07 (ADR-049):** "The build waits for `phase-0/boundaries`" no longer waits on a deploy; the branch is cut in Brief 11 section 4 and the split is built in section 5. §3.3's "a data migration on production data" concerns the seed only until real data is imported (ADR-049).
+
 # Kernel split: design and proof
 
 **Date:** 2026-11-07 (Brief 8, section J). **Decided by:** round 5, R5-B-6 ("the kernel split is decided, not optional"). **Phase 1 task:** P1-L, which this turns from "decide" into "perform".

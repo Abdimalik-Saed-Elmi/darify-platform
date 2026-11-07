@@ -25,3 +25,5 @@
 - **(f) F3:** the utility portal's Automation page returns 404. It goes on the Phase 1 backlog.
 
 **Left for the human.** Ask whether anyone has pressed **Run now** since 2 September. The scheduler has been off since then (DEPLOY-PATH §6). If nobody has, no invoices have gone out for two months, and the client doesn't know.
+
+**Amendment (2026-11-07, ADR-049).** **(a) is not superseded and stays on the owner's list** (ADR-049 U13): four database credentials are in the predecessor repository's history, and a new repository does not un-leak them. (b)'s "production bucket unconfirmed until Q1 S7" is void (V13); private new uploads stand (U9); the ACL-change script for already-public objects is dormant until a bucket this system serves holds old public objects (D9). (c)'s "Tier 2 if Q1 shows more than one instance" is void; F2/R7/R9 stay Phase 1 (U8). "Left for the human" (Run now since 2 September) is a question about the predecessor's operations and is void (V15).

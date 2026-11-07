@@ -24,3 +24,5 @@ All three outputs go into the bake log (`docs/plans/TIER-1-bake-log.md`). **The 
 - Cutting over to the baseline now (option b) was rejected. It would ship six weeks of money code, and the `db push` of 11 new unique indexes, inside the security bake that ADR-017 is meant to keep clean.
 
 **What changed because of it.** The Tier 1 branches on `sukaan-api` stay as the baseline's version of the fixes, and they ship with the cutover in ADR-037. Production gets the `-live` branches.
+
+**Amendment (2026-11-07, ADR-049). This ADR is void in full** (ADR-049 V7). `aebf690`, `release/tier1-live`, `fix/s2-proxy-image-served`, the droplet, the three hostnames and the bake clock all belong to the predecessor system; this system has no production. The S1, S2, S4 and S6 fixes stay in `sukaan-api` as code (ADR-049 U7). "A fix is live only when observed from outside" is kept as a dormant rule for this system's first real deploy (ADR-049 D10). The `sukaan-api`/`sukaan-web` deploy workflows stay disabled (D16).

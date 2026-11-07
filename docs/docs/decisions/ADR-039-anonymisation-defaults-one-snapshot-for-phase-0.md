@@ -22,3 +22,5 @@
 
 **Considered options.**
 - Keeping the key in escrow so that snapshots stay linkable was rejected. The re-identification risk outweighs what is lost.
+
+**Amendment (2026-11-07, ADR-049).** There is no production snapshot to take, so Q4 and Q5 no longer gate anything (ADR-049 V5, V6) and "one snapshot for Phase 0" has nothing to apply to. The defaults stay approved and the procedure stays written; both are **dormant** until a copy of real data is first made for testing (ADR-049 D7). Q5 (which law, which contracts) returns as a real question at that import, about the import itself.

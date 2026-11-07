@@ -16,3 +16,5 @@
 - Byte comparison of PDFs was rejected. Getting there would mean changing how PDFs are made, which is itself a change of behaviour.
 
 **What changed because of it.** ADR-013's "PDF bytes" now means the data each PDF is drawn from. Fixing M2 and M3 before the baseline (ADR-034) would remove two masks.
+
+**Amendment (2026-11-07, ADR-049).** "Once, at the cutover rehearsal" is void: there is no production to rehearse against. The CI comparison on every commit, the ten-field cap and the mask register are unchanged (ADR-049 U1, U2). Only R2's "at the rehearsal" clause is dormant (ADR-049 V11).

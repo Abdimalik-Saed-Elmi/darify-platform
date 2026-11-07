@@ -20,3 +20,5 @@ The rename may become **the first commit of Phase 1**, and only if all three of 
 
 **Considered options.**
 - Renaming in Phase 0 (step 13 of the first plan) was rejected. A few months of two naming styles costs less than a half-renamed production database.
+
+**Amendment (2026-11-07, ADR-049).** The rename stays out of Phase 0. Of its three Phase 1 conditions, the first two are trivially true on a system with no production; the restore-from-backup rehearsal is **dormant** until the first deploy to a machine with existing records (ADR-049 D13).

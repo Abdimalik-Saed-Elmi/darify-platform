@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** this runbook's SERVER sections (the pre-flight Vercel check; steps 1–4, 7 and 12–17; the rollback section; `server-skyproperty`, `188.166.79.112`, `property.skynova.dev`, `property.elitews.so`, pm2, the droplet checkouts) describe the **predecessor system's production server**. The current system has no production, no deploy and no server. **Still live:** steps 5, 6, 10 and 11 (the leaked credentials: four `user:password@cluster` strings in the predecessor repository's history; rotate them, read the access logs, tell the owner of the fourth cluster) and step 9 (disable the deploy workflows). Execute nothing else from this document.
+
 # Droplet runbook: everything waiting on you, as one session of copy-paste
 
 **Date:** 2026-11-06. **Written for:** the owner, alone, at a terminal, late at night.

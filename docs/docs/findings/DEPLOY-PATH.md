@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** the deploy path, Actions history, droplet and pm2 facts here are the **predecessor system's**. The current system has no production and nothing to deploy to. What remains true and useful: the code lineage (`sukaan-api` = `server-skyproperty` at `14553b0` minus `copyData.js`), and the `copyData.js` credential leak, which stays on the owner's list (ADR-049 U13).
+
 # Deploy path: sukaan-api versus server-skyproperty
 
 **Date:** 2026-11-06

@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049):** this reviews a runbook whose server sections describe the predecessor system's production server; the current system has no production. Its findings on the credential-rotation steps (5, 6, 10, 11) remain useful; everything about the droplet, pm2, the hot-fix deploy and the bake does not apply.
+
 # Review: `docs/ops/DROPLET-RUNBOOK.md`
 
 **Date:** 2026-11-06. **Reviewer:** an independent verifier who didn't write the runbook. Nothing was run against the droplet, Atlas, a bucket or a database.

@@ -17,3 +17,5 @@
 - **H10.** The seed is left alone. **Addition:** Waberi Heights storing `totalUnits: 12` against a real count of 42 is a **cached count that has drifted**, not a text mismatch. It goes into known-bugs as a stale-denormalisation instance. **Step 9 checks every cached count against its real count, both before and after the move.** If the caches already disagree, the golden master faithfully preserves the disagreement, which is correct and worth knowing before anyone reads the numbers.
 
 **What changed because of it.** The step 9 entry in `PHASE-0-plan.md` gains the cached-count check.
+
+**Amendment (2026-11-07, ADR-049).** H1, H2, H4–H10 are unchanged. H3's frozen instant and pseudonym-chosen Owners describe the rehearsal on a production snapshot, which is void (ADR-049 V11). H10's cached-count check runs now on the seed (U5); its report against real counts is dormant until real data is imported (D14).

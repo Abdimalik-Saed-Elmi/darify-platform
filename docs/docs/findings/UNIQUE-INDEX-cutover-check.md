@@ -1,3 +1,5 @@
+> **Superseded 2026-11-07 (ADR-049)** as cutover evidence: there is no `aebf690` production to build the indexes on. The index facts (11 new uniques, all buildable; the receipt-number index is the one history could break) stay correct and are **dormant** (ADR-049 D2), reactivated by the first import of real data.
+
 # Unique indexes in the aebf690 → 14553b0 cutover: can they be built on production data?
 
 **Date:** 2026-11-06
