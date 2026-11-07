@@ -160,19 +160,19 @@ describe("brief 8 B: assoc code on disk reads only core and platform", () => {
     expect(paths).toEqual(expect.arrayContaining(["src/areas/assoc/association.service.ts", "src/areas/assoc/quota-rules.ts", "src/controller/admin/association/AssociationController.ts", "src/validation/admin/association/AssociationValidation.ts"]));
   });
 
-  it("every model they touch and every file they import is assoc, core or platform", () => {
+  it("every model they touch and every file they import is assoc, core, platform or books (integration: ADR-041(c), ADR-009 levies post through books)", () => {
     const outside: string[] = [];
     for (const f of assocFiles) {
       const facts = analyseSource(f.path, f.text, delegates);
       for (const m of facts.models) {
         const area = areaOfModel.get(m.model);
-        if (area && !["assoc", "core", "platform"].includes(area)) outside.push(`${f.path}:${m.line} model ${m.model} (${area})`);
+        if (area && !["assoc", "core", "platform", "books"].includes(area)) outside.push(`${f.path}:${m.line} model ${m.model} (${area})`);
       }
       for (const imp of facts.imports) {
         const target = resolveSpec(imp.spec, f.path);
         if (!target) continue; // a package (express, zod, @prisma/client)
         const area = resolve(target);
-        if (!area || !["assoc", "core", "platform"].includes(area)) outside.push(`${f.path}:${imp.line} imports ${target} (${area ?? "unmapped"})`);
+        if (!area || !["assoc", "core", "platform", "books"].includes(area)) outside.push(`${f.path}:${imp.line} imports ${target} (${area ?? "unmapped"})`);
       }
     }
     expect(outside, report(outside)).toEqual([]);
@@ -180,7 +180,8 @@ describe("brief 8 B: assoc code on disk reads only core and platform", () => {
 
   it("the assoc schema links point only at core, platform and the one books money Account (contract §3)", () => {
     const assocModels = AREA_REGISTER.filter((e) => e.area === "assoc").map((e) => e.model);
-    expect(assocModels.sort()).toEqual(["AssocUnit", "Association", "ParticipationQuota"]);
+    // Integration: sections C, D and E add assoc models beside B's three.
+    expect(assocModels).toEqual(expect.arrayContaining(["AssocUnit", "Association", "ParticipationQuota"]));
     const outside = schemaResult.violations.filter((v) => v.fromArea === "assoc");
     expect(outside).toEqual([]);
   });

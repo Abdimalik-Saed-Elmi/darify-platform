@@ -106,6 +106,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/platform-integration-settings.ts",
     "src/utils/sms-*.ts",
     "src/utils/integration-credentials-crypto.ts",
+    // ----- brief 8 integration -----
+    "src/types/authTypes.ts", // auth request types (platform); a C controller imports it
+    // ----- end brief 8 integration -----
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
 
