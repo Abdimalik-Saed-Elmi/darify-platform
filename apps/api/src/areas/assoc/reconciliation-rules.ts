@@ -39,12 +39,25 @@
  *                  payment or its cancellation (E-2: rent landing in the association's bank)
  *   OVER_APPLIED   no levy is paid beyond its amount (E-6)
  *   RUN_TOTAL      each counted LevyRun: its Levies + its exclusions = its budget, and its Levies
- *                  number its levyCount (E-3: a levy deleted together with its journal)
+ *                  number its levyCount (E-3: a levy deleted together with its journal); and every
+ *                  counted Levy stands on one of those runs (re-check NEW-1: a levy, with its
+ *                  journal, that no run issued)
+ *   LEVY_NUMBERS   the association's levy-number counters (DocumentNumberCounter kind ASSOC_LEVY,
+ *                  one per year, `lastNumber` advanced only inside the Levy's own transaction) against
+ *                  the Levies that exist: for each counter, the Levies numbered LVY-<year>-… are
+ *                  exactly the sequences 1..lastNumber, each held once (re-check NEW-2: a whole run
+ *                  deleted with its Levies and journals leaves the counter ahead of the Levies)
  *
  * What none of them can catch, stated (E-3): a payment recorded twice, or keyed as 20,000 for
  * 2,000, writes the document, the cash and the journal from the same input, so all three agree.
  * Only a bank statement imported from outside (R6-E-4) catches that. NOT_INTEGER cannot trip on
  * this code's inputs (journal sides go through toCents, documents are Int); it is kept as a guard.
+ *
+ * Stated likewise for LEVY_NUMBERS (NEW-2): the counter is the independent record, so a deletion
+ * that also removes or rewinds the counter (the whole year's counter row, or `lastNumber` set back
+ * by hand) is invisible to it, and so is a year in which no Levy was ever issued. A run deleted
+ * with its budget, its Levies, its journals AND its counter can only be caught by a record kept
+ * outside this database (R6-E-4's bank statement, or the owners' own notices).
  *
  * THREE_WAY catches money in the bank that the fund and owners cannot explain
  * (a posting from the association's bank to a non-association account, or the
@@ -78,7 +91,9 @@ export type ReconciliationCheck =
   | "CASH"
   | "FOREIGN_CASH"
   | "OVER_APPLIED"
-  | "RUN_TOTAL";
+  | "RUN_TOTAL"
+  // brief 9 AS (re-check NEW-2)
+  | "LEVY_NUMBERS";
 
 /** brief 9 AS (A2 E-2, E-3, E-6): sides read from records the journal did not write. */
 export type IndependentSides = {
@@ -88,8 +103,13 @@ export type IndependentSides = {
   booksBankNowMinor: number;
   foreignCashCount: number;
   overAppliedMinor: number;
-  /** One line per counted LevyRun whose Levies do not add up to it. */
+  /** One line per counted LevyRun whose Levies do not add up to it, and per counted Levy with no run behind it. */
   runTotalProblems: string[];
+  /**
+   * brief 9 AS (re-check NEW-2): one line per levy-number counter whose Levies are not exactly
+   * 1..lastNumber. Absent only in a caller that predates it (the pure tests of the earlier ties).
+   */
+  levyNumberProblems?: string[];
 };
 
 export type ReconciliationResult = ReconciliationSides & {
@@ -127,7 +147,7 @@ export function reconcile(sides: ReconciliationSides): ReconciliationResult {
   const ind = sides.independent;
   const numbers: [string, unknown][] = [
     ...Object.entries(sides).filter(([k]) => k !== "independent"),
-    ...(ind ? Object.entries(ind).filter(([k]) => k !== "runTotalProblems") : []),
+    ...(ind ? Object.entries(ind).filter(([k]) => k !== "runTotalProblems" && k !== "levyNumberProblems") : []),
   ];
   for (const [k, v] of numbers) {
     if (!Number.isSafeInteger(v)) {
@@ -174,8 +194,19 @@ export function reconcile(sides: ReconciliationSides): ReconciliationResult {
     check(
       "RUN_TOTAL",
       ind.runTotalProblems.length === 0,
-      ind.runTotalProblems.length ? `RUN_TOTAL: ${ind.runTotalProblems.join("; ")}` : "RUN_TOTAL: every counted levy run adds up to its budget",
+      ind.runTotalProblems.length
+        ? `RUN_TOTAL: ${ind.runTotalProblems.join("; ")}`
+        : "RUN_TOTAL: every counted levy run adds up to its budget, and every counted levy stands on one",
     );
+    if (ind.levyNumberProblems) {
+      check(
+        "LEVY_NUMBERS",
+        ind.levyNumberProblems.length === 0,
+        ind.levyNumberProblems.length
+          ? `LEVY_NUMBERS: ${ind.levyNumberProblems.join("; ")}`
+          : "LEVY_NUMBERS: every levy-number counter is matched by the Levies 1..lastNumber",
+      );
+    }
   }
   return {
     ...sides,

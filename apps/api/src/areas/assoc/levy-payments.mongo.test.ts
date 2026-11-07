@@ -79,7 +79,7 @@ describe.skipIf(!h.local)("levy payments on a real mongod", () => {
           date: levy.periodStart,
           source: { type: "LEVY", id: levy.id },
           memo: `Levy ${n}`,
-          lines: [{ ledgerAccountId: accounts.leviesReceivableId, debit: 100 }, { ledgerAccountId: accounts.fundId, credit: 100 }],
+          lines: [{ ledgerAccountId: accounts.leviesReceivableId, debit: 100, fundRef: accounts.fundRef }, { ledgerAccountId: accounts.fundId, credit: 100, fundRef: accounts.fundRef }],
         }),
       );
     }
