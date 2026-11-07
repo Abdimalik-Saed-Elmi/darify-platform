@@ -336,13 +336,22 @@ describe("ADR-041(a), (b): reserved placements of planned models", () => {
     expect(result.failures).toEqual([expect.stringMatching(/^Reserved model RoleAssignment is registered in pm, but it is reserved for platform/)]);
   });
 
+  // ----- brief 9 SW ----- Entitlement and EntitlementChange now exist (SW-RD-1), so these two cases run
+  // on the schema and register as they were before SW's block, keeping their intent.
+  const PRE_SW_SCHEMA = REAL_SCHEMA.replace(/\/\/ ----- brief 9 SW -----[\s\S]*?\/\/ ----- end brief 9 SW -----\r?\n?/, "");
+  const PRE_SW_REGISTER = AREA_REGISTER.filter((e) => !["Entitlement", "EntitlementChange", "UserModuleAccess"].includes(e.model));
+  it("SW's block is what the two cases below strip", () => {
+    expect(PRE_SW_SCHEMA).not.toMatch(/^model Entitlement \{/m);
+    expect(REAL_SCHEMA).toMatch(/^model Entitlement \{/m);
+  });
+  // ----- end brief 9 SW -----
   it("fails for Entitlement in billing too, even before the model is in the schema", () => {
-    const result = run(REAL_SCHEMA, { register: [...AREA_REGISTER, reg("Entitlement", "billing")] });
+    const result = run(PRE_SW_SCHEMA, { register: [...PRE_SW_REGISTER, reg("Entitlement", "billing")] });
     expect(result.failures.join("\n")).toMatch(/Reserved model Entitlement is registered in billing, but it is reserved for platform/);
   });
 
   it("names the reserved area when the model arrives unregistered", () => {
-    const result = run(`${REAL_SCHEMA}${model("EntitlementChange")}`);
+    const result = run(`${PRE_SW_SCHEMA}${model("EntitlementChange")}`, { register: PRE_SW_REGISTER }); // brief 9 SW
     expect(result.failures).toEqual([
       expect.stringMatching(/^Model EntitlementChange is in schema\.prisma but not in the area register/),
       expect.stringMatching(/^Reserved model EntitlementChange is in schema\.prisma; register it in platform/),

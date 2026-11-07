@@ -34,6 +34,14 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/sales/TitleValidation.ts",
   ),
   ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
+  // ----- brief 9 SW -----
+  // Contract §1: each new file outside src/areas/** and src/services/books/** has its own line. The
+  // store, the four layers and the hidden-trace filters are src/areas/platform/** (the first rules);
+  // the books check is src/services/books/book-access.ts (the books folder rule); the two route files
+  // are under the composition root (CODE_UNCHECKED_GLOBS). The route walker is test support (platform
+  // machinery, like the switch), outside load-repo's checked set.
+  ...r("platform", "src/test-support/express-routes.ts"),
+  // ----- end brief 9 SW -----
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),

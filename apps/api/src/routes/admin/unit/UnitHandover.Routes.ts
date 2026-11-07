@@ -5,6 +5,9 @@ import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
 import { makePmHandover } from "@/areas/pm/unit-handover";
 import { NO_MANDATE_YET } from "@/areas/pm/management-mandate.port";
 import { assocHandoverTarget } from "@/areas/assoc/unit-handover-target";
+// ----- brief 9 SW -----
+import { requireModulesFrom, type SwitchedModule } from "@/middlewares/module-switch";
+// ----- end brief 9 SW -----
 
 /**
  * Composition root for the unit handover (brief 8 section I; ADR-041(c)). The three Modules never
@@ -21,8 +24,26 @@ export const UNIT_HANDOVER_PORTS: HandoverPorts = {
   listeners: [pm.listener],
 };
 
+// ----- brief 9 SW -----
+// The handover is gated on its SOURCE and TARGET Modules (contract §4): the source is always sales
+// (salesHandoverSource), and the target is the body's `to`. pm is not switched (ADR-027), so a
+// handover to pm requires sales only. Each must pass layers 0 to 3 for a write; the first refusal
+// answers, with its own code. An unknown `to` requires sales only, and the handler's validation then
+// answers 400 as before.
+export function handoverModules(body: unknown): SwitchedModule[] {
+  const to = (body as { to?: unknown } | null | undefined)?.to;
+  return to === "assoc" ? ["sales", "assoc"] : ["sales"];
+}
+// ----- end brief 9 SW -----
+
 export const unitHandoverRoutes = Router({ mergeParams: true });
-unitHandoverRoutes.post("/", makeUnitHandoverHandler(UNIT_HANDOVER_PORTS));
+unitHandoverRoutes.post(
+  "/",
+  // ----- brief 9 SW -----
+  requireModulesFrom((req) => handoverModules(req.body)),
+  // ----- end brief 9 SW -----
+  makeUnitHandoverHandler(UNIT_HANDOVER_PORTS),
+);
 
 export const unitHistoryRoutes = Router({ mergeParams: true });
 unitHistoryRoutes.get("/", getUnitHistory);

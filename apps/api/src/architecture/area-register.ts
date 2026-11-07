@@ -205,6 +205,12 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("LevyRun", "assoc", "brief 8 §C: one levy run per association per period (idempotency)", { collection: "assoc_levy_runs" }),
   e("Levy", "assoc", "ADR-009 (assoc Levies are assoc Source Documents); brief 8 §C", { collection: "assoc_levies" }),
   // ----- end brief 8 section C -----
+  // ----- brief 9 SW -----
+  // The Entitlement store, step 12 built early on a spike (SW-RD-1), in RESERVED_PLACEMENTS' area.
+  e("Entitlement", "platform", "ADR-041(b), ADR-043: the Entitlement store, read on every request", { collection: "platform_entitlements" }),
+  e("EntitlementChange", "platform", "ADR-043: the append-only Entitlement change log (actor, reason, payment ref)", { collection: "platform_entitlement_changes" }),
+  e("UserModuleAccess", "platform", "ADR-027 (layer 2 belongs to the Company's administrator); Plan p.27 four layers", { collection: "platform_user_module_access" }),
+  // ----- end brief 9 SW -----
 ];
 
 /**

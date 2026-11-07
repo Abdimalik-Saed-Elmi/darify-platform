@@ -28,6 +28,10 @@ export const FROZEN_RESPONSE_OMIT = {
   ledgerAccount: { bookRef: true },
   journalEntry: { bookRef: true },
   journalLine: { bookRef: true },
+  // ----- brief 9 SW -----
+  // relatedEntityType: what an SMS is about, so a switched-off Module's SMS can be left out of lists.
+  smsMessage: { relatedEntityType: true },
+  // ----- end brief 9 SW -----
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

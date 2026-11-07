@@ -1,3 +1,6 @@
+// ----- brief 9 SW -----
+import { bookRowVisible } from "@/services/books/book-access";
+// ----- end brief 9 SW -----
 import prisma from "@/lib/prisma";
 import type { DateRange } from "./types";
 import {
@@ -43,9 +46,15 @@ export async function getAccountStatementReport(
       balance: true,
       openingBalance: true,
       openingDate: true,
+      // ----- brief 9 SW -----
+      bookRef: true,
+      // ----- end brief 9 SW -----
     },
   });
   if (!account) return null;
+  // ----- brief 9 SW ----- a Module's Book's account shows only while the Company may read that Module
+  if (!(await bookRowVisible(companyId, account.bookRef, "read"))) return null;
+  // ----- end brief 9 SW -----
 
   const priorTx = await prisma.accountTransaction.findMany({
     where: {

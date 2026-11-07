@@ -75,6 +75,9 @@ import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 import salesDealRoutes from "./sales/Deal.Routes";
 // ----- brief 8 section H -----
 import salesTitleRoutes from "./sales/Title.Routes";
+// ----- brief 9 SW -----
+import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
+// ----- end brief 9 SW -----
 
 
 const adminRoutes = Router();
@@ -180,5 +183,9 @@ adminRoutes.use("/sales/deals", salesDealRoutes);
 // ----- brief 8 section H -----
 // Title evidence and double-sale holds, behind the sales module switch (requireModule in the router).
 adminRoutes.use("/sales/title", salesTitleRoutes);
+// ----- brief 9 SW -----
+// Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
+adminRoutes.use("/module-access", moduleAccessRoutes);
+// ----- end brief 9 SW -----
 
 export default adminRoutes;
