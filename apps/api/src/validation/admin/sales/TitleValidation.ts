@@ -1,0 +1,81 @@
+import { z } from "zod";
+
+const optText = z.string().trim().max(500).optional().nullable();
+const lat = z.coerce.number().min(-90).max(90).optional().nullable();
+const lng = z.coerce.number().min(-180).max(180).optional().nullable();
+const precision = z.enum(["DAY", "MONTH", "YEAR"]).optional();
+
+const address = z
+  .object({
+    locality: optText,
+    line: optText,
+    street: optText,
+    city: optText,
+    state: optText,
+    postalCode: optText,
+    country: optText,
+  })
+  .optional()
+  .nullable();
+
+const identity = z.object({
+  name: z.string().trim().min(1, "Name is required").max(200),
+  phone: optText,
+  email: optText,
+  idType: optText,
+  nationalId: optText,
+  passportNumber: optText,
+  nationality: optText,
+  gender: optText,
+  dateOfBirth: z.coerce.date().optional().nullable(),
+});
+
+/** A Person by id, or the identity of a new one. */
+export const personRefSchema = z.union([z.object({ personId: z.string().trim().min(1) }), z.object({ identity })]);
+
+export const titleChainCreateSchema = z.object({
+  plotNumber: optText,
+  parcelNumber: optText,
+  plotDescription: z.string().trim().max(2000).optional().nullable(),
+  latitude: lat,
+  longitude: lng,
+  coordinateAccuracyM: z.coerce.number().min(0).max(100000).optional().nullable(),
+  addressId: z.string().trim().min(1).optional().nullable(),
+  address,
+});
+
+export const titleChainUpdateSchema = titleChainCreateSchema;
+
+export const titleLinkCreateSchema = z.object({
+  owner: personRefSchema,
+  acquiredOn: z.coerce.date().optional().nullable(),
+  acquiredOnPrecision: precision,
+  relinquishedOn: z.coerce.date().optional().nullable(),
+  relinquishedOnPrecision: precision,
+  acquiredBy: z.enum(["PURCHASE", "INHERITANCE", "GIFT", "ALLOCATION", "OTHER"]).optional(),
+  note: z.string().trim().max(2000).optional().nullable(),
+});
+
+export const titleEvidenceCreateSchema = z.object({
+  titleLinkId: z.string().trim().min(1).optional().nullable(),
+  kind: z.enum(["SALE_DEED", "WITNESS", "ELDERS_APPROVAL", "MUNICIPAL_APPROVAL", "TAX_RECEIPT", "COORDINATE_SURVEY", "IDENTITY_DOCUMENT", "OTHER"]),
+  person: personRefSchema.optional().nullable(),
+  documentId: z.string().trim().min(1).optional().nullable(),
+  issuedOn: z.coerce.date().optional().nullable(),
+  reference: optText,
+  issuer: optText,
+  note: z.string().trim().max(2000).optional().nullable(),
+});
+
+export const holdResolveSchema = z.object({
+  outcome: z.enum(["CLEARED", "UPHELD"]),
+  note: z.string().trim().min(1).max(4000),
+  resolvedOn: z.coerce.date(),
+  resolvedByPersonId: z.string().trim().min(1).optional().nullable(),
+});
+
+export const holdListSchema = z.object({
+  status: z.enum(["OPEN", "RESOLVED"]).optional(),
+  unitId: z.string().trim().min(1).optional(),
+  dealId: z.string().trim().min(1).optional(),
+});

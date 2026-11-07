@@ -22,6 +22,14 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // Future layout: one folder per area.
   ...AREAS.map((area) => ({ glob: `src/areas/${area}/**`, area })),
 
+  // ----- brief 8 section H -----
+  ...r("sales",
+    "src/controller/admin/sales/TitleController.ts",
+    "src/controller/admin/sales/TitleController.test.ts",
+    "src/validation/admin/sales/TitleValidation.ts",
+  ),
+  ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
+
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
   ...r("books",

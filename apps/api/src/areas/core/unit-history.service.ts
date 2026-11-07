@@ -1,4 +1,4 @@
-import type { Prisma, UnitEventOrigin } from "@prisma/client";
+import type { Prisma, UnitEventOrigin, UnitEventType } from "@prisma/client";
 import {
   foldEvents,
   ownershipState,
@@ -194,4 +194,48 @@ export async function syncOwnershipHistory(
     now: opts.now,
     origin: opts.origin,
   });
+}
+
+/** The event types written by Module code through appendUnitEvent; the period types go through recordSourceStates. */
+export type AppendableUnitEventType = Exclude<UnitEventType, "OWNERSHIP_BEGAN" | "OWNERSHIP_ENDED" | "LEASED" | "LEASE_TERMINATED" | "LEASE_RENEWED" | "CORRECTION">;
+
+/**
+ * Appends one dated, self-contained Unit Event written by a Module about its own record (Brief 8:
+ * sales' title evidence and double-sale holds). Like every event it references no module table:
+ * the record is an opaque kind and reference, and the summary is business words (ADR-012).
+ * `authorisedByPersonId` records who authorised it when known (ADR-044). Never edited or deleted.
+ */
+export async function appendUnitEvent(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    type: AppendableUnitEventType;
+    module: string;
+    occurredOn: Date;
+    sourceKind: string;
+    sourceRef: string;
+    personIds: string[];
+    authorisedByPersonId?: string | null;
+    text: string;
+    facts: Record<string, unknown>;
+  },
+): Promise<string> {
+  const row = await db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type: args.type,
+      origin: "RECORDED",
+      occurredOn: args.occurredOn,
+      module: args.module,
+      sourceKind: args.sourceKind,
+      sourceRef: args.sourceRef,
+      personIds: [...new Set(args.personIds)],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: { text: args.text, names: [], facts: { type: args.type, ...args.facts } } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+  return row.id;
 }

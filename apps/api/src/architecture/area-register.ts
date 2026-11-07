@@ -86,6 +86,14 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // --------------------------------------------------------- assoc, sales
   // Empty until their first models arrive (ADR-041(c)). Their rules already
   // exist in areas.ts.
+  // ----- brief 8 section H -----
+  e("TitleChain", "sales", "Brief 8 H; ADR-006 (the title chain attaches to Property and Units)", { collection: "sales_title_chains" }),
+  e("TitleLink", "sales", "Brief 8 H (owners in sequence are core Persons, ADR-003)", { collection: "sales_title_links" }),
+  e("TitleEvidence", "sales", "Brief 8 H; ADR-014 (a module's own attachment row to a core Document)", { collection: "sales_title_evidence" }),
+  e("DoubleSaleHold", "sales", "Brief 8 H (double-sale detection)", { collection: "sales_title_holds" }),
+  // ----- brief 8 section H: STUB of section G (contract) -----
+  e("Deal", "sales", "BRIEF-8-contracts.md section 3 (section G owns it; stub)", { collection: "sales_deals" }),
+  e("DealEvent", "sales", "BRIEF-8-contracts.md section 3 (section G owns it; stub)", { collection: "sales_deal_events" }),
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),

@@ -1426,6 +1426,12 @@ enum UnitEventType {
   LEASE_TERMINATED
   LEASE_RENEWED
   CORRECTION
+  /// Brief 8 H: a title evidence chain, owner or piece of evidence was recorded or changed (module "sales").
+  TITLE_EVIDENCE_RECORDED
+  /// Brief 8 H: a sale was held as a possible double sale (on the sold Unit and every Unit it matched).
+  DOUBLE_SALE_HOLD_RAISED
+  /// Brief 8 H: a double-sale hold was resolved, cleared or upheld, by a named person on a date.
+  DOUBLE_SALE_HOLD_RESOLVED
 }
 
 /// Who wrote a Unit Event. A record of provenance, not a link: it stores no id (as PersonOrigin).
@@ -3798,4 +3804,180 @@ model BulkUtilityBillPayment {
   @@index([companyId])
   @@index([bulkUtilityBillId])
   @@index([paidAt])
+}
+
+// ===== brief 8 section H =====
+// The title evidence chain and double-sale detection (src/areas/sales/title/**, src/areas/sales/double-sale.ts).
+// Links to core (Unit, Property, Address, Person, Document) are plain ObjectIds with no declared
+// relation, so no core model gains a mirror list (ADR-020). Nothing here is ever deleted.
+
+/// How precisely a title date is known: informal deeds and elders' accounts are often dated to the year.
+enum TitleDatePrecision {
+  DAY
+  MONTH
+  YEAR
+}
+
+enum TitleAcquisition {
+  PURCHASE
+  INHERITANCE
+  GIFT
+  ALLOCATION
+  OTHER
+}
+
+enum TitleEvidenceKind {
+  SALE_DEED
+  WITNESS
+  ELDERS_APPROVAL
+  MUNICIPAL_APPROVAL
+  TAX_RECEIPT
+  COORDINATE_SURVEY
+  IDENTITY_DOCUMENT
+  OTHER
+}
+
+enum DoubleSaleHoldStatus {
+  OPEN
+  RESOLVED
+}
+
+/// CLEARED: the parties established it is not a double sale. UPHELD: it is; the sale stays blocked.
+enum DoubleSaleResolution {
+  CLEARED
+  UPHELD
+}
+
+/// The title evidence chain of one Unit (a Plot or any other kind): where no registry exists, title is evidenced.
+model TitleChain {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String   @db.ObjectId
+  /// The core Unit. One chain per Unit.
+  unitId              String   @db.ObjectId
+  /// The Unit's core Property when the chain was opened (ADR-006: the chain attaches to Property and Units).
+  propertyId          String?  @db.ObjectId
+  /// A core Address naming the plot (ADR-029).
+  addressId           String?  @db.ObjectId
+  plotNumber          String?
+  parcelNumber        String?
+  /// The plot in the evidence's own words.
+  plotDescription     String?
+  latitude            Float?
+  longitude           Float?
+  /// The reading's own stated accuracy, in metres, when known.
+  coordinateAccuracyM Float?
+  createdByUserId     String?  @db.ObjectId
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([unitId])
+  @@index([companyId])
+  @@map("sales_title_chains")
+}
+
+/// One owner in a chain, oldest first (sequence 1). The last is the current owner, the seller.
+model TitleLink {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String             @db.ObjectId
+  titleChainId            String             @db.ObjectId
+  sequence                Int
+  /// The owner, a core Person (ADR-003).
+  ownerPersonId           String             @db.ObjectId
+  acquiredOn              DateTime?
+  acquiredOnPrecision     TitleDatePrecision @default(DAY)
+  relinquishedOn          DateTime?
+  relinquishedOnPrecision TitleDatePrecision @default(DAY)
+  acquiredBy              TitleAcquisition   @default(PURCHASE)
+  note                    String?
+  recordedByUserId        String?            @db.ObjectId
+  createdAt               DateTime           @default(now())
+
+  @@unique([titleChainId, sequence])
+  @@index([companyId])
+  @@index([ownerPersonId])
+  @@map("sales_title_links")
+}
+
+/// A piece of evidence on a chain, or behind one link: sales' attachment row to a core Document (ADR-014).
+model TitleEvidence {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String            @db.ObjectId
+  titleChainId     String            @db.ObjectId
+  /// The transfer it evidences; null for evidence about the whole chain.
+  titleLinkId      String?           @db.ObjectId
+  kind             TitleEvidenceKind
+  /// A witness, elder or official: a core Person, with identity numbers on the Person.
+  personId         String?           @db.ObjectId
+  /// The stored file: a core Document.
+  documentId       String?           @db.ObjectId
+  issuedOn         DateTime?
+  /// A receipt or approval number.
+  reference        String?
+  issuer           String?
+  note             String?
+  recordedByUserId String?           @db.ObjectId
+  createdAt        DateTime          @default(now())
+
+  @@index([companyId])
+  @@index([titleChainId])
+  @@map("sales_title_evidence")
+}
+
+/// A sale refused at closing as a possible double sale. Lifted only by an explicit, attributed, dated resolution.
+model DoubleSaleHold {
+  id                 String                @id @default(auto()) @map("_id") @db.ObjectId
+  companyId          String                @db.ObjectId
+  /// The deal that was refused (section G's Deal).
+  dealId             String                @db.ObjectId
+  unitId             String                @db.ObjectId
+  titleChainId       String?               @db.ObjectId
+  status             DoubleSaleHoldStatus  @default(OPEN)
+  /// sha256 of the sorted match keys: the same hits never raise a second hold.
+  fingerprint        String
+  matchKinds         String[]
+  /// Every match: kind, key, summary, detail and the counterpart (unit, chain, deals).
+  matches            Json
+  /// The printable record: both parties, both chains, with dates, as they were when it was raised.
+  record             Json
+  raisedAt           DateTime              @default(now())
+  raisedByUserId     String?               @db.ObjectId
+  resolution         DoubleSaleResolution?
+  resolutionNote     String?
+  /// The business date it was resolved with the parties.
+  resolvedOn         DateTime?
+  /// When the resolution was recorded.
+  resolvedAt         DateTime?
+  resolvedByUserId   String?               @db.ObjectId
+  resolvedByPersonId String?               @db.ObjectId
+
+  @@unique([dealId, fingerprint])
+  @@index([companyId, status])
+  @@index([unitId])
+  @@map("sales_title_holds")
+}
+
+// ===== STUB of section G (contract) =====
+// Only the contract's fields (BRIEF-8-contracts.md section 3). Integration drops this for G's models.
+model Deal {
+  id            String @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String @db.ObjectId
+  listingId     String @db.ObjectId
+  unitId        String @db.ObjectId
+  buyerPersonId String @db.ObjectId
+  state         String
+
+  @@map("sales_deals")
+}
+
+model DealEvent {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @db.ObjectId
+  dealId     String   @db.ObjectId
+  fromState  String?
+  toState    String
+  occurredAt DateTime
+  byUserId   String?  @db.ObjectId
+  note       String?
+
+  @@map("sales_deal_events")
 }
