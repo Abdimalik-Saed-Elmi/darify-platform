@@ -463,6 +463,33 @@ describe("B: G's deposit correction", () => {
     ]);
     const revenue = new Set(w.fake.all("ledgerAccount").filter((a) => a.kind === "REVENUE").map((a) => a.id));
     expect(w.fake.all("journalLine").filter((l) => revenue.has(l.ledgerAccountId))).toEqual([]);
+    // The postings, for the ledger review: every entry balances; only the cash and the held liability move.
+    const names = new Map(w.fake.all("ledgerAccount").map((a) => [a.id as string, (a.cashAndBankAccountId ? "Bank" : a.name) as string]));
+    const posted = w.fake.all("journalEntry").map((e) => {
+      const ls = w.fake.all("journalLine").filter((l) => l.journalEntryId === e.id);
+      const side = (s: "debit" | "credit") => ls.filter((l) => (l[s] as number) > 0).map((l) => `${names.get(l.ledgerAccountId as string)} ${l[s]}`).join(" + ");
+      expect(r2(ls.reduce((s, l) => s + (l.debit as number) - (l.credit as number), 0))).toBe(0);
+      return `${e.sourceType} [${e.sourceId}]: Dr ${side("debit")} / Cr ${side("credit")}`;
+    });
+    expect(posted).toEqual([
+      `SALES_DEPOSIT_RECEIVED [${d.id}]: Dr Bank 25000 / Cr Buyer Deposits Held 25000`,
+      `SALES_DEPOSIT_CORRECTION [${d.id}:correction:2]: Dr Buyer Deposits Held 22500 / Cr Bank 22500`,
+      `SALES_DEPOSIT_CORRECTION [${d.id}:correction:3]: Dr Bank 500 / Cr Buyer Deposits Held 500`,
+    ]);
+    expect(w.fake.all("accountTransaction").map((t) => [t.type, t.amount, t.referenceType])).toEqual([
+      ["CREDIT", 25000, "SALES_DEPOSIT"],
+      ["DEBIT", 22500, "SALES_DEPOSIT_CORRECTION"],
+      ["CREDIT", 500, "SALES_DEPOSIT_CORRECTION"],
+    ]);
+  });
+
+  it("B: a correction down that the account cannot pay is refused, and nothing moves", async () => {
+    const { correctDeposit } = await import("./deal.service");
+    const { w, d, by } = await reserved(2_500_000);
+    w.fake.all("account").find((a) => a.id === BANK)!.balance = 100; // the cash was spent since
+    await expect(correctDeposit({ ...by, dealId: d.id, depositMinor: 250_000, note: "Typed 25000 for 2500 at reservation" }, w.db)).rejects.toThrow(/Insufficient/);
+    expect((await getDeal({ companyId: C, dealId: d.id }, w.db)).depositMinor).toBe(2_500_000);
+    expect(w.fake.all("journalEntry")).toHaveLength(1);
   });
 
   it("B: refused once the deal is CLOSED", async () => {
