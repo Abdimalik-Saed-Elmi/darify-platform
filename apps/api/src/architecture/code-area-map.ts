@@ -163,6 +163,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/communication/**",
     "src/services/integration/**",
   ),
+
+  // ----- brief 8 section A -----
+  // The branch screens write PROPERTY_OWNER logins (create, update, soft delete), like
+  // admin/user: round 5 R5-C-8 / R5-P-3 (changed default). No other rule matches this folder.
+  ...r("platform", "src/controller/admin/branch/**"),
+  // ----- end brief 8 section A -----
 ];
 
 /**
