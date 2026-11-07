@@ -113,3 +113,32 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (c) Key owner money on `personId` (the ADR-026 direction; it is in the step 5 remainder and the kernel split's R6-J-1).
 - **Default followed: (a).**
 - **If wrong:** the office cannot complete a sale to a buyer who never signs in until (b) or (c) is built.
+
+**R6-D-1. The order in which a levy payment is applied, and what a cancellation does.** *Qualifies because:* it is money, and an owner would notice.
+- **Default followed, built:**
+  - A payment pays the **oldest due levy first**. Staff may name specific levies instead.
+  - Each step is a `LevyAllocation` with a `sequence`, shown on the owner statement.
+  - **Cancelling a payment does not re-apply later payments**, so an older levy can reopen while a newer one stays paid.
+- **Options:**
+  - (a) Oldest first, and no re-application (built).
+  - (b) Oldest first, and a cancellation replays every later payment.
+  - (c) Staff choose every time.
+- **If wrong:** under (b), the cancel path gains a replay step. The allocation rows already hold everything the replay needs.
+
+**R6-D-2. Overpaying a levy.** *Qualifies because:* it is money, and an owner would notice.
+- **Default followed:**
+  - A **manual overpayment is refused** whole. That is M1's rule, unchanged: staff record the exact amount.
+  - Through the (unused) gateway interface, an excess goes to **Owner Credit, a liability**, with a `WAAFI_OVERPAYMENT` alarm row.
+  - Credit is held, not applied automatically to the next levy.
+- **Options:**
+  - (a) As built.
+  - (b) Accept a cash prepayment as credit.
+  - (c) Apply credit automatically to the next levy run.
+- **If wrong:** (b) or (c) each add one path. Owner Credit is already its own account, so nothing is reposted.
+
+**R6-D-3. Assoc documents are numbered per association.** *Qualifies because:* a user would notice. (This covers section C's levy numbers too, per amendment A6.)
+- The same `LRC-` receipt number can therefore appear in two associations of one Company.
+- **Options:**
+  - (a) Per association, keyed `<associationId>:<year>` (built).
+  - (b) One sequence per Company.
+- **If wrong:** under (b), the period key changes before first use. Nothing has been issued in production.

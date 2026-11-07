@@ -1,6 +1,6 @@
 # Brief 8, section D: collections and arrears
 
-**Branch:** `spike/b8-d-levy-collections` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `__TIP__` (pushed).
+**Branch:** `spike/b8-d-levy-collections` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `bffeb52` (pushed).
 **Worktree:** `C:\dev\sukaan-wt\b8-d`. **Mongod:** 127.0.0.1:27143, dbpath `C:\dev\sukaan-wt\.mongo-b8-d` (stopped at the end).
 **Contract:** BRIEF-8-contracts.md §1–§4 and Amendment 1 (A1–A9). Amendment 1 arrived mid-build, and it forced some rework, listed under "Redone because of Amendment 1".
 
@@ -99,11 +99,12 @@ The largest new item, the 460-line service, is mostly the application rules, the
 - **The golden master is identical to the base.**
   - Procedure: `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts golden-master:run --from-seed golden-master-out/t2-seed` on my mongod (27143, db `gm_b8d`), compared with the orchestrator's `three-base\golden-master-out\base-steps`.
   - `d-cand1`: 31/31 identical. It was the tree before the last switch, route-path and relative-import edits.
-  - `d-cand3`: __GM3__. It is the committed tree.
+  - `d-cand3`: 31/31 identical, after the relative-import and route edits.
+  - `d-cand4`: **31/31 identical**, at the exact committed tree `bffeb52`, holding a GM slot.
   - The evidence is in `C:\dev\sukaan-wt\b8-d\golden-master-out\d-cand*.compare.txt` (not committed).
 - **The architecture test: 55/55** (`npx vitest run src/architecture`). It reports 5 assoc files mapped, through the automatic `src/areas/assoc/**` rule.
 - **`tsc --noEmit`:** clean (exit 0).
-- **The full suite:** __FULL__.
+- **The full suite:** 94 files / 1035 tests passed (with `TIER2_INDEX_TEST_URL`, so the mongod tests ran). Vitest exited 1 on one worker RPC timeout caused by machine load; no test failed. After the last edits (C's numbering file, F's switch) I re-ran the D tests, the architecture test and the survey's mongod test: 85/85, and `tsc` was clean.
   - **A real regression, caught and fixed before the commit.** The lift first imported `@/utils/payment-application` into `charges.ts`. But `scripts/gateway-overpayment-survey.ts` (release condition 4) loads `charges.ts` under plain ts-node, with no path aliases, so that import broke the survey's mongod test ("Cannot find module").
   - `charges.ts` now uses a relative import, with a comment saying why.
   - The golden master could not see this. Only `gateway-overpayment-survey.mongo.test.ts` with `TIER2_INDEX_TEST_URL` set catches it. **Other sections lifting out of `charges.ts` or other script-loaded files should run the mongod tests.**

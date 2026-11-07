@@ -48,3 +48,18 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - I-10. (Orchestrator filter) A back-dated handover is refused until the ADR-046 M6-Q2 correction is built. That follows the ADR, so it is not a round 6 question.
 - I-11. (Orchestrator filter) Joint buyers into PM are refused, because ADR-004 has joint ownership off in Phase 0 (they are allowed into an association). That follows the ADR.
 - I-12. (Orchestrator) Role-event facts gain an opaque `scopeRef` (the associationId for ASSOC_UNIT) at integration, so the history names *which* Association with the Module switched off (ADR-012). This is the smaller fix, and it overrides I's 'leave it'.
+
+### Section D (levy collections)
+- D-1. **Gateway:** manual (cash, bank, mobile money) levy payments tonight. The gateway is the interface `recordGatewayLevyPayment(input & { gatewayReference })`, which nothing calls. **The gap:** `WaafiPayTransaction` requires a pm Invoice and Tenant, so a WaafiPay levy flow needs a module-neutral transaction link first (A5).
+- D-2. **Tolerance:** levy money is integer minor units, so the M1 refusal and the C5 check compare exactly (`LEVY_TOLERANCE_MINOR = 0`). PM's 0.02 absorbs Float noise, and integer minor units have none.
+- D-3. **Excess:** the excess is stored on `LevyPayment.overpaymentMinor`, not as an allocation row. `LevyAllocation.levyId` stays required, as in the contract.
+- D-4. **No typed receipt numbers** for levy payments: the counter only.
+- D-5. **One account:** a levy payment lands only in the association's own money Account (`Association.moneyAccountId`, else E's `bankAccountId`), and any other account is refused. This keeps E's three-way reconciliation whole.
+- D-6. **Cancelling a gateway levy payment is refused**, as PM refuses it (refund instead).
+- D-7. **A cancelled payment's allocations are kept** and stop counting. Later payments are not re-applied (see round 6 candidate 4).
+- D-8. **Naming levies:** a request that names levies is refused if any named levy is fully paid. This is PM's "Cannot record payment on … fully paid invoice".
+- D-9. **The gateway overpayment alarm reuses `WAAFI_OVERPAYMENT`**, with the same row shape. Its message says the excess is held as Owner Credit, not "on rent".
+- D-10. **The reminder** is a manual trigger only (`POST …/arrears/send-reminders`): no cron, no dedupe, SMS only. Its template is a constant in the platform placeholder syntax, as PM's reminder SMS is.
+- D-11. **The assoc switch** is F's, taken verbatim: `requireModule("assoc")` on every levy route (403 `MODULE_DISABLED`), and `isModuleEnabled("assoc", …)` in the reminder. `ENABLED_MODULES` unset means off. The levy router is mounted at `/associations/:associationId` with the gate on it, so with assoc off it also answers 403 for B's `/associations/:id/...` paths that reach it. B gates the same module, so the behaviour is the same.
+- D-12. **Paths:** the routes are mounted at `/admin/associations/:associationId/...`, beside B's.
+- D-13. **Journal source:** `LEVY_PAYMENT` is defined in assoc (`LEVY_JOURNAL_SOURCE`), not added to books' `JOURNAL_SOURCE`, because `JournalSourceType` accepts any string.
