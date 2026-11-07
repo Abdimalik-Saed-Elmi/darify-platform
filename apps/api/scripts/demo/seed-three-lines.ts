@@ -280,7 +280,7 @@ export async function seedThreeLines(options: { client: DemoClient; log?: SeedLo
 
   const recon = await runAssocReconciliation({ companyId: C, associationId: association.id, periodStart: monthStart(lastMonth), periodEnd: monthEnd(lastMonth) }, db as never);
   note(`Reconciliation (${monthLabel(lastMonth)}): ${recon.result.status}; bank ${money(recon.result.bankMinor)}, fund ${money(recon.result.fundMinor)}, owners owe ${money(recon.result.ownersMinor)}, books net ${money(recon.result.bookNetMinor)}, difference ${money(recon.result.differenceMinor)}`);
-  for (const c of recon.row.checks as Array<{ check: string; ok: boolean; line: string }>) note(`  ${c.ok ? "ok " : "NOT OK"} ${c.check}: ${c.line}`);
+  for (const c of recon.row.checks as Array<{ check: string; ok: boolean; line: string }>) note(`  ${c.ok ? "ok    " : "NOT OK"} ${c.line}`);
 
   // ---------------------------------------------------------------- 5. Real Estate
   log("Real Estate: Jazeera Beach Plots");
