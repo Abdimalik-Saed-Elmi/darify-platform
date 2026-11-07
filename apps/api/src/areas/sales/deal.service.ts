@@ -31,6 +31,7 @@ import { CASH_AND_BANK_REFERENCE, isRetryableWriteConflict } from "@/services/fi
 import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service"; // brief 11 S11 (R7-SA-4)
 import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
 import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked } from "./double-sale";
 // ----- brief 9 SA -----
@@ -407,21 +408,24 @@ export function fallThrough(input: Attribution & { dealId: string; refundAccount
 /**
  * RESERVATION or CLOSING -> FORFEITED. The held deposit is forfeited: owed to the seller.
  *
- * Brief 9 SA (review A3 H-4): forfeiture pays the buyer's deposit to the seller, so it runs the
- * same double-sale check as closing, first. A deal with an open or upheld hold, or with a hit no
- * resolution has cleared, cannot be forfeited: otherwise a defrauded buyer's deposit would become a
+ * Brief 9 SA (review A3 H-4): forfeiture pays the buyer's deposit to the seller, so a deal held as
+ * a possible double sale cannot be forfeited: otherwise a defrauded buyer's deposit would become a
  * payable to the double seller. The refusal is recorded (FORFEIT_BLOCKED) and the hold returned in
  * the error. The exit for such a deal is FALLEN_THROUGH, which refunds the buyer.
+ *
+ * Brief 11 S11 (round 7, R7-SA-7): forfeiture moves money and transfers no title, so it needs no
+ * title chain and runs no new double-sale check (a missing chain refuses the CLOSE, where title
+ * moves, not this). What blocks it is a hold on the deal that is not cleared (OPEN, or UPHELD): then
+ * the system does not know who the seller is, and paying a forfeited deposit to the wrong "seller"
+ * is a real loss.
  */
 export async function forfeit(input: Attribution & { dealId: string }, db: SalesDb = defaultDb()) {
   const now = input.now ?? new Date();
   const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   assertTransition(deal.state as DealState, "FORFEITED");
-  const byPersonId = input.byUserId ? await findPersonIdByLogin(db, input.byUserId) : null;
-  try {
-    await assertNoDoubleSale(db, { companyId: deal.companyId, dealId: deal.id }, { byUserId: input.byUserId ?? null, byPersonId });
-  } catch (err) {
-    if (!(err instanceof DoubleSaleBlocked)) throw err;
+  const holds = await blockingHolds(db, { companyId: deal.companyId, dealId: deal.id });
+  if (holds.length) {
+    const err = new DoubleSaleBlocked(holds[holds.length - 1], holds);
     await db.dealEvent.create({
       data: {
         companyId: deal.companyId,
@@ -519,9 +523,15 @@ export const MIN_CORRECTION_REASON = 10;
  *   to the account the deposit was paid into. The deposit stays a liability; nothing is income.
  * - Refused once the deal is CLOSED (and in every other state with no held deposit), and refused
  *   while a double-sale hold blocks the deal.
+ * - Brief 11 S11 (round 7, R7-SA-4): a correction DOWN that the Account cannot cover is refused by
+ *   default (the Cash & Bank row requires funds). With `acknowledgeShortfall` it is allowed: the
+ *   money being removed never existed, so a refusal keeps books that are already wrong. The
+ *   acknowledgement is recorded on the DealEvent (who, when, the shortfall), and a durable alarm row
+ *   in the PostingFailure pattern (SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED) says the Account is short
+ *   and must be reconciled. The Account's balance may then be negative until it is.
  */
 export async function correctDeposit(
-  input: Attribution & { dealId: string; depositMinor: unknown },
+  input: Attribution & { dealId: string; depositMinor: unknown; acknowledgeShortfall?: boolean },
   db: SalesDb = defaultDb(),
 ): Promise<Deal> {
   const now = input.now ?? new Date();
@@ -545,6 +555,7 @@ export async function correctDeposit(
   const accountId = deal.depositAccountId;
   const up = toMinor > fromMinor;
   const differenceMinor = Math.abs(toMinor - fromMinor);
+  const acknowledge = !up && input.acknowledgeShortfall === true; // brief 11 S11 (R7-SA-4)
 
   return dealTransaction(
     async (tx) => {
@@ -561,8 +572,28 @@ export async function correctDeposit(
         referenceType: CASH_AND_BANK_REFERENCE.SALES_DEPOSIT_CORRECTION,
         referenceId: deal.id,
         description: `Reservation deposit corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}`,
-        ...(up ? { requireActive: true } : { requireFunds: true }),
+        ...(up ? { requireActive: true } : { requireFunds: !acknowledge }),
       });
+      // brief 11 S11 (round 7, R7-SA-4): the acknowledged shortfall, and its alarm row, written in
+      // the correction's own transaction so neither can exist without the other.
+      const shortfallMinor = acknowledge && cash.balanceAfter < -0.005 ? Math.round(-cash.balanceAfter * 100) : 0;
+      const acknowledged = acknowledge
+        ? { byUserId: input.byUserId, at: at.toISOString(), accountId, balanceAfterMinor: Math.round(cash.balanceAfter * 100), shortfallMinor }
+        : null;
+      if (shortfallMinor > 0) {
+        const short = new Error(
+          `Cash & Bank Account ${accountId} is short by ${minorToMajor(shortfallMinor)} (balance ${minorToMajor(-shortfallMinor)}) after the deposit on deal ${deal.id} was corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}: the cash removed was never received, and the shortfall was acknowledged by user ${input.byUserId}. Reconcile the Account.`,
+        );
+        short.name = "ACCOUNT_SHORT";
+        await raisePostingFailure({
+          companyId: deal.companyId,
+          operation: POSTING_FAILURE_OPERATION.SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED,
+          sourceType: JOURNAL_SOURCE.SALES_DEPOSIT_CORRECTION,
+          sourceId: deal.id,
+          error: short,
+          db: tx,
+        });
+      }
       const journalEntryId = await postJournalEntry(
         tx,
         {
@@ -593,6 +624,7 @@ export async function correctDeposit(
             accountId,
             accountTransactionId: cash.transactionId,
             journalEntryId,
+            ...(acknowledged ? { acknowledgeShortfall: acknowledged } : {}),
           } as Prisma.InputJsonValue,
         },
       });

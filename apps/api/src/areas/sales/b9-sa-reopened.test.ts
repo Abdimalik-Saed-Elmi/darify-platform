@@ -257,16 +257,18 @@ describe("N-1 (round 7, the owner's rule): coarse coordinates are no location ev
   it("N-1: P12 and P11 are still caught when every chain's coordinates are coarse: a shared owner who gave up title", async () => {
     const w = world();
     const x = await w.person("Xasan Invented P12c", { nationalId: "SO77665545" });
-    await w.sale("A12c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 61" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
+    // brief 11 S11 (R7-SA-8): coarse coordinates distinguish nothing, and the chains carry no plot number (a
+    // plot number of its own would tell them apart, and then a shared owner proves nothing: the subdivider).
+    await w.sale("A12c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotDescription: "Invented road 6, house 1" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
     const u = await w.unit("B12c");
-    const c = await w.chain(u.id, { latitude: 1.85, longitude: 45.3, plotNumber: "Invented 62" });
+    const c = await w.chain(u.id, { latitude: 1.85, longitude: 45.3, plotDescription: "Invented road 6, house 2" });
     await w.link(c.id, x.id, D("2023-01-01"));
     const buyer = await w.person("Buyer Invented P12c");
     const d = await w.deal(u.id, buyer.id, "CLOSING", x.id);
     expect(kindsOf(await blocked(w.db, d.id))).toEqual(["SHARED_PRIOR_OWNER"]);
     const y = await w.person("Xasan Invented P11c", { nationalId: "SO11223345" });
-    await w.sale("A11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 63" }, prior: [[y.id, D("2010-01-01"), D("2015-01-01")]] });
-    const b = await w.sale("B11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotNumber: "Invented 64" }, prior: [[y.id, D("2016-01-01"), D("2018-12-31")]] });
+    await w.sale("A11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotDescription: "Invented road 6, house 3" }, prior: [[y.id, D("2010-01-01"), D("2015-01-01")]] });
+    const b = await w.sale("B11c", { chainExtra: { latitude: 2.03, longitude: 45.3, plotDescription: "Invented road 6, house 4" }, prior: [[y.id, D("2016-01-01"), D("2018-12-31")]] });
     expect(kindsOf(await blocked(w.db, b.dealId))).toEqual(["SHARED_PRIOR_OWNER"]);
   });
 
@@ -322,17 +324,18 @@ describe("N-2: a shared owner matches whatever the dates only when they gave up 
   it("N-2: P12 and P11 are still caught: an owner who gave up title on one chain matches whatever the dates", async () => {
     const w = world();
     const x = await w.person("Xasan Invented P12", { nationalId: "SO77665544" });
-    await w.sale("A12", { prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
+    // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+    await w.sale("A12", { chainExtra: { plotDescription: "Invented road 7, house 1" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
     const u = await w.unit("B12");
-    const c = await w.chain(u.id, { latitude: MOG.latitude - 0.2, longitude: MOG.longitude });
+    const c = await w.chain(u.id, { plotDescription: "Invented road 7, house 2" });
     await w.link(c.id, x.id, D("2023-01-01"));
     const buyer = await w.person("Buyer Invented P12");
     const d = await w.deal(u.id, buyer.id, "CLOSING", x.id);
     expect(kindsOf(await blocked(w.db, d.id))).toContain("SHARED_PRIOR_OWNER");
 
     const y = await w.person("Xasan Invented P11", { nationalId: "SO11223344" });
-    await w.sale("A11", { prior: [[y.id, D("2010-01-01"), D("2015-01-01")]] });
-    const b = await w.sale("B11", { prior: [[y.id, D("2016-01-01"), D("2018-12-31")]] });
+    await w.sale("A11", { chainExtra: { plotDescription: "Invented road 7, house 3" }, prior: [[y.id, D("2010-01-01"), D("2015-01-01")]] });
+    const b = await w.sale("B11", { chainExtra: { plotDescription: "Invented road 7, house 4" }, prior: [[y.id, D("2016-01-01"), D("2018-12-31")]] });
     expect(kindsOf(await blocked(w.db, b.dealId))).toContain("SHARED_PRIOR_OWNER");
   });
 });

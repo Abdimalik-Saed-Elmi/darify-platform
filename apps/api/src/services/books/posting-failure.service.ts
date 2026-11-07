@@ -81,6 +81,16 @@ export const POSTING_FAILURE_OPERATION = {
    */
   ASSOC_LEVY_RUN_INCOMPLETE: "ASSOC_LEVY_RUN_INCOMPLETE",
   // ----- end brief 9 AS -----
+  // ----- brief 11 S11 (round 7, R7-SA-4) -----
+  /**
+   * A sales deposit was corrected DOWN by more than its Cash & Bank Account could cover, with the
+   * shortfall acknowledged on the DealEvent (the recorded cash never existed, so refusing would keep
+   * books that are already wrong). The Account is short and must be reconciled. Written in the
+   * correction's own transaction. errorName ACCOUNT_SHORT; sourceType SALES_DEPOSIT_CORRECTION;
+   * sourceId is the Deal.
+   */
+  SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED: "SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED",
+  // ----- end brief 11 S11 -----
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

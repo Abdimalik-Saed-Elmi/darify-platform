@@ -165,9 +165,10 @@ describe("H-5 a shared owner matches whatever the dates (R6-H-1, R7-H-1(a))", ()
   it("H-5 (P12): X gave up chain A in 2015 and is the current owner, and seller, on chain B", async () => {
     const w = world();
     const x = await w.person("Xasan Invented Ten", { nationalId: "SO77665544" });
-    await w.sale("A12", { prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
+    // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+    await w.sale("A12", { chainExtra: { plotDescription: "Invented road 8, house 1" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
     const u = await w.unit("B12");
-    const c = await w.chain(u.id, { latitude: MOG.latitude - 0.2, longitude: MOG.longitude });
+    const c = await w.chain(u.id, { plotDescription: "Invented road 8, house 2" });
     await w.link(c.id, x.id, D("2023-01-01"));
     const buyer = await w.person("Buyer Invented Eleven");
     const d = await w.deal(u.id, buyer.id, "CLOSING", x.id);
@@ -177,8 +178,8 @@ describe("H-5 a shared owner matches whatever the dates (R6-H-1, R7-H-1(a))", ()
   it("H-5 (P11): the same owner gave up title in 2015 on one chain and in 2023 on the other", async () => {
     const w = world();
     const x = await w.person("Xasan Invented Twelve", { nationalId: "SO11223344" });
-    await w.sale("A11", { prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
-    const b = await w.sale("B11", { prior: [[x.id, D("2016-01-01"), D("2018-12-31")]] });
+    await w.sale("A11", { chainExtra: { plotDescription: "Invented road 8, house 3" }, prior: [[x.id, D("2010-01-01"), D("2015-01-01")]] });
+    const b = await w.sale("B11", { chainExtra: { plotDescription: "Invented road 8, house 4" }, prior: [[x.id, D("2016-01-01"), D("2018-12-31")]] });
     expect(kindsOf(await blocked(w.db, b.dealId))).toContain("SHARED_PRIOR_OWNER");
   });
 });
@@ -226,8 +227,9 @@ describe("H-7 the same owner by name or phone", () => {
     const w = world();
     const a = await w.person("Maxamed Cabdi Xasan");
     const b = await w.person("Mohamed Abdi Hassan");
-    await w.sale("A4", { prior: [[a.id, D("2004-01-01"), D("2010-01-01")]] });
-    const s = await w.sale("B4", { prior: [[b.id, D("2004-01-01"), D("2010-01-01")]] });
+    // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+    await w.sale("A4", { chainExtra: { plotDescription: "Invented road 9, house 1" }, prior: [[a.id, D("2004-01-01"), D("2010-01-01")]] });
+    const s = await w.sale("B4", { chainExtra: { plotDescription: "Invented road 9, house 2" }, prior: [[b.id, D("2004-01-01"), D("2010-01-01")]] });
     expect(kindsOf(await blocked(w.db, s.dealId))).toContain("SHARED_PRIOR_OWNER");
   });
 
@@ -237,8 +239,8 @@ describe("H-7 the same owner by name or phone", () => {
     const b = await w.person("Faadumo Invented Cali");
     const c = await w.person("Hodan Invented", { phone: "+252 61 555 0101" });
     const d = await w.person("H. Invented", { phone: "0615550101" });
-    await w.sale("A4b", { prior: [[a.id, D("2004-01-01"), D("2010-01-01")], [c.id, D("2010-01-01"), D("2012-01-01")]] });
-    const s = await w.sale("B4b", { prior: [[b.id, D("2004-01-01"), D("2010-01-01")], [d.id, D("2010-01-01"), D("2012-01-01")]] });
+    await w.sale("A4b", { chainExtra: { plotDescription: "Invented road 9, house 3" }, prior: [[a.id, D("2004-01-01"), D("2010-01-01")], [c.id, D("2010-01-01"), D("2012-01-01")]] });
+    const s = await w.sale("B4b", { chainExtra: { plotDescription: "Invented road 9, house 4" }, prior: [[b.id, D("2004-01-01"), D("2010-01-01")], [d.id, D("2010-01-01"), D("2012-01-01")]] });
     const e = await blocked(w.db, s.dealId);
     expect((e?.hold.matches as unknown as DoubleSaleMatch[] | undefined)?.filter((m) => m.kind === "SHARED_PRIOR_OWNER")).toHaveLength(2);
   });
@@ -406,8 +408,9 @@ describe("H-16 identity numbers with leading zeros in a group", () => {
     const w = world();
     const a = await w.person("Owner Invented Twenty", { nationalId: "SO-0012-3456" });
     const b = await w.person("Other Invented Twentyone", { nationalId: "SO 12 3456" });
-    await w.sale("A16", { prior: [[a.id, D("2004-01-01"), D("2010-01-01")]] });
-    const s = await w.sale("B16", { prior: [[b.id, D("2004-01-01"), D("2010-01-01")]] });
+    // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+    await w.sale("A16", { chainExtra: { plotDescription: "Invented road 9, house 6" }, prior: [[a.id, D("2004-01-01"), D("2010-01-01")]] });
+    const s = await w.sale("B16", { chainExtra: { plotDescription: "Invented road 9, house 7" }, prior: [[b.id, D("2004-01-01"), D("2010-01-01")]] });
     expect(kindsOf(await blocked(w.db, s.dealId))).toContain("SHARED_PRIOR_OWNER");
   });
 });
