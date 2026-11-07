@@ -25,6 +25,11 @@ const north = (m: number) => m / 111_320;
 const MOG = { latitude: 2.0469, longitude: 45.3182 };
 
 let seq = 0;
+/** brief 9 SA (re-check N-3): a hold is cleared only by a login linked to a Person, so the clearer gets one. */
+async function clearer(db: Db) {
+  return db.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name: "Second Admin Invented", userId: CLEARER }, select: { id: true } });
+}
+
 async function unit(db: Db, unitNumber: string, buildingId: string | null = null) {
   seq++;
   return db.unit.create({ data: { companyId: COMPANY, unitNumber: `${unitNumber}-${seq}`, floorNumber: 0, unitType: "PLOT", buildingId }, select: { id: true } });
@@ -286,6 +291,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "S");
       const other = await person(db(), "Buyer Resolve");
+      await clearer(db());
       const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
       await expect(
@@ -322,6 +328,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "K");
       const b2 = await person(db(), "Buyer K2");
+      await clearer(db());
       const second = await deal(db(), first.unitId, b2.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
       await resolveDoubleSaleHold(db(), { companyId: COMPANY, holdId: e.hold.id, outcome: "CLEARED", note: "First buyer confirmed the deal is dead, letter on file.", resolvedOn: NOW, resolvedByUserId: CLEARER, now: NOW });

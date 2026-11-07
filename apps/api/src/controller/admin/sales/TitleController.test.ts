@@ -75,6 +75,8 @@ describe("title endpoints (Brief 8 H)", () => {
     expect(score.json.data.missing).toContain("No municipal approval with a document.");
 
     // two buyers on one Unit
+    // brief 9 SA (re-check N-3): a hold is cleared only by a login linked to a Person.
+    await g.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name: "Second Admin Invented", userId: CLEARER } });
     const b1 = await g.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name: "Buyer One" } });
     const b2 = await g.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name: "Buyer Two" } });
     const d1 = await g.deal.create({ data: { companyId: COMPANY, listingId: COMPANY, unitId: unit.id, buyerPersonId: b1.id, state: "RESERVATION" } });

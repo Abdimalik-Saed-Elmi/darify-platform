@@ -252,10 +252,12 @@ type ChainIdentifiers = {
   latitude: number | null;
   longitude: number | null;
   coordinateAccuracyM: number | null;
+  /** The precision recorded at entry (re-check N-1); null for a reading recorded before it was kept. */
+  coordinateDecimals: number | null;
   addressId: string | null;
 };
 type IdentifierState = ChainIdentifiers & { earlier: boolean; address: AddressText | null };
-const IDENTIFIER_KEYS = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM", "addressId"] as const;
+const IDENTIFIER_KEYS = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM", "coordinateDecimals", "addressId"] as const;
 
 /**
  * Every set of identifiers each chain has ever held: the current one, then each earlier one,
@@ -282,6 +284,8 @@ async function identifierHistory(db: Db, companyId: string, views: TitleChainVie
     for (const before of [...(changes.get(v.chain.id) ?? [])].reverse()) {
       state = { ...state };
       for (const k of IDENTIFIER_KEYS) if (k in before) (state as Record<string, unknown>)[k] = before[k] ?? null;
+      // An earlier reading whose edit recorded no precision (before re-check N-1) has none: the cap.
+      if (("latitude" in before || "longitude" in before) && !("coordinateDecimals" in before)) state.coordinateDecimals = null;
       states.push(state);
     }
     for (const s of states) if (s.addressId) addressIds.add(s.addressId);
@@ -307,7 +311,7 @@ async function identifierHistory(db: Db, companyId: string, views: TitleChainVie
 }
 
 const coordsOf = (s: ChainIdentifiers) =>
-  s.latitude !== null && s.longitude !== null ? { latitude: s.latitude, longitude: s.longitude, accuracyM: s.coordinateAccuracyM } : null;
+  s.latitude !== null && s.longitude !== null ? { latitude: s.latitude, longitude: s.longitude, accuracyM: s.coordinateAccuracyM, decimals: s.coordinateDecimals } : null;
 const plotOf = (s: IdentifierState) => describePlot({ plotNumber: s.plotNumber, parcelNumber: s.parcelNumber, description: s.plotDescription, address: s.address });
 
 /** Whether a chain gives a check anything to compare (review A3 H-2): an owner, and some way to place the plot. */
@@ -521,9 +525,12 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
         }
       }
 
-      // ---- SHARED_PRIOR_OWNER (brief 9 SA: R6-H-1 and R7-H-1(a), review A3 H-5): any owner on both
-      // chains, prior or current, matches whatever the dates. Selling, waiting years and selling
-      // again is the textbook double sale, and the gap between the two sales is the method.
+      // ---- SHARED_PRIOR_OWNER (brief 9 SA: R6-H-1 and R7-H-1(a), review A3 H-5): an owner on both
+      // chains who GAVE UP title on at least one of them matches whatever the dates. Selling, waiting
+      // years and selling again is the textbook double sale, and the gap between the two sales is
+      // the method. An owner still current on both chains has sold neither: that is a person who
+      // owns two units (re-check N-2 counted 25% of a clean book's sales held by it), and matches
+      // only when the two acquisition dates are close (one deed recorded twice). Round 7 R7-SA-1.
       for (const la of chain.links) {
         for (const lb of other.links) {
           if (la.owner?.isCompanySelf || lb.owner?.isCompanySelf) continue;
@@ -539,13 +546,17 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
           const close = pairs
             .map(([what, a, pa, b, pb]) => ({ what, a, b, ...datesClose({ date: a, precision: pa }, { date: b, precision: pb }) }))
             .filter((p) => p.close);
+          const gaveUp = !!la.relinquishedOn || !!lb.relinquishedOn;
+          if (!gaveUp && !close.length) continue;
           const current = !la.relinquishedOn && la.sequence === chain.links[chain.links.length - 1]?.sequence ? " (the current owner here)" : "";
           found.push({
             key: `SHARED_PRIOR_OWNER:${other.chain.id}:${la.id}:${lb.id}`,
             kind: "SHARED_PRIOR_OWNER",
             summary:
               `${name}${current} is an owner on both chains (${who.how}): here ${span(la)}, there ${span(lb)}` +
-              (close.length ? `; ${close.map((p) => `${p.what} on ${dayOf(p.a)} and ${dayOf(p.b)}`).join("; ")}, within ${close[0].windowDays} days` : "; a shared owner matches whatever the dates") +
+              (close.length
+                ? `; ${close.map((p) => `${p.what} on ${dayOf(p.a)} and ${dayOf(p.b)}`).join("; ")}, within ${close[0].windowDays} days`
+                : "; an owner who gave up title on one chain matches whatever the dates") +
               `, on ${where}.`,
             detail: {
               how: who.how,
@@ -753,9 +764,45 @@ export type ResolveHoldInput = {
  * who opened the deal, any user who moved it (every DealEvent, a refused close included) and the
  * user the hold was raised by; nor by a resolver whose own Person is the deal's buyer or seller. It
  * holds in a company with two admins. UPHELD keeps the deal blocked, so anyone may record it.
+ *
+ * Re-check N-3: the rule compares humans, not logins. The resolver must have a Person (a login with
+ * none is refused: it cannot be told apart from anyone), and that Person is compared, as the same
+ * human (sameHuman: the same row or a shared identity number), with the Person of every user who
+ * worked on the deal and with the deal's buyer and seller. A second login of the same human is
+ * refused like the first.
  */
 export class HoldSelfClearanceRefused extends ForbiddenError {
   readonly code = "HOLD_SELF_CLEARANCE_REFUSED";
+}
+
+const RESOLVER_PERSON_SELECT = { id: true, name: true, idType: true, nationalId: true, passportNumber: true, phone: true, isCompanySelf: true, isDeleted: true, userId: true } as const;
+
+/**
+ * Refuses a CLEARED by a user who worked on the deal, or whose Person did, or who is a party to it.
+ * Returns the resolver's Person id, which the resolution records.
+ */
+async function assertMayClear(db: Db, input: { companyId: string; resolvedByUserId: string }, hold: { id: string; dealId: string; raisedByUserId: string | null }): Promise<string> {
+  const resolver = await db.person.findFirst({ where: { userId: input.resolvedByUserId }, select: RESOLVER_PERSON_SELECT });
+  if (!resolver) {
+    throw new HoldSelfClearanceRefused(`Hold ${hold.id} can only be cleared by a user whose login is linked to a Person record; this login has none.`);
+  }
+  const deal = await db.deal.findFirst({ where: { id: hold.dealId, companyId: input.companyId } });
+  const events = await db.dealEvent.findMany({ where: { dealId: hold.dealId, companyId: input.companyId }, select: { byUserId: true } });
+  const raisedOrOwned = new Set([deal?.createdById, hold.raisedByUserId, ...events.map((e) => e.byUserId)].filter((u): u is string => !!u));
+  const refuse = () =>
+    new HoldSelfClearanceRefused(`Hold ${hold.id} cannot be cleared by a user who raised or worked on deal ${hold.dealId}. Another user, who has not, must clear it.`);
+  if (raisedOrOwned.has(input.resolvedByUserId)) throw refuse();
+  const partyIds = [deal?.buyerPersonId, deal?.sellerPersonId].filter((p): p is string => !!p);
+  const others = await db.person.findMany({
+    where: { OR: [...(raisedOrOwned.size ? [{ userId: { in: [...raisedOrOwned] } }] : []), ...(partyIds.length ? [{ id: { in: partyIds } }] : [])] },
+    select: RESOLVER_PERSON_SELECT,
+  });
+  for (const p of others) {
+    if (!sameHuman(resolver, p).same) continue;
+    if (partyIds.includes(p.id)) throw new HoldSelfClearanceRefused(`Hold ${hold.id} cannot be cleared by the buyer or the seller of deal ${hold.dealId}.`);
+    throw refuse();
+  }
+  return resolver.id;
 }
 // ----- end brief 9 SA -----
 
@@ -775,20 +822,7 @@ export async function resolveDoubleSaleHold(db: Db, input: ResolveHoldInput): Pr
   if (hold.status !== "OPEN" || hold.resolution) throw new ConflictError(`Hold ${hold.id} is already resolved (${hold.resolution}) and cannot be resolved again`);
   if (input.resolvedOn.getTime() < hold.raisedAt.getTime() - 86_400_000) throw new ValidationError("A hold cannot be resolved before it was raised");
   // ----- brief 9 SA -----
-  const resolvedByPersonId = await findPersonIdByLogin(db, input.resolvedByUserId);
-  if (input.outcome === "CLEARED") {
-    const deal = await db.deal.findFirst({ where: { id: hold.dealId, companyId: input.companyId } });
-    const events = await db.dealEvent.findMany({ where: { dealId: hold.dealId, companyId: input.companyId }, select: { byUserId: true } });
-    const raisedOrOwned = new Set([deal?.createdById, hold.raisedByUserId, ...events.map((e) => e.byUserId)].filter((u): u is string => !!u));
-    if (raisedOrOwned.has(input.resolvedByUserId)) {
-      throw new HoldSelfClearanceRefused(
-        `Hold ${hold.id} cannot be cleared by a user who raised or worked on deal ${hold.dealId}. Another user, who has not, must clear it.`,
-      );
-    }
-    if (resolvedByPersonId && deal && [deal.buyerPersonId, deal.sellerPersonId].includes(resolvedByPersonId)) {
-      throw new HoldSelfClearanceRefused(`Hold ${hold.id} cannot be cleared by the buyer or the seller of deal ${hold.dealId}.`);
-    }
-  }
+  const resolvedByPersonId = input.outcome === "CLEARED" ? await assertMayClear(db, input, hold) : await findPersonIdByLogin(db, input.resolvedByUserId);
   // ----- end brief 9 SA -----
   const done = await db.doubleSaleHold.updateMany({
     where: { id: hold.id, status: "OPEN" },

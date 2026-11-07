@@ -40,6 +40,8 @@ export const titleChainCreateSchema = z.object({
   latitude: lat,
   longitude: lng,
   coordinateAccuracyM: z.coerce.number().min(0).max(100000).optional().nullable(),
+  // brief 9 SA (re-check N-1): the decimal places the reading was typed to; omitted, it is read from the values as typed.
+  coordinateDecimals: z.coerce.number().int().min(0).max(8).optional().nullable(),
   addressId: z.string().trim().min(1).optional().nullable(),
   address,
 });

@@ -189,6 +189,9 @@ describe("H-6 and R6-H-5: who may clear a hold", () => {
     const u = await w.unit("H6");
     const b = await w.person("Buyer Invented Thirteen");
     const d = await w.deal(u.id, b.id, "CLOSING", null, createdBy);
+    // re-check N-3: a hold is cleared only by a login linked to a Person, so the raiser and the clearer get one
+    await w.person("Staff Invented Person", { userId: STAFF });
+    await w.person("Clearer Invented Person", { userId: CLEARER });
     const e = await blocked(w.db, d.id);
     return { w, d, hold: e!.hold };
   }
@@ -257,6 +260,7 @@ describe("H-8 a clearance does not outlive the other deal's standing", () => {
     const other = await w.person("Buyer Invented Fifteen");
     const offer = await w.deal(first.unitId, other.id, "OFFER", first.sellerId);
     const e = await blocked(w.db, first.dealId);
+    await w.person("Clearer Invented Person", { userId: CLEARER }); // re-check N-3: a clearer needs a Person
     await resolveDoubleSaleHold(w.db, { companyId: C, holdId: e!.hold.id, outcome: "CLEARED", note: "The other buyer phoned to say he is withdrawing.", resolvedOn: D("2026-11-07"), resolvedByUserId: CLEARER, now: NOW });
     await w.db.deal.update({ where: { id: offer.id }, data: { state: "CLOSED" } });
     expect(await blocked(w.db, first.dealId)).not.toBeNull();

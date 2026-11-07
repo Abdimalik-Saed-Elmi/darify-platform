@@ -50,7 +50,7 @@ async function recordDocument(db: Prisma.TransactionClient, input: RecordDocumen
 // ----- END STUB -----
 import { companyCurrency } from "@/services/company-currency";
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
-import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rules";
+import { CASH_AND_BANK_REFERENCE, isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
@@ -119,6 +119,42 @@ async function loadDeal(db: Db, companyId: string, dealId: string, scope?: Sales
   if (scope) await assertSalesRecordInScope(db, scope, { unitId: deal.unitId, what: `deal ${deal.id}` });
   return deal;
 }
+
+// ----- brief 9 SA (ledger review SA-1; ledger Q4) -----
+/** The DealEvent kinds that move the deal or its money, and so carry a business date a later move may not precede. */
+const DATED_MOVES = ["TRANSITION", "DEPOSIT_CORRECTED"] as const;
+
+/**
+ * The business date of a move on the Deal, dated against its last move: the later of
+ * `stateChangedAt` (the last transition) and the latest dated move in its DealEvents (a deposit
+ * correction does not change the state, so `stateChangedAt` alone let a later correction, or an exit,
+ * be dated before one already posted, and the dated books showed a negative held deposit in between).
+ * One helper for `transition` and `correctDeposit`, so no move is ever dated before an earlier one.
+ */
+async function dateMove(db: Db, deal: Deal, input: { occurredAt?: Date | string | null; now: Date }): Promise<Date> {
+  const latest = await db.dealEvent.findFirst({
+    where: { dealId: deal.id, companyId: deal.companyId, kind: { in: [...DATED_MOVES] } },
+    orderBy: { occurredAt: "desc" },
+    select: { occurredAt: true },
+  });
+  const lastChangedAt = latest && latest.occurredAt.getTime() > deal.stateChangedAt.getTime() ? latest.occurredAt : deal.stateChangedAt;
+  return transitionDate({ occurredAt: input.occurredAt, lastChangedAt, now: input.now });
+}
+
+/**
+ * One transaction on a Deal (withCashAndBankTransaction, which retries write conflicts). A write
+ * conflict that survives the retries (the Deal document was written concurrently) means the Deal
+ * changed under this call, which is `DealStateChanged` (409), not a raw database error.
+ */
+async function dealTransaction<T>(work: (tx: Db) => Promise<T>, options: { client: SalesDb }): Promise<T> {
+  try {
+    return await withCashAndBankTransaction(work, options);
+  } catch (err) {
+    if (isRetryableWriteConflict(err)) throw new DealStateChanged();
+    throw err;
+  }
+}
+// ----- end brief 9 SA -----
 
 async function findPerson(db: Db, companyId: string, personId: unknown, who: string): Promise<string> {
   if (typeof personId !== "string" || !/^[0-9a-f]{24}$/i.test(personId)) throw new DealRuleError(`Choose the ${who}`);
@@ -225,9 +261,9 @@ async function transition(
   const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   const from = deal.state as DealState;
   const effect = assertTransition(from, input.to);
-  const at = transitionDate({ occurredAt: input.occurredAt, lastChangedAt: deal.stateChangedAt, now });
+  const at = await dateMove(db, deal, { occurredAt: input.occurredAt, now });
 
-  return withCashAndBankTransaction(
+  return dealTransaction(
     async (tx) => {
       const moved = await tx.deal.updateMany({
         where: { id: deal.id, companyId: deal.companyId, state: deal.state, version: deal.version },
@@ -528,12 +564,12 @@ export async function correctDeposit(
   const toMinor = planReservation({ depositMinor: input.depositMinor, agreedPriceMinor: deal.agreedPriceMinor, offerPriceMinor: deal.offerPriceMinor }).depositMinor;
   const fromMinor = deal.depositMinor;
   if (toMinor === fromMinor) throw new DealRuleError("The corrected deposit is the amount already recorded");
-  const at = transitionDate({ occurredAt: input.occurredAt, lastChangedAt: deal.stateChangedAt, now });
+  const at = await dateMove(db, deal, { occurredAt: input.occurredAt, now });
   const accountId = deal.depositAccountId;
   const up = toMinor > fromMinor;
   const differenceMinor = Math.abs(toMinor - fromMinor);
 
-  return withCashAndBankTransaction(
+  return dealTransaction(
     async (tx) => {
       const moved = await tx.deal.updateMany({
         where: { id: deal.id, companyId: deal.companyId, state: deal.state, version: deal.version, depositMinor: fromMinor },

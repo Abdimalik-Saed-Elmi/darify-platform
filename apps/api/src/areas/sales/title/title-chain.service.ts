@@ -23,7 +23,7 @@ import { appendUnitEvent } from "@/areas/core/unit-history.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
 import { scoreTitleChain, type ChainForScore, type CompletenessResult } from "./title-completeness";
 import { assertSalesRecordInScope, type SalesRecordScope } from "../record-scope";
-import { countryBox, validCoordinates, withinCountry } from "./title-match-rules";
+import { countryBox, MAX_COORDINATE_DECIMALS, typedDecimals, validCoordinates, withinCountry } from "./title-match-rules";
 
 type Db = Prisma.TransactionClient;
 
@@ -60,6 +60,11 @@ export type CreateTitleChainInput = {
   latitude?: number | null;
   longitude?: number | null;
   coordinateAccuracyM?: number | null;
+  /**
+   * brief 9 SA (re-check N-1): the decimal places the reading was typed to. Omitted, it is read
+   * from the values as typed, once, at entry; the stored value is what matching uses.
+   */
+  coordinateDecimals?: number | null;
   /** An existing core Address of the Company, or the values of a new one for this plot. */
   addressId?: string | null;
   address?: Partial<AddressValues> | null;
@@ -88,6 +93,23 @@ async function checkCoordinates(db: Db, companyId: string, lat: number | null | 
   }
   // ----- end brief 9 SA -----
 }
+
+// ----- brief 9 SA (re-check N-1) -----
+/**
+ * The precision to record with a reading: the decimals given, else those of the values as typed.
+ * Null when there is no reading. Recorded once, at entry; matching never re-reads it from the Float.
+ */
+function decimalsToRecord(lat: number | null | undefined, lng: number | null | undefined, given: number | null | undefined): number | null {
+  if (lat === undefined || lat === null || lng === undefined || lng === null) return null;
+  if (given !== undefined && given !== null) {
+    if (!Number.isInteger(given) || given < 0 || given > MAX_COORDINATE_DECIMALS) {
+      throw new ValidationError(`Coordinate decimals must be a whole number from 0 to ${MAX_COORDINATE_DECIMALS}`);
+    }
+    return given;
+  }
+  return typedDecimals(lat, lng);
+}
+// ----- end brief 9 SA -----
 
 /** Opens the chain for a Unit. One chain per Unit: a second one is refused (409). */
 export async function createTitleChain(db: Db, input: CreateTitleChainInput) {
@@ -119,6 +141,7 @@ export async function createTitleChain(db: Db, input: CreateTitleChainInput) {
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
       coordinateAccuracyM: input.coordinateAccuracyM ?? null,
+      coordinateDecimals: decimalsToRecord(input.latitude, input.longitude, input.coordinateDecimals),
       createdByUserId: input.byUserId ?? null,
     },
   });
@@ -151,14 +174,18 @@ export async function updateTitleChainLocation(db: Db, input: UpdateTitleChainLo
   const lng = input.longitude !== undefined ? input.longitude : chain.longitude;
   await checkCoordinates(db, input.companyId, lat, lng, input.coordinateAccuracyM);
   const data: Prisma.TitleChainUpdateInput = {};
-  const keys = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM"] as const;
+  const keys = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM", "coordinateDecimals"] as const;
+  // brief 9 SA (re-check N-1): a new reading records its precision; an edit that gives none keeps the Float's.
+  const readingChanged = (input.latitude !== undefined && input.latitude !== chain.latitude) || (input.longitude !== undefined && input.longitude !== chain.longitude);
+  const edits: Partial<Record<(typeof keys)[number], unknown>> = { ...input };
+  if (readingChanged || input.coordinateDecimals !== undefined) edits.coordinateDecimals = decimalsToRecord(lat, lng, input.coordinateDecimals);
   const before: Record<string, unknown> = {};
   const after: Record<string, unknown> = {};
   for (const k of keys) {
-    if (input[k] !== undefined && input[k] !== chain[k]) {
-      (data as Record<string, unknown>)[k] = input[k];
+    if (edits[k] !== undefined && edits[k] !== chain[k]) {
+      (data as Record<string, unknown>)[k] = edits[k];
       before[k] = chain[k];
-      after[k] = input[k];
+      after[k] = edits[k];
     }
   }
   if (input.addressId !== undefined && input.addressId !== chain.addressId) {
@@ -451,6 +478,8 @@ export function chainForScore(view: TitleChainView | null): ChainForScore | null
       kind: e.kind,
       linkId: e.titleLinkId,
       documentId: e.document && !e.document.isDeleted ? e.documentId : null,
+      // brief 9 SA (re-check N-4): the paper is known by its stored object; no content hash is recorded at upload yet (AC's call site).
+      documentKey: e.document && !e.document.isDeleted ? e.document.url || e.documentId : null,
       issuedOn: e.issuedOn,
       person: e.person,
     })),

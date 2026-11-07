@@ -36,7 +36,16 @@ export type DatePrecision = "DAY" | "MONTH" | "YEAR";
 
 // ------------------------------------------------------------------ coordinates
 
-export type Coordinates = { latitude: number; longitude: number; accuracyM?: number | null };
+export type Coordinates = {
+  latitude: number;
+  longitude: number;
+  accuracyM?: number | null;
+  /**
+   * The decimal places the reading was recorded to, kept from entry (brief 9 SA, re-check N-1).
+   * `null` or absent: recorded before precision was kept, so unknown. Only matchLocationLoose reads it.
+   */
+  decimals?: number | null;
+};
 
 const EARTH_RADIUS_M = 6_371_008.8;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -355,49 +364,70 @@ export function degreesMinutes(v: number): number | null {
   return sign * (deg + minutes / 60);
 }
 
-/** Decimal places a reading was recorded to (the fewer of latitude and longitude). */
-export function recordedDecimals(c: Coordinates): number {
-  const dp = (n: number) => {
-    const s = String(n);
-    if (/e/i.test(s)) return 12;
+/** The most decimal places a reading can be recorded to. Beyond 8 (about 1 mm) nothing is gained. */
+export const MAX_COORDINATE_DECIMALS = 8;
+
+/**
+ * The decimal places of a value as it was typed, for recording at entry (brief 9 SA, re-check N-1).
+ * A string keeps its trailing zeros ("2.0300" is 4); a number is read in its shortest form. Of the
+ * two axes the greater is taken: a trailing zero on one axis is a zero, not a coarser reading.
+ * Only entry calls this; matching never infers precision from the stored Float.
+ */
+export function typedDecimals(latitude: number | string, longitude: number | string): number {
+  const dp = (v: number | string) => {
+    const s = typeof v === "string" ? v.trim() : String(v);
+    if (/e/i.test(s)) return MAX_COORDINATE_DECIMALS;
     const i = s.indexOf(".");
-    return i < 0 ? 0 : s.length - i - 1;
+    return i < 0 ? 0 : Math.min(MAX_COORDINATE_DECIMALS, s.length - i - 1);
   };
-  return Math.min(dp(c.latitude), dp(c.longitude));
+  return Math.max(dp(latitude), dp(longitude));
 }
 
 /**
- * How far off a reading can be from the decimals it was written to alone: half the last digit, on
- * both axes. 3 dp is up to about 79 m, 4 dp about 8 m; 5 dp and beyond is under a metre and ignored.
+ * How far off a reading recorded to `decimals` places can be from the rounding alone: half the last
+ * digit, on both axes. 3 dp is up to about 79 m, 4 dp about 8 m; 5 dp and beyond is under a metre
+ * and ignored.
  */
-export function roundingErrorM(c: Coordinates): number {
-  const d = recordedDecimals(c);
+export function roundingErrorM(decimals: number): number {
+  const d = Math.max(0, Math.floor(decimals));
   if (d >= 5) return 0;
   const halfStepM = (0.5 * 10 ** -d * Math.PI * EARTH_RADIUS_M) / 180;
   return Math.round(Math.SQRT2 * halfStepM * 10) / 10;
 }
 
 /**
+ * How far a reading may be from the point it records: its stated accuracy plus the rounding error
+ * of the precision recorded at entry. A reading with no recorded precision (recorded before it was
+ * kept) gets the cap, so it is compared within the widest radius the rule allows and never wider.
+ */
+export function readingAllowanceM(c: Coordinates): number {
+  const rounding = typeof c.decimals === "number" && Number.isFinite(c.decimals) ? roundingErrorM(c.decimals) : MATCH_THRESHOLDS.maxLocationRadiusM;
+  return (c.accuracyM ?? 0) + rounding;
+}
+
+/**
  * matchLocation, also trying the other reading with latitude and longitude swapped and read as
- * degrees-minutes, with the radius widened by both readings' rounding error. The 15 m / 50 m radius
- * itself is unchanged (the owner is deciding it, R6-H-1); the widening is the same kind of allowance
- * a recorded accuracy already makes.
+ * degrees-minutes. The radius is round 6's rule, "15 m widened by accuracy and capped at 50 m",
+ * where a reading's accuracy is its stated accuracy plus the rounding error of the precision it was
+ * recorded to (readingAllowanceM). The 15 m is the owner's to set (R6-H-1) and is unchanged; the
+ * widening never passes the 50 m cap (re-check N-1: an uncapped allowance read off the Float gave a
+ * 2.03, 45.3 reading a 7.9 km radius).
  */
 export function matchLocationLoose(a: Coordinates | null, b: Coordinates | null): (LocationMatch & { reading: CoordinateReading }) | null {
   if (!validCoordinates(a) || !validCoordinates(b)) return null;
-  const widen = roundingErrorM(a) + roundingErrorM(b);
+  const t = MATCH_THRESHOLDS;
+  const radiusM = Math.round(Math.min(t.maxLocationRadiusM, Math.max(t.sameLocationRadiusM, readingAllowanceM(a) + readingAllowanceM(b))) * 10) / 10;
   const tries: Array<[CoordinateReading, Coordinates, Coordinates]> = [
     ["AS_RECORDED", a, b],
-    ["SWAPPED", a, { latitude: b.longitude, longitude: b.latitude, accuracyM: b.accuracyM }],
+    ["SWAPPED", a, { ...b, latitude: b.longitude, longitude: b.latitude }],
   ];
   const dmB = [degreesMinutes(b.latitude), degreesMinutes(b.longitude)];
   const dmA = [degreesMinutes(a.latitude), degreesMinutes(a.longitude)];
-  if (dmB[0] !== null && dmB[1] !== null) tries.push(["DEGREES_MINUTES", a, { latitude: dmB[0], longitude: dmB[1], accuracyM: b.accuracyM }]);
-  if (dmA[0] !== null && dmA[1] !== null) tries.push(["DEGREES_MINUTES", { latitude: dmA[0], longitude: dmA[1], accuracyM: a.accuracyM }, b]);
+  if (dmB[0] !== null && dmB[1] !== null) tries.push(["DEGREES_MINUTES", a, { ...b, latitude: dmB[0], longitude: dmB[1] }]);
+  if (dmA[0] !== null && dmA[1] !== null) tries.push(["DEGREES_MINUTES", { ...a, latitude: dmA[0], longitude: dmA[1] }, b]);
   for (const [reading, x, y] of tries) {
     if (!validCoordinates(x) || !validCoordinates(y)) continue;
     const distanceM = distanceMetres(x, y);
-    const radiusM = Math.round((locationRadiusM(x, y) + widen) * 10) / 10;
     if (distanceM <= radiusM) {
       return { distanceM: Math.round(distanceM * 10) / 10, radiusM, identical: distanceM <= MATCH_THRESHOLDS.identicalLocationM, reading };
     }

@@ -84,6 +84,12 @@ export type ChainForScore = {
     kind: EvidenceKind;
     linkId?: string | null;
     documentId?: string | null;
+    /**
+     * What identifies the paper itself (brief 9 SA, re-check N-4): its content hash when the upload
+     * recorded one, else its stored object, else the Document id. Two Document rows with one key are
+     * one paper. Omitted: the Document id.
+     */
+    documentKey?: string | null;
     issuedOn?: Date | null;
     /** For a witness: the witness Person's identity details (and id, when known). */
     person?: { id?: string | null; nationalId?: string | null; passportNumber?: string | null } | null;
@@ -115,15 +121,27 @@ const DAY_MS = 86_400_000;
 export function scoreTitleChain(chain: ChainForScore | null): CompletenessResult {
   const links = [...(chain?.links ?? [])].sort((a, b) => a.sequence - b.sequence);
   const evidence = chain?.evidence ?? [];
-  // ----- brief 9 SA (review A3 H-12) -----
-  // A document backs one item of evidence. One that is attached to several items backs none of
-  // them, whatever their order, so one holiday photo cannot stand behind a deed and two witnesses.
-  const uses = new Map<string, number>();
-  for (const e of evidence) if (e.documentId) uses.set(e.documentId, (uses.get(e.documentId) ?? 0) + 1);
-  const sharedDocs = new Set([...uses].filter(([, n]) => n > 1).map(([id]) => id));
-  const hasDoc = (e: (typeof evidence)[number]) => !!e.documentId && !sharedDocs.has(e.documentId);
+  // ----- brief 9 SA (review A3 H-12; re-check N-4) -----
+  // A paper backs one thing. The paper is known by its content (documentKey: a content hash, the
+  // stored object, or failing both the Document id), so uploading one file twice is still one paper.
+  // One transfer's sale deed and its witnesses may share a paper: the deed carries the witnesses'
+  // signatures. Any other reuse (across kinds, or across transfers) is suspect, and the paper then
+  // backs none of its items, whatever their order, so one holiday photo cannot stand behind a deed,
+  // two witnesses and an elders' approval.
+  const keyOf = (e: (typeof evidence)[number]) => (e.documentId ? e.documentKey || e.documentId : null);
+  const useOf = (e: (typeof evidence)[number]) => (e.kind === "SALE_DEED" || e.kind === "WITNESS" ? `transfer:${e.linkId ?? ""}` : `${e.kind}:${e.linkId ?? ""}`);
+  const usesOf = new Map<string, Set<string>>();
+  for (const e of evidence) {
+    const k = keyOf(e);
+    if (k) usesOf.set(k, new Set([...(usesOf.get(k) ?? []), useOf(e)]));
+  }
+  const sharedDocs = new Set([...usesOf].filter(([, uses]) => uses.size > 1).map(([k]) => k));
+  const hasDoc = (e: (typeof evidence)[number]) => {
+    const k = keyOf(e);
+    return !!k && !sharedDocs.has(k);
+  };
   const sharedNote = (kinds: EvidenceKind[]) =>
-    evidence.some((e) => kinds.includes(e.kind) && !!e.documentId && sharedDocs.has(e.documentId))
+    evidence.some((e) => kinds.includes(e.kind) && !!keyOf(e) && sharedDocs.has(keyOf(e)!))
       ? " A document attached to more than one item of evidence backs none of them."
       : "";
   // ----- end brief 9 SA -----
