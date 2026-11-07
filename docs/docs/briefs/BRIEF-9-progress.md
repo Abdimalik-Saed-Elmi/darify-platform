@@ -120,3 +120,4 @@ Clock times are local (EAT). Each row is written when the thing it records close
 **Every section and bulk agent ran on Opus until 14:10. That was the failure your instruction names, and it is reported as one.** After the instruction, every new section and bulk agent ran on Fable, and Opus did only review work.
 
 **Nothing was deployed or merged to `main`, and no `assoc` code went to `phase-0/boundaries`. No branch was force-pushed or deleted.**
+| 19:16 | **Owner answered R7-SA-1, R7-H-1, N-1, N-3 and H-1** (`docs/questions/PHASE-0-answers-round-7-partial.md`) | Four were already built and confirmed. **N-1 changed:** below a stated precision, drop the location check for that chain entirely (no widening). Fable fix on SA, then re-integration with full gates |
