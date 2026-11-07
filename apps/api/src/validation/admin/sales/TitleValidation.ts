@@ -71,8 +71,9 @@ export const holdResolveSchema = z.object({
   outcome: z.enum(["CLEARED", "UPHELD"]),
   note: z.string().trim().min(1).max(4000),
   resolvedOn: z.coerce.date(),
-  resolvedByPersonId: z.string().trim().min(1).optional().nullable(),
-});
+  // Brief 9 SA (review A3 H-6): no resolvedByPersonId. The resolver's Person is the signed-in
+  // user's own, so a body naming another Person is refused rather than silently ignored.
+}).strict();
 
 export const holdListSchema = z.object({
   status: z.enum(["OPEN", "RESOLVED"]).optional(),

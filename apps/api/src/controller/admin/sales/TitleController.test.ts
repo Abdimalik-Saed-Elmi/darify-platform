@@ -13,6 +13,9 @@ import * as C from "./TitleController";
 
 const COMPANY = "0000000000000000000000c0";
 const USER = "000000000000000000000a5e";
+/** brief 9 SA (R6-H-5): a second admin, who never worked on the deals, clears holds. */
+const CLEARER = "000000000000000000c1ea01";
+let asUser = USER;
 
 function call(handler: (req: never, res: never) => Promise<unknown> | unknown, params: Record<string, string>, body: unknown = {}, query: Record<string, string> = {}, file?: unknown) {
   const out: { status: number; json?: any; text?: string; headers: Record<string, string> } = { status: 0, headers: {} };
@@ -33,7 +36,7 @@ function call(handler: (req: never, res: never) => Promise<unknown> | unknown, p
       out.headers[k] = v;
     },
   } as unknown as Response;
-  const req = { params, body, query, file, user: { id: USER, email: "staff@example.invalid", role: "ADMIN", companyId: COMPANY } } as unknown as Request;
+  const req = { params, body, query, file, user: { id: asUser, email: "staff@example.invalid", role: "ADMIN", companyId: COMPANY } } as unknown as Request;
   return Promise.resolve(handler(req as never, res as never)).then(() => out);
 }
 
@@ -95,9 +98,14 @@ describe("title endpoints (Brief 8 H)", () => {
 
     expect((await call(C.checkDoubleSale, { dealId: d2.id }, {})).json.data.hold.id).toBe(holdId);
     expect((await call(C.resolveHold, { holdId }, { outcome: "CLEARED", note: "too short", resolvedOn: new Date().toISOString() })).status).toBe(400);
+    // brief 9 SA (R6-H-5): the user who raised the hold cannot clear it; a second admin can.
+    const own = await call(C.resolveHold, { holdId }, { outcome: "CLEARED", note: "Buyer One withdrew in writing at the office meeting.", resolvedOn: new Date().toISOString() });
+    expect([own.status, own.json.code]).toEqual([403, "HOLD_SELF_CLEARANCE_REFUSED"]);
+    asUser = CLEARER;
     const resolved = await call(C.resolveHold, { holdId }, { outcome: "CLEARED", note: "Buyer One withdrew in writing at the office meeting.", resolvedOn: new Date().toISOString() });
+    asUser = USER;
     expect(resolved.status).toBe(200);
-    expect(resolved.json.data.resolvedByUserId).toBe(USER);
+    expect(resolved.json.data.resolvedByUserId).toBe(CLEARER);
     expect((await call(C.checkDoubleSale, { dealId: d2.id }, {})).status).toBe(200);
 
     const rules = await call(C.getRules, {}, {});

@@ -18,8 +18,36 @@
  */
 import type { Deal, DealDocument, DealEvent, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { uploadFile } from "@/lib/digitalocean-spaces";
+import { uploadFile as spacesUploadFile } from "@/lib/digitalocean-spaces";
+import { recordDocument as coreRecordDocument, type RecordDocumentInput } from "@/areas/core/document/document.service";
 import { NotFoundError } from "@/utils/errors";
+
+// ----- STUB: AC's private-upload interface (brief 9 AC, spike/b9-ac-private-acl @ 73a37f6) -----
+// Deal papers are private (AC-report "Deal papers": a transfer deed becomes title evidence on the
+// next resale). `uploadFile({ visibility })`, `recordDocument({ visibility })`, `DOCUMENT_PRIVATE`
+// and `Document.visibility` exist only on AC's branch. These stand-ins have exactly AC's signatures,
+// so attachSignedPaper below is already written against AC's interface. At integration DELETE this
+// block and import `uploadFile` from "@/lib/digitalocean-spaces" and `DOCUMENT_PRIVATE`,
+// `recordDocument` from "@/areas/core/document/document.service" (AC's versions).
+// On this branch alone the visibility is dropped, because the base has no private upload and no
+// Document.visibility field to write it to.
+const DOCUMENT_PRIVATE = "PRIVATE" as const;
+type DocumentVisibility = typeof DOCUMENT_PRIVATE | null;
+type UploadVisibility = "public" | "private";
+async function uploadFile(
+  file: Express.Multer.File,
+  ownerId: string,
+  documentType: Parameters<typeof spacesUploadFile>[2],
+  metadata: Parameters<typeof spacesUploadFile>[3] & { visibility?: UploadVisibility },
+): Promise<Awaited<ReturnType<typeof spacesUploadFile>> & { document?: { fileUrl: string; visibility?: UploadVisibility } }> {
+  const { visibility: _visibility, ...rest } = metadata;
+  return spacesUploadFile(file, ownerId, documentType, rest);
+}
+async function recordDocument(db: Prisma.TransactionClient, input: RecordDocumentInput & { visibility?: DocumentVisibility }) {
+  const { visibility: _visibility, ...rest } = input;
+  return coreRecordDocument(db, rest);
+}
+// ----- END STUB -----
 import { companyCurrency } from "@/services/company-currency";
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rules";
@@ -27,7 +55,12 @@ import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.ser
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
 import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
-import { assertNoDoubleSale, DoubleSaleBlocked } from "./double-sale";
+import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked } from "./double-sale";
+// ----- brief 9 SA -----
+import { findPersonIdByLogin } from "@/areas/core/person.service";
+import { recordSaleOnTitleChain } from "./title/title-chain.service";
+import { assertSalesRecordInScope, type SalesRecordScope } from "./record-scope";
+// ----- end brief 9 SA -----
 import { transitionListing } from "./listing.service";
 import {
   assertTransition,
@@ -43,6 +76,7 @@ import {
 } from "./deal-rules";
 import {
   planDealDepositApplied,
+  planDealDepositCorrection,
   planDealDepositForfeit,
   planDealDepositReceipt,
   planDealDepositRefund,
@@ -63,8 +97,12 @@ export class DealStateChanged extends Error {
   }
 }
 
-/** Who and when, on every request that changes a Deal. */
-export type Attribution = { companyId: string; byUserId?: string | null; occurredAt?: Date | string | null; note?: string | null; now?: Date };
+/**
+ * Who and when, on every request that changes a Deal. `scope` (brief 9 SA, layer 4) is the
+ * caller's record scope; the controllers always pass it, and an internal caller that omits it acts
+ * for the whole Company.
+ */
+export type Attribution = { companyId: string; byUserId?: string | null; occurredAt?: Date | string | null; note?: string | null; now?: Date; scope?: SalesRecordScope };
 
 export type DealView = Deal & { events: DealEvent[]; documents: DealDocument[] };
 
@@ -74,9 +112,11 @@ const DEPOSIT_OUTCOME: Partial<Record<DepositEffect, string>> = {
   APPLY: "APPLIED_TO_PRICE",
 };
 
-async function loadDeal(db: Db, companyId: string, dealId: string): Promise<Deal> {
+async function loadDeal(db: Db, companyId: string, dealId: string, scope?: SalesRecordScope): Promise<Deal> {
   const deal = await db.deal.findFirst({ where: { id: dealId, companyId } });
   if (!deal) throw new NotFoundError("Deal not found");
+  // brief 9 SA: layer 4, the record scope, on every read and change of a Deal.
+  if (scope) await assertSalesRecordInScope(db, scope, { unitId: deal.unitId, what: `deal ${deal.id}` });
   return deal;
 }
 
@@ -118,6 +158,7 @@ export async function openOffer(
   if (typeof input.listingId !== "string" || !/^[0-9a-f]{24}$/i.test(input.listingId)) throw new DealRuleError("Choose the listing");
   const listing = await db.listing.findFirst({ where: { id: input.listingId, companyId } });
   if (!listing) throw new NotFoundError("Listing not found");
+  if (input.scope) await assertSalesRecordInScope(db, input.scope, { unitId: listing.unitId, what: `listing ${listing.id}` });
   const offerPriceMinor = positiveMinor(input.offerPriceMinor, "The offer price");
   const buyerPersonId = await findPerson(db, companyId, input.buyerPersonId, "buyer");
   const sellerPersonId = await resolveSeller(db, companyId, listing.unitId, input.sellerPersonId);
@@ -181,7 +222,7 @@ async function transition(
   money: (tx: Db, deal: Deal, at: Date, effect: DepositEffect) => Promise<MoneyResult>,
 ): Promise<Deal> {
   const now = input.now ?? new Date();
-  const deal = await loadDeal(db, input.companyId, input.dealId);
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   const from = deal.state as DealState;
   const effect = assertTransition(from, input.to);
   const at = transitionDate({ occurredAt: input.occurredAt, lastChangedAt: deal.stateChangedAt, now });
@@ -350,8 +391,39 @@ export function fallThrough(input: Attribution & { dealId: string; refundAccount
   return transition(db, { ...input, to: "FALLEN_THROUGH" }, settleDeposit(input));
 }
 
-/** RESERVATION or CLOSING -> FORFEITED. The held deposit is forfeited: owed to the seller. */
-export function forfeit(input: Attribution & { dealId: string }, db: SalesDb = defaultDb()) {
+/**
+ * RESERVATION or CLOSING -> FORFEITED. The held deposit is forfeited: owed to the seller.
+ *
+ * Brief 9 SA (review A3 H-4): forfeiture pays the buyer's deposit to the seller, so it runs the
+ * same double-sale check as closing, first. A deal with an open or upheld hold, or with a hit no
+ * resolution has cleared, cannot be forfeited: otherwise a defrauded buyer's deposit would become a
+ * payable to the double seller. The refusal is recorded (FORFEIT_BLOCKED) and the hold returned in
+ * the error. The exit for such a deal is FALLEN_THROUGH, which refunds the buyer.
+ */
+export async function forfeit(input: Attribution & { dealId: string }, db: SalesDb = defaultDb()) {
+  const now = input.now ?? new Date();
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
+  assertTransition(deal.state as DealState, "FORFEITED");
+  const byPersonId = input.byUserId ? await findPersonIdByLogin(db, input.byUserId) : null;
+  try {
+    await assertNoDoubleSale(db, { companyId: deal.companyId, dealId: deal.id }, { byUserId: input.byUserId ?? null, byPersonId });
+  } catch (err) {
+    if (!(err instanceof DoubleSaleBlocked)) throw err;
+    await db.dealEvent.create({
+      data: {
+        companyId: deal.companyId,
+        dealId: deal.id,
+        kind: "FORFEIT_BLOCKED",
+        fromState: deal.state,
+        toState: deal.state,
+        occurredAt: now,
+        byUserId: input.byUserId ?? null,
+        note: `${err.message} A deal held as a possible double sale cannot be forfeited; if it ends, it falls through and the deposit is refunded.`,
+        facts: { holdId: err.hold.id } as Prisma.InputJsonValue,
+      },
+    });
+    throw err;
+  }
   return transition(db, { ...input, to: "FORFEITED" }, settleDeposit(input));
 }
 
@@ -369,10 +441,12 @@ export type CloseResult = { closed: true; deal: Deal } | { closed: false; deal: 
  */
 export async function close(input: Attribution & { dealId: string }, db: SalesDb = defaultDb()): Promise<CloseResult> {
   const now = input.now ?? new Date();
-  const deal = await loadDeal(db, input.companyId, input.dealId);
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   assertTransition(deal.state as DealState, "CLOSED");
+  // Brief 9 SA (review A3 H-13): the hold a refused close raises names who raised it.
+  const byPersonId = input.byUserId ? await findPersonIdByLogin(db, input.byUserId) : null;
   try {
-    await assertNoDoubleSale(db, { companyId: deal.companyId, dealId: deal.id });
+    await assertNoDoubleSale(db, { companyId: deal.companyId, dealId: deal.id }, { byUserId: input.byUserId ?? null, byPersonId });
   } catch (err) {
     if (!(err instanceof DoubleSaleBlocked)) throw err;
     await db.dealEvent.create({
@@ -391,14 +465,135 @@ export async function close(input: Attribution & { dealId: string }, db: SalesDb
     const still = await loadDeal(db, deal.companyId, deal.id);
     return { closed: false, deal: still, hold: err.hold, reason: err.message };
   }
-  const closed = await transition(db, { ...input, to: "CLOSED" }, settleDeposit(input));
+  // Brief 9 B (R6-H-3): in the closing transaction, the deposit is applied AND the buyer is
+  // written onto the Unit's title chain as its new current owner, so a resale by that buyer closes
+  // without a hold, and a second sale by the previous owner is refused (SELLER_NOT_TITLE_HOLDER).
+  const settle = settleDeposit(input);
+  const closed = await transition(db, { ...input, to: "CLOSED" }, async (tx, d, at, effect) => {
+    const money = await settle(tx, d, at, effect);
+    const link = await recordSaleOnTitleChain(tx, {
+      companyId: d.companyId,
+      unitId: d.unitId,
+      dealId: d.id,
+      buyerPersonId: d.buyerPersonId,
+      closedOn: at,
+      byUserId: input.byUserId ?? null,
+      byPersonId,
+    });
+    money.facts.titleLinkId = link.id;
+    return money;
+  });
   return { closed: true, deal: closed };
 }
 
+// ----- brief 9 SA (Brief 9 B: G's deposit correction) -----
+
+/** Deal states in which a deposit is held and may be corrected. */
+const CORRECTABLE_STATES: ReadonlySet<DealState> = new Set(["RESERVATION", "CLOSING"]);
+
+/** Shortest reason a correction must give: it says what was wrong. */
+export const MIN_CORRECTION_REASON = 10;
+
+/**
+ * Corrects the recorded amount of a held deposit (a typing mistake at reservation), so staff do not
+ * withdraw and re-create the deal, which would destroy the history the state machine keeps.
+ *
+ * - Attributed and dated: the user, the business date (not in the future, not before the deal's
+ *   last change) and a reason, written as a DealEvent of its own kind, DEPOSIT_CORRECTED, with the
+ *   amounts before and after and the entries it posted. The state does not change.
+ * - The cash and the held liability move together, by the difference, in one transaction with the
+ *   compare-and-set on the deal's version (src/services/books/deposit-correction-posting-plans.ts),
+ *   to the account the deposit was paid into. The deposit stays a liability; nothing is income.
+ * - Refused once the deal is CLOSED (and in every other state with no held deposit), and refused
+ *   while a double-sale hold blocks the deal.
+ */
+export async function correctDeposit(
+  input: Attribution & { dealId: string; depositMinor: unknown },
+  db: SalesDb = defaultDb(),
+): Promise<Deal> {
+  const now = input.now ?? new Date();
+  if (!input.byUserId) throw new DealRuleError("A deposit correction must be made by a signed-in user");
+  const reason = typeof input.note === "string" ? input.note.trim() : "";
+  if (reason.length < MIN_CORRECTION_REASON) throw new DealRuleError(`Say why the deposit is corrected (at least ${MIN_CORRECTION_REASON} characters)`);
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
+  const state = deal.state as DealState;
+  if (state === "CLOSED") throw new DealRuleError("The deal is closed: its deposit can no longer be corrected");
+  if (!CORRECTABLE_STATES.has(state) || deal.depositOutcome || deal.depositMinor <= 0 || !deal.depositAccountId) {
+    throw new DealRuleError(`The deal is ${state.toLowerCase().replace(/_/g, " ")} and holds no deposit to correct`);
+  }
+  const holds = await blockingHolds(db, { companyId: deal.companyId, dealId: deal.id });
+  if (holds.length) {
+    throw new DealRuleError(`The deal is held as a possible double sale (hold ${holds[holds.length - 1].id}): its deposit cannot be corrected until the hold is cleared`);
+  }
+  const toMinor = planReservation({ depositMinor: input.depositMinor, agreedPriceMinor: deal.agreedPriceMinor, offerPriceMinor: deal.offerPriceMinor }).depositMinor;
+  const fromMinor = deal.depositMinor;
+  if (toMinor === fromMinor) throw new DealRuleError("The corrected deposit is the amount already recorded");
+  const at = transitionDate({ occurredAt: input.occurredAt, lastChangedAt: deal.stateChangedAt, now });
+  const accountId = deal.depositAccountId;
+  const up = toMinor > fromMinor;
+  const differenceMinor = Math.abs(toMinor - fromMinor);
+
+  return withCashAndBankTransaction(
+    async (tx) => {
+      const moved = await tx.deal.updateMany({
+        where: { id: deal.id, companyId: deal.companyId, state: deal.state, version: deal.version, depositMinor: fromMinor },
+        data: { depositMinor: toMinor, version: { increment: 1 } },
+      });
+      if (moved.count !== 1) throw new DealStateChanged();
+      await assertBooksOpenFor(tx, deal.companyId, at, "The deposit correction");
+      const ledger = await ensureSalesDepositAccounts(tx, { companyId: deal.companyId });
+      const [cash] = await postCashAndBank(tx, {
+        companyId: deal.companyId,
+        entries: [{ accountId, type: up ? "CREDIT" : "DEBIT", amount: minorToMajor(differenceMinor) }],
+        referenceType: CASH_AND_BANK_REFERENCE.SALES_DEPOSIT_CORRECTION,
+        referenceId: deal.id,
+        description: `Reservation deposit corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}`,
+        ...(up ? { requireActive: true } : { requireFunds: true }),
+      });
+      const journalEntryId = await postJournalEntry(
+        tx,
+        {
+          companyId: deal.companyId,
+          date: at,
+          source: { type: JOURNAL_SOURCE.SALES_DEPOSIT_CORRECTION, id: `${deal.id}:correction:${deal.version + 1}` },
+          memo: `Reservation deposit corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}: ${reason}`,
+          lines: planDealDepositCorrection({ ledger, fromMinor, toMinor, unitId: deal.unitId, accountId })!,
+          createdById: input.byUserId,
+        },
+        { strict: true },
+      ).then((r) => (r.status === "SKIPPED" ? null : r.entry.id));
+      await tx.dealEvent.create({
+        data: {
+          companyId: deal.companyId,
+          dealId: deal.id,
+          kind: "DEPOSIT_CORRECTED",
+          fromState: deal.state,
+          toState: deal.state,
+          occurredAt: at,
+          byUserId: input.byUserId,
+          note: reason,
+          facts: {
+            effect: up ? "CORRECT_UP" : "CORRECT_DOWN",
+            fromMinor,
+            toMinor,
+            differenceMinor,
+            accountId,
+            accountTransactionId: cash.transactionId,
+            journalEntryId,
+          } as Prisma.InputJsonValue,
+        },
+      });
+      return tx.deal.findFirstOrThrow({ where: { id: deal.id } });
+    },
+    { client: db },
+  );
+}
+// ----- end brief 9 SA -----
+
 // ------------------------------------------------------------- reads
 
-export async function getDeal(input: { companyId: string; dealId: string }, db: SalesDb = defaultDb()): Promise<DealView> {
-  const deal = await loadDeal(db, input.companyId, input.dealId);
+export async function getDeal(input: { companyId: string; dealId: string; scope?: SalesRecordScope }, db: SalesDb = defaultDb()): Promise<DealView> {
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   const [events, documents] = await Promise.all([
     db.dealEvent.findMany({ where: { dealId: deal.id, companyId: deal.companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
     db.dealDocument.findMany({ where: { dealId: deal.id, companyId: deal.companyId }, orderBy: [{ attachedAt: "asc" }, { id: "asc" }] }),
@@ -425,10 +620,10 @@ export async function listDeals(
  * DealDocument link row. Allowed in any state, closed deals included (a transfer deed arrives late).
  */
 export async function attachSignedPaper(
-  input: { companyId: string; dealId: string; kind: unknown; file: Express.Multer.File; uploadedById: string; name?: string | null },
+  input: { companyId: string; dealId: string; kind: unknown; file: Express.Multer.File; uploadedById: string; name?: string | null; scope?: SalesRecordScope },
   db: SalesDb = defaultDb(),
 ): Promise<DealDocument> {
-  const deal = await loadDeal(db, input.companyId, input.dealId);
+  const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   const kind = dealPaperKind(input.kind);
   if (!input.file) throw new DealRuleError("Attach the signed paper");
   const unit = await db.unit.findFirst({ where: { id: deal.unitId, companyId: deal.companyId }, select: { buildingId: true, unitNumber: true } });
@@ -439,27 +634,26 @@ export async function attachSignedPaper(
     uploadedBy: input.uploadedById,
     context: "unit",
     companyId: deal.companyId,
+    // brief 9 SA, AC's interface: deal papers are stored private (AC-report "Deal papers").
+    visibility: "private",
   });
   if (!upload.success || !upload.document) throw new DealRuleError(upload.error || "The upload failed");
-  const fileUrl = upload.document.fileUrl;
+  const uploaded = upload.document;
   return db.$transaction(async (tx) => {
-    const document = await tx.document.create({
-      data: {
-        name,
-        fileName: input.file.originalname,
-        description: `Signed ${kind} for a sale`,
-        type: `SALES_${kind}`,
-        url: fileUrl,
-        fileSize: input.file.size,
-        fileType: input.file.mimetype,
-        status: "APPROVED",
-        isRequired: false,
-        uploadedById: input.uploadedById,
-        companyId: deal.companyId,
-        buildingId: unit?.buildingId ?? null,
-        unitId: deal.unitId,
-      },
-      select: { id: true },
+    // brief 9 SA: recorded through the core Document service (AC's interface), with its visibility.
+    const document = await recordDocument(tx, {
+      companyId: deal.companyId,
+      uploadedById: input.uploadedById,
+      name,
+      fileName: input.file.originalname,
+      description: `Signed ${kind} for a sale`,
+      type: `SALES_${kind}`,
+      url: uploaded.fileUrl,
+      fileSize: input.file.size,
+      fileType: input.file.mimetype,
+      buildingId: unit?.buildingId ?? null,
+      unitId: deal.unitId,
+      visibility: uploaded.visibility === "private" ? DOCUMENT_PRIVATE : null,
     });
     return tx.dealDocument.create({
       data: { companyId: deal.companyId, dealId: deal.id, documentId: document.id, kind, byUserId: input.uploadedById },

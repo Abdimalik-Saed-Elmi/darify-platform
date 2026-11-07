@@ -9,10 +9,17 @@
  * - SAME_PLOT: another chain describes the same plot (parcel or plot number, or the same
  *   normalised description);
  * - SAME_ADDRESS: another chain names the same Address, or one that normalises to the same text;
- * - SHARED_PRIOR_OWNER: another chain has the same owner (the same Person, or two Persons sharing
- *   a national ID or passport number) with the same or a close date, or with dates that cannot rule
- *   it out;
- * - NO_TITLE_CHAIN: the Unit has no chain, so three of the checks above could not run.
+ * - SHARED_PRIOR_OWNER: another chain has an owner, prior or current, who may be the same human (the
+ *   same Person, a shared identity number, or, with no identity numbers to tell them apart, the same
+ *   normalised name or phone), whatever the dates (brief 9 SA: R6-H-1 read as R7-H-1(a));
+ * - NO_TITLE_CHAIN: the Unit has no chain, or one with no owner or nothing that places the plot,
+ *   so the checks above could not run (brief 9 SA, review A3 H-2);
+ * - SELLER_NOT_TITLE_HOLDER: the deal's seller is not the chain's current owner (brief 9 SA, H-1);
+ * - SAME_UNIT_NUMBER: another Unit in the same Building has the same normalised unit number (R6-H-1).
+ *
+ * Brief 9 SA: coordinates, plot and parcel numbers and Addresses are compared on every value a
+ * chain has ever held, not only the current one (H-3), and a match key carries the standing of the
+ * other side's sales, so a clearance does not outlive a change in them (H-8).
  *
  * On a hit it BLOCKS: it records a DoubleSaleHold (everything matched, both parties, both chains,
  * with dates) and throws DoubleSaleBlocked carrying it. It never warns and carries on. A hold is
@@ -27,15 +34,22 @@
 import crypto from "crypto";
 import type { DoubleSaleHold, DoubleSaleResolution, Prisma } from "@prisma/client";
 import { appendUnitEvent } from "@/areas/core/unit-history.service";
-import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { findPersonIdByLogin } from "@/areas/core/person.service";
+import { assertSalesRecordInScope, type SalesRecordScope } from "./record-scope";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/utils/errors";
 import {
   addressKey,
   datesClose,
   dealStanding,
   describePlot,
   identityKeys,
+  looseIdentityKeys,
   matchDescription,
-  matchLocation,
+  matchLocationLoose,
+  personNameKey,
+  phoneKey,
+  unitNumberKey,
+  type AddressText,
   type DatePrecision,
   type DealStanding,
 } from "./title/title-match-rules";
@@ -43,7 +57,17 @@ import { loadTitleChainView, loadTitleChainViews, titleChainCompleteness, type P
 
 type Db = Prisma.TransactionClient;
 
-export type DoubleSaleMatchKind = "SAME_UNIT" | "SAME_COORDINATES" | "SAME_PLOT" | "SAME_ADDRESS" | "SHARED_PRIOR_OWNER" | "NO_TITLE_CHAIN";
+export type DoubleSaleMatchKind =
+  | "SAME_UNIT"
+  | "SAME_COORDINATES"
+  | "SAME_PLOT"
+  | "SAME_ADDRESS"
+  | "SHARED_PRIOR_OWNER"
+  | "NO_TITLE_CHAIN"
+  // ----- brief 9 SA -----
+  | "SELLER_NOT_TITLE_HOLDER"
+  | "SAME_UNIT_NUMBER";
+// ----- end brief 9 SA -----
 
 export type PartyBrief = { personId: string | null; name: string | null; identityNumbers: string[] };
 export type CounterpartDeal = {
@@ -111,13 +135,43 @@ function party(p: PersonView | null | undefined, fallbackId: string | null = nul
   return { personId: p?.id ?? fallbackId, name: p?.name ?? null, identityNumbers: p ? identityKeys(p) : [] };
 }
 
-/** The same human: the same Person row, or two rows sharing a normalised identity number. */
-function samePerson(a: PersonView | null | undefined, b: PersonView | null | undefined): { same: boolean; how: string } {
-  if (!a || !b) return { same: false, how: "" };
+type Who = { same: boolean; how: string };
+const NOT_SAME: Who = { same: false, how: "" };
+
+/**
+ * The same human, for certain: the same Person row, or two rows sharing a normalised identity
+ * number. Used wherever a match LETS something through (the seller holds the title; a closed sale's
+ * buyer is on the chain), so a look-alike can never satisfy it.
+ */
+function sameHuman(a: PersonView | null | undefined, b: PersonView | null | undefined): Who {
+  if (!a || !b) return NOT_SAME;
   if (a.id === b.id) return { same: true, how: "the same Person" };
   const shared = identityKeys(a).filter((k) => identityKeys(b).includes(k));
-  return shared.length ? { same: true, how: `two Person records sharing identity number ${shared.join(", ")}` } : { same: false, how: "" };
+  return shared.length ? { same: true, how: `two Person records sharing identity number ${shared.join(", ")}` } : NOT_SAME;
 }
+
+// ----- brief 9 SA (review A3 H-7, H-16) -----
+/**
+ * Possibly the same human: sameHuman, or (cannot be ruled out) identity numbers that differ only in
+ * leading zeros, or, when the two records do not carry different identity numbers, the same full
+ * name once Somali spelling is normalised, or the same phone number. Used wherever a match BLOCKS.
+ * ADR-003 makes duplicate Person rows normal, and informal chains often carry no identity number.
+ */
+function possiblySamePerson(a: PersonView | null | undefined, b: PersonView | null | undefined): Who {
+  const certain = sameHuman(a, b);
+  if (certain.same || !a || !b) return certain;
+  const loose = looseIdentityKeys(a).filter((k) => looseIdentityKeys(b).includes(k));
+  if (loose.length) return { same: true, how: `two Person records whose identity numbers differ only in leading zeros (${loose.join(", ")})` };
+  if (identityKeys(a).length && identityKeys(b).length) return NOT_SAME; // two different identity numbers: two people
+  const na = personNameKey(a.name);
+  if (na && na === personNameKey(b.name)) {
+    return { same: true, how: `two Person records with the same name once spelling is normalised ("${a.name}" / "${b.name}") and no identity number to tell them apart` };
+  }
+  const pa = phoneKey(a.phone);
+  if (pa && pa === phoneKey(b.phone)) return { same: true, how: "two Person records with the same phone number and no identity number to tell them apart" };
+  return NOT_SAME;
+}
+// ----- end brief 9 SA -----
 
 function chainBrief(view: TitleChainView): ChainBrief {
   const c = view.chain;
@@ -149,14 +203,17 @@ async function loadCompanyChains(db: Db, companyId: string, exceptChainId: strin
 
 const PERSON_FIELDS = { id: true, name: true, idType: true, nationalId: true, passportNumber: true, phone: true, isCompanySelf: true, isDeleted: true } as const;
 
-/** Deals on a Unit, with their buyers' Persons (kept out of the record) and dated events. */
-async function counterpartDeals(db: Db, companyId: string, unitId: string, exceptDealId: string): Promise<Array<CounterpartDeal & { buyerPerson: PersonView | null }>> {
+type CounterpartWithPersons = CounterpartDeal & { buyerPerson: PersonView | null; sellerPerson: PersonView | null };
+
+/** Deals on a Unit, with their buyers' and sellers' Persons (kept out of the record) and dated events. */
+async function counterpartDeals(db: Db, companyId: string, unitId: string, exceptDealId: string): Promise<CounterpartWithPersons[]> {
   const deals = await db.deal.findMany({ where: { companyId, unitId }, orderBy: { id: "asc" } });
-  const out: Array<CounterpartDeal & { buyerPerson: PersonView | null }> = [];
+  const out: CounterpartWithPersons[] = [];
   for (const d of deals) {
     if (d.id === exceptDealId) continue;
-    const [buyer, events] = await Promise.all([
+    const [buyer, seller, events] = await Promise.all([
       db.person.findFirst({ where: { id: d.buyerPersonId }, select: PERSON_FIELDS }),
+      d.sellerPersonId ? db.person.findFirst({ where: { id: d.sellerPersonId }, select: PERSON_FIELDS }) : Promise.resolve(null),
       db.dealEvent.findMany({ where: { dealId: d.id }, orderBy: [{ occurredAt: "asc" }, { id: "asc" }] }),
     ]);
     out.push({
@@ -165,13 +222,104 @@ async function counterpartDeals(db: Db, companyId: string, unitId: string, excep
       standing: dealStanding(String(d.state)),
       buyer: party(buyer as PersonView | null, d.buyerPersonId),
       buyerPerson: (buyer as PersonView | null) ?? null,
+      sellerPerson: (seller as PersonView | null) ?? null,
       events: events.map((e) => ({ fromState: e.fromState === null ? null : String(e.fromState), toState: String(e.toState), occurredAt: e.occurredAt.toISOString() })),
     });
   }
   return out;
 }
 
-const brief = ({ buyerPerson: _p, ...d }: CounterpartDeal & { buyerPerson?: unknown }): CounterpartDeal => d;
+const brief = ({ buyerPerson: _p, sellerPerson: _s, ...d }: CounterpartDeal & { buyerPerson?: unknown; sellerPerson?: unknown }): CounterpartDeal => d;
+
+// ----- brief 9 SA (review A3 H-8) -----
+/**
+ * The standing of the sales on a counterpart, as part of a match key: a clearance covers exactly its
+ * keys, so a clearance given while the other unit was in no sale, or in a live offer, does not cover
+ * it once that sale has closed (or a new one has opened). Dead deals are left out.
+ */
+function standingKey(deals: CounterpartDeal[]): string {
+  const live = deals.filter((d) => d.standing !== "DEAD").map((d) => `${d.dealId}:${d.standing}`).sort();
+  return live.length ? live.join(",") : "NO_SALE";
+}
+// ----- end brief 9 SA -----
+
+// ----- brief 9 SA (review A3 H-3) -----
+/** How a chain identifies its plot: the fields `updateTitleChainLocation` may edit. */
+type ChainIdentifiers = {
+  plotNumber: string | null;
+  parcelNumber: string | null;
+  plotDescription: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  coordinateAccuracyM: number | null;
+  addressId: string | null;
+};
+type IdentifierState = ChainIdentifiers & { earlier: boolean; address: AddressText | null };
+const IDENTIFIER_KEYS = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM", "addressId"] as const;
+
+/**
+ * Every set of identifiers each chain has ever held: the current one, then each earlier one,
+ * replayed backwards from the CHAIN_LOCATION_CHANGED facts written to Unit History on every edit
+ * (title-chain.service.ts). Identifiers are edited in place, so a plot moved away before the first
+ * check, and moved back after the close, would otherwise never be compared at all.
+ */
+async function identifierHistory(db: Db, companyId: string, views: TitleChainView[]): Promise<Map<string, IdentifierState[]>> {
+  const ids = views.map((v) => v.chain.id);
+  const events = ids.length
+    ? await db.unitEvent.findMany({ where: { companyId, sourceKind: "TITLE_CHAIN", sourceRef: { in: ids } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] })
+    : [];
+  const changes = new Map<string, Array<Record<string, unknown>>>();
+  for (const e of events) {
+    const facts = ((e.summary as { facts?: Record<string, unknown> } | null)?.facts ?? {}) as Record<string, unknown>;
+    if (facts.kind !== "CHAIN_LOCATION_CHANGED" || !facts.before || typeof facts.before !== "object") continue;
+    changes.set(e.sourceRef, [...(changes.get(e.sourceRef) ?? []), facts.before as Record<string, unknown>]);
+  }
+  const addressIds = new Set<string>();
+  const raw = new Map<string, ChainIdentifiers[]>();
+  for (const v of views) {
+    let state: ChainIdentifiers = Object.fromEntries(IDENTIFIER_KEYS.map((k) => [k, v.chain[k] ?? null])) as ChainIdentifiers;
+    const states = [state];
+    for (const before of [...(changes.get(v.chain.id) ?? [])].reverse()) {
+      state = { ...state };
+      for (const k of IDENTIFIER_KEYS) if (k in before) (state as Record<string, unknown>)[k] = before[k] ?? null;
+      states.push(state);
+    }
+    for (const s of states) if (s.addressId) addressIds.add(s.addressId);
+    raw.set(v.chain.id, states);
+  }
+  const known = new Map(views.flatMap((v) => (v.address ? [[v.address.id, v.address] as const] : [])));
+  const missing = [...addressIds].filter((id) => !known.has(id));
+  if (missing.length) for (const a of await db.address.findMany({ where: { id: { in: missing } } })) known.set(a.id, a);
+  const out = new Map<string, IdentifierState[]>();
+  for (const [chainId, states] of raw) {
+    const seen = new Set<string>();
+    out.set(
+      chainId,
+      states.flatMap((s, i) => {
+        const sig = JSON.stringify(IDENTIFIER_KEYS.map((k) => s[k]));
+        if (seen.has(sig)) return [];
+        seen.add(sig);
+        return [{ ...s, earlier: i > 0, address: s.addressId ? (known.get(s.addressId) ?? null) : null }];
+      }),
+    );
+  }
+  return out;
+}
+
+const coordsOf = (s: ChainIdentifiers) =>
+  s.latitude !== null && s.longitude !== null ? { latitude: s.latitude, longitude: s.longitude, accuracyM: s.coordinateAccuracyM } : null;
+const plotOf = (s: IdentifierState) => describePlot({ plotNumber: s.plotNumber, parcelNumber: s.parcelNumber, description: s.plotDescription, address: s.address });
+
+/** Whether a chain gives a check anything to compare (review A3 H-2): an owner, and some way to place the plot. */
+function emptyChainReason(view: TitleChainView): string | null {
+  const c = view.chain;
+  const placed = (c.latitude !== null && c.longitude !== null) || !!c.plotNumber?.trim() || !!c.parcelNumber?.trim() || !!c.addressId || /\d/.test(c.plotDescription ?? "");
+  if (!view.links.length && !placed) return "no owner and nothing that places the plot (no coordinates, plot or parcel number, Address, or numbered description)";
+  if (!view.links.length) return "no owner";
+  if (!placed) return "nothing that places the plot (no coordinates, plot or parcel number, Address, or numbered description)";
+  return null;
+}
+// ----- end brief 9 SA -----
 
 export type DoubleSaleCheck = {
   deal: { id: string; unitId: string; state: string; buyerPersonId: string };
@@ -190,32 +338,36 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
   const unit = await db.unit.findFirst({ where: { id: deal.unitId }, select: { id: true, unitNumber: true, buildingId: true } });
   const chain = await loadTitleChainView(db, { companyId: args.companyId, unitId: deal.unitId });
   const buyer = await db.person.findFirst({ where: { id: deal.buyerPersonId }, select: PERSON_FIELDS });
+  const seller = deal.sellerPersonId ? await db.person.findFirst({ where: { id: deal.sellerPersonId }, select: PERSON_FIELDS }) : null;
   const matches: DoubleSaleMatch[] = [];
   const counterparts = new Map<string, { unitId: string | null; unitNumber: string | null; chain: ChainBrief | null; deals: CounterpartDeal[] }>();
+  const unitLabel = unit?.unitNumber ?? deal.unitId;
+  const chainOwners = chain?.links ?? [];
 
   // ---- SAME_UNIT
   const sameUnitDeals = await counterpartDeals(db, args.companyId, deal.unitId, deal.id);
-  const chainOwners = chain?.links ?? [];
   for (const other of sameUnitDeals) {
     if (other.standing === "DEAD") continue;
     let why: string | null = null;
     if (other.standing === "LIVE") {
-      why = `Unit ${unit?.unitNumber ?? deal.unitId} is already in another live sale, deal ${other.dealId} (${other.state}) to ${other.buyer.name ?? "an unnamed buyer"}.`;
+      why = `Unit ${unitLabel} is already in another live sale, deal ${other.dealId} (${other.state}) to ${other.buyer.name ?? "an unnamed buyer"}.`;
     } else {
-      // A closed sale is a resale only when the chain shows title reaching that buyer, and the
-      // buyer now is not the same human again.
+      // A closed sale is a resale only when the chain shows title passing from that sale's seller
+      // to its buyer (brief 9 SA, review A3 H-1, P6b: a buyer who is on the chain only as an owner
+      // from before that seller does not count), and the buyer now is not the same human again.
       const otherBuyer = other.buyerPerson ?? ({ id: other.buyer.personId ?? "" } as PersonView);
-      const buyerLink = chainOwners.find((l) => samePerson(l.owner, otherBuyer).same);
-      const sameBuyer = samePerson(buyer as PersonView | null, otherBuyer).same;
+      const sellerSeq = other.sellerPerson ? Math.max(0, ...chainOwners.filter((l) => sameHuman(l.owner, other.sellerPerson).same).map((l) => l.sequence)) : 0;
+      const buyerLink = chainOwners.find((l) => l.sequence > sellerSeq && sameHuman(l.owner, otherBuyer).same);
+      const sameBuyer = possiblySamePerson(buyer as PersonView | null, otherBuyer).same;
       if (!buyerLink) {
-        why = `Unit ${unit?.unitNumber ?? deal.unitId} was already sold, deal ${other.dealId} to ${other.buyer.name ?? "an unnamed buyer"}, and the title chain does not show title ever reaching that buyer.`;
+        why = `Unit ${unitLabel} was already sold, deal ${other.dealId} to ${other.buyer.name ?? "an unnamed buyer"}, and the title chain does not show title passing to that buyer.`;
       } else if (sameBuyer) {
-        why = `Unit ${unit?.unitNumber ?? deal.unitId} was already sold to this same buyer, deal ${other.dealId}.`;
+        why = `Unit ${unitLabel} was already sold to this same buyer, deal ${other.dealId}.`;
       }
     }
     if (why) {
       matches.push({
-        key: `SAME_UNIT:${other.dealId}`,
+        key: `SAME_UNIT:${other.dealId}:${other.standing}`,
         kind: "SAME_UNIT",
         summary: why,
         detail: { otherDealId: other.dealId, otherState: other.state, standing: other.standing },
@@ -225,71 +377,161 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
     }
   }
 
-  // ---- NO_TITLE_CHAIN
+  // ---- NO_TITLE_CHAIN: none, or one with nothing to compare (brief 9 SA, review A3 H-2)
   if (!chain) {
     matches.push({
       key: `NO_TITLE_CHAIN:${deal.unitId}`,
       kind: "NO_TITLE_CHAIN",
-      summary: `Unit ${unit?.unitNumber ?? deal.unitId} has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.`,
+      summary: `Unit ${unitLabel} has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales.`,
       detail: { unitId: deal.unitId },
       counterpart: { unitId: null, unitNumber: null, titleChainId: null, deals: [] },
     });
+  } else {
+    const empty = emptyChainReason(chain);
+    if (empty) {
+      matches.push({
+        key: `NO_TITLE_CHAIN:${deal.unitId}:EMPTY`,
+        kind: "NO_TITLE_CHAIN",
+        summary: `Unit ${unitLabel} has a title evidence chain with ${empty}, so it could not be checked against other sales.`,
+        detail: { unitId: deal.unitId, titleChainId: chain.chain.id, reason: empty },
+        counterpart: { unitId: null, unitNumber: null, titleChainId: chain.chain.id, deals: [] },
+      });
+    }
+  }
+
+  // ---- SELLER_NOT_TITLE_HOLDER (brief 9 SA, review A3 H-1): the deal's seller must be the chain's
+  // current owner, the last link, who has not given the title up. Certain identity only.
+  if (chain && chainOwners.length) {
+    const last = chainOwners[chainOwners.length - 1];
+    const holds = !!seller && sameHuman(seller as PersonView, last.owner).same && !last.relinquishedOn;
+    if (!holds) {
+      const sellerName = seller?.name ?? (deal.sellerPersonId ? "the seller" : "no seller");
+      const reason = !seller
+        ? "the deal names no seller"
+        : !sameHuman(seller as PersonView, last.owner).same
+          ? `the chain's current owner is ${last.owner?.name ?? "another person"} (owner ${last.sequence})`
+          : `${last.owner?.name ?? "the current owner"} gave up title on ${dayOf(last.relinquishedOn)}`;
+      matches.push({
+        key: `SELLER_NOT_TITLE_HOLDER:${deal.sellerPersonId ?? "none"}:${last.id}`,
+        kind: "SELLER_NOT_TITLE_HOLDER",
+        summary: `The seller on this deal, ${sellerName}, does not hold the title of unit ${unitLabel}: ${reason}.`,
+        detail: { sellerPersonId: deal.sellerPersonId ?? null, currentOwner: { titleLinkId: last.id, sequence: last.sequence, personId: last.ownerPersonId, relinquishedOn: iso(last.relinquishedOn) } },
+        counterpart: { unitId: deal.unitId, unitNumber: unit?.unitNumber ?? null, titleChainId: chain.chain.id, deals: [] },
+      });
+      counterparts.set(`unit:${deal.unitId}`, { unitId: deal.unitId, unitNumber: unit?.unitNumber ?? null, chain: chainBrief(chain), deals: sameUnitDeals.map(brief) });
+    }
+  }
+
+  // ---- SAME_UNIT_NUMBER (brief 9 SA, R6-H-1): one flat recorded as two Units in one Building
+  // ("3A" and "3-A"), whatever either chain says.
+  if (unit?.buildingId) {
+    const myKey = unitNumberKey(unit.unitNumber);
+    const siblings = myKey ? await db.unit.findMany({ where: { companyId: args.companyId, buildingId: unit.buildingId }, select: { id: true, unitNumber: true, isDeleted: true } }) : [];
+    for (const s of siblings) {
+      if (s.id === unit.id || s.isDeleted || unitNumberKey(s.unitNumber) !== myKey) continue;
+      const deals = (await counterpartDeals(db, args.companyId, s.id, deal.id)).map(brief);
+      const live = deals.filter((d) => d.standing !== "DEAD");
+      matches.push({
+        key: `SAME_UNIT_NUMBER:${s.id}|${standingKey(deals)}`,
+        kind: "SAME_UNIT_NUMBER",
+        summary:
+          `Unit ${unitLabel} and unit ${s.unitNumber} in the same building are the same unit number once written the same way (${myKey}): one flat may be recorded twice.` +
+          (live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${d.state}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale."),
+        detail: { unitNumberKey: myKey, mine: unit.unitNumber, theirs: s.unitNumber },
+        counterpart: { unitId: s.id, unitNumber: s.unitNumber, titleChainId: null, deals },
+      });
+      counterparts.set(`unit:${s.id}`, { unitId: s.id, unitNumber: s.unitNumber, chain: null, deals });
+    }
   }
 
   // ---- the chain against every other chain of the Company
   if (chain) {
     const others = await loadCompanyChains(db, args.companyId, chain.chain.id);
-    const mine = {
-      coords: chain.chain.latitude !== null && chain.chain.longitude !== null ? { latitude: chain.chain.latitude, longitude: chain.chain.longitude, accuracyM: chain.chain.coordinateAccuracyM } : null,
-      plot: describePlot({ plotNumber: chain.chain.plotNumber, parcelNumber: chain.chain.parcelNumber, description: chain.chain.plotDescription, address: chain.address }),
-      address: addressKey(chain.address),
-    };
+    const history = await identifierHistory(db, args.companyId, [chain, ...others]);
+    const mineStates = history.get(chain.chain.id) ?? [];
     for (const other of others) {
       // Units in one Building share their coordinates, plot and Address by nature (flats in a
-      // block), and a developer is a prior owner of all of them: those are not double sales.
-      if (unit?.buildingId && other.unit?.buildingId === unit.buildingId) continue;
+      // block), so those are not compared (R6-H-1 keeps that). Owners still are (brief 9 SA,
+      // review A3 H-11), except the first owner on both chains: the developer of the block.
+      const sameBuilding = !!unit?.buildingId && other.unit?.buildingId === unit.buildingId;
       const found: Array<Omit<DoubleSaleMatch, "counterpart">> = [];
       const where = `chain ${other.chain.id} (unit ${other.unit?.unitNumber ?? other.chain.unitId})`;
+      const theirStates = history.get(other.chain.id) ?? [];
+      const earlierNote = (a: IdentifierState, b: IdentifierState) =>
+        a.earlier && b.earlier
+          ? " (both values were recorded earlier and have since been changed)"
+          : a.earlier
+            ? " (this unit's value was recorded earlier and has since been changed)"
+            : b.earlier
+              ? " (that chain's value was recorded earlier and has since been changed)"
+              : "";
 
-      const oc = other.chain.latitude !== null && other.chain.longitude !== null ? { latitude: other.chain.latitude, longitude: other.chain.longitude, accuracyM: other.chain.coordinateAccuracyM } : null;
-      const loc = matchLocation(mine.coords, oc);
-      if (loc) {
-        found.push({
-          key: `SAME_COORDINATES:${other.chain.id}`,
-          kind: "SAME_COORDINATES",
-          summary: loc.identical
-            ? `The same coordinates are recorded on ${where}.`
-            : `Coordinates ${loc.distanceM} m apart (within ${loc.radiusM} m) are recorded on ${where}.`,
-          detail: { distanceM: loc.distanceM, radiusM: loc.radiusM, mine: mine.coords, theirs: oc },
-        });
+      if (!sameBuilding) {
+        // Brief 9 SA (review A3 H-3): every pair of values the two chains have ever held.
+        let loc: { m: NonNullable<ReturnType<typeof matchLocationLoose>>; a: IdentifierState; b: IdentifierState } | null = null;
+        let plot: { m: NonNullable<ReturnType<typeof matchDescription>>; a: IdentifierState; b: IdentifierState } | null = null;
+        let addr: { sameRow: boolean; key: string; a: IdentifierState; b: IdentifierState } | null = null;
+        for (const a of mineStates) {
+          for (const b of theirStates) {
+            if (!loc) {
+              const m = matchLocationLoose(coordsOf(a), coordsOf(b));
+              if (m) loc = { m, a, b };
+            }
+            if (!plot) {
+              const m = matchDescription(plotOf(a), plotOf(b));
+              if (m) plot = { m, a, b };
+            }
+            if (!addr) {
+              const sameRow = !!a.addressId && a.addressId === b.addressId;
+              const ka = addressKey(a.address);
+              if (sameRow || (ka && ka === addressKey(b.address))) addr = { sameRow, key: ka || addressKey(b.address), a, b };
+            }
+          }
+        }
+        if (loc) {
+          const how = loc.m.reading === "SWAPPED" ? " once latitude and longitude are swapped" : loc.m.reading === "DEGREES_MINUTES" ? " once one reading is read as degrees and minutes" : "";
+          found.push({
+            key: `SAME_COORDINATES:${other.chain.id}`,
+            kind: "SAME_COORDINATES",
+            summary:
+              (loc.m.identical ? `The same coordinates${how} are recorded on ${where}` : `Coordinates ${loc.m.distanceM} m apart${how} (within ${loc.m.radiusM} m) are recorded on ${where}`) +
+              `${earlierNote(loc.a, loc.b)}.`,
+            detail: { distanceM: loc.m.distanceM, radiusM: loc.m.radiusM, reading: loc.m.reading, mine: coordsOf(loc.a), theirs: coordsOf(loc.b), mineEarlier: loc.a.earlier, theirsEarlier: loc.b.earlier },
+          });
+        }
+        if (plot) {
+          found.push({
+            key: `SAME_PLOT:${other.chain.id}`,
+            kind: "SAME_PLOT",
+            summary: `The same plot appears to be described on ${where}: ${plot.m.detail}${earlierNote(plot.a, plot.b)}.`,
+            detail: {
+              reason: plot.m.reason,
+              mine: { plotNumber: plot.a.plotNumber, parcelNumber: plot.a.parcelNumber, description: plot.a.plotDescription, earlier: plot.a.earlier },
+              theirs: { plotNumber: plot.b.plotNumber, parcelNumber: plot.b.parcelNumber, description: plot.b.plotDescription, earlier: plot.b.earlier },
+            },
+          });
+        }
+        if (addr) {
+          found.push({
+            key: `SAME_ADDRESS:${other.chain.id}`,
+            kind: "SAME_ADDRESS",
+            summary: `${addr.sameRow ? "The same Address record" : "An Address with the same text"} is named on ${where}${earlierNote(addr.a, addr.b)}.`,
+            detail: { addressId: addr.a.addressId, otherAddressId: addr.b.addressId, normalised: addr.key },
+          });
+        }
       }
 
-      const plot = matchDescription(mine.plot, describePlot({ plotNumber: other.chain.plotNumber, parcelNumber: other.chain.parcelNumber, description: other.chain.plotDescription, address: other.address }));
-      if (plot) {
-        found.push({
-          key: `SAME_PLOT:${other.chain.id}`,
-          kind: "SAME_PLOT",
-          summary: `The same plot appears to be described on ${where}: ${plot.detail}.`,
-          detail: { reason: plot.reason, mine: { plotNumber: chain.chain.plotNumber, parcelNumber: chain.chain.parcelNumber, description: chain.chain.plotDescription }, theirs: { plotNumber: other.chain.plotNumber, parcelNumber: other.chain.parcelNumber, description: other.chain.plotDescription } },
-        });
-      }
-
-      const theirAddress = addressKey(other.address);
-      const sameAddressRow = !!chain.chain.addressId && chain.chain.addressId === other.chain.addressId;
-      if (sameAddressRow || (mine.address && mine.address === theirAddress)) {
-        found.push({
-          key: `SAME_ADDRESS:${other.chain.id}`,
-          kind: "SAME_ADDRESS",
-          summary: `${sameAddressRow ? "The same Address record" : "An Address with the same text"} is named on ${where}.`,
-          detail: { addressId: chain.chain.addressId, otherAddressId: other.chain.addressId, normalised: mine.address || theirAddress },
-        });
-      }
-
+      // ---- SHARED_PRIOR_OWNER (brief 9 SA: R6-H-1 and R7-H-1(a), review A3 H-5): any owner on both
+      // chains, prior or current, matches whatever the dates. Selling, waiting years and selling
+      // again is the textbook double sale, and the gap between the two sales is the method.
       for (const la of chain.links) {
         for (const lb of other.links) {
           if (la.owner?.isCompanySelf || lb.owner?.isCompanySelf) continue;
-          const who = samePerson(la.owner, lb.owner);
+          if (sameBuilding && la.sequence === 1 && lb.sequence === 1) continue;
+          const who = possiblySamePerson(la.owner, lb.owner);
           if (!who.same) continue;
+          const name = la.owner?.name ?? lb.owner?.name ?? "an owner";
+          const span = (l: typeof la) => `${dayOf(l.acquiredOn)} to ${l.relinquishedOn ? dayOf(l.relinquishedOn) : "now"}`;
           const pairs: Array<[string, Date | null, DatePrecision, Date | null, DatePrecision]> = [
             ["acquired", la.acquiredOn, la.acquiredOnPrecision as DatePrecision, lb.acquiredOn, lb.acquiredOnPrecision as DatePrecision],
             ["gave up", la.relinquishedOn, la.relinquishedOnPrecision as DatePrecision, lb.relinquishedOn, lb.relinquishedOnPrecision as DatePrecision],
@@ -297,15 +539,14 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
           const close = pairs
             .map(([what, a, pa, b, pb]) => ({ what, a, b, ...datesClose({ date: a, precision: pa }, { date: b, precision: pb }) }))
             .filter((p) => p.close);
-          const comparable = pairs.some(([, a, , b]) => !!a && !!b);
-          if (!close.length && comparable) continue;
-          const name = la.owner?.name ?? lb.owner?.name ?? "an owner";
+          const current = !la.relinquishedOn && la.sequence === chain.links[chain.links.length - 1]?.sequence ? " (the current owner here)" : "";
           found.push({
             key: `SHARED_PRIOR_OWNER:${other.chain.id}:${la.id}:${lb.id}`,
             kind: "SHARED_PRIOR_OWNER",
-            summary: close.length
-              ? `${name} is an owner on both chains (${who.how}) and ${close.map((p) => `${p.what} on ${dayOf(p.a)} and ${dayOf(p.b)}`).join("; ")}, within ${close[0].windowDays} days, on ${where}.`
-              : `${name} is an owner on both chains (${who.how}) and the dates are not recorded, so the overlap cannot be ruled out, on ${where}.`,
+            summary:
+              `${name}${current} is an owner on both chains (${who.how}): here ${span(la)}, there ${span(lb)}` +
+              (close.length ? `; ${close.map((p) => `${p.what} on ${dayOf(p.a)} and ${dayOf(p.b)}`).join("; ")}, within ${close[0].windowDays} days` : "; a shared owner matches whatever the dates") +
+              `, on ${where}.`,
             detail: {
               how: who.how,
               mine: { titleLinkId: la.id, sequence: la.sequence, personId: la.ownerPersonId, acquiredOn: iso(la.acquiredOn), relinquishedOn: iso(la.relinquishedOn) },
@@ -319,10 +560,11 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
       if (found.length) {
         const deals = (await counterpartDeals(db, args.companyId, other.chain.unitId, deal.id)).map(brief);
         const counterpart = { unitId: other.chain.unitId, unitNumber: other.unit?.unitNumber ?? null, titleChainId: other.chain.id, deals };
+        const standing = standingKey(deals);
         for (const f of found) {
           const live = deals.filter((d) => d.standing !== "DEAD");
           const suffix = live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${d.state}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale.";
-          matches.push({ ...f, summary: f.summary + suffix, counterpart });
+          matches.push({ ...f, key: `${f.key}|${standing}`, summary: f.summary + suffix, counterpart });
         }
         counterparts.set(`chain:${other.chain.id}`, { unitId: other.chain.unitId, unitNumber: other.unit?.unitNumber ?? null, chain: chainBrief(other), deals });
       }
@@ -373,6 +615,21 @@ export type AssertNoDoubleSaleOptions = {
 export type DoubleSaleClear = { dealId: string; matches: DoubleSaleMatch[]; clearedBy: DoubleSaleHold[] };
 
 /**
+ * Fail closed: a hold lifts the block only when it is positively RESOLVED and CLEARED. Any other
+ * hold blocks, including one whose resolution fields were never written (on MongoDB a missing
+ * field is not null to a query, so nothing here filters on a nullable field).
+ */
+const isCleared = (h: DoubleSaleHold) => h.status === "RESOLVED" && h.resolution === "CLEARED";
+
+// ----- brief 9 SA (review A3 H-4; Brief 9 B, the deposit correction) -----
+/** The holds that block a deal: every one not positively RESOLVED and CLEARED. */
+export async function blockingHolds(db: Db, args: { companyId: string; dealId: string }): Promise<DoubleSaleHold[]> {
+  const holds = await db.doubleSaleHold.findMany({ where: { companyId: args.companyId, dealId: args.dealId }, orderBy: [{ raisedAt: "asc" }, { id: "asc" }] });
+  return holds.filter((h) => !isCleared(h));
+}
+// ----- end brief 9 SA -----
+
+/**
  * Throws DoubleSaleBlocked while any hit for the deal is not cleared by a resolved hold, or while
  * any hold on the deal is open or upheld. Returns the (cleared) hits otherwise.
  */
@@ -380,10 +637,6 @@ export async function assertNoDoubleSale(db: Db, args: { companyId: string; deal
   const check = await findDoubleSaleHits(db, { companyId: args.companyId, dealId: args.dealId, now: opts.now });
   const hdb = await holdClient(db, opts.holdDb);
   const holds = await hdb.doubleSaleHold.findMany({ where: { companyId: args.companyId, dealId: args.dealId }, orderBy: [{ raisedAt: "asc" }, { id: "asc" }] });
-  // Fail closed: a hold lifts the block only when it is positively RESOLVED and CLEARED. Any other
-  // hold blocks, including one whose resolution fields were never written (on MongoDB a missing
-  // field is not null to a query, so nothing here filters on a nullable field).
-  const isCleared = (h: DoubleSaleHold) => h.status === "RESOLVED" && h.resolution === "CLEARED";
   const cleared = new Set(holds.filter(isCleared).flatMap((h) => ((h.matches as unknown as DoubleSaleMatch[]) ?? []).map((m) => m.key)));
   const blocking = holds.filter((h) => !isCleared(h));
   const uncovered = check.matches.filter((m) => !cleared.has(m.key));
@@ -392,9 +645,14 @@ export async function assertNoDoubleSale(db: Db, args: { companyId: string; deal
     const fingerprint = holdFingerprint(uncovered.map((m) => m.key));
     let hold = holds.find((h) => h.fingerprint === fingerprint) ?? null;
     if (!hold) hold = await raiseHold(hdb, check, uncovered, fingerprint, args.companyId, opts);
+    // Brief 9 SA (review A3 H-15): a hold found again gets any history entry it is missing.
+    else await writeHoldEvents(hdb, hold, args.companyId, opts);
     throw new DoubleSaleBlocked(hold, [...new Map([...blocking, hold].map((h) => [h.id, h])).values()]);
   }
-  if (blocking.length) throw new DoubleSaleBlocked(blocking[blocking.length - 1], blocking);
+  if (blocking.length) {
+    for (const h of blocking) await writeHoldEvents(hdb, h, args.companyId, opts);
+    throw new DoubleSaleBlocked(blocking[blocking.length - 1], blocking);
+  }
   return { dealId: args.dealId, matches: check.matches, clearedBy: holds.filter((h) => h.status === "RESOLVED") };
 }
 
@@ -429,10 +687,26 @@ async function raiseHold(db: Db, check: DoubleSaleCheck, matches: DoubleSaleMatc
     if ((e as { code?: string }).code !== "P2002") throw e;
     const existing = await db.doubleSaleHold.findFirst({ where: { dealId: check.deal.id, fingerprint } });
     if (!existing) throw e;
+    await writeHoldEvents(db, existing, companyId, opts);
     return existing;
   }
-  const units = [...new Set([check.deal.unitId, ...matches.flatMap((m) => (m.counterpart.unitId ? [m.counterpart.unitId] : []))])];
+  await writeHoldEvents(db, hold, companyId, opts);
+  return hold;
+}
+
+/**
+ * The hold's DOUBLE_SALE_HOLD_RAISED entries in Unit History, one per Unit it names. Idempotent: a
+ * Unit that already has its entry for this hold is skipped. Brief 9 SA (review A3 H-15): run after
+ * the hold is written and again whenever it is found again, so an error between the hold and its
+ * entries can delay an entry but never lose it.
+ */
+async function writeHoldEvents(db: Db, hold: DoubleSaleHold, companyId: string, opts: AssertNoDoubleSaleOptions): Promise<void> {
+  const matches = (hold.matches as unknown as DoubleSaleMatch[] | null) ?? [];
+  const buyerPersonId = (hold.record as unknown as DoubleSaleRecord | null)?.thisSale?.buyer?.personId ?? null;
+  const units = [...new Set([hold.unitId, ...matches.flatMap((m) => (m.counterpart?.unitId ? [m.counterpart.unitId] : []))])];
   for (const unitId of units) {
+    const written = await db.unitEvent.findFirst({ where: { unitId, sourceKind: "DOUBLE_SALE_HOLD", sourceRef: hold.id, type: "DOUBLE_SALE_HOLD_RAISED" }, select: { id: true } });
+    if (written) continue;
     await appendUnitEvent(db, {
       companyId,
       unitId,
@@ -441,16 +715,15 @@ async function raiseHold(db: Db, check: DoubleSaleCheck, matches: DoubleSaleMatc
       occurredOn: hold.raisedAt,
       sourceKind: "DOUBLE_SALE_HOLD",
       sourceRef: hold.id,
-      personIds: [check.deal.buyerPersonId],
+      personIds: buyerPersonId ? [buyerPersonId] : [],
       authorisedByPersonId: opts.byPersonId ?? null,
       text:
-        unitId === check.deal.unitId
+        unitId === hold.unitId
           ? `Sale held: possible double sale (${hold.matchKinds.join(", ").toLowerCase().replace(/_/g, " ")}), hold ${hold.id}`
           : `Named in a possible double sale of another unit, hold ${hold.id}`,
-      facts: { kind: "HOLD_RAISED", holdId: hold.id, dealId: check.deal.id, matchKeys: matches.filter((m) => unitId === check.deal.unitId || m.counterpart.unitId === unitId).map((m) => m.key) },
+      facts: { kind: "HOLD_RAISED", holdId: hold.id, dealId: hold.dealId, matchKeys: matches.filter((m) => unitId === hold.unitId || m.counterpart?.unitId === unitId).map((m) => m.key) },
     });
   }
-  return hold;
 }
 
 /** Minimum length of a resolution note: a resolution says what the parties established. */
@@ -464,10 +737,27 @@ export type ResolveHoldInput = {
   note: string;
   /** The business date it was resolved with the parties. Not in the future. */
   resolvedOn: Date;
+  /**
+   * The signed-in user. Their Person is found from their own login and is never taken from the
+   * request (brief 9 SA, review A3 H-6).
+   */
   resolvedByUserId: string;
-  resolvedByPersonId?: string | null;
   now?: Date;
+  /** brief 9 SA: layer 4, the caller's record scope (omitted: the whole Company). */
+  scope?: SalesRecordScope;
 };
+
+// ----- brief 9 SA (R6-H-5; review A3 H-6) -----
+/**
+ * Segregation of duties. A hold may not be CLEARED by a user who raised or owns its deal: the user
+ * who opened the deal, any user who moved it (every DealEvent, a refused close included) and the
+ * user the hold was raised by; nor by a resolver whose own Person is the deal's buyer or seller. It
+ * holds in a company with two admins. UPHELD keeps the deal blocked, so anyone may record it.
+ */
+export class HoldSelfClearanceRefused extends ForbiddenError {
+  readonly code = "HOLD_SELF_CLEARANCE_REFUSED";
+}
+// ----- end brief 9 SA -----
 
 /** The only way a hold is lifted. Once resolved it cannot be resolved again. */
 export async function resolveDoubleSaleHold(db: Db, input: ResolveHoldInput): Promise<DoubleSaleHold> {
@@ -481,8 +771,25 @@ export async function resolveDoubleSaleHold(db: Db, input: ResolveHoldInput): Pr
   if (input.resolvedOn.getTime() > now.getTime() + 86_400_000) throw new ValidationError("A resolution cannot be dated in the future");
   const hold = await db.doubleSaleHold.findFirst({ where: { id: input.holdId, companyId: input.companyId } });
   if (!hold) throw new NotFoundError("Hold not found");
+  if (input.scope) await assertSalesRecordInScope(db, input.scope, { unitId: hold.unitId, what: `hold ${hold.id}` });
   if (hold.status !== "OPEN" || hold.resolution) throw new ConflictError(`Hold ${hold.id} is already resolved (${hold.resolution}) and cannot be resolved again`);
   if (input.resolvedOn.getTime() < hold.raisedAt.getTime() - 86_400_000) throw new ValidationError("A hold cannot be resolved before it was raised");
+  // ----- brief 9 SA -----
+  const resolvedByPersonId = await findPersonIdByLogin(db, input.resolvedByUserId);
+  if (input.outcome === "CLEARED") {
+    const deal = await db.deal.findFirst({ where: { id: hold.dealId, companyId: input.companyId } });
+    const events = await db.dealEvent.findMany({ where: { dealId: hold.dealId, companyId: input.companyId }, select: { byUserId: true } });
+    const raisedOrOwned = new Set([deal?.createdById, hold.raisedByUserId, ...events.map((e) => e.byUserId)].filter((u): u is string => !!u));
+    if (raisedOrOwned.has(input.resolvedByUserId)) {
+      throw new HoldSelfClearanceRefused(
+        `Hold ${hold.id} cannot be cleared by a user who raised or worked on deal ${hold.dealId}. Another user, who has not, must clear it.`,
+      );
+    }
+    if (resolvedByPersonId && deal && [deal.buyerPersonId, deal.sellerPersonId].includes(resolvedByPersonId)) {
+      throw new HoldSelfClearanceRefused(`Hold ${hold.id} cannot be cleared by the buyer or the seller of deal ${hold.dealId}.`);
+    }
+  }
+  // ----- end brief 9 SA -----
   const done = await db.doubleSaleHold.updateMany({
     where: { id: hold.id, status: "OPEN" },
     data: {
@@ -492,7 +799,7 @@ export async function resolveDoubleSaleHold(db: Db, input: ResolveHoldInput): Pr
       resolvedOn: input.resolvedOn,
       resolvedAt: now,
       resolvedByUserId: input.resolvedByUserId,
-      resolvedByPersonId: input.resolvedByPersonId ?? null,
+      resolvedByPersonId: resolvedByPersonId ?? null,
     },
   });
   if (done.count !== 1) throw new ConflictError(`Hold ${hold.id} was resolved by someone else first`);
@@ -505,8 +812,8 @@ export async function resolveDoubleSaleHold(db: Db, input: ResolveHoldInput): Pr
     occurredOn: input.resolvedOn,
     sourceKind: "DOUBLE_SALE_HOLD",
     sourceRef: hold.id,
-    personIds: input.resolvedByPersonId ? [input.resolvedByPersonId] : [],
-    authorisedByPersonId: input.resolvedByPersonId ?? null,
+    personIds: resolvedByPersonId ? [resolvedByPersonId] : [],
+    authorisedByPersonId: resolvedByPersonId ?? null,
     text: `Double-sale hold ${hold.id} ${input.outcome === "CLEARED" ? "cleared: not a double sale" : "upheld: the sale stays blocked"}`,
     facts: { kind: "HOLD_RESOLVED", holdId: hold.id, outcome: input.outcome, note: input.note.trim() },
   });

@@ -47,6 +47,8 @@ if (local) {
     const hex = (n: number) => n.toString(16).padStart(24, "0");
     const oid = (n: number) => ({ $oid: hex(n) });
     const COMPANY = hex(0xc0);
+    // G's required Deal fields, and nothing else.
+    const G_DEAL = { companyId: oid(0xc0), listingId: oid(0x901), unitId: oid(0x501), buyerPersonId: oid(0x601), offerPriceMinor: 1000, currency: "USD", stateChangedAt: { $date: "2026-01-01T00:00:00Z" }, createdAt: { $date: "2026-01-01T00:00:00Z" }, updatedAt: { $date: "2026-01-01T00:00:00Z" } };
     const reset = async () => {
       for (const c of COLLECTIONS) await client.$runCommandRaw({ delete: c, deletes: [{ q: {}, limit: 0 }] });
     };
@@ -54,8 +56,9 @@ if (local) {
       await client.$runCommandRaw({ insert: "Unit", documents: [{ _id: oid(0x501), companyId: oid(0xc0), unitNumber: "RAW-1", floorNumber: 0, unitType: "PLOT" }] });
       await client.$runCommandRaw({ insert: "core_persons", documents: [{ _id: oid(0x601), companyId: oid(0xc0), origin: "RECORDED", kind: "INDIVIDUAL", isCompanySelf: false, emailNeedsReview: false, isDeleted: false, name: "Raw Buyer" }] });
       await client.$runCommandRaw({ insert: "sales_title_chains", documents: [{ _id: oid(0x701), companyId: oid(0xc0), unitId: oid(0x501), createdAt: { $date: "2026-01-01T00:00:00Z" }, updatedAt: { $date: "2026-01-01T00:00:00Z" } }] });
-      // a deal written with only the contract's required fields
-      await client.$runCommandRaw({ insert: "sales_deals", documents: [{ _id: oid(0x801), companyId: oid(0xc0), listingId: oid(0x901), unitId: oid(0x501), buyerPersonId: oid(0x601), state: "CLOSING" }] });
+      // a deal written with only G's required fields (brief 9 SA, review A3 H-14: H's stub fields alone no
+      // longer make a valid Deal, and Prisma refuses to read one)
+      await client.$runCommandRaw({ insert: "sales_deals", documents: [{ ...G_DEAL, _id: oid(0x801), state: "CLOSING" }] });
     };
 
     it("an OPEN hold with no resolution fields at all still blocks the close", async () => {
@@ -68,7 +71,9 @@ if (local) {
       const { assertNoDoubleSale, DoubleSaleBlocked } = await import("@/areas/sales/double-sale");
       const err = await assertNoDoubleSale(client as never, { companyId: COMPANY, dealId: hex(0x801) }).catch((e) => e);
       expect(err).toBeInstanceOf(DoubleSaleBlocked);
-      expect(err.hold.id).toBe(hex(0xa01));
+      // brief 9 SA: the raw chain is empty, so a NO_TITLE_CHAIN hold is raised too (review A3 H-2); the raw
+      // OPEN hold is still among the holds that block.
+      expect(err.holds.map((h: { id: string }) => h.id)).toContain(hex(0xa01));
     });
 
     it("a hold with no status field at all refuses the close (it never lets it through)", async () => {
@@ -85,11 +90,11 @@ if (local) {
     it("a second deal written outside the app, with only the contract fields, still counts as a live sale", async () => {
       await reset();
       await seedUnitAndDeal();
-      await client.$runCommandRaw({ insert: "sales_deals", documents: [{ _id: oid(0x802), companyId: oid(0xc0), listingId: oid(0x901), unitId: oid(0x501), buyerPersonId: oid(0x601), state: "OFFER" }] });
+      await client.$runCommandRaw({ insert: "sales_deals", documents: [{ ...G_DEAL, _id: oid(0x802), state: "OFFER" }] });
       const { assertNoDoubleSale, DoubleSaleBlocked } = await import("@/areas/sales/double-sale");
       const err = await assertNoDoubleSale(client as never, { companyId: COMPANY, dealId: hex(0x801) }).catch((e) => e);
       expect(err).toBeInstanceOf(DoubleSaleBlocked);
-      expect((err.hold.matches as Array<{ key: string }>).map((m) => m.key)).toEqual([`SAME_UNIT:${hex(0x802)}`]);
+      expect((err.hold.matches as Array<{ key: string }>).map((m) => m.key)).toContain(`SAME_UNIT:${hex(0x802)}:LIVE`);
     });
   });
 

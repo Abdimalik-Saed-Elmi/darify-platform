@@ -63,9 +63,13 @@ describe.skipIf(!local)("the sales Deal service on a real mongod", () => {
     await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: day("2026-10-01") } });
     bank = (await prisma.account.create({ data: { companyId: C, name: "Salaam Bank", balance: 1000 } })).id;
     const unit = await prisma.unit.create({ data: { companyId: C, unitNumber: "12A", floorNumber: 1 } });
-    listing = (await prisma.listing.create({ data: { companyId: C, salesInventoryItemId: unit.id, unitId: unit.id, askingPriceMinor: 12_000_000, state: "LISTED" } })).id;
+    // brief 9 SA: F's Listing now requires its currency and date (the fixture predated them).
+    listing = (await prisma.listing.create({ data: { companyId: C, salesInventoryItemId: unit.id, unitId: unit.id, askingPriceMinor: 12_000_000, currency: "USD", state: "LISTED", stateChangedAt: day("2026-10-15") } })).id;
     buyer = (await prisma.person.create({ data: { companyId: C, name: "Ayaan Buyer", origin: "BACKFILL_TENANT" } })).id;
     seller = (await prisma.person.create({ data: { companyId: C, name: "Faarax Seller", origin: "BACKFILL_OWNER_USER" } })).id;
+    // brief 9 SA: no title chain, no close (R6-H-3); the seller holds the title, and closing appends the buyer.
+    const chain = await prisma.titleChain.create({ data: { companyId: C, unitId: unit.id, latitude: 2.0469, longitude: 45.3182, plotNumber: "Invented 41" } });
+    await prisma.titleLink.create({ data: { companyId: C, titleChainId: chain.id, sequence: 1, ownerPersonId: seller, acquiredOn: day("2015-01-01"), relinquishedOn: null } });
   }, 120_000);
 
   const by = () => ({ companyId: C, byUserId: null, now });
