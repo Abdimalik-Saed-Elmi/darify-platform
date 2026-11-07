@@ -2721,3 +2721,153 @@ line 17 (CANCEL_REFUSED)
 - **`352e869`'s status text for an ended, unrecorded approval** ("Staff will check with WaafiPay") promises a check that, at `352e869`, nothing triggers. RC5 adds the alarm row and RC5-1 stops the cancel. I note this only; it isn't changed.
 - **The architecture test was not re-run.** That needs a throwaway worktree with its own `node_modules`. The commit adds no import, model or file outside the test.
 - The worktree is on `a083872`, clean apart from the two untracked probes.
+
+## Ledger review: P1, a083872, N3 (brief 6)
+
+**Reviewer:** the ledger agent (money correctness). I didn't build any of this. I judged it from the probe source, the code (`git diff eda7092 a083872`), the saved outputs read raw with `diff -r` rather than through the compare tool, and my own re-runs. Nothing was committed, pushed or edited in `sukaan-api`.
+**Runs:** my own mongod, `GM_MONGO_PORT=27139`, `GM_MONGO_DBPATH=C:\dev\sukaan-wt\.mongo-ledger6`. I ran `npx prisma generate` before each checkout's runs. Every run is `--from-seed golden-master-out/t2-seed`. The probe's sha256 is `27d01555…` and the Q4-5 probe's is `9d5461e1…`, both untouched. I used no junction and no throwaway worktree. `352e869` was checked out detached for two runs, then the branch was checked out again with `prisma generate`.
+- **Stopped:** `local-mongo down` reports "mongod stopped", `status` reports "not running", and nothing listens on 27139.
+- **Worktree:** `C:\dev\sukaan-wt\tier2-rc5` is on `a083872` (`spike/tier2-rc5-unrecorded-approval-alarm`), clean apart from the two untracked probes.
+- **Outputs:** `golden-master-out/lr6-*` with their logs, gitignored.
+- **Runbook:** nothing from it was executed. The only check on it was `node --check` on a copy of the T4.2 script extracted to the session scratchpad.
+
+### Verdicts
+
+| Item | Verdict | One-line reason |
+|---|---|---|
+| P1 at `eda7092` against the prediction | **MATCHES** | One `FINALIZE_FAILED` row; cancel 200 PROCESSING with one `CANCEL_REFUSED` row; reconcile records 565.40 once; retry 400 `NO_BALANCE`; `balanced: true` |
+| P1 v1 divergence at `352e869` | **CONFIRMED HARNESS ARTIFACT** | `generateWaafiReferenceId` = `INV-<id last 8>-<Date.now() base 36>`. C2 makes `Date.now` a constant, `Date.parse("2025-03-18T09:00:00.000Z").toString(36)` = `m8e9j1c0`, so P1c's reference equals P1a's and the unique index refuses it before the provider call |
+| P1 v2 tick variant | **LEGITIMATE, NOT FITTED** | It moves only `Date.now` (not `new Date()`), only for P1c, by 1 ms. It is opt-in, and the default is v1 byte for byte. It was added after v1 was recorded, and v1 is reported as it ran. The outcome doesn't depend on the tick's size |
+| P1 compare lines (journal entry with the BECO pair, trial balance, Nimco, Cash & Bank, health check, alarms, probe, manifest) | **ALL EXPLAINED** | Every changed money line is the single 565.40 payment, posted exactly as an ordinary WaafiPay payment on a mixed invoice. Read raw, and reproduced by my own runs |
+| **P1** | **CLOSED** | ADR-048 evidence on the real replica set, at both commits, with the delta reviewed |
+| `a083872` text | **RIGHT** (1 NIT) | Neither row tells anyone to record by hand. An in-flight row is said to be retried. The ended case is sent to T4 |
+| `a083872` delta | **ONLY THE TWO MESSAGE LINES** | My probe run: `diff -r` against the builder's `eda7092` probe run shows `posting-failures.json:10` and `:17` only. No hook: `diff -r` empty against `p1-rrc52` and my own `lr5-tip` |
+| N3 (runbook T4) | **CLOSED** | Names match `eda7092`. Read-only, 93 lines, `node --check` OK. In flight → A6 before any other rung |
+| A9 or A8 for ended alarm rows | **A9, as built** | See §3. N3's "send me this block" is withdrawn |
+| New money blocker | **NONE** | |
+
+### 1. P1
+
+**The prediction at `eda7092`, step by step** (`p1-eda7092-probe`, and my `lr6-a083872-p1probe`, identical apart from the two text lines):
+- **P1a:** 500 "Failed to initiate payment". The fault fired once. The row is PROCESSING with `responseCode 2001`, no `financialPaymentId` and no gateway payment, and **one `FINALIZE_FAILED` row** exists.
+- **P1b:** 200 `{status: PROCESSING}`. The row stays PROCESSING, and **one `CANCEL_REFUSED` row** exists.
+- **P1c:** 400 `NO_BALANCE` "Invoice has no outstanding balance", with no provider request. Reconcile recorded **one** payment, RCP-2025-00113 for 565.40. The transaction is COMPLETED, with `financialPaymentId` = `FinancialPayment#114`.
+- **Trial balance:** `balanced: true`, `difference: 0`, 111002.60 / 111002.60.
+- **Provider calls:** 7 at `eda7092` and **8** at `352e869` v2 (my runs: `lr6-a083872-p1tick1` 7, `lr6-352e869-p1tick1` 8). That is the predicted **one fewer**.
+- **No `WAAFI_RECONCILE_FINALIZE` row,** correctly, because the fault fires once and P1c's reconcile succeeded.
+
+**The `352e869` v1 divergence is an artifact, checked at the source.**
+- `generateWaafiReferenceId` (`352e869` `:156-157`, `eda7092` `:258-259`) builds the suffix from `Date.now().toString(36)`.
+- `installClock` (`controls.ts:44-61`) defines `Date.now` as `() => fixed`, so every call in the run returns `2025-03-18T09:00:00.000Z` = `m8e9j1c0`.
+- The `352e869` log shows `Unique constraint failed on the constraint: waafipay_transactions_referenceId_key`.
+- **P1c runs into it only at `352e869`.** There, the P1a row is already CANCELLED (no longer in flight), so reconcile has nothing to do, and the code goes straight to generating a reference. At `eda7092`, RC6 refuses on `NO_BALANCE` before a reference is generated.
+- In production, a retry is never in the same millisecond. The v1 result is still true as far as it goes: 565.40 was taken, nothing was recorded, and there was no alarm.
+
+**The v2 tick is legitimate.**
+- It overrides `Date.now` for the P1c call only, and restores it in a `finally`. `new Date()`, the audit stamps and the leak check are untouched. The default (0) writes no `retryTickMs` field, and my v1 re-runs at both commits are byte-identical to the builder's.
+- **It isn't fitted to the result.**
+  - At `352e869`, the outcome needs only a distinct reference, and any tick gives one. The only other `Date.now` reader on the path is the stale test (`:495`), which can't matter there because the P1a row is ended.
+  - At `eda7092`, `reconcileInFlightWaafiTransactions` (`:509-533`) finalizes a stored approval *before* it reaches the failure-code or stale branches. So a realistic delay of seconds or minutes gives the same result as 1 ms.
+- My `lr6-352e869-p1tick1` is byte-identical to the builder's `p1-352e869-probe-tick1`: P1c 200, a second provider request for 565.40 (`…m8e9j1c1`), a second PROCESSING transaction, no payment and no alarm. That is N2 plus the second charge, reproduced on the real harness.
+
+**Every compare line, read raw** (`p1-352e869-probe` against `p1-eda7092-probe`):
+- **The journal entry, e383 PAYMENT RCP-2025-00113** (`FinancialPayment#114`), 7 lines:
+  - EVC Plus Dr 565.40 / 1100 Tenant Receivable Cr 565.40;
+  - 2110 Uncollected Owner Rent Dr 500 / 2100 Owner Funds Payable Cr 440 / 4100 Service Fee Income Cr 60;
+  - 2210 Uncollected Supplier Utility Dr 45.30 / 2200 Owed to Suppliers Cr 45.30, `supplier=BECO`.
+  - Debits 1110.70 = credits 1110.70.
+- **The BECO pair is right.**
+  - The issuing entry e310 (INV-25-000002) credited 2110 by 500, 2210 by 45.30 (BECO) and **4300 Utility Income by 20.10**. The 20.10 is the company's 15.10 share of the electricity, plus waste of 5, recognised when the invoice was issued.
+  - So the payment correctly clears the receivable and the two holding accounts in full. The 20.10 needs no line on payment.
+  - The same shape is already in the baseline: e113 (Hodan 101, BECO 44.10) and e119 (Bakara G02, BECO 71.10).
+  - The supplier's 45.30 stays a liability, Owed to Suppliers. It is never income.
+- **Trial balance 2025-03-31:** seven account lines move: EVC +565.40, 1100 −565.40, 2100 +440, 2110 −500, 2200 +45.30, 2210 −45.30, 4100 +60. The only income movement is the 60 fee. Owner rent goes from one liability to another (2110 → 2100). `balanced: true`, `difference: 0`, and the totals are unchanged.
+- **Owner Nimco's ledger:** the balance goes 2200 → 2640. There are two new rows on `FinancialPayment#114`: `RENT_INCOME` 500 (running 2700), then `SERVICE_FEE` 60 (running 2640), and `totalItems` goes 10 → 12. The 440 net equals the 2100 credit to the cent. Owner and books agree.
+- **Cash & Bank:** 390 changed lines. **364** are R2 stamp ranks, and 26 are real:
+  - EVC's balance goes 25124.59 → 25689.99000000001, in the list and in the detail. PM Float (ADR-010), and the file already holds 26 such tails.
+  - `AccountTransaction#199`, "WaafiPay payment RCP-2025-00113", 565.40, joins the latest-50 window.
+  - `#12` (RCP-2025-00008, 840) leaves it.
+  - The account balance matches the trial balance's EVC debit.
+- **Books health check:** five checks move `actual` and `expected` together. The Tenant Receivable −0.01 was already there on both sides (14994.70/.71 → 14429.30/.31).
+- **Alarms:** two rows, `FINALIZE_FAILED` and `CANCEL_REFUSED`, both `WAAFI_APPROVED_NOT_RECORDED`, with source `INV-00000d67-m8e9j1c0`.
+- **The probe file and the manifest** are as written up. The manifest's document counts are AccountTransaction +1, FinancialPayment +1, JournalEntry +1 and OwnerLedgerTransaction +2.
+- **v2:** the deltas in the owner ledger, journal, trial balance, health check and Cash & Bank are byte-identical to v1's. I compared the `diff` outputs with `cmp`, on my own runs against the builder's v1.
+
+**P1 is CLOSED.** The fault rolls the Payment's transaction back on a real replica set: no Payment, receipt, cash or journal survives P1a. The cancel declines to end a paid row. The retry records the money once and charges nothing more. The books close.
+
+### 2. `a083872`
+
+- **The delta is only the message text.** The source diff is one module-private constant, the two `errorMessage` template strings, and a doc comment. The operation, `errorName`, source, amounts, cause, status codes, response shapes and control flow are unchanged. Under the probe, `diff -r` shows exactly `posting-failures.json:10` and `:17`. With no hook it is empty.
+- **The text is right.**
+  - "Do not record it by hand … a manual payment would be a second one" is true for an in-flight row, because reconcile and poll finalize a stored approval of either shape, and the unique `gatewayReference` index stops a second recording.
+  - `CANCEL_REFUSED` is in flight by construction, so it rightly carries no ended-case sentence.
+  - `FINALIZE_FAILED` can be written against an ended row: the lost-CAS path, or a later overwrite. "T4 also covers a transaction that has already ended, which the system does not retry" sends that case to T4.
+  - T4's A6 already says "whatever the row's text says", so both versions of the text are safe.
+- **NIT (AN1):** "Do not record it by hand" is unconditional. For an ended row, T4's A9 can end in a governed manual payment by T2.6, once WaafiPay confirms what was taken. The text points to T4, which is the only reader, so this doesn't block. Wording for Phase 1: "Do not record it by hand outside T4".
+- The amount prints as `565.4 USD` (a JS number). That is old behaviour and unchanged.
+- **The runbook's stale-text note is stale.** `DROPLET-RUNBOOK.md:2171` already quotes both texts.
+
+### 3. N3, and the A9 or A8 decision
+
+**Names, checked against `eda7092`:**
+- `PostingFailure` has no `@@map`, so the collection is `PostingFailure`.
+- `companyId` is a *required* ObjectId, so `ObjectId(hx(a.companyId))` can't be handed `"null"`.
+- `operation` is `WAAFI_APPROVED_NOT_RECORDED`, and `errorName` is `FINALIZE_FAILED` or `CANCEL_REFUSED`. Both show raw in P1's output.
+- `sourceId` is `tx.referenceId`, which is `@unique` on `waafipay_transactions`.
+- The join `{referenceId, companyId}` is therefore exact.
+
+**The script's routing for the alarm list:** not found → A8; system payment by reference → A0; in flight → A6; then A1, A3, A4, A5 (24 h), A7, A8, A9.
+- Putting **in flight first, ahead of everything but A0,** is right. For an in-flight row, any action can only make a second record.
+- A referenceId that is in both lists is handled once, by the first list.
+- The script is read-only: 21 find, findOne and countDocuments calls, and no write calls. It is 93 lines and matches its `Expected:`, and `node --check` is OK.
+- The "Why this exists" block states the RC5 behaviour correctly.
+
+**The decision: A9, as built.** I withdraw N3's "send me this block" for ended rows. The reasons:
+- **What decides the case is outside our data.** An ended alarm row with no stored approval left is the overwrite case: an unsigned failure answer replaced the approval. Our row can't say whether money was taken. Only WaafiPay can. A9 is exactly that question (T2.4), followed by the pre-made table (T2.5). "Send me" would add a hop and come back to T2.4.
+- **Every guard of the approved first-list A9 applies unchanged.**
+  - A5 waits 24 h, so a late signed webhook can still record it.
+  - A7 stops on any other payment on the invoice.
+  - A3 and A4 catch earlier handling.
+  - A8 catches a missing invoice or WaafiPay settings.
+  - `RECORDED TWICE` → A2 catches a manual payment that the system later records too.
+  - None of these depends on the stored approval still being there.
+- **One ladder in both lists** means the operator learns one rule. Sending ended rows to A8 would make the same `status: CANCELLED` block route differently, depending on which list it appears in.
+- **What A9 doesn't settle is security, not money.** An approval overwritten by an unsigned callback is R-RC-2 / R-RC5-1 evidence. The `stored approval: none now (a later answer replaced it)` line, and the monthly Record lines, carry it to me. **Recommendation (R-N3-1):** T4.5's monthly send should flag any Record line whose block said `none now`.
+
+**No new money blocker.** The new list only reads. The only actions it can lead to are A2, A3 and A9, the same governed rows as before, under the same guards.
+
+### 4. Release verdict
+
+| # | Condition | Status |
+|---|---|---|
+| P1 | RC5/RC6 probe on the real harness | **CLOSED** (§1) |
+| N1, N2 | Overpayment text; stored, unrecorded approvals | **CLOSED** (previous review) |
+| N3 | T4 reads the `WAAFI_APPROVED_NOT_RECORDED` rows | **CLOSED** (§3, A9 kept) |
+| C4 | Gateway overpayment survey on production, `OVER_TOTAL` and `RENT_OVER_WITHIN_TOTAL` per Company in the release record | **AT-RELEASE** |
+| C5 | `counter-floor-survey` exits 0, the human accepts each explanation, and the sha256 is in the release record | **AT-RELEASE** |
+| C6 | `RELEASE_WINDOW_START` in `BASELINE-CUTOVER-plan.md` §7.1, and the same instant used for `UNIQUENESS_CUTOFF` | **AT-RELEASE** |
+| R3b | The live web carries `1848576` (only COMPLETED is success; `AMOUNT_REFUSED` is terminal) | **AT-RELEASE** |
+| C2 | Ship the stack whole, now to `a083872` | **AT-RELEASE** |
+| AT-1 | The architecture test, checked without merging (ADR-048), on `a083872` | **AT-RELEASE** (process) |
+
+**On C2:**
+- The stack is `352e869` → `41c904e` → `603dded` → `eda7092` → `a083872`.
+- A partial revert goes from the top down: `a083872`, RC6, RC5-2, RC5-1.
+- **Don't ship RC5-1 without RC6.**
+- `a083872` alone may be reverted, because A6 governs both texts.
+
+**On AT-1:** the architecture test hasn't been run since `352e869`. No import line changed in `src` outside the tests, and the model, registers and maps are unchanged. So I expect it to pass, but expecting isn't evidence.
+
+**Verdict:** **`352e869` + RC5 (`41c904e`, `603dded`) + RC6 (`eda7092`) + `a083872` is RELEASABLE once the AT-RELEASE steps above are done.** No item is OPEN. `352e869` alone stays releasable on the same steps, minus the RC5-to-`a083872` part of C2. The recommended release is the full stack, because at `352e869` P1 reproduces a paid approval that is lost silently, and then a second charge.
+
+**Non-negotiables:**
+- **Owner rent stays a liability.** It moves 2110 → 2100, and only the 60 fee is income.
+- **The supplier's share stays a liability.** It moves 2210 → 2200.
+- **Every entry balances,** and the trial balance closes.
+- **Nothing is deleted or edited.** Alarms are append-only, and a cancel now declines to end a paid row.
+
+**Recommendations, not conditions:**
+- AN1 (the text's "outside T4").
+- R-N3-1 (flag `none now` blocks).
+- Carried: R-RC5-1, R-RC5-3, R-RC6-1, R1, R-RC-1 and R-RC-2.
+- **The harness note:** any future probe that pays the same Invoice twice needs the v2 tick.
