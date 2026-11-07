@@ -87,7 +87,8 @@ type Ctx = Awaited<ReturnType<typeof setup>>;
 
 /** Balance (debit - credit) of one Ledger Account, in minor units. */
 async function balance(ctx: Ctx, ledgerAccountId: string) {
-  const t = (await getLedgerTotals(ctx.db.direct, C)).get(ledgerAccountId);
+  // Integration (E, A7): levies post in the association's Book, so read that Book.
+  const t = (await getLedgerTotals(ctx.db.direct, C, { bookRef: ctx.accounts.bookRef })).get(ledgerAccountId);
   return t ? Math.round(t.debit * 100) - Math.round(t.credit * 100) : 0;
 }
 async function bankLedger(ctx: Ctx) {
