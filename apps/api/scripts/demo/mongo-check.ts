@@ -24,6 +24,14 @@ export async function assertDemoMongod(log: (m: string) => void = () => {}): Pro
       );
     }
     log(`  database check: the server on 127.0.0.1:${DEMO_MONGO_PORT} serves ${served} (the demo's own folder)`);
+    // A replica set that has just been started reports PRIMARY a moment before it accepts writes
+    // ("not primary" on the first drop). Wait until it says it is writable.
+    for (let i = 0; i < 60; i++) {
+      const hello = (await client.db("admin").command({ hello: 1 })) as { isWritablePrimary?: boolean };
+      if (hello.isWritablePrimary) return;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    throw new Error(`The MongoDB on 127.0.0.1:${DEMO_MONGO_PORT} did not become writable within 30 seconds.`);
   } finally {
     await client.close().catch(() => {});
   }
