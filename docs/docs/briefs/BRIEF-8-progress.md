@@ -30,3 +30,51 @@ Clock times are local (EAT). Each row is written when the thing it records close
 | 09:26 | **Ledger review of D** (`b8/LEDGER-REVIEW-D.md`, on `bffeb52`) | Lift ACCEPT (reviewer's own golden master 31/31; 532 tests); order of application ACCEPT; postings, A7, receipts and alarms ACCEPT WITH CONDITIONS. **D-1 (money, fix before integration):** with no association money Account, a levy can be banked into the Company's own account. **D-2 (integration-blocking):** D's call does not fit E's real `ensureAssociationAccounts`, so every levy payment would be refused as two Books. **D-3:** gateway alarm rows look like rent rows and promise a retry that does not exist (fix before the gateway is wired). Integration checks I-1..I-6; D must never ship without E. I-3 filed in R6-C-3; receipt naming on R6-D-3 |
 | 09:28 | **Section E closed** (`spike/b8-e-assoc-statements-fund` @ `b05c6b1`; lift `91249f7`; web `spike/b8-e-assoc-statement-pdf` @ `d7ff2dd`) | Golden master 31/31 on both commits; architecture 55/55; tsc clean on both repos; mongo 11/11; full suite 996 passed (2 load timeouts). The association Book (`bookRef` on 4 books models, filtered at the Company chokepoints; the Company TB is byte-equal); fund accounts; owner statement with allocation order, API and PDF (utility statement markup identical 6/6); three-way reconciliation with the M4 alarm, which caught each of three injected one-cent errors. Reuse: statement lines lifted (83 api, 71 web), +91 −42 extended, 900 new api (169 books), 521 new web. **Brief wrong:** PM has no owner-statement PDF (it is the Owner Ledger); books cannot read Association; `report/**` unmapped. 6 candidates: 3 into R6-C-2 / R6-E-1, 3 filtered |
 | 09:29 | **Architecture review of J and F** (`b8/ARCH-REVIEW-J-F.md`, on `345758a` and `de35112`) | J: the commit, 65/65, both failure modes, the 29-of-33 count and golden master 31/31 all CONFIRMED, but **not passed on the non-weakening rule** until **J-1** (a blanket opaque-model skip lets AuditLog link to any area) is narrowed to `AuditLog.userId`. Medium: J-2 (core → platform through an unmapped hop such as `src/types/`), J-3 (`db[model]` in a kernel helper). F: sales/pm separation, A2, A3 and the effectiveTo fix CONFIRMED; **F-1** the occupancy guard is defeated 4 ways (a select in a variable, a computed key, no select, `include: { units: true }`); **F-2** `src/routes/**` is unchecked, so a one-line re-export there launders any import, and A8 is unenforced. Defects to fix, no round 6 entry. F's golden master and full suite not re-verified |
+| 09:35 | **Section I reopened after the ledger REJECT** (Q1/Q2) | Fixed by 09:41 in `8d4df7e` (D1/D2/D5/D6) and `1340af4` (D3/D4), each with a mongo test that fails before the fix and passes after; golden master 31/31. Still open: D7, the standing D1 check, expense owner charges, D8 |
+| 09:50 | **Section D reopened after the ledger review** (D-1/D-2) | Fixed in `c0daf7d`: no home account means no levy (a levy can't land in the Company's bank); calls E's real `associationAccounts`; D-3 partly fixed. Golden master 31/31 |
+| 10:04 | **Integration `spike/three-lines-integration` @ `9fad621`** | 9 section branches plus I's fixes merged, with conflicts resolved by owner (`b8/INTEGRATION-report.md`). **Golden master 31/31 identical to base; architecture 82/82; tsc clean; vitest 1,260 passed, 0 failed.** Found at integration: a do-nothing stub between G and F (G's deal never moved F's listing) and G's pass-through double-sale check, both now real; C still uses its own copy of B's period rule (listed, needs a ledger review) |
+
+## Morning summary (10:05)
+
+**The number to look at first.** Association adds **2,880** new module lines and Real Estate **3,304**, against PM's about **26,400** (about 11% and 13%). PM's module-neutral machinery was **lifted**, not copied: numbering, periods, due dates, M1/C5 payment application, statement lines and the deposit plan. PM calls the lifted code, and the golden master is byte-identical. What was not reused is rent-shaped: Invoice and FinancialPayment require a Tenant, and WaafiPayTransaction requires a pm Invoice.
+
+**What exists:**
+- ten section branches, each with its report (`b8/<X>-report.md`) and reuse table;
+- the integration branch, green;
+- the kernel split design (`plans/KERNEL-SPLIT-design.md`, 8–14 engineer-days), with a pushed proof branch;
+- the status page (`node scripts/status/generate.mjs`);
+- RUN-DECISIONS and round 6.
+
+**Round 6 has 28 entries against round 5's 60.** That is not a third of round 5, the brief's expectation. 29 section candidates became 12 entries, plus the orchestrator's six (R6-0a–f) and the reviews'. The largest single source is H, the title evidence: its radius, date window, score weights and who may clear a hold are genuine judgement calls on how this market works.
+
+**Reviews:** each one was done by an agent that did not produce the work.
+- **Ledger:**
+  - I: REJECT on the first pass, then fixed;
+  - D: ACCEPT WITH CONDITIONS, fixed;
+  - G: ACCEPT, with one condition (no correction path for a mistyped deposit).
+- **Architecture:**
+  - the base: CONFIRMED;
+  - J's proof: confirmed, **but J-1 (a blanket opaque-model skip) means the kernel rules do not yet pass the non-weakening test**;
+  - F: **the occupancy guard can be defeated four ways, and `src/routes/**` can launder a cross-module import (F-1, F-2)**.
+- **Not reviewed:**
+  - C's levy postings, E's reconciliation and H's detection logic, by the ledger;
+  - A's runbook and plan edits, by anyone independent.
+
+**Where the brief was wrong, with the evidence in each report:**
+- PM's money code is pm-area, which the new modules may not read;
+- there is no `pm.rental_unit` and no Mandate;
+- module switches and entitlements did not exist;
+- `InventoryItem` is taken by stock;
+- the R5-A2-2 survey already existed;
+- PM has no server-side PDF;
+- there are 3 User links and 10 `companyId` fields, not 2 and 6;
+- the round 5 kernel-split ordering conflicts with this brief.
+
+**Incidents:**
+- the machine saturated (golden-master runs limited to two slots after 07:27);
+- stash crossings between worktrees (`git stash` was then banned);
+- every agent stopped from about 08:40 to 09:10 on the API usage limit;
+- one red merge commit, fixed in the next commit;
+- one refused `rm -rf`, not worked around.
+
+Nothing was deployed, merged to `main`, force-pushed or deleted, and no database but local harness ones was touched.

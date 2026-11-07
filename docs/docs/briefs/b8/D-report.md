@@ -1,6 +1,6 @@
 # Brief 8, section D: collections and arrears
 
-**Branch:** `spike/b8-d-levy-collections` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `bffeb52` (pushed).
+**Branch:** `spike/b8-d-levy-collections` (sukaan-api), from `spike/three-lines-base` @ `9043585`. **Tip:** `c0daf7d` (pushed): `bffeb52` is the build; `c0daf7d` holds the ledger-review fixes.
 **Worktree:** `C:\dev\sukaan-wt\b8-d`. **Mongod:** 127.0.0.1:27143, dbpath `C:\dev\sukaan-wt\.mongo-b8-d` (stopped at the end).
 **Contract:** BRIEF-8-contracts.md §1–§4 and Amendment 1 (A1–A9). Amendment 1 arrived mid-build, and it forced some rework, listed under "Redone because of Amendment 1".
 
@@ -25,11 +25,11 @@ All amounts are integer minor units in D's models. They become 2-decimal amounts
 | # | Event | Cash & Bank (`postCashAndBank`) | Journal (`sourceType LEVY_PAYMENT`, `sourceId = LevyPayment.id`) | Alarm row |
 |---|---|---|---|---|
 | P1 | Levy payment, part or exact (manual: cash, bank or mobile money) | CREDIT `amount` to the association's Account, `referenceType LEVY_PAYMENT` | **Dr Cash & Bank `amount` / Cr Levies Receivable `amount`** | none |
-| P2 | Levy payment whose money was already taken, above what the levies owed (gateway interface only) | CREDIT `amount`, `LEVY_PAYMENT` | **Dr Cash & Bank `amount` / Cr Levies Receivable `applied` / Cr Owner Credit `excess`** (LIABILITY; `amount = applied + excess`) | `WAAFI_OVERPAYMENT`, errorName `OVERPAYMENT`, sourceType `WAAFI_PAY_TRANSACTION`, sourceId = gateway reference, written after commit (as Q4-5) |
+| P2 | Levy payment whose money was already taken, above what the levies owed (gateway interface only) | CREDIT `amount`, `LEVY_PAYMENT` | **Dr Cash & Bank `amount` / Cr Levies Receivable `applied` / Cr Owner Credit `excess`** (LIABILITY; `amount = applied + excess`) | `WAAFI_OVERPAYMENT`, errorName `OVERPAYMENT`, sourceType `LEVY_GATEWAY_PAYMENT` (D-3; was `WAAFI_PAY_TRANSACTION`), sourceId = gateway reference, written after commit (as Q4-5) |
 | P3 | Cancel (a correction without a replacement) | DEBIT `amount` from the same Account, `referenceType LEVY_PAYMENT_CANCEL` (`planPaymentReversalEntries`) | **Reversal** of P1/P2 (`reverseJournalEntry`): Dr Levies Receivable / Dr Owner Credit / Cr Cash & Bank. It is dated now, never before the original, and the original is kept and marked reversed | none |
 | P4 | Correction with replacement | P3 then P1/P2, in **one** transaction | P3's Reversal, then a new P1/P2 entry for the replacement payment (`replacesLevyPaymentId` set) | as P1/P2 |
 | F1 | Manual payment whose posting fails (e.g. inactive account) | nothing (rolled back) | nothing | **none**, the same as a rent manual payment: the request fails whole, so nothing is swallowed |
-| F2 | Gateway-interface payment whose posting fails | nothing (rolled back) | nothing | `WAAFI_APPROVED_NOT_RECORDED`, errorName `FINALIZE_FAILED`, sourceId = gateway reference (as RC5) |
+| F2 | Gateway-interface payment whose posting fails | nothing (rolled back) | nothing | `WAAFI_APPROVED_NOT_RECORDED`, errorName `FINALIZE_FAILED`, sourceType `LEVY_GATEWAY_PAYMENT`, sourceId = gateway reference; its message says nothing retries a levy (D-3) |
 
 **Refused before any write** (no receipt number is used, nothing is posted):
 - a manual payment above what the owner's open levies owe (M1);
@@ -201,6 +201,36 @@ The largest new item, the 460-line service, is mostly the application rules, the
   So "the same" means: no row for a manual levy payment, and the gateway rows for the gateway interface. That is what D does.
 - **"The split service with C5's no-exemption rule".** A levy has nothing to split between charge types. C5's substance carries over as the in-transaction "no levy paid more than it charged, nothing exempt" check. It never needs M1's rent exemption, because a levy payment's excess goes to Owner Credit, not onto a levy.
 - **A lifting hazard the contract does not mention:** some PM files load under plain ts-node in release scripts. Adding a `@/` import to them breaks those scripts, and only the mongod tests catch it (see above).
+
+## Reopened after ledger review (LEDGER-REVIEW-D.md)
+
+The lift (question 1) and the order of application (question 3) were ACCEPTED. The fixes below are in a new commit, `c0daf7d`, on the same branch, pushed.
+
+**D-1 (money): fixed.**
+- *The defect:* with no home money Account, a levy was accepted into any Account named in the request, the Company's own bank included.
+- *Now:* `recordLevyPayment` refuses when the association has no money Account ("This association has no Cash & Bank Account to receive levies"). It always compares the request's account to the home one.
+- *New test:* `ledger review D-1`. With `moneyAccountId: null`, a payment naming the Company's bank is refused, and so is a payment naming no account. The Company's bank balance stays 0, and no cash row, payment or allocation is written.
+
+**D-2 (integration): fixed against E's real interface (E @ `b05c6b1`).**
+- **The call.** D now calls E's `associationAccounts(db, { companyId, associationId })` from `src/areas/assoc/association-books.ts`. The file is **byte-identical to E's** (blob `4fec3e7`). It reads the Association and passes `moneyAccountId` and `associationName` to books' `ensureAssociationAccounts`.
+- **The home account.** It is now `accounts.moneyAccountId`, and `?? accounts.bankAccountId` is gone, because E's `bankAccountId` is a Ledger Account id.
+- **The Dr line.** It posts to `ledgerAccountId: accounts.bankAccountId`, the bank's Ledger Account, which E moves into the association's Book. Before, it was `cashAndBankAccountId: accountId`, which resolved to the Company's mirror and would have been refused as mixing two Books.
+- **`bookRef`.** D no longer passes it on the journal input. E stamps the Book from the lines' accounts.
+- **The stub of E** (`src/services/books/association-accounts.ts`) now has **E's exact exports, input and return shape**. It is **not byte-identical, and cannot be on this branch.** E's file writes `bookRef` on `LedgerAccount` and `Account`, and `createLedgerAccount` takes a `bookRef` seed. Both are E's schema and `books.service.ts` changes, which this branch does not have.
+
+  So on this branch alone, the stub keeps the accounts in the Company's Book, and it resolves `bankAccountId` through the base `ensureCashAndBankLedgerAccount`. **Integration takes E's file**, and with it the Book move. The review's I-1 to I-6 checks stand, and so does "never ship D without E".
+
+**D-3 (before the gateway is wired): partly fixed.**
+- **Distinguishable rows:** levy alarm rows now carry `sourceType LEVY_GATEWAY_PAYMENT` (sourceId = the gateway reference), so they are told apart from rent rows by a field.
+- **No false retry promise:** the `FINALIZE_FAILED` message no longer says "do not record it by hand". It says nothing retries a levy payment: reconcile it with the provider and record it by hand once the cause is fixed.
+- **Cosmetic:** a replayed reference no longer claims `fit: "EXACT"`.
+- **Not done:** the partial unique index on `assoc_levy_payments {companyId, gatewayReference}` through `indexes-up.ts`. It belongs with wiring the gateway, which is not done.
+
+**Gates on the fix commit:**
+- golden master **31/31 identical** to `base-steps` (run in GM slot 2, at `c0daf7d`'s tree);
+- architecture test 55/55;
+- `tsc --noEmit` clean;
+- tests: 46 files / 507 tests passed (`src/areas/assoc`, `src/services/financial`, `src/services/books`, `payment-application`, `src/architecture`, with the mongod tests on).
 
 ## Orchestrator rules applied mid-run
 
