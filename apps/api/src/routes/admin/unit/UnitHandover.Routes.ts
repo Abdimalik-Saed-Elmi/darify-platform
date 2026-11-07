@@ -4,6 +4,7 @@ import type { HandoverPorts } from "@/areas/core/unit-handover";
 import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
 import { makePmHandover } from "@/areas/pm/unit-handover";
 import { NO_MANDATE_YET } from "@/areas/pm/management-mandate.port";
+import { readTenancyDisclosure } from "@/areas/pm/tenancy-encumbrance";
 import { assocHandoverTarget } from "@/areas/assoc/unit-handover-target";
 
 /**
@@ -19,6 +20,8 @@ export const UNIT_HANDOVER_PORTS: HandoverPorts = {
   source: salesHandoverSource,
   targets: { pm: pm.target, assoc: assocHandoverTarget },
   listeners: [pm.listener],
+  // Brief 9 B1 (R6-LR-I-1): pm's tenancy disclosure, passed through as a plain value.
+  tenancyDisclosure: readTenancyDisclosure,
 };
 
 export const unitHandoverRoutes = Router({ mergeParams: true });

@@ -896,6 +896,17 @@ model Ownership {
   /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020).
   personId   String? @db.ObjectId
 
+  // ----- brief 9 B1 -----
+  /// brief 9 B1 (D8; ADR-004 as amended, R6-C-1): a joint share set's designated residual holder,
+  /// the core Person (plain ObjectId, no relation) who carries a basis point that does not divide.
+  /// The same value on every Ownership of the set. Written as null for a sole buyer by sale; never
+  /// written by openOwnership (PM's path, unchanged). Hidden by FROZEN_RESPONSE_OMIT.ownership.
+  residualShareHolder String? @db.ObjectId
+  /// brief 9 B1 (D8): this Owner's parts (1:1:1, 2:1) from which ownerShare was computed by largest
+  /// remainder, so the set can be reproduced from the record. Null for a sole buyer.
+  ownerShareParts     Int?
+  // ----- end brief 9 B1 -----
+
   @@index([companyId])
   @@index([unitId])
   @@index([ownerId])

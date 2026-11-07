@@ -17,8 +17,13 @@
  *   every period by accident, and the order is reproducible from the record.
  * - A key with weight 0 gets 0 and never takes a residual cent.
  *
- * The thirds note in ADR-004 (Owner's Shares of three equal joint Owners)
- * names this same method; it is not implemented anywhere else in the repo.
+ * This is the rule for a PERIODIC apportionment (a levy run): ties rotate.
+ * It is NOT the rule for a standing Owner's Share. ADR-004 as amended in
+ * Brief 9 (round 6 R6-C-1) withdrew "the same method as levy apportionment":
+ * a standing share's leftover basis point goes to a RECORDED designated holder
+ * and never rotates. That rule is src/areas/core/ownership-shares.ts, a
+ * separate function; neither file imports the other
+ * (src/areas/core/ownership-shares.test.ts holds them apart).
  */
 
 export type ApportionWeight = { key: string; weight: number };

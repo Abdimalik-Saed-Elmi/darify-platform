@@ -47,6 +47,7 @@ export function makeUnitHandoverHandler(ports: HandoverPorts) {
             target: { associationId: body.associationId, quotas: body.quotas },
             transferDate: body.transferDate,
             buyers: body.buyers,
+            residualShareHolder: body.residualShareHolder ?? null,
           }),
         TX,
       );

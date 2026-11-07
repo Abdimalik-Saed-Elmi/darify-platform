@@ -19,6 +19,7 @@ import {
 } from "@/services/owner-ledger.service";
 import {
   assertBooksOpenFor,
+  businessDay,
   ensureSystemLedgerAccount,
   findActiveJournalEntry,
   postJournalEntry,
@@ -27,6 +28,7 @@ import {
 } from "./books.service";
 import { JournalRuleError } from "./journal-rules";
 import { ownershipHandover } from "@/areas/core/unit-history.service";
+import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
@@ -82,6 +84,52 @@ export async function invoicePostedRentSide(
   return null;
 }
 
+// ----- brief 9 B1 (ledger review I: D7, and D1's standing check) -----
+
+/**
+ * The Owner an Invoice's rent is held for when it is FIRST posted (issued, healed, or by the
+ * catch-up). Today: the Unit's live Owner (known-bugs row 9, fixed in Phase 1). Brief 9 B1: when a
+ * handover lies after the Invoice period's first business day, the period is the seller's
+ * (ADR-046 M6-Q1, WHOLE_PERIOD under M6-Q3), so the Owner who held that day, read from core; if that
+ * is not exactly one whole Ownership, posting is refused rather than guessed. With no handover in
+ * between, the behaviour is today's exactly (the golden master has no handover).
+ */
+export async function invoiceOwnerForPosting(
+  db: Db,
+  companyId: string,
+  invoice: { unitId: string; periodStartDate: Date; invoiceNumber?: string | null },
+): Promise<string | null> {
+  const across = await dayOwnerAcrossHandover(db, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate) });
+  if (!across) return findActiveUnitOwnerId(db, companyId, invoice.unitId);
+  if (!across.ownerId) {
+    throw new JournalRuleError(
+      `Invoice ${invoice.invoiceNumber ?? ""} is for a period before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}), and no single Owner held the Unit on its first day, so its rent cannot be posted to an Owner. Correct the Ownership dates first.`,
+    );
+  }
+  return across.ownerId;
+}
+
+/**
+ * D1's standing check, at the money: rent on an Invoice for a period before a handover, collected
+ * after it, would be credited by postOwnerRentCollection to the live Owner (the buyer). It belongs
+ * to the seller (M6-Q1), and crediting the seller from here would change pm's collection code, so it
+ * is refused (the round 6 policy for late pre-transfer money paths: record a correction).
+ */
+async function assertInvoiceRentGoesToLiveOwner(
+  tx: Db,
+  companyId: string,
+  invoice: { unitId: string; periodStartDate: Date; invoiceNumber: string },
+): Promise<void> {
+  const across = await dayOwnerAcrossHandover(tx, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate) });
+  if (!across) return;
+  if (across.ownerId && across.ownerId === (await findActiveUnitOwnerId(tx, companyId, invoice.unitId))) return;
+  throw new JournalRuleError(
+    `Rent on Invoice ${invoice.invoiceNumber} is for a period before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}): it belongs to the seller, and recorded now it would be credited to the new Owner. Record it as a correction.`,
+  );
+}
+
+// ----- end brief 9 B1 -----
+
 /**
  * Bring an Invoice's Journal Entry in line with it: issued → posted per its
  * charges; edited → reversed and re-posted when its charges changed; cancelled
@@ -108,7 +156,7 @@ export async function syncInvoiceBooks(
   const posted = await invoicePostedRentSide(db, companyId, invoiceId);
   const ownerId = posted
     ? posted.ownerId
-    : await findActiveUnitOwnerId(db, companyId, invoice.unitId);
+    : await invoiceOwnerForPosting(db, companyId, invoice);
   await syncJournalEntry(db, {
     companyId,
     date: invoice.invoiceDate,
@@ -209,6 +257,8 @@ export async function recordPaymentInBooks(
   // credited to the buyer of a handed-over Unit (the lookup below takes the live Owner, known-bugs
   // row 9). Only Units whose current Ownership began by handover are checked.
   if (!payment.invoiceId && unitId && allocation.RENT > 0) await assertRentMonthAfterHandover(tx, { companyId, unitId, paymentId: payment.id });
+  // Brief 9 B1 (D1's standing check): the same, for rent on an Invoice of a pre-handover period.
+  if (invoice && allocation.RENT > 0) await assertInvoiceRentGoesToLiveOwner(tx, companyId, invoice);
 
   const owner =
     unitId && allocation.RENT > 0
