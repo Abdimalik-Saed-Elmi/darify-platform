@@ -102,3 +102,29 @@ When a section needs PM machinery that sits in a pm-mapped file:
 - **Report:** `C:\dev\sukaan property\docs\briefs\b8\<X>-report.md`. **Don't commit to the docs repo** (except section A for its own docs, and J for its own docs, and only when told to).
   - It contains: the branch and tip; what is done against the brief's "done when"; the reuse table (R5); the golden-master and architecture-test results; tests; RUN-DECISIONS lines; round 6 candidates; and anything in the brief that is wrong, with why.
 - **Mongo ports:** A 27140 · B 27141 · C 27142 · D 27143 · E 27144 · F 27145 · G 27146 · H 27147 · I 27148 · J 27149 · ledger 27150 · architecture reviewer 27151 · integration 27152.
+
+## 5. Amendment 1 (06:50), after the architecture review of the base (`b8/ARCH-REVIEW-base.md`)
+
+These override §1–§3 where they differ. The sections have already branched, so these come as rules rather than as a new base commit.
+
+- **A1. Rename F's `InventoryItem` to `SalesInventoryItem`** (`sales_inventory_items`), with the reference field `salesInventoryItemId`. A stock model named `InventoryItem` already exists (`schema.prisma:2900`, `area-register.ts:141`). G and I update their stubs to match.
+- **A2. Every new file outside `src/areas/<area>/**` and `src/services/books/**` needs its own explicit line in `code-area-map.ts`.** `src/utils/<new>.ts` is **not** platform by default: the platform rules list files one by one. An unmapped file is silently unchecked (`code-check.ts:148-151`), so leaving a new file unmapped is a review failure. This covers new controller and validation folders too. Make sure no new name matches an existing glob by accident.
+- **A3. References outside your own area are plain `String @db.ObjectId` scalars, with no `@relation`.** That is the Person and UnitEvent pattern; ADR-020 forbids new mirror lists. **Never edit `mirror-snapshot.json`.** **Read Unit only with an explicit select of physical fields:** no `status`, no rent fields, and no include of any mirror list.
+- **A4. Module code reaches the machinery through these named files:** `src/lib/prisma.ts`, `src/lib/logger.ts` (or `src/utils/logger.ts`), `src/lib/audit-logger.ts`, `src/lib/digitalocean-spaces.ts`, `src/utils/money.ts`, `src/utils/errors.ts`, `src/utils/pdf-settings.ts` and `src/utils/company-*.ts`. **No raw `db.collection(...)` in module code.**
+- **A5. Corrections to §1:**
+  - `src/services/report/**` is **unmapped**, and so unchecked under ADR-041(k), not pm. **Don't build on it:** its importing would pass the test only because the test can't see it.
+  - The owner statement's source is `src/services/owner-ledger*.ts` (pm).
+  - **The ageing buckets already exist in books** (`src/services/books/books-subledgers.service.ts:253-299`). Section D **reuses them from books** and does not lift them to `src/utils/ageing.ts`.
+  - **`WaafiPayTransaction` and the WaafiPay webhook are NOT reusable by assoc or sales.** The transaction requires a pm Invoice and Tenant (`schema.prisma:2830-2833`). Levy and deposit payments tonight are manual (cash, bank or mobile-money receipts recorded by staff) through the books money Accounts. The gateway is a written interface and a gap.
+- **A6. Numbering (C):**
+  - `nextDocumentNumber` takes `format` and `isTaken` callbacks as well, because the existing code needs them (`account-ledger.service.ts:131-155`).
+  - **`RECEIPT` and `INVOICE` are reserved for PM.** Every other kind is module-prefixed (`ASSOC_LEVY`, `ASSOC_RECEIPT`, `SALES_DEPOSIT_RECEIPT`).
+  - The sequence is per Company, per kind, per period. For assoc, the period key is `<associationId>:<year>`, so each association numbers its own documents; that is a round 6 candidate.
+- **A7. The association's money: ADR-009 says "Books (the Company's own, plus one per Association)".** §3's "LedgerAccounts in the Company's book" contradicted that. **The new default follows the ADR:**
+  - **E** adds an opaque `bookRef String?` to the books models that need it. Null means the Company's own Book, and today every row is null. Hide the field from frozen responses through `FROZEN_RESPONSE_OMIT` in `src/lib/prisma-client-options.ts`, so the golden master stays byte-identical.
+  - `ensureAssociationAccounts` creates the association's accounts **in the association's Book** and also returns `bookRef`.
+  - C and D post with that `bookRef`.
+  - **The Company's trial balance is unchanged.** Each association Book balances on its own.
+  - If this turns out larger than a few files, E takes the smaller lawful route and records why. **Don't fall back silently to the Company's Book.**
+- **A8. Section I:** the composition root may only **call functions that modules export**. No Prisma delegate appears in `src/routes/**`.
+- **A9. Schema and register conflicts.** Keep your additions in your marked block, and put your register and code-map lines in one marked block per section: `// ----- brief 8 section X -----`. The orchestrator merges the blocks at integration.

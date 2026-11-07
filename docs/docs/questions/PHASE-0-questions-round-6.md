@@ -45,3 +45,21 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (c) Build nothing in assoc or sales.
 - **Default followed: (a).** The brief is the later instruction, and the brief says the owner moved the start date. Section J measures what the split costs with the new code in place.
 - **If wrong:** if the round 5 order holds, tonight's assoc and sales branches wait and are rebased after the split. Their imports are the only thing the split touches.
+
+**R6-0d. ADR-041(h) says "No `assoc` code merges until [the books inversion, P2-1] is done."** *Qualifies because:* it is an accepted ADR.
+- Tonight's assoc code is built on spike branches and merged nowhere, so it complies.
+- But the integration branch `spike/three-lines-integration` does join assoc code to everything else.
+- **Default followed:** the integration branch is a spike, so it is a merge into nothing that ships. **No assoc code reaches `phase-0/boundaries` or `main` until P2-1 closes** (12–21 engineer-days, `BOOKS-INVERSION-count.md`).
+- **If wrong:** if (h) means "not even on an integration spike", that branch is left unbuilt, and the ten section branches stand alone.
+
+**R6-0e. The base and the integration branch are merges, and ADR-048 condition 1 says "nothing is merged anywhere", including other spike branches.** *Qualifies because:* it is an accepted ADR.
+- Brief 8 itself orders one integration pass onto `spike/three-lines-integration`. A common base is needed so ten sections share one tree.
+- **Default followed:** I read the brief as authorising both, for this run. The source branches are unmoved, and both merges are on `spike/*` names only.
+- **If wrong:** both branches are abandoned, which loses nothing, because each section branch can be rebuilt on the rehearsal and Tier 2 tips separately.
+
+**R6-0f. Association money (ADR-009: "Books, the Company's own, plus one per Association").** *Qualifies because:* it is money.
+- At 06:03 the contract put association accounts in the Company's Book. The review showed that this contradicts ADR-009.
+- **Default now followed (amendment A7):** an opaque `bookRef` on the books models. Null means the Company's own Book. It is hidden from frozen responses, so the golden master and the Company's trial balance are unchanged. Each association Book balances alone, and levies are never Company income.
+- **If wrong:** if associations must be a separate Company or tenant instead, section E's `bookRef` is reverted, and C and D post to whatever that Book becomes. Their posting plans don't change.
+
+**Housekeeping.** `docs/findings/TIER-2-deltas.md:228` says `DocumentNumberCounter` is area **pm**. As of the base (O-2) it is **books**. The line is annotated, not rewritten.

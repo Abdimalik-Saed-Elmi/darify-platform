@@ -225,7 +225,7 @@ The fix was run with the release's index step, `GM_BEFORE_EXERCISE=scripts/golde
 
 ### What changed in the code
 
-- **A new collection, `DocumentNumberCounter`** (area **pm**): `{companyId, kind, period, lastNumber}`, with `@@unique([companyId, kind, period])`. M2 uses it too.
+- **A new collection, `DocumentNumberCounter`** (area **pm**): `{companyId, kind, period, lastNumber}`, with `@@unique([companyId, kind, period])`. M2 uses it too. *(Brief 8 base, 2026-11-07: registered **books**, not pm, so any Module may number its documents; RUN-DECISIONS O-2.)*
 - **`generateInvoiceNumber(companyId, db?)`:**
   - takes the next number with **one atomic `$inc`**;
   - formats it **`INV-<YY>-<6 digits>`**. This is the R3-5 / D3 default (a): a wider format for new numbers only;
