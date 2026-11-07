@@ -9,6 +9,7 @@ import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books
 import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE, planPaymentEntries, planPaymentReversalEntries } from "@/services/financial/cash-and-bank-rules";
 import { LEVY_JOURNAL_SOURCE, planLevyPaymentJournal } from "./levy-posting-plans";
+import { assertInAssociationScope, RecordScopeRefusal } from "./record-scope";
 
 /**
  * Levy payments (brief 8, section D). A levy payment is a payment: it reuses
@@ -72,6 +73,12 @@ export type RecordLevyPaymentInput = {
   recordedById?: string | null;
   replacesLevyPaymentId?: string | null;
   now?: Date;
+  /**
+   * brief 9 AS (A2 E-6): the earliest instant the payment may count in the books. A correction's
+   * replacement passes the cancellation's instant, so a back-dated replacement is posted no earlier
+   * than the reversal of the payment it replaces (the receipt keeps its own `paidAt`).
+   */
+  notBefore?: Date | null;
 };
 
 export type RecordedLevyPayment = {
@@ -162,6 +169,10 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
   }
   const association = await tx.association.findFirst({ where: { id: associationId, companyId, isDeleted: false } });
   if (!association) throw new LevyPaymentError("Association not found", 404);
+  // brief 9 AS, layer 4 (record scope): the payer is a Person of this Company.
+  if (!(await tx.person.findFirst({ where: { id: personId, companyId }, select: { id: true } }))) {
+    throw new RecordScopeRefusal("Owner not found in this Company");
+  }
 
   const gatewayReference = input.gatewayReference?.trim() || null;
   if (gatewayReference) {
@@ -206,7 +217,8 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
     throw new LevyPaymentError(`Payment exceeds what the levies still owe (${money(applied.owedMinor)})`);
   }
 
-  const year4 = String((input.now ?? new Date()).getFullYear());
+  // brief 9 AS (A1 C-8): the receipt year is the UTC year, as the levy number's is.
+  const year4 = String((input.now ?? new Date()).getUTCFullYear());
   const receiptNumber = await nextDocumentNumber(tx, {
     companyId,
     kind: LEVY_RECEIPT_KIND,
@@ -261,12 +273,15 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
     leviesReceivableId: accounts.leviesReceivableId,
     ownerCreditId: accounts.ownerCreditId,
     memo: `Levy payment ${receiptNumber}`,
+    fundRef: accounts.fundRef, // brief 9 AS (A1 C-6)
   });
   if (lines) {
     // E stamps the Book from the lines' Ledger Accounts (and refuses mixed Books).
+    // brief 9 AS (A2 E-6): never before the reversal of the payment this one replaces.
+    const bookedAt = input.notBefore && input.notBefore.getTime() > input.paidAt.getTime() ? input.notBefore : input.paidAt;
     const entry: PostJournalEntryInput = {
       companyId,
-      date: input.paidAt,
+      date: bookedAt,
       source: { type: LEVY_JOURNAL_SOURCE.LEVY_PAYMENT, id: payment.id },
       memo: `Levy payment ${receiptNumber}`,
       lines,
@@ -282,6 +297,8 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
 
 export type CancelLevyPaymentInput = {
   companyId: string;
+  /** brief 9 AS, layer 4 (record scope): the association the request names; the payment must be in it. */
+  associationId: string;
   levyPaymentId: string;
   reason: string;
   cancelledById?: string | null;
@@ -297,8 +314,11 @@ export type CancelLevyPaymentInput = {
 export async function cancelLevyPayment(tx: Db, input: CancelLevyPaymentInput): Promise<LevyPayment> {
   const reason = input.reason?.trim();
   if (!reason) throw new LevyPaymentError("Give a reason for cancelling this payment", 400, "REASON_REQUIRED");
-  const payment = await tx.levyPayment.findFirst({ where: { id: input.levyPaymentId, companyId: input.companyId } });
-  if (!payment) throw new LevyPaymentError("Levy payment not found", 404);
+  const payment = assertInAssociationScope(
+    await tx.levyPayment.findFirst({ where: { id: input.levyPaymentId, companyId: input.companyId } }),
+    { companyId: input.companyId, associationId: input.associationId },
+    "Levy payment",
+  );
   if (payment.status === "CANCELLED") throw new LevyPaymentError("This levy payment is already cancelled", 409, "ALREADY_CANCELLED");
   if (payment.gatewayReference) {
     throw new LevyPaymentError(
@@ -315,6 +335,24 @@ export async function cancelLevyPayment(tx: Db, input: CancelLevyPaymentInput): 
     data: { status: "CANCELLED", cancelledAt: now, cancelReason: reason, cancelledById: input.cancelledById ?? null },
   });
   if (updated.count !== 1) throw new LevyPaymentError("This levy payment is already cancelled", 409, "ALREADY_CANCELLED");
+
+  // brief 9 AS (R6-D-1 addition): every levy this payment had paid is marked reopened, with the date,
+  // in the same transaction. Its allocations stay (they no longer count); nothing is re-applied.
+  const allocations = await tx.levyAllocation.findMany({ where: { companyId: input.companyId, levyPaymentId: payment.id }, orderBy: { sequence: "asc" } });
+  for (const a of allocations) {
+    await tx.levyReopening.create({
+      data: {
+        companyId: input.companyId,
+        associationId: payment.associationId,
+        levyId: a.levyId,
+        levyPaymentId: payment.id,
+        receiptNumber: payment.receiptNumber,
+        amountMinor: a.amountMinor,
+        reopenedAt: now,
+        reason,
+      },
+    });
+  }
 
   await postCashAndBank(tx, {
     companyId: input.companyId,
@@ -354,6 +392,7 @@ export async function correctLevyPayment(
         recordedById: input.cancelledById,
         replacesLevyPaymentId: cancelled.id,
         now: input.now,
+        notBefore: cancelled.cancelledAt,
       })
     : null;
   return { cancelled, replacement };

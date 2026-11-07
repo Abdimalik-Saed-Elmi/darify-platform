@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
@@ -63,7 +64,7 @@ export const createBankDeposit = async (req: Request, res: Response) => {
     }
 
     const toAccount = await prisma.account.findFirst({
-      where: { id: body.toAccountId, companyId, isDeleted: false, isActive: true },
+      where: { id: body.toAccountId, companyId, isDeleted: false, isActive: true, ...COMPANY_BOOK }, // brief 9 AS (R6-E-1): never an association's money Account
     });
     if (!toAccount) {
       return res.status(400).json({ success: false, error: "Destination Cash & Bank Account not found" });
@@ -76,6 +77,7 @@ export const createBankDeposit = async (req: Request, res: Response) => {
           companyId,
           isDeleted: false,
           isActive: true,
+          ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
         },
       });
       if (!fromAccount) {

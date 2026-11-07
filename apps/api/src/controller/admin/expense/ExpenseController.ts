@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -653,6 +654,7 @@ export const createExpense = async (req: Request, res: Response) => {
           companyId,
           isDeleted: false,
           isActive: true,
+          ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
         },
       });
       if (!account) {
@@ -866,6 +868,7 @@ export const updateExpense = async (req: Request, res: Response) => {
             companyId,
             isDeleted: false,
             isActive: true,
+            ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
           },
         });
         if (!account) {

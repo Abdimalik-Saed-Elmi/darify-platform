@@ -3703,6 +3703,11 @@ model JournalLine {
   /// The Supplier the line belongs to (its utility share, Owed to Suppliers).
   supplierId      String?       @db.ObjectId
   createdAt       DateTime      @default(now())
+  // brief 9 AS (A1 C-6): the Fund the line belongs to, a first-class dimension on every association
+  /// line ("assoc:<associationId>:fund"; one fund per association today). NEVER SET on the Company's
+  /// own Book. writeEntry refuses an association entry whose debits and credits do not balance per fund,
+  /// or that carries a fund on some lines and not others. Hidden from frozen responses.
+  fundRef         String?
 
   @@index([companyId, ledgerAccountId, date])
   @@index([journalEntryId])
@@ -4122,6 +4127,11 @@ model LevyRun {
   unitAllocations Json
   createdById     String?  @db.ObjectId
   createdAt       DateTime @default(now())
+  // brief 9 AS (R6-B-1): the exclusions this run applied, shown on its own record:
+  /// [{ exclusionId, unitId, reason, excludedById, excludedAt, days: [{ fromDay, toDay }], amountMinor }].
+  exclusions      Json?
+  /// Σ of the excluded amounts: levied on nobody. Σ Levies + excludedMinor = totalMinor.
+  excludedMinor   Int?
 
   @@unique([associationId, periodStart])
   @@index([companyId, associationId])
@@ -4149,6 +4159,12 @@ model Levy {
   periodStart   DateTime
   periodEnd     DateTime
   createdAt     DateTime @default(now())
+  // brief 9 AS (A1 C-7): the charge's whole basis, so it can be recomputed from the Levy alone.
+  /// The Unit's stage-1 amount and the cents it took from the budget's remainder (0 or 1).
+  unitAmountMinor   Int?
+  unitResidualMinor Int?
+  /// Σ of the stage-2 weights the Unit's amount was split over (Owners' weights, plus any excluded days').
+  ownerWeightTotal  Int?
 
   @@unique([associationId, levyNumber])
   @@unique([levyRunId, unitId, personId])
@@ -4192,6 +4208,21 @@ model AssocReconciliation {
   /// One line per failed check, empty when MATCHED.
   mismatches            String[]
   createdAt             DateTime @default(now())
+  // brief 9 AS (A2 E-2, E-3, E-5, E-6; R6-C-2): the further ties, each printed.
+  /// Documents: Σ Levies counted by periodEnd (FUND_LEVIED ties it to fundMinor).
+  leviedMinor           Int?
+  /// Documents: Σ payments counted by periodEnd, cancelled ones excluded (BANK_RECEIVED ties it to bankMinor).
+  receivedMinor         Int?
+  /// The Cash & Bank record: Σ AccountTransactions on the association's money Accounts, at the time of the run.
+  cashRecordMinor       Int?
+  /// Books: Σ bank lines of the Book, every date, at the time of the run (CASH ties it to cashRecordMinor).
+  booksBankNowMinor     Int?
+  /// AccountTransactions on the association's money Accounts that no levy document wrote (FOREIGN_CASH).
+  foreignCashCount      Int?
+  /// Σ over levies of what was applied beyond the levy's amount, by periodEnd (OVER_APPLIED).
+  overAppliedMinor      Int?
+  /// Every check run, with its own terms: [{ check, ok, line }].
+  checks                Json?
 
   @@index([companyId, associationId, periodStart])
   @@map("assoc_reconciliations")
@@ -4546,3 +4577,80 @@ model UserModuleAccess {
   @@map("platform_user_module_access")
 }
 // ----- end brief 9 SW -----
+// ----- brief 9 AS -----
+// Association money, brief 9 section AS. Links are plain ObjectId scalars with no declared relation
+// (ADR-020); collections take the assoc_ prefix (ADR-021). Every model here is append-only: nothing
+// in src updates or deletes a row.
+
+/// R6-B-1: staff exclude one Unit from one period's levy run, because it has no Owner on some day of
+/// the period, with a reason and an attribution. The run copies it onto its own record (LevyRun.exclusions).
+model AssocLevyExclusion {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  unitId        String   @db.ObjectId
+  /// The period's first day (UTC midnight), as on the budget and the run.
+  periodStart   DateTime
+  reason        String
+  excludedById  String   @db.ObjectId
+  createdAt     DateTime @default(now())
+
+  @@unique([associationId, periodStart, unitId])
+  @@index([companyId, associationId])
+  @@map("assoc_levy_exclusions")
+}
+
+/// A1 C-3: each calendar month a budget covers, claimed once per association, so two budgets can
+/// never cover the same day (created in the budget's transaction).
+model AssocBudgetMonth {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  /// "YYYY-MM".
+  month         String
+  budgetId      String   @db.ObjectId
+  createdAt     DateTime @default(now())
+
+  @@unique([associationId, month])
+  @@map("assoc_budget_months")
+}
+
+/// R6-D-1 addition: a levy reopened by a cancelled payment, with the date. Written in the cancel's
+/// transaction, one row per LevyAllocation of the cancelled payment.
+model LevyReopening {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  levyId        String   @db.ObjectId
+  levyPaymentId String   @db.ObjectId
+  /// The cancelled payment's receipt number, for the mark ("reopened when LRC-2026-00003 was cancelled").
+  receiptNumber String
+  /// What the cancelled payment had applied to this levy.
+  amountMinor   Int
+  reopenedAt    DateTime
+  reason        String
+  createdAt     DateTime @default(now())
+
+  @@index([companyId, levyId])
+  @@map("assoc_levy_reopenings")
+}
+
+/// A2 E-10: the resolution of a MISMATCH reconciliation: who, why, by which correcting document, and the
+/// later MATCHED reconciliation that shows it resolved. A MISMATCH with no resolution stays listed as unresolved.
+model AssocReconciliationResolution {
+  id                       String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId                String   @db.ObjectId
+  associationId            String   @db.ObjectId
+  reconciliationId         String   @db.ObjectId
+  matchedReconciliationId  String   @db.ObjectId
+  reason                   String
+  /// The correcting document, as free text ("LRC-2026-00004 correction", "Manual Journal MJ-0012").
+  correctingDocument       String
+  resolvedById             String   @db.ObjectId
+  createdAt                DateTime @default(now())
+
+  @@unique([reconciliationId])
+  @@index([companyId, associationId])
+  @@map("assoc_reconciliation_resolutions")
+}
+// ----- end brief 9 AS -----

@@ -1,6 +1,6 @@
 import type { JournalEntry, Prisma } from "@prisma/client";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
-import { businessDay, getBooksStartDate, reverseJournalEntryById } from "./books.service";
+import { businessDay, COMPANY_BOOK, getBooksStartDate, reverseJournalEntryById } from "./books.service";
 import { runBooksCatchUp, START_DATE_CHANGE_REASON, type CatchUpResult } from "./books-catch-up.service";
 import { JournalRuleError, planBooksStartDate } from "./journal-rules";
 import { reopenOpeningBalances } from "./opening-balances.service";
@@ -29,14 +29,34 @@ const OPENING_SOURCES: string[] = [JOURNAL_SOURCE.OPENING_BALANCES, JOURNAL_SOUR
 
 /** Automatic entries a new, later start date would reverse, and Manual Journals in the way. */
 async function entriesBefore(db: Db, companyId: string, start: Date) {
-  const rows = (await db.journalEntry.findMany({ where: { companyId, date: { lt: start } } })).filter(
+  // ----- brief 9 AS (A1 C-1, A2 E-4) -----
+  // The Company's own Book only (ADR-009): a Company setting never reverses an association's entries.
+  const rows = (await db.journalEntry.findMany({ where: { companyId, date: { lt: start }, ...COMPANY_BOOK } })).filter(
     (e) => isActive(e) && !OPENING_SOURCES.includes(e.sourceType),
   );
+  // ----- end brief 9 AS -----
   return {
     automatic: rows.filter((e) => !e.isManual),
     manual: rows.filter((e) => e.isManual),
   };
 }
+
+// ----- brief 9 AS (A1 C-1, A2 E-4) -----
+/**
+ * Active entries of any association's Book dated before `start`. A later Company date would put
+ * them before the Books Start Date that gates every posting (levies are posted `strict`), and books
+ * has no per-association start date yet (R6-C-3), so such a move is refused by name. They are never
+ * reversed: an association's history is its own Book's (ADR-009), and a reversal here was permanent
+ * (books catch-up has no levy path).
+ */
+async function associationEntriesBefore(db: Db, companyId: string, start: Date): Promise<number> {
+  const rows = await db.journalEntry.findMany({
+    where: { companyId, date: { lt: start }, bookRef: { startsWith: "assoc:" } },
+    select: { id: true, reversedAt: true, reversalOfId: true },
+  });
+  return rows.filter(isActive).length;
+}
+// ----- end brief 9 AS -----
 
 export type StartChangePreview = {
   from: Date | null;
@@ -85,6 +105,16 @@ export async function changeBooksStartDate(
       `${preview.blockingManualJournals.length} Manual Journal(s) are dated before ${businessDay(preview.to)} (${list}). Reverse them first, then change the date.`,
     );
   }
+  // ----- brief 9 AS (A1 C-1, A2 E-4) -----
+  // Not on the preview: its response is a frozen PM response (ADR-018); the refusal names the count.
+  const blockingAssociationEntries = preview.direction === "LATER" ? await associationEntriesBefore(db, companyId, preview.to) : 0;
+  if (blockingAssociationEntries) {
+    throw new JournalRuleError(
+      `${blockingAssociationEntries} association Journal Entr${blockingAssociationEntries === 1 ? "y is" : "ies are"} dated before ${businessDay(preview.to)}. ` +
+        "An association's Book has no start date of its own yet, so the Company's Books Start Date cannot move past its entries.",
+    );
+  }
+  // ----- end brief 9 AS -----
   const why = `${START_DATE_CHANGE_REASON}: ${reason}`;
 
   // 1. The balances brought forward are worked out again for the new date.

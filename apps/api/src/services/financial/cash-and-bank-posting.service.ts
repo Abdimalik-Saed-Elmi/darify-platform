@@ -61,6 +61,9 @@ export function onCashAndBankPosted(hook: CashAndBankPostingHook): () => void {
   };
 }
 
+// brief 9 AS (R6-E-1): the only movements an association's money Account may take.
+const ASSOCIATION_CASH_REFERENCES: string[] = [CASH_AND_BANK_REFERENCE.LEVY_PAYMENT, CASH_AND_BANK_REFERENCE.LEVY_PAYMENT_CANCEL];
+
 function accountNotFound(requireActive?: boolean) {
   return new CashAndBankRuleError(
     requireActive ? "Cash & Bank Account not found or inactive" : "Cash & Bank Account not found",
@@ -87,9 +90,17 @@ export async function postCashAndBank(
         isDeleted: false,
         ...(posting.requireActive ? { isActive: true } : {}),
       },
-      select: { id: true, name: true },
+      select: { id: true, name: true, bookRef: true },
     });
     if (!account) throw accountNotFound(posting.requireActive);
+    // ----- brief 9 AS (R6-E-1, A2 E-11) -----
+    // An association's money Account takes only that association's levy money. PM's pickers already
+    // leave it out; this refuses whatever path was not traced, even before the Books Start Date
+    // (where the books' mixed-Book refusal never runs because nothing is journalled).
+    if (account.bookRef && !ASSOCIATION_CASH_REFERENCES.includes(posting.referenceType)) {
+      throw new CashAndBankRuleError(`${account.name} is an association's account; it takes only that association's levy payments`);
+    }
+    // ----- end brief 9 AS -----
 
     const updated = await tx.account.update({
       where: { id: account.id },

@@ -11,10 +11,27 @@
  * - a LevyAllocation counts once both its payment and its levy count, i.e. from
  *   max(paidAt, levy periodStart): a credit applied to a later levy moves from
  *   OWNER_CREDIT to the levy on the levy's date.
+ *
+ * brief 9 AS (A2 E-1, E-6), the dating of a cancellation and a correction, as D posts them:
+ * - a CANCELLED payment (and every allocation of it) stops counting at `cancelledAt`: D reverses
+ *   its cash and its journal entry at that instant, and keeps the rows;
+ * - a correction's replacement (`replacesLevyPaymentId`) counts from max(paidAt, the replaced
+ *   payment's cancelledAt): D posts it no earlier than the reversal of the payment it replaces, so
+ *   the two never count at once and no levy is paid twice in between.
  */
 
 export type RegisterLevy = { id: string; personId: string; levyNumber: string; amountMinor: number; periodStart: Date; dueDate: Date };
-export type RegisterPayment = { id: string; personId: string; amountMinor: number; receiptNumber: string; paidAt: Date };
+export type RegisterPayment = {
+  id: string;
+  personId: string;
+  amountMinor: number;
+  receiptNumber: string;
+  paidAt: Date;
+  /** brief 9 AS (E-1): set when the payment was cancelled. Absent on a caller that never cancels. */
+  cancelledAt?: Date | null;
+  /** brief 9 AS (E-6): the payment a correction's replacement replaces. */
+  replacesLevyPaymentId?: string | null;
+};
 export type RegisterAllocation = { id: string; levyPaymentId: string; levyId: string; amountMinor: number; sequence: number };
 
 export type OwnerRegisterRow = {
@@ -38,6 +55,19 @@ export type OwnerRegister = {
 
 const at = (d: Date) => d.getTime();
 
+/** brief 9 AS (E-6): when a payment starts to count. */
+export function paymentCountsFrom(p: RegisterPayment, byId: ReadonlyMap<string, RegisterPayment>): Date {
+  const replaced = p.replacesLevyPaymentId ? byId.get(p.replacesLevyPaymentId) : undefined;
+  const after = replaced?.cancelledAt;
+  return after && at(after) > at(p.paidAt) ? after : p.paidAt;
+}
+
+/** brief 9 AS (E-1, E-6): does the payment count as at `asOf`? From paymentCountsFrom until its cancellation (exclusive). */
+export function paymentCountsAt(p: RegisterPayment, asOf: Date, byId: ReadonlyMap<string, RegisterPayment>): boolean {
+  if (at(paymentCountsFrom(p, byId)) > at(asOf)) return false;
+  return !(p.cancelledAt && at(p.cancelledAt) <= at(asOf));
+}
+
 /** Allocations that count by `asOf` (both their payment and their levy count). */
 export function allocationsAsOf(
   levies: readonly RegisterLevy[],
@@ -46,7 +76,8 @@ export function allocationsAsOf(
   asOf: Date,
 ): RegisterAllocation[] {
   const levyIn = new Map(levies.filter((l) => at(l.periodStart) <= at(asOf)).map((l) => [l.id, l]));
-  const payIn = new Map(payments.filter((p) => at(p.paidAt) <= at(asOf)).map((p) => [p.id, p]));
+  const byId = new Map(payments.map((p) => [p.id, p]));
+  const payIn = new Map(payments.filter((p) => paymentCountsAt(p, asOf, byId)).map((p) => [p.id, p]));
   return allocations.filter((a) => levyIn.has(a.levyId) && payIn.has(a.levyPaymentId));
 }
 
@@ -68,7 +99,7 @@ export function ownerRegisterAsOf(
   const levyById = new Map(levies.map((l) => [l.id, l]));
   const paymentById = new Map(payments.map((p) => [p.id, p]));
   for (const l of levies) if (at(l.periodStart) <= at(asOf)) row(l.personId).leviedMinor += l.amountMinor;
-  for (const p of payments) if (at(p.paidAt) <= at(asOf)) row(p.personId).paidMinor += p.amountMinor;
+  for (const p of payments) if (paymentCountsAt(p, asOf, paymentById)) row(p.personId).paidMinor += p.amountMinor;
   for (const a of allocationsAsOf(levies, payments, allocations, asOf)) {
     // Attributed to the payer: an allocation to another owner's levy is a defect the
     // reconciliation shows (that owner's arrears and this one's credit both move).
@@ -93,6 +124,24 @@ export function ownerRegisterAsOf(
     totals.balanceMinor += o.balanceMinor;
   }
   return { owners, totals };
+}
+
+/**
+ * brief 9 AS (A2 E-6): what was applied to levies beyond their amount, as at `asOf`. Always 0 when
+ * the documents are right; the reconciliation fails OVER_APPLIED on anything else.
+ */
+export function overAppliedAsOf(
+  levies: readonly RegisterLevy[],
+  payments: readonly RegisterPayment[],
+  allocations: readonly RegisterAllocation[],
+  asOf: Date,
+): { totalMinor: number; levies: { levyId: string; levyNumber: string; overMinor: number }[] } {
+  const paid = new Map<string, number>();
+  for (const a of allocationsAsOf(levies, payments, allocations, asOf)) paid.set(a.levyId, (paid.get(a.levyId) ?? 0) + a.amountMinor);
+  const over = levies
+    .map((l) => ({ levyId: l.id, levyNumber: l.levyNumber, overMinor: (paid.get(l.id) ?? 0) - l.amountMinor }))
+    .filter((x) => x.overMinor > 0);
+  return { totalMinor: over.reduce((s, x) => s + x.overMinor, 0), levies: over };
 }
 
 /** What is still open on each levy by `asOf` (amount less allocations that count), oldest first. */

@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
@@ -91,6 +92,7 @@ export const createAdvance = async (req: Request, res: Response) => {
           companyId,
           isDeleted: false,
           isActive: true,
+          ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
         },
       }),
     ]);

@@ -61,6 +61,11 @@ export function associationBookRef(associationId: string): string {
   return `assoc:${associationId}`;
 }
 
+/** brief 9 AS (A1 C-6): the association's one Fund, as the `fundRef` on every line of its Book. A reserve fund later gets its own suffix. */
+export function associationFundRef(associationId: string): string {
+  return `${associationBookRef(associationId)}:fund`;
+}
+
 export function associationLedgerUniqueKey(companyId: string, associationId: string, role: AssociationAccountRole): string {
   return `${companyId}:assoc:${associationId}:${role}`;
 }
@@ -88,6 +93,8 @@ export function planAssociationAccounts(
 export type AssociationAccounts = {
   /** The association's Book: every posting C and D make carries it (through these accounts). */
   bookRef: string;
+  /** brief 9 AS (A1 C-6): the Fund every line of those postings carries. */
+  fundRef: string;
   leviesReceivableId: string;
   fundId: string;
   ownerCreditId: string;
@@ -157,6 +164,7 @@ export async function ensureAssociationAccounts(
   }
   const out: AssociationAccounts = {
     bookRef,
+    fundRef: associationFundRef(input.associationId),
     leviesReceivableId: ids.LEVIES_RECEIVABLE,
     fundId: ids.FUND,
     ownerCreditId: ids.OWNER_CREDIT,
@@ -167,3 +175,45 @@ export async function ensureAssociationAccounts(
   }
   return out;
 }
+
+// ----- brief 9 AS (A2 E-5, E-9) -----
+export type AssociationAccountsFound = {
+  bookRef: string;
+  fundRef: string;
+  /** Undefined when the account was never created (nothing has posted to it): its balance is 0. */
+  leviesReceivableId?: string;
+  fundId?: string;
+  ownerCreditId?: string;
+  /** EVERY Cash & Bank Ledger Account in the Book, current and former banks alike (E-5). */
+  bankLedgerAccountIds: string[];
+  /** Every Cash & Bank money Account (books Account) in the Book (E-2). */
+  moneyAccountIds: string[];
+};
+
+/**
+ * The association's Book accounts, looked up and never created or moved (E-9: a control does not
+ * write to what it checks). For the reconciliation; postings keep using ensureAssociationAccounts.
+ */
+export async function findAssociationAccounts(
+  db: Db,
+  input: { companyId: string; associationId: string },
+): Promise<AssociationAccountsFound> {
+  const bookRef = associationBookRef(input.associationId);
+  const ledgers = await db.ledgerAccount.findMany({
+    where: { companyId: input.companyId, bookRef },
+    select: { id: true, uniqueKey: true, cashAndBankAccountId: true },
+  });
+  const byRole = (role: AssociationAccountRole) =>
+    ledgers.find((l) => l.uniqueKey === associationLedgerUniqueKey(input.companyId, input.associationId, role))?.id;
+  const money = await db.account.findMany({ where: { companyId: input.companyId, bookRef }, select: { id: true } });
+  return {
+    bookRef,
+    fundRef: associationFundRef(input.associationId),
+    leviesReceivableId: byRole("LEVIES_RECEIVABLE"),
+    fundId: byRole("FUND"),
+    ownerCreditId: byRole("OWNER_CREDIT"),
+    bankLedgerAccountIds: ledgers.filter((l) => !!l.cashAndBankAccountId).map((l) => l.id),
+    moneyAccountIds: money.map((m) => m.id),
+  };
+}
+// ----- end brief 9 AS -----

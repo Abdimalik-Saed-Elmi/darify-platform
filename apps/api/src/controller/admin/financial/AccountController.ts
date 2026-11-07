@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
@@ -32,6 +33,7 @@ export const listAccounts = async (req: Request, res: Response) => {
       where: {
         companyId,
         isDeleted: false,
+        ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
         ...(includeInactive ? {} : { isActive: true }),
       },
       orderBy: [{ type: "asc" }, { name: "asc" }],

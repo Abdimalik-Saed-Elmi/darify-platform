@@ -29,7 +29,6 @@ export const FROZEN_RESPONSE_OMIT = {
   account: { bookRef: true },
   ledgerAccount: { bookRef: true },
   journalEntry: { bookRef: true },
-  journalLine: { bookRef: true },
   // ----- brief 9 SW -----
   // relatedEntityType: what an SMS is about, so a switched-off Module's SMS can be left out of lists.
   smsMessage: { relatedEntityType: true },
@@ -39,6 +38,7 @@ export const FROZEN_RESPONSE_OMIT = {
   // before Brief 8; CompanyController's `documents: true` reads would otherwise return it.
   document: { visibility: true },
   // ----- end brief 9 AC -----
+  journalLine: { bookRef: true, fundRef: true }, // fundRef: brief 9 AS (A1 C-6), edited in place
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

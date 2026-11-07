@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LevyPlanError, planLevies, type LevyPlanUnit, type ResidualHistory } from "./levy-apportionment";
-import { apportionPeriodOwners } from "./period-apportionment";
+// brief 9 AS (A1 C-2): the period rule has ONE implementation, core's. C's stub (period-apportionment.ts) is deleted.
+import { ownersForPeriod, type OwnershipSpanForPeriod } from "@/areas/core/ownership-period";
 
 const sum = (xs: { amountMinor: number }[]) => xs.reduce((s, x) => s + x.amountMinor, 0);
 const soleOwner = (unitId: string, basisPoints: number): LevyPlanUnit => ({ unitId, basisPoints, owners: [{ personId: `p-${unitId}`, weight: 10_000 }] });
@@ -47,7 +48,10 @@ describe("planLevies: budget -> Units by quota -> Owners by share, exact to the 
 
   it("one Unit, one Owner: the whole budget", () => {
     const out = planLevies({ totalMinor: 54_321, units: [soleOwner("u1", 10_000)] });
-    expect(out.levies).toEqual([{ unitId: "u1", personId: "p-u1", amountMinor: 54_321, residualMinor: 0 }]);
+    // brief 9 AS (A1 C-7): each planned Levy carries its Unit's amount and residual and the weight total.
+    expect(out.levies).toEqual([
+      { unitId: "u1", personId: "p-u1", amountMinor: 54_321, residualMinor: 0, unitAmountMinor: 54_321, unitResidualMinor: 0, ownerWeightTotal: 10_000 },
+    ]);
   });
 
   it("a zero budget: every Levy is 0", () => {
@@ -131,20 +135,49 @@ describe("planLevies over 12 periods: exact every period, residuals spread", () 
   });
 });
 
-describe("period apportionment (section B's function, stubbed): who carries a Unit for the period", () => {
-  const period = { periodStart: new Date(2026, 0, 1), periodEnd: new Date(2026, 0, 31) };
-  const seller = { personId: "seller", ownerShare: 10_000, startDate: new Date(2020, 0, 1), endDate: new Date(2026, 0, 11) };
-  const buyer = { personId: "buyer", ownerShare: 10_000, startDate: new Date(2026, 0, 11), endDate: null };
+describe("period apportionment is core's ownersForPeriod (ADR-046; brief 9 AS, A1 C-2): who carries a Unit for the period", () => {
+  // UTC days, as core keys them and as the levy run now holds its periods (A1 C-8).
+  const period = { start: new Date(Date.UTC(2026, 0, 1)), end: new Date(Date.UTC(2026, 0, 31)) };
+  const span = (id: string, s: Partial<OwnershipSpanForPeriod>): OwnershipSpanForPeriod => ({
+    id,
+    personId: id,
+    ownerShare: 10_000,
+    startDate: new Date(Date.UTC(2020, 0, 1)),
+    endDate: null,
+    isActive: true,
+    isDeleted: false,
+    ...s,
+  });
+  const seller = span("seller", { endDate: new Date(Date.UTC(2026, 0, 11)), isActive: false });
+  const buyer = span("buyer", { startDate: new Date(Date.UTC(2026, 0, 11)) });
+  const weights = (r: ReturnType<typeof ownersForPeriod>) => r.owners.map((o) => ({ personId: o.personId, weight: o.weight }));
 
   it("WHOLE_PERIOD: the Owner on the first day carries the whole period (ADR-046 default)", () => {
-    expect(apportionPeriodOwners("WHOLE_PERIOD", period, [seller, buyer])).toEqual([{ personId: "seller", weight: 10_000 }]);
+    const r = ownersForPeriod([seller, buyer], period, "WHOLE_PERIOD");
+    expect(r.issues).toEqual([]);
+    // Core's weight is share × days under BOTH modes (10000 × 31); C's stub used the bare share under
+    // WHOLE_PERIOD. A scale, not a split: the levies are identical (difference table, AS-report).
+    expect(weights(r)).toEqual([{ personId: "seller", weight: 310_000 }]);
+    const out = planLevies({ totalMinor: 10_000, units: [{ unitId: "u1", basisPoints: 10_000, owners: weights(r) }] });
+    expect(out.levies.map((l) => [l.personId, l.amountMinor])).toEqual([["seller", 10_000]]);
   });
 
   it("PRO_RATA: by days held, 10 and 21 of 31; the Unit's levy then splits exactly", () => {
-    const owners = apportionPeriodOwners("PRO_RATA", period, [seller, buyer]);
-    expect(owners).toEqual([{ personId: "seller", weight: 100_000 }, { personId: "buyer", weight: 210_000 }]);
+    const r = ownersForPeriod([seller, buyer], period, "PRO_RATA");
+    expect(r.issues).toEqual([]);
+    const owners = weights(r);
+    expect(Object.fromEntries(owners.map((o) => [o.personId, o.weight]))).toEqual({ seller: 100_000, buyer: 210_000 });
     const out = planLevies({ totalMinor: 10_000, units: [{ unitId: "u1", basisPoints: 10_000, owners }] });
-    expect(out.levies.map((l) => [l.personId, l.amountMinor])).toEqual([["seller", 3226], ["buyer", 6774]]);
+    expect(Object.fromEntries(out.levies.map((l) => [l.personId, l.amountMinor]))).toEqual({ seller: 3226, buyer: 6774 });
     expect(sum(out.levies)).toBe(10_000);
+  });
+
+  it("what C's stub never saw: an inactive Ownership with no end date covers nothing, and shares that are not whole are an issue, not a guess", () => {
+    const gone = span("gone", { isActive: false });
+    const now = span("now", { startDate: new Date(Date.UTC(2025, 5, 1)) });
+    expect(weights(ownersForPeriod([gone, now], period, "WHOLE_PERIOD"))).toEqual([{ personId: "now", weight: 310_000 }]);
+    const half = span("half", { ownerShare: 5_000 });
+    const r = ownersForPeriod([half], period, "WHOLE_PERIOD");
+    expect(r.issues.map((i) => i.kind)).toEqual(["SHARES_NOT_WHOLE"]);
   });
 });

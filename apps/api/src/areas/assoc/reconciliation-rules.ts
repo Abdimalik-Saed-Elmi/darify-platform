@@ -26,6 +26,26 @@
  *
  *   sum over the Book's lines of (debit - credit) = 0             (check BOOK_BALANCE)
  *
+ * brief 9 AS (A2 E-3): in a Book of exactly these four accounts, THREE_WAY is implied by
+ * BOOK_BALANCE + RECEIVABLE + OWNER_CREDIT (BOOK_BALANCE is bank + LR - fund - OC = 0), so it adds
+ * no information by itself, and neither bank nor fund was compared with anything outside the
+ * journal. The `independent` sides below tie each term to a record the journal did not write:
+ *
+ *   FUND_LEVIED    fund = sum of Levies counted by periodEnd (documents)       ties the fund term
+ *   BANK_RECEIVED  bank = sum of payments counted by periodEnd (documents)     ties the bank term
+ *   CASH           sum of bank lines (every date) = sum of AccountTransactions on the association's
+ *                  money Accounts (the Cash & Bank record), both read at the time of the run (E-2)
+ *   FOREIGN_CASH   no AccountTransaction on those Accounts was written by anything but a levy
+ *                  payment or its cancellation (E-2: rent landing in the association's bank)
+ *   OVER_APPLIED   no levy is paid beyond its amount (E-6)
+ *   RUN_TOTAL      each counted LevyRun: its Levies + its exclusions = its budget, and its Levies
+ *                  number its levyCount (E-3: a levy deleted together with its journal)
+ *
+ * What none of them can catch, stated (E-3): a payment recorded twice, or keyed as 20,000 for
+ * 2,000, writes the document, the cash and the journal from the same input, so all three agree.
+ * Only a bank statement imported from outside (R6-E-4) catches that. NOT_INTEGER cannot trip on
+ * this code's inputs (journal sides go through toCents, documents are Int); it is kept as a guard.
+ *
  * THREE_WAY catches money in the bank that the fund and owners cannot explain
  * (a posting from the association's bank to a non-association account, or the
  * reverse); RECEIVABLE and OWNER_CREDIT catch a levy, payment or allocation
@@ -42,9 +62,35 @@ export type ReconciliationSides = {
   booksOwnerCreditMinor: number;
   /** Σ(debit - credit) over every line of the association's Book: 0 when the Book balances on its own. */
   bookNetMinor: number;
+  /** brief 9 AS: absent only in a caller that predates them (the pure tests of the four-term identity). */
+  independent?: IndependentSides;
 };
 
-export type ReconciliationCheck = "THREE_WAY" | "RECEIVABLE" | "OWNER_CREDIT" | "BOOK_BALANCE" | "NOT_INTEGER";
+export type ReconciliationCheck =
+  | "THREE_WAY"
+  | "RECEIVABLE"
+  | "OWNER_CREDIT"
+  | "BOOK_BALANCE"
+  | "NOT_INTEGER"
+  // brief 9 AS (A2 E-2, E-3, E-6)
+  | "FUND_LEVIED"
+  | "BANK_RECEIVED"
+  | "CASH"
+  | "FOREIGN_CASH"
+  | "OVER_APPLIED"
+  | "RUN_TOTAL";
+
+/** brief 9 AS (A2 E-2, E-3, E-6): sides read from records the journal did not write. */
+export type IndependentSides = {
+  leviedMinor: number;
+  receivedMinor: number;
+  cashRecordMinor: number;
+  booksBankNowMinor: number;
+  foreignCashCount: number;
+  overAppliedMinor: number;
+  /** One line per counted LevyRun whose Levies do not add up to it. */
+  runTotalProblems: string[];
+};
 
 export type ReconciliationResult = ReconciliationSides & {
   ownersMinor: number;
@@ -52,6 +98,13 @@ export type ReconciliationResult = ReconciliationSides & {
   status: "MATCHED" | "MISMATCH";
   failed: ReconciliationCheck[];
   mismatches: string[];
+  /**
+   * brief 9 AS (R6-C-2): the identity with all four terms, printed whether it matched or not, so
+   * whoever reads it at eleven at night sees which term moved without reading the code.
+   */
+  identity: string;
+  /** Every check run, with its own terms, passed or failed. */
+  checks: { check: ReconciliationCheck; ok: boolean; line: string }[];
 };
 
 const fmt = (minor: number) => {
@@ -63,7 +116,20 @@ const fmt = (minor: number) => {
 export function reconcile(sides: ReconciliationSides): ReconciliationResult {
   const failed: ReconciliationCheck[] = [];
   const mismatches: string[] = [];
-  for (const [k, v] of Object.entries(sides)) {
+  const checks: ReconciliationResult["checks"] = [];
+  const check = (name: ReconciliationCheck, ok: boolean, line: string) => {
+    checks.push({ check: name, ok, line });
+    if (!ok) {
+      failed.push(name);
+      mismatches.push(line);
+    }
+  };
+  const ind = sides.independent;
+  const numbers: [string, unknown][] = [
+    ...Object.entries(sides).filter(([k]) => k !== "independent"),
+    ...(ind ? Object.entries(ind).filter(([k]) => k !== "runTotalProblems") : []),
+  ];
+  for (const [k, v] of numbers) {
     if (!Number.isSafeInteger(v)) {
       failed.push("NOT_INTEGER");
       mismatches.push(`${k} is not an integer number of minor units (${v})`);
@@ -71,27 +137,45 @@ export function reconcile(sides: ReconciliationSides): ReconciliationResult {
   }
   const ownersMinor = sides.arrearsMinor - sides.ownerCreditMinor;
   const differenceMinor = sides.bankMinor - (sides.fundMinor - ownersMinor);
-  if (differenceMinor !== 0) {
-    failed.push("THREE_WAY");
-    mismatches.push(
-      `THREE_WAY: bank ${fmt(sides.bankMinor)} != fund ${fmt(sides.fundMinor)} - owners ${fmt(ownersMinor)} (arrears ${fmt(sides.arrearsMinor)}, owner credit ${fmt(sides.ownerCreditMinor)}); difference ${fmt(differenceMinor)}`,
+  const identity =
+    `bank ${fmt(sides.bankMinor)} ${differenceMinor === 0 ? "=" : "!="} fund ${fmt(sides.fundMinor)} - arrears ${fmt(sides.arrearsMinor)} ` +
+    `+ owner credit ${fmt(sides.ownerCreditMinor)} (= ${fmt(sides.fundMinor - ownersMinor)}); difference ${fmt(differenceMinor)}`;
+  const eq = (a: number, b: number) => (a === b ? "=" : "!=");
+  check("THREE_WAY", differenceMinor === 0, `THREE_WAY: ${identity}`);
+  check(
+    "RECEIVABLE",
+    sides.booksReceivableMinor === sides.arrearsMinor,
+    `RECEIVABLE: books levies receivable ${fmt(sides.booksReceivableMinor)} ${eq(sides.booksReceivableMinor, sides.arrearsMinor)} owners' arrears ${fmt(sides.arrearsMinor)}; difference ${fmt(sides.booksReceivableMinor - sides.arrearsMinor)}`,
+  );
+  check(
+    "OWNER_CREDIT",
+    sides.booksOwnerCreditMinor === sides.ownerCreditMinor,
+    `OWNER_CREDIT: books owner credit ${fmt(sides.booksOwnerCreditMinor)} ${eq(sides.booksOwnerCreditMinor, sides.ownerCreditMinor)} owners' unapplied payments ${fmt(sides.ownerCreditMinor)}; difference ${fmt(sides.booksOwnerCreditMinor - sides.ownerCreditMinor)}`,
+  );
+  check(
+    "BOOK_BALANCE",
+    sides.bookNetMinor === 0,
+    sides.bookNetMinor === 0
+      ? "BOOK_BALANCE: the association's Book balances (debits - credits = 0.00)"
+      : `BOOK_BALANCE: the association's Book does not balance: debits - credits = ${fmt(sides.bookNetMinor)}`,
+  );
+  if (ind) {
+    const tie = (name: ReconciliationCheck, left: string, l: number, right: string, r: number) =>
+      check(name, l === r, `${name}: ${left} ${fmt(l)} ${eq(l, r)} ${right} ${fmt(r)}; difference ${fmt(l - r)}`);
+    tie("FUND_LEVIED", "books fund", sides.fundMinor, "levies issued (documents)", ind.leviedMinor);
+    tie("BANK_RECEIVED", "books bank", sides.bankMinor, "payments received less cancelled (documents)", ind.receivedMinor);
+    tie("CASH", "books bank, every date, now", ind.booksBankNowMinor, "Cash & Bank record of the association's Accounts, now", ind.cashRecordMinor);
+    check(
+      "FOREIGN_CASH",
+      ind.foreignCashCount === 0,
+      `FOREIGN_CASH: ${ind.foreignCashCount} Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation`,
     );
-  }
-  if (sides.booksReceivableMinor !== sides.arrearsMinor) {
-    failed.push("RECEIVABLE");
-    mismatches.push(
-      `RECEIVABLE: books levies receivable ${fmt(sides.booksReceivableMinor)} != owners' arrears ${fmt(sides.arrearsMinor)}; difference ${fmt(sides.booksReceivableMinor - sides.arrearsMinor)}`,
+    check("OVER_APPLIED", ind.overAppliedMinor === 0, `OVER_APPLIED: levies paid beyond their amount by ${fmt(ind.overAppliedMinor)}`);
+    check(
+      "RUN_TOTAL",
+      ind.runTotalProblems.length === 0,
+      ind.runTotalProblems.length ? `RUN_TOTAL: ${ind.runTotalProblems.join("; ")}` : "RUN_TOTAL: every counted levy run adds up to its budget",
     );
-  }
-  if (sides.booksOwnerCreditMinor !== sides.ownerCreditMinor) {
-    failed.push("OWNER_CREDIT");
-    mismatches.push(
-      `OWNER_CREDIT: books owner credit ${fmt(sides.booksOwnerCreditMinor)} != owners' unapplied payments ${fmt(sides.ownerCreditMinor)}; difference ${fmt(sides.booksOwnerCreditMinor - sides.ownerCreditMinor)}`,
-    );
-  }
-  if (sides.bookNetMinor !== 0) {
-    failed.push("BOOK_BALANCE");
-    mismatches.push(`BOOK_BALANCE: the association's Book does not balance: debits - credits = ${fmt(sides.bookNetMinor)}`);
   }
   return {
     ...sides,
@@ -100,5 +184,7 @@ export function reconcile(sides: ReconciliationSides): ReconciliationResult {
     status: failed.length === 0 ? "MATCHED" : "MISMATCH",
     failed,
     mismatches,
+    identity,
+    checks,
   };
 }

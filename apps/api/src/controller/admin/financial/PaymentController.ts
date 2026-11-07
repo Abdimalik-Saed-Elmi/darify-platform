@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import type { Prisma } from "@prisma/client";
 import {
   FinancialPaymentStatus,
@@ -455,7 +456,7 @@ export const createPayment = async (req: Request, res: Response) => {
     }
 
     const account = await prisma.account.findFirst({
-      where: { id: body.accountId, companyId, isDeleted: false, isActive: true },
+      where: { id: body.accountId, companyId, isDeleted: false, isActive: true, ...COMPANY_BOOK }, // brief 9 AS (R6-E-1): never an association's money Account
     });
     if (!account) {
       return res.status(400).json({ success: false, error: "Cash & Bank Account not found" });
@@ -663,6 +664,7 @@ export const createBulkPayments = async (req: Request, res: Response) => {
           companyId,
           isDeleted: false,
           isActive: true,
+          ...COMPANY_BOOK, // brief 9 AS (R6-E-1): never an association's money Account
         },
         select: { id: true },
       }),

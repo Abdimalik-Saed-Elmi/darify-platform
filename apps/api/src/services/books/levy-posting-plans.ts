@@ -25,10 +25,12 @@ export function planLevyJournal(levy: {
   fundId: string;
   unitId?: string | null;
   memo?: string;
+  /** brief 9 AS (A1 C-6): the association's Fund, on both lines. */
+  fundRef?: string;
 }): JournalLineInput[] | null {
   if (levy.amountMinor <= 0) return null;
   const amount = minorToMajor(levy.amountMinor);
-  const dims = levy.unitId ? { unitId: levy.unitId } : {};
+  const dims = { ...(levy.unitId ? { unitId: levy.unitId } : {}), ...(levy.fundRef ? { fundRef: levy.fundRef } : {}) };
   const memo = levy.memo ? { memo: levy.memo } : {};
   return [
     { ledgerAccountId: levy.leviesReceivableId, debit: amount, ...dims, ...memo },
