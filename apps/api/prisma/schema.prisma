@@ -1425,6 +1425,10 @@ enum UnitEventType {
   LEASED
   LEASE_TERMINATED
   LEASE_RENEWED
+  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
+  ROLE_ATTACHED
+  /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
+  ROLE_DETACHED
   CORRECTION
 }
 
@@ -1447,11 +1451,12 @@ model UnitEvent {
   origin               UnitEventOrigin @default(RECORDED)
   /// The business date the event happened on.
   occurredOn           DateTime
-  /// The Module (or core) whose record the event is about: "core" or "pm". A label, not a link.
+  /// The Module (or core) whose record the event is about: "core", "pm", "sales" or "assoc". A label, not a link.
   module               String
   /// Self-contained snapshot in business language: { text, names, facts }.
   summary              Json
-  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE"), opaque.
+  /// Kind of the record the event is about ("OWNERSHIP", "LEASE", or a role kind such as
+  /// "PM_RENTAL_UNIT" / "SALES_INVENTORY_ITEM"), opaque.
   sourceKind           String
   /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
   sourceRef            String
@@ -3798,4 +3803,85 @@ model BulkUtilityBillPayment {
   @@index([companyId])
   @@index([bulkUtilityBillId])
   @@index([paidAt])
+}
+
+// ===== brief 8 section B =====
+// Association Management: the Association, its role table on core Unit, and Participation Quotas
+// (ADR-041(c), ADR-042, ADR-046). Written only by src/areas/assoc/association.service.ts.
+// Links are plain ObjectId scalars with no declared relation, so no core, platform or books model
+// gains a mirror list (ADR-020). New collections take the assoc_ prefix (ADR-021).
+
+/// ADR-046's setting: who owes a period in which a Unit's ownership changes. Held on the
+/// Association now; step 8's Management Mandate uses the same enum and the same core function
+/// (src/areas/core/ownership-period.ts), so the platform has one answer, not two.
+enum PeriodApportionment {
+  /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
+  WHOLE_PERIOD
+  /// Each Owner owes for the days they held the Unit.
+  PRO_RATA
+}
+
+/// A building (or site) whose floors or flats belong to different Owners, run as one Association.
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  /// The core Property it sits on, when there is one; its Units must then be on that Property.
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment @default(WHOLE_PERIOD)
+  /// The books money Account (cash, bank, wallet) the Association banks into (contract §3).
+  moneyAccountId      String?             @db.ObjectId
+  isDeleted           Boolean             @default(false)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([companyId])
+  @@index([propertyId])
+  @@map("assoc_associations")
+}
+
+/// The role table: a core Unit is in an Association from effectiveFrom until effectiveTo.
+/// Attaching writes a row; detaching sets effectiveTo once. Never deleted; the Unit's id never changes.
+model AssocUnit {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  /// UTC midnight of the first day in the Association.
+  effectiveFrom DateTime
+  /// UTC midnight of the first day out of it (exclusive). Null while attached.
+  effectiveTo   DateTime?
+  attachedById  String?   @db.ObjectId
+  detachedById  String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId, effectiveTo])
+  @@map("assoc_units")
+}
+
+/// A Unit's Participation Quota in an Association, in basis points (10000 = 100%; ADR-042, ADR-004).
+/// Written as schedules: every version covers exactly the Units attached from its effectiveFrom and
+/// sums to exactly 10000. A change is a new version; the old rows are closed (effectiveTo), never edited.
+model ParticipationQuota {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  basisPoints   Int
+  /// The schedule this row belongs to: 1, 2, 3 ... per Association.
+  version       Int
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  createdById   String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([associationId, version, unitId])
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId])
+  @@map("assoc_quotas")
 }

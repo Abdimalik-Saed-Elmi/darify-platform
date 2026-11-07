@@ -84,8 +84,13 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
 
   // --------------------------------------------------------- assoc, sales
-  // Empty until their first models arrive (ADR-041(c)). Their rules already
-  // exist in areas.ts.
+  // Their rules exist in areas.ts (ADR-041(c)). New collections take the
+  // area prefix (ADR-021).
+  // ----- brief 8 section B -----
+  e("Association", "assoc", "ADR-041(c); CONTEXT.md (Association); brief 8 B", { collection: "assoc_associations" }),
+  e("AssocUnit", "assoc", "ADR-041(c); role-object pattern: assoc's role table on core Unit (brief 8 B)", { collection: "assoc_units" }),
+  e("ParticipationQuota", "assoc", "ADR-042 (Participation Quota arrives with Associations); ADR-004 basis points", { collection: "assoc_quotas" }),
+  // ----- end brief 8 section B -----
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),

@@ -95,6 +95,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
 
+  // ----- brief 8 section F -----
+  // Everything else F adds is under src/areas/{core,pm,sales}/** (the first rules) or is the
+  // composition root src/routes/admin/sales/** (unchecked by design, CODE_UNCHECKED_GLOBS).
+  ...r("platform", "src/middlewares/module-switch.ts"),
+  // ----- end brief 8 section F -----
+
   // ---- folders
   ...r("core",
     "src/controller/admin/building/**",
@@ -124,6 +130,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/rent/**",
     "src/validation/admin/owner/**",
   ),
+  // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/areas/assoc/**) -----
+  ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
+  // ----- end brief 8 section B -----
   ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**"),
   ...r("billing", "src/controller/global/billing/**", "src/controller/global/subscription/**", "src/controller/global/system-fee/**", "src/validation/global/subscription/**"),
   ...r("utility",
