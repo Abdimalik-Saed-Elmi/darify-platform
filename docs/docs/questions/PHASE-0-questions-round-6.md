@@ -66,3 +66,32 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
 - **If wrong:** if associations must be a separate Company or tenant instead, section E's `bookRef` is reverted, and C and D post to whatever that Book becomes. Their posting plans don't change.
 
 **Housekeeping.** `docs/findings/TIER-2-deltas.md:228` says `DocumentNumberCounter` is area **pm**. As of the base (O-2) it is **books**. The line is annotated, not rewritten.
+
+---
+
+## From the sections
+
+**R6-F-1. Where a sales listing learns that a Unit is tenanted.** *Qualifies because:* it contradicts an accepted ADR, and a buyer would notice the difference.
+- The brief says "through core or platform, never through pm". ADR-005 says no module other than pm may ask core whether a Unit is occupied, and ADR-012 says sales never sees tenancy events. Both can't hold.
+- **Options:**
+  - (a) The composition root calls pm's `readTenancyEncumbrance` and hands sales a plain `{ subjectToTenancy, tenancyEndsOn }`, with no identities.
+  - (b) A core read over the Lease Unit Events. It contradicts ADR-005 and ADR-012, and it can't tell an active lease from an expired one or from an owner-occupier.
+  - (c) Staff type it on the listing. It goes stale.
+- **Default followed: (a)**, built and tested (`spike/b8-f-sales-listing`).
+- **If wrong:** a few hours either way. Possession is never stored, so nothing needs migrating.
+
+**R6-J-1. Reverse `Person.userId` into `User.personId` (kernel split design).** *Qualifies because:* it is a data migration on the client's real data.
+- Under the kernel layering, core may not hold a link to platform's User. The step 5 field `Person.userId` is one.
+- **Options:**
+  - (a) Reverse the link, so platform's User points to core's Person.
+  - (b) Keep it as a named exemption.
+- **Default in the design: (a).** Nothing is built or run tonight. It happens only when the kernel split is executed.
+- **If wrong:** with (b), the split keeps one more allowlist entry (10 instead of 9), and nothing migrates.
+
+**R6-J-2. A "tenancy key" rule for `companyId`.** *Qualifies because:* it narrows ADR-041(j) for one field name.
+- On the base, 10 fields named exactly `companyId` resolve to Company. Under the kernel layering, each one is a core → platform link.
+- **Options:**
+  - (a) One rule: a field named exactly `companyId` that resolves to Company is the tenancy key, not a link. It is recorded in the split's ADR, and removing the rule fails all 10.
+  - (b) 10–11 opaque-reference entries.
+- **Default in the design: (a).**
+- **If wrong:** the 10 entries are added. They are mechanical.
