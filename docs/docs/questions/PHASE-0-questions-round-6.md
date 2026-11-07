@@ -142,3 +142,11 @@ ADR-041(c) says a Module never reads another Module, so assoc code calling them 
   - (a) Per association, keyed `<associationId>:<year>` (built).
   - (b) One sequence per Company.
 - **If wrong:** under (b), the period key changes before first use. Nothing has been issued in production.
+
+**R6-G-1. Who gets a forfeited sale deposit.** *Qualifies because:* it is money.
+- **Default followed:** the seller, as a payable (2060 Owed to Sellers, a liability). It is never Company income. At closing, the deposit is applied to the price and owed to the seller.
+- **Options:**
+  - (a) The seller (built).
+  - (b) The Company, as income.
+  - (c) A split between them.
+- **If wrong:** posting P3 changes its credit account. Nothing else moves.

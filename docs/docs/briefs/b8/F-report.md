@@ -1,7 +1,7 @@
 # Brief 8, section F: the role table and the listing — report
 
 **Branch:** `sukaan-api` `spike/b8-f-sales-listing`, from `spike/three-lines-base` @ `9043585`. Worktree `C:\dev\sukaan-wt\b8-f`.
-**Tip:** `bb120a0`, pushed.
+**Tip:** `de35112` (reopened fix on top of `bb120a0`), pushed.
 **Mongod:** my own, port 27145, dbpath `C:\dev\sukaan-wt\.mongo-b8-f`, database `gm_b8f`. Stopped at the end.
 
 ## 1. Done against the brief's "done when"
@@ -198,9 +198,27 @@ Every listing response carries `askingPriceMinor`, `currency`, `askingPrice` (fo
 ## Commits
 
 - `bb120a0` Brief 8 F (one commit; golden master 31/31 identical; architecture 68/68). Pushed to `origin/spike/b8-f-sales-listing`. No force-push, no merge, no branch deleted. Committed as abdimalik, no co-author line.
+- `de35112` Brief 8 F reopened (the null-field fix; golden master 31/31 identical; architecture 68/68). Pushed, fast-forward.
 - My mongod on 27145 is stopped (`status`: not running).
 
 ## Refused operations and process notes
 
 - **Refused:** `rm -rf golden-master-out/*` in my worktree (the safety check could not resolve the glob after a `cd`). Not worked around; I wrote to new output names instead. The stale outputs `f-base*`, `fb-*`, `fs-*` in `C:\dev\sukaan-wt\b8-f\golden-master-out\` are mine and can be deleted by hand.
 - My own first baseline attempt failed on the transient "not primary" and a missing Prisma client (npm ci still running); I stopped it, and its orphaned ts-node process (my own), when the orchestrator's baseline arrived.
+
+## Reopened (08:10–08:30): open role rows did not match on MongoDB
+
+**The defect (found by section I on a real mongod).** Prisma's `where: { effectiveTo: null }` does not match a MongoDB document that lacks the field. The `SalesInventoryItem` and `RentalUnit` creates did not write `effectiveTo`, so `activeInventoryItem` returned nothing straight after an attach. Section I saw `NOT_IN_SALES` as a result. My tests missed it because the in-memory fake treats a missing field as null. It also hid the same gap in reverse: the fake returned `undefined` for unwritten fields, which is why my first service tests needed `== null` in `unit-roles.ts`.
+
+**The fix, `de35112` (a new commit; no amend, no force-push):**
+- (a) Every role-table create writes `effectiveTo: null`, `attachedByUserId` and `detachedByUserId` explicitly (`inventory-item.service.ts`, `rental-unit.service.ts`). The `Listing` create writes `listedAt`, `availableFrom`, `notes` and `createdByUserId` explicitly too.
+- (b) The only `x: null` query, `activeInventoryItem`, now uses the codebase convention `OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]` (`books.service.ts:259`), so a row written before the fix still matches. Nothing else in F queries an optional field as null: pm reads its periods with `findMany` and picks the open one in memory, with `== null`.
+- (c) New `src/areas/sales/role-tables.mongo.test.ts`, in the `*.mongo.test.ts` pattern (`TIER2_INDEX_TEST_URL`, 127.0.0.1 only, its own database dropped per case). It covers, on a real mongod (27145): attach and then `activeInventoryItem` finds the row; the raw document holds `effectiveTo: null`; a listing can be created right away; detach and then reattach; a legacy row with no `effectiveTo` field is still found and refuses a second attach; RentalUnit and SalesInventoryItem are both open on one Unit; RentalUnit detaches and reattaches. **3/3 passed.** It is skipped without the URL, like its siblings.
+- (d) The commit message gives the architecture figure correctly: **68/68** (13 + 50 + 5). `bb120a0`'s message said 64.
+
+**Results on `de35112`.**
+- Golden master: steps hook, `--from-seed t2-seed`, my mongod, compared with `three-base/golden-master-out/base-steps`: **31/31 identical**, compare exit 0, leak check clean (`f-cand3`). Run inside GM slot 1, 08:19–08:24, and the slot was released.
+- Architecture test 68/68. `tsc --noEmit` clean. Sales and composition tests 13/13, plus the mongo test 3/3.
+- `git stash` was not used. The mongod is stopped.
+
+**For G and I:** nothing in the interface changed. Rows that a stub wrote before this fix, without `effectiveTo`, are still treated as open.

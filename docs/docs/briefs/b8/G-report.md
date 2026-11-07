@@ -1,8 +1,8 @@
 # Brief 8, section G: offer, reservation, closing — report
 
 **Branch:** `sukaan-api` `spike/b8-g-sales-deal`, from `spike/three-lines-base` @ `9043585`. Worktree `C:\dev\sukaan-wt\b8-g`.
-**Tip:** __TIP__ (pushed).
-**Mongod:** my own, port 27146, dbpath `C:\dev\sukaan-wt\.mongo-b8-g`, databases `gm_b8g` (golden master) and `b8_sales_deal_test` (mongo-backed test, dropped after). Stopped at the end.
+**Tip:** `25f682d` (pushed to origin, author abdimalik, no co-author line).
+**Mongod:** my own, port 27146, dbpath `C:\dev\sukaan-wt\.mongo-b8-g`, databases `gm_b8g` (golden master) and `b8_sales_deal_test` (mongo-backed test, dropped after). Stopped at the end (`local-mongo.ts status`: not running; nothing listens on 27146).
 
 ## 1. Done against the brief's "done when"
 
@@ -26,7 +26,7 @@
 - **Seller:** named on the offer, or the Unit's one owner Person from core `Ownership` (joint owners must be named).
 - **Signed papers** (`attachSignedPaper`): uploaded with the existing `uploadFile` (`src/lib/digitalocean-spaces.ts`), stored as a core `Document` on the Unit (type `SALES_<KIND>`), attached by a sales `DealDocument` link row (ADR-014). The test clears the Spaces credentials before import, so it runs the storage's own fallback seam (`fallback://` URL); nothing touches real Spaces.
 - **Closing** calls `assertNoDoubleSale(db, { companyId, dealId })` before the transition and **outside** its transaction, so a hold record H writes survives the refusal. On `DoubleSaleBlocked` the Deal stays in CLOSING, a `CLOSE_BLOCKED` DealEvent (CLOSING → CLOSING, `facts.holdId`) records the refusal, and `close()` returns `{ closed: false, deal, hold, reason }`; the API answers 409 with the hold.
-- **The API**, `/api/v1/admin/sales/deals`, ADMIN (the admin router), behind the sales module switch:
+- **The API**, `/api/v1/admin/sales/deals`, ADMIN (the admin router), behind the sales module switch, which is **F's own** `requireModule("sales")` (`src/middlewares/module-switch.ts`, a byte-identical copy of F's file and test at `bb120a0`, sha256 `5c6c940e…`, so integration finds one switch; `ENABLED_MODULES` must contain `sales`, else 403 `MODULE_DISABLED`):
 
 | Route | Does |
 |---|---|
@@ -41,7 +41,7 @@
 | `POST /:dealId/close` | CLOSING → CLOSED (200), or 409 `{ deal, hold }` on a double sale |
 | `POST /:dealId/documents` multipart `file`, `kind`, `name?` | attach a signed paper (201) |
 
-Every change body takes `occurredAt?` and `note?`. Errors: 400 rule, 404 not found, 409 illegal / changed / blocked.
+Every change body takes `occurredAt?` and `note?`. Errors: 400 rule, 404 not found, 409 illegal / changed / blocked, 403 module off.
 
 ## 3. Every posting (for the ledger agent)
 
@@ -81,15 +81,18 @@ Observed in the tests (deposit 25,000.00 / 12,345.67, opening bank 1,000):
 - **Baseline:** the orchestrator's `C:\dev\sukaan-wt\three-base\golden-master-out\base-steps` (9043585, `GM_BEFORE_EXERCISE=scripts/phase0-through-step7.ts`, `--from-seed t2-seed`). Seed copied into my worktree (`golden-master-out/t2-seed`).
 - **Candidate runs**, my mongod (27146), same hook, same seed, `GM_DIFF_LINES=100000`:
   - `g-cand1` (the first lift, before the NaN fix; sales code present): **31/31 identical**, run exit 0, compare exit 0, leak check clean.
-  - `g-commit` (the commit's tree): __GM_COMMIT__
-- **Architecture test:** __ARCH__
+  - `g-commit` (the tree after the NaN fix, before F's switch was adopted): **31/31 identical** (run without a slot: it started before the slot rule arrived).
+  - `g-final`, **the commit's exact tree** (`git write-tree` = `9efb8d7`, checked equal at commit time), holding GM slot 2 (08:20:25 to 08:25:44): **31/31 identical**, run exit 0, compare exit 0, leak check clean, 6 simulated provider calls, 0 refused. This is the result in the commit message.
+- **Architecture test:** **55/55** (`architecture.test.ts` 13 + `architecture-negative.test.ts` 42) on the commit's tree; sales registered with 3 models + 2 F stubs, `src/controller/admin/sales/**` mapped.
 - **tsc --noEmit:** clean.
 
 ## 6. Tests
 
-New: `deal-rules.test.ts`, `deal.service.test.ts`, `deal.service.mongo.test.ts`, `sales-module-switch.test.ts` (`src/areas/sales`), `deposit-posting-plans.test.ts` (books). __TESTS__
+New: `deal-rules.test.ts`, `deal.service.test.ts`, `deal.service.mongo.test.ts` (`src/areas/sales`), `deposit-posting-plans.test.ts` (books); F's `module-switch.test.ts` carried with its file. 
+- **On the commit's tree** (`tsc` clean; `vitest run src/areas src/middlewares src/services/books src/architecture` + the m4 file, `--testTimeout=120000`): **365 passed, 4 skipped** (the 4 are the mongo cases, skipped without the URL). Sales: `deal.service.test.ts` 21, `deal-rules.test.ts` 10, `deposit-posting-plans.test.ts` 8, `module-switch.test.ts` 2.
+- **Full suite** (`npx vitest run`, one tree earlier, default 5 s timeout): 1020 passed, 4 failed. One was my own file read mid-edit; `ownership-single-writer.test.ts` and the two `waafi-reconcile-alarm.m4.test.ts` cases failed on **5 s timeouts under the saturated machine** (the second m4 case follows from the first's shared state). All three pass when re-run with a longer timeout (above). Not caused by this change: neither file touches the code I changed.
 
-Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&directConnection=true npx vitest run src/areas/sales/deal.service.mongo.test.ts` (the existing `*.mongo.test.ts` switch, local only, own database, `prisma db push` once). __MONGO__
+Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&directConnection=true npx vitest run src/areas/sales/deal.service.mongo.test.ts` (the existing `*.mongo.test.ts` switch, local only, own database, `prisma db push` once). **4/4 passed** on the real mongod (sale end to end, withdrawn refund, forfeit, two concurrent exits on real MongoDB transactions: one wins, the deposit moves once). It first caught two things the fake cannot: a test fixture using a non-existent `PersonOrigin`, and that the cash ledger account is named "Cash & Bank" (fixtures fixed; no service change). One vitest-worker RPC timeout was reported after the tests finished (machine load), not a test failure.
 
 ## 7. Reuse table (R5)
 
@@ -108,7 +111,8 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 | `src/services/company-currency.ts` | 14 | the Deal's currency |
 | `src/utils/errors.ts`, `src/utils/company-context.ts`, `src/utils/logger.ts`, `src/lib/prisma.ts` | 60 + 10 + 204 + 34 | as PM uses them (R4: direct, no wrapper) |
 | `src/test-support/fake-prisma.ts` | 735 | the service tests |
-| **Total reused unchanged** | **~3,037** | |
+| `src/middlewares/module-switch.ts` + test (F's, byte-identical copy) | 36 + 27 | the sales module switch |
+| **Total reused unchanged** | **~3,100** | |
 
 **Extended or parameterised:**
 
@@ -119,9 +123,9 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 | `src/services/financial/cash-and-bank-rules.ts` (books) | +4: `SALES_DEPOSIT`, `SALES_DEPOSIT_REFUND` references | the AccountTransaction registry |
 | `prisma/schema.prisma` | +122: G block (enum, Deal, DealEvent, DealDocument) and F stub | |
 | `src/architecture/area-register.ts` | +8 (marked block) | 3 models + 2 stubs → sales |
-| `src/architecture/code-area-map.ts` | +5 (marked block): `src/controller/admin/sales/**` → sales (A2) | |
+| `src/architecture/code-area-map.ts` | +7 (marked block): `src/controller/admin/sales/**` → sales; `src/middlewares/module-switch.ts` → platform, F's own line (A2) | |
 | `src/routes/admin/index.ts` | +3: mount `/sales/deals` | composition root |
-| **Total extended** | **152** | |
+| **Total extended** | **154** | |
 
 **Lifted (from → to):**
 
@@ -133,15 +137,15 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 
 | File | Lines | What |
 |---|---|---|
-| `src/areas/sales/deal-rules.ts` | 156 | the state machine, deposit effects, listing moves, date and money rules (pure) |
-| `src/areas/sales/deal.service.ts` | ~470 | the transitions, deposit money, papers, reads |
+| `src/areas/sales/deal-rules.ts` | 153 | the state machine, deposit effects, listing moves, date and money rules (pure) |
+| `src/areas/sales/deal.service.ts` | 467 | the transitions, deposit money, papers, reads |
 | `src/areas/sales/deal-posting-plans.ts` | 62 | the four sales postings over the lifted plan |
 | `src/services/books/sales-deposit-accounts.ts` | 57 | the two sales liabilities |
 | `src/controller/admin/sales/DealController.ts` | 194 | HTTP, existing pattern (most of it handler boilerplate) |
 | `src/routes/admin/sales/Deal.Routes.ts` | 33 | routes |
-| **STUBS** (integration replaces): `double-sale.ts` (H), `listing-transition.ts` (F), `sales-module-switch.ts` (F) | 30 + 19 + 24 | interfaces only |
-| **Total new production** | **~1,045** (of which 73 stubs) | |
-| Tests (new) | ~800 | 5 files |
+| **STUBS** (integration replaces): `double-sale.ts` (H), `listing-transition.ts` (F); schema: F's `SalesInventoryItem`, `Listing` | 30 + 18 (+ 22 schema) | interfaces only |
+| **Total new production** | **1,014** (966 domain + 48 stub lines; schema in "extended") | |
+| Tests (new) | 802 | 4 files: `deal-rules.test.ts` 110, `deal.service.test.ts` 413, `deal.service.mongo.test.ts` 136, `deposit-posting-plans.test.ts` 143 |
 
 ## 8. Amendment 1: what it forced me to redo
 
@@ -150,7 +154,7 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 - **A5:** confirmed, no change needed: the deposit was already a staff-recorded receipt into a money Account; WaafiPay is not used.
 - **A6:** no receipt number is issued tonight (RUN-DECISION below); when one is, its kind is `SALES_DEPOSIT_RECEIPT`.
 - **A2, A3, A4:** already met: one new folder outside `src/areas`/books (`src/controller/admin/sales/**`, mapped; `src/routes/**` is the composition root); every reference is a plain ObjectId scalar with no `@relation`; the Unit is read with an explicit select (`buildingId`, `unitNumber`); no raw `db.collection` in module code.
-- **F's report** (read after A1): F built `requireModule("sales")` (env `ENABLED_MODULES`) and exports `transitionListing`. I replaced my own switch (`SALES_MODULE_ENABLED`) with a marked stub of F's rule, and added the explicit Listing moves through a stub of F's `transitionListing`, so integration swaps two imports and finds one switch, not two.
+- **F's report and the orchestrator's 'F is done' message:** F built `requireModule("sales")` (env `ENABLED_MODULES`) and exports `transitionListing`. I **deleted my own switch** (`SALES_MODULE_ENABLED`, written before F's existed) and took a **byte-identical copy of F's `module-switch.ts` and its test** (as H did), mounted as `requireModule("sales")`; and I added the explicit Listing moves through a stub with F's real signature (`Promise<ListingRow | null>`; the stub returns null), so integration swaps one import. Test fixtures use F's Listing state `LISTED`.
 
 ## RUN-DECISIONS
 
@@ -165,7 +169,7 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 - G: The double-sale check runs before and outside the closing transaction, so H's hold record survives the refusal. Between the check and the close another deal could close; H's check on that other deal is what catches it (noted for H).
 - G: A blocked close is recorded as a `CLOSE_BLOCKED` DealEvent (CLOSING → CLOSING), not only returned.
 - G: Signed papers may be attached in any state, closed deals included.
-- G: The module switch is F's (`ENABLED_MODULES` must contain `sales`), stubbed on this branch.
+- G: The module switch is F's (`ENABLED_MODULES` must contain `sales`), carried as a byte-identical copy of F's file rather than a second switch.
 
 ## Round 6 candidates
 
@@ -192,7 +196,7 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 ## Anything in the brief that is wrong
 
 1. **"Reuse the payment service for the deposit."** PM's payment service is pm-area and sales may not read it (contracts §1). What sales reuses is the books money rails under it (`withCashAndBankTransaction`, `postCashAndBank`, `postJournalEntry`), which is what PM's payment service itself calls.
-2. **"Per-company module switches" are listed as built. They are not** (F found the same; F's switch is the one to keep).
+2. **"Per-company module switches" are listed as built. They are not** (F found the same; G carries F's switch byte-identically).
 3. **There is no core Document service**: Document rows are written directly by controllers (`UnitCompanyController`, `LeaseDocumentController`). "Reuse the document store" therefore means the Spaces `uploadFile` plus the core `Document` model, which is what G does.
 4. **PM's deposit plans were already in books**, not in `services/financial/**`; the lift was out of a rent-shaped books file that imports pm into a module-neutral one, not out of the pm area.
 5. **WaafiPay cannot carry a sales deposit** (A5): `WaafiPayTransaction` requires an Invoice and a Tenant.
@@ -202,6 +206,12 @@ Mongo-backed: `TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27146/?replicaSet=rs0&di
 
 At about 06:40 I used `git stash -u` to run the base golden master on clean base code. `refs/stash` is **shared by every worktree of the repository**, and section F stashed (`f-wip`) 24 seconds after me, so my `git stash pop` applied **F's** stash in my worktree and dropped it from the list. I noticed at once (F's files appeared in my tree), removed F's files from my worktree without touching F's, applied my own stash by its hash, dropped my entry (verified by hash first), and restored F's stash commit to the top of the list with `git stash store` (same commit, `6ff2c49`, same message). `git stash list` afterwards showed F's entry at `stash@{0}`, as before. No other branch or worktree was touched. **I recommend no section uses `git stash` tonight.**
 
+A second, smaller crossing: the agents' **scratchpad directory is shared** too. Section H wrote its commit message to the same `scratchpad\commit-msg.txt` path I had used, overwriting mine. Nothing was committed from it (I noticed before committing); my commit message was rewritten under a section-unique name. Any agent that reuses a generic scratch filename can pick up another section's text.
+
 ## Commits
 
-__COMMITS__
+| Commit | What | Gates |
+|---|---|---|
+| `25f682d` | the whole section: state machine, deposit postings, the lift, papers, closing check, API, tests, stubs | golden master 31/31 identical (g-final, this tree, slot 2); architecture 55/55; tsc clean; 365 passed + mongo 4/4 |
+
+**Still missing, so a later commit or integration can pick it up:** a deposit receipt number (`SALES_DEPOSIT_RECEIPT` through C's `nextDocumentNumber`); paying 2060 out to the seller (R6-G-2); the WaafiPay gateway for deposits (A5, a gap); swapping the three stubs for F's and H's real code at integration (`listing-transition.ts` → F's `transitionListing`, `double-sale.ts` → H's file, the schema stub block → F's models). Not tried: a full-suite run on the final tree (the targeted run above covers every area the change touches; the earlier full run differs from it only in sales files and F's switch).
