@@ -163,3 +163,100 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - AC-8. *(Filter)* R7-AC-5 (one signing point or per-site signing) is a design choice for the all-uploads work, recorded in the estimate. It is not a question.
 - AC-9. *(Filter)* R7-AC-6 (platform staff seeing title-evidence rows): their URLs are dead now, so nothing leaks. Not a question.
 - AC-10. *(Filter)* R7-AC-7 is round 2's Q5 (which data-protection law applies), already open and owned by the human. It is not duplicated here.
+- AC-11. Every chain view is signed inside `loadTitleChainViews`, the double-sale bulk read included; a signing failure gives null and cannot block a close.
+- AC-12. The public-document check sits in `TitleController` (AC's lines), not in `addTitleEvidence` (SA's), to avoid colliding with SA's A3 fixes; `recordDocument`'s `TITLE_*` guard is the second line. Integration may move it into `addTitleEvidence`.
+- AC-13. One fixture line in SA's `TitleController.test.ts`: the Document attached as evidence is now created `PRIVATE`, because a public one is refused by design.
+- AC-14. `src/lib/private-acl-plan.ts` is mapped platform with an explicit line; test files are not scanned by the checker.
+
+### Section GU (guards, unmapped files, kernel proof)
+- GU-1. `src/prisma/**` (seed, purge, backfill) joins the composition-root globs, decided before counting; nothing may import it.
+- GU-2. The composition root may import any area's exported symbols, middleware included (`Manager.Routes.ts` -> `requireManagerScope`). R1 (never a hop), R2 (no re-export) and R3 (no Prisma delegate in `src/routes/**`) are what is enforced.
+- GU-3. Tests are not checked files; a test importing a route table does not break R1.
+- GU-4. The occupancy guard reads a same-file `const` select as if inline and fails anything it cannot read. One residual, a `where` fragment a function returns, is pinned by a test rather than closed.
+- GU-5. The mapping of the 60 unmapped files is held: 37 entries against a threshold of 20 written before the count. The files are listed shrink-only, and an unmapped file now fails.
+- GU-6. The branch folder stays held (`spike/b8-a-branch-map-held`).
+- GU-7. The hop check is committed on the kernel proof (J-2, `spike/b9-gu-kernel`) and held on the guards branch.
+- GU-8. J-3 (`db[model]`) applies to kernel files only; widened to every area it would surface one books entry.
+- GU-9. Two old kernel tests had their inputs adjusted (assertions unchanged) to keep `AuditLog.userId`, now the one declared opaque reference in place of the blanket skip.
+- GU-10. Other sections' `code-area-map.ts` lines go in their own blocks above GU's, which comes last.
+- GU-11. (Orchestrator) Incident: a shared-scratchpad `gm.sh` sent one GU golden-master run to B1's mongod (27170) and dropped `gm_b9b1` once (13:01–13:07). The result was discarded and re-run on 27173; every section's scripts now sit in a per-section folder and refuse other ports. B1 was told to re-run anything from that window.
+- GU-12. (Orchestrator) R7-GU-1 (the held mapping) and R7-GU-2 (the 21 hidden crossings) are one decision and are merged into R7-GU-1.
+
+### Section B1 (handover money)
+- B1-1. Joint buyers must give `parts`; bare basis points are refused (`SHARES_NOT_LARGEST_REMAINDER`). Taking basis points as their own parts would accept a record that contradicts itself. No inference.
+- B1-2. Ties beyond the holder go by Person id, ascending. It arises only with two or more leftover points among four or more tied Owners.
+- B1-3. `ownerShareParts` is recorded beside `residualShareHolder`, so the set is reproducible from the record.
+- B1-4. Unposted pre-handover Invoices heal to the period's Owner; late pre-handover rent Payments and Owner Charges are refused (round 6's policy (7)).
+- B1-5. The period's Owner is taken WHOLE_PERIOD (the Owner on the period's first business day): pm has no Mandate, so ADR-046 M6-Q3's default applies.
+- B1-6. The disclosure reader also returns `subjectToTenancy`; without it `leaseEndsOn: null` cannot tell open-ended from no tenancy. A boolean, no identity.
+- B1-7. The disclosure is recorded even when there is nothing to disclose (false/false/null), so the record proves the check ran.
+- B1-8. One commit for the section (`e006b52`), then one per re-review pair (`3cd4643`, `00e9024`), each gated.
+- B1-9. N3 refuses a WaafiPay initiation whenever the Invoice carries rent, even if only a utility share is unpaid; initiation does not know the allocation, and over-refusing is the smaller safe option.
+- B1-10. N1: an unreadable `paymentMonth` is refused only on a Unit that has a handover; PM validation stays `z.string().min(1)`, so the golden master cannot move.
+- B1-11. N2 (D2): the handover looked for is the first after the earlier of the Payment's period start and its paid day.
+- B1-12. (Orchestrator) The handover mongo suite was 14/14 red at `9fad621` (a Deal fixture drift; mongo-gated files skip without `TIER2_INDEX_TEST_URL`), so I's D1–D6 had no running proof between integration and B1. Repaired as a fixture; integration must set the variable (AS found the same).
+- B1-13. (Orchestrator) R7-B1-5 (the tenant portal still offers a pre-handover Invoice) is merged into R7-B1-1.
+- B1-14. (Orchestrator filter) R7-B1-2, Person-id order for ties among four or more tied Owners, is not filed. It follows ADR-004 (one holder per set), differs by one basis point, and is recorded on every row (B1-2, B1-3).
+- B1-15. (Orchestrator filter) R7-B1-3, supply usage charged to the live Owner at `usedAt` across a handover (`stock/supply-usage.service.ts:113-115`), is not filed as a question: round 6's policy (7) already answers it (refuse). It is a known money gap carried to integration; the fix is one call to `dayOwnerAcrossHandover(…, businessDay(input.usedAt))` and a refusal before `postOwnerLedgerEntry`.
+- B1-16. (Orchestrator filter) R7-B1-4, the disclosure recorded at the handover rather than at the Deal close, is not filed. The handover is where the Ownership changes; SA's close can call the same pm reader through `Sales.Routes.ts` later, as R6-F-1 does.
+
+### Section SA (sales: A3 defects, closing, deposit correction)
+- SA-1. The deposit correction is a DealEvent kind (`DEPOSIT_CORRECTED`), not a new model; no schema change, so no `FROZEN_RESPONSE_OMIT` question.
+- SA-2. H-3 replays the Unit History facts already written on each edit, rather than a new append-only table or refusing edits.
+- SA-3. At closing the seller's link gets `relinquishedOn` only when it has none (set-once); a recorded date is never changed.
+- SA-4. H-4: forfeiture runs the full double-sale check, not only "no open hold". Consequence: a deal with no title chain cannot be forfeited (R7-SA-7).
+- SA-5. R6-H-5's "raised or owns" is read as the user who opened the deal, any user who moved it, and the user the hold was raised by, plus the buyer's and seller's Persons. Only CLEARED is restricted; UPHELD is open to anyone.
+- SA-6. H-7: a name match needs two words after Somali normalisation and is overruled by different identity numbers; a name alone or a phone alone is "cannot be ruled out".
+- SA-7. H-10: two genuinely different districts still veto a plot-number match (R6-H-1's "leave as built"); only the transliteration case (P9) was fixed.
+- SA-8. H-11: within one Building, plot numbers are not compared either (flats share one); owners are, except the developer pair (owner 1 on both chains).
+- SA-9. H-9: the rounding-error widening sits on top of the capped radius; the radius rule is untouched.
+- SA-10. H-9: the country box is enforced only for a Company whose `country` is Somalia; other countries are unchecked.
+- SA-11. H-12: a document used by more than one item of evidence backs none of them (order-independent, so the score is deterministic).
+- SA-12. Layer 4: a service caller with no `scope` acts Company-wide; the controllers always pass one. Cross-Company stays a 404.
+- SA-13. Layer 4's refusal type and AC's deal-paper interface are marked STUBs with the real signatures; integration deletes them and imports SW's and AC's. Then AC's one-line `"SALES_"` prefix goes in.
+- SA-14. Two files zeroed by the 11:30 crash (`DealController.ts`, `Deal.Routes.ts`) were restored from git and the edits re-applied.
+- SA-15. (Orchestrator) R7-SA-1 was filed before SA's report. SA's option, no hold when the shared owner's other link was itself recorded by a closed system sale, is added to it as (d).
+- SA-16. (Orchestrator filter) R7-SA-2, the two-word name minimum, is not filed: it follows round 6's "a false match costs a phone call" and SA-6, and its hold volume is decided under R7-SA-1.
+- SA-17. (Orchestrator filter) R7-SA-5, the district veto, is not filed: R6-H-1 said "leave as built", and A3's "never veto" would hold every same-numbered plot across a city.
+- SA-18. (Orchestrator filter) R7-SA-6, the Somalia country box, is not filed: no Company holds land outside its country in Phase 0, other countries are unchecked, and it is one constant if wrong.
+
+### Section SW (per-Company module switch)
+- SW-1. Step 12's Entitlement store is built early, on this spike. PM is neither gated nor backfilled: `pm` is in the catalogue with `switched: false`, and `setEntitlement` refuses it.
+- SW-2. Brief 8's `ENABLED_MODULES` stays as layer 0 (has the deployment released the Module at all). Unset keeps every new Module off; it answers with layer 1's code.
+- SW-3. ADR-043's "override" is an Entitlement with `source: manual_override`, not a separate field.
+- SW-4. With no `UserModuleAccess` row, the Company's ADMIN users may enter a Module and every other user may not; a row decides either way. Grants go to ADMIN and MANAGER logins only.
+- SW-5. The Company admin's module-access API is ungated, so it answers while a Module is off.
+- SW-6. "Reaches no data" extends to traces in platform records and books-by-id when Current Use is none; they show again in read_only. The Module is listed locked, not hidden (see R7-SW-2).
+- SW-7. A read is GET, HEAD or OPTIONS; everything else is a write.
+- SW-8. Layer 3 reuses `authorize()`'s `INSUFFICIENT_PERMISSIONS`, still distinct from the other layers' codes.
+- SW-9. `SmsMessage.relatedEntityType` is added at the end of the model, hidden in `FROZEN_RESPONSE_OMIT`.
+- SW-10. The characterisation mocks `child_process.execSync` (the WhatsApp Web connect path's PowerShell spawn outran the 20 s timeout under load); the proof's two static scans get 120 s.
+- SW-11. One `code-area-map.ts` line, `src/test-support/express-routes.ts -> platform`, for the record.
+- SW-12. One code commit (`a6b5f86`) for the feature, gated once.
+- SW-13. (Orchestrator) SW's lettered candidates: (a) is filed as R7-SW-2; (b) to (f) are filtered below. The check-without-merge against GU answers 106, not 102, because SW adds four architecture tests.
+- SW-14. (Orchestrator filter) R7-SW-b, layer 0 above the store, is SW-2 and Brief 8's F-9: visible only to the operator, and removable once the PM backfill exists (cf. B-13).
+- SW-15. (Orchestrator filter) R7-SW-c, the arrears reminder job checking the deployment and not the Company's Entitlement (`levy-arrears.service.ts:126`), is an integration item, not a question: the one-line move to `isModuleUsable("assoc", companyId, "write")` in AS's file is made at integration, so no suspended Company's owners get reminders.
+- SW-16. (Orchestrator filter) R7-SW-d, who writes `trial`, `past_due`, `suspended` and `archived`, and whether `past_due`'s warning surfaces, is billing's when it lands. Phase 0 writes only `active` and `read_only` (SW-1).
+- SW-17. (Orchestrator filter) R7-SW-e, PM's by-id books screens answering 404 rather than a module refusal for a switched-off Module's rows, follows Plan p.27 (the record simply does not appear).
+- SW-18. (Orchestrator filter) R7-SW-f, the Cash & Bank list residual, is closed by AS's R6-E-1 (`listAccounts` filtered on `COMPANY_BOOK`) at integration, where SW's tripwire test inverts.
+
+### Section AS (association money)
+- AS-1. An exclusion's reason is at least 10 characters (sales' hold note asks 20). A reason, not an essay.
+- AS-2. The excluded amount is levied on nobody and posted nowhere, shown on the run's record; spreading it over the other owners bills them for a flat they do not own (R7-AS-1).
+- AS-3. `IN_PROGRESS` answers HTTP 202 ("being issued by another request; nothing was changed"); 200 "already issued" was C-9's defect.
+- AS-4. The Books Start Date refusal is not on the preview (a frozen PM response, ADR-018); it names the count and date when the change is attempted.
+- AS-5. E-6: the replacement's posting is dated no earlier than the reversal (`max(paidAt, cancelledAt)`), rather than the reversal re-dated into the past, which would move every closed balance between. The receipt keeps `paidAt`.
+- AS-6. The CASH tie sums `AccountTransaction` rows, not `Account.balance` (a float updated in place).
+- AS-7. A mismatch resolution needs a later MATCHED run; resolving by assertion alone would be the silent clear E-10 forbids.
+- AS-8. `utc-period.ts` wraps PM's period helpers rather than re-implementing them.
+- AS-9. `findAssociationAccounts` is new beside `ensureAssociationAccounts`: a control reads, a posting ensures.
+- AS-10. The record-scope refusal is a marked stub of SW's (`RECORD_SCOPE_STUB`, 404 `RECORD_OUT_OF_SCOPE`, 404 so nothing is revealed); integration replaces it.
+- AS-11. C's deleted stub's two tests were rewritten on core, with a third for what the stub never saw.
+- AS-12. Web: vitest added as a dev dependency, scoped to `lib/**` and `components/**`; the lockfile was re-sorted by npm 11.2.0.
+- AS-13. C-6's fund rule is all-or-none per association entry (a pre-brief-9 payment's reversal carries none and must still post); the two production writers always stamp it.
+- AS-14. The fund ref is `assoc:<associationId>:fund`, an opaque string like `bookRef`; the Fund is a dimension, not an account.
+- AS-15. (Orchestrator) C's `period-apportionment.ts` stub is deleted and the run uses core `ownersForPeriod`. Eleven of fourteen probe cases differ, each difference being the C-2 defect; "identical" is not claimed (contract amendment 1).
+- AS-16. (Orchestrator filter) R7-AS-2, a later Books Start Date move refused while association entries predate it, is not filed: no association entries exist outside harnesses (R6-0d), the refusal names count and date, and R6-C-3 owns the per-association start date in step 8.
+- AS-17. (Orchestrator filter) R7-AS-3, a correction's replacement booked at `max(paidAt, cancelledAt)` while its receipt says `paidAt`, is not filed: it is A2 E-6's fix (AS-5), the receipt keeps the owner's date, and the statement labels the line.
+- AS-18. (Orchestrator filter) R7-AS-7, which roles may record an exclusion, resolve a mismatch or cancel a payment, is not filed: every assoc route is ADMIN-only today (SW-4), so the answer is Company admins until layer 3 is split by role.
+- AS-19. (Orchestrator filter) R7-AS-8, `fundRef` not yet required on every association line, is not filed: no association lines exist outside harnesses, so the order is backfill (AS's one-shot script, unrun) then require, with the `FUND_DIMENSION` check added at that point. Carried to integration or the next brief.

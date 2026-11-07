@@ -82,5 +82,97 @@ On a realistic clean book (120 plots, 15 owners with two plots each), round 6's 
   - (a) As round 6 worded it: every shared owner matches, whatever the dates.
   - (b) Match whatever the dates only when the shared owner **gave up title on at least one of the two chains**. This still catches the 2015-to-A, 2023-to-B case and the seller-still-owns case (P11, P12).
   - (c) (b), plus an exemption for a recorded subdivider.
+  - (d) (SA's report) no hold when the shared owner's other link was itself recorded by a closed system sale: a resale through the system was already checked once.
 - **Default followed: (b).** It is the narrowest rule that still catches every known double-sale case. The new hold rates are in SA's report.
-- **If wrong:** (a) is one condition back. (c) needs a subdivider record, which doesn't exist.
+- **If wrong:** (a) is one condition back. (c) needs a subdivider record, which doesn't exist. (d) is one condition on the link's origin.
+
+**R7-GU-1. The unmapped files' crossings: 37 mapping entries held, 21 hidden hops.** *Qualifies because:* the 21 hops are core → pm and books → stock/shop reads against ADR-020, ADR-019 and ADR-041(d), and recording either set as allowlist entries is against ADR-041's non-weakening rule.
+- **Today:** an unmapped file fails (60 listed, shrink-only, `b246a02`). The mapping (37 entries, over GU's pre-registered threshold of 20) and the hop check's 21-entry snapshot are held, not on the integration line.
+- **Options:**
+  - (a) Hold both, as now.
+  - (b) Map the 46 zero-entry files, treat `services/jobs/registry.ts` and `services/report/platform-report.service.ts` as roots (about 10 measured entries), and land the hop check with its 21-entry shrink-only snapshot.
+  - (c) Commit the full 37.
+- **Default followed: (a).** Nothing is allowlisted that no threshold preceded. The hop check exists on the kernel proof (`23c0f2f`).
+- **If wrong:** (b) is `C:\dev\sukaan-wt\.gu-scripts\mapping.diff` plus the kernel branch's `unmapped-hops.ts`; the 21 are written down with a basis each.
+
+**R7-B1-1. A handed-over Unit refuses late pre-transfer money, and nothing lets staff correct it.** *Qualifies because:* money, and a user would notice (staff and tenants).
+- **Today:** beyond round 6's D2/D3, three more paths refuse on a handed-over Unit: rent on a pre-handover Invoice (online too: the tenant portal still lists the Invoice and answers 409 `PERIOD_BEFORE_HANDOVER` at "Pay"), a re-split of a pre-handover Payment with no Owner Ledger row, and an Owner Charge dated before the handover. The "correction to the previous Owner" path (ADR-046 M6-Q2) is not built.
+- **Options:**
+  - (a) As built: refuse, and staff record a correction by hand.
+  - (b) Build the correction path in step 8.
+  - (c) Also hide such Invoices from the tenant portal (pm's list reads `dayOwnerAcrossHandover` per Invoice).
+- **Default followed: (a)**, round 6's policy (7), now wider.
+- **If wrong:** (b) and (c) are additions; no refusal needs undoing.
+
+**R7-SA-3. A hold nobody can clear.** *Qualifies because:* irreversible in practice (the deal stays blocked), and R6-H-5 left it open.
+- **Today:** CLEARED is refused to the user who opened the deal, any user who moved it, the user who raised the hold, and the buyer's or seller's Person (`HOLD_SELF_CLEARANCE_REFUSED`). In a two-admin Company where both touched the deal, no Company user can clear it. UPHELD is open to anyone.
+- **Options:**
+  - (a) As built: a user who touched nothing clears it (a third admin, or platform staff).
+  - (b) A two-approver rule.
+  - (c) A named escalation role.
+- **Default followed: (a).**
+- **If wrong:** (b) and (c) are a role check at the one resolve site.
+
+**R7-SA-4. Correcting a deposit downward when the account cannot cover it.** *Qualifies because:* money.
+- **Today:** a correction moves the Cash & Bank record and the liability together (the ledger review agrees: one input wrote both, so a typo is wrong on both). A downward correction the account's balance cannot cover is refused (`requireFunds`).
+- **Options:**
+  - (a) Refuse, as built.
+  - (b) Allow it with an explicit acknowledgement recorded on the DealEvent (for example `acknowledgeShortfall: true`) and a durable alarm row (the `PostingFailure` pattern) saying the account is short and must be reconciled.
+  - (c) Allow it silently: never.
+- **Default followed: (a).** The ledger review recommends (b) before release: the money being removed never existed, so a refusal keeps books that are already wrong.
+- **If wrong:** (b) is one flag, one DealEvent field and one alarm row.
+
+**R7-SA-7. Forfeiture needs a title chain.** *Qualifies because:* money (a held deposit that cannot move).
+- **Today:** `forfeit` runs the full double-sale check, as `close` does (SA-4), so a deal on a Unit with no title chain, or under a hold, cannot be forfeited: a defaulting buyer's deposit stays held until a chain exists or the hold clears. FALLEN_THROUGH (refund) stays open.
+- **Options:**
+  - (a) As built.
+  - (b) Forfeiture needs only "no open hold" on the deal (A3's minimal fix).
+  - (c) Forfeiture needs no check, since no title moves.
+- **Default followed: (a):** "no chain, no money to the seller", read to cover a forfeit, which is money to the seller.
+- **If wrong:** (b) is one condition in `forfeit`.
+
+**R7-SW-2. A suspended Module's traces are hidden, against ADR-008's "shown locked, not hidden".** *Qualifies because:* against the letter of an ADR, and a user would notice.
+- **Today:** with Current Use none, PM's screens hide the Module's traces: the association's bank Account by id (404), its statement, Ledger Account history, Journal Entry detail, and its audit, message and SMS rows. The Module itself is listed as locked. In read_only everything shows again. Brief 9's "assoc off reaches no association data by any route" is why.
+- **Options:**
+  - (a) As built.
+  - (b) Show the traces (ADR-008's letter) and gate only the routes.
+  - (c) Show the rows with their content replaced by "needs the Association Management module".
+- **Default followed: (a).**
+- **If wrong:** (b) is dropping the `none` filters in seven marked SW blocks; the gate stays.
+
+**R7-AS-1. Who bears an excluded Unit's share of the budget.** *Qualifies because:* money, and the fund is visibly short.
+- **Today:** under a recorded R6-B-1 exclusion the unowned days' share of a Unit's amount is levied on nobody and posted nowhere; the run records it (`excludedMinor`), and the association's fund receives budget − excluded. Round 6 said "exclude", not who pays.
+- **Options:**
+  - (a) The association bears it, as built.
+  - (b) Re-levy it over the other owners.
+  - (c) The Company that left the Unit unowned is levied.
+- **Default followed: (a).** (b) bills owners for a flat they do not own.
+- **If wrong:** (b) is a second apportionment pass over the `EXCLUDED` key; (c) needs a Company payer, which no levy has.
+
+**R7-AS-4. Association money that is not a levy.** *Qualifies because:* money and the client's real data (the reconciliation flags it with no way to record it).
+- **Today:** the `FOREIGN_CASH` tie flags any Cash & Bank movement on an association's Account that no levy payment wrote, and `postCashAndBank` refuses every other reference type into such an Account. There is no document for bank interest, a refund, a transfer in, or an expense paid from the fund.
+- **Options:**
+  - (a) Phase 0 associations hold levy money only, as built.
+  - (b) An association receipt/expense document, with its own posting and reconciliation term.
+- **Default followed: (a).**
+- **If wrong:** (b) is a Phase 1 item; no data needs undoing.
+
+**R7-AS-5. The shape of the levy notice.** *Qualifies because:* a user would notice (what an owner receives).
+- **Today:** one notice per Levy: one owner, one Unit, one period, named for its association in field, title and issuer (`"<association>: Levy notice LVY-…"`). An owner with three Units gets three notices a period. PM's rent Invoice print is the analogue.
+- **Options:**
+  - (a) As built.
+  - (b) One notice per owner per period across their Units.
+- **Default followed: (a).**
+- **If wrong:** (b) is a second template over the same rows; the receipt (one per payment) is unchanged.
+
+**R7-AS-6. A mis-keyed budget blocks its months for good.** *Qualifies because:* irreversible.
+- **Today:** `createAssocBudget` claims each calendar month in `AssocBudgetMonth` (unique per association and month, C-3), and no path deletes or cancels a budget. A budget keyed to the wrong period holds those months until someone edits the database.
+- **Options:**
+  - (a) As built: nothing cancels a budget.
+  - (b) An attributed budget cancellation record (as the deposit correction is), releasing the months before any run.
+- **Default followed: (a).** No association data exists outside harnesses (R6-0d).
+- **If wrong:** (b) is one append-only record and a release of the month rows; a budget with a LevyRun stays uncancellable.
+
+---
+
+**Count:** 18 entries: 4 from the contract review (R7-0a, SW-1, H-1, G-1) and 14 from the sections. The six reports proposed 35 candidates (AC 7, GU 2, B1 5, SA 7, SW 6, AS 8); 16 are filed in 14 entries (GU-1 and GU-2 merged, B1-1 and B1-5 merged) and 19 went to RUN-DECISIONS as orchestrator filters.
