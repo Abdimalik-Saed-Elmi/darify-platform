@@ -1284,3 +1284,37 @@ N2 (T4) stays AT-RELEASE until FB1 is fixed. T3 (N1) has no open blocker of its 
 **Deviation from N3's wording, for the ledger to confirm.** N3 says a row whose transaction ended with no stored approval goes to "send me this block". The brief for this change says an ended transaction with no payment takes the existing A9 path after the existing 24 h wait, and that is what the script does (subject to A1/A3/A4/A7/A8 first, as in the first list). If the ledger prefers N3's wording, the change is one string: replace the final `"A9: …"` in the alarm list's `NEXT:` with `"A8 (send me this block)"` (or a new label); the line count does not change.
 
 **Checks:** extracted script **93** lines, `node --check` OK; `bash -n` OK on the T4.2 block; no credential values added. Not reviewed yet.
+
+## Brief 9 A4 fixes
+
+**Source:** `docs/briefs/b9/REVIEW-A4-runbook.md` (R-1 to R-15). Docs only. **Nothing from the runbook was executed.** The only checks run were `node --check` on extracted copies of `demo-off.js` (13 lines) and `scheduler-check.js` (102 lines), in the session scratchpad. Line numbers below are in `DROPLET-RUNBOOK.md` after the fixes, unless another file is named.
+
+- **R-1:** every Bad line of N2.0.3 now ends with "do N2.0.4, then N2.1", retries included (L1300–1316). N2.0.4 applies "on every path" and clears the password variable too (L1318).
+- **R-2:** N2.0.1 item 4 is now role `readWrite`, database `<<APP DB from 3.4>>`, collection `User`, and nothing else (L1261). The `not authorized` fix and the rollback restate the same values.
+- **R-3:** new P3 is a read-only GitHub check of `aksitsinc/server-skyproperty`: GitHub Apps, Deployments and Environments (L37–44). If Vercel appears there with no matching project of his, the answer is "don't know" (P4, L51). It runs even with no Vercel account. The Record line carries the three answers (L56), and 6.1 now reads P4.
+- **R-4:** P4 counts as "matching" only projects connected to `server-skyproperty` or `sukaan-api`, or with a domain ending `skynova.dev` or `elitews.so` (L46). A DB-like variable or an API-like repository name on any other project gives "don't know (other project ____)" (L52). P2 now also reads Settings → Domains (L34).
+- **R-5:** the no-prompt fallback is written out in full as two blocks, `read -rs DEMO_OFF_PW` and then mongosh with `--password`, saved to `n2-0-demo-off.txt` (L1308–1314). N2.0.1 is written out in full too, instead of "7.1 with these differences".
+- **R-6:** item 6 now says night 2 begins at N2.0, not at the resume heading (L18).
+- **R-7:** ADR-019:24 and ADR-041:30 now read "6 code crossings (4 reads, 2 Document writes, at `36ed122`: `CompanyProfileController.ts:256` `prisma.document.create` and `CompanyController.ts:244` `tx.document.create`)".
+- **R-8:** "with N2.0, start by 21:40" was added to L18, with a pre-made clock rule in N2.0 (L1253): N2.0 is done even when late, and N2.1's 22:00 check then decides Part C. Night 2 reads "2 h 45 min, 3 h 05 min with N2.0". The totals are unchanged, because N2.0 stays outside them.
+- **R-9:** the rollback row now points to a new section, "The N2.0 rollback" (L1932). It has fenced blocks: user, `read -rs`, mongosh `--eval … | tee`, delete and `unset`, each with Expected and Bad. No `\|` is left in the file.
+- **R-10, option taken: the guard, not "accept the abort".** `demo-off.js` refuses unless `db.getName()` equals the filled-in `APP_DB` (exit 4). It proceeds when 0 < found ≤ EXPECTED + 2, and prints the found count and the accepted range. Found 0 is "NOTHING TO DO". Found above EXPECTED + 2 aborts with nothing changed (L1272–1278). The expected output and Record line now use found F (L1298, L1326). Expected `saved: 13 lines`.
+- **R-11:** "Why it is safe" now says API calls on old tokens are refused (`auth.ts:117`). It names the exception: until step 14 ships S4, `/auth/check` (`optionalAuth`) still answers "logged-in" (L1255).
+- **R-12:** `BASELINE-CUTOVER-plan.md:180` is now `export UNIQUENESS_CUTOFF="$RELEASE_WINDOW_START"`, and the lead-in at L177 was reworded to match.
+- **R-13:** (a) `BASELINE-CUTOVER-plan.md:175` now says "would have exited 1: node's `Cannot find module`". (b) is flagged as open beside the undecided `DATABASE_URL` question (L175): how the re-enabled Actions workflow supplies `DATABASE_URL` and the two cutoff values. L183 points back to it.
+- **R-14:** P1 now says: if a page offers to create an account or to authorise Vercel on GitHub, stop on that login, because it has no account (L28).
+- **R-15:**
+  - The send list has a new item 0 at the top: step 7's two login lines, `n2-0-demo-off.txt` and `n2-0-rollback.txt` (L1897).
+  - Item 10's Vercel question points to the pre-flight Record line (L1907).
+  - N2.0 ends with "If tonight ends after N2.0, run block 17.2 only and send" (L1328). N2.1's clock check and its 1.3 date check both repeat this (L1334).
+- **Not from R-n (the review's "not counted" note): the seed's global admin login.**
+  - Step 7's script has a new read-only count, worded like the demo-login line: "global admin login from the seed in production (global@gmail.com): N, of which active: M" (L925). It is named by email only, and the password is not repeated.
+  - Expected becomes `saved: 102 lines` (L956), and the example output has the line.
+  - 7.5 has a "Global admin login line" paragraph (L1054): same-day if found active, as R5-D-5. It adds no deactivation step, on purpose, because it may be the owner's own login.
+  - The step 7 Record line (L1056), send-list item 0 and "Waiting on you" (L2546) carry it.
+  - The pre-flight is now 10 min (P1–P4). It is outside the night totals, so 6 h 40 min, 3 h 45 min and 2 h 45 min are unchanged.
+
+### Brief 9 A4 re-check follow-ups (orchestrator, 2026-11-07)
+- **R-4 (PARTLY on re-check):** the "other project" row now has the operator decide in daylight, before night 1, by opening the project. Yes if it points at this platform's database or domains, no if it is plainly another business. "Don't know" survives only if he still can't tell, so 10S.4 isn't skipped on an unrelated match.
+- **N-1 (new, Low):** step 7's print and its expected output no longer name the email address, so the header's promise ("never names, emails or amounts") holds. The query still matches the address.
+- **For the owner, from the re-check:** `global@gmail.com` is an ordinary Gmail address a stranger may own. If the app has an email password reset, whoever holds that mailbox could take over a GLOBAL_ADMIN login. Not verified whether a reset path exists.
