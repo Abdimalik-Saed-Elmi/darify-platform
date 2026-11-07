@@ -49,3 +49,5 @@ Clock times are local (EAT). Each row is written when the thing it records close
 - G is not started (R7-G-1).
 
 **To resume:** send each running agent a message, check every worktree for crash-zeroed files first, then integrate in the order GU, B1, AS, SA, SW, AC.
+
+**Model allocation (owner's instruction, about 13:50):** from now on, every section and bulk agent runs on **Fable**. Only the orchestrator and the ledger and architecture reviewers run on **Opus**. Agents already running are left as they are. **The split so far, honestly: 100% Opus.** That is 4 A reviews, 1 contract review, 6 sections, 1 runbook fixer and 3 re-reviews, all on Opus, which is the failure the instruction names. It has to be corrected from the next launch onward, and reported as agent-hours per model at the end of the run.
