@@ -3799,3 +3799,19 @@ model BulkUtilityBillPayment {
   @@index([bulkUtilityBillId])
   @@index([paidAt])
 }
+
+// ===== brief 8 section B =====
+// Association Management: the Association, its role table on core Unit, and Participation Quotas
+// (ADR-041(c), ADR-042, ADR-046). Written only by src/areas/assoc/association.service.ts.
+// Links are plain ObjectId scalars with no declared relation, so no core, platform or books model
+// gains a mirror list (ADR-020). New collections take the assoc_ prefix (ADR-021).
+
+/// ADR-046's setting: who owes a period in which a Unit's ownership changes. Held on the
+/// Association now; step 8's Management Mandate uses the same enum and the same core function
+/// (src/areas/core/ownership-period.ts), so the platform has one answer, not two.
+enum PeriodApportionment {
+  /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
+  WHOLE_PERIOD
+  /// Each Owner owes for the days they held the Unit.
+  PRO_RATA
+}
