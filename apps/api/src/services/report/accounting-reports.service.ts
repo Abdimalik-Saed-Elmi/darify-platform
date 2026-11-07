@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { getBooksStartDate, getLedgerTotals } from "@/services/books/books.service";
+import { COMPANY_BOOK, getBooksStartDate, getLedgerTotals } from "@/services/books/books.service";
 import {
   ownerLedgerBalances,
   outstandingSalaryAdvances,
@@ -36,7 +36,7 @@ type Db = Prisma.TransactionClient;
 
 /** Every Ledger Account, a Cash & Bank one named after its account. */
 export async function loadStatementAccounts(db: Db, companyId: string): Promise<StatementAccount[]> {
-  const accounts = await db.ledgerAccount.findMany({ where: { companyId } });
+  const accounts = await db.ledgerAccount.findMany({ where: { companyId, ...COMPANY_BOOK } });
   const cashIds = accounts.map((a) => a.cashAndBankAccountId).filter((x): x is string => !!x);
   const cash = cashIds.length ? await db.account.findMany({ where: { companyId, id: { in: cashIds } } }) : [];
   const cashName = new Map(cash.map((c) => [c.id, c.name]));
@@ -209,7 +209,7 @@ export async function getBooksHealthCheck(db: Db, companyId: string, now = new D
   ]);
   const checks: HealthInput[] = [];
 
-  const cashAccounts = await db.account.findMany({ where: { companyId, isDeleted: false }, orderBy: { name: "asc" } });
+  const cashAccounts = await db.account.findMany({ where: { companyId, isDeleted: false, ...COMPANY_BOOK }, orderBy: { name: "asc" } });
   for (const cash of cashAccounts) {
     const ledger = accounts.find((a) => a.cashAndBankAccountId === cash.id);
     checks.push({

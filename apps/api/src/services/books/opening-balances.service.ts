@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { allocatePaymentsChronologically, invoiceChargeAmounts } from "@/services/financial/charges";
 import {
   businessDay,
+  COMPANY_BOOK,
   ensureChartOfAccounts,
   getBooksStartDate,
   getLedgerTotals,
@@ -108,7 +109,7 @@ export async function gatherOpeningLines(
   // agrees with its Ledger Account. An Opening Balance dated on/after the start
   // already posted on its own (CASH_AND_BANK_OPENING) and is in both figures.
   const cashAccounts = await db.account.findMany({
-    where: { companyId, isDeleted: false },
+    where: { companyId, isDeleted: false, ...COMPANY_BOOK },
     orderBy: { name: "asc" },
   });
   const cashLedgers = cashAccounts.length

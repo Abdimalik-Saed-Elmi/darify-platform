@@ -4,6 +4,7 @@ import { companyCurrency } from "@/services/company-currency";
 import { OwnerLedgerType as OLT } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
+import { assembleStatement } from "@/utils/statement-lines";
 
 export type AdditionalFeeLine = {
   name: string;
@@ -272,10 +273,20 @@ export async function recalculateOwnerRunningBalances(
     select: { id: true, type: true, amount: true, runningBalance: true },
   });
 
-  let balance = 0;
-  for (const entry of remaining) {
-    const delta = isOwnerLedgerCredit(entry.type) ? entry.amount : -entry.amount;
-    balance = Math.round((balance + delta) * 100) / 100;
+  // The Owner Ledger is credit-normal: rent and Top-ups credit the Owner, fees and Payouts debit.
+  const { lines } = assembleStatement(
+    0,
+    remaining.map((entry) => ({
+      entry,
+      date: new Date(0),
+      description: "",
+      reference: entry.id,
+      debit: isOwnerLedgerCredit(entry.type) ? 0 : entry.amount,
+      credit: isOwnerLedgerCredit(entry.type) ? entry.amount : 0,
+    })),
+    { normal: "CREDIT", round: (n) => Math.round(n * 100) / 100 },
+  );
+  for (const { entry, balance } of lines) {
     if (Math.abs(entry.runningBalance - balance) > 0.001) {
       await tx.ownerLedgerTransaction.update({
         where: { id: entry.id },

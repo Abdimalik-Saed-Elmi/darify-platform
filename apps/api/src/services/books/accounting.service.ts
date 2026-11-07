@@ -29,6 +29,7 @@ import {
   ensureBooksSettings,
   getBooksStartDate,
   ensureChartOfAccounts,
+  COMPANY_BOOK,
   getLedgerTotals,
   postJournalEntry,
   reverseJournalEntryById,
@@ -93,7 +94,7 @@ export async function getFirstActivity(companyId: string): Promise<{ date: Date;
 
 export async function getBooksSettingsView(companyId: string) {
   const settings = await ensureBooksSettings(db(), companyId);
-  const entryCount = await prisma.journalEntry.count({ where: { companyId } });
+  const entryCount = await prisma.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
   const catchUp = await previewBooksCatchUp(db(), companyId);
   // Waiting records are brought into the books by the system, not by a button.
   const repostDue = !!settings.booksStartDate && (settings.utilitySupplierVersion ?? 0) < UTILITY_SUPPLIER_VERSION;
@@ -120,7 +121,7 @@ export async function setBooksStartDate(companyId: string, date: unknown, create
   await ensureChartOfAccounts(db(), companyId);
   await withCashAndBankTransaction(async (tx) => {
     const settings = await ensureBooksSettings(tx, companyId);
-    const entryCount = await tx.journalEntry.count({ where: { companyId } });
+    const entryCount = await tx.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
     const booksStartDate = planBooksStartDate({
       date: typeof date === "string" ? date : "",
       now: new Date(),
@@ -196,7 +197,7 @@ export async function getChartOfAccounts(companyId: string) {
   if (await getBooksStartDate(db(), companyId)) startBackgroundCatchUp(companyId, db(), { minIntervalMs: 5 * 60_000 });
   const [settings, accounts, cashAccounts, categories, totals] = await Promise.all([
     prisma.booksSettings.findFirst({ where: { companyId } }),
-    prisma.ledgerAccount.findMany({ where: { companyId } }),
+    prisma.ledgerAccount.findMany({ where: { companyId, ...COMPANY_BOOK } }),
     prisma.account.findMany({
       where: { companyId },
       select: { id: true, name: true, isDeleted: true, isActive: true },
@@ -271,7 +272,7 @@ export async function createLedgerAccount(companyId: string, input: { name?: unk
   await ensureChartOfAccounts(db(), companyId);
   return withCashAndBankTransaction(async (tx) => {
     const existing = await tx.ledgerAccount.findMany({
-      where: { companyId },
+      where: { companyId, ...COMPANY_BOOK },
       select: { name: true, code: true, kind: true, cashAndBankAccountId: true },
     });
     if (existing.some((a) => !a.cashAndBankAccountId && sameName(a.name, name))) {
@@ -825,7 +826,8 @@ export async function createManualJournal(
 ): Promise<JournalEntry> {
   const plan = planManualJournal(input);
   const accounts = await tx.ledgerAccount.findMany({
-    where: { companyId, id: { in: plan.lines.map((l) => l.ledgerAccountId) } },
+    // The Company's Book only: a Manual Journal never writes to an association's Book (ADR-045 control 1).
+    where: { companyId, ...COMPANY_BOOK, id: { in: plan.lines.map((l) => l.ledgerAccountId) } },
   });
   const byId = new Map(accounts.map((a) => [a.id, a]));
   for (const line of plan.lines) {

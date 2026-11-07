@@ -1,50 +1,169 @@
-// ===== STUB of section E (contract) =====
-// Section E owns ensureAssociationAccounts (contract §3, "The association's
-// money in books"). Section C writes against the signature below and calls
-// nothing else. Integration drops this file in favour of E's, which also
-// decides the account codes and kinds. This stub only finds or creates one
-// Ledger Account per role, in the association's Book (amendment A7: bookRef,
-// opaque; null is the Company's own Book), so the levy run's postings can be
-// tested.
+/**
+ * An association's Book and its accounts (brief 8 section E; ADR-009, ADR-045; contract A7).
+ *
+ * ADR-009: "Books (the Company's own, plus one per Association)". An association's
+ * money is kept in its own Book, never in the Company's: every Ledger Account,
+ * Journal Entry and Journal Line of the association carries
+ * `bookRef = "assoc:<associationId>"`, and rows of the Company's own Book never
+ * carry the field (`COMPANY_BOOK` in books.service.ts). So:
+ * - the Company's trial balance, chart, journal list and Manual Journals are unchanged;
+ * - each association Book balances on its own, because `writeEntry` refuses an
+ *   entry whose lines are in two Books;
+ * - the three-way reconciliation is per association Book.
+ *
+ * The fund is a Ledger Account (no new JournalLine dimension). One fund per
+ * association in this slice. The accounts, found or created here and nowhere
+ * else, so C (levies) and D (payments) never invent accounts or codes:
+ *
+ *   LEVIES_RECEIVABLE  ASSET      what owners still owe on levies
+ *   FUND               LIABILITY  the association's fund, held for the owners,
+ *                                 never Company income (ADR-046, R5-A2-1a)
+ *   OWNER_CREDIT       LIABILITY  payments received beyond the levies they paid
+ *   bank               ASSET      the Cash & Bank mirror of Association.moneyAccountId,
+ *                                 moved into (or created in) the association's Book
+ *
+ * The postings C and D write against them, all in the association's Book:
+ *   levy issued     Dr LEVIES_RECEIVABLE / Cr FUND                      (date: Levy.periodStart)
+ *   levy payment    Dr bank / Cr LEVIES_RECEIVABLE (applied) / Cr OWNER_CREDIT (excess)  (date: paidAt)
+ *   credit applied  Dr OWNER_CREDIT / Cr LEVIES_RECEIVABLE              (date: the levy's periodStart)
+ *
+ * Conventions of the chart: addressed by a stable `uniqueKey`
+ * (`<companyId>:assoc:<associationId>:<ROLE>`, beside `<companyId>:<systemKey>` and
+ * `<companyId>:cash:<accountId>`), built in, and with no code, like a Cash & Bank
+ * Account's Ledger Account (RUN-DECISION: the smaller option on codes).
+ *
+ * books may not read the Association record (books reads only core and
+ * platform), so the caller in `assoc` passes the money Account id and the name;
+ * see `src/areas/assoc/association-books.ts`.
+ */
 import type { Prisma } from "@prisma/client";
+import { createLedgerAccount } from "./books.service";
+import { cashAndBankLedgerSeed, type LedgerAccountSeed } from "./chart-of-accounts";
+import { JournalRuleError, type LedgerAccountKind } from "./journal-rules";
 
 type Db = Prisma.TransactionClient;
 
-export type AssociationAccounts = {
-  leviesReceivableId: string;
-  fundId: string;
-  ownerCreditId: string;
-  bankAccountId?: string;
-  /** The association's Book (A7). Every posting to these accounts carries it. */
-  bookRef: string;
-};
+export const ASSOCIATION_ACCOUNT = {
+  LEVIES_RECEIVABLE: "LEVIES_RECEIVABLE",
+  FUND: "FUND",
+  OWNER_CREDIT: "OWNER_CREDIT",
+} as const;
+export type AssociationAccountRole = (typeof ASSOCIATION_ACCOUNT)[keyof typeof ASSOCIATION_ACCOUNT];
 
-/** The stub's Book reference for an association. E decides the real one. */
-export const associationBookRef = (associationId: string) => `assoc:${associationId}`;
-
-const ROLES = [
+export const ASSOCIATION_ACCOUNT_DEFS: readonly { role: AssociationAccountRole; kind: LedgerAccountKind; name: string }[] = [
   { role: "LEVIES_RECEIVABLE", kind: "ASSET", name: "Levies Receivable" },
   { role: "FUND", kind: "LIABILITY", name: "Association Fund" },
   { role: "OWNER_CREDIT", kind: "LIABILITY", name: "Owner Credit" },
-] as const;
+];
 
+/** The Book of an association. Opaque to books: books never reads the Association. */
+export function associationBookRef(associationId: string): string {
+  return `assoc:${associationId}`;
+}
+
+export function associationLedgerUniqueKey(companyId: string, associationId: string, role: AssociationAccountRole): string {
+  return `${companyId}:assoc:${associationId}:${role}`;
+}
+
+/** The Ledger Accounts an association's Book needs (pure). */
+export function planAssociationAccounts(
+  companyId: string,
+  associationId: string,
+  associationName?: string | null,
+): (LedgerAccountSeed & { role: AssociationAccountRole; bookRef: string })[] {
+  const suffix = associationName?.trim() ? ` – ${associationName.trim()}` : "";
+  return ASSOCIATION_ACCOUNT_DEFS.map((d) => ({
+    role: d.role,
+    uniqueKey: associationLedgerUniqueKey(companyId, associationId, d.role),
+    kind: d.kind,
+    name: `${d.name}${suffix}`.slice(0, 80),
+    code: null,
+    systemKey: null,
+    cashAndBankAccountId: null,
+    isBuiltIn: true,
+    bookRef: associationBookRef(associationId),
+  }));
+}
+
+export type AssociationAccounts = {
+  /** The association's Book: every posting C and D make carries it (through these accounts). */
+  bookRef: string;
+  leviesReceivableId: string;
+  fundId: string;
+  ownerCreditId: string;
+  /** The bank's Ledger Account (the Cash & Bank mirror of moneyAccountId, in the association's Book). */
+  bankAccountId?: string;
+  /** The books money Account itself (Account.id), for cash & bank postings. */
+  moneyAccountId?: string;
+};
+
+/**
+ * Put the association's bank money Account in its Book: its Cash & Bank Ledger
+ * Account is created there, or moved there if the chart seeded one in the
+ * Company's Book that has never posted. Refuses an account that already holds
+ * Company money or belongs to another association: never a silent fallback to
+ * the Company's Book.
+ */
+async function ensureAssociationBank(db: Db, companyId: string, bookRef: string, moneyAccountId: string): Promise<string> {
+  const account = await db.account.findFirst({
+    where: { id: moneyAccountId, companyId, isDeleted: false },
+    select: { id: true, bookRef: true },
+  });
+  if (!account) throw new JournalRuleError("The association's Cash & Bank Account was not found");
+  if (account.bookRef && account.bookRef !== bookRef) {
+    throw new JournalRuleError("This Cash & Bank Account already belongs to another association's Book");
+  }
+  let ledger = await db.ledgerAccount.findFirst({
+    where: { companyId, cashAndBankAccountId: moneyAccountId },
+    select: { id: true, bookRef: true },
+  });
+  if (ledger && ledger.bookRef !== bookRef) {
+    if (ledger.bookRef) throw new JournalRuleError("This Cash & Bank Account's Ledger Account is in another Book");
+    const [lines, movements] = await Promise.all([
+      db.journalLine.count({ where: { companyId, ledgerAccountId: ledger.id } }),
+      db.accountTransaction.count({ where: { companyId, accountId: moneyAccountId } }),
+    ]);
+    if (lines > 0 || movements > 0) {
+      throw new JournalRuleError(
+        "This Cash & Bank Account already holds Company money; an association banks into an account of its own",
+      );
+    }
+    ledger = await db.ledgerAccount.update({ where: { id: ledger.id }, data: { bookRef }, select: { id: true, bookRef: true } });
+  }
+  if (!ledger) {
+    ledger = await createLedgerAccount(db, companyId, { ...cashAndBankLedgerSeed(companyId, moneyAccountId), bookRef });
+  }
+  if (!account.bookRef) await db.account.update({ where: { id: account.id }, data: { bookRef } });
+  return ledger.id;
+}
+
+/**
+ * Find or create the association's Book accounts (idempotent; safe under a race
+ * through the unique `uniqueKey`), and its bank's Ledger Account.
+ */
 export async function ensureAssociationAccounts(
   db: Db,
-  input: { companyId: string; associationId: string },
+  input: { companyId: string; associationId: string; moneyAccountId?: string | null; associationName?: string | null },
 ): Promise<AssociationAccounts> {
   const bookRef = associationBookRef(input.associationId);
-  const ids: Record<string, string> = {};
-  for (const r of ROLES) {
-    const uniqueKey = `${input.companyId}:assoc:${input.associationId}:${r.role}`;
-    const found = await db.ledgerAccount.findFirst({ where: { uniqueKey }, select: { id: true } });
-    ids[r.role] =
-      found?.id ??
-      (
-        await db.ledgerAccount.create({
-          data: { companyId: input.companyId, kind: r.kind, name: r.name, uniqueKey, isBuiltIn: true, bookRef },
-          select: { id: true },
-        })
-      ).id;
+  const ids = {} as Record<AssociationAccountRole, string>;
+  for (const seed of planAssociationAccounts(input.companyId, input.associationId, input.associationName)) {
+    const { role, ...ledgerSeed } = seed;
+    const found = await db.ledgerAccount.findFirst({
+      where: { companyId: input.companyId, uniqueKey: ledgerSeed.uniqueKey },
+      select: { id: true },
+    });
+    ids[role] = found ? found.id : (await createLedgerAccount(db, input.companyId, ledgerSeed)).id;
   }
-  return { leviesReceivableId: ids.LEVIES_RECEIVABLE, fundId: ids.FUND, ownerCreditId: ids.OWNER_CREDIT, bookRef };
+  const out: AssociationAccounts = {
+    bookRef,
+    leviesReceivableId: ids.LEVIES_RECEIVABLE,
+    fundId: ids.FUND,
+    ownerCreditId: ids.OWNER_CREDIT,
+  };
+  if (input.moneyAccountId) {
+    out.bankAccountId = await ensureAssociationBank(db, input.companyId, bookRef, input.moneyAccountId);
+    out.moneyAccountId = input.moneyAccountId;
+  }
+  return out;
 }

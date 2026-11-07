@@ -101,6 +101,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/calendar-period.ts",
     "src/utils/due-date.ts",
     // ----- end brief 8 section C -----
+    // ----- brief 8 section E -----
+    "src/utils/statement-lines.ts",
     "src/utils/mongo-filters.ts",
     "src/utils/pdf-settings.ts",
     "src/utils/platform-integration-settings.ts",
