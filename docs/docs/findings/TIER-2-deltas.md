@@ -2871,3 +2871,38 @@ line 17 (CANCEL_REFUSED)
 - R-N3-1 (flag `none now` blocks).
 - Carried: R-RC5-1, R-RC5-3, R-RC6-1, R1, R-RC-1 and R-RC-2.
 - **The harness note:** any future probe that pays the same Invoice twice needs the v2 tick.
+
+## AT-1: architecture test on a083872 (brief 6)
+
+**Result: 55/55 passed** at `a083872` (`spike/tier2-rc5-unrecorded-approval-alarm`), with `spike/architecture-test` (`dfd3459`) merged in with `--no-commit --no-ff` and the two known register lines added. This closes AT-1 in the release verdict (§"Ledger review: P1, a083872, N3", table row AT-1). Nothing was committed or pushed, and no database was used.
+
+**How (ADR-048, check without merging).**
+- I made a new throwaway worktree, `C:\dev\sukaan-wt\tmp-at1`, with `git worktree add --detach … a083872`. It got its own real `node_modules` from `npm ci`, with no junction, and then I ran `npx prisma generate`.
+- I ran `git merge --no-commit --no-ff origin/spike/architecture-test`. The result was "Automatic merge went well; stopped before committing as requested". The merge added 13 files, all in `src/architecture/`. No file outside that directory changed.
+- **As merged, before the register lines: 20 failed, 35 passed (55).** The root cause is the same as in the Summary: `Model DocumentNumberCounter is in schema.prisma but not in the area register. Add it to area-register.ts with exactly one area.`, and the same message for `PostingFailure`. The other failures cascade from those two, because the negative tests assert on today's schema.
+- **The only edit** was these two lines in `area-register.ts`, which were never committed:
+  ```
+  e("DocumentNumberCounter", "pm", "Tier 2 M3/M2: per-Company document number counter (TIER-2-deltas.md); AT-1 throwaway only"),
+  e("PostingFailure", "books", "Tier 2 M4: append-only books posting-failure alarm (TIER-2-deltas.md); AT-1 throwaway only"),
+  ```
+  I placed them in the pm block (after `FinancialPayment`) and the books block (after `JournalEntry`). The basis text is mine, since the earlier record elides it as `…`. No allowlist, snapshot, opaque-reference, ruled-edge or map file was touched.
+- **`npx vitest run src/architecture`, exit 0, verbatim:**
+  ```
+   ✓ src/architecture/architecture-negative.test.ts (42 tests) 518ms
+  [architecture] files: 465, mapped: 318 {"platform":102,"books":35,"core":16,"pm":83,"hr":9,"stock":18,"shop":8,"utility":30,"billing":17}, unmapped: 147 (composition roots: 80, not yet mapped: 67)
+   ✓ src/architecture/architecture.test.ts (13 tests) 22ms
+   Test Files  2 passed (2)
+        Tests  55 passed (55)
+  ```
+- The logs are `at1-as-merged.txt` and `at1-with-register-lines.txt` in the agent's session scratchpad. They aren't in the repo.
+
+**One deviation from the method.** `git merge --abort` **failed**, with: `error: Entry 'src/architecture/area-register.ts' not uptodate. Cannot merge.` / `fatal: Could not reset index file to revision 'HEAD'.` The unstaged register edit sat on a file that the merge had added. I should have reverted the edit before aborting. Next time, run `git checkout -- src/architecture/area-register.ts` first. `git worktree remove --force` then deleted the tree together with its merge state, and I ran `git worktree prune`. I checked afterwards:
+- `.git/worktrees/tmp-at1` and `C:\dev\sukaan-wt\tmp-at1` are both gone;
+- no branch was created;
+- `Backend` is still clean on `bb33179`;
+- `origin/spike/architecture-test` is still `dfd3459` and `origin/spike/tier2-rc5-unrecorded-approval-alarm` is still `a083872`;
+- `C:\dev\sukaan-wt\tier2-rc5` was not touched. It is still on `a083872`, and its only untracked files are the two probes.
+
+So the abort failing had no lasting effect. It is recorded here because the method asked for the abort.
+
+**What this does and doesn't show.** It shows that the stack tip makes no cross-area crossing that the test can see, once the two Tier 2 models are registered. It doesn't land those two lines. They still have to be added when the branches meet (Summary). Routes, reports and exports stay unchecked in Phase 0 (ADR-041 (k)).
