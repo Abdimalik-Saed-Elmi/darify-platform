@@ -6,7 +6,7 @@ import { formatMoney } from "@/utils/money";
 import { renderEmailTemplate } from "@/services/integration/email-template.service";
 import { resolveSmsActorUserId } from "@/services/messaging/sms-actor";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
-import { isModuleEnabled } from "@/middlewares/module-switch";
+import { isModuleUsable } from "@/middlewares/module-switch";
 import { ownerLevyBalances } from "./levy-payments.service";
 
 /**
@@ -123,7 +123,9 @@ export async function sendLevyArrearsReminders(
   input: { companyId: string; associationId: string; asOf?: Date; createdById?: string | null; minDaysPastDue?: number; template?: string },
   deps: LevyReminderDeps = {},
 ): Promise<LevyReminderResult> {
-  const isOn = deps.isModuleOn ?? ((companyId: string) => isModuleEnabled("assoc", companyId));
+  // brief 9 integration (SW-c): the per-Company switch, read from the Entitlement store (layers 0 and 1),
+  // not the deployment switch alone. A reminder acts for the Module, so it needs write use (ADR-008).
+  const isOn = deps.isModuleOn ?? ((companyId: string) => isModuleUsable("assoc", companyId, "write"));
   if (!(await isOn(input.companyId))) return { status: "SKIPPED_MODULE_OFF", results: [] };
   const send = deps.send ?? sendSmsLogged;
   const db = prisma as unknown as Db;

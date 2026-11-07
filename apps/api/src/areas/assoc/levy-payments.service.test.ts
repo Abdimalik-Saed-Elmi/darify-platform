@@ -359,16 +359,41 @@ describe("levy arrears and the reminder", () => {
     expect(totals.total).toBe(20000);
   });
 
-  it("sends nothing while the assoc module is off", async () => {
+  // brief 9 integration (SW-c): the reminder reads the per-Company switch (SW's isModuleUsable: the
+  // deployment's ENABLED_MODULES AND the Company's Entitlement), not the deployment switch alone.
+  const entitle = (companyId: string, status: "active" | "read_only") =>
+    h.db.seed("entitlement", { companyId, capability: "assoc", status, source: "manual_override", startsOn: day("2026-01-01"), endsOn: null, trialEndsOn: null });
+
+  it("sends nothing while the assoc module is not released on the deployment, whatever the Company holds", async () => {
     await setup();
+    entitle(C, "active");
     const out = await sendLevyArrearsReminders({ companyId: C, associationId: ASSOC, asOf: day("2026-03-07") });
     expect(out.status).toBe("SKIPPED_MODULE_OFF");
     expect(h.sms).toHaveLength(0);
   });
 
-  it("switched on, sends one SMS per overdue owner with a phone through the platform sender and template", async () => {
+  it("a Company with assoc off (no Entitlement, or another Company's) gets no reminder, though the deployment releases assoc", async () => {
     await setup();
     process.env.ENABLED_MODULES = "sales, assoc";
+    entitle("c-other", "active"); // another Company's Entitlement is not this Company's
+    const out = await sendLevyArrearsReminders({ companyId: C, associationId: ASSOC, asOf: day("2026-03-07") });
+    expect(out.status).toBe("SKIPPED_MODULE_OFF");
+    expect(h.sms).toHaveLength(0);
+  });
+
+  it("a Company whose assoc is read_only gets no reminder: sending one is a write for the Module (ADR-008)", async () => {
+    await setup();
+    process.env.ENABLED_MODULES = "sales, assoc";
+    entitle(C, "read_only");
+    const out = await sendLevyArrearsReminders({ companyId: C, associationId: ASSOC, asOf: day("2026-03-07") });
+    expect(out.status).toBe("SKIPPED_MODULE_OFF");
+    expect(h.sms).toHaveLength(0);
+  });
+
+  it("a Company with assoc on (an active Entitlement) gets one SMS per overdue owner with a phone, through the platform sender and template", async () => {
+    await setup();
+    process.env.ENABLED_MODULES = "sales, assoc";
+    entitle(C, "active");
     const out = await sendLevyArrearsReminders({ companyId: C, associationId: ASSOC, asOf: day("2026-03-07") });
     expect(out.status).toBe("SENT");
     expect(out.results).toEqual([
