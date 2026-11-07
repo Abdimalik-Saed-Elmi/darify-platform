@@ -145,3 +145,26 @@ NOT VERIFIED by me: the architecture test, full vitest and tsc. These come from 
 4. **N4:** the supplier-utility re-post (`supplier-utility-repost.service.ts:64`) still posts an unposted Invoice to the live Owner (code).
 
 Still open from B1's own list: supply-usage Owner charges (R7-B1-3).
+
+---
+
+## Addendum: N1–N4 confirmation on `00e9024`
+
+**Scope.** As the orchestrator asked, this is narrow:
+- re-run my N1 and N2 probes;
+- read the N3 and N4 diffs (`3cd4643`, `00e9024`).
+
+There was no golden-master re-run: nothing looked off, and B1 reports 31/31.
+
+**Setup.** Same worktree, detached at `00e9024`, with `prisma generate`. Mongod 27163, now stopped. The script is `C:\dev\sukaan-wt\.ledger-b1-scripts\n12.sh`, which is port-locked and HEAD-locked. The probe file was copied in, run, and deleted, and the tree is clean.
+
+**Result: CONFIRMED 4/4. NEW: 0.**
+
+| # | How checked | Result |
+|---|---|---|
+| N1 | probe R-D3 | **Fixed.** `paymentMonth "March 2025"` with no Invoice is now refused ("needs its month as YYYY-MM on a Unit that was sold"), and the buyer's balance stays 0. `assertRentMonthAfterHandover` parses `^\d{4}-(0[1-9]\|1[0-2])` and refuses an unreadable month only on a Unit with a handover. Units without one behave as today. |
+| N2 | probe R-D3, then code | **Fixed.** After the 1 April handover and a later old-way third Owner, a no-Invoice March payment is refused, and the third Owner's balance stays 0. The check is now `dayOwnerAcrossHandover(month-01)` against the live Owner. The D2 posted-row branch (`pm/unit-handover.ts:157-177`) now also refuses when `handoverAfterPaymentDays` finds a handover after the earlier of the period start and the paid day. My R-D2 probe still refuses, with seller 500 and buyer 0. |
+| N3 | diff | **Fixed.** `initiateInvoiceWaafiPayment` calls `refuseInvoicePeriodBeforeHandover` before `reconcileInFlightWaafiTransactions` and before the only `initiatePurchase` call (`:1443`). That function runs the same `assertInvoiceRentGoesToLiveOwner` as finalize and returns `PERIOD_BEFORE_HANDOVER` 409. Both the admin and the tenant controller use this single entry, and `initiatePurchase` has no other caller. Invoices with no rent are not checked, as at finalize. |
+| N4 | diff | **Fixed.** `supplier-utility-repost.service.ts:65` now uses `invoiceOwnerForPosting`, the same rule as `syncInvoiceBooks` and the catch-up. The `owner-charge.service` import is gone, and its known-code-violations entry was removed: an allow-list that only shrinks, as ADR-041(h) requires. |
+
+Still open, as before: supply-usage Owner charges (R7-B1-3).
