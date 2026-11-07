@@ -32,6 +32,11 @@ export const FROZEN_RESPONSE_OMIT = {
   // relatedEntityType: what an SMS is about, so a switched-off Module's SMS can be left out of lists.
   smsMessage: { relatedEntityType: true },
   // ----- end brief 9 SW -----
+  // ----- brief 9 AC -----
+  // visibility: "PRIVATE" for an object stored private (ADR-047(b), R6-H-6). Document existed
+  // before Brief 8; CompanyController's `documents: true` reads would otherwise return it.
+  document: { visibility: true },
+  // ----- end brief 9 AC -----
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

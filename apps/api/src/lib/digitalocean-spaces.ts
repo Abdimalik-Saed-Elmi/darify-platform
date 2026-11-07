@@ -1,4 +1,7 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+// ----- brief 9 AC -----
+import { PutObjectAclCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
+// ----- end brief 9 AC -----
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { nanoid } from 'nanoid';
 import path from 'path';
@@ -136,6 +139,10 @@ export interface DocumentMetadata {
   required: boolean;
   uploadedBy?: string;
   companyId: string;
+  // ----- brief 9 AC -----
+  /** Set only by a private upload (`metadata.visibility: 'private'`); absent on every public one. */
+  visibility?: UploadVisibility;
+  // ----- end brief 9 AC -----
 }
 
 // Interface for upload result
@@ -191,6 +198,88 @@ function generateFileKey(
   return `${folder}/${owner}/${documentType.toLowerCase()}/${nanoid()}-${safeName}${extension}`;
 }
 
+// ----- brief 9 AC -----
+/**
+ * Brief 9 AC, ADR-047(b) (F1), R6-H-6: the private-upload option. A private object is stored with
+ * `ACL: 'private'` and is served only through `generateSignedUrl`, with a short expiry, signed
+ * when it is read. Public uploads (every PM upload today) are unchanged: `visibility` defaults to
+ * 'public', and that path is the code it was.
+ */
+export type UploadVisibility = 'public' | 'private';
+
+/** Expiry, in seconds, of a signed URL for a private object: short, because URLs leak. */
+export const PRIVATE_URL_TTL_SECONDS = 300;
+
+/** Every private key starts with this, so the bucket can be audited and policed by prefix. */
+export const PRIVATE_KEY_PREFIX = 'private/';
+
+/**
+ * The key of a private object: `private/{context}/{ownerId}/{nanoid}{ext}`. Nothing from the
+ * original filename, and not the document type either (`identity_card` in a path says what the
+ * file is as plainly as `passport-ahmed.pdf` does). The extension is kept: it is one of the
+ * validated allowed extensions and carries no content.
+ */
+export function generatePrivateFileKey(
+  ownerId: string,
+  originalName: string,
+  context: UploadContext = 'company'
+): string {
+  const extension = path.extname(originalName).toLowerCase().replace(/[^a-z0-9.]/g, '').slice(0, 10);
+  const owner = ownerId.replace(/[^a-zA-Z0-9.-]/g, '_') || nanoid();
+  return `${PRIVATE_KEY_PREFIX}${folderForContext(context)}/${owner}/${nanoid()}${extension}`;
+}
+
+/** The object key of a stored file URL, derived the way deleteFile and generateSignedUrl derive it. */
+export function fileKeyFromUrl(fileUrl: string): string {
+  const baseUrl = spacesConfig.endpoint.endsWith('/') ? spacesConfig.endpoint : `${spacesConfig.endpoint}/`;
+  let fileKey = fileUrl.replace(baseUrl, '');
+  const bucketPrefix = `${spacesConfig.bucket}/`;
+  if (fileKey.startsWith(bucketPrefix)) fileKey = fileKey.replace(bucketPrefix, '');
+  return fileKey;
+}
+
+/** The stored URL of an object key (the shape uploadFile returns). */
+export function fileUrlForKey(fileKey: string): string {
+  return `${spacesConfig.endpoint}/${spacesConfig.bucket}/${fileKey}`;
+}
+
+/** Which bucket this process would act on, for the ACL-change script's confirmation. */
+export function configuredBucket(): { bucket: string; endpoint: string; configured: boolean } {
+  return { bucket: spacesConfig.bucket, endpoint: spacesConfig.endpoint, configured: !!isSpacesConfigured };
+}
+
+/**
+ * Switch an existing object's ACL. Used only by scripts/b9-ac-private-acl-batch.ts (written, not
+ * run). Refuses when Spaces is not configured, rather than pretending to succeed.
+ */
+export async function setObjectAcl(fileUrl: string, acl: 'private' | 'public-read'): Promise<void> {
+  if (!isSpacesConfigured || !s3Client) throw new Error('DigitalOcean Spaces is not configured');
+  await s3Client.send(new PutObjectAclCommand({ Bucket: spacesConfig.bucket, Key: fileKeyFromUrl(fileUrl), ACL: acl }));
+}
+
+/**
+ * Copy an existing object to a new private key with no filename, replacing its metadata so that
+ * `original-name` does not travel with it. Returns the new stored URL. The old object is left in
+ * place: deleting it is a separate, explicit step of the script.
+ */
+export async function copyToPrivateKey(fileUrl: string, ownerId: string, context: UploadContext): Promise<string> {
+  if (!isSpacesConfigured || !s3Client) throw new Error('DigitalOcean Spaces is not configured');
+  const oldKey = fileKeyFromUrl(fileUrl);
+  const newKey = generatePrivateFileKey(ownerId, oldKey, context);
+  await s3Client.send(
+    new CopyObjectCommand({
+      Bucket: spacesConfig.bucket,
+      Key: newKey,
+      CopySource: `${spacesConfig.bucket}/${oldKey.split('/').map(encodeURIComponent).join('/')}`,
+      ACL: 'private',
+      MetadataDirective: 'REPLACE',
+      Metadata: { 'owner-id': ownerId, visibility: 'private', 'rekeyed-date': new Date().toISOString() },
+    })
+  );
+  return fileUrlForKey(newKey);
+}
+// ----- end brief 9 AC -----
+
 // Validate file type and size
 export function validateFile(file: Express.Multer.File, documentType: DocumentType): { valid: boolean; error?: string } {
   // Handle custom document types (CUSTOM_*) by treating them as 'OTHER'
@@ -230,8 +319,16 @@ export async function uploadFile(
     uploadedBy?: string;
     context?: UploadContext;
     companyId?: string;
+    // ----- brief 9 AC -----
+    /** 'private': stored private, with no filename in its key or metadata. Default 'public'. */
+    visibility?: UploadVisibility;
+    // ----- end brief 9 AC -----
   }
 ): Promise<UploadResult> {
+  // ----- brief 9 AC -----
+  if (metadata.visibility === 'private') return uploadPrivateFile(file, ownerId, documentType, metadata);
+  // ----- end brief 9 AC -----
+
   // Handle custom document types (CUSTOM_*) by treating them as 'OTHER' for validation and storage
   const actualDocumentType = (documentType as string).startsWith('CUSTOM_') ? 'OTHER' : documentType;
   
@@ -372,6 +469,81 @@ export async function uploadFile(
     };
   }
 }
+
+// ----- brief 9 AC -----
+/**
+ * The private branch of uploadFile, kept apart so the public path above is unchanged. It differs in:
+ * ACL 'private'; the key from generatePrivateFileKey; no `original-name` (or `document-type`)
+ * metadata; the original filename is never logged; and the not-configured fallback URL carries no
+ * filename either.
+ */
+async function uploadPrivateFile(
+  file: Express.Multer.File,
+  ownerId: string,
+  documentType: DocumentType,
+  metadata: { name: string; description?: string; uploadedBy?: string; context?: UploadContext; companyId?: string }
+): Promise<UploadResult> {
+  const actualDocumentType = (documentType as string).startsWith('CUSTOM_') ? 'OTHER' : documentType;
+  const companyIdForMeta = metadata.companyId || ownerId;
+  const actualOwnerId = ownerId === 'temporary-company-id' ? '' : ownerId;
+  const context = metadata.context || 'company';
+  const build = (fileUrl: string): UploadResult => ({
+    success: true,
+    document: {
+      id: nanoid(),
+      name: metadata.name,
+      description: metadata.description,
+      documentType: actualDocumentType as DocumentType,
+      fileUrl,
+      fileType: file.mimetype,
+      fileSize: file.size,
+      uploadDate: new Date(),
+      required: DOCUMENT_TYPES[actualDocumentType as DocumentType].required,
+      uploadedBy: metadata.uploadedBy,
+      companyId: companyIdForMeta,
+      visibility: 'private',
+    },
+  });
+  try {
+    const fileKey = generatePrivateFileKey(actualOwnerId, file.originalname, context);
+    if (!isSpacesConfigured || !s3Client) {
+      console.warn('DigitalOcean Spaces not configured, using fallback file storage (private)');
+      return build(`fallback://${fileKey}`);
+    }
+    const validation = validateFile(file, documentType);
+    if (!validation.valid) return { success: false, error: validation.error };
+
+    const uploadParams = {
+      Bucket: spacesConfig.bucket,
+      Key: fileKey,
+      Body: file.buffer,
+      ContentType: file.mimetype,
+      ACL: 'private' as const,
+      Metadata: {
+        'company-id': companyIdForMeta,
+        'owner-id': ownerId,
+        visibility: 'private',
+        'uploaded-by': metadata.uploadedBy || 'system',
+        'upload-date': new Date().toISOString(),
+      },
+    };
+    console.log('Uploading private object:', { Bucket: uploadParams.Bucket, Key: uploadParams.Key, ContentType: uploadParams.ContentType, ACL: uploadParams.ACL });
+    try {
+      await s3Client.send(new PutObjectCommand(uploadParams));
+    } catch (uploadError: any) {
+      if (uploadError?.name === 'NoSuchBucket' || uploadError?.Code === 'NoSuchBucket') {
+        console.warn('DigitalOcean Spaces bucket not found, using fallback file storage (private)');
+        return build(`fallback://${fileKey}`);
+      }
+      throw uploadError;
+    }
+    return build(fileUrlForKey(fileKey));
+  } catch (error) {
+    console.error('Error uploading private file to DigitalOcean Spaces:', error instanceof Error ? error.message : error);
+    return { success: false, error: error instanceof Error ? error.message : 'Upload failed' };
+  }
+}
+// ----- end brief 9 AC -----
 
 // Delete file from DigitalOcean Spaces
 export async function deleteFile(fileUrl: string): Promise<{ success: boolean; error?: string }> {

@@ -12,6 +12,9 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { uploadFile } from "@/lib/digitalocean-spaces";
 import { findPersonIdByLogin } from "@/areas/core/person.service";
 import { recordDocument } from "@/areas/core/document/document.service";
+// ----- brief 9 AC -----
+import { assertCompanyDocumentPrivate, DOCUMENT_PRIVATE, DocumentNotPrivate } from "@/areas/core/document/document.service";
+// ----- end brief 9 AC -----
 import {
   addTitleEvidence,
   addTitleLink,
@@ -44,6 +47,9 @@ function fail(res: Response, error: unknown, what: string) {
   if (error instanceof DoubleSaleBlocked) {
     return res.status(409).json({ success: false, code: error.code, error: error.message, data: { hold: error.hold, holds: error.holds } });
   }
+  // ----- brief 9 AC -----
+  if (error instanceof DocumentNotPrivate) return res.status(error.statusCode).json({ success: false, code: error.code, error: error.message });
+  // ----- end brief 9 AC -----
   if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message });
   logger.error(`Error: ${what}:`, error);
   return res.status(500).json({ success: false, error: `Failed to ${what}` });
@@ -167,18 +173,32 @@ export const addEvidence = async (req: Request, res: Response) => {
     const chain = await prisma.titleChain.findFirst({ where: { id: req.params.chainId, companyId }, select: { id: true, unitId: true } });
     if (!chain) return res.status(404).json({ success: false, error: "Title chain not found" });
 
-    let upload: { url: string; file: Express.Multer.File } | null = null;
+    // ----- brief 9 AC -----
+    // An existing Document offered as evidence must already be private (refused, not re-ACLed:
+    // see assertCompanyDocumentPrivate). A Document not in the Company falls through to the
+    // service's own 404, unchanged.
+    if (parsed.data.documentId && !req.file) {
+      await assertCompanyDocumentPrivate(db, { companyId, documentId: parsed.data.documentId, purpose: "title evidence" });
+    }
+    // ----- end brief 9 AC -----
+
+    let upload: { url: string; file: Express.Multer.File; /* brief 9 AC */ private: boolean } | null = null;
     if (req.file) {
       const isIdentity = parsed.data.kind === "WITNESS" || parsed.data.kind === "IDENTITY_DOCUMENT";
+      // ----- brief 9 AC -----
+      // R6-H-6 / ADR-047(b): title evidence is stored private, with no filename in its key or
+      // object metadata, and served only through a signed URL made at read time.
       const result = await uploadFile(req.file, companyId, isIdentity ? "IDENTITY_CARD" : "OTHER", {
         name: req.file.originalname,
         description: `Title evidence (${parsed.data.kind})`,
         uploadedBy: who.userId!,
         context: "unit",
         companyId,
+        visibility: "private",
       });
+      // ----- end brief 9 AC -----
       if (!result.success || !result.document) return res.status(400).json({ success: false, error: result.error || "Failed to upload the evidence document" });
-      upload = { url: result.document.fileUrl, file: req.file };
+      upload = { url: result.document.fileUrl, file: req.file, /* brief 9 AC */ private: result.document.visibility === "private" };
     }
 
     const evidence = await prisma.$transaction(async (tx) => {
@@ -195,6 +215,10 @@ export const addEvidence = async (req: Request, res: Response) => {
           fileSize: upload.file.size,
           fileType: upload.file.mimetype,
           unitId: chain.unitId,
+          // ----- brief 9 AC -----
+          // From the upload's own result: recordDocument refuses a TITLE_* row that is not private.
+          visibility: upload.private ? DOCUMENT_PRIVATE : null,
+          // ----- end brief 9 AC -----
         });
         documentId = doc.id;
       }
