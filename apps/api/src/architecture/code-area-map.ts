@@ -87,6 +87,11 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/errors.ts",
     "src/utils/logger.ts",
     "src/utils/money.ts",
+    // ----- brief 8 section C ----- lifts: pure, module-neutral (contract §2 R1, §5 A2)
+    "src/utils/apportion.ts",
+    "src/utils/calendar-period.ts",
+    "src/utils/due-date.ts",
+    // ----- end brief 8 section C -----
     "src/utils/mongo-filters.ts",
     "src/utils/pdf-settings.ts",
     "src/utils/platform-integration-settings.ts",

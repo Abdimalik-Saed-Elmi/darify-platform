@@ -1,5 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
+
+// The counter and its floor-on-first-use live in books (brief 8 lift): document-numbering.ts.
+export { ensureDocumentNumberCounter } from "@/services/books/document-numbering";
 
 // Cash & Bank balances change only through postCashAndBank (cash-and-bank-posting.service.ts).
 
@@ -20,12 +24,7 @@ async function receiptNumberFloor(companyId: string, year4: string): Promise<num
     where: { companyId, receiptNumber: { startsWith: prefix } },
     select: { receiptNumber: true },
   });
-  let max = 0;
-  for (const r of rows) {
-    const tail = r.receiptNumber.slice(prefix.length);
-    if (/^\d+$/.test(tail) && Number(tail) > max) max = Number(tail);
-  }
-  return max;
+  return highestSequence(rows.map((r) => r.receiptNumber), prefix);
 }
 
 /**
@@ -36,13 +35,14 @@ async function receiptNumberFloor(companyId: string, year4: string): Promise<num
  */
 export async function generateReceiptNumber(companyId: string, db: Db = prisma as unknown as Db): Promise<string> {
   const year4 = String(new Date().getFullYear());
-  const counterId = await ensureDocumentNumberCounter(companyId, RECEIPT_NUMBER_KIND, year4, () => receiptNumberFloor(companyId, year4));
-  return takeNextNumber(
-    db,
-    counterId,
-    (seq) => formatReceiptNumber(year4, seq),
-    async (receiptNumber) => !!(await db.financialPayment.findFirst({ where: { companyId, receiptNumber }, select: { id: true } })),
-  );
+  return nextDocumentNumber(db, {
+    companyId,
+    kind: RECEIPT_NUMBER_KIND,
+    period: year4,
+    floor: () => receiptNumberFloor(companyId, year4),
+    format: (seq) => formatReceiptNumber(year4, seq),
+    isTaken: async (receiptNumber) => !!(await db.financialPayment.findFirst({ where: { companyId, receiptNumber }, select: { id: true } })),
+  });
 }
 
 /**
@@ -79,9 +79,6 @@ export async function resolveReceiptNumber(
 
 type Db = Prisma.TransactionClient;
 
-const isUniqueViolation = (err: unknown) =>
-  !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
-
 /**
  * Tier 2 M3 (BASELINE-CUTOVER-plan.md D3, round 3 R3-5 default): new invoice
  * numbers are INV-<2-digit year>-<6-digit sequence>, from a per-Company counter.
@@ -92,65 +89,6 @@ const isUniqueViolation = (err: unknown) =>
 export const INVOICE_NUMBER_KIND = "INVOICE";
 const NEW_INVOICE_NUMBER = /^INV-(\d{2})-(\d{6})$/;
 export const formatInvoiceNumber = (year2: string, seq: number) => `INV-${year2}-${String(seq).padStart(6, "0")}`;
-
-/**
- * The Company's counter for this kind and period, created on first use with
- * lastNumber = `floor()` (the highest number already issued in the counter's
- * format). Uses the global client, outside any caller transaction, and is safe
- * when two requests create it at once.
- */
-export async function ensureDocumentNumberCounter(
-  companyId: string,
-  kind: string,
-  period: string,
-  floor: () => Promise<number>,
-): Promise<string> {
-  const find = () => prisma.documentNumberCounter.findFirst({ where: { companyId, kind, period }, select: { id: true } });
-  const existing = await find();
-  if (existing) return existing.id;
-  try {
-    const created = await prisma.documentNumberCounter.create({
-      data: { companyId, kind, period, lastNumber: await floor() },
-      select: { id: true },
-    });
-    return created.id;
-  } catch (err) {
-    if (!isUniqueViolation(err)) throw err;
-    const raced = await find();
-    if (!raced) throw err;
-    return raced.id;
-  }
-}
-
-/**
- * Take the next number from a counter through `db` (the caller's transaction,
- * or the global client). A counter created outside an already-started
- * transaction is not in that transaction's snapshot (MongoDB reads at a
- * snapshot), so it is reported as a write conflict (P2034): the retrying
- * runner (withCashAndBankTransaction) re-runs the transaction, which then sees
- * it. Skips numbers already held. The same device as supplier-bill.service.ts.
- */
-async function takeNextNumber(
-  db: Db,
-  counterId: string,
-  format: (seq: number) => string,
-  taken: (candidate: string) => Promise<boolean>,
-): Promise<string> {
-  const visible = await db.documentNumberCounter.findFirst({ where: { id: counterId }, select: { id: true } });
-  if (!visible) {
-    throw Object.assign(new Error("Write conflict: the number counter was created outside this transaction"), { code: "P2034" });
-  }
-  for (let i = 0; i < 1000; i++) {
-    const { lastNumber } = await db.documentNumberCounter.update({
-      where: { id: counterId },
-      data: { lastNumber: { increment: 1 } },
-      select: { lastNumber: true },
-    });
-    const candidate = format(lastNumber);
-    if (!(await taken(candidate))) return candidate;
-  }
-  throw new Error("Unable to allocate a free document number");
-}
 
 /** Highest INV-YY-NNNNNN sequence the Company already holds for this year. */
 async function invoiceNumberFloor(companyId: string, year2: string): Promise<number> {
@@ -176,13 +114,14 @@ async function invoiceNumberFloor(companyId: string, year2: string): Promise<num
  */
 export async function generateInvoiceNumber(companyId: string, db: Db = prisma as unknown as Db): Promise<string> {
   const year2 = String(new Date().getFullYear()).slice(-2);
-  const counterId = await ensureDocumentNumberCounter(companyId, INVOICE_NUMBER_KIND, year2, () => invoiceNumberFloor(companyId, year2));
-  return takeNextNumber(
-    db,
-    counterId,
-    (seq) => formatInvoiceNumber(year2, seq),
-    async (invoiceNumber) => !!(await db.invoice.findFirst({ where: { companyId, invoiceNumber }, select: { id: true } })),
-  );
+  return nextDocumentNumber(db, {
+    companyId,
+    kind: INVOICE_NUMBER_KIND,
+    period: year2,
+    floor: () => invoiceNumberFloor(companyId, year2),
+    format: (seq) => formatInvoiceNumber(year2, seq),
+    isTaken: async (invoiceNumber) => !!(await db.invoice.findFirst({ where: { companyId, invoiceNumber }, select: { id: true } })),
+  });
 }
 
 /**
