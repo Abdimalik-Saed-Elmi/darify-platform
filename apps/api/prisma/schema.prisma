@@ -3799,3 +3799,112 @@ model BulkUtilityBillPayment {
   @@index([bulkUtilityBillId])
   @@index([paidAt])
 }
+
+// ===== STUB of section B (contract) =====
+// Brief 8 contract §3: only the listed fields, so section D compiles and tests.
+// Integration drops this block in favour of section B's models.
+enum PeriodApportionment {
+  WHOLE_PERIOD
+  PRO_RATA
+}
+
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment
+  isDeleted           Boolean             @default(false)
+  /// The books money Account (Account.id) the association banks into.
+  moneyAccountId      String?             @db.ObjectId
+
+  @@index([companyId])
+  @@map("assoc_associations")
+}
+
+// ===== STUB of section C (contract) =====
+// Brief 8 contract §3: only the listed fields. Integration drops this block in
+// favour of section C's Levy.
+model Levy {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  levyRunId     String   @db.ObjectId
+  unitId        String   @db.ObjectId
+  personId      String   @db.ObjectId
+  levyNumber    String
+  amountMinor   Int
+  residualMinor Int
+  dueDate       DateTime
+  periodStart   DateTime
+
+  @@index([companyId, associationId, personId])
+  @@map("assoc_levies")
+}
+
+// ===== brief 8 section D =====
+/// A levy payment's state. A correction cancels it by a Reversal; nothing is deleted.
+enum LevyPaymentStatus {
+  PAID
+  CANCELLED
+}
+
+/// A payment by an owner (a Person) to an association, applied to that owner's
+/// open levies oldest due first (brief 8 D). Money in integer minor units (ADR-010).
+/// Its cash is an AccountTransaction (referenceType LEVY_PAYMENT) and its journal
+/// entry has sourceType LEVY_PAYMENT, sourceId = this id.
+model LevyPayment {
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String            @db.ObjectId
+  associationId         String            @db.ObjectId
+  personId              String            @db.ObjectId
+  amountMinor           Int
+  /// What reached levies (the sum of its LevyAllocation rows).
+  appliedMinor          Int
+  /// What no open levy owed: credited to Owner Credit, a liability (amountMinor = applied + overpayment).
+  overpaymentMinor      Int               @default(0)
+  /// LRC-<year>-<seq>, from the DocumentNumberCounter kind ASSOC_RECEIPT, period `<associationId>:<year>`.
+  receiptNumber         String
+  paidAt                DateTime
+  /// The Cash & Bank Account (books Account) the money landed in.
+  accountId             String            @db.ObjectId
+  paymentMethodId       String?           @db.ObjectId
+  /// Set on a gateway (WaafiPay) payment: its transaction's referenceId. At most one payment per reference.
+  gatewayReference      String?
+  /// The rule that ordered its allocations (OLDEST_DUE_FIRST), stored so a later change of rule never re-reads history.
+  applicationOrder      String
+  status                LevyPaymentStatus @default(PAID)
+  cancelledAt           DateTime?
+  cancelReason          String?
+  cancelledById         String?           @db.ObjectId
+  /// A correction's replacement points at the payment it replaces.
+  replacesLevyPaymentId String?           @db.ObjectId
+  notes                 String?
+  recordedById          String?           @db.ObjectId
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  /// Each association numbers its own receipts (amendment A6: period `<associationId>:<year>`).
+  @@unique([associationId, receiptNumber])
+  @@index([companyId, associationId, personId])
+  @@index([companyId, gatewayReference])
+  @@map("assoc_levy_payments")
+}
+
+/// One step of a levy payment's application: `sequence` 1, 2, 3… is the order
+/// the payment reached the levies (oldest due first), shown on the owner's
+/// statement. Never edited or deleted; a cancelled payment's rows stay and no
+/// longer count.
+model LevyAllocation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  levyPaymentId String   @db.ObjectId
+  levyId        String   @db.ObjectId
+  amountMinor   Int
+  sequence      Int
+  createdAt     DateTime @default(now())
+
+  @@unique([levyPaymentId, sequence])
+  @@index([companyId, levyId])
+  @@map("assoc_levy_allocations")
+}

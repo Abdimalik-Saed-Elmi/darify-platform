@@ -87,6 +87,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/errors.ts",
     "src/utils/logger.ts",
     "src/utils/money.ts",
+    // ----- brief 8 section D -----
+    "src/utils/payment-application.ts",
+    // ----- end brief 8 section D -----
     "src/utils/mongo-filters.ts",
     "src/utils/pdf-settings.ts",
     "src/utils/platform-integration-settings.ts",

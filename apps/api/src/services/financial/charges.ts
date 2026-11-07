@@ -9,6 +9,9 @@
  * replayed rent-first.
  */
 
+// Relative, not "@/": scripts/gateway-overpayment-survey.ts loads this file under plain ts-node (no path aliases).
+import { applyInOrder, isOverpaymentRefused, overApplied } from "../../utils/payment-application";
+
 /** Default order in which a Payment settles an Invoice's charges. */
 export const CHARGE_TYPES = [
   "SECURITY_DEPOSIT",
@@ -160,12 +163,13 @@ function fillInOrder(
   order: readonly ChargeType[],
 ): ChargeAmounts {
   const out = emptyCharges();
-  let left = round2(Math.max(0, num(amount)));
-  for (const t of order) {
-    const take = round2(Math.min(left, remaining[t]));
-    out[t] = take;
-    left = round2(left - take);
-  }
+  // The order of application is the lifted, module-neutral rule (brief 8 D).
+  const { parts, left } = applyInOrder(
+    round2(Math.max(0, num(amount))),
+    order.map((t) => ({ key: t, owed: remaining[t] })),
+    round2,
+  );
+  for (const p of parts) out[p.key] = p.amount;
   if (left > 0) out.RENT = round2(out.RENT + left);
   return out;
 }
@@ -195,7 +199,8 @@ export function resolveAllocation(input: {
 
   const remaining = remainingCharges(input.charges, input.priorPaid);
   const owed = totalOfCharges(remaining);
-  if (!input.allowOverpayment && amount > owed + TOLERANCE) {
+  // M1 (lifted): only money already taken may exceed what is owed.
+  if (isOverpaymentRefused({ amount, owed, tolerance: TOLERANCE, moneyAlreadyTaken: !!input.allowOverpayment })) {
     throw new Error(`Payment exceeds what the invoice still owes (${owed.toFixed(2)})`);
   }
   const requested = input.requested;
@@ -238,9 +243,11 @@ export function overpaidCharges<T extends PaymentChargeFields & { id: string }>(
 ): { type: ChargeType; billed: number; paid: number }[] {
   let paid = emptyCharges();
   for (const split of allocatePaymentsChronologically(charges, payments).values()) paid = sumCharges(paid, split);
-  return CHARGE_TYPES.filter((t) => !(t === "RENT" && options.allowRentOver))
-    .filter((t) => paid[t] > charges[t] + TOLERANCE)
-    .map((t) => ({ type: t, billed: round2(charges[t]), paid: round2(paid[t]) }));
+  // C5 / M1 (lifted): rent is exempt only for the gateway payment being recorded.
+  return overApplied(
+    CHARGE_TYPES.map((t) => ({ key: t, billed: charges[t], paid: paid[t] })),
+    { tolerance: TOLERANCE, exemptKey: options.allowRentOver ? ("RENT" as const) : undefined },
+  ).map((o) => ({ type: o.key, billed: round2(o.billed), paid: round2(o.paid) }));
 }
 
 /**

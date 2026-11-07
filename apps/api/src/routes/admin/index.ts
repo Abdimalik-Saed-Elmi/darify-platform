@@ -64,6 +64,8 @@ import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import accountingRoutes from "./accounting/Accounting.Routes";
+// ----- brief 8 section D -----
+import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
 
 
 const adminRoutes = Router();
@@ -142,6 +144,8 @@ adminRoutes.use("/financial", financialRoutes);
 adminRoutes.use("/hrm", hrmRoutes);
 // The books (Chart of Accounts, Manual Journals, Books Start Date) — admins only
 adminRoutes.use("/accounting", accountingRoutes);
+// ----- brief 8 section D -----
+adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 // Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);

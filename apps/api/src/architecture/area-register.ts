@@ -86,6 +86,13 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // --------------------------------------------------------- assoc, sales
   // Empty until their first models arrive (ADR-041(c)). Their rules already
   // exist in areas.ts.
+  // ===== STUB of section B (contract) =====
+  e("Association", "assoc", "brief 8 contract §3 (section B owns it; stub for section D)", { collection: "assoc_associations" }),
+  // ===== STUB of section C (contract) =====
+  e("Levy", "assoc", "brief 8 contract §3 (section C owns it; stub for section D)", { collection: "assoc_levies" }),
+  // ----- brief 8 section D -----
+  e("LevyPayment", "assoc", "brief 8 D: a payment to an association, applied to levies oldest due first", { collection: "assoc_levy_payments" }),
+  e("LevyAllocation", "assoc", "brief 8 D: one numbered step of a levy payment's application", { collection: "assoc_levy_allocations" }),
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
