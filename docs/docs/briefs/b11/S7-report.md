@@ -120,3 +120,31 @@ Fable only, no subagents. About 4 agent-hours of wall time across three sessions
 6. Cached counts before and after are identical: one disagreement, `Waberi Heights` `totalUnits` 12 against 14 live Units, not 42 as the brief says; every money cache (Invoice, OwnerInvoice, Account) agrees.
 7. Money paths: Owner Invoice draft rates and the service-charge setter now read/write the profile; tenant Invoices never read a Unit rent.
 8. Overlap: merge-tree of the tip against `spike/b11-s5-kernel` `244dd72` and `spike/b11-s8-step8` `f2bc481` is clean on both, after placing the schema block, allowlist entry and register entry where neither section edits.
+
+
+---
+
+## Reopened after ledger review (`LEDGER-REVIEW-S7.md`, 2026-11-10)
+
+Four defects, each fixed on `spike/b11-s7-step9` in new commits after `2866520`, each with a test that fails on `2866520` and passes after. The red run on the unfixed tree is kept at `.b11-s7-scripts/out/ledger-fixes-red-on-2866520.txt` (8 failed, 6 passed of 14); the green run at `out/ledger-fixes-green.txt` (14 passed).
+
+| Defect | Fix | Test that fails on `2866520` |
+|---|---|---|
+| **D1** (money): a Unit with no profile was charged the Unit Type rate (77 became 20) | `rentalValuesFor` / `readRentalProfile` / `attachRentalFields` throw `RentalProfileMissingError` naming the Unit(s); `withServiceChargeOverride` therefore fails closed; `loadDraftLines` (Owner Invoice drafts) turns it into `OwnerInvoiceError(409, RENTAL_PROFILE_MISSING)`: **the draft refuses the Unit**. The one-profile-per-Unit check is a gate twice: the golden-master hook throws on it every run, and `unit-creators.test.ts` statically requires every Unit creator in `src/` and `scripts/` to create a profile (no exemptions). | `rental-profile.service.test.ts` "never read as defaults" (2 tests) and "exactly one profile per Unit is a checked invariant" |
+| **D2**: the writer created a missing profile from defaults | `ensureRentalProfile(db, unitId)`: a missing profile is created from the Unit's own mirror columns (the backfill's copy rule); `writeRentalFields` and `syncUnitOccupancy` use it. The source of truth never invents values. | `rental-profile.service.test.ts` "copies the Unit's own columns, then applies the patch"; `unit-occupancy.self-heal.test.ts` "gets one copied from its own columns" |
+| **D3**: a non-transactional sync could leave the mirror stale for good | Both: `writeRentalFields` opens a transaction itself when given a client that can (`$transaction`), and joins the caller's when given one; and `syncUnitOccupancy` compares the derived status with the profile **and** the mirror, writing when either differs, so a stale mirror heals on the next sync. (The sync reads `Unit.status` only for that mirror maintenance; the decision stays the derived Occupancy, and the comment says so.) | `unit-occupancy.self-heal.test.ts` "profile already OCCUPIED, mirror stale at AVAILABLE: the mirror is rewritten" |
+| **D4**: auto-generated Units got their profiles outside any transaction | `autoGenerateBuildingUnits`: `createMany`, the read-back and every `createRentalProfileForNewUnit` run in one `prisma.$transaction`. | `unit-creators.test.ts` "D4: ... inside one transaction, never on the global client" |
+
+Consequence worth knowing: every reader of a rental value now fails closed, not only the money path (owner summary, owner units, unit assignments, the vacancy report). A Unit without a profile is a backfill omission and is now loud everywhere, which is the point; the gate above is what keeps it from happening.
+
+Commits: `861efb3` (D4, with the static gate test) first, then `a990ba7` (D1+D2+D3) together, because they are one function (`writeRentalFields`) and one error path. Gates were run on the tip; the intermediate commit differs from the tip only in files the tip's gates cover.
+
+**Gates on the reopened tip:** golden master vs `base-steps`, hook `phase0-through-step9`: **31/31 identical** (`out/c7-ledger-fixes`, slot taken, port checked); tsc clean; architecture test 55/55 (no allowlist change); full vitest 92 files passed, 2 skipped (mongo files without URL), 998 tests passed, 24 skipped; mongo suites live on 27187: partial-unique-indexes 22 passed, counter-floor-survey 4, gateway-overpayment-survey 3, 0 skipped. Port 27187 is now checked by exact `--dbpath` match (`.b11-s7-scripts/check-port.sh`) before every run.
+
+**Six lines.**
+1. D1: a Unit without a RentalProfile is never read as defaults; the Owner Invoice draft refuses it (409 `RENTAL_PROFILE_MISSING`), and one-profile-per-Unit is a gate in the hook and in a static test over every Unit creator.
+2. D2: a missing profile is created from the Unit's own columns, never from defaults, by the writer and by the occupancy sync.
+3. D3: the writer is transactional whenever its client allows, and the sync heals a stale mirror by comparing both copies.
+4. D4: auto-generated Units and their profiles are created in one transaction.
+5. Red on `2866520` (8 of 14 new tests fail), green after; full vitest 998 passed; tsc clean; architecture 55/55.
+6. Golden master 31/31 identical on the reopened tip `a990ba7` with the step 9 hook; mongo suites 29/29 live on 27187; pushed.
