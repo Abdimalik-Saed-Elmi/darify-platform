@@ -79,6 +79,9 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/public/WaafiPayWebhookController"),
   ]);
   const accountCtl = await import("../../src/controller/admin/financial/AccountController");
+  // Kernel split K-C6: the Unit detail handler is composed as the route composes it, with platform's currency lookup.
+  const { activeCompanyCurrency } = await import("../../src/services/company-currency");
+  const getCompanyUnitById = unitCompanyCtl.makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency });
 
   const company = await db.company.findFirstOrThrow({ where: { email: DEMO_COMPANY_EMAIL } });
   const admin = await db.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL } });
@@ -236,7 +239,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     list: ok(await call(unitCompanyCtl.listCompanyUnits as Handler, { query: { limit: "100" } }), "unit list"),
   };
   for (const k of shimUnits) {
-    unitScreens[`${k}/detail`] = ok(await call(unitCompanyCtl.getCompanyUnitById as Handler, { params: { unitId: unitId(k) } }), "unit detail");
+    unitScreens[`${k}/detail`] = ok(await call(getCompanyUnitById as Handler, { params: { unitId: unitId(k) } }), "unit detail");
     unitScreens[`${k}/fee-settings`] = ok(await call(feeCtl.getUnitFeeSettings as Handler, { params: { unitId: unitId(k) } }), "fee settings");
     unitScreens[`${k}/assignment`] = ok(await call(assignmentCtl.getUnitAssignment as Handler, { params: { unitId: unitId(k) } }), "unit assignment");
   }
