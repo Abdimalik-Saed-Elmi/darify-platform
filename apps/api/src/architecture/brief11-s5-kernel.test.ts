@@ -8,13 +8,16 @@ import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./a
 import { checkCode } from "./code-check";
 import { CODE_AREA_MAP, isCompositionRoot, makeAreaResolver } from "./code-area-map";
 import { KNOWN_CODE_VIOLATIONS } from "./known-code-violations";
+import { kernelDynamicDelegateFailures } from "./kernel-dynamic-delegate";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
-import { readSchema } from "./load-repo";
+import { readSchema, readSourceFiles } from "./load-repo";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { OPAQUE_REFERENCE_FIELDS } from "./opaque-references";
 import { checkSchema, resolveIdFieldTarget } from "./schema-check";
 
 const REAL_SCHEMA = readSchema();
+const files = readSourceFiles();
+const real = (p: string) => files.find((f) => f.path === p)!;
 const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
 const resolve = makeAreaResolver(CODE_AREA_MAP);
 
@@ -92,6 +95,32 @@ describe("what the split leaves as named residue this run", () => {
   it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C5 on the code allowlist", () => {
     expect(KNOWN_SCHEMA_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => v.key).sort()).toEqual(["Ownership.owner -> User", "Person.userId -> User"]);
     expect(KNOWN_CODE_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => /K-C\d/.exec(v.basis)![0]).sort()).toEqual(["K-C1", "K-C2", "K-C3", "K-C4", "K-C5"]);
+  });
+});
+describe("D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b", () => {
+  const validators = () => real("src/utils/validators.ts");
+  const appended = (code: string) => ({ ...validators(), text: `${validators().text}\n${code}\n` });
+  const byKey = expect.stringMatching(/^src\/utils\/validators\.ts:\d+ \(kernel\) reaches a Prisma delegate by key/);
+
+  it("E3: a delegate bound to a variable first (const del = p[m]; del.count({})) fails", () => {
+    expect(kernelDynamicDelegateFailures([appended("export const archRevA = (p: any, m: string) => { const del = p[m]; return del.count({}); };")], resolve)).toEqual([byKey]);
+  });
+
+  it("E4: Reflect.get(p, m).findMany({}) fails, cast or not", () => {
+    expect(kernelDynamicDelegateFailures([appended("export const archRevB = (p: any, m: string) => (Reflect.get(p, m) as any).findMany({});")], resolve)).toEqual([byKey]);
+    expect(kernelDynamicDelegateFailures([appended("export const archRevB2 = (p: any, m: string) => Reflect.get(p, m).findMany({});")], resolve)).toEqual([byKey]);
+  });
+
+  it("the two combined: Reflect.get bound to a name, then aliased, then called; and a client reached through Reflect.get", () => {
+    expect(kernelDynamicDelegateFailures([appended("export const archRevC = (p: any, m: string) => { let d: any; d = Reflect.get(p, m); const again = d; return again.findFirst({}); };")], resolve)).toEqual([byKey]);
+    expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (prisma: any, m: string) => Reflect.get(prisma, m);" }], resolve)).toHaveLength(1);
+  });
+
+  it("still passes: a record read by key, a bound record, Reflect.get on a non-Prisma use, and the same code in a pm file", () => {
+    expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const f = (o: Record<string, number>, k: string) => { const v = o[k]; return v + 1; };" }], resolve)).toEqual([]);
+    expect(kernelDynamicDelegateFailures([{ path: "src/utils/money.ts", text: "export const g = (o: object, k: string) => String(Reflect.get(o, k));" }], resolve)).toEqual([]);
+    expect(kernelDynamicDelegateFailures([{ path: "src/areas/pm/x.ts", text: "export const h = (p: any, m: string) => { const del = p[m]; return del.count({}); };" }], resolve)).toEqual([]);
+    expect(kernelDynamicDelegateFailures(files, resolve)).toEqual([]); // today's repository
   });
 });
 // ----- end brief 11 S5 -----
