@@ -3799,3 +3799,36 @@ model BulkUtilityBillPayment {
   @@index([bulkUtilityBillId])
   @@index([paidAt])
 }
+
+// ============================================================================
+// Phase 0 step 9 (ADR-005): the pm rental profile of a Unit.
+// ============================================================================
+
+/// Area: pm. The rental facts of one Unit (Phase 0 step 9, ADR-005): the five rents, the
+/// Occupancy cache (`status`) and the per-Unit Management Charge override. 1:1 with Unit on
+/// `unitId`, which is a plain ObjectId with NO declared relation: core Unit knows nothing of it,
+/// and pm reads core (ADR-020). Written only by src/areas/pm/rental-profile/rental-profile.service.ts.
+/// The same seven columns still exist on Unit as a read-only mirror for the frozen raw-record
+/// responses (ADR-018); step 13 drops them. Not Brief 8 F's `RentalUnit` (the attach/detach
+/// period table), which is a different record.
+model RentalProfile {
+  id                    String     @id @default(auto()) @map("_id") @db.ObjectId
+  /// The Unit this profile belongs to. No @relation (see above).
+  unitId                String     @unique @db.ObjectId
+  companyId             String     @db.ObjectId
+  monthlyRent           Float?
+  dailyRent             Float?
+  weeklyRent            Float?
+  biAnnualRent          Float?
+  annualRent            Float?
+  /// Derived Occupancy cache, written only by syncUnitOccupancy() (utils/occupancy.ts).
+  status                UnitStatus @default(AVAILABLE)
+  /// Per-Unit monthly Management Charge (Owner Service Charge); overrides the Unit Type's rate.
+  serviceChargeOverride Float?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+
+  @@index([companyId])
+  @@index([status])
+  @@map("pm_rental_profiles")
+}
