@@ -112,16 +112,19 @@ async function autoGenerateBuildingUnits(
     ...(monthlyRent != null ? { monthlyRent } : {}),
   }));
 
-  await prisma.unit.createMany({ data: rows });
-  // Phase 0 step 9 (ADR-005): every new Unit gets its pm RentalProfile. The monthlyRent column
-  // written above is the ADR-018 mirror (unit-rental-compat.ts).
-  const created = await prisma.unit.findMany({
-    where: { companyId, buildingId, unitNumber: { in: rows.map((r) => r.unitNumber) } },
-    select: { id: true, companyId: true },
+  // Phase 0 step 9 (ADR-005): every new Unit gets its pm RentalProfile, in the same transaction as
+  // the Units (ledger review S7, D4), so no Unit can exist without one. The monthlyRent column is
+  // the ADR-018 mirror (unit-rental-compat.ts).
+  await prisma.$transaction(async (tx) => {
+    await tx.unit.createMany({ data: rows });
+    const created = await tx.unit.findMany({
+      where: { companyId, buildingId, unitNumber: { in: rows.map((r) => r.unitNumber) } },
+      select: { id: true, companyId: true },
+    });
+    for (const unit of created) {
+      await createRentalProfileForNewUnit(tx, unit, monthlyRent != null ? { monthlyRent } : {});
+    }
   });
-  for (const unit of created) {
-    await createRentalProfileForNewUnit(prisma, unit, monthlyRent != null ? { monthlyRent } : {});
-  }
   return generated.length;
 }
 
