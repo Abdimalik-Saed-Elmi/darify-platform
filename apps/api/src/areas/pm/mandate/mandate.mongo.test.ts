@@ -14,6 +14,7 @@ import {
   feeSettingsForUnit,
   FeeTermsStrandedError,
   MANDATE_OBSERVER,
+  OneActiveMandateError,
   syncMandatesForUnit,
   rentPeriodOwners,
   unitsWithProRataMandate,
@@ -181,6 +182,21 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(await prisma.managementMandate.count({ where: { unitId: u, isActive: true } })).toBe(1);
   });
 
+  it("D2: making an old Ownership active again beside the active one is refused as a 409 and nothing is saved (ledger probe P5)", async () => {
+    const u = (await prisma.unit.create({ data: { companyId, unitNumber: "105", floorNumber: 1 } })).id;
+    const a = await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerA, startDate: d("2024-01-01") }));
+    await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerB, startDate: d("2025-01-01") }));
+    const eventsBefore = await prisma.unitEvent.count({ where: { unitId: u } });
+    // PUT /ownerships/:id { isActive: true } on A, as the route now runs it.
+    const refusal = await prisma.$transaction((tx) => changeOwnership(tx, a.id, { isActive: true })).catch((e) => e);
+    expect(refusal).toBeInstanceOf(OneActiveMandateError);
+    expect(refusal.statusCode).toBe(409);
+    const after = await prisma.ownership.findUniqueOrThrow({ where: { id: a.id } });
+    expect(after.isActive).toBe(false);
+    expect(await prisma.unitEvent.count({ where: { unitId: u } })).toBe(eventsBefore);
+    expect(await prisma.managementMandate.count({ where: { unitId: u, isActive: true } })).toBe(1);
+  });
+
   it("backfills a Unit that has no Mandates yet (BACKFILL per past period, BACKFILL_ASSUMED for the Company), then the down removes it all", async () => {
     // A second Unit written as the pre-step-8 data stood: two Ownership rows and one fee row, no Mandate.
     const unit2 = (await prisma.unit.create({ data: { companyId, unitNumber: "102", floorNumber: 1 } })).id;
@@ -205,7 +221,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(m2.map((m) => m.closedFeeTerms)).toEqual([null, { serviceFeeType: "FIXED", serviceFeeValue: 25, additionalFees: [] }, null]);
     expect(report.unitEvents.after).toBe(eventsBefore);
     // Units 1, 103 and 104 were already in line: the backfill touched only unit 2 (103's first Mandate mirrors a deleted Ownership, so it counts as deleted).
-    expect(report.origin.RECORDED.live).toBe(2 + 1 + 1);
+    expect(report.origin.RECORDED.live).toBe(2 + 1 + 1 + 2);
     expect(report.origin.RECORDED.deleted).toBe(1);
     expect(report.feesAreAssumed.true.live).toBe(2);
 
@@ -213,7 +229,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(again.planned).toEqual({ created: 0, changed: 0, closedNow: 0 });
 
     const down = await mandateStepDown(prisma, { dryRun: false, log: (m) => log.push(m) });
-    expect(down.mandates).toBe(8); // unit 1: 2, unit 2: 3, unit 103: 2, unit 104: 1
+    expect(down.mandates).toBe(10); // unit 1: 2, unit 2: 3, unit 103: 2, unit 104: 1, unit 105: 2
     expect(await prisma.managementMandate.count()).toBe(0);
     expect(await prisma.unitFeeSettings.count({ where: { mandateId: { not: null } } })).toBe(0);
     expect(await prisma.unitFeeSettings.count()).toBe(3);

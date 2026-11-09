@@ -9,6 +9,7 @@ import { assertUnitInCompany } from "@/utils/unit-access";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { runCreateOwnershipTransaction } from "@/services/ownership-creation.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
+import { AppError } from "@/utils/errors";
 import {
   ownershipCreateSchema,
   ownershipUpdateSchema,
@@ -164,6 +165,8 @@ export const createOwnershipForUnit = async (req: Request, res: Response) => {
       message: "Ownership created successfully",
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error creating ownership:", error);
     return res.status(500).json({
       success: false,
@@ -244,6 +247,8 @@ export const updateOwnership = async (req: Request, res: Response) => {
       message: "Ownership updated successfully",
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error updating ownership:", error);
     return res.status(500).json({
       success: false,
@@ -296,6 +301,8 @@ export const deleteOwnership = async (req: Request, res: Response) => {
       message: "Ownership deleted successfully",
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error deleting ownership:", error);
     return res.status(500).json({
       success: false,

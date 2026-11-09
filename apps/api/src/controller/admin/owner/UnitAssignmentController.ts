@@ -31,6 +31,7 @@ import {
   unitAssignmentUpsertSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
 import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
+import { AppError } from "@/utils/errors";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -869,6 +870,8 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
       message: "Unit assignment saved",
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error upserting unit assignment:", error);
     return res.status(500).json({
       success: false,
@@ -1040,6 +1043,8 @@ export const bulkAssignUnitsToOwner = async (req: Request, res: Response) => {
       message: `Assigned ${created.length} unit(s) to ${owner.name}`,
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error bulk assigning units to owner:", error);
     return res.status(500).json({
       success: false,

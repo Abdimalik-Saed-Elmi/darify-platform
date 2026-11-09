@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { registerOwnershipObserver } from "@/areas/core/ownership-observers";
+import { ConflictError } from "@/utils/errors";
 import { DEFAULT_PERIOD_APPORTIONMENT, ownersForPeriod, type OwnershipPeriod, type PeriodApportionmentMode, type PeriodOwnersResult } from "@/areas/core/ownership-period";
 import { planMandates, unitFirstDate, type SyncOrigin } from "./mandate-rules";
 
@@ -101,25 +102,33 @@ export async function syncMandatesForUnit(
   const liveTermsOn = (mandateId: string | null) => rows.find((r) => !r.isDeleted && r.mandateId === mandateId);
   const todays = liveTermsOn(null) ?? rows.find((r) => !r.isDeleted && r.mandateId !== null && !closingIds.includes(r.mandateId) && wasOpen.has(r.mandateId)) ?? closingIds.map(liveTermsOn).find(Boolean);
 
+  // The one-active-Mandate index refuses a second open Mandate; the refusal is named, so a route can
+  // answer 409 and the caller's transaction rolls the Ownership change back with it (ledger review D2).
+  const refused = (e: unknown) => ((e as { code?: string })?.code === "P2002" ? new OneActiveMandateError(unitId, e as Error) : e);
+
   // ---- 1. Changes: a Mandate that closes now freezes the live terms it held.
   for (const c of plan.change) {
     const closingNow = closingIds.includes(c.id);
     const frozen = closingNow ? liveTermsOn(c.id) : undefined;
-    await db.managementMandate.update({
-      where: { id: c.id },
-      // A Mandate that held no terms keeps null (the schema default): no Json sentinel is written.
-      data: { endDate: c.endDate, isActive: c.isActive, isDeleted: c.isDeleted, ...(frozen ? { closedFeeTerms: termsOf(frozen) } : {}) },
-    });
+    await db.managementMandate
+      .update({
+        where: { id: c.id },
+        // A Mandate that held no terms keeps null (the schema default): no Json sentinel is written.
+        data: { endDate: c.endDate, isActive: c.isActive, isDeleted: c.isDeleted, ...(frozen ? { closedFeeTerms: termsOf(frozen) } : {}) },
+      })
+      .catch((e) => Promise.reject(refused(e)));
     if (frozen) result.feeTermsFrozen += 1;
   }
   // ---- 2. Creates: a closed Owner Mandate written by the backfill carries today's terms (ADR-025, feesAreAssumed).
   for (const d of plan.create) {
     // Only the backfill knows no better than today's terms (ADR-025); a closed Mandate recorded live keeps null: unknown.
     const carriesTodays = args.origin === "BACKFILL" && !d.isActive && d.ownershipId && !d.isDeleted;
-    await db.managementMandate.create({
-      data: { companyId, unitId, ...d, ...(carriesTodays && todays ? { closedFeeTerms: termsOf(todays) } : {}) },
-      select: { id: true },
-    });
+    await db.managementMandate
+      .create({
+        data: { companyId, unitId, ...d, ...(carriesTodays && todays ? { closedFeeTerms: termsOf(todays) } : {}) },
+        select: { id: true },
+      })
+      .catch((e) => Promise.reject(refused(e)));
     if (carriesTodays && todays) result.feeTermsFrozen += 1;
   }
 
@@ -177,6 +186,21 @@ export async function feeSettingsForUnit(db: Db, unitId: string, companyId: stri
   if (stranded.length) throw new FeeTermsStrandedError(unitId, open?.id ?? null, stranded.map((r) => r.id));
   if (!open) return null;
   return live[0] ?? null;
+}
+
+/**
+ * The Unit would have two open Mandates: two active Ownerships, which the core service never writes but
+ * which an Ownership edit (PUT /ownerships/:id { isActive: true }) or two concurrent changes could ask for.
+ * Before step 8 that edit was accepted (200) and left two active Ownerships, a data fault step 6's check
+ * reports; one open Mandate per Unit makes it a 409, and the transaction the routes open leaves the
+ * Ownership as it was (ledger review D2; RUN-DECISIONS S8-13).
+ */
+export class OneActiveMandateError extends ConflictError {
+  readonly code = "ONE_ACTIVE_MANDATE";
+  constructor(public readonly unitId: string, public readonly cause?: Error) {
+    super(`Unit ${unitId} already has an active Ownership and an open Management Mandate; end it before making another one active`);
+    this.name = "OneActiveMandateError";
+  }
 }
 
 /** A live fee row off the Unit's open Mandate: a state the Mandate rules never produce, so no fee is computed from it. */
