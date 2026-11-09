@@ -27,8 +27,12 @@ import { ownersForPeriod, utcDayNumber, type OwnershipSpanForPeriod } from "@/ar
  * the earlier of ADR-023's date and the earliest Mandate that already exists: a span once recorded
  * stays recorded, and the Company Mandate over it closes on the Ownership's start instead.
  *
- * ONE OPEN MANDATE PER UNIT. The plan opens the Company's tail Mandate only when no Ownership is
- * active, and never materialises a span that begins after today. Two active Ownerships on one Unit
+ * ONE OPEN MANDATE PER UNIT, AND ALWAYS ONE (ledger review D4). The plan opens the Company's tail
+ * Mandate only when no Ownership is active, and never materialises a span that begins after today;
+ * when no Ownership is active and no span reaches today either (an Ownership made inactive with an
+ * end date still to come), the Company's Mandate opens from today, because somebody must hold the
+ * Unit's open Mandate and no Owner does. The open Company Mandate is matched by identity, not by
+ * its start day, so a later sync never withdraws it for having started on a different day. Two active Ownerships on one Unit
  * (which the core service prevents) would plan two open Mandates, and the partial unique index
  * (mandate-index.ts) rejects the second: a data fault is reported, not papered over.
  */
@@ -158,10 +162,24 @@ export function planMandates(input: {
         });
       }
     }
+    if (!anyActive && ![...wanted.values()].some((w) => w.isActive)) {
+      wanted.set(`today:${todayKey}`, {
+        ownershipId: null,
+        representativeOwnerUserId: null,
+        representativePersonId: null,
+        startDate: input.now,
+        endDate: null,
+        isActive: true,
+        isDeleted: false,
+      });
+      notes.push(`no Ownership is active and none has ended yet by its dates; the Company's Mandate opens from today (${todayKey})`);
+    }
   }
   const matched = new Set<string>();
+  const openCompany = companyMandates.find((m) => m.isActive && !m.isDeleted);
   for (const [key, w] of wanted) {
-    const existing = companyMandates.find((m) => dayKeyOf(m.startDate) === key);
+    // The open tail is matched by identity (the Unit has at most one open Company Mandate); closed spans by their first day.
+    const existing = w.isActive && openCompany ? openCompany : companyMandates.find((m) => dayKeyOf(m.startDate) === key && !matched.has(m.id));
     if (existing) {
       matched.add(existing.id);
       if (!sameInstant(existing.endDate, w.endDate) || existing.isActive !== w.isActive || existing.isDeleted) {

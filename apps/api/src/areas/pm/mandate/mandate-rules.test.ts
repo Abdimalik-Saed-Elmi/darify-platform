@@ -142,6 +142,22 @@ describe("planMandates: a change of Owner (origin RECORDED, ADR-025)", () => {
     expect(plan.notes).toEqual([]);
   });
 
+  it("D4: an Ownership made inactive with a future end date leaves the Company's Mandate open from today, and a later sync keeps it", () => {
+    // Ledger probe P8: the only Ownership is made inactive with endDate 2027-01-01. Its Mandate closes; nobody is
+    // active; the uncovered span begins in 2027, so the Company's Mandate opens from today instead of never.
+    const a0 = own({ id: "a", startDate: d("2025-01-01") });
+    const before = planMandates({ ownerships: [a0], mandates: [], unitStart: d("2025-01-01"), now: NOW, origin: "BACKFILL", unitDeleted: false });
+    const held = existing(before, 500);
+    const a = { ...a0, isActive: false, endDate: d("2027-01-01") };
+    const plan = planMandates({ ownerships: [a], mandates: held, unitStart: d("2025-01-01"), now: NOW, origin: "RECORDED", unitDeleted: false });
+    expect(plan.change).toEqual([{ id: "m500", endDate: d("2027-01-01"), isActive: false, isDeleted: false }]);
+    expect(plan.create.map((c) => [c.ownershipId, c.startDate, c.endDate, c.isActive, c.origin])).toEqual([[null, NOW, null, true, "RECORDED"]]);
+    // The next day's sync matches the open Company Mandate by identity: nothing to do.
+    const next = planMandates({ ownerships: [a], mandates: [...held.map((m) => ({ ...m, isActive: false, endDate: d("2027-01-01") })), ...existing(plan, 600)], unitStart: d("2025-01-01"), now: d("2025-03-19"), origin: "RECORDED", unitDeleted: false });
+    expect(next.create).toEqual([]);
+    expect(next.change).toEqual([]);
+  });
+
   it("withdraws a Company Mandate whose span a back-dated Owner now covers", () => {
     const company = planMandates({ ownerships: [], mandates: [], unitStart: d("2024-06-01"), now: NOW, origin: "BACKFILL", unitDeleted: false });
     const g = existing(company, 300);
