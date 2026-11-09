@@ -34,6 +34,7 @@ import { planLevyJournal } from "@/services/books/levy-posting-plans";
 import { ensureAssociationAccounts } from "@/services/books/association-accounts";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
+import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules"; // brief 11 S11 (ledger D2)
 import { ownersForPeriod, type PeriodApportionmentMode, type PeriodOwnershipIssue } from "@/areas/core/ownership-period";
 import { LevyPlanError, planLevies, type ResidualHistory } from "./levy-apportionment";
 import { monthsOfPeriod, utcDay, utcPeriodContainingMonths, utcPeriodDueDate } from "./utc-period";
@@ -149,6 +150,10 @@ export const BUDGET_CANCELLATION_REASON_MIN = 10;
  * The one live budget of a period: a cancelled budget is no budget, and the run and the exclusion
  * say so by name. (AssocBudget is no longer unique on the period: a cancelled row stays, append-only,
  * beside the budget that replaced it; the month claims keep one live budget per period.)
+ *
+ * Ledger review D3: with the period's uniqueness gone, the month claims are the only guard, so if
+ * two live budgets ever start the same period (a claim row lost or written by hand) this REFUSES
+ * rather than picking one: levying or excluding on a budget nobody chose would be a silent guess.
  */
 async function liveBudgetFor(db: Db, companyId: string, associationId: string, periodStart: Date) {
   const budgets = await db.assocBudget.findMany({ where: { companyId, associationId, periodStart }, orderBy: { createdAt: "asc" } });
@@ -160,7 +165,12 @@ async function liveBudgetFor(db: Db, companyId: string, associationId: string, p
     const last = cancellations[cancellations.length - 1];
     throw new NotFoundError(`No budget for this association and period: its budget was cancelled on ${dayKey(last.cancelledAt)}`);
   }
-  return live[live.length - 1];
+  if (live.length > 1) {
+    throw new ConflictError(
+      `This association has ${live.length} live budgets for the period starting ${dayKey(periodStart)} (${live.map((b) => b.id).join(", ")}); the period cannot be levied or excluded until all but one are cancelled`,
+    );
+  }
+  return live[0];
 }
 
 export type CancelBudgetInput = {
@@ -215,11 +225,15 @@ export async function cancelAssocBudget(input: CancelBudgetInput, options: { cli
           cancelledById: input.cancelledById!,
         },
       });
+      // Ledger review D2: a run claims the budget by writing these same rows (levyRunId) in its own
+      // transaction, so a run and a cancellation of one budget cannot both commit: MongoDB aborts
+      // one with a write conflict, the runner re-runs it, and the re-run's `refuse` sees the other.
       const released = await tx.assocBudgetMonth.deleteMany({ where: { budgetId } });
       return { cancellation, releasedMonths: released.count };
     }, options);
   } catch (err) {
     if (isUniqueViolation(err)) throw new ConflictError("This budget was already cancelled");
+    if (isRetryableWriteConflict(err)) throw new ConflictError("A levy run is claiming this budget at this moment: it cannot be cancelled now; look at the run");
     throw err;
   }
 }
@@ -598,7 +612,9 @@ async function existingRunResult(db: Db, run: Prisma.LevyRunGetPayload<object>):
  * transaction for every Levy ran past the 20 s transaction timeout at 42
  * Levies on a loaded machine):
  *   1. The plan is computed (pure) and stored on a new LevyRun, which claims
- *      the period: LevyRun is unique on (associationId, periodStart).
+ *      the period: LevyRun is unique on (associationId, periodStart). The
+ *      claim is one transaction that also re-reads the budget's cancellation
+ *      and writes the run onto the budget's month claim rows (ledger D2).
  *   2. Each planned Levy is numbered, created and posted in its own
  *      transaction (issueLevy). The run is checked complete, then ISSUED.
  *   3. If 2 is interrupted, the next call finds the run ISSUING and issues
@@ -709,33 +725,54 @@ export async function runLevyRun(input: RunLevyRunInput, options: { client?: Tra
   const settings = await db.companySettings.findFirst({ where: { companyId }, select: { invoiceDueDay: true } });
   const dueDate = utcPeriodDueDate(periodStart, settings?.invoiceDueDay);
 
+  // Ledger review D2 (R7-AS-6): the run claims its period in ONE transaction that (1) re-reads the
+  // budget's cancellation, (2) creates the LevyRun and (3) writes the run onto every one of the
+  // budget's AssocBudgetMonth claim rows, asserting that all of them are still there. A cancellation
+  // deletes those same rows in its own transaction, so the two cannot both commit: MongoDB aborts one
+  // with a write conflict, the runner re-runs it, and the re-run sees the other's record. Everything
+  // read above this line was read outside a transaction and is therefore re-checked here.
+  const monthsOfBudget = monthsOfPeriod(budget.periodStart, budget.periodEnd).length;
   let run: Prisma.LevyRunGetPayload<object>;
   try {
-    run = await db.levyRun.create({
-      data: {
-        companyId,
-        associationId,
-        budgetId: budget.id,
-        periodStart,
-        periodEnd: budget.periodEnd,
-        totalMinor: budget.totalMinor,
-        levyCount: planned.length,
-        dueDate,
-        status: planned.length ? LEVY_RUN_STATUS.ISSUING : LEVY_RUN_STATUS.ISSUED,
-        plannedLevies: planned as unknown as Prisma.InputJsonValue,
-        residualHistory: plan.residualHistory as unknown as Prisma.InputJsonValue,
-        unitAllocations: plan.units as unknown as Prisma.InputJsonValue,
-        createdById: input.createdById ?? null,
-        exclusions: applied as unknown as Prisma.InputJsonValue,
-        excludedMinor,
-      },
-    });
+    run = await withCashAndBankTransaction(async (tx) => {
+      const cancelled = await tx.assocBudgetCancellation.findFirst({ where: { budgetId: budget.id } });
+      if (cancelled) {
+        throw new NotFoundError(`No budget for this association and period: its budget was cancelled on ${dayKey(cancelled.cancelledAt)}, while this run was being planned; nothing was issued`);
+      }
+      const created = await tx.levyRun.create({
+        data: {
+          companyId,
+          associationId,
+          budgetId: budget.id,
+          periodStart,
+          periodEnd: budget.periodEnd,
+          totalMinor: budget.totalMinor,
+          levyCount: planned.length,
+          dueDate,
+          status: planned.length ? LEVY_RUN_STATUS.ISSUING : LEVY_RUN_STATUS.ISSUED,
+          plannedLevies: planned as unknown as Prisma.InputJsonValue,
+          residualHistory: plan.residualHistory as unknown as Prisma.InputJsonValue,
+          unitAllocations: plan.units as unknown as Prisma.InputJsonValue,
+          createdById: input.createdById ?? null,
+          exclusions: applied as unknown as Prisma.InputJsonValue,
+          excludedMinor,
+        },
+      });
+      const claimed = await tx.assocBudgetMonth.updateMany({ where: { budgetId: budget.id }, data: { levyRunId: created.id } });
+      if (claimed.count !== monthsOfBudget) {
+        throw new ConflictError(
+          `This budget no longer claims its period (${claimed.count} of ${monthsOfBudget} months): it was cancelled while this run was being planned; nothing was issued`,
+        );
+      }
+      return created;
+    }, options);
   } catch (err) {
     // Two runs at once: the loser's insert hits the unique index and writes nothing.
     if (isUniqueViolation(err)) {
       const won = await db.levyRun.findFirst({ where: { associationId, periodStart } });
       if (won) return existingRunResult(db, won);
     }
+    if (isRetryableWriteConflict(err)) throw new ConflictError("This budget is being cancelled at this moment: nothing was issued; look at the budget and try again");
     throw err;
   }
   if (planned.length) run = await completeRun(db, run, ctx, options);

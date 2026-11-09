@@ -31,7 +31,7 @@ import { CASH_AND_BANK_REFERENCE, isRetryableWriteConflict } from "@/services/fi
 import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
-import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service"; // brief 11 S11 (R7-SA-4)
+import { logPostingFailure, POSTING_FAILURE_OPERATION, writePostingFailure, type PostingFailureInput } from "@/services/books/posting-failure.service"; // brief 11 S11 (R7-SA-4; ledger D6)
 import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
 import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked, type DoubleSaleMatchKind } from "./double-sale";
 // ----- brief 9 SA -----
@@ -563,9 +563,12 @@ export async function correctDeposit(
   const up = toMinor > fromMinor;
   const differenceMinor = Math.abs(toMinor - fromMinor);
   const acknowledge = !up && input.acknowledgeShortfall === true; // brief 11 S11 (R7-SA-4)
+  // Ledger review D6: the alarm is logged only once the transaction it belongs to has committed.
+  let alarm: Omit<PostingFailureInput, "db"> | null = null;
 
-  return dealTransaction(
+  const corrected = await dealTransaction(
     async (tx) => {
+      alarm = null;
       const moved = await tx.deal.updateMany({
         where: { id: deal.id, companyId: deal.companyId, state: deal.state, version: deal.version, depositMinor: fromMinor },
         data: { depositMinor: toMinor, version: { increment: 1 } },
@@ -582,24 +585,31 @@ export async function correctDeposit(
         ...(up ? { requireActive: true } : { requireFunds: !acknowledge }),
       });
       // brief 11 S11 (round 7, R7-SA-4): the acknowledged shortfall, and its alarm row, written in
-      // the correction's own transaction so neither can exist without the other.
-      const shortfallMinor = acknowledge && cash.balanceAfter < -0.005 ? Math.round(-cash.balanceAfter * 100) : 0;
-      const acknowledged = acknowledge
-        ? { byUserId: input.byUserId, at: at.toISOString(), accountId, balanceAfterMinor: Math.round(cash.balanceAfter * 100), shortfallMinor }
-        : null;
+      // the correction's own transaction so neither can exist without the other (ledger D6: the
+      // write throws, so a failed alarm aborts the correction with it).
+      // Ledger review D5: `shortfallMinor` is THIS correction's uncovered amount, the part of the
+      // cash removed that the Account could not cover, never more than was removed. The Account's
+      // whole negative balance is `accountShortMinor`; an earlier shortfall is not re-acknowledged.
+      const balanceAfterMinor = Math.round(cash.balanceAfter * 100);
+      const accountShortMinor = acknowledge && balanceAfterMinor < 0 ? -balanceAfterMinor : 0;
+      const shortfallMinor = Math.min(differenceMinor, accountShortMinor);
+      const acknowledged = acknowledge ? { byUserId: input.byUserId, at: at.toISOString(), accountId, balanceAfterMinor, shortfallMinor, accountShortMinor } : null;
       if (shortfallMinor > 0) {
+        const before = accountShortMinor - shortfallMinor;
         const short = new Error(
-          `Cash & Bank Account ${accountId} is short by ${minorToMajor(shortfallMinor)} (balance ${minorToMajor(-shortfallMinor)}) after the deposit on deal ${deal.id} was corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}: the cash removed was never received, and the shortfall was acknowledged by user ${input.byUserId}. Reconcile the Account.`,
+          `Cash & Bank Account ${accountId} is short by ${minorToMajor(accountShortMinor)} (balance ${minorToMajor(balanceAfterMinor)}) after the deposit on deal ${deal.id} was corrected from ${minorToMajor(fromMinor)} to ${minorToMajor(toMinor)}: of the ${minorToMajor(differenceMinor)} removed, ${minorToMajor(shortfallMinor)} was cash never received` +
+            (before > 0 ? ` (the Account was already short by ${minorToMajor(before)} before this correction)` : "") +
+            `, and the shortfall was acknowledged by user ${input.byUserId}. Reconcile the Account.`,
         );
         short.name = "ACCOUNT_SHORT";
-        await raisePostingFailure({
+        alarm = {
           companyId: deal.companyId,
           operation: POSTING_FAILURE_OPERATION.SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED,
           sourceType: JOURNAL_SOURCE.SALES_DEPOSIT_CORRECTION,
           sourceId: deal.id,
           error: short,
-          db: tx,
-        });
+        };
+        await writePostingFailure(tx, alarm);
       }
       const journalEntryId = await postJournalEntry(
         tx,
@@ -639,6 +649,8 @@ export async function correctDeposit(
     },
     { client: db },
   );
+  if (alarm) logPostingFailure(alarm);
+  return corrected;
 }
 // ----- end brief 9 SA -----
 

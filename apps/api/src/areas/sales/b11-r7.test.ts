@@ -387,7 +387,8 @@ describe("R7-SA-4: a downward deposit correction the Account cannot cover", () =
       at: "2026-11-03T00:00:00.000Z",
       accountId: BANK,
       balanceAfterMinor: -2_240_000,
-      shortfallMinor: 2_240_000,
+      shortfallMinor: 2_240_000, // ledger D5: this correction's uncovered amount (22 500 removed, 100 covered)
+      accountShortMinor: 2_240_000,
     });
     // The durable alarm row, in the PostingFailure pattern: the Account is short and must be reconciled.
     const alarms = w.fake.all("postingFailure");
@@ -421,5 +422,75 @@ describe("R7-SA-4: a downward deposit correction the Account cannot cover", () =
     const events = (await getDeal({ companyId: C, dealId: d.id }, w.db)).events.filter((e) => e.kind === "DEPOSIT_CORRECTED");
     expect((events[0].facts as Record<string, unknown>).acknowledgeShortfall).toBeUndefined();
     expect(w.fake.all("postingFailure")).toHaveLength(0);
+  });
+
+  // ----- ledger review D5, D6 (R7-SA-4) -----
+  const ackOf = async (w: World, dealId: string) => {
+    const ev = (await getDeal({ companyId: C, dealId }, w.db)).events.find((e) => e.kind === "DEPOSIT_CORRECTED")!;
+    return (ev.facts as Record<string, unknown>).acknowledgeShortfall as Record<string, unknown>;
+  };
+
+  it("D5: on an Account already short, shortfallMinor is THIS correction's uncovered amount; the Account's whole shortfall is accountShortMinor (the reviewer's P-SA4-1)", async () => {
+    const w = world();
+    const { d, by } = await w.reserved({ withChain: true });
+    w.fake.all("account").find((a) => a.id === BANK)!.balance = -5000; // short already, from an earlier acknowledged correction
+    await correctDeposit({ ...by, dealId: d.id, depositMinor: 2_400_000, note: "Typed 25000 for 24000 at reservation", occurredAt: D("2026-11-03"), acknowledgeShortfall: true }, w.db);
+    expect(await ackOf(w, d.id)).toEqual({
+      byUserId: STAFF,
+      at: "2026-11-03T00:00:00.000Z",
+      accountId: BANK,
+      balanceAfterMinor: -600_000,
+      shortfallMinor: 100_000, // this correction removed 1 000, none of it covered
+      accountShortMinor: 600_000, // the Account is short 6 000 in all; 5 000 of it was already there
+    });
+    const alarms = w.fake.all("postingFailure");
+    expect(alarms).toHaveLength(1);
+    expect(String(alarms[0].errorMessage)).toMatch(/short by 6000 \(balance -6000\).*of the 1000 removed, 1000 was cash never received \(the Account was already short by 5000 before this correction\)/);
+  });
+
+  it("D5: a correction the Account covers in part: shortfallMinor is only the part past zero, less than the amount removed", async () => {
+    const w = world();
+    const { d, by } = await w.reserved({ withChain: true });
+    w.fake.all("account").find((a) => a.id === BANK)!.balance = 10_000; // 10 000 covers part of the 22 500 removed
+    await correctDeposit({ ...by, dealId: d.id, depositMinor: 250_000, note: "Typed 25000 for 2500 at reservation", occurredAt: D("2026-11-03"), acknowledgeShortfall: true }, w.db);
+    expect(await ackOf(w, d.id)).toMatchObject({ balanceAfterMinor: -1_250_000, shortfallMinor: 1_250_000, accountShortMinor: 1_250_000 });
+    expect(String(w.fake.all("postingFailure")[0].errorMessage)).toMatch(/of the 22500 removed, 12500 was cash never received, and the shortfall was acknowledged/);
+  });
+
+  it("D6: when the alarm row cannot be written, the correction does not commit either: nothing moves, no event, no alarm", async () => {
+    const w = world();
+    const { d, by } = await w.reserved({ withChain: true });
+    w.fake.all("account").find((a) => a.id === BANK)!.balance = 100;
+    const logger = (await import("@/utils/logger")).default;
+    const logged = vi.spyOn(logger, "error").mockImplementation(() => logger as never);
+    w.fake.failOn.add("postingFailure"); // the alarm row's write throws (a client-side failure, not a server abort)
+    await expect(
+      correctDeposit({ ...by, dealId: d.id, depositMinor: 250_000, note: "Typed 25000 for 2500 at reservation", occurredAt: D("2026-11-03"), acknowledgeShortfall: true }, w.db),
+    ).rejects.toThrow();
+    const view = await getDeal({ companyId: C, dealId: d.id }, w.db);
+    expect(view.depositMinor).toBe(2_500_000);
+    expect(view.events.filter((e) => e.kind === "DEPOSIT_CORRECTED")).toEqual([]);
+    expect(w.fake.all("journalEntry")).toHaveLength(1);
+    expect(w.fake.all("accountTransaction")).toHaveLength(1);
+    expect(await totals(w)).toEqual({ held: 25000, owedToSellers: 0, bankLedger: 25000, bankBalance: 100 });
+    expect(w.fake.all("postingFailure")).toHaveLength(0);
+    // No tagged alarm line for an attempt that rolled back.
+    expect(logged.mock.calls.filter((c) => String(c[0]).includes("[BOOKS_POSTING_FAILED]"))).toEqual([]);
+    logged.mockRestore();
+  });
+
+  it("D6: the tagged alarm line is logged once, after the correction and its alarm row have committed together", async () => {
+    const w = world();
+    const { d, by } = await w.reserved({ withChain: true });
+    w.fake.all("account").find((a) => a.id === BANK)!.balance = 100;
+    const logger = (await import("@/utils/logger")).default;
+    const logged = vi.spyOn(logger, "error").mockImplementation(() => logger as never);
+    await correctDeposit({ ...by, dealId: d.id, depositMinor: 250_000, note: "Typed 25000 for 2500 at reservation", occurredAt: D("2026-11-03"), acknowledgeShortfall: true }, w.db);
+    const lines = logged.mock.calls.map((c) => String(c[0])).filter((s) => s.includes("[BOOKS_POSTING_FAILED]"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/operation=SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED source=SALES_DEPOSIT_CORRECTION:/);
+    expect(lines[0]).toMatch(/error=ACCOUNT_SHORT: .*short by 22400/);
+    expect(w.fake.all("postingFailure")).toHaveLength(1);
+    logged.mockRestore();
   });
 });

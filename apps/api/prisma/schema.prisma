@@ -4617,6 +4617,11 @@ model AssocBudgetMonth {
   month         String
   budgetId      String   @db.ObjectId
   createdAt     DateTime @default(now())
+  /// brief 11 S11 (ledger review D2, R7-AS-6): the LevyRun that billed this month, written on every
+  /// claim row of the budget in the run's claiming transaction. A cancellation deletes these rows in
+  /// its own transaction, so a run and a cancellation of one budget write the same documents and
+  /// MongoDB aborts one of them: a cancelled budget is never levied, a levied budget never cancelled.
+  levyRunId     String?  @db.ObjectId
 
   @@unique([associationId, month])
   @@map("assoc_budget_months")

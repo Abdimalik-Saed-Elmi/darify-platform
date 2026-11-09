@@ -86,8 +86,9 @@ export const POSTING_FAILURE_OPERATION = {
    * A sales deposit was corrected DOWN by more than its Cash & Bank Account could cover, with the
    * shortfall acknowledged on the DealEvent (the recorded cash never existed, so refusing would keep
    * books that are already wrong). The Account is short and must be reconciled. Written in the
-   * correction's own transaction. errorName ACCOUNT_SHORT; sourceType SALES_DEPOSIT_CORRECTION;
-   * sourceId is the Deal.
+   * correction's own transaction with `writePostingFailure` (ledger D6: a failed write aborts the
+   * correction too). errorName ACCOUNT_SHORT; sourceType SALES_DEPOSIT_CORRECTION; sourceId is the
+   * Deal.
    */
   SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED: "SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED",
   // ----- end brief 11 S11 -----
@@ -114,25 +115,44 @@ const errorParts = (error: unknown) =>
     ? { errorName: error.name || "Error", errorMessage: error.message }
     : { errorName: typeof error, errorMessage: String(error) };
 
+const whereOf = (input: Omit<PostingFailureInput, "db">) => `company=${input.companyId} operation=${input.operation} source=${input.sourceType}:${input.sourceId ?? "-"}`;
+
+/** The tagged `[BOOKS_POSTING_FAILED]` line, on its own. */
+export function logPostingFailure(input: Omit<PostingFailureInput, "db">): void {
+  const { errorName, errorMessage } = errorParts(input.error);
+  logger.error(`${POSTING_FAILURE_TAG} ${whereOf(input)} error=${errorName}: ${errorMessage}`, input.error);
+}
+
+/**
+ * brief 11 S11 (ledger review D6): the alarm row written INSIDE the caller's own transaction, for
+ * an alarm that belongs with a write that commits (R7-SA-4's acknowledged shortfall). Unlike
+ * `raisePostingFailure` it THROWS when the row cannot be written, so the caller's transaction
+ * aborts: the record and its alarm commit together or not at all. It logs nothing, because the
+ * transaction may still roll back and the tagged line is for what exists; the caller logs with
+ * `logPostingFailure` once the transaction has committed.
+ */
+export async function writePostingFailure(tx: AlarmDb, input: Omit<PostingFailureInput, "db">): Promise<{ id: string }> {
+  const { errorName, errorMessage } = errorParts(input.error);
+  return tx.postingFailure.create({
+    data: {
+      companyId: input.companyId,
+      operation: input.operation,
+      sourceType: input.sourceType,
+      sourceId: input.sourceId ?? null,
+      errorName,
+      errorMessage,
+    },
+    select: { id: true },
+  });
+}
+
 /** Log the tagged alarm line and record the failure. Never throws. */
 export async function raisePostingFailure(input: PostingFailureInput): Promise<void> {
-  const { errorName, errorMessage } = errorParts(input.error);
-  const where = `company=${input.companyId} operation=${input.operation} source=${input.sourceType}:${input.sourceId ?? "-"}`;
-  logger.error(`${POSTING_FAILURE_TAG} ${where} error=${errorName}: ${errorMessage}`, input.error);
+  logPostingFailure(input);
   try {
-    const db = input.db ?? (prisma as unknown as AlarmDb);
-    await db.postingFailure.create({
-      data: {
-        companyId: input.companyId,
-        operation: input.operation,
-        sourceType: input.sourceType,
-        sourceId: input.sourceId ?? null,
-        errorName,
-        errorMessage,
-      },
-    });
+    await writePostingFailure(input.db ?? (prisma as unknown as AlarmDb), input);
   } catch (recordError) {
     const message = recordError instanceof Error ? recordError.message : String(recordError);
-    logger.error(`${POSTING_FAILURE_TAG} NOT RECORDED (the alarm row could not be written: ${message}) ${where}`);
+    logger.error(`${POSTING_FAILURE_TAG} NOT RECORDED (the alarm row could not be written: ${message}) ${whereOf(input)}`);
   }
 }
