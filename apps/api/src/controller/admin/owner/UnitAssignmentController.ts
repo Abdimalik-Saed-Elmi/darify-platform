@@ -30,6 +30,7 @@ import {
   unitAssignmentListQuerySchema,
   unitAssignmentUpsertSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -242,6 +243,9 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 buildingId: true,
                 building: { select: { id: true, name: true } },
                 feeSettings: {
+                  // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+                  where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+                  take: 1,
                   select: {
                     id: true,
                     serviceFeeType: true,
@@ -318,7 +322,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                   : null,
               }
             : null,
-          feeSettings: mapFeeSettings(row.unit.feeSettings),
+          feeSettings: mapFeeSettings(row.unit.feeSettings[0]),
         };
       });
 
@@ -401,6 +405,9 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
             },
           },
           feeSettings: {
+            // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+            where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+            take: 1,
             select: {
               id: true,
               serviceFeeType: true,
@@ -473,7 +480,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 : null,
             }
           : null,
-        feeSettings: mapFeeSettings(u.feeSettings),
+        feeSettings: mapFeeSettings(u.feeSettings[0]),
       };
     });
 
@@ -533,6 +540,9 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
           select: { id: true, name: true, address: true, location: true, ...BUILDING_ADDRESS_ID_SELECT },
         },
         feeSettings: {
+          // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+          where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+          take: 1,
           select: {
             id: true,
             serviceFeeType: true,
@@ -698,7 +708,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
             }
           : null,
         ownerBalance: balance,
-        feeSettings: mapFeeSettings(fullUnit.feeSettings),
+        feeSettings: mapFeeSettings(fullUnit.feeSettings[0]),
         activeLease,
         leases: fullUnit.leases,
         ledgerTransactions,

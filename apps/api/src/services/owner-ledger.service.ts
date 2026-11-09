@@ -4,6 +4,7 @@ import { companyCurrency } from "@/services/company-currency";
 import { OwnerLedgerType as OLT } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
+import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
 
 export type AdditionalFeeLine = {
   name: string;
@@ -177,9 +178,10 @@ export async function postOwnerRentCollection(
 
   const currency = await companyCurrency(params.companyId, tx);
   const ownerName = (ownership as { owner?: { name?: string | null } }).owner?.name ?? "the Owner";
-  const feeSettings = await tx.unitFeeSettings.findFirst({
-    where: { unitId: params.unitId, companyId: params.companyId, isDeleted: false },
-  });
+  // Phase 0 step 8: the fee comes from the Management Mandate active at payment time (the active
+  // Ownership's Mandate), which is the live Unit fee row as before (known-bugs row 9: M6 and M10 are
+  // reproduced, not fixed). A soft-deleted row charges nothing (ADR-040 H6).
+  const feeSettings = await feeSettingsForUnit(tx, params.unitId, params.companyId);
   const serviceFee = feeSettings
     ? computeFeeAmount(rentAmount, feeSettings.serviceFeeType, feeSettings.serviceFeeValue)
     : 0;

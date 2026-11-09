@@ -1,0 +1,221 @@
+import type { Prisma } from "@prisma/client";
+import { registerOwnershipObserver } from "@/areas/core/ownership-observers";
+import { DEFAULT_PERIOD_APPORTIONMENT, ownersForPeriod, type OwnershipPeriod, type PeriodApportionmentMode, type PeriodOwnersResult } from "@/areas/core/ownership-period";
+import { planMandates, unitFirstDate, type SyncOrigin } from "./mandate-rules";
+
+/**
+ * pm Management Mandate service (Phase 0 step 8; ADR-007, ADR-023, ADR-025, ADR-040 H6, ADR-046).
+ * Every Mandate row, and every UnitFeeSettings row's Mandate link, is written here.
+ *
+ * HOW A MANDATE COMES TO EXIST. Core's Ownership service publishes every Ownership write
+ * (src/areas/core/ownership-observers.ts); this module registers for it when it is imported, so a
+ * change of Owner closes the Unit's Mandate and opens the next in the same transaction (ADR-025).
+ * The step 8 backfill makes the same call per Unit with origin BACKFILL, so backfilled and live
+ * Mandates follow one rule (mandate-rules.ts).
+ *
+ * THE FEE TERMS (UnitFeeSettings) hang under the Mandate (plan step 8). The row a Unit shows and
+ * charges today keeps its identity and follows the Unit's open Mandate; a Mandate that closes keeps
+ * the live terms as they stood frozen on itself (`closedFeeTerms`; ADR-025 "copying the fees across",
+ * read from the closed side), and a soft-deleted row stays where it is as history and charges nothing
+ * (ADR-040 H6). The Mandate link is written with the row's own `updatedAt`, so re-pointing a row is
+ * not an edit of the fee terms (ADR-018: the fee-settings response is frozen). The closed terms are a
+ * field, not a copied row, so a change of Owner inserts no UnitFeeSettings document: the golden
+ * master's id sequence (and the gateway references that embed it) is untouched.
+ *
+ * BEHAVIOUR RULE (Brief 11 contract amendment 1, known-bugs row 9): the fee a Payment takes comes from
+ * the Mandate active at payment time (`feeSettingsForUnit`), which is the Unit's active Ownership's
+ * Mandate, exactly as the live Unit fee row was read before. M6 and M10 are reproduced, not fixed.
+ *
+ * PERIOD APPORTIONMENT (ADR-046). `rentPeriodOwners` applies the Mandate's setting through core's
+ * `ownersForPeriod`: WHOLE_PERIOD is today's rule (the Owner holding the period's first day) and
+ * PRO_RATA splits by days held. Nothing in Phase 0 sets PRO_RATA, and no money is posted by this
+ * function yet (Phase 1's M6 fix will). Associations never read a Mandate's setting (round 7 R7-0a).
+ */
+
+type Db = Prisma.TransactionClient;
+
+export const MANDATE_OBSERVER = "pm.management-mandate";
+
+export type MandateSyncResult = {
+  unitId: string;
+  created: number;
+  changed: number;
+  /** Mandates that went from open to closed in this call. */
+  closedNow: number;
+  /** Fee rows given a Mandate for the first time. */
+  feeRowsAttached: number;
+  /** Closed Mandates given their frozen terms (the live terms at closing, or today's terms for a backfilled closed Mandate). */
+  feeTermsFrozen: number;
+  /** Fee rows moved from a closing Mandate to the open one. */
+  feeRowsMoved: number;
+  notes: string[];
+};
+
+const OWNERSHIP_SELECT = { id: true, ownerId: true, personId: true, startDate: true, endDate: true, isActive: true, isDeleted: true, ownerShare: true } as const;
+
+/**
+ * Brings one Unit's Mandates (and its fee rows' Mandate links) in line with its Ownership rows.
+ * Idempotent: a Unit already in line gets nothing. `dryRun` plans and counts without writing.
+ */
+export async function syncMandatesForUnit(
+  db: Db,
+  args: { unitId: string; companyId: string; origin: SyncOrigin; now?: Date; dryRun?: boolean },
+): Promise<MandateSyncResult> {
+  const { unitId, companyId } = args;
+  const now = args.now ?? new Date();
+  const [unit, ownerships, mandates, lease] = await Promise.all([
+    db.unit.findUnique({ where: { id: unitId }, select: { createdAt: true, isDeleted: true } }),
+    db.ownership.findMany({ where: { unitId, companyId }, select: OWNERSHIP_SELECT, orderBy: [{ startDate: "asc" }, { id: "asc" }] }),
+    db.managementMandate.findMany({
+      where: { unitId, companyId },
+      select: { id: true, ownershipId: true, startDate: true, endDate: true, isActive: true, isDeleted: true },
+      orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    }),
+    db.lease.findFirst({ where: { unitId, companyId, isDeleted: false }, orderBy: { startDate: "asc" }, select: { startDate: true } }),
+  ]);
+  if (!unit) throw new Error(`Unit ${unitId} not found`);
+  const unitStart = unitFirstDate({
+    unitCreatedAt: unit.createdAt,
+    ownershipStarts: ownerships.filter((o) => !o.isDeleted).map((o) => o.startDate),
+    leaseStarts: lease ? [lease.startDate] : [],
+  });
+  const plan = planMandates({ ownerships, mandates, unitStart, now, origin: args.origin, unitDeleted: unit.isDeleted });
+  const result: MandateSyncResult = {
+    unitId,
+    created: plan.create.length,
+    changed: plan.change.length,
+    closedNow: 0,
+    feeRowsAttached: 0,
+    feeTermsFrozen: 0,
+    feeRowsMoved: 0,
+    notes: plan.notes,
+  };
+  const wasOpen = new Set(mandates.filter((m) => m.isActive && !m.isDeleted).map((m) => m.id));
+  const closingIds = plan.change.filter((c) => wasOpen.has(c.id) && !c.isActive).map((c) => c.id);
+  result.closedNow = closingIds.length;
+  if (args.dryRun) return result;
+
+  const rows = await db.unitFeeSettings.findMany({ where: { unitId, companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+  const termsOf = (row: (typeof rows)[number]) => ({ serviceFeeType: row.serviceFeeType, serviceFeeValue: row.serviceFeeValue, additionalFees: row.additionalFees }) as Prisma.InputJsonObject;
+  // The live terms before anything moves: the first live row of a Mandate, or of the Unit when no row has a Mandate yet.
+  const liveTermsOn = (mandateId: string | null) => rows.find((r) => !r.isDeleted && r.mandateId === mandateId);
+  const todays = liveTermsOn(null) ?? rows.find((r) => !r.isDeleted && r.mandateId !== null && !closingIds.includes(r.mandateId) && wasOpen.has(r.mandateId)) ?? closingIds.map(liveTermsOn).find(Boolean);
+
+  // ---- 1. Changes: a Mandate that closes now freezes the live terms it held.
+  for (const c of plan.change) {
+    const closingNow = closingIds.includes(c.id);
+    const frozen = closingNow ? liveTermsOn(c.id) : undefined;
+    await db.managementMandate.update({
+      where: { id: c.id },
+      // A Mandate that held no terms keeps null (the schema default): no Json sentinel is written.
+      data: { endDate: c.endDate, isActive: c.isActive, isDeleted: c.isDeleted, ...(frozen ? { closedFeeTerms: termsOf(frozen) } : {}) },
+    });
+    if (frozen) result.feeTermsFrozen += 1;
+  }
+  // ---- 2. Creates: a closed Owner Mandate written by the backfill carries today's terms (ADR-025, feesAreAssumed).
+  for (const d of plan.create) {
+    // Only the backfill knows no better than today's terms (ADR-025); a closed Mandate recorded live keeps null: unknown.
+    const carriesTodays = args.origin === "BACKFILL" && !d.isActive && d.ownershipId && !d.isDeleted;
+    await db.managementMandate.create({
+      data: { companyId, unitId, ...d, ...(carriesTodays && todays ? { closedFeeTerms: termsOf(todays) } : {}) },
+      select: { id: true },
+    });
+    if (carriesTodays && todays) result.feeTermsFrozen += 1;
+  }
+
+  // ---- 3. Fee rows follow the open Mandate (no row is ever copied: ids and updatedAt stay as they were).
+  const open = await db.managementMandate.findFirst({ where: { unitId, companyId, isActive: true, isDeleted: false }, select: { id: true } });
+  if (open) {
+    for (const row of rows) {
+      if (row.mandateId === open.id) continue;
+      const moving = row.mandateId !== null && closingIds.includes(row.mandateId) && !row.isDeleted;
+      const attaching = row.mandateId === null;
+      if (!moving && !attaching) continue;
+      await db.unitFeeSettings.update({ where: { id: row.id }, data: { mandateId: open.id, updatedAt: row.updatedAt } });
+      row.mandateId = open.id;
+      if (moving) result.feeRowsMoved += 1;
+      else result.feeRowsAttached += 1;
+    }
+  }
+  return result;
+}
+
+/** The Unit's open Mandate (one at most: the partial unique index), or null. */
+export async function activeMandateForUnit(db: Db, unitId: string, companyId: string) {
+  return db.managementMandate.findFirst({ where: { unitId, companyId, isActive: true, isDeleted: false } });
+}
+
+/** The open Mandate, opening one (RECORDED; the Company's when no Owner is active) if the Unit has none yet. */
+export async function ensureOpenMandate(db: Db, unitId: string, companyId: string) {
+  const existing = await activeMandateForUnit(db, unitId, companyId);
+  if (existing) return existing;
+  await syncMandatesForUnit(db, { unitId, companyId, origin: "RECORDED" });
+  const opened = await activeMandateForUnit(db, unitId, companyId);
+  if (!opened) throw new Error(`Unit ${unitId} has no open Management Mandate and none could be opened`);
+  return opened;
+}
+
+/**
+ * The live fee terms of the Unit's open Mandate (the fee a Payment takes: the Mandate active at
+ * payment time), or null when the Unit has no open Mandate or its open Mandate has no live terms
+ * (a soft-deleted row means no fee, ADR-040 H6).
+ */
+export async function feeSettingsForUnit(db: Db, unitId: string, companyId: string) {
+  const open = await activeMandateForUnit(db, unitId, companyId);
+  if (!open) return null;
+  return db.unitFeeSettings.findFirst({
+    where: { unitId, companyId, mandateId: open.id, isDeleted: false },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+}
+
+/** Nested-select filter for `Unit.feeSettings`: the live row of the Unit's open Mandate (with `take: 1`). */
+export const ACTIVE_MANDATE_FEE_ROW_WHERE = {
+  isDeleted: false,
+  mandate: { is: { isActive: true, isDeleted: false } },
+} satisfies Prisma.UnitFeeSettingsWhereInput;
+
+/** Writes a fee row under the Unit's open Mandate (the seed and the fee-settings endpoint). */
+export async function createFeeSettingsUnderMandate(
+  db: Db,
+  data: { companyId: string; unitId: string; serviceFeeType: "PERCENTAGE" | "FIXED"; serviceFeeValue: number; additionalFees: Prisma.InputJsonValue; isDeleted?: boolean },
+) {
+  const open = await ensureOpenMandate(db, data.unitId, data.companyId);
+  return db.unitFeeSettings.create({ data: { ...data, mandateId: open.id } });
+}
+
+/**
+ * Who is owed a rent period on a Unit, under its Mandate's period-apportionment setting (ADR-046),
+ * through core's one implementation. A Unit with no open Mandate takes the default (WHOLE_PERIOD).
+ */
+export async function rentPeriodOwners(
+  db: Db,
+  args: { unitId: string; companyId: string; period: OwnershipPeriod },
+): Promise<PeriodOwnersResult & { mandateId: string | null }> {
+  const open = await activeMandateForUnit(db, args.unitId, args.companyId);
+  const mode: PeriodApportionmentMode = open?.periodApportionment ?? DEFAULT_PERIOD_APPORTIONMENT;
+  const ownerships = await db.ownership.findMany({ where: { unitId: args.unitId, companyId: args.companyId }, select: OWNERSHIP_SELECT });
+  return { ...ownersForPeriod(ownerships, args.period, mode), mandateId: open?.id ?? null };
+}
+
+/** Units (of `unitIds`, or the whole Company) whose open Mandate apportions by days. */
+export async function unitsWithProRataMandate(db: Db, companyId: string, unitIds?: string[]): Promise<string[]> {
+  const rows = await db.managementMandate.findMany({
+    where: { companyId, isActive: true, isDeleted: false, periodApportionment: "PRO_RATA", ...(unitIds ? { unitId: { in: unitIds } } : {}) },
+    select: { unitId: true },
+  });
+  return rows.map((r) => r.unitId).sort();
+}
+
+/** Phase 0 has no pro-rata Management Charge; a Mandate set to PRO_RATA is refused, never billed whole in silence. */
+export class ProRataNotSupportedError extends Error {
+  constructor(public readonly unitIds: string[]) {
+    super(`Pro-rata period apportionment is set on ${unitIds.length} Unit(s) but Phase 0 bills Management Charges by whole period only: ${unitIds.join(", ")}`);
+    this.name = "ProRataNotSupportedError";
+  }
+}
+
+// Wire the Mandate to Ownership writes (see the file comment). Keyed, so a second import is a no-op.
+registerOwnershipObserver(MANDATE_OBSERVER, async (db, write) => {
+  await syncMandatesForUnit(db, { unitId: write.unitId, companyId: write.companyId, origin: "RECORDED" });
+});

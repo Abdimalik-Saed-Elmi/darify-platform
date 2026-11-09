@@ -60,6 +60,7 @@ import { createBulkUtilityBillTx, recordBulkUtilityBillPaymentTx } from "@/servi
 import { attachPendingUtilityCharges, prepareUtilityCharge, type PreparedUtilityCharge } from "@/services/utility/utility-charge.service";
 import { addChargesToInvoice, type UtilityChargeType } from "@/services/utility/utility-charge-rules";
 import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
+import { createFeeSettingsUnderMandate } from "@/areas/pm/mandate/mandate.service";
 
 /** Every demo phone number (the owner's test line). */
 export const DEMO_PHONE = "+252616666886";
@@ -418,9 +419,8 @@ export async function seedDemoCompany(options: {
           { unitId: unit.id, companyId: C, ownerId: owners[spec.owner!].id, startDate: cal.at(-11, 1), isActive: true },
           tx,
         );
-        await tx.unitFeeSettings.create({
-          data: { companyId: C, unitId: unit.id, serviceFeeType: owner.fee.type, serviceFeeValue: owner.fee.value, additionalFees: [] },
-        });
+        // Phase 0 step 8: the fee terms hang under the Unit's open Mandate, which createOwnershipRecord opened.
+        await createFeeSettingsUnderMandate(tx, { companyId: C, unitId: unit.id, serviceFeeType: owner.fee.type, serviceFeeValue: owner.fee.value, additionalFees: [] });
       });
     }
   }
@@ -1385,9 +1385,7 @@ export async function seedDemoCompany(options: {
     await db.$transaction(async (tx) => {
       await createOwnershipRecord({ unitId: unit.id, companyId: C, ownerId: owners[3].id, startDate: addedOn, isActive: true }, tx);
       if (a.deletedFee) {
-        await tx.unitFeeSettings.create({
-          data: { companyId: C, unitId: unit.id, serviceFeeType: a.deletedFee.type, serviceFeeValue: a.deletedFee.value, additionalFees: [], isDeleted: true },
-        });
+        await createFeeSettingsUnderMandate(tx, { companyId: C, unitId: unit.id, serviceFeeType: a.deletedFee.type, serviceFeeValue: a.deletedFee.value, additionalFees: [], isDeleted: true });
       }
     });
   }

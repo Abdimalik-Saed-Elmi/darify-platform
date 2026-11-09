@@ -9,6 +9,8 @@ import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { resolveOccupancyTypeForUnit } from "@/services/ownership-occupancy.service";
 import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ensureOpenMandate, feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
+import { feeSettingsResponseShim } from "@/areas/pm/mandate/fee-settings-response-shim";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -37,13 +39,12 @@ export const getUnitFeeSettings = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
 
-    const settings = await prisma.unitFeeSettings.findFirst({
-      where: { unitId, companyId, isDeleted: false },
-    });
+    // Phase 0 step 8: the live terms of the Unit's open Mandate (ADR-025); response frozen (ADR-018).
+    const settings = await feeSettingsForUnit(prisma, unitId, companyId);
 
     return res.status(200).json({
       success: true,
-      data: settings ?? {
+      data: settings ? feeSettingsResponseShim(settings) : {
         unitId,
         serviceFeeType: "PERCENTAGE",
         serviceFeeValue: 0,
@@ -98,8 +99,11 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
     }
 
     const body = parsed.data;
+    // Phase 0 step 8: the terms belong to the Unit's open Mandate (opened here if the Unit has none yet).
+    const mandate = await ensureOpenMandate(prisma, unitId, companyId);
     const existing = await prisma.unitFeeSettings.findFirst({
-      where: { unitId, companyId, isDeleted: false },
+      where: { unitId, companyId, mandateId: mandate.id, isDeleted: false },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
     const settings = existing
@@ -115,6 +119,7 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
           data: {
             companyId,
             unitId,
+            mandateId: mandate.id,
             serviceFeeType: body.serviceFeeType,
             serviceFeeValue: body.serviceFeeValue,
             additionalFees: body.additionalFees,
@@ -140,7 +145,7 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: settings,
+      data: feeSettingsResponseShim(settings),
       message: "Fee settings saved",
     });
   } catch (error) {

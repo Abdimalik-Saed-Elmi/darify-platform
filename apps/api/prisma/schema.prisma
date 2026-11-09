@@ -849,7 +849,7 @@ model Unit {
   documents               Document[]               @relation("UnitDocuments")
   utilityCustomers        UtilityCustomer[]        @relation("UtilityCustomerUnits")
   utilityBills            UtilityBill[]            @relation("UtilityBillUnits")
-  feeSettings             UnitFeeSettings?
+  feeSettings             UnitFeeSettings[]
   ownerLedgerTransactions OwnerLedgerTransaction[]
   expenses                Expense[]                @relation("ExpenseUnit")
   posSales                PosSale[]
@@ -905,6 +905,12 @@ model Ownership {
 }
 
 // ==================== UNIT FEE SETTINGS (rental owners) ====================
+/// Fee terms (the Service Fee and additional fees taken out of rent collected on a Unit). Phase 0 step 8:
+/// a row belongs to one Management Mandate (plan step 8; ADR-007, ADR-025). `unitId` is no longer unique:
+/// a Unit has its live row on its open Mandate (the row follows the open Mandate across a change of Owner,
+/// keeping its identity) and any soft-deleted row kept as history (ADR-040 H6: deleted means no fee); a
+/// closed Mandate keeps its terms frozen on itself (`closedFeeTerms`). Readers resolve the row through the open Mandate
+/// (src/areas/pm/mandate/mandate.service.ts), which is the fee a Payment takes (known-bugs row 9).
 model UnitFeeSettings {
   id              String        @id @default(auto()) @map("_id") @db.ObjectId
   serviceFeeType  FeeAmountType @default(PERCENTAGE)
@@ -919,10 +925,77 @@ model UnitFeeSettings {
 
   companyId String  @db.ObjectId
   company   Company @relation(fields: [companyId], references: [id])
-  unitId    String  @unique @db.ObjectId
+  unitId    String  @db.ObjectId
   unit      Unit    @relation(fields: [unitId], references: [id])
+  /// The Mandate these terms belong to (step 8). Optional only so the field is additive: the step 8 backfill
+  /// sets it on every row, and the pm Mandate service on every row written since. Absent from the frozen
+  /// fee-settings response (src/areas/pm/mandate/fee-settings-response-shim.ts, ADR-018).
+  mandateId String?            @db.ObjectId
+  mandate   ManagementMandate? @relation(fields: [mandateId], references: [id])
 
   @@index([companyId])
+  @@index([unitId])
+  @@index([mandateId])
+}
+
+// ==================== MANAGEMENT MANDATE (pm; Phase 0 step 8) ====================
+/// Where a Mandate came from (ADR-023). A record of provenance, not a link.
+enum MandateOrigin {
+  /// Written by application code (a change of Owner, a Unit's first fee terms).
+  RECORDED
+  /// Written by the step 8 backfill, mirroring a recorded Ownership.
+  BACKFILL
+  /// Written by the step 8 backfill with the Company as Representative Owner only because no Owner was recorded.
+  BACKFILL_ASSUMED
+}
+
+/// The Management Mandate (ADR-007, ADR-023, ADR-025, ADR-046; CONTEXT.md): the agreement under which the
+/// Company manages a Unit for its Representative Owner. It carries the fee terms (UnitFeeSettings rows hang
+/// under it) and the period-apportionment setting. A Mandate mirrors one Ownership row (`ownershipId`), or
+/// is the Company's own where no Ownership covers the Unit (`ownershipId` null). One open Mandate per Unit,
+/// enforced by a partial unique index on { unitId } where isActive and not isDeleted, created raw because
+/// Prisma cannot declare a partial index (src/areas/pm/mandate/mandate-index.ts). A change of Owner closes
+/// the Mandate and opens the next (ADR-025). Links to core (Unit, Ownership, Person) and platform (User) are
+/// plain ObjectId scalars with no declared relation, so no core or platform model gains a mirror list
+/// (ADR-020). Written only by src/areas/pm/mandate/mandate.service.ts. Collection prefixed pm_ (ADR-021).
+model ManagementMandate {
+  id                        String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId                 String              @db.ObjectId
+  unitId                    String              @db.ObjectId
+  /// The Ownership this Mandate mirrors; null when the Company is Representative Owner (no Owner recorded).
+  ownershipId               String?             @db.ObjectId
+  /// The Representative Owner's login (Ownership.ownerId); null when the Company represents the Unit.
+  representativeOwnerUserId String?             @db.ObjectId
+  /// The Representative Owner's core Person (Ownership.personId), when known.
+  representativePersonId    String?             @db.ObjectId
+  startDate                 DateTime
+  /// Null while open. Mirrors the Ownership's end; the day it ends belongs to the next Mandate.
+  endDate                   DateTime?
+  isActive                  Boolean             @default(true)
+  origin                    MandateOrigin       @default(RECORDED)
+  /// The fee terms as they stood when this Mandate closed: { serviceFeeType, serviceFeeValue, additionalFees },
+  /// or null when it had none. Null while open (the open Mandate's terms are its live UnitFeeSettings row).
+  /// Frozen history: nothing edits it. ADR-025 "copying the fees across" read from the closed side.
+  closedFeeTerms            Json?
+  /// ADR-025 `fees_are_assumed`: true on every closed Mandate the backfill wrote, whose closedFeeTerms are
+  /// today's copied back, never recorded for that period. False on every other Mandate.
+  feesAreAssumed            Boolean             @default(false)
+  /// ADR-046: who owes a rent period in which the Unit's ownership changes. Backfilled WHOLE_PERIOD (today's
+  /// rule); PRO_RATA exists and nothing in Phase 0 sets it. Associations never read this (round 7 R7-0a).
+  periodApportionment       PeriodApportionment @default(WHOLE_PERIOD)
+  /// Mirrors the Ownership's soft-delete flag (ADR-030); a Company Mandate later covered by a back-dated
+  /// Owner is withdrawn the same way.
+  isDeleted                 Boolean             @default(false)
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
+
+  feeSettings UnitFeeSettings[]
+
+  @@index([companyId])
+  @@index([unitId])
+  @@index([unitId, isActive])
+  @@index([ownershipId])
+  @@map("pm_management_mandates")
 }
 
 // ==================== OWNER LEDGER ====================
