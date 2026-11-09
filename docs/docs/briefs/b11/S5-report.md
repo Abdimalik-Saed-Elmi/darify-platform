@@ -124,6 +124,7 @@ Of the contract's shared-file table for 5 and 7, only `BuildingController`, `Bui
 - **S5-9.** `b7426fd` keeps its failed golden-master gate in history rather than being amended (§2).
 - **S5-10.** J-3's real-tree assertion ("passes on today's repository") lives in `brief9-gu-kernel.test.ts`, as GU wrote it, and not in `architecture.test.ts`. It runs in every `vitest run src/architecture`.
 - **S5-11.** The mongo suites ran once, on the tip, not per commit (§4).
+- **S5-12 (added after the review).** **K-S3, the `Person.userId` reversal (R6-J-1), stays deferred.** R6-J-1 says "at the kernel split"; the contract (amendment 1, "Section 5") defers it because it overlaps sections 7 and 8, and b9's `double-sale.ts:794` reads `Person.userId` (R7-SA-3's self-clearance check), so dropping it would break sales when the modules land. It stays as named residue K-S3 with its basis unchanged; the reversal needs its own golden-master hook (contract review error 11). Reconciling R6-J-1 with the contract is the orchestrator's (ARCH-REVIEW-S5 O6).
 
 **No round 8 question.** Nothing here involves money, is irreversible, or contradicts an ADR after ADR-049. The two round 6 candidates J raised (the `Person.userId` reversal; the tenancy-key rule against ADR-041(j)'s letter) are unchanged by this run: the first is deferred with K-S3, the second is built as J built it and still needs the split's ADR to name it.
 
@@ -142,7 +143,50 @@ J-5 and the design (§5.2) say the residue entries must not land before an ADR n
 
 ## 9. Agent-hours
 
-Fable: about 2.0 hours of this agent's time across the three sittings (roughly 0.5 + 0.5 + 0.4 active, plus golden-master and vitest waits). Opus: 0. No subagents.
+Fable: about 2.0 hours of this agent's time across the three sittings (roughly 0.5 + 0.5 + 0.4 active, plus golden-master and vitest waits), plus about 0.7 hours for the reopening below. Opus: 0. No subagents.
+
+## 10. Reopened after architecture review (`ARCH-REVIEW-S5.md`, 2026-11-10)
+
+The review confirms the split is no weaker and found two defects. Both are fixed in **one new commit, `f864c0d`**, on `spike/b11-s5-kernel`, pushed (`244dd72..f864c0d`). Each fix has a test that fails on `244dd72` and passes after, shown by swapping the one changed file back on the real tree and running the test both ways.
+
+### D1 (medium-high): K-S2 let `deleteUser` hard-delete a login that uploaded Documents
+
+- **What was wrong.** On MongoDB Prisma emulates referential actions, and `Document.uploadedBy`'s required relation defaulted to Restrict. That is what refused `prisma.user.delete` for an uploader (P2014 → the handler's catch → 500 `{ success: false, error: "Failed to delete user" }`). K-S2 dropped the relation, so at `244dd72` the delete went through, left `Document.uploadedById` dangling and answered 200. A frozen-response change (ADR-018) and a widened hard delete; the golden master does not call `deleteUser`, so 31/31 could not see it. My S5-2 named only the lost existence check on the write side, not the delete side.
+- **The fix (K-S2 kept).** `UserController.deleteUser` counts the login's Documents, deleted ones included (the relation counted them too), and when there are any, returns the same status and body before deleting; nothing is deleted and no audit row is written, as before. The refusal is explicit and commented. `src/controller/global/user/**` is platform, and platform may read core's `Document`, so no list changes.
+- **The test.** `src/controller/global/user/user-delete.mongo.test.ts`, on a live mongod (gated by `TIER2_INDEX_TEST_URL`, own database `b11s5_user_delete_test`, the handler's `@/lib/prisma` proxied to the test's client as the b9 mongo tests do it; `token-blacklist` mocked so the import graph stays off Redis). Case 1: an uploader with one (soft-deleted) Document → 500, the frozen body, the User still there, `uploadedById` intact, no audit row. Case 2: a login with no Documents still deletes (200, audit row), and an unknown id is 404.
+- **Red and green, on my mongod 27185 (exact dbpath `C:/dev/sukaan-wt/.mongo-b11-s5` checked before the run):** with `244dd72`'s `UserController.ts` swapped in, `expected 200 to be 500` (1 failed, 1 passed); with the fix, 2/2, and the handler logs `user <id> uploaded 1 document(s); the delete is refused (Document.uploadedById)`.
+- **Same class elsewhere (not mine, recorded):** the review notes `b082dbd`'s six dropped core → Company relations have the same effect on any Company hard delete. That commit is on `345758a` and was outside this review; whoever reviews J's replay should check `company.delete` paths the same way.
+
+### D2 (medium): J-3 caught only the literal shapes
+
+- **What was wrong.** `kernel-dynamic-delegate.ts` flagged a Prisma method only when its receiver was itself `x[k]`, or `<client>[k]` by name. The review's E3 `const del = p[m]; del.count({})` and E4 `Reflect.get(p, m).findMany({})` passed 80/80. Not a weakening (J-3 did not exist on `345758a`), but my §3.2 overclaimed "closed"; it narrowed the channel.
+- **The fix.** In a kernel file the rule now also fails: `Reflect.get(<expr>, <key>).<prismaMethod>(`; a Prisma method on a name bound from `x[k]` or `Reflect.get(...)` anywhere in the file, through `const a = b` aliases to a fixed point (name-scoped per file, which over-approximates: a false hit is a one-line rename); and `Reflect.get(<client>, k)` with or without a call. Still passes: `o[k] + 1`, a bound record, a non-Prisma `Reflect.get`, and the same code in a pm file. The header comment now says what it still cannot see (a delegate handed in from outside the file, or reached by destructuring).
+- **The tests** (`brief11-s5-kernel.test.ts`, describe "D2", four tests): E3; E4 cast and uncast; the two combined (Reflect.get bound, aliased, then called) plus `Reflect.get(prisma, m)`; and the passing controls plus today's repository. **Red and green:** against `244dd72`'s rule the file gives `3 failed | 10 passed`; with the fix 13/13.
+
+### Gates on `f864c0d`
+
+| Gate | Result |
+|---|---|
+| Golden master vs `base-steps` (steps hook, `t2-seed` copy, 27185, `.gm-slot-1` 00:19–00:23) | **31/31 identical**, leak check clean (`golden-master-out/s5-c4.log`, `s5-c4.compare.txt`) |
+| tsc `--noEmit` | clean |
+| Architecture test | **84/84** (80 + 4) |
+| Mongo suites live (27185, exact dbpath, `TZ=UTC`, all three variables set; `golden-master-out/s5-c4.mongo.txt`) | `user-delete.mongo` **2/2**; `counter-floor-survey.mongo` 4/4; `partial-unique-indexes.mongo` 22/22; `gateway-overpayment-survey.mongo` 3/3; **31 passed, 0 failed, 0 skipped** in 4 files. No file on this base reads `TITLE_TEST_URL` or `ASSOC_MONGO_TEST_URL` |
+| All-NUL scan, secrets | 0 over the 4 changed files; none |
+| Overlap (`merge-tree --write-tree`) | **clean** against step 9 `2866520` and step 8 `f2bc481` (the tips named), and against their newer tips `a990ba7` (+2) and `e75ea1d` (+3), and `phase-0/boundaries` `78dfb56`. Shared files with s8 now also include `OwnershipController.ts` (S5's audit-writer import repoint from `345758a` vs s8's edit; different hunks) |
+
+My mongod is stopped. The worktree is clean.
+
+### Observations O1–O6, briefly
+
+O1 (string-literal element access unseen by the code check, pre-existing) and O3 (no count pin on the opaque list) are not fixed here: both predate the split and belong with P1-T1 / a later list hardening; recording them is the right outcome of this run. O2: the code residue keys are pinned by label, the schema keys literally; the stale and new rules catch a re-pointed key either way. O4: the handler factory is the first in `src/`, by design. O5: squashing `b7426fd` with `244dd72` at merge keeps every commit green; I have not rewritten history. O6: S5-12 above.
+
+## Summary of the reopening (5 lines)
+
+1. `f864c0d` (pushed) fixes ARCH-REVIEW-S5's two defects in one new commit; K-S2 and K-C6 are unchanged.
+2. D1: `deleteUser` refuses, explicitly and with the frozen 500 body, a login that uploaded Documents; proven live (red at `244dd72`: "expected 200 to be 500"; green 2/2).
+3. D2: the kernel dynamic-delegate rule now catches `const del = p[m]; del.count({})`, `Reflect.get(p, m).findMany({})`, aliases of either, and `Reflect.get(<client>, k)`; three new negatives are red against the old rule and green now, controls still pass.
+4. Gates: golden master 31/31 identical, architecture 84/84, tsc clean, mongo live 4 files 31/31 0 skipped on 27185 with the exact-dbpath check; merge-tree clean against `2866520`, `f2bc481` and the current s7/s8 tips.
+5. RUN-DECISION S5-12: K-S3 (`Person.userId` reversal, R6-J-1) stays deferred per the contract; `double-sale.ts:794` on b9 reads it.
 
 ## Summary (8 lines)
 
