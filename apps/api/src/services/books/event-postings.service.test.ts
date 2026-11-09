@@ -6,17 +6,9 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
-import {
-  cancelSalaryAdvance,
-  disburseSalaryAdvance,
-  paySalaryLine,
-  postTransfer,
-  recoverSalaryAdvances,
-  syncExpenseMoney,
-  undoTransfer,
-  type ExpenseBooksState,
-  type TransferBooksState,
-} from "./event-postings.service";
+import { syncExpenseMoney, type ExpenseBooksState } from "@/services/financial/expense-money.service";
+import { cancelSalaryAdvance, disburseSalaryAdvance, paySalaryLine, recoverSalaryAdvances } from "@/services/hrm/payroll-money.service";
+import { postTransfer, undoTransfer, type TransferBooksState } from "./event-postings.service";
 
 const C = "c1";
 const start = new Date("2026-10-01T00:00:00Z");

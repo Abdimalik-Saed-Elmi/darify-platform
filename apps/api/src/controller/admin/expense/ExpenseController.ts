@@ -21,7 +21,7 @@ import {
 import {
   syncExpenseMoney,
   type ExpenseBooksState,
-} from "@/services/books/event-postings.service";
+} from "@/services/financial/expense-money.service";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

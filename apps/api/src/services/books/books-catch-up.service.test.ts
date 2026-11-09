@@ -16,7 +16,7 @@ import { previewBooksCatchUp, runBooksCatchUp } from "./books-catch-up.service";
 import { tenantBalances, tenantReceivableByTenant } from "./books-subledgers.service";
 import { changeBooksStartDate } from "./books-start-change.service";
 import { createManualJournal } from "./accounting.service";
-import { syncExpenseMoney } from "./event-postings.service";
+import { syncExpenseMoney } from "@/services/financial/expense-money.service";
 import { confirmOpeningBalances, gatherOpeningLines } from "./opening-balances.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";

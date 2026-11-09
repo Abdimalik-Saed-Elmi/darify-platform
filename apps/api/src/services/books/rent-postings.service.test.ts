@@ -17,7 +17,7 @@ import { emptyCharges, type ChargeAmounts } from "@/services/financial/charges";
 import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
-import { syncExpenseMoney, type ExpenseBooksState } from "./event-postings.service";
+import { syncExpenseMoney, type ExpenseBooksState } from "@/services/financial/expense-money.service";
 import {
   postOwnerInvoiceIssued,
   postOwnerInvoicePaymentBooks,

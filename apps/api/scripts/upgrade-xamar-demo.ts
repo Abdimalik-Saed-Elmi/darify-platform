@@ -42,7 +42,8 @@ async function main() {
   const { default: prisma } = await import("@/lib/prisma");
   const { setBooksStartDate } = await import("@/services/books/accounting.service");
   const { getBooksSettings } = await import("@/services/books/books.service");
-  const { syncExpenseMoney, postTransfer } = await import("@/services/books/event-postings.service");
+  const { postTransfer } = await import("@/services/books/event-postings.service");
+  const { syncExpenseMoney } = await import("@/services/financial/expense-money.service");
   const { confirmOpeningBalances, getOpeningBalances } = await import("@/services/books/opening-balances.service");
   const { postOwnerInvoiceIssued, recordOwnerPayout } = await import("@/services/books/owner-postings.service");
   const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/books/rent-postings.service");
