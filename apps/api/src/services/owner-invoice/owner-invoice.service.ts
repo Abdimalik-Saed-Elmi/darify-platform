@@ -6,6 +6,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { RentalProfileMissingError } from "@/areas/pm/rental-profile/rental-profile.service";
 import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import {
@@ -275,8 +276,21 @@ async function loadDraftLines(
     where: { id: { in: unitIds }, companyId, isDeleted: false },
     select: draftUnitSelect,
   });
-  // Phase 0 step 9 (ADR-005): the per-Unit override comes from the pm RentalProfile.
-  return sortDraftLines((await withServiceChargeOverride(prisma, units)).map(toDraftLine));
+  // Phase 0 step 9 (ADR-005): the per-Unit override comes from the pm RentalProfile. A live Unit
+  // without one is REFUSED (ledger review S7, D1): charging the Unit Type rate where an override may
+  // be held is not a defensible figure. The cure is the step 9 backfill.
+  try {
+    return sortDraftLines((await withServiceChargeOverride(prisma, units)).map(toDraftLine));
+  } catch (e) {
+    if (e instanceof RentalProfileMissingError) {
+      throw new OwnerInvoiceError(
+        `Cannot draft: ${e.unitIds.length} Unit(s) have no rental profile (${e.unitIds.join(", ")}). Run the Phase 0 step 9 backfill before invoicing.`,
+        409,
+        "RENTAL_PROFILE_MISSING",
+      );
+    }
+    throw e;
+  }
 }
 
 async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
