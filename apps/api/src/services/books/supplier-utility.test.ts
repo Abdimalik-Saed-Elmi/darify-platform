@@ -13,6 +13,10 @@ import { supplierUtilityBalances } from "./books-subledgers.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
 import { invoiceSupplierShares, paymentSupplierCollections } from "./supplier-utility-rules";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read stock and shop through their module ports (P2-1); plug them in as the app does.
+registerBooksModulePorts();
 
 const C = "c1";
 const day = (d: string) => new Date(`${d}T00:00:00Z`);

@@ -1,11 +1,13 @@
 import { OwnerLedgerType, type InventoryUsage, type Prisma } from "@prisma/client";
 import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
-import { assertBooksOpenFor } from "@/services/books/books.service";
-import { postSupplyUsageBooks } from "@/services/books/stock-postings.service";
+import { assertBooksOpenFor, type JournalSource } from "@/services/books/books.service";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { planSupplyUsageJournal } from "@/services/books/stock-posting-plans";
 import {
   findActiveUnitOwnerId,
   OWNER_CHARGE_SUPPLY_USAGE_REFERENCE,
 } from "@/services/owner-charge.service";
+import { post, repostAtEventDate, type Posting } from "./stock-postings.service";
 import { allocateDraw, parseNumber, StockRuleError, type DrawPlan } from "./stock-rules";
 import { drawStock, newStockRecordId, STOCK_DRAW_SOURCE, type StockItemRef } from "./stock.service";
 import {
@@ -94,6 +96,59 @@ async function resolvePlace(
   }
   return { maintenanceRequestId: request?.id ?? null, unitId, buildingId };
 }
+
+// ----------------------------------------------------------- into the books
+
+/**
+ * The Journal Entry a usage posts, planned from the saved record (P2-1: moved
+ * here from the books' `stock-postings.service`, so the books read no stock
+ * or Maintenance Request record). Null when the usage is not found.
+ */
+export async function usagePosting(db: Prisma.TransactionClient, companyId: string, usageId: string): Promise<Posting | null> {
+  const usage = await db.inventoryUsage.findFirst({ where: { id: usageId, companyId } });
+  if (!usage) return null;
+  let buildingId: string | null = null;
+  if (usage.unitId) {
+    buildingId = (await db.unit.findFirst({ where: { id: usage.unitId }, select: { buildingId: true } }))?.buildingId ?? null;
+  } else if (usage.maintenanceRequestId) {
+    buildingId =
+      (await db.maintenanceRequest.findFirst({ where: { id: usage.maintenanceRequestId }, select: { buildingId: true } }))
+        ?.buildingId ?? null;
+  }
+  return {
+    date: usage.usedAt,
+    source: { type: JOURNAL_SOURCE.SUPPLY_USAGE, id: usage.id } as JournalSource,
+    memo: usage.chargedToOwner ? "Supply usage (charged to Owner)" : "Supply usage",
+    createdById: usage.recordedById ?? null,
+    lines: planSupplyUsageJournal({
+      totalCost: usage.totalCost,
+      maintenanceRequestId: usage.maintenanceRequestId,
+      chargedToOwner: usage.chargedToOwner,
+      ownerId: usage.ownerId,
+      unitId: usage.unitId,
+      buildingId,
+    }),
+  };
+}
+
+/** A Supply usage, right after the InventoryUsage is created. */
+export async function postSupplyUsageBooks(db: Prisma.TransactionClient, input: { companyId: string; usageId: string }) {
+  return post(db, input.companyId, await usagePosting(db, input.companyId, input.usageId));
+}
+
+/** Re-post these usages at cost, each at its own date (a batch they drew from was costed). */
+export async function repostSupplyUsagesAfterBatchCost(
+  db: Prisma.TransactionClient,
+  companyId: string,
+  usageIds: string[],
+  reason: string,
+): Promise<void> {
+  for (const usageId of usageIds) {
+    await repostAtEventDate(db, companyId, await usagePosting(db, companyId, usageId), reason);
+  }
+}
+
+// ------------------------------------------------------------------ record
 
 export async function recordSupplyUsage(
   tx: Prisma.TransactionClient,

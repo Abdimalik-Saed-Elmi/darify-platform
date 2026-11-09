@@ -1,0 +1,17 @@
+import { registerShopBooksPorts } from "@/services/shop/shop-books-adapter";
+import { registerStockBooksPorts } from "@/services/stock/stock-books-adapter";
+
+/**
+ * The composition root for the books' module ports (P2-1, ADR-009): the one
+ * place that knows every module the books hand work to. The books never
+ * import a module; each module plugs into `services/books/ports` here.
+ *
+ * Called by the app (`src/index.ts`), the golden-master harness, the demo
+ * seed and any test that runs the catch-up, the Opening Balances or the
+ * health check. Idempotent. Lives under `src/routes/` because that is the
+ * code-area map's composition root (unchecked by the architecture test).
+ */
+export function registerBooksModulePorts(): void {
+  registerStockBooksPorts();
+  registerShopBooksPorts();
+}

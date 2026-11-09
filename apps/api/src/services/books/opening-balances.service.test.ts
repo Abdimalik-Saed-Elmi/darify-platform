@@ -28,6 +28,10 @@ import {
 import { recordOwnerPayout } from "./owner-postings.service";
 import { postCashAndBankOpening } from "./event-postings.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read stock and shop through their module ports (P2-1); plug them in as the app does.
+registerBooksModulePorts();
 
 const C = "c1";
 const start = new Date("2026-10-01T00:00:00Z");

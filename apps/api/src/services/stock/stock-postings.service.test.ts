@@ -18,7 +18,11 @@ import { recordSupplyUsage } from "@/services/stock/supply-usage.service";
 import { ensureSaleCounter } from "@/services/shop/sale-number.service";
 import { recordShopSale, type RecordShopSaleInput } from "@/services/shop/shop-sale.service";
 import { getShopAccountBalance, recordShopAccountPayment, voidShopSale } from "@/services/shop/shop-account.service";
-import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
+import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read stock and shop through their module ports (P2-1); plug them in as the app does.
+registerBooksModulePorts();
 
 const C = "c1";
 const start = new Date("2026-10-01T00:00:00Z");

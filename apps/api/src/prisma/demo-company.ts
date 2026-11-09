@@ -55,6 +55,7 @@ import { planOpeningBatch, planStockIn } from "@/services/stock/stock-rules";
 import { adjustStock, openStock, stockIn, withStockTransaction } from "@/services/stock/stock.service";
 import { recordSupplyUsage } from "@/services/stock/supply-usage.service";
 import { resolveItemUnits, seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { createSupplier } from "@/services/supplier/supplier.service";
 import { createBulkUtilityBillTx, recordBulkUtilityBillPaymentTx } from "@/services/utility/bulk-utility-bill.service";
 import { attachPendingUtilityCharges, prepareUtilityCharge, type PreparedUtilityCharge } from "@/services/utility/utility-charge.service";
@@ -210,6 +211,7 @@ export async function seedDemoCompany(options: {
   onMonthEnd?: (info: DemoMonthEnd) => Promise<void>;
   log?: (message: string) => void;
 }): Promise<DemoSummary> {
+  registerBooksModulePorts(); // the Opening Balances and the health check read stock and shop through the books' ports
   const db = options.client;
   const log = options.log ?? (() => {});
   const cal = demoCalendar(options.today ?? new Date());

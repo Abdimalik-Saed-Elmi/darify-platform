@@ -33,14 +33,15 @@ import {
   planOwnerTopUpJournal,
   planPaymentJournal,
 } from "./rent-posting-plans";
-import { adjustmentPosting, batchPosting, salePosting, usagePosting } from "./stock-postings.service";
-import { planShopAccountPaymentJournal } from "./stock-posting-plans";
 import {
-  planBulkUtilityBillJournal,
-  planBulkUtilityBillPaymentJournal,
-  planSupplierBillJournal,
-  planSupplierPaymentJournal,
-} from "./utility-posting-plans";
+  assertCatchUpKindsCovered,
+  CATCH_UP_SEQUENCE,
+  catchUpProviders,
+  type CatchUpKind,
+} from "./ports/catch-up-port";
+import { planBulkUtilityBillJournal, planBulkUtilityBillPaymentJournal } from "./utility-posting-plans";
+
+export { CATCH_UP_KINDS, CATCH_UP_LABELS, type CatchUpKind } from "./ports/catch-up-port";
 
 /**
  * Catch-up: records dated on or after the Books Start Date that were saved
@@ -56,6 +57,10 @@ import {
  * end and are skipped.
  *
  * Runs after the Books Start Date is set, and again on demand.
+ *
+ * Module records reach this scan through the catch-up port (P2-1): each
+ * module lists its own waiting records; the books still read the pm, utility
+ * and hr records inline until their slices move them behind the port too.
  */
 
 type Db = Prisma.TransactionClient;
@@ -69,9 +74,13 @@ type Pending = {
   /** Built inside the posting transaction (some read entries posted just before). */
   lines: (tx: Db) => Promise<JournalLineInput[] | null>;
   createdById?: string | null;
+  /** Where its block sat in the scan (`CATCH_UP_SEQUENCE`), then its place in that block: the tie-break on equal dates. */
+  seq: number;
+  idx: number;
 };
 
-export const CATCH_UP_KINDS = [
+/** The kinds this file still scans itself (shrinks slice by slice; the rest come through the port). */
+const INLINE_KINDS: readonly CatchUpKind[] = [
   "INVOICE",
   "PAYMENT",
   "EXPENSE",
@@ -83,34 +92,9 @@ export const CATCH_UP_KINDS = [
   "OWNER_INVOICE_PAYMENT",
   "BULK_UTILITY_BILL",
   "BULK_UTILITY_BILL_PAYMENT",
-  "SUPPLIER_BILL",
-  "SUPPLIER_PAYMENT",
   "PAYROLL_LINE",
   "SALARY_ADVANCE",
-  "STOCK",
-  "SHOP",
-] as const;
-export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
-
-export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
-  INVOICE: "Invoices",
-  PAYMENT: "Payments",
-  EXPENSE: "Expenses",
-  TRANSFER: "Transfers",
-  CASH_AND_BANK_OPENING: "Cash & Bank Opening Balances",
-  OWNER_TOP_UP: "Owner Top-ups",
-  OWNER_PAYOUT: "Owner Payouts",
-  OWNER_INVOICE: "Owner Invoices",
-  OWNER_INVOICE_PAYMENT: "Owner Invoice Payments",
-  BULK_UTILITY_BILL: "Supplier utility bills",
-  BULK_UTILITY_BILL_PAYMENT: "Supplier utility bill payments",
-  SUPPLIER_BILL: "Supplier Bills",
-  SUPPLIER_PAYMENT: "Supplier payments",
-  PAYROLL_LINE: "Salary payments",
-  SALARY_ADVANCE: "Salary advances",
-  STOCK: "Stock movements",
-  SHOP: "Shop sales and payments",
-};
+];
 
 export type CatchUpResult = {
   booksStartDate: Date | null;
@@ -163,12 +147,16 @@ async function cashTransactionsByReference(db: Db, companyId: string, referenceT
 
 /** What is waiting, oldest first; Invoices before the Payments on them. */
 async function findPending(db: Db, companyId: string, start: Date): Promise<{ pending: Pending[]; warnings: string[] }> {
+  assertCatchUpKindsCovered(INLINE_KINDS);
   const posted = await postedSources(db, companyId);
   const waiting = (type: string, id: string) => !posted.has(`${type}:${id}`);
   const pending: Pending[] = [];
   const warnings: string[] = [];
-  const add = (p: Pending) => {
-    if (onOrAfter(p.date, start) && p.source.id && waiting(p.source.type, p.source.id)) pending.push(p);
+  // Each inline block below keeps the sequence it had before the inversion (see CATCH_UP_SEQUENCE).
+  let seq: number = CATCH_UP_SEQUENCE.PM_DOCUMENTS;
+  let idx = 0;
+  const add = (p: Omit<Pending, "seq" | "idx">) => {
+    if (onOrAfter(p.date, start) && p.source.id && waiting(p.source.type, p.source.id)) pending.push({ ...p, seq, idx: idx++ });
   };
 
   // ------------------------------------------------------- Invoices
@@ -377,6 +365,7 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
   }
 
   // ------------------------------------------------ Bulk Utility Bills
+  seq = CATCH_UP_SEQUENCE.UTILITY_BILLS;
   const bills = (await db.bulkUtilityBill.findMany({ where: { companyId } })).filter((b) => b.status !== "CANCELLED");
   const billById = new Map(bills.map((b) => [b.id, b]));
   for (const b of bills) {
@@ -401,35 +390,8 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
     });
   }
 
-  // ------------------------------------------------------ Supplier Bills
-  const supplierBills = (await db.supplierBill.findMany({ where: { companyId } })).filter((b) => b.status !== "CANCELLED");
-  const supplierBillById = new Map(supplierBills.map((b) => [b.id, b]));
-  for (const b of supplierBills) {
-    add({
-      kind: "SUPPLIER_BILL",
-      source: { type: JOURNAL_SOURCE.SUPPLIER_BILL, id: b.id },
-      date: b.billDate,
-      memo: `Supplier Bill ${b.billNumber}: ${b.description}`,
-      createdById: b.createdById,
-      lines: async () =>
-        planSupplierBillJournal({ totalAmount: b.totalAmount, expenseCategoryId: b.categoryId, buildingId: b.buildingId, unitId: b.unitId, supplierId: b.supplierId }),
-    });
-  }
-  for (const p of await db.supplierPayment.findMany({ where: { companyId, isCancelled: false } })) {
-    const bill = p.supplierBillId ? supplierBillById.get(p.supplierBillId) : null;
-    if (p.supplierBillId && !bill) continue; // its bill was cancelled
-    add({
-      kind: "SUPPLIER_PAYMENT",
-      source: { type: JOURNAL_SOURCE.SUPPLIER_PAYMENT, id: p.id },
-      date: p.paidAt,
-      memo: bill ? `Supplier payment — ${bill.billNumber}` : "Supplier payout",
-      createdById: p.recordedById,
-      lines: async () =>
-        planSupplierPaymentJournal({ amount: p.amount, accountId: p.accountId, buildingId: bill?.buildingId ?? null, supplierId: p.supplierId }),
-    });
-  }
-
   // ------------------------------------------------ Payroll and advances
+  seq = CATCH_UP_SEQUENCE.PAYROLL;
   for (const line of await db.payrollLine.findMany({ where: { status: "PAID", payroll: { companyId } } })) {
     if (!line.accountId || !line.paidAt) continue;
     const accountId = line.accountId;
@@ -454,40 +416,27 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
     });
   }
 
-  // ---------------------------------------------- Stock and Shop (planned from the record)
-  // Planned here, not when posting, so one that moves no money (a $0 cost) is
-  // never counted as waiting.
-  type Planned = { date: Date; source: JournalSource; memo: string; createdById?: string | null; lines: JournalLineInput[] | null } | null;
-  const addPlanned = (kind: CatchUpKind, p: Planned) => {
-    if (!p?.lines || !onOrAfter(p.date, start) || !p.source.id || !waiting(p.source.type, p.source.id)) return;
-    const lines = p.lines;
-    add({ kind, source: p.source, date: p.date, memo: p.memo, createdById: p.createdById, lines: async () => lines });
-  };
-  for (const batch of await db.stockBatch.findMany({ where: { companyId } })) {
-    addPlanned("STOCK", { ...batchPosting(batch), date: batch.receivedAt, createdById: batch.recordedById ?? null });
-  }
-  for (const u of await db.inventoryUsage.findMany({ where: { companyId } })) {
-    if (onOrAfter(u.usedAt, start)) addPlanned("STOCK", await usagePosting(db, companyId, u.id));
-  }
-  for (const adj of await db.stockAdjustment.findMany({ where: { companyId } })) {
-    if (onOrAfter(adj.adjustedAt, start)) addPlanned("STOCK", await adjustmentPosting(db, companyId, adj.id));
-  }
-  for (const sale of await db.posSale.findMany({ where: { companyId, isDeleted: false } })) {
-    if (sale.status !== "VOIDED" && onOrAfter(sale.soldAt, start)) addPlanned("SHOP", await salePosting(db, companyId, sale.id));
-  }
-  for (const p of await db.posTenantPayment.findMany({ where: { companyId, isDeleted: false } })) {
-    addPlanned("SHOP", {
-      date: p.paidAt,
-      source: { type: JOURNAL_SOURCE.SHOP_ACCOUNT_PAYMENT, id: p.id },
-      memo: "Shop Account payment",
-      createdById: p.recordedById ?? null,
-      lines: planShopAccountPaymentJournal(p),
-    });
+  // ------------------------------------- The modules' own records (catch-up port)
+  // Each module lists what it wants posted; lines planned from the record now
+  // (so one that moves no money, a $0 cost, is never counted as waiting) or
+  // built in the posting transaction.
+  for (const provider of catchUpProviders()) {
+    seq = provider.sequence;
+    idx = 0;
+    for (const c of await provider.listWaiting(db, companyId, start)) {
+      if (!provider.kinds.includes(c.kind)) {
+        throw new Error(`Books catch-up: the ${provider.area} provider listed a ${c.kind} record, which it did not register for`);
+      }
+      const lines = c.lines;
+      if (lines === null) continue;
+      add({ ...c, lines: typeof lines === "function" ? lines : async () => lines });
+    }
   }
 
-  // Invoices first (a Payment reads where its Invoice put the rent), then by date.
+  // Invoices first (a Payment reads where its Invoice put the rent), then by date;
+  // equal dates keep the scan order the books had before the inversion.
   const order = (k: CatchUpKind) => (k === "INVOICE" ? 0 : 1);
-  pending.sort((a, b) => order(a.kind) - order(b.kind) || a.date.getTime() - b.date.getTime());
+  pending.sort((a, b) => order(a.kind) - order(b.kind) || a.date.getTime() - b.date.getTime() || a.seq - b.seq || a.idx - b.idx);
   return { pending, warnings };
 }
 

@@ -79,6 +79,8 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/public/WaafiPayWebhookController"),
   ]);
   const accountCtl = await import("../../src/controller/admin/financial/AccountController");
+  // As src/index.ts does: the books' module ports (P2-1), needed by the health check and the Opening Balances.
+  (await import("../../src/routes/books-module-ports")).registerBooksModulePorts();
 
   const company = await db.company.findFirstOrThrow({ where: { email: DEMO_COMPANY_EMAIL } });
   const admin = await db.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL } });
