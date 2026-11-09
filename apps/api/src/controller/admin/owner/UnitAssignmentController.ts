@@ -238,7 +238,6 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 id: true,
                 unitNumber: true,
                 floorNumber: true,
-                status: true,
                 buildingId: true,
                 building: { select: { id: true, name: true } },
                 feeSettings: {
@@ -374,7 +373,6 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
           unitNumber: true,
           floorNumber: true,
           unitType: true,
-          status: true,
           buildingId: true,
           updatedAt: true,
           building: { select: { id: true, name: true } },
@@ -525,7 +523,6 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
         id: true,
         unitNumber: true,
         floorNumber: true,
-        status: true,
         rooms: true,
         bathrooms: true,
         sizeSqm: true,

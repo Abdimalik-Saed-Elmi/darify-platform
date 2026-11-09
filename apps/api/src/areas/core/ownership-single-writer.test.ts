@@ -17,11 +17,14 @@ const ONLY_WRITER = "src/areas/core/ownership.service.ts";
  * - The purge tool wipes a whole database on purpose (`db:purge --confirm`); it is not a business writer.
  * - The step 6 up/down scripts set and unset the two new fields once, by raw update, so that
  *   updatedAt is not touched (they are the migration, not application code).
+ * - The step 9 cached-count check reads Ownership.occupancyType with the driver to compare it with its
+ *   real value; it writes nothing (ADR-040 H10: disagreements are reported, not corrected).
  */
 const EXCEPTIONS: Record<string, string> = {
   "src/prisma/purge-company-data.ts": "database purge tool (deleteMany of everything)",
   "scripts/phase0-step6-ownership-up.ts": "step 6 backfill (raw $set of ownerShare and personId)",
   "scripts/phase0-step6-ownership-down.ts": "step 6 down (raw $unset of ownerShare and personId)",
+  "scripts/phase0-step9-cached-counts.ts": "step 9 cached-count check (ADR-040 H10): read-only find() on the collection, never a write",
 };
 
 const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;

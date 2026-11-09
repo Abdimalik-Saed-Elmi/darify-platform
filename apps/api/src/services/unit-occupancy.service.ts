@@ -1,5 +1,6 @@
 import { syncLeaseHistoryForUnit } from "@/areas/pm/lease-history";
 import { writeOwnershipOccupancyCache } from "@/areas/core/ownership.service";
+import { readRentalProfile, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { DbClient } from "@/services/rent-schedule.service";
@@ -27,15 +28,18 @@ export async function syncUnitOccupancy(
 ): Promise<Occupancy> {
   const unit = await db.unit.findFirst({
     where: { id: unitId },
-    select: { id: true, status: true, ...OCCUPANCY_LEASE_SELECT },
+    select: { id: true, companyId: true, ...OCCUPANCY_LEASE_SELECT },
   });
   if (!unit) return "VACANT";
 
   const occupancy = occupancyFromLeases(unit.leases);
 
+  // Phase 0 step 9 (ADR-005): the Occupancy cache lives on the pm RentalProfile. Its single writer
+  // also writes the Unit's ADR-018 mirror column. Written only on change, as before.
   const status = unitStatusCache(occupancy);
-  if (unit.status !== status) {
-    await db.unit.update({ where: { id: unit.id }, data: { status } });
+  const rental = await readRentalProfile(db, unit.id);
+  if (rental.status !== status) {
+    await writeRentalFields(db, unit, { status });
   }
 
   const occupancyType = ownershipOccupancyCache(occupancy);
@@ -108,8 +112,13 @@ export async function resyncRetiredUnitStatuses(
   companyId: string,
   db: DbClient = prisma,
 ): Promise<number> {
+  // Phase 0 step 9 (ADR-005): the cache is read from the pm RentalProfile.
+  const retired = await db.rentalProfile.findMany({
+    where: { companyId, status: "MAINTENANCE" },
+    select: { unitId: true },
+  });
   const stale = await db.unit.findMany({
-    where: { companyId, isDeleted: false, status: "MAINTENANCE" },
+    where: { id: { in: retired.map((r) => r.unitId) }, isDeleted: false },
     select: { id: true },
   });
   await syncUnitsOccupancy(
