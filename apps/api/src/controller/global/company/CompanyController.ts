@@ -553,6 +553,25 @@ export const deleteCompany = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
+    // Kernel split, b082dbd (ARCH-REVIEW-S5, after D1): the six core -> Company relations (Building,
+    // UnitType, Unit, Ownership, Facility, Document) are gone, and with them the emulated Restrict that
+    // refused this delete while the Company had any such row (P2014 -> 500, proven at 9043585). The
+    // refusal is kept explicitly, with the same status and body (ADR-018), soft-deleted rows included, as
+    // the relation counted them. Every other Company relation still refuses as before.
+    const byCompany = { where: { companyId: req.params.id } };
+    const coreRows = await Promise.all([
+      prisma.building.count(byCompany),
+      prisma.unitType.count(byCompany),
+      prisma.unit.count(byCompany),
+      prisma.ownership.count(byCompany),
+      prisma.facility.count(byCompany),
+      prisma.document.count(byCompany),
+    ]);
+    if (coreRows.some((n) => n > 0)) {
+      console.error("Error deleting company:", `company ${req.params.id} still has core rows (Building, UnitType, Unit, Ownership, Facility, Document: ${coreRows.join("/")}); the delete is refused`);
+      return res.status(500).json({ success: false, error: "Failed to delete company" });
+    }
+
     await prisma.company.delete({ where: { id: req.params.id } });
 
     await createAuditLog({
