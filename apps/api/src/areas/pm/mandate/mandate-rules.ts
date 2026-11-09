@@ -21,6 +21,12 @@ import { ownersForPeriod, utcDayNumber, type OwnershipSpanForPeriod } from "@/ar
  * only because no Owner was recorded; application code writes RECORDED. Every closed Mandate the
  * backfill writes carries `feesAreAssumed` (its fee terms are today's, copied back); nothing else does.
  *
+ * THE UNIT'S FIRST DATE NEVER MOVES LATER (ledger review D3). ADR-023's rule gives a Unit with no
+ * Ownership and no Lease its creation date; once its first Owner is entered, the rule alone would
+ * give that Ownership's start, and the Company's span before it would vanish. So the first date is
+ * the earlier of ADR-023's date and the earliest Mandate that already exists: a span once recorded
+ * stays recorded, and the Company Mandate over it closes on the Ownership's start instead.
+ *
  * ONE OPEN MANDATE PER UNIT. The plan opens the Company's tail Mandate only when no Ownership is
  * active, and never materialises a span that begins after today. Two active Ownerships on one Unit
  * (which the core service prevents) would plan two open Mandates, and the partial unique index
@@ -91,6 +97,8 @@ export function planMandates(input: {
   const notes: string[] = [];
   const backfill = input.origin === "BACKFILL";
   const ownerships = [...input.ownerships].sort((a, b) => a.startDate.getTime() - b.startDate.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const recorded = input.mandates.filter((m) => !m.isDeleted).map((m) => m.startDate.getTime());
+  const unitStart = recorded.length ? new Date(Math.min(input.unitStart.getTime(), ...recorded)) : input.unitStart;
 
   // ---- 1. One Mandate per Ownership row.
   for (const o of ownerships) {
@@ -123,9 +131,9 @@ export function planMandates(input: {
     const todayKey = dayKeyOf(input.now);
     const days = [utcDayNumber(input.now), ...ownerships.flatMap((o) => [utcDayNumber(o.startDate), ...(o.endDate ? [utcDayNumber(o.endDate)] : [])])];
     const horizonKey = dayKeyOf(new Date((Math.max(...days) + 1) * DAY_MS));
-    const startKey = dayKeyOf(input.unitStart);
+    const startKey = dayKeyOf(unitStart);
     if (startKey <= horizonKey) {
-      const covered = ownersForPeriod(ownerships, { start: input.unitStart, end: dateOfDayKey(horizonKey) }, "PRO_RATA");
+      const covered = ownersForPeriod(ownerships, { start: unitStart, end: dateOfDayKey(horizonKey) }, "PRO_RATA");
       for (const issue of covered.issues) {
         if (issue.kind !== "UNOWNED") continue;
         const isTail = issue.toDay === horizonKey;
@@ -137,7 +145,7 @@ export function planMandates(input: {
           notes.push(`an active Ownership has ended by its dates (from ${issue.fromDay} nobody covers the Unit); the Mandate follows the active flag, as rent does today`);
           continue;
         }
-        const startDate = issue.fromDay === startKey ? input.unitStart : ownerships.find((o) => o.endDate && dayKeyOf(o.endDate) === issue.fromDay && !o.isDeleted)?.endDate ?? dateOfDayKey(issue.fromDay);
+        const startDate = issue.fromDay === startKey ? unitStart : ownerships.find((o) => o.endDate && dayKeyOf(o.endDate) === issue.fromDay && !o.isDeleted)?.endDate ?? dateOfDayKey(issue.fromDay);
         const endDate = isTail ? null : ownerships.find((o) => dayKeyOf(o.startDate) === nextDayKey(issue.toDay) && !o.isDeleted)?.startDate ?? dateOfDayKey(nextDayKey(issue.toDay));
         wanted.set(dayKeyOf(startDate), {
           ownershipId: null,

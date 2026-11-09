@@ -221,7 +221,8 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(m2.map((m) => m.closedFeeTerms)).toEqual([null, { serviceFeeType: "FIXED", serviceFeeValue: 25, additionalFees: [] }, null]);
     expect(report.unitEvents.after).toBe(eventsBefore);
     // Units 1, 103 and 104 were already in line: the backfill touched only unit 2 (103's first Mandate mirrors a deleted Ownership, so it counts as deleted).
-    expect(report.origin.RECORDED.live).toBe(2 + 1 + 1 + 2);
+    // (103 also has a closed RECORDED Company Mandate over the span its deleted Ownership left uncovered: D3 keeps a span once recorded.)
+    expect(report.origin.RECORDED.live).toBe(2 + 2 + 1 + 2);
     expect(report.origin.RECORDED.deleted).toBe(1);
     expect(report.feesAreAssumed.true.live).toBe(2);
 
@@ -229,7 +230,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(again.planned).toEqual({ created: 0, changed: 0, closedNow: 0 });
 
     const down = await mandateStepDown(prisma, { dryRun: false, log: (m) => log.push(m) });
-    expect(down.mandates).toBe(10); // unit 1: 2, unit 2: 3, unit 103: 2, unit 104: 1, unit 105: 2
+    expect(down.mandates).toBe(11); // unit 1: 2, unit 2: 3, unit 103: 3, unit 104: 1, unit 105: 2
     expect(await prisma.managementMandate.count()).toBe(0);
     expect(await prisma.unitFeeSettings.count({ where: { mandateId: { not: null } } })).toBe(0);
     expect(await prisma.unitFeeSettings.count()).toBe(3);

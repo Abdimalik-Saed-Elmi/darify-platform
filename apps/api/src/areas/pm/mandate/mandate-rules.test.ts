@@ -128,6 +128,20 @@ describe("planMandates: a change of Owner (origin RECORDED, ADR-025)", () => {
     expect(plan.create.map((c) => [c.ownershipId, c.isActive, c.origin])).toEqual([["abdikarim", true, "RECORDED"]]);
   });
 
+  it("D3: entering the first Owner on a Unit with no Lease closes the Company's Mandate on the Owner's start; its span stays recorded", () => {
+    // Ledger probe P7b: Unit created 2024-01-01, no Lease; the backfill gave it the Company's open Mandate from
+    // its creation date; the first Owner is entered from 2025-06-01. ADR-023's date is now the Ownership's start,
+    // which must not erase the span the Company already holds.
+    const company = planMandates({ ownerships: [], mandates: [], unitStart: d("2024-01-01"), now: NOW, origin: "BACKFILL", unitDeleted: false });
+    const held = existing(company, 400);
+    const owner = own({ id: "first", startDate: d("2025-06-01") });
+    const later = d("2025-07-01");
+    const plan = planMandates({ ownerships: [owner], mandates: held, unitStart: d("2025-06-01"), now: later, origin: "RECORDED", unitDeleted: false });
+    expect(plan.change).toEqual([{ id: "m400", endDate: d("2025-06-01"), isActive: false, isDeleted: false }]);
+    expect(plan.create.map((c) => [c.ownershipId, c.isActive, c.origin])).toEqual([["first", true, "RECORDED"]]);
+    expect(plan.notes).toEqual([]);
+  });
+
   it("withdraws a Company Mandate whose span a back-dated Owner now covers", () => {
     const company = planMandates({ ownerships: [], mandates: [], unitStart: d("2024-06-01"), now: NOW, origin: "BACKFILL", unitDeleted: false });
     const g = existing(company, 300);
