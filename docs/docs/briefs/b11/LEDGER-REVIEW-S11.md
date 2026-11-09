@@ -99,3 +99,40 @@ Golden master on `f3a8f73`, with the steps hook (`phase0-through-step7.ts`) and 
 6. **D6 (low, R7-SA-4).** `raisePostingFailure` swallows its own write error ("never throws"). Inside the correction's transaction, "the correction and its alarm exist together or not at all" therefore holds only because MongoDB aborts a transaction on a server-side write error. A client-side failure would commit the correction without its alarm. The tagged log line is also emitted for every attempt, including attempts that roll back. Use a throwing variant when `db` is a transaction.
 
 **Conditions (not defects):** C1, the alarm needs a reader before real data; C2, refunds from a negative Account must use another Account; C3, the acknowledgement is not restricted to a role. All three are in section 1.
+
+---
+
+## Addendum (2026-11-09): confirmation of D1 to D6 on `cc70ca4` (D1 in `61320b7`)
+
+**Incident, reported first.** My port check matched `mongo-b11-ledger` as a substring. The mongod on 27190 belonged to another agent: its dbpath is `C:\dev\sukaan-wt\.mongo-b11-ledger-s8`. My check accepted it. I then did three things against that process:
+- ran S11's `levy-run-cancel-race.mongo.test.ts` against it;
+- in doing so, wrote the database `ledger_d2_race` into its dbpath;
+- **shut it down** with `local-mongo.ts down`.
+
+I have not restarted it and have not touched its data. Its owner should restart it and may drop `ledger_d2_race`. My check now requires an exact dbpath match, and I verified that it refuses `-s8`. Nothing else was run on that port. The two mongo race tests failed in that run. Because the run was against a foreign database, those results say nothing about the code. **I have not confirmed the D2 race on a real mongod.**
+
+**Probes, re-run on `cc70ca4` (FakePrisma).** The probes assert the defective behaviour, so on fixed code each defect probe must now fail, and fail for the right reason:
+
+| Defect | Probe | Result on `cc70ca4` | Verdict |
+|---|---|---|---|
+| D1 | P-SA7-1, P-SA7-2 | Both forfeits refused with an OPEN hold: SELLER_NOT_TITLE_HOLDER in one, and "already sold, deal … " (SAME_UNIT) in the other. S11's own no-chain forfeit test still passes. | **Confirmed** |
+| D2 | P-AS6-1 | A cancellation committed during planning, and the run refused with "its budget was cancelled …, while this run was being planned; nothing was issued". P-AS6-2 and P-AS6-3 still pass. | **Confirmed** (FakePrisma and code reading; not on a real mongod, see the incident above) |
+| D3 | (code) | `liveBudgetFor` throws a ConflictError naming every live budget when more than one exists. | **Confirmed** |
+| D4 | P-AS1-2 | The ISSUING run gives a shortfall of 0. The 50,000 is now NOT_YET_ISSUED. A run that does not reconcile, or an ISSUED run with a remainder, refuses the statement. P-AS1-1 still ties: 80,000 levied = ASSOC_LEVY journal. | **Confirmed** |
+| D5 | P-SA4-1 | `shortfallMinor` 100,000 (this correction's), with `accountShortMinor` recorded separately. The alarm text names the earlier shortfall. | **Confirmed** |
+| D6 | (code) | `writePostingFailure(tx, …)` throws inside the transaction. The tagged log line is written only after commit. `raisePostingFailure` is unchanged for its other callers. | **Confirmed** |
+
+P-SA4-2 (default path refuses) and P-SA4-3 (a refund from the negative Account is refused) still pass.
+
+**The D2 fix, from reading the code.** The run's claim is now a single transaction:
+1. It re-reads the cancellation.
+2. It creates the LevyRun.
+3. It runs `updateMany` on the budget's `AssocBudgetMonth` rows, setting `levyRunId`, and asserts count = months.
+
+The cancellation runs `deleteMany` on the same rows in its own transaction. Two cases follow:
+- **The transactions overlap.** They write the same documents, so MongoDB aborts one with a write conflict. The re-run then sees the other's record: the run refuses on the cancellation, or the cancellation refuses on the LevyRun.
+- **They are sequential.** The re-read covers it, and so does `count !== months`.
+
+This design is correct. The one gap is the real-mongod proof, which is S11's own test. It must be re-run on a mongod that is verified to be the runner's own.
+
+**New:** none in the money logic. A cosmetic point: a refused forfeit returns the hold's text, which ends "Resolve the hold … before closing".
