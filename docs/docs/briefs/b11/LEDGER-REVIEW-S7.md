@@ -60,3 +60,22 @@ Hook `scripts/phase0-through-step9.ts`, on a fresh copy of `three-base\golden-ma
 4. **D4 (low, feeds D1 and D2).** `BuildingController.autoGenerateBuildingUnits` runs `createMany`, then one `createRentalProfileForNewUnit` per Unit, on the global client outside any transaction, after the Building's own transaction has committed. A failure mid-loop leaves Units with no profile. That is the one route on this branch to the D1 and D2 state.
 
 None of these breaks a non-negotiable as the branch stands. No ledger line, Fund, Book, posting or stored historical amount is touched, and no rate field drives a schedule. D1 is a latent break of "defensible figures" at integration, which is why it is a condition and not a note.
+
+## Addendum (2026-11-10): re-check of the fixes at `a990ba7`
+
+**Scope:** commits `861efb3` (D4) and `a990ba7` (D1 to D3), read and probed in `C:\dev\sukaan-wt\b11-ledger-s7`, detached at `a990ba7`, with `prisma generate` re-run. No golden master this time; section 7 reports 31/31. mongod ran on 27195 with the exact dbpath match (pid 5364, `C:\dev\sukaan-wt\.mongo-b11-ledger-s7`), on the post-run database from my first round. The schema is unchanged between the two commits. mongod is stopped. Evidence: `C:\dev\sukaan-wt\.b11-ledger-scripts\s7\probe2.ts`, `out\probe2.txt`, `out\probe3.txt`.
+
+| Defect | Fix | Evidence | Status |
+|---|---|---|---|
+| D1 | `rentalValuesFor` / `readRentalProfile` / `attachRentalFields` throw `RentalProfileMissingError`. `loadDraftLines` turns that into `OwnerInvoiceError` 409 `RENTAL_PROFILE_MISSING`. The static gate `unit-creators.test.ts` checks that every Unit creator also creates the profile. | P4: no profile and mirror override 77 → **refused**, 409 `RENTAL_PROFILE_MISSING`, naming the Unit. It no longer charges 20. P0 to P3 are unchanged: old and new rates differ on 0 of 42 Units; 55.55, 0, 20 `UNIT_TYPE`, and the soft-deleted Unit absent. | **CONFIRMED** |
+| D2 | `ensureRentalProfile` creates a missing profile from the Unit's own mirror columns, and `writeRentalFields` uses it. | P4b: the profile created by the PUT's writer is `monthlyRent 900, status OCCUPIED, override 10`, equal to the mirror. Before the fix it was 900 against null and OCCUPIED against AVAILABLE. | **CONFIRMED** |
+| D3 | `writeRentalFields` opens its own transaction when given a client and joins the caller's when given a `tx`. `syncUnitOccupancy` writes when either the profile or the mirror differs from the derived value. | P6v2: mirror forced stale while the profile was right → one sync left both `OCCUPIED`. One profile/mirror mismatch left in my database by the first round's fault injection was also cleared by the new sync, leaving 0. P7: the writer inside an outer transaction that then throws leaves both at the prior value (10/10, not 33), so it joins the transaction and does not open a nested one. | **CONFIRMED** |
+| D4 | `autoGenerateBuildingUnits` runs `tx.unit.createMany`, `findMany` and the per-Unit profiles in one `prisma.$transaction`. | Diff read. The gate's D4 test pins `tx.unit.createMany` and `createRentalProfileForNewUnit(tx`. The Building's own transaction is still separate, so a failure leaves a Building with no Units, never Units with no profile. | **CONFIRMED** |
+
+Targeted vitest (`src/areas/pm/rental-profile`, the self-heal suite, `src/architecture`, owner-invoice, service-charge-rate): 97 of 98 passed. The one failure is the next item.
+
+**New**
+
+5. **N1 (low, not money): the D1/D4 static gate can flake on a timeout.** `unit-creators.test.ts` "finds the known creators" walks and reads all of `src` and `scripts` synchronously, and reads every file again for each test. It failed at **6665 ms** against vitest's 5 s default in the parallel run, and passed in about 1.1 s alone. A gate that sometimes fails gets ignored. **Fix:** read the file list once in `beforeAll` and give the suite an explicit timeout.
+
+Observation (not a defect): failing closed also applies to the screens that are not about money (owner summary, owner units, assignment screens, the vacancy report). A Unit with no profile now produces an error there instead of null rents. That is the intended trade, and the backfill gate makes the state unreachable on this branch.
