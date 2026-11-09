@@ -689,6 +689,14 @@ export type AssertNoDoubleSaleOptions = {
   byUserId?: string | null;
   byPersonId?: string | null;
   now?: Date;
+  /**
+   * Brief 11 S11 (round 7, R7-SA-7; ledger review D1): match kinds this caller does not act on.
+   * A match of such a kind neither raises a hold nor blocks, and is left out of the returned
+   * matches. Forfeiture ignores NO_TITLE_CHAIN (both keys: no chain, and an EMPTY one): it moves
+   * money and no title, so a missing chain must not freeze the deposit, while positive evidence
+   * (SELLER_NOT_TITLE_HOLDER, SAME_UNIT, …) still blocks. Holds already on the deal block regardless.
+   */
+  ignoreKinds?: ReadonlySet<DoubleSaleMatchKind>;
 };
 
 export type DoubleSaleClear = { dealId: string; matches: DoubleSaleMatch[]; clearedBy: DoubleSaleHold[] };
@@ -713,7 +721,10 @@ export async function blockingHolds(db: Db, args: { companyId: string; dealId: s
  * any hold on the deal is open or upheld. Returns the (cleared) hits otherwise.
  */
 export async function assertNoDoubleSale(db: Db, args: { companyId: string; dealId: string }, opts: AssertNoDoubleSaleOptions = {}): Promise<DoubleSaleClear> {
-  const check = await findDoubleSaleHits(db, { companyId: args.companyId, dealId: args.dealId, now: opts.now });
+  const found = await findDoubleSaleHits(db, { companyId: args.companyId, dealId: args.dealId, now: opts.now });
+  // brief 11 S11 (R7-SA-7, ledger D1): the kinds this caller does not act on are left out before anything is held or blocked.
+  const ignored = opts.ignoreKinds;
+  const check: DoubleSaleCheck = ignored ? { ...found, matches: found.matches.filter((m) => !ignored.has(m.kind)) } : found;
   const hdb = await holdClient(db, opts.holdDb);
   const holds = await hdb.doubleSaleHold.findMany({ where: { companyId: args.companyId, dealId: args.dealId }, orderBy: [{ raisedAt: "asc" }, { id: "asc" }] });
   const cleared = new Set(holds.filter(isCleared).flatMap((h) => ((h.matches as unknown as DoubleSaleMatch[]) ?? []).map((m) => m.key)));

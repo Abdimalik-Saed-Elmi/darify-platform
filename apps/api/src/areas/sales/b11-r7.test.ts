@@ -257,9 +257,69 @@ describe("R7-SA-7: forfeiture is refused under an open hold, and needs no title 
       `SALES_DEPOSIT_RECEIVED [${d.id}]: Dr Bank 25000 / Cr Buyer Deposits Held 25000`,
       `SALES_DEPOSIT_FORFEIT [${d.id}]: Dr Buyer Deposits Held 25000 / Cr Owed to Sellers 25000`,
     ]);
-    // No title was transferred and no hold was raised: the unit still has no chain, and no check ran.
+    // No title was transferred and no hold was raised: the unit still has no chain, and the missing
+    // chain (NO_TITLE_CHAIN) is the one match the forfeiture check leaves out (ledger D1).
     expect(w.fake.all("titleChain")).toHaveLength(0);
     expect(w.fake.all("doubleSaleHold")).toHaveLength(0);
+  });
+
+  // ----- ledger review D1 (R7-SA-7): positive double-sale evidence still blocks a forfeiture -----
+  it("D1: the chain names ANOTHER current owner: forfeiture is refused, a SELLER_NOT_TITLE_HOLDER hold is raised, the deposit stays held", async () => {
+    const w = world();
+    const { d, by, unitId, sellerId } = await w.reserved({ withChain: false });
+    const realOwner = await w.person("Real Owner Invented");
+    const c = await w.chain(unitId, { latitude: MOG.latitude, longitude: MOG.longitude });
+    await w.link(c.id, realOwner.id, D("2015-01-01"));
+    expect(sellerId).not.toBe(realOwner.id);
+    await expect(forfeit({ ...by, dealId: d.id, occurredAt: D("2026-11-05") }, w.db)).rejects.toBeInstanceOf(DoubleSaleBlocked);
+    const holds = w.fake.all("doubleSaleHold");
+    expect(holds).toHaveLength(1);
+    expect(holds[0]).toMatchObject({ dealId: d.id, status: "OPEN", matchKinds: ["SELLER_NOT_TITLE_HOLDER"] });
+    const view = await getDeal({ companyId: C, dealId: d.id }, w.db);
+    expect(view.state).toBe("RESERVATION");
+    expect(view.depositOutcome).toBeNull();
+    expect(view.events.filter((e) => e.kind === "FORFEIT_BLOCKED").map((e) => (e.facts as { holdId: string }).holdId)).toEqual([holds[0].id]);
+    // Nothing is owed to a "seller" who does not hold title: the deposit is still held, one entry only.
+    expect(await totals(w)).toEqual({ held: 25000, owedToSellers: 0, bankLedger: 25000, bankBalance: 26000 });
+    expect(postings(w)).toEqual([`SALES_DEPOSIT_RECEIVED [${d.id}]: Dr Bank 25000 / Cr Buyer Deposits Held 25000`]);
+  });
+
+  it("D1: the Unit was already sold to another buyer by a CLOSED deal: forfeiture is refused (SAME_UNIT), nothing owed to the seller", async () => {
+    const w = world();
+    const { d, by, unitId, sellerId } = await w.reserved({ withChain: false });
+    const earlierBuyer = await w.person("Earlier Buyer Invented");
+    await w.deal(unitId, earlierBuyer.id, "CLOSED", sellerId);
+    await expect(forfeit({ ...by, dealId: d.id, occurredAt: D("2026-11-05") }, w.db)).rejects.toBeInstanceOf(DoubleSaleBlocked);
+    const holds = w.fake.all("doubleSaleHold");
+    expect(holds).toHaveLength(1);
+    expect(holds[0].matchKinds).toEqual(["SAME_UNIT"]);
+    expect((holds[0].matches as Array<{ kind: string }>).map((m) => m.kind)).not.toContain("NO_TITLE_CHAIN");
+    expect(await totals(w)).toMatchObject({ held: 25000, owedToSellers: 0 });
+    expect((await getDeal({ companyId: C, dealId: d.id }, w.db)).state).toBe("RESERVATION");
+  });
+
+  it("D1: a chain with no owner and nothing placing the plot (EMPTY) is no block either: forfeited, no hold (GUARD)", async () => {
+    const w = world();
+    const { d, by, unitId } = await w.reserved({ withChain: false });
+    await w.chain(unitId);
+    const out = await forfeit({ ...by, dealId: d.id, occurredAt: D("2026-11-05") }, w.db);
+    expect(out).toMatchObject({ state: "FORFEITED", depositOutcome: "FORFEITED" });
+    expect(w.fake.all("doubleSaleHold")).toHaveLength(0);
+    expect(await totals(w)).toMatchObject({ held: 0, owedToSellers: 25000 });
+  });
+
+  it("D1: once the SELLER_NOT_TITLE_HOLDER hold is RESOLVED and CLEARED by the parties, the same forfeiture goes through", async () => {
+    const w = world();
+    const { d, by, unitId } = await w.reserved({ withChain: false });
+    const realOwner = await w.person("Real Owner Invented");
+    const c = await w.chain(unitId, { latitude: MOG.latitude, longitude: MOG.longitude });
+    await w.link(c.id, realOwner.id, D("2015-01-01"));
+    await expect(forfeit({ ...by, dealId: d.id, occurredAt: D("2026-11-05") }, w.db)).rejects.toBeInstanceOf(DoubleSaleBlocked);
+    const hold = w.fake.all("doubleSaleHold")[0];
+    hold.status = "RESOLVED";
+    hold.resolution = "CLEARED";
+    expect(await forfeit({ ...by, dealId: d.id, occurredAt: D("2026-11-05") }, w.db)).toMatchObject({ state: "FORFEITED" });
+    expect(w.fake.all("doubleSaleHold")).toHaveLength(1);
   });
 
   it("R7-SA-7: an OPEN hold still refuses forfeiture, records FORFEIT_BLOCKED, and the deposit stays held (GUARD)", async () => {

@@ -33,7 +33,7 @@ import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureSalesDepositAccounts } from "@/services/books/sales-deposit-accounts";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service"; // brief 11 S11 (R7-SA-4)
 import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
-import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked } from "./double-sale";
+import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked, type DoubleSaleMatchKind } from "./double-sale";
 // ----- brief 9 SA -----
 import { findPersonIdByLogin } from "@/areas/core/person.service";
 import { recordSaleOnTitleChain } from "./title/title-chain.service";
@@ -413,19 +413,26 @@ export function fallThrough(input: Attribution & { dealId: string; refundAccount
  * payable to the double seller. The refusal is recorded (FORFEIT_BLOCKED) and the hold returned in
  * the error. The exit for such a deal is FALLEN_THROUGH, which refunds the buyer.
  *
- * Brief 11 S11 (round 7, R7-SA-7): forfeiture moves money and transfers no title, so it needs no
- * title chain and runs no new double-sale check (a missing chain refuses the CLOSE, where title
- * moves, not this). What blocks it is a hold on the deal that is not cleared (OPEN, or UPHELD): then
- * the system does not know who the seller is, and paying a forfeited deposit to the wrong "seller"
- * is a real loss.
+ * Brief 11 S11 (round 7, R7-SA-7; ledger review D1): forfeiture moves money and transfers no title,
+ * so a MISSING title chain must not freeze a defaulting buyer's deposit (a missing chain refuses the
+ * CLOSE, where title moves, not this). But positive double-sale evidence must: a seller who does not
+ * hold title (SELLER_NOT_TITLE_HOLDER), a Unit already sold by another deal (SAME_UNIT), a matched
+ * plot. Then the system does not know who the seller is, and paying a forfeited deposit to the wrong
+ * "seller" is a real loss. So the double-sale check runs here as at the close, with only the
+ * NO_TITLE_CHAIN kind (no chain, or an EMPTY one) left out: positive evidence raises a hold and
+ * blocks, and an uncleared hold already on the deal (OPEN, or UPHELD) blocks as before.
  */
+const FORFEIT_IGNORED_MATCHES: ReadonlySet<DoubleSaleMatchKind> = new Set<DoubleSaleMatchKind>(["NO_TITLE_CHAIN"]);
+
 export async function forfeit(input: Attribution & { dealId: string }, db: SalesDb = defaultDb()) {
   const now = input.now ?? new Date();
   const deal = await loadDeal(db, input.companyId, input.dealId, input.scope);
   assertTransition(deal.state as DealState, "FORFEITED");
-  const holds = await blockingHolds(db, { companyId: deal.companyId, dealId: deal.id });
-  if (holds.length) {
-    const err = new DoubleSaleBlocked(holds[holds.length - 1], holds);
+  const byPersonId = input.byUserId ? await findPersonIdByLogin(db, input.byUserId) : null;
+  try {
+    await assertNoDoubleSale(db, { companyId: deal.companyId, dealId: deal.id }, { byUserId: input.byUserId ?? null, byPersonId, ignoreKinds: FORFEIT_IGNORED_MATCHES });
+  } catch (err) {
+    if (!(err instanceof DoubleSaleBlocked)) throw err;
     await db.dealEvent.create({
       data: {
         companyId: deal.companyId,
