@@ -65,6 +65,10 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ------------------------------------------------------------------ pm
   e("Tenant", "pm", "CONTEXT.md (Tenant is a PM role); ADR-011"),
   e("Lease", "pm", "CONTEXT.md; ADR-011"),
+  e("RentalProfile", "pm", "ADR-005 (Phase 0 step 9): the Unit rents, the Occupancy cache and the Management Charge override leave core", {
+    collection: "pm_rental_profiles",
+    note: "1:1 with Unit on a plain unitId (no relation). The same columns stay on Unit as a read-only ADR-018 mirror until step 13 drops them.",
+  }),
   e("LeaseTenant", "pm", "CONTEXT.md (Lease parties)"),
   e("RentSchedule", "pm", "CONTEXT.md (rent)"),
   e("Invoice", "pm", "ADR-009 (rent Invoice stays in pm)"),
@@ -72,10 +76,6 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("UtilityCharge", "pm", "judgement: in-house Utility Charges billed to Tenants on the rent Invoice (CONTEXT.md, Utility Provider entry)"),
   e("FinancialPayment", "pm", "judgement: a Payment against a rent Invoice is a pm Source Document (CONTEXT.md, ADR-009)"),
   e("UnitFeeSettings", "pm", "ADR-023 (moves under the Management Mandate)"),
-  e("RentalProfile", "pm", "ADR-005 (Phase 0 step 9): the Unit rents, the Occupancy cache and the Management Charge override leave core", {
-    collection: "pm_rental_profiles",
-    note: "1:1 with Unit on a plain unitId (no relation). The same columns stay on Unit as a read-only ADR-018 mirror until step 13 drops them.",
-  }),
   e("OwnerLedgerTransaction", "pm", "judgement: the Owner statement ledger of rent collected and paid out for managed Units"),
   e("OwnerInvoice", "pm", "ADR-002 (Management Charge billing)"),
   e("OwnerInvoiceLine", "pm", "ADR-002"),
