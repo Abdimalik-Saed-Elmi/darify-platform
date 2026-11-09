@@ -175,3 +175,117 @@ Commit 2 (`f3a8f73`): `prisma/schema.prisma` (AssocBudgetCancellation; AssocBudg
 6. R7-B1-1(c): the tenant portal hides payable pre-handover Invoices (list and detail); the refusal is unchanged.
 7. Gates on both commits: golden master 31/31 identical, all 12 mongo suites live, tsc clean, architecture 106/106; ten old-rule sales fixtures re-placed, assertions unchanged.
 8. Wrong in the brief: no `origin/spike/b9-integration`; the worktree did not exist; no association statement to put the shortfall on; fixture B was already 0.
+
+---
+
+## Reopened after ledger review
+
+**Date:** 2026-11-09. **Review:** `LEDGER-REVIEW-S11.md` (defects D1–D6, conditions C1–C3). **Base:** `spike/b11-r7` @ `f3a8f73`; worktree `C:\dev\sukaan-wt\b11-s11`. **Model:** Fable, one agent, no subagents.
+**Mongod for this reopening:** 127.0.0.1:27193 (as assigned), dbpath `C:\dev\sukaan-wt\.mongo-b11-s11b`, started fresh; `common.sh` now refuses any port but 27189/27193 and `assert_my_mongod` checks, before every golden-master and mongo run, that the process on the port serves this dbpath (it did on every run: pid 3064, `--dbpath C:\dev\sukaan-wt\.mongo-b11-s11b`). Stopped at the end. **Scripts:** `.b11-s11-scripts\` (`common.sh`, `gm.sh`, `mongo-tests.sh`, `gates-cpu.sh`, `nul-scan.py`); outputs in `out\` (`gm-d1.*`, `mongo-d1.txt`, `tsc-d1.txt`, `arch-d1.txt`, `parent-d1.txt`, `parent-d2-d6.txt`, `probes-after.txt`, `race-mongo-first.txt`, `gm-d26.*`, `mongo-d26.txt`, `tsc-d26.txt`, `arch-d26.txt`, `regress-d26.txt`).
+**Reviewer's probes:** `.b11-ledger-scripts\zz-ledger-probes-{sales,assoc}.test.ts`, copied into the tree, run and removed again (nothing committed). On `f3a8f73` all 10 pass, each asserting its defect. After the fixes, exactly the five that assert a defect FAIL (P-SA7-1, P-SA7-2, P-SA4-1, P-AS6-1, P-AS1-2) and the five that pin correct behaviour still pass (P-SA4-2, P-SA4-3, P-AS6-2, P-AS6-3, P-AS1-1): `out\probes-after.txt`.
+
+**Commits** (as abdimalik, no co-author line), pushed to `origin/spike/b11-r7`. D1 is high severity and went first, on its own, as instructed.
+
+| Commit | Defects | Golden master | Mongo suites (live, all three URLs) | tsc | Architecture |
+|---|---|---|---|---|---|
+| `61320b7` | D1 | 31/31 identical (slot 1, 19:05–19:06; `out/gm-d1.*`) | 12 files, 115/115, 0 skipped (`out/mongo-d1.txt`) | clean (`out/tsc-d1.txt`, 0 lines) | 106/106 (`out/arch-d1.txt`) |
+| `cc70ca4` | D2–D6 | 31/31 identical, twice: slot 2, 19:32–19:33 (`out/gm-d26.*`), and again on the exact committed tree after the race test's last edit, slot 2, 19:40–19:42 (`out/gm-d26b.*`) | 13 files, 117/117, 0 skipped (`out/mongo-d26.txt`; re-run on the committed tree `out/mongo-d26b.txt`, 117/117) | clean (`out/tsc-d26.txt`; re-run `out/tsc-d26b.txt`, 0 lines) | 106/106 (`out/arch-d26.txt`) |
+
+Mongo per suite, commit 1: association 4, assoc-statements-fund 11, levy-payments 2, levy-run 7, unit-handover 29, hidden-traces 2, deal.service 4, double-sale 24, role-tables 3, counter-floor-survey 4, partial-unique-indexes 22, gateway-overpayment-survey 3; nothing skipped. Commit 2: the same twelve with the same counts, plus levy-run-cancel-race 2; nothing skipped (both runs).
+Regression over `src/areas/assoc`, `src/areas/sales`, `src/services/books`, `src/controller/admin` on commit 2's tree (`out/regress-d26.txt`): 48 files passed, 543 tests passed, 34 skipped (the 8 mongo files, which have no URL in that run and are covered by the live run above).
+
+"Parent" below = the tree with f3a8f73's versions of the changed source files and the new tests (`git checkout f3a8f73 -- <files>`, run, my versions copied back; `out\parent-d1.txt`, `out\parent-d2-d6.txt`). GUARD = passes on the parent too; pins what must not change.
+
+### D1 (high, R7-SA-7): forfeiture runs the double-sale check, ignoring only `NO_TITLE_CHAIN` (`61320b7`)
+
+`assertNoDoubleSale` takes `ignoreKinds` (`double-sale.ts`): matches of those kinds are left out before anything is held or blocked. `forfeit` (`deal.service.ts`) runs it with `{ NO_TITLE_CHAIN }`, which covers both keys (no chain, and a chain that is EMPTY), as the reviewer prescribed. So: a missing chain does not freeze a defaulting buyer's deposit (round 7's ruling); positive evidence (`SELLER_NOT_TITLE_HOLDER`, `SAME_UNIT`, a matched plot…) raises an OPEN hold, records `FORFEIT_BLOCKED` and refuses with 409 (A3 H-4 restored); an uncleared hold already on the deal blocks as before (the `blockingHolds` read is subsumed: the check throws on any hold not RESOLVED+CLEARED). The forfeit posting is unchanged.
+
+| Test (`src/areas/sales/b11-r7.test.ts`) | Parent | After |
+|---|---|---|
+| D1: the chain names ANOTHER current owner: refused, `SELLER_NOT_TITLE_HOLDER` hold raised, FORFEIT_BLOCKED, deposit stays held, Owed to Sellers 0, one Journal Entry only | `promise resolved … instead of rejecting` | pass |
+| D1: the Unit already sold to another buyer by a CLOSED deal: refused (`SAME_UNIT`), the hold carries no NO_TITLE_CHAIN match, nothing owed | fail | pass |
+| D1: a chain with no owner and nothing placing the plot (EMPTY) is no block: forfeited, no hold (GUARD) | pass | pass |
+| D1: once the hold is RESOLVED and CLEARED by the parties, the same forfeiture goes through | fail | pass |
+| R7-SA-7's three earlier tests (no chain: forfeited, no hold; OPEN hold refuses; UPHELD refuses, CLEARED does not) and H-4 (G2) in `b9-sa-defects.test.ts` | pass | pass |
+
+Reviewer's probes P-SA7-1 and P-SA7-2 now fail at `expect(out.state).toBe("FORFEITED")`: the forfeit rejects with `DoubleSaleBlocked`.
+
+### D2 (medium, R7-AS-6): the cancellation and the run cannot both commit (commit 2)
+
+- **Schema (additive, `db push`; no production data, ADR-049):** `AssocBudgetMonth.levyRunId String? @db.ObjectId`, the run that billed the month.
+- **`runLevyRun`** claims its period in ONE transaction (`withCashAndBankTransaction`, re-run on a write conflict): (1) re-reads the budget's `AssocBudgetCancellation` and refuses by name if there is one; (2) creates the LevyRun; (3) `updateMany` writes `levyRunId` onto every `AssocBudgetMonth` row of the budget and asserts `count === months of the period`, else refuses (409). The cancellation's `deleteMany` touches the same documents in its own transaction, so MongoDB aborts one of the two with a write conflict (P2034); the runner re-runs it and the re-run sees the other's record (`cancelAssocBudget`'s in-transaction `refuse` finds the LevyRun; the run's re-check finds the cancellation). If five re-runs all conflict, the P2034 is mapped to a 409 naming the other side, on both paths. The unique-index path for two simultaneous runs is unchanged.
+- Because a run on a cancelled budget can no longer exist, the replacement budget's run is its own (CREATED on the replacement), and a second call returns that run (EXISTS).
+
+| Test | Parent | After |
+|---|---|---|
+| `assoc/b11-r7.test.ts` D2: a cancellation that commits while the run is planning (the reviewer's P-AS6-1, via the same `wrap` hook): the run rejects `/cancelled/`, no LevyRun, no Levy, no Journal Entry, months released; the replacement budget's run is CREATED on the replacement, its month row carries the new run's id, a second call is EXISTS on it | run resolved `CREATED` | pass |
+| D2: the cancellation holds its transaction open (record written, months deleted, uncommitted) while the run claims: the run commits; the cancellation's commit conflicts (P2034), is re-run, and is refused `Levies were issued against this budget`; no cancellation row | fail | pass |
+| D2: the run holds its claiming transaction open while the budget is cancelled: the cancellation commits; the run's commit conflicts, is re-run, and refuses `/cancelled/`; no LevyRun, no Levy, no posting, months released | fail (the parent's run claims with a plain create outside any transaction) | pass |
+| D2: an ordinary run writes its id on the budget's month rows; a 3-month budget's run claims all three; cancellation then refused | fail (`levyRunId` never written) | pass |
+| **`assoc/levy-run-cancel-race.mongo.test.ts` (new, live mongod, `TIER2_INDEX_TEST_URL`)**: both interleavings above on REAL MongoDB transactions, one held open past its last write while the other runs; the attempting side takes its snapshot first and only then releases the held transaction, so its write MUST meet MongoDB's write conflict: both cases took exactly 2 attempts (asserted; printed in `out/mongo-d26b.txt`: `the run's claim took 2 attempt(s)`, `the cancellation took 2 attempt(s)`), the first aborted with P2034 and the re-run refused on the other side's committed record | not run on the parent (its run has no claiming transaction to hold) | 2/2 |
+
+Reviewer's probe P-AS6-1 now fails at `expect(cancelled).toEqual([b.id])` after `run(3)` rejected (`/cancelled/`): nothing stands on the cancelled budget.
+
+### D3 (low): `liveBudgetFor` refuses two live budgets (commit 2)
+
+If more than one live budget starts the period, `liveBudgetFor` throws `ConflictError` (409) naming the count, the period and the budget ids ("… cannot be levied or excluded until all but one are cancelled"); it no longer returns the newest. Test (`assoc/b11-r7.test.ts`): a second live March budget seeded past the month claims; `runLevyRun` and `recordLevyExclusion` are refused by name, nothing is written; cancelling the duplicate makes the run go through on the first. Parent: the run resolved on the newest budget; after: pass.
+
+### D4 (low, R7-AS-1): the statement's shortfall reconciles to the recorded exclusions (commit 2)
+
+`association-statement.service.ts`: per run, `shortfall = Σ exclusion lines` (and the run's stored `excludedMinor` must equal it), `unissuedMinor = budget − levied − excluded`, `incomplete = unissued > 0`. An ISSUING run's remainder is shown as its own `NOT_YET_ISSUED` line (run, status, planned vs issued count, amount, one sentence: "… This is not a shortfall; the run must be called again to finish.") under a new `notYetIssued` section with its own note; `totals` gains `notYetIssuedMinor`. The identity `budgeted = levied + shortfall + notYetIssued` is asserted per run and in total. A run that cannot satisfy it (an ISSUED run with a remainder, a negative remainder, or a record disagreeing with its lines) makes the statement REFUSE (500, `does not reconcile: budget …, levied …, excluded …`) rather than put a guessed number before the committee (the reviewer's "or refuse" option, applied to the corrupt case only).
+
+| Test (`assoc/b11-r7.test.ts`) | Parent | After |
+|---|---|---|
+| D4: an ISSUING run with 1 of 2 Levies posted: shortfall 0, no line, no note; `notYetIssued` 50 000 with its line (`1 of 2 planned Levies posted, 500.00 USD … not a shortfall`), run marked `incomplete`; identity holds | `expected 50000 to be 0` | pass |
+| D4: an ISSUED run whose Levies and record disagree (remainder, or levied > budget) is refused, not stated | resolved | pass |
+| R7-AS-1's two earlier statements (one exclusion; nothing excluded), now also asserting `notYetIssuedMinor: 0`, `incomplete: false`, empty `notYetIssued` | pass | pass |
+
+Reviewer's probe P-AS1-2 now fails at `expect(s.totals.shortfallMinor).toBe(50_000)` (it is 0; `notYetIssuedMinor` is 50 000).
+
+### D5 (low, R7-SA-4): `shortfallMinor` is this correction's shortfall (commit 2)
+
+`correctDeposit`: `accountShortMinor = −balanceAfter` (the Account's whole negative balance) and `shortfallMinor = min(differenceMinor, accountShortMinor)` (what THIS correction took past zero, never more than it removed). Both are on the DealEvent's `acknowledgeShortfall`; the alarm message says "of the D removed, S was cash never received (the Account was already short by B before this correction)". The alarm is still written only when `shortfallMinor > 0`.
+
+| Test (`sales/b11-r7.test.ts`) | Parent | After |
+|---|---|---|
+| D5: Account already at −5 000, correction removes 1 000 (the reviewer's P-SA4-1): `shortfallMinor 100 000`, `accountShortMinor 600 000`, `balanceAfterMinor −600 000`; message names 6000 / 1000 / 5000 | `expected 600000 to be 100000` | pass |
+| D5: Account at 10 000 covers part of 22 500 removed: `shortfallMinor 1 250 000` < difference | fail | pass |
+| R7-SA-4's earlier exact assertion, now also `accountShortMinor: 2 240 000` | pass | pass |
+
+Reviewer's probe P-SA4-1 now fails at `expect(ack.shortfallMinor).toBe(600_000)` (it is 100 000).
+
+### D6 (low, R7-SA-4): the alarm's write does not swallow its error (commit 2)
+
+`posting-failure.service.ts`: `writePostingFailure(tx, input)` writes the row and THROWS on failure; `logPostingFailure(input)` emits the tagged line; `raisePostingFailure` is unchanged in behaviour (log, then try the write, never throws) and is now composed of the two. `correctDeposit` uses `writePostingFailure(tx, …)` inside its transaction and `logPostingFailure` after `dealTransaction` has returned, so a client-side write failure aborts the correction with the alarm (they commit together or not at all), and the tagged line is never emitted for an attempt that rolled back.
+
+| Test (`sales/b11-r7.test.ts`) | Parent | After |
+|---|---|---|
+| D6: `failOn("postingFailure")` (the write throws client-side): the correction rejects; deposit still 25 000, one Journal Entry, one Account row, no DEPOSIT_CORRECTED event, bank balance unchanged, no alarm row, no tagged log line | `promise resolved …` (committed without its alarm) | pass |
+| D6: the tagged line is logged exactly once, after commit, naming the operation, source and `ACCOUNT_SHORT … short by 22400` (GUARD) | pass | pass |
+
+**Kept, as the reviewer recommends:** the negative bank balance on an acknowledged correction; no suspense line. **Conditions C1–C3** (a reader for the alarm; refunds from a negative Account must use another Account; no separate role) are not defects and were not built here; they stand as the reviewer listed them.
+
+### RUN-DECISIONS (reopening)
+
+1. **D1 is an option on the shared check, not a second checker.** `ignoreKinds` filters the found matches before holds are computed, so the hold a forfeiture raises carries only positive evidence; `blockingHolds` stays for `correctDeposit`.
+2. **D2 writes a real field (`levyRunId`) rather than a no-op update,** so the claim is a write MongoDB will conflict on, and the month row says which run billed it. P2034 after the runner's five re-runs is mapped to 409 on both sides.
+3. **D3 refuses with 409,** not 404: the period has budgets, too many of them.
+4. **D4 refuses an ISSUED run that does not reconcile** (500) instead of showing an "unexplained" line; an ISSUING run is stated with its remainder marked not yet issued.
+5. **D5 keeps the name `shortfallMinor`** for this correction's uncovered amount (what was "acknowledged") and adds `accountShortMinor`; nothing reads these facts yet (C1).
+6. **D6 logs after commit.** The other `raisePostingFailure` callers (rolled-back transactions, plain client) are untouched.
+7. **Two commits:** D1 alone first (orchestrator's instruction), then D2–D6 together; the mongo gate for commit 2 includes the new live race suite (13 files).
+8. **Port 27193 / dbpath `.mongo-b11-s11b`** for this reopening, as assigned; the first run's 27189 mongod was not running.
+
+### Files (reopening)
+
+Commit 1 (`61320b7`): `src/areas/sales/double-sale.ts`, `src/areas/sales/deal.service.ts`, `src/areas/sales/b11-r7.test.ts`.
+Commit 2 (`cc70ca4`): `prisma/schema.prisma` (`AssocBudgetMonth.levyRunId`), `src/areas/assoc/levy-run.service.ts`, `src/areas/assoc/association-statement.service.ts`, `src/services/books/posting-failure.service.ts`, `src/areas/sales/deal.service.ts`, `src/areas/assoc/b11-r7.test.ts` (+7 tests), `src/areas/sales/b11-r7.test.ts` (+4 tests), `src/areas/assoc/levy-run-cancel-race.mongo.test.ts` (new, 2 live tests).
+
+---
+
+1. All six ledger defects fixed on `spike/b11-r7` in two commits (D1 alone: `61320b7`; D2–D6: `cc70ca4`), pushed; 15 new tests, 13 of them failing on `f3a8f73`, 2 GUARD; the reviewer's five defect probes now fail and their five behaviour probes still pass.
+2. D1: forfeiture runs `assertNoDoubleSale` with only `NO_TITLE_CHAIN` ignored; a seller without title or a Unit already sold is held and refused, a missing chain is not.
+3. D2: the run claims its period in one transaction that re-reads the cancellation and writes `levyRunId` on the budget's month rows; proved both ways on FakePrisma and on a real mongod; a cancelled budget is never levied, the replacement's run is its own. D3: two live budgets refuse.
+4. D4: the statement's shortfall is Σ exclusions, an ISSUING run's remainder is "not yet issued" with its own line and note, and the identity is asserted (a run that cannot reconcile is refused).
+5. D5/D6: `shortfallMinor` is this correction's uncovered amount beside `accountShortMinor`; the alarm row's write throws inside the transaction and the tagged line is logged after commit. Negative bank balance kept; no suspense line.
+6. Gates on both commits: golden master 31/31 identical, every mongo suite live with all three URLs (12 then 13 files, 0 skipped), tsc clean, architecture 106/106; mongod 27193 served `.mongo-b11-s11b` on every run and is stopped.
