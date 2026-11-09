@@ -32,6 +32,7 @@ import {
 import {
   resolveServiceChargeRate,
   serviceChargeRateUnitSelect,
+  withServiceChargeOverride,
   type ResolvedServiceChargeRate,
 } from "@/services/service-charge-rate.service";
 import {
@@ -181,7 +182,8 @@ const draftUnitSelect = {
   },
 } satisfies Prisma.UnitSelect;
 
-type DraftUnit = Prisma.UnitGetPayload<{ select: typeof draftUnitSelect }>;
+/** A draft Unit with its override attached from the pm RentalProfile (Phase 0 step 9, ADR-005). */
+type DraftUnit = Prisma.UnitGetPayload<{ select: typeof draftUnitSelect }> & { serviceChargeOverride: number | null };
 
 export type DraftLine = {
   unitId: string;
@@ -273,7 +275,8 @@ async function loadDraftLines(
     where: { id: { in: unitIds }, companyId, isDeleted: false },
     select: draftUnitSelect,
   });
-  return sortDraftLines(units.map(toDraftLine));
+  // Phase 0 step 9 (ADR-005): the per-Unit override comes from the pm RentalProfile.
+  return sortDraftLines((await withServiceChargeOverride(prisma, units)).map(toDraftLine));
 }
 
 async function findActiveInvoiceForPeriod(ownerId: string, periodKey: string) {
