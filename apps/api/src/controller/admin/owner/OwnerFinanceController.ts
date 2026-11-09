@@ -8,7 +8,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
-import { recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/books/owner-postings.service";
+import { recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
 import {
   inferOccupancyType,
   reconcileOwnershipOccupancy,

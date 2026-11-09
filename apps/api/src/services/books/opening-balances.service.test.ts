@@ -25,7 +25,7 @@ import {
   getOpeningBalances,
   reopenOpeningBalances,
 } from "./opening-balances.service";
-import { recordOwnerPayout } from "./owner-postings.service";
+import { recordOwnerPayout } from "@/services/financial/owner-money.service";
 import { postCashAndBankOpening } from "./event-postings.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";

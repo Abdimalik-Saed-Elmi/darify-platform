@@ -3,7 +3,7 @@ import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { allocatePaymentsChronologically, emptyCharges, invoiceChargeAmounts, sumCharges, type ChargeAmounts } from "@/services/financial/charges";
 import { toCents } from "./journal-rules";
 import { invoiceOpenAtStart } from "./opening-balances-rules";
-import { shopSubledger, stockSubledger, type StockValuationForBooks } from "./ports/subledger-port";
+import { hrSubledger, shopSubledger, stockSubledger, utilitySubledger, type StockValuationForBooks } from "./ports/subledger-port";
 import { paymentSupplierCollections } from "./supplier-utility-rules";
 import { invoiceSupplierSharesFor } from "./supplier-utility.service";
 
@@ -130,7 +130,7 @@ export async function supplierUtilityBalances(
     out.set(id, r);
     return r;
   };
-  const providers = await db.utilityCompany.findMany({ where: { parentCompanyId: companyId, supplierId: { not: null } }, select: { id: true } });
+  const providers = (await utilitySubledger().providers(db, companyId)).filter((p) => p.supplierId !== null);
   if (providers.length) {
     const charges = await db.utilityCharge.findMany({
       where: { companyId, isDeleted: false, utilityCompanyId: { in: providers.map((p) => p.id) } },
@@ -275,19 +275,16 @@ export async function unpaidOwnerInvoicesTotal(db: Db, companyId: string): Promi
   return sumCents(rows.map((r) => r.balance ?? 0));
 }
 
-/** Σ balance of not cancelled Bulk Utility Bills and Supplier Bills (Owed to Suppliers' detail). The Supplier Bills come from the stock area. */
+/** Σ balance of not cancelled Bulk Utility Bills and Supplier Bills (Owed to Suppliers' detail), from the utility and stock areas. */
 export async function unpaidBulkBillsTotal(db: Db, companyId: string): Promise<number> {
   const [bulk, supplier] = await Promise.all([
-    db.bulkUtilityBill.findMany({ where: { companyId, status: { not: "CANCELLED" } }, select: { balance: true } }),
+    utilitySubledger().unpaidBulkBillBalances(db, companyId),
     stockSubledger().unpaidSupplierBillBalances(db, companyId),
   ]);
-  return sumCents([...bulk.map((r) => r.balance ?? 0), ...supplier]);
+  return sumCents([...bulk, ...supplier]);
 }
 
-/** Salary advances paid out and not yet recovered. */
-export async function outstandingSalaryAdvances(db: Db, companyId: string) {
-  return db.salaryAdvance.findMany({
-    where: { companyId, isDeleted: false, status: { in: ["APPROVED", "PAID"] }, remainingBalance: { gt: 0 } },
-    select: { id: true, employeeId: true, remainingBalance: true, requestDate: true },
-  });
+/** Salary advances paid out and not yet recovered. Read by the hr area. */
+export function outstandingSalaryAdvances(db: Db, companyId: string) {
+  return hrSubledger().outstandingSalaryAdvances(db, companyId);
 }

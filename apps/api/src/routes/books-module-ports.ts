@@ -1,5 +1,7 @@
+import { registerHrBooksPorts } from "@/services/hrm/hr-books-adapter";
 import { registerShopBooksPorts } from "@/services/shop/shop-books-adapter";
 import { registerStockBooksPorts } from "@/services/stock/stock-books-adapter";
+import { registerUtilityBooksPorts } from "@/services/utility/utility-books-adapter";
 
 /**
  * The composition root for the books' module ports (P2-1, ADR-009): the one
@@ -14,4 +16,6 @@ import { registerStockBooksPorts } from "@/services/stock/stock-books-adapter";
 export function registerBooksModulePorts(): void {
   registerStockBooksPorts();
   registerShopBooksPorts();
+  registerHrBooksPorts();
+  registerUtilityBooksPorts();
 }

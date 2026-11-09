@@ -19,7 +19,7 @@ import {
 import { builtInAccount, type SystemAccountKey } from "./chart-of-accounts";
 import { accountBalance, JournalRuleError, toCents } from "./journal-rules";
 import { findActiveOpeningEntry, openingBalancesSource } from "./opening-catch-up.service";
-import { stockSubledger } from "./ports/subledger-port";
+import { stockSubledger, utilitySubledger } from "./ports/subledger-port";
 import {
   balanceAtStartFromNow,
   capSources,
@@ -420,12 +420,8 @@ export async function gatherOpeningLines(
   ]));
 
   // ------------------------------------------- Owed to Suppliers
-  const bills = await db.bulkUtilityBill.findMany({
-    where: { companyId, status: { not: "CANCELLED" }, billDate: { lt: start } },
-  });
-  const billPayments = await db.bulkUtilityBillPayment.findMany({
-    where: { companyId, isCancelled: false, paidAt: { lt: start } },
-  });
+  // Bulk Utility Bills and their payments are the utility area's records (subledger port).
+  const { bills, payments: billPayments } = await utilitySubledger().bulkBillsBefore(db, companyId, start);
   const billSources: OpeningSource[] = bills.map((b) => ({
     id: b.id,
     label: `${b.utilityType.charAt(0)}${b.utilityType.slice(1).toLowerCase()} ${b.periodKey.split("..")[0] ?? ""}`.trim(),

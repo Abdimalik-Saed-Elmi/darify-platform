@@ -18,10 +18,8 @@ import { expenseDateOf } from "./event-postings.service";
 import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
 import {
   JOURNAL_SOURCE,
-  planAdvanceDisbursementJournal,
   planCashAndBankOpeningJournal,
   planExpenseJournal,
-  planSalaryPaymentJournal,
   planTransferJournal,
   type JournalLineInput,
 } from "./posting-plans";
@@ -39,7 +37,6 @@ import {
   catchUpProviders,
   type CatchUpKind,
 } from "./ports/catch-up-port";
-import { planBulkUtilityBillJournal, planBulkUtilityBillPaymentJournal } from "./utility-posting-plans";
 
 export { CATCH_UP_KINDS, CATCH_UP_LABELS, type CatchUpKind } from "./ports/catch-up-port";
 
@@ -90,10 +87,6 @@ const INLINE_KINDS: readonly CatchUpKind[] = [
   "OWNER_PAYOUT",
   "OWNER_INVOICE",
   "OWNER_INVOICE_PAYMENT",
-  "BULK_UTILITY_BILL",
-  "BULK_UTILITY_BILL_PAYMENT",
-  "PAYROLL_LINE",
-  "SALARY_ADVANCE",
 ];
 
 export type CatchUpResult = {
@@ -138,7 +131,8 @@ async function postedSources(db: Db, companyId: string): Promise<Set<string>> {
   return settled;
 }
 
-async function cashTransactionsByReference(db: Db, companyId: string, referenceType: string) {
+/** The first Cash & Bank movement per referenceId of one reference type (a books record; the hr and pm scans date advances and owner money by it). */
+export async function cashTransactionsByReference(db: Db, companyId: string, referenceType: string) {
   const rows = await db.accountTransaction.findMany({ where: { companyId, referenceType } });
   const map = new Map<string, (typeof rows)[number]>();
   for (const r of rows) if (r.referenceId && !map.has(r.referenceId)) map.set(r.referenceId, r);
@@ -361,58 +355,6 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
       memo: `Owner Invoice Payment ${p.receiptNumber}${inv ? ` (${inv.invoiceNumber})` : ""}${p.source === "OWNER_BALANCE" ? " from Owner balance" : ""}`,
       createdById: p.recordedById,
       lines: async () => planOwnerInvoicePaymentJournal(p),
-    });
-  }
-
-  // ------------------------------------------------ Bulk Utility Bills
-  seq = CATCH_UP_SEQUENCE.UTILITY_BILLS;
-  const bills = (await db.bulkUtilityBill.findMany({ where: { companyId } })).filter((b) => b.status !== "CANCELLED");
-  const billById = new Map(bills.map((b) => [b.id, b]));
-  for (const b of bills) {
-    add({
-      kind: "BULK_UTILITY_BILL",
-      source: { type: JOURNAL_SOURCE.BULK_UTILITY_BILL, id: b.id },
-      date: b.billDate,
-      memo: `Bulk Utility Bill${b.reference ? ` ${b.reference}` : ""}`,
-      lines: async () => planBulkUtilityBillJournal(b),
-    });
-  }
-  for (const p of await db.bulkUtilityBillPayment.findMany({ where: { companyId, isCancelled: false } })) {
-    const bill = billById.get(p.bulkUtilityBillId);
-    if (!bill) continue;
-    add({
-      kind: "BULK_UTILITY_BILL_PAYMENT",
-      source: { type: JOURNAL_SOURCE.BULK_UTILITY_BILL_PAYMENT, id: p.id },
-      date: p.paidAt,
-      memo: `Bulk Utility Bill payment${p.reference ? ` ${p.reference}` : ""}`,
-      createdById: p.recordedById,
-      lines: async () => planBulkUtilityBillPaymentJournal({ amount: p.amount, accountId: p.accountId, buildingId: bill.buildingId, supplierId: bill.supplierId }),
-    });
-  }
-
-  // ------------------------------------------------ Payroll and advances
-  seq = CATCH_UP_SEQUENCE.PAYROLL;
-  for (const line of await db.payrollLine.findMany({ where: { status: "PAID", payroll: { companyId } } })) {
-    if (!line.accountId || !line.paidAt) continue;
-    const accountId = line.accountId;
-    add({
-      kind: "PAYROLL_LINE",
-      source: { type: JOURNAL_SOURCE.PAYROLL_LINE, id: line.id },
-      date: line.paidAt,
-      memo: "Salary",
-      lines: async () => planSalaryPaymentJournal({ netAmount: line.netSalary, accountId }),
-    });
-  }
-  const advanceCash = await cashTransactionsByReference(db, companyId, CASH_AND_BANK_REFERENCE.SALARY_ADVANCE);
-  for (const a of await db.salaryAdvance.findMany({ where: { companyId, isDeleted: false } })) {
-    const cash = advanceCash.get(a.id);
-    if (!cash || cash.type !== "DEBIT") continue; // legacy advance with no money out
-    add({
-      kind: "SALARY_ADVANCE",
-      source: { type: JOURNAL_SOURCE.SALARY_ADVANCE, id: a.id },
-      date: cash.createdAt,
-      memo: "Salary advance",
-      lines: async () => planAdvanceDisbursementJournal({ amount: a.amount, accountId: a.accountId }),
     });
   }
 

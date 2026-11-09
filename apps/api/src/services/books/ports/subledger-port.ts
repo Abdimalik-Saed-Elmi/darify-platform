@@ -73,7 +73,47 @@ export type ShopSubledger = {
   accountBalances(db: Db, companyId: string, before?: Date): Promise<Map<string, number>>;
 };
 
-type Registry = { stock?: StockSubledger; shop?: ShopSubledger };
+/** A salary advance paid out and not yet recovered. */
+export type OutstandingSalaryAdvanceForBooks = { id: string; employeeId: string; remainingBalance: number; requestDate: Date };
+
+/** What the hr area tells the books. */
+export type HrSubledger = {
+  /** Salary advances paid out and not yet recovered (APPROVED or PAID, remaining balance > 0). */
+  outstandingSalaryAdvances(db: Db, companyId: string): Promise<OutstandingSalaryAdvanceForBooks[]>;
+};
+
+/** An in-house Utility Provider as the books need it: which Supplier stands behind it and at what buying rate. */
+export type UtilityProviderForBooks = { id: string; supplierId: string | null; buyingRate: number | null };
+
+/** A Bulk Utility Bill open at the start (Owed to Suppliers' detail). */
+export type BulkUtilityBillForBooks = {
+  id: string;
+  utilityType: string;
+  periodKey: string;
+  reference: string | null;
+  billDate: Date;
+  totalAmount: number;
+};
+
+export type BulkUtilityBillPaymentForBooks = { bulkUtilityBillId: string; amount: number; paidAt: Date };
+
+/** What the utility area tells the books. */
+export type UtilitySubledger = {
+  /** The Company's in-house Utility Providers (every one, with or without a Supplier). */
+  providers(db: Db, companyId: string): Promise<UtilityProviderForBooks[]>;
+  /** The providers behind these ids (the ones a given Invoice's Utility Charges name). */
+  providersById(db: Db, providerIds: string[]): Promise<UtilityProviderForBooks[]>;
+  /** `balance` of every Bulk Utility Bill not cancelled. */
+  unpaidBulkBillBalances(db: Db, companyId: string): Promise<number[]>;
+  /** Bulk Utility Bills dated before `start` and not cancelled, with every not-cancelled payment paid before `start`. */
+  bulkBillsBefore(
+    db: Db,
+    companyId: string,
+    start: Date,
+  ): Promise<{ bills: BulkUtilityBillForBooks[]; payments: BulkUtilityBillPaymentForBooks[] }>;
+};
+
+type Registry = { stock?: StockSubledger; shop?: ShopSubledger; hr?: HrSubledger; utility?: UtilitySubledger };
 const registry: Registry = {};
 
 export function registerStockSubledger(impl: StockSubledger): void {
@@ -81,6 +121,12 @@ export function registerStockSubledger(impl: StockSubledger): void {
 }
 export function registerShopSubledger(impl: ShopSubledger): void {
   registry.shop = impl;
+}
+export function registerHrSubledger(impl: HrSubledger): void {
+  registry.hr = impl;
+}
+export function registerUtilitySubledger(impl: UtilitySubledger): void {
+  registry.utility = impl;
 }
 
 function required<K extends keyof Registry>(area: K): NonNullable<Registry[K]> {
@@ -95,9 +141,13 @@ function required<K extends keyof Registry>(area: K): NonNullable<Registry[K]> {
 
 export const stockSubledger = (): StockSubledger => required("stock");
 export const shopSubledger = (): ShopSubledger => required("shop");
+export const hrSubledger = (): HrSubledger => required("hr");
+export const utilitySubledger = (): UtilitySubledger => required("utility");
 
 /** Tests only: forget every subledger. */
 export function resetSubledgersForTests(): void {
   delete registry.stock;
   delete registry.shop;
+  delete registry.hr;
+  delete registry.utility;
 }

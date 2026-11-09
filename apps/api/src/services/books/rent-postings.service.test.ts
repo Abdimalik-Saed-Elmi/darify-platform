@@ -18,11 +18,10 @@ import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
 import { syncExpenseMoney, type ExpenseBooksState } from "@/services/financial/expense-money.service";
+import { recordOwnerPayout, recordOwnerTopUp } from "@/services/financial/owner-money.service";
 import {
   postOwnerInvoiceIssued,
   postOwnerInvoicePaymentBooks,
-  recordOwnerPayout,
-  recordOwnerTopUp,
   reverseOwnerInvoiceIssued,
   reverseOwnerInvoicePaymentBooks,
 } from "./owner-postings.service";
