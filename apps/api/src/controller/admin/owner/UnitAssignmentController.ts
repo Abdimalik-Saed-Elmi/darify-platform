@@ -746,11 +746,14 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
       const active = await getActiveOwnershipForUnit(unitId, companyId);
       if (active) {
         // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
-        await changeOwnership(prisma, active.id, {
-          isActive: false,
-          isDeleted: true,
-          endDate: new Date(),
-        });
+        // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+        await prisma.$transaction((tx) =>
+          changeOwnership(tx, active.id, {
+            isActive: false,
+            isDeleted: true,
+            endDate: new Date(),
+          }),
+        );
         await createAuditLog({
           action: "DELETE",
           entityType: "OWNERSHIP",
@@ -819,7 +822,8 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
     let result;
     if (existing && existing.ownerId === body.ownerId) {
       if (body.endDate !== undefined) {
-        await changeOwnership(prisma, existing.id, { endDate: body.endDate });
+        // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+        await prisma.$transaction((tx) => changeOwnership(tx, existing.id, { endDate: body.endDate }));
       }
       await syncUnitOccupancy(unitId);
       result = await prisma.ownership.findUniqueOrThrow({

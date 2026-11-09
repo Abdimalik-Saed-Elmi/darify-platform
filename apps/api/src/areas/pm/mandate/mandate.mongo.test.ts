@@ -4,15 +4,17 @@ import path from "path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MongoClient } from "mongodb";
 import { PrismaClient } from "@prisma/client";
-import { openOwnership } from "@/areas/core/ownership.service";
-import { registeredOwnershipObservers } from "@/areas/core/ownership-observers";
+import { changeOwnership, openOwnership } from "@/areas/core/ownership.service";
+import { registeredOwnershipObservers, registerOwnershipObserver, unregisterOwnershipObserver } from "@/areas/core/ownership-observers";
 import { mandateStepDown } from "../../../../scripts/phase0-step8-mandate-down";
 import { mandateStepUp } from "../../../../scripts/phase0-step8-mandate-up";
 import { ensureOneActiveMandateIndex, listIndexNames, ONE_ACTIVE_MANDATE_INDEX } from "./mandate-index";
 import {
   createFeeSettingsUnderMandate,
   feeSettingsForUnit,
+  FeeTermsStrandedError,
   MANDATE_OBSERVER,
+  syncMandatesForUnit,
   rentPeriodOwners,
   unitsWithProRataMandate,
 } from "./mandate.service";
@@ -135,6 +137,50 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     await prisma.unitFeeSettings.update({ where: { id: feeRowId }, data: { isDeleted: false } });
   });
 
+  it("D1: refuses the fee while a live row is stranded on a closed Mandate, and the next sync recovers the row", async () => {
+    // The state an interrupted sync left behind (ledger probe P4): A's Mandate closed, the live row still on it.
+    const u = (await prisma.unit.create({ data: { companyId, unitNumber: "103", floorNumber: 1 } })).id;
+    const a = await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerA, startDate: d("2025-01-01") }));
+    const row = await createFeeSettingsUnderMandate(prisma, { companyId, unitId: u, serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] });
+    await prisma.managementMandate.updateMany({ where: { unitId: u, isActive: true }, data: { isActive: false, endDate: d("2025-05-01") } });
+    await prisma.ownership.update({ where: { id: a.id }, data: { isActive: false, isDeleted: true, endDate: d("2025-05-01") } });
+    // No open Mandate, a live row on a closed one: the fee is refused, not 0 (before D1: null, so fee 0).
+    await expect(feeSettingsForUnit(prisma, u, companyId)).rejects.toBeInstanceOf(FeeTermsStrandedError);
+    // The next Owner's sync recovers the row onto the open Mandate (before D1: it stayed stranded for good).
+    await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerB, startDate: d("2025-06-01") }));
+    const live = await feeSettingsForUnit(prisma, u, companyId);
+    expect(live?.id).toBe(row.id);
+    expect(live?.updatedAt.toISOString()).toBe(row.updatedAt.toISOString());
+    expect(await prisma.unitFeeSettings.count({ where: { unitId: u } })).toBe(1);
+    // A sync alone (no new Owner) also recovers a row stranded on a closed Mandate while another is open.
+    const open = (await prisma.managementMandate.findFirstOrThrow({ where: { unitId: u, isActive: true } })).id;
+    const closed = (await prisma.managementMandate.findFirstOrThrow({ where: { unitId: u, isActive: false } })).id;
+    await prisma.unitFeeSettings.update({ where: { id: row.id }, data: { mandateId: closed, updatedAt: row.updatedAt } });
+    await expect(feeSettingsForUnit(prisma, u, companyId)).rejects.toBeInstanceOf(FeeTermsStrandedError);
+    const r = await syncMandatesForUnit(prisma, { unitId: u, companyId, origin: "RECORDED" });
+    expect(r.feeRowsMoved).toBe(1);
+    expect((await feeSettingsForUnit(prisma, u, companyId))?.mandateId).toBe(open);
+  });
+
+  it("D1: a change of Ownership whose Mandate sync is refused is all-or-nothing inside the transaction the routes now open", async () => {
+    const u = (await prisma.unit.create({ data: { companyId, unitNumber: "104", floorNumber: 1 } })).id;
+    const a = await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerA, startDate: d("2025-01-01") }));
+    const eventsBefore = await prisma.unitEvent.count({ where: { unitId: u } });
+    registerOwnershipObserver("test.refuse", async () => {
+      throw new Error("refused by a later observer");
+    });
+    try {
+      // What the four admin routes do since D1: the Ownership write, its history and the Mandate sync in one transaction.
+      await expect(prisma.$transaction((tx) => changeOwnership(tx, a.id, { isActive: false, isDeleted: true, endDate: d("2025-05-01") }))).rejects.toThrow(/refused/);
+    } finally {
+      unregisterOwnershipObserver("test.refuse");
+    }
+    const after = await prisma.ownership.findUniqueOrThrow({ where: { id: a.id } });
+    expect([after.isActive, after.isDeleted, after.endDate]).toEqual([true, false, null]);
+    expect(await prisma.unitEvent.count({ where: { unitId: u } })).toBe(eventsBefore);
+    expect(await prisma.managementMandate.count({ where: { unitId: u, isActive: true } })).toBe(1);
+  });
+
   it("backfills a Unit that has no Mandates yet (BACKFILL per past period, BACKFILL_ASSUMED for the Company), then the down removes it all", async () => {
     // A second Unit written as the pre-step-8 data stood: two Ownership rows and one fee row, no Mandate.
     const unit2 = (await prisma.unit.create({ data: { companyId, unitNumber: "102", floorNumber: 1 } })).id;
@@ -158,18 +204,19 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(await prisma.unitFeeSettings.count({ where: { unitId: unit2 } })).toBe(1);
     expect(m2.map((m) => m.closedFeeTerms)).toEqual([null, { serviceFeeType: "FIXED", serviceFeeValue: 25, additionalFees: [] }, null]);
     expect(report.unitEvents.after).toBe(eventsBefore);
-    // Unit 1 was already in line: the backfill touched only unit 2.
-    expect(report.origin.RECORDED.live).toBe(2);
+    // Units 1, 103 and 104 were already in line: the backfill touched only unit 2 (103's first Mandate mirrors a deleted Ownership, so it counts as deleted).
+    expect(report.origin.RECORDED.live).toBe(2 + 1 + 1);
+    expect(report.origin.RECORDED.deleted).toBe(1);
     expect(report.feesAreAssumed.true.live).toBe(2);
 
     const again = await mandateStepUp(prisma, { dryRun: false, log: (m) => log.push(m), logDir });
     expect(again.planned).toEqual({ created: 0, changed: 0, closedNow: 0 });
 
     const down = await mandateStepDown(prisma, { dryRun: false, log: (m) => log.push(m) });
-    expect(down.mandates).toBe(5);
+    expect(down.mandates).toBe(8); // unit 1: 2, unit 2: 3, unit 103: 2, unit 104: 1
     expect(await prisma.managementMandate.count()).toBe(0);
     expect(await prisma.unitFeeSettings.count({ where: { mandateId: { not: null } } })).toBe(0);
-    expect(await prisma.unitFeeSettings.count()).toBe(2);
+    expect(await prisma.unitFeeSettings.count()).toBe(3);
     expect(await listIndexNames(prisma)).not.toContain(ONE_ACTIVE_MANDATE_INDEX.name);
   });
 });

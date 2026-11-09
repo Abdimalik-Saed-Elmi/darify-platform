@@ -124,11 +124,14 @@ export async function syncMandatesForUnit(
   }
 
   // ---- 3. Fee rows follow the open Mandate (no row is ever copied: ids and updatedAt stay as they were).
+  // A live row belongs on the open Mandate and nowhere else: it is moved off a Mandate closing now, and
+  // recovered from any closed one it was left on by an interrupted earlier sync (ledger review D1). A
+  // soft-deleted row is history and stays where it is, unless it has no Mandate yet (the backfill).
   const open = await db.managementMandate.findFirst({ where: { unitId, companyId, isActive: true, isDeleted: false }, select: { id: true } });
   if (open) {
     for (const row of rows) {
       if (row.mandateId === open.id) continue;
-      const moving = row.mandateId !== null && closingIds.includes(row.mandateId) && !row.isDeleted;
+      const moving = row.mandateId !== null && !row.isDeleted;
       const attaching = row.mandateId === null;
       if (!moving && !attaching) continue;
       await db.unitFeeSettings.update({ where: { id: row.id }, data: { mandateId: open.id, updatedAt: row.updatedAt } });
@@ -159,14 +162,32 @@ export async function ensureOpenMandate(db: Db, unitId: string, companyId: strin
  * The live fee terms of the Unit's open Mandate (the fee a Payment takes: the Mandate active at
  * payment time), or null when the Unit has no open Mandate or its open Mandate has no live terms
  * (a soft-deleted row means no fee, ADR-040 H6).
+ *
+ * It refuses, rather than answering null, when a live row exists anywhere but on the open Mandate
+ * (on a closed one, or under no Mandate): by design that state never arises, so a money path must not
+ * post fee 0 on it (ledger review D1). The next Mandate sync of the Unit recovers the row.
  */
 export async function feeSettingsForUnit(db: Db, unitId: string, companyId: string) {
   const open = await activeMandateForUnit(db, unitId, companyId);
-  if (!open) return null;
-  return db.unitFeeSettings.findFirst({
-    where: { unitId, companyId, mandateId: open.id, isDeleted: false },
+  const live = await db.unitFeeSettings.findMany({
+    where: { unitId, companyId, isDeleted: false },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
+  const stranded = live.filter((r) => !open || r.mandateId !== open.id);
+  if (stranded.length) throw new FeeTermsStrandedError(unitId, open?.id ?? null, stranded.map((r) => r.id));
+  if (!open) return null;
+  return live[0] ?? null;
+}
+
+/** A live fee row off the Unit's open Mandate: a state the Mandate rules never produce, so no fee is computed from it. */
+export class FeeTermsStrandedError extends Error {
+  constructor(public readonly unitId: string, public readonly openMandateId: string | null, public readonly rowIds: string[]) {
+    super(
+      `Unit ${unitId} has ${rowIds.length} live fee row(s) ${openMandateId ? `off its open Management Mandate ${openMandateId}` : "and no open Management Mandate"} (${rowIds.join(", ")}); ` +
+        "the fee cannot be read until the Unit's Mandates are synced",
+    );
+    this.name = "FeeTermsStrandedError";
+  }
 }
 
 /** Nested-select filter for `Unit.feeSettings`: the live row of the Unit's open Mandate (with `take: 1`). */

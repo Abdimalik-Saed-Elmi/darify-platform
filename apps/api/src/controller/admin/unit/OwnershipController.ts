@@ -203,11 +203,14 @@ export const updateOwnership = async (req: Request, res: Response) => {
     const body = parsed.data;
     // Occupancy is derived from the active Lease; body.occupancyType is ignored.
     // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
-    await changeOwnership(prisma, ownershipId, {
-      startDate: body.startDate,
-      endDate: body.endDate,
-      isActive: body.isActive,
-    });
+    // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+    await prisma.$transaction((tx) =>
+      changeOwnership(tx, ownershipId, {
+        startDate: body.startDate,
+        endDate: body.endDate,
+        isActive: body.isActive,
+      }),
+    );
     await syncUnitOccupancy(existing.unitId);
     const updated = await prisma.ownership.findUniqueOrThrow({
       where: { id: ownershipId },
@@ -269,7 +272,8 @@ export const deleteOwnership = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
 
-    await changeOwnership(prisma, ownershipId, { isDeleted: true });
+    // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+    await prisma.$transaction((tx) => changeOwnership(tx, ownershipId, { isDeleted: true }));
 
     await createAuditLog({
       action: "DELETE",
