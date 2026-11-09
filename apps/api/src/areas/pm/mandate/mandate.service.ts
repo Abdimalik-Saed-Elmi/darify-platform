@@ -69,7 +69,7 @@ export async function syncMandatesForUnit(
     db.ownership.findMany({ where: { unitId, companyId }, select: OWNERSHIP_SELECT, orderBy: [{ startDate: "asc" }, { id: "asc" }] }),
     db.managementMandate.findMany({
       where: { unitId, companyId },
-      select: { id: true, ownershipId: true, startDate: true, endDate: true, isActive: true, isDeleted: true },
+      select: { id: true, ownershipId: true, startDate: true, endDate: true, isActive: true, isDeleted: true, periodApportionment: true },
       orderBy: [{ startDate: "asc" }, { id: "asc" }],
     }),
     db.lease.findFirst({ where: { unitId, companyId, isDeleted: false }, orderBy: { startDate: "asc" }, select: { startDate: true } }),
@@ -92,6 +92,9 @@ export async function syncMandatesForUnit(
     notes: plan.notes,
   };
   const wasOpen = new Set(mandates.filter((m) => m.isActive && !m.isDeleted).map((m) => m.id));
+  // ADR-025 copies the terms across a change of Owner, and ADR-046 makes the period-apportionment setting
+  // a term of the Mandate: the next Mandate inherits it from the one open before this call (ledger review D5).
+  const inheritedSetting = mandates.find((m) => wasOpen.has(m.id))?.periodApportionment;
   const closingIds = plan.change.filter((c) => wasOpen.has(c.id) && !c.isActive).map((c) => c.id);
   result.closedNow = closingIds.length;
   if (args.dryRun) return result;
@@ -125,7 +128,13 @@ export async function syncMandatesForUnit(
     const carriesTodays = args.origin === "BACKFILL" && !d.isActive && d.ownershipId && !d.isDeleted;
     await db.managementMandate
       .create({
-        data: { companyId, unitId, ...d, ...(carriesTodays && todays ? { closedFeeTerms: termsOf(todays) } : {}) },
+        data: {
+          companyId,
+          unitId,
+          ...d,
+          ...(inheritedSetting ? { periodApportionment: inheritedSetting } : {}),
+          ...(carriesTodays && todays ? { closedFeeTerms: termsOf(todays) } : {}),
+        },
         select: { id: true },
       })
       .catch((e) => Promise.reject(refused(e)));
@@ -243,13 +252,24 @@ export async function rentPeriodOwners(
   return { ...ownersForPeriod(ownerships, args.period, mode), mandateId: open?.id ?? null };
 }
 
-/** Units (of `unitIds`, or the whole Company) whose open Mandate apportions by days. */
-export async function unitsWithProRataMandate(db: Db, companyId: string, unitIds?: string[]): Promise<string[]> {
+/**
+ * Units (of `unitIds`, or the whole Company) whose Mandate on `day` apportions by days: the Mandate whose
+ * span covers the day (start on or before it, end after it or none), whether it is still open or has since
+ * closed, because a period is owed under the Mandate that held its first day (ledger review D5).
+ */
+export async function unitsWithProRataMandate(db: Db, companyId: string, day: Date, unitIds?: string[]): Promise<string[]> {
   const rows = await db.managementMandate.findMany({
-    where: { companyId, isActive: true, isDeleted: false, periodApportionment: "PRO_RATA", ...(unitIds ? { unitId: { in: unitIds } } : {}) },
+    where: {
+      companyId,
+      isDeleted: false,
+      periodApportionment: "PRO_RATA",
+      startDate: { lte: day },
+      OR: [{ endDate: null }, { endDate: { gt: day } }],
+      ...(unitIds ? { unitId: { in: unitIds } } : {}),
+    },
     select: { unitId: true },
   });
-  return rows.map((r) => r.unitId).sort();
+  return [...new Set(rows.map((r) => r.unitId))].sort();
 }
 
 /** Phase 0 has no pro-rata Management Charge; a Mandate set to PRO_RATA is refused, never billed whole in silence. */

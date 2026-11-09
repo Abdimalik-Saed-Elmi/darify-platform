@@ -259,7 +259,7 @@ async function unitsHeldOnFirstDay(
   // Phase 0 step 8 (ADR-046): the Mandate's periodApportionment governs who owes a split period.
   // WHOLE_PERIOD is the rule below (held on the first day), unchanged. PRO_RATA has no Management
   // Charge treatment yet, so it is refused rather than billed whole in silence; nothing sets it in Phase 0.
-  const proRata = await unitsWithProRataMandate(prisma, companyId, candidateUnitIds ? [...new Set(candidateUnitIds)] : undefined);
+  const proRata = await unitsWithProRataMandate(prisma, companyId, period.start, candidateUnitIds ? [...new Set(candidateUnitIds)] : undefined);
   if (proRata.length) throw new ProRataNotSupportedError(proRata);
 
   const byOwner = unitsByOwnerOnDay(ownerships, period.start);

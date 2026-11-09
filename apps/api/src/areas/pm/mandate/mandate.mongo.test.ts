@@ -118,7 +118,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     const personB = (await prisma.person.findFirstOrThrow({ where: { userId: ownerB } })).id;
     expect(whole.mode).toBe("WHOLE_PERIOD");
     expect(whole.owners.map((o) => [o.personId, o.weight / whole.denominator])).toEqual([[personB, 1]]);
-    expect(await unitsWithProRataMandate(prisma, companyId)).toEqual([]);
+    expect(await unitsWithProRataMandate(prisma, companyId, d("2025-02-01"))).toEqual([]);
     // Flip the setting by hand (no screen or seed does): the other path is taken, by the same function.
     await prisma.managementMandate.updateMany({ where: { unitId, isActive: true }, data: { periodApportionment: "PRO_RATA" } });
     const january = { start: d("2025-01-01"), end: d("2025-01-31") };
@@ -126,7 +126,9 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     const proRata = await rentPeriodOwners(prisma, { unitId, companyId, period: january });
     expect(proRata.mode).toBe("PRO_RATA");
     expect(proRata.owners.map((o) => [o.personId, o.days])).toEqual([[personA, 31]]);
-    expect(await unitsWithProRataMandate(prisma, companyId)).toEqual([unitId]);
+    expect(await unitsWithProRataMandate(prisma, companyId, d("2025-03-01"))).toEqual([unitId]);
+    // The guard asks the Mandate that held the period's first day: A's (closed, WHOLE_PERIOD) held January.
+    expect(await unitsWithProRataMandate(prisma, companyId, d("2025-01-01"))).toEqual([]);
     await prisma.managementMandate.updateMany({ where: { unitId, isActive: true }, data: { periodApportionment: "WHOLE_PERIOD" } });
   });
 
@@ -197,6 +199,21 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(await prisma.managementMandate.count({ where: { unitId: u, isActive: true } })).toBe(1);
   });
 
+  it("D5: a change of Owner carries periodApportionment to the next Mandate (ledger probe P9)", async () => {
+    const u = (await prisma.unit.create({ data: { companyId, unitNumber: "106", floorNumber: 1 } })).id;
+    await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerA, startDate: d("2025-01-01") }));
+    await prisma.managementMandate.updateMany({ where: { unitId: u, isActive: true }, data: { periodApportionment: "PRO_RATA" } });
+    await prisma.$transaction((tx) => openOwnership(tx, { unitId: u, companyId, ownerId: ownerB, startDate: d("2025-02-10") }));
+    const m = await prisma.managementMandate.findMany({ where: { unitId: u }, orderBy: { startDate: "asc" } });
+    expect(m.map((x) => [x.representativeOwnerUserId, x.isActive, x.periodApportionment])).toEqual([
+      [ownerA, false, "PRO_RATA"],
+      [ownerB, true, "PRO_RATA"],
+    ]);
+    // The Management Charge guard reads the Mandate that held the period's first day: A's for January and February.
+    expect(await unitsWithProRataMandate(prisma, companyId, d("2025-02-01"), [u])).toEqual([u]);
+    expect(await unitsWithProRataMandate(prisma, companyId, d("2024-12-01"), [u])).toEqual([]);
+  });
+
   it("backfills a Unit that has no Mandates yet (BACKFILL per past period, BACKFILL_ASSUMED for the Company), then the down removes it all", async () => {
     // A second Unit written as the pre-step-8 data stood: two Ownership rows and one fee row, no Mandate.
     const unit2 = (await prisma.unit.create({ data: { companyId, unitNumber: "102", floorNumber: 1 } })).id;
@@ -222,7 +239,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(report.unitEvents.after).toBe(eventsBefore);
     // Units 1, 103 and 104 were already in line: the backfill touched only unit 2 (103's first Mandate mirrors a deleted Ownership, so it counts as deleted).
     // (103 also has a closed RECORDED Company Mandate over the span its deleted Ownership left uncovered: D3 keeps a span once recorded.)
-    expect(report.origin.RECORDED.live).toBe(2 + 2 + 1 + 2);
+    expect(report.origin.RECORDED.live).toBe(2 + 2 + 1 + 2 + 2);
     expect(report.origin.RECORDED.deleted).toBe(1);
     expect(report.feesAreAssumed.true.live).toBe(2);
 
@@ -230,7 +247,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(again.planned).toEqual({ created: 0, changed: 0, closedNow: 0 });
 
     const down = await mandateStepDown(prisma, { dryRun: false, log: (m) => log.push(m) });
-    expect(down.mandates).toBe(11); // unit 1: 2, unit 2: 3, unit 103: 3, unit 104: 1, unit 105: 2
+    expect(down.mandates).toBe(13); // unit 1: 2, unit 2: 3, unit 103: 3, unit 104: 1, unit 105: 2, unit 106: 2
     expect(await prisma.managementMandate.count()).toBe(0);
     expect(await prisma.unitFeeSettings.count({ where: { mandateId: { not: null } } })).toBe(0);
     expect(await prisma.unitFeeSettings.count()).toBe(3);

@@ -142,7 +142,9 @@ export async function mandateStepUp(db: Db, opts: { dryRun: boolean; log: (m: st
   if (unassumedClosedBackfill) report.problems.push(`${unassumedClosedBackfill} closed backfilled Mandates without feesAreAssumed (ADR-025)`);
   const assumedOpen = mandates.filter((m) => m.isActive && m.feesAreAssumed).length;
   if (assumedOpen) report.problems.push(`${assumedOpen} open Mandates with feesAreAssumed (only closed backfilled ones carry it)`);
-  if (Object.keys(report.periodApportionment).some((k) => k !== "WHOLE_PERIOD")) report.problems.push(`periodApportionment other than WHOLE_PERIOD after the backfill: ${JSON.stringify(report.periodApportionment)}`);
+  // The backfill writes WHOLE_PERIOD only; a RECORDED Mandate may already carry PRO_RATA (set by hand, carried on a change of Owner: D5).
+  const backfilledOffDefault = mandates.filter((m) => m.origin !== "RECORDED" && m.periodApportionment !== "WHOLE_PERIOD").length;
+  if (backfilledOffDefault) report.problems.push(`${backfilledOffDefault} backfilled Mandates with periodApportionment other than WHOLE_PERIOD (all: ${JSON.stringify(report.periodApportionment)})`);
   report.unitEvents.after = await db.unitEvent.count();
   if (report.unitEvents.after !== eventsBefore) report.problems.push(`Unit Events changed ${eventsBefore} -> ${report.unitEvents.after} (step 8 writes none)`);
   const historyAfter = await checkUnitHistory(db);
