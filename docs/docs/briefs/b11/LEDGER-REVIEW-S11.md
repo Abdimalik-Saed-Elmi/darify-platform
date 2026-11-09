@@ -136,3 +136,18 @@ The cancellation runs `deleteMany` on the same rows in its own transaction. Two 
 This design is correct. The one gap is the real-mongod proof, which is S11's own test. It must be re-run on a mongod that is verified to be the runner's own.
 
 **New:** none in the money logic. A cosmetic point: a refused forfeit returns the hold's text, which ends "Resolve the hold … before closing".
+
+**D2 on a real mongod (2026-11-09, port 27194).** **PASS, 2/2.**
+- **Setup.** mongod on 127.0.0.1:27194, dbpath `C:\dev\sukaan-wt\.mongo-b11-ledger-r7b`. Before the run I checked that the process on the port served exactly this dbpath. The mongod is stopped and the port is free.
+- **Run.** `src/areas/assoc/levy-run-cancel-race.mongo.test.ts` on `cc70ca4`. Output: `.b11-ledger-scripts\out\d2-race-27194.txt`.
+- **Case 1: the cancellation holds its transaction open while the run claims.** The cancellation commits, and the run refuses and posts nothing.
+- **Case 2: the run holds its claim open while the budget is cancelled.** The run commits, and the cancellation is refused.
+- **D2 is now confirmed on MongoDB itself.**
+
+**The first two failures were my URL, not the code.** Both earlier failed runs (the 27194 first attempt and the one on `-s8`) failed with "Association not found". The cause was the URL I passed: it named a database (`/ledger_d2_race?`). The test then seeded its own database, `b11_s11_cancel_race_test`, while the app's Prisma client queried `ledger_d2_race`.
+
+**Correction to the incident above.** The `-s8` dbpath may hold two databases from my run:
+- `b11_s11_cancel_race_test`, which the test drops when it finishes;
+- possibly a near-empty `ledger_d2_race`.
+
+Its owner may drop both.
