@@ -257,9 +257,8 @@ export const createCompany = async (req: Request, res: Response) => {
             fileType: originalFile.mimetype,
             status: "PENDING",
             isRequired: false, // Custom documents are not required by default
-            uploadedBy: {
-              connect: { id: req.user?.id },
-            },
+            // Kernel split K-S2: the uploader is an opaque actor id, like createdById (design section 3.2).
+            uploadedById: req.user?.id as string,
             companyId: newCompany.id,
           },
         });

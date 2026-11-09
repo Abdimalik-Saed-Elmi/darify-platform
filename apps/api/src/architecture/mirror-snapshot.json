@@ -143,6 +143,5 @@
   "User.smsMessagesCreated": "SmsMessage",
   "User.staffAssignments": "StaffAssignment",
   "User.tenantProfiles": "Tenant",
-  "User.uploadedDocuments": "Document",
   "User.utilityBillsCreated": "UtilityBill"
 }

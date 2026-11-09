@@ -588,7 +588,6 @@ model User {
   /// All utility companies this UTILITY_ADMIN may manage (multi-assign).
   utilityCompanyIds String[]        @default([]) @db.ObjectId
 
-  uploadedDocuments                Document[]                @relation("UserUploadedDocuments")
   ownerships                       Ownership[]               @relation("OwnershipOwner")
   reportedMaintenanceRequests      MaintenanceRequest[]      @relation("MaintenanceReporter")
   assignedMaintenanceRequests      MaintenanceRequest[]      @relation("MaintenanceAssignee")
@@ -1333,8 +1332,8 @@ model Document {
   updatedAt   DateTime  @updatedAt
   isDeleted   Boolean   @default(false)
 
+  // Opaque actor id: the uploader is a staff login with no Person; no declared relation, like createdById (kernel split K-S2).
   uploadedById String @db.ObjectId
-  uploadedBy   User   @relation("UserUploadedDocuments", fields: [uploadedById], references: [id])
 
   // Opaque Company id: no declared relation, so core depends on nothing (Q4-14, brief 6; as ADR-019 does for the audit log).
   companyId String @db.ObjectId

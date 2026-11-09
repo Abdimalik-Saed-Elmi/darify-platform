@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
 import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
+import { activeCompanyCurrency } from "@/services/company-currency";
 import {
   bulkAssignUnitType,
-  getCompanyUnitById,
+  makeGetCompanyUnitById,
   listCompanyUnits,
   uploadUnitGallery,
   uploadUnitImage,
@@ -25,6 +26,7 @@ router.post(
   validateUploadedFileContent,
   uploadUnitGallery,
 );
-router.get("/:unitId", getCompanyUnitById);
+// Kernel split K-C6: the Company currency lookup is platform; the route composes it into the core handler.
+router.get("/:unitId", makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency }));
 
 export default router;

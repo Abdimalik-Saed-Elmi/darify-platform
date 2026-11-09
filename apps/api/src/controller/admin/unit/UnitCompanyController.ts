@@ -195,7 +195,13 @@ export const listCompanyUnits = async (req: Request, res: Response) => {
   }
 };
 
-export const getCompanyUnitById = async (req: Request, res: Response) => {
+/** Kernel split K-C6 (KERNEL-SPLIT-design.md section 3.4): core may not read platform's Company, so the
+ * Company's currency comes from a lookup the route (a composition root) composes in. */
+export type CompanyCurrencyLookup = (companyId: string) => Promise<string | undefined>;
+
+export const makeGetCompanyUnitById =
+  ({ companyCurrency }: { companyCurrency: CompanyCurrencyLookup }) =>
+  async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
@@ -242,7 +248,7 @@ export const getCompanyUnitById = async (req: Request, res: Response) => {
     // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
     await rebuildBuildingAddressFields(prisma, [unit.building]);
 
-    const [leases, company] = await Promise.all([
+    const [leases, companyCurrencyCode] = await Promise.all([
       prisma.lease.findMany({
         where: {
           unitId: unit.id,
@@ -253,10 +259,7 @@ export const getCompanyUnitById = async (req: Request, res: Response) => {
         take: 8,
         select: currentLeaseSelect,
       }),
-      prisma.company.findFirst({
-        where: { id: companyId, isDeleted: false },
-        select: { currency: true },
-      }),
+      companyCurrency(companyId),
     ]);
 
     const activeLease =
@@ -287,7 +290,7 @@ export const getCompanyUnitById = async (req: Request, res: Response) => {
         ...unit,
         status: unitStatusCache(occupancy),
         occupancy,
-        currency: currentLease?.currency || company?.currency || "USD",
+        currency: currentLease?.currency || companyCurrencyCode || "USD",
         currentLease,
         currentTenant: primaryBinding?.tenant ?? null,
         occupancyTenants: tenantBindings.map((binding) => ({
