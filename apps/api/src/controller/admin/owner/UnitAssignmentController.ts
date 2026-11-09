@@ -22,6 +22,7 @@ import {
   reconcileOwnershipOccupancy,
 } from "@/services/ownership-occupancy.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
+import { readRentalProfile, readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
 import { deriveOccupancy, unitStatusCache } from "@/utils/occupancy";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
@@ -238,7 +239,6 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 unitNumber: true,
                 floorNumber: true,
                 status: true,
-                monthlyRent: true,
                 buildingId: true,
                 building: { select: { id: true, name: true } },
                 feeSettings: {
@@ -273,6 +273,8 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
         companyId,
         unitIds: ownerships.map((o) => o.unit.id),
       });
+      // Phase 0 step 9 (ADR-005): rents come from the pm RentalProfile.
+      const rentals = await readRentalProfiles(prisma, ownerships.map((o) => o.unit.id));
 
       const data = ownerships.map((row) => {
         const activeLease = row.unit.leases[0] ?? null;
@@ -287,7 +289,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
           unitNumber: row.unit.unitNumber,
           floorNumber: row.unit.floorNumber,
           status: unitStatusCache(deriveOccupancy(activeLease)),
-          monthlyRent: row.unit.monthlyRent,
+          monthlyRent: rentalValuesFor(rentals, row.unit.id).monthlyRent,
           buildingId: row.unit.buildingId,
           building: row.unit.building,
           updatedAt: row.updatedAt,
@@ -373,7 +375,6 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
           floorNumber: true,
           unitType: true,
           status: true,
-          monthlyRent: true,
           buildingId: true,
           updatedAt: true,
           building: { select: { id: true, name: true } },
@@ -430,6 +431,8 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       companyId,
       unitIds: units.map((u) => u.id),
     });
+    // Phase 0 step 9 (ADR-005): rents come from the pm RentalProfile.
+    const rentals = await readRentalProfiles(prisma, units.map((u) => u.id));
 
     const data = units.map((u) => {
       const rawAssignment = u.ownerships[0] ?? null;
@@ -447,7 +450,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
         floorNumber: u.floorNumber,
         unitType: u.unitType,
         status: unitStatusCache(deriveOccupancy(activeLease)),
-        monthlyRent: u.monthlyRent,
+        monthlyRent: rentalValuesFor(rentals, u.id).monthlyRent,
         buildingId: u.buildingId,
         building: u.building,
         updatedAt: rawAssignment?.updatedAt ?? u.updatedAt,
@@ -523,7 +526,6 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
         unitNumber: true,
         floorNumber: true,
         status: true,
-        monthlyRent: true,
         rooms: true,
         bathrooms: true,
         sizeSqm: true,
@@ -599,6 +601,8 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
     }
     // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
     await rebuildBuildingAddressFields(prisma, [fullUnit.building]);
+    // Phase 0 step 9 (ADR-005): the rent comes from the pm RentalProfile.
+    const rental = await readRentalProfile(prisma, fullUnit.id);
 
     const ownership = fullUnit.ownerships[0] ?? null;
     const activeLease =
@@ -677,7 +681,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
           unitNumber: fullUnit.unitNumber,
           floorNumber: fullUnit.floorNumber,
           status: unitStatusCache(deriveOccupancy(activeLease)),
-          monthlyRent: fullUnit.monthlyRent,
+          monthlyRent: rental.monthlyRent,
           rooms: fullUnit.rooms,
           bathrooms: fullUnit.bathrooms,
           sizeSqm: fullUnit.sizeSqm,

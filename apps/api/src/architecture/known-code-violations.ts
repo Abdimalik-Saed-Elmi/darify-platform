@@ -16,6 +16,10 @@ import type { AllowlistEntry } from "./schema-check";
  * the 19 pm -> stock, utility -> stock and shop -> stock entries.
  */
 export const KNOWN_CODE_VIOLATIONS: readonly AllowlistEntry[] = [
+  // Phase 0 step 9 (ADR-005): the ONE core -> pm crossing the move adds, added against a threshold
+  // written before counting (Brief 11 section 7). Core Unit writers hand the rental values to pm
+  // through this file and nowhere else.
+  { key: "src/areas/core/unit-rental-compat.ts -> import:src/areas/pm/rental-profile/rental-profile.service.ts", reason: "ADR-018 shim part 3: core Unit screens still accept and return the rental fields, which now live on pm's RentalProfile (ADR-005); the core side of the shim hands them to pm", basis: "ADR-018 exit condition (end of Phase 1: frontend moves to the new shape, or Unit writes are composed at a composition root); step 13 drops the Unit mirror columns" },
   { key: "src/controller/admin/accounting/AccountingController.ts -> import:src/services/financial/payment-split.service.ts", reason: "ADR-009: books must not depend on module Source Documents; existing books -> pm read for posting, catch-up or subledgers", basis: "ADR-009; ADR-041(h): books imports module or Shared Capability code (shrink-only); inverted before Phase 2 (named prerequisite), no Phase 0 step" },
   { key: "src/controller/admin/building/BuildingController.ts -> model:StaffAssignment", reason: "ADR-020: core code reaches pm (Occupancy, Leases, Tenants, maintenance); repoint in Phase 0 (ADR-005, ADR-014)", basis: "ADR-041(a), ADR-015: Role Assignment is platform; goes when step 11 repoints manager scoping to Role Assignments" },
   { key: "src/controller/admin/building/BuildingController.ts -> model:MaintenanceRequest", reason: "ADR-020: core code reaches pm (Occupancy, Leases, Tenants, maintenance); repoint in Phase 0 (ADR-005, ADR-014)", basis: "ADR-020; ADR-019 (maintenance provisional in pm): no Phase 0 step; Phase 2 decides the work-order home" },

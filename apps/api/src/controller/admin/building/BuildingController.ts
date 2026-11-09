@@ -1,4 +1,5 @@
 import { Request as ExpressRequest, Response } from "express";
+import { createRentalProfileForNewUnit } from "@/areas/core/unit-rental-compat";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import {
@@ -112,6 +113,15 @@ async function autoGenerateBuildingUnits(
   }));
 
   await prisma.unit.createMany({ data: rows });
+  // Phase 0 step 9 (ADR-005): every new Unit gets its pm RentalProfile. The monthlyRent column
+  // written above is the ADR-018 mirror (unit-rental-compat.ts).
+  const created = await prisma.unit.findMany({
+    where: { companyId, buildingId, unitNumber: { in: rows.map((r) => r.unitNumber) } },
+    select: { id: true, companyId: true },
+  });
+  for (const unit of created) {
+    await createRentalProfileForNewUnit(prisma, unit, monthlyRent != null ? { monthlyRent } : {});
+  }
   return generated.length;
 }
 
