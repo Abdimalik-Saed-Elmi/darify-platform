@@ -1,7 +1,7 @@
 {
   "webUrl": "http://localhost:3100",
-  "capturedAt": "2026-11-10T08:03:28.240Z",
-  "commit": "24fd53dbf157ea2a6854b149e0826082a5b6a247",
+  "capturedAt": "2026-11-10T11:50:45.973Z",
+  "commit": "f5f1f67e50752474b82afb72964d51a34800e0d4",
   "roles": {
     "admin": {
       "email": "ahmed@gmail.com",
@@ -14,7 +14,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8320dd60ff37062abe7d9bd3649827884eeb283421c407d52f35fe31b00d1891",
+          "hash": "48574087b0b300d7379010b6329b46c71cf4d0ada8c59f1c0ba7a6655479785b",
           "file": "harness/baseline/admin/index.html"
         },
         "accounting": {
@@ -25,7 +25,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "1ea4d18af2abb37dca977200404f5455a8ec1ea97c8432ac1df3f2e25e209348",
+          "hash": "ff3d01b0dbeac7607a979207fe0411bccbb8a4068b5997fc0900f7689d7ddffc",
           "file": "harness/baseline/admin/accounting.html",
           "finalPath": "/dashboard/admin/accounting/chart-of-accounts"
         },
@@ -37,7 +37,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ff48a19e9caf21c3057574682e2decedb4b7b8ea46bc4fd46a14f2d6a6648351",
+          "hash": "2db45c02c72a37aa066aa5e9c911e7e3bd5805918855365db7ca4406b7a101bd",
           "file": "harness/baseline/admin/accounting__account-balances.html"
         },
         "accounting/balance-sheet": {
@@ -48,7 +48,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c7b0fd0287a4723d3dfe448bd1757e2b3076edc9802f7435cd80fb576ad34db8",
+          "hash": "5bbb41965d516b39a709e9ac697559f8e3351eafd3a96a519c6915f333df48e6",
           "file": "harness/baseline/admin/accounting__balance-sheet.html"
         },
         "accounting/chart-of-accounts": {
@@ -59,7 +59,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "559a654cc6cf27b866de965b60bfd7a111431125aae05425b900b88a149817bf",
+          "hash": "ff3d01b0dbeac7607a979207fe0411bccbb8a4068b5997fc0900f7689d7ddffc",
           "file": "harness/baseline/admin/accounting__chart-of-accounts.html"
         },
         "accounting/expenses": {
@@ -70,7 +70,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "36be39569c7b90e4b9107555049b1a7ca7110aa05cf58e09fc13e269d412db59",
+          "hash": "e78d65774740de60ff3e89b1bb8fb285b3df1ae6b6cb1e8660519d31dd965aac",
           "file": "harness/baseline/admin/accounting__expenses.html"
         },
         "accounting/ledger-accounts/_id_": {
@@ -83,7 +83,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7429911c55191de0520e7ed78c0b9c321bc33074b25e646d52ad97016a0af229",
+          "hash": "bf174886aea317960786bc42d154e1137ded8532a6ce1e5e3d307834f01c85ac",
           "file": "harness/baseline/admin/accounting__ledger-accounts___id_.html"
         },
         "accounting/manual-journals": {
@@ -94,7 +94,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "36bcc47a39bb5d9779403b456bbffa9cc1361c27b5e5b574acd34d5acdf799fe",
+          "hash": "15d49345bb7c94b132e5e7557a5d84559750a0ba998f3c2e19726d493de468c7",
           "file": "harness/baseline/admin/accounting__manual-journals.html"
         },
         "accounting/manual-journals/new": {
@@ -105,7 +105,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7ef3fe070ae12fea5d6783ad8db982a96d14156b8ea246767d6126ebe5278c16",
+          "hash": "8c3b8f7ca70ce791023e1abb3caf6cfa47d2878c79e0233931dd9794a431c35a",
           "file": "harness/baseline/admin/accounting__manual-journals__new.html"
         },
         "accounting/opening-balances": {
@@ -116,7 +116,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "hash": "43a87aba56ccfd5d2abfc46d23363c42e0dbac996400dea28754435d4d76dccb",
           "file": "harness/baseline/admin/accounting__opening-balances.html",
           "finalPath": "/dashboard/admin/accounting/system-start"
         },
@@ -128,7 +128,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d6b12981656c3a0e273ec69d4e8f6ad6ae339940f5ab80bf39d623d8c566e491",
+          "hash": "e6fc6cf8a44e5a19f672710771f7e8114034ff9caba9c71d94358c0d2c8ccc6b",
           "file": "harness/baseline/admin/accounting__profit-and-loss.html"
         },
         "accounting/settings": {
@@ -139,7 +139,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "hash": "43a87aba56ccfd5d2abfc46d23363c42e0dbac996400dea28754435d4d76dccb",
           "file": "harness/baseline/admin/accounting__settings.html",
           "finalPath": "/dashboard/admin/accounting/system-start"
         },
@@ -151,7 +151,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "hash": "43a87aba56ccfd5d2abfc46d23363c42e0dbac996400dea28754435d4d76dccb",
           "file": "harness/baseline/admin/accounting__system-start.html"
         },
         "audit": {
@@ -162,7 +162,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4bfc204aec3c369f550a53c03be71d75c7bc0b2d7c3b4c0f7f49a9541f9fe46c",
+          "hash": "18108a20682d76abe309916848d4d6645d32085ae117b3d1a49f2bd56b4308c1",
           "file": "harness/baseline/admin/audit.html"
         },
         "branch": {
@@ -173,7 +173,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "27311d0c48ce7e0d1811e43c6ec160987ccc198076d027978c48cd7e511f203e",
+          "hash": "e7e7f9606756069d3b2998c6037637b4d09758ef29f3453f2e4599e371252a83",
           "file": "harness/baseline/admin/branch.html"
         },
         "branch/_branchId_": {
@@ -186,7 +186,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "45bae3be329f0d9e772658044d520121fcd982a9dedb0f8d813bdd2d34ffce8f",
+          "hash": "101156bcfa0b286042ab509c468e4d7f48cf9aceec92e11623b76c36ca18775c",
           "file": "harness/baseline/admin/branch___branchId_.html"
         },
         "branch/_branchId_/report": {
@@ -199,7 +199,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3a2b48903041ab3efadc81a8dd28b0e6396589b8cf96993d68e19d464ffca075",
+          "hash": "5609dd43ee040acf330269c9f97396703821dd0331d86fe146e251bb8ec90002",
           "file": "harness/baseline/admin/branch___branchId___report.html"
         },
         "branch/_branchId_/users": {
@@ -212,7 +212,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ec1aa69503ccfe5e3a334c5aba7db39b427937870090ecfef0792193d9ea0d4e",
+          "hash": "c37608ee1a7dcc5b111b756a00d184804be96e345008225aa8d8e7c7e3c8ac75",
           "file": "harness/baseline/admin/branch___branchId___users.html"
         },
         "branch/new": {
@@ -223,7 +223,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5f2c2b3ee8f3e182dd70c4c99cb07616d42673126a31bfa2fade6515795eb861",
+          "hash": "e39ad789d34f6c7d93ddd917593be06e5c385f601620d42703df07535e047d91",
           "file": "harness/baseline/admin/branch__new.html"
         },
         "buildings": {
@@ -234,7 +234,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1e4d4c981059377c3c1f913b240296baab40bd0926233bca46721269b1e8dce0",
+          "hash": "2937d79044db40800127b3ad85a238998041f461e8259aa10d59f3f61d02f2eb",
           "file": "harness/baseline/admin/buildings.html"
         },
         "buildings/_id_": {
@@ -247,7 +247,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d338dfc33af32f82d869d58edf33c75261eedf60d08ba99d3c946979a3374df7",
+          "hash": "4cd3a4e12d8d5061dc834fabd058012ddc1387277b49c3418cf797d189fd06bb",
           "file": "harness/baseline/admin/buildings___id_.html"
         },
         "buildings/_id_/edit": {
@@ -260,7 +260,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8e13702e2fe3fee8864e908c2116ae0585072ccae4f418b064dad8a07e45b389",
+          "hash": "4b1ee451777d9780495abbe6dcf32a892bf54d8c6816f13f228e18133d51ad64",
           "file": "harness/baseline/admin/buildings___id___edit.html"
         },
         "buildings/new": {
@@ -271,7 +271,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "285fda78ad71b5adccad51b6973e3eaea31af49d71a427c73f27f6684b3ff1a9",
+          "hash": "da05660660646dc4459bd2953582d3a346342799f815963f40009115883c1cd6",
           "file": "harness/baseline/admin/buildings__new.html"
         },
         "chat": {
@@ -282,7 +282,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0fb8804e458f2c2bd97eba4d0cf3aa803cf46d0c3891c29083c6536c60f01ca7",
+          "hash": "3286468eb1b499ad84869aaaa89b7034e58d93b4dc43fc96dfe08a5597a43a4d",
           "file": "harness/baseline/admin/chat.html"
         },
         "expense": {
@@ -293,7 +293,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f1cef6b3fdee6fb27645148e87c0e0e7b324a1b9fc15ce7867d5a539fb03f687",
+          "hash": "a55b2eaba72b84fce60f75675d708fea558e3ded7e0de76ed9bcd6bf3575f5b5",
           "file": "harness/baseline/admin/expense.html"
         },
         "expense/_expenseId_/edit": {
@@ -306,7 +306,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4bc6e60855c117d70f50a2d80f225c1d47e12da589a11bef720eefd51af8518a",
+          "hash": "dc068424be616d6a162b8ac8a299ec52abfe18e248f5d376b149bfe1c47762b7",
           "file": "harness/baseline/admin/expense___expenseId___edit.html"
         },
         "expense/new": {
@@ -317,7 +317,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "fde09a3a44a848f2e611e84bc481679cea0e530006ae979d0be58295e0854fc2",
+          "hash": "222208b8e3a09118d9b77f812f29abad2ff29b3e9303bc12717b9c26be85a29b",
           "file": "harness/baseline/admin/expense__new.html"
         },
         "facilities": {
@@ -328,7 +328,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "83224a63cb2efd34ba74d27ab9965d8c28ba4aa26009c97f7432e97f01a6146d",
+          "hash": "670faad090d7e85c9d7625e33966c7ce308e47673ddd98f8e4ee3bffe17cc33d",
           "file": "harness/baseline/admin/facilities.html"
         },
         "facilities/_id_/edit": {
@@ -344,7 +344,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1f94aea02e618c2f7dab3332f712cebdfa34208637dd55717cf7bbbf32d9a5d4",
+          "hash": "f5e1ce9da2ee6a9a7eb42e98e4e7b936b74148d43289534d54087674d2c45fae",
           "file": "harness/baseline/admin/facilities__new.html"
         },
         "financial/accounts": {
@@ -355,7 +355,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "762d224f4eb3472354d6fd1c13d32506364d510da58e49908d0aa1a6ead70889",
+          "hash": "1c5cfe3f772485d396256f6d18cffb54e7f7a8b15a4b95c8bca69faaffc4e534",
           "file": "harness/baseline/admin/financial__accounts.html"
         },
         "financial/bank-deposits": {
@@ -366,7 +366,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "60558a4225c51e5f7d6a854588f0393558d02ac0263d4b7c6200ba2c9e59a757",
+          "hash": "e05d210787d78aa8fbd012cac461c5f6676f77a32751fb0463015ed312ab80ef",
           "file": "harness/baseline/admin/financial__bank-deposits.html"
         },
         "financial/expense-categories": {
@@ -377,7 +377,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7ed05b4e78781652cfa38facaa4a0c7841f3b163643ea52e516b171ac3c284c9",
+          "hash": "b0dfd6d022df64db64d2d42b41277dc173a07b1f6503ab17cd075410733091f6",
           "file": "harness/baseline/admin/financial__expense-categories.html"
         },
         "financial/expenses": {
@@ -388,7 +388,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5f73d51f1ef6fbda798d6d48965eb21687771af6db232bbfb476f9759142d981",
+          "hash": "e0db131a2514817da71b36568a846b27c1e9e80dbad93aa0848ed912b775275f",
           "file": "harness/baseline/admin/financial__expenses.html"
         },
         "financial/expenses/_id_/edit": {
@@ -401,7 +401,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bd0f9d91f729e54b17c0d1a9c514166b6f3aa4ba58108675aadb3a876a28819a",
+          "hash": "169b669b9560d6e9db75d83859280ef6c9fa9576e7f5898ad65e1ff6b320f62a",
           "file": "harness/baseline/admin/financial__expenses___id___edit.html"
         },
         "financial/expenses/new": {
@@ -412,7 +412,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2a1bf9e61a404959e24bdddef68286f5d50a992e6c81e953ae7c93e0cc46ca91",
+          "hash": "40b7a3a00c0b56df942b8867cc05207b9e614758beefe3a62e95c0cc147a9409",
           "file": "harness/baseline/admin/financial__expenses__new.html"
         },
         "financial/invoices": {
@@ -423,7 +423,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "53220f7392f72756ed4c2b8004c0e0bffbfe9ad7d54d8ae9efbfbf4d444045ba",
+          "hash": "42c09d55e153e7b7bfc064ceaaba8cb6a2f027c433043bbbdfa59fb998293b73",
           "file": "harness/baseline/admin/financial__invoices.html"
         },
         "financial/invoices/_id_": {
@@ -436,7 +436,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c5ee291d96659bb821e855b665db26823de750b794374b9b82feb07c25e1ce2b",
+          "hash": "87643d911cb3216762c4b43791a3a0c93e5778b2ee9d081975a9e943d5bdaceb",
           "file": "harness/baseline/admin/financial__invoices___id_.html"
         },
         "financial/invoices/_id_/edit": {
@@ -449,7 +449,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "475665f6fd1c3a37e83f16d768e7d161e3c30b0016d244063181cc340a9ba186",
+          "hash": "8312aaa33ad9f67810a4817fd440802eedd0777bed5ac001af8e209d9bf906f1",
           "file": "harness/baseline/admin/financial__invoices___id___edit.html"
         },
         "financial/invoices/auto-generate": {
@@ -460,7 +460,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bb1a662ca951c72f17409a062a1798ddbca2d7745049b65ac56d42ff7aed3df0",
+          "hash": "67543dbfa627e9e79786b493ad23dfd2188c03650eeb63a27bd03a35ac4dd49d",
           "file": "harness/baseline/admin/financial__invoices__auto-generate.html"
         },
         "financial/invoices/new": {
@@ -471,7 +471,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "372bd3b4eaed897be207ccdc2a7031b826a803e99b30c38a5d84ede56c319066",
+          "hash": "42f5e9dbff92cb1300238bd412e61482eebff3ab8a772036eb833d57535a950d",
           "file": "harness/baseline/admin/financial__invoices__new.html"
         },
         "financial/owner-invoices": {
@@ -482,7 +482,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0ac571b5070033d53fc74c0e02e04aa986387ddd7d8af513fff6322f562afac9",
+          "hash": "ef3ec37843a90773ec7fd94a7aeef6d5148f96d4d84579cea70274d0ffaf47f7",
           "file": "harness/baseline/admin/financial__owner-invoices.html"
         },
         "financial/owner-invoices/_id_": {
@@ -495,7 +495,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2695f595855c4511c784fead4b641c598ae485460ba3bf2ffb98673b230174b5",
+          "hash": "4a37ffcb748c8293562d7f960c93a7a0ef1443459a60a93fb77a58ce141398f1",
           "file": "harness/baseline/admin/financial__owner-invoices___id_.html"
         },
         "financial/owner-invoices/generate": {
@@ -506,7 +506,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "91bcfdf2dc4af830dff920e160611e5d2e9dfb5cb6e9703f1d2685e53135c0f1",
+          "hash": "e35aa01bc46c068846fe81c680a033476d6e1b818118664d999812a62db66923",
           "file": "harness/baseline/admin/financial__owner-invoices__generate.html"
         },
         "financial/owner-invoices/new": {
@@ -517,7 +517,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d99938963f14d636899e2d142d9570e76a798d6ec424cb117f349aecb26cd5cc",
+          "hash": "0440bfd9c66d5755acb42936511d9a99991d52a03410304bc816808872cf5f6f",
           "file": "harness/baseline/admin/financial__owner-invoices__new.html"
         },
         "financial/owner-payments": {
@@ -528,7 +528,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e44b411c5c08082691e6253ded5b0c86e8cb75c3452d4d061425eacf75cead1a",
+          "hash": "9f4291e14cbb9934af95094ec49df1ad1fdfb45fc1a30a41314506391f9b08ac",
           "file": "harness/baseline/admin/financial__owner-payments.html"
         },
         "financial/payment-methods": {
@@ -539,7 +539,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2f2af0ebb32a336b669b8e1361e66193161298ebf690ccdc14fbb047a2a31e5e",
+          "hash": "982f80db91ca0995b98c6190e6916fb96d889ae41c8b713fcc2230405f8cb0a5",
           "file": "harness/baseline/admin/financial__payment-methods.html"
         },
         "financial/payments": {
@@ -550,7 +550,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1cf21ea522ea2d1908c948565d802e032e832d277dfd419eed7b9f2d3957d39f",
+          "hash": "268fa9e4adf9dddfb07e8306c64e86882b7750f16fe4662cdcafc5a86aee3269",
           "file": "harness/baseline/admin/financial__payments.html"
         },
         "financial/payments/_id_": {
@@ -563,7 +563,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2842b5d47a68bb8cabe733a07673d24b829428c297200459e219e6e5de38ceb1",
+          "hash": "fa8fc7f871c5e2a34f7e31a3cf25366fd5883053bc83e38e60605bc997d7e886",
           "file": "harness/baseline/admin/financial__payments___id_.html"
         },
         "financial/payments/bulk-record": {
@@ -574,7 +574,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d5a8130f7da2cb3e533cf01f88c8916d917386e27a972040f73b5779a293538d",
+          "hash": "023a68b96bd4e2de4f250b9a6e406de31d21c60ec628bb59099c487a2879cdc1",
           "file": "harness/baseline/admin/financial__payments__bulk-record.html"
         },
         "financial/payments/record": {
@@ -585,7 +585,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "9731f922d9e9a5f562765ad9ec4b187205a18bd348bbc4080b0596a01294fba1",
+          "hash": "5f1f6c1540a2aa80adc06c25ab79e0878f4a18078f192d27a2b10f7104bd0655",
           "file": "harness/baseline/admin/financial__payments__record.html",
           "finalPath": "/dashboard/admin/financial/invoices"
         },
@@ -597,7 +597,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4b61bb924d62440f84715a5551fb824af6136d94545106a99f3ebc720d3b9b67",
+          "hash": "e1b24faac74236604ba79e47c3da5c7a2fa397da88b49b7d99b480d458965222",
           "file": "harness/baseline/admin/financial__utility-charges.html"
         },
         "financial/utility-charges/record": {
@@ -608,7 +608,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e10344870d21a0d9ad55891821eb2ae65fa9e6bf7da4394f45fa99f8e078c9bf",
+          "hash": "9327f4967cabd71e3062c477a1b5318662c9020000a5729cbb6a758d0d298692",
           "file": "harness/baseline/admin/financial__utility-charges__record.html"
         },
         "hrm/advances": {
@@ -619,7 +619,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "177bdc2c7983d46b42eacd7de0a27fbd03e9a88545f52acc9460e76d693867a3",
+          "hash": "64772a2c66cd0849631cbbe54cb97813d0bb4f0b0983cc9c351dde1bf49fb611",
           "file": "harness/baseline/admin/hrm__advances.html"
         },
         "hrm/advances/new": {
@@ -630,7 +630,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "604bd171a2fdb363b479a19b0f668ae0af7651be4879498b7f80b0c99baac891",
+          "hash": "38c28237ff2f8288edd6d54e12dc4197a8ff65b40ada41088ba22a6e95e29d5f",
           "file": "harness/baseline/admin/hrm__advances__new.html"
         },
         "hrm/allowances": {
@@ -641,7 +641,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "789f54f436fa3e0a46007b87e5fc6ebd681053c3f6f8ff9d85cbe384a62d8ac1",
+          "hash": "d1d9fd10e21b05ad83716986035ab22c43f83763f58c1e3f7c8d1b02fb2b225e",
           "file": "harness/baseline/admin/hrm__allowances.html"
         },
         "hrm/deductions": {
@@ -652,7 +652,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "08f4332949f248845ecc6a2d7c0e2a831d7498c1e6c59c06077fb4899658fa83",
+          "hash": "365afd5a6bf2c2bbf9ccdc2ee60ab8616757bc988d78c64928d6ec58cab19767",
           "file": "harness/baseline/admin/hrm__deductions.html"
         },
         "hrm/designations": {
@@ -663,7 +663,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0a51e1631779caeddf823db238c395615524c0205c1e28ba8adb91792a045c05",
+          "hash": "bd625b953a0f3d9ed011567b4b73d158e2aeb67dcc5e990f828e8592f4fc289f",
           "file": "harness/baseline/admin/hrm__designations.html"
         },
         "hrm/payrolls": {
@@ -674,7 +674,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "89994a80b4588abec84906220099b22680e4764c2f5402ea85f56a7018d6ee0b",
+          "hash": "89814323611ca8e2b2a53f928c5cb4c2ef88e8436b72c4952b8818ab50d83f4d",
           "file": "harness/baseline/admin/hrm__payrolls.html"
         },
         "hrm/payrolls/_payrollId_": {
@@ -687,7 +687,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0c6d5eec1b729d109835c99416724e99bb5d16e5b22d3cca2eaea80acb4cd0d6",
+          "hash": "f060c44d88eec9c27ce3bca16c2d3d46e910163cf6d0b3f6ab778057e85c7e51",
           "file": "harness/baseline/admin/hrm__payrolls___payrollId_.html"
         },
         "hrm/payrolls/_payrollId_/_lineId_": {
@@ -701,7 +701,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6ad8ea4a432c8e178da3e715c97b68a3ec9b257c70f99b52c000a42552bcd848",
+          "hash": "91b697e996d90f82647ded8a2e9682b550ab70a543afbb88958c1336fca8a4ef",
           "file": "harness/baseline/admin/hrm__payrolls___payrollId____lineId_.html"
         },
         "hrm/payrolls/_payrollId_/_lineId_/edit": {
@@ -715,7 +715,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "263e6fed2db97fe7c22ce50c9b7a4451245ca79835b58bcf8457be681b3c6aac",
+          "hash": "a2521a1b7319b32432badbddd99a9efcf5c6770c7246b62ce0b45f6f8ff730db",
           "file": "harness/baseline/admin/hrm__payrolls___payrollId____lineId___edit.html"
         },
         "hrm/payrolls/_payrollId_/edit": {
@@ -728,7 +728,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a86cdd908695e9592e55d00cf6bcc5c23083b5bc18aac014427ab34d69bb9d17",
+          "hash": "cc54ec378904ab62abba408826963a14fc28bba11cde24680fcbd0f9bb5dbf4c",
           "file": "harness/baseline/admin/hrm__payrolls___payrollId___edit.html"
         },
         "hrm/payrolls/new": {
@@ -739,7 +739,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9d9459a18c1149cc0c819046981db72dc7bf55bff773c1ff6444fbec1a417ad5",
+          "hash": "f9679c28c6fc545f8ab6fadeb77e4660de9405bac588e4e7025bb3a6e3f2d77f",
           "file": "harness/baseline/admin/hrm__payrolls__new.html"
         },
         "hrm/payslips": {
@@ -750,7 +750,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6912030303d2ae8ecfd506355554cab17567b06e7391f1cf0cdba4a055948eeb",
+          "hash": "562d40a5913926dc48d4126fa6a66e5bf0f963a507e9fcda89c25cc263946d7e",
           "file": "harness/baseline/admin/hrm__payslips.html"
         },
         "hrm/payslips/_id_": {
@@ -763,7 +763,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3414b4dafff444ce0a3f2f9458191ad2702dca3dc985f4c1ffa23e8771df9463",
+          "hash": "254f6d755a782df79b2f0f74dcb8010e39d3407e0ce05d2f1c7a67fcf0b39e6b",
           "file": "harness/baseline/admin/hrm__payslips___id_.html"
         },
         "hrm/salary-structures": {
@@ -774,7 +774,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2430bae93e0eec71d6dbeea833dd413c4f471ee03d1399ea5631febe5aa399b7",
+          "hash": "f54ce401a6ddc4953f27ff56ae1535105ce08def7ada0de5ea91628ee6dd175e",
           "file": "harness/baseline/admin/hrm__salary-structures.html"
         },
         "hrm/salary-structures/_id_/edit": {
@@ -787,7 +787,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "71e1de61de04156bbf2fb194f987808466962d9e47b1dbd205e408e45ad8f651",
+          "hash": "86cfe92f6bd7f1db1cdd8a122d4710a002142ec5b600d8b09aec4c9a65818961",
           "file": "harness/baseline/admin/hrm__salary-structures___id___edit.html"
         },
         "hrm/salary-structures/new": {
@@ -798,7 +798,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3223da1c2ebb9203538c0803ad0c94b9a896642d13c593e345516487d6f277fe",
+          "hash": "7b448589dbcbc7290369d1eafc6015354c6458a73ec25dbbe95b15b15156512d",
           "file": "harness/baseline/admin/hrm__salary-structures__new.html"
         },
         "hrm/staff": {
@@ -809,7 +809,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "994dce5cbe465cd705175b28a02c739f9e99e4656c41a56f278790c0b7205a27",
+          "hash": "f5eaa0b15eba81e07441b01d3c2e5230510de63519e85b4e74133b69856bcb9f",
           "file": "harness/baseline/admin/hrm__staff.html"
         },
         "hrm/staff/_id_/edit": {
@@ -822,7 +822,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2854df689dfd63b979f085e4b5293bb16a227d95f47dfae3a8121a4aadfb69f1",
+          "hash": "ac476bb76b540e9f1666cbec79614cfdaf4c70727a243039ad872c34050fe84a",
           "file": "harness/baseline/admin/hrm__staff___id___edit.html"
         },
         "hrm/staff/new": {
@@ -833,7 +833,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "194ba17fe9a4e50be81824c1530aaba88a7052add63ee1f704a6075a72a94346",
+          "hash": "3616e8fd7359cae40c0d4b1b00c3be4abeaecfccaae7997ad1dda001303de75d",
           "file": "harness/baseline/admin/hrm__staff__new.html"
         },
         "inventory": {
@@ -844,7 +844,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1354c5b5b2a6ce14f90e055bec03429cf4bddac3dae3bbe20fc202f5197d7a71",
+          "hash": "eff892de7e5234d7214ce036d130a546980f11beeb6252e72d84f1fcf8565031",
           "file": "harness/baseline/admin/inventory.html"
         },
         "inventory/_itemId_": {
@@ -857,7 +857,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ab8b3f25066e97c03c04c0845af01a7d725462e9f7c04ecc42919b650835e014",
+          "hash": "82b510164e5b5e8d8af51570e30376211e0910ac5198dc0b97088942de5629bd",
           "file": "harness/baseline/admin/inventory___itemId_.html"
         },
         "inventory/_itemId_/edit": {
@@ -870,7 +870,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b74ddc859252b52a6a71cf7b56e7d6eec9847fea85ffaa6cc5226b7a57efdf58",
+          "hash": "c4d344fd829e5e4a5712b3de259cf3f9f8fb04ac221cddc3093beac247b3fd41",
           "file": "harness/baseline/admin/inventory___itemId___edit.html"
         },
         "inventory/_itemId_/usage": {
@@ -883,7 +883,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1340913b4773c6c607d42224f0d4c7614f40c473b45d354e626d51f5f8607487",
+          "hash": "d661a2136f5c0bafb1a05f6e3382451da843db7a280b8cb83c5ba1698410202b",
           "file": "harness/baseline/admin/inventory___itemId___usage.html"
         },
         "inventory/new": {
@@ -894,7 +894,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5d173c442e1c0b46ddf8a4d5d75b0c2dd6ebe00a97943bc0b4a934d0f30b343c",
+          "hash": "5cffd37a9de1dce0e58a59b0f1fcc2697c4e89aae11d591e06234c39f80dbf14",
           "file": "harness/baseline/admin/inventory__new.html"
         },
         "inventory/stock-in": {
@@ -905,7 +905,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bb509f2c09fefba957999a444fd57f6412bbc7e082a3a56fb229c9cde3b55db0",
+          "hash": "28dd3ef90639f5edcf0967414990d9417328db239659193cca84daa0fef3725f",
           "file": "harness/baseline/admin/inventory__stock-in.html"
         },
         "inventory/usage": {
@@ -916,7 +916,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7a182f2d3cb85ab6952c5a9374b5b1c83341b2942469f49aaf42a4e964a34190",
+          "hash": "5971a1c2e8fab51cc5be625538431695a22b49134e2967638660cf990b12610d",
           "file": "harness/baseline/admin/inventory__usage.html"
         },
         "leases": {
@@ -927,7 +927,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6ac7f9e6a42d3e87aef1346afbd7fd086caa05980e8d2365b3cd9c246f80bcdb",
+          "hash": "c4ecc9c47fb6ba0ada0c751625537b01f243bdb4615660c26d5380253ad6e267",
           "file": "harness/baseline/admin/leases.html"
         },
         "leases/_id_": {
@@ -940,7 +940,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5c1495c15cafbe245058b31c92dee546a6231e034293b8fa35d565f449ea411d",
+          "hash": "b2b00d02a8d1c7d6562abedd40feb3eb308734d996901d4dfc51c0e30d3ff43c",
           "file": "harness/baseline/admin/leases___id_.html"
         },
         "leases/_id_/edit": {
@@ -953,7 +953,7 @@
           "idSource": "/api/v1/admin",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/leases___id___edit.html"
         },
         "leases/_id_/manage": {
@@ -966,7 +966,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "fe9085bc3b3603997f3ea5fca85340e3b6cb973f679492f65eec7309dab81a1d",
+          "hash": "5cd33f8d8c6203940421678b330e55e476832bee824fb1f558ece8496726e794",
           "file": "harness/baseline/admin/leases___id___manage.html"
         },
         "leases/_id_/terminate": {
@@ -979,7 +979,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2efc9939296a70bfbf1bff3d5bc4922e52bbafca26fc14ea3e124864b41486ef",
+          "hash": "1dbae4d1825f56ae20900b5f38616224b9da268cc94c64f2fa817a6229432432",
           "file": "harness/baseline/admin/leases___id___terminate.html"
         },
         "leases/archive": {
@@ -990,7 +990,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "da8f5f8674a1f0f92acf9a8dda901050c590110e32cdbc413daf9d00e8366ad7",
+          "hash": "16571bf44b7c8b29edfb0ba24dc3bc8d8321d3eff96bf812a849da6991fcecbd",
           "file": "harness/baseline/admin/leases__archive.html",
           "finalPath": "/dashboard/admin/leases/archived"
         },
@@ -1002,7 +1002,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "da8f5f8674a1f0f92acf9a8dda901050c590110e32cdbc413daf9d00e8366ad7",
+          "hash": "16571bf44b7c8b29edfb0ba24dc3bc8d8321d3eff96bf812a849da6991fcecbd",
           "file": "harness/baseline/admin/leases__archived.html"
         },
         "leases/new": {
@@ -1013,7 +1013,7 @@
           "idSource": null,
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/leases__new.html"
         },
         "maintenance": {
@@ -1024,7 +1024,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "470e88328b17cfa16476bb18c5f477c10d44fb20084b1b099abf05c51a99590e",
+          "hash": "9bb01a899c3f7d2aba3be1038e0856c037eebfbc4ecc3519bbaac0c3a118c8c0",
           "file": "harness/baseline/admin/maintenance.html"
         },
         "maintenance/_id_": {
@@ -1037,7 +1037,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b67a07cc4c9d18fdb58f6544f9b9e6eccc5ecfc14ebeb10419e6f5a90028bd12",
+          "hash": "e5a4f1fc6dd85841395f0040356b5f4de8bc01409d067ea89dccce8844dfca0f",
           "file": "harness/baseline/admin/maintenance___id_.html"
         },
         "maintenance/_id_/edit": {
@@ -1050,7 +1050,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7351450611ba58c6f52e5a951799715b97874d00167d6fbd87c8d3fbd22f3433",
+          "hash": "bba9b846f3d61f4ed9f78b85e1c081b50cd0c651ce7abc99a1627f31402735f3",
           "file": "harness/baseline/admin/maintenance___id___edit.html"
         },
         "maintenance/new": {
@@ -1061,7 +1061,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1902ebfb27792b1b0eaba81d2f2877c7019028d5cc4cee4cbbc78df5f9deef75",
+          "hash": "7f894e67c5e656b70d126f6eb000b22ab0888fdd02ecbb92afc81a0ed5bdd526",
           "file": "harness/baseline/admin/maintenance__new.html"
         },
         "messages": {
@@ -1072,7 +1072,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8b8554dd580b939a8f90c9cd1f52135b472feefb4e22ebf36c0b45957ffd5838",
+          "hash": "8663bdff7290d372f4d4e0a00bc09e0d81d1fd847aaadcdff82978da478bde01",
           "file": "harness/baseline/admin/messages.html"
         },
         "notifications": {
@@ -1083,7 +1083,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "79dfba943ca53f41bd8ef56c643b265eee5ea32d225d95764e86100f259e0e34",
+          "hash": "9e232896da4ab9ad44a5faa45466c8aae641054cf2d9287f07e27f45bcda8c6e",
           "file": "harness/baseline/admin/notifications.html"
         },
         "notifications/send-sms": {
@@ -1094,7 +1094,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d32066c807393ea00d1fc1b133f2db6145cc7d8a86a8cc8241d5aa8543567f7d",
+          "hash": "d686ae74c57c5315df33fbde0a683856485a6d2a9195a831d8cda658e4f238e2",
           "file": "harness/baseline/admin/notifications__send-sms.html"
         },
         "notifications/sms-logs": {
@@ -1105,7 +1105,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d0e9034a8cf07f45aab2415d25303ca4bf1490679328be57a43bd25963039b3e",
+          "hash": "0c5f26a5d48d43c9bcbaebe07654e59cc73300d544aa1cb282ea05e4b69eb1cf",
           "file": "harness/baseline/admin/notifications__sms-logs.html"
         },
         "owners": {
@@ -1116,7 +1116,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "070cd2519235b451c4af2cf92e331f8b2970007a3d498fbd3ae75c8c933e41b3",
+          "hash": "b8d90be85d75aadc5535759f0e2073f66ae351422dfedf4fbb2843181564dcb8",
           "file": "harness/baseline/admin/owners.html"
         },
         "owners/_id_@first": {
@@ -1129,7 +1129,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5c992a3e920c174463b357916e7db2bc60a3178d0ca315529772b5abef275e1d",
+          "hash": "c63ee01301579b9f22a734bf51deb376f86578740010c4fd98470fe94ef1c024",
           "file": "harness/baseline/admin/owners___id_@first.html"
         },
         "owners/_id_@plot-owner": {
@@ -1142,7 +1142,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b3d964ee8cffebe296806d20943bfd8e95cb23659eb267730daf0e2064aa2417",
+          "hash": "4d1fa6a40cf7d376bd61045743f7c4825713e0225ef7b710c789d1f610ecc896",
           "file": "harness/baseline/admin/owners___id_@plot-owner.html"
         },
         "owners/_id_/edit@first": {
@@ -1155,7 +1155,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "de413dcc3fe4a110e7eeb38f5d52c14c5478ff4b2bcbb9f9088c95563316a238",
+          "hash": "c1eb4cf5bf025ec9f7ba7af8759dae53ecd470b30493706d580064b5380a03eb",
           "file": "harness/baseline/admin/owners___id___edit@first.html"
         },
         "owners/_id_/edit@plot-owner": {
@@ -1168,7 +1168,7 @@
           "idSource": "/api/v1/admin",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/owners___id___edit@plot-owner.html"
         },
         "owners/new": {
@@ -1179,7 +1179,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "24a691417a92bbe1e6e66e0d14d298958ab33d450192c7e547bf4a742a0a3eb9",
+          "hash": "e1c4836c8f055600037aff54f53c12789e855bdf3cb4c05c9f843e18366dd246",
           "file": "harness/baseline/admin/owners__new.html"
         },
         "pos": {
@@ -1190,7 +1190,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "96dad395691e8360a11cd954d4c0c5feeaba6d6fbcccb4edc4597a8a35bf0499",
+          "hash": "3efb63bb36061a52019babfbb2418876a00b10c7adc08b4247ef248ddd02e561",
           "file": "harness/baseline/admin/pos.html"
         },
         "pos/ledger/_tenantId_": {
@@ -1203,7 +1203,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "90cb6261d22c064fc110bcc99f9bf60cc23ea79350a53a87c1de242dfb1181fa",
+          "hash": "b802468fe2f220fe6e12b0bb3c9230833a963419b5d0398bfdd0e719f36ccbe6",
           "file": "harness/baseline/admin/pos__ledger___tenantId_.html"
         },
         "pos/products": {
@@ -1214,7 +1214,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "05bb93bd30740d4a713a122122463136b18b7c95f51e64fc9f7591488b817edd",
+          "hash": "62202bf1674db323a9fad6c24fc314d2f4f470ea0aaa3b885af49031379585af",
           "file": "harness/baseline/admin/pos__products.html"
         },
         "pos/products/_productId_": {
@@ -1227,7 +1227,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6588c3a578e92f3c04b4a4fe95bed45fb3e02fff62ca2009aa80642b84b3bf6e",
+          "hash": "2252bb775dce2500fa679caf821ae4004c11a5fb13eb50ea7eaba2fdb918cb71",
           "file": "harness/baseline/admin/pos__products___productId_.html"
         },
         "pos/products/_productId_/edit": {
@@ -1240,7 +1240,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2839a09394fb3934cf260852ba23f6eca83cc1c9be5aecbe97390c2849f4ae21",
+          "hash": "597e5bf85ec7dae323799ac0cbb2f98436b201020b515374dedb9cb96ad4dcae",
           "file": "harness/baseline/admin/pos__products___productId___edit.html"
         },
         "pos/products/new": {
@@ -1251,7 +1251,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5447941b78cc3288834f221410089c47117ca8a8d5cc0aa1d4ebf55341476dc8",
+          "hash": "a1913c4000ed41df5edfa0d14ab82419989feab31cf04e6a31e933e47419255c",
           "file": "harness/baseline/admin/pos__products__new.html"
         },
         "pos/products/stock-in": {
@@ -1262,7 +1262,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c51ce4987be20bbaba308f805101eb35e687979bce907e0d85f82abaf22a0d34",
+          "hash": "399d41c8a41db08e464b241f14d28c68a318e07dc89654558c8516359e83064f",
           "file": "harness/baseline/admin/pos__products__stock-in.html"
         },
         "pos/sales/_saleId_": {
@@ -1275,7 +1275,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c06b4299076f3804570cbb49c44f3c60c1f1ad2a3fa381e0f82471fff80372ea",
+          "hash": "45305709b70f5f7e0d96efaf8a29126cfc33afc289c7f131a55570b812d07bdd",
           "file": "harness/baseline/admin/pos__sales___saleId_.html"
         },
         "property-owners": {
@@ -1286,7 +1286,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "070cd2519235b451c4af2cf92e331f8b2970007a3d498fbd3ae75c8c933e41b3",
+          "hash": "b8d90be85d75aadc5535759f0e2073f66ae351422dfedf4fbb2843181564dcb8",
           "file": "harness/baseline/admin/property-owners.html",
           "finalPath": "/dashboard/admin/owners"
         },
@@ -1298,7 +1298,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "211fc3c64065bced98c7b515c26d8f5709cb43611ef085d096f3a42b37b3936b",
+          "hash": "633087ba8b8ae90739fa9eba46bb6bf45c8b62d314e4ff51552c72b2f919a121",
           "file": "harness/baseline/admin/rent-schedules.html"
         },
         "reports": {
@@ -1309,7 +1309,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "372f30d4ce8b1e1b585516864043c3ec13de1662709c14dd20dd38f25a5db499",
+          "hash": "b0055b2000a0df50d8fc98140d54f85dd1614cc653bb93ba5000f258f79e46e9",
           "file": "harness/baseline/admin/reports.html"
         },
         "reports/account-statement": {
@@ -1320,7 +1320,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "27d9f4d410014d1590f2f8185b85f40bb9714421cfc599d59980fcfc1d402dad",
+          "hash": "90c357198a8e15e031a4c2adbf94b25ba202bdac31941f03e39215e1c26bdfd0",
           "file": "harness/baseline/admin/reports__account-statement.html"
         },
         "reports/association-owner-statement": {
@@ -1331,7 +1331,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2a9cfa78a5c4ae304555905bda9757540dc2357fef69498fb8eea56470e1039a",
+          "hash": "f1b024c64d11cb6fa1aa4e438e0075dacc27713268b1af7fc462d32f0331f86f",
           "file": "harness/baseline/admin/reports__association-owner-statement.html"
         },
         "reports/building-performance": {
@@ -1342,7 +1342,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7a74bd6cd82d383517c4b6d0d5e2b5f27d8ab267bb763b31a7bc4be780698e39",
+          "hash": "601caef41924138d567e8b211b6f361c4d93542f277f8cd59bea85ca7ec89720",
           "file": "harness/baseline/admin/reports__building-performance.html"
         },
         "reports/communication/rent-reminder-effectiveness": {
@@ -1353,7 +1353,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7f824cf5b40ae094231bc15705ab23d09100134d4046122163b3d39473fe15a9",
+          "hash": "e7b07024351f51f8d8bec64f1c1bf0eb1d02fb02e381549ac9ae01cfd55c63f4",
           "file": "harness/baseline/admin/reports__communication__rent-reminder-effectiveness.html"
         },
         "reports/communication/sms-by-building": {
@@ -1364,7 +1364,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2db827553f743a37b7d3b580c6a6ddd3deea645468c3bbb1c69a604f70b94c60",
+          "hash": "133dc9a96f93c6f236cb02f0302200eca8064f4321669d050534f2b481f27d1b",
           "file": "harness/baseline/admin/reports__communication__sms-by-building.html"
         },
         "reports/communication/sms-delivery": {
@@ -1375,7 +1375,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9f9e95d6a7620c49f87c86bde0a7d007072c3595b5a1068f6d4e191e067988db",
+          "hash": "acded698feafbbaeddd1dbd4e6ba2b6fa7047b2ee28ef271f32744fdacd18600",
           "file": "harness/baseline/admin/reports__communication__sms-delivery.html"
         },
         "reports/communication/sms-failed": {
@@ -1386,7 +1386,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9ace14cb258220688172c76e5bd0b2402c8ee752d2f0267f7b054944335152ef",
+          "hash": "82aa1a154b7f80982d33fa38d40fd4ba69be604393a44c13e7ce976ce0e34024",
           "file": "harness/baseline/admin/reports__communication__sms-failed.html"
         },
         "reports/expense-analysis": {
@@ -1397,7 +1397,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "694dd8dcba6683fb30a8eeffee9cff11019a7bf56b87e33f10329d6ed8662b50",
+          "hash": "19e6a56008ba5633b07291f0b5507e67c34425cbb6003c37fcc27023d5797869",
           "file": "harness/baseline/admin/reports__expense-analysis.html"
         },
         "reports/expenses": {
@@ -1408,7 +1408,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7ebe8ec26b18aeb6dc346b601e201d8605749fbdf6424acd96307364300c64e6",
+          "hash": "32b8617105fc912871aaf76e03363a61be891b8b03acca4436aa8be0f09b2d96",
           "file": "harness/baseline/admin/reports__expenses.html"
         },
         "reports/lease-analytics": {
@@ -1419,7 +1419,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c5315bb9bc8261ed02195cfea80757af11ab4cf0f4040227f317e67cde68ec64",
+          "hash": "981a91051fc54699076dd7e719dd144ec59352d7ebaf53ff503c0ccba9f9abe1",
           "file": "harness/baseline/admin/reports__lease-analytics.html"
         },
         "reports/maintenance": {
@@ -1430,7 +1430,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "08fadac6f8fb8ba03f1f4eb9f1e2e266aa42e9e8fe41847ffc00bd9b6eb0c347",
+          "hash": "422ae8e11342e948eb4dcb25c2882c7ea27c3ead5a3e0e303cb7f3a7e0bf87e0",
           "file": "harness/baseline/admin/reports__maintenance.html"
         },
         "reports/maintenance-summary": {
@@ -1441,7 +1441,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "398b7aca05ea6c67bb15d15e4bbb849c70486f5e01789fe80c41755472ac20ce",
+          "hash": "23d177669e17d099a96fde8250b5d93803deb8cb914d2a0ba86341b8ce21a9f6",
           "file": "harness/baseline/admin/reports__maintenance-summary.html"
         },
         "reports/meter-readings": {
@@ -1452,7 +1452,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f360bc1528808d6c0fafd9dd9d51e5260aac16fe29a2b1971897590eb3c67dcb",
+          "hash": "33d7bbc5d2f4e02f220e3e3ddc184a2349bd8a0bbba7305ec80b2f2c639d3d4f",
           "file": "harness/baseline/admin/reports__meter-readings.html"
         },
         "reports/monthly-income": {
@@ -1463,7 +1463,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "183e9deb5ac31ad0a2fc6a0dc601c10606c9ef71dba05aa3228372512bdb437b",
+          "hash": "4142b3f199da3b39a7539e1e17853d68228523fddde304fb5bc4357b381637f7",
           "file": "harness/baseline/admin/reports__monthly-income.html"
         },
         "reports/occupancy": {
@@ -1474,7 +1474,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "714f07a7903c7eb2b24a5b6b74178e45b3226f5877e0e98a7422508ac70595a2",
+          "hash": "dd13a0f2329d12a188862a65789d1fd51efffa97c10f7460c36a44479b6beeb4",
           "file": "harness/baseline/admin/reports__occupancy.html"
         },
         "reports/occupancy-vacancy": {
@@ -1485,7 +1485,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "39258c930773217d8c46699e450e0b51fdc7a49585d05b45016d65e0a90dfa79",
+          "hash": "4534d81a066988cba377c0bd84a201008148190a62c75a8107851deb2e796f06",
           "file": "harness/baseline/admin/reports__occupancy-vacancy.html"
         },
         "reports/outstanding": {
@@ -1496,7 +1496,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a81df05c1287b67ab74702d3d175f0f99ceffb88044a6a6e493443d4a1a569ea",
+          "hash": "fd4c909656d589c0e0ed40863ee44b974e6e3a69fc5f48fa35e0dca2eb12e312",
           "file": "harness/baseline/admin/reports__outstanding.html"
         },
         "reports/overdue": {
@@ -1507,7 +1507,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "98bfcfbca9f88c2704f6373bb918633720a30ca2a275e166d305df1adac15986",
+          "hash": "e122aa083078a299a47dfcc6f07b5d1dd9d48c155ffdaed7c97707b5b13b860b",
           "file": "harness/baseline/admin/reports__overdue.html"
         },
         "reports/profit-and-loss": {
@@ -1518,7 +1518,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "d6b12981656c3a0e273ec69d4e8f6ad6ae339940f5ab80bf39d623d8c566e491",
+          "hash": "e6fc6cf8a44e5a19f672710771f7e8114034ff9caba9c71d94358c0d2c8ccc6b",
           "file": "harness/baseline/admin/reports__profit-and-loss.html",
           "finalPath": "/dashboard/admin/accounting/profit-and-loss"
         },
@@ -1530,7 +1530,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d831b588070faf8ecb4108cd8e27a7b93effdbbd55ab3f4f0fac899463faf029",
+          "hash": "4fc749ec8eccbfdc95706c595ff3894ad1ee76bdf22a5f5f0728a10662f0372c",
           "file": "harness/baseline/admin/reports__rent-collection.html"
         },
         "reports/stock-valuation": {
@@ -1541,7 +1541,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1d903a9f10f30fea9404a7c9d0d292d425fd13481446240cfe949d061ee090ec",
+          "hash": "53470d499eb496b8a49a5fe04a65c6520544e61cd4bfa2e39ddcb0f50d16e3c2",
           "file": "harness/baseline/admin/reports__stock-valuation.html"
         },
         "reports/tenant-history": {
@@ -1552,7 +1552,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5dcd52b05ef7dd01b62953b3cde63d38c757ca18d14af007f6104d99c12aa78c",
+          "hash": "385629b7d3e0a69bb568c48c424031db86ee910e3b05794bf8e33c660672c2e0",
           "file": "harness/baseline/admin/reports__tenant-history.html"
         },
         "reports/tenant-statement": {
@@ -1563,7 +1563,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ceb5474f3354ff3314f12034e325a4dfe201774903d0520a7d21395f49b5b6dd",
+          "hash": "a584fa1ccd34661f8ce8f1916f4041bd475b4dea84516f407cdd9ce2459f8cf8",
           "file": "harness/baseline/admin/reports__tenant-statement.html"
         },
         "reports/utility-profit": {
@@ -1574,7 +1574,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a38bff03e1dbd81bfdafd7f4bb01b19c1b61940a5a396e69f1f15a3fab589bd0",
+          "hash": "034e464101a0b892c992d3d54f5e15c2277d0a9b737b2aa2983c50ef0f19927a",
           "file": "harness/baseline/admin/reports__utility-profit.html"
         },
         "settings": {
@@ -1585,7 +1585,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7945227bde3a359d01161d10d91a6df849b2f04f0927edf119d83440fa6cb59a",
+          "hash": "8afa49c2ef86afa71f532340d4dd6d0c0bd47b461fa7951a6c91d44bcc0bae98",
           "file": "harness/baseline/admin/settings.html"
         },
         "settings/automation": {
@@ -1596,7 +1596,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1dc93401f75bb15305075ab43fe2d6cbc8c70b42a20231e987f263e488caa6e4",
+          "hash": "c81fc85f740e531715d171127ce1e073b41e53de188401814ebc6abf1e7092bf",
           "file": "harness/baseline/admin/settings__automation.html"
         },
         "settings/email-templates": {
@@ -1607,7 +1607,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0c4055307b71c3fcfbe70f521647204abdcba22ee084c0c75811f4d9e550a1ec",
+          "hash": "68f82d87ec8d53d8e3c08a2cb51902b6ce6e291caf3c3562c2ab03d4b444ed5d",
           "file": "harness/baseline/admin/settings__email-templates.html"
         },
         "settings/job-demo": {
@@ -1618,7 +1618,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "cf25741c5c217e646cb77e0661222c8722498bd97d3ee0f60c2e743351da7fba",
+          "hash": "d45323122fbe76a43a214268886e6411acacde4bf305e7923cb2e9d2e44bb114",
           "file": "harness/baseline/admin/settings__job-demo.html"
         },
         "settings/pdf": {
@@ -1629,7 +1629,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1e824d78b4f9dfad67025aeebba193bc03d95cca4b0f3b66272b694cd4fcf19a",
+          "hash": "eec1f36ad1f8c78dea6fe3bced4f5864ba8753ab90d1ada8c4a9b13ad789ef97",
           "file": "harness/baseline/admin/settings__pdf.html"
         },
         "suppliers": {
@@ -1640,7 +1640,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "358bba2faf83d00ec9550325552e98f2352489dfead78874e0739830407e339f",
+          "hash": "165f756ce064fabaf40370e6dcff492be778d19b610c4375a18504357fabc2dc",
           "file": "harness/baseline/admin/suppliers.html"
         },
         "suppliers/_id_": {
@@ -1653,7 +1653,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9e2bd1bf1c58004938cd8a604dac0a2e16156357e6db76f58799c97aaf3d82cf",
+          "hash": "07f17f9b15b7cb15458f3408d8dacd84d6e35aca1263974910fca2c2767988f2",
           "file": "harness/baseline/admin/suppliers___id_.html"
         },
         "tenants": {
@@ -1664,7 +1664,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "19a8ba6771a98f07f3012a189a7f2af220f87d40009b27711d9a2289630d8c21",
+          "hash": "0f27d5361d904a8a95505a2704c227d57af7a3f76dad0f50df697fa175b27ae7",
           "file": "harness/baseline/admin/tenants.html"
         },
         "tenants/_id_": {
@@ -1677,7 +1677,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "63c4b5c08a75c7d95981a7cf7db348d3bc2a309a6f248ea1c70bfab7833670de",
+          "hash": "28eab8cff039fa3465a7973b89efce624787b32809e7b5788305706d0a34920f",
           "file": "harness/baseline/admin/tenants___id_.html"
         },
         "tenants/_id_/create-user": {
@@ -1690,7 +1690,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "dc984ccc76ee9440625a8c380429a03c0e644dde1a163a361a1c00000a7f62a8",
+          "hash": "e9f709ccde4bbddea0363a56392071e201b827e8c8855e273e57f1ac049322ef",
           "file": "harness/baseline/admin/tenants___id___create-user.html"
         },
         "tenants/_id_/edit": {
@@ -1703,7 +1703,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "11474edc6c53dce983ab83c64d45b6a7b4aa256fedf063f70d3bd17ccde4c5b4",
+          "hash": "5e87db8de8b58ea8339645dc359d16fe3e484fcd88e58a5b65dc5deb588fec32",
           "file": "harness/baseline/admin/tenants___id___edit.html"
         },
         "tenants/new": {
@@ -1714,7 +1714,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ca741576e2f53e03d86bab39a49e848e62934f402c02f22be8f1cddaad758a15",
+          "hash": "45230ac72af9753e26fbd3e8e2dd5e30beabe563ad8f1a77586b5690f2b2eef3",
           "file": "harness/baseline/admin/tenants__new.html"
         },
         "unit-assignments": {
@@ -1725,7 +1725,7 @@
           "idSource": null,
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/unit-assignments.html"
         },
         "unit-assignments/_unitId_@flat": {
@@ -1738,7 +1738,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "02afe52bba96ffb79674dd19eff6608577babb19d475abd8d368cecfe8ccf49b",
+          "hash": "ebacb10a4a80c5219efd14f47d3a233800e53b4c3aa7f96ff409cf9c967cc464",
           "file": "harness/baseline/admin/unit-assignments___unitId_@flat.html"
         },
         "unit-assignments/_unitId_@plot": {
@@ -1751,7 +1751,7 @@
           "idSource": "/api/v1/admin",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/unit-assignments___unitId_@plot.html"
         },
         "unit-types": {
@@ -1762,7 +1762,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3f12e8c970de326e0bc127ec59cd866590153ffa8d88e0c183c322e7d24d0a9e",
+          "hash": "ee641f412850ecb1567fd9c23fc7f518f584bec47ed5333509a2e6af478d9f08",
           "file": "harness/baseline/admin/unit-types.html"
         },
         "units": {
@@ -1773,7 +1773,7 @@
           "idSource": null,
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/units.html"
         },
         "units/_id_@flat": {
@@ -1786,7 +1786,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a2eecc910723f4c71ff71913808ee5ef93f43bbd7311becc2c2a0ccc326bbf58",
+          "hash": "2a9de0690f4df1b55037c488348fe11b146ca286d08ec797bc2793024df39e92",
           "file": "harness/baseline/admin/units___id_@flat.html"
         },
         "units/_id_@plot": {
@@ -1799,7 +1799,7 @@
           "idSource": "/api/v1/admin",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/units___id_@plot.html"
         },
         "units/_id_/edit@flat": {
@@ -1812,7 +1812,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f0c517cc6fdcdc2635a4548f694878b02c01fbe4dc8950b02707178a00e8f609",
+          "hash": "b8a41532247fe5f4269e1e613e2a37b0ff31d584a1ff2c7961bfb0f7d3b0ce2f",
           "file": "harness/baseline/admin/units___id___edit@flat.html"
         },
         "units/_id_/edit@plot": {
@@ -1825,7 +1825,7 @@
           "idSource": "/api/v1/admin",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/admin/units___id___edit@plot.html"
         },
         "units/bulk": {
@@ -1836,7 +1836,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "86bae59040f450f9b1a84733bbab904283db2cf0f4e8de219f060ff5df28789c",
+          "hash": "5534444592b27cb6ad5e7d8426c424a18b61cca3d477ba9b9a3830866377472c",
           "file": "harness/baseline/admin/units__bulk.html"
         },
         "units/floor/_buildingId_/_floorNumber_": {
@@ -1850,7 +1850,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "20f88afa061150ce372e6911ec7c40a3cd7ec35e268e4080dcd400282cf87007",
+          "hash": "f490b4b1fa2504408ef264bed0d2b75a91d776febc8ced6a790c99e4d102da76",
           "file": "harness/baseline/admin/units__floor___buildingId____floorNumber_.html"
         },
         "units/new": {
@@ -1861,7 +1861,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "be00ede85b3c8066126d4fe400cff62bc2639a31dc81f967799d54f193e0f6dd",
+          "hash": "d42557e8b6b4f469f20d22c10d9f48ec84f86c88cfa01b1f1369ccf0848bc040",
           "file": "harness/baseline/admin/units__new.html"
         },
         "users": {
@@ -1872,7 +1872,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b9f2dc93972597a20b5effd96f5d58e95ebefcf18ceb4b468bc1c73a23920e33",
+          "hash": "b9e49d91d470d1cd727a4af0dcfcdf95080acc768b0e944e3f6abbc06a37aaab",
           "file": "harness/baseline/admin/users.html"
         },
         "users/_userId_": {
@@ -1885,7 +1885,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7edb80f4fa5c5081eed47033a27b14d946a3363ab868c254d00df413b627dedf",
+          "hash": "cf1419fa5b8ced6042521626bdfca600efc29420f78c36af72f05ba22e3509ab",
           "file": "harness/baseline/admin/users___userId_.html"
         },
         "users/_userId_/edit": {
@@ -1898,7 +1898,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "aa9676c4d7c6ba6f74b9207bbfed959be4d0866c8a3fa0d72c6685831ef44696",
+          "hash": "da2011a1c3512d4efaa69f84852afddcbbf3ac9b1fbea2bb30551a2a04dea3e9",
           "file": "harness/baseline/admin/users___userId___edit.html"
         },
         "users/new": {
@@ -1909,7 +1909,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6123b3292c3e25deddbbb9b02edcb1b75fa70a292c23cdd1fc7e199de2b06da2",
+          "hash": "e44b55c1e3b42d80f312b3f3393ad4a2248bacba3725cf17eeb0719d29854ca5",
           "file": "harness/baseline/admin/users__new.html"
         },
         "utilities": {
@@ -1920,7 +1920,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c9753ad38115018ebc3036424a00ef3b97a7e20566f97c8b2627c13948c44f15",
+          "hash": "73aeb04f7a4b17be8bc495cde4ee6465fc58fea384eab6e578a099e2d1631c40",
           "file": "harness/baseline/admin/utilities.html"
         },
         "utilities/_id_": {
@@ -1933,7 +1933,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "06120a3bcd5c2573246e2f80b7593d3692245a424cd14d3ac43e341a7e5dfa45",
+          "hash": "46a04bbf7e8456fca792d532245536492dc30d9bf8af89fcca4a45a6f412f4da",
           "file": "harness/baseline/admin/utilities___id_.html"
         },
         "utilities/_id_/edit": {
@@ -1946,7 +1946,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "dc8d5650f25325d1925e77369d4a38662dcab6475112f981c4b57108eea96131",
+          "hash": "f4918c779c83556c29889527b1bba99e3023b53a2a558d1fcc210a424a561d0d",
           "file": "harness/baseline/admin/utilities___id___edit.html"
         },
         "utilities/_id_/users": {
@@ -1959,7 +1959,7 @@
           "idSource": "/api/v1/admin",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ff0a96f0b7b46f970999f944e6a853df3138b75586ead11ca6a3c2545ca66b96",
+          "hash": "70e016ff7655b6d97c8ec550108ea6ceb1016bb626887b0c0ad86b633cdbb669",
           "file": "harness/baseline/admin/utilities___id___users.html"
         },
         "utilities/bulk-bills": {
@@ -1970,7 +1970,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c5499735763f4486d2469b04b918f367825ae39012e0c8fb284ce6eed3cd29c4",
+          "hash": "a7712aa9f6ea7e6ef3162d78de0fbbb524b020d0d8aba859fec3347d6bc02ca8",
           "file": "harness/baseline/admin/utilities__bulk-bills.html"
         },
         "utilities/new": {
@@ -1981,7 +1981,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "173f324c00b3eb6cc896bfdae5893b2db010a509cbdbe4fe492634cab4b61c09",
+          "hash": "7dbf80eb292c8c4cddbc0790c9f92bf7298a201dd0699a34765701561eaff52f",
           "file": "harness/baseline/admin/utilities__new.html"
         }
       }
@@ -1997,7 +1997,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b0f0b761c9ba9ff3065294877ccf896ef013477f78131b5c448f87df82d0711e",
+          "hash": "b9b225bd520a1041ba8063cca0750033b6fcbe1b87527131b9b852c54e1bea3e",
           "file": "harness/baseline/manager/index.html"
         },
         "buildings": {
@@ -2008,7 +2008,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3fa215e8a4edeacb11e5befff5d9eba0d9ae0c43344bfbede3e968f10a57e644",
+          "hash": "7dc0d17787b0af55516860d43e98d563c305fcaf94a03c391f6d9226dbb07189",
           "file": "harness/baseline/manager/buildings.html"
         },
         "buildings/_id_": {
@@ -2021,7 +2021,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7972de47cefb25794dd551d9eb7855ed9a9766c0d1ba9c462d399be3cef85404",
+          "hash": "91f509f9562bb36b626867679086c4b35ceee7ecbb79de522f48b3d83ad540be",
           "file": "harness/baseline/manager/buildings___id_.html"
         },
         "buildings/_id_/edit": {
@@ -2034,7 +2034,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0d549f8b781092dbe21f04c1852ef67b05edf5ccce500d170d2a9263a8a22c26",
+          "hash": "73d244ffa1c33c05362c8cff9ddefb53749a53d3002d53c6170fedbaa3d8d61d",
           "file": "harness/baseline/manager/buildings___id___edit.html"
         },
         "expense": {
@@ -2045,7 +2045,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4b315cd153e67476ec4bcf539f780688f4a90f394a9cd1d958225fed4cfe80eb",
+          "hash": "a2b7a9e4c587d416ce11017299e4910b8a1d06c4ce7e886f2be9e92d433cd062",
           "file": "harness/baseline/manager/expense.html"
         },
         "expense/_expenseId_/edit": {
@@ -2058,7 +2058,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "246f157fdcdc76f2cb28d95d3d6476f0d1c7b3dcead112cee9d5f136d08da687",
+          "hash": "16992e40ab00cc523f68e0a310d36ecad17f6755cdc75650bc7a18c427a1fc0c",
           "file": "harness/baseline/manager/expense___expenseId___edit.html"
         },
         "expense/new": {
@@ -2069,7 +2069,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "253a4c063e991a269f5a0069e33bc8cbd9e26786f78c3d2fd40b29334cc3275c",
+          "hash": "6e62a904a4231fe104aacc2a627908807d3b8aa57249722130625bc1119051f5",
           "file": "harness/baseline/manager/expense__new.html"
         },
         "facilities": {
@@ -2080,7 +2080,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "af7979a4510c1095ad611c677498e610ad11e4c72719606225ec796b35a278f3",
+          "hash": "c31f066cf64a00de7b889db8fc07403c6e8a6cd36e00b46551b504d5b0f62557",
           "file": "harness/baseline/manager/facilities.html"
         },
         "facilities/_id_/edit": {
@@ -2096,7 +2096,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "053a727dce728c4137bf758945f65b35ee73613e6799e7f7fbeccfb658cd250e",
+          "hash": "16f25317c8d95c3d2b85b17674063307ba59f03ca74566efa12105544b45a902",
           "file": "harness/baseline/manager/facilities__new.html"
         },
         "financial/accounts": {
@@ -2107,7 +2107,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "eb4791027f01023fa893d8722bb2f7d4038aa344306a46a322a1affa0be467c0",
+          "hash": "232551693e6d4f7d21317f7af4df9a4c2d5ed7c34fe43c9f2aa2bc08e110411d",
           "file": "harness/baseline/manager/financial__accounts.html"
         },
         "financial/bank-deposits": {
@@ -2118,7 +2118,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d4afa99db0134b31e8d3cf299b583f9b7bcd235c4c76ddf11ae3c61cce5e855c",
+          "hash": "abad6998ee8a2385891b24233ee4597a9c5beb28661711dbec32ede3bed54001",
           "file": "harness/baseline/manager/financial__bank-deposits.html"
         },
         "financial/expense-categories": {
@@ -2129,7 +2129,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "962ae5b997821b58201674d70ba7b7b7ffab9e81485d8f279598592803a922de",
+          "hash": "a458982394b3c534f2f6439ef50b85770d329ac56963876b396c84e03ad110a5",
           "file": "harness/baseline/manager/financial__expense-categories.html"
         },
         "financial/expenses": {
@@ -2140,7 +2140,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "92452dd94364b1d8ccc7358faa96e9ea867e2b4fc92a57516af62b4c82318152",
+          "hash": "cd093dd471476d394d187082b6c7e383cf25cf85128e3ac3f692cc1f61597208",
           "file": "harness/baseline/manager/financial__expenses.html"
         },
         "financial/expenses/_id_/edit": {
@@ -2153,7 +2153,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f478885f45fde162569276326d72e611e8b5c0c93fe67c9b6ba98695049296c8",
+          "hash": "ee685f71f082cba4c02fb941c6c95bccea86f5adf999802e7c3875dbb575c730",
           "file": "harness/baseline/manager/financial__expenses___id___edit.html"
         },
         "financial/expenses/new": {
@@ -2164,7 +2164,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ce21eefec9c6620c1fe25554f95288f6e19702a020dd94ab06a8e2384bc140f4",
+          "hash": "fb8bdfd5bcf25d02e8b849da5a510f0c250ca85068f1340ec64b9fd9fc632642",
           "file": "harness/baseline/manager/financial__expenses__new.html"
         },
         "financial/invoices": {
@@ -2175,7 +2175,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f2ccad4fe9f605ca1f39617c699a394b3a4ba8ffa3b63f8499e3020bb1ccfcf4",
+          "hash": "7beb21585192905178d9628478ec8037fb81297bd1609075d144836697b13d54",
           "file": "harness/baseline/manager/financial__invoices.html"
         },
         "financial/invoices/_id_": {
@@ -2188,7 +2188,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a2973e0a4d8617e8d68f8b8002d6de489ca22d574dc01499bbd0aeacd112db2a",
+          "hash": "288e5e25e99d3fbe29c450c6153f89c19965d58cca530fd316a6f59d49790203",
           "file": "harness/baseline/manager/financial__invoices___id_.html"
         },
         "financial/invoices/_id_/edit": {
@@ -2201,7 +2201,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "15d3466e5c7ac790f22be34be81bac54a8e06949a3f032a61158d54d23d6dfca",
+          "hash": "e5068263f3f81b8248f67045db518ecd6f5e202a6862306efd494247f4024c83",
           "file": "harness/baseline/manager/financial__invoices___id___edit.html"
         },
         "financial/invoices/auto-generate": {
@@ -2212,7 +2212,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "db77508d49887743fde05cb91fc7e5eb3639d5dc1facc757870578d93c16d640",
+          "hash": "20c2da74b981b827d05506730713d15f16879e6fa8864b4bc04d36823f8bea83",
           "file": "harness/baseline/manager/financial__invoices__auto-generate.html"
         },
         "financial/invoices/new": {
@@ -2223,7 +2223,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7d7eccf7c8fb953b203d1e5560876395d31ad8cdff01d1afe990d1d92abc11ea",
+          "hash": "92abed31c137ca99a32b3545d04a19827006196441c77b04e862bfd432af4a24",
           "file": "harness/baseline/manager/financial__invoices__new.html"
         },
         "financial/owner-invoices": {
@@ -2234,7 +2234,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "659c319a1b5b9aa0d63eb5b3b989c72b625bbf1c9189d3be94a7acdf091aa797",
+          "hash": "31f91e985ae12e66ebf202bbe02ee57e615ef6b344aa1be2775809a519340d92",
           "file": "harness/baseline/manager/financial__owner-invoices.html"
         },
         "financial/owner-invoices/_id_": {
@@ -2247,7 +2247,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9cda2fe03cfb86a3af68bda6d465b2d8a06b520cc1700c22cb5afd4c75d24adf",
+          "hash": "461e284ab697fba9282640a24e4782985dc252cbecaa92669d7110ba275e3f3d",
           "file": "harness/baseline/manager/financial__owner-invoices___id_.html"
         },
         "financial/owner-invoices/generate": {
@@ -2258,7 +2258,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ca24fe41f679fddcfbdea891b3b531f6a0b0f86b0f082d73dce1a8dec823e9da",
+          "hash": "4897d326be5129b179167d41db9b3a5e2b99dee7db9a1a81320b73c96b75561a",
           "file": "harness/baseline/manager/financial__owner-invoices__generate.html"
         },
         "financial/owner-invoices/new": {
@@ -2269,7 +2269,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "cbebfa154d0c80bb2db6fd64373812a8bdcb20c643d10322e96660c25953371d",
+          "hash": "8093e4b1c17a5c095d999c7a799d3ae3d79401b36f0c2d4daa48537e69c62fca",
           "file": "harness/baseline/manager/financial__owner-invoices__new.html"
         },
         "financial/owner-payments": {
@@ -2280,7 +2280,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "fffa051ecb57f9e5b7e62f42d0eb9459886c8489ca2e3e58bb468f80f7cad099",
+          "hash": "a06e58c7a23572eaa1c6cd824cc5034a083727b0570e6b7c62002fbe17059a33",
           "file": "harness/baseline/manager/financial__owner-payments.html"
         },
         "financial/payment-methods": {
@@ -2291,7 +2291,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "33a611b6f0b7862f4a5fb92269665f7434769b12ed4dd22b21c64216c9a33a76",
+          "hash": "c351e1fa83c880cb8d4dd6a1d2462c19571be0d2a971c078c5ad3e3c51f3f302",
           "file": "harness/baseline/manager/financial__payment-methods.html"
         },
         "financial/payments": {
@@ -2302,7 +2302,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d5af78381970919a3e1e4ec4715f1e0164eb3742b6e6b3a661d95b8d0c04f304",
+          "hash": "7c800e2bfcc000ce6d62173c41cc5090866c464292fac7cdfbba4e8d942c72a6",
           "file": "harness/baseline/manager/financial__payments.html"
         },
         "financial/payments/_id_": {
@@ -2315,7 +2315,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b56c73b315f9d6cc1d4298e4222cded200461bdc3ebac3e7b9ee0d95ae08bc1c",
+          "hash": "9c824aac0d96cd1c33e62f033cd1a346b00ec90aa7eaa7834efb051756c63077",
           "file": "harness/baseline/manager/financial__payments___id_.html"
         },
         "financial/payments/bulk-record": {
@@ -2326,7 +2326,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "411d64823358da65d11a4d04d47189dbd97d75ad43a124a88dfec0c71716f2a7",
+          "hash": "aab4ad333a767eec12507bacc613d3e50ca8cbced692185da0f0fc921ebca3a1",
           "file": "harness/baseline/manager/financial__payments__bulk-record.html"
         },
         "financial/payments/record": {
@@ -2337,7 +2337,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "96967250f28a2c5e24d4a733395e1b34b99dbe125a398ba40126f4789de298ae",
+          "hash": "b9b225bd520a1041ba8063cca0750033b6fcbe1b87527131b9b852c54e1bea3e",
           "file": "harness/baseline/manager/financial__payments__record.html",
           "finalPath": "/dashboard/building_manager"
         },
@@ -2349,7 +2349,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a18b92acf9b2cb1065bd9c43370e081dcdcaa502aaae81616a7aa6c071bee19e",
+          "hash": "fd8503393f2931f8c8c9b778bebdd6f005062f1885ff727238c1b01fcd73d044",
           "file": "harness/baseline/manager/financial__utility-charges.html"
         },
         "financial/utility-charges/record": {
@@ -2360,7 +2360,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7c9a67af451cc914ec4b36bab8923a6111cb4266a8e539f2c2dcc265a3d99ec4",
+          "hash": "e81803645081836f4a3a71c51b47a11f7aa93d4ccf003408a1687ec8a88084b5",
           "file": "harness/baseline/manager/financial__utility-charges__record.html"
         },
         "inventory": {
@@ -2371,7 +2371,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0a05933bcd931ecaceb32318fa7eea80bfa9d9bb07a9b91c7cd8b2413b33654f",
+          "hash": "607050579b07c16a9b78ea05792edf87ad6022e15c489864ed3e50998f8f4e59",
           "file": "harness/baseline/manager/inventory.html"
         },
         "inventory/_itemId_": {
@@ -2384,7 +2384,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9ba999c6b36a2ab89fac3292c5a650e52fc37371f9820ac133956f97bab1e513",
+          "hash": "c36b6f57be44618d83756fc21766eacb7e03e4f810d7a3165fbb35d2b7827c9b",
           "file": "harness/baseline/manager/inventory___itemId_.html"
         },
         "inventory/_itemId_/edit": {
@@ -2397,7 +2397,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bdeba2ac6b1c59dd39ba128160457bb51b068ff62a361e9c0b5e8e732c31a34b",
+          "hash": "43b219b88894e0d89ce63dece7c8e5acf3b53273d2658e745226c755534b111c",
           "file": "harness/baseline/manager/inventory___itemId___edit.html"
         },
         "inventory/_itemId_/usage": {
@@ -2410,7 +2410,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9dd1b131e6d37f9f7967a05476c0c35fa6df577d2ebb5da186e4a82d78a8bd54",
+          "hash": "a46750d96cb211ecb687779b0428adf24daa6d8c8de1aa45c9e3d02e1d632fc0",
           "file": "harness/baseline/manager/inventory___itemId___usage.html"
         },
         "inventory/new": {
@@ -2421,7 +2421,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "466238e2bfdb580fb1232610021b2db90cae18f91064a888440dd9642a32822e",
+          "hash": "393db093f9979c677a1b57dbdec89f82beafa5b27b063ab5384db146451376eb",
           "file": "harness/baseline/manager/inventory__new.html"
         },
         "inventory/stock-in": {
@@ -2432,7 +2432,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "45c4d71eca0f32ca39a896492b6a6e9cdbc92a9cf7043106192c4b1cd1137ea7",
+          "hash": "5b76a2910a8fc362ae0a84f83ab620852f31376573384f0dd7ac056b00b25ae7",
           "file": "harness/baseline/manager/inventory__stock-in.html"
         },
         "inventory/usage": {
@@ -2443,7 +2443,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "588f43e1c37e41c44c1feaca6e719d3e2e8df22f5e5558d7163b6f548e4cefba",
+          "hash": "0c7674bb3d76ff5e058f4d948b4f6df9d47619b7f577fb66ad6fec867239c4de",
           "file": "harness/baseline/manager/inventory__usage.html"
         },
         "leases": {
@@ -2454,7 +2454,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "97508bcfd54ab4781df49cbce8e0772c6c868136c8e1df803e583435e7dcea38",
+          "hash": "8a1cd80e725b0814147b66a407bbd9c31e4b8037abd18752b474a6f1f7b19201",
           "file": "harness/baseline/manager/leases.html"
         },
         "leases/_id_": {
@@ -2467,7 +2467,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "72a065610d8a88899d226354d26bd8806c6ce3f6fefc1e9c5de2f43902e20a5d",
+          "hash": "0134f34a9dc1c5d21f2d6bafde263cf76f134b44bf3c23bc143daba93dcc0547",
           "file": "harness/baseline/manager/leases___id_.html"
         },
         "leases/_id_/edit": {
@@ -2480,7 +2480,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "cbd2572714abc80f6e9c99d068d32f0fda08ff5a0618c8728d8647f563c211c0",
+          "hash": "c819526df83e5dd962d619d07c9c5d7801727ad94a25127abf22d323ec69ae4f",
           "file": "harness/baseline/manager/leases___id___edit.html"
         },
         "leases/_id_/manage": {
@@ -2493,7 +2493,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1f3376d8985492580b1792e341400120396212bb9c34223cf1efe3bd65c42d47",
+          "hash": "b1c70f0bdacc2f3adf9d353e334d3b9a19c2f871d74af27a5ee2f740cad59004",
           "file": "harness/baseline/manager/leases___id___manage.html"
         },
         "leases/_id_/terminate": {
@@ -2506,7 +2506,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "29b967e87b57a8a4f7a4aa861d17cff32e92bb0f2074bacb21c6316310404957",
+          "hash": "85d7229319530e12b3b2cfebbdd17e96bfee6ffeb441fd5fa885e74722de728e",
           "file": "harness/baseline/manager/leases___id___terminate.html"
         },
         "leases/archive": {
@@ -2517,7 +2517,7 @@
           "idSource": null,
           "status": "redirected",
           "httpStatus": 200,
-          "hash": "e788b5f1cb7559dd38ad6ee4911bedd04d6eb4accda8be3953b4bb8c20f8a3b6",
+          "hash": "b9b225bd520a1041ba8063cca0750033b6fcbe1b87527131b9b852c54e1bea3e",
           "file": "harness/baseline/manager/leases__archive.html",
           "finalPath": "/dashboard/building_manager"
         },
@@ -2529,7 +2529,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3d276c9a8bb81492db7fcbc2c8f279c2ef735a5fae780e5d2bff08b202e7eb50",
+          "hash": "7c172118ae64ef05d24f9148352b932f02751a1b2a0692c0e4b9838e291388b0",
           "file": "harness/baseline/manager/leases__archived.html"
         },
         "leases/new": {
@@ -2540,7 +2540,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6eef45e21fbb54aa1d943711b5ebfd3132e67a58382c1cd51b2b2cfc89a4b5ab",
+          "hash": "858234b600306dc0846f2f6bcb22b8df0d2716f1bbc973357f57cc9fbeb44758",
           "file": "harness/baseline/manager/leases__new.html"
         },
         "maintenance": {
@@ -2551,7 +2551,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "cdfbb25a0111e8f1534d9711e88f0c140f98bca35f149d48daa6f49b8c3c4719",
+          "hash": "37a77319a826d13528842d76edd784507443ff807df5a755a3c57be70b965e67",
           "file": "harness/baseline/manager/maintenance.html"
         },
         "maintenance/_id_": {
@@ -2564,7 +2564,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "108f923fb24da44c15da8fbff3934305ee7e3a7cfe881184d368b8f7a98b57cf",
+          "hash": "a6491535c4e25b9096ca051c8a44c910e7805b4ec2c74eb627b66072bd13f85a",
           "file": "harness/baseline/manager/maintenance___id_.html"
         },
         "maintenance/_id_/edit": {
@@ -2577,7 +2577,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e35e5d0e2a68f40c31f9b5d8fc92bf0c9e9f64803b74669cff35d1be99bb153a",
+          "hash": "e7bfe1dbeb15a249b7a3216449bac58e8e3d2a9e55b0cc9e6fa890902f2c4241",
           "file": "harness/baseline/manager/maintenance___id___edit.html"
         },
         "maintenance/new": {
@@ -2588,7 +2588,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "29fc86000e483959f101268ddfeacfbc528c719756bb8a3f5d052da0f7f30164",
+          "hash": "67172a53b04499b32502f87d0aaaabecab7523367a59428f33b71f29e768ecf6",
           "file": "harness/baseline/manager/maintenance__new.html"
         },
         "notifications": {
@@ -2599,7 +2599,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "6cf93df12475b52ea5936a52189312d6ab6856e123f654e4ffda3eeaef47eba6",
+          "hash": "61872e39b8b56d92b9140b79ef5fc1d866fee113810cfa4d9f66271cb704031b",
           "file": "harness/baseline/manager/notifications.html"
         },
         "notifications/send-sms": {
@@ -2610,7 +2610,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e9e282155d37b10803c3f43e6b2c6b860e7ef2f3ee3adc47adb0ec95faf84349",
+          "hash": "5a6a5f3ae02c9421d438ddd75ab441e10a2db44dc047de3f2099005816bae7eb",
           "file": "harness/baseline/manager/notifications__send-sms.html"
         },
         "notifications/sms-logs": {
@@ -2621,7 +2621,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1d577df13ea2640670c66ca470872866262740947bc97a78ec48643f5f6f26b5",
+          "hash": "da4c020b88cfb56a90d4eefe9bb12083b1161cbfc73990965a0f7d3d0bb95e9f",
           "file": "harness/baseline/manager/notifications__sms-logs.html"
         },
         "owners": {
@@ -2632,7 +2632,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e9f8a19f69b6c9df35d70052c306fef7e6e9f9e827c697d345d98ef2430f7c9f",
+          "hash": "d755864cecf684855773339db0f811ad13bae772826b2d6b2a6f41fecc46070b",
           "file": "harness/baseline/manager/owners.html"
         },
         "owners/_id_@first": {
@@ -2645,7 +2645,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "d9451981d643bfe6c694a8b1461f689995fe08b0b81d0fda661f4f89562cad0a",
+          "hash": "9758b2dc9341333ac8cf9074188ef37f91b514d0571d192220fd90aa0afa322a",
           "file": "harness/baseline/manager/owners___id_@first.html"
         },
         "owners/_id_@plot-owner": {
@@ -2658,7 +2658,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "89a94b3a6c4c92889f404bea5da6725ee2dcb9f64f34163889e2a91afeb260e4",
+          "hash": "4685d82e701d810083f7a817d3cb7179ea919432d18e2727b8191b8261e5f40d",
           "file": "harness/baseline/manager/owners___id_@plot-owner.html"
         },
         "owners/_id_/edit@first": {
@@ -2671,7 +2671,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0e884544cd2e10a647c5945c9abc7990b2c052661a2167a4ee8445de8f17307d",
+          "hash": "0e99248ba3d9a0a905c1df88cccb801f3dd6c29add5ee2b6a97476558b2554a2",
           "file": "harness/baseline/manager/owners___id___edit@first.html"
         },
         "owners/_id_/edit@plot-owner": {
@@ -2684,7 +2684,7 @@
           "idSource": "/api/v1/manager",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/manager/owners___id___edit@plot-owner.html"
         },
         "owners/new": {
@@ -2695,7 +2695,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5fec88d896af9ee0b5c3cb41b4a5517b0ed92f8adc5822a218131c9a46f7350f",
+          "hash": "68c84b77be1f967cf323e6820c9e2e3dcf2011f4fe05f1dcab9c55de5271d1c1",
           "file": "harness/baseline/manager/owners__new.html"
         },
         "pos": {
@@ -2706,7 +2706,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a6fcc4266a2b88f1dbc604725dbe65420dcc989a6537ed87bed0c3fac342a786",
+          "hash": "6c055b6e4acd8fdcd7e47161c2c94728fb0039801d60c200e40c90bdd5846584",
           "file": "harness/baseline/manager/pos.html"
         },
         "pos/ledger/_tenantId_": {
@@ -2719,7 +2719,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7279b7d59fb4c5ec0317dc731a0f6cc728fe5bf30493677e0152a21e1e4e7212",
+          "hash": "dccfcfff5fd84e22e8b216039d31ea254f0e83ce377af8858896c263804688c3",
           "file": "harness/baseline/manager/pos__ledger___tenantId_.html"
         },
         "pos/products": {
@@ -2730,7 +2730,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0bab306e3b220fe20d470071c66065afb04061fddc57ba2eeeba1a527c0b00be",
+          "hash": "0f35f84c41874357da7a847ab975792f089185b15a4d2c9d00b5278c698a8bc6",
           "file": "harness/baseline/manager/pos__products.html"
         },
         "pos/products/_productId_": {
@@ -2743,7 +2743,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "95a7a9f39ced9386dfb8b75ab800d9952d596cb37bb9c25b6d8c85432362abb4",
+          "hash": "420348501223d94ba7f58d7815e18bf66252eb355dd5a86234bae3fd3735e04c",
           "file": "harness/baseline/manager/pos__products___productId_.html"
         },
         "pos/products/_productId_/edit": {
@@ -2756,7 +2756,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "5af58085eaf7b7eda05406341961e94e6ba83ded403f425212ab79dca08bf1bc",
+          "hash": "def6fe59ca1df4901ed54df57080062d4507ccffd6e6b7bb9e33904c91811514",
           "file": "harness/baseline/manager/pos__products___productId___edit.html"
         },
         "pos/products/new": {
@@ -2767,7 +2767,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ab7f3c430caccf90284a1ad83d3b467ba17d0a65d14ae16219095050de9a0a55",
+          "hash": "1f43419c2a86a72b3b1d715bf6202428febaad5248ab1c68d5605a5804be7b81",
           "file": "harness/baseline/manager/pos__products__new.html"
         },
         "pos/products/stock-in": {
@@ -2778,7 +2778,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "01c38114f65d19cbf4b6a4ec79da842db227dd7256b0d0b97a65d5a3c9c10d8c",
+          "hash": "bead5dccf391b1a9c00318877b10efb9b6b51a6abd702be583bdb7e948ad0407",
           "file": "harness/baseline/manager/pos__products__stock-in.html"
         },
         "pos/sales/_saleId_": {
@@ -2791,7 +2791,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b7cabaeaf75316491e235015b2a33db511bd1763c6ce57b711601bcc4348af66",
+          "hash": "ec85b22c0520a8d60284a842833eafc61b19a841367cabd1cb69225cfd959ea2",
           "file": "harness/baseline/manager/pos__sales___saleId_.html"
         },
         "rent-schedules": {
@@ -2802,7 +2802,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "57450ed0037648ee4566de37e7560fd9014b9848128ca43fd2f72de806e52612",
+          "hash": "8372bcfc8d9a06e747526c1ac0dc7458736dfc33800366930c52787b641bb0d1",
           "file": "harness/baseline/manager/rent-schedules.html"
         },
         "reports": {
@@ -2813,7 +2813,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0e8b2f1a82dcc010b9e66131eebd53f348be7de640c1131de36b53f08087de82",
+          "hash": "2b392abcbb37035aca41b918cf1cf34d5aab9aaa690b6ed406753a7b2dce783b",
           "file": "harness/baseline/manager/reports.html"
         },
         "reports/account-statement": {
@@ -2824,7 +2824,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f950f1c2aeefd8c9386a15018c1a81386d38a97c4e6763245950d77d1618ae04",
+          "hash": "f78e1f46995ce9191d19dab09fce0bc8ed369820d886df417308a404dce90659",
           "file": "harness/baseline/manager/reports__account-statement.html"
         },
         "reports/building-performance": {
@@ -2835,7 +2835,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "cc0523135203589810fb4ac160776f3f32c33dc377a9e3f9a67836d105172a63",
+          "hash": "b54863463ef4ec5fff5ec2bbdf68b12df0e709794223456a27886767b743946b",
           "file": "harness/baseline/manager/reports__building-performance.html"
         },
         "reports/communication/rent-reminder-effectiveness": {
@@ -2846,7 +2846,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8e1df6ca5a1595cdd4d8f40075dfb27fe73b76094ab0b84c262f0fe1a8917bcb",
+          "hash": "61236f94215b0f4d303b5e4c1e0ca0ca78cf2cfe4b0b90b64528c5a77a46f2af",
           "file": "harness/baseline/manager/reports__communication__rent-reminder-effectiveness.html"
         },
         "reports/communication/sms-by-building": {
@@ -2857,7 +2857,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "84457d225fde42cb81b2b0377a9de20eb09cbf1ad625b5a4d1180a097dd29dc0",
+          "hash": "dd4ad55a6fa4286fa1be97bd69fe05ae6a33e3012d259b684c0f7208d2190223",
           "file": "harness/baseline/manager/reports__communication__sms-by-building.html"
         },
         "reports/communication/sms-delivery": {
@@ -2868,7 +2868,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "84a55d482658a5034f5372de4c59627279d5efe0663c117c18726a84d0fa597f",
+          "hash": "971fab3e08bb177c019cd3d6b41fa13c39b8b1551b3c89d0f8703dff57ebdfb0",
           "file": "harness/baseline/manager/reports__communication__sms-delivery.html"
         },
         "reports/communication/sms-failed": {
@@ -2879,7 +2879,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4134227dc41eb14e786e3fc3248f058bcac18ef11dbd77558fb74900997cde31",
+          "hash": "242205c144eb59af7b6a93f5c9b2d8a46d137e2dbbcaeb32723f00faf37bf907",
           "file": "harness/baseline/manager/reports__communication__sms-failed.html"
         },
         "reports/expense-analysis": {
@@ -2890,7 +2890,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0dbcdc52bb0d04f7d67680e3b3b44685dd3dce735cff88cfb69febad7212768f",
+          "hash": "9fd303575240c472ada7a630824c335a52049ac1e21e0bb78aa94dc5b089fe08",
           "file": "harness/baseline/manager/reports__expense-analysis.html"
         },
         "reports/expenses": {
@@ -2901,7 +2901,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0df45871bcac7472491adff356ffb4238238d570cf22c1e1053aa963d0680acc",
+          "hash": "c28cc7fcda1d473956c1a50fe332ee619cd6d497b0299d4d24f811f8c244c768",
           "file": "harness/baseline/manager/reports__expenses.html"
         },
         "reports/lease-analytics": {
@@ -2912,7 +2912,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "7ce5c2c9a37f3755790659fe99ff8be624e1f56fce60062cdc25903946785c20",
+          "hash": "9f5ef373bcfe849497e2a47b284718b1be3860981e8ce89ad260dd618369ebae",
           "file": "harness/baseline/manager/reports__lease-analytics.html"
         },
         "reports/maintenance": {
@@ -2923,7 +2923,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f91b5e9bb17aaf4c93223c396d19f846331964f8816c725140f5cd1662ceef7a",
+          "hash": "fade85eae56b34e1dfd43f97fb65a342d1b0050fee6fc4327c46b76d6d1a41ec",
           "file": "harness/baseline/manager/reports__maintenance.html"
         },
         "reports/maintenance-summary": {
@@ -2934,7 +2934,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a6c499308bab4a7343a215850291c7e27f5b15d0270e7ad0d4a973d5a5a8b20b",
+          "hash": "ac957d91b874f4973a430c1e698d73408c0706b0a17cd8f663494a957fbeec2b",
           "file": "harness/baseline/manager/reports__maintenance-summary.html"
         },
         "reports/meter-readings": {
@@ -2945,7 +2945,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1726da30ce3b40a387e0a67f01e2d4c24022358a8bba7f1deea6fc740a832879",
+          "hash": "a6162091b26e99a82ee894fb980967313c566fbea8fa350ba7f156f338d1626c",
           "file": "harness/baseline/manager/reports__meter-readings.html"
         },
         "reports/monthly-income": {
@@ -2956,7 +2956,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "efbfa56ed45810ca80802b6c660ed8f523b9dec63acbdfb2195ac660cb74a0fa",
+          "hash": "f67867c1c3acdca5cf5072ee73407269e618a89fefb46acf348c16ff68834bf2",
           "file": "harness/baseline/manager/reports__monthly-income.html"
         },
         "reports/occupancy": {
@@ -2967,7 +2967,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "dfd540e837d3794f32888c9d11b55feb58f1870c3724fde5f3bb46b750384ae1",
+          "hash": "920878e5e467e8f8ae83bbf070275adee7978e8455793a6815dfbc08b9f1b355",
           "file": "harness/baseline/manager/reports__occupancy.html"
         },
         "reports/occupancy-vacancy": {
@@ -2978,7 +2978,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "907b92d79ec73c4ab1ed2eadc2e454fbde2c3916d4af8a5dba6a627bc4f6aa93",
+          "hash": "943c37c6b1bb87ce389b34d8661f789ea69cd81293de964023975d04af8e84d6",
           "file": "harness/baseline/manager/reports__occupancy-vacancy.html"
         },
         "reports/outstanding": {
@@ -2989,7 +2989,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4b1a2669584a0b0a21d3d13eb568f61653da566f4e67b65660e32ce16f389380",
+          "hash": "d73d6cb549846229a1efef4c2b681a0d130d13c07e8dc86916c0fa823dafb287",
           "file": "harness/baseline/manager/reports__outstanding.html"
         },
         "reports/overdue": {
@@ -3000,7 +3000,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "372b9e4eb783b8a9b481f5fa1da8944b19bf948130a393e1e927c7ef8e8e2f69",
+          "hash": "20b5ad1625577caf135b1776e6e037e600e8b3a776e399e4ba943595ca970bda",
           "file": "harness/baseline/manager/reports__overdue.html"
         },
         "reports/rent-collection": {
@@ -3011,7 +3011,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f70bcb55e286c200241adf952e45e3ec5c1e74a8b0399357e9cbb0609a9bccdc",
+          "hash": "fe55e69c716f1b35ac17e0462e6c6858f0bee03d0b1f34cad4598fbe8548265e",
           "file": "harness/baseline/manager/reports__rent-collection.html"
         },
         "reports/stock-valuation": {
@@ -3022,7 +3022,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "82b773b2bd3da9bcbd36aec5260e5ac32c24c03f9c47255b74b1fd87b2649db8",
+          "hash": "dfa9b0820f7c8c26ed73ae014efd13bffee85776ae62bb02e16dcf1c4b626ffa",
           "file": "harness/baseline/manager/reports__stock-valuation.html"
         },
         "reports/tenant-history": {
@@ -3033,7 +3033,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "140a1b57504f63c71675474ddcab829edf9278e460935da853c224e779a3c8c5",
+          "hash": "e79c113d71e39b304e767b50ef1344cf8f76443275ca02befecf2e3daee36102",
           "file": "harness/baseline/manager/reports__tenant-history.html"
         },
         "reports/tenant-statement": {
@@ -3044,7 +3044,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "20813f46b873ee8ec13e2250e15e54e499351bf3ff453328cf5348b0c181d626",
+          "hash": "c1be8c5acaa09d88e098a512a02d0c363655209dddcd91888f08adfef26368af",
           "file": "harness/baseline/manager/reports__tenant-statement.html"
         },
         "settings": {
@@ -3055,7 +3055,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c98b99f3fb7b9630d9a3dfea04b13a9f3612c71333324b27ff0c6908aa7ca3a4",
+          "hash": "4ac12801c1e534cbf973c73eada523c2cbbb12ee156a74ee032561b24a7f19a1",
           "file": "harness/baseline/manager/settings.html"
         },
         "tenants": {
@@ -3066,7 +3066,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "e4c4f2e5163a7bc244706aeb023e5d3cb5eae731ef9c5ce6924481b3c6d7700e",
+          "hash": "a2dc128ab11422a4f56e07749cf28dea9b43967263020dc3ad98cda868147282",
           "file": "harness/baseline/manager/tenants.html"
         },
         "tenants/_id_": {
@@ -3079,7 +3079,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "316ab55f80c5016c707aa05a455b89cefb1ad3051991693161c4c4263099b3a1",
+          "hash": "c8bf0f876df4eacfc5c93cec02b40b3b87042da427c409930f84d28d8ec665bb",
           "file": "harness/baseline/manager/tenants___id_.html"
         },
         "tenants/_id_/create-user": {
@@ -3092,7 +3092,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c5a2308d45b45948a735e67049cc907768fcf0688f95c389ac0aa322a7b835f9",
+          "hash": "b4e679f24a5ff26a6c2cb0dd343bbdb231eccdcb79a667bc7bf07143fd40d860",
           "file": "harness/baseline/manager/tenants___id___create-user.html"
         },
         "tenants/_id_/edit": {
@@ -3105,7 +3105,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bc8708b2bec20412b4c562f30cbbf25f43486abca1b10ec8bb80f28e10392640",
+          "hash": "c8bf0f876df4eacfc5c93cec02b40b3b87042da427c409930f84d28d8ec665bb",
           "file": "harness/baseline/manager/tenants___id___edit.html"
         },
         "tenants/new": {
@@ -3116,7 +3116,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2f1dae6a34fd2d4a8defb6b0a69a486a939e9f66be5cabae33a754eda763ff61",
+          "hash": "2aad49201b108e9588384dd399d622d5fc119d4dfc3578799cf66ef469f52da3",
           "file": "harness/baseline/manager/tenants__new.html"
         },
         "unit-assignments": {
@@ -3127,7 +3127,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "2ac7c9f3628398915d72537bcac4f9d1921ea5b1bb8835ea86d4652fe91f9a83",
+          "hash": "bbf98dc5b266b3ae9a1ebc2086300213927e5cf9d5a4b2bba0dd04125cb2bbb8",
           "file": "harness/baseline/manager/unit-assignments.html"
         },
         "unit-assignments/_unitId_@flat": {
@@ -3140,7 +3140,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "76691aa12d60c847fc40d19e720e7291a606c0998a2efc67c2b77d4b7e881f01",
+          "hash": "e996e050813594b4f6b0e39f861dedd7138ce91b8dc3ef87a8f12ba8c9934ccb",
           "file": "harness/baseline/manager/unit-assignments___unitId_@flat.html"
         },
         "unit-types": {
@@ -3151,7 +3151,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "eb60d1f349c659d1c8c23d3e3bcc84123f5e9ddc9beee182e7824adc8c72dd04",
+          "hash": "74b7d486a8f1b145ede6704671edf90c7dce733f062aa19c3303b47bb3791488",
           "file": "harness/baseline/manager/unit-types.html"
         },
         "units": {
@@ -3162,7 +3162,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "eb66f3c6ec96be0112d8876047a8900ccbbccb4e1440aab1e12af45992414784",
+          "hash": "652b5e76dff164097df498914a3e9491ee36ce5dfa7a3b4ea81992da518e8d80",
           "file": "harness/baseline/manager/units.html"
         },
         "units/_id_@flat": {
@@ -3175,7 +3175,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "47014e23b41737f04b2d1383f9b44a816bb654ce4ecc6c381cab9c4a5e011d3d",
+          "hash": "fb399f4f46e03c9fcb6edf8178c3b86d87464532993db2e6485b132e988ff063",
           "file": "harness/baseline/manager/units___id_@flat.html"
         },
         "units/_id_/edit@flat": {
@@ -3188,7 +3188,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "02a3dfd43358c91e208c7d22a339e281e783f3c1461f31f0f9716fdb6efe2af4",
+          "hash": "a4457fbf768b734d975b345df20c2e6790cc36f094bef89b05becaefa7511378",
           "file": "harness/baseline/manager/units___id___edit@flat.html"
         },
         "units/bulk": {
@@ -3199,7 +3199,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c230d24fb843182d3eae80060f7c17ac2c0f1524ca2618026d9c8e94e2df05c0",
+          "hash": "313f1cb2011259b877f591c76c6ae51b124ad4ddb9e6da78c4cd09242b246240",
           "file": "harness/baseline/manager/units__bulk.html"
         },
         "units/floor/_buildingId_/_floorNumber_": {
@@ -3213,7 +3213,7 @@
           "idSource": "/api/v1/manager",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c46554045a453af8c6481eaaeb9cb51f4e4d677885f9a296631293047e80f131",
+          "hash": "088077963382bc5051a3d6a3da321e7222a56b308bfdf34ca07c64bd7a808d78",
           "file": "harness/baseline/manager/units__floor___buildingId____floorNumber_.html"
         },
         "units/new": {
@@ -3224,7 +3224,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ad60243eac0424fa7adb149846adb530806f53dd03a9e4f973bdf1c72ff68611",
+          "hash": "2f5481a9fe907310341f8c7c7fabf872c0f41794a87caa80e9ce371e4b797684",
           "file": "harness/baseline/manager/units__new.html"
         },
         "users": {
@@ -3235,7 +3235,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "612fe84efc85375f4eea47c5ecd59a67f9e329fad23b229ddfdf76150928c93e",
+          "hash": "1f75267676380601b1dff047608a3fc1597fffa3a12f39302ea116b561d5b2a1",
           "file": "harness/baseline/manager/users.html"
         },
         "users/_userId_": {
@@ -3248,7 +3248,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/users -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3a02e348b0a747ede1d67022e329c8d665c830d2f58a6a84a13dd1f2548ca9f5",
+          "hash": "7383bed75207f7db1913c0976765ca34d8ce778af90620c95dbf91c179f5e5f0",
           "file": "harness/baseline/manager/users___userId_.html"
         },
         "users/_userId_/edit": {
@@ -3261,7 +3261,7 @@
           "idSource": "/api/v1/admin (manager API: /api/v1/manager/users -> 500)",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "74792a673e4b06514aeee582bb50ff4193ab3b7774f7c4590d155f25ed544ad5",
+          "hash": "c0a73556ef4f89084d340124b8dd54b3ba0292deef1a46ac3acb294d80ab775f",
           "file": "harness/baseline/manager/users___userId___edit.html"
         },
         "users/new": {
@@ -3272,8 +3272,200 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "41cf5fd46d87e8a0c4c1c41d40c159ee67ae133c0ae609a67201aa6567a2da3f",
+          "hash": "feb9e2e91b1180d87b9807d86668b1c60c9a24fa724d23e3f32df0f09eda5e04",
           "file": "harness/baseline/manager/users__new.html"
+        }
+      }
+    },
+    "platform": {
+      "email": "platform.staff@sukaan.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/global",
+          "url": "http://localhost:3100/dashboard/global",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "17b63a1f49732e9b255cff82f417f706afccaa9bc1f3398599f306ebde7a461a",
+          "file": "harness/baseline/platform/index.html"
+        },
+        "admin/messages": {
+          "pattern": "/dashboard/global/admin/messages",
+          "url": "http://localhost:3100/dashboard/global/admin/messages",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5540146dde34c12fbc1f20640c6a98f7928caaf4e3b17cdec5d841364e0658b8",
+          "file": "harness/baseline/platform/admin__messages.html"
+        },
+        "audit-logs": {
+          "pattern": "/dashboard/global/audit-logs",
+          "url": "http://localhost:3100/dashboard/global/audit-logs",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c0992cc28d06f8dccdf0211be1ec48c8eedbb2e14de4a2a12150c4d22e1e78f1",
+          "file": "harness/baseline/platform/audit-logs.html"
+        },
+        "audit-logs/_id_": {
+          "pattern": "/dashboard/global/audit-logs/[id]",
+          "status": "unfillable",
+          "reason": "/api/v1/global/audit-logs returned no items"
+        },
+        "companies": {
+          "pattern": "/dashboard/global/companies",
+          "url": "http://localhost:3100/dashboard/global/companies",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a1aea86e0243d318c91525dc1d2434c94b77ca89410a304dc70fb27069bbf4f3",
+          "file": "harness/baseline/platform/companies.html"
+        },
+        "companies/_id_": {
+          "pattern": "/dashboard/global/companies/[id]",
+          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a32"
+          },
+          "label": "Hamar Homes",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d54363d2b92704b7e28128ca323a3fff9703caededebaa868967d143efae946c",
+          "file": "harness/baseline/platform/companies___id_.html"
+        },
+        "companies/_id_/edit": {
+          "pattern": "/dashboard/global/companies/[id]/edit",
+          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32/edit",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a32"
+          },
+          "label": "Hamar Homes",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5bc1805b967107cc695f2ea128bae9b32f7e4f643e05261f3e7cbb36a2de6836",
+          "file": "harness/baseline/platform/companies___id___edit.html"
+        },
+        "companies/analytics": {
+          "pattern": "/dashboard/global/companies/analytics",
+          "url": "http://localhost:3100/dashboard/global/companies/analytics",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "26d9060bdb78b6bba3fd05cb01f08f08fbd38878e2c5f6722a4969d24dfad177",
+          "file": "harness/baseline/platform/companies__analytics.html"
+        },
+        "companies/new": {
+          "pattern": "/dashboard/global/companies/new",
+          "url": "http://localhost:3100/dashboard/global/companies/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c2c73898cd641e972ffe9780b1590d9d4be5b47d60d417199892b52354d4bb00",
+          "file": "harness/baseline/platform/companies__new.html"
+        },
+        "messages": {
+          "pattern": "/dashboard/global/messages",
+          "url": "http://localhost:3100/dashboard/global/messages",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4b7b643e00c65f439fd0cc3ca0ff3c02d5ac6d1305b88f4bc3a19754a0ae481c",
+          "file": "harness/baseline/platform/messages.html"
+        },
+        "reports/companies": {
+          "pattern": "/dashboard/global/reports/companies",
+          "url": "http://localhost:3100/dashboard/global/reports/companies",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c3bf52aa7c2c523537e5325374497cebd08def48cf9db6a33980e29743f12340",
+          "file": "harness/baseline/platform/reports__companies.html"
+        },
+        "setting": {
+          "pattern": "/dashboard/global/setting",
+          "url": "http://localhost:3100/dashboard/global/setting",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a4b62414af5eebae665f2990df0cdccb48734eaf8c6b96d87374f1f03ec215a6",
+          "file": "harness/baseline/platform/setting.html"
+        },
+        "settings": {
+          "pattern": "/dashboard/global/settings",
+          "url": "http://localhost:3100/dashboard/global/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3a80ef752d9de87cef752e0d89fee157310b818373eef856e660c5c2aa48fefa",
+          "file": "harness/baseline/platform/settings.html"
+        },
+        "settings/email-templates": {
+          "pattern": "/dashboard/global/settings/email-templates",
+          "url": "http://localhost:3100/dashboard/global/settings/email-templates",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bf16bc5b6393f5fcf4f5d1b68a67c4d0da71d2ad3f3c5ce1f209963339a6446c",
+          "file": "harness/baseline/platform/settings__email-templates.html"
+        },
+        "user": {
+          "pattern": "/dashboard/global/user",
+          "url": "http://localhost:3100/dashboard/global/user",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ecb831990a42a2875aa0c945ebac3d0ec7e3067bcf976a58bd561ecc35410901",
+          "file": "harness/baseline/platform/user.html"
+        },
+        "user/_view_": {
+          "pattern": "/dashboard/global/user/[view]",
+          "url": "http://localhost:3100/dashboard/global/user/6af2bdcd070970ba11b16809",
+          "params": {
+            "view": "6af2bdcd070970ba11b16809"
+          },
+          "label": "Sukaan platform staff",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "084036654dcdb3d85791b000edafd3a29d0d5e798e7901c2e4b4e390c4848732",
+          "file": "harness/baseline/platform/user___view_.html"
+        },
+        "user/new": {
+          "pattern": "/dashboard/global/user/new",
+          "url": "http://localhost:3100/dashboard/global/user/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8985cd2abb8c0affbc7164bc9e0bb2d642709699094a2a6f07d788d0605aceb3",
+          "file": "harness/baseline/platform/user__new.html"
         }
       }
     },
@@ -3288,7 +3480,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "bed4a217d6c2ea6b995ca47723b46f2806c42ac9565052b5e6f28e4be57c3642",
+          "hash": "8efae95eabf8fc6a1c17a1e4883003a1b1b86a03580197fafb5359e4ef70dcce",
           "file": "harness/baseline/owner/index.html"
         },
         "maintenance": {
@@ -3299,7 +3491,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "58f66a7d4a4ae517146b7bd06ca466ed607f11c0c2bfaba115fe38ccd5b5b9bb",
+          "hash": "3c44db9e42a2deb68f540f325f0e11f9fd15e141f91299277681752f38e55d23",
           "file": "harness/baseline/owner/maintenance.html"
         },
         "maintenance/_id_": {
@@ -3312,7 +3504,7 @@
           "idSource": "/api/v1/property-owner",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "33cf001901485ecfa50149b110199bdaa6a43d70dade81ee4400ec2468650f78",
+          "hash": "1310edee9034b2079ea90639ac33dbdf5fee99a45a170f9bf49471e0fa8f64aa",
           "file": "harness/baseline/owner/maintenance___id_.html"
         },
         "my-unit": {
@@ -3323,7 +3515,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9a272241252fb1c12d815b1b86b40993452a706e7e2f4041c71a90ca462ed54f",
+          "hash": "f508638fe154ef02c2a930ffbce4c013a14db8c706f3b0657064634886315612",
           "file": "harness/baseline/owner/my-unit.html"
         },
         "my-unit/_unitId_": {
@@ -3336,7 +3528,7 @@
           "idSource": "/api/v1/property-owner",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c55cac2e58c7c5c4256d4a1aa858d0a7bc68b6b1dd0fc2c9ed5197f2c3989529",
+          "hash": "429090882c64db1b8550399c91b1ed508cf354e519b31b7b416f36a54bd93e04",
           "file": "harness/baseline/owner/my-unit___unitId_.html"
         },
         "owner-invoices": {
@@ -3347,7 +3539,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "0ca10e67f4f03c3c43ebd54fbeb847e9957cf7dec3f74258dc11840a53d8210b",
+          "hash": "edf285ddac1bbec7da490c3da8a8fe48c168e7996162e96a259f825d46ba76be",
           "file": "harness/baseline/owner/owner-invoices.html"
         },
         "owner-invoices/_id_": {
@@ -3360,7 +3552,7 @@
           "idSource": "/api/v1/property-owner",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "3ef259399feb8ea02d775f2bc587bc15dd9655a0724801f2e3ec767a22ebb459",
+          "hash": "5686b6a68a8c943e1b7fdc0ecf8c1199e807fa37969b5d3473a617f60c82358a",
           "file": "harness/baseline/owner/owner-invoices___id_.html"
         }
       }
@@ -3376,7 +3568,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8a21b2a2b9740e84e34cb73d470f9dfbe847bddb9e4513aa8f086b6cde5eebdc",
+          "hash": "150f88745c4695d63bbdbe1c4d2f8df03a62e955316accd50c187223a4270ba0",
           "file": "harness/baseline/plotOwner/index.html"
         },
         "maintenance": {
@@ -3387,7 +3579,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "25166466536a630fcc44670eed2d9fd13a390afc9da38ef58266259f5c6c45c1",
+          "hash": "b85d8ce640fa0ead556547c87474917ffdb7ce2265f91b64c925cdd50569813b",
           "file": "harness/baseline/plotOwner/maintenance.html"
         },
         "maintenance/_id_": {
@@ -3403,7 +3595,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "780602946e42aadec36f4bfdab91fef71252e9a58f66a51202502f41b5b1a8c4",
+          "hash": "b2073cf545b9060145c10f6afc98cdc775ff6ba1fa2c2311f2f6b643dde4f575",
           "file": "harness/baseline/plotOwner/my-unit.html"
         },
         "my-unit/_unitId_": {
@@ -3416,7 +3608,7 @@
           "idSource": "/api/v1/property-owner",
           "status": "crash-at-baseline",
           "httpStatus": 200,
-          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "hash": "767364e7d60b40a38e62184315900cf46024a61734f4479a36720f1de1ff9924",
           "file": "harness/baseline/plotOwner/my-unit___unitId_.html"
         },
         "owner-invoices": {
@@ -3427,7 +3619,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "b349563f7df03164b16364b6ede64e3d02fd2a3d17b990d9b3d1ff8602be6e68",
+          "hash": "8a14f06c24cd3d51ddd59d0077dcd87e8e432b5a891de6fb7338a2bf652f3d92",
           "file": "harness/baseline/plotOwner/owner-invoices.html"
         },
         "owner-invoices/_id_": {
@@ -3448,7 +3640,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a00f5a2b006d65472d64b755f42e9cdc7b614c532d06ff509af02bf42ccf01ea",
+          "hash": "e97a09ed24efe0f623cca15556520b11bd909733ae8dc10082f45bfaab30eb3e",
           "file": "harness/baseline/tenant/index.html"
         },
         "invoices": {
@@ -3459,7 +3651,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "ce1e28d235efc62ab52be50f3923112e6c4f0ce44eb8988f37bb0f4a53d7f01d",
+          "hash": "10c0390bcff9b211bdaa044ea2b252d386868dc7cb62b8f9abc368c609f49213",
           "file": "harness/baseline/tenant/invoices.html"
         },
         "invoices/_id_": {
@@ -3472,7 +3664,7 @@
           "idSource": "/api/v1/tenant",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f1fecad3b268d3ddc78119eb329e6cd41e49779f0c8ba88ef23d0824e53e72a8",
+          "hash": "fc865a007416396b67083d267d302daab8c7979b939e9480734f4fb321ceaeef",
           "file": "harness/baseline/tenant/invoices___id_.html"
         },
         "leases": {
@@ -3483,7 +3675,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a22deb179a2f9bd0e63ff640ed546e38f1a2b0c3d68271f438d1aae3b35a27d1",
+          "hash": "5bfedcaa586aec9bc6b8f893c941be5fd34974d4d7ff0b3d98923f72814eabac",
           "file": "harness/baseline/tenant/leases.html"
         },
         "leases/_leaseId_": {
@@ -3496,7 +3688,7 @@
           "idSource": "/api/v1/tenant",
           "status": "ok",
           "httpStatus": 200,
-          "hash": "1df76d2aa9ad4a907a3723d0e0a0fb8807efe44c8d84aaa02fdc4c4990790c4d",
+          "hash": "1c2409910b1f2ad576ec95c97d8f3d32d55217dca85332dca5b721e01b5cd328",
           "file": "harness/baseline/tenant/leases___leaseId_.html"
         },
         "maintenance": {
@@ -3507,7 +3699,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a54df8b76750dbada955f12578b073e02ade36c7329aa36646c11bc0abe9327c",
+          "hash": "96fd70210f989e2845df0a620c4eba723286c43c3abeba4453a892e57d8348c7",
           "file": "harness/baseline/tenant/maintenance.html"
         },
         "payments": {
@@ -3518,7 +3710,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "eb7fd47b7cf9aa77784200f54aef23625940bb28453b8b520976d8fbed942874",
+          "hash": "0a586e6f3f31f05d782ec5eddc4176705debbbfb8148aac1dbce47e651c1a89a",
           "file": "harness/baseline/tenant/payments.html"
         },
         "settings": {
@@ -3529,7 +3721,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a78f9f7a43c1e6e94d2e4285ee4c340918cd72a93c714c6b86000166ae7e7f8a",
+          "hash": "c42b44d422941204ba6dd5efdb162d4671ec36d73800223913db70397b2bce24",
           "file": "harness/baseline/tenant/settings.html"
         },
         "utility-bills": {
@@ -3540,205 +3732,13 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "21d3ec92159941b2116b51b9990d590410bf6ede70d06451e0d3624634ff42dc",
+          "hash": "bb8767dffd4e9177982649533f62444a4a617241641c6a8205373ec8ee42bcfd",
           "file": "harness/baseline/tenant/utility-bills.html"
         },
         "utility-bills/_billId_": {
           "pattern": "/dashboard/tenant/utility-bills/[billId]",
           "status": "unfillable",
           "reason": "/api/v1/tenant/utility-bills returned no items"
-        }
-      }
-    },
-    "platform": {
-      "email": "platform.staff@sukaan.test",
-      "routes": {
-        "index": {
-          "pattern": "/dashboard/global",
-          "url": "http://localhost:3100/dashboard/global",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "7f7846d3d29554683e8e18ac34dede60b2ac16746815002856e05a4a1046287b",
-          "file": "harness/baseline/platform/index.html"
-        },
-        "admin/messages": {
-          "pattern": "/dashboard/global/admin/messages",
-          "url": "http://localhost:3100/dashboard/global/admin/messages",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "ef619b129ce7a97359685e72eaaf88a031e6b056c213c6eda921f3cde6c64d86",
-          "file": "harness/baseline/platform/admin__messages.html"
-        },
-        "audit-logs": {
-          "pattern": "/dashboard/global/audit-logs",
-          "url": "http://localhost:3100/dashboard/global/audit-logs",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "2fff2128054b602857458390ebe282107564a580c6c0202fc863c514e584b03e",
-          "file": "harness/baseline/platform/audit-logs.html"
-        },
-        "audit-logs/_id_": {
-          "pattern": "/dashboard/global/audit-logs/[id]",
-          "status": "unfillable",
-          "reason": "/api/v1/global/audit-logs returned no items"
-        },
-        "companies": {
-          "pattern": "/dashboard/global/companies",
-          "url": "http://localhost:3100/dashboard/global/companies",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "280d64d44562f65f504cc0d3b029570831b148bf2a1c0700671035ee644c7b8f",
-          "file": "harness/baseline/platform/companies.html"
-        },
-        "companies/_id_": {
-          "pattern": "/dashboard/global/companies/[id]",
-          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32",
-          "params": {
-            "id": "6af2bd9b070970ba11b15a32"
-          },
-          "label": "Hamar Homes",
-          "idSource": "/api/v1/global",
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "29d012c0f6ca0c29a38c8a9338d45c37c05bbcf1ae2fe313b21188d16854f1e3",
-          "file": "harness/baseline/platform/companies___id_.html"
-        },
-        "companies/_id_/edit": {
-          "pattern": "/dashboard/global/companies/[id]/edit",
-          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32/edit",
-          "params": {
-            "id": "6af2bd9b070970ba11b15a32"
-          },
-          "label": "Hamar Homes",
-          "idSource": "/api/v1/global",
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "29632332cc83d006876e0ac6e2c4a34398ec6df3cc1a2917c59a54202355d5d5",
-          "file": "harness/baseline/platform/companies___id___edit.html"
-        },
-        "companies/analytics": {
-          "pattern": "/dashboard/global/companies/analytics",
-          "url": "http://localhost:3100/dashboard/global/companies/analytics",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "7b968c34a72617bac1fd4590a0d4db0bb29ae03696747f2e62d718822057da6c",
-          "file": "harness/baseline/platform/companies__analytics.html"
-        },
-        "companies/new": {
-          "pattern": "/dashboard/global/companies/new",
-          "url": "http://localhost:3100/dashboard/global/companies/new",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "a683ae545c942e6a73f15b16ba57893a9fd7060158a6913e8c7f342e38988017",
-          "file": "harness/baseline/platform/companies__new.html"
-        },
-        "messages": {
-          "pattern": "/dashboard/global/messages",
-          "url": "http://localhost:3100/dashboard/global/messages",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "980057d36480bea94b10cf40d1463fbcd18bec6c422d878ea2c3d43cabf590d2",
-          "file": "harness/baseline/platform/messages.html"
-        },
-        "reports/companies": {
-          "pattern": "/dashboard/global/reports/companies",
-          "url": "http://localhost:3100/dashboard/global/reports/companies",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "a20758a96ba0e62850605eb8162f6ceca7bf5d6cb939910fbc872a8993de3415",
-          "file": "harness/baseline/platform/reports__companies.html"
-        },
-        "setting": {
-          "pattern": "/dashboard/global/setting",
-          "url": "http://localhost:3100/dashboard/global/setting",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "90dc150c5268cafd166fb3d764faf223fc22a917519747f7db8b2374acb71c9a",
-          "file": "harness/baseline/platform/setting.html"
-        },
-        "settings": {
-          "pattern": "/dashboard/global/settings",
-          "url": "http://localhost:3100/dashboard/global/settings",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "df49f362f01345c171d7a73d7801ceeaa6585d48c277ea14c727df8609a33ab9",
-          "file": "harness/baseline/platform/settings.html"
-        },
-        "settings/email-templates": {
-          "pattern": "/dashboard/global/settings/email-templates",
-          "url": "http://localhost:3100/dashboard/global/settings/email-templates",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "561bf4f4d5b27515cd6dabd91695708495d1b5446ddaf6c07d60a172e6801c83",
-          "file": "harness/baseline/platform/settings__email-templates.html"
-        },
-        "user": {
-          "pattern": "/dashboard/global/user",
-          "url": "http://localhost:3100/dashboard/global/user",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "eb7d3b5c79ce04804b416c93c23a334546ebd6c348487b962f85438fe0ac964a",
-          "file": "harness/baseline/platform/user.html"
-        },
-        "user/_view_": {
-          "pattern": "/dashboard/global/user/[view]",
-          "url": "http://localhost:3100/dashboard/global/user/6af2bdcd070970ba11b16809",
-          "params": {
-            "view": "6af2bdcd070970ba11b16809"
-          },
-          "label": "Sukaan platform staff",
-          "idSource": "/api/v1/global",
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "e4a148a5df74ec171b728c5f4d9479decd6361c0b3d06d4190b24681d1918e76",
-          "file": "harness/baseline/platform/user___view_.html"
-        },
-        "user/new": {
-          "pattern": "/dashboard/global/user/new",
-          "url": "http://localhost:3100/dashboard/global/user/new",
-          "params": {},
-          "label": null,
-          "idSource": null,
-          "status": "ok",
-          "httpStatus": 200,
-          "hash": "fc3b81b55232ab14725d9081a7eec232ef75cd33a874b9581e0469b0923f18cc",
-          "file": "harness/baseline/platform/user__new.html"
         }
       }
     }
@@ -3761,5 +3761,6 @@
       ]
     }
   },
-  "dirty": false
+  "dirty": false,
+  "renormalisedAt": "2026-11-10T11:59:11.654Z"
 }

@@ -37,7 +37,6 @@
 <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" type="image/png">
 <link as="font" crossorigin="" href="/_next/static/HASH/FONT.woff2" rel="preload" type="font/woff2">
 <link as="font" crossorigin="" href="/_next/static/HASH/FONT.woff2" rel="preload" type="font/woff2">
-<style id="_goober"> @keyframes go2264125279{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go3020080000{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}@keyframes go463499852{from{transform:scale(0) rotate(90deg);opacity:0;}to{transform:scale(1) rotate(90deg);opacity:1;}}@keyframes go1268368563{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}@keyframes go1310225428{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go651618207{0%{height:0;width:0;opacity:0;}40%{height:0;width:6px;opacity:1;}100%{opacity:1;height:10px;}}@keyframes go901347462{from{transform:scale(0.6);opacity:0.4;}to{transform:scale(1);opacity:1;}}.go4109123758{z-index:9999;}.go4109123758 > *{pointer-events:auto;}</style>
 </head>
 <body class="inter_c15e96cb-module__0bjUvq__variable playfair_display_fed1534a-module__F9WnGq__variable font-sans antialiased">
 <div hidden="">
@@ -368,6 +367,206 @@
 </div>
 <div class="bg-gradient-to-br from-white to-blue-50/30 text-card-foreground flex flex-col gap-6 rounded-xl border border-blue-200/50 py-6 shadow-lg shadow-blue-500/10" data-slot="card">
 <div class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6" data-slot="card-header">
+<div class="font-semibold text-lg" data-slot="card-title">Rent receivables</div>
+<div class="text-muted-foreground text-sm" data-slot="card-description">YTD collected rent on your units, outstanding lease balances, and overdue schedules company-wide in your ownership scope.</div>
+</div>
+<div class="px-6 space-y-4" data-slot="card-content">
+<div class="grid gap-3 sm:grid-cols-3">
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Rent YTD</p>
+<p class="text-xl font-black text-slate-900">$16,647.00</p>
+</div>
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Outstanding</p>
+<p class="text-xl font-black text-slate-900">$1,212.00</p>
+</div>
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Overdue rows</p>
+<p class="text-xl font-black text-slate-900">22</p>
+</div>
+</div>
+<div class="max-h-[360px] overflow-auto rounded-xl border border-slate-100">
+<div class="relative w-full overflow-auto">
+<table class="w-full caption-bottom text-sm">
+<thead class="[&amp;_tr]:border-b">
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Unit</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Building</th>
+<th class="h-9 px-3 align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 text-right">YTD rent</th>
+<th class="h-9 px-3 align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 text-right">Outstanding</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Last payment</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 w-[80px]">Unit</th>
+</tr>
+</thead>
+<tbody class="[&amp;_tr:last-child]:border-0">
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">101</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,050.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/3/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_1">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">102</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$963.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$175.80</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/4/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_2">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">103</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,080.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/5/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_3">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">104</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,080.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/6/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_4">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">201</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$900.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$558.90</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">9/5/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_5">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">202</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,350.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/6/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_6">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">203</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,380.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/7/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_7">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">204</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,217.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$298.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/8/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_8">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">301</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,440.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/7/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_9">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">302</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$1,440.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/4/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_10">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">303</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$960.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/8/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_11">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">304</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Hodan Towers</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">—</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_12">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">101</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Waberi Heights</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$960.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/6/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_13">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">102</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Waberi Heights</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$960.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/7/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_14">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">103</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Waberi Heights</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$907.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$179.30</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/8/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_15">Open</a>
+</td>
+</tr>
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">104</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Waberi Heights</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$960.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">10/3/2026</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_16">Open</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-gradient-to-br from-white to-blue-50/30 text-card-foreground flex flex-col gap-6 rounded-xl border border-blue-200/50 py-6 shadow-lg shadow-blue-500/10" data-slot="card">
+<div class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6" data-slot="card-header">
 <div class="font-semibold flex items-center gap-2 text-lg" data-slot="card-title">
 <svg aria-hidden="true" class="lucide lucide-building2 lucide-building-2 h-5 w-5 text-slate-600" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
 <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z">
@@ -553,7 +752,7 @@
 <g class="recharts-zIndex-layer_-50" tabindex="-1">
 </g>
 <defs>
-<clipPath id="recharts1-clip">
+<clipPath id="rechartsN-clip">
 <rect height="174" width="281" x="5" y="5">
 </rect>
 </clipPath>
@@ -705,7 +904,7 @@
 <g class="recharts-zIndex-layer_-50" tabindex="-1">
 </g>
 <defs>
-<clipPath id="recharts2-clip">
+<clipPath id="rechartsN-clip">
 <rect height="204" width="599" x="48" y="8">
 </rect>
 </clipPath>
@@ -839,7 +1038,7 @@
 <g class="recharts-zIndex-layer_-50" tabindex="-1">
 </g>
 <defs>
-<clipPath id="recharts3-clip">
+<clipPath id="rechartsN-clip">
 <rect height="94" width="896" x="108" y="8">
 </rect>
 </clipPath>
@@ -998,7 +1197,7 @@
 </main>
 </div>
 </div>
-<div class="" data-rht-toaster="" style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; pointer-events: none;">
+<div class="" data-rht-toaster="" style="position: fixed; z-index: 9999; inset: 16px; pointer-events: none;">
 </div>
 <next-route-announcer style="position: absolute;">
 </next-route-announcer>

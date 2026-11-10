@@ -37,7 +37,6 @@
 <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" type="image/png">
 <link as="font" crossorigin="" href="/_next/static/HASH/FONT.woff2" rel="preload" type="font/woff2">
 <link as="font" crossorigin="" href="/_next/static/HASH/FONT.woff2" rel="preload" type="font/woff2">
-<style id="_goober"> @keyframes go2264125279{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go3020080000{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}@keyframes go463499852{from{transform:scale(0) rotate(90deg);opacity:0;}to{transform:scale(1) rotate(90deg);opacity:1;}}@keyframes go1268368563{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}@keyframes go1310225428{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go651618207{0%{height:0;width:0;opacity:0;}40%{height:0;width:6px;opacity:1;}100%{opacity:1;height:10px;}}@keyframes go901347462{from{transform:scale(0.6);opacity:0.4;}to{transform:scale(1);opacity:1;}}.go4109123758{z-index:9999;}.go4109123758 > *{pointer-events:auto;}</style>
 </head>
 <body class="inter_c15e96cb-module__0bjUvq__variable playfair_display_fed1534a-module__F9WnGq__variable font-sans antialiased">
 <div hidden="">
@@ -700,72 +699,148 @@
 </div>
 </div>
 <main class="sidebar-main-content min-h-screen w-full min-w-0 max-w-full bg-[#f4f7f9] px-4 py-5 transition-all duration-300 print:bg-white print:p-0 print:pt-0 md:px-8 md:py-8 md:pl-[calc(var(--sidebar-width,15.625rem)+1.5rem)]" style="padding-top: calc(var(--banner-height, 0px) + 76px);">
-<div class="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-8">
+<main class="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-8">
 <div class="mx-auto max-w-3xl space-y-6">
-<div class="bg-accent animate-pulse rounded-md h-9 w-36" data-slot="skeleton">
-</div>
+<a class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive hover:bg-accent hover:text-accent-foreground dark:hover:bg-primary/10 h-8 rounded-md px-3 has-[&gt;svg]:px-2.5 -ml-2 gap-2 text-slate-600" data-slot="button" href="/dashboard/building_manager/users">
+<svg aria-hidden="true" class="lucide lucide-chevron-left h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m15 18-6-6 6-6">
+</path>
+</svg>Back to users</a>
 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-<div class="bg-accent animate-pulse rounded-md h-1.5 w-full" data-slot="skeleton">
+<div class="h-1.5 bg-linear-to-r from-slate-800 via-slate-600 to-slate-800">
 </div>
-<div class="space-y-6 px-6 py-8 md:px-10">
+<div class="border-b border-slate-100 px-6 py-6 md:px-10">
+<h1 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">Add user</h1>
+<p class="mt-1 text-sm text-slate-500">Create a company account. Managers need building assignments; tenant users must link to a tenant profile.</p>
+</div>
+<div class="px-6 py-8 md:px-10">
+<form class="space-y-8">
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+<header class="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+<svg aria-hidden="true" class="lucide lucide-user h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2">
+</path>
+<circle cx="12" cy="7" r="4">
+</circle>
+</svg>
+</div>
+<div>
+<h2 class="text-sm font-semibold text-slate-900">Profile</h2>
+<p class="text-xs text-slate-500">Name, email, and contact</p>
+</div>
+</header>
+<div class="grid gap-5 p-5 sm:grid-cols-2">
+<div class="space-y-2 sm:col-span-2">
+<label class="flex items-center gap-2 text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label" for="name">Full name<span aria-hidden="true" class="text-destructive">*</span>
+<span class="sr-only">(required)</span>
+</label>
+<input autocomplete="name" class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded-md border from-background to-muted/40 px-3 py-1 text-base shadow-sm transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400" data-slot="input" id="name" minlength="2" required="" value="">
+</div>
+<div class="space-y-2 sm:col-span-2">
+<label class="flex items-center gap-2 text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label" for="email">Email<span aria-hidden="true" class="text-destructive">*</span>
+<span class="sr-only">(required)</span>
+</label>
+<input autocomplete="email" class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded-md border from-background to-muted/40 px-3 py-1 text-base shadow-sm transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400" data-slot="input" id="email" required="" type="email" value="">
+</div>
+<div class="space-y-2 sm:col-span-2">
+<label class="flex items-center gap-2 text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label" for="password">Temporary password<span aria-hidden="true" class="text-destructive">*</span>
+<span class="sr-only">(required)</span>
+</label>
+<input autocomplete="new-password" class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded-md border from-background to-muted/40 px-3 py-1 text-base shadow-sm transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400" data-slot="input" id="password" minlength="8" required="" type="password" value="">
+<p class="text-xs text-slate-500">At least 8 characters. Share securely with the user.</p>
+</div>
+<div class="space-y-2 sm:col-span-2">
+<label class="flex items-center gap-2 text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label" for="phone">Phone</label>
+<input autocomplete="tel" class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded-md border from-background to-muted/40 px-3 py-1 text-base shadow-sm transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400" data-slot="input" id="phone" placeholder="Optional" value="">
+</div>
+</div>
+</section>
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+<header class="flex items-center gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+<svg aria-hidden="true" class="lucide lucide-key-round h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" fill="currentColor" r=".5">
+</circle>
+</svg>
+</div>
+<div>
+<h2 class="text-sm font-semibold text-slate-900">Access &amp; role</h2>
+<p class="text-xs text-slate-500">Role determines permissions and required assignments</p>
+</div>
+</header>
+<div class="space-y-5 p-5">
 <div class="space-y-2">
-<div class="bg-accent animate-pulse rounded-md h-7 w-48" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse rounded-md h-4 w-72 max-w-full" data-slot="skeleton">
-</div>
-</div>
-<div class="grid gap-5 sm:grid-cols-2">
-<div class="space-y-2 sm:col-span-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-20" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-full" data-slot="skeleton">
-</div>
-</div>
-<div class="space-y-2 sm:col-span-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-16" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-full" data-slot="skeleton">
-</div>
-</div>
-<div class="space-y-2 sm:col-span-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-28" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-full" data-slot="skeleton">
-</div>
+<label class="flex items-center gap-2 text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50" data-slot="label">Role<span aria-hidden="true" class="text-destructive">*</span>
+<span class="sr-only">(required)</span>
+</label>
+<button aria-autocomplete="none" aria-expanded="false" class="flex h-10 w-full items-center justify-between rounded-md border from-white to-blue-50/20 px-3 py-2 text-sm ring-offset-background placeholder:text-blue-500/70 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&amp;&gt;span]:line-clamp-1 shadow-sm border-slate-200 bg-white focus-visible:ring-slate-900/10 focus-visible:border-slate-400" data-state="closed" dir="ltr" role="combobox" type="button">
+<span style="pointer-events: none;">Manager</span>
+<svg aria-hidden="true" class="lucide lucide-chevron-down h-4 w-4 opacity-50 text-blue-600" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</button>
+<select aria-hidden="true" style="position: absolute; border: 0px; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; overflow-wrap: normal;" tabindex="-1">
+<option value="MANAGER">Manager</option>
+<option value="PROPERTY_OWNER">Property owner</option>
+<option value="TENANT">Tenant</option>
+</select>
+<p class="text-xs text-slate-500">Managers must be assigned to at least one building.</p>
 </div>
 <div class="space-y-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-12" data-slot="skeleton">
+<label class="text-sm leading-none font-medium select-none text-blue-800 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 flex items-center gap-2" data-slot="label">
+<svg aria-hidden="true" class="lucide lucide-building2 lucide-building-2 h-4 w-4 text-slate-500" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z">
+</path>
+<path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2">
+</path>
+<path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2">
+</path>
+<path d="M10 6h4">
+</path>
+<path d="M10 10h4">
+</path>
+<path d="M10 14h4">
+</path>
+<path d="M10 18h4">
+</path>
+</svg>Assigned buildings<span aria-hidden="true" class="text-destructive">*</span>
+<span class="sr-only">(required)</span>
+</label>
+<div class="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+<label class="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-sm hover:bg-white">
+<button aria-checked="false" class="peer h-4 w-4 shrink-0 rounded-sm border border-blue-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-blue-600 data-[state=checked]:to-sky-500 data-[state=checked]:text-white data-[state=checked]:border-blue-600" data-state="unchecked" role="checkbox" type="button" value="on">
+</button>
+<input aria-hidden="true" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 16px; height: 16px;" tabindex="-1" type="checkbox" value="on">
+<span>Waberi Heights</span>
+</label>
+<label class="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-sm hover:bg-white">
+<button aria-checked="false" class="peer h-4 w-4 shrink-0 rounded-sm border border-blue-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-blue-600 data-[state=checked]:to-sky-500 data-[state=checked]:text-white data-[state=checked]:border-blue-600" data-state="unchecked" role="checkbox" type="button" value="on">
+</button>
+<input aria-hidden="true" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 16px; height: 16px;" tabindex="-1" type="checkbox" value="on">
+<span>Hodan Towers</span>
+</label>
 </div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-full" data-slot="skeleton">
+<p class="text-xs text-amber-700">Select at least one building for a manager.</p>
 </div>
 </div>
-<div class="space-y-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-16" data-slot="skeleton">
+</section>
+<div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-2 sm:flex-row sm:justify-end">
+<button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground hover:border-primary/55 dark:bg-input/30 dark:border-primary/40 dark:hover:bg-primary/10 h-9 px-4 py-2 has-[&gt;svg]:px-3 border-slate-200" data-slot="button" type="button">Cancel</button>
+<button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 h-9 px-4 py-2 has-[&gt;svg]:px-3 bg-slate-900 hover:bg-slate-800" data-slot="button" disabled="" type="submit">Create user</button>
 </div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-full" data-slot="skeleton">
-</div>
-</div>
-<div class="space-y-2 sm:col-span-2">
-<div class="bg-accent animate-pulse rounded-md h-4 w-32" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse h-32 w-full rounded-lg" data-slot="skeleton">
-</div>
-</div>
-</div>
-<div class="flex justify-end gap-3 border-t border-slate-100 pt-6">
-<div class="bg-accent animate-pulse rounded-md h-10 w-24" data-slot="skeleton">
-</div>
-<div class="bg-accent animate-pulse rounded-md h-10 w-32" data-slot="skeleton">
-</div>
-</div>
-</div>
+</form>
 </div>
 </div>
 </div>
 </main>
+</main>
 </div>
 </div>
-<div class="" data-rht-toaster="" style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; pointer-events: none;">
+<div class="" data-rht-toaster="" style="position: fixed; z-index: 9999; inset: 16px; pointer-events: none;">
 </div>
 <next-route-announcer style="position: absolute;">
 </next-route-announcer>

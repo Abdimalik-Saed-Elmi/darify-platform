@@ -67,7 +67,10 @@ function parseArgs(argv) {
     else if (a === "--shots") out.shots = path.resolve(repo, argv[++i]);
     else if (a === "--allow-crash") out.allowCrash = true;
     else if (a === "--fresh-login") out.freshLogin = true;
-    else if (a === "--only") out.only = argv[++i]; // substring filter on the route pattern (trials)
+    else if (a === "--only") out.only = argv[++i].split(",").map((s) => s.trim()).filter(Boolean); // substring filters on the route pattern (trials)
+    else if (a === "--keep") out.keep = true; // capture: keep the role's other pages already in --out (merge, do not wipe)
+    else if (a === "--skip-existing") out.skipExisting = true; // capture: skip a page whose file already exists in --out (resume)
+    else if (a === "--parallel") out.parallel = Number(argv[++i]); // capture: at most this many roles (browser contexts) at once
     else if (a === "--help" || a === "-h") {
       console.log("usage: node harness/dom-snapshot.mjs capture|compare [--out dir] [--baseline dir] [--roles a,b] [--shots dir] [--allow-crash]");
       process.exit(0);
@@ -371,6 +374,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  *      keyframe rules come out in insertion order, which varies with mount order.
  *  N21 sonner's injected <style> block is emptied for the same reason (two of them swap order).
  *  N22 hidden streamed Suspense segments (<div hidden id="S:n">) are dropped: see dropStreamedSegments.
+ *  N23 inline animation-* style declarations are dropped: Radix Presence writes animation-duration
+ *      on a tab panel while it mounts and clears it after; which state is caught is timing.
  */
 function normalise(html, today = todayStrings()) {
   let s = html;
@@ -404,8 +409,12 @@ function normalise(html, today = todayStrings()) {
     return oids.get(m);
   });
   s = s.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?/g, "ISO_TS"); // N6 (also datetime-local input values)
-  s = s.replace(/<style id="_goober">[\s\S]*?<\/style>/g, '<style id="_goober"></style>'); // N20
-  s = s.replace(/<style type="text\/css">\[data-sonner-toaster\][\s\S]*?<\/style>/g, '<style type="text/css">SONNER</style>'); // N21
+  s = s.replace(/<style id="_goober">[\s\S]*?<\/style>/g, ""); // N20 (removed outright: its position among head elements varies too)
+  s = s.replace(/<style type="text\/css">\[data-sonner-toaster\][\s\S]*?<\/style>/g, ""); // N21 (same)
+  s = s.replace(/ style="([^"]*)"/g, (_, css) => { // N23 inline animation declarations (Radix Presence writes animation-duration while a tab panel mounts)
+    const kept = css.split(";").map((d) => d.trim()).filter((d) => d && !/^animation(-|:)/.test(d));
+    return ` style="${kept.length ? kept.join("; ") + ";" : ""}"`;
+  });
   s = dropStreamedSegments(s); // N22
   s = s.replace(/ selected=""/g, ""); // N18
   s = s.replace(/\b\d+d \d+h \d+m\b/g, "UPTIME"); // N19
@@ -418,6 +427,7 @@ function normalise(html, today = todayStrings()) {
   s = s.replace(/(?<![\w:])\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?(?![\w:])/g, "HH:MM"); // N15
   s = s.replace(/recharts\d+-/g, "rechartsN-"); // N16
   s = s.replace(/>(?=<)/g, ">\n"); // N11
+  s = s.replace(/\n{2,}/g, "\n"); // N11 (a removed element leaves no blank line, so renormalise equals a fresh capture)
   return s;
 }
 
@@ -473,11 +483,17 @@ async function serialise(page) {
 }
 
 /** Waits until three consecutive serialisations 400 ms apart are identical (max ~20 s). */
+/**
+ * Waits until the serialised DOM is unchanged over four samples 500 ms apart (2 s), or over eight
+ * (4 s) when the page holds a recharts chart: recharts animates its paths for ~1.5 s regardless of
+ * prefers-reduced-motion, and under machine load a frame can stall long enough to look stable.
+ */
 async function settle(page) {
   let prev = await serialise(page);
+  const needed = prev.includes("recharts-surface") ? 7 : 3;
   let stable = 0;
-  for (let i = 0; i < 50 && stable < 2; i++) {
-    await new Promise((r) => setTimeout(r, 400));
+  for (let i = 0; i < 60 && stable < needed; i++) {
+    await new Promise((r) => setTimeout(r, 500));
     const cur = await serialise(page);
     if (cur === prev) stable += 1;
     else stable = 0;
@@ -590,10 +606,17 @@ async function newRolePage(browser) {
       w.__harness.count += 1;
       return origFetch
         .call(this, input, init)
-        .then((res) => {
-          if (res && res.status >= 400) w.__harness.lastErrorAt = Date.now();
-          return res;
-        })
+        .then(
+          (res) => {
+            if (res && res.status >= 400) w.__harness.lastErrorAt = Date.now();
+            return res;
+          },
+          (err) => {
+            // A 500 without CORS headers rejects the fetch instead of resolving; React Query retries it the same way.
+            w.__harness.lastErrorAt = Date.now();
+            throw err;
+          },
+        )
         .finally(() => {
           w.__harness.pending -= 1;
         });
@@ -709,6 +732,7 @@ async function runRole(browser, roleName, role, routes, outDir, today, log, opts
       for (const inst of instances) {
         const url = WEB_URL + route.pattern.replace(/\[([^\]]+)\]/g, (_, p) => encodeURIComponent(inst.params[p]));
         const slug = slugFor(route.pattern, role.prefix, inst.variant);
+        if (opts.skipExisting && fs.existsSync(fileFor(outDir, roleName, slug))) continue;
         let cap;
         try {
           cap = await captureWithSession(url);
@@ -779,25 +803,33 @@ async function capture(opts, log) {
   };
   const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
   try {
-    const results = await Promise.all(
-      roleNames.map(async (roleName) => {
+    // Roles run in parallel (one browser context each) up to --parallel at a time (memory).
+    const queue = [...roleNames];
+    const results = [];
+    const worker = async () => {
+      for (let roleName = queue.shift(); roleName; roleName = queue.shift()) {
         const role = ROLES[roleName];
         if (!role) throw new Error(`unknown role ${roleName}`);
-        const mine = routes.filter((r) => r.portal === role.portal && (!opts.only || r.pattern.includes(opts.only)));
-        // Only this role's folder is rewritten, so a partial --roles capture keeps the others.
-        fs.rmSync(path.join(opts.out, roleName), { recursive: true, force: true });
-        return [roleName, await runRole(browser, roleName, role, mine, opts.out, today, log, opts, tokens)];
-      }),
-    );
+        const mine = routes.filter((r) => r.portal === role.portal && (!opts.only || opts.only.some((o) => r.pattern.includes(o))));
+        // Only this role's folder is rewritten, so a partial --roles capture keeps the others
+        // (and --keep / --skip-existing keep the role's other pages too).
+        if (!opts.keep && !opts.skipExisting) fs.rmSync(path.join(opts.out, roleName), { recursive: true, force: true });
+        results.push([roleName, await runRole(browser, roleName, role, mine, opts.out, today, log, opts, tokens)]);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(opts.parallel || roleNames.length, roleNames.length)) }, worker));
     for (const [roleName, r] of results) manifest.roles[roleName] = r;
   } finally {
     await browser.close();
   }
   // Keep the other roles' entries from a previous manifest when only some roles were captured.
   const manifestPath = path.join(opts.out, "manifest.json");
-  if (opts.roles && fs.existsSync(manifestPath)) {
+  if ((opts.roles || opts.keep || opts.skipExisting) && fs.existsSync(manifestPath)) {
     const old = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    for (const [k, v] of Object.entries(old.roles || {})) if (!manifest.roles[k]) manifest.roles[k] = v;
+    for (const [k, v] of Object.entries(old.roles || {})) {
+      if (!manifest.roles[k]) manifest.roles[k] = v;
+      else if (opts.keep || opts.skipExisting) manifest.roles[k].routes = { ...v.routes, ...manifest.roles[k].routes };
+    }
   }
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
   return manifest;
@@ -872,7 +904,7 @@ async function compare(opts, log) {
     const b = base.roles[roleName]?.routes || {};
     const c = cur.roles[roleName]?.routes || {};
     for (const [slug, be] of Object.entries(b)) {
-      if (opts.only && !be.pattern.includes(opts.only)) continue; // a partial compare (trials, the catch proof)
+      if (opts.only && !opts.only.some((o) => be.pattern.includes(o))) continue; // a partial compare (trials, the catch proof)
       const ce = c[slug];
       const name = `${roleName}/${slug}`;
       if (!ce) { report.missing.push(name); continue; }
@@ -937,11 +969,13 @@ async function main() {
     for (const r of Object.values(manifest.roles)) for (const e of Object.values(r.routes)) {
       if (!e.file) continue;
       const file = path.join(repo, e.file);
+      if (!fs.existsSync(file)) continue; // a page an interrupted capture never reached
       const before = fs.readFileSync(file, "utf8");
       const after = normalise(before, today);
       const hash = createHash("sha256").update(after).digest("hex");
       n += 1;
-      if (hash !== e.hash) { changed += 1; fs.writeFileSync(file, after, "utf8"); e.hash = hash; }
+      if (after !== before) { changed += 1; fs.writeFileSync(file, after, "utf8"); }
+      e.hash = hash;
     }
     manifest.renormalisedAt = new Date().toISOString();
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
