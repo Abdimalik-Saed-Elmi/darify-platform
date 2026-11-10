@@ -15,3 +15,13 @@ Step 9 moves the rental fields off `Unit` onto a pm `RentalProfile`. About 60 fi
   - (c) Revert step 9 until step 13.
 - **Default followed:** (a). It is the smaller change, it was pre-registered, and it is reversible. The entry carries its removal condition.
 - **If wrong:** (b) is step 13's work brought forward, and the mirror and the entry go with it.
+
+**R8-2. Step 8's D2 fix changes one frozen response.** *(contradicts ADR-018)*
+
+`PUT /ownerships/:id {isActive:true}` beside an already-active Ownership used to answer **200**, and it wrote **two active Ownerships** for one Unit: a corrupt state. With the one-active-Mandate index from step 8, it now answers **409 `ONE_ACTIVE_MANDATE`** and writes nothing. ADR-018 freezes responses during Phase 0. No golden-master step reaches this route.
+
+- **Options:**
+  - (a) Keep the 409 and record it as a deliberate fix of a known corrupting path.
+  - (b) Reproduce the 200 and pin the corruption as a known bug.
+- **Default followed:** (a). A response that writes two active owners is a defect, not behaviour worth preserving.
+- **If wrong:** (b) restores the old answer, which is one branch in the route.
