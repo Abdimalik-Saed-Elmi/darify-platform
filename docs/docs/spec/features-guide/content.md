@@ -28,9 +28,9 @@ year: 2026
 Sukaan is a complete, cloud-based system for property companies. It replaces spreadsheets, paper receipt books and scattered WhatsApp messages with one place to run your buildings, your owners' associations and your property sales.
 
 ### Three businesses, one system
-- **Property management**: set up buildings and apartments, sign tenants to leases, bill rent, deposits and utilities each month, collect payments with numbered receipts, pay owners, suppliers and staff, and report to owners.
-- **Association management**: run an owners' association: record each owner's share of the building, set the budget, issue each owner's levy, record payments and receipts, chase arrears, and prove that the money adds up.
-- **Real estate**: list plots and units for sale, take offers and deposits, keep the chain of title evidence, catch a plot sold twice, close the sale, and hand the unit over to be managed.
+- **Property management**: buildings, apartments, tenants and leases, monthly billing, payments with numbered receipts, owners, staff and reports.
+- **Association management**: each owner's share, the budget, the levy, payments and receipts, arrears, and proof that the money adds up.
+- **Real estate**: listings, offers and deposits, the title evidence chain, the double-sale check, the closing, and the handover into management.
 - **One record for every unit**: a unit keeps its identity across all three businesses, so what it was, who owned it and what happened to it can be read in one place.
 
 ### The monthly cycle, handled for you

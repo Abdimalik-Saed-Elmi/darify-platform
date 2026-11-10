@@ -6,7 +6,7 @@
 <!--
   The look of the Features Guide. Measured from the version 3 guide: US Letter, one-inch side margins,
   Calibri, navy headings, blue subheadings, the orange logo accent, green and blue callouts.
-  Everything is in points (pt) so a page here is a page in the PDF. build.mjs fills {{PAGES}}.
+  Everything is in points (pt) so a page here is a page in the PDF. build.mjs fills in the pages.
 -->
 <style>
   @page { size: 612pt 792pt; margin: 0; }
@@ -23,18 +23,19 @@
   /* header: the small logo mark and the running title, top right */
   .hdr { position: absolute; top: 38pt; right: 72pt; height: 17pt; display: flex; align-items: center; gap: 6pt; }
   .hdr img { height: 17pt; width: 10pt; display: block; }
-  .hdr span { font-size: 8.1pt; letter-spacing: 1.45pt; color: #5b6b78; white-space: nowrap; }
+  .hdr span { font-size: 8.1pt; letter-spacing: 1.0pt; color: #5b6b78; white-space: nowrap; }
   /* footer: a hairline and "Page N of M", centred */
   .ftr { position: absolute; left: 72pt; right: 72pt; top: 738pt; border-top: 1pt solid #d7e0e7; text-align: center;
-         font-size: 8.1pt; line-height: 10pt; color: #5b6b78; padding-top: 4pt; }
+         font-size: 8.1pt; line-height: 10pt; color: #5b6b78; padding-top: 8pt; }
 
   .content { position: absolute; left: 72pt; right: 72pt; top: 63pt; }
 
   h1 { margin: 0; font-size: 18pt; line-height: 25pt; font-weight: 700; color: #052d4e; padding-bottom: 5pt; border-bottom: 1pt solid #116dbb; }
-  h2 { margin: 11pt 0 3pt; font-size: 13.4pt; line-height: 19pt; font-weight: 700; color: #116dbb; }
+  h2 { margin: 12pt 0 5pt; font-size: 13.4pt; line-height: 19pt; font-weight: 700; color: #116dbb; }
   h3 { margin: 12pt 0 3pt; font-size: 13.4pt; line-height: 19pt; font-weight: 700; color: #116dbb; }
   p { margin: 0 0 6pt; }
   p.intro { margin: 10pt 0 5pt; }
+  h1 + p:not(.intro) { margin-top: 10pt; }
   strong { font-weight: 700; }
 
   /* the screenshot, full width of the text column, with its italic caption */
@@ -49,7 +50,7 @@
   ul li::before { content: "\2022"; position: absolute; left: -14pt; color: #1b2733; }
 
   /* the callout: green for why it matters, blue for a fact about the product */
-  .callout { margin: 8pt 0 0 -11.4pt; width: 469.4pt; padding: 5pt 8pt 7pt 9pt; border-left: 2.88pt solid; }
+  .callout { margin: 4pt 0 0 -11.4pt; width: 469.4pt; padding: 5pt 8pt 7pt 9pt; border-left: 2.88pt solid; }
   .callout .t { font-weight: 700; font-size: 10.4pt; line-height: 15pt; }
   .callout .x { font-size: 9.9pt; line-height: 13.5pt; }
   .callout.green { background: #eff7ee; border-color: #4a9142; }
@@ -86,6 +87,6 @@
 </style>
 </head>
 <body>
-{{PAGES}}
+<!--@@PAGES@@-->
 </body>
 </html>

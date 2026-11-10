@@ -195,7 +195,7 @@ pages.push(`<section class="page" data-kind="modules" data-name="${esc(modules.h
 if (pages.length !== total) fail(`internal: planned ${total} pages but laid out ${pages.length}`);
 
 const template = fs.readFileSync(path.join(here, "template.html"), "utf8");
-const html = template.replace("{{PAGES}}", pages.join("\n"));
+const html = template.replace("<!--@@PAGES@@-->", pages.join("\n"));
 
 console.log(`Content: ${path.relative(process.cwd(), CONTENT)}; ${features.length} features, ${total} pages.`);
 if (CHECK) {
@@ -247,7 +247,7 @@ try {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   fs.writeFileSync(OUT, pdf);
-  const printed = (pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+  const printed = (Buffer.from(pdf).toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
   if (printed !== total) fail(`the PDF has ${printed} pages but ${total} were planned, so the contents page numbers would be wrong`);
   console.log(`Printed ${path.relative(process.cwd(), OUT)}: ${printed} pages (${(pdf.length / 1048576).toFixed(1)} MB). Fonts: ${report.fonts.join(" | ")}`);
 } finally {
