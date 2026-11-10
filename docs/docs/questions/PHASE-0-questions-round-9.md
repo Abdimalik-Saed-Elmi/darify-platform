@@ -9,10 +9,10 @@
 Plots have no Building (ADR-028) and the API returns `building: null`; the web reads `unit.building.id`, `.name` and so on unconditionally in about 25 PM files (list in the catalogue, R9-1). The Apartments list, a new lease, unit edit and every plot's unit page throw. The seeded demo has four such plots.
 - **Why it matters:** the unit page is the proof of the architecture, and the DOM-snapshot baseline would otherwise pin a crash.
 - **Options:** (a) null guards in those PM files; (b) an API shim returning a synthetic building (ADR-018 compliant, but invents data); (c) keep plots out of the PM unit endpoints.
-- **Default applied this run:** (a). Units with a building render byte-identically (harness-proven); only building-less units change, from crash to rendered. The baseline records the crashing pages as "crash at baseline", then they must render after the fix. Files: catalogue Appendix B section B.
+- **Default applied this run:** (a), as **an exception to the brief's "no PM screen file is edited", taken under section 1's shared-component rule (every unit with a building byte-identical, harness-proven), applied this run as one revertible commit; the owner confirms or reverts.** Display guards in the listed files, and option filters that omit building-less units from every form or dialog that offers units for a lease or an assignment, so a plot cannot be leased from the web this run (about 50 further files that only a leased plot would reach are left alone). The baseline records the crashing pages as "crash at baseline", then they must render after the fix. Files: catalogue Appendix B section B.
 
 **R9-2. No endpoint lists or searches Persons; deals return ids only.**
-A deal offer needs an existing `buyerPersonId`; the deal list and detail return `buyerPersonId`, `sellerPersonId`, `unitId`, `listingId` with no names. Names exist only for current association owners and unit-history ownerships.
+A deal offer needs an existing `buyerPersonId`; the deal list and detail return `buyerPersonId`, `sellerPersonId`, `unitId`, `listingId` with no names. Names exist only for current association owners and unit-history ownerships. Only the offer (catalogue row 22) is blocked: levy payments and the owner statement take their Person from the association's `owners[]`, as the owners register does.
 - **Why it matters:** an offer form cannot pick a buyer, and an id is not an acceptable display.
 - **Options:** (a) a persons search endpoint; (b) names added to the deal reads; (c) resolve client-side from existing endpoints and leave the rest as gaps.
 - **Default applied this run:** (c). A picker only from endpoints that return `personId` with a name; if none, the offer form is a NONE-question row; unresolvable columns are marked gaps, never shown as ids.
@@ -50,7 +50,7 @@ Past owners' names and user names are composable from existing endpoints; "who a
 
 **R9-12. How a quota shows.** There is no basis-point precedent; one decimal makes three 3,333-point quotas read 99.9%.
 - **Options:** (a) two decimals ("33.33%"); (b) one decimal plus an explicit total from `quotaSum`; (c) basis points.
-- **Default applied this run:** (a), with the total taken from `quotaSum`.
+- **Default applied this run:** (b), the existing one-decimal `formatPercent`, with the total taken from `quotaSum`; no new format.
 
 **R9-13. Levy dates are UTC days; most web formatters read the local day.**
 - **Options:** (a) the owner-invoice formatters, which read the ISO day; (b) the billing-period ones.
@@ -66,8 +66,10 @@ Past owners' names and user names are composable from existing endpoints; "who a
 
 **R9-17. Unit History with a module off.** The history read is not module-gated and returns association and sales events; ADR-008 says history stays complete, Brief 13 section 9 says a switched-off module's data is not reachable.
 - **Options:** (a) show all entries; (b) hide the module's entries at Current Use none.
-- **Default applied this run:** (a), because the History section renders only for units that already have such a role.
+- **Default applied this run:** (a), resting on ADR-008 ("Unit History stays complete") and `CONTEXT.md`.
 
 **R9-18. Note, decision 2: "shown locked" waits for a design.** The web app has never had a locked-module pattern. Switched-off modules are hidden (`withInHouseUtilityRoutes` precedent); `read_only` keeps the section with no write actions. "Shown locked" returns only when the owner approves a locked design (ADR-008 amendment).
 
 **R9-19. Note, decision 4: the manager and tenant portals are unchanged.** The new endpoints have no manager or tenant mirror.
+
+**R9-20. Note: the deal stages are hidden below `lg`.** The `ProgressRail` analogue is `hidden lg:block`; followed as it is, a narrow screen shows no stage list. **Default applied this run:** follow the analogue.
