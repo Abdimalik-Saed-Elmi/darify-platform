@@ -1,19 +1,14 @@
 // Follows: app/dashboard/admin/financial/owner-invoices/_components/GenerateOwnerInvoices.tsx (the controls card's Select, Label and
 // "Status & search" select) and the selected-id-in-the-URL habit of the list pages. Catalogue rows 5 and 6.
-// Local copy: section 2 may build an association picker too; the orchestrator reconciles at integration.
+// The association list is section 2's useAssociations (associations/_components/association-api.ts), the one read of GET /associations.
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Building2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { apiFetch } from "@/lib/api-client";
-import { formatApiError } from "@/lib/format-api-error";
-import { levyKeys } from "./levy-api";
-
-type AssociationSummary = { id: string; name: string; unitCount: number };
+import { useAssociations } from "../_components/association-api";
 
 /** The association chosen in the URL (`?association=<id>`), or null. */
 export function useAssociationParam(): string | null {
@@ -24,14 +19,7 @@ export function AssociationPicker({ value }: { value: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const list = useQuery({
-    queryKey: levyKeys.associations,
-    queryFn: async () => {
-      const res = await apiFetch<AssociationSummary[]>("/api/v1/admin/associations");
-      if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Could not load the associations");
-      return res.data;
-    },
-  });
+  const list = useAssociations();
   const choose = (id: string) => {
     const next = new URLSearchParams(params.toString());
     next.set("association", id);

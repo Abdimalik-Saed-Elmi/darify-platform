@@ -1,7 +1,8 @@
 // Follows: lib/owner-invoices.ts (endpoint constants, query keys, types beside the screens) and
 // lib/association-statements.ts (types as the API returns them). Catalogue rows 5 to 10.
 // Local to the budget and levy-run routes; nothing here is computed, only read and formatted.
-// Overlap note: section 2 may build an association read helper too; this is a local copy.
+// The plain association read and the association list are section 2's (associations/_components/association-api.ts);
+// `useAssociation(id, asOf)` here is the as-of read (?asOf=<period start>) the levy run needs, a distinct endpoint variant.
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -41,7 +42,6 @@ export const levyKeys = {
   statement: (id: string, from: string) => ["assoc-levy", "statement", id, from] as const,
   notice: (id: string, levyId: string) => ["assoc-levy", "notice", id, levyId] as const,
   users: ["assoc-levy", "users"] as const,
-  associations: ["assoc-levy", "associations"] as const,
 };
 
 export type AssociationOwner = {

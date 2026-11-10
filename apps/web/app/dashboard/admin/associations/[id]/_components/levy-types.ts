@@ -173,7 +173,6 @@ export const LEVY_PAYMENT_PAID_TONE = "bg-emerald-100 text-emerald-700 ring-1 ri
 
 /** Query keys are plain strings (pattern 24). */
 export const levyKeys = {
-  association: (id: string) => ["association", id] as const,
   payments: (id: string) => ["levy-payments", id] as const,
   receipt: (id: string, paymentId: string) => ["levy-receipt", id, paymentId] as const,
   levies: (id: string) => ["assoc-levies", id] as const,

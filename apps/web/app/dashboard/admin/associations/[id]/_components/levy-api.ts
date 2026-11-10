@@ -43,18 +43,8 @@ export const levyHref = {
   ownerStatementReport: "/dashboard/admin/reports/association-owner-statement",
 };
 
-export function useAssociation(id: string) {
-  return useQuery({
-    queryKey: levyKeys.association(id),
-    enabled: !!id,
-    queryFn: async () => {
-      const res = await apiFetch<AssociationRead>(levyPaths.association(id));
-      if (!res.success) throw new Error(formatApiError(res.error) || "Failed to fetch association");
-      if (!res.data) throw new Error("Association not found");
-      return res.data;
-    },
-  });
-}
+/** The association read is section 2's (GET /associations/:id, query key ["association", id]); re-exported so the screens' imports stay local. */
+export { useAssociation } from "../../_components/association-api";
 
 /** Every payment of the association, cancelled ones included (the API's default). */
 export function useLevyPayments(id: string) {

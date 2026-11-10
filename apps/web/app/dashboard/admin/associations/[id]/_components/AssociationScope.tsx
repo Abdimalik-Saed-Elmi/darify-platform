@@ -3,32 +3,21 @@
 // Follows: app/dashboard/admin/reports/_components/ReportFilters.tsx (a select in a card above a report) and
 // units/_components/List.tsx:44-102 (one filter kept in the URL with router.replace(..., { scroll: false })).
 // The menu routes are flat and take the association as ?association=<id>; this picks it when it is absent, then renders the screen.
+// The association list is section 2's useAssociations (associations/_components/association-api.ts), the one read of GET /associations.
 
 import { Suspense, type ReactNode } from "react";
 import { useRouter } from "@/lib/portal-nav";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
-import { apiFetch } from "@/lib/api-client";
-import { formatApiError } from "@/lib/format-api-error";
-
-type Row = { id: string; name: string };
+import { useAssociations } from "../../_components/association-api";
 
 function Scope({ title, children }: { title: string; children: (associationId: string) => ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
   const id = search.get("association") ?? "";
-  const { data: associations = [], isLoading } = useQuery({
-    queryKey: ["associations", "picker"],
-    queryFn: async () => {
-      const res = await apiFetch<Row[]>("/api/v1/admin/associations");
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return res.data ?? [];
-    },
-    staleTime: 60_000,
-  });
+  const { data: associations = [], isLoading } = useAssociations();
 
   const picker = (
     <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:max-w-md">
