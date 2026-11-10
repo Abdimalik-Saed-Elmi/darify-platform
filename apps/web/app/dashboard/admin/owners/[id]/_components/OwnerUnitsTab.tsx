@@ -62,7 +62,7 @@ const SOURCE_HINT: Record<OwnerUnitRow["serviceCharge"]["source"], string> = {
 };
 
 function unitLabel(row: OwnerUnitRow) {
-  return `${row.unit.building.name} — ${row.unit.unitNumber}`;
+  return `${row.unit.building ? `${row.unit.building.name} — ` : ""}${row.unit.unitNumber}`;
 }
 
 export function OwnerUnitsTab({
@@ -161,7 +161,7 @@ export function OwnerUnitsTab({
         cell: ({ row }) => (
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-700">
             <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            {row.original.unit.building.name}
+            {row.original.unit.building?.name}
           </span>
         ),
       },
