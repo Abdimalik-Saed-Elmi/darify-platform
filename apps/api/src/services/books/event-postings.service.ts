@@ -31,10 +31,6 @@ import { JOURNAL_SOURCE, planCashAndBankOpeningJournal, planTransferJournal } fr
 
 type Db = Prisma.TransactionClient;
 
-/** The day an Expense's money was spent (null on old rows → createdAt). Read by the catch-up's Expense scan. */
-export const expenseDateOf = (e: { expenseDate: Date | null; createdAt: Date }) =>
-  e.expenseDate ?? e.createdAt;
-
 // ------------------------------------------------- Cash & Bank Opening Balance
 
 /**

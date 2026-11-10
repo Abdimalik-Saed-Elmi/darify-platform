@@ -1,11 +1,8 @@
 import type { Prisma } from "@prisma/client";
-import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
-import { allocatePaymentsChronologically, emptyCharges, invoiceChargeAmounts, sumCharges, type ChargeAmounts } from "@/services/financial/charges";
+import { emptyCharges, sumCharges, type ChargeAmounts } from "./charge-heads";
 import { toCents } from "./journal-rules";
 import { invoiceOpenAtStart } from "./opening-balances-rules";
-import { hrSubledger, shopSubledger, stockSubledger, utilitySubledger, type StockValuationForBooks } from "./ports/subledger-port";
-import { paymentSupplierCollections } from "./supplier-utility-rules";
-import { invoiceSupplierSharesFor } from "./supplier-utility.service";
+import { hrSubledger, pmSubledger, shopSubledger, stockSubledger, utilitySubledger, type StockValuationForBooks } from "./ports/subledger-port";
 
 /**
  * The records each Ledger Account must agree with (its subledger), read with
@@ -14,7 +11,7 @@ import { invoiceSupplierSharesFor } from "./supplier-utility.service";
  * outstanding Salary Advances. Used by the Opening Balances pre-fill and the
  * health check.
  *
- * Stock and Shop records are read by their own areas through the subledger
+ * Every module's records are read by their own area through the subledger
  * port (P2-1); the functions here keep their names so every caller is
  * unchanged.
  */
@@ -23,18 +20,9 @@ type Db = Prisma.TransactionClient;
 
 const sumCents = (values: number[]) => values.reduce((s, v) => s + toCents(v), 0) / 100;
 
-/** Each Owner's Owner Ledger balance (money held for them). */
-export async function ownerLedgerBalances(db: Db, companyId: string, before?: Date): Promise<Map<string, number>> {
-  const rows = await db.ownerLedgerTransaction.findMany({
-    where: { companyId, isDeleted: false, ...(before ? { createdAt: { lt: before } } : {}) },
-    select: { ownerId: true, type: true, amount: true },
-  });
-  const cents = new Map<string, number>();
-  for (const r of rows) {
-    const delta = (isOwnerLedgerCredit(r.type) ? 1 : -1) * toCents(r.amount);
-    cents.set(r.ownerId, (cents.get(r.ownerId) ?? 0) + delta);
-  }
-  return new Map([...cents].map(([k, v]) => [k, v / 100]));
+/** Each Owner's Owner Ledger balance (money held for them). Read by the pm area. */
+export function ownerLedgerBalances(db: Db, companyId: string, before?: Date): Promise<Map<string, number>> {
+  return pmSubledger().ownerLedgerBalances(db, companyId, before);
 }
 
 /** Each Tenant's Shop Account balance (owed on non-voided sales − payments), optionally for events before a date. Read by the shop area. */
@@ -51,13 +39,9 @@ export function stockValuationAsOf(db: Db, companyId: string, asOf: Date): Promi
   return stockSubledger().valuationAsOf(db, companyId, asOf);
 }
 
-/** Σ balance of issued, not cancelled Invoices. */
+/** Σ balance of issued, not cancelled Invoices (from the pm area). */
 export async function unpaidInvoicesTotal(db: Db, companyId: string): Promise<number> {
-  const rows = await db.invoice.findMany({
-    where: { companyId, isDeleted: false, status: { not: "CANCELLED" } },
-    select: { balance: true },
-  });
-  return sumCents(rows.map((r) => r.balance ?? 0));
+  return sumCents(await pmSubledger().unpaidInvoiceBalances(db, companyId));
 }
 
 export type TenantBalances = {
@@ -71,21 +55,16 @@ export type TenantBalances = {
 
 const FAR_FUTURE = new Date(8.64e15);
 
-/** Tenant Receivable split by charge, and Security Deposits received vs not yet received. */
+/** Tenant Receivable split by charge, and Security Deposits received vs not yet received. The Invoices and Payments are the pm area's. */
 export async function tenantBalances(db: Db, companyId: string): Promise<TenantBalances> {
-  const invoices = await db.invoice.findMany({
-    where: { companyId, isDeleted: false, status: { not: "CANCELLED" } },
-  });
-  const payments = await db.financialPayment.findMany({
-    where: { companyId, isDeleted: false, status: { not: "REFUNDED" }, invoiceId: { in: invoices.map((i) => i.id) } },
-  });
+  const { invoices, payments } = await pmSubledger().openInvoices(db, companyId);
   const byInvoice = new Map<string, typeof payments>();
   for (const p of payments) if (p.invoiceId) byInvoice.set(p.invoiceId, [...(byInvoice.get(p.invoiceId) ?? []), p]);
   let owed = emptyCharges();
   let openInvoices = 0;
   let depositInvoiced = 0;
   for (const invoice of invoices) {
-    const charges = invoiceChargeAmounts(invoice);
+    const charges = invoice.charges;
     const open = invoiceOpenAtStart({ charges, payments: byInvoice.get(invoice.id) ?? [], start: FAR_FUTURE });
     owed = sumCharges(owed, open.byCharge);
     if (open.total > 0) openInvoices += 1;
@@ -124,43 +103,18 @@ export async function supplierUtilityBalances(
   /** Only what happened before this date (for the Opening Balances): Payments and payouts before it; Invoices dated before it (an earlier Payment on a later Invoice counts as collected, its share is held by that Invoice's own entry). */
   before?: Date,
 ): Promise<Map<string, SupplierUtilityBalance>> {
-  const out = new Map<string, SupplierUtilityBalance>();
+  // The share on pm's Invoices and what their Payments collected come from the pm area (in the
+  // order it met the Suppliers); the payouts from the stock area. Both in whole cents.
+  const out = new Map<string, { uncollected: number; collected: number; paidOut: number }>();
   const row = (id: string) => {
     const r = out.get(id) ?? { uncollected: 0, collected: 0, paidOut: 0 };
     out.set(id, r);
     return r;
   };
-  const providers = (await utilitySubledger().providers(db, companyId)).filter((p) => p.supplierId !== null);
-  if (providers.length) {
-    const charges = await db.utilityCharge.findMany({
-      where: { companyId, isDeleted: false, utilityCompanyId: { in: providers.map((p) => p.id) } },
-      select: { invoiceId: true },
-    });
-    const invoiceIds = [...new Set(charges.map((c) => c.invoiceId).filter((x): x is string => !!x))];
-    const invoices = invoiceIds.length
-      ? (await db.invoice.findMany({ where: { companyId, id: { in: invoiceIds }, isDeleted: false } })).filter((i) => i.status !== "CANCELLED")
-      : [];
-    for (const inv of invoices) {
-      const shares = await invoiceSupplierSharesFor(db, companyId, inv);
-      if (!shares.length) continue;
-      const charged = invoiceChargeAmounts(inv);
-      const list = (
-        await db.financialPayment.findMany({ where: { companyId, invoiceId: inv.id, isDeleted: false, status: { not: "REFUNDED" } } })
-      ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
-      const splits = allocatePaymentsChronologically(charged, list);
-      let paid = emptyCharges();
-      for (const p of list) {
-        if (before && p.paidAt.getTime() >= before.getTime()) continue;
-        paid = sumCharges(paid, splits.get(p.id) ?? emptyCharges());
-      }
-      const collected = paymentSupplierCollections({ shares, charges: charged, paidBefore: emptyCharges(), paidNow: paid });
-      const issued = !before || inv.invoiceDate.getTime() < before.getTime();
-      if (issued) for (const s of shares) row(s.supplierId).uncollected += toCents(s.amount);
-      for (const c of collected) {
-        row(c.supplierId).uncollected -= toCents(c.amount);
-        row(c.supplierId).collected += toCents(c.amount);
-      }
-    }
+  for (const [id, c] of await pmSubledger().supplierUtilityCollections(db, companyId, before)) {
+    const r = row(id);
+    r.uncollected = toCents(c.uncollected);
+    r.collected = toCents(c.collected);
   }
   const payouts = await stockSubledger().supplierPayouts(db, companyId, before);
   for (const p of payouts) row(p.supplierId).paidOut += toCents(p.amount);
@@ -208,19 +162,14 @@ export function receivableAgeBucket(late: number): ReceivableAgeBucket {
  * same split the Invoices record), so Σ total = the account's balance.
  */
 export async function tenantReceivableByTenant(db: Db, companyId: string, now = new Date()): Promise<TenantReceivableRow[]> {
-  const invoices = await db.invoice.findMany({ where: { companyId, isDeleted: false, status: { not: "CANCELLED" } } });
-  const payments = invoices.length
-    ? await db.financialPayment.findMany({
-        where: { companyId, isDeleted: false, status: { not: "REFUNDED" }, invoiceId: { in: invoices.map((i) => i.id) } },
-      })
-    : [];
+  const { invoices, payments } = await pmSubledger().openInvoices(db, companyId);
   const byInvoice = new Map<string, typeof payments>();
   for (const p of payments) if (p.invoiceId) byInvoice.set(p.invoiceId, [...(byInvoice.get(p.invoiceId) ?? []), p]);
 
   const rows = new Map<string, TenantReceivableRow>();
   const unitIds = new Set<string>();
   for (const inv of invoices) {
-    const open = invoiceOpenAtStart({ charges: invoiceChargeAmounts(inv), payments: byInvoice.get(inv.id) ?? [], start: FAR_FUTURE });
+    const open = invoiceOpenAtStart({ charges: inv.charges, payments: byInvoice.get(inv.id) ?? [], start: FAR_FUTURE });
     if (open.total <= 0) continue;
     const r =
       rows.get(inv.tenantId) ??
@@ -247,11 +196,9 @@ export async function tenantReceivableByTenant(db: Db, companyId: string, now = 
   }
   if (!rows.size) return [];
 
+  // Tenant names and phones are the pm area's; Units and Buildings are core's.
   const [tenants, units] = await Promise.all([
-    db.tenant.findMany({
-      where: { id: { in: [...rows.keys()] } },
-      select: { id: true, displayName: true, contactPhone: true, user: { select: { name: true, phone: true } } },
-    }),
+    pmSubledger().tenantContacts(db, [...rows.keys()]),
     db.unit.findMany({ where: { id: { in: [...unitIds] } }, select: { id: true, unitNumber: true, buildingId: true } }),
   ]);
   const buildings = await db.building.findMany({
@@ -260,10 +207,10 @@ export async function tenantReceivableByTenant(db: Db, companyId: string, now = 
   });
   const unitById = new Map(units.map((u) => [u.id, u]));
   const buildingName = new Map(buildings.map((b) => [b.id, b.name]));
-  for (const t of tenants) {
-    const r = rows.get(t.id)!;
-    r.tenant = t.user?.name?.trim() || t.displayName?.trim() || "Unnamed tenant";
-    r.phone = t.user?.phone ?? t.contactPhone ?? null;
+  for (const [tenantId, t] of tenants) {
+    const r = rows.get(tenantId)!;
+    r.tenant = t.name ?? "Unnamed tenant";
+    r.phone = t.phone;
   }
   for (const r of rows.values()) {
     if (!r.tenant) r.tenant = "Unnamed tenant";
@@ -282,13 +229,9 @@ export async function tenantReceivableByTenant(db: Db, companyId: string, now = 
   return [...rows.values()].sort((a, b) => b.owed.total - a.owed.total);
 }
 
-/** Σ balance of issued, not cancelled Owner Invoices. */
+/** Σ balance of issued, not cancelled Owner Invoices (from the pm area). */
 export async function unpaidOwnerInvoicesTotal(db: Db, companyId: string): Promise<number> {
-  const rows = await db.ownerInvoice.findMany({
-    where: { companyId, status: { not: "CANCELLED" } },
-    select: { balance: true },
-  });
-  return sumCents(rows.map((r) => r.balance ?? 0));
+  return sumCents(await pmSubledger().unpaidOwnerInvoiceBalances(db, companyId));
 }
 
 /** Σ balance of not cancelled Bulk Utility Bills and Supplier Bills (Owed to Suppliers' detail), from the utility and stock areas. */

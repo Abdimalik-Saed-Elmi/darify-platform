@@ -1,3 +1,4 @@
+import { registerPmBooksPorts } from "@/services/financial/pm-books-adapter";
 import { registerHrBooksPorts } from "@/services/hrm/hr-books-adapter";
 import { registerShopBooksPorts } from "@/services/shop/shop-books-adapter";
 import { registerStockBooksPorts } from "@/services/stock/stock-books-adapter";
@@ -18,4 +19,5 @@ export function registerBooksModulePorts(): void {
   registerShopBooksPorts();
   registerHrBooksPorts();
   registerUtilityBooksPorts();
+  registerPmBooksPorts();
 }

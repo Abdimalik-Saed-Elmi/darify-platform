@@ -68,8 +68,29 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
  * registers its provider with the value of its block.
  */
 export const CATCH_UP_SEQUENCE = {
-  /** Invoices, Payments, Expenses, Transfers, Cash & Bank openings, Owner money, Owner Invoices. */
+  /**
+   * The pm provider's sequence. Before the inversion the books scanned the pm
+   * documents and their own Transfers and Cash & Bank openings as one run of
+   * blocks; each block keeps its place below, and the pm provider marks each
+   * candidate with its block (`CatchUpCandidate.sequence`).
+   */
   PM_DOCUMENTS: 10,
+  /** Invoices. */
+  INVOICES: 10,
+  /** Payments. */
+  PAYMENTS: 11,
+  /** Expenses. */
+  EXPENSES: 12,
+  /** Transfers between Cash & Bank Accounts (a books record, scanned by the books). */
+  TRANSFERS: 13,
+  /** Cash & Bank Opening Balances (a books record, scanned by the books). */
+  CASH_AND_BANK_OPENINGS: 14,
+  /** Owner Top-ups and Payouts. */
+  OWNER_MONEY: 15,
+  /** Owner Invoices. */
+  OWNER_INVOICES: 16,
+  /** Owner Invoice Payments. */
+  OWNER_INVOICE_PAYMENTS: 17,
   /** Bulk Utility Bills and their payments. */
   UTILITY_BILLS: 20,
   /** Supplier Bills and Supplier payments. */
@@ -90,6 +111,12 @@ export type CatchUpCandidate = {
   memo: string;
   createdById?: string | null;
   /**
+   * Where this record's block sat in the scan before the inversion, when the
+   * provider's kinds spanned several blocks (pm). Defaults to the provider's
+   * `sequence`.
+   */
+  sequence?: number;
+  /**
    * The lines: planned from the record now (`null` = moves no money, never
    * counted as waiting), or built inside the posting transaction when they
    * read entries posted just before.
@@ -108,9 +135,10 @@ export type CatchUpProvider = {
    * The module's records dated on or after `start` that want a Journal Entry,
    * each with its lines. The books drop the ones already settled, so listing
    * one that has an entry is harmless; listing one dated before `start` is
-   * dropped too.
+   * dropped too. `warn` reports things the catch-up does not post that an
+   * admin should look at (shown with the pending list).
    */
-  listWaiting(db: Db, companyId: string, start: Date): Promise<CatchUpCandidate[]>;
+  listWaiting(db: Db, companyId: string, start: Date, warn: (message: string) => void): Promise<CatchUpCandidate[]>;
 };
 
 const providers = new Map<string, CatchUpProvider>();

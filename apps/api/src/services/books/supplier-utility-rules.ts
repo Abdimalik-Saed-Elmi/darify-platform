@@ -14,7 +14,7 @@
  *   Payment   Dr Uncollected Supplier Util. / Cr Owed to Suppliers (share of what was paid)
  *   Payout    Dr Owed to Suppliers          / Cr Cash & Bank
  */
-import type { ChargeAmounts, UtilityChargeType } from "@/services/financial/charges";
+import type { ChargeAmounts, UtilityChargeType } from "./charge-heads";
 import { roundMoney } from "./journal-rules";
 
 export type SupplierShare = { type: UtilityChargeType; supplierId: string; amount: number };

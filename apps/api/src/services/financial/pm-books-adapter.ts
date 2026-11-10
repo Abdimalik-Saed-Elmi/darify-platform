@@ -1,0 +1,466 @@
+import { OwnerLedgerType, type FinancialPayment, type Invoice, type Prisma } from "@prisma/client";
+import { cashTransactionsByReference } from "@/services/books/cash-transactions";
+import { toCents } from "@/services/books/journal-rules";
+import {
+  CATCH_UP_SEQUENCE,
+  registerCatchUpProvider,
+  type CatchUpCandidate,
+} from "@/services/books/ports/catch-up-port";
+import {
+  registerPmSubledger,
+  utilitySubledger,
+  type PmSubledger,
+  type RentInvoiceForBooks,
+  type RentPaymentForBooks,
+  type SupplierUtilityCollectionForBooks,
+} from "@/services/books/ports/subledger-port";
+import { JOURNAL_SOURCE, planExpenseJournal } from "@/services/books/posting-plans";
+import {
+  planInvoiceJournal,
+  planOwnerInvoiceJournal,
+  planOwnerInvoicePaymentJournal,
+  planOwnerPayoutJournal,
+  planOwnerTopUpJournal,
+  planPaymentJournal,
+} from "@/services/books/rent-posting-plans";
+import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.service";
+import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "@/services/books/supplier-utility.service";
+import { paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
+import { OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
+import { collectionOf } from "@/services/owner-ledger.service";
+import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
+import { CASH_AND_BANK_REFERENCE } from "./cash-and-bank-rules";
+import {
+  allocatePaymentsChronologically,
+  emptyCharges,
+  invoiceChargeAmounts,
+  storedPaymentCharges,
+  sumCharges,
+  type ChargeAmounts,
+} from "./charges";
+import { expenseDateOf } from "./expense-money.service";
+
+/**
+ * What the pm area tells the books (P2-1 slice 5): the Owner Ledger balances,
+ * the open Invoices and Owner Invoices with what was paid on them, the Leases'
+ * deposit settlements and Tenant names for the Opening Balances and the health
+ * check; the Suppliers' utility share on pm's Invoices; and which Invoices,
+ * Payments, Expenses, Owner money, Owner Invoices and their payments are
+ * waiting for a Journal Entry. Every read here was a read the books made
+ * themselves before the inversion, moved line for line. What is pm's
+ * arithmetic (an Invoice's charge heads, a Payment's split across them in paid
+ * order) is done here and handed over; the books keep the opening rule and the
+ * posting plans.
+ */
+
+type Db = Prisma.TransactionClient;
+
+type InvoiceRow = Invoice;
+type PaymentRow = FinancialPayment;
+
+const invoiceForBooks = (i: InvoiceRow): RentInvoiceForBooks => ({
+  id: i.id,
+  invoiceNumber: i.invoiceNumber,
+  tenantId: i.tenantId,
+  unitId: i.unitId,
+  buildingId: i.buildingId ?? null,
+  leaseId: i.leaseId ?? null,
+  invoiceDate: i.invoiceDate,
+  dueDate: i.dueDate,
+  charges: invoiceChargeAmounts(i),
+});
+
+/**
+ * Each Payment's split across its Invoice's charges, in paid order among
+ * `payments` (the books allocated exactly these lists, sorted by `paidAt`,
+ * before the inversion): the stored split, or rent first for a legacy row. A
+ * Payment with no Invoice in `invoices` keeps its stored split, else all rent.
+ */
+function paymentsForBooks(invoices: InvoiceRow[], payments: PaymentRow[]): RentPaymentForBooks[] {
+  const invoiceById = new Map(invoices.map((i) => [i.id, i]));
+  const byInvoice = new Map<string, PaymentRow[]>();
+  for (const p of payments) if (p.invoiceId) byInvoice.set(p.invoiceId, [...(byInvoice.get(p.invoiceId) ?? []), p]);
+  const splits = new Map<string, ChargeAmounts>();
+  for (const [invoiceId, list] of byInvoice) {
+    const invoice = invoiceById.get(invoiceId);
+    if (!invoice) continue;
+    const ordered = [...list].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+    for (const [id, split] of allocatePaymentsChronologically(invoiceChargeAmounts(invoice), ordered)) splits.set(id, split);
+  }
+  return payments.map((p) => ({
+    id: p.id,
+    invoiceId: p.invoiceId ?? null,
+    leaseId: p.leaseId ?? null,
+    amount: p.amount,
+    paidAt: p.paidAt,
+    receiptNumber: p.receiptNumber,
+    fromSecurityDeposit: p.fromSecurityDeposit,
+    charges: splits.get(p.id) ?? storedPaymentCharges(p) ?? { ...emptyCharges(), RENT: p.amount },
+  }));
+}
+
+export const pmSubledger: PmSubledger = {
+  async ownerLedgerBalances(db, companyId, before) {
+    const rows = await db.ownerLedgerTransaction.findMany({
+      where: { companyId, isDeleted: false, ...(before ? { createdAt: { lt: before } } : {}) },
+      select: { ownerId: true, type: true, amount: true },
+    });
+    const cents = new Map<string, number>();
+    for (const r of rows) {
+      const delta = (isOwnerLedgerCredit(r.type) ? 1 : -1) * toCents(r.amount);
+      cents.set(r.ownerId, (cents.get(r.ownerId) ?? 0) + delta);
+    }
+    return new Map([...cents].map(([k, v]) => [k, v / 100]));
+  },
+  async unpaidInvoiceBalances(db, companyId) {
+    const rows = await db.invoice.findMany({
+      where: { companyId, isDeleted: false, status: { not: "CANCELLED" } },
+      select: { balance: true },
+    });
+    return rows.map((r) => r.balance ?? 0);
+  },
+  async unpaidOwnerInvoiceBalances(db, companyId) {
+    const rows = await db.ownerInvoice.findMany({
+      where: { companyId, status: { not: "CANCELLED" } },
+      select: { balance: true },
+    });
+    return rows.map((r) => r.balance ?? 0);
+  },
+  async openInvoices(db, companyId) {
+    const invoices = await db.invoice.findMany({ where: { companyId, isDeleted: false, status: { not: "CANCELLED" } } });
+    const payments = invoices.length
+      ? await db.financialPayment.findMany({
+          where: { companyId, isDeleted: false, status: { not: "REFUNDED" }, invoiceId: { in: invoices.map((i) => i.id) } },
+        })
+      : [];
+    return { invoices: invoices.map(invoiceForBooks), payments: paymentsForBooks(invoices, payments) };
+  },
+  async rentDocumentsAtStart(db, companyId, start) {
+    const invoices = await db.invoice.findMany({
+      where: { companyId, isDeleted: false, status: { not: "CANCELLED" }, invoiceDate: { lt: start } },
+    });
+    const rentPayments = await db.financialPayment.findMany({
+      where: { companyId, isDeleted: false, status: { not: "REFUNDED" }, paidAt: { lt: start } },
+    });
+    const laterInvoices = await db.invoice.findMany({
+      where: { companyId, isDeleted: false, status: { not: "CANCELLED" }, invoiceDate: { gte: start } },
+    });
+    return {
+      invoicesBefore: invoices.map(invoiceForBooks),
+      invoicesOnOrAfter: laterInvoices.map(invoiceForBooks),
+      paymentsBefore: paymentsForBooks([...invoices, ...laterInvoices], rentPayments),
+    };
+  },
+  async ownerInvoicesBefore(db, companyId, start) {
+    const ownerInvoices = await db.ownerInvoice.findMany({
+      where: { companyId, status: { not: "CANCELLED" }, invoiceDate: { lt: start } },
+    });
+    const ownerInvoicePayments = await db.ownerInvoicePayment.findMany({
+      where: { companyId, isCancelled: false, paidAt: { lt: start } },
+    });
+    return {
+      invoices: ownerInvoices.map((inv) => ({
+        id: inv.id,
+        invoiceNumber: inv.invoiceNumber,
+        ownerId: inv.ownerId,
+        invoiceDate: inv.invoiceDate,
+        totalAmount: inv.totalAmount,
+      })),
+      payments: ownerInvoicePayments.map((p) => ({ ownerInvoiceId: p.ownerInvoiceId, amount: p.amount, paidAt: p.paidAt })),
+    };
+  },
+  async leaseDepositSettlements(db, companyId, leaseIds) {
+    const leases = leaseIds.length ? await db.lease.findMany({ where: { companyId, id: { in: leaseIds } } }) : [];
+    return leases.map((l) => ({
+      id: l.id,
+      terminatedAt: l.terminatedAt ?? null,
+      moveOutDate: l.moveOutDate ?? null,
+      depositDeductionCleaning: l.depositDeductionCleaning ?? null,
+      depositDeductionDamages: l.depositDeductionDamages ?? null,
+      depositDeductionOther: l.depositDeductionOther ?? null,
+      refundDate: l.refundDate ?? null,
+      refundAmount: l.refundAmount ?? null,
+    }));
+  },
+  // The Opening Balances' Tenant names (was the books' `namesOf(db, "tenant", ...)`): the display name, or "—".
+  async tenantNames(db, tenantIds) {
+    const unique = [...new Set(tenantIds.filter(Boolean))];
+    if (!unique.length) return new Map<string, string>();
+    const rows = await db.tenant.findMany({ where: { id: { in: unique } } });
+    return new Map(rows.map((r) => [r.id, String(r.displayName ?? "—")]));
+  },
+  async tenantContacts(db, tenantIds) {
+    if (!tenantIds.length) return new Map();
+    const tenants = await db.tenant.findMany({
+      where: { id: { in: tenantIds } },
+      select: { id: true, displayName: true, contactPhone: true, user: { select: { name: true, phone: true } } },
+    });
+    return new Map(
+      tenants.map((t) => [
+        t.id,
+        { name: t.user?.name?.trim() || t.displayName?.trim() || null, phone: t.user?.phone ?? t.contactPhone ?? null },
+      ]),
+    );
+  },
+  async supplierUtilityCollections(db, companyId, before) {
+    const out = new Map<string, { uncollected: number; collected: number }>();
+    const row = (id: string) => {
+      const r = out.get(id) ?? { uncollected: 0, collected: 0 };
+      out.set(id, r);
+      return r;
+    };
+    const providers = (await utilitySubledger().providers(db, companyId)).filter((p) => p.supplierId !== null);
+    if (providers.length) {
+      const charges = await db.utilityCharge.findMany({
+        where: { companyId, isDeleted: false, utilityCompanyId: { in: providers.map((p) => p.id) } },
+        select: { invoiceId: true },
+      });
+      const invoiceIds = [...new Set(charges.map((c) => c.invoiceId).filter((x): x is string => !!x))];
+      const invoices = invoiceIds.length
+        ? (await db.invoice.findMany({ where: { companyId, id: { in: invoiceIds }, isDeleted: false } })).filter((i) => i.status !== "CANCELLED")
+        : [];
+      for (const inv of invoices) {
+        const shares = await invoiceSupplierSharesFor(db, companyId, inv);
+        if (!shares.length) continue;
+        const charged = invoiceChargeAmounts(inv);
+        const list = (
+          await db.financialPayment.findMany({ where: { companyId, invoiceId: inv.id, isDeleted: false, status: { not: "REFUNDED" } } })
+        ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
+        const splits = allocatePaymentsChronologically(charged, list);
+        let paid = emptyCharges();
+        for (const p of list) {
+          if (before && p.paidAt.getTime() >= before.getTime()) continue;
+          paid = sumCharges(paid, splits.get(p.id) ?? emptyCharges());
+        }
+        const collected = paymentSupplierCollections({ shares, charges: charged, paidBefore: emptyCharges(), paidNow: paid });
+        const issued = !before || inv.invoiceDate.getTime() < before.getTime();
+        if (issued) for (const s of shares) row(s.supplierId).uncollected += toCents(s.amount);
+        for (const c of collected) {
+          row(c.supplierId).uncollected -= toCents(c.amount);
+          row(c.supplierId).collected += toCents(c.amount);
+        }
+      }
+    }
+    return new Map<string, SupplierUtilityCollectionForBooks>(
+      [...out].map(([id, r]) => [id, { uncollected: r.uncollected / 100, collected: r.collected / 100 }]),
+    );
+  },
+};
+
+// ------------------------------------------------------------ catch-up
+
+const isActive = (r: { isDeleted?: boolean | null; cancelledAt?: Date | null }) => !r.isDeleted && !r.cancelledAt;
+const onOrAfter = (date: Date | null | undefined, start: Date) => !!date && date.getTime() >= start.getTime();
+
+/**
+ * pm's records waiting for their Journal Entry, block by block as the books
+ * scanned them before the inversion (each candidate carries its block's
+ * `CATCH_UP_SEQUENCE`): Invoices, Payments, Expenses, Owner Top-ups and
+ * Payouts, Owner Invoices, Owner Invoice Payments. The books drop what is
+ * already settled or dated before the start.
+ */
+async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, warn: (message: string) => void): Promise<CatchUpCandidate[]> {
+  const out: CatchUpCandidate[] = [];
+
+  // ------------------------------------------------------- Invoices
+  const invoices = await db.invoice.findMany({ where: { companyId, isDeleted: false } });
+  const liveInvoices = invoices.filter((i) => i.status !== "CANCELLED");
+  const invoiceById = new Map(invoices.map((i) => [i.id, i]));
+  for (const invoice of liveInvoices) {
+    out.push({
+      kind: "INVOICE",
+      sequence: CATCH_UP_SEQUENCE.INVOICES,
+      source: { type: JOURNAL_SOURCE.INVOICE, id: invoice.id },
+      date: invoice.invoiceDate,
+      memo: `Invoice ${invoice.invoiceNumber}`,
+      lines: async (tx) =>
+        planInvoiceJournal({
+          charges: invoiceChargeAmounts(invoice),
+          // Brief 9 B1 (ledger review D7): not the live Owner when a handover lies after the
+          // Invoice period's first day: then the Owner who held that day (core, read via books).
+          ownerId: await invoiceOwnerForPosting(tx, companyId, invoice),
+          unitId: invoice.unitId,
+          buildingId: invoice.buildingId,
+          supplierShares: await invoiceSupplierSharesFor(tx, companyId, invoice),
+        }),
+    });
+  }
+
+  // ------------------------------------------------------- Payments
+  const payments = (
+    await db.financialPayment.findMany({ where: { companyId, isDeleted: false } })
+  ).filter((p) => p.status !== "REFUNDED");
+  const refunded = await db.financialPayment.count({
+    where: { companyId, status: "REFUNDED", paidAt: { gte: start } },
+  });
+  if (refunded > 0) {
+    warn(
+      `${refunded} refunded Payment(s) dated after the start were not posted: they moved money in and back out. Check them on the Payments page.`,
+    );
+  }
+  const byInvoice = new Map<string, typeof payments>();
+  for (const p of payments) {
+    if (p.invoiceId) byInvoice.set(p.invoiceId, [...(byInvoice.get(p.invoiceId) ?? []), p]);
+  }
+  const ownerRows = await db.ownerLedgerTransaction.findMany({
+    where: {
+      companyId,
+      isDeleted: false,
+      referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+      type: { in: [OwnerLedgerType.RENT_INCOME, OwnerLedgerType.SERVICE_FEE, OwnerLedgerType.OTHER_FEE] },
+    },
+    select: { ownerId: true, type: true, amount: true, referenceId: true },
+  });
+  const ownerRowsByPayment = new Map<string, typeof ownerRows>();
+  for (const r of ownerRows) {
+    if (r.referenceId) ownerRowsByPayment.set(r.referenceId, [...(ownerRowsByPayment.get(r.referenceId) ?? []), r]);
+  }
+  const splits = new Map<string, ReturnType<typeof storedPaymentCharges>>();
+  for (const [invoiceId, list] of byInvoice) {
+    const invoice = invoiceById.get(invoiceId);
+    if (!invoice) continue;
+    const ordered = [...list].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+    for (const [id, split] of allocatePaymentsChronologically(invoiceChargeAmounts(invoice), ordered)) splits.set(id, split);
+  }
+  for (const payment of payments) {
+    const invoice = payment.invoiceId ? invoiceById.get(payment.invoiceId) : undefined;
+    const rentShare = splits.get(payment.id)?.RENT ?? storedPaymentCharges(payment)?.RENT ?? payment.amount;
+    out.push({
+      kind: "PAYMENT",
+      sequence: CATCH_UP_SEQUENCE.PAYMENTS,
+      source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
+      date: payment.paidAt,
+      memo: `Payment ${payment.receiptNumber}${payment.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+      createdById: payment.recordedById,
+      lines: async (tx) => {
+        const owner = collectionOf(ownerRowsByPayment.get(payment.id) ?? []);
+        const posted = invoice ? await invoicePostedRentSide(tx, companyId, invoice.id) : null;
+        return planPaymentJournal({
+          amount: payment.amount,
+          accountId: payment.accountId,
+          fromSecurityDeposit: payment.fromSecurityDeposit,
+          rentShare,
+          invoiceRentSide: posted?.side ?? (owner ? "OWNER" : "COMPANY"),
+          ownerCollection: owner,
+          unitId: payment.unitId ?? invoice?.unitId ?? null,
+          buildingId: invoice?.buildingId ?? null,
+          supplierCollections: invoice
+            ? await paymentSupplierCollectionsFor(tx, companyId, {
+                invoice,
+                paymentId: payment.id,
+                paidAt: payment.paidAt,
+                paidNow: splits.get(payment.id) ?? storedPaymentCharges(payment) ?? emptyCharges(),
+              })
+            : [],
+        });
+      },
+    });
+  }
+
+  // ------------------------------------------------------- Expenses
+  const expenses = (await db.expense.findMany({ where: { companyId } })).filter(isActive);
+  const charges = await db.ownerLedgerTransaction.findMany({
+    where: { companyId, isDeleted: false, type: OwnerLedgerType.OWNER_CHARGE, referenceType: OWNER_CHARGE_EXPENSE_REFERENCE },
+    select: { ownerId: true, referenceId: true },
+  });
+  const chargedOwner = new Map(charges.map((c) => [c.referenceId, c.ownerId]));
+  for (const expense of expenses) {
+    if (!expense.accountId) continue;
+    out.push({
+      kind: "EXPENSE",
+      sequence: CATCH_UP_SEQUENCE.EXPENSES,
+      source: { type: JOURNAL_SOURCE.EXPENSE, id: expense.id },
+      date: expenseDateOf(expense),
+      memo: `Expense: ${expense.title}`,
+      lines: async () =>
+        planExpenseJournal({
+          amount: expense.amount,
+          expenseCategoryId: expense.categoryId,
+          accountId: expense.accountId,
+          buildingId: expense.buildingId,
+          unitId: expense.unitId,
+          chargedOwnerId: chargedOwner.get(expense.id) ?? null,
+        }),
+    });
+  }
+  const noAccount = expenses.filter((e) => !e.accountId && onOrAfter(expenseDateOf(e), start));
+  if (noAccount.length) {
+    warn(
+      `${noAccount.length} Expense(s) have no Cash & Bank Account, so no money left any account and they cannot post (${noAccount
+        .slice(0, 3)
+        .map((e) => e.title)
+        .join(", ")}${noAccount.length > 3 ? "…" : ""}). Choose the account they were paid from, or record them as owed to a Supplier.`,
+    );
+  }
+
+  // ------------------------------------------- Owner Top-ups and Payouts
+  const topUpCash = await cashTransactionsByReference(db, companyId, CASH_AND_BANK_REFERENCE.OWNER_TOP_UP);
+  const payoutCash = await cashTransactionsByReference(db, companyId, CASH_AND_BANK_REFERENCE.OWNER_PAYOUT);
+  const ownerMoney = await db.ownerLedgerTransaction.findMany({
+    where: { companyId, isDeleted: false, type: { in: [OwnerLedgerType.OWNER_TOP_UP, OwnerLedgerType.OWNER_PAYOUT] } },
+  });
+  for (const row of ownerMoney) {
+    const topUp = row.type === OwnerLedgerType.OWNER_TOP_UP;
+    const cash = (topUp ? topUpCash : payoutCash).get(row.id);
+    if (!cash) continue; // legacy row with no Cash & Bank movement: part of the Owner Ledger only
+    const input = { ownerId: row.ownerId, accountId: cash.accountId, amount: row.amount };
+    out.push({
+      kind: topUp ? "OWNER_TOP_UP" : "OWNER_PAYOUT",
+      sequence: CATCH_UP_SEQUENCE.OWNER_MONEY,
+      source: { type: topUp ? JOURNAL_SOURCE.OWNER_TOP_UP : JOURNAL_SOURCE.OWNER_PAYOUT, id: row.id },
+      date: row.createdAt,
+      memo: topUp ? "Owner Top-up" : "Owner Payout",
+      createdById: row.recordedById,
+      lines: async () => (topUp ? planOwnerTopUpJournal(input) : planOwnerPayoutJournal(input)),
+    });
+  }
+
+  // ------------------------------------------------------ Owner Invoices
+  const ownerInvoices = (await db.ownerInvoice.findMany({ where: { companyId } })).filter((i) => i.status !== "CANCELLED");
+  const ownerInvoiceById = new Map(ownerInvoices.map((i) => [i.id, i]));
+  if (ownerInvoices.length) {
+    const lines = await db.ownerInvoiceLine.findMany({
+      where: { companyId, ownerInvoiceId: { in: ownerInvoices.map((i) => i.id) } },
+    });
+    for (const inv of ownerInvoices) {
+      out.push({
+        kind: "OWNER_INVOICE",
+        sequence: CATCH_UP_SEQUENCE.OWNER_INVOICES,
+        source: { type: JOURNAL_SOURCE.OWNER_INVOICE, id: inv.id },
+        date: inv.invoiceDate,
+        memo: `Owner Invoice ${inv.invoiceNumber}`,
+        createdById: inv.createdById,
+        lines: async () =>
+          planOwnerInvoiceJournal({
+            ownerId: inv.ownerId,
+            lines: lines.filter((l) => l.ownerInvoiceId === inv.id).map((l) => ({ amount: l.amount, unitId: l.unitId, buildingId: l.buildingId })),
+          }),
+      });
+    }
+  }
+  for (const p of await db.ownerInvoicePayment.findMany({ where: { companyId, isCancelled: false } })) {
+    const inv = ownerInvoiceById.get(p.ownerInvoiceId);
+    out.push({
+      kind: "OWNER_INVOICE_PAYMENT",
+      sequence: CATCH_UP_SEQUENCE.OWNER_INVOICE_PAYMENTS,
+      source: { type: JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT, id: p.id },
+      date: p.paidAt,
+      memo: `Owner Invoice Payment ${p.receiptNumber}${inv ? ` (${inv.invoiceNumber})` : ""}${p.source === "OWNER_BALANCE" ? " from Owner balance" : ""}`,
+      createdById: p.recordedById,
+      lines: async () => planOwnerInvoicePaymentJournal(p),
+    });
+  }
+
+  return out;
+}
+
+/** Plug the pm area into the books' ports. Idempotent. */
+export function registerPmBooksPorts(): void {
+  registerPmSubledger(pmSubledger);
+  registerCatchUpProvider({
+    area: "pm",
+    kinds: ["INVOICE", "PAYMENT", "EXPENSE", "OWNER_TOP_UP", "OWNER_PAYOUT", "OWNER_INVOICE", "OWNER_INVOICE_PAYMENT"],
+    sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
+    listWaiting: listWaitingPmDocuments,
+  });
+}

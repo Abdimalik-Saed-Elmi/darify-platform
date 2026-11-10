@@ -13,13 +13,7 @@
  *   what the books have already recorded since the start, so the two agree
  *   from the first day.
  */
-import {
-  allocatePaymentsChronologically,
-  emptyCharges,
-  sumCharges,
-  type ChargeAmounts,
-  type PaymentChargeFields,
-} from "@/services/financial/charges";
+import { emptyCharges, sumCharges, type ChargeAmounts } from "./charge-heads";
 import type { SystemAccountKey } from "./chart-of-accounts";
 import { JournalRuleError, roundMoney, toCents } from "./journal-rules";
 import type { JournalLineInput } from "./posting-plans";
@@ -147,12 +141,14 @@ export function documentOpenAtStart(
   return Math.max(0, toCents(total) - paid) / 100;
 }
 
-export type InvoicePaymentAtStart = PaymentChargeFields & { id: string; paidAt: Date };
+/** A Payment on the Invoice, split across its charges as pm records it (`RentPaymentForBooks.charges`). */
+export type InvoicePaymentAtStart = { paidAt: Date; charges: ChargeAmounts };
 
 /**
  * What a Tenant still owed on an Invoice at the start, charge by charge: each
  * Payment before the start split across the charges the way the Invoice
- * records it (stored split, or rent first for legacy Payments).
+ * records it (stored split, or rent first for legacy Payments; pm works the
+ * split out in paid order and hands it over through the subledger port).
  */
 export function invoiceOpenAtStart(input: {
   charges: ChargeAmounts;
@@ -162,9 +158,8 @@ export function invoiceOpenAtStart(input: {
   const prior = input.payments
     .filter((p) => before(p.paidAt, input.start))
     .sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
-  const splits = allocatePaymentsChronologically(input.charges, prior);
   let paid = emptyCharges();
-  for (const p of prior) paid = sumCharges(paid, splits.get(p.id) ?? emptyCharges());
+  for (const p of prior) paid = sumCharges(paid, p.charges);
   // As recorded: a split that paid a charge more than it billed is not corrected
   // here — it is reported (overpaidCharges) and fixed on the Payment.
   const byCharge = emptyCharges();

@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rules";
-import { cashTransactionsByReference } from "@/services/books/books-catch-up.service";
+import { cashTransactionsByReference } from "@/services/books/cash-transactions";
 import {
   CATCH_UP_SEQUENCE,
   registerCatchUpProvider,
@@ -24,6 +24,13 @@ export const hrSubledger: HrSubledger = {
       where: { companyId, isDeleted: false, status: { in: ["APPROVED", "PAID"] }, remainingBalance: { gt: 0 } },
       select: { id: true, employeeId: true, remainingBalance: true, requestDate: true },
     });
+  },
+  // The Opening Balances' staff names (was the books' `namesOf(db, "employee", ...)`, P2-1 slice 5).
+  async employeeNames(db, employeeIds) {
+    const unique = [...new Set(employeeIds.filter(Boolean))];
+    if (!unique.length) return new Map<string, string>();
+    const rows = await db.employee.findMany({ where: { id: { in: unique } } });
+    return new Map(rows.map((r) => [r.id, String(r.fullName)]));
   },
 };
 

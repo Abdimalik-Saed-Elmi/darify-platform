@@ -37,18 +37,8 @@ afterEach(() => {
   resetDrawRepostsForTests();
 });
 
-/** The kinds the books still scan inline on this tree (mirrors books-catch-up.service.ts). */
-const INLINE: CatchUpKind[] = [
-  "INVOICE",
-  "PAYMENT",
-  "EXPENSE",
-  "TRANSFER",
-  "CASH_AND_BANK_OPENING",
-  "OWNER_TOP_UP",
-  "OWNER_PAYOUT",
-  "OWNER_INVOICE",
-  "OWNER_INVOICE_PAYMENT",
-];
+/** The kinds the books scan inline on this tree, their own records (mirrors books-catch-up.service.ts). */
+const INLINE: CatchUpKind[] = ["TRANSFER", "CASH_AND_BANK_OPENING"];
 const MODULE_KINDS = CATCH_UP_KINDS.filter((k) => !INLINE.includes(k));
 
 const provider = (over: Partial<CatchUpProvider> & Pick<CatchUpProvider, "area" | "kinds" | "sequence">): CatchUpProvider => ({
@@ -77,8 +67,8 @@ describe("catch-up port: one owner per kind, one provider per sequence", () => {
   });
 
   it("refuses a provider for a kind the books still scan inline", () => {
-    registerCatchUpProvider(provider({ area: "t", kinds: [...MODULE_KINDS, "INVOICE"], sequence: 1 }));
-    expect(() => assertCatchUpKindsCovered(INLINE)).toThrow(/INVOICE is scanned by the books and listed by the t provider/);
+    registerCatchUpProvider(provider({ area: "t", kinds: [...MODULE_KINDS, "TRANSFER"], sequence: 1 }));
+    expect(() => assertCatchUpKindsCovered(INLINE)).toThrow(/TRANSFER is scanned by the books and listed by the t provider/);
   });
 });
 
@@ -167,6 +157,52 @@ describe("catch-up order on equal dates", () => {
     const out = await runBooksCatchUp(C, { db: db.direct, run });
     expect(out.total).toBe(4);
     expect(db.all("journalEntry").map((e) => e.memo)).toEqual(["shop earlier", "stock second", "stock first", "shop 1"]);
+  });
+
+  it("with the app's registration, records on one instant post in the order the books scanned them before the inversion (pm's blocks around the books' own)", async () => {
+    // Slice 4 review S4-F1 and slice 5: pm's Invoices, Payments and Expenses come before the books' Transfers and
+    // Cash & Bank openings, which come before pm's Owner money, Owner Invoices and their payments, then the other
+    // modules' blocks. The Invoice is first by the Invoices-first rule.
+    const { db, run } = await setup();
+    const d = day("2026-10-05");
+    db.defaults.expenseCategory = { isActive: true, isDeleted: false };
+    db.defaults.ownerLedgerTransaction = { isDeleted: false };
+    db.defaults.financialPayment = { isDeleted: false, status: "PAID" };
+    db.seed("company", { id: C, currency: "USD" });
+    db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 1000, isDeleted: false, isActive: true, openingBalance: 100, openingDate: d });
+    db.seed("account", { id: "bank", companyId: C, name: "Bank", balance: 1000, isDeleted: false, isActive: true });
+    db.seed("expenseCategory", { id: "repairs", companyId: C, name: "Repairs" });
+    await ensureChartOfAccounts(db.direct, C);
+    db.seed("invoice", {
+      id: "i1", companyId: C, isDeleted: false, status: "ISSUED", invoiceNumber: "INV-1", invoiceDate: d, dueDate: d, periodStartDate: d,
+      tenantId: "t1", unitId: "u1", buildingId: "b1", rentAmount: 100, includesSecurityDeposit: false, totalAmount: 100, balance: 50,
+    });
+    db.seed("financialPayment", { id: "p1", companyId: C, invoiceId: "i1", unitId: "u1", amount: 50, paidAt: d, createdAt: d, accountId: "cash", receiptNumber: "R-1", fromSecurityDeposit: false, recordedById: null });
+    db.seed("expense", { id: "e1", companyId: C, title: "Fix", amount: 40, accountId: "cash", categoryId: "repairs", expenseDate: d, createdAt: d, buildingId: "b1", unitId: null, isOwnerChargeable: false });
+    db.seed("bankDeposit", { id: "t1", companyId: C, fromAccountId: "cash", toAccountId: "bank", amount: 10, depositedAt: d, isDeleted: false, referenceNumber: null });
+    db.seed("ownerLedgerTransaction", { id: "olt1", companyId: C, ownerId: "o1", type: "OWNER_TOP_UP", amount: 20, createdAt: d, recordedById: null });
+    db.seed("accountTransaction", { companyId: C, accountId: "cash", referenceType: "OWNER_TOP_UP", referenceId: "olt1", type: "CREDIT", amount: 20, createdAt: d });
+    db.seed("ownerInvoice", { id: "oi1", companyId: C, ownerId: "o1", status: "ISSUED", invoiceNumber: "OI-1", invoiceDate: d, totalAmount: 30, balance: 0, createdById: null });
+    db.seed("ownerInvoiceLine", { companyId: C, ownerInvoiceId: "oi1", amount: 30, unitId: "u1", buildingId: "b1" });
+    db.seed("ownerInvoicePayment", { id: "oip1", companyId: C, ownerInvoiceId: "oi1", ownerId: "o1", amount: 30, paidAt: d, isCancelled: false, receiptNumber: "OR-1", source: "ACCOUNT", accountId: "cash", recordedById: null });
+    db.seed("bulkUtilityBill", { id: "bb1", companyId: C, status: "UNPAID", billDate: d, totalAmount: 40, balance: 40, utilityType: "WATER", periodKey: "2026-10..2026-10", reference: null, buildingId: "b1", supplierId: null });
+    registerBooksModulePorts();
+    const preview = await previewBooksCatchUp(db.direct, C);
+    expect(preview.total).toBe(9);
+    const out = await runBooksCatchUp(C, { db: db.direct, run });
+    expect(out.failed).toEqual([]);
+    expect(out.total).toBe(9);
+    expect(db.all("journalEntry").map((e) => e.memo)).toEqual([
+      "Invoice INV-1",
+      "Payment R-1",
+      "Expense: Fix",
+      "Transfer",
+      "Opening Balance: Cash box",
+      "Owner Top-up",
+      "Owner Invoice OI-1",
+      "Owner Invoice Payment OR-1 (OI-1)",
+      "Bulk Utility Bill",
+    ]);
   });
 
   it("refuses a provider that lists a kind it did not register for", async () => {

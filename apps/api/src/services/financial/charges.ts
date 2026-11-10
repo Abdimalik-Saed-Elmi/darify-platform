@@ -12,28 +12,31 @@
 // Relative, not "@/": scripts/gateway-overpayment-survey.ts loads this file under plain ts-node (no path aliases).
 import { applyInOrder, isOverpaymentRefused, overApplied } from "../../utils/payment-application";
 
-/** Default order in which a Payment settles an Invoice's charges. */
-export const CHARGE_TYPES = [
-  "SECURITY_DEPOSIT",
-  "RENT",
-  "WATER",
-  "ELECTRICITY",
-  "WASTE",
-] as const;
+// The charge-head vocabulary and the two pure sums are the books' input contract
+// (P2-1 slice 5, `services/books/charge-heads.ts`); re-exported here so every
+// pm caller is unchanged. What follows is pm's: how an Invoice's fields become
+// charge amounts, and how a Payment is split across them.
+import {
+  CHARGE_LABELS,
+  CHARGE_TYPES,
+  emptyCharges,
+  sumCharges,
+  totalOfCharges,
+  type ChargeAmounts,
+  type ChargeType,
+} from "../books/charge-heads";
 
-export type ChargeType = (typeof CHARGE_TYPES)[number];
-export type ChargeAmounts = Record<ChargeType, number>;
-
-export const UTILITY_CHARGE_TYPES = ["WATER", "ELECTRICITY", "WASTE"] as const;
-export type UtilityChargeType = (typeof UTILITY_CHARGE_TYPES)[number];
-
-export const CHARGE_LABELS: Record<ChargeType, string> = {
-  SECURITY_DEPOSIT: "Security deposit",
-  RENT: "Rent",
-  WATER: "Water",
-  ELECTRICITY: "Electricity",
-  WASTE: "Waste",
-};
+export {
+  CHARGE_LABELS,
+  CHARGE_TYPES,
+  UTILITY_CHARGE_TYPES,
+  emptyCharges,
+  sumCharges,
+  totalOfCharges,
+  type ChargeAmounts,
+  type ChargeType,
+  type UtilityChargeType,
+} from "../books/charge-heads";
 
 const LEGACY_ORDER: readonly ChargeType[] = [
   "RENT",
@@ -51,20 +54,6 @@ function round2(n: number): number {
 
 function num(n: number | null | undefined): number {
   return typeof n === "number" && Number.isFinite(n) ? n : 0;
-}
-
-export function emptyCharges(): ChargeAmounts {
-  return { SECURITY_DEPOSIT: 0, RENT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 };
-}
-
-export function sumCharges(a: ChargeAmounts, b: ChargeAmounts): ChargeAmounts {
-  const out = emptyCharges();
-  for (const t of CHARGE_TYPES) out[t] = round2(a[t] + b[t]);
-  return out;
-}
-
-export function totalOfCharges(c: ChargeAmounts): number {
-  return round2(CHARGE_TYPES.reduce((s, t) => s + c[t], 0));
 }
 
 export type InvoiceChargeFields = {

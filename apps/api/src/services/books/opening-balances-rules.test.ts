@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyCharges, overpaidCharges } from "@/services/financial/charges";
+import { allocatePaymentsChronologically, emptyCharges, overpaidCharges, type ChargeAmounts, type PaymentChargeFields } from "@/services/financial/charges";
 import { normalizeJournalLines } from "./journal-rules";
 import {
   balanceAtStartFromNow,
@@ -113,18 +113,27 @@ describe("open amounts at the start", () => {
     expect(documentOpenAtStart(100, [{ amount: 130, paidAt: d("2026-09-10") }], start)).toBe(0);
   });
 
+  // pm splits each Payment across the Invoice's charges in paid order and hands the
+  // split over (P2-1 slice 5, `RentPaymentForBooks.charges`); the rule sums the
+  // splits of the Payments before the start.
+  const split = (charges: ChargeAmounts, payments: (PaymentChargeFields & { id: string; paidAt: Date })[]) => {
+    const ordered = [...payments].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+    const splits = allocatePaymentsChronologically(charges, ordered);
+    return payments.map((p) => ({ paidAt: p.paidAt, charges: splits.get(p.id)! }));
+  };
+
   it("an Invoice's open charges follow the Payments' splits", () => {
     const charges = { ...emptyCharges(), RENT: 500, SECURITY_DEPOSIT: 300, WATER: 20 };
     const open = invoiceOpenAtStart({
       charges,
       start,
-      payments: [
+      payments: split(charges, [
         // Stored split: deposit first.
         { id: "p1", amount: 350, allocatedDeposit: 300, allocatedRent: 50, paidAt: d("2026-09-05") },
         // Legacy (no split): rent first against what is left.
         { id: "p2", amount: 100, paidAt: d("2026-09-20") },
         { id: "p3", amount: 370, allocatedRent: 350, allocatedDeposit: 0, allocatedWater: 20, paidAt: d("2026-10-03") },
-      ],
+      ]),
     });
     expect(open.byCharge).toMatchObject({ RENT: 350, SECURITY_DEPOSIT: 0, WATER: 20 });
     expect(open.total).toBe(370);
@@ -137,7 +146,7 @@ describe("open amounts at the start", () => {
       { id: "a", amount: 600, allocatedRent: 0, allocatedDeposit: 600, paidAt: d("2026-09-02") },
       { id: "b", amount: 600, allocatedRent: 0, allocatedDeposit: 600, paidAt: d("2026-09-03") },
     ];
-    const open = invoiceOpenAtStart({ charges, start: new Date(8.64e15), payments });
+    const open = invoiceOpenAtStart({ charges, start: new Date(8.64e15), payments: split(charges, payments) });
     expect(open.byCharge).toMatchObject({ RENT: 600, SECURITY_DEPOSIT: 0 });
     expect(overpaidCharges(charges, payments)).toEqual([{ type: "SECURITY_DEPOSIT", billed: 600, paid: 1200 }]);
     expect(overpaidCharges(charges, [payments[0], { ...payments[1], allocatedRent: 600, allocatedDeposit: 0 }])).toEqual([]);

@@ -1,6 +1,5 @@
 import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import { assertBooksOpenFor, reverseJournalEntry, syncJournalEntry } from "@/services/books/books.service";
-import { expenseDateOf } from "@/services/books/event-postings.service";
 import { JOURNAL_SOURCE, planExpenseJournal } from "@/services/books/posting-plans";
 import { OWNER_CHARGE_EXPENSE_REFERENCE, syncExpenseOwnerCharge } from "@/services/owner-charge.service";
 import { postCashAndBank } from "./cash-and-bank-posting.service";
@@ -18,6 +17,9 @@ import { CASH_AND_BANK_REFERENCE, planExpenseAccountEntries, type MoneyOutState 
  */
 
 type Db = Prisma.TransactionClient;
+
+/** The day an Expense's money was spent (null on old rows → createdAt). pm's date rule; the catch-up's Expense scan reads it here too (P2-1 slice 5, moved from the books' event-postings). */
+export const expenseDateOf = (e: { expenseDate: Date | null; createdAt: Date }) => e.expenseDate ?? e.createdAt;
 
 /** What of an Expense the books need. */
 export type ExpenseBooksState = {

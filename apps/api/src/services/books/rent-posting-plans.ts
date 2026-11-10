@@ -14,7 +14,7 @@
  */
 import { roundMoney } from "./journal-rules";
 import type { JournalLineInput } from "./posting-plans";
-import type { ChargeAmounts } from "@/services/financial/charges";
+import type { ChargeAmounts } from "./charge-heads";
 import {
   planHeldDepositRefundJournal,
   planHeldDepositReleaseJournal,

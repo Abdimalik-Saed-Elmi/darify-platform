@@ -1,5 +1,4 @@
 import type { Prisma } from "@prisma/client";
-import { allocatePaymentsChronologically, invoiceChargeAmounts } from "@/services/financial/charges";
 import {
   businessDay,
   COMPANY_BOOK,
@@ -20,7 +19,7 @@ import {
 import { builtInAccount, type SystemAccountKey } from "./chart-of-accounts";
 import { accountBalance, JournalRuleError, toCents } from "./journal-rules";
 import { findActiveOpeningEntry, openingBalancesSource } from "./opening-catch-up.service";
-import { stockSubledger, utilitySubledger } from "./ports/subledger-port";
+import { hrSubledger, pmSubledger, stockSubledger, utilitySubledger } from "./ports/subledger-port";
 import {
   balanceAtStartFromNow,
   capSources,
@@ -78,7 +77,8 @@ async function bookBalance(db: Db, companyId: string, key: SystemAccountKey): Pr
   return { id: account.id, balance: accountBalance(builtInAccount(key)!.kind, totals.get(account.id) ?? { debit: 0, credit: 0 }) };
 }
 
-async function namesOf(db: Db, model: "tenant" | "user" | "employee" | "unit", ids: string[]) {
+// Names of platform and core records. Tenant and staff names are the pm and hr areas' (subledger port).
+async function namesOf(db: Db, model: "user" | "unit", ids: string[]) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return new Map<string, string>();
   const rows = (await (db[model] as unknown as { findMany: (a: unknown) => Promise<Record<string, unknown>[]> }).findMany({
@@ -167,12 +167,9 @@ export async function gatherOpeningLines(
   }
 
   // ------------------------------------- Invoices: Tenant Receivable & co.
-  const invoices = await db.invoice.findMany({
-    where: { companyId, isDeleted: false, status: { not: "CANCELLED" }, invoiceDate: { lt: start } },
-  });
-  const rentPayments = await db.financialPayment.findMany({
-    where: { companyId, isDeleted: false, status: { not: "REFUNDED" }, paidAt: { lt: start } },
-  });
+  // The Invoices and Payments are the pm area's (subledger port): Invoices dated
+  // before the start, Payments paid before it, Invoices dated on or after it.
+  const { invoicesBefore: invoices, invoicesOnOrAfter, paymentsBefore: rentPayments } = await pmSubledger().rentDocumentsAtStart(db, companyId, start);
   const paymentsByInvoice = new Map<string, typeof rentPayments>();
   for (const p of rentPayments) {
     if (!p.invoiceId) continue;
@@ -184,13 +181,13 @@ export async function gatherOpeningLines(
   });
   const ownerOfUnit = new Map<string, string>();
   for (const o of ownerships) if (!ownerOfUnit.has(o.unitId)) ownerOfUnit.set(o.unitId, o.ownerId);
-  const tenantNames = await namesOf(db, "tenant", invoices.map((i) => i.tenantId));
+  const tenantNames = await pmSubledger().tenantNames(db, invoices.map((i) => i.tenantId));
 
   const receivable: OpeningSource[] = [];
   const ownerRent: OpeningSource[] = [];
   const depositByLease = new Map<string, { invoiced: number; label: string; leaseId: string | null; tenantId: string }>();
   for (const invoice of invoices) {
-    const charges = invoiceChargeAmounts(invoice);
+    const charges = invoice.charges;
     const open = invoiceOpenAtStart({ charges, payments: paymentsByInvoice.get(invoice.id) ?? [], start });
     const tenant = tenantNames.get(invoice.tenantId) ?? "Tenant";
     if (open.total > 0) {
@@ -226,20 +223,14 @@ export async function gatherOpeningLines(
   // Invoice posts its full amount on its own date, but its earlier Payment can
   // never post. So it is taken off what Tenants owed at the start — and its rent
   // share off what the Owner was still waiting for.
-  const laterInvoices = new Map(
-    (
-      await db.invoice.findMany({
-        where: { companyId, isDeleted: false, status: { not: "CANCELLED" }, invoiceDate: { gte: start } },
-      })
-    ).map((i) => [i.id, i]),
-  );
+  const laterInvoices = new Map(invoicesOnOrAfter.map((i) => [i.id, i]));
   const advanceNotes: string[] = [];
   for (const [invoiceId, list] of paymentsByInvoice) {
     const invoice = laterInvoices.get(invoiceId);
     if (!invoice) continue;
+    // Each Payment's rent share is its split in paid order among these Payments (pm works it out).
     const ordered = [...list].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
-    const splits = allocatePaymentsChronologically(invoiceChargeAmounts(invoice), ordered);
-    const tenant = (await namesOf(db, "tenant", [invoice.tenantId])).get(invoice.tenantId) ?? "Tenant";
+    const tenant = (await pmSubledger().tenantNames(db, [invoice.tenantId])).get(invoice.tenantId) ?? "Tenant";
     for (const p of ordered) {
       receivable.push({
         id: `advance:${p.id}`,
@@ -249,7 +240,7 @@ export async function gatherOpeningLines(
         amount: -p.amount,
         href: `/dashboard/admin/financial/invoices/${invoice.id}`,
       });
-      const rent = splits.get(p.id)?.RENT ?? 0;
+      const rent = p.charges.RENT;
       if (ownerOfUnit.has(invoice.unitId) && rent > 0) {
         ownerRent.push({
           id: `advance:${p.id}`,
@@ -275,12 +266,8 @@ export async function gatherOpeningLines(
   ]));
 
   // ------------------------------------------------------- Owner Receivable
-  const ownerInvoices = await db.ownerInvoice.findMany({
-    where: { companyId, status: { not: "CANCELLED" }, invoiceDate: { lt: start } },
-  });
-  const ownerInvoicePayments = await db.ownerInvoicePayment.findMany({
-    where: { companyId, isCancelled: false, paidAt: { lt: start } },
-  });
+  // Owner Invoices and their payments are the pm area's records (subledger port).
+  const { invoices: ownerInvoices, payments: ownerInvoicePayments } = await pmSubledger().ownerInvoicesBefore(db, companyId, start);
   const ownerNames = await namesOf(db, "user", ownerInvoices.map((i) => i.ownerId));
   const ownerReceivable: OpeningSource[] = ownerInvoices.map((inv) => ({
     id: inv.id,
@@ -300,7 +287,7 @@ export async function gatherOpeningLines(
 
   // ------------------------------------------------------- Shop Receivable
   const shop = await shopAccountBalances(db, companyId, start);
-  const shopTenantNames = await namesOf(db, "tenant", [...shop.keys()]);
+  const shopTenantNames = await pmSubledger().tenantNames(db, [...shop.keys()]);
   const shopSources: OpeningSource[] = [...shop].map(([tenantId, amount]) => ({
     id: tenantId,
     label: shopTenantNames.get(tenantId) ?? "Tenant",
@@ -315,7 +302,7 @@ export async function gatherOpeningLines(
   // No recovery date is kept on an advance: outstanding now less what the books
   // recorded since the start.
   const advances = await outstandingSalaryAdvances(db, companyId);
-  const staffNames = await namesOf(db, "employee", advances.map((a) => a.employeeId));
+  const staffNames = await hrSubledger().employeeNames(db, advances.map((a) => a.employeeId));
   const advancesBooks = await bookBalance(db, companyId, "SALARY_ADVANCES");
   const advanceSources: OpeningSource[] = [
     ...advances.map((a) => ({
@@ -360,7 +347,7 @@ export async function gatherOpeningLines(
 
   // ------------------------------------------------ Security Deposits Held
   const leaseIds = [...depositByLease.values()].map((r) => r.leaseId).filter((x): x is string => !!x);
-  const leases = leaseIds.length ? await db.lease.findMany({ where: { companyId, id: { in: leaseIds } } }) : [];
+  const leases = await pmSubledger().leaseDepositSettlements(db, companyId, leaseIds); // pm's Leases (subledger port)
   const leaseById = new Map(leases.map((l) => [l.id, l]));
   const invoiceLease = new Map(invoices.map((i) => [i.id, i.leaseId ?? null]));
   const depositSources: OpeningSource[] = [...depositByLease.entries()].map(([k, row]) => {
