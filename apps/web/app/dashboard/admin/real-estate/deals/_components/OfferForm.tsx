@@ -30,7 +30,7 @@ import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
-import { dealPaths, unitLabel, useAssociationOwners, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
+import { dealPaths, unitLabel, useAssociationOwners, useDeals, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
 import { dealHref, dealKeys, moneyMinor, toCents, type DealRow } from "./deal-types";
 
 export function OfferForm() {
@@ -39,6 +39,8 @@ export function OfferForm() {
   const listings = useOpenListings();
   const units = useUnitLabels((listings.data ?? []).map((l) => l.unitId));
   const assocOwners = useAssociationOwners();
+  const deals = useDeals();
+  const dealOwners = useUnitOwners((deals.data ?? []).map((d) => d.unitId));
 
   const [listingId, setListingId] = useState("");
   const [buyerPersonId, setBuyerPersonId] = useState("");
@@ -51,9 +53,9 @@ export function OfferForm() {
 
   const people = useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of [...(assocOwners.data ?? []), ...(unitOwners.data ?? [])]) m.set(p.personId, p.name);
+    for (const p of [...(assocOwners.data ?? []), ...(dealOwners.data ?? []), ...(unitOwners.data ?? [])]) m.set(p.personId, p.name);
     return [...m].map(([personId, name]) => ({ personId, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [assocOwners.data, unitOwners.data]);
+  }, [assocOwners.data, dealOwners.data, unitOwners.data]);
   const sellers = useMemo(() => {
     const m = new Map<string, string>();
     for (const p of unitOwners.data ?? []) m.set(p.personId, p.name);
@@ -140,7 +142,7 @@ export function OfferForm() {
                 emptyText="No people found."
                 options={people.map((p) => ({ value: p.personId, label: p.name }))}
               />
-              <p className="text-xs text-slate-500">Only people already on record as an owner can be chosen: no list of people exists yet.</p>
+              <p className="text-xs text-slate-500">Only people already on record as an owner (of a flat in an association, or of a unit in a deal) can be chosen: no list of people exists yet.</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Offer price <span className="text-red-500">*</span></Label>
