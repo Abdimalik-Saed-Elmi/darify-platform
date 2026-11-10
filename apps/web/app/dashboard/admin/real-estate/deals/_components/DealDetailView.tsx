@@ -44,7 +44,7 @@ import {
 import { CorrectDepositDialog } from "./CorrectDepositDialog";
 import { HandoverDialog } from "./HandoverDialog";
 import { ProgressRail } from "./ProgressRail";
-import { dealPaths, unitLabel, useCompanyUserNames, useDealHandover, useListing, usePartyNames, useUnitLabels, userName } from "./deal-api";
+import { dealPaths, unitLabel, useCompanyUserNames, useDeals, useDealHandover, useListing, usePartyNames, useUnitLabels, userName } from "./deal-api";
 import {
   dealHref,
   dealKeys,
@@ -151,7 +151,9 @@ export function DealDetailView({ deal }: { deal: DealView }) {
   const queryClient = useQueryClient();
   const users = useCompanyUserNames();
   const units = useUnitLabels([deal.unitId]);
-  const parties = usePartyNames([deal.unitId]);
+  const allDeals = useDeals();
+  // Names come from the owners of every unit in a deal (a buyer in one deal may own another deal's unit) and association owners (R9-2).
+  const parties = usePartyNames([deal.unitId, ...(allDeals.data ?? []).map((d) => d.unitId)]);
   const listing = useListing(deal.listingId);
   const handover = useDealHandover(deal.unitId, deal.id);
   const accounts = useActiveCashAndBankAccounts();

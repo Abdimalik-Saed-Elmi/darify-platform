@@ -72,6 +72,7 @@ function HandoverBody({
         queryClient.invalidateQueries({ queryKey: dealKeys.list }),
         queryClient.invalidateQueries({ queryKey: ["unit"] }),
         queryClient.invalidateQueries({ queryKey: ["unit-history"] }),
+        queryClient.invalidateQueries({ queryKey: ["deal-unit-owners"] }),
       ]);
     },
     onError: (e) => {
