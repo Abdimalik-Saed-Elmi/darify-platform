@@ -50,3 +50,15 @@
 ## Resume list
 - (14:41) Resume each agent with SendMessage, not a fresh spawn. Waiting on the harness: S2, S3, S4 (done-pending-harness, apart from the S2 and S4 click-throughs). In progress: S5, S6, S7. Not started: the unit History section (Fable, after the harness), section 9 (switch screens and the locked-state sweep), section 10 (demo:click), integration onto `phase-0/screens`.
 (filled if a pool runs out)
+
+## Run 2: prove what exists (the owner, five hours unattended, started 23:30)
+
+| Time | Item | Status |
+|---|---|---|
+| 23:30 | Rules (7324619) | docs/briefs/b13/RUN2-RULES.md: one run slot (heavy work one at a time, ≤60 min holds), 15-line reports. |
+| 23:30 | A, Fable: branding and the six accepted diffs | Started. SkyProperty → Sukaan (visible text and logo, identifiers left), harness head-order normalisation, the 2 flaky pages pinned in round 9, one full compare with a declared rename, then a re-baseline. Branch spike/b13-brand. |
+| 23:30 | B, Fable: P2-1 slices 5-7 | Started from 65 entries. Branches spike/b13-p21-5/6/7; golden master per slice; Opus ledger review before landing. |
+| 23:30 | C, Sonnet: the six unproven flows | Started. Levy payment end to end, cancel and reopen, the quota-sum refusal, the frozen price, the own-admin hold refusal, the deposit and handover dialogs; wording compared with the catalogue. Branch spike/b13-flows. |
+| 23:30 | D, Sonnet: buyer names and integrations | Started. Existing endpoint first, else the one new read (owner-authorised); integrations seeded fake-free, or "off by design" in DEMO.md. |
+| 23:30 | E, Sonnet: locked-state sweep | Started. Every assoc/sales surface × none/read_only: menu, URL, API, reports, exports. Branch spike/b13-locked. |
+| — | Final | Regenerate the Features Guide on the branded tip with the proven flows; update DEMO.md "Not yet verified". |
