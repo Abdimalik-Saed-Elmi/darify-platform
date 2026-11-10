@@ -13,7 +13,8 @@ import { Prisma } from "@prisma/client";
  * added on PM's routes would pass 31/31 and could still refuse PM requests in production. This drives
  * EVERY admin route that is not assoc's, sales' or the new module-access API through the REAL admin
  * router (only `authenticate` is stubbed), for a Company with no Entitlement rows, and compares each
- * answer (status and body) with the answers recorded on the base commit 9fad621 by this same file.
+ * answer (status and body) with the answers recorded by this same file (at 9fad621; since the Brief 12 integration,
+ * on the integrated line, see FIXTURE below).
  *
  * Self-contained on purpose: it imports nothing brief 9 added except the route walker, so the same
  * file runs on the base tree. To re-record: SW_CHAR_OUT=<file> npx vitest run <this file> on the base.
@@ -69,7 +70,14 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 
-const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-9fad621.json");
+/**
+ * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
+ * line's invariants (one RentalProfile and one open Mandate per Unit; the books' module ports registered).
+ * Against pm-routes-at-9fad621.json (kept beside it): 428 of 430 routes byte-identical; GET /unit-assignments
+ * and GET /units/:unitId/assignment gained the key `monthlyRent: null`, Phase 0 step 9's explicit rent field
+ * (attachRentalFields), which real Prisma answered as null at 9fad621 too; only the in-memory row lacked it.
+ */
+const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const IDS = {
@@ -98,6 +106,17 @@ function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("invoice", { id: IDS.invoiceId, companyId: C, unitId: IDS.unitId, tenantId: IDS.tenantId, leaseId: IDS.leaseId, invoiceNumber: "INV-25-000001", totalAmount: 500, rentAmount: 500, paidAmount: 0, balance: 500, status: "PENDING", isDeleted: false, invoiceDate: new Date("2025-03-01T00:00:00Z"), dueDate: new Date("2025-03-05T00:00:00Z") });
   db.seed("account", { id: IDS.accountId, companyId: C, name: "Cash", type: "CASH", balance: 0, openingBalance: 0, isActive: true, isDeleted: false });
   db.seed("auditLog", { companyId: C, action: "CREATE", entityType: "UNIT", entityId: IDS.unitId, description: "Unit created", isDeleted: false, timestamp: new Date("2025-01-01T00:00:00Z") });
+  // Brief 12 integration: the line's invariants that did not exist at 9fad621, seeded with the counters
+  // given back afterwards (as the Entitlement rows below), so every row a route creates keeps its id and time.
+  {
+    const counters = db as unknown as { seq: number; clock: number };
+    const saved = { seq: counters.seq, clock: counters.clock };
+    // Phase 0 step 9 (ADR-005): every Unit has exactly one RentalProfile; a Unit without one is refused, never defaulted.
+    db.seed("rentalProfile", { companyId: C, unitId: IDS.unitId, status: "OCCUPIED" });
+    // Phase 0 step 8 (ADR-025): every live Unit has one open Management Mandate; the fee-settings PUT would otherwise open one.
+    db.seed("managementMandate", { companyId: C, unitId: IDS.unitId, representativeOwnerUserId: IDS.ownerId, startDate: new Date("2024-01-01T00:00:00Z"), endDate: null, isActive: true, origin: "RECORDED", feesAreAssumed: false, periodApportionment: "WHOLE_PERIOD", isDeleted: false });
+    Object.assign(counters, saved);
+  }
   if (withEntitlements) {
     // The in-memory client numbers ids and ticks its clock in sequence; these two rows give both back
     // afterwards, so every row a route creates gets the same id and time as in the recording.
@@ -133,6 +152,8 @@ beforeAll(async () => {
     }
     return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
   } as typeof net.Socket.prototype.connect;
+  // As src/index.ts does (P2-1 slice 1): the books' module ports, which the health check reads through.
+  (await import("@/routes/books-module-ports")).registerBooksModulePorts();
   const { default: adminRoutes } = await import("@/routes/admin");
   routes = listRoutes(adminRoutes as never).filter((r) => !NOT_PM.some((re) => re.test(r.path)));
   const app = express();
