@@ -23,7 +23,7 @@ import { ArrowUpRight, Building2, Calendar, Edit, FileText, Home, Key, Layers, T
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { formatUnitType, type UnitDetail } from "@/app/dashboard/admin/units/_components/types";
 import { formatSize } from "@/app/dashboard/admin/units/_components/unit-media";
-import { useSalesUse } from "./module-access-api";
+import { useSalesUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import {
   LISTING_STATE_LABELS,
   LISTING_STATE_TONES,

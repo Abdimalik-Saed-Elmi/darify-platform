@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { fetchAllUnits } from "@/app/dashboard/admin/units/_components/floor-utils";
 import { buildColumns, filterOptions } from "./Column";
 import { useListings } from "./listing-api";
-import { useSalesUse } from "./module-access-api";
+import { useSalesUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { joinUnit } from "./types";
 
 function StatCard({

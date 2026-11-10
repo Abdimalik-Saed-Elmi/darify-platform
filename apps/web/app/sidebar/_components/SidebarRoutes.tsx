@@ -31,7 +31,7 @@ import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
 import { useBulkBillContext } from '@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api'
 import { useSession } from 'next-auth/react'
-import { moduleUseFor, useModuleAccess, type ModuleAccessData } from '@/app/dashboard/admin/associations/_components/module-access-api'
+import { anyModuleOn, moduleUseFor, useModuleAccess, type ModuleAccessData } from '@/app/dashboard/admin/module-access/_components/module-access-api'
 
 interface RouteType {
     id: number;
@@ -162,7 +162,20 @@ const GlobalRoutes: SectionType[] = [
                 ],
             },
         ]
-    }
+    },
+    {
+        title: "Modules",
+        dataModule: "platform-modules",
+        routes: [
+            {
+                id: 880,
+                icon: Package,
+                label: "Company Modules",
+                href: "dashboard/global/modules",
+                isShare: false,
+            },
+        ],
+    },
 ];
 
 //////////////////////////////
@@ -766,6 +779,14 @@ const associationSection: SectionType = {
     ],
 }
 
+const moduleAccessSection: SectionType = {
+    title: "Module Access",
+    dataModule: "module-access",
+    routes: [
+        { id: 881, icon: Shield, label: "Module Access", href: "dashboard/admin/module-access", isShare: false },
+    ],
+}
+
 /**
  * The Real Estate section (Brief 13 section 5). Not called "Sales": id 700 is the shop terminal.
  * Hrefs are the fixed paths of the real estate screens (listings, deals, titles, holds).
@@ -799,6 +820,16 @@ function withRealEstateSection(sections: SectionType[], access: ModuleAccessData
     return at < 0 ? [...sections, realEstateSection] : [...sections.slice(0, at), realEstateSection, ...sections.slice(at)]
 }
 
+/**
+ * The company administrator's grant entry (Brief 13 section 9): present when any switched module is on for the Company.
+ * Appends a whole section before "System"; it never touches an existing section.
+ */
+function withModuleAccessSection(sections: SectionType[], access: ModuleAccessData | undefined): SectionType[] {
+    if (!anyModuleOn(access)) return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, moduleAccessSection] : [...sections.slice(0, at), moduleAccessSection, ...sections.slice(at)]
+}
+
 const SidebarRoutes = ({ role }: { role: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const inHouseUtility = useBulkBillContext(role === "ADMIN")
@@ -815,6 +846,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
         sections = withAssociationSection(sections, moduleAccess.data, sessionUserId);
         sections = withRealEstateSection(sections, moduleAccess.data, sessionUserId);
+        sections = withModuleAccessSection(sections, moduleAccess.data);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {

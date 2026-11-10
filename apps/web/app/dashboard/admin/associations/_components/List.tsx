@@ -13,7 +13,7 @@ import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { cn } from "@/lib/utils";
 import { columns, filterOptions } from "./Column";
 import { useAssociations } from "./association-api";
-import { useAssociationUse } from "./module-access-api";
+import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { FULL_QUOTA } from "./types";
 
 function StatCard({

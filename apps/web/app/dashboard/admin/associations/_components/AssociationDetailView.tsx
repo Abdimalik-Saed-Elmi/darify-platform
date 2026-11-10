@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { num, StatusPill, surface, td, th, tr } from "@/components/business-kit";
 import { formatOwnerInvoiceDate } from "@/lib/owner-invoices";
 import { EditAssociationDialog } from "./EditAssociationDialog";
-import { useAssociationUse } from "./module-access-api";
+import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { APPORTIONMENT_LABELS, FULL_QUOTA, quotaPercent, type AssociationDetail } from "./types";
 
 function DetailRow({ label, value }: { label: string; value?: string | number | null }) {
