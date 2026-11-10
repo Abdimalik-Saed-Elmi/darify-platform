@@ -41,6 +41,7 @@ export const levyKeys = {
   statement: (id: string, from: string) => ["assoc-levy", "statement", id, from] as const,
   notice: (id: string, levyId: string) => ["assoc-levy", "notice", id, levyId] as const,
   users: ["assoc-levy", "users"] as const,
+  associations: ["assoc-levy", "associations"] as const,
 };
 
 export type AssociationOwner = {
@@ -169,12 +170,13 @@ export const fetchBudgets = (id: string) => get<AssocBudget[]>(LEVY_API.budgets(
 export function useAssociation(id: string, asOf?: string) {
   return useQuery({
     queryKey: levyKeys.association(id, asOf),
+    enabled: !!id,
     queryFn: () => get<AssociationView>(LEVY_API.association(id, asOf), "Could not load the association"),
   });
 }
 
 export function useBudgets(id: string) {
-  return useQuery({ queryKey: levyKeys.budgets(id), queryFn: () => fetchBudgets(id) });
+  return useQuery({ queryKey: levyKeys.budgets(id), enabled: !!id, queryFn: () => fetchBudgets(id) });
 }
 
 /** Names of the company's users, to show who recorded something (`excludedById`, `createdById`...). */

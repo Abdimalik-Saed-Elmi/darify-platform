@@ -58,7 +58,7 @@ function BudgetActions({ budget, associationId }: { budget: AssocBudget; associa
         <ActionIconBtn
           label="Run levies"
           icon={PlayCircle}
-          href={`/dashboard/admin/associations/${associationId}/levy-run?month=${monthOf(budget.periodStart)}`}
+          href={`/dashboard/admin/associations/levy-runs?association=${associationId}&month=${monthOf(budget.periodStart)}`}
           className="bg-indigo-500 hover:bg-indigo-600"
         />
         <ActionIconBtn

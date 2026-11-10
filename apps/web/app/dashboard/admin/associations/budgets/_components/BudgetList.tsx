@@ -6,7 +6,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarRange, PlayCircle, PlusIcon } from "lucide-react";
-import { useParams } from "next/navigation";
 
 import Link from "@/lib/portal-link";
 import { DataTable } from "@/components/ui/data-table";
@@ -23,11 +22,13 @@ import { formatMoney } from "@/lib/money";
 import { monthKey } from "@/lib/owner-invoices";
 import { minorToMajor } from "@/lib/association-statements";
 import { MonthPicker } from "@/app/dashboard/admin/financial/owner-invoices/_components/owner-invoice-form-ui";
+import { AssociationPicker, ChooseAssociationEmpty, useAssociationParam } from "../../_levy/AssociationPicker";
 import { LEVY_API, cents, levyKeys, useAssociation, useBudgets, useUserNames } from "../../_levy/levy-api";
 import { getBudgetColumns } from "./BudgetColumns";
 
 export function BudgetList() {
-  const { id } = useParams<{ id: string }>();
+  const associationId = useAssociationParam();
+  const id = associationId ?? "";
   const queryClient = useQueryClient();
   const association = useAssociation(id);
   const { data: budgets = [], isLoading, error } = useBudgets(id);
@@ -75,6 +76,16 @@ export function BudgetList() {
       }),
   });
 
+  if (!associationId) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Budgets</h1>
+        <AssociationPicker value={null} />
+        <ChooseAssociationEmpty what="budgets" />
+      </div>
+    );
+  }
+
   if (error) {
     return (
       <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -100,7 +111,10 @@ export function BudgetList() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Budgets{assocName ? ` · ${assocName}` : ""}
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-slate-500">
+          <div className="mt-3">
+            <AssociationPicker value={associationId} />
+          </div>
+          <p className="mt-3 max-w-xl text-sm text-slate-500">
             What the owners are levied for a period. The levy run splits the budget over the units by
             participation quota, to the cent. A wrong budget is cancelled with a reason, never deleted.
           </p>
@@ -108,7 +122,7 @@ export function BudgetList() {
 
         <div className="flex shrink-0 gap-2">
           <Button variant="outline" asChild className="h-auto py-2.5">
-            <Link href={`/dashboard/admin/associations/${id}/levy-run`}>
+            <Link href={`/dashboard/admin/associations/levy-runs?association=${id}`}>
               <PlayCircle className="mr-2 h-4 w-4" />
               Run levies
             </Link>

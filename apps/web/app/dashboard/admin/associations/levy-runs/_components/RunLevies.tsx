@@ -5,7 +5,7 @@
 // every amount, residual and shortfall on screen is what the API returned.
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -19,7 +19,7 @@ import {
   Search,
   UserRound,
 } from "lucide-react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import Link from "@/lib/portal-link";
 import { useRouter } from "@/lib/portal-nav";
@@ -50,6 +50,7 @@ import {
   monthKey,
 } from "@/lib/owner-invoices";
 import { MonthPicker } from "@/app/dashboard/admin/financial/owner-invoices/_components/owner-invoice-form-ui";
+import { AssociationPicker, ChooseAssociationEmpty, useAssociationParam } from "../../_levy/AssociationPicker";
 import {
   LEVY_API,
   dayOf,
@@ -160,18 +161,14 @@ function ResidualCard({
  * excluded unit's shortfall with its reason and who recorded it.
  */
 export function RunLevies() {
-  const { id } = useParams<{ id: string }>();
+  const associationId = useAssociationParam();
+  const id = associationId ?? "";
   const params = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
   const nameOf = useUserNames();
 
-  const [month, setMonthState] = useState(params.get("month") ?? monthKey());
-  const touched = useRef(!!params.get("month"));
-  const setMonth = (m: string) => {
-    touched.current = true;
-    setMonthState(m);
-  };
+  const [pickedMonth, setMonth] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("_all");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [exclusionOpen, setExclusionOpen] = useState(false);
@@ -179,11 +176,19 @@ export function RunLevies() {
   const [resultOpen, setResultOpen] = useState(false);
   const [noticeLevyId, setNoticeLevyId] = useState<string | null>(null);
 
+  const budgets = useBudgets(id);
+  // Open on the month asked for, else the current month, else the last live budget's month.
+  const live = (budgets.data ?? []).filter((b) => !b.cancellation);
+  const fallbackMonth =
+    live.length && !live.some((b) => monthOf(b.periodStart) === monthKey())
+      ? monthOf(live[live.length - 1].periodStart)
+      : monthKey();
+  const month = pickedMonth ?? params.get("month") ?? fallbackMonth;
+
   const validMonth = /^\d{4}-\d{2}$/.test(month);
   const periodStart = `${month}-01`;
 
   const association = useAssociation(id, validMonth ? periodStart : undefined);
-  const budgets = useBudgets(id);
 
   // The period's live budget (a cancelled one is no budget).
   const budget = useMemo(
@@ -191,18 +196,10 @@ export function RunLevies() {
     [budgets.data, periodStart],
   );
 
-  // Open on the month of a live budget when the current month has none (and nobody has picked a month).
-  useEffect(() => {
-    if (touched.current || !budgets.data) return;
-    const live = budgets.data.filter((b) => !b.cancellation);
-    if (live.length && !live.some((b) => monthOf(b.periodStart) === month)) {
-      setMonthState(monthOf(live[live.length - 1].periodStart));
-    }
-  }, [budgets.data, month]);
 
   const levies = useQuery({
     queryKey: levyKeys.levies(id, periodStart),
-    enabled: validMonth,
+    enabled: validMonth && !!id,
     queryFn: async () => {
       const res = await apiFetch<Levy[]>(LEVY_API.levies(id, periodStart));
       if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Could not load the levies");
@@ -211,7 +208,7 @@ export function RunLevies() {
   });
   const exclusions = useQuery({
     queryKey: levyKeys.exclusions(id, periodStart),
-    enabled: validMonth,
+    enabled: validMonth && !!id,
     queryFn: async () => {
       const res = await apiFetch<LevyExclusion[]>(LEVY_API.exclusions(id, periodStart));
       if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Could not load the exclusions");
@@ -420,13 +417,23 @@ export function RunLevies() {
           ? "This period's levies were already issued"
           : null;
 
+  if (!associationId) {
+    return (
+      <div className="space-y-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Run Levies</h1>
+        <AssociationPicker value={null} />
+        <ChooseAssociationEmpty what="levy runs" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5 pb-28">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link
-            href={`/dashboard/admin/associations/${id}/budgets`}
+            href={`/dashboard/admin/associations/budgets?association=${id}`}
             className="mb-2 inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -436,7 +443,10 @@ export function RunLevies() {
             Run Levies{association.data ? ` · ${association.data.name}` : ""}
             {validMonth ? ` · ${formatPeriodMonth(month)}` : ""}
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <div className="mt-3">
+            <AssociationPicker value={associationId} />
+          </div>
+          <p className="mt-3 max-w-2xl text-sm text-slate-500">
             One levy per owner per unit, splitting the period&apos;s budget over the units by participation
             quota and each unit&apos;s share over its owners. The amounts are worked out when you run it; running
             it twice creates no duplicates.
@@ -469,7 +479,7 @@ export function RunLevies() {
             <p className="text-sm text-slate-500">
               None.{" "}
               <Link
-                href={`/dashboard/admin/associations/${id}/budgets`}
+                href={`/dashboard/admin/associations/budgets?association=${id}`}
                 className="font-medium text-sky-700 hover:underline"
               >
                 Add a budget
@@ -515,7 +525,7 @@ export function RunLevies() {
           {(
             [
               ["excluded", "Excluded units", counts.excluded],
-              ["carried", "Carried the cent", counts.carried],
+              ["carried", "Carried the cent", issued ? carriers.length : 0],
             ] as const
           ).map(([key, label, n]) => (
             <button
@@ -868,7 +878,7 @@ export function RunLevies() {
             <Button variant="outline" onClick={() => setResultOpen(false)}>
               Keep reviewing
             </Button>
-            <Button onClick={() => router.push(`/dashboard/admin/associations/${id}/budgets`)}>View budgets</Button>
+            <Button onClick={() => router.push(`/dashboard/admin/associations/budgets?association=${id}`)}>View budgets</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -3,7 +3,7 @@
 // (Checkbox column, "Unit" cell with the floor beside it). Catalogue row 9 and ruling 3.
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -25,15 +25,13 @@ export type ExclusionCandidate = { unitId: string; unitNumber: string; floorNumb
  * Record an exclusion: a unit with no owner on some day of the period is left out of the levy run, for a
  * stated reason, and the shortfall stays on the record (it is not a cancellation, so not the shared dialog).
  */
-export function LevyExclusionDialog({
-  open,
+function ExclusionBody({
   onOpenChange,
   periodLabel,
   candidates,
   pending,
   onConfirm,
 }: {
-  open: boolean;
   onOpenChange: (v: boolean) => void;
   periodLabel: string;
   candidates: ExclusionCandidate[];
@@ -42,12 +40,6 @@ export function LevyExclusionDialog({
 }) {
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    if (open) {
-      setReason("");
-      setSelected(new Set());
-    }
-  }, [open]);
 
   const toggle = (unitId: string, on: boolean) =>
     setSelected((cur) => {
@@ -58,8 +50,7 @@ export function LevyExclusionDialog({
     });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+    <>
         <DialogHeader>
           <DialogTitle>Exclude units from {periodLabel}</DialogTitle>
           <DialogDescription>
@@ -124,6 +115,26 @@ export function LevyExclusionDialog({
             Exclude {selected.size || ""} unit{selected.size === 1 ? "" : "s"}
           </Button>
         </DialogFooter>
+    </>
+  );
+}
+
+export function LevyExclusionDialog({
+  open,
+  onOpenChange,
+  ...rest
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  periodLabel: string;
+  candidates: ExclusionCandidate[];
+  pending: boolean;
+  onConfirm: (unitIds: string[], reason: string) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <ExclusionBody onOpenChange={onOpenChange} {...rest} />
       </DialogContent>
     </Dialog>
   );
