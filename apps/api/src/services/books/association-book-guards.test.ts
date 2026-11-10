@@ -11,6 +11,10 @@ import { planLevyPaymentJournal } from "@/areas/assoc/levy-posting-plans";
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
 import { ensureAssociationAccounts } from "./association-accounts";
 import { JOURNAL_SOURCE } from "./posting-plans";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// As src/index.ts does (P2-1 slice 1): the Books Start Date move runs the catch-up, which reads the modules through the books' ports.
+registerBooksModulePorts();
 
 /**
  * Brief 9 AS: the Company's Book and an association's Book stay apart (ADR-009).
