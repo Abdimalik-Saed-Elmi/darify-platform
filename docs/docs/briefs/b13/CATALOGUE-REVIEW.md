@@ -264,3 +264,141 @@ Rows 7 and 8 put the exclusion under the "Skipped" pill with red reason text (`G
 | **Total** | **24** | |
 
 Citation sample: 212 opened, 3 wrong.
+
+---
+
+## Re-check (narrow)
+
+**Reviewer:** Opus, the same independent reviewer. **Checked:** `docs/ui/PATTERN-CATALOGUE.md` as of `9ed9090` (with the diff `9ed9090~1..9ed9090`), `docs/questions/PHASE-0-questions-round-9.md`, and the appended lines in `docs/briefs/b13/RUN-DECISIONS.md`. Code: web `b12-web` @ `9349fe3` and API `b12-demo` @ `5ec0066`. Every new citation was opened. Nothing was run, and neither repository was modified.
+
+### Verdict: NOT YET
+
+All 24 findings were applied, and 22 of them landed correctly. The corrections also brought in two new defects that block branching:
+- **N1.** The R9-1 null-guard plan opens a crash path that the plan's own harness cannot see.
+- **N2.** The platform toast rule sends refusals to a toaster that is never mounted.
+
+N3 must also be fixed before the harness is built. The other items can be fixed in the same pass.
+
+### 1. The 24 findings
+
+| # | Status | Note |
+|---|---|---|
+| 1 | FIXED | Rows 17, 23, 30, 34 and 35 now have analogues. Section 0 item 4 and pattern 23 are rewritten, and the NONE count is 3. (`StockHistorySection`'s docblock is at `:78`, not `:77`. That error was in my review too.) |
+| 2 | FIXED, but see N1 | The list is extended and the "crash at baseline" rule is stated. The list is still far short of what the fix itself makes reachable. |
+| 3 | FIXED | The by-design differences are named, the grant entry comes from the same pure function, and the owner-portal entry is deferred. The marker mechanism has a gap: N3. |
+| 4 | FIXED, with one leftover sentence | Rows 9, 25, 31 and 36 use local dialogs. Pattern 11's Rule still says "Cancelling a recorded money event (levy payment, budget, **deposit correction**): `CancelWithReasonDialog`" (`PATTERN-CATALOGUE.md:181`), which contradicts the same paragraph and row 25 (N5). |
+| 5 | FIXED | The refusal row is added and R9-16 is raised. The `cashAndBankRuleMessage` answer is at `DealController.ts:40-41`, not `:39-40` (off by one). |
+| 6 | FIXED as asked; my own list was wrong (N10) | Appendix A and R9-2 now say deals carry ids only. |
+| 7 | FIXED | There is a four-verbs rule in pattern 10, and pattern 6 says no Delete action. |
+| 8 | FIXED, citation thin | `TerminationWizard.tsx:237-292` is state and arithmetic. The rendered step (refund status `Select`, `CashAndBankAccountSelect`) is at `:777-830`. A section copying the visuals needs that range. |
+| 9 | FIXED | Matches `CreateInvoiceForm.tsx:816-818,834,835-837`. |
+| 10 | FIXED | Layer 2 is added, the precedent is described more narrowly, the `readOnly` mechanism is named, and the module-off question is now R9-17. Field names verified (section 3 below). |
+| 11 | FIXED | |
+| 12 | FIXED | The basis line is verified: `697c769` merge plus `5ec0066`; four files in `src`, one of them a new test. |
+| 13 | FIXED | |
+| 14 | FIXED WRONGLY (my error, now in the catalogue) | See N2. The row 37 part is correct. |
+| 15 | FIXED | |
+| 16 | FIXED | Run decision 4. Lines `:124-146`, `:133-140`, `:488-493` and `:510-521` verified. |
+| 17 | FIXED | |
+| 18 | FIXED | |
+| 19 | FIXED | |
+| 20 | FIXED | |
+| 21 | FIXED | |
+| 22 | FIXED | |
+| 23 | FIXED | |
+| 24 | FIXED | Run decision 10. |
+
+### 2. The changed mapping rows
+
+Every new citation was line-checked.
+
+**Real and accurate:**
+- **`StockHistorySection.tsx`.** History header, Date/What/Quantity/Cost/Details/By columns at `:123-128`, states at `:105-117`, user name at `:173-181`. Imported by `ProductDetail.tsx:26`.
+- **`InvoiceDetailView.tsx:540-579`.** "Payment History", conditional on `allocatedPayments.length > 0`.
+- **`ProgressRail` (`system-start/page.tsx:125-160`).**
+- **`HealthCheckPanel` (`account-balances/page.tsx:235-340`).** "All agree" at `:249`, "Re-run" at `:261`, "Records"/"Books" at `:311-325`, "Off by" at `:331`.
+- **`BalancedPill` (`report-kit.tsx:178-188`)** and the balance-sheet "Difference" row (`:133-137`).
+- **Audit cards (`:225-256`).**
+- **`UserForm.tsx:41-43,111-119`.** These lines are state and handler. The checkboxes render at about `:298`.
+- **Designations `Switch`** at `List.tsx:188`.
+- **Company Status `Switch`** at `edit/page.tsx:803-822`.
+- **`UnitHandover.Routes.ts:51-52`**, the unguarded history router.
+
+**Rows 6, 8, 9, 16, 20, 21, 22, 25, 26, 31, 34, 35, 37, 38, 40:** each analogue is real and is the nearest I can find.
+
+**Caveats:**
+- **Row 36.** The cited mutation `:290-309` (`toggleStatusMutation`) is dead code: `handleToggleStatus` (`:445`) is never called. The Switch writes `formData.isActive`, which is saved with the whole form by `updateMutation`. Cite the Switch only (N2).
+- **Row 23.** `ProgressRail` is a sticky in-page anchor nav, `hidden lg:block` (`:128`). A faithful copy shows no progression below `lg`. The deal detail frame (row 22, `InvoiceDetailView`, `components/ui` vocabulary) would then hold a business-kit-page block.
+- **Rows 17 and 30.** `HealthCheckPanel` is built on the business-kit `Section`, `StatusPill` and `Amount`. If either is embedded in a `components/ui` screen (the association detail, the title chain), section 0 finding 1's "does not mix" rule is broken. The catalogue should say whether these are their own pages (business-kit throughout) or embedded blocks (whose vocabulary wins) (N9).
+- **`BalancedPill`** takes a major-unit `difference` through report-kit `money()`, so `differenceMinor` needs `minorToMajor` first.
+
+### 3. Appendix B
+
+**R9-1 list: the grep floor is not a floor for what the fix makes reachable (N1).** My grep for unguarded `.building.<field>` reads on unit objects found these files outside the list. All are under `app/dashboard/admin` unless a prefix says otherwise.
+- **Leases:** `leases/_components/Column.tsx:69-70,202`; `LeaseDetailView.tsx:307,539`; `LeaseEditClient.tsx:480`; `TerminationWizard.tsx:430,1098`; `SwapUnitsDialog.tsx:47,118,173,208,214`; `ChangeUnitDialog.tsx:140,188`.
+- **Rent schedules:** `rent-schedules/_components/List.tsx:81`.
+- **Tenants:** `tenants/_components/Column.tsx:82`, `types.ts:335`, `TenantDetailView.tsx:659`.
+- **Invoices:** `financial/invoices/_components/InvoiceDetailView.tsx:322,458`, `Column.tsx`, `EditInvoiceForm.tsx`; `invoices/auto-generate/_components/AutoGenerateInvoices.tsx:131,279,300,343-344`.
+- **Payments:** `financial/payments/_components/PaymentDetailView.tsx:342,456`, `Column.tsx`, `RecordPaymentForm.tsx`, `PaymentReceipt.tsx`; `payments/bulk-record/_components/BulkRecordPayment.tsx`, `Columns.tsx`, `ImportRentLedgerButton.tsx`.
+- **Utility charges:** `financial/utility-charges/_components/RecordReadingsSheet.tsx:323,448,456-465,579`; `UtilityChargesList.tsx:314`.
+- **Owners:** `owners/[id]/_components/OwnerLedgerTab.tsx:82`.
+- **Owner portal (a PM role):** `app/dashboard/property_owner/my-unit/page.tsx:109`; `my-unit/[unitId]/page.tsx:137-159`.
+- **Shared PDF templates (Appendix B D calls these "reused unchanged"):** `components/pdf-html/InvoicePdfTemplate.tsx:263,331-370`, `PaymentReceiptPdfTemplate.tsx:195`, `BillPdfTemplate.tsx:65`, `UnitUtilityStatementPdfTemplate.tsx`; `components/pdf/financial/InvoicePdf.tsx:110`, `PaymentReceiptPdf.tsx:93`.
+
+Most of these hold no building-less unit today, because no plot is leased: the utility-charges units read takes only units with an active lease (`API:UtilityChargeController.ts:98`), and the seed leases no plot.
+
+**Failure scenario.** Ruling 1 guards `LeaseForm.tsx:408`. `GET /admin/units?forLeaseAssignment=true` has no building filter (`UnitCompanyController.ts:163-166`), so the guarded form now offers the plots. After handover, plot 14 has a Property Management role. An admin creates a lease on plot 14. From then on, `/dashboard/admin/leases` (`Column.tsx:69`), the tenant's page, the rent run sheet, the readings sheet, and that tenant's invoice and payment pages and PDFs all throw for every user of the company. Before the fix the new-lease page was broken; after it, the lease register is broken. The harness signs in on the seed, where no plot is leased, so it cannot find these. "The harness finds the rest" (`PATTERN-CATALOGUE.md:580,619`) is false for this whole class.
+
+**Must change, one of:**
+- (a) extend section B to the files above (and the Appendix D note on `components/pdf-html/*`);
+- (b) record that a building-less unit is not leasable from the web this run: the `LeaseForm` guard *omits* building-less units from `unitOptions` rather than labelling them. That also changes only building-less units, and it keeps the lease chain unreachable.
+
+Either needs a run-decision line. (b) is smaller.
+
+**Allowlist rules.**
+- **Field names: verified.** `GET /admin/module-access` returns:
+  - `data.modules[]` with `capability` (`"assoc"` / `"sales"`), `name`, `entitlement` and `currentUse.use` (`entitlement.service.ts:168-175`);
+  - `data.users[]` as `{id, name, email, role, access: {assoc: {granted, explicit}, sales: {...}}}` (`user-module-access.service.ts:68-80`).
+
+  The default `granted` is `role === "ADMIN"` (`:77`), which matches `userMayEnter` (`:32-41`). The catalogue does not say how the web finds the signed-in user's own row. The session spreads the API user into `session.user` (`AuthOptions.ts:378-379`), so the match is `users[].id === session.user.id`; state it. The endpoint is ADMIN-only. A MANAGER never reads it, which is consistent with decision 4.
+- **`data-module` markers (N3).** No `data-module` exists in the web today, so the "nothing else may carry it" rule is enforceable. But `RouteType` and `SectionType` (`SidebarRoutes.tsx:34-50`) have no field to carry a marker, and the wrappers are the generic `<div key={route.id}>` at `:781` and `:796` and the section `<div className="mb-2">` at `:791`.
+  - Emitting the attribute means adding an optional field to both types and changing those render lines. That edit is not "additive only, existing arrays byte-identical". It is harmless, because React omits undefined attributes, but it is an extension that the constraint does not allow and should name.
+  - Marking per route leaves the new section's `SectionDivider` title unmasked, so the admin-menu comparison fails by design. The marker must go on the section wrapper.
+  - A sub-item appended to an existing dropdown is rendered by `SidebarDropdown`, which is not on the allowlist, so it cannot carry a marker. The platform and grant entries must therefore be top-level routes in their own marked sections. Otherwise `SidebarDropdown` must be allowlisted.
+
+### 4. Round 9 defaults against the law
+
+- **R9-1 (a)** edits about 22 PM screen files listed, and around 50 really reached (N1). The brief's prohibition reads "No PM screen file is edited except through section 1's shared-component rules". A null guard in a PM page is not a shared-component rule. The default is defensible, because (b) invents data and (c) reshapes a response. It should therefore be labelled as the one exception to that prohibition the owner is asked to confirm, not presented as applied (N4).
+- **R9-12 (a)** quietly invents a format. Two-decimal percent ("33.33%") has no precedent in the app, which is why the question exists. Option (b), one decimal through the existing `formatPercent` plus an explicit total from `quotaSum`, follows a precedent. The default should be (b) (N6).
+- **R9-17 (a)** follows ADR-008 and `CONTEXT.md` ("Unit History ... reads correctly even when the Module ... is switched off"), so it is acceptable. Its stated reason ("because the History section renders only for units that already have such a role") does not follow: the role survives the switch-off. Restate it as "ADR-008: Unit History stays complete" (N7).
+- **R9-2 (c), R9-3 (b), R9-4 (b), R9-5 (b), R9-6 (b), R9-7 (b), R9-8 (b), R9-9 (b), R9-11 (a), R9-13 (a), R9-14 (a), R9-16 (neither):** no new endpoint, no reshaped response, no new design language, and PM untouched. Inside the law.
+- **The count:** 17 entries, consistent with the catalogue (R9-10 and R9-15 noted as not candidates).
+
+### 5. New errors introduced by the corrections, most severe first
+
+- **N1. Blocking.** The R9-1 guard on `LeaseForm` makes plots leasable, and a leased plot crashes the lease, tenant, rent-run, invoice, payment and readings pages and the shared PDF templates, none of which are on the list or visible to the seeded harness. Detail and the fix are in section 3.
+- **N2. High.** The platform toast rule points at a toaster that is never mounted.
+  - **The rule:** "platform (GLOBAL_ADMIN) pages toast with `sonner`" (pattern 16 Rule, `PATTERN-CATALOGUE.md:353`; row 36). This came from my finding 14.
+  - **The fact:** no `sonner` `<Toaster />` is mounted anywhere. The only mounted toaster is react-hot-toast's (`app/layout.tsx:7,104`), and `grep -rn "Toaster" app components` finds nothing else but the Radix `components/ui/toaster.tsx`, which is not mounted either. `sonner` toasts in the existing platform pages show nothing today.
+  - **Failure scenario:** the module-switch screen's `REASON_REQUIRED` or `STATUS_NOT_WRITABLE_IN_PHASE_0` refusal never appears on screen. `demo:click`, which compares refusal wording, fails or silently passes on an absent element.
+  - **Fix:** platform screens use `adminToast`, which works on `/dashboard/global` because the toaster is in the root layout. There is a platform precedent: `global/(pages)/settings/email-templates/_components/EmailTemplatesPage.tsx`. Also drop the dead `:290-309` mutation from row 36.
+- **N3. Medium.** The `data-module` marker cannot be placed as the allowlist's constraints describe. Detail is in section 3. The constraint needs one named extension: an optional `module` field on `RouteType` and `SectionType`, emitted on the section wrapper.
+- **N4. Medium.** The R9-1 default sits against the brief's "No PM screen file is edited" prohibition without saying so (section 4).
+- **N5. Low.** Pattern 11's Rule still assigns deposit correction to `CancelWithReasonDialog` (`:181`), contradicting row 25 and ruling 3.
+- **N6. Low.** The R9-12 default invents a two-decimal percent where option (b) follows a precedent.
+- **N7. Low.** The R9-17 default's reason does not follow.
+- **N8. Low.** Several new citations point at state rather than markup:
+  - `TerminationWizard.tsx:237-292`; the render is at `:777-830`.
+  - `UserForm.tsx:111-119`; the checkboxes are at about `:298`.
+  - `DealController.ts:39-40`; it should be `:40-41`.
+- **N9. Low.** Vocabulary mixing for the embedded business-kit analogues (rows 17, 23 and 30), and `ProgressRail` hidden below `lg` (section 2).
+- **N10. Low, my own error in finding 6.** "Blocks rows 11, 14 and 22" overstates the block. Row 11 (`POST levy-payments {personId}`) and row 14 (`.../owners/:personId/statement`) can take their Person from `owners[]` of `GET /associations/:id?asOf=` exactly as row 3 does. Only row 22's offer is blocked. Correct R9-2 in the catalogue (`:581`) and in round 9.
+
+### What must change before screens branch
+
+1. **N1:** extend section B to the full lease/invoice/payment chain, or record that the `LeaseForm` guard omits building-less units. Correct "the harness finds the rest".
+2. **N2:** platform screens toast through `adminToast`; drop the dead mutation citation in row 36.
+3. **N3:** name the `SidebarRoutes.tsx` render-line extension; put the marker on the section wrapper; make the platform and grant entries top-level sections, or allowlist `SidebarDropdown`.
+4. **N4:** label R9-1's default in round 9 as the exception to the PM-file prohibition, for the owner to confirm.
+
+N5 to N10 can ride in the same pass without another review. Once items 1 to 4 land, a one-line confirmation of each is enough for CONFIRMED.
