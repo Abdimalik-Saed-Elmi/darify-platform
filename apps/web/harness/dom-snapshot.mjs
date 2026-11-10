@@ -22,6 +22,8 @@
  *                                          [--shots <dir>]   screenshots of pages that were crash-at-baseline
  *                                          [--allow-crash]   a page still crashing is reported, not failed
  *   both modes: [--fresh-login] ignore the cached sessions in harness/.sessions (see restoreSession)
+ *              [--only <text>]  only routes whose pattern contains the text (trials; in compare mode
+ *                               only those baseline entries are compared)
  *   npm run harness:capture / npm run harness:compare
  *
  * Exit codes: 0 green, 1 differences (compare) or capture failure, 2 the harness could not run.
@@ -74,8 +76,8 @@ function parseArgs(argv) {
       process.exit(2);
     }
   }
-  if (!["capture", "compare"].includes(out.mode)) {
-    console.error("usage: node harness/dom-snapshot.mjs capture|compare [...]");
+  if (!["capture", "compare", "renormalise"].includes(out.mode)) {
+    console.error("usage: node harness/dom-snapshot.mjs capture|compare|renormalise [...]");
     process.exit(2);
   }
   if (!out.out) out.out = out.mode === "capture" ? path.join(repo, "harness", "baseline") : path.join(repo, "harness", ".compare", "current");
@@ -355,6 +357,20 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  *      writes "top:var(--x)" and the browser rewrites it as "top: var(--x);" once React touches it.
  *  N14 Attributes of every element are sorted by name (same reason: server JSX order vs client
  *      property-set order; the rendered element is the same).
+ *  N15 Clock times ("11:07:16", "11:29 AM") become HH:MM: the admin dashboard shows a live clock
+ *      and several pages print the time of the capture.
+ *  N16 recharts' global id counter (recharts1-clip) becomes rechartsN-: it depends on how many
+ *      charts mounted before, which hydration order changes.
+ *  N17 "<n> days" becomes "N days": ages and overdue counts are computed from the seed's own
+ *      timestamps and tick over within an hour of each other.
+ *  N18 selected="" attributes are dropped: React sets the selected property; whether the
+ *      attribute also appears depends on whether the <select> re-rendered on the client.
+ *  N19 an uptime ("0d 0h 2m") becomes UPTIME and a memory figure ("156.88 MB") N MB: the
+ *      platform system page prints the API process's own counters.
+ *  N20 the <style id="_goober"> block (react-hot-toast's generated CSS) is emptied: its
+ *      keyframe rules come out in insertion order, which varies with mount order.
+ *  N21 sonner's injected <style> block is emptied for the same reason (two of them swap order).
+ *  N22 hidden streamed Suspense segments (<div hidden id="S:n">) are dropped: see dropStreamedSegments.
  */
 function normalise(html, today = todayStrings()) {
   let s = html;
@@ -387,16 +403,59 @@ function normalise(html, today = todayStrings()) {
     if (!oids.has(m)) oids.set(m, `OID_${oids.size + 1}`);
     return oids.get(m);
   });
-  s = s.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/g, "ISO_TS"); // N6
+  s = s.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?/g, "ISO_TS"); // N6 (also datetime-local input values)
+  s = s.replace(/<style id="_goober">[\s\S]*?<\/style>/g, '<style id="_goober"></style>'); // N20
+  s = s.replace(/<style type="text\/css">\[data-sonner-toaster\][\s\S]*?<\/style>/g, '<style type="text/css">SONNER</style>'); // N21
+  s = dropStreamedSegments(s); // N22
+  s = s.replace(/ selected=""/g, ""); // N18
+  s = s.replace(/\b\d+d \d+h \d+m\b/g, "UPTIME"); // N19
+  s = s.replace(/\b\d+(?:\.\d+)? (?:MB|GB|KB)\b/g, "N MB"); // N19
   s = s.replace(/\b(?:just now|\d+\s?(?:m|h|d|s) ago|\d+ (?:second|minute|hour|day|week|month|year)s? ago|in \d+ (?:second|minute|hour|day|week|month|year)s?|(?:about |over |almost |less than )?(?:a|an|\d+) (?:second|minute|hour|day|week|month|year)s? ago)\b/g, "REL_TIME"); // N7
+  s = s.replace(/\b\d+ days?\b/g, "N days"); // N17 (after N7, so "in 3 days" stays REL_TIME)
   for (const t of today) s = s.replace(new RegExp(`(?<![\\w/])${escapeRe(t)}(?![\\w/])`, "g"), "TODAY"); // N8
   s = s.replace(/TODAY(,?\s*(?:at\s*)?)\d{1,2}:\d{2}(?::\d{2})?(\s?[AP]M)?/g, "TODAY$1HH:MM"); // N8
   s = s.replace(/--skeleton-width:\s*\d+%/g, "--skeleton-width:N%"); // N9
+  s = s.replace(/(?<![\w:])\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?(?![\w:])/g, "HH:MM"); // N15
+  s = s.replace(/recharts\d+-/g, "rechartsN-"); // N16
   s = s.replace(/>(?=<)/g, ">\n"); // N11
   return s;
 }
 
-/** In the page: mask data-module subtrees (N10), then serialise. */
+/**
+ * N22: React streams a late Suspense boundary as <div hidden id="S:n">...</div> and moves it into
+ * place with an inline script; when hydration gets there first the content is client-rendered and
+ * the hidden copy is left behind (seen on 2 of 322 pages in one capture). The hidden copy is
+ * dropped with a tag-balanced scan, since the segment nests divs.
+ */
+function dropStreamedSegments(s) {
+  const open = /<div hidden="" id="S:\d+">/g;
+  let m;
+  while ((m = open.exec(s))) {
+    let depth = 1;
+    const tag = /<\/?div\b[^>]*>/g;
+    tag.lastIndex = m.index + m[0].length;
+    let t;
+    let end = -1;
+    while ((t = tag.exec(s))) {
+      depth += t[0].startsWith("</") ? -1 : 1;
+      if (depth === 0) {
+        end = t.index + t[0].length;
+        break;
+      }
+    }
+    if (end < 0) break;
+    s = s.slice(0, m.index) + s.slice(end).replace(/^\n/, "");
+    open.lastIndex = m.index;
+  }
+  return s;
+}
+
+/**
+ * In the page: mask data-module subtrees (N10), re-serialise every inline style through the
+ * CSSOM (N13: the server writes "#dbeafe" and "ellipse 120% 80%", the browser rewrites them as
+ * "rgb(219, 234, 254)" and "120% 80%" once React has touched the element; cssText gives one form
+ * for both), then serialise.
+ */
 async function serialise(page) {
   return page.evaluate(() => {
     const root = document.documentElement.cloneNode(true);
@@ -404,6 +463,10 @@ async function serialise(page) {
       const m = document.createElement("masked");
       m.setAttribute("data-module", el.getAttribute("data-module") || "");
       el.replaceWith(m);
+    }
+    for (const el of Array.from(root.querySelectorAll("[style]"))) {
+      const css = el.style && el.style.cssText;
+      if (typeof css === "string") el.setAttribute("style", css);
     }
     return "<!DOCTYPE html>\n" + root.outerHTML;
   });
@@ -452,6 +515,10 @@ async function restoreSession(context, page, roleName, role) {
   if (!fs.existsSync(file)) return false;
   try {
     const cookies = JSON.parse(fs.readFileSync(file, "utf8"));
+    // The API token behind auth_token lives 2 hours; a capture takes up to 40 minutes, so a
+    // session with less than 90 minutes left is not restored (it would expire mid-run).
+    const authToken = cookies.find((c) => c.name === "auth_token");
+    if (!authToken || !authToken.expires || authToken.expires * 1000 - Date.now() < 90 * 60 * 1000) return false;
     await context.setCookie(...cookies);
     await page.goto(`${WEB_URL}${role.prefix}`, { waitUntil: "load", timeout: 120000 });
     await waitReady(page);
@@ -507,7 +574,7 @@ async function newRolePage(browser) {
   // is not counted, a navigation fetch (a client-side redirect) is.
   await page.evaluateOnNewDocument(() => {
     const w = window;
-    w.__harness = { pending: 0, count: 0 };
+    w.__harness = { pending: 0, count: 0, lastErrorAt: 0 };
     const isPrefetch = (input, init) => {
       try {
         const h = new Headers(init && init.headers ? init.headers : input instanceof Request ? input.headers : undefined);
@@ -521,9 +588,15 @@ async function newRolePage(browser) {
       if (isPrefetch(input, init)) return origFetch.call(this, input, init);
       w.__harness.pending += 1;
       w.__harness.count += 1;
-      return origFetch.call(this, input, init).finally(() => {
-        w.__harness.pending -= 1;
-      });
+      return origFetch
+        .call(this, input, init)
+        .then((res) => {
+          if (res && res.status >= 400) w.__harness.lastErrorAt = Date.now();
+          return res;
+        })
+        .finally(() => {
+          w.__harness.pending -= 1;
+        });
     };
     const origSend = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.send = function (...args) {
@@ -538,15 +611,18 @@ async function newRolePage(browser) {
   return { context, page };
 }
 
-const readTracker = (page) => page.evaluate(() => (window.__harness ? { ...window.__harness } : { pending: 0, count: 0 })).catch(() => ({ pending: 0, count: 0 }));
+const readTracker = (page) => page.evaluate(() => (window.__harness ? { ...window.__harness } : { pending: 0, count: 0, lastErrorAt: 0 })).catch(() => ({ pending: 0, count: 0, lastErrorAt: 0 }));
 
 async function waitQuiet(page, idleMs, deadline) {
   let quietSince = null;
   while (Date.now() < deadline) {
     const t = await readTracker(page);
+    // After an error response React Query retries with 1 s, 2 s and 4 s pauses (three times by
+    // default); a one-second quiet window would take the page between two attempts.
+    const need = t.lastErrorAt && Date.now() - t.lastErrorAt < 10000 ? Math.max(idleMs, 5000) : idleMs;
     if (t.pending === 0) {
       quietSince ??= Date.now();
-      if (Date.now() - quietSince >= idleMs) return true;
+      if (Date.now() - quietSince >= need) return true;
     } else quietSince = null;
     await new Promise((r) => setTimeout(r, 100));
   }
@@ -605,7 +681,19 @@ async function runRole(browser, roleName, role, routes, outDir, today, log, opts
     tokens.resolve(roleName, token);
     // The manager portal re-exports admin pages; where the manager API has no list, ids come from the admin API.
     const fallback = roleName === "manager" ? makeApiCtx(await tokens.get("admin"), ROLES.admin.apiBase) : null;
-    const ctx = makeApiCtx(token, role.apiBase, fallback);
+    let ctx = makeApiCtx(token, role.apiBase, fallback);
+    // A session that expires mid-run (the page lands on /auth/sign-in) is renewed once per page.
+    const captureWithSession = async (url) => {
+      let cap = await capturePage(page, url);
+      if (classify({ ...cap, requestedUrl: url }) === "redirected-to-sign-in") {
+        log(`[${roleName}] session expired; signing in again`);
+        await signIn(page, role);
+        await saveSession(context, roleName);
+        ctx = makeApiCtx(await sessionToken(page), role.apiBase, fallback);
+        cap = await capturePage(page, url);
+      }
+      return cap;
+    };
     for (const route of routes) {
       const rel = route.pattern.slice(role.prefix.length).replace(/^\//, "");
       let instances;
@@ -623,7 +711,7 @@ async function runRole(browser, roleName, role, routes, outDir, today, log, opts
         const slug = slugFor(route.pattern, role.prefix, inst.variant);
         let cap;
         try {
-          cap = await capturePage(page, url);
+          cap = await captureWithSession(url);
         } catch (err) {
           result.routes[slug] = { pattern: route.pattern, url, params: inst.params, label: inst.label, status: "capture-error", reason: String(err.message || err) };
           log(`[${roleName}] CAPTURE ERROR ${url}: ${err.message}`);
@@ -784,6 +872,7 @@ async function compare(opts, log) {
     const b = base.roles[roleName]?.routes || {};
     const c = cur.roles[roleName]?.routes || {};
     for (const [slug, be] of Object.entries(b)) {
+      if (opts.only && !be.pattern.includes(opts.only)) continue; // a partial compare (trials, the catch proof)
       const ce = c[slug];
       const name = `${roleName}/${slug}`;
       if (!ce) { report.missing.push(name); continue; }
@@ -837,6 +926,28 @@ async function compare(opts, log) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const log = (m) => console.log(m);
+  if (opts.mode === "renormalise") {
+    // Re-apply normalise() to an existing capture (every rule is a deterministic, idempotent
+    // transform of the serialised page), and refresh the hashes. Used when a rule is added after a
+    // capture, so the capture need not be repeated.
+    const manifestPath = path.join(opts.out, "manifest.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const today = todayStrings(new Date(manifest.capturedAt));
+    let n = 0, changed = 0;
+    for (const r of Object.values(manifest.roles)) for (const e of Object.values(r.routes)) {
+      if (!e.file) continue;
+      const file = path.join(repo, e.file);
+      const before = fs.readFileSync(file, "utf8");
+      const after = normalise(before, today);
+      const hash = createHash("sha256").update(after).digest("hex");
+      n += 1;
+      if (hash !== e.hash) { changed += 1; fs.writeFileSync(file, after, "utf8"); e.hash = hash; }
+    }
+    manifest.renormalisedAt = new Date().toISOString();
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    console.log(`renormalise ${path.relative(repo, opts.out)}: ${n} pages, ${changed} changed`);
+    process.exit(0);
+  }
   // Both servers must answer before anything is captured.
   for (const [name, url] of [["web", `${WEB_URL}/auth/sign-in`], ["API", `${API_URL}/health`]]) {
     const ok = await fetch(url).then((r) => r.ok).catch(() => false);
