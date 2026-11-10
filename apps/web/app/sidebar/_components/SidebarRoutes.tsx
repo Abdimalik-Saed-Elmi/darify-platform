@@ -30,6 +30,8 @@ import { useSidebarContext } from './SidebarContextProvider'
 import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
 import { useBulkBillContext } from '@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api'
+import { useSession } from 'next-auth/react'
+import { moduleUseFor, useModuleAccess, type ModuleAccessData } from '@/app/dashboard/admin/real-estate/listings/_components/module-access-api'
 
 interface RouteType {
     id: number;
@@ -49,6 +51,8 @@ interface RouteType {
 interface SectionType {
     title: string;
     routes: RouteType[];
+    /** Marks a section that belongs to a switched module (Brief 13); emitted as data-module on the wrapper. */
+    dataModule?: string;
 }
 
 // Professional section divider (dark sidebar)
@@ -724,9 +728,38 @@ function withInHouseUtilityRoutes(sections: SectionType[]): SectionType[] {
     }))
 }
 
+/**
+ * The Real Estate section (Brief 13 section 5). Not called "Sales": id 700 is the shop terminal.
+ * Hrefs are the fixed paths of the real estate screens (listings, deals, titles, holds).
+ */
+const realEstateSection: SectionType = {
+    title: "Real Estate",
+    dataModule: "sales",
+    routes: [
+        { id: 820, icon: Home, label: "Listings", href: "dashboard/admin/real-estate/listings", isShare: false },
+        { id: 821, icon: TrendingUp, label: "Deals", href: "dashboard/admin/real-estate/deals", isShare: false },
+        { id: 822, icon: FileText, label: "Titles", href: "dashboard/admin/real-estate/titles", isShare: false },
+        { id: 823, icon: Shield, label: "Holds", href: "dashboard/admin/real-estate/holds", isShare: false },
+    ],
+}
+
+/**
+ * Admin sections that exist only for a switched module the Company may use and the signed-in user may enter
+ * (current use is not "none" and the user's own access row is granted). Appends whole sections before "System";
+ * it never touches an existing section.
+ */
+function withRealEstateSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
+    if (moduleUseFor(access, userId, "sales") === "none") return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, realEstateSection] : [...sections.slice(0, at), realEstateSection, ...sections.slice(at)]
+}
+
 const SidebarRoutes = ({ role }: { role: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const inHouseUtility = useBulkBillContext(role === "ADMIN")
+    const moduleAccess = useModuleAccess(role === "ADMIN")
+    const { data: session } = useSession()
+    const sessionUserId = (session?.user as { id?: string } | undefined)?.id
     const showCollapsed = isCollapsed && !isMobileOpen
 
     let sections: SectionType[] = [];
@@ -735,6 +768,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = GlobalRoutes;
     } else if (role === "ADMIN") {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
+        sections = withRealEstateSection(sections, moduleAccess.data, sessionUserId);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
@@ -789,7 +823,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 }
 
                 return (
-                    <div key={`section-${index}`} className="mb-2">
+                    <div key={`section-${index}`} className="mb-2" data-module={section.dataModule}>
                         <SectionDivider title={section.title} />
                         <div className="space-y-0.5 px-2">
                             {section.routes.map((route) => (
