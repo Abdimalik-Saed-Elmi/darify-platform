@@ -100,7 +100,7 @@ function Form({ hold, outcome, onClose }: { hold: HoldRow; outcome: Outcome; onC
                 resolved again.
               </p>
             )}
-            <p className="text-xs text-slate-500">The note and date are kept on the hold and in the unit's history.</p>
+            <p className="text-xs text-slate-500">The note and date are kept on the hold and in the unit&apos;s history.</p>
           </div>
         </AlertDialogDescription>
       </AlertDialogHeader>
