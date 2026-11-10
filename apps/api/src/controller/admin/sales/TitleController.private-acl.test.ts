@@ -25,6 +25,9 @@ vi.mock("@/lib/digitalocean-spaces", async (importOriginal) => {
 
 import * as C from "./TitleController";
 import * as U from "@/controller/admin/unit/UnitCompanyController";
+import { activeCompanyCurrency } from "@/services/company-currency";
+// Kernel split K-C6 (Brief 12 integration): the Unit detail handler is composed as the route composes it.
+const getCompanyUnitById = U.makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency });
 import { recordDocument } from "@/areas/core/document/document.service";
 import { PRIVATE_URL_TTL_SECONDS } from "@/lib/digitalocean-spaces";
 
@@ -94,7 +97,7 @@ describe("title evidence is private, signed on read (brief 9 AC)", () => {
     expect(doc.url).toBe(`${stored!.url}?signed=1&expires=${PRIVATE_URL_TTL_SECONDS}`);
 
     // so does the Unit documents list (UnitCompanyController), which keeps its shape
-    const unitRes = await call(U.getCompanyUnitById, { unitId: unit.id });
+    const unitRes = await call(getCompanyUnitById, { unitId: unit.id });
     expect(unitRes.status).toBe(200);
     const listed = unitRes.json.data.documents.find((d: { id: string }) => d.id === stored!.id);
     expect(listed.url).toBe(`${stored!.url}?signed=1&expires=${PRIVATE_URL_TTL_SECONDS}`);
@@ -106,7 +109,7 @@ describe("title evidence is private, signed on read (brief 9 AC)", () => {
   it("a public Unit document in the Unit documents list keeps its stored URL, unsigned", async () => {
     const { g, unit } = await setUp();
     const pub = await g.document.create({ data: { companyId: COMPANY, uploadedById: USER, name: "photo", fileName: "front.jpg", type: "UNIT_DOCUMENT", url: "https://spaces.invalid/b/units/c/other/x-front.jpg", fileSize: 1, fileType: "image/jpeg", unitId: unit.id } });
-    const unitRes = await call(U.getCompanyUnitById, { unitId: unit.id });
+    const unitRes = await call(getCompanyUnitById, { unitId: unit.id });
     const listed = unitRes.json.data.documents.find((d: { id: string }) => d.id === pub.id);
     expect(listed.url).toBe(pub.url);
     expect(listed).not.toHaveProperty("visibility");
