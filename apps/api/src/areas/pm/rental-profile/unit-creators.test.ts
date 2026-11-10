@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 /**
  * Phase 0 step 9 (ADR-005), ledger review S7 D1/D4 gate: every Unit has exactly one RentalProfile.
@@ -30,11 +30,29 @@ function productionFiles(dir: string): string[] {
   return out;
 }
 
-describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; ledger review S7)", () => {
-  const files = [...productionFiles(path.join(ROOT, "src")), ...productionFiles(path.join(ROOT, "scripts"))]
-    .map((f) => path.relative(ROOT, f).split(path.sep).join("/"))
-    .filter((f) => !f.startsWith("src/test-support/") && !f.startsWith("src/architecture/"));
-  const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
+/**
+ * Ledger review S7 N1 (integration, Brief 12): the walk over src/ and scripts/ is done once, in
+ * beforeAll, and every file is read once into memory; the tests then only look at the strings.
+ * Reading the tree again for each test timed out at vitest's 5 s default under a parallel run.
+ * The suite also carries an explicit timeout, so a slow disk fails loudly instead of flaking.
+ */
+const SUITE_TIMEOUT_MS = 60_000;
+
+describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; ledger review S7)", { timeout: SUITE_TIMEOUT_MS }, () => {
+  let files: string[] = [];
+  const contents = new Map<string, string>();
+  const read = (f: string): string => {
+    const text = contents.get(f);
+    if (text === undefined) throw new Error(`unit-creators: ${f} was not read in beforeAll`);
+    return text;
+  };
+
+  beforeAll(() => {
+    files = [...productionFiles(path.join(ROOT, "src")), ...productionFiles(path.join(ROOT, "scripts"))]
+      .map((f) => path.relative(ROOT, f).split(path.sep).join("/"))
+      .filter((f) => !f.startsWith("src/test-support/") && !f.startsWith("src/architecture/"));
+    for (const f of files) contents.set(f, fs.readFileSync(path.join(ROOT, f), "utf8"));
+  }, SUITE_TIMEOUT_MS);
 
   it("finds the known creators", () => {
     const creators = files.filter((f) => CREATES.test(read(f)));
