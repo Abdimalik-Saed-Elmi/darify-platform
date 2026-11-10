@@ -44,7 +44,7 @@ import {
 import { CorrectDepositDialog } from "./CorrectDepositDialog";
 import { HandoverDialog } from "./HandoverDialog";
 import { ProgressRail } from "./ProgressRail";
-import { dealPaths, unitLabel, useCompanyUserNames, useDeals, useDealHandover, useListing, usePartyNames, useUnitLabels, userName } from "./deal-api";
+import { dealPaths, unitLabel, useCompanyUserNames, useDealParties, useDeals, useDealHandover, useListing, usePartyNames, useUnitLabels, userName } from "./deal-api";
 import {
   dealHref,
   dealKeys,
@@ -154,6 +154,7 @@ export function DealDetailView({ deal }: { deal: DealView }) {
   const allDeals = useDeals();
   // Names come from the owners of every unit in a deal (a buyer in one deal may own another deal's unit) and association owners (R9-2).
   const parties = usePartyNames([deal.unitId, ...(allDeals.data ?? []).map((d) => d.unitId)]);
+  const dealParties = useDealParties([deal.id]);
   const listing = useListing(deal.listingId);
   const handover = useDealHandover(deal.unitId, deal.id);
   const accounts = useActiveCashAndBankAccounts();
@@ -164,9 +165,9 @@ export function DealDetailView({ deal }: { deal: DealView }) {
   const [refundAccountId, setRefundAccountId] = useState("");
   const [closeRefusal, setCloseRefusal] = useState<string | null>(null);
 
-  const unitText = unitLabel(units.data?.[deal.unitId]);
-  const buyer = parties.names.get(deal.buyerPersonId) ?? "";
-  const seller = deal.sellerPersonId ? (parties.names.get(deal.sellerPersonId) ?? "") : "";
+  const unitText = unitLabel(units.data?.[deal.unitId]) || dealParties.data?.[deal.id]?.unitNumber || "";
+  const buyer = dealParties.data?.[deal.id]?.buyer || (parties.names.get(deal.buyerPersonId) ?? "");
+  const seller = deal.sellerPersonId ? dealParties.data?.[deal.id]?.seller || (parties.names.get(deal.sellerPersonId) ?? "") : "";
   const status = dealStatus(deal.state);
   const terminal = TERMINAL_STATES.includes(deal.state);
   const holding = (deal.state === "RESERVATION" || deal.state === "CLOSING") && !deal.depositOutcome && deal.depositMinor > 0;

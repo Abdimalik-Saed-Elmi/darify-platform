@@ -10,7 +10,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { cn } from "@/lib/utils";
 import { buildDealColumns, type DealListRow } from "./DealColumns";
-import { unitLabel, useDeals, usePartyNames, useUnitLabels } from "./deal-api";
+import { unitLabel, useDealParties, useDeals, usePartyNames, useUnitLabels } from "./deal-api";
 import { DEAL_LIST_TABS, DEAL_LIST_TAB_LABELS, dealHref, ENDED_STATES, type DealListTab } from "./deal-types";
 
 export function DealList() {
@@ -19,15 +19,16 @@ export function DealList() {
   const unitIds = useMemo(() => deals.map((d) => d.unitId), [deals]);
   const units = useUnitLabels(unitIds);
   const parties = usePartyNames(unitIds);
+  const dealParties = useDealParties(deals.map((d) => d.id));
 
   const rows: DealListRow[] = useMemo(
     () =>
       deals.map((d) => ({
         ...d,
-        buyerName: parties.names.get(d.buyerPersonId) ?? "",
-        unitText: unitLabel(units.data?.[d.unitId]),
+        buyerName: dealParties.data?.[d.id]?.buyer || (parties.names.get(d.buyerPersonId) ?? ""),
+        unitText: unitLabel(units.data?.[d.unitId]) || dealParties.data?.[d.id]?.unitNumber || "",
       })),
-    [deals, parties.names, units.data],
+    [deals, parties.names, units.data, dealParties.data],
   );
   const shown = useMemo(
     () => rows.filter((r) => (tab === "ALL" ? true : tab === "ENDED" ? ENDED_STATES.includes(r.state) : r.state === tab)),
