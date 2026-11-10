@@ -147,7 +147,7 @@ async function click(page, target) {
 }
 
 async function type(page, step) {
-  const sel = step.css ? { css: step.css } : step.placeholder ? { css: `[placeholder="${step.placeholder}"]` } : step.label ? { css: `[aria-label="${step.label}"]` } : null;
+  const sel = step.css ? { css: step.css, nth: step.nth } : step.placeholder ? { css: `[placeholder="${step.placeholder}"]`, nth: step.nth } : step.label ? { css: `[aria-label="${step.label}"]`, nth: step.nth } : null;
   let el;
   if (sel) el = await locate(page, sel);
   else if (step.nearLabel) {
@@ -247,6 +247,18 @@ async function runStep(state, step) {
     await page.addStyleTag({ content: `${step.hide} { visibility: hidden !important; }` });
   } else if (step.login !== undefined) {
     await state.switchLogin(step.login);
+  } else if (step.waitCss !== undefined) {
+    // Waits for any visible element matching the selector (a toast that carries whatever the screen says).
+    await page.waitForFunction((c) => [...document.querySelectorAll(c)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (e.innerText || "").trim(); }), { timeout: step.timeout || STEP_TIMEOUT }, step.waitCss)
+      .catch(() => { throw new Error(`nothing matching ${step.waitCss} appeared on ${page.url()}`); });
+  } else if (step.grab !== undefined) {
+    // Records what the screen SAYS (a toast, a red block) so it can be compared word for word. Writes <out>/_texts/<name>.txt.
+    const css = step.css || '[role="status"], [role="alert"], [data-sonner-toast]';
+    const text = await page.evaluate((c) => [...document.querySelectorAll(c)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((e) => (e.innerText || "").trim()).filter(Boolean).join("\n---\n"), css);
+    fs.mkdirSync(path.join(OUT, "_texts"), { recursive: true });
+    fs.writeFileSync(path.join(OUT, "_texts", `${fill(step.grab)}.txt`), text + "\n", "utf8");
+    console.log(`  grabbed ${step.grab}: ${text.replace(/\s+/g, " ").slice(0, 300) || "(nothing visible)"}`);
+    if (step.expect && !text.toLowerCase().includes(String(step.expect).toLowerCase())) throw new Error(`grab ${step.grab}: expected text "${step.expect}" not on screen`);
   } else if (step.shot !== undefined) {
     fs.mkdirSync(OUT, { recursive: true });
     const name = fill(step.shot);

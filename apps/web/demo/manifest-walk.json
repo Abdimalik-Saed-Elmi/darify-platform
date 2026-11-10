@@ -321,6 +321,1204 @@
           "shot": "s7-04-hold"
         }
       ]
+    },
+    {
+      "name": "flow1-2-pay-and-cancel",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/{refs.association.id}/levy-payments/record"
+        },
+        {
+          "waitText": "Payment amount"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f1-01-record-form-empty"
+        },
+        {
+          "click": "Select owner"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f1-02-owner-list"
+        },
+        {
+          "click": "Fadumo"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "type": {
+            "css": "input[type=number]",
+            "text": "99999"
+          }
+        },
+        {
+          "click": "Select payment method"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f1-03-method-list"
+        },
+        {
+          "click": {
+            "css": "[cmdk-item]"
+          }
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": "Record Payment"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "click": "Yes, record payment"
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f1-refusal-overpay",
+          "expect": "exceeds what the levies still owe"
+        },
+        {
+          "sleep": 200
+        },
+        {
+          "shot": "f1-04a-overpayment-refused"
+        },
+        {
+          "sleep": 4500
+        },
+        {
+          "type": {
+            "css": "input[type=number]",
+            "text": "100"
+          }
+        },
+        {
+          "shot": "f1-04-record-filled"
+        },
+        {
+          "click": "Record Payment"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f1-05-record-confirm"
+        },
+        {
+          "click": "Yes, record payment"
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f1-toast-recorded",
+          "expect": "Payment recorded successfully"
+        },
+        {
+          "waitText": "Receipt Preview",
+          "timeout": 60000
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f1-06-receipt",
+          "fullPage": true
+        },
+        {
+          "click": "Cancel payment"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "textarea",
+            "text": "Recorded against the wrong owner"
+          }
+        },
+        {
+          "shot": "f2-01-cancel-dialog"
+        },
+        {
+          "click": {
+            "text": "Cancel payment",
+            "exact": true,
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f2-toast-cancelled",
+          "expect": "Payment cancelled"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f2-02-receipt-cancelled",
+          "fullPage": true
+        },
+        {
+          "goto": "/dashboard/admin/associations/{refs.association.id}/levies"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f2-03-levies-reopened",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow3-quota-sum-refusal",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/new"
+        },
+        {
+          "waitText": "Units & participation quotas"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "type": {
+            "css": "#assoc-name",
+            "text": "Hodan Gardens Owners' Association"
+          }
+        },
+        {
+          "click": {
+            "css": "button[role=checkbox]",
+            "nth": 0
+          }
+        },
+        {
+          "click": {
+            "css": "button[role=checkbox]",
+            "nth": 1
+          }
+        },
+        {
+          "type": {
+            "css": "input[aria-label^='Quota for unit']",
+            "text": "30",
+            "nth": 0
+          }
+        },
+        {
+          "type": {
+            "css": "input[aria-label^='Quota for unit']",
+            "text": "40",
+            "nth": 1
+          }
+        },
+        {
+          "shot": "f3-01-form-70-percent"
+        },
+        {
+          "click": "Save association"
+        },
+        {
+          "waitText": "Participation Quotas refused",
+          "timeout": 60000
+        },
+        {
+          "grab": "f3-refusal-text"
+        },
+        {
+          "shot": "f3-02-sum-refused"
+        }
+      ]
+    },
+    {
+      "name": "flow4-frozen-price",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/listings"
+        },
+        {
+          "waitText": "Plot"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f4-01-listings"
+        },
+        {
+          "click": {
+            "row": "Plot 18",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Update the asking price",
+          "timeout": 90000
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f4-02-edit-form-under-offer"
+        },
+        {
+          "type": {
+            "css": "#listing-price",
+            "text": "99000"
+          }
+        },
+        {
+          "click": "Save changes"
+        },
+        {
+          "waitText": "cannot change",
+          "timeout": 60000
+        },
+        {
+          "grab": "f4-refusal-text"
+        },
+        {
+          "shot": "f4-03-price-refused"
+        }
+      ]
+    },
+    {
+      "name": "flow6a-take-deposit",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/financial/accounts"
+        },
+        {
+          "waitText": "Cash"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-01-accounts-before",
+          "fullPage": true
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$70,000.00"
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "shot": "f6-02-deals-list"
+        },
+        {
+          "click": "$70,000.00"
+        },
+        {
+          "waitText": "Take deposit"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-03-deal-offer",
+          "fullPage": true
+        },
+        {
+          "click": "Take deposit"
+        },
+        {
+          "waitText": "Reservation Deposit"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "type": {
+            "css": "input[type=number]",
+            "text": "7000",
+            "nth": 0
+          }
+        },
+        {
+          "click": "Select Cash & Bank Account"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "css": "[cmdk-item]"
+          }
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": "Select payment method"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "css": "[cmdk-item]"
+          }
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f6-04-deposit-form-filled"
+        },
+        {
+          "click": {
+            "text": "Take deposit",
+            "nth": 0
+          }
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-05-deposit-confirm"
+        },
+        {
+          "click": "Yes, take deposit"
+        },
+        {
+          "waitText": "Deposit received",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-deposit-received"
+        },
+        {
+          "waitText": "Held for the buyer",
+          "timeout": 60000
+        },
+        {
+          "sleep": 1000
+        },
+        {
+          "shot": "f6-06-deal-reservation",
+          "fullPage": true
+        },
+        {
+          "goto": "/dashboard/admin/financial/accounts"
+        },
+        {
+          "waitText": "Cash"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-07-accounts-after-deposit",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow6b-correct-deposit",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$70,000.00"
+        },
+        {
+          "click": "$70,000.00"
+        },
+        {
+          "waitText": "Correct deposit"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "click": "Correct deposit"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "[role=dialog] input[type=number]",
+            "text": "6500"
+          }
+        },
+        {
+          "type": {
+            "css": "[role=dialog] textarea",
+            "text": "Receipt showed 6,500 and not 7,000"
+          }
+        },
+        {
+          "shot": "f6-08-correct-dialog"
+        },
+        {
+          "click": {
+            "text": "Correct deposit",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Deposit corrected",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-corrected"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f6-09-deal-after-correct",
+          "fullPage": true
+        },
+        {
+          "goto": "/dashboard/admin/financial/accounts"
+        },
+        {
+          "waitText": "Cash"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-10-accounts-after-correct",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow6e-close-refused",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$91,000.00"
+        },
+        {
+          "click": "$91,000.00"
+        },
+        {
+          "waitText": "Start closing"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "click": "Start closing"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-18-start-closing-dialog"
+        },
+        {
+          "click": {
+            "text": "Start closing",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Closing started",
+          "timeout": 60000
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "click": "Close sale"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-19-close-sale-dialog"
+        },
+        {
+          "click": {
+            "text": "Close sale",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"alert\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-close-refusal-text",
+          "css": "[role=\"alert\"]"
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "shot": "f6-20-close-refused-block",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow5-hold-clear",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "waitText": "Plot 18"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "row": "Plot 18",
+            "nth": 1
+          }
+        },
+        {
+          "sleep": 3000
+        },
+        {
+          "shot": "f5-01-hold-as-admin",
+          "fullPage": true
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 0
+          }
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "#hold-note",
+            "text": "The parties met and established there is no second sale of this plot."
+          }
+        },
+        {
+          "shot": "f5-02-clear-dialog-before-date"
+        },
+        {
+          "click": {
+            "css": "[role=alertdialog] button[aria-haspopup=dialog]"
+          }
+        },
+        {
+          "sleep": 700
+        },
+        {
+          "shot": "f5-03-date-picker-open"
+        },
+        {
+          "click": {
+            "text": "Today",
+            "exact": true
+          }
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "shot": "f5-04-clear-dialog-filled"
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 1
+          }
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "grab": "f5-refusal-text",
+          "css": "[data-testid=\"hold-refusal\"]"
+        },
+        {
+          "shot": "f5-05-clear-refused"
+        },
+        {
+          "login": "admin2"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "waitText": "Plot 18"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "row": "Plot 18",
+            "nth": 1
+          }
+        },
+        {
+          "sleep": 3000
+        },
+        {
+          "click": {
+            "text": "Uphold hold",
+            "nth": 0
+          }
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "#hold-note",
+            "text": "Plot 18 has no title chain and cannot be checked; the sale stays blocked."
+          }
+        },
+        {
+          "type": {
+            "css": "#hold-uphold-confirm",
+            "text": "UPHOLD"
+          }
+        },
+        {
+          "click": {
+            "css": "[role=alertdialog] button[aria-haspopup=dialog]"
+          }
+        },
+        {
+          "sleep": 700
+        },
+        {
+          "click": {
+            "text": "Today",
+            "exact": true
+          }
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "shot": "f5-06-uphold-dialog-as-admin2"
+        },
+        {
+          "click": {
+            "text": "Uphold hold",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Hold upheld",
+          "timeout": 60000
+        },
+        {
+          "grab": "f5-toast-upheld"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f5-07-hold-upheld",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow6f-clear-14A-close-and-handover",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "waitText": "Plot 14A"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "row": "Plot 14A",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Decide this hold",
+          "timeout": 90000
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 0
+          }
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "#hold-note",
+            "text": "The parties met and established these are different parcels."
+          }
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[data-testid=\"hold-refusal\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-14A-admin-clear-refusal",
+          "css": "[data-testid=\"hold-refusal\"]"
+        },
+        {
+          "sleep": 300
+        },
+        {
+          "shot": "f6-21-14A-clear-refused-for-admin"
+        },
+        {
+          "login": "admin2"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "waitText": "Plot 14A"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "row": "Plot 14A",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Decide this hold",
+          "timeout": 90000
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 0
+          }
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "type": {
+            "css": "#hold-note",
+            "text": "The parties met and established these are different parcels."
+          }
+        },
+        {
+          "click": {
+            "css": "[role=alertdialog] button[aria-haspopup=dialog]"
+          }
+        },
+        {
+          "sleep": 700
+        },
+        {
+          "shot": "f6-22-14A-date-picker-open"
+        },
+        {
+          "click": {
+            "text": "Today",
+            "exact": true
+          }
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "shot": "f6-23-14A-second-admin-clear-dialog"
+        },
+        {
+          "click": {
+            "text": "Clear hold",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Hold cleared",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-14A-hold-cleared"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "login": "admin"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$76,000.00"
+        },
+        {
+          "click": "$76,000.00"
+        },
+        {
+          "waitText": "Close sale"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "click": "Close sale"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "click": {
+            "text": "Close sale",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"status\"], [role=\"alert\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-close-14A-after-clear"
+        },
+        {
+          "sleep": 600
+        },
+        {
+          "shot": "f6-24-14A-after-close-attempt",
+          "fullPage": true
+        },
+        {
+          "click": "Hand over unit"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-25-handover-dialog"
+        },
+        {
+          "click": {
+            "css": "[role=dialog] button[aria-haspopup=dialog]"
+          }
+        },
+        {
+          "sleep": 700
+        },
+        {
+          "shot": "f6-26-handover-date-picker"
+        },
+        {
+          "click": {
+            "text": "Today",
+            "exact": true
+          }
+        },
+        {
+          "sleep": 500
+        },
+        {
+          "click": {
+            "text": "Hand over unit",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-handover-with-picked-today"
+        },
+        {
+          "sleep": 300
+        },
+        {
+          "shot": "f6-27-handover-toast-picked-today"
+        },
+        {
+          "sleep": 4500
+        },
+        {
+          "click": {
+            "text": "Cancel",
+            "exact": true
+          }
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": "Hand over unit"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-27b-handover-dialog-default-date"
+        },
+        {
+          "click": {
+            "text": "Hand over unit",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-handover"
+        },
+        {
+          "sleep": 300
+        },
+        {
+          "shot": "f6-27c-handover-toast"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f6-28-after-handover",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow6g-forfeit-refused-under-hold",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$91,000.00"
+        },
+        {
+          "click": "$91,000.00"
+        },
+        {
+          "waitText": "Forfeit deposit"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "click": "Forfeit deposit"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "click": "Yes, forfeit deposit"
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-forfeit-refused-under-hold"
+        },
+        {
+          "sleep": 300
+        },
+        {
+          "shot": "f6-29-forfeit-refused-under-hold"
+        }
+      ]
+    },
+    {
+      "name": "flow6h-forfeit-plot17",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$70,000.00"
+        },
+        {
+          "click": "$70,000.00"
+        },
+        {
+          "waitText": "Forfeit deposit"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-30-forfeit-deal-before",
+          "fullPage": true
+        },
+        {
+          "click": "Forfeit deposit"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "shot": "f6-31-forfeit-dialog"
+        },
+        {
+          "click": "Yes, forfeit deposit"
+        },
+        {
+          "waitText": "Deposit forfeited",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-forfeited"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f6-32-forfeit-deal-after",
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "name": "flow6d-fall-through",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/financial/accounts"
+        },
+        {
+          "waitText": "Cash"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-14-accounts-before-fallthrough"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$91,000.00"
+        },
+        {
+          "click": "$91,000.00"
+        },
+        {
+          "waitText": "Fall through"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "click": "Fall through"
+        },
+        {
+          "sleep": 900
+        },
+        {
+          "click": "Select Cash & Bank Account"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "click": {
+            "css": "[cmdk-item]",
+            "nth": 1
+          }
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "shot": "f6-15-fallthrough-dialog-refund-account"
+        },
+        {
+          "click": "Yes, fall through"
+        },
+        {
+          "waitText": "Deal fell through",
+          "timeout": 60000
+        },
+        {
+          "grab": "f6-toast-fell-through"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "f6-16-fallthrough-deal-after",
+          "fullPage": true
+        },
+        {
+          "goto": "/dashboard/admin/financial/accounts"
+        },
+        {
+          "waitText": "Cash"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "f6-17-accounts-after-fallthrough"
+        }
+      ]
     }
   ]
 }
