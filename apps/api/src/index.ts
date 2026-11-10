@@ -29,9 +29,13 @@ import { startAutomationScheduler } from "./services/jobs/scheduler";
 import hormuudWebhookRoutes from "./routes/public/hormuudWebhook.routes";
 import waafipayWebhookRoutes from "./routes/public/waafipayWebhook.routes";
 import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebhook.routes";
+import { registerBooksModulePorts } from "./routes/books-module-ports";
 
 // Load and validate environment variables
 validateEnvironmentVariables();
+
+// The books' module ports (P2-1): stock and shop plug into the catch-up and subledger ports.
+registerBooksModulePorts();
 
 // Initialize Redis connection
 initializeRedis();

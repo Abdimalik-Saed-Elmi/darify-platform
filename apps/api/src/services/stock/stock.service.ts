@@ -11,7 +11,7 @@ import {
   postStockAdjustmentBooks,
   postStockBatchBooks,
   repostAfterBatchCostSet,
-} from "@/services/books/stock-postings.service";
+} from "./stock-postings.service";
 import {
   allocateDraw,
   orderOldestFirst,
@@ -127,6 +127,19 @@ async function updateItem(
   // Float increments drift (0.3 - 0.1 - 0.2); keep the cached sum clean.
   const clean = roundQuantity(item.quantityOnHand);
   return clean === item.quantityOnHand ? item : write({ quantityOnHand: clean });
+}
+
+/** The names of stocked items of one kind (Supplies or Shop Products), by id. Deleted items included: their stock is still stock. */
+export async function stockItemNames(
+  db: Prisma.TransactionClient,
+  companyId: string,
+  kind: StockItemKind,
+  itemIds: string[],
+): Promise<{ id: string; name: string }[]> {
+  if (!itemIds.length) return [];
+  return kind === "SUPPLY"
+    ? db.inventoryItem.findMany({ where: { companyId, id: { in: itemIds } }, select: { id: true, name: true } })
+    : db.saleProduct.findMany({ where: { companyId, id: { in: itemIds } }, select: { id: true, name: true } });
 }
 
 const batchWhere = (ref: StockItemRef) => ({

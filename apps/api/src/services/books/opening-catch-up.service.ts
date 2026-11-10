@@ -1,4 +1,4 @@
-import type { Prisma, StockBatch } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { findActiveJournalEntry, getBooksStartDate, postJournalEntry } from "./books.service";
 import { batchValueAtStart } from "./opening-balances-rules";
 import { JOURNAL_SOURCE, type JournalLineInput } from "./posting-plans";
@@ -43,22 +43,30 @@ async function postOpeningCatchUp(
   return result.status === "POSTED";
 }
 
+/** A costed Stock Batch as the stock area describes it to the books, with a way to count what was drawn from it before the start. */
+export type CostedBatchForBooks = {
+  id: string;
+  itemKind: "SUPPLY" | "SHOP_PRODUCT";
+  receivedAt: Date;
+  quantityReceived: number;
+  costPerUnit: number;
+  /** Σ quantity drawn before the Books Start Date (the stock area reads its own draws). */
+  drawnBeforeStart: (start: Date) => Promise<number>;
+};
+
 /**
  * A Stock Batch from before the Books Start Date just got its cost: add what
  * was left of it at the start × the cost to Stock, against Opening Balances.
- * (Its later draws are re-posted at cost by `repostAfterBatchCostSet`.)
+ * (Its later draws are re-posted at cost by the stock area's
+ * `repostAfterBatchCostSet`.)
  */
-export async function catchUpBatchCostAfterOpening(db: Db, companyId: string, batch: StockBatch): Promise<boolean> {
+export async function catchUpBatchCostAfterOpening(db: Db, companyId: string, batch: CostedBatchForBooks): Promise<boolean> {
   const start = await getBooksStartDate(db, companyId);
   if (!start || batch.receivedAt.getTime() >= start.getTime()) return false;
   if (!(batch.costPerUnit > 0)) return false;
-  const draws = await db.stockBatchDraw.findMany({
-    where: { companyId, batchId: batch.id, drawnAt: { lt: start } },
-    select: { quantity: true },
-  });
   const value = batchValueAtStart({
     quantityReceived: batch.quantityReceived,
-    drawnBeforeStart: draws.reduce((s, d) => s + d.quantity, 0),
+    drawnBeforeStart: await batch.drawnBeforeStart(start),
     costPerUnit: batch.costPerUnit,
   });
   if (value <= 0) return false;

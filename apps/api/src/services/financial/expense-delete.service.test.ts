@@ -6,7 +6,7 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
-import { syncExpenseMoney, type ExpenseBooksState } from "@/services/books/event-postings.service";
+import { syncExpenseMoney, type ExpenseBooksState } from "@/services/financial/expense-money.service";
 import { deleteExpensePermanently, expenseDeleteBlocker } from "./expense-delete.service";
 
 const C = "c1";

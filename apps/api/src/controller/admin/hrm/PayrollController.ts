@@ -21,7 +21,7 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import {
   paySalaryLine,
   recoverSalaryAdvances,
-} from "@/services/books/event-postings.service";
+} from "@/services/hrm/payroll-money.service";
 import type { AuthRequest } from "@/types/authTypes";
 
 const payrollInclude = {

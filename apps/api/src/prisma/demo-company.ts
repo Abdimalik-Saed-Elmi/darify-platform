@@ -25,9 +25,11 @@ import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { setBooksStartDate } from "@/services/books/accounting.service";
 import { linkExpenseCategory } from "@/services/books/books.service";
-import { postCashAndBankOpening, disburseSalaryAdvance, paySalaryLine, postTransfer, recoverSalaryAdvances, syncExpenseMoney } from "@/services/books/event-postings.service";
+import { postCashAndBankOpening, postTransfer } from "@/services/books/event-postings.service";
+import { syncExpenseMoney } from "@/services/financial/expense-money.service";
+import { disburseSalaryAdvance, paySalaryLine, recoverSalaryAdvances } from "@/services/hrm/payroll-money.service";
 import { confirmOpeningBalances } from "@/services/books/opening-balances.service";
-import { recordOwnerPayout, recordOwnerTopUp } from "@/services/books/owner-postings.service";
+import { recordOwnerPayout, recordOwnerTopUp } from "@/services/financial/owner-money.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/books/rent-postings.service";
 import { computeInvoiceStatus, generateInvoiceNumber, generateReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
@@ -56,6 +58,7 @@ import { planOpeningBatch, planStockIn } from "@/services/stock/stock-rules";
 import { adjustStock, openStock, stockIn, withStockTransaction } from "@/services/stock/stock.service";
 import { recordSupplyUsage } from "@/services/stock/supply-usage.service";
 import { resolveItemUnits, seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { createSupplier } from "@/services/supplier/supplier.service";
 import { createBulkUtilityBillTx, recordBulkUtilityBillPaymentTx } from "@/services/utility/bulk-utility-bill.service";
 import { attachPendingUtilityCharges, prepareUtilityCharge, type PreparedUtilityCharge } from "@/services/utility/utility-charge.service";
@@ -212,6 +215,7 @@ export async function seedDemoCompany(options: {
   onMonthEnd?: (info: DemoMonthEnd) => Promise<void>;
   log?: (message: string) => void;
 }): Promise<DemoSummary> {
+  registerBooksModulePorts(); // the Opening Balances and the health check read stock and shop through the books' ports
   const db = options.client;
   const log = options.log ?? (() => {});
   const cal = demoCalendar(options.today ?? new Date());

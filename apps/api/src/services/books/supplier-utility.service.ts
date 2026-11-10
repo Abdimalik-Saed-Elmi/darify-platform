@@ -7,6 +7,7 @@ import {
   type ChargeAmounts,
   type UtilityChargeType,
 } from "@/services/financial/charges";
+import { utilitySubledger } from "./ports/subledger-port";
 import {
   capShares,
   invoiceSupplierShares,
@@ -27,7 +28,7 @@ export async function invoiceSupplierSharesFor(db: Db, companyId: string, invoic
   const charges = await db.utilityCharge.findMany({ where: { companyId, invoiceId: invoice.id, isDeleted: false } });
   const providerIds = [...new Set(charges.map((c) => c.utilityCompanyId).filter((x): x is string => !!x))];
   if (!providerIds.length) return [];
-  const providers = await db.utilityCompany.findMany({ where: { id: { in: providerIds } } });
+  const providers = await utilitySubledger().providersById(db, providerIds);
   const byId = new Map(providers.map((p) => [p.id, p]));
   const shares = invoiceSupplierShares(
     charges.map((c) => {

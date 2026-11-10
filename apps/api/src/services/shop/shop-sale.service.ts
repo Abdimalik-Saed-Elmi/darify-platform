@@ -8,7 +8,7 @@ import {
 } from "@/services/stock/stock.service";
 import { roundMoney, StockRuleError, type DrawAllocation } from "@/services/stock/stock-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
-import { postShopSaleBooks } from "@/services/books/stock-postings.service";
+import { postShopSaleBooks } from "./shop-postings.service";
 import { allocateSaleNumber } from "./sale-number.service";
 import {
   planShopSale,

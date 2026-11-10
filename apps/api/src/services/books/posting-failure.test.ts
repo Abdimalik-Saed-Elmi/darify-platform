@@ -44,6 +44,10 @@ import { ensureChartOfAccounts } from "./books.service";
 import { syncInvoiceBooksNow } from "./rent-postings.service";
 import { runBooksCatchUp } from "./books-catch-up.service";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read stock and shop through their module ports (P2-1); plug them in as the app does.
+registerBooksModulePorts();
 
 const TAG = "[BOOKS_POSTING_FAILED]";
 

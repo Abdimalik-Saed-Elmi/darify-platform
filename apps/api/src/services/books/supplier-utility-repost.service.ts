@@ -11,6 +11,7 @@ import { collectionOf } from "@/services/owner-ledger.service";
 import logger from "@/utils/logger";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { syncJournalEntry } from "./books.service";
+import { utilitySubledger } from "./ports/subledger-port";
 import { JOURNAL_SOURCE } from "./posting-plans";
 import { planInvoiceJournal, planPaymentJournal } from "./rent-posting-plans";
 import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
@@ -43,7 +44,7 @@ export async function repostSupplierUtilities(
   }
 
   // Invoices with a charge from any in-house Utility Provider (a Supplier may have been removed since, too).
-  const providers = await db.utilityCompany.findMany({ where: { parentCompanyId: companyId }, select: { id: true } });
+  const providers = await utilitySubledger().providers(db, companyId);
   const charges = providers.length
     ? await db.utilityCharge.findMany({
         where: { companyId, isDeleted: false, utilityCompanyId: { in: providers.map((p) => p.id) } },

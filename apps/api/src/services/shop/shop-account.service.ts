@@ -17,7 +17,7 @@ import {
 } from "./shop-account-rules";
 import { ShopSaleRuleError } from "./shop-sale-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
-import { postShopAccountPaymentBooks, reverseShopSaleBooks } from "@/services/books/stock-postings.service";
+import { postShopAccountPaymentBooks, reverseShopSaleBooks } from "./shop-postings.service";
 
 /**
  * Shop Accounts: what Tenants owe on Shop sales, the payments that clear it,

@@ -19,6 +19,7 @@ import {
 import { builtInAccount, type SystemAccountKey } from "./chart-of-accounts";
 import { accountBalance, JournalRuleError, toCents } from "./journal-rules";
 import { findActiveOpeningEntry, openingBalancesSource } from "./opening-catch-up.service";
+import { stockSubledger, utilitySubledger } from "./ports/subledger-port";
 import {
   balanceAtStartFromNow,
   capSources,
@@ -419,12 +420,8 @@ export async function gatherOpeningLines(
   ]));
 
   // ------------------------------------------- Owed to Suppliers
-  const bills = await db.bulkUtilityBill.findMany({
-    where: { companyId, status: { not: "CANCELLED" }, billDate: { lt: start } },
-  });
-  const billPayments = await db.bulkUtilityBillPayment.findMany({
-    where: { companyId, isCancelled: false, paidAt: { lt: start } },
-  });
+  // Bulk Utility Bills and their payments are the utility area's records (subledger port).
+  const { bills, payments: billPayments } = await utilitySubledger().bulkBillsBefore(db, companyId, start);
   const billSources: OpeningSource[] = bills.map((b) => ({
     id: b.id,
     label: `${b.utilityType.charAt(0)}${b.utilityType.slice(1).toLowerCase()} ${b.periodKey.split("..")[0] ?? ""}`.trim(),
@@ -433,18 +430,11 @@ export async function gatherOpeningLines(
     amount: documentOpenAtStart(b.totalAmount, billPayments.filter((p) => p.bulkUtilityBillId === b.id), start),
     href: `/dashboard/admin/utilities/bulk-bills?bill=${b.id}`,
   }));
-  const supplierBills = await db.supplierBill.findMany({
-    where: { companyId, status: { not: "CANCELLED" }, billDate: { lt: start } },
-  });
-  const supplierPayments = supplierBills.length
-    ? await db.supplierPayment.findMany({ where: { companyId, isCancelled: false, paidAt: { lt: start } } })
-    : [];
-  const supplierNames = new Map(
-    (supplierBills.length
-      ? await db.supplier.findMany({ where: { companyId, id: { in: [...new Set(supplierBills.map((b) => b.supplierId))] } } })
-      : []
-    ).map((s) => [s.id, s.name]),
-  );
+  // Supplier Bills and their payments are the stock area's records (subledger port).
+  const { bills: supplierBills, payments: supplierPayments } = await stockSubledger().supplierBillsBefore(db, companyId, start);
+  const supplierNames = supplierBills.length
+    ? await stockSubledger().supplierNames(db, companyId, [...new Set(supplierBills.map((b) => b.supplierId))])
+    : new Map<string, string>();
   for (const b of supplierBills) {
     billSources.push({
       id: b.id,
@@ -458,9 +448,7 @@ export async function gatherOpeningLines(
   // Suppliers' utility share (ADR-0006): collected before the start and not paid
   // out is owed to them; on Invoices before the start, the rest is still uncollected.
   const utility = await supplierUtilityBalances(db, companyId, start);
-  const utilityNames = new Map(
-    (utility.size ? await db.supplier.findMany({ where: { companyId, id: { in: [...utility.keys()] } } }) : []).map((s) => [s.id, s.name]),
-  );
+  const utilityNames = utility.size ? await stockSubledger().supplierNames(db, companyId, [...utility.keys()]) : new Map<string, string>();
   const uncollectedSources: OpeningSource[] = [];
   for (const [supplierId, b] of utility) {
     const owed = Math.round((b.collected - b.paidOut) * 100) / 100;

@@ -82,6 +82,8 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   // Kernel split K-C6: the Unit detail handler is composed as the route composes it, with platform's currency lookup.
   const { activeCompanyCurrency } = await import("../../src/services/company-currency");
   const getCompanyUnitById = unitCompanyCtl.makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency });
+  // As src/index.ts does: the books' module ports (P2-1), needed by the health check and the Opening Balances.
+  (await import("../../src/routes/books-module-ports")).registerBooksModulePorts();
 
   const company = await db.company.findFirstOrThrow({ where: { email: DEMO_COMPANY_EMAIL } });
   const admin = await db.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL } });

@@ -8,6 +8,10 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import { accountOpeningEligibility, getAccountOpening, setAccountOpening } from "./account-opening.service";
 import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
 import { changeBooksStartDate } from "./books-start-change.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read stock and shop through their module ports (P2-1); plug them in as the app does.
+registerBooksModulePorts();
 
 const C = "c1";
 const day = (d: string) => new Date(`${d}T00:00:00Z`);

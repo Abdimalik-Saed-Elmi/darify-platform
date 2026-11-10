@@ -1,0 +1,186 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Prisma } from "@prisma/client";
+
+vi.mock("@/lib/prisma", () => ({ default: {} }));
+
+import { FakePrisma } from "@/test-support/fake-prisma";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+import { repostAfterBatchCostSet, resetDrawRepostsForTests } from "@/services/stock/stock-postings.service";
+import { ensureChartOfAccounts } from "../books.service";
+import { previewBooksCatchUp, runBooksCatchUp } from "../books-catch-up.service";
+import { JOURNAL_SOURCE, type JournalLineInput } from "../posting-plans";
+import {
+  assertCatchUpKindsCovered,
+  CATCH_UP_KINDS,
+  CATCH_UP_SEQUENCE,
+  registerCatchUpProvider,
+  resetCatchUpProvidersForTests,
+  type CatchUpKind,
+  type CatchUpProvider,
+} from "./catch-up-port";
+import { resetSubledgersForTests, shopSubledger, stockSubledger } from "./subledger-port";
+
+/**
+ * The ports' refusals (P2-1 slice 1 ledger review C3, C4): a missing or
+ * doubled owner is an error, never a shorter list or a zero balance; and the
+ * pre-inversion tie order on equal dates is pinned.
+ */
+
+const C = "c1";
+const start = new Date("2026-10-01T00:00:00Z");
+const day = (d: string) => new Date(`${d}T00:00:00Z`);
+
+afterEach(() => {
+  resetCatchUpProvidersForTests();
+  resetSubledgersForTests();
+  resetDrawRepostsForTests();
+});
+
+/** The kinds the books still scan inline on this tree (mirrors books-catch-up.service.ts). */
+const INLINE: CatchUpKind[] = [
+  "INVOICE",
+  "PAYMENT",
+  "EXPENSE",
+  "TRANSFER",
+  "CASH_AND_BANK_OPENING",
+  "OWNER_TOP_UP",
+  "OWNER_PAYOUT",
+  "OWNER_INVOICE",
+  "OWNER_INVOICE_PAYMENT",
+];
+const MODULE_KINDS = CATCH_UP_KINDS.filter((k) => !INLINE.includes(k));
+
+const provider = (over: Partial<CatchUpProvider> & Pick<CatchUpProvider, "area" | "kinds" | "sequence">): CatchUpProvider => ({
+  listWaiting: async () => [],
+  ...over,
+});
+
+describe("catch-up port: one owner per kind, one provider per sequence", () => {
+  it("the app's registration covers every module kind exactly once, and is idempotent", () => {
+    registerBooksModulePorts();
+    registerBooksModulePorts();
+    expect(() => assertCatchUpKindsCovered(INLINE)).not.toThrow();
+  });
+
+  it("refuses to scan when a kind has no owner, naming it", () => {
+    registerCatchUpProvider(provider({ area: "t", kinds: MODULE_KINDS.filter((k) => k !== "SHOP"), sequence: 1 }));
+    expect(() => assertCatchUpKindsCovered(INLINE)).toThrow(/no provider registered for SHOP/);
+  });
+
+  it("refuses a second provider for a kind, and a second provider on a sequence", () => {
+    registerCatchUpProvider(provider({ area: "stock", kinds: ["STOCK"], sequence: 50 }));
+    expect(() => registerCatchUpProvider(provider({ area: "other", kinds: ["STOCK", "SHOP"], sequence: 60 }))).toThrow(/one provider per kind/);
+    expect(() => registerCatchUpProvider(provider({ area: "other", kinds: ["SHOP"], sequence: 50 }))).toThrow(/one provider per sequence/);
+    // Re-registering the same provider replaces it.
+    expect(() => registerCatchUpProvider(provider({ area: "stock", kinds: ["STOCK"], sequence: 50 }))).not.toThrow();
+  });
+
+  it("refuses a provider for a kind the books still scan inline", () => {
+    registerCatchUpProvider(provider({ area: "t", kinds: [...MODULE_KINDS, "INVOICE"], sequence: 1 }));
+    expect(() => assertCatchUpKindsCovered(INLINE)).toThrow(/INVOICE is scanned by the books and listed by the t provider/);
+  });
+});
+
+describe("subledger port", () => {
+  it("a read with no registered area throws instead of returning a zero balance", async () => {
+    expect(() => stockSubledger()).toThrow(/no stock subledger registered/);
+    expect(() => shopSubledger()).toThrow(/no shop subledger registered/);
+    registerBooksModulePorts();
+    expect(() => stockSubledger()).not.toThrow();
+  });
+});
+
+describe("stock re-post hook", () => {
+  it("a costed batch with sale-line draws and no shop re-poster is refused, not skipped", async () => {
+    const db = new FakePrisma();
+    db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
+    await ensureChartOfAccounts(db.direct, C);
+    const batch = {
+      id: "b1",
+      companyId: C,
+      itemKind: "SHOP_PRODUCT",
+      itemId: "p1",
+      source: "OPENING",
+      receivedAt: day("2026-10-02"),
+      quantityReceived: 5,
+      quantityLeft: 4,
+      costPerUnit: 2,
+      totalCost: 10,
+      costMissing: false,
+      paidFromAccountId: null,
+      recordedById: null,
+      expiresAt: null,
+    } as unknown as Parameters<typeof repostAfterBatchCostSet>[1]["batch"];
+    db.seed("stockBatch", batch as unknown as Record<string, unknown>);
+    await expect(
+      repostAfterBatchCostSet(db.direct, { companyId: C, batch, draws: [{ sourceType: "SHOP_SALE_LINE", sourceId: "l1" }] }),
+    ).rejects.toThrow(/no re-post registered for SHOP_SALE_LINE/);
+  });
+});
+
+describe("catch-up order on equal dates", () => {
+  const lines: JournalLineInput[] = [
+    { accountKey: "STOCK_SUPPLIES", debit: 1 },
+    { accountKey: "OPENING_BALANCES", credit: 1 },
+  ];
+  async function setup() {
+    const db = new FakePrisma();
+    db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
+    await ensureChartOfAccounts(db.direct, C);
+    const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
+      withCashAndBankTransaction(work, { client: db.runner });
+    return { db, run };
+  }
+  const rest = provider({ area: "rest", kinds: MODULE_KINDS.filter((k) => k !== "STOCK" && k !== "SHOP"), sequence: 1 });
+
+  it("keeps the CATCH_UP_SEQUENCE block order, whatever the registration order, then the listing order; a later date sorts last", async () => {
+    const { db, run } = await setup();
+    const d = day("2026-10-05");
+    registerCatchUpProvider(rest);
+    // Shop registered before stock; stock's block must still post first.
+    registerCatchUpProvider(
+      provider({
+        area: "shop",
+        kinds: ["SHOP"],
+        sequence: CATCH_UP_SEQUENCE.SHOP_SALES,
+        listWaiting: async () => [
+          { kind: "SHOP", source: { type: JOURNAL_SOURCE.SHOP_SALE, id: "s1" }, date: d, memo: "shop 1", lines },
+          { kind: "SHOP", source: { type: JOURNAL_SOURCE.SHOP_SALE, id: "s0" }, date: day("2026-10-03"), memo: "shop earlier", lines },
+        ],
+      }),
+    );
+    registerCatchUpProvider(
+      provider({
+        area: "stock",
+        kinds: ["STOCK"],
+        sequence: CATCH_UP_SEQUENCE.STOCK_MOVEMENTS,
+        listWaiting: async () => [
+          { kind: "STOCK", source: { type: JOURNAL_SOURCE.STOCK_IN, id: "b2" }, date: d, memo: "stock second", lines },
+          { kind: "STOCK", source: { type: JOURNAL_SOURCE.STOCK_IN, id: "b1" }, date: d, memo: "stock first", lines: async () => lines },
+          { kind: "STOCK", source: { type: JOURNAL_SOURCE.STOCK_IN, id: "b9" }, date: d, memo: "no money", lines: null },
+        ],
+      }),
+    );
+    const preview = await previewBooksCatchUp(db.direct, C);
+    expect(preview.counts).toEqual({ SHOP: 2, STOCK: 2 }); // the eager-null one is never pending
+    const out = await runBooksCatchUp(C, { db: db.direct, run });
+    expect(out.total).toBe(4);
+    expect(db.all("journalEntry").map((e) => e.memo)).toEqual(["shop earlier", "stock second", "stock first", "shop 1"]);
+  });
+
+  it("refuses a provider that lists a kind it did not register for", async () => {
+    const { db } = await setup();
+    registerCatchUpProvider(rest);
+    registerCatchUpProvider(provider({ area: "shop", kinds: ["SHOP"], sequence: CATCH_UP_SEQUENCE.SHOP_SALES }));
+    registerCatchUpProvider(
+      provider({
+        area: "stock",
+        kinds: ["STOCK"],
+        sequence: CATCH_UP_SEQUENCE.STOCK_MOVEMENTS,
+        listWaiting: async () => [{ kind: "SHOP", source: { type: JOURNAL_SOURCE.SHOP_SALE, id: "x" }, date: day("2026-10-05"), memo: "m", lines }],
+      }),
+    );
+    await expect(previewBooksCatchUp(db.direct, C)).rejects.toThrow(/stock provider listed a SHOP record/);
+  });
+});
