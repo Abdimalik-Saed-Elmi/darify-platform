@@ -215,7 +215,7 @@ export function LevyReconciliationPanel({ associationId }: { associationId: stri
           {current.checks && current.checks.length > 0 && (
             <Section title="Checks" description="Each tie between the books and the records they summarise." flush>
               <ul className="divide-y divide-slate-100">
-                {current.checks.map((c) => (
+                {current.checks.filter((c) => c.check !== "IDENTITY").map((c) => (
                   <li
                     key={c.check}
                     className={cn("flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:gap-4 sm:px-5", c.ok ? "hover:bg-slate-50/80" : "bg-rose-50/50")}

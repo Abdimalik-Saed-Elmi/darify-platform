@@ -424,7 +424,7 @@ export function LevyPaymentDetailView({
         description={
           <>
             <p>
-              {moneyMinor(r.amountMinor)} comes back out of the association's Cash & Bank Account and the levies it paid are reopened.
+              {moneyMinor(r.amountMinor)} comes back out of the association&apos;s Cash & Bank Account and the levies it paid are reopened.
             </p>
             <p className="mt-1 text-xs text-slate-500">The payment stays on record as Cancelled with your reason.</p>
           </>

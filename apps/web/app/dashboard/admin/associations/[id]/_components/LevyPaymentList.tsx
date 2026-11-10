@@ -173,7 +173,7 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
             <>
               <p>
                 {moneyMinor(cancelTarget.amountMinor)} comes back out of{" "}
-                the association's Cash & Bank Account and the levies it paid are reopened.
+                the association&apos;s Cash & Bank Account and the levies it paid are reopened.
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 The payment stays on record as Cancelled (find it under the Cancelled filter).
