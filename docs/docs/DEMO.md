@@ -42,6 +42,25 @@ Sign in at http://localhost:3000. **The password for every login is `12345678`.*
 | A tenant | `hodan.tenant@hamarhomes.test` | Tenant portal. Also `yusuf.tenant@` and `asha.tenant@`. Asha is the one behind on rent. |
 | A building manager | `hassan.manager@hamarhomes.test` | Manager screens for two buildings. |
 
+## One command for the integrated screens (sukaan-web `phase-0/screens`, with the guide data)
+
+Run in the API project (`sukaan-api`, branch `spike/b12-demo` with `spike/b13-guide-seed` merged), once after each reset.
+These are the ports and folders used for the guide; change them freely. `CORS_ORIGIN` must name the web address, or
+every page says "Failed to fetch".
+
+    set DEMO_MONGO_PORT=27215& set DEMO_API_PORT=4215& set DEMO_WEB_PORT=3215
+    set DEMO_MONGO_DBPATH=C:\demo\mongo& set DEMO_WEB_DIR=C:\path\to\sukaan-web& set CORS_ORIGIN=http://localhost:3215
+    npm run demo:reset
+    npx ts-node -r tsconfig-paths/register --transpile-only scripts/demo/guide-extras.ts
+    npx ts-node -r tsconfig-paths/register --transpile-only scripts/demo/guide-messages.ts
+    npm run demo:start          (leave open; then in a second window)  npm run demo:walkthrough
+
+Then open http://localhost:3215 (the guide data adds three listed plots, more association payments and a message log).
+Everything stops with `npm run demo:stop`.
+
+**Regenerate the Features Guide** (after the demo above is up and its screens captured by `npm run demo:click` in sukaan-web, branch `spike/b13-demo-click`):
+`node docs/spec/features-guide/build.mjs` writes `docs/spec/Sukaan-Features-Guide-v4.pdf`.
+
 ## What is there to see, line by line
 
 ### Property Management: screens exist, click through them
@@ -57,26 +76,24 @@ After the reset, Plot 14 is among the managed units, owned by its buyer. After t
 Plot 15 is there as well. That is the proof that a sold plot was handed over into property
 management.
 
-### Association Management: one screen, the rest through the walkthrough
+### Association Management: screens exist
 
-**On a screen:** the owner statement for an association. It has no menu entry yet; type the address
-http://localhost:3000/dashboard/admin/reports/association-owner-statement while signed in as the
-administrator. It asks for an association id and an owner id (there is no picker yet). The reset
-prints both on its last lines; they are also in the file `.demo/refs.json` in the API project.
-Choose the dates (last month, 1 to 31 October, for the first run) and you get levies, payments,
-arrears and credit, with a button for the PDF.
+Sign in as the administrator. The menu has an **Association** section (it appears because platform staff switched
+the module on and the administrator may use it). Click: **Associations** (the register, then the association, its
+owners and their shares), **Levies > Budgets**, **Levies > Levy Run** (each levy row has a **Notice** button),
+**Levies > Payments** (Record Payment, receipts, cancel with a reason), **Levies > Arrears**,
+**Statements > Owner Statements** and **Statements > Reconciliation** (Run reconciliation). Every page after the
+first needs the association picked at the top; the demo has one, Waberi Heights Owners' Association.
 
-**Not on any screen:** creating an association, setting quotas, the budget, the levy run, recording
-a levy payment, the reconciliation. The levy notice and the levy receipt exist as PDF templates in
-the web project, but no button opens them yet. All of this is shown by `npm run demo:walkthrough`,
-which narrates each step in plain words.
+### Real Estate: screens exist
 
-### Real Estate: no screens at all, use the walkthrough
-
-Listings, offers, deposits, closing, the title chain, the double-sale check, holds and the handover
-have **no web screens**. They exist as the API and are shown by `npm run demo:walkthrough`. The only
-place Real Estate shows on a screen is its result: a handed-over plot appearing among the managed
-units (see Property Management).
+The menu has a **Real Estate** section: **Listings** (seven plots in different states), **Deals** (an offer, a
+reservation, two closings and two closed; open one and use Take deposit, Start closing, Close sale, Hand over
+unit), **Titles** (open Plot 14 for the evidence chain and its completeness score) and **Holds** (the open
+double-sale hold on Plot 14A; sign in as the second administrator to clear or uphold it). On a **unit's page**
+(Property > Apartments > open Plot 14) the **History** section shows the unit's whole life across the three lines.
+Platform staff switch modules on at **Company Modules**; a company administrator sets who may use them at
+**Module Access**.
 
 ## What the reset builds
 
@@ -134,6 +151,27 @@ reset; reset and run it again.
 
 Fixed since the last version of this page: a plot put into sales inventory today can now be handed
 over today.
+
+## Not yet verified
+
+Things the click-through (`demo:click`, walk manifest) could not prove on screen. They are built according to the section
+reports and tests, but nobody has seen them work in a browser:
+
+- Recording a levy payment end to end (choosing the owner, amount and method in the form), and the receipt it opens.
+- Confirming the cancellation of a levy payment, and the levy showing as reopened afterwards (the dialog and its reopen
+  wording were seen; the confirmation was not clicked).
+- The refusal when association quotas do not add up to 100% (the screen was seen refusing a form with no unit ticked; the sum
+  refusal itself was not triggered).
+- The refusal of the frozen asking price on a listing that is under offer, and creating a listing (the form was seen empty).
+- The refusal when the administrator who ran a deal tries to clear its hold, and the second administrator upholding it (the
+  clear dialog needs a date picked; the rule text is on the hold page).
+- Taking a deposit through to the money account, correcting a deposit, forfeit and fall-through refunds.
+- Hand over unit, clicked on a deal (the result after a handover was seen on Plot 14; the dialog itself was not).
+- The switch refusal when a company is not entitled to a module; saving a module change.
+- Deal lists and detail pages show "Buyer name not available" and no unit name in the deal list: the screens read names only from
+  records the Real Estate line can see, so a buyer who is not yet a recorded owner has no name on screen.
+- The screens carry the SkyProperty logo and company name in the sidebar, not Sukaan's.
+- Reminders, SMS, WhatsApp and email integrations show "Not configured": nothing is sent from the demo.
 
 ## When something looks wrong
 

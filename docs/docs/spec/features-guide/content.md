@@ -351,7 +351,7 @@ shot: associations
 caption: The associations register
 intro: When the flats of a building belong to different owners, those owners share the cost of running it. Sukaan keeps each owners' association on its own register, apart from your rental business.
 - **One line per association**: its name, the flats it covers, the number of owners and the date it began.
-- **Its own bank account**: each association is tied to its own money account, so its funds never mix with yours.
+- **Quotas at a glance**: a pill shows whether the association's quotas are complete, at 100%.
 - **Open any association**: to see its flats, its owners and what they owe.
 - **Register a new one**: in a single form, whenever a building's owners organise themselves.
 callout blue: Built for the buildings you do not rent out | A flat can be rented through you, belong to an association, or both, and Sukaan keeps the records for each business separate.
@@ -360,11 +360,12 @@ callout blue: Built for the buildings you do not rent out | A flat can be rented
 ## Register a New Association — Shares That Always Add Up
 shot: association-new
 caption: The Register New Association form
-intro: Name the association, choose its flats and give every flat its share of the building. Sukaan will not save it until the shares make a whole.
-- **Name and bank account**: the association's name, the money account it uses and the date it takes effect.
-- **Choose the flats**: tick the flats that belong to the association.
-- **Give each flat its share**: by floor area, by title-deed area or by a fixed value. This share decides what the flat pays and how much its vote weighs.
-- **Shares must add up**: if they do not come to exactly 100%, the form tells you by how much, and nothing is saved.
+intro: Name the association, tick its flats and give every flat its share of the building. Sukaan will not save it until the shares make a whole.
+- **Name and start date**: the association's name and the day it takes effect.
+- **Choose the flats**: tick the flats that belong to the association, from a list of your units.
+- **How a mid-period change is shared**: choose whether a levy is split for the whole period or apportioned when an owner changes.
+- **Give each flat its share**: type each flat's share as a percentage. This share decides what the flat pays and how much its vote weighs.
+- **Shares must add up**: the form states that they must come to 100%, and nothing is saved until they do.
 callout green: No half-finished associations | Because the shares must come to a whole, every levy that follows divides the budget exactly, with nothing missing and nothing extra.
 
 [feature]
@@ -372,9 +373,9 @@ callout green: No half-finished associations | Because the shares must come to a
 shot: association-profile
 caption: An association with its flats and their shares
 intro: Open an association to see every flat it covers, who owns it, and what share each flat carries.
-- **The flat roster**: each flat with its owner and its share, and a total at the foot.
-- **Correct it when it changes**: edit the association's details from the same page.
-- **Go further**: jump from here to the owners, the levies, the payments and the statements of this association.
+- **The headline figures**: number of flats, number of owners, the quota total and how a levy period is apportioned.
+- **The flat roster**: each flat with its owner, the date they became its owner and the flat's share.
+- **Correct it when it changes**: edit the association's details from the same page, and open its owners register in one click.
 callout green: One page to start from | A new committee member can see the whole association in half a minute.
 
 [feature]
@@ -383,7 +384,7 @@ shot: association-owners
 caption: The association's owners and their combined shares
 intro: An owner may hold one flat or several. This register groups them by person, so you see each owner once, with everything they hold.
 - **One line per owner**: the flats they own and their combined share of the building.
-- **Joint owners**: where a flat has more than one owner, each owner's part is shown.
+- **Share by flat**: each owner's flats are listed with the share each one carries, so the owner can check their part.
 - **Always up to date**: the owners come from your ownership records, so there is nothing to type twice.
 callout blue: Owners are recorded once | The same person can own flats in your rental buildings and in an association, and is one person in Sukaan.
 
@@ -415,7 +416,7 @@ caption: A levy notice, ready to print or send
 intro: Each levy comes with a notice the owner can read in a minute: what is charged, for which flat, for which period, and by when.
 - **A notice on every levy**: open it from the Notice button beside the levy.
 - **Print or download**: a clean PDF carrying the association's name.
-- **Plain figures**: the flat, its share, the budget it comes from and the amount due.
+- **Plain figures**: the levy number, the period, the due date, the amount, what has been paid and what is outstanding.
 callout blue: Every owner gets the same clear notice | Nobody has to ask what a charge is for.
 
 [feature]
@@ -426,7 +427,7 @@ intro: When an owner pays, record it once. Sukaan numbers the receipt and settle
 - **Record a payment**: choose the owner, the amount, the date and how it was paid.
 - **A numbered receipt**: print it or download it for the owner.
 - **Part payments**: an owner can pay some now and the rest later, and the levy shows exactly what is left.
-- **Corrections**: cancel a payment recorded in error, with a reason. It stays on record, marked cancelled, and the levy it paid is marked as reopened.
+- **Corrections**: cancel a payment recorded in error, with a reason. It stays on record, marked cancelled.
 callout green: Every dollar has a receipt | When an owner says they paid, the answer is on screen in seconds.
 
 [feature]
@@ -435,19 +436,21 @@ shot: arrears
 caption: The association's arrears
 intro: See at a glance which owners are behind with their levies, and by how much.
 - **By owner**: each owner with the levies they have not yet paid.
+- **How old is it**: a bar splits what is owed into not yet due, 1 to 30 days, 31 to 60 days and over 60 days.
 - **As at any date**: choose the date, and the list shows what was owed on that day.
 - **Totals that agree**: the figures come from the same levies and payments as everything else, so the list always matches the statements.
 callout blue: Chase the right owner | The committee can see who owes, how much, and for which months.
 
 [feature]
-## The Owner's Statement — One Owner, One Page
+## The Statement — What Was Budgeted, Levied and Received
 shot: statement
-caption: An association owner's statement
-intro: A statement tells one owner their whole story for a period: what they were charged, what they paid and where they stand.
-- **Levies and payments**: every line, in date order, for the dates you choose.
-- **Arrears and credit**: what the owner still owes, or has paid in advance.
-- **Print it**: a PDF for the owner or the committee.
-callout green: Ready for the annual meeting | Any owner's position can be shown and explained on a single page.
+caption: The association's statement for a period
+intro: A statement tells the committee the whole story of a period: what was budgeted, what was levied, what was received and what was not.
+- **Choose the dates**: any period you like, from one month to a whole year.
+- **Budget, levy and receipts**: the totals for the period, with the shortfall and any amount not yet issued.
+- **Month by month**: each period with its budget, whether the levy was issued and for how many flats.
+- **Each owner's own statement**: open it from the Owner statement button, and print either one.
+callout green: Ready for the annual meeting | The committee can show and explain the year on a single page.
 
 [feature]
 ## Reconciliation — Proof That the Money Adds Up
@@ -480,7 +483,7 @@ shot: deal
 caption: A deal in reservation, with its progress shown
 intro: A deal follows the buyer from first offer, through a reserved unit, to the closing. The progress is always visible.
 - **Record the offer**: choose the listing, the buyer and the price offered.
-- **Reserve the unit**: once the deposit is taken, the unit is reserved and no other offer can proceed.
+- **Reserve the unit**: once the deposit is taken, the deal moves to Reservation.
 - **Progress at a glance**: Offer, Reservation and Closing, each with its date and the name of the person who moved it.
 - **Walk away cleanly**: withdraw an offer, or record a deal that fell through, with the refund paid from the account you choose.
 callout green: Every deal tells its own story | Dates, people and money are written down as they happen.
