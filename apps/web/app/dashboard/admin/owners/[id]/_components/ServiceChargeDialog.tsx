@@ -94,7 +94,7 @@ export function ServiceChargeDialog({
           <DialogTitle>Owner service charge</DialogTitle>
           <DialogDescription>
             {row
-              ? `${row.unit.building.name} — ${row.unit.unitNumber}`
+              ? `${row.unit.building ? `${row.unit.building.name} — ` : ""}${row.unit.unitNumber}`
               : null}
           </DialogDescription>
         </DialogHeader>

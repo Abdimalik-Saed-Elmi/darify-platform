@@ -79,7 +79,7 @@ export function OwnerLedgerTab({ ownerId }: { ownerId: string }) {
           row.original.unit ? (
             <StackedCell
               primary={row.original.unit.unitNumber}
-              secondary={row.original.unit.building.name}
+              secondary={row.original.unit.building?.name}
             />
           ) : (
             <span className="text-sm text-slate-400">—</span>

@@ -33,7 +33,7 @@ function floorsForBuildingFilter<T extends { building: { id: string } }>(
 ): T[] {
   const buildingId = selectedBuildingId(columnFilters);
   if (!buildingId) return rows;
-  return rows.filter((row) => row.building.id === buildingId);
+  return rows.filter((row) => row.building?.id === buildingId);
 }
 
 export function UnitList() {
@@ -59,7 +59,7 @@ export function UnitList() {
   const buildingFilterOptions = useMemo(() => {
     const byId = new Map<string, string>();
     for (const floor of floors) {
-      byId.set(floor.building.id, floor.building.name);
+      if (floor.building) byId.set(floor.building.id, floor.building.name);
     }
     return Array.from(byId.entries())
       .sort((a, b) => a[1].localeCompare(b[1]))
@@ -107,7 +107,7 @@ export function UnitList() {
   );
 
   const stats = useMemo(() => {
-    const buildingIds = new Set(statsFloors.map((f) => f.building.id));
+    const buildingIds = new Set(statsFloors.filter((f) => f.building).map((f) => f.building.id));
     return {
       floorCount: statsFloors.length,
       buildingCount: buildingIds.size,
@@ -221,7 +221,9 @@ export function UnitList() {
             onColumnFiltersChange={handleColumnFiltersChange}
             variant="clean"
             getRowHref={(row) =>
-              floorDetailPath(row.building.id, row.floorNumber, basePath)
+              row.building
+                ? floorDetailPath(row.building.id, row.floorNumber, basePath)
+                : undefined
             }
           />
         )}

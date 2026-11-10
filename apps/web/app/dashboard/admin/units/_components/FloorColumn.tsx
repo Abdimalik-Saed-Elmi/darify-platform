@@ -27,7 +27,7 @@ export const buildingFilterFn: FilterFn<FloorRow> = (row, _columnId, filterValue
   if (!filterValue || !Array.isArray(filterValue) || filterValue.length === 0) {
     return true;
   }
-  return row.original.building.id === filterValue[0];
+  return row.original.building?.id === filterValue[0];
 };
 
 export const floorSearchFilterFn: FilterFn<FloorRow> = (row, _columnId, filterValue) =>
@@ -35,6 +35,7 @@ export const floorSearchFilterFn: FilterFn<FloorRow> = (row, _columnId, filterVa
 
 function FloorViewLink({ floor }: { floor: FloorRow }) {
   const { basePath } = usePortal();
+  if (!floor.building) return null;
   return (
     <ActionIconBtn
       href={floorDetailPath(floor.building.id, floor.floorNumber, basePath)}
@@ -56,7 +57,7 @@ export const floorColumns: ColumnDef<FloorRow>[] = [
   },
   {
     id: "building",
-    accessorFn: (row) => row.building.name,
+    accessorFn: (row) => row.building?.name ?? "",
     filterFn: buildingFilterFn,
     header: "Floor",
     cell: ({ row }) => {
@@ -68,7 +69,7 @@ export const floorColumns: ColumnDef<FloorRow>[] = [
           </div>
           <StackedCell
             primary={floorLabel(floor.floorNumber)}
-            secondary={`${floor.building.name} · ${floor.unitCount} ${
+            secondary={`${floor.building ? `${floor.building.name} · ` : ""}${floor.unitCount} ${
               floor.unitCount === 1 ? "apartment" : "apartments"
             }`}
             className="max-w-[220px]"
