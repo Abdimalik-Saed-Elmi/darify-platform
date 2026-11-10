@@ -23,3 +23,16 @@ The rule that a switched-off module is "shown locked, not hidden" is a commercia
 It does **not** extend to the module's data. Another business line's money (an association's bank account, its statements, its journal rows, a sales deposit) is **not reachable at all** by a Company without that module's entitlement. The Brief 9 switch built it this way: data is hidden at Current Use none and readable in `read_only`.
 
 Once that distinction is written down there is no conflict, only a distinction that had not been recorded before.
+
+**Amendment (Brief 13, 2026-11-10; the owner's ruling). In the web app, a switched-off module is hidden, not shown locked. This departs from the letter of the amendment above, on purpose.**
+
+The rule above says a switched-off module is "shown locked", and that its data is not reachable at all. The second half stands unchanged. The first half does not describe the screens, and this records why:
+
+- **There has never been a locked-module pattern in the web app.** No screen, menu entry or component renders a module as locked. Brief 13 searched `sukaan-web` for one before building and found none.
+- **What the web app does today is hide.** The admin menu gains the in-house utility section only when the company setting is on (`app/sidebar/_components/SidebarRoutes.tsx`, `withInHouseUtilityRoutes(adminRoutes)`). When the setting is off the section is absent.
+- **Brief 13's law forbids inventing a pattern.** So the Association and Real Estate menu sections follow that precedent:
+  - **Current Use none:** absent.
+  - **read_only:** present, with every write action removed.
+  - **On:** present in full.
+
+**"Shown locked" waits for a design.** It returns only when the owner approves a locked-module design. Until then the API and the screens agree on one thing: a Company without a module's entitlement cannot reach that module's data, by menu or by URL.
