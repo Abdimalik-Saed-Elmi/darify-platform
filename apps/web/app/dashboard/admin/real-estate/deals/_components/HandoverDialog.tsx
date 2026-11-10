@@ -5,7 +5,7 @@
 // date, buyer without an owner login, an association that needs quotas) is the API's own sentence in the standard red toast.
 // Not built: a new quota schedule for a unit new to an association, and joint buyers (the API accepts both; no precedent here).
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
@@ -23,15 +23,13 @@ import { dealKeys } from "./deal-types";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-export function HandoverDialog({
-  open,
+function HandoverBody({
   onOpenChange,
   dealId,
   unitId,
   unitText,
   buyerName,
 }: {
-  open: boolean;
   onOpenChange: (v: boolean) => void;
   dealId: string;
   unitId: string;
@@ -42,17 +40,10 @@ export function HandoverDialog({
   const [to, setTo] = useState<"pm" | "assoc">("pm");
   const [associationId, setAssociationId] = useState("");
   const [transferDate, setTransferDate] = useState(todayIso());
-  useEffect(() => {
-    if (open) {
-      setTo("pm");
-      setAssociationId("");
-      setTransferDate(todayIso());
-    }
-  }, [open]);
 
   const associations = useQuery({
     queryKey: ["handover-associations"],
-    enabled: open && to === "assoc",
+    enabled: to === "assoc",
     queryFn: async () => {
       const res = await apiFetch<{ id: string; name: string }[]>(dealPaths.associations);
       if (!res.success) throw new Error(formatApiError(res.error));
@@ -89,8 +80,7 @@ export function HandoverDialog({
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+    <>
         <DialogHeader>
           <DialogTitle>Hand over {unitText || "the unit"}</DialogTitle>
           <DialogDescription asChild>
@@ -147,6 +137,16 @@ export function HandoverDialog({
             Hand over unit
           </Button>
         </DialogFooter>
+    </>
+  );
+}
+
+export function HandoverDialog({ open, onOpenChange, ...rest }: { open: boolean; onOpenChange: (v: boolean) => void; dealId: string; unitId: string; unitText: string; buyerName: string }) {
+  // The body mounts when the dialog opens, so its fields start fresh each time.
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <HandoverBody onOpenChange={onOpenChange} {...rest} />
       </DialogContent>
     </Dialog>
   );

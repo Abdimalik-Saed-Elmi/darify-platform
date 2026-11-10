@@ -6,7 +6,7 @@
 // the deal with the amounts before and after. R9-16 default: a downward correction the account cannot cover is refused by the API with
 // "Insufficient balance in {account}", shown in the standard red toast by the caller; the acknowledged-shortfall path is not built.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -32,19 +32,33 @@ export function CorrectDepositDialog({
   pending: boolean;
   onConfirm: (input: { depositMinor: number; note: string }) => void;
 }) {
-  const [amount, setAmount] = useState("");
-  const [reason, setReason] = useState("");
-  useEffect(() => {
-    if (open) {
-      setAmount((currentMinor / 100).toFixed(2));
-      setReason("");
-    }
-  }, [open, currentMinor]);
-  const cents = toCents(amount);
-  const ok = cents > 0 && cents !== currentMinor && reason.trim().length >= MIN_CORRECTION_REASON;
+  // The body mounts when the dialog opens, so its fields start fresh each time.
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
+        <CorrectBody onOpenChange={onOpenChange} currentMinor={currentMinor} pending={pending} onConfirm={onConfirm} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CorrectBody({
+  onOpenChange,
+  currentMinor,
+  pending,
+  onConfirm,
+}: {
+  onOpenChange: (v: boolean) => void;
+  currentMinor: number;
+  pending: boolean;
+  onConfirm: (input: { depositMinor: number; note: string }) => void;
+}) {
+  const [amount, setAmount] = useState((currentMinor / 100).toFixed(2));
+  const [reason, setReason] = useState("");
+  const cents = toCents(amount);
+  const ok = cents > 0 && cents !== currentMinor && reason.trim().length >= MIN_CORRECTION_REASON;
+  return (
+    <>
         <DialogHeader>
           <DialogTitle>Correct the deposit</DialogTitle>
           <DialogDescription asChild>
@@ -104,7 +118,6 @@ export function CorrectDepositDialog({
             Correct deposit
           </Button>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }
