@@ -110,3 +110,16 @@ export function useOwnerOptions(association: AssociationRead | undefined) {
     return [...m].map(([personId, name]) => ({ personId, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [association]);
 }
+
+/** Payment methods by id (the same read and key as PaymentMethodSelect), to name a payment's method. */
+export function usePaymentMethodNames() {
+  return useQuery({
+    queryKey: ["financial-payment-methods"],
+    queryFn: async () => {
+      const res = await apiFetch<{ id: string; name: string; isActive?: boolean }[]>("/api/v1/admin/financial/payment-methods");
+      if (!res.success) throw new Error(formatApiError(res.error));
+      return res.data ?? [];
+    },
+    staleTime: 60_000,
+  });
+}

@@ -33,11 +33,11 @@ export const filterOptions: Record<string, { label: string; value: string }[]> =
 type Lookups = {
   associationId: string;
   ownerName: (personId: string) => string | null;
-  accountName: (accountId: string) => string | null;
+  methodName: (methodId: string | null) => string | null;
   onCancel: (payment: LevyPaymentRow) => void;
 };
 
-export function getLevyPaymentColumns({ associationId, ownerName, accountName, onCancel }: Lookups): ColumnDef<LevyPaymentRow>[] {
+export function getLevyPaymentColumns({ associationId, ownerName, methodName, onCancel }: Lookups): ColumnDef<LevyPaymentRow>[] {
   return [
     dataTableSelectColumn<LevyPaymentRow>(),
     dataTableIndexColumn<LevyPaymentRow>(),
@@ -74,13 +74,13 @@ export function getLevyPaymentColumns({ associationId, ownerName, accountName, o
       ),
     },
     {
-      id: "account",
-      accessorFn: (row) => accountName(row.accountId) ?? "",
-      header: "Acct",
+      id: "method",
+      accessorFn: (row) => methodName(row.paymentMethodId) ?? "",
+      header: "Method",
       cell: ({ row }) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
           <Wallet className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          {accountName(row.original.accountId) || "—"}
+          {methodName(row.original.paymentMethodId) || "—"}
         </span>
       ),
     },

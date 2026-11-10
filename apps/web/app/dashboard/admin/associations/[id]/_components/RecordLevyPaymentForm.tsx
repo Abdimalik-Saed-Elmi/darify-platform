@@ -3,10 +3,10 @@
 // Follows: app/dashboard/admin/financial/payments/_components/RecordPaymentForm.tsx (catalogue row 11)
 // Record a levy payment: a section card in FinancialFormShell, "Are you sure?" confirm, toast, then the receipt.
 // The owner comes from the association's owners (no persons endpoint, R9-2); the money lands in the association's
-// own Cash & Bank Account (the API refuses any other), so that account is shown, not chosen. Nothing is allocated
+// own Cash & Bank Account (the API refuses any other, and returns no name for it), so that account is stated, not chosen. Nothing is allocated
 // here: the API applies the payment oldest-due-first.
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "@/lib/portal-link";
 import { useRouter } from "@/lib/portal-nav";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +34,6 @@ import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
 import { PaymentMethodSelect } from "@/app/dashboard/admin/financial/_components/PaymentMethodSelect";
-import { useActiveCashAndBankAccounts } from "@/app/dashboard/admin/financial/_components/CashAndBankAccountSelect";
 import { levyHref, levyPaths, useAssociation, useOwnerOptions } from "./levy-api";
 import { levyKeys, moneyMinor, toCents } from "./levy-types";
 
@@ -45,7 +44,6 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
   const queryClient = useQueryClient();
   const association = useAssociation(associationId);
   const owners = useOwnerOptions(association.data);
-  const { data: accounts = [] } = useActiveCashAndBankAccounts();
 
   const [personId, setPersonId] = useState("");
   const [amount, setAmount] = useState("");
@@ -54,10 +52,6 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const homeAccount = useMemo(
-    () => accounts.find((a) => a.id === association.data?.moneyAccountId) ?? null,
-    [accounts, association.data?.moneyAccountId],
-  );
   const ownerName = owners.find((o) => o.personId === personId)?.name;
   const cents = toCents(amount);
 
@@ -152,7 +146,7 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Receive into (Cash &amp; Bank)</Label>
-              <Input value={homeAccount?.name ?? "The association's own Cash & Bank Account"} readOnly className="bg-slate-50" />
+              <Input value="The association's own Cash & Bank Account" readOnly className="bg-slate-50" />
               <p className="text-xs text-slate-500">A levy payment always goes into the association&apos;s own account.</p>
             </div>
             <div className="space-y-1.5">
@@ -200,7 +194,7 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
                     <span className="text-slate-500">Cash &amp; Bank</span>
-                    <span className="font-medium text-slate-900">{homeAccount?.name ?? "—"}</span>
+                    <span className="font-medium text-slate-900">The association&apos;s own account</span>
                   </div>
                 </div>
               </div>

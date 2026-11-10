@@ -23,13 +23,12 @@ import { formatOwnerInvoiceDate } from "@/lib/owner-invoices";
 import type { LevyReceiptPrintable } from "@/lib/association-levy-documents";
 import { cn } from "@/lib/utils";
 import { StatCard } from "@/app/dashboard/admin/financial/_components/StatCard";
-import { useActiveCashAndBankAccounts } from "@/app/dashboard/admin/financial/_components/CashAndBankAccountSelect";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { CorrectLevyPaymentDialog, type LevyCorrection } from "./CorrectLevyPaymentDialog";
 import { DownloadLevyReceiptPdfButton } from "./DownloadLevyReceiptPdfButton";
 import { LevyReceiptDocument } from "./LevyReceiptDocument";
 import { ReopenedBadge, ReopeningLines } from "./ReopenedBadge";
-import { levyHref, levyPaths, useLevies, useLevyPayments } from "./levy-api";
+import { levyHref, levyPaths, useLevies, useLevyPayments, usePaymentMethodNames } from "./levy-api";
 import { CANCELLED_TONE, LEVY_PAYMENT_PAID_TONE, levyKeys, moneyMinor, type LevyPaymentRow } from "./levy-types";
 
 function DetailRow({ label, value }: { label: string; value?: string | number | null }) {
@@ -106,7 +105,7 @@ export function LevyPaymentDetailView({
   const { isLoading: pdfContextLoading } = useCompanyPdfContext();
   const { data: payments = [] } = useLevyPayments(associationId);
   const { data: levies = [] } = useLevies(associationId);
-  const { data: accounts = [] } = useActiveCashAndBankAccounts();
+  const { data: methods = [] } = usePaymentMethodNames();
   const payment: LevyPaymentRow | undefined = payments.find((p) => p.id === paymentId);
 
   const receiptQuery = useQuery({
@@ -175,7 +174,7 @@ export function LevyPaymentDetailView({
 
   const r = receipt.receipt;
   const cancelled = r.status === "CANCELLED";
-  const accountName = accounts.find((a) => a.id === payment.accountId)?.name ?? null;
+  const methodName = payment.paymentMethodId ? methods.find((m) => m.id === payment.paymentMethodId)?.name ?? null : null;
   const leviesById = new Map(levies.map((l) => [l.id, l]));
   const replacedBy = payments.find((p) => p.replacesLevyPaymentId === payment.id);
 
@@ -365,7 +364,8 @@ export function LevyPaymentDetailView({
               headerGradient="bg-linear-to-r from-teal-50/50 to-white"
             >
               <dl>
-                <DetailRow label="Cash & Bank Account" value={accountName} />
+                <DetailRow label="Cash & Bank Account" value="The association's own Cash & Bank Account" />
+                <DetailRow label="Payment method" value={methodName} />
               </dl>
             </Section>
           </div>
@@ -424,7 +424,7 @@ export function LevyPaymentDetailView({
         description={
           <>
             <p>
-              {moneyMinor(r.amountMinor)} comes back out of {accountName ?? "the Cash & Bank Account"} and the levies it paid are reopened.
+              {moneyMinor(r.amountMinor)} comes back out of the association's Cash & Bank Account and the levies it paid are reopened.
             </p>
             <p className="mt-1 text-xs text-slate-500">The payment stays on record as Cancelled with your reason.</p>
           </>

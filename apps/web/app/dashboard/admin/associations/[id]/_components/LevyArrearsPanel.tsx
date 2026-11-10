@@ -157,7 +157,7 @@ export function LevyArrearsPanel({ associationId }: { associationId: string }) {
                         <ArrowUpRight className="h-3 w-3 shrink-0 text-slate-300 group-hover:text-primary" />
                       </Link>
                       <span className="block text-[11px] text-slate-400">
-                        {r.phone ?? "No phone"} · {r.openLevies} open levy{r.openLevies === 1 ? "" : "ies"}
+                        {r.phone ?? "No phone"} · {r.openLevies} {r.openLevies === 1 ? "open levy" : "open levies"}
                         {r.oldestDue ? ` · oldest due ${formatOwnerInvoiceDate(r.oldestDue)}` : ""}
                       </span>
                       {r.ownerCreditMinor > 0 && (

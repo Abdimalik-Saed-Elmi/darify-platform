@@ -17,9 +17,8 @@ import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { StatCard } from "@/app/dashboard/admin/financial/_components/StatCard";
-import { useActiveCashAndBankAccounts } from "@/app/dashboard/admin/financial/_components/CashAndBankAccountSelect";
 import { getLevyPaymentColumns, filterOptions } from "./LevyPaymentColumns";
-import { levyHref, levyPaths, ownerNameMap, useAssociation, useLevyPayments } from "./levy-api";
+import { levyHref, levyPaths, ownerNameMap, useAssociation, useLevyPayments, usePaymentMethodNames } from "./levy-api";
 import { levyKeys, moneyMinor, type LevyPaymentRow } from "./levy-types";
 
 export function LevyPaymentList({ associationId }: { associationId: string }) {
@@ -27,10 +26,10 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
   const [cancelTarget, setCancelTarget] = useState<LevyPaymentRow | null>(null);
   const association = useAssociation(associationId);
   const { data: rows = [], isLoading, error } = useLevyPayments(associationId);
-  const { data: accounts = [] } = useActiveCashAndBankAccounts();
+  const { data: methods = [] } = usePaymentMethodNames();
 
   const owners = useMemo(() => ownerNameMap(association.data), [association.data]);
-  const accountNames = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
+  const methodNames = useMemo(() => new Map(methods.map((m) => [m.id, m.name])), [methods]);
 
   const cancelMutation = useMutation({
     mutationFn: async ({ paymentId, reason }: { paymentId: string; reason: string }) => {
@@ -59,10 +58,10 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
       getLevyPaymentColumns({
         associationId,
         ownerName: (personId) => owners.get(personId) ?? null,
-        accountName: (accountId) => accountNames.get(accountId) ?? null,
+        methodName: (methodId) => (methodId ? methodNames.get(methodId) ?? null : null),
         onCancel: setCancelTarget,
       }),
-    [associationId, owners, accountNames],
+    [associationId, owners, methodNames],
   );
 
   const cancelledCount = rows.filter((r) => r.status === "CANCELLED").length;
@@ -174,7 +173,7 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
             <>
               <p>
                 {moneyMinor(cancelTarget.amountMinor)} comes back out of{" "}
-                {accountNames.get(cancelTarget.accountId) ?? "its Cash & Bank Account"} and the levies it paid are reopened.
+                the association's Cash & Bank Account and the levies it paid are reopened.
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 The payment stays on record as Cancelled (find it under the Cancelled filter).
