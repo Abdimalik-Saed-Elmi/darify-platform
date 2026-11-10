@@ -222,6 +222,9 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("LevyReopening", "assoc", "brief 9 AS, R6-D-1 addition: a levy reopened by a cancelled payment, with the date", { collection: "assoc_levy_reopenings" }),
   e("AssocReconciliationResolution", "assoc", "brief 9 AS, A2 E-10: the attributed resolution of a reconciliation MISMATCH", { collection: "assoc_reconciliation_resolutions" }),
   // ----- end brief 9 AS -----
+  // ----- brief 11 S11 -----
+  e("AssocBudgetCancellation", "assoc", "brief 11 S11, R7-AS-6: the append-only, attributed cancellation of a budget, releasing its month claims", { collection: "assoc_budget_cancellations" }),
+  // ----- end brief 11 S11 -----
 ];
 
 /**

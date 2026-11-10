@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireModule } from "@/middlewares/module-switch";
 import {
   getAssociationOwnerStatement,
+  getAssociationStatementHandler,
   listAssociationReconciliations,
   listUnresolvedReconciliations,
   resolveReconciliation,
@@ -15,6 +16,7 @@ const router = Router({ mergeParams: true });
 router.use(requireModule("assoc"));
 
 router.get("/:associationId/owners/:personId/statement", getAssociationOwnerStatement);
+router.get("/:associationId/statement", getAssociationStatementHandler); // brief 11 S11 (R7-AS-1)
 router.get("/:associationId/reconciliations", listAssociationReconciliations);
 router.post("/:associationId/reconciliations", runAssociationReconciliation);
 // ----- brief 9 AS (A2 E-10) -----

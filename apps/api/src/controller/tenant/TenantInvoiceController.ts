@@ -17,6 +17,7 @@ import {
   isWaafiPayConfigured,
 } from "@/services/financial/waafi-invoice-payment.service";
 import { getUserFriendlyWaafiMessage } from "@/services/waafipay.service";
+import { invoiceCollectionRefusedAfterHandover } from "@/services/books/rent-postings.service"; // brief 11 S11 (R7-B1-1(c))
 
 async function tenantProfileForUser(userId: string, companyId: string | undefined) {
   if (!companyId) return null;
@@ -63,6 +64,21 @@ const invoiceSelect = {
   lease: { select: { id: true, contractNumber: true } },
 } as const;
 
+/**
+ * brief 11 S11 (round 7, R7-B1-1(c)): an Invoice with something left to pay that the system would
+ * refuse to collect (books' rule for a pre-handover period) is hidden from the tenant portal.
+ */
+type TenantInvoiceRow = { balance: number; unit: { id: string } | null; periodStartDate: Date | null; invoiceNumber: string | null; rentAmount: number | null };
+async function hiddenFromTenant(companyId: string, inv: TenantInvoiceRow): Promise<boolean> {
+  if (!(inv.balance > 0)) return false;
+  return invoiceCollectionRefusedAfterHandover(prisma, companyId, {
+    unitId: inv.unit?.id ?? null,
+    periodStartDate: inv.periodStartDate,
+    invoiceNumber: inv.invoiceNumber,
+    rentAmount: inv.rentAmount,
+  });
+}
+
 /** GET /api/v1/tenant/invoices */
 export const listTenantInvoices = async (req: AuthRequest, res: Response) => {
   try {
@@ -73,7 +89,7 @@ export const listTenantInvoices = async (req: AuthRequest, res: Response) => {
 
     const waafiPayAvailable = await isWaafiPayConfigured(tenant.companyId);
 
-    const invoices = await prisma.invoice.findMany({
+    const listed = await prisma.invoice.findMany({
       where: {
         companyId: tenant.companyId,
         tenantId: tenant.id,
@@ -82,6 +98,12 @@ export const listTenantInvoices = async (req: AuthRequest, res: Response) => {
       orderBy: { dueDate: "desc" },
       select: invoiceSelect,
     });
+    // brief 11 S11 (round 7, R7-B1-1(c)): an Invoice the system would refuse to collect (a
+    // pre-handover period, books' assertInvoiceRentGoesToLiveOwner) is not shown to the tenant at
+    // all, rather than listed and answered 409 at "Pay". The refusal stays as built. A settled
+    // Invoice has no "Pay" and stays in the tenant's history.
+    const invoices: typeof listed = [];
+    for (const inv of listed) if (!(await hiddenFromTenant(tenant.companyId, inv))) invoices.push(inv);
 
     const data = invoices.map((inv) => ({
       ...inv,
@@ -157,6 +179,10 @@ export const getTenantInvoice = async (req: AuthRequest, res: Response) => {
     });
 
     if (!invoice) {
+      return res.status(404).json({ success: false, error: "Invoice not found" });
+    }
+    // brief 11 S11 (R7-B1-1(c)): hidden from the list, and so from a kept link too.
+    if (await hiddenFromTenant(tenant.companyId, invoice)) {
       return res.status(404).json({ success: false, error: "Invoice not found" });
     }
 

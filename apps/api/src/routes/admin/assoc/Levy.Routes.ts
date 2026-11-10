@@ -7,6 +7,7 @@ import {
   getLevyExclusions,
   getLevyNoticeHandler,
   postBudget,
+  postBudgetCancellation,
   postLevyExclusion,
   postLevyRun,
 } from "@/controller/admin/assoc/LevyController";
@@ -21,6 +22,7 @@ const LevyRoute = Router({ mergeParams: true });
 LevyRoute.use(requireModule("assoc"));
 LevyRoute.post("/associations/:associationId/budgets", postBudget);
 LevyRoute.get("/associations/:associationId/budgets", getBudgets);
+LevyRoute.post("/associations/:associationId/budgets/:budgetId/cancel", postBudgetCancellation); // brief 11 S11 (R7-AS-6)
 LevyRoute.post("/associations/:associationId/levy-runs", postLevyRun);
 LevyRoute.get("/associations/:associationId/levies", getLevies);
 // ----- brief 9 AS -----

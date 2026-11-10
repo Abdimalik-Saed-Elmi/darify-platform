@@ -802,6 +802,51 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     expect(waafi.providerCalls).toBe(1);
   });
 
+  // ----- brief 11 S11 (round 7, R7-B1-1(c)) -----
+  it("B11 R7-B1-1(c): the tenant portal does not list a payable pre-handover Invoice it would refuse to collect; settled history and the buyer's month stay; a kept link answers 404", async () => {
+    const { getTenantInvoice, listTenantInvoices } = await import("@/controller/tenant/TenantInvoiceController");
+    const x = await soldLetUnit(["Nasteexo", "Odawaa"]);
+    // The tenant has a portal login.
+    const login = await db.user.create({
+      data: { email: `tenant-${new BSON.ObjectId().toHexString()}@example.test`, password: "x", name: "Hodan Ali", role: "TENANT", companyId: x.C },
+      select: { id: true },
+    });
+    await db.tenant.update({ where: { id: x.L.tenantId }, data: { userId: login.id } });
+    type Handler = (req: unknown, res: unknown) => Promise<unknown>;
+    const call = async (handler: Handler, params: Record<string, string> = {}) => {
+      let status = 0;
+      let body: { data?: Array<{ invoiceNumber: string }> | { invoiceNumber: string } } = {};
+      const res = { status: (s: number) => { status = s; return res; }, json: (b: typeof body) => { body = b; return res; } };
+      await handler({ user: { id: login.id, companyId: x.C }, params, query: {} }, res);
+      return { status, body };
+    };
+    const numbers = (r: Awaited<ReturnType<typeof call>>) => ((r.body.data as Array<{ invoiceNumber: string }>) ?? []).map((i) => i.invoiceNumber).sort();
+    // Before the handover: the three settled months are listed, as today.
+    const before = await call(listTenantInvoices);
+    expect(before.status).toBe(200);
+    expect(numbers(before)).toEqual(x.inv.map((_, i) => `INV-25-${String(invoiceSeq - 2 + i).padStart(6, "0")}`).sort());
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    // A March Invoice raised after the handover with 500 to pay (the seller's month: "Pay" would answer 409), and April's (the buyer's).
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500);
+    const april = await invoice(x.C, x.U, x.L, "2025-04", 500);
+    const lateNumber = `INV-25-${String(invoiceSeq - 1).padStart(6, "0")}`;
+    const aprilNumber = `INV-25-${String(invoiceSeq).padStart(6, "0")}`;
+    const after = await call(listTenantInvoices);
+    expect(after.status).toBe(200);
+    expect(numbers(after)).not.toContain(lateNumber);
+    expect(numbers(after)).toContain(aprilNumber);
+    expect(numbers(after)).toHaveLength(4); // Jan, Feb, Mar (settled history) and April
+    // A kept link to the hidden Invoice answers as if it did not exist; April's opens.
+    expect((await call(getTenantInvoice, { invoiceId: late.id })).status).toBe(404);
+    const opened = await call(getTenantInvoice, { invoiceId: april.id });
+    expect(opened.status).toBe(200);
+    expect((opened.body.data as { invoiceNumber: string }).invoiceNumber).toBe(aprilNumber);
+    // The refusal itself stays as built (N3): the hidden Invoice still cannot be paid.
+    await expect(initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId: late.id, tenantId: x.L.tenantId, phone: "612345678", fromTenantPortal: true })).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER" });
+  });
+  // ----- end brief 11 S11 -----
+
   it("B9 N4: the supplier-utility re-post posts an unposted late pre-handover Invoice to the SELLER's 2110, not the live Owner's", async () => {
     const x = await soldLetUnit(["Liibaan", "Maryan"]);
     await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });

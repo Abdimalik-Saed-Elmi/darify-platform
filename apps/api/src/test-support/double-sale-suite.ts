@@ -223,8 +223,9 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const ownerA = await person(db(), "Faarax Invented", { nationalId: "SO-0012 3456" });
       const ownerB = await person(db(), "Farah Invented", { nationalId: "so00123456" });
-      const a = await sale(db(), "O1");
-      const b = await sale(db(), "O2");
+      // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+      const a = await sale(db(), "O1", { chainExtra: { plotDescription: "Invented road 5, house 1" } });
+      const b = await sale(db(), "O2", { chainExtra: { plotDescription: "Invented road 5, house 2" } });
       // the same human gave up two plots twelve days apart (prior owner, before each seller)
       await db().titleLink.updateMany({ where: { titleChainId: { in: [a.chainId, b.chainId] } }, data: { sequence: 2 } });
       await db().titleLink.create({ data: { companyId: COMPANY, titleChainId: a.chainId, sequence: 1, ownerPersonId: ownerA.id, acquiredOn: D("2010-05-01"), relinquishedOn: D("2019-01-01") } });
@@ -242,8 +243,9 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
     it("matches a shared prior owner whose dates are years apart (R6-H-1: whatever the dates)", async () => {
       await reset();
       const owner = await person(db(), "Cali Invented", { passportNumber: "P7654321" });
-      await sale(db(), "Y1", { priorOwners: [{ personId: owner.id, from: D("2001-01-01"), to: D("2005-01-01") }] });
-      const b = await sale(db(), "Y2", { priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2016-01-01") }] });
+      // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+      await sale(db(), "Y1", { chainExtra: { plotDescription: "Invented road 5, house 3" }, priorOwners: [{ personId: owner.id, from: D("2001-01-01"), to: D("2005-01-01") }] });
+      const b = await sale(db(), "Y2", { chainExtra: { plotDescription: "Invented road 5, house 4" }, priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2016-01-01") }] });
       const m = (await blocked(db(), b.dealId)).hold.matches as unknown as DoubleSaleMatch[];
       expect(m.map((x) => x.kind)).toEqual(["SHARED_PRIOR_OWNER"]);
       expect(m[0].summary).toMatch(/whatever the dates/);
@@ -252,10 +254,11 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
     it("matches a shared prior owner with no dates on one side", async () => {
       await reset();
       const owner = await person(db(), "Xaliimo Invented");
-      const a = await sale(db(), "U1");
+      // brief 11 S11 (R7-SA-8): the two chains are placed, but by nothing that tells them apart (a numbered description, no coordinates and no plot number), so the shared owner is the only signal and the rule still fires.
+      const a = await sale(db(), "U1", { chainExtra: { plotDescription: "Invented road 5, house 6" } });
       await db().titleLink.updateMany({ where: { titleChainId: a.chainId }, data: { sequence: 2 } });
       await db().titleLink.create({ data: { companyId: COMPANY, titleChainId: a.chainId, sequence: 1, ownerPersonId: owner.id, acquiredOn: null, relinquishedOn: null } });
-      const b = await sale(db(), "U2", { priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2018-12-31") }] });
+      const b = await sale(db(), "U2", { chainExtra: { plotDescription: "Invented road 5, house 7" }, priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2018-12-31") }] });
       const m = (await blocked(db(), b.dealId)).hold.matches as unknown as DoubleSaleMatch[];
       expect(m.find((x) => x.kind === "SHARED_PRIOR_OWNER")?.summary).toMatch(/whatever the dates/);
     });

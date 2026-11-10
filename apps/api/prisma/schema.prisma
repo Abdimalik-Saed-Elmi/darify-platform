@@ -4198,7 +4198,10 @@ model AssocBudget {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  @@unique([associationId, periodStart])
+  /// brief 11 S11 (R7-AS-6): was @@unique([associationId, periodStart]). A cancelled budget keeps its
+  /// row (append-only), so the period must be budgetable again beside it: one LIVE budget per period
+  /// is guaranteed by the AssocBudgetMonth claims (C-3), which a cancellation releases.
+  @@index([associationId, periodStart])
   @@index([companyId, associationId])
   @@map("assoc_budgets")
 }
@@ -4713,6 +4716,11 @@ model AssocBudgetMonth {
   month         String
   budgetId      String   @db.ObjectId
   createdAt     DateTime @default(now())
+  /// brief 11 S11 (ledger review D2, R7-AS-6): the LevyRun that billed this month, written on every
+  /// claim row of the budget in the run's claiming transaction. A cancellation deletes these rows in
+  /// its own transaction, so a run and a cancellation of one budget write the same documents and
+  /// MongoDB aborts one of them: a cancelled budget is never levied, a levied budget never cancelled.
+  levyRunId     String?  @db.ObjectId
 
   @@unique([associationId, month])
   @@map("assoc_budget_months")
@@ -4757,3 +4765,26 @@ model AssocReconciliationResolution {
   @@map("assoc_reconciliation_resolutions")
 }
 // ----- end brief 9 AS -----
+// ----- brief 11 S11 (round 7, R7-AS-6) -----
+/// R7-AS-6: the one append-only cancellation of an association budget keyed to the wrong period:
+/// attributed, dated and with a reason. It releases the budget's AssocBudgetMonth claims (deleted in
+/// the same transaction, so the months can be budgeted again) and the budget is thereafter neither
+/// run nor counted against a new one. Refused once a LevyRun exists against the budget. The budget
+/// row itself is never edited: this row beside it is the record.
+model AssocBudgetCancellation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  budgetId      String   @unique @db.ObjectId
+  /// Copied from the budget, so the record reads on its own.
+  periodStart   DateTime
+  periodEnd     DateTime
+  totalMinor    Int
+  reason        String
+  cancelledById String   @db.ObjectId
+  cancelledAt   DateTime @default(now())
+
+  @@index([companyId, associationId])
+  @@map("assoc_budget_cancellations")
+}
+// ----- end brief 11 S11 -----

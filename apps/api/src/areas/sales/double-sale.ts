@@ -42,9 +42,11 @@ import {
   datesClose,
   dealStanding,
   describePlot,
+  distanceMetres,
   identityKeys,
   isLocationEvidence,
   looseIdentityKeys,
+  MATCH_THRESHOLDS,
   matchDescription,
   matchLocationLoose,
   personNameKey,
@@ -316,6 +318,51 @@ const coordsOf = (s: ChainIdentifiers) =>
   s.latitude !== null && s.longitude !== null ? { latitude: s.latitude, longitude: s.longitude, accuracyM: s.coordinateAccuracyM, decimals: s.coordinateDecimals } : null;
 const plotOf = (s: IdentifierState) => describePlot({ plotNumber: s.plotNumber, parcelNumber: s.parcelNumber, description: s.plotDescription, address: s.address });
 
+// ----- brief 11 S11 (round 7, R7-SA-8): the shared-owner rule is a proxy, so it behaves like one -----
+/**
+ * Whether two chains are already told apart by the evidence that places them, so a shared owner
+ * proves nothing about them (R7-SA-8). The shared-owner test is a proxy for "these two chains might
+ * be the same land", used when the location evidence cannot settle it. Two chains are distinguished
+ * when, on their CURRENT identifiers:
+ * - both carry coordinates that count as location evidence (round 7 N-1) and no reading of any
+ *   pair of values the chains have held fell within the radius (`loc` is null); or
+ * - both carry a plot identity (a plot or parcel number) and no pair matched (`plot` is null; a
+ *   plot number shared across two districts is told apart too, SA-RD-7's veto).
+ * A chain with no usable location and no plot identity distinguishes nothing: then the shared
+ * owner is the only signal there is, and the rule fires as before (P11 and P12).
+ */
+export type ChainDistinction = { by: "LOCATION" | "PLOT_IDENTITY"; detail: string };
+function distinguishedBy(mine: IdentifierState | null, theirs: IdentifierState | null, matched: { loc: boolean; plot: boolean }): ChainDistinction | null {
+  if (!mine || !theirs) return null;
+  const ca = coordsOf(mine);
+  const cb = coordsOf(theirs);
+  if (ca && cb && isLocationEvidence(ca) && isLocationEvidence(cb) && !matched.loc) {
+    return { by: "LOCATION", detail: `coordinates ${Math.round(distanceMetres(ca, cb))} m apart (more than ${MATCH_THRESHOLDS.sameLocationRadiusM} m in every reading)` };
+  }
+  const pa = plotOf(mine);
+  const pb = plotOf(theirs);
+  const keysA = [...pa.plotKeys, ...pa.parcelKeys];
+  const keysB = [...pb.plotKeys, ...pb.parcelKeys];
+  if (keysA.length && keysB.length && !matched.plot) {
+    return { by: "PLOT_IDENTITY", detail: `plot ${keysA.join("/")} here, plot ${keysB.join("/")} there` };
+  }
+  return null;
+}
+
+/**
+ * SA's option (d), kept as a secondary filter: the title links written by a sale that closed
+ * through the system (recordSaleOnTitleChain marks its link's Unit Event LINK_RECORDED_BY_SALE).
+ * A shared owner whose link on the other chain the system itself wrote at a checked close is no
+ * double-sale signal.
+ */
+async function systemSaleLinkIds(db: Db, companyId: string, views: TitleChainView[]): Promise<Set<string>> {
+  const linkIds = views.flatMap((v) => v.links.map((l) => l.id));
+  if (!linkIds.length) return new Set();
+  const events = await db.unitEvent.findMany({ where: { companyId, sourceKind: "TITLE_LINK", sourceRef: { in: linkIds } }, select: { sourceRef: true, summary: true } });
+  return new Set(events.filter((e) => ((e.summary as { facts?: { kind?: unknown } } | null)?.facts?.kind ?? null) === "LINK_RECORDED_BY_SALE").map((e) => e.sourceRef));
+}
+// ----- end brief 11 S11 -----
+
 /**
  * Whether a chain gives a check anything to compare (review A3 H-2): an owner, and some way to place
  * the plot. Round 7 N-1 (the owner): coordinates place the plot only when they count as location
@@ -462,6 +509,8 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
     const others = await loadCompanyChains(db, args.companyId, chain.chain.id);
     const history = await identifierHistory(db, args.companyId, [chain, ...others]);
     const mineStates = history.get(chain.chain.id) ?? [];
+    // brief 11 S11 (R7-SA-8, SA's option (d)): links the system wrote at a checked close.
+    const systemSaleLinks = await systemSaleLinkIds(db, args.companyId, [chain, ...others]);
     for (const other of others) {
       // Units in one Building share their coordinates, plot and Address by nature (flats in a
       // block), so those are not compared (R6-H-1 keeps that). Owners still are (brief 9 SA,
@@ -479,6 +528,9 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
               ? " (that chain's value was recorded earlier and has since been changed)"
               : "";
 
+      // brief 11 S11 (R7-SA-8): whether location or plot identity already tells the chains apart.
+      // Units in one Building are not compared on either, so they are never distinguished here.
+      let distinction: ChainDistinction | null = null;
       if (!sameBuilding) {
         // Brief 9 SA (review A3 H-3): every pair of values the two chains have ever held.
         let loc: { m: NonNullable<ReturnType<typeof matchLocationLoose>>; a: IdentifierState; b: IdentifierState } | null = null;
@@ -532,18 +584,25 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
             detail: { addressId: addr.a.addressId, otherAddressId: addr.b.addressId, normalised: addr.key },
           });
         }
+        distinction = distinguishedBy(mineStates[0] ?? null, theirStates[0] ?? null, { loc: !!loc, plot: !!plot });
       }
 
+      // brief 11 S11 (round 7, R7-SA-8): the shared-owner rule below is a SECONDARY check. It fires
+      // only when location and plot identity do not already tell the two chains apart: a
+      // subdivider's 80 plots have 80 locations and 80 plot numbers and separate themselves, while
+      // P11 and P12 (no identifiers, or matching ones) are still caught. And (SA's option (d)) not
+      // when the owner's link on the other chain was written by a closed system sale.
       // ---- SHARED_PRIOR_OWNER (brief 9 SA: R6-H-1 and R7-H-1(a), review A3 H-5): an owner on both
       // chains who GAVE UP title on at least one of them matches whatever the dates. Selling, waiting
       // years and selling again is the textbook double sale, and the gap between the two sales is
       // the method. An owner still current on both chains has sold neither: that is a person who
       // owns two units (re-check N-2 counted 25% of a clean book's sales held by it), and matches
       // only when the two acquisition dates are close (one deed recorded twice). Round 7 R7-SA-1.
-      for (const la of chain.links) {
+      for (const la of distinction ? [] : chain.links) {
         for (const lb of other.links) {
           if (la.owner?.isCompanySelf || lb.owner?.isCompanySelf) continue;
           if (sameBuilding && la.sequence === 1 && lb.sequence === 1) continue;
+          if (systemSaleLinks.has(lb.id)) continue;
           const who = possiblySamePerson(la.owner, lb.owner);
           if (!who.same) continue;
           const name = la.owner?.name ?? lb.owner?.name ?? "an owner";
@@ -630,6 +689,14 @@ export type AssertNoDoubleSaleOptions = {
   byUserId?: string | null;
   byPersonId?: string | null;
   now?: Date;
+  /**
+   * Brief 11 S11 (round 7, R7-SA-7; ledger review D1): match kinds this caller does not act on.
+   * A match of such a kind neither raises a hold nor blocks, and is left out of the returned
+   * matches. Forfeiture ignores NO_TITLE_CHAIN (both keys: no chain, and an EMPTY one): it moves
+   * money and no title, so a missing chain must not freeze the deposit, while positive evidence
+   * (SELLER_NOT_TITLE_HOLDER, SAME_UNIT, …) still blocks. Holds already on the deal block regardless.
+   */
+  ignoreKinds?: ReadonlySet<DoubleSaleMatchKind>;
 };
 
 export type DoubleSaleClear = { dealId: string; matches: DoubleSaleMatch[]; clearedBy: DoubleSaleHold[] };
@@ -654,7 +721,10 @@ export async function blockingHolds(db: Db, args: { companyId: string; dealId: s
  * any hold on the deal is open or upheld. Returns the (cleared) hits otherwise.
  */
 export async function assertNoDoubleSale(db: Db, args: { companyId: string; dealId: string }, opts: AssertNoDoubleSaleOptions = {}): Promise<DoubleSaleClear> {
-  const check = await findDoubleSaleHits(db, { companyId: args.companyId, dealId: args.dealId, now: opts.now });
+  const found = await findDoubleSaleHits(db, { companyId: args.companyId, dealId: args.dealId, now: opts.now });
+  // brief 11 S11 (R7-SA-7, ledger D1): the kinds this caller does not act on are left out before anything is held or blocked.
+  const ignored = opts.ignoreKinds;
+  const check: DoubleSaleCheck = ignored ? { ...found, matches: found.matches.filter((m) => !ignored.has(m.kind)) } : found;
   const hdb = await holdClient(db, opts.holdDb);
   const holds = await hdb.doubleSaleHold.findMany({ where: { companyId: args.companyId, dealId: args.dealId }, orderBy: [{ raisedAt: "asc" }, { id: "asc" }] });
   const cleared = new Set(holds.filter(isCleared).flatMap((h) => ((h.matches as unknown as DoubleSaleMatch[]) ?? []).map((m) => m.key)));

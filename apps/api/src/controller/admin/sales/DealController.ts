@@ -206,16 +206,18 @@ export const attachSalesDealPaper = async (req: Request, res: Response) => {
 
 // ----- brief 9 SA (Brief 9 B: G's deposit correction) -----
 /**
- * POST /sales/deals/:dealId/deposit-correction  { depositMinor, note, occurredAt? }
+ * POST /sales/deals/:dealId/deposit-correction  { depositMinor, note, occurredAt?, acknowledgeShortfall? }
  * The held deposit's recorded amount corrected, attributed to the signed-in user, dated and with
- * its reason. Refused once the deal is closed, and while a double-sale hold blocks it.
+ * its reason. Refused once the deal is closed, and while a double-sale hold blocks it. A correction
+ * down that the Account cannot cover is refused unless `acknowledgeShortfall` is true (brief 11
+ * S11, R7-SA-4): then it is recorded on the event and an alarm row says the Account is short.
  */
 export const correctSalesDealDeposit = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
     if (!req.user?.id) return res.status(401).json({ success: false, error: "A deposit correction must be made by a signed-in user" });
-    const data = await correctDeposit({ ...attribution(req, companyId), dealId: req.params.dealId, depositMinor: req.body?.depositMinor });
+    const data = await correctDeposit({ ...attribution(req, companyId), dealId: req.params.dealId, depositMinor: req.body?.depositMinor, acknowledgeShortfall: req.body?.acknowledgeShortfall === true });
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return respondError(res, error, "correct the deposit");

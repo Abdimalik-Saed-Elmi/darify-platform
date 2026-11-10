@@ -7,6 +7,7 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { ApportionError } from "@/utils/apportion";
 import { LevyPlanError } from "@/areas/assoc/levy-apportionment";
 import {
+  cancelAssocBudget,
   createAssocBudget,
   listAssocBudgets,
   listLevies,
@@ -95,6 +96,21 @@ export const postBudget = handle("create the budget", async (req, companyId) => 
 export const getBudgets = handle("list the budgets", async (req, companyId) => ({
   data: await listAssocBudgets(companyId, req.params.associationId),
 }));
+
+// ----- brief 11 S11 (round 7, R7-AS-6) -----
+/** POST /assoc/associations/:associationId/budgets/:budgetId/cancel { reason }: the append-only, attributed cancellation; refused once a run exists. */
+export const postBudgetCancellation = handle("cancel the budget", async (req, companyId) => {
+  const body = req.body ?? {};
+  const data = await cancelAssocBudget({
+    companyId,
+    associationId: req.params.associationId,
+    budgetId: req.params.budgetId,
+    reason: typeof body.reason === "string" ? body.reason : "",
+    cancelledById: userId(req),
+  });
+  return { status: 201, data, message: `Budget cancelled; ${data.releasedMonths} month(s) released` };
+});
+// ----- end brief 11 S11 -----
 
 /** POST /assoc/associations/:associationId/levy-runs { periodStart } — idempotent per period. */
 export const postLevyRun = handle("run the levies", async (req, companyId) => {

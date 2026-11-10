@@ -127,6 +127,30 @@ export async function assertInvoiceRentGoesToLiveOwner(
   );
 }
 
+// ----- brief 11 S11 (round 7, R7-B1-1(c)) -----
+/**
+ * Whether the system would refuse to collect rent on this Invoice (assertInvoiceRentGoesToLiveOwner,
+ * the same rule WaafiPay asks before calling the provider): a pre-handover period whose Owner is not
+ * the live Owner. The tenant portal hides such an Invoice rather than listing it and answering 409
+ * at "Pay" (round 7 R7-B1-1(c)); the refusal itself stays as built. An Invoice with no rent, no Unit
+ * or no period is never refused on this ground, as at the money.
+ */
+export async function invoiceCollectionRefusedAfterHandover(
+  db: Db,
+  companyId: string,
+  invoice: { unitId: string | null; periodStartDate: Date | null; invoiceNumber: string | null; rentAmount: number | null },
+): Promise<boolean> {
+  if (!invoice.unitId || !invoice.periodStartDate || !((invoice.rentAmount ?? 0) > 0)) return false;
+  try {
+    await assertInvoiceRentGoesToLiveOwner(db, companyId, { unitId: invoice.unitId, periodStartDate: invoice.periodStartDate, invoiceNumber: invoice.invoiceNumber ?? "" });
+    return false;
+  } catch (err) {
+    if (err instanceof JournalRuleError) return true;
+    throw err;
+  }
+}
+// ----- end brief 11 S11 -----
+
 // ----- end brief 9 B1 -----
 
 /**

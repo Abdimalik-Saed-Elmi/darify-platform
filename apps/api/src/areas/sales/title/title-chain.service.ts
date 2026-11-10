@@ -244,6 +244,12 @@ export type AddTitleLinkInput = {
   byPersonId?: string | null;
   /** brief 9 SA: layer 4, the caller's record scope (omitted: the whole Company). */
   scope?: SalesRecordScope;
+  /**
+   * brief 11 S11 (R7-SA-8, SA's option (d)): set only by recordSaleOnTitleChain, the Deal whose
+   * close wrote this link. Its Unit Event is then LINK_RECORDED_BY_SALE, which the double-sale
+   * check reads; no controller passes it.
+   */
+  saleDealId?: string | null;
 };
 
 /**
@@ -283,7 +289,9 @@ export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
     personIds: [owner.id],
     authorisedByPersonId: input.byPersonId ?? null,
     text: `Title evidence: ${owner.name ?? "an owner"} held title from ${day(link.acquiredOn)}${link.relinquishedOn ? ` to ${day(link.relinquishedOn)}` : ""}`,
-    facts: { kind: "LINK_RECORDED", sequence: link.sequence, acquiredOn: link.acquiredOn, relinquishedOn: link.relinquishedOn, acquiredBy: link.acquiredBy },
+    facts: input.saleDealId
+      ? { kind: "LINK_RECORDED_BY_SALE", sequence: link.sequence, acquiredOn: link.acquiredOn, relinquishedOn: link.relinquishedOn, acquiredBy: link.acquiredBy, dealId: input.saleDealId }
+      : { kind: "LINK_RECORDED", sequence: link.sequence, acquiredOn: link.acquiredOn, relinquishedOn: link.relinquishedOn, acquiredBy: link.acquiredBy },
   });
   return link;
 }
@@ -338,6 +346,7 @@ export async function recordSaleOnTitleChain(
     note: `Bought through sale deal ${input.dealId}`,
     byUserId: input.byUserId ?? null,
     byPersonId: input.byPersonId ?? null,
+    saleDealId: input.dealId, // brief 11 S11 (R7-SA-8, option (d))
   });
 }
 // ----- end brief 9 SA -----
