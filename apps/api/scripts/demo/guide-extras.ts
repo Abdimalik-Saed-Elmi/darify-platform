@@ -15,6 +15,9 @@
  *        Plot 17  listed at $74,500, an offer of $70,000 recorded    (a deal in Offer)
  *        Plot 18  listed at $95,000, an offer of $91,000 accepted
  *                 with a $5,000 deposit taken                         (a deal in Reservation)
+ *        Plot 19  a complete title chain, an offer of $55,000 accepted, a $4,000 deposit, the sale CLOSED and
+ *                 NOT yet handed over, no hold: "Hand over unit" can be clicked on screen on it without
+ *                 touching the Plot 14A hold (a closed sale needs a title chain, and no screen creates one)
  *      Plots 14 and 14A (seed) give Sold, and Under offer with a hold; 15 and 15A stay for the walkthrough.
  *   3. Messages: a log of rent reminders already sent (delivered, and one failed), so the message log
  *      is not empty.
@@ -29,6 +32,33 @@ applyDemoEnv("seed");
 const log = (m: string) => console.log(m);
 const money = (minor: number) => `$${(minor / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+/** A small, valid-enough PDF so the paper is a real file on disk (the same as the seed's). */
+function paper(name: string, text: string): Express.Multer.File {
+  const buffer = Buffer.from(`%PDF-1.4\n% Sukaan demo paper (invented): ${text}\n%%EOF\n`, "utf8");
+  return { fieldname: "file", originalname: name, encoding: "7bit", mimetype: "application/pdf", size: buffer.length, buffer, destination: "", filename: "", path: "", stream: undefined as never };
+}
+
+/** Plot 19: far (more than 15 m) from every other plot, with its own plot number, parcel and address, so no double-sale check matches it. */
+const PLOT_19 = {
+  unitNumber: "Plot 19",
+  plotNumber: "JZ-19",
+  parcelNumber: "BND/JZ/0019",
+  description: "Plot 19, Jazeera Road, block 4, beach side",
+  latitude: 2.0236,
+  longitude: 45.2791,
+  address: { line: "Plot 19, Jazeera Road", street: "Jazeera Road", locality: "Jazeera, Wadajir" },
+  prior: { name: "Maxamed Cabdi Warsame", nationalId: "SOM-ID-3302-5518", from: "2007-09-12", to: "2014-11-03" },
+  seller: { name: "Ismaaciil Cumar Hiiraan", nationalId: "SOM-ID-6149-2207", email: "ismaaciil.seller@hamarhomes.test", acquired: "2014-11-03" },
+  buyer: { name: "Sucaad Maxamed Cabdullaahi", nationalId: "SOM-ID-7720-3841", email: "sucaad.buyer@hamarhomes.test" },
+  witnesses: [
+    { name: "Sheekh Cabdiqaadir Xuseen Nuur", nationalId: "SOM-ID-2285-6094" },
+    { name: "Raxma Cali Dalmar", nationalId: "SOM-ID-4417-1903" },
+  ],
+  asking: 5_800_000,
+  offer: 5_500_000,
+  deposit: 400_000,
+} as const;
 
 type Party = { name: string; nationalId: string; email?: string };
 const NEW_PLOTS: Array<{
@@ -75,7 +105,10 @@ async function main() {
   const { getAssocOwnerStatement } = await import("@/areas/assoc/owner-statement.service");
   const { attachInventoryItem } = await import("@/areas/sales/inventory-item.service");
   const { createListing } = await import("@/areas/sales/listing.service");
-  const { openOffer, reserve } = await import("@/areas/sales/deal.service");
+  const { openOffer, reserve, startClosing, close } = await import("@/areas/sales/deal.service");
+  const { addTitleEvidence, addTitleLink, createTitleChain, loadTitleChainView, titleChainCompleteness } = await import("@/areas/sales/title/title-chain.service");
+  const { uploadFile } = await import("@/lib/digitalocean-spaces");
+  const { DOCUMENT_PRIVATE, recordDocument } = await import("@/areas/core/document/document.service");
 
   const C = refs.companyId;
   const admin = await prisma.user.findFirstOrThrow({ where: { email: DEMO_ADMIN_EMAIL, companyId: C }, select: { id: true } });
@@ -139,6 +172,61 @@ async function main() {
         }
       }
       log(line);
+    }
+
+    // ------------------------------------------------------------ 2b. Plot 19: a closed sale, ready to hand over
+    {
+      const P = PLOT_19;
+      const unit = await prisma.unit.create({ data: { companyId: C, propertyId: property.id, unitNumber: P.unitNumber, floorNumber: 0, unitType: "PLOT" }, select: { id: true } });
+      /** An owner login with its Person and identity number: the handover's temporary gate needs the buyer to have one. */
+      const login = async (x: { name: string; nationalId: string; email: string }) => {
+        const u = await prisma.user.create({ data: { email: x.email, password: passwordHash, name: x.name, role: "PROPERTY_OWNER", phone: DEMO_PHONE, companyId: C, isActive: true }, select: { id: true } });
+        const personId = (await ensureOwnerPerson(prisma, u.id))!;
+        await updatePersonIdentity(prisma, personId, { idType: "NATIONAL_ID", nationalId: x.nationalId });
+        return { userId: u.id as string, personId: personId as string };
+      };
+      const seller = await login(P.seller);
+      const buyer = await login(P.buyer);
+      await prisma.$transaction((tx: any) => createOwnershipRecord({ unitId: unit.id, companyId: C, ownerId: seller.userId, startDate: day(P.seller.acquired), isActive: true }, tx));
+      const storePaper = async (kind: string, name: string, text: string) => {
+        const file = paper(name, text);
+        const r = await uploadFile(file, C, kind === "WITNESS" ? "IDENTITY_CARD" : "OTHER", { name, description: `Title evidence (${kind})`, uploadedBy: A, context: "unit", companyId: C, visibility: "private" });
+        if (!r.success || !r.document) throw new Error(`upload failed: ${r.error}`);
+        const doc = await recordDocument(prisma, {
+          companyId: C, uploadedById: A, name, fileName: name, description: `Title evidence (${kind})`, type: `TITLE_${kind}`,
+          url: r.document.fileUrl, fileSize: file.size, fileType: file.mimetype, unitId: unit.id, visibility: DOCUMENT_PRIVATE,
+        });
+        return doc.id as string;
+      };
+      const person = (x: { name: string; nationalId: string }) => createPerson(prisma, { companyId: C, origin: "RECORDED", identity: { name: x.name, phone: DEMO_PHONE, idType: "NATIONAL_ID", nationalId: x.nationalId } });
+      const chain = await createTitleChain(prisma, {
+        companyId: C, unitId: unit.id, plotNumber: P.plotNumber, parcelNumber: P.parcelNumber, plotDescription: P.description,
+        latitude: P.latitude, longitude: P.longitude, coordinateAccuracyM: 5, coordinateDecimals: 4,
+        address: { line: P.address.line, street: P.address.street, locality: P.address.locality, city: "Mogadishu", state: "Banadir", country: "Somalia" },
+        byUserId: A,
+      });
+      await addTitleLink(prisma, { companyId: C, titleChainId: chain.id, owner: { personId: await person(P.prior) }, acquiredOn: day(P.prior.from), relinquishedOn: day(P.prior.to), acquiredBy: "ALLOCATION", byUserId: A });
+      const sellerLink = await addTitleLink(prisma, { companyId: C, titleChainId: chain.id, owner: { personId: seller.personId }, acquiredOn: day(P.seller.acquired), acquiredBy: "PURCHASE", byUserId: A });
+      const ev = (kind: string, extra: Record<string, unknown>) => addTitleEvidence(prisma, { companyId: C, titleChainId: chain.id, kind: kind as never, byUserId: A, ...extra });
+      const acq = day(P.seller.acquired);
+      await ev("SALE_DEED", { titleLinkId: sellerLink.id, issuedOn: acq, reference: `Deed ${P.parcelNumber}/${P.seller.acquired.slice(0, 4)}`, documentId: await storePaper("SALE_DEED", `sale-deed-${P.plotNumber}.pdf`, `sale deed, ${P.prior.name} to ${P.seller.name}, ${P.seller.acquired}`) });
+      for (const w of P.witnesses) {
+        await ev("WITNESS", { titleLinkId: sellerLink.id, person: { personId: await person(w) }, documentId: await storePaper("WITNESS", `witness-id-${w.nationalId}.pdf`, "identity card of a witness") });
+      }
+      await ev("ELDERS_APPROVAL", { titleLinkId: sellerLink.id, issuedOn: acq, issuer: "Jazeera elders' council", documentId: await storePaper("ELDERS_APPROVAL", `elders-approval-${P.plotNumber}.pdf`, "elders' approval of the transfer") });
+      await ev("MUNICIPAL_APPROVAL", { titleLinkId: sellerLink.id, issuedOn: acq, issuer: "Wadajir district office", documentId: await storePaper("MUNICIPAL_APPROVAL", `municipal-approval-${P.plotNumber}.pdf`, "district approval of the transfer") });
+      await ev("TAX_RECEIPT", { issuedOn: last, issuer: "Banadir regional administration", reference: `PT-${P.parcelNumber}`, documentId: await storePaper("TAX_RECEIPT", `tax-receipt-${P.plotNumber}.pdf`, "property tax receipt") });
+      await ev("COORDINATE_SURVEY", { issuedOn: last, issuer: "Licensed surveyor", note: `${P.latitude}, ${P.longitude} to 4 decimals, accuracy 5 m`, documentId: await storePaper("COORDINATE_SURVEY", `survey-${P.plotNumber}.pdf`, "coordinate survey") });
+      const score = titleChainCompleteness(await loadTitleChainView(prisma, { companyId: C, unitId: unit.id }));
+
+      await attachInventoryItem(prisma, { companyId: C, unitId: unit.id, effectiveFrom: last, byUserId: A });
+      const listing = await createListing(prisma, { companyId: C, unitId: unit.id, askingPriceMinor: P.asking, currency: "USD", state: "LISTED", byUserId: A });
+      const deal = await openOffer({ companyId: C, byUserId: A, listingId: listing.id, buyerPersonId: buyer.personId, offerPriceMinor: P.offer });
+      await reserve({ companyId: C, byUserId: A, dealId: deal.id, depositMinor: P.deposit, moneyAccountId: salaam.id, paymentMethodId: bank.id });
+      await startClosing({ companyId: C, byUserId: A, dealId: deal.id });
+      const result = await close({ companyId: C, byUserId: A, dealId: deal.id });
+      if (!result.closed) throw new Error(`Plot 19's sale was refused: ${result.reason}`);
+      log(`${P.unitNumber}: title chain ${score.score}/100, listed at ${money(P.asking)}, ${P.buyer.name} offered ${money(P.offer)}, deposit ${money(P.deposit)}, CLOSED, not handed over (Hand over unit is open on screen)`);
     }
 
     // ------------------------------------------------------------ 3. the message log
