@@ -76,6 +76,10 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // machinery, like the switch), outside load-repo's checked set.
   ...r("platform", "src/test-support/express-routes.ts"),
   // ----- end brief 9 SW -----
+  // ----- brief 9 AC -----
+  // The ACL-change plan (pure) beside the Spaces storage it plans for; imports no area.
+  ...r("platform", "src/lib/private-acl-plan.ts"),
+  // ----- end brief 9 AC -----
 
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),

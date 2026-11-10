@@ -25,6 +25,9 @@ import { bulkAssignUnitTypeSchema } from "@/validation/admin/unit-type/UnitTypeV
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { unitAttributesFromType } from "@/utils/unit-type-attrs";
 import { uploadFile } from "@/lib/digitalocean-spaces";
+// ----- brief 9 AC -----
+import { signDocumentUrls } from "@/areas/core/document/document.service";
+// ----- end brief 9 AC -----
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 import { getOutstandingBreakdownForLease } from "@/services/report/outstanding.service";
 
@@ -82,6 +85,12 @@ const unitDocumentsInclude = {
       fileSize: true,
       fileType: true,
       uploadedAt: true,
+      // ----- brief 9 AC -----
+      // Title evidence stays in this list (ADR-014: evidence about land and people stays visible
+      // whatever Modules are switched off), but a private Document's URL is signed when read and
+      // `visibility` is dropped before the response, so the list keeps its shape.
+      visibility: true,
+      // ----- end brief 9 AC -----
     },
   },
 } satisfies Prisma.UnitInclude;
@@ -288,6 +297,9 @@ export const makeGetCompanyUnitById =
       success: true,
       data: {
         ...unit,
+        // ----- brief 9 AC -----
+        documents: await signDocumentUrls(unit.documents, { keepVisibility: false }),
+        // ----- end brief 9 AC -----
         status: unitStatusCache(occupancy),
         occupancy,
         currency: currentLease?.currency || companyCurrencyCode || "USD",
