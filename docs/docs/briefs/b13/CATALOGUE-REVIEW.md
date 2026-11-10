@@ -402,3 +402,55 @@ Either needs a run-decision line. (b) is smaller.
 4. **N4:** label R9-1's default in round 9 as the exception to the PM-file prohibition, for the owner to confirm.
 
 N5 to N10 can ride in the same pass without another review. Once items 1 to 4 land, a one-line confirmation of each is enough for CONFIRMED.
+
+---
+
+## Re-check 2
+
+**Checked:** `git diff 9ed9090 0b6b83c` over `docs/ui`, `docs/questions` and `docs/briefs/b13/RUN-DECISIONS.md`, against web `9349fe3` and API `5ec0066`. Nothing was run, and neither repository was modified.
+
+### Verdict: NOT YET. Two one-line changes remain, and neither needs another review
+
+Items 2, 3 and 4 are confirmed. Item 1 holds for leases but leaves one PM page that a plot reaches on the seed today, and its "or assigned" claim is false.
+
+### Items 1 to 4
+
+1. **N1: confirmed for leases, not yet for owners.**
+   - **Leases.** The only callers of `forLeaseAssignment` are `LeaseForm.tsx:277`, `ChangeUnitDialog.tsx:50` and `UnitPicker.tsx:29`. `UnitPicker` is imported nowhere and is scoped by `buildingId`. Nothing deep-links into `leases/new` with a preset unit: the only links are `leases/_components/List.tsx:139,213` and `AdminDashboardView.tsx:83`. The tenant Excel import posts tenants only (`ExcelImportDialog.tsx:255-260`). **A plot cannot be put into a lease from the web.**
+   - **Still open, (a): the owner-portal unit page.** `app/dashboard/property_owner/my-unit/[unitId]/page.tsx:137-159` reads `data.unit.building.name` and `.buildingKind.replace(...)` unguarded.
+     - The handover requires the buyer to have an owner login (`API:areas/core/ownership.service.ts:205-220`, the R6-I-2 gate), and the seed gives every plot buyer and seller one (`seed-three-lines.ts:20,292`).
+     - So every plot owner on the seed who opens their unit from `my-unit/page.tsx:136` or the dashboard (`property_owner/page.tsx:326,357`) gets a client exception today, with no lease involved. This is a PM-role route.
+     - **Add it to section B's display guards**, or record it as "crash at baseline".
+     - (My earlier list's `my-unit/page.tsx:109` and `property_owner/page.tsx:366` are already guarded by `?.`. Those two were false positives of my grep.)
+   - **Still open, (b): "cannot be leased or assigned" is false for "assigned"** (`PATTERN-CATALOGUE.md:624`, run decision 12).
+     - `AssignDialog` in edit mode takes the unit from `editing`, not from the filtered options (`AssignDialog.tsx:75-98`), and `PUT`s `/units/:id/assignment` (`:133-138`). It is opened from the guarded `unit-assignments/[unitId]/page.tsx:642` and from the list's edit action.
+     - The same page opens `FeeSettingsDialog` for the plot (`:649-658`). A plot can therefore be given an owner and rates. The next owner run then puts a unit line on that owner's ledger, and `owners/[id]/_components/OwnerLedgerTab.tsx:82` (`row.original.unit.building.name`, unguarded) throws on the owner profile's Ledger tab.
+     - **Fix:** reword to "cannot be leased, or newly assigned through a create flow", and add `OwnerLedgerTab.tsx:82` to the display guards. It is one read in a file that already guards `unit` itself (`:79`).
+   - **Does omitting plots from the owner-assignment options break the handover?** No.
+     - The handover is API-only (`POST /units/:unitId/handover`, row 33). It writes the Ownership itself, with the buyer's login (`ownership.service.ts:205-244`), and needs no web assignment.
+     - `BulkAssignUnitsDialog` and `AssignDialog` in create mode crash on a plot today, so filtering them loses nothing that works now.
+     - `owners/new` and `owners/[id]/edit` fetch units by `buildingId` (`new/page.tsx:80-82`, `[id]/edit/page.tsx:148-150`), so a plot never reaches their options. The filter there is a harmless no-op.
+2. **N2: CONFIRMED.**
+   - Pattern 16 and row 36 now name `adminToast`, and `EmailTemplatesPage.tsx:54,350,363` is verified.
+   - The dead mutation is dropped from row 36.
+   - Cleanup: the Rule at `PATTERN-CATALOGUE.md:353` contains a left-over fragment, "must not be copied/companies/(pages)/[id]/edit/page.tsx:25`, mutation `:290-309`)." Delete it.
+3. **N3: CONFIRMED.** `SectionType` is at `:49`, and the titled-section wrapper is at `:791`.
+   - The `__dashboard__` and `__nav__` sections render through a different wrapper (`:777-786`), which would not carry `dataModule`. New sections must therefore have a real title. Say so in A.1.
+4. **N4: CONFIRMED.** R9-1 is labelled in round 9, in Appendix B section B and in run decision 15 as the owner-confirmable exception, landing as one revertible commit.
+
+### N5 to N10
+
+- **N5, N6, N7, N8 and N10:** applied correctly. R9-2 now says only row 22 is blocked. R9-12 now uses `formatPercent` plus `quotaSum`. R9-17 rests on ADR-008. The citations are corrected.
+- **N9:** applied. One wording point: `HealthCheckPanel` and `ProgressRail` are unexported functions inside page files, so they cannot be "used unchanged". They are "local, following" copies under decision 7, drawn exactly as the analogue. Change "used unchanged" to "copied unchanged" in section 0 finding 1 and rows 23 and 30.
+- **R9-20:** new, a note only. Inside the law.
+
+### To reach CONFIRMED
+
+Make these two edits in Appendix B section B. The orchestrator can confirm them without another review.
+1. Add `property_owner/my-unit/[unitId]/page.tsx` (`:137-159`) to the display guards.
+2. Add `owners/[id]/_components/OwnerLedgerTab.tsx` (`:82`) to the display guards, and reword "or assigned" in section B and run decision 12.
+
+The three cleanups (the `:353` fragment, the titled-section note in A.1, and "copied unchanged") can land with them.
+
+## Orchestrator confirmation (09:58)
+Both additions are applied, as the reviewer said the orchestrator may confirm them: `OwnerLedgerTab.tsx` and `property_owner/my-unit/[unitId]/page.tsx` are now display guards, and "or assigned" is reworded. The three cleanups are applied too: the fragment at :353, the titled-section note, and "copied unchanged". **The catalogue is CONFIRMED, and the screens may branch.**
