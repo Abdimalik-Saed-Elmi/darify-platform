@@ -767,6 +767,21 @@ const associationSection: SectionType = {
 }
 
 /**
+ * The Real Estate section (Brief 13 section 5). Not called "Sales": id 700 is the shop terminal.
+ * Hrefs are the fixed paths of the real estate screens (listings, deals, titles, holds).
+ */
+const realEstateSection: SectionType = {
+    title: "Real Estate",
+    dataModule: "sales",
+    routes: [
+        { id: 820, icon: Home, label: "Listings", href: "dashboard/admin/real-estate/listings", isShare: false },
+        { id: 821, icon: TrendingUp, label: "Deals", href: "dashboard/admin/real-estate/deals", isShare: false },
+        { id: 822, icon: FileText, label: "Titles", href: "dashboard/admin/real-estate/titles", isShare: false },
+        { id: 823, icon: Shield, label: "Holds", href: "dashboard/admin/real-estate/holds", isShare: false },
+    ],
+}
+
+/**
  * Admin sections that exist only for a switched module the Company may use and the signed-in user may enter
  * (current use is not "none" and the user's own access row is granted). Appends whole sections before "System";
  * it never touches an existing section.
@@ -775,6 +790,13 @@ function withAssociationSection(sections: SectionType[], access: ModuleAccessDat
     if (moduleUseFor(access, userId, "assoc") === "none") return sections
     const at = sections.findIndex((section) => section.title === "System")
     return at < 0 ? [...sections, associationSection] : [...sections.slice(0, at), associationSection, ...sections.slice(at)]
+}
+
+/** The Real Estate section, by the same rule (Brief 13 section 5). */
+function withRealEstateSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
+    if (moduleUseFor(access, userId, "sales") === "none") return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, realEstateSection] : [...sections.slice(0, at), realEstateSection, ...sections.slice(at)]
 }
 
 const SidebarRoutes = ({ role }: { role: string }) => {
@@ -792,6 +814,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
     } else if (role === "ADMIN") {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
         sections = withAssociationSection(sections, moduleAccess.data, sessionUserId);
+        sections = withRealEstateSection(sections, moduleAccess.data, sessionUserId);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
