@@ -147,6 +147,11 @@ export function registerDrawRepost(sourceType: string, repost: DrawRepost): void
   drawReposts.set(sourceType, repost);
 }
 
+/** Tests only: forget every re-poster. */
+export function resetDrawRepostsForTests(): void {
+  drawReposts.clear();
+}
+
 /**
  * A cost-missing batch got its cost (`setMissingBatchCost`). Until then every
  * draw from it counted 0, in the books as in the Stock valuation. Now each

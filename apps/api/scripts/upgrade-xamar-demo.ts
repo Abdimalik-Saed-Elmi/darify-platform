@@ -40,6 +40,8 @@ async function main() {
   console.log(`Database: ${DB_NAME} — phase ${PHASE}`);
 
   const { default: prisma } = await import("@/lib/prisma");
+  // As src/index.ts does: the books read stock, shop, hr and utility through their module ports (P2-1).
+  (await import("@/routes/books-module-ports")).registerBooksModulePorts();
   const { setBooksStartDate } = await import("@/services/books/accounting.service");
   const { getBooksSettings } = await import("@/services/books/books.service");
   const { postTransfer } = await import("@/services/books/event-postings.service");

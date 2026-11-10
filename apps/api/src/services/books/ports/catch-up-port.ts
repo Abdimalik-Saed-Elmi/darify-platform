@@ -117,10 +117,26 @@ const providers = new Map<string, CatchUpProvider>();
 
 const keyOf = (p: Pick<CatchUpProvider, "area" | "kinds">) => `${p.area}:${[...p.kinds].sort().join(",")}`;
 
-/** Register (or replace) a module's provider. Idempotent per area and kind set. */
+/**
+ * Register (or replace) a module's provider. Idempotent per area and kind
+ * set. Every kind has exactly one owner and every `sequence` one provider:
+ * a second provider for a kind would double the pending count, and two
+ * providers on one sequence would interleave on equal dates.
+ */
 export function registerCatchUpProvider(provider: CatchUpProvider): void {
   if (!provider.kinds.length) throw new Error(`catch-up provider for ${provider.area} lists no kinds`);
-  providers.set(keyOf(provider), provider);
+  const key = keyOf(provider);
+  for (const [otherKey, other] of providers) {
+    if (otherKey === key) continue;
+    const shared = provider.kinds.filter((k) => other.kinds.includes(k));
+    if (shared.length) {
+      throw new Error(`catch-up provider for ${provider.area} lists ${shared.join(", ")}, already listed by ${other.area}: one provider per kind`);
+    }
+    if (other.sequence === provider.sequence) {
+      throw new Error(`catch-up provider for ${provider.area} reuses sequence ${provider.sequence} of ${other.area}: one provider per sequence`);
+    }
+  }
+  providers.set(key, provider);
 }
 
 /** The registered providers, in `sequence` order (registration order breaks ties). */
@@ -129,12 +145,20 @@ export function catchUpProviders(): CatchUpProvider[] {
 }
 
 /**
- * Refuse to scan when a kind has nobody to list it. `inlineKinds` are the
- * kinds the books still read themselves (they shrink slice by slice).
+ * Refuse to scan when a kind has nobody to list it, or two owners.
+ * `inlineKinds` are the kinds the books still read themselves (they shrink
+ * slice by slice).
  */
 export function assertCatchUpKindsCovered(inlineKinds: readonly CatchUpKind[]): void {
   const covered = new Set<CatchUpKind>(inlineKinds);
-  for (const p of providers.values()) for (const k of p.kinds) covered.add(k);
+  for (const p of providers.values()) {
+    for (const k of p.kinds) {
+      if (covered.has(k) && inlineKinds.includes(k)) {
+        throw new Error(`Books catch-up: ${k} is scanned by the books and listed by the ${p.area} provider: one owner per kind`);
+      }
+      covered.add(k);
+    }
+  }
   const missing = CATCH_UP_KINDS.filter((k) => !covered.has(k));
   if (missing.length) {
     throw new Error(
