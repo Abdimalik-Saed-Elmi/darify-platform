@@ -1,0 +1,383 @@
+{
+  "_about": "The Features Guide shots (docs/spec/features-guide/content.md names each by its shot: line). Run: npm run demo:click -- --manifest demo/manifest-guide.json. Selectors are best readings of the section reports; tune against demo/shots/_failed after the first run.",
+  "out": "C:/dev/sukaan property/docs/spec/features-guide/shots",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1.5
+  },
+  "logins": {
+    "admin": "ahmed@gmail.com",
+    "admin2": "yusuf.admin@hamarhomes.test",
+    "platform": "platform.staff@sukaan.test"
+  },
+  "shots": [
+    {
+      "name": "dashboard",
+      "login": "admin",
+      "route": "/dashboard/admin",
+      "waitText": "Occupancy"
+    },
+    {
+      "name": "buildings",
+      "login": "admin",
+      "route": "/dashboard/admin/buildings",
+      "waitText": "Waberi Heights"
+    },
+    {
+      "name": "building-new",
+      "login": "admin",
+      "route": "/dashboard/admin/buildings/new"
+    },
+    {
+      "name": "units",
+      "login": "admin",
+      "route": "/dashboard/admin/units",
+      "waitText": "Waberi Heights"
+    },
+    {
+      "name": "tenants",
+      "login": "admin",
+      "route": "/dashboard/admin/tenants",
+      "waitText": "Hodan Abdi Farah"
+    },
+    {
+      "name": "tenant-new",
+      "login": "admin",
+      "route": "/dashboard/admin/tenants/new"
+    },
+    {
+      "name": "tenant-profile",
+      "login": "admin",
+      "route": "/dashboard/admin/tenants",
+      "waitText": "Asha Ahmed Jama",
+      "setup": [
+        {
+          "click": "Asha Ahmed Jama"
+        },
+        {
+          "waitText": "Asha Ahmed Jama"
+        }
+      ]
+    },
+    {
+      "name": "leases",
+      "login": "admin",
+      "route": "/dashboard/admin/leases",
+      "waitText": "Hodan Abdi Farah"
+    },
+    {
+      "name": "lease-new",
+      "login": "admin",
+      "route": "/dashboard/admin/leases/new"
+    },
+    {
+      "name": "invoices",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/invoices",
+      "waitText": "Hodan Abdi Farah"
+    },
+    {
+      "name": "invoice-view",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/invoices",
+      "waitText": "Asha Ahmed Jama",
+      "setup": [
+        {
+          "click": "Asha Ahmed Jama"
+        },
+        {
+          "waitText": "Amount"
+        }
+      ]
+    },
+    {
+      "name": "pdf-design",
+      "login": "admin",
+      "route": "/dashboard/admin/settings/pdf"
+    },
+    {
+      "name": "reminder",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/invoices",
+      "waitText": "Asha Ahmed Jama",
+      "setup": [
+        {
+          "click": {
+            "text": "reminder"
+          }
+        },
+        {
+          "waitText": "Send"
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/payments",
+      "waitText": "RCP-"
+    },
+    {
+      "name": "messages",
+      "login": "admin",
+      "route": "/dashboard/admin/messages"
+    },
+    {
+      "name": "automation",
+      "login": "admin",
+      "route": "/dashboard/admin/settings/automation"
+    },
+    {
+      "name": "owner-account",
+      "login": "admin",
+      "route": "/dashboard/admin/owners",
+      "waitText": "Abdirahman Warsame Ali",
+      "setup": [
+        {
+          "click": "Abdirahman Warsame Ali"
+        },
+        {
+          "waitText": "Abdirahman Warsame Ali"
+        }
+      ]
+    },
+    {
+      "name": "maintenance",
+      "login": "admin",
+      "route": "/dashboard/admin/maintenance"
+    },
+    {
+      "name": "expenses",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/expenses"
+    },
+    {
+      "name": "finance-accounts",
+      "login": "admin",
+      "route": "/dashboard/admin/financial/accounts"
+    },
+    {
+      "name": "staff",
+      "login": "admin",
+      "route": "/dashboard/admin/hrm/staff"
+    },
+    {
+      "name": "reports",
+      "login": "admin",
+      "route": "/dashboard/admin/reports"
+    },
+    {
+      "name": "integrations",
+      "login": "admin",
+      "route": "/dashboard/admin/settings",
+      "setup": [
+        {
+          "click": "Integrations"
+        },
+        {
+          "waitText": "Hormuud"
+        }
+      ]
+    },
+    {
+      "name": "associations",
+      "login": "admin",
+      "route": "/dashboard/admin/associations",
+      "waitText": "Waberi Heights Owners' Association"
+    },
+    {
+      "name": "association-new",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/new"
+    },
+    {
+      "name": "association-profile",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/{refs.association.id}",
+      "waitText": "Waberi Heights"
+    },
+    {
+      "name": "association-owners",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/{refs.association.id}/owners"
+    },
+    {
+      "name": "association-budgets",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/budgets?association={refs.association.id}"
+    },
+    {
+      "name": "levy-run",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/levy-runs?association={refs.association.id}"
+    },
+    {
+      "name": "levy-notice",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/levy-runs?association={refs.association.id}",
+      "setup": [
+        {
+          "click": {
+            "text": "Notice"
+          }
+        },
+        {
+          "waitText": "Levy"
+        }
+      ]
+    },
+    {
+      "name": "levy-payments",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/payments?association={refs.association.id}",
+      "waitText": "RCP"
+    },
+    {
+      "name": "arrears",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/arrears?association={refs.association.id}"
+    },
+    {
+      "name": "statement",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/statements?association={refs.association.id}"
+    },
+    {
+      "name": "reconciliation",
+      "login": "admin",
+      "route": "/dashboard/admin/associations/reconciliation?association={refs.association.id}",
+      "setup": [
+        {
+          "click": "Run reconciliation"
+        },
+        {
+          "waitText": "Checks"
+        }
+      ]
+    },
+    {
+      "name": "listings",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/listings",
+      "waitText": "Plot 14"
+    },
+    {
+      "name": "deal",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/deals",
+      "setup": [
+        {
+          "click": "Plot 18"
+        },
+        {
+          "waitText": "Reservation"
+        }
+      ]
+    },
+    {
+      "name": "deposit",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/deals",
+      "setup": [
+        {
+          "click": "Plot 17"
+        },
+        {
+          "waitText": "Offer"
+        },
+        {
+          "click": "Take deposit"
+        },
+        {
+          "waitText": "deposit"
+        }
+      ]
+    },
+    {
+      "name": "title-chain",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/titles",
+      "setup": [
+        {
+          "click": "Plot 14"
+        },
+        {
+          "waitText": "Completeness"
+        }
+      ]
+    },
+    {
+      "name": "hold",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/holds",
+      "setup": [
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "Clear"
+        }
+      ]
+    },
+    {
+      "name": "closing",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/deals",
+      "setup": [
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "double sale"
+        }
+      ]
+    },
+    {
+      "name": "handover",
+      "login": "admin",
+      "route": "/dashboard/admin/real-estate/deals",
+      "setup": [
+        {
+          "click": {
+            "text": "Plot 14",
+            "exact": true
+          }
+        },
+        {
+          "waitText": "Handed over"
+        }
+      ]
+    },
+    {
+      "name": "unit-life",
+      "login": "admin",
+      "route": "/dashboard/admin/units",
+      "setup": [
+        {
+          "click": {
+            "text": "Plot 14",
+            "exact": true
+          }
+        },
+        {
+          "waitText": "History"
+        },
+        {
+          "scrollTo": "History"
+        }
+      ]
+    },
+    {
+      "name": "module-platform",
+      "login": "platform",
+      "route": "/dashboard/global/modules",
+      "waitText": "Hamar Homes"
+    },
+    {
+      "name": "module-company",
+      "login": "admin",
+      "route": "/dashboard/admin/module-access"
+    }
+  ]
+}

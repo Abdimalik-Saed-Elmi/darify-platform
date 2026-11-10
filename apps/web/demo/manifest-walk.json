@@ -1,0 +1,356 @@
+{
+  "_about": "The money-flow walk for docs/demo/screens: S4 pay, cancel, reopen and reconcile; S2 quota-sum refusal; the S5, S6, S7 and S9 walks. Run after the demo is seeded and the guide seed ran. Labels are best readings of the section reports; tune against demo/shots/_failed after the first run.",
+  "out": "C:/dev/sukaan property/docs/demo/screens",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "logins": {
+    "admin": "ahmed@gmail.com",
+    "admin2": "yusuf.admin@hamarhomes.test",
+    "platform": "platform.staff@sukaan.test"
+  },
+  "scenes": [
+    {
+      "name": "s4-pay",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/{refs.association.id}/levy-payments/record"
+        },
+        {
+          "waitText": "Record"
+        },
+        {
+          "shot": "s4-01-record-form"
+        },
+        {
+          "click": {
+            "text": "Owner"
+          }
+        },
+        {
+          "click": {
+            "text": "Abdirahman"
+          }
+        },
+        {
+          "type": {
+            "nearLabel": "Amount",
+            "text": "150"
+          }
+        },
+        {
+          "shot": "s4-02-record-filled"
+        },
+        {
+          "click": "Record payment"
+        },
+        {
+          "waitText": "RCP"
+        },
+        {
+          "shot": "s4-03-receipt"
+        }
+      ]
+    },
+    {
+      "name": "s4-cancel-reopen",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/payments?association={refs.association.id}"
+        },
+        {
+          "waitText": "RCP"
+        },
+        {
+          "shot": "s4-04-payments"
+        },
+        {
+          "click": {
+            "css": "tbody tr",
+            "nth": 0
+          }
+        },
+        {
+          "waitText": "Cancel payment"
+        },
+        {
+          "shot": "s4-05-payment-detail"
+        },
+        {
+          "click": "Cancel payment"
+        },
+        {
+          "type": {
+            "css": "textarea",
+            "text": "Recorded against the wrong owner"
+          }
+        },
+        {
+          "shot": "s4-06-cancel-dialog"
+        },
+        {
+          "click": {
+            "text": "Cancel payment",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Cancelled"
+        },
+        {
+          "shot": "s4-07-cancelled"
+        },
+        {
+          "goto": "/dashboard/admin/associations/{refs.association.id}/levies"
+        },
+        {
+          "shot": "s4-08-levy-reopened"
+        }
+      ]
+    },
+    {
+      "name": "s4-reconcile",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/reconciliation?association={refs.association.id}"
+        },
+        {
+          "click": "Run reconciliation"
+        },
+        {
+          "waitText": "Checks"
+        },
+        {
+          "shot": "s4-09-reconciliation"
+        }
+      ]
+    },
+    {
+      "name": "s2-quota-refusal",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/associations/new"
+        },
+        {
+          "type": {
+            "nearLabel": "Name",
+            "text": "Hodan Gardens Owners' Association"
+          }
+        },
+        {
+          "shot": "s2-01-new-form"
+        },
+        {
+          "click": "Save association"
+        },
+        {
+          "waitText": "100"
+        },
+        {
+          "shot": "s2-02-quota-sum-refused"
+        }
+      ]
+    },
+    {
+      "name": "s5-listings",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/listings"
+        },
+        {
+          "waitText": "Plot"
+        },
+        {
+          "shot": "s5-01-list"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/listings/new"
+        },
+        {
+          "shot": "s5-02-new-listing"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/listings"
+        },
+        {
+          "click": "Plot 18"
+        },
+        {
+          "waitText": "Listing"
+        },
+        {
+          "shot": "s5-03-detail-under-offer"
+        },
+        {
+          "click": "Edit"
+        },
+        {
+          "type": {
+            "nearLabel": "Asking price",
+            "text": "99999"
+          }
+        },
+        {
+          "click": "Save"
+        },
+        {
+          "waitText": "cannot change"
+        },
+        {
+          "shot": "s5-04-frozen-price-refused"
+        }
+      ]
+    },
+    {
+      "name": "s6-deals",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "Plot"
+        },
+        {
+          "shot": "s6-01-deals"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals/new"
+        },
+        {
+          "shot": "s6-02-offer-form"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "double sale"
+        },
+        {
+          "shot": "s6-03-close-refused-by-hold"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "click": {
+            "text": "Plot 14",
+            "exact": true
+          }
+        },
+        {
+          "waitText": "Handed over"
+        },
+        {
+          "shot": "s6-04-handed-over"
+        }
+      ]
+    },
+    {
+      "name": "s7-title-and-hold",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/titles"
+        },
+        {
+          "shot": "s7-01-titles"
+        },
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "Completeness"
+        },
+        {
+          "shot": "s7-02-title-chain"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "shot": "s7-03-holds"
+        },
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "Clear"
+        },
+        {
+          "shot": "s7-04-hold"
+        },
+        {
+          "click": "Clear"
+        },
+        {
+          "type": {
+            "css": "textarea",
+            "text": "Checked with both sellers; the plots are different."
+          }
+        },
+        {
+          "click": {
+            "text": "Clear",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "cannot be cleared"
+        },
+        {
+          "shot": "s7-05-clear-refused-own-deal"
+        },
+        {
+          "login": "admin2"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/holds"
+        },
+        {
+          "click": "Plot 14A"
+        },
+        {
+          "waitText": "Uphold"
+        },
+        {
+          "shot": "s7-06-second-admin"
+        }
+      ]
+    },
+    {
+      "name": "s9-switches",
+      "login": "platform",
+      "steps": [
+        {
+          "goto": "/dashboard/global/modules"
+        },
+        {
+          "waitText": "Hamar Homes"
+        },
+        {
+          "shot": "s9-01-platform-switch"
+        },
+        {
+          "login": "admin"
+        },
+        {
+          "goto": "/dashboard/admin/module-access"
+        },
+        {
+          "shot": "s9-02-company-access"
+        }
+      ]
+    }
+  ]
+}

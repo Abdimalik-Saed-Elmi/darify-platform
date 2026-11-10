@@ -10,6 +10,7 @@
     "test": "vitest run",
     "generate:pwa-icons": "node scripts/generate-pwa-icons.mjs",
     "guard": "node harness/diff-guard.mjs",
+    "demo:click": "node demo/click.mjs",
     "harness:capture": "node harness/dom-snapshot.mjs capture",
     "harness:compare": "node harness/dom-snapshot.mjs compare"
   },
