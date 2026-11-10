@@ -20,7 +20,8 @@ async function main() {
   if (!decision.ok) throw new Error(`refused: ${decision.reason}`);
 
   fs.mkdirSync(DEMO_DIR, { recursive: true });
-  const { stopWeb } = await import("./web");
+  const { stopWeb, stopApi } = await import("./web");
+  if (stopApi()) console.log("Sukaan demo: the running API was stopped (it would be pointing at a wiped database)");
   if (stopWeb()) console.log("Sukaan demo: the web app was stopped (its logins would not survive the wipe)");
   console.log("Sukaan demo: reset");
   console.log(`  local database 127.0.0.1:${DEMO_MONGO_PORT}, files under ${DEMO_DIR}`);
@@ -53,6 +54,7 @@ async function main() {
     console.log("  A property owner:     abdirahman.owner@hamarhomes.test  (also fadumo.owner@, mohamed.owner@, khadija.owner@, abdikarim.owner@, nimco.owner@ hamarhomes.test)");
     console.log("  A tenant:             hodan.tenant@hamarhomes.test  (also yusuf.tenant@, asha.tenant@ hamarhomes.test)");
     console.log("  A building manager:   hassan.manager@hamarhomes.test");
+    console.log(`  For the association statement screen: association id ${refs.association.id}, owner id ${refs.association.payingOwnerPersonId} (${refs.association.payingOwnerName}); they are also saved in ${DEMO_REFS_FILE}`);
     console.log("Next: `npm run demo:start` in one window (API and web app, http://localhost:3000), then `npm run demo:walkthrough` in another.");
   } finally {
     await prisma.$disconnect();

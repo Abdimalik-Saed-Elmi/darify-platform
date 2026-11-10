@@ -10,6 +10,7 @@ import path from "path";
 import { DEMO_API_PORT, DEMO_DIR, REPO_ROOT } from "./env";
 
 export const DEMO_WEB_PORT = Number(process.env.DEMO_WEB_PORT || 3000);
+export const DEMO_API_PID_FILE = path.join(DEMO_DIR, "api.pid");
 export const DEMO_WEB_PID_FILE = path.join(DEMO_DIR, "web.pid");
 export const demoWebDir = () => path.resolve(process.env.DEMO_WEB_DIR || path.join(REPO_ROOT, "..", "sukaan-web"));
 
@@ -67,4 +68,21 @@ export function startWeb(log: (m: string) => void): () => void {
   process.on("SIGINT", () => { stop(); process.exit(0); });
   process.on("SIGTERM", () => { stop(); process.exit(0); });
   return stop;
+}
+
+/** `demo:start` runs the API in its own process; record it so `demo:stop` can end it from another window. */
+export function writeApiPid(): void {
+  fs.mkdirSync(DEMO_DIR, { recursive: true });
+  fs.writeFileSync(DEMO_API_PID_FILE, String(process.pid));
+  process.on("exit", () => fs.rmSync(DEMO_API_PID_FILE, { force: true }));
+}
+
+/** Stop the API started by `demo:start` (and its process tree). Returns true if one was running. */
+export function stopApi(): boolean {
+  if (!fs.existsSync(DEMO_API_PID_FILE)) return false;
+  const pid = Number(fs.readFileSync(DEMO_API_PID_FILE, "utf8").trim());
+  fs.rmSync(DEMO_API_PID_FILE, { force: true });
+  if (!pid || pid === process.pid) return false;
+  killTree(pid);
+  return true;
 }
