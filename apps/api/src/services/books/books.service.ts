@@ -19,6 +19,7 @@ import {
   normalizeJournalLines,
   reverseLines,
   sameLines,
+  toCents,
 } from "./journal-rules";
 import type { JournalLineInput, JournalSourceType } from "./posting-plans";
 import { getBusinessTimezone, getZonedParts } from "@/utils/business-timezone";
@@ -322,6 +323,8 @@ type ResolvedLine = {
   unitId?: string | null;
   ownerId?: string | null;
   supplierId?: string | null;
+  /** brief 9 AS (A1 C-6). */
+  fundRef?: string | null;
 };
 
 function refOf(line: JournalLineInput): string {
@@ -380,6 +383,7 @@ async function resolveLines(db: Db, companyId: string, lines: JournalLineInput[]
       unitId: line.unitId ?? null,
       ownerId: line.ownerId ?? null,
       supplierId: line.supplierId ?? null,
+      fundRef: line.fundRef ?? null,
     });
   }
   return { lines: resolved, total };
@@ -393,6 +397,40 @@ async function bookOfLines(tx: Db, companyId: string, lines: { ledgerAccountId: 
   if (books.size > 1) throw new JournalRuleError("A Journal Entry cannot post to two Books (an association's Book and another)");
   return [...books][0] ?? null;
 }
+
+// ----- brief 9 AS (A1 C-6, re-check N-1) -----
+/**
+ * The Fund is a dimension on every association line, and each fund balances on its own. A Company-Book
+ * line carries no fund (ADR-009: the Company's Book has none). Every line of an association entry
+ * carries a Fund of its own Book (`<bookRef>:…`, the shape of `associationFundRef`): never none, never
+ * free text, never another association's. The one exception is the reversal of an entry that itself
+ * carried none (a row posted before brief 9): its lines are copied from the original, so a reversal
+ * (`reversalOfId` set) with no Fund on any line is the reversal of such a row and still posts.
+ */
+function assertFundsBalance(bookRef: string | null, lines: ResolvedLine[], options: { reversalOfId?: string | null } = {}): void {
+  const withFund = lines.filter((l) => !!l.fundRef);
+  if (!bookRef) {
+    if (withFund.length) throw new JournalRuleError("A Company-Book line cannot carry a Fund");
+    return;
+  }
+  if (!(options.reversalOfId && withFund.length === 0)) {
+    for (const l of lines) {
+      if (!l.fundRef) throw new JournalRuleError("An association entry carries a Fund on every line");
+      if (!l.fundRef.startsWith(`${bookRef}:`)) {
+        throw new JournalRuleError(`Fund ${l.fundRef} is not a Fund of the entry's Book ${bookRef}`);
+      }
+    }
+  }
+  const net = new Map<string, number>();
+  for (const l of lines) {
+    const key = l.fundRef ?? "";
+    net.set(key, (net.get(key) ?? 0) + toCents(l.debit) - toCents(l.credit));
+  }
+  for (const [fund, cents] of net) {
+    if (cents !== 0) throw new JournalRuleError(`The entry does not balance within fund ${fund || "(none)"}: debits - credits = ${(cents / 100).toFixed(2)}`);
+  }
+}
+// ----- end brief 9 AS -----
 
 async function writeEntry(
   tx: Db,
@@ -414,6 +452,14 @@ async function writeEntry(
   },
 ): Promise<{ entry: JournalEntry; lines: JournalLine[] }> {
   const bookRef = await bookOfLines(tx, input.companyId, input.lines);
+  // ----- brief 9 AS (A1 C-5, A2 E-8) -----
+  // The entry's Book is its lines' Book. A caller that names a Book (an association's, or null for
+  // the Company's) must name that one: never an entry header in one Book and its amounts in another.
+  if (input.bookRef !== undefined && (input.bookRef ?? null) !== bookRef) {
+    throw new JournalRuleError("The entry's Book does not match its lines' Book");
+  }
+  assertFundsBalance(bookRef, input.lines, { reversalOfId: input.reversalOfId });
+  // ----- end brief 9 AS -----
   const book = bookRef ? { bookRef } : {};
   const entry = await tx.journalEntry.create({
     data: {
@@ -430,7 +476,6 @@ async function writeEntry(
       reversalOfId: input.reversalOfId ?? null,
       reason: input.reason ?? null,
       createdById: input.createdById ?? null,
-      ...(input.bookRef ? { bookRef: input.bookRef } : {}),
     },
   });
   await tx.journalLine.createMany({
@@ -448,6 +493,8 @@ async function writeEntry(
       unitId: l.unitId ?? null,
       ownerId: l.ownerId ?? null,
       supplierId: l.supplierId ?? null,
+      // brief 9 AS (A1 C-6): written only when set; a Company-Book line never carries it.
+      ...(l.fundRef ? { fundRef: l.fundRef } : {}),
     })),
   });
   const lines = await tx.journalLine.findMany({
@@ -541,6 +588,7 @@ async function reverseEntry(
         unitId: l.unitId,
         ownerId: l.ownerId,
         supplierId: l.supplierId,
+        fundRef: l.fundRef ?? null, // brief 9 AS (A1 C-6): a reversal stays in its lines' Fund
       })),
     ),
     total: original.totalAmount,

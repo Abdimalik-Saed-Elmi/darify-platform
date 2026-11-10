@@ -215,7 +215,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
-  it("lists every assoc and sales route from the real router, each behind its own Module's gate (50 routes)", () => {
+  it("lists every assoc and sales route from the real router, each behind its own Module's gate (57 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
@@ -225,7 +225,8 @@ describe("the enumeration: every route, report and export that touches an assoc 
     }
     // Every route each switched file defines is mounted (nothing in those files is unreachable or unlisted).
     for (const s of switchedRouters) expect(listed.filter((r) => ownerOf(r) === s).length, s.file).toBe(listRoutes(s.router as never).length);
-    expect(listed.length).toBe(50);
+    // 50 on SW's branch; AS (levy exclusions, reopenings, printables, reconciliation) and SA (deposit correction, holds) added 7 (integration).
+    expect(listed.length).toBe(57);
   });
 
   it("the handover is gated on its source and target from the request; the Unit's history is not gated (ADR-012)", () => {
@@ -329,10 +330,10 @@ describe("the surfaces teams forget: books by id, reports, the audit log, the me
     expect(h.db.all("account").find((a) => a.id === BANK)!.name).toBe("Hodan Towers OA bank");
   });
 
-  it("RESIDUAL, AS's R6-E-1: the Cash & Bank LIST still names the association's bank account until AS's filter lands", async () => {
-    // Tripwire: when AS's bookRef filter merges, this flips to false and the integration pass inverts it.
+  it("AS's R6-E-1 (R7-SW-f): the Cash & Bank LIST leaves out the association's bank account (filtered on bookRef)", async () => {
+    // SW left this as a tripwire (expected true) until AS's bookRef filter landed; the integration pass inverted it.
     entitle("assoc", "suspended");
-    expect(JSON.stringify((await call("GET", "/financial/accounts")).body).includes("Hodan Towers OA bank")).toBe(true);
+    expect(JSON.stringify((await call("GET", "/financial/accounts")).body).includes("Hodan Towers OA bank")).toBe(false);
   });
 });
 

@@ -255,7 +255,15 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
  * tables, the app entry point). They are deliberately unchecked, because
  * importing across areas is what they are for. Matched before CODE_AREA_MAP.
  */
-export const CODE_UNCHECKED_GLOBS: readonly string[] = ["src/index.ts", "src/routes/**"];
+export const CODE_UNCHECKED_GLOBS: readonly string[] = [
+  "src/index.ts",
+  "src/routes/**",
+  // ----- brief 9 GU ----- the seed, purge and backfill scripts: run by hand, they touch every area by
+  // purpose (decided before counting, GU-report.md). Unchecked as before, but now under the root
+  // rules: no checked file may import one (composition-root.ts R1).
+  "src/prisma/**",
+  // ----- end brief 9 GU -----
+];
 
 /** Minimal glob: `**` spans folders, `*` stays within one path segment. */
 export function globToRegExp(glob: string): RegExp {

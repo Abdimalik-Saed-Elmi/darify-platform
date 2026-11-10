@@ -216,6 +216,12 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("EntitlementChange", "platform", "ADR-043: the append-only Entitlement change log (actor, reason, payment ref)", { collection: "platform_entitlement_changes" }),
   e("UserModuleAccess", "platform", "ADR-027 (layer 2 belongs to the Company's administrator); Plan p.27 four layers", { collection: "platform_user_module_access" }),
   // ----- end brief 9 SW -----
+  // ----- brief 9 AS -----
+  e("AssocLevyExclusion", "assoc", "brief 9 AS, R6-B-1: a recorded, attributed exclusion of an unowned Unit from one period's levy run", { collection: "assoc_levy_exclusions" }),
+  e("AssocBudgetMonth", "assoc", "brief 9 AS, A1 C-3: a budget's claim on each month it covers (no overlapping budgets)", { collection: "assoc_budget_months" }),
+  e("LevyReopening", "assoc", "brief 9 AS, R6-D-1 addition: a levy reopened by a cancelled payment, with the date", { collection: "assoc_levy_reopenings" }),
+  e("AssocReconciliationResolution", "assoc", "brief 9 AS, A2 E-10: the attributed resolution of a reconciliation MISMATCH", { collection: "assoc_reconciliation_resolutions" }),
+  // ----- end brief 9 AS -----
 ];
 
 /**

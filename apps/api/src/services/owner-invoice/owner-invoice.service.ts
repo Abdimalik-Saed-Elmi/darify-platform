@@ -1,3 +1,4 @@
+import { COMPANY_BOOK } from "@/services/books/books.service"; // brief 9 AS (R6-E-1)
 import type { Prisma } from "@prisma/client";
 import {
   InvoiceStatus,
@@ -830,7 +831,7 @@ export async function recordOwnerInvoicePayment(input: {
     if (!input.paymentMethodId) throw new OwnerInvoiceError("Choose a payment method");
     const [account, method] = await Promise.all([
       prisma.account.findFirst({
-        where: { id: input.accountId, companyId: input.companyId, isDeleted: false, isActive: true },
+        where: { id: input.accountId, companyId: input.companyId, isDeleted: false, isActive: true, ...COMPANY_BOOK }, // brief 9 AS (R6-E-1): never an association's money Account
         select: { id: true },
       }),
       prisma.paymentMethod.findFirst({

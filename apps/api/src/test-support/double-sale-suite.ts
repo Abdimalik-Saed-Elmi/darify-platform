@@ -14,6 +14,8 @@ type Db = Prisma.TransactionClient & { $transaction: (fn: (tx: Prisma.Transactio
 const hex = (n: number) => n.toString(16).padStart(24, "0");
 const COMPANY = hex(0xc0);
 const USER = hex(0xa5e);
+/** Brief 9 SA (R6-H-5): a second user, who never worked on the deals, clears holds. */
+const CLEARER = hex(0xc1ea);
 const LISTING = hex(0x1157);
 const D = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const NOW = new Date("2026-11-07T09:00:00.000Z");
@@ -23,6 +25,11 @@ const north = (m: number) => m / 111_320;
 const MOG = { latitude: 2.0469, longitude: 45.3182 };
 
 let seq = 0;
+/** brief 9 SA (re-check N-3): a hold is cleared only by a login linked to a Person, so the clearer gets one. */
+async function clearer(db: Db) {
+  return db.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name: "Second Admin Invented", userId: CLEARER }, select: { id: true } });
+}
+
 async function unit(db: Db, unitNumber: string, buildingId: string | null = null) {
   seq++;
   return db.unit.create({ data: { companyId: COMPANY, unitNumber: `${unitNumber}-${seq}`, floorNumber: 0, unitType: "PLOT", buildingId }, select: { id: true } });
@@ -30,8 +37,35 @@ async function unit(db: Db, unitNumber: string, buildingId: string | null = null
 async function person(db: Db, name: string, ids: { nationalId?: string; passportNumber?: string } = {}) {
   return db.person.create({ data: { companyId: COMPANY, origin: "RECORDED", name, ...ids }, select: { id: true } });
 }
-async function deal(db: Db, unitId: string, buyerPersonId: string, state: string) {
-  return db.deal.create({ data: { companyId: COMPANY, listingId: LISTING, unitId, buyerPersonId, state } });
+/**
+ * A deal as G writes it. Brief 9 SA (review A3 H-14): the helper wrote H's stub fields only, so on
+ * a real mongod 20 of the 23 cases failed on G's required fields. The seller is named, as G's offer
+ * names it.
+ */
+async function deal(db: Db, unitId: string, buyerPersonId: string, state: string, sellerPersonId: string | null = null) {
+  return db.deal.create({
+    data: {
+      companyId: COMPANY,
+      listingId: LISTING,
+      unitId,
+      buyerPersonId,
+      sellerPersonId,
+      state: state as never,
+      offerPriceMinor: 10_000_000,
+      currency: "USD",
+      depositMinor: 0,
+      agreedPriceMinor: null,
+      depositAccountId: null,
+      depositPaymentMethodId: null,
+      depositReceivedAt: null,
+      depositOutcome: null,
+      depositSettledAt: null,
+      depositSettledAccountId: null,
+      stateChangedAt: D("2026-11-01"),
+      version: 0,
+      createdById: USER,
+    },
+  });
 }
 async function chain(db: Db, unitId: string, extra: Record<string, unknown> = {}) {
   return createTitleChain(db, { companyId: COMPANY, unitId, byUserId: USER, ...extra });
@@ -58,17 +92,30 @@ async function blocked(db: Db, dealId: string): Promise<DoubleSaleBlocked> {
 }
 const kinds = (e: DoubleSaleBlocked) => (e.hold.matches as unknown as DoubleSaleMatch[]).map((m) => m.kind).sort();
 
-/** A unit with a minimal chain (seller recorded, coordinates optional), and a live deal on it. */
-async function sale(db: Db, label: string, opts: { coords?: { latitude: number; longitude: number; accuracyM?: number }; chainExtra?: Record<string, unknown>; state?: string; buildingId?: string | null } = {}) {
+/**
+ * A unit with a minimal chain (seller recorded as the current owner), and a deal on it naming that
+ * seller. Brief 9 SA (review A3 H-2): a chain that places the plot nowhere is now "no title chain",
+ * so a sale given neither coordinates nor a plot identifier gets its own coordinates, 1.1 km from
+ * every other sale's (far outside any radius). `priorOwners` are recorded before the seller.
+ */
+async function sale(
+  db: Db,
+  label: string,
+  opts: { coords?: { latitude: number; longitude: number; accuracyM?: number }; chainExtra?: Record<string, unknown>; state?: string; buildingId?: string | null; priorOwners?: Array<{ personId: string; from: Date; to: Date }> } = {},
+) {
   const u = await unit(db, label, opts.buildingId ?? null);
   const seller = await person(db, `Seller ${label}`);
   const buyer = await person(db, `Buyer ${label}`);
+  const extra = opts.chainExtra ?? {};
+  const placed = opts.coords || ["plotNumber", "parcelNumber", "plotDescription", "address", "addressId", "latitude"].some((k) => k in extra);
+  const coords = opts.coords ?? (placed ? null : { latitude: MOG.latitude + 0.01 * seq, longitude: MOG.longitude + 0.01 });
   const c = await chain(db, u.id, {
-    ...(opts.coords ? { latitude: opts.coords.latitude, longitude: opts.coords.longitude, coordinateAccuracyM: opts.coords.accuracyM ?? null } : {}),
-    ...(opts.chainExtra ?? {}),
+    ...(coords ? { latitude: coords.latitude, longitude: coords.longitude, coordinateAccuracyM: (coords as { accuracyM?: number }).accuracyM ?? null } : {}),
+    ...extra,
   });
+  for (const p of opts.priorOwners ?? []) await link(db, c.id, p.personId, p.from, p.to);
   await link(db, c.id, seller.id, D("2019-01-01"));
-  const d = await deal(db, u.id, buyer.id, opts.state ?? "RESERVATION");
+  const d = await deal(db, u.id, buyer.id, opts.state ?? "RESERVATION", seller.id);
   return { unitId: u.id, chainId: c.id, dealId: d.id, sellerId: seller.id, buyerId: buyer.id };
 }
 
@@ -80,10 +127,10 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "A");
       const other = await person(db(), "Buyer Two");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
       const m = (e.hold.matches as unknown as DoubleSaleMatch[]).find((x) => x.kind === "SAME_UNIT")!;
-      expect(m.key).toBe(`SAME_UNIT:${first.dealId}`);
+      expect(m.key).toBe(`SAME_UNIT:${first.dealId}:LIVE`);
       expect(m.summary).toContain(first.dealId);
       expect(m.counterpart.deals[0].dealId).toBe(first.dealId);
       expect(m.counterpart.deals[0].buyer.name).toBe("Buyer A");
@@ -102,7 +149,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "B", { state: "CLOSED" });
       const other = await person(db(), "Buyer Late");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
       expect(kinds(e)).toEqual(["SAME_UNIT"]);
       expect((e.hold.matches as unknown as DoubleSaleMatch[])[0].summary).toMatch(/already sold/);
@@ -113,7 +160,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       const first = await sale(db(), "C", { state: "CLOSED" });
       await link(db(), first.chainId, first.buyerId, D("2024-03-01"));
       const next = await person(db(), "Buyer Resale");
-      const resale = await deal(db(), first.unitId, next.id, "CLOSING");
+      const resale = await deal(db(), first.unitId, next.id, "CLOSING", first.buyerId);
       const ok = await assertNoDoubleSale(db(), { companyId: COMPANY, dealId: resale.id }, { now: NOW });
       expect(ok.matches).toEqual([]);
     });
@@ -122,7 +169,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "W", { state: "WITHDRAWN" });
       const other = await person(db(), "Buyer After");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       expect((await assertNoDoubleSale(db(), { companyId: COMPANY, dealId: second.id }, { now: NOW })).matches).toEqual([]);
     });
 
@@ -140,11 +187,16 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       expect(farCheck.matches.filter((x) => x.kind === "SAME_COORDINATES")).toEqual([]);
     });
 
-    it("widens the radius by the readings' recorded accuracy (two 20 m fixes, 35 m apart)", async () => {
+    it("never widens the radius (round 7 N-1): two 20 m fixes 3 m apart are no location evidence and are not held; two 10 m fixes are, within 15 m", async () => {
       await reset();
-      await sale(db(), "R1", { coords: { ...MOG, accuracyM: 20 } });
-      const b = await sale(db(), "R2", { coords: { latitude: MOG.latitude + north(35), longitude: MOG.longitude, accuracyM: 20 } });
-      expect(kinds(await blocked(db(), b.dealId))).toEqual(["SAME_COORDINATES"]);
+      await sale(db(), "R1", { coords: { ...MOG, accuracyM: 20 }, chainExtra: { plotNumber: "Invented R1" } });
+      const b = await sale(db(), "R2", { coords: { latitude: MOG.latitude + north(3), longitude: MOG.longitude, accuracyM: 20 }, chainExtra: { plotNumber: "Invented R2" } });
+      expect((await findDoubleSaleHits(db(), { companyId: COMPANY, dealId: b.dealId })).matches.filter((x) => x.kind === "SAME_COORDINATES")).toEqual([]);
+      await sale(db(), "R3", { coords: { latitude: MOG.latitude + north(200), longitude: MOG.longitude, accuracyM: 10 } });
+      const d = await sale(db(), "R4", { coords: { latitude: MOG.latitude + north(210), longitude: MOG.longitude, accuracyM: 10 } });
+      const m = (await blocked(db(), d.dealId)).hold.matches as unknown as DoubleSaleMatch[];
+      expect(m.map((x) => x.kind)).toEqual(["SAME_COORDINATES"]);
+      expect(m[0].detail.radiusM).toBe(15);
     });
 
     it("catches the same plot under two descriptions, and not plot 12 in another district", async () => {
@@ -185,36 +237,35 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       expect(m[0].summary).toMatch(/gave up on 2019-01-13 and 2019-01-01/);
     });
 
-    it("does not match a shared prior owner whose dates are years apart", async () => {
+    // Brief 9 SA (R6-H-1, R7-H-1(a)): this case used to assert NO match. Round 6 reversed it: a
+    // shared prior owner matches whatever the dates (2001-2005 and 2012-2016 here).
+    it("matches a shared prior owner whose dates are years apart (R6-H-1: whatever the dates)", async () => {
       await reset();
       const owner = await person(db(), "Cali Invented", { passportNumber: "P7654321" });
-      const a = await sale(db(), "Y1");
-      const b = await sale(db(), "Y2");
-      await link(db(), a.chainId, owner.id, D("2001-01-01"), D("2005-01-01"));
-      await link(db(), b.chainId, owner.id, D("2012-01-01"), D("2016-01-01"));
-      const check = await findDoubleSaleHits(db(), { companyId: COMPANY, dealId: b.dealId });
-      expect(check.matches.filter((x) => x.kind === "SHARED_PRIOR_OWNER")).toEqual([]);
+      await sale(db(), "Y1", { priorOwners: [{ personId: owner.id, from: D("2001-01-01"), to: D("2005-01-01") }] });
+      const b = await sale(db(), "Y2", { priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2016-01-01") }] });
+      const m = (await blocked(db(), b.dealId)).hold.matches as unknown as DoubleSaleMatch[];
+      expect(m.map((x) => x.kind)).toEqual(["SHARED_PRIOR_OWNER"]);
+      expect(m[0].summary).toMatch(/whatever the dates/);
     });
 
-    it("matches a shared prior owner with no dates on one side: it cannot be ruled out", async () => {
+    it("matches a shared prior owner with no dates on one side", async () => {
       await reset();
       const owner = await person(db(), "Xaliimo Invented");
       const a = await sale(db(), "U1");
-      const b = await sale(db(), "U2");
-      await link(db(), a.chainId, owner.id, null, null);
-      await link(db(), b.chainId, owner.id, D("2012-01-01"), null);
+      await db().titleLink.updateMany({ where: { titleChainId: a.chainId }, data: { sequence: 2 } });
+      await db().titleLink.create({ data: { companyId: COMPANY, titleChainId: a.chainId, sequence: 1, ownerPersonId: owner.id, acquiredOn: null, relinquishedOn: null } });
+      const b = await sale(db(), "U2", { priorOwners: [{ personId: owner.id, from: D("2012-01-01"), to: D("2018-12-31") }] });
       const m = (await blocked(db(), b.dealId)).hold.matches as unknown as DoubleSaleMatch[];
-      expect(m.find((x) => x.kind === "SHARED_PRIOR_OWNER")?.summary).toMatch(/cannot be ruled out/);
+      expect(m.find((x) => x.kind === "SHARED_PRIOR_OWNER")?.summary).toMatch(/whatever the dates/);
     });
 
-    it("does not match flats in one Building on coordinates, description or developer", async () => {
+    it("does not match flats in one Building on coordinates, description or the developer (the first owner on both)", async () => {
       await reset();
       const building = hex(0xb1d);
       const dev = await person(db(), "Developer Invented");
-      const a = await sale(db(), "F1", { coords: MOG, buildingId: building, chainExtra: { plotNumber: "77" } });
-      const b = await sale(db(), "F2", { coords: MOG, buildingId: building, chainExtra: { plotNumber: "77" } });
-      await link(db(), a.chainId, dev.id, D("2020-01-01"), D("2024-01-01"));
-      await link(db(), b.chainId, dev.id, D("2020-01-01"), D("2024-01-02"));
+      await sale(db(), "F1", { coords: MOG, buildingId: building, chainExtra: { plotNumber: "77" }, priorOwners: [{ personId: dev.id, from: D("2016-01-01"), to: D("2019-01-01") }] });
+      const b = await sale(db(), "F2", { coords: MOG, buildingId: building, chainExtra: { plotNumber: "77" }, priorOwners: [{ personId: dev.id, from: D("2016-01-01"), to: D("2019-01-01") }] });
       expect((await assertNoDoubleSale(db(), { companyId: COMPANY, dealId: b.dealId }, { now: NOW })).matches).toEqual([]);
     });
 
@@ -230,7 +281,7 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "T");
       const other = await person(db(), "Buyer Retry");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       const e1 = await blocked(db(), second.id);
       const e2 = await blocked(db(), second.id);
       expect(e2.hold.id).toBe(e1.hold.id);
@@ -245,10 +296,11 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "S");
       const other = await person(db(), "Buyer Resolve");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      await clearer(db());
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
       await expect(
-        resolveDoubleSaleHold(db(), { companyId: COMPANY, holdId: e.hold.id, outcome: "CLEARED", note: "short", resolvedOn: NOW, resolvedByUserId: USER, now: NOW }),
+        resolveDoubleSaleHold(db(), { companyId: COMPANY, holdId: e.hold.id, outcome: "CLEARED", note: "short", resolvedOn: NOW, resolvedByUserId: CLEARER, now: NOW }),
       ).rejects.toThrow(/at least/);
       const resolved = await resolveDoubleSaleHold(db(), {
         companyId: COMPANY,
@@ -256,11 +308,11 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
         outcome: "CLEARED",
         note: "Both buyers met at the office; the first buyer has withdrawn in writing.",
         resolvedOn: D("2026-11-07"),
-        resolvedByUserId: USER,
+        resolvedByUserId: CLEARER,
         now: NOW,
       });
       expect(resolved.status).toBe("RESOLVED");
-      expect(resolved.resolvedByUserId).toBe(USER);
+      expect(resolved.resolvedByUserId).toBe(CLEARER);
       expect(resolved.resolvedOn?.toISOString()).toBe("2026-11-07T00:00:00.000Z");
       const ok = await assertNoDoubleSale(db(), { companyId: COMPANY, dealId: second.id }, { now: NOW });
       expect(ok.matches.map((m) => m.kind)).toEqual(["SAME_UNIT"]);
@@ -281,21 +333,22 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await reset();
       const first = await sale(db(), "K");
       const b2 = await person(db(), "Buyer K2");
-      const second = await deal(db(), first.unitId, b2.id, "CLOSING");
+      await clearer(db());
+      const second = await deal(db(), first.unitId, b2.id, "CLOSING", first.sellerId);
       const e = await blocked(db(), second.id);
-      await resolveDoubleSaleHold(db(), { companyId: COMPANY, holdId: e.hold.id, outcome: "CLEARED", note: "First buyer confirmed the deal is dead, letter on file.", resolvedOn: NOW, resolvedByUserId: USER, now: NOW });
+      await resolveDoubleSaleHold(db(), { companyId: COMPANY, holdId: e.hold.id, outcome: "CLEARED", note: "First buyer confirmed the deal is dead, letter on file.", resolvedOn: NOW, resolvedByUserId: CLEARER, now: NOW });
       const b3 = await person(db(), "Buyer K3");
-      const third = await deal(db(), first.unitId, b3.id, "OFFER");
+      const third = await deal(db(), first.unitId, b3.id, "OFFER", first.sellerId);
       const e2 = await blocked(db(), second.id);
       expect(e2.hold.id).not.toBe(e.hold.id);
-      expect((e2.hold.matches as unknown as DoubleSaleMatch[]).map((m) => m.key)).toEqual([`SAME_UNIT:${third.id}`]);
+      expect((e2.hold.matches as unknown as DoubleSaleMatch[]).map((m) => m.key)).toEqual([`SAME_UNIT:${third.id}:LIVE`]);
     });
 
     it("keeps the hold when the caller's transaction rolls back", async () => {
       await reset();
       const first = await sale(db(), "X");
       const other = await person(db(), "Buyer Tx");
-      const second = await deal(db(), first.unitId, other.id, "CLOSING");
+      const second = await deal(db(), first.unitId, other.id, "CLOSING", first.sellerId);
       await expect(
         db().$transaction(async (tx) => {
           await tx.deal.update({ where: { id: second.id }, data: { state: "CLOSED" } });
@@ -338,12 +391,45 @@ export function defineDoubleSaleSuite(label: string, getDb: () => Db, reset: () 
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "ELDERS_APPROVAL", documentId: (await doc(db(), u.id, "elders")).id, issuer: "Invented elders' council" });
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "MUNICIPAL_APPROVAL", documentId: (await doc(db(), u.id, "municipal")).id, reference: "MUN-0001" });
       await addTitleEvidence(db(), { companyId: COMPANY, titleChainId: c.id, kind: "TAX_RECEIPT", documentId: (await doc(db(), u.id, "tax")).id, issuedOn: D("2025-01-10"), reference: "TAX-77" });
-      await db().titleChain.update({ where: { id: c.id }, data: { latitude: MOG.latitude, longitude: MOG.longitude, coordinateAccuracyM: 5, plotNumber: "9" } });
+      await db().titleChain.update({ where: { id: c.id }, data: { latitude: MOG.latitude, longitude: MOG.longitude, coordinateAccuracyM: 5, coordinateDecimals: 4, plotNumber: "9" } });
       const full = titleChainCompleteness(await loadTitleChainView(db(), { companyId: COMPANY, titleChainId: c.id }));
       expect(full.missing).toEqual([]);
       expect(full.score).toBe(100);
       expect(full.grade).toBe("WELL_EVIDENCED");
     });
+
+    // ----- brief 9 SA: G's real close with H's real check (review A3 H-14), and Brief 9 B -----
+    it("closing writes the buyer onto the chain: the buyer's resale closes with no hold; the previous owner cannot sell again", async () => {
+      await reset();
+      // Imported here, not at the top: deal.service loads the global client, and the mongo runner
+      // sets DATABASE_URL only after the imports are evaluated.
+      const { close } = await import("@/areas/sales/deal.service");
+      const first = await sale(db(), "RS", { state: "CLOSING" });
+      const by = { companyId: COMPANY, byUserId: USER, now: NOW };
+      const r1 = await close({ ...by, dealId: first.dealId, occurredAt: D("2026-11-02") }, db() as never);
+      expect(r1.closed).toBe(true);
+      const view = await loadTitleChainView(db(), { companyId: COMPANY, titleChainId: first.chainId });
+      expect(view!.links.map((l) => [l.ownerPersonId, l.relinquishedOn?.toISOString().slice(0, 10) ?? null])).toEqual([
+        [first.sellerId, "2026-11-02"],
+        [first.buyerId, null],
+      ]);
+      // The buyer resells: no hold at all.
+      const q = await person(db(), "Buyer Resale Two");
+      const resale = await deal(db(), first.unitId, q.id, "CLOSING", first.buyerId);
+      const r2 = await close({ ...by, dealId: resale.id, occurredAt: D("2026-11-03") }, db() as never);
+      expect(r2.closed).toBe(true);
+      expect(await db().doubleSaleHold.count({ where: { dealId: resale.id } })).toBe(0);
+      // The previous owner sells the same unit again: refused, with an attributed hold (H-1, H-13).
+      const z = await person(db(), "Buyer Defrauded");
+      const again = await deal(db(), first.unitId, z.id, "CLOSING", first.sellerId);
+      const r3 = await close({ ...by, dealId: again.id }, db() as never);
+      expect(r3.closed).toBe(false);
+      if (r3.closed) return;
+      expect(r3.hold.matchKinds).toEqual(["SELLER_NOT_TITLE_HOLDER"]);
+      expect(r3.hold.raisedByUserId).toBe(USER);
+      expect((await db().deal.findFirst({ where: { id: again.id } }))?.state).toBe("CLOSING");
+    });
+    // ----- end brief 9 SA -----
 
     it("refuses a second chain for one Unit, and a witness without a transfer", async () => {
       await reset();

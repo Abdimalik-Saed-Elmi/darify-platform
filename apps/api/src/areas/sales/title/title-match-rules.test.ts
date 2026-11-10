@@ -6,6 +6,8 @@ import {
   describePlot,
   distanceMetres,
   identityKeys,
+  isLocationEvidence,
+  locationEvidenceGap,
   matchDescription,
   matchLocation,
   normaliseIdentityNumber,
@@ -13,8 +15,9 @@ import {
   MATCH_THRESHOLDS,
 } from "./title-match-rules";
 
-const P = { latitude: 2.0469, longitude: 45.3182 };
-const north = (m: number) => ({ latitude: P.latitude + m / 111_320, longitude: P.longitude });
+// Recorded to 6 decimal places: location evidence under round 7's N-1 (at least 4 are needed).
+const P = { latitude: 2.0469, longitude: 45.3182, decimals: 6 };
+const north = (m: number) => ({ latitude: P.latitude + m / 111_320, longitude: P.longitude, decimals: 6 });
 
 describe("coordinates", () => {
   it("measures metres on the ground", () => {
@@ -28,10 +31,25 @@ describe("coordinates", () => {
     expect(matchLocation(P, north(16))).toBeNull();
     expect(matchLocation(P, north(500))).toBeNull();
   });
-  it("widens to the sum of recorded accuracies, capped at 50 m", () => {
-    expect(matchLocation({ ...P, accuracyM: 20 }, { ...north(35), accuracyM: 20 })).toMatchObject({ radiusM: 40 });
-    expect(matchLocation({ ...P, accuracyM: 500 }, { ...north(60), accuracyM: 500 })).toBeNull();
-    expect(matchLocation({ ...P, accuracyM: 500 }, { ...north(49), accuracyM: 500 })).toMatchObject({ radiusM: MATCH_THRESHOLDS.maxLocationRadiusM });
+  it("never widens the radius (round 7 N-1): a stated accuracy worse than 15 m makes a reading no location evidence", () => {
+    expect(matchLocation({ ...P, accuracyM: 20 }, { ...north(3), accuracyM: 20 })).toBeNull();
+    expect(matchLocation({ ...P, accuracyM: 500 }, { ...north(3), accuracyM: 500 })).toBeNull();
+    expect(matchLocation({ ...P, accuracyM: 15 }, { ...north(14), accuracyM: 5 })).toMatchObject({ radiusM: 15 });
+    expect(matchLocation({ ...P, accuracyM: 15 }, { ...north(16), accuracyM: 5 })).toBeNull();
+    expect(MATCH_THRESHOLDS).not.toHaveProperty("maxLocationRadiusM");
+  });
+  it("a reading below 4 decimal places, or with no recorded precision, is no location evidence: it neither matches nor blocks", () => {
+    expect(isLocationEvidence(P)).toBe(true);
+    expect(isLocationEvidence({ ...P, decimals: 4 })).toBe(true);
+    expect(isLocationEvidence({ ...P, decimals: 3 })).toBe(false);
+    expect(isLocationEvidence({ ...P, decimals: null })).toBe(false);
+    expect(isLocationEvidence({ latitude: P.latitude, longitude: P.longitude })).toBe(false);
+    expect(matchLocation({ ...P, decimals: 3 }, P)).toBeNull();
+    expect(matchLocation(P, { ...P, decimals: null })).toBeNull();
+    expect(matchLocation({ ...P, decimals: 4 }, { ...north(10), decimals: 4 })).toMatchObject({ radiusM: 15 });
+    expect(locationEvidenceGap({ ...P, decimals: 2 })).toBe("coordinate precision too coarse (2 decimal places; at least 4 are needed)");
+    expect(locationEvidenceGap({ latitude: P.latitude, longitude: P.longitude })).toBe("coordinate precision not recorded");
+    expect(locationEvidenceGap({ ...P, accuracyM: 20 })).toBe("coordinate accuracy (20 m) worse than 15 m");
   });
   it("cannot match without valid coordinates on both sides", () => {
     expect(matchLocation(P, null)).toBeNull();

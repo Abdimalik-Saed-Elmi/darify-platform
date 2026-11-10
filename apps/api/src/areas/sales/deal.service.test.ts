@@ -64,6 +64,9 @@ function setup(options: { started?: boolean; owners?: number } = {}) {
   fake.seed("listing", { id: LISTING, companyId: C, salesInventoryItemId: "c00000000000000000000001", unitId: UNIT, askingPriceMinor: 12_000_000, state: "LISTED" });
   fake.seed("person", { id: BUYER, companyId: C, name: "Ayaan Buyer", origin: "BACKFILL_TENANT", isDeleted: false });
   fake.seed("person", { id: SELLER, companyId: C, name: "Faarax Seller", origin: "BACKFILL_OWNER_USER", isDeleted: false });
+  // brief 9 SA: closing writes the buyer onto the Unit's title chain (R6-H-3), so the Unit has one, held by the seller.
+  fake.seed("titleChain", { id: "a70000000000000000000001", companyId: C, unitId: UNIT, plotNumber: "Invented 12", latitude: 2.0469, longitude: 45.3182 });
+  fake.seed("titleLink", { id: "a71000000000000000000001", companyId: C, titleChainId: "a70000000000000000000001", sequence: 1, ownerPersonId: SELLER, acquiredOn: day("2015-01-01"), acquiredOnPrecision: "DAY", relinquishedOn: null, relinquishedOnPrecision: "DAY", acquiredBy: "PURCHASE" });
   for (let i = 0; i < (options.owners ?? 1); i++) {
     fake.seed("ownership", { companyId: C, unitId: UNIT, ownerId: `owner${i}`, personId: i === 0 ? SELLER : `d0000000000000000000000${i + 2}`, isActive: true, isDeleted: false, startDate: day("2020-01-01") });
   }
@@ -144,7 +147,7 @@ describe("a sale end to end", () => {
     await startClosing({ ...by, dealId: deal.id, occurredAt: day("2026-11-05") }, ctx.db);
     const result = await close({ ...by, dealId: deal.id, occurredAt: day("2026-11-06") }, ctx.db);
     expect(result.closed).toBe(true);
-    expect(assertNoDoubleSale).toHaveBeenCalledWith(ctx.db, { companyId: C, dealId: deal.id });
+    expect(assertNoDoubleSale).toHaveBeenCalledWith(ctx.db, { companyId: C, dealId: deal.id }, { byUserId: STAFF, byPersonId: null });
     expect(result.deal).toMatchObject({ state: "CLOSED", depositOutcome: "APPLIED_TO_PRICE" });
 
     // The deposit left the held liability for what is owed to the seller; the cash is still in the bank.

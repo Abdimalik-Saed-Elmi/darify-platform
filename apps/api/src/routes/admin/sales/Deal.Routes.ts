@@ -4,6 +4,7 @@ import { singleFileUpload } from "@/middlewares/uploadMiddleware";
 import {
   attachSalesDealPaper,
   closeSalesDeal,
+  correctSalesDealDeposit,
   createSalesOffer,
   fallThroughSalesDeal,
   forfeitSalesDeal,
@@ -28,6 +29,8 @@ router.post("/:dealId/fall-through", fallThroughSalesDeal);
 router.post("/:dealId/forfeit", forfeitSalesDeal);
 router.post("/:dealId/start-closing", startClosingSalesDeal);
 router.post("/:dealId/close", closeSalesDeal);
+// brief 9 SA: G's deposit correction
+router.post("/:dealId/deposit-correction", correctSalesDealDeposit);
 router.post("/:dealId/documents", singleFileUpload, attachSalesDealPaper);
 
 export default router;

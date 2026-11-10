@@ -54,8 +54,13 @@ const paymentChargeSelect = {
  * Security Deposit still held on a lease: the deposit share of its Payments,
  * less any deposit already applied to unpaid rent.
  */
-export async function securityDepositHeld(companyId: string, leaseId: string): Promise<number> {
-  const payments = await prisma.financialPayment.findMany({
+export async function securityDepositHeld(
+  companyId: string,
+  leaseId: string,
+  /** Brief 9 B1: the client to read through (the handover's transaction); today's callers pass none. */
+  db: Prisma.TransactionClient = prisma,
+): Promise<number> {
+  const payments = await db.financialPayment.findMany({
     where: {
       companyId,
       leaseId,
@@ -66,7 +71,7 @@ export async function securityDepositHeld(companyId: string, leaseId: string): P
     orderBy: [{ paidAt: "asc" }, { id: "asc" }],
   });
   const cash = payments.filter((p) => !p.fromSecurityDeposit);
-  const splits = await chargeSplitsForPayments(companyId, cash);
+  const splits = await chargeSplitsForPayments(companyId, cash, db);
   let held = 0;
   for (const split of splits.values()) held += split.SECURITY_DEPOSIT;
   for (const p of payments) if (p.fromSecurityDeposit) held -= p.amount;

@@ -15,6 +15,34 @@ import { recordPaymentInBooks } from "@/services/books/rent-postings.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { getOwnerBalance, postOwnerRentCollection } from "@/services/owner-ledger.service";
 import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
+import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
+import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
+import { repostSupplierUtilities } from "@/services/books/supplier-utility-repost.service";
+import { initiateInvoiceWaafiPayment } from "@/services/financial/waafi-invoice-payment.service";
+
+
+// Brief 9 B1, ledger re-review N3: the WaafiPay initiation reads the app's Prisma client and calls
+// the provider. Here the client is this file's own (the test mongod), and the provider is a stub that
+// counts its calls and answers by throwing: the N3 test proves it is never reached for a pre-handover
+// Invoice. Nothing in this file's import graph touches the app client at import time.
+const waafi = vi.hoisted(() => ({ db: null as unknown as Record<string | symbol, unknown>, providerCalls: 0 }));
+vi.mock("@/lib/prisma", () => ({
+  default: new Proxy({}, {
+    get: (_t, prop) => {
+      const v = waafi.db[prop];
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(waafi.db) : v;
+    },
+  }),
+}));
+vi.mock("@/services/waafipay.service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/waafipay.service")>()),
+  getCompanyWaafiPayCredentials: async () => ({ merchantUid: "M", apiUserId: "U", apiKey: "K", environment: "SANDBOX" }),
+  initiatePurchase: async () => {
+    waafi.providerCalls += 1;
+    throw new Error("provider reached");
+  },
+}));
 
 /**
  * Brief 8 section I: the unit handover against a REAL local mongod (synthetic data only), through the
@@ -46,6 +74,10 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     "Company", "User", "Unit", "Ownership", "Tenant", "Lease", "LeaseTenant", "Invoice", "OwnerLedgerTransaction", "UnitFeeSettings",
     "OwnerInvoice", "OwnerInvoiceLine", "RentSchedule", "FinancialPayment", "core_persons", "core_unit_events", "pm_rental_units",
     "sales_inventory_items", "sales_deals", "assoc_associations", "assoc_units", "assoc_quotas",
+    // Brief 9 B1: the books catch-up and the Owner Charge cases write these.
+    "JournalEntry", "JournalLine", "LedgerAccount", "BooksSettings", "PostingFailure", "AccountTransaction", "Account", "Expense", "ExpenseCategory",
+    // Brief 9 B1, N3 and N4.
+    "UtilityCompany", "UtilityCharge", "WaafiPayTransaction", "company_waafipay_settings",
   ];
 
   beforeAll(async () => {
@@ -56,6 +88,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     // Transactions cannot create a collection on every server version: create them up front.
     for (const c of COLLECTIONS) await raw.createCollection(c);
     db = new PrismaClient({ ...sharedPrismaClientOptions, datasourceUrl: URL!.replace(/\/(\?|$)/, `/${DB}$1`) });
+    waafi.db = db as unknown as Record<string | symbol, unknown>;
   });
   afterAll(async () => {
     await db?.$disconnect();
@@ -119,9 +152,13 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   const inPm = (companyId: string, unitId: string, from: string) => attachRentalUnit(db as unknown as Tx, { companyId, unitId, effectiveFrom: day(from) });
   /** What G's pipeline leaves when a sale closes. */
   async function closedDeal(companyId: string, unitId: string, buyerPersonId: string) {
-    const d = await db.deal.create({ data: { companyId, unitId, buyerPersonId, state: "CLOSED" }, select: { id: true } });
+    const d = await db.deal.create({ data: dealData(companyId, unitId, buyerPersonId, "CLOSED"), select: { id: true } });
     return d.id;
   }
+  /** G's Deal now requires its Listing, price, currency and transition date (Brief 9 B1: the fixture had drifted). */
+  const dealData = (companyId: string, unitId: string, buyerPersonId: string, state: "CLOSED" | "RESERVATION") => ({
+    companyId, unitId, buyerPersonId, state, listingId: new BSON.ObjectId().toHexString(), offerPriceMinor: 10_000_000, currency: "USD", stateChangedAt: day("2025-03-01"),
+  });
   const handover = (input: HandoverInput) => db.$transaction((tx) => handOverUnit(tx, UNIT_HANDOVER_PORTS, { now: NOW, ...input }), { maxWait: 10_000, timeout: 30_000 });
 
   /** Every document of every collection, canonical Extended JSON, by _id. */
@@ -187,7 +224,13 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
       ["core", "OWNERSHIP_ENDED"],
       ["core", "OWNERSHIP_BEGAN"],
     ]);
-    for (const e of handoverEvents) expect((e.summary as { context: unknown }).context).toEqual({ handover: { saleRef: deal, from: "sales", to: "pm", transferDate: "2025-04-01T00:00:00.000Z" } });
+    for (const e of handoverEvents) {
+      expect((e.summary as { context: unknown }).context).toEqual({
+        handover: { saleRef: deal, from: "sales", to: "pm", transferDate: "2025-04-01T00:00:00.000Z" },
+        // Brief 9 B1 (R6-LR-I-1): the tenancy disclosure (no deposit was ever paid on this Lease).
+        disclosure: { tenancy: { subjectToTenancy: true, depositHeld: false, leaseEndsOn: "2025-12-31T00:00:00.000Z" }, disclosedTo: { sellers: [seller.personId], buyers: [buyer.personId] } },
+      });
+    }
     expect(events.some((e) => e.sourceKind === "LEASE" && e.createdAt > handoverEvents[0].createdAt)).toBe(false); // the lease got no event
   });
 
@@ -293,7 +336,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     const U = await unit(C);
     await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
     await list(C, U, "2025-02-01");
-    const open = await db.deal.create({ data: { companyId: C, unitId: U, buyerPersonId: b1.personId, state: "RESERVATION" }, select: { id: true } });
+    const open = await db.deal.create({ data: dealData(C, U, b1.personId, "RESERVATION"), select: { id: true } });
     await expect(handover({ companyId: C, unitId: U, saleRef: open.id, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "SALE_NOT_CLOSED" });
     const deal = await closedDeal(C, U, b1.personId);
     const joint = [{ personId: b1.personId, ownerShare: 5000 }, { personId: b2.personId, ownerShare: 5000 }];
@@ -389,7 +432,9 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     const joint = await ownerLogin(C, "Nuur");
     const r = await handover({
       companyId: C, unitId: U, saleRef: deal, to: "assoc", target: { associationId: assoc.id }, transferDate: day("2025-04-01"),
-      buyers: [{ personId: buyer.personId, ownerShare: 6667 }, { personId: joint.personId, ownerShare: 3333 }],
+      // Brief 9 B1 (D8): a joint set records its designated holder and the parts its shares come from.
+      residualShareHolder: buyer.personId,
+      buyers: [{ personId: buyer.personId, parts: 2, ownerShare: 6667 }, { personId: joint.personId, parts: 1, ownerShare: 3333 }],
     });
     expect(r.attached).toEqual({ module: "assoc", roleKind: "ASSOC_UNIT", ref: member.id, outcome: "CONTINUED" });
     expect(r.ownership.began.map((o) => o.ownerShare)).toEqual([6667, 3333]);
@@ -521,4 +566,256 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "OWNER_OCCUPIED_LEASE_OPEN" });
     expect(await snapshot()).toEqual(before);
   });
+  // ------------------------------------------------- brief 9 section B1 (D7, D1's standing check, D8, R6-LR-I-1)
+  /** A let Unit sold on 1 April 2025, with January to March billed and paid under the seller. */
+  async function soldLetUnit(names: [string, string]) {
+    const C = await company();
+    const seller = await ownerLogin(C, names[0]);
+    const buyer = await ownerLogin(C, names[1]);
+    const U = await unit(C);
+    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
+    const L = await lease(C, U);
+    await syncUnitOccupancy(U, db as unknown as Tx);
+    const inv = [];
+    for (const m of ["2025-01", "2025-02", "2025-03"]) inv.push(await invoice(C, U, L, m, 0));
+    await list(C, U, "2025-02-01");
+    const deal = await closedDeal(C, U, buyer.personId);
+    return { C, seller, buyer, U, L, inv, deal };
+  }
+  const booksFrom = (companyId: string, iso: string) =>
+    db.booksSettings.upsert({ where: { companyId }, create: { companyId, booksStartDate: day(iso) }, update: { booksStartDate: day(iso) } });
+  /** Owner ids on an Invoice's active Journal Entry (its Uncollected Owner Rent side). */
+  async function invoiceEntryOwners(companyId: string, invoiceId: string) {
+    // reversedAt / reversalOfId are never written on an active entry, so filter here (where: { x: null } misses unset fields).
+    const e = (await db.journalEntry.findMany({ where: { companyId, sourceType: "INVOICE", sourceId: invoiceId }, select: { id: true, reversedAt: true, reversalOfId: true } })).find((r) => !r.reversedAt && !r.reversalOfId);
+    if (!e) return null;
+    const lines = await db.journalLine.findMany({ where: { journalEntryId: e.id }, select: { ownerId: true } });
+    return [...new Set(lines.map((l) => l.ownerId).filter((v): v is string => !!v))];
+  }
+  type PayData = { invoiceId?: string; receiptNumber: string; paymentMonth: string; paidAt: string; allocatedRent?: number; allocatedDeposit?: number; amount?: number };
+  const rentPayment = (x: { C: string; U: string; L: { leaseId: string; tenantId: string } }, data: PayData) =>
+    db.financialPayment.create({
+      data: {
+        companyId: x.C, unitId: x.U, leaseId: x.L.leaseId, tenantId: x.L.tenantId, accountId: "0000000000000000000ac001", paymentMethodId: "0000000000000000000ac002",
+        amount: data.amount ?? 500, allocatedRent: data.allocatedRent ?? 500, allocatedDeposit: data.allocatedDeposit ?? 0, receiptNumber: data.receiptNumber,
+        paymentMonth: data.paymentMonth, paidAt: day(data.paidAt), status: "PAID", ...(data.invoiceId ? { invoiceId: data.invoiceId } : {}),
+      } as Prisma.FinancialPaymentUncheckedCreateInput,
+      select: { id: true, amount: true, accountId: true, paidAt: true, receiptNumber: true, invoiceId: true, unitId: true },
+    });
+  const RENT_ONLY = (n: number) => ({ RENT: n, SECURITY_DEPOSIT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 }) as unknown as Parameters<typeof recordPaymentInBooks>[1]["allocation"];
+  const LONG = { maxWait: 10_000, timeout: 60_000 };
+
+  it("B9 D7 (guard): refuses while a pre-transfer Invoice has no active Journal Entry after the Books Start Date", async () => {
+    const x = await soldLetUnit(["Qamar", "Rooble"]);
+    await booksFrom(x.C, "2025-01-01"); // books on; the three Invoices never posted (a PostingFailure, or saved before the start was set)
+    const before = await snapshot();
+    await expect(handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({
+      code: "RENT_NOT_POSTED_BEFORE_TRANSFER",
+      details: { invoices: [{ periodStart: "2025-01-01" }, { periodStart: "2025-02-01" }, { periodStart: "2025-03-01" }] },
+    });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("B9 D7 (catch-up): an Invoice paid under the seller but never posted is healed onto the SELLER's 2110 after the handover, not the buyer's", async () => {
+    const x = await soldLetUnit(["Sagal", "Tahliil"]);
+    const march = x.inv[2];
+    const pay = await rentPayment(x, { invoiceId: march.id, receiptNumber: "RCP-2025-00301", paymentMonth: "2025-03", paidAt: "2025-03-10" });
+    await db.$transaction((tx) => postOwnerRentCollection(tx, { companyId: x.C, unitId: x.U, rentAmount: 500, referenceType: "FINANCIAL_PAYMENT", referenceId: pay.id }));
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") }); // books not on yet
+    await booksFrom(x.C, "2025-01-01"); // switched on later, dated in the past: the catch-up posts what is waiting
+    await runBooksCatchUp(x.C, { db: db as unknown as Tx, run: (work) => db.$transaction(work, LONG) });
+    expect(await invoiceEntryOwners(x.C, march.id)).toEqual([x.seller.userId]);
+  });
+
+  it("B9 D1 standing check: an Invoice raised AFTER the handover for a pre-handover period posts to the seller, and a Payment on it is refused", async () => {
+    const x = await soldLetUnit(["Ubah", "Warsame"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    // A path the handover guard cannot see: a March Invoice raised later (a back-dated Lease change, a manual Invoice).
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500);
+    await db.$transaction((tx) => syncInvoiceBooks(tx, { companyId: x.C, invoiceId: late.id }), LONG);
+    expect(await invoiceEntryOwners(x.C, late.id)).toEqual([x.seller.userId]);
+    const pay = await rentPayment(x, { invoiceId: late.id, receiptNumber: "RCP-2025-00302", paymentMonth: "2025-03", paidAt: "2025-04-20" });
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: pay, allocation: RENT_ONLY(500) }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 D7 (re-split): a pre-transfer Payment with NO Owner Ledger row cannot be re-split onto the buyer after the handover", async () => {
+    const x = await soldLetUnit(["Xaliimo", "Yaasiin"]);
+    await rentPayment(x, { invoiceId: x.inv[2].id, receiptNumber: "RCP-2025-00303", paymentMonth: "2025-03", paidAt: "2025-03-10" });
+    const pay = (await db.financialPayment.findFirstOrThrow({ where: { receiptNumber: "RCP-2025-00303" }, select: { id: true } })).id;
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await expect(db.$transaction((tx) => fixPaymentSplit(tx, { companyId: x.C, paymentId: pay, split: { RENT: 500 } }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 Owner Charge: a repair dated before the handover, recorded after it, is not charged to the buyer", async () => {
+    const x = await soldLetUnit(["Zahra", "Axmed"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const cat = await db.expenseCategory.create({ data: { companyId: x.C, name: "Repairs" } as Prisma.ExpenseCategoryUncheckedCreateInput, select: { id: true } });
+    const e = await db.expense.create({ data: { companyId: x.C, title: "Roof repair (March)", amount: 120, expenseDate: day("2025-03-20"), unitId: x.U, isOwnerChargeable: true, categoryId: cat.id }, select: { id: true } });
+    const charge = (id: string, title: string, amount: number) =>
+      db.$transaction((tx) => syncExpenseOwnerCharge(tx, { companyId: x.C, expenseId: id, expense: { title, amount, unitId: x.U, isOwnerChargeable: true } }), LONG);
+    await expect(charge(e.id, "Roof repair (March)", 120)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+    // A repair dated on or after the transfer date is the buyer's, as today.
+    const e2 = await db.expense.create({ data: { companyId: x.C, title: "Lock (April)", amount: 40, expenseDate: day("2025-04-05"), unitId: x.U, isOwnerChargeable: true, categoryId: cat.id }, select: { id: true } });
+    await charge(e2.id, "Lock (April)", 40);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(-40);
+  });
+
+  /** An untenanted flat already in an association, listed and sold to three siblings. */
+  async function siblingsSale() {
+    const C = await company();
+    const seller = await ownerLogin(C, "Barkhad");
+    const s1 = await ownerLogin(C, "Cabdi");
+    const s2 = await ownerLogin(C, "Deka");
+    const s3 = await ownerLogin(C, "Eelmi");
+    const U = await unit(C);
+    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
+    const assoc = await db.association.create({ data: { companyId: C, name: "Block S" }, select: { id: true } });
+    await changeMembership(db as unknown as Tx, { companyId: C, associationId: assoc.id, effectiveFrom: day("2024-01-01"), attach: [U], quotas: [{ unitId: U, basisPoints: 10000 }] });
+    await list(C, U, "2025-03-01");
+    const deal = await closedDeal(C, U, s1.personId);
+    const go = (extra: Record<string, unknown>) =>
+      handover({ companyId: C, unitId: U, saleRef: deal, to: "assoc", target: { associationId: assoc.id }, transferDate: day("2025-04-01"), ...(extra as Partial<HandoverInput>) });
+    return { C, U, s1, s2, s3, go };
+  }
+
+  it("B9 D8: joint ownership without a recorded residualShareHolder is refused, and nothing is written", async () => {
+    const x = await siblingsSale();
+    const before = await snapshot();
+    await expect(x.go({ buyers: [{ personId: x.s1.personId, parts: 2, ownerShare: 6667 }, { personId: x.s2.personId, parts: 1, ownerShare: 3333 }] })).rejects.toMatchObject({ code: "RESIDUAL_HOLDER_REQUIRED" });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("B9 D8: a share set not computed by largest remainder (ties to the designated holder) is refused", async () => {
+    const x = await siblingsSale();
+    const before = await snapshot();
+    // Thirds with Deka designated: largest remainder gives Deka the leftover basis point. 3334 to Cabdi is the caller's own arithmetic.
+    await expect(x.go({
+      residualShareHolder: x.s2.personId,
+      buyers: [{ personId: x.s1.personId, parts: 1, ownerShare: 3334 }, { personId: x.s2.personId, parts: 1, ownerShare: 3333 }, { personId: x.s3.personId, parts: 1, ownerShare: 3333 }],
+    })).rejects.toMatchObject({ code: "SHARES_NOT_LARGEST_REMAINDER" });
+    // Basis points with no parts behind them cannot be reproduced, so they are refused too.
+    await expect(x.go({
+      residualShareHolder: x.s2.personId,
+      buyers: [{ personId: x.s1.personId, ownerShare: 3333 }, { personId: x.s2.personId, ownerShare: 3334 }, { personId: x.s3.personId, ownerShare: 3333 }],
+    })).rejects.toMatchObject({ code: "SHARES_NOT_LARGEST_REMAINDER" });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("B9 D8: three siblings by parts 1:1:1 with a designated holder: the holder carries the extra basis point, recorded on every Ownership of the set", async () => {
+    const x = await siblingsSale();
+    const r = await x.go({
+      residualShareHolder: x.s2.personId,
+      buyers: [{ personId: x.s1.personId, parts: 1 }, { personId: x.s2.personId, parts: 1 }, { personId: x.s3.personId, parts: 1 }],
+    });
+    expect(r.ownership.began.map((o) => [o.personId, o.ownerShare])).toEqual([[x.s1.personId, 3333], [x.s2.personId, 3334], [x.s3.personId, 3333]]);
+    const rows = await db.ownership.findMany({
+      where: { unitId: x.U, isActive: true },
+      select: { personId: true, ownerShare: true, ownerShareParts: true, residualShareHolder: true },
+      orderBy: { id: "asc" },
+    } as never);
+    expect(rows).toEqual([
+      { personId: x.s1.personId, ownerShare: 3333, ownerShareParts: 1, residualShareHolder: x.s2.personId },
+      { personId: x.s2.personId, ownerShare: 3334, ownerShareParts: 1, residualShareHolder: x.s2.personId },
+      { personId: x.s3.personId, ownerShare: 3333, ownerShareParts: 1, residualShareHolder: x.s2.personId },
+    ]);
+    // ADR-018: the new fields stay out of a whole-record read, like personId and ownerShare.
+    const whole = (await db.ownership.findFirst({ where: { unitId: x.U, isActive: true } })) as Record<string, unknown>;
+    for (const k of ["residualShareHolder", "ownerShareParts", "personId", "ownerShare"]) expect(Object.keys(whole)).not.toContain(k);
+  });
+
+  it("B9 R6-LR-I-1: an active lease with a held deposit is disclosed at the handover and recorded on its Unit Events, with no tenant identity", async () => {
+    const x = await soldLetUnit(["Fowsiya", "Guuleed"]);
+    await rentPayment(x, { receiptNumber: "RCP-2025-00099", paymentMonth: "2025-01", paidAt: "2025-01-02", amount: 1000, allocatedRent: 0, allocatedDeposit: 1000 });
+    const r = (await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") })) as unknown as { disclosure: unknown };
+    const disclosure = {
+      tenancy: { subjectToTenancy: true, depositHeld: true, leaseEndsOn: "2025-12-31T00:00:00.000Z" },
+      disclosedTo: { sellers: [x.seller.personId], buyers: [x.buyer.personId] },
+    };
+    expect(r.disclosure).toEqual(disclosure);
+    const events = await db.unitEvent.findMany({ where: { unitId: x.U }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+    const ctx = events.map((e) => (e.summary as { context?: { disclosure?: unknown } }).context).filter((c) => !!c);
+    expect(ctx.length).toBe(4); // sales ROLE_DETACHED, core OWNERSHIP_ENDED and _BEGAN, pm ROLE_ATTACHED
+    for (const c of ctx) expect(c!.disclosure).toEqual(disclosure);
+    const text = JSON.stringify(disclosure);
+    expect(text).not.toContain(x.L.tenantId);
+    expect(text).not.toContain("Hodan");
+  });
+  // ------------------------------------------------- brief 9 B1, reopened after the ledger re-review (N1 to N4)
+  /** soldLetUnit, handed over on 1 April, then a third Owner by the OLD path (openOwnership) from 1 June. */
+  async function soldThenChangedOldWay(names: [string, string, string]) {
+    const x = await soldLetUnit([names[0], names[1]]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const third = await ownerLogin(x.C, names[2]);
+    await openOwnership(db as unknown as Tx, { unitId: x.U, companyId: x.C, ownerId: third.userId, startDate: day("2025-06-01") });
+    return { ...x, third };
+  }
+
+  it("B9 N1: a no-Invoice rent Payment whose month is not YYYY-MM ('March 2025') is refused on a handed-over Unit, not credited to the buyer", async () => {
+    const x = await soldLetUnit(["Abshir", "Bisharo"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const pay = await rentPayment(x, { receiptNumber: "RCP-2025-00401", paymentMonth: "March 2025", paidAt: "2025-04-20" });
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: pay, allocation: RENT_ONLY(500) }), LONG)).rejects.toThrow(/YYYY-MM/);
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 N2 (D3): after a later old-way change of Owner, a no-Invoice Payment for the seller's March is refused, not credited to the third Owner", async () => {
+    const x = await soldThenChangedOldWay(["Caaliya", "Dalmar", "Faarax"]);
+    const pay = await rentPayment(x, { receiptNumber: "RCP-2025-00402", paymentMonth: "2025-03", paidAt: "2025-06-20" });
+    await expect(db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: pay, allocation: RENT_ONLY(500) }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.third.userId, x.C, db as unknown as Tx)).toBe(0);
+    // A month after the old-way change is the third Owner's, as today.
+    const june = await rentPayment(x, { receiptNumber: "RCP-2025-00403", paymentMonth: "2025-06", paidAt: "2025-06-20" });
+    await db.$transaction((tx) => recordPaymentInBooks(tx, { companyId: x.C, payment: june, allocation: RENT_ONLY(500) }), LONG);
+    expect(await getOwnerBalance(x.third.userId, x.C, db as unknown as Tx)).toBe(500);
+  });
+
+  it("B9 N2 (D2): after a later old-way change of Owner, re-splitting the seller's credited March Payment is refused; the seller keeps the rent", async () => {
+    const x = await soldLetUnit(["Gacal", "Hibo"]);
+    const pay = await rentPayment(x, { invoiceId: x.inv[2].id, receiptNumber: "RCP-2025-00404", paymentMonth: "2025-03", paidAt: "2025-03-10" });
+    await db.$transaction((tx) => postOwnerRentCollection(tx, { companyId: x.C, unitId: x.U, rentAmount: 500, referenceType: "PAYMENT", referenceId: pay.id }));
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    const third = await ownerLogin(x.C, "Ilhaan");
+    await openOwnership(db as unknown as Tx, { unitId: x.U, companyId: x.C, ownerId: third.userId, startDate: day("2025-06-01") });
+    await expect(db.$transaction((tx) => fixPaymentSplit(tx, { companyId: x.C, paymentId: pay.id, split: { RENT: 500 } }), LONG)).rejects.toThrow(/before the Unit was sold/);
+    expect(await getOwnerBalance(x.seller.userId, x.C, db as unknown as Tx)).toBe(500);
+    expect(await getOwnerBalance(third.userId, x.C, db as unknown as Tx)).toBe(0);
+  });
+
+  it("B9 N3: an online (WaafiPay) payment for a late pre-handover Invoice is refused at initiation, before the provider is called; the buyer's month still reaches it", async () => {
+    const x = await soldLetUnit(["Jamaal", "Kaafi"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500); // raised after the handover, for the seller's month
+    const pay = (invoiceId: string) => initiateInvoiceWaafiPayment({ companyId: x.C, invoiceId, tenantId: x.L.tenantId, phone: "612345678", fromTenantPortal: true });
+    waafi.providerCalls = 0;
+    await expect(pay(late.id)).rejects.toMatchObject({ code: "PERIOD_BEFORE_HANDOVER", message: expect.stringMatching(/before the Unit was sold/) });
+    expect(waafi.providerCalls).toBe(0);
+    expect(await db.waafiPayTransaction.count({ where: { invoiceId: late.id } })).toBe(0); // no charge was started
+    expect(await getOwnerBalance(x.buyer.userId, x.C, db as unknown as Tx)).toBe(0);
+    // April is the buyer's: the initiation reaches the provider as today (the stub answers by throwing).
+    const april = await invoice(x.C, x.U, x.L, "2025-04", 500);
+    await expect(pay(april.id)).rejects.toMatchObject({ code: "INITIATE_FAILED", message: "provider reached" });
+    expect(waafi.providerCalls).toBe(1);
+  });
+
+  it("B9 N4: the supplier-utility re-post posts an unposted late pre-handover Invoice to the SELLER's 2110, not the live Owner's", async () => {
+    const x = await soldLetUnit(["Liibaan", "Maryan"]);
+    await handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day("2025-04-01") });
+    await booksFrom(x.C, "2025-01-01");
+    // A March Invoice raised after the handover whose first posting failed (never posted), with a charge from an in-house utility.
+    const late = await invoice(x.C, x.U, x.L, "2025-03", 500);
+    const water = await db.utilityCompany.create({ data: { name: "Water (in-house)", type: "WATER", parentCompanyId: x.C }, select: { id: true } });
+    await db.utilityCharge.create({
+      data: { companyId: x.C, unitId: x.U, leaseId: x.L.leaseId, tenantId: x.L.tenantId, utilityCompanyId: water.id, invoiceId: late.id, type: "WATER", periodStart: day("2025-03-01"), periodEnd: day("2025-03-31"), amount: 0 },
+    });
+    expect(await invoiceEntryOwners(x.C, late.id)).toBeNull();
+    const r = await repostSupplierUtilities(x.C, { db: db as unknown as Tx, run: (work) => db.$transaction(work, LONG) });
+    expect(r).toEqual({ invoices: 1, payments: 0, failed: 0 });
+    expect(await invoiceEntryOwners(x.C, late.id)).toEqual([x.seller.userId]);
+  });
+
 });

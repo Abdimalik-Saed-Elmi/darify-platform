@@ -3,6 +3,7 @@ import {
   correctLevyPayment,
   createLevyPayment,
   getAssociationArrears,
+  getLevyPaymentReceipt,
   listAssociationLevyPayments,
   sendAssociationArrearsReminders,
 } from "@/areas/assoc/levy-payment.controller";
@@ -17,6 +18,7 @@ router.use(requireModule("assoc"));
 router.get("/levy-payments", listAssociationLevyPayments);
 router.post("/levy-payments", createLevyPayment);
 router.post("/levy-payments/:levyPaymentId/correct", correctLevyPayment);
+router.get("/levy-payments/:levyPaymentId/receipt", getLevyPaymentReceipt); // brief 9 AS (R6-D-3)
 router.get("/arrears", getAssociationArrears);
 router.post("/arrears/send-reminders", sendAssociationArrearsReminders);
 

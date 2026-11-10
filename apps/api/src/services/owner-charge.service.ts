@@ -4,6 +4,9 @@ import {
   recalculateOwnerRunningBalances,
 } from "@/services/owner-ledger.service";
 import { decideOwnerChargeSync } from "@/services/owner-ledger-rules";
+import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
+import { businessDay } from "@/services/books/books.service";
+import { JournalRuleError } from "@/services/books/journal-rules";
 
 /** referenceType on OWNER_CHARGE rows posted for an Expense. */
 export const OWNER_CHARGE_EXPENSE_REFERENCE = "EXPENSE";
@@ -23,6 +26,21 @@ export async function findActiveUnitOwnerId(
     select: { ownerId: true },
   });
   return ownership?.ownerId ?? null;
+}
+
+/** Brief 9 B1: refuses an Owner Charge for an Expense dated before a handover of its Unit (see syncExpenseOwnerCharge). */
+async function assertChargeAfterHandover(
+  tx: Prisma.TransactionClient,
+  args: { companyId: string; expenseId: string; unitId: string },
+): Promise<void> {
+  const row = await tx.expense.findFirst({ where: { id: args.expenseId, companyId: args.companyId }, select: { expenseDate: true, createdAt: true } });
+  if (!row) return;
+  // The Expense's date, as books dates it (event-postings.service expenseDateOf), as a business day.
+  const across = await dayOwnerAcrossHandover(tx, { companyId: args.companyId, unitId: args.unitId, day: businessDay(row.expenseDate ?? row.createdAt) });
+  if (!across) return;
+  throw new JournalRuleError(
+    `This Expense is dated before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}). Charged now it would go to the new Owner, though the cost was in the previous Owner's time, so it is refused. Record it without the owner charge, or as a correction to the previous Owner.`,
+  );
 }
 
 /**
@@ -93,6 +111,14 @@ export async function syncExpenseOwnerCharge(
   }
 
   const repost = decision.post;
+  // Brief 9 B1 (ledger review I, the Owner Charge gap): a NEW charge goes to the Unit's live Owner.
+  // When a handover lies after the Expense's date, that Owner is the buyer, but the repair was in
+  // the seller's time. Refused (the round 6 policy for late pre-transfer money: record a correction),
+  // only then, so every other Unit keeps today's behaviour. A charge kept on its first Owner (an
+  // edit, decideOwnerChargeSync) is not re-decided.
+  if (repost && expense && repost.ownerId === activeOwnerId && !(existing && existing.ownerId === repost.ownerId && existing.unitId === repost.unitId)) {
+    await assertChargeAfterHandover(tx, { companyId, expenseId, unitId: repost.unitId });
+  }
   if (repost && expense) {
     await postOwnerLedgerEntry(
       {

@@ -17,7 +17,8 @@ const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
 const oid = (n: number) => new BSON.ObjectId(n.toString(16).padStart(24, "0"));
 const C = oid(0xc1);
 const A = oid(0xa1);
-const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
+// brief 9 AS (A1 C-8): levy periods are UTC days.
+const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
 const cents = (n: unknown) => Math.round((n as number) * 100);
 
 type Service = typeof import("./levy-run.service");
@@ -37,6 +38,9 @@ describe.skipIf(!local)("the levy run on a real mongod", () => {
     await db.collection("JournalEntry").createIndex({ postingKey: 1 }, { unique: true });
     await db.collection("LedgerAccount").createIndex({ uniqueKey: 1 }, { unique: true });
     await db.collection("DocumentNumberCounter").createIndex({ companyId: 1, kind: 1, period: 1 }, { unique: true });
+    // brief 9 AS
+    await db.collection("assoc_budget_months").createIndex({ associationId: 1, month: 1 }, { unique: true });
+    await db.collection("assoc_levy_exclusions").createIndex({ associationId: 1, periodStart: 1, unitId: 1 }, { unique: true });
   }
 
   /** 40 Units at 250 bp, each with one Owner; Unit 40 jointly owned by three equal Owners. */
@@ -161,7 +165,7 @@ describe.skipIf(!local)("the levy run on a real mongod", () => {
     const [a, b] = await Promise.all([run(3), run(3)]);
     const statuses = [a.status, b.status].sort();
     expect(statuses[0]).toBe("CREATED");
-    expect(["EXISTS", "RESUMED"]).toContain(statuses[1]);
+    expect(["EXISTS", "RESUMED", "IN_PROGRESS"]).toContain(statuses[1]); // brief 9 AS (C-9)
     expect((await db.collection("assoc_levies").find({}).toArray()).reduce((s, l) => s + l.amountMinor, 0)).toBe(99_999);
     expect(await db.collection("assoc_levy_runs").countDocuments()).toBe(1);
     expect(await db.collection("assoc_levies").countDocuments()).toBe(42);
@@ -175,4 +179,40 @@ describe.skipIf(!local)("the levy run on a real mongod", () => {
     await expect(run(3)).rejects.toThrow(/Books Start Date/);
     for (const c of ["assoc_levy_runs", "assoc_levies", "JournalEntry", "JournalLine"]) expect(await db.collection(c).countDocuments()).toBe(0);
   }, 120_000);
+
+  // ----- brief 9 AS -----
+  it("A1 C-3 on a real mongod: two overlapping budgets created at the same moment, exactly one commits", async () => {
+    await seed();
+    const q = svc.createAssocBudget({ companyId: C.toHexString(), associationId: A.toHexString(), periodStart: day(2026, 1, 1), periodMonths: 3, totalMinor: 300 });
+    const m = svc.createAssocBudget({ companyId: C.toHexString(), associationId: A.toHexString(), periodStart: day(2026, 2, 1), totalMinor: 100 });
+    const out = await Promise.allSettled([q, m]);
+    expect(out.filter((o) => o.status === "fulfilled")).toHaveLength(1);
+    expect(await db.collection("assoc_budgets").countDocuments()).toBe(1);
+  }, 120_000);
+
+  it("R6-B-1 on a real mongod: an unowned Unit excluded by a recorded exclusion; the others billed; the run shows it", async () => {
+    const units = await seed();
+    await db.collection("Ownership").deleteMany({ unitId: units[5] });
+    await budget(3, 100_000);
+    await expect(run(3)).rejects.toThrow(/UNOWNED/);
+    await svc.recordLevyExclusion({ companyId: C.toHexString(), associationId: A.toHexString(), periodStart: day(2026, 3, 1), unitIds: [units[5].toHexString()], reason: "New flat, unsold", excludedById: oid(0x77).toHexString() });
+    const out = await run(3);
+    expect(out.status).toBe("CREATED");
+    expect(out.run.excludedMinor).toBe(2_500); // 250 bp of 1000.00
+    expect(out.levies.reduce((s, l) => s + l.amountMinor, 0)).toBe(97_500);
+    expect(out.levies.some((l) => l.unitId === units[5].toHexString())).toBe(false);
+    expect((out.run.exclusions as { unitId: string }[]).map((e) => e.unitId)).toEqual([units[5].toHexString()]);
+  }, 120_000);
+
+  it("A1 C-1 on a real mongod: a Company Books Start Date move past the levies is refused, and reverses none of them", async () => {
+    await seed();
+    await budget(3, 6_000);
+    await run(3);
+    const { changeBooksStartDate } = await import("@/services/books/books-start-change.service");
+    const p = (await import("@/lib/prisma")).default as unknown as Parameters<typeof changeBooksStartDate>[2]["db"];
+    await expect(changeBooksStartDate(C.toHexString(), { date: "2026-04-01", reason: "Count from April" }, { db: p })).rejects.toThrow(/association Journal Entr/);
+    expect(await db.collection("JournalEntry").countDocuments({ reversalOfId: { $exists: true, $ne: null } })).toBe(0);
+    expect(await db.collection("JournalEntry").countDocuments({ sourceType: "ASSOC_LEVY" })).toBe(42);
+  }, 120_000);
+  // ----- end brief 9 AS -----
 });

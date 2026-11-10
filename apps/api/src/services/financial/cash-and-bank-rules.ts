@@ -64,6 +64,10 @@ export const CASH_AND_BANK_REFERENCE = {
   SALES_DEPOSIT: "SALES_DEPOSIT",
   /** A sales reservation deposit refunded to the buyer (DEBIT); referenceId is the Deal id. */
   SALES_DEPOSIT_REFUND: "SALES_DEPOSIT_REFUND",
+  // ----- brief 9 SA -----
+  /** A sales deposit's recorded amount corrected: CREDIT when up, DEBIT when down; referenceId is the Deal id. */
+  SALES_DEPOSIT_CORRECTION: "SALES_DEPOSIT_CORRECTION",
+  // ----- end brief 9 SA -----
 } as const;
 
 export type CashAndBankReference =

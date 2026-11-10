@@ -25,7 +25,8 @@ import { signDocumentUrls } from "@/areas/core/document/document.service";
 import { appendUnitEvent } from "@/areas/core/unit-history.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
 import { scoreTitleChain, type ChainForScore, type CompletenessResult } from "./title-completeness";
-import { validCoordinates } from "./title-match-rules";
+import { assertSalesRecordInScope, type SalesRecordScope } from "../record-scope";
+import { countryBox, MAX_COORDINATE_DECIMALS, typedDecimals, validCoordinates, withinCountry } from "./title-match-rules";
 
 type Db = Prisma.TransactionClient;
 
@@ -45,9 +46,11 @@ async function resolvePerson(db: Db, companyId: string, ref: PersonRef): Promise
   return { id, name: ref.identity.name };
 }
 
-async function loadChainOrThrow(db: Db, companyId: string, titleChainId: string) {
+async function loadChainOrThrow(db: Db, companyId: string, titleChainId: string, scope?: SalesRecordScope) {
   const chain = await db.titleChain.findFirst({ where: { id: titleChainId, companyId } });
   if (!chain) throw new NotFoundError("Title chain not found");
+  // brief 9 SA: layer 4, the record scope.
+  if (scope) await assertSalesRecordInScope(db, scope, { unitId: chain.unitId, what: `title chain ${chain.id}` });
   return chain;
 }
 
@@ -60,28 +63,65 @@ export type CreateTitleChainInput = {
   latitude?: number | null;
   longitude?: number | null;
   coordinateAccuracyM?: number | null;
+  /**
+   * brief 9 SA (re-check N-1): the decimal places the reading was typed to. Omitted, it is read
+   * from the values as typed, once, at entry; the stored value is what matching uses.
+   */
+  coordinateDecimals?: number | null;
   /** An existing core Address of the Company, or the values of a new one for this plot. */
   addressId?: string | null;
   address?: Partial<AddressValues> | null;
   byUserId?: string | null;
   byPersonId?: string | null;
+  /** brief 9 SA: layer 4, the caller's record scope (omitted: the whole Company). */
+  scope?: SalesRecordScope;
 };
 
-function checkCoordinates(lat: number | null | undefined, lng: number | null | undefined, acc: number | null | undefined) {
+async function checkCoordinates(db: Db, companyId: string, lat: number | null | undefined, lng: number | null | undefined, acc: number | null | undefined) {
   const hasLat = lat !== undefined && lat !== null;
   const hasLng = lng !== undefined && lng !== null;
   if (hasLat !== hasLng) throw new ValidationError("Latitude and longitude must be given together");
   if (hasLat && !validCoordinates({ latitude: lat!, longitude: lng! })) throw new ValidationError("Coordinates are out of range");
   if (acc !== undefined && acc !== null && (!Number.isFinite(acc) || acc < 0)) throw new ValidationError("Coordinate accuracy must be a positive number of metres");
+  // ----- brief 9 SA (review A3 H-9) -----
+  // Coordinates are WGS84 decimal degrees. A reading outside the Company's country is refused: a
+  // swapped latitude and longitude lands in the ocean, and a check that cannot place it misses it.
+  if (hasLat) {
+    const company = await db.company.findFirst({ where: { id: companyId }, select: { country: true } });
+    if (company && countryBox(company.country) && !withinCountry(company.country, { latitude: lat!, longitude: lng! })) {
+      throw new ValidationError(
+        `Coordinates ${lat}, ${lng} are outside ${company.country}. Enter WGS84 decimal degrees, latitude first (for Mogadishu about 2.04, 45.34).`,
+      );
+    }
+  }
+  // ----- end brief 9 SA -----
 }
+
+// ----- brief 9 SA (re-check N-1) -----
+/**
+ * The precision to record with a reading: the decimals given, else those of the values as typed.
+ * Null when there is no reading. Recorded once, at entry; matching never re-reads it from the Float.
+ */
+function decimalsToRecord(lat: number | null | undefined, lng: number | null | undefined, given: number | null | undefined): number | null {
+  if (lat === undefined || lat === null || lng === undefined || lng === null) return null;
+  if (given !== undefined && given !== null) {
+    if (!Number.isInteger(given) || given < 0 || given > MAX_COORDINATE_DECIMALS) {
+      throw new ValidationError(`Coordinate decimals must be a whole number from 0 to ${MAX_COORDINATE_DECIMALS}`);
+    }
+    return given;
+  }
+  return typedDecimals(lat, lng);
+}
+// ----- end brief 9 SA -----
 
 /** Opens the chain for a Unit. One chain per Unit: a second one is refused (409). */
 export async function createTitleChain(db: Db, input: CreateTitleChainInput) {
   const unit = await db.unit.findFirst({ where: { id: input.unitId, companyId: input.companyId, isDeleted: false }, select: { id: true, propertyId: true, unitNumber: true } });
   if (!unit) throw new NotFoundError("Unit not found");
+  if (input.scope) await assertSalesRecordInScope(db, input.scope, { unitId: unit.id, what: `unit ${unit.unitNumber}` });
   const existing = await db.titleChain.findFirst({ where: { unitId: unit.id }, select: { id: true } });
   if (existing) throw new ConflictError(`This Unit already has a title chain (${existing.id})`);
-  checkCoordinates(input.latitude, input.longitude, input.coordinateAccuracyM);
+  await checkCoordinates(db, input.companyId, input.latitude, input.longitude, input.coordinateAccuracyM);
 
   let addressId: string | null = null;
   if (input.addressId) {
@@ -104,6 +144,7 @@ export async function createTitleChain(db: Db, input: CreateTitleChainInput) {
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,
       coordinateAccuracyM: input.coordinateAccuracyM ?? null,
+      coordinateDecimals: decimalsToRecord(input.latitude, input.longitude, input.coordinateDecimals),
       createdByUserId: input.byUserId ?? null,
     },
   });
@@ -131,20 +172,31 @@ export type UpdateTitleChainLocationInput = Omit<CreateTitleChainInput, "unitId"
  * a hold is cleared only by its resolution (double-sale.ts).
  */
 export async function updateTitleChainLocation(db: Db, input: UpdateTitleChainLocationInput) {
-  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId);
+  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId, input.scope);
   const lat = input.latitude !== undefined ? input.latitude : chain.latitude;
   const lng = input.longitude !== undefined ? input.longitude : chain.longitude;
-  checkCoordinates(lat, lng, input.coordinateAccuracyM);
+  await checkCoordinates(db, input.companyId, lat, lng, input.coordinateAccuracyM);
   const data: Prisma.TitleChainUpdateInput = {};
-  const keys = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM"] as const;
+  const keys = ["plotNumber", "parcelNumber", "plotDescription", "latitude", "longitude", "coordinateAccuracyM", "coordinateDecimals"] as const;
+  // brief 9 SA (re-check N-1): a new reading records its precision; an edit that gives none keeps the Float's.
+  const readingChanged = (input.latitude !== undefined && input.latitude !== chain.latitude) || (input.longitude !== undefined && input.longitude !== chain.longitude);
+  const edits: Partial<Record<(typeof keys)[number], unknown>> = { ...input };
+  if (readingChanged || input.coordinateDecimals !== undefined) edits.coordinateDecimals = decimalsToRecord(lat, lng, input.coordinateDecimals);
   const before: Record<string, unknown> = {};
   const after: Record<string, unknown> = {};
   for (const k of keys) {
-    if (input[k] !== undefined && input[k] !== chain[k]) {
-      (data as Record<string, unknown>)[k] = input[k];
+    if (edits[k] !== undefined && edits[k] !== chain[k]) {
+      (data as Record<string, unknown>)[k] = edits[k];
       before[k] = chain[k];
-      after[k] = input[k];
+      after[k] = edits[k];
     }
+  }
+  // Round 7 N-1: the precision is part of the reading. When the reading changes, the fact carries the
+  // precision even if it is unchanged, so the H-3 replay reads the earlier reading's own precision
+  // and never has to guess (a fact with the reading and no precision is from before this was kept).
+  if (readingChanged && !("coordinateDecimals" in after)) {
+    before.coordinateDecimals = chain.coordinateDecimals;
+    after.coordinateDecimals = edits.coordinateDecimals ?? chain.coordinateDecimals;
   }
   if (input.addressId !== undefined && input.addressId !== chain.addressId) {
     if (input.addressId) {
@@ -190,6 +242,8 @@ export type AddTitleLinkInput = {
   note?: string | null;
   byUserId?: string | null;
   byPersonId?: string | null;
+  /** brief 9 SA: layer 4, the caller's record scope (omitted: the whole Company). */
+  scope?: SalesRecordScope;
 };
 
 /**
@@ -197,7 +251,7 @@ export type AddTitleLinkInput = {
  * the current owner, the seller, is the last. Dates may be unknown; the completeness score says so.
  */
 export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
-  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId);
+  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId, input.scope);
   if (input.acquiredOn && input.relinquishedOn && input.relinquishedOn < input.acquiredOn) {
     throw new ValidationError("An owner cannot give up title before acquiring it");
   }
@@ -234,6 +288,60 @@ export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
   return link;
 }
 
+// ----- brief 9 SA (Brief 9 B; R6-H-3) -----
+/**
+ * A sale that closes through the system is written onto the Unit's title chain, in the closing
+ * transaction: the seller's link is given its end date (only when it has none: a recorded date is
+ * never changed) and the buyer is appended as the new current owner. Without this every sale made a
+ * hold on the next resale (R6-H-3); with the seller check (review A3 H-1) it is what lets the buyer
+ * resell, and what stops the previous owner selling the Unit again.
+ *
+ * Fails closed: a Unit with no chain, or with no owner on it, cannot get here (the double-sale
+ * check refuses its close); if one does, the close is refused rather than left off the chain.
+ */
+export async function recordSaleOnTitleChain(
+  db: Db,
+  input: { companyId: string; unitId: string; dealId: string; buyerPersonId: string; closedOn: Date; byUserId?: string | null; byPersonId?: string | null },
+) {
+  const chain = await db.titleChain.findFirst({ where: { companyId: input.companyId, unitId: input.unitId } });
+  if (!chain) throw new ConflictError("The unit has no title chain, so the sale cannot be recorded on it; the sale is not closed");
+  const last = await db.titleLink.findFirst({ where: { titleChainId: chain.id }, orderBy: { sequence: "desc" } });
+  if (!last) throw new ConflictError("The unit's title chain has no owner, so the sale cannot be recorded on it; the sale is not closed");
+  if (!last.relinquishedOn) {
+    const ended = await db.titleLink.updateMany({
+      where: { id: last.id, OR: [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }] },
+      data: { relinquishedOn: input.closedOn, relinquishedOnPrecision: "DAY" },
+    });
+    if (ended.count === 1) {
+      await appendUnitEvent(db, {
+        companyId: input.companyId,
+        unitId: chain.unitId,
+        type: "TITLE_EVIDENCE_RECORDED",
+        module: "sales",
+        occurredOn: input.closedOn,
+        sourceKind: "TITLE_LINK",
+        sourceRef: last.id,
+        personIds: [last.ownerPersonId],
+        authorisedByPersonId: input.byPersonId ?? null,
+        text: `Title evidence: the seller gave up title on ${day(input.closedOn)}, by sale deal ${input.dealId}`,
+        facts: { kind: "LINK_ENDED_BY_SALE", sequence: last.sequence, relinquishedOn: input.closedOn, dealId: input.dealId },
+      });
+    }
+  }
+  return addTitleLink(db, {
+    companyId: input.companyId,
+    titleChainId: chain.id,
+    owner: { personId: input.buyerPersonId },
+    acquiredOn: input.closedOn,
+    acquiredOnPrecision: "DAY",
+    acquiredBy: "PURCHASE",
+    note: `Bought through sale deal ${input.dealId}`,
+    byUserId: input.byUserId ?? null,
+    byPersonId: input.byPersonId ?? null,
+  });
+}
+// ----- end brief 9 SA -----
+
 export type AddTitleEvidenceInput = {
   companyId: string;
   titleChainId: string;
@@ -250,10 +358,18 @@ export type AddTitleEvidenceInput = {
   note?: string | null;
   byUserId?: string | null;
   byPersonId?: string | null;
+  /** brief 9 SA: layer 4, the caller's record scope (omitted: the whole Company). */
+  scope?: SalesRecordScope;
+  now?: Date;
 };
 
 export async function addTitleEvidence(db: Db, input: AddTitleEvidenceInput) {
-  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId);
+  const chain = await loadChainOrThrow(db, input.companyId, input.titleChainId, input.scope);
+  // Brief 9 SA (review A3 H-12, P15): a receipt or approval cannot be dated in the future (one day's
+  // grace for time zones). The score reads no clock, so the date is checked here, at entry.
+  if (input.issuedOn && input.issuedOn.getTime() > (input.now ?? new Date()).getTime() + 86_400_000) {
+    throw new ValidationError("Evidence cannot be dated in the future");
+  }
   if (input.titleLinkId) {
     const link = await db.titleLink.findFirst({ where: { id: input.titleLinkId, titleChainId: chain.id }, select: { id: true } });
     if (!link) throw new NotFoundError("Title link not found on this chain");
@@ -374,6 +490,7 @@ export function chainForScore(view: TitleChainView | null): ChainForScore | null
     latitude: view.chain.latitude,
     longitude: view.chain.longitude,
     coordinateAccuracyM: view.chain.coordinateAccuracyM,
+    coordinateDecimals: view.chain.coordinateDecimals,
     plotNumber: view.chain.plotNumber,
     parcelNumber: view.chain.parcelNumber,
     addressId: view.chain.addressId,
@@ -382,6 +499,8 @@ export function chainForScore(view: TitleChainView | null): ChainForScore | null
       kind: e.kind,
       linkId: e.titleLinkId,
       documentId: e.document && !e.document.isDeleted ? e.documentId : null,
+      // brief 9 SA (re-check N-4): the paper is known by its stored object; no content hash is recorded at upload yet (AC's call site).
+      documentKey: e.document && !e.document.isDeleted ? e.document.url || e.documentId : null,
       issuedOn: e.issuedOn,
       person: e.person,
     })),

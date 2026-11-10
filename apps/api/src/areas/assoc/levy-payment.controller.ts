@@ -7,6 +7,8 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import { levyArrears, sendLevyArrearsReminders } from "./levy-arrears.service";
 import { correctLevyPaymentNow, LevyPaymentError, listLevyPayments, recordLevyPaymentNow } from "./levy-payments.service";
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
+import { getLevyReceipt } from "./levy-printables";
 
 /**
  * HTTP for levy payments and arrears (brief 8, section D), in the pattern of
@@ -48,6 +50,8 @@ export const levyPaymentCorrectSchema = z.object({
 
 function fail(res: Response, error: unknown, what: string) {
   if (error instanceof LevyPaymentError) return res.status(error.status).json({ success: false, error: error.message, code: error.code });
+  // brief 9 AS, layer 4 (record scope).
+  if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
   if (error instanceof JournalRuleError) return res.status(400).json({ success: false, error: error.message });
   const rule = cashAndBankRuleMessage(error);
   if (rule) return res.status(400).json({ success: false, error: rule });
@@ -76,14 +80,11 @@ export const correctLevyPayment = async (req: Request, res: Response) => {
   const parsed = levyPaymentCorrectSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
   try {
-    const existing = await db().levyPayment.findFirst({
-      where: { id: req.params.levyPaymentId, companyId, associationId: req.params.associationId },
-      select: { id: true },
-    });
-    if (!existing) return res.status(404).json({ success: false, error: "Levy payment not found" });
+    // brief 9 AS: the record-scope check (layer 4) is in the service, so every caller has it.
     const out = await correctLevyPaymentNow({
       companyId,
-      levyPaymentId: existing.id,
+      associationId: req.params.associationId,
+      levyPaymentId: req.params.levyPaymentId,
       reason: parsed.data.reason,
       cancelledById: userId(req),
       replacement: parsed.data.replacement ?? null,
@@ -143,3 +144,17 @@ export const sendAssociationArrearsReminders = async (req: Request, res: Respons
     return fail(res, error, "sending levy reminders");
   }
 };
+
+// ----- brief 9 AS -----
+/** GET /associations/:associationId/levy-payments/:levyPaymentId/receipt: the receipt's printable data (R6-D-3). */
+export const getLevyPaymentReceipt = async (req: Request, res: Response) => {
+  const companyId = getCompanyIdOrRespond(req, res);
+  if (!companyId) return;
+  try {
+    const data = await getLevyReceipt({ companyId, associationId: req.params.associationId, levyPaymentId: req.params.levyPaymentId });
+    return res.json({ success: true, data });
+  } catch (error) {
+    return fail(res, error, "reading the levy receipt");
+  }
+};
+// ----- end brief 9 AS -----

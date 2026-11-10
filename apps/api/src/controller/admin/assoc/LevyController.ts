@@ -6,7 +6,18 @@ import type { AuthRequest } from "@/types/authTypes";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { ApportionError } from "@/utils/apportion";
 import { LevyPlanError } from "@/areas/assoc/levy-apportionment";
-import { createAssocBudget, listAssocBudgets, listLevies, runLevyRun } from "@/areas/assoc/levy-run.service";
+import {
+  createAssocBudget,
+  listAssocBudgets,
+  listLevies,
+  listLevyExclusions,
+  LevyRunIncompleteError,
+  recordLevyExclusion,
+  runLevyRun,
+} from "@/areas/assoc/levy-run.service";
+import { getLevyNotice } from "@/areas/assoc/levy-printables";
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
+import { parseUtcDay } from "@/areas/assoc/utc-period";
 
 /**
  * Association budgets and levy runs (admin). The same handler shape as
@@ -28,6 +39,9 @@ function handle(
         .json({ success: true, data: out.data, ...(out.message ? { message: out.message } : {}) });
     } catch (error) {
       if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message });
+      // brief 9 AS: layer 4 (record scope), and a run left incomplete (C-4 / C-9).
+      if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
+      if (error instanceof LevyRunIncompleteError) return res.status(error.statusCode).json({ success: false, error: error.message, code: "LEVY_RUN_INCOMPLETE" });
       if (error instanceof LevyPlanError) {
         return res.status(400).json({ success: false, error: error.message, ...(error.details ? { details: error.details } : {}) });
       }
@@ -48,12 +62,11 @@ class BadRequest extends AppError {
   }
 }
 
-/** "YYYY-MM-DD" -> local midnight, as PM's billing periods are held. */
+/** "YYYY-MM-DD" -> UTC midnight (brief 9 AS, A1 C-8: levy periods are UTC days). */
 function parseDay(value: unknown, field: string): Date {
-  const m = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim()) : null;
-  if (!m) throw new BadRequest(`${field} must be a date (YYYY-MM-DD)`);
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  if (d.getMonth() !== Number(m[2]) - 1) throw new BadRequest(`${field} must be a valid date`);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) throw new BadRequest(`${field} must be a date (YYYY-MM-DD)`);
+  const d = parseUtcDay(value);
+  if (!d) throw new BadRequest(`${field} must be a valid date`);
   return d;
 }
 
@@ -91,9 +104,11 @@ export const postLevyRun = handle("run the levies", async (req, companyId) => {
     periodStart: parseDay(req.body?.periodStart, "periodStart"),
     createdById: userId(req),
   });
-  return out.status === "CREATED"
-    ? { status: 201, data: out, message: `${out.levies.length} levies issued` }
-    : { status: 200, data: out, message: "This period's levies were already issued; nothing was changed" };
+  if (out.status === "CREATED") return { status: 201, data: out, message: `${out.levies.length} levies issued` };
+  if (out.status === "RESUMED") return { status: 200, data: out, message: "An interrupted run for this period was completed" };
+  // brief 9 AS (C-9): never "already issued" for a run that is still issuing.
+  if (out.status === "IN_PROGRESS") return { status: 202, data: out, message: "This period's levies are being issued by another request; nothing was changed" };
+  return { status: 200, data: out, message: "This period's levies were already issued; nothing was changed" };
 });
 
 /** GET /assoc/associations/:associationId/levies?periodStart=&personId=&unitId= */
@@ -109,3 +124,31 @@ export const getLevies = handle("list the levies", async (req, companyId) => {
     }),
   };
 });
+
+// ----- brief 9 AS -----
+/** POST /assoc/associations/:associationId/levy-exclusions { periodStart, unitIds, reason } (R6-B-1). */
+export const postLevyExclusion = handle("record the exclusion", async (req, companyId) => {
+  const body = req.body ?? {};
+  const unitIds = Array.isArray(body.unitIds) ? body.unitIds.filter((u: unknown): u is string => typeof u === "string") : [];
+  const data = await recordLevyExclusion({
+    companyId,
+    associationId: req.params.associationId,
+    periodStart: parseDay(body.periodStart, "periodStart"),
+    unitIds,
+    reason: typeof body.reason === "string" ? body.reason : "",
+    excludedById: userId(req),
+  });
+  return { status: 201, data, message: `${data.length} Unit(s) excluded from this period's levy run` };
+});
+
+/** GET /assoc/associations/:associationId/levy-exclusions?periodStart= */
+export const getLevyExclusions = handle("list the exclusions", async (req, companyId) => {
+  const q = req.query as Record<string, string | undefined>;
+  return { data: await listLevyExclusions(companyId, req.params.associationId, q.periodStart ? parseDay(q.periodStart, "periodStart") : undefined) };
+});
+
+/** GET /assoc/associations/:associationId/levies/:levyId/notice: the levy notice's printable data (R6-D-3). */
+export const getLevyNoticeHandler = handle("read the levy notice", async (req, companyId) => ({
+  data: await getLevyNotice({ companyId, associationId: req.params.associationId, levyId: req.params.levyId }),
+}));
+// ----- end brief 9 AS -----

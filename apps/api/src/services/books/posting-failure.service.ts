@@ -72,6 +72,15 @@ export const POSTING_FAILURE_OPERATION = {
    * AssocReconciliation row, which holds every side and each failed check.
    */
   ASSOC_RECONCILIATION_MISMATCH: "ASSOC_RECONCILIATION_MISMATCH",
+  // ----- brief 9 AS (A1 C-4, C-9) -----
+  /**
+   * An association's levy run could not be completed, or completed without issuing its plan
+   * (a Levy missing, Σ Levies + exclusions != the budget, or a Levy with no active ASSOC_LEVY
+   * entry). The run stays ISSUING (half billed) until a call resumes it. sourceType
+   * ASSOC_LEVY_RUN; sourceId is the LevyRun.
+   */
+  ASSOC_LEVY_RUN_INCOMPLETE: "ASSOC_LEVY_RUN_INCOMPLETE",
+  // ----- end brief 9 AS -----
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

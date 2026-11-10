@@ -26,6 +26,8 @@ import {
 import { COMPLETENESS_WEIGHTS } from "@/areas/sales/title/title-completeness";
 import { MATCH_THRESHOLDS } from "@/areas/sales/title/title-match-rules";
 import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldText, resolveDoubleSaleHold } from "@/areas/sales/double-sale";
+import { salesRecordScope } from "@/areas/sales/record-scope"; // brief 9 SA: layer 4
+import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
 import {
   holdListSchema,
   holdResolveSchema,
@@ -36,7 +38,7 @@ import {
 } from "@/validation/admin/sales/TitleValidation";
 
 interface Request extends ExpressRequest {
-  user?: { id: string; email: string; role: string; companyId?: string; name?: string };
+  user?: { id: string; email: string; role: string; companyId?: string; name?: string; buildingIds?: string[] };
   file?: Express.Multer.File;
 }
 
@@ -50,7 +52,10 @@ function fail(res: Response, error: unknown, what: string) {
   // ----- brief 9 AC -----
   if (error instanceof DocumentNotPrivate) return res.status(error.statusCode).json({ success: false, code: error.code, error: error.message });
   // ----- end brief 9 AC -----
-  if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message });
+  // brief 9 integration: layer 4 is SW's refusal (RECORD_NOT_IN_SCOPE, 404), answered in SW's one shape.
+  if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
+  // brief 9 SA: a refusal with a stable code (layer 4, self-clearance) carries it.
+  if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, ...((error as { code?: unknown }).code ? { code: (error as { code?: unknown }).code } : {}) });
   logger.error(`Error: ${what}:`, error);
   return res.status(500).json({ success: false, error: `Failed to ${what}` });
 }
@@ -89,7 +94,7 @@ export const createChainForUnit = async (req: Request, res: Response) => {
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const who = await actor(req);
     const chain = await prisma.$transaction((tx) =>
-      createTitleChain(tx as unknown as Db, { companyId, unitId: req.params.unitId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId }),
+      createTitleChain(tx as unknown as Db, { companyId, unitId: req.params.unitId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId, scope: salesRecordScope(req.user, companyId) }),
     );
     return res.status(201).json({ success: true, data: await chainResponse(companyId, { titleChainId: chain.id }) });
   } catch (error) {
@@ -132,7 +137,7 @@ export const updateChain = async (req: Request, res: Response) => {
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const who = await actor(req);
     await prisma.$transaction((tx) =>
-      updateTitleChainLocation(tx as unknown as Db, { companyId, titleChainId: req.params.chainId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId }),
+      updateTitleChainLocation(tx as unknown as Db, { companyId, titleChainId: req.params.chainId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId, scope: salesRecordScope(req.user, companyId) }),
     );
     return res.status(200).json({ success: true, data: await chainResponse(companyId, { titleChainId: req.params.chainId }) });
   } catch (error) {
@@ -149,7 +154,7 @@ export const addLink = async (req: Request, res: Response) => {
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const who = await actor(req);
     const link = await prisma.$transaction((tx) =>
-      addTitleLink(tx as unknown as Db, { companyId, titleChainId: req.params.chainId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId }),
+      addTitleLink(tx as unknown as Db, { companyId, titleChainId: req.params.chainId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId, scope: salesRecordScope(req.user, companyId) }),
     );
     return res.status(201).json({ success: true, data: link });
   } catch (error) {
@@ -340,8 +345,10 @@ export const resolveHold = async (req: Request, res: Response) => {
         outcome: parsed.data.outcome,
         note: parsed.data.note,
         resolvedOn: parsed.data.resolvedOn,
+        // Brief 9 SA (review A3 H-6): the resolver is the signed-in user; their Person is found
+        // from their own login by the service, never taken from the body.
         resolvedByUserId: who.userId!,
-        resolvedByPersonId: parsed.data.resolvedByPersonId ?? who.personId,
+        scope: salesRecordScope(req.user, companyId),
       }),
     );
     return res.status(200).json({ success: true, data: hold });

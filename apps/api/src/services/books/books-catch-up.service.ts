@@ -7,7 +7,7 @@ import {
   invoiceChargeAmounts,
   storedPaymentCharges,
 } from "@/services/financial/charges";
-import { findActiveUnitOwnerId, OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
+import { OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
 import { collectionOf } from "@/services/owner-ledger.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
@@ -15,7 +15,7 @@ import logger from "@/utils/logger";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { COMPANY_BOOK, ensureChartOfAccounts, getBooksStartDate, postJournalEntry, type JournalSource } from "./books.service";
 import { expenseDateOf } from "./event-postings.service";
-import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
 import {
   JOURNAL_SOURCE,
   planCashAndBankOpeningJournal,
@@ -166,7 +166,9 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
       lines: async (tx) =>
         planInvoiceJournal({
           charges: invoiceChargeAmounts(invoice),
-          ownerId: await findActiveUnitOwnerId(tx, companyId, invoice.unitId),
+          // Brief 9 B1 (ledger review D7): not the live Owner when a handover lies after the
+          // Invoice period's first day: then the Owner who held that day (core, read via books).
+          ownerId: await invoiceOwnerForPosting(tx, companyId, invoice),
           unitId: invoice.unitId,
           buildingId: invoice.buildingId,
           supplierShares: await invoiceSupplierSharesFor(tx, companyId, invoice),
