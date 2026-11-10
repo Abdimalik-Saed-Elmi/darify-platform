@@ -42,3 +42,11 @@
   - a stale caller (the caller list may only shrink).
 - **The non-weakening rule holds.** No allowlist, snapshot or opaque entry was added or removed; `areas.ts` and `code-area-map.ts` are unchanged. Both failure modes were re-proved with fresh edits and reverted, but by the author, not by someone else as this ADR asks; the orchestrator should re-prove them.
 - **Callers are restricted.** That makes "imported from a second platform file" a failure of its own, with its own message.
+
+**Amendment (Brief 12, 2026-11-10; the owner's ruling): (h)'s merge gate is overridden.**
+
+Item (h), and round 6's R6-0d ("no `assoc` code merges until the books inversion, P2-1, is done"), existed to avoid writing more books-reads-source code before the inversion. That code is now written either way. Holding the merge no longer reduces P2-1 by a single line. So:
+- **The association and sales modules merge onto `phase-0/boundaries` in Brief 12.**
+- **P2-1 becomes a first-real-data gate instead of a merge gate.** It must close before any client data is imported, and it sits in the phase plan's gate table beside R7-AC-1, R7-AS-4 and R7-SA-11.
+
+The rest of (h) is unchanged: books' read-only reconciliation reads of module records stay on the shrink-only allowlist until P2-1 inverts them.
