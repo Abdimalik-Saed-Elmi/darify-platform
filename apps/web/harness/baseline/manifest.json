@@ -1,0 +1,3765 @@
+{
+  "webUrl": "http://localhost:3100",
+  "capturedAt": "2026-11-10T08:03:28.240Z",
+  "commit": "24fd53dbf157ea2a6854b149e0826082a5b6a247",
+  "roles": {
+    "admin": {
+      "email": "ahmed@gmail.com",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/admin",
+          "url": "http://localhost:3100/dashboard/admin",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8320dd60ff37062abe7d9bd3649827884eeb283421c407d52f35fe31b00d1891",
+          "file": "harness/baseline/admin/index.html"
+        },
+        "accounting": {
+          "pattern": "/dashboard/admin/accounting",
+          "url": "http://localhost:3100/dashboard/admin/accounting",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "1ea4d18af2abb37dca977200404f5455a8ec1ea97c8432ac1df3f2e25e209348",
+          "file": "harness/baseline/admin/accounting.html",
+          "finalPath": "/dashboard/admin/accounting/chart-of-accounts"
+        },
+        "accounting/account-balances": {
+          "pattern": "/dashboard/admin/accounting/account-balances",
+          "url": "http://localhost:3100/dashboard/admin/accounting/account-balances",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ff48a19e9caf21c3057574682e2decedb4b7b8ea46bc4fd46a14f2d6a6648351",
+          "file": "harness/baseline/admin/accounting__account-balances.html"
+        },
+        "accounting/balance-sheet": {
+          "pattern": "/dashboard/admin/accounting/balance-sheet",
+          "url": "http://localhost:3100/dashboard/admin/accounting/balance-sheet",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c7b0fd0287a4723d3dfe448bd1757e2b3076edc9802f7435cd80fb576ad34db8",
+          "file": "harness/baseline/admin/accounting__balance-sheet.html"
+        },
+        "accounting/chart-of-accounts": {
+          "pattern": "/dashboard/admin/accounting/chart-of-accounts",
+          "url": "http://localhost:3100/dashboard/admin/accounting/chart-of-accounts",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "559a654cc6cf27b866de965b60bfd7a111431125aae05425b900b88a149817bf",
+          "file": "harness/baseline/admin/accounting__chart-of-accounts.html"
+        },
+        "accounting/expenses": {
+          "pattern": "/dashboard/admin/accounting/expenses",
+          "url": "http://localhost:3100/dashboard/admin/accounting/expenses",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "36be39569c7b90e4b9107555049b1a7ca7110aa05cf58e09fc13e269d412db59",
+          "file": "harness/baseline/admin/accounting__expenses.html"
+        },
+        "accounting/ledger-accounts/_id_": {
+          "pattern": "/dashboard/admin/accounting/ledger-accounts/[id]",
+          "url": "http://localhost:3100/dashboard/admin/accounting/ledger-accounts/6af2bd9b070970ba11b15a3e",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a3e"
+          },
+          "label": "Tenant Receivable",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7429911c55191de0520e7ed78c0b9c321bc33074b25e646d52ad97016a0af229",
+          "file": "harness/baseline/admin/accounting__ledger-accounts___id_.html"
+        },
+        "accounting/manual-journals": {
+          "pattern": "/dashboard/admin/accounting/manual-journals",
+          "url": "http://localhost:3100/dashboard/admin/accounting/manual-journals",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "36bcc47a39bb5d9779403b456bbffa9cc1361c27b5e5b574acd34d5acdf799fe",
+          "file": "harness/baseline/admin/accounting__manual-journals.html"
+        },
+        "accounting/manual-journals/new": {
+          "pattern": "/dashboard/admin/accounting/manual-journals/new",
+          "url": "http://localhost:3100/dashboard/admin/accounting/manual-journals/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7ef3fe070ae12fea5d6783ad8db982a96d14156b8ea246767d6126ebe5278c16",
+          "file": "harness/baseline/admin/accounting__manual-journals__new.html"
+        },
+        "accounting/opening-balances": {
+          "pattern": "/dashboard/admin/accounting/opening-balances",
+          "url": "http://localhost:3100/dashboard/admin/accounting/opening-balances",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "file": "harness/baseline/admin/accounting__opening-balances.html",
+          "finalPath": "/dashboard/admin/accounting/system-start"
+        },
+        "accounting/profit-and-loss": {
+          "pattern": "/dashboard/admin/accounting/profit-and-loss",
+          "url": "http://localhost:3100/dashboard/admin/accounting/profit-and-loss",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d6b12981656c3a0e273ec69d4e8f6ad6ae339940f5ab80bf39d623d8c566e491",
+          "file": "harness/baseline/admin/accounting__profit-and-loss.html"
+        },
+        "accounting/settings": {
+          "pattern": "/dashboard/admin/accounting/settings",
+          "url": "http://localhost:3100/dashboard/admin/accounting/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "file": "harness/baseline/admin/accounting__settings.html",
+          "finalPath": "/dashboard/admin/accounting/system-start"
+        },
+        "accounting/system-start": {
+          "pattern": "/dashboard/admin/accounting/system-start",
+          "url": "http://localhost:3100/dashboard/admin/accounting/system-start",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4fb8b370c95bae0bb4ee88fb69f190548467cf440394101565206c7563cb9eb6",
+          "file": "harness/baseline/admin/accounting__system-start.html"
+        },
+        "audit": {
+          "pattern": "/dashboard/admin/audit",
+          "url": "http://localhost:3100/dashboard/admin/audit",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4bfc204aec3c369f550a53c03be71d75c7bc0b2d7c3b4c0f7f49a9541f9fe46c",
+          "file": "harness/baseline/admin/audit.html"
+        },
+        "branch": {
+          "pattern": "/dashboard/admin/branch",
+          "url": "http://localhost:3100/dashboard/admin/branch",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "27311d0c48ce7e0d1811e43c6ec160987ccc198076d027978c48cd7e511f203e",
+          "file": "harness/baseline/admin/branch.html"
+        },
+        "branch/_branchId_": {
+          "pattern": "/dashboard/admin/branch/[branchId]",
+          "url": "http://localhost:3100/dashboard/admin/branch/6af2bd9d070970ba11b15a7f",
+          "params": {
+            "branchId": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "45bae3be329f0d9e772658044d520121fcd982a9dedb0f8d813bdd2d34ffce8f",
+          "file": "harness/baseline/admin/branch___branchId_.html"
+        },
+        "branch/_branchId_/report": {
+          "pattern": "/dashboard/admin/branch/[branchId]/report",
+          "url": "http://localhost:3100/dashboard/admin/branch/6af2bd9d070970ba11b15a7f/report",
+          "params": {
+            "branchId": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3a2b48903041ab3efadc81a8dd28b0e6396589b8cf96993d68e19d464ffca075",
+          "file": "harness/baseline/admin/branch___branchId___report.html"
+        },
+        "branch/_branchId_/users": {
+          "pattern": "/dashboard/admin/branch/[branchId]/users",
+          "url": "http://localhost:3100/dashboard/admin/branch/6af2bd9d070970ba11b15a7f/users",
+          "params": {
+            "branchId": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ec1aa69503ccfe5e3a334c5aba7db39b427937870090ecfef0792193d9ea0d4e",
+          "file": "harness/baseline/admin/branch___branchId___users.html"
+        },
+        "branch/new": {
+          "pattern": "/dashboard/admin/branch/new",
+          "url": "http://localhost:3100/dashboard/admin/branch/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5f2c2b3ee8f3e182dd70c4c99cb07616d42673126a31bfa2fade6515795eb861",
+          "file": "harness/baseline/admin/branch__new.html"
+        },
+        "buildings": {
+          "pattern": "/dashboard/admin/buildings",
+          "url": "http://localhost:3100/dashboard/admin/buildings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1e4d4c981059377c3c1f913b240296baab40bd0926233bca46721269b1e8dce0",
+          "file": "harness/baseline/admin/buildings.html"
+        },
+        "buildings/_id_": {
+          "pattern": "/dashboard/admin/buildings/[id]",
+          "url": "http://localhost:3100/dashboard/admin/buildings/6af2bd9d070970ba11b15a7f",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d338dfc33af32f82d869d58edf33c75261eedf60d08ba99d3c946979a3374df7",
+          "file": "harness/baseline/admin/buildings___id_.html"
+        },
+        "buildings/_id_/edit": {
+          "pattern": "/dashboard/admin/buildings/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/buildings/6af2bd9d070970ba11b15a7f/edit",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8e13702e2fe3fee8864e908c2116ae0585072ccae4f418b064dad8a07e45b389",
+          "file": "harness/baseline/admin/buildings___id___edit.html"
+        },
+        "buildings/new": {
+          "pattern": "/dashboard/admin/buildings/new",
+          "url": "http://localhost:3100/dashboard/admin/buildings/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "285fda78ad71b5adccad51b6973e3eaea31af49d71a427c73f27f6684b3ff1a9",
+          "file": "harness/baseline/admin/buildings__new.html"
+        },
+        "chat": {
+          "pattern": "/dashboard/admin/chat",
+          "url": "http://localhost:3100/dashboard/admin/chat",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0fb8804e458f2c2bd97eba4d0cf3aa803cf46d0c3891c29083c6536c60f01ca7",
+          "file": "harness/baseline/admin/chat.html"
+        },
+        "expense": {
+          "pattern": "/dashboard/admin/expense",
+          "url": "http://localhost:3100/dashboard/admin/expense",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f1cef6b3fdee6fb27645148e87c0e0e7b324a1b9fc15ce7867d5a539fb03f687",
+          "file": "harness/baseline/admin/expense.html"
+        },
+        "expense/_expenseId_/edit": {
+          "pattern": "/dashboard/admin/expense/[expenseId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/expense/6af2bdab070970ba11b15f66/edit",
+          "params": {
+            "expenseId": "6af2bdab070970ba11b15f66"
+          },
+          "label": "Security guards — Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4bc6e60855c117d70f50a2d80f225c1d47e12da589a11bef720eefd51af8518a",
+          "file": "harness/baseline/admin/expense___expenseId___edit.html"
+        },
+        "expense/new": {
+          "pattern": "/dashboard/admin/expense/new",
+          "url": "http://localhost:3100/dashboard/admin/expense/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "fde09a3a44a848f2e611e84bc481679cea0e530006ae979d0be58295e0854fc2",
+          "file": "harness/baseline/admin/expense__new.html"
+        },
+        "facilities": {
+          "pattern": "/dashboard/admin/facilities",
+          "url": "http://localhost:3100/dashboard/admin/facilities",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "83224a63cb2efd34ba74d27ab9965d8c28ba4aa26009c97f7432e97f01a6146d",
+          "file": "harness/baseline/admin/facilities.html"
+        },
+        "facilities/_id_/edit": {
+          "pattern": "/dashboard/admin/facilities/[id]/edit",
+          "status": "unfillable",
+          "reason": "/api/v1/admin/facilities returned no items"
+        },
+        "facilities/new": {
+          "pattern": "/dashboard/admin/facilities/new",
+          "url": "http://localhost:3100/dashboard/admin/facilities/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1f94aea02e618c2f7dab3332f712cebdfa34208637dd55717cf7bbbf32d9a5d4",
+          "file": "harness/baseline/admin/facilities__new.html"
+        },
+        "financial/accounts": {
+          "pattern": "/dashboard/admin/financial/accounts",
+          "url": "http://localhost:3100/dashboard/admin/financial/accounts",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "762d224f4eb3472354d6fd1c13d32506364d510da58e49908d0aa1a6ead70889",
+          "file": "harness/baseline/admin/financial__accounts.html"
+        },
+        "financial/bank-deposits": {
+          "pattern": "/dashboard/admin/financial/bank-deposits",
+          "url": "http://localhost:3100/dashboard/admin/financial/bank-deposits",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "60558a4225c51e5f7d6a854588f0393558d02ac0263d4b7c6200ba2c9e59a757",
+          "file": "harness/baseline/admin/financial__bank-deposits.html"
+        },
+        "financial/expense-categories": {
+          "pattern": "/dashboard/admin/financial/expense-categories",
+          "url": "http://localhost:3100/dashboard/admin/financial/expense-categories",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7ed05b4e78781652cfa38facaa4a0c7841f3b163643ea52e516b171ac3c284c9",
+          "file": "harness/baseline/admin/financial__expense-categories.html"
+        },
+        "financial/expenses": {
+          "pattern": "/dashboard/admin/financial/expenses",
+          "url": "http://localhost:3100/dashboard/admin/financial/expenses",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5f73d51f1ef6fbda798d6d48965eb21687771af6db232bbfb476f9759142d981",
+          "file": "harness/baseline/admin/financial__expenses.html"
+        },
+        "financial/expenses/_id_/edit": {
+          "pattern": "/dashboard/admin/financial/expenses/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/financial/expenses/6af2bdab070970ba11b15f66/edit",
+          "params": {
+            "id": "6af2bdab070970ba11b15f66"
+          },
+          "label": "Security guards — Hodan Towers",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bd0f9d91f729e54b17c0d1a9c514166b6f3aa4ba58108675aadb3a876a28819a",
+          "file": "harness/baseline/admin/financial__expenses___id___edit.html"
+        },
+        "financial/expenses/new": {
+          "pattern": "/dashboard/admin/financial/expenses/new",
+          "url": "http://localhost:3100/dashboard/admin/financial/expenses/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2a1bf9e61a404959e24bdddef68286f5d50a992e6c81e953ae7c93e0cc46ca91",
+          "file": "harness/baseline/admin/financial__expenses__new.html"
+        },
+        "financial/invoices": {
+          "pattern": "/dashboard/admin/financial/invoices",
+          "url": "http://localhost:3100/dashboard/admin/financial/invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "53220f7392f72756ed4c2b8004c0e0bffbfe9ad7d54d8ae9efbfbf4d444045ba",
+          "file": "harness/baseline/admin/financial__invoices.html"
+        },
+        "financial/invoices/_id_": {
+          "pattern": "/dashboard/admin/financial/invoices/[id]",
+          "url": "http://localhost:3100/dashboard/admin/financial/invoices/6af2bdad070970ba11b16024",
+          "params": {
+            "id": "6af2bdad070970ba11b16024"
+          },
+          "label": "INV-26-000032",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c5ee291d96659bb821e855b665db26823de750b794374b9b82feb07c25e1ce2b",
+          "file": "harness/baseline/admin/financial__invoices___id_.html"
+        },
+        "financial/invoices/_id_/edit": {
+          "pattern": "/dashboard/admin/financial/invoices/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/financial/invoices/6af2bdad070970ba11b16024/edit",
+          "params": {
+            "id": "6af2bdad070970ba11b16024"
+          },
+          "label": "INV-26-000032",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "475665f6fd1c3a37e83f16d768e7d161e3c30b0016d244063181cc340a9ba186",
+          "file": "harness/baseline/admin/financial__invoices___id___edit.html"
+        },
+        "financial/invoices/auto-generate": {
+          "pattern": "/dashboard/admin/financial/invoices/auto-generate",
+          "url": "http://localhost:3100/dashboard/admin/financial/invoices/auto-generate",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bb1a662ca951c72f17409a062a1798ddbca2d7745049b65ac56d42ff7aed3df0",
+          "file": "harness/baseline/admin/financial__invoices__auto-generate.html"
+        },
+        "financial/invoices/new": {
+          "pattern": "/dashboard/admin/financial/invoices/new",
+          "url": "http://localhost:3100/dashboard/admin/financial/invoices/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "372bd3b4eaed897be207ccdc2a7031b826a803e99b30c38a5d84ede56c319066",
+          "file": "harness/baseline/admin/financial__invoices__new.html"
+        },
+        "financial/owner-invoices": {
+          "pattern": "/dashboard/admin/financial/owner-invoices",
+          "url": "http://localhost:3100/dashboard/admin/financial/owner-invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0ac571b5070033d53fc74c0e02e04aa986387ddd7d8af513fff6322f562afac9",
+          "file": "harness/baseline/admin/financial__owner-invoices.html"
+        },
+        "financial/owner-invoices/_id_": {
+          "pattern": "/dashboard/admin/financial/owner-invoices/[id]",
+          "url": "http://localhost:3100/dashboard/admin/financial/owner-invoices/6af2bdba070970ba11b162e2",
+          "params": {
+            "id": "6af2bdba070970ba11b162e2"
+          },
+          "label": "OSC-2026-0009",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2695f595855c4511c784fead4b641c598ae485460ba3bf2ffb98673b230174b5",
+          "file": "harness/baseline/admin/financial__owner-invoices___id_.html"
+        },
+        "financial/owner-invoices/generate": {
+          "pattern": "/dashboard/admin/financial/owner-invoices/generate",
+          "url": "http://localhost:3100/dashboard/admin/financial/owner-invoices/generate",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "91bcfdf2dc4af830dff920e160611e5d2e9dfb5cb6e9703f1d2685e53135c0f1",
+          "file": "harness/baseline/admin/financial__owner-invoices__generate.html"
+        },
+        "financial/owner-invoices/new": {
+          "pattern": "/dashboard/admin/financial/owner-invoices/new",
+          "url": "http://localhost:3100/dashboard/admin/financial/owner-invoices/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d99938963f14d636899e2d142d9570e76a798d6ec424cb117f349aecb26cd5cc",
+          "file": "harness/baseline/admin/financial__owner-invoices__new.html"
+        },
+        "financial/owner-payments": {
+          "pattern": "/dashboard/admin/financial/owner-payments",
+          "url": "http://localhost:3100/dashboard/admin/financial/owner-payments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e44b411c5c08082691e6253ded5b0c86e8cb75c3452d4d061425eacf75cead1a",
+          "file": "harness/baseline/admin/financial__owner-payments.html"
+        },
+        "financial/payment-methods": {
+          "pattern": "/dashboard/admin/financial/payment-methods",
+          "url": "http://localhost:3100/dashboard/admin/financial/payment-methods",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2f2af0ebb32a336b669b8e1361e66193161298ebf690ccdc14fbb047a2a31e5e",
+          "file": "harness/baseline/admin/financial__payment-methods.html"
+        },
+        "financial/payments": {
+          "pattern": "/dashboard/admin/financial/payments",
+          "url": "http://localhost:3100/dashboard/admin/financial/payments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1cf21ea522ea2d1908c948565d802e032e832d277dfd419eed7b9f2d3957d39f",
+          "file": "harness/baseline/admin/financial__payments.html"
+        },
+        "financial/payments/_id_": {
+          "pattern": "/dashboard/admin/financial/payments/[id]",
+          "url": "http://localhost:3100/dashboard/admin/financial/payments/6af2bdb3070970ba11b161bc",
+          "params": {
+            "id": "6af2bdb3070970ba11b161bc"
+          },
+          "label": "6af2bdb3070970ba11b161bc",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2842b5d47a68bb8cabe733a07673d24b829428c297200459e219e6e5de38ceb1",
+          "file": "harness/baseline/admin/financial__payments___id_.html"
+        },
+        "financial/payments/bulk-record": {
+          "pattern": "/dashboard/admin/financial/payments/bulk-record",
+          "url": "http://localhost:3100/dashboard/admin/financial/payments/bulk-record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d5a8130f7da2cb3e533cf01f88c8916d917386e27a972040f73b5779a293538d",
+          "file": "harness/baseline/admin/financial__payments__bulk-record.html"
+        },
+        "financial/payments/record": {
+          "pattern": "/dashboard/admin/financial/payments/record",
+          "url": "http://localhost:3100/dashboard/admin/financial/payments/record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "9731f922d9e9a5f562765ad9ec4b187205a18bd348bbc4080b0596a01294fba1",
+          "file": "harness/baseline/admin/financial__payments__record.html",
+          "finalPath": "/dashboard/admin/financial/invoices"
+        },
+        "financial/utility-charges": {
+          "pattern": "/dashboard/admin/financial/utility-charges",
+          "url": "http://localhost:3100/dashboard/admin/financial/utility-charges",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4b61bb924d62440f84715a5551fb824af6136d94545106a99f3ebc720d3b9b67",
+          "file": "harness/baseline/admin/financial__utility-charges.html"
+        },
+        "financial/utility-charges/record": {
+          "pattern": "/dashboard/admin/financial/utility-charges/record",
+          "url": "http://localhost:3100/dashboard/admin/financial/utility-charges/record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e10344870d21a0d9ad55891821eb2ae65fa9e6bf7da4394f45fa99f8e078c9bf",
+          "file": "harness/baseline/admin/financial__utility-charges__record.html"
+        },
+        "hrm/advances": {
+          "pattern": "/dashboard/admin/hrm/advances",
+          "url": "http://localhost:3100/dashboard/admin/hrm/advances",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "177bdc2c7983d46b42eacd7de0a27fbd03e9a88545f52acc9460e76d693867a3",
+          "file": "harness/baseline/admin/hrm__advances.html"
+        },
+        "hrm/advances/new": {
+          "pattern": "/dashboard/admin/hrm/advances/new",
+          "url": "http://localhost:3100/dashboard/admin/hrm/advances/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "604bd171a2fdb363b479a19b0f668ae0af7651be4879498b7f80b0c99baac891",
+          "file": "harness/baseline/admin/hrm__advances__new.html"
+        },
+        "hrm/allowances": {
+          "pattern": "/dashboard/admin/hrm/allowances",
+          "url": "http://localhost:3100/dashboard/admin/hrm/allowances",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "789f54f436fa3e0a46007b87e5fc6ebd681053c3f6f8ff9d85cbe384a62d8ac1",
+          "file": "harness/baseline/admin/hrm__allowances.html"
+        },
+        "hrm/deductions": {
+          "pattern": "/dashboard/admin/hrm/deductions",
+          "url": "http://localhost:3100/dashboard/admin/hrm/deductions",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "08f4332949f248845ecc6a2d7c0e2a831d7498c1e6c59c06077fb4899658fa83",
+          "file": "harness/baseline/admin/hrm__deductions.html"
+        },
+        "hrm/designations": {
+          "pattern": "/dashboard/admin/hrm/designations",
+          "url": "http://localhost:3100/dashboard/admin/hrm/designations",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0a51e1631779caeddf823db238c395615524c0205c1e28ba8adb91792a045c05",
+          "file": "harness/baseline/admin/hrm__designations.html"
+        },
+        "hrm/payrolls": {
+          "pattern": "/dashboard/admin/hrm/payrolls",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "89994a80b4588abec84906220099b22680e4764c2f5402ea85f56a7018d6ee0b",
+          "file": "harness/baseline/admin/hrm__payrolls.html"
+        },
+        "hrm/payrolls/_payrollId_": {
+          "pattern": "/dashboard/admin/hrm/payrolls/[payrollId]",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls/6af2bdac070970ba11b15fa7",
+          "params": {
+            "payrollId": "6af2bdac070970ba11b15fa7"
+          },
+          "label": "6af2bdac070970ba11b15fa7",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0c6d5eec1b729d109835c99416724e99bb5d16e5b22d3cca2eaea80acb4cd0d6",
+          "file": "harness/baseline/admin/hrm__payrolls___payrollId_.html"
+        },
+        "hrm/payrolls/_payrollId_/_lineId_": {
+          "pattern": "/dashboard/admin/hrm/payrolls/[payrollId]/[lineId]",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls/6af2bdac070970ba11b15fa7/6af2bdac070970ba11b15fa8",
+          "params": {
+            "payrollId": "6af2bdac070970ba11b15fa7",
+            "lineId": "6af2bdac070970ba11b15fa8"
+          },
+          "label": "6af2bdac070970ba11b15fa7 / line 6af2bdac070970ba11b15fa8",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6ad8ea4a432c8e178da3e715c97b68a3ec9b257c70f99b52c000a42552bcd848",
+          "file": "harness/baseline/admin/hrm__payrolls___payrollId____lineId_.html"
+        },
+        "hrm/payrolls/_payrollId_/_lineId_/edit": {
+          "pattern": "/dashboard/admin/hrm/payrolls/[payrollId]/[lineId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls/6af2bdac070970ba11b15fa7/6af2bdac070970ba11b15fa8/edit",
+          "params": {
+            "payrollId": "6af2bdac070970ba11b15fa7",
+            "lineId": "6af2bdac070970ba11b15fa8"
+          },
+          "label": "6af2bdac070970ba11b15fa7 / line 6af2bdac070970ba11b15fa8",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "263e6fed2db97fe7c22ce50c9b7a4451245ca79835b58bcf8457be681b3c6aac",
+          "file": "harness/baseline/admin/hrm__payrolls___payrollId____lineId___edit.html"
+        },
+        "hrm/payrolls/_payrollId_/edit": {
+          "pattern": "/dashboard/admin/hrm/payrolls/[payrollId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls/6af2bdac070970ba11b15fa7/edit",
+          "params": {
+            "payrollId": "6af2bdac070970ba11b15fa7"
+          },
+          "label": "6af2bdac070970ba11b15fa7",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a86cdd908695e9592e55d00cf6bcc5c23083b5bc18aac014427ab34d69bb9d17",
+          "file": "harness/baseline/admin/hrm__payrolls___payrollId___edit.html"
+        },
+        "hrm/payrolls/new": {
+          "pattern": "/dashboard/admin/hrm/payrolls/new",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payrolls/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9d9459a18c1149cc0c819046981db72dc7bf55bff773c1ff6444fbec1a417ad5",
+          "file": "harness/baseline/admin/hrm__payrolls__new.html"
+        },
+        "hrm/payslips": {
+          "pattern": "/dashboard/admin/hrm/payslips",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payslips",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6912030303d2ae8ecfd506355554cab17567b06e7391f1cf0cdba4a055948eeb",
+          "file": "harness/baseline/admin/hrm__payslips.html"
+        },
+        "hrm/payslips/_id_": {
+          "pattern": "/dashboard/admin/hrm/payslips/[id]",
+          "url": "http://localhost:3100/dashboard/admin/hrm/payslips/6af2bdac070970ba11b15fa9",
+          "params": {
+            "id": "6af2bdac070970ba11b15fa9"
+          },
+          "label": "6af2bdac070970ba11b15fa9",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3414b4dafff444ce0a3f2f9458191ad2702dca3dc985f4c1ffa23e8771df9463",
+          "file": "harness/baseline/admin/hrm__payslips___id_.html"
+        },
+        "hrm/salary-structures": {
+          "pattern": "/dashboard/admin/hrm/salary-structures",
+          "url": "http://localhost:3100/dashboard/admin/hrm/salary-structures",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2430bae93e0eec71d6dbeea833dd413c4f471ee03d1399ea5631febe5aa399b7",
+          "file": "harness/baseline/admin/hrm__salary-structures.html"
+        },
+        "hrm/salary-structures/_id_/edit": {
+          "pattern": "/dashboard/admin/hrm/salary-structures/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/hrm/salary-structures/6af2bda0070970ba11b15b75/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15b75"
+          },
+          "label": "6af2bda0070970ba11b15b75",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "71e1de61de04156bbf2fb194f987808466962d9e47b1dbd205e408e45ad8f651",
+          "file": "harness/baseline/admin/hrm__salary-structures___id___edit.html"
+        },
+        "hrm/salary-structures/new": {
+          "pattern": "/dashboard/admin/hrm/salary-structures/new",
+          "url": "http://localhost:3100/dashboard/admin/hrm/salary-structures/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3223da1c2ebb9203538c0803ad0c94b9a896642d13c593e345516487d6f277fe",
+          "file": "harness/baseline/admin/hrm__salary-structures__new.html"
+        },
+        "hrm/staff": {
+          "pattern": "/dashboard/admin/hrm/staff",
+          "url": "http://localhost:3100/dashboard/admin/hrm/staff",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "994dce5cbe465cd705175b28a02c739f9e99e4656c41a56f278790c0b7205a27",
+          "file": "harness/baseline/admin/hrm__staff.html"
+        },
+        "hrm/staff/_id_/edit": {
+          "pattern": "/dashboard/admin/hrm/staff/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/hrm/staff/6af2bda0070970ba11b15b74/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15b74"
+          },
+          "label": "hassan.manager@hamarhomes.test",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2854df689dfd63b979f085e4b5293bb16a227d95f47dfae3a8121a4aadfb69f1",
+          "file": "harness/baseline/admin/hrm__staff___id___edit.html"
+        },
+        "hrm/staff/new": {
+          "pattern": "/dashboard/admin/hrm/staff/new",
+          "url": "http://localhost:3100/dashboard/admin/hrm/staff/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "194ba17fe9a4e50be81824c1530aaba88a7052add63ee1f704a6075a72a94346",
+          "file": "harness/baseline/admin/hrm__staff__new.html"
+        },
+        "inventory": {
+          "pattern": "/dashboard/admin/inventory",
+          "url": "http://localhost:3100/dashboard/admin/inventory",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1354c5b5b2a6ce14f90e055bec03429cf4bddac3dae3bbe20fc202f5197d7a71",
+          "file": "harness/baseline/admin/inventory.html"
+        },
+        "inventory/_itemId_": {
+          "pattern": "/dashboard/admin/inventory/[itemId]",
+          "url": "http://localhost:3100/dashboard/admin/inventory/6af2bda0070970ba11b15b90",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ab8b3f25066e97c03c04c0845af01a7d725462e9f7c04ecc42919b650835e014",
+          "file": "harness/baseline/admin/inventory___itemId_.html"
+        },
+        "inventory/_itemId_/edit": {
+          "pattern": "/dashboard/admin/inventory/[itemId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/inventory/6af2bda0070970ba11b15b90/edit",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b74ddc859252b52a6a71cf7b56e7d6eec9847fea85ffaa6cc5226b7a57efdf58",
+          "file": "harness/baseline/admin/inventory___itemId___edit.html"
+        },
+        "inventory/_itemId_/usage": {
+          "pattern": "/dashboard/admin/inventory/[itemId]/usage",
+          "url": "http://localhost:3100/dashboard/admin/inventory/6af2bda0070970ba11b15b90/usage",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1340913b4773c6c607d42224f0d4c7614f40c473b45d354e626d51f5f8607487",
+          "file": "harness/baseline/admin/inventory___itemId___usage.html"
+        },
+        "inventory/new": {
+          "pattern": "/dashboard/admin/inventory/new",
+          "url": "http://localhost:3100/dashboard/admin/inventory/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5d173c442e1c0b46ddf8a4d5d75b0c2dd6ebe00a97943bc0b4a934d0f30b343c",
+          "file": "harness/baseline/admin/inventory__new.html"
+        },
+        "inventory/stock-in": {
+          "pattern": "/dashboard/admin/inventory/stock-in",
+          "url": "http://localhost:3100/dashboard/admin/inventory/stock-in",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bb509f2c09fefba957999a444fd57f6412bbc7e082a3a56fb229c9cde3b55db0",
+          "file": "harness/baseline/admin/inventory__stock-in.html"
+        },
+        "inventory/usage": {
+          "pattern": "/dashboard/admin/inventory/usage",
+          "url": "http://localhost:3100/dashboard/admin/inventory/usage",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7a182f2d3cb85ab6952c5a9374b5b1c83341b2942469f49aaf42a4e964a34190",
+          "file": "harness/baseline/admin/inventory__usage.html"
+        },
+        "leases": {
+          "pattern": "/dashboard/admin/leases",
+          "url": "http://localhost:3100/dashboard/admin/leases",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6ac7f9e6a42d3e87aef1346afbd7fd086caa05980e8d2365b3cd9c246f80bcdb",
+          "file": "harness/baseline/admin/leases.html"
+        },
+        "leases/_id_": {
+          "pattern": "/dashboard/admin/leases/[id]",
+          "url": "http://localhost:3100/dashboard/admin/leases/6af2bda0070970ba11b15bab",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5c1495c15cafbe245058b31c92dee546a6231e034293b8fa35d565f449ea411d",
+          "file": "harness/baseline/admin/leases___id_.html"
+        },
+        "leases/_id_/edit": {
+          "pattern": "/dashboard/admin/leases/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/leases/6af2bda0070970ba11b15bab/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/admin",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/leases___id___edit.html"
+        },
+        "leases/_id_/manage": {
+          "pattern": "/dashboard/admin/leases/[id]/manage",
+          "url": "http://localhost:3100/dashboard/admin/leases/6af2bda0070970ba11b15bab/manage",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "fe9085bc3b3603997f3ea5fca85340e3b6cb973f679492f65eec7309dab81a1d",
+          "file": "harness/baseline/admin/leases___id___manage.html"
+        },
+        "leases/_id_/terminate": {
+          "pattern": "/dashboard/admin/leases/[id]/terminate",
+          "url": "http://localhost:3100/dashboard/admin/leases/6af2bda0070970ba11b15bab/terminate",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2efc9939296a70bfbf1bff3d5bc4922e52bbafca26fc14ea3e124864b41486ef",
+          "file": "harness/baseline/admin/leases___id___terminate.html"
+        },
+        "leases/archive": {
+          "pattern": "/dashboard/admin/leases/archive",
+          "url": "http://localhost:3100/dashboard/admin/leases/archive",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "da8f5f8674a1f0f92acf9a8dda901050c590110e32cdbc413daf9d00e8366ad7",
+          "file": "harness/baseline/admin/leases__archive.html",
+          "finalPath": "/dashboard/admin/leases/archived"
+        },
+        "leases/archived": {
+          "pattern": "/dashboard/admin/leases/archived",
+          "url": "http://localhost:3100/dashboard/admin/leases/archived",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "da8f5f8674a1f0f92acf9a8dda901050c590110e32cdbc413daf9d00e8366ad7",
+          "file": "harness/baseline/admin/leases__archived.html"
+        },
+        "leases/new": {
+          "pattern": "/dashboard/admin/leases/new",
+          "url": "http://localhost:3100/dashboard/admin/leases/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/leases__new.html"
+        },
+        "maintenance": {
+          "pattern": "/dashboard/admin/maintenance",
+          "url": "http://localhost:3100/dashboard/admin/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "470e88328b17cfa16476bb18c5f477c10d44fb20084b1b099abf05c51a99590e",
+          "file": "harness/baseline/admin/maintenance.html"
+        },
+        "maintenance/_id_": {
+          "pattern": "/dashboard/admin/maintenance/[id]",
+          "url": "http://localhost:3100/dashboard/admin/maintenance/6af2bdbb070970ba11b1635f",
+          "params": {
+            "id": "6af2bdbb070970ba11b1635f"
+          },
+          "label": "Water leaking under bathroom sink",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b67a07cc4c9d18fdb58f6544f9b9e6eccc5ecfc14ebeb10419e6f5a90028bd12",
+          "file": "harness/baseline/admin/maintenance___id_.html"
+        },
+        "maintenance/_id_/edit": {
+          "pattern": "/dashboard/admin/maintenance/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/maintenance/6af2bdbb070970ba11b1635f/edit",
+          "params": {
+            "id": "6af2bdbb070970ba11b1635f"
+          },
+          "label": "Water leaking under bathroom sink",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7351450611ba58c6f52e5a951799715b97874d00167d6fbd87c8d3fbd22f3433",
+          "file": "harness/baseline/admin/maintenance___id___edit.html"
+        },
+        "maintenance/new": {
+          "pattern": "/dashboard/admin/maintenance/new",
+          "url": "http://localhost:3100/dashboard/admin/maintenance/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1902ebfb27792b1b0eaba81d2f2877c7019028d5cc4cee4cbbc78df5f9deef75",
+          "file": "harness/baseline/admin/maintenance__new.html"
+        },
+        "messages": {
+          "pattern": "/dashboard/admin/messages",
+          "url": "http://localhost:3100/dashboard/admin/messages",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8b8554dd580b939a8f90c9cd1f52135b472feefb4e22ebf36c0b45957ffd5838",
+          "file": "harness/baseline/admin/messages.html"
+        },
+        "notifications": {
+          "pattern": "/dashboard/admin/notifications",
+          "url": "http://localhost:3100/dashboard/admin/notifications",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "79dfba943ca53f41bd8ef56c643b265eee5ea32d225d95764e86100f259e0e34",
+          "file": "harness/baseline/admin/notifications.html"
+        },
+        "notifications/send-sms": {
+          "pattern": "/dashboard/admin/notifications/send-sms",
+          "url": "http://localhost:3100/dashboard/admin/notifications/send-sms",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d32066c807393ea00d1fc1b133f2db6145cc7d8a86a8cc8241d5aa8543567f7d",
+          "file": "harness/baseline/admin/notifications__send-sms.html"
+        },
+        "notifications/sms-logs": {
+          "pattern": "/dashboard/admin/notifications/sms-logs",
+          "url": "http://localhost:3100/dashboard/admin/notifications/sms-logs",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d0e9034a8cf07f45aab2415d25303ca4bf1490679328be57a43bd25963039b3e",
+          "file": "harness/baseline/admin/notifications__sms-logs.html"
+        },
+        "owners": {
+          "pattern": "/dashboard/admin/owners",
+          "url": "http://localhost:3100/dashboard/admin/owners",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "070cd2519235b451c4af2cf92e331f8b2970007a3d498fbd3ae75c8c933e41b3",
+          "file": "harness/baseline/admin/owners.html"
+        },
+        "owners/_id_@first": {
+          "pattern": "/dashboard/admin/owners/[id]",
+          "url": "http://localhost:3100/dashboard/admin/owners/6af2bd9b070970ba11b15a37",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a37"
+          },
+          "label": "Abdirahman Warsame Ali",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5c992a3e920c174463b357916e7db2bc60a3178d0ca315529772b5abef275e1d",
+          "file": "harness/baseline/admin/owners___id_@first.html"
+        },
+        "owners/_id_@plot-owner": {
+          "pattern": "/dashboard/admin/owners/[id]",
+          "url": "http://localhost:3100/dashboard/admin/owners/6af2bdce070970ba11b16881",
+          "params": {
+            "id": "6af2bdce070970ba11b16881"
+          },
+          "label": "Faadumo Cabdi Xasan (owns a plot)",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b3d964ee8cffebe296806d20943bfd8e95cb23659eb267730daf0e2064aa2417",
+          "file": "harness/baseline/admin/owners___id_@plot-owner.html"
+        },
+        "owners/_id_/edit@first": {
+          "pattern": "/dashboard/admin/owners/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/owners/6af2bd9b070970ba11b15a37/edit",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a37"
+          },
+          "label": "Abdirahman Warsame Ali",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "de413dcc3fe4a110e7eeb38f5d52c14c5478ff4b2bcbb9f9088c95563316a238",
+          "file": "harness/baseline/admin/owners___id___edit@first.html"
+        },
+        "owners/_id_/edit@plot-owner": {
+          "pattern": "/dashboard/admin/owners/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/owners/6af2bdce070970ba11b16881/edit",
+          "params": {
+            "id": "6af2bdce070970ba11b16881"
+          },
+          "label": "Faadumo Cabdi Xasan (owns a plot)",
+          "idSource": "/api/v1/admin",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/owners___id___edit@plot-owner.html"
+        },
+        "owners/new": {
+          "pattern": "/dashboard/admin/owners/new",
+          "url": "http://localhost:3100/dashboard/admin/owners/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "24a691417a92bbe1e6e66e0d14d298958ab33d450192c7e547bf4a742a0a3eb9",
+          "file": "harness/baseline/admin/owners__new.html"
+        },
+        "pos": {
+          "pattern": "/dashboard/admin/pos",
+          "url": "http://localhost:3100/dashboard/admin/pos",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "96dad395691e8360a11cd954d4c0c5feeaba6d6fbcccb4edc4597a8a35bf0499",
+          "file": "harness/baseline/admin/pos.html"
+        },
+        "pos/ledger/_tenantId_": {
+          "pattern": "/dashboard/admin/pos/ledger/[tenantId]",
+          "url": "http://localhost:3100/dashboard/admin/pos/ledger/6af2bda0070970ba11b15baa",
+          "params": {
+            "tenantId": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "90cb6261d22c064fc110bcc99f9bf60cc23ea79350a53a87c1de242dfb1181fa",
+          "file": "harness/baseline/admin/pos__ledger___tenantId_.html"
+        },
+        "pos/products": {
+          "pattern": "/dashboard/admin/pos/products",
+          "url": "http://localhost:3100/dashboard/admin/pos/products",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "05bb93bd30740d4a713a122122463136b18b7c95f51e64fc9f7591488b817edd",
+          "file": "harness/baseline/admin/pos__products.html"
+        },
+        "pos/products/_productId_": {
+          "pattern": "/dashboard/admin/pos/products/[productId]",
+          "url": "http://localhost:3100/dashboard/admin/pos/products/6af2bda0070970ba11b15b98",
+          "params": {
+            "productId": "6af2bda0070970ba11b15b98"
+          },
+          "label": "Drinking water 1.5 L",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6588c3a578e92f3c04b4a4fe95bed45fb3e02fff62ca2009aa80642b84b3bf6e",
+          "file": "harness/baseline/admin/pos__products___productId_.html"
+        },
+        "pos/products/_productId_/edit": {
+          "pattern": "/dashboard/admin/pos/products/[productId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/pos/products/6af2bda0070970ba11b15b98/edit",
+          "params": {
+            "productId": "6af2bda0070970ba11b15b98"
+          },
+          "label": "Drinking water 1.5 L",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2839a09394fb3934cf260852ba23f6eca83cc1c9be5aecbe97390c2849f4ae21",
+          "file": "harness/baseline/admin/pos__products___productId___edit.html"
+        },
+        "pos/products/new": {
+          "pattern": "/dashboard/admin/pos/products/new",
+          "url": "http://localhost:3100/dashboard/admin/pos/products/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5447941b78cc3288834f221410089c47117ca8a8d5cc0aa1d4ebf55341476dc8",
+          "file": "harness/baseline/admin/pos__products__new.html"
+        },
+        "pos/products/stock-in": {
+          "pattern": "/dashboard/admin/pos/products/stock-in",
+          "url": "http://localhost:3100/dashboard/admin/pos/products/stock-in",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c51ce4987be20bbaba308f805101eb35e687979bce907e0d85f82abaf22a0d34",
+          "file": "harness/baseline/admin/pos__products__stock-in.html"
+        },
+        "pos/sales/_saleId_": {
+          "pattern": "/dashboard/admin/pos/sales/[saleId]",
+          "url": "http://localhost:3100/dashboard/admin/pos/sales/6af2bdac84ba3ec0064afd77",
+          "params": {
+            "saleId": "6af2bdac84ba3ec0064afd77"
+          },
+          "label": "POS-00001",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c06b4299076f3804570cbb49c44f3c60c1f1ad2a3fa381e0f82471fff80372ea",
+          "file": "harness/baseline/admin/pos__sales___saleId_.html"
+        },
+        "property-owners": {
+          "pattern": "/dashboard/admin/property-owners",
+          "url": "http://localhost:3100/dashboard/admin/property-owners",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "070cd2519235b451c4af2cf92e331f8b2970007a3d498fbd3ae75c8c933e41b3",
+          "file": "harness/baseline/admin/property-owners.html",
+          "finalPath": "/dashboard/admin/owners"
+        },
+        "rent-schedules": {
+          "pattern": "/dashboard/admin/rent-schedules",
+          "url": "http://localhost:3100/dashboard/admin/rent-schedules",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "211fc3c64065bced98c7b515c26d8f5709cb43611ef085d096f3a42b37b3936b",
+          "file": "harness/baseline/admin/rent-schedules.html"
+        },
+        "reports": {
+          "pattern": "/dashboard/admin/reports",
+          "url": "http://localhost:3100/dashboard/admin/reports",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "372f30d4ce8b1e1b585516864043c3ec13de1662709c14dd20dd38f25a5db499",
+          "file": "harness/baseline/admin/reports.html"
+        },
+        "reports/account-statement": {
+          "pattern": "/dashboard/admin/reports/account-statement",
+          "url": "http://localhost:3100/dashboard/admin/reports/account-statement",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "27d9f4d410014d1590f2f8185b85f40bb9714421cfc599d59980fcfc1d402dad",
+          "file": "harness/baseline/admin/reports__account-statement.html"
+        },
+        "reports/association-owner-statement": {
+          "pattern": "/dashboard/admin/reports/association-owner-statement",
+          "url": "http://localhost:3100/dashboard/admin/reports/association-owner-statement",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2a9cfa78a5c4ae304555905bda9757540dc2357fef69498fb8eea56470e1039a",
+          "file": "harness/baseline/admin/reports__association-owner-statement.html"
+        },
+        "reports/building-performance": {
+          "pattern": "/dashboard/admin/reports/building-performance",
+          "url": "http://localhost:3100/dashboard/admin/reports/building-performance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7a74bd6cd82d383517c4b6d0d5e2b5f27d8ab267bb763b31a7bc4be780698e39",
+          "file": "harness/baseline/admin/reports__building-performance.html"
+        },
+        "reports/communication/rent-reminder-effectiveness": {
+          "pattern": "/dashboard/admin/reports/communication/rent-reminder-effectiveness",
+          "url": "http://localhost:3100/dashboard/admin/reports/communication/rent-reminder-effectiveness",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7f824cf5b40ae094231bc15705ab23d09100134d4046122163b3d39473fe15a9",
+          "file": "harness/baseline/admin/reports__communication__rent-reminder-effectiveness.html"
+        },
+        "reports/communication/sms-by-building": {
+          "pattern": "/dashboard/admin/reports/communication/sms-by-building",
+          "url": "http://localhost:3100/dashboard/admin/reports/communication/sms-by-building",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2db827553f743a37b7d3b580c6a6ddd3deea645468c3bbb1c69a604f70b94c60",
+          "file": "harness/baseline/admin/reports__communication__sms-by-building.html"
+        },
+        "reports/communication/sms-delivery": {
+          "pattern": "/dashboard/admin/reports/communication/sms-delivery",
+          "url": "http://localhost:3100/dashboard/admin/reports/communication/sms-delivery",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9f9e95d6a7620c49f87c86bde0a7d007072c3595b5a1068f6d4e191e067988db",
+          "file": "harness/baseline/admin/reports__communication__sms-delivery.html"
+        },
+        "reports/communication/sms-failed": {
+          "pattern": "/dashboard/admin/reports/communication/sms-failed",
+          "url": "http://localhost:3100/dashboard/admin/reports/communication/sms-failed",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9ace14cb258220688172c76e5bd0b2402c8ee752d2f0267f7b054944335152ef",
+          "file": "harness/baseline/admin/reports__communication__sms-failed.html"
+        },
+        "reports/expense-analysis": {
+          "pattern": "/dashboard/admin/reports/expense-analysis",
+          "url": "http://localhost:3100/dashboard/admin/reports/expense-analysis",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "694dd8dcba6683fb30a8eeffee9cff11019a7bf56b87e33f10329d6ed8662b50",
+          "file": "harness/baseline/admin/reports__expense-analysis.html"
+        },
+        "reports/expenses": {
+          "pattern": "/dashboard/admin/reports/expenses",
+          "url": "http://localhost:3100/dashboard/admin/reports/expenses",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7ebe8ec26b18aeb6dc346b601e201d8605749fbdf6424acd96307364300c64e6",
+          "file": "harness/baseline/admin/reports__expenses.html"
+        },
+        "reports/lease-analytics": {
+          "pattern": "/dashboard/admin/reports/lease-analytics",
+          "url": "http://localhost:3100/dashboard/admin/reports/lease-analytics",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c5315bb9bc8261ed02195cfea80757af11ab4cf0f4040227f317e67cde68ec64",
+          "file": "harness/baseline/admin/reports__lease-analytics.html"
+        },
+        "reports/maintenance": {
+          "pattern": "/dashboard/admin/reports/maintenance",
+          "url": "http://localhost:3100/dashboard/admin/reports/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "08fadac6f8fb8ba03f1f4eb9f1e2e266aa42e9e8fe41847ffc00bd9b6eb0c347",
+          "file": "harness/baseline/admin/reports__maintenance.html"
+        },
+        "reports/maintenance-summary": {
+          "pattern": "/dashboard/admin/reports/maintenance-summary",
+          "url": "http://localhost:3100/dashboard/admin/reports/maintenance-summary",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "398b7aca05ea6c67bb15d15e4bbb849c70486f5e01789fe80c41755472ac20ce",
+          "file": "harness/baseline/admin/reports__maintenance-summary.html"
+        },
+        "reports/meter-readings": {
+          "pattern": "/dashboard/admin/reports/meter-readings",
+          "url": "http://localhost:3100/dashboard/admin/reports/meter-readings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f360bc1528808d6c0fafd9dd9d51e5260aac16fe29a2b1971897590eb3c67dcb",
+          "file": "harness/baseline/admin/reports__meter-readings.html"
+        },
+        "reports/monthly-income": {
+          "pattern": "/dashboard/admin/reports/monthly-income",
+          "url": "http://localhost:3100/dashboard/admin/reports/monthly-income",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "183e9deb5ac31ad0a2fc6a0dc601c10606c9ef71dba05aa3228372512bdb437b",
+          "file": "harness/baseline/admin/reports__monthly-income.html"
+        },
+        "reports/occupancy": {
+          "pattern": "/dashboard/admin/reports/occupancy",
+          "url": "http://localhost:3100/dashboard/admin/reports/occupancy",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "714f07a7903c7eb2b24a5b6b74178e45b3226f5877e0e98a7422508ac70595a2",
+          "file": "harness/baseline/admin/reports__occupancy.html"
+        },
+        "reports/occupancy-vacancy": {
+          "pattern": "/dashboard/admin/reports/occupancy-vacancy",
+          "url": "http://localhost:3100/dashboard/admin/reports/occupancy-vacancy",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "39258c930773217d8c46699e450e0b51fdc7a49585d05b45016d65e0a90dfa79",
+          "file": "harness/baseline/admin/reports__occupancy-vacancy.html"
+        },
+        "reports/outstanding": {
+          "pattern": "/dashboard/admin/reports/outstanding",
+          "url": "http://localhost:3100/dashboard/admin/reports/outstanding",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a81df05c1287b67ab74702d3d175f0f99ceffb88044a6a6e493443d4a1a569ea",
+          "file": "harness/baseline/admin/reports__outstanding.html"
+        },
+        "reports/overdue": {
+          "pattern": "/dashboard/admin/reports/overdue",
+          "url": "http://localhost:3100/dashboard/admin/reports/overdue",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "98bfcfbca9f88c2704f6373bb918633720a30ca2a275e166d305df1adac15986",
+          "file": "harness/baseline/admin/reports__overdue.html"
+        },
+        "reports/profit-and-loss": {
+          "pattern": "/dashboard/admin/reports/profit-and-loss",
+          "url": "http://localhost:3100/dashboard/admin/reports/profit-and-loss",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "d6b12981656c3a0e273ec69d4e8f6ad6ae339940f5ab80bf39d623d8c566e491",
+          "file": "harness/baseline/admin/reports__profit-and-loss.html",
+          "finalPath": "/dashboard/admin/accounting/profit-and-loss"
+        },
+        "reports/rent-collection": {
+          "pattern": "/dashboard/admin/reports/rent-collection",
+          "url": "http://localhost:3100/dashboard/admin/reports/rent-collection",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d831b588070faf8ecb4108cd8e27a7b93effdbbd55ab3f4f0fac899463faf029",
+          "file": "harness/baseline/admin/reports__rent-collection.html"
+        },
+        "reports/stock-valuation": {
+          "pattern": "/dashboard/admin/reports/stock-valuation",
+          "url": "http://localhost:3100/dashboard/admin/reports/stock-valuation",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1d903a9f10f30fea9404a7c9d0d292d425fd13481446240cfe949d061ee090ec",
+          "file": "harness/baseline/admin/reports__stock-valuation.html"
+        },
+        "reports/tenant-history": {
+          "pattern": "/dashboard/admin/reports/tenant-history",
+          "url": "http://localhost:3100/dashboard/admin/reports/tenant-history",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5dcd52b05ef7dd01b62953b3cde63d38c757ca18d14af007f6104d99c12aa78c",
+          "file": "harness/baseline/admin/reports__tenant-history.html"
+        },
+        "reports/tenant-statement": {
+          "pattern": "/dashboard/admin/reports/tenant-statement",
+          "url": "http://localhost:3100/dashboard/admin/reports/tenant-statement",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ceb5474f3354ff3314f12034e325a4dfe201774903d0520a7d21395f49b5b6dd",
+          "file": "harness/baseline/admin/reports__tenant-statement.html"
+        },
+        "reports/utility-profit": {
+          "pattern": "/dashboard/admin/reports/utility-profit",
+          "url": "http://localhost:3100/dashboard/admin/reports/utility-profit",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a38bff03e1dbd81bfdafd7f4bb01b19c1b61940a5a396e69f1f15a3fab589bd0",
+          "file": "harness/baseline/admin/reports__utility-profit.html"
+        },
+        "settings": {
+          "pattern": "/dashboard/admin/settings",
+          "url": "http://localhost:3100/dashboard/admin/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7945227bde3a359d01161d10d91a6df849b2f04f0927edf119d83440fa6cb59a",
+          "file": "harness/baseline/admin/settings.html"
+        },
+        "settings/automation": {
+          "pattern": "/dashboard/admin/settings/automation",
+          "url": "http://localhost:3100/dashboard/admin/settings/automation",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1dc93401f75bb15305075ab43fe2d6cbc8c70b42a20231e987f263e488caa6e4",
+          "file": "harness/baseline/admin/settings__automation.html"
+        },
+        "settings/email-templates": {
+          "pattern": "/dashboard/admin/settings/email-templates",
+          "url": "http://localhost:3100/dashboard/admin/settings/email-templates",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0c4055307b71c3fcfbe70f521647204abdcba22ee084c0c75811f4d9e550a1ec",
+          "file": "harness/baseline/admin/settings__email-templates.html"
+        },
+        "settings/job-demo": {
+          "pattern": "/dashboard/admin/settings/job-demo",
+          "url": "http://localhost:3100/dashboard/admin/settings/job-demo",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "cf25741c5c217e646cb77e0661222c8722498bd97d3ee0f60c2e743351da7fba",
+          "file": "harness/baseline/admin/settings__job-demo.html"
+        },
+        "settings/pdf": {
+          "pattern": "/dashboard/admin/settings/pdf",
+          "url": "http://localhost:3100/dashboard/admin/settings/pdf",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1e824d78b4f9dfad67025aeebba193bc03d95cca4b0f3b66272b694cd4fcf19a",
+          "file": "harness/baseline/admin/settings__pdf.html"
+        },
+        "suppliers": {
+          "pattern": "/dashboard/admin/suppliers",
+          "url": "http://localhost:3100/dashboard/admin/suppliers",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "358bba2faf83d00ec9550325552e98f2352489dfead78874e0739830407e339f",
+          "file": "harness/baseline/admin/suppliers.html"
+        },
+        "suppliers/_id_": {
+          "pattern": "/dashboard/admin/suppliers/[id]",
+          "url": "http://localhost:3100/dashboard/admin/suppliers/6af2bd9c070970ba11b15a6d",
+          "params": {
+            "id": "6af2bd9c070970ba11b15a6d"
+          },
+          "label": "BECO",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9e2bd1bf1c58004938cd8a604dac0a2e16156357e6db76f58799c97aaf3d82cf",
+          "file": "harness/baseline/admin/suppliers___id_.html"
+        },
+        "tenants": {
+          "pattern": "/dashboard/admin/tenants",
+          "url": "http://localhost:3100/dashboard/admin/tenants",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "19a8ba6771a98f07f3012a189a7f2af220f87d40009b27711d9a2289630d8c21",
+          "file": "harness/baseline/admin/tenants.html"
+        },
+        "tenants/_id_": {
+          "pattern": "/dashboard/admin/tenants/[id]",
+          "url": "http://localhost:3100/dashboard/admin/tenants/6af2bda0070970ba11b15baa",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "63c4b5c08a75c7d95981a7cf7db348d3bc2a309a6f248ea1c70bfab7833670de",
+          "file": "harness/baseline/admin/tenants___id_.html"
+        },
+        "tenants/_id_/create-user": {
+          "pattern": "/dashboard/admin/tenants/[id]/create-user",
+          "url": "http://localhost:3100/dashboard/admin/tenants/6af2bda0070970ba11b15baa/create-user",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "dc984ccc76ee9440625a8c380429a03c0e644dde1a163a361a1c00000a7f62a8",
+          "file": "harness/baseline/admin/tenants___id___create-user.html"
+        },
+        "tenants/_id_/edit": {
+          "pattern": "/dashboard/admin/tenants/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/tenants/6af2bda0070970ba11b15baa/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "11474edc6c53dce983ab83c64d45b6a7b4aa256fedf063f70d3bd17ccde4c5b4",
+          "file": "harness/baseline/admin/tenants___id___edit.html"
+        },
+        "tenants/new": {
+          "pattern": "/dashboard/admin/tenants/new",
+          "url": "http://localhost:3100/dashboard/admin/tenants/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ca741576e2f53e03d86bab39a49e848e62934f402c02f22be8f1cddaad758a15",
+          "file": "harness/baseline/admin/tenants__new.html"
+        },
+        "unit-assignments": {
+          "pattern": "/dashboard/admin/unit-assignments",
+          "url": "http://localhost:3100/dashboard/admin/unit-assignments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/unit-assignments.html"
+        },
+        "unit-assignments/_unitId_@flat": {
+          "pattern": "/dashboard/admin/unit-assignments/[unitId]",
+          "url": "http://localhost:3100/dashboard/admin/unit-assignments/6af2bd9d070970ba11b15a82",
+          "params": {
+            "unitId": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "02afe52bba96ffb79674dd19eff6608577babb19d475abd8d368cecfe8ccf49b",
+          "file": "harness/baseline/admin/unit-assignments___unitId_@flat.html"
+        },
+        "unit-assignments/_unitId_@plot": {
+          "pattern": "/dashboard/admin/unit-assignments/[unitId]",
+          "url": "http://localhost:3100/dashboard/admin/unit-assignments/6af2bdce070970ba11b1687a",
+          "params": {
+            "unitId": "6af2bdce070970ba11b1687a"
+          },
+          "label": "Plot 14 (no building)",
+          "idSource": "/api/v1/admin",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/unit-assignments___unitId_@plot.html"
+        },
+        "unit-types": {
+          "pattern": "/dashboard/admin/unit-types",
+          "url": "http://localhost:3100/dashboard/admin/unit-types",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3f12e8c970de326e0bc127ec59cd866590153ffa8d88e0c183c322e7d24d0a9e",
+          "file": "harness/baseline/admin/unit-types.html"
+        },
+        "units": {
+          "pattern": "/dashboard/admin/units",
+          "url": "http://localhost:3100/dashboard/admin/units",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/units.html"
+        },
+        "units/_id_@flat": {
+          "pattern": "/dashboard/admin/units/[id]",
+          "url": "http://localhost:3100/dashboard/admin/units/6af2bd9d070970ba11b15a82",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a2eecc910723f4c71ff71913808ee5ef93f43bbd7311becc2c2a0ccc326bbf58",
+          "file": "harness/baseline/admin/units___id_@flat.html"
+        },
+        "units/_id_@plot": {
+          "pattern": "/dashboard/admin/units/[id]",
+          "url": "http://localhost:3100/dashboard/admin/units/6af2bdce070970ba11b1687a",
+          "params": {
+            "id": "6af2bdce070970ba11b1687a"
+          },
+          "label": "Plot 14 (no building)",
+          "idSource": "/api/v1/admin",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/units___id_@plot.html"
+        },
+        "units/_id_/edit@flat": {
+          "pattern": "/dashboard/admin/units/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/units/6af2bd9d070970ba11b15a82/edit",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f0c517cc6fdcdc2635a4548f694878b02c01fbe4dc8950b02707178a00e8f609",
+          "file": "harness/baseline/admin/units___id___edit@flat.html"
+        },
+        "units/_id_/edit@plot": {
+          "pattern": "/dashboard/admin/units/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/units/6af2bdce070970ba11b1687a/edit",
+          "params": {
+            "id": "6af2bdce070970ba11b1687a"
+          },
+          "label": "Plot 14 (no building)",
+          "idSource": "/api/v1/admin",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/admin/units___id___edit@plot.html"
+        },
+        "units/bulk": {
+          "pattern": "/dashboard/admin/units/bulk",
+          "url": "http://localhost:3100/dashboard/admin/units/bulk",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "86bae59040f450f9b1a84733bbab904283db2cf0f4e8de219f060ff5df28789c",
+          "file": "harness/baseline/admin/units__bulk.html"
+        },
+        "units/floor/_buildingId_/_floorNumber_": {
+          "pattern": "/dashboard/admin/units/floor/[buildingId]/[floorNumber]",
+          "url": "http://localhost:3100/dashboard/admin/units/floor/6af2bd9d070970ba11b15a7f/1",
+          "params": {
+            "buildingId": "6af2bd9d070970ba11b15a7f",
+            "floorNumber": "1"
+          },
+          "label": "Hodan Towers floor 1",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "20f88afa061150ce372e6911ec7c40a3cd7ec35e268e4080dcd400282cf87007",
+          "file": "harness/baseline/admin/units__floor___buildingId____floorNumber_.html"
+        },
+        "units/new": {
+          "pattern": "/dashboard/admin/units/new",
+          "url": "http://localhost:3100/dashboard/admin/units/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "be00ede85b3c8066126d4fe400cff62bc2639a31dc81f967799d54f193e0f6dd",
+          "file": "harness/baseline/admin/units__new.html"
+        },
+        "users": {
+          "pattern": "/dashboard/admin/users",
+          "url": "http://localhost:3100/dashboard/admin/users",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b9f2dc93972597a20b5effd96f5d58e95ebefcf18ceb4b468bc1c73a23920e33",
+          "file": "harness/baseline/admin/users.html"
+        },
+        "users/_userId_": {
+          "pattern": "/dashboard/admin/users/[userId]",
+          "url": "http://localhost:3100/dashboard/admin/users/6af2bd9b070970ba11b15a36",
+          "params": {
+            "userId": "6af2bd9b070970ba11b15a36"
+          },
+          "label": "Ahmed",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7edb80f4fa5c5081eed47033a27b14d946a3363ab868c254d00df413b627dedf",
+          "file": "harness/baseline/admin/users___userId_.html"
+        },
+        "users/_userId_/edit": {
+          "pattern": "/dashboard/admin/users/[userId]/edit",
+          "url": "http://localhost:3100/dashboard/admin/users/6af2bd9b070970ba11b15a36/edit",
+          "params": {
+            "userId": "6af2bd9b070970ba11b15a36"
+          },
+          "label": "Ahmed",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "aa9676c4d7c6ba6f74b9207bbfed959be4d0866c8a3fa0d72c6685831ef44696",
+          "file": "harness/baseline/admin/users___userId___edit.html"
+        },
+        "users/new": {
+          "pattern": "/dashboard/admin/users/new",
+          "url": "http://localhost:3100/dashboard/admin/users/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6123b3292c3e25deddbbb9b02edcb1b75fa70a292c23cdd1fc7e199de2b06da2",
+          "file": "harness/baseline/admin/users__new.html"
+        },
+        "utilities": {
+          "pattern": "/dashboard/admin/utilities",
+          "url": "http://localhost:3100/dashboard/admin/utilities",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c9753ad38115018ebc3036424a00ef3b97a7e20566f97c8b2627c13948c44f15",
+          "file": "harness/baseline/admin/utilities.html"
+        },
+        "utilities/_id_": {
+          "pattern": "/dashboard/admin/utilities/[id]",
+          "url": "http://localhost:3100/dashboard/admin/utilities/6af2bd9c070970ba11b15a72",
+          "params": {
+            "id": "6af2bd9c070970ba11b15a72"
+          },
+          "label": "Hamar Homes Electricity",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "06120a3bcd5c2573246e2f80b7593d3692245a424cd14d3ac43e341a7e5dfa45",
+          "file": "harness/baseline/admin/utilities___id_.html"
+        },
+        "utilities/_id_/edit": {
+          "pattern": "/dashboard/admin/utilities/[id]/edit",
+          "url": "http://localhost:3100/dashboard/admin/utilities/6af2bd9c070970ba11b15a72/edit",
+          "params": {
+            "id": "6af2bd9c070970ba11b15a72"
+          },
+          "label": "Hamar Homes Electricity",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "dc8d5650f25325d1925e77369d4a38662dcab6475112f981c4b57108eea96131",
+          "file": "harness/baseline/admin/utilities___id___edit.html"
+        },
+        "utilities/_id_/users": {
+          "pattern": "/dashboard/admin/utilities/[id]/users",
+          "url": "http://localhost:3100/dashboard/admin/utilities/6af2bd9c070970ba11b15a72/users",
+          "params": {
+            "id": "6af2bd9c070970ba11b15a72"
+          },
+          "label": "Hamar Homes Electricity",
+          "idSource": "/api/v1/admin",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ff0a96f0b7b46f970999f944e6a853df3138b75586ead11ca6a3c2545ca66b96",
+          "file": "harness/baseline/admin/utilities___id___users.html"
+        },
+        "utilities/bulk-bills": {
+          "pattern": "/dashboard/admin/utilities/bulk-bills",
+          "url": "http://localhost:3100/dashboard/admin/utilities/bulk-bills",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c5499735763f4486d2469b04b918f367825ae39012e0c8fb284ce6eed3cd29c4",
+          "file": "harness/baseline/admin/utilities__bulk-bills.html"
+        },
+        "utilities/new": {
+          "pattern": "/dashboard/admin/utilities/new",
+          "url": "http://localhost:3100/dashboard/admin/utilities/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "173f324c00b3eb6cc896bfdae5893b2db010a509cbdbe4fe492634cab4b61c09",
+          "file": "harness/baseline/admin/utilities__new.html"
+        }
+      }
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/building_manager",
+          "url": "http://localhost:3100/dashboard/building_manager",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b0f0b761c9ba9ff3065294877ccf896ef013477f78131b5c448f87df82d0711e",
+          "file": "harness/baseline/manager/index.html"
+        },
+        "buildings": {
+          "pattern": "/dashboard/building_manager/buildings",
+          "url": "http://localhost:3100/dashboard/building_manager/buildings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3fa215e8a4edeacb11e5befff5d9eba0d9ae0c43344bfbede3e968f10a57e644",
+          "file": "harness/baseline/manager/buildings.html"
+        },
+        "buildings/_id_": {
+          "pattern": "/dashboard/building_manager/buildings/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/buildings/6af2bd9d070970ba11b15a7f",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7972de47cefb25794dd551d9eb7855ed9a9766c0d1ba9c462d399be3cef85404",
+          "file": "harness/baseline/manager/buildings___id_.html"
+        },
+        "buildings/_id_/edit": {
+          "pattern": "/dashboard/building_manager/buildings/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/buildings/6af2bd9d070970ba11b15a7f/edit",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a7f"
+          },
+          "label": "Hodan Towers",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0d549f8b781092dbe21f04c1852ef67b05edf5ccce500d170d2a9263a8a22c26",
+          "file": "harness/baseline/manager/buildings___id___edit.html"
+        },
+        "expense": {
+          "pattern": "/dashboard/building_manager/expense",
+          "url": "http://localhost:3100/dashboard/building_manager/expense",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4b315cd153e67476ec4bcf539f780688f4a90f394a9cd1d958225fed4cfe80eb",
+          "file": "harness/baseline/manager/expense.html"
+        },
+        "expense/_expenseId_/edit": {
+          "pattern": "/dashboard/building_manager/expense/[expenseId]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/expense/6af2bdab070970ba11b15f66/edit",
+          "params": {
+            "expenseId": "6af2bdab070970ba11b15f66"
+          },
+          "label": "Security guards — Hodan Towers",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "246f157fdcdc76f2cb28d95d3d6476f0d1c7b3dcead112cee9d5f136d08da687",
+          "file": "harness/baseline/manager/expense___expenseId___edit.html"
+        },
+        "expense/new": {
+          "pattern": "/dashboard/building_manager/expense/new",
+          "url": "http://localhost:3100/dashboard/building_manager/expense/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "253a4c063e991a269f5a0069e33bc8cbd9e26786f78c3d2fd40b29334cc3275c",
+          "file": "harness/baseline/manager/expense__new.html"
+        },
+        "facilities": {
+          "pattern": "/dashboard/building_manager/facilities",
+          "url": "http://localhost:3100/dashboard/building_manager/facilities",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "af7979a4510c1095ad611c677498e610ad11e4c72719606225ec796b35a278f3",
+          "file": "harness/baseline/manager/facilities.html"
+        },
+        "facilities/_id_/edit": {
+          "pattern": "/dashboard/building_manager/facilities/[id]/edit",
+          "status": "unfillable",
+          "reason": "/api/v1/manager/facilities returned no items; fallback /api/v1/admin/facilities returned no items"
+        },
+        "facilities/new": {
+          "pattern": "/dashboard/building_manager/facilities/new",
+          "url": "http://localhost:3100/dashboard/building_manager/facilities/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "053a727dce728c4137bf758945f65b35ee73613e6799e7f7fbeccfb658cd250e",
+          "file": "harness/baseline/manager/facilities__new.html"
+        },
+        "financial/accounts": {
+          "pattern": "/dashboard/building_manager/financial/accounts",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/accounts",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "eb4791027f01023fa893d8722bb2f7d4038aa344306a46a322a1affa0be467c0",
+          "file": "harness/baseline/manager/financial__accounts.html"
+        },
+        "financial/bank-deposits": {
+          "pattern": "/dashboard/building_manager/financial/bank-deposits",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/bank-deposits",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d4afa99db0134b31e8d3cf299b583f9b7bcd235c4c76ddf11ae3c61cce5e855c",
+          "file": "harness/baseline/manager/financial__bank-deposits.html"
+        },
+        "financial/expense-categories": {
+          "pattern": "/dashboard/building_manager/financial/expense-categories",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/expense-categories",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "962ae5b997821b58201674d70ba7b7b7ffab9e81485d8f279598592803a922de",
+          "file": "harness/baseline/manager/financial__expense-categories.html"
+        },
+        "financial/expenses": {
+          "pattern": "/dashboard/building_manager/financial/expenses",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/expenses",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "92452dd94364b1d8ccc7358faa96e9ea867e2b4fc92a57516af62b4c82318152",
+          "file": "harness/baseline/manager/financial__expenses.html"
+        },
+        "financial/expenses/_id_/edit": {
+          "pattern": "/dashboard/building_manager/financial/expenses/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/expenses/6af2bdab070970ba11b15f66/edit",
+          "params": {
+            "id": "6af2bdab070970ba11b15f66"
+          },
+          "label": "Security guards — Hodan Towers",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f478885f45fde162569276326d72e611e8b5c0c93fe67c9b6ba98695049296c8",
+          "file": "harness/baseline/manager/financial__expenses___id___edit.html"
+        },
+        "financial/expenses/new": {
+          "pattern": "/dashboard/building_manager/financial/expenses/new",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/expenses/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ce21eefec9c6620c1fe25554f95288f6e19702a020dd94ab06a8e2384bc140f4",
+          "file": "harness/baseline/manager/financial__expenses__new.html"
+        },
+        "financial/invoices": {
+          "pattern": "/dashboard/building_manager/financial/invoices",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f2ccad4fe9f605ca1f39617c699a394b3a4ba8ffa3b63f8499e3020bb1ccfcf4",
+          "file": "harness/baseline/manager/financial__invoices.html"
+        },
+        "financial/invoices/_id_": {
+          "pattern": "/dashboard/building_manager/financial/invoices/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/invoices/6af2bda2070970ba11b15d7c",
+          "params": {
+            "id": "6af2bda2070970ba11b15d7c"
+          },
+          "label": "INV-26-000004",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a2973e0a4d8617e8d68f8b8002d6de489ca22d574dc01499bbd0aeacd112db2a",
+          "file": "harness/baseline/manager/financial__invoices___id_.html"
+        },
+        "financial/invoices/_id_/edit": {
+          "pattern": "/dashboard/building_manager/financial/invoices/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/invoices/6af2bda2070970ba11b15d7c/edit",
+          "params": {
+            "id": "6af2bda2070970ba11b15d7c"
+          },
+          "label": "INV-26-000004",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "15d3466e5c7ac790f22be34be81bac54a8e06949a3f032a61158d54d23d6dfca",
+          "file": "harness/baseline/manager/financial__invoices___id___edit.html"
+        },
+        "financial/invoices/auto-generate": {
+          "pattern": "/dashboard/building_manager/financial/invoices/auto-generate",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/invoices/auto-generate",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "db77508d49887743fde05cb91fc7e5eb3639d5dc1facc757870578d93c16d640",
+          "file": "harness/baseline/manager/financial__invoices__auto-generate.html"
+        },
+        "financial/invoices/new": {
+          "pattern": "/dashboard/building_manager/financial/invoices/new",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/invoices/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7d7eccf7c8fb953b203d1e5560876395d31ad8cdff01d1afe990d1d92abc11ea",
+          "file": "harness/baseline/manager/financial__invoices__new.html"
+        },
+        "financial/owner-invoices": {
+          "pattern": "/dashboard/building_manager/financial/owner-invoices",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/owner-invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "659c319a1b5b9aa0d63eb5b3b989c72b625bbf1c9189d3be94a7acdf091aa797",
+          "file": "harness/baseline/manager/financial__owner-invoices.html"
+        },
+        "financial/owner-invoices/_id_": {
+          "pattern": "/dashboard/building_manager/financial/owner-invoices/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/owner-invoices/6af2bdab070970ba11b15f08",
+          "params": {
+            "id": "6af2bdab070970ba11b15f08"
+          },
+          "label": "OSC-2026-0001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9cda2fe03cfb86a3af68bda6d465b2d8a06b520cc1700c22cb5afd4c75d24adf",
+          "file": "harness/baseline/manager/financial__owner-invoices___id_.html"
+        },
+        "financial/owner-invoices/generate": {
+          "pattern": "/dashboard/building_manager/financial/owner-invoices/generate",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/owner-invoices/generate",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ca24fe41f679fddcfbdea891b3b531f6a0b0f86b0f082d73dce1a8dec823e9da",
+          "file": "harness/baseline/manager/financial__owner-invoices__generate.html"
+        },
+        "financial/owner-invoices/new": {
+          "pattern": "/dashboard/building_manager/financial/owner-invoices/new",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/owner-invoices/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "cbebfa154d0c80bb2db6fd64373812a8bdcb20c643d10322e96660c25953371d",
+          "file": "harness/baseline/manager/financial__owner-invoices__new.html"
+        },
+        "financial/owner-payments": {
+          "pattern": "/dashboard/building_manager/financial/owner-payments",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/owner-payments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "fffa051ecb57f9e5b7e62f42d0eb9459886c8489ca2e3e58bb468f80f7cad099",
+          "file": "harness/baseline/manager/financial__owner-payments.html"
+        },
+        "financial/payment-methods": {
+          "pattern": "/dashboard/building_manager/financial/payment-methods",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/payment-methods",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "33a611b6f0b7862f4a5fb92269665f7434769b12ed4dd22b21c64216c9a33a76",
+          "file": "harness/baseline/manager/financial__payment-methods.html"
+        },
+        "financial/payments": {
+          "pattern": "/dashboard/building_manager/financial/payments",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/payments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d5af78381970919a3e1e4ec4715f1e0164eb3742b6e6b3a661d95b8d0c04f304",
+          "file": "harness/baseline/manager/financial__payments.html"
+        },
+        "financial/payments/_id_": {
+          "pattern": "/dashboard/building_manager/financial/payments/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/payments/6af2bda7070970ba11b15ec2",
+          "params": {
+            "id": "6af2bda7070970ba11b15ec2"
+          },
+          "label": "6af2bda7070970ba11b15ec2",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b56c73b315f9d6cc1d4298e4222cded200461bdc3ebac3e7b9ee0d95ae08bc1c",
+          "file": "harness/baseline/manager/financial__payments___id_.html"
+        },
+        "financial/payments/bulk-record": {
+          "pattern": "/dashboard/building_manager/financial/payments/bulk-record",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/payments/bulk-record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "411d64823358da65d11a4d04d47189dbd97d75ad43a124a88dfec0c71716f2a7",
+          "file": "harness/baseline/manager/financial__payments__bulk-record.html"
+        },
+        "financial/payments/record": {
+          "pattern": "/dashboard/building_manager/financial/payments/record",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/payments/record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "96967250f28a2c5e24d4a733395e1b34b99dbe125a398ba40126f4789de298ae",
+          "file": "harness/baseline/manager/financial__payments__record.html",
+          "finalPath": "/dashboard/building_manager"
+        },
+        "financial/utility-charges": {
+          "pattern": "/dashboard/building_manager/financial/utility-charges",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/utility-charges",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a18b92acf9b2cb1065bd9c43370e081dcdcaa502aaae81616a7aa6c071bee19e",
+          "file": "harness/baseline/manager/financial__utility-charges.html"
+        },
+        "financial/utility-charges/record": {
+          "pattern": "/dashboard/building_manager/financial/utility-charges/record",
+          "url": "http://localhost:3100/dashboard/building_manager/financial/utility-charges/record",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7c9a67af451cc914ec4b36bab8923a6111cb4266a8e539f2c2dcc265a3d99ec4",
+          "file": "harness/baseline/manager/financial__utility-charges__record.html"
+        },
+        "inventory": {
+          "pattern": "/dashboard/building_manager/inventory",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0a05933bcd931ecaceb32318fa7eea80bfa9d9bb07a9b91c7cd8b2413b33654f",
+          "file": "harness/baseline/manager/inventory.html"
+        },
+        "inventory/_itemId_": {
+          "pattern": "/dashboard/building_manager/inventory/[itemId]",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/6af2bda0070970ba11b15b90",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9ba999c6b36a2ab89fac3292c5a650e52fc37371f9820ac133956f97bab1e513",
+          "file": "harness/baseline/manager/inventory___itemId_.html"
+        },
+        "inventory/_itemId_/edit": {
+          "pattern": "/dashboard/building_manager/inventory/[itemId]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/6af2bda0070970ba11b15b90/edit",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bdeba2ac6b1c59dd39ba128160457bb51b068ff62a361e9c0b5e8e732c31a34b",
+          "file": "harness/baseline/manager/inventory___itemId___edit.html"
+        },
+        "inventory/_itemId_/usage": {
+          "pattern": "/dashboard/building_manager/inventory/[itemId]/usage",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/6af2bda0070970ba11b15b90/usage",
+          "params": {
+            "itemId": "6af2bda0070970ba11b15b90"
+          },
+          "label": "LED bulb 12W",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9dd1b131e6d37f9f7967a05476c0c35fa6df577d2ebb5da186e4a82d78a8bd54",
+          "file": "harness/baseline/manager/inventory___itemId___usage.html"
+        },
+        "inventory/new": {
+          "pattern": "/dashboard/building_manager/inventory/new",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "466238e2bfdb580fb1232610021b2db90cae18f91064a888440dd9642a32822e",
+          "file": "harness/baseline/manager/inventory__new.html"
+        },
+        "inventory/stock-in": {
+          "pattern": "/dashboard/building_manager/inventory/stock-in",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/stock-in",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "45c4d71eca0f32ca39a896492b6a6e9cdbc92a9cf7043106192c4b1cd1137ea7",
+          "file": "harness/baseline/manager/inventory__stock-in.html"
+        },
+        "inventory/usage": {
+          "pattern": "/dashboard/building_manager/inventory/usage",
+          "url": "http://localhost:3100/dashboard/building_manager/inventory/usage",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "588f43e1c37e41c44c1feaca6e719d3e2e8df22f5e5558d7163b6f548e4cefba",
+          "file": "harness/baseline/manager/inventory__usage.html"
+        },
+        "leases": {
+          "pattern": "/dashboard/building_manager/leases",
+          "url": "http://localhost:3100/dashboard/building_manager/leases",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "97508bcfd54ab4781df49cbce8e0772c6c868136c8e1df803e583435e7dcea38",
+          "file": "harness/baseline/manager/leases.html"
+        },
+        "leases/_id_": {
+          "pattern": "/dashboard/building_manager/leases/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/6af2bda0070970ba11b15bab",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "72a065610d8a88899d226354d26bd8806c6ce3f6fefc1e9c5de2f43902e20a5d",
+          "file": "harness/baseline/manager/leases___id_.html"
+        },
+        "leases/_id_/edit": {
+          "pattern": "/dashboard/building_manager/leases/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/6af2bda0070970ba11b15bab/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "cbd2572714abc80f6e9c99d068d32f0fda08ff5a0618c8728d8647f563c211c0",
+          "file": "harness/baseline/manager/leases___id___edit.html"
+        },
+        "leases/_id_/manage": {
+          "pattern": "/dashboard/building_manager/leases/[id]/manage",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/6af2bda0070970ba11b15bab/manage",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1f3376d8985492580b1792e341400120396212bb9c34223cf1efe3bd65c42d47",
+          "file": "harness/baseline/manager/leases___id___manage.html"
+        },
+        "leases/_id_/terminate": {
+          "pattern": "/dashboard/building_manager/leases/[id]/terminate",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/6af2bda0070970ba11b15bab/terminate",
+          "params": {
+            "id": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "29b967e87b57a8a4f7a4aa861d17cff32e92bb0f2074bacb21c6316310404957",
+          "file": "harness/baseline/manager/leases___id___terminate.html"
+        },
+        "leases/archive": {
+          "pattern": "/dashboard/building_manager/leases/archive",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/archive",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "redirected",
+          "httpStatus": 200,
+          "hash": "e788b5f1cb7559dd38ad6ee4911bedd04d6eb4accda8be3953b4bb8c20f8a3b6",
+          "file": "harness/baseline/manager/leases__archive.html",
+          "finalPath": "/dashboard/building_manager"
+        },
+        "leases/archived": {
+          "pattern": "/dashboard/building_manager/leases/archived",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/archived",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3d276c9a8bb81492db7fcbc2c8f279c2ef735a5fae780e5d2bff08b202e7eb50",
+          "file": "harness/baseline/manager/leases__archived.html"
+        },
+        "leases/new": {
+          "pattern": "/dashboard/building_manager/leases/new",
+          "url": "http://localhost:3100/dashboard/building_manager/leases/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6eef45e21fbb54aa1d943711b5ebfd3132e67a58382c1cd51b2b2cfc89a4b5ab",
+          "file": "harness/baseline/manager/leases__new.html"
+        },
+        "maintenance": {
+          "pattern": "/dashboard/building_manager/maintenance",
+          "url": "http://localhost:3100/dashboard/building_manager/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "cdfbb25a0111e8f1534d9711e88f0c140f98bca35f149d48daa6f49b8c3c4719",
+          "file": "harness/baseline/manager/maintenance.html"
+        },
+        "maintenance/_id_": {
+          "pattern": "/dashboard/building_manager/maintenance/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/maintenance/6af2bdbb070970ba11b1635f",
+          "params": {
+            "id": "6af2bdbb070970ba11b1635f"
+          },
+          "label": "Water leaking under bathroom sink",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "108f923fb24da44c15da8fbff3934305ee7e3a7cfe881184d368b8f7a98b57cf",
+          "file": "harness/baseline/manager/maintenance___id_.html"
+        },
+        "maintenance/_id_/edit": {
+          "pattern": "/dashboard/building_manager/maintenance/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/maintenance/6af2bdbb070970ba11b1635f/edit",
+          "params": {
+            "id": "6af2bdbb070970ba11b1635f"
+          },
+          "label": "Water leaking under bathroom sink",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e35e5d0e2a68f40c31f9b5d8fc92bf0c9e9f64803b74669cff35d1be99bb153a",
+          "file": "harness/baseline/manager/maintenance___id___edit.html"
+        },
+        "maintenance/new": {
+          "pattern": "/dashboard/building_manager/maintenance/new",
+          "url": "http://localhost:3100/dashboard/building_manager/maintenance/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "29fc86000e483959f101268ddfeacfbc528c719756bb8a3f5d052da0f7f30164",
+          "file": "harness/baseline/manager/maintenance__new.html"
+        },
+        "notifications": {
+          "pattern": "/dashboard/building_manager/notifications",
+          "url": "http://localhost:3100/dashboard/building_manager/notifications",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "6cf93df12475b52ea5936a52189312d6ab6856e123f654e4ffda3eeaef47eba6",
+          "file": "harness/baseline/manager/notifications.html"
+        },
+        "notifications/send-sms": {
+          "pattern": "/dashboard/building_manager/notifications/send-sms",
+          "url": "http://localhost:3100/dashboard/building_manager/notifications/send-sms",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e9e282155d37b10803c3f43e6b2c6b860e7ef2f3ee3adc47adb0ec95faf84349",
+          "file": "harness/baseline/manager/notifications__send-sms.html"
+        },
+        "notifications/sms-logs": {
+          "pattern": "/dashboard/building_manager/notifications/sms-logs",
+          "url": "http://localhost:3100/dashboard/building_manager/notifications/sms-logs",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1d577df13ea2640670c66ca470872866262740947bc97a78ec48643f5f6f26b5",
+          "file": "harness/baseline/manager/notifications__sms-logs.html"
+        },
+        "owners": {
+          "pattern": "/dashboard/building_manager/owners",
+          "url": "http://localhost:3100/dashboard/building_manager/owners",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e9f8a19f69b6c9df35d70052c306fef7e6e9f9e827c697d345d98ef2430f7c9f",
+          "file": "harness/baseline/manager/owners.html"
+        },
+        "owners/_id_@first": {
+          "pattern": "/dashboard/building_manager/owners/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/owners/6af2bd9b070970ba11b15a37",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a37"
+          },
+          "label": "Abdirahman Warsame Ali",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "d9451981d643bfe6c694a8b1461f689995fe08b0b81d0fda661f4f89562cad0a",
+          "file": "harness/baseline/manager/owners___id_@first.html"
+        },
+        "owners/_id_@plot-owner": {
+          "pattern": "/dashboard/building_manager/owners/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/owners/6af2bdce070970ba11b16881",
+          "params": {
+            "id": "6af2bdce070970ba11b16881"
+          },
+          "label": "Faadumo Cabdi Xasan (owns a plot)",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "89a94b3a6c4c92889f404bea5da6725ee2dcb9f64f34163889e2a91afeb260e4",
+          "file": "harness/baseline/manager/owners___id_@plot-owner.html"
+        },
+        "owners/_id_/edit@first": {
+          "pattern": "/dashboard/building_manager/owners/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/owners/6af2bd9b070970ba11b15a37/edit",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a37"
+          },
+          "label": "Abdirahman Warsame Ali",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0e884544cd2e10a647c5945c9abc7990b2c052661a2167a4ee8445de8f17307d",
+          "file": "harness/baseline/manager/owners___id___edit@first.html"
+        },
+        "owners/_id_/edit@plot-owner": {
+          "pattern": "/dashboard/building_manager/owners/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/owners/6af2bdce070970ba11b16881/edit",
+          "params": {
+            "id": "6af2bdce070970ba11b16881"
+          },
+          "label": "Faadumo Cabdi Xasan (owns a plot)",
+          "idSource": "/api/v1/manager",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/manager/owners___id___edit@plot-owner.html"
+        },
+        "owners/new": {
+          "pattern": "/dashboard/building_manager/owners/new",
+          "url": "http://localhost:3100/dashboard/building_manager/owners/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5fec88d896af9ee0b5c3cb41b4a5517b0ed92f8adc5822a218131c9a46f7350f",
+          "file": "harness/baseline/manager/owners__new.html"
+        },
+        "pos": {
+          "pattern": "/dashboard/building_manager/pos",
+          "url": "http://localhost:3100/dashboard/building_manager/pos",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a6fcc4266a2b88f1dbc604725dbe65420dcc989a6537ed87bed0c3fac342a786",
+          "file": "harness/baseline/manager/pos.html"
+        },
+        "pos/ledger/_tenantId_": {
+          "pattern": "/dashboard/building_manager/pos/ledger/[tenantId]",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/ledger/6af2bda0070970ba11b15baa",
+          "params": {
+            "tenantId": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7279b7d59fb4c5ec0317dc731a0f6cc728fe5bf30493677e0152a21e1e4e7212",
+          "file": "harness/baseline/manager/pos__ledger___tenantId_.html"
+        },
+        "pos/products": {
+          "pattern": "/dashboard/building_manager/pos/products",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/products",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0bab306e3b220fe20d470071c66065afb04061fddc57ba2eeeba1a527c0b00be",
+          "file": "harness/baseline/manager/pos__products.html"
+        },
+        "pos/products/_productId_": {
+          "pattern": "/dashboard/building_manager/pos/products/[productId]",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/products/6af2bda0070970ba11b15b98",
+          "params": {
+            "productId": "6af2bda0070970ba11b15b98"
+          },
+          "label": "Drinking water 1.5 L",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "95a7a9f39ced9386dfb8b75ab800d9952d596cb37bb9c25b6d8c85432362abb4",
+          "file": "harness/baseline/manager/pos__products___productId_.html"
+        },
+        "pos/products/_productId_/edit": {
+          "pattern": "/dashboard/building_manager/pos/products/[productId]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/products/6af2bda0070970ba11b15b98/edit",
+          "params": {
+            "productId": "6af2bda0070970ba11b15b98"
+          },
+          "label": "Drinking water 1.5 L",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "5af58085eaf7b7eda05406341961e94e6ba83ded403f425212ab79dca08bf1bc",
+          "file": "harness/baseline/manager/pos__products___productId___edit.html"
+        },
+        "pos/products/new": {
+          "pattern": "/dashboard/building_manager/pos/products/new",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/products/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ab7f3c430caccf90284a1ad83d3b467ba17d0a65d14ae16219095050de9a0a55",
+          "file": "harness/baseline/manager/pos__products__new.html"
+        },
+        "pos/products/stock-in": {
+          "pattern": "/dashboard/building_manager/pos/products/stock-in",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/products/stock-in",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "01c38114f65d19cbf4b6a4ec79da842db227dd7256b0d0b97a65d5a3c9c10d8c",
+          "file": "harness/baseline/manager/pos__products__stock-in.html"
+        },
+        "pos/sales/_saleId_": {
+          "pattern": "/dashboard/building_manager/pos/sales/[saleId]",
+          "url": "http://localhost:3100/dashboard/building_manager/pos/sales/6af2bdac84ba3ec0064afd77",
+          "params": {
+            "saleId": "6af2bdac84ba3ec0064afd77"
+          },
+          "label": "POS-00001",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b7cabaeaf75316491e235015b2a33db511bd1763c6ce57b711601bcc4348af66",
+          "file": "harness/baseline/manager/pos__sales___saleId_.html"
+        },
+        "rent-schedules": {
+          "pattern": "/dashboard/building_manager/rent-schedules",
+          "url": "http://localhost:3100/dashboard/building_manager/rent-schedules",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "57450ed0037648ee4566de37e7560fd9014b9848128ca43fd2f72de806e52612",
+          "file": "harness/baseline/manager/rent-schedules.html"
+        },
+        "reports": {
+          "pattern": "/dashboard/building_manager/reports",
+          "url": "http://localhost:3100/dashboard/building_manager/reports",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0e8b2f1a82dcc010b9e66131eebd53f348be7de640c1131de36b53f08087de82",
+          "file": "harness/baseline/manager/reports.html"
+        },
+        "reports/account-statement": {
+          "pattern": "/dashboard/building_manager/reports/account-statement",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/account-statement",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f950f1c2aeefd8c9386a15018c1a81386d38a97c4e6763245950d77d1618ae04",
+          "file": "harness/baseline/manager/reports__account-statement.html"
+        },
+        "reports/building-performance": {
+          "pattern": "/dashboard/building_manager/reports/building-performance",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/building-performance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "cc0523135203589810fb4ac160776f3f32c33dc377a9e3f9a67836d105172a63",
+          "file": "harness/baseline/manager/reports__building-performance.html"
+        },
+        "reports/communication/rent-reminder-effectiveness": {
+          "pattern": "/dashboard/building_manager/reports/communication/rent-reminder-effectiveness",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/communication/rent-reminder-effectiveness",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8e1df6ca5a1595cdd4d8f40075dfb27fe73b76094ab0b84c262f0fe1a8917bcb",
+          "file": "harness/baseline/manager/reports__communication__rent-reminder-effectiveness.html"
+        },
+        "reports/communication/sms-by-building": {
+          "pattern": "/dashboard/building_manager/reports/communication/sms-by-building",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/communication/sms-by-building",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "84457d225fde42cb81b2b0377a9de20eb09cbf1ad625b5a4d1180a097dd29dc0",
+          "file": "harness/baseline/manager/reports__communication__sms-by-building.html"
+        },
+        "reports/communication/sms-delivery": {
+          "pattern": "/dashboard/building_manager/reports/communication/sms-delivery",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/communication/sms-delivery",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "84a55d482658a5034f5372de4c59627279d5efe0663c117c18726a84d0fa597f",
+          "file": "harness/baseline/manager/reports__communication__sms-delivery.html"
+        },
+        "reports/communication/sms-failed": {
+          "pattern": "/dashboard/building_manager/reports/communication/sms-failed",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/communication/sms-failed",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4134227dc41eb14e786e3fc3248f058bcac18ef11dbd77558fb74900997cde31",
+          "file": "harness/baseline/manager/reports__communication__sms-failed.html"
+        },
+        "reports/expense-analysis": {
+          "pattern": "/dashboard/building_manager/reports/expense-analysis",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/expense-analysis",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0dbcdc52bb0d04f7d67680e3b3b44685dd3dce735cff88cfb69febad7212768f",
+          "file": "harness/baseline/manager/reports__expense-analysis.html"
+        },
+        "reports/expenses": {
+          "pattern": "/dashboard/building_manager/reports/expenses",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/expenses",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0df45871bcac7472491adff356ffb4238238d570cf22c1e1053aa963d0680acc",
+          "file": "harness/baseline/manager/reports__expenses.html"
+        },
+        "reports/lease-analytics": {
+          "pattern": "/dashboard/building_manager/reports/lease-analytics",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/lease-analytics",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7ce5c2c9a37f3755790659fe99ff8be624e1f56fce60062cdc25903946785c20",
+          "file": "harness/baseline/manager/reports__lease-analytics.html"
+        },
+        "reports/maintenance": {
+          "pattern": "/dashboard/building_manager/reports/maintenance",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f91b5e9bb17aaf4c93223c396d19f846331964f8816c725140f5cd1662ceef7a",
+          "file": "harness/baseline/manager/reports__maintenance.html"
+        },
+        "reports/maintenance-summary": {
+          "pattern": "/dashboard/building_manager/reports/maintenance-summary",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/maintenance-summary",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a6c499308bab4a7343a215850291c7e27f5b15d0270e7ad0d4a973d5a5a8b20b",
+          "file": "harness/baseline/manager/reports__maintenance-summary.html"
+        },
+        "reports/meter-readings": {
+          "pattern": "/dashboard/building_manager/reports/meter-readings",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/meter-readings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1726da30ce3b40a387e0a67f01e2d4c24022358a8bba7f1deea6fc740a832879",
+          "file": "harness/baseline/manager/reports__meter-readings.html"
+        },
+        "reports/monthly-income": {
+          "pattern": "/dashboard/building_manager/reports/monthly-income",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/monthly-income",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "efbfa56ed45810ca80802b6c660ed8f523b9dec63acbdfb2195ac660cb74a0fa",
+          "file": "harness/baseline/manager/reports__monthly-income.html"
+        },
+        "reports/occupancy": {
+          "pattern": "/dashboard/building_manager/reports/occupancy",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/occupancy",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "dfd540e837d3794f32888c9d11b55feb58f1870c3724fde5f3bb46b750384ae1",
+          "file": "harness/baseline/manager/reports__occupancy.html"
+        },
+        "reports/occupancy-vacancy": {
+          "pattern": "/dashboard/building_manager/reports/occupancy-vacancy",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/occupancy-vacancy",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "907b92d79ec73c4ab1ed2eadc2e454fbde2c3916d4af8a5dba6a627bc4f6aa93",
+          "file": "harness/baseline/manager/reports__occupancy-vacancy.html"
+        },
+        "reports/outstanding": {
+          "pattern": "/dashboard/building_manager/reports/outstanding",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/outstanding",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "4b1a2669584a0b0a21d3d13eb568f61653da566f4e67b65660e32ce16f389380",
+          "file": "harness/baseline/manager/reports__outstanding.html"
+        },
+        "reports/overdue": {
+          "pattern": "/dashboard/building_manager/reports/overdue",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/overdue",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "372b9e4eb783b8a9b481f5fa1da8944b19bf948130a393e1e927c7ef8e8e2f69",
+          "file": "harness/baseline/manager/reports__overdue.html"
+        },
+        "reports/rent-collection": {
+          "pattern": "/dashboard/building_manager/reports/rent-collection",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/rent-collection",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f70bcb55e286c200241adf952e45e3ec5c1e74a8b0399357e9cbb0609a9bccdc",
+          "file": "harness/baseline/manager/reports__rent-collection.html"
+        },
+        "reports/stock-valuation": {
+          "pattern": "/dashboard/building_manager/reports/stock-valuation",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/stock-valuation",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "82b773b2bd3da9bcbd36aec5260e5ac32c24c03f9c47255b74b1fd87b2649db8",
+          "file": "harness/baseline/manager/reports__stock-valuation.html"
+        },
+        "reports/tenant-history": {
+          "pattern": "/dashboard/building_manager/reports/tenant-history",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/tenant-history",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "140a1b57504f63c71675474ddcab829edf9278e460935da853c224e779a3c8c5",
+          "file": "harness/baseline/manager/reports__tenant-history.html"
+        },
+        "reports/tenant-statement": {
+          "pattern": "/dashboard/building_manager/reports/tenant-statement",
+          "url": "http://localhost:3100/dashboard/building_manager/reports/tenant-statement",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "20813f46b873ee8ec13e2250e15e54e499351bf3ff453328cf5348b0c181d626",
+          "file": "harness/baseline/manager/reports__tenant-statement.html"
+        },
+        "settings": {
+          "pattern": "/dashboard/building_manager/settings",
+          "url": "http://localhost:3100/dashboard/building_manager/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c98b99f3fb7b9630d9a3dfea04b13a9f3612c71333324b27ff0c6908aa7ca3a4",
+          "file": "harness/baseline/manager/settings.html"
+        },
+        "tenants": {
+          "pattern": "/dashboard/building_manager/tenants",
+          "url": "http://localhost:3100/dashboard/building_manager/tenants",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e4c4f2e5163a7bc244706aeb023e5d3cb5eae731ef9c5ce6924481b3c6d7700e",
+          "file": "harness/baseline/manager/tenants.html"
+        },
+        "tenants/_id_": {
+          "pattern": "/dashboard/building_manager/tenants/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/tenants/6af2bda0070970ba11b15baa",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "316ab55f80c5016c707aa05a455b89cefb1ad3051991693161c4c4263099b3a1",
+          "file": "harness/baseline/manager/tenants___id_.html"
+        },
+        "tenants/_id_/create-user": {
+          "pattern": "/dashboard/building_manager/tenants/[id]/create-user",
+          "url": "http://localhost:3100/dashboard/building_manager/tenants/6af2bda0070970ba11b15baa/create-user",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c5a2308d45b45948a735e67049cc907768fcf0688f95c389ac0aa322a7b835f9",
+          "file": "harness/baseline/manager/tenants___id___create-user.html"
+        },
+        "tenants/_id_/edit": {
+          "pattern": "/dashboard/building_manager/tenants/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/tenants/6af2bda0070970ba11b15baa/edit",
+          "params": {
+            "id": "6af2bda0070970ba11b15baa"
+          },
+          "label": "6af2bda0070970ba11b15baa",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/tenants?limit=100 -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bc8708b2bec20412b4c562f30cbbf25f43486abca1b10ec8bb80f28e10392640",
+          "file": "harness/baseline/manager/tenants___id___edit.html"
+        },
+        "tenants/new": {
+          "pattern": "/dashboard/building_manager/tenants/new",
+          "url": "http://localhost:3100/dashboard/building_manager/tenants/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2f1dae6a34fd2d4a8defb6b0a69a486a939e9f66be5cabae33a754eda763ff61",
+          "file": "harness/baseline/manager/tenants__new.html"
+        },
+        "unit-assignments": {
+          "pattern": "/dashboard/building_manager/unit-assignments",
+          "url": "http://localhost:3100/dashboard/building_manager/unit-assignments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2ac7c9f3628398915d72537bcac4f9d1921ea5b1bb8835ea86d4652fe91f9a83",
+          "file": "harness/baseline/manager/unit-assignments.html"
+        },
+        "unit-assignments/_unitId_@flat": {
+          "pattern": "/dashboard/building_manager/unit-assignments/[unitId]",
+          "url": "http://localhost:3100/dashboard/building_manager/unit-assignments/6af2bd9d070970ba11b15a82",
+          "params": {
+            "unitId": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "76691aa12d60c847fc40d19e720e7291a606c0998a2efc67c2b77d4b7e881f01",
+          "file": "harness/baseline/manager/unit-assignments___unitId_@flat.html"
+        },
+        "unit-types": {
+          "pattern": "/dashboard/building_manager/unit-types",
+          "url": "http://localhost:3100/dashboard/building_manager/unit-types",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "eb60d1f349c659d1c8c23d3e3bcc84123f5e9ddc9beee182e7824adc8c72dd04",
+          "file": "harness/baseline/manager/unit-types.html"
+        },
+        "units": {
+          "pattern": "/dashboard/building_manager/units",
+          "url": "http://localhost:3100/dashboard/building_manager/units",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "eb66f3c6ec96be0112d8876047a8900ccbbccb4e1440aab1e12af45992414784",
+          "file": "harness/baseline/manager/units.html"
+        },
+        "units/_id_@flat": {
+          "pattern": "/dashboard/building_manager/units/[id]",
+          "url": "http://localhost:3100/dashboard/building_manager/units/6af2bd9d070970ba11b15a82",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "47014e23b41737f04b2d1383f9b44a816bb654ce4ecc6c381cab9c4a5e011d3d",
+          "file": "harness/baseline/manager/units___id_@flat.html"
+        },
+        "units/_id_/edit@flat": {
+          "pattern": "/dashboard/building_manager/units/[id]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/units/6af2bd9d070970ba11b15a82/edit",
+          "params": {
+            "id": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101 (Hodan Towers)",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "02a3dfd43358c91e208c7d22a339e281e783f3c1461f31f0f9716fdb6efe2af4",
+          "file": "harness/baseline/manager/units___id___edit@flat.html"
+        },
+        "units/bulk": {
+          "pattern": "/dashboard/building_manager/units/bulk",
+          "url": "http://localhost:3100/dashboard/building_manager/units/bulk",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c230d24fb843182d3eae80060f7c17ac2c0f1524ca2618026d9c8e94e2df05c0",
+          "file": "harness/baseline/manager/units__bulk.html"
+        },
+        "units/floor/_buildingId_/_floorNumber_": {
+          "pattern": "/dashboard/building_manager/units/floor/[buildingId]/[floorNumber]",
+          "url": "http://localhost:3100/dashboard/building_manager/units/floor/6af2bd9d070970ba11b15a7f/1",
+          "params": {
+            "buildingId": "6af2bd9d070970ba11b15a7f",
+            "floorNumber": "1"
+          },
+          "label": "Hodan Towers floor 1",
+          "idSource": "/api/v1/manager",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c46554045a453af8c6481eaaeb9cb51f4e4d677885f9a296631293047e80f131",
+          "file": "harness/baseline/manager/units__floor___buildingId____floorNumber_.html"
+        },
+        "units/new": {
+          "pattern": "/dashboard/building_manager/units/new",
+          "url": "http://localhost:3100/dashboard/building_manager/units/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ad60243eac0424fa7adb149846adb530806f53dd03a9e4f973bdf1c72ff68611",
+          "file": "harness/baseline/manager/units__new.html"
+        },
+        "users": {
+          "pattern": "/dashboard/building_manager/users",
+          "url": "http://localhost:3100/dashboard/building_manager/users",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "612fe84efc85375f4eea47c5ecd59a67f9e329fad23b229ddfdf76150928c93e",
+          "file": "harness/baseline/manager/users.html"
+        },
+        "users/_userId_": {
+          "pattern": "/dashboard/building_manager/users/[userId]",
+          "url": "http://localhost:3100/dashboard/building_manager/users/6af2bd9b070970ba11b15a36",
+          "params": {
+            "userId": "6af2bd9b070970ba11b15a36"
+          },
+          "label": "Ahmed",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/users -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3a02e348b0a747ede1d67022e329c8d665c830d2f58a6a84a13dd1f2548ca9f5",
+          "file": "harness/baseline/manager/users___userId_.html"
+        },
+        "users/_userId_/edit": {
+          "pattern": "/dashboard/building_manager/users/[userId]/edit",
+          "url": "http://localhost:3100/dashboard/building_manager/users/6af2bd9b070970ba11b15a36/edit",
+          "params": {
+            "userId": "6af2bd9b070970ba11b15a36"
+          },
+          "label": "Ahmed",
+          "idSource": "/api/v1/admin (manager API: /api/v1/manager/users -> 500)",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "74792a673e4b06514aeee582bb50ff4193ab3b7774f7c4590d155f25ed544ad5",
+          "file": "harness/baseline/manager/users___userId___edit.html"
+        },
+        "users/new": {
+          "pattern": "/dashboard/building_manager/users/new",
+          "url": "http://localhost:3100/dashboard/building_manager/users/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "41cf5fd46d87e8a0c4c1c41d40c159ee67ae133c0ae609a67201aa6567a2da3f",
+          "file": "harness/baseline/manager/users__new.html"
+        }
+      }
+    },
+    "owner": {
+      "email": "abdirahman.owner@hamarhomes.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/property_owner",
+          "url": "http://localhost:3100/dashboard/property_owner",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "bed4a217d6c2ea6b995ca47723b46f2806c42ac9565052b5e6f28e4be57c3642",
+          "file": "harness/baseline/owner/index.html"
+        },
+        "maintenance": {
+          "pattern": "/dashboard/property_owner/maintenance",
+          "url": "http://localhost:3100/dashboard/property_owner/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "58f66a7d4a4ae517146b7bd06ca466ed607f11c0c2bfaba115fe38ccd5b5b9bb",
+          "file": "harness/baseline/owner/maintenance.html"
+        },
+        "maintenance/_id_": {
+          "pattern": "/dashboard/property_owner/maintenance/[id]",
+          "url": "http://localhost:3100/dashboard/property_owner/maintenance/6af2bdbb070970ba11b1635f",
+          "params": {
+            "id": "6af2bdbb070970ba11b1635f"
+          },
+          "label": "Water leaking under bathroom sink",
+          "idSource": "/api/v1/property-owner",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "33cf001901485ecfa50149b110199bdaa6a43d70dade81ee4400ec2468650f78",
+          "file": "harness/baseline/owner/maintenance___id_.html"
+        },
+        "my-unit": {
+          "pattern": "/dashboard/property_owner/my-unit",
+          "url": "http://localhost:3100/dashboard/property_owner/my-unit",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "9a272241252fb1c12d815b1b86b40993452a706e7e2f4041c71a90ca462ed54f",
+          "file": "harness/baseline/owner/my-unit.html"
+        },
+        "my-unit/_unitId_": {
+          "pattern": "/dashboard/property_owner/my-unit/[unitId]",
+          "url": "http://localhost:3100/dashboard/property_owner/my-unit/6af2bd9d070970ba11b15a82",
+          "params": {
+            "unitId": "6af2bd9d070970ba11b15a82"
+          },
+          "label": "101",
+          "idSource": "/api/v1/property-owner",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "c55cac2e58c7c5c4256d4a1aa858d0a7bc68b6b1dd0fc2c9ed5197f2c3989529",
+          "file": "harness/baseline/owner/my-unit___unitId_.html"
+        },
+        "owner-invoices": {
+          "pattern": "/dashboard/property_owner/owner-invoices",
+          "url": "http://localhost:3100/dashboard/property_owner/owner-invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "0ca10e67f4f03c3c43ebd54fbeb847e9957cf7dec3f74258dc11840a53d8210b",
+          "file": "harness/baseline/owner/owner-invoices.html"
+        },
+        "owner-invoices/_id_": {
+          "pattern": "/dashboard/property_owner/owner-invoices/[id]",
+          "url": "http://localhost:3100/dashboard/property_owner/owner-invoices/6af2bdab070970ba11b15f08",
+          "params": {
+            "id": "6af2bdab070970ba11b15f08"
+          },
+          "label": "OSC-2026-0001",
+          "idSource": "/api/v1/property-owner",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "3ef259399feb8ea02d775f2bc587bc15dd9655a0724801f2e3ec767a22ebb459",
+          "file": "harness/baseline/owner/owner-invoices___id_.html"
+        }
+      }
+    },
+    "plotOwner": {
+      "email": "faadumo.buyer@hamarhomes.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/property_owner",
+          "url": "http://localhost:3100/dashboard/property_owner",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "8a21b2a2b9740e84e34cb73d470f9dfbe847bddb9e4513aa8f086b6cde5eebdc",
+          "file": "harness/baseline/plotOwner/index.html"
+        },
+        "maintenance": {
+          "pattern": "/dashboard/property_owner/maintenance",
+          "url": "http://localhost:3100/dashboard/property_owner/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "25166466536a630fcc44670eed2d9fd13a390afc9da38ef58266259f5c6c45c1",
+          "file": "harness/baseline/plotOwner/maintenance.html"
+        },
+        "maintenance/_id_": {
+          "pattern": "/dashboard/property_owner/maintenance/[id]",
+          "status": "unfillable",
+          "reason": "/api/v1/property-owner/maintenance-requests returned no items"
+        },
+        "my-unit": {
+          "pattern": "/dashboard/property_owner/my-unit",
+          "url": "http://localhost:3100/dashboard/property_owner/my-unit",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "780602946e42aadec36f4bfdab91fef71252e9a58f66a51202502f41b5b1a8c4",
+          "file": "harness/baseline/plotOwner/my-unit.html"
+        },
+        "my-unit/_unitId_": {
+          "pattern": "/dashboard/property_owner/my-unit/[unitId]",
+          "url": "http://localhost:3100/dashboard/property_owner/my-unit/6af2bdce070970ba11b1687a",
+          "params": {
+            "unitId": "6af2bdce070970ba11b1687a"
+          },
+          "label": "Plot 14",
+          "idSource": "/api/v1/property-owner",
+          "status": "crash-at-baseline",
+          "httpStatus": 200,
+          "hash": "76b79c6330e35a11ce727edc3c189ee8137373aa5e9ed296fc0b9d49a4615b68",
+          "file": "harness/baseline/plotOwner/my-unit___unitId_.html"
+        },
+        "owner-invoices": {
+          "pattern": "/dashboard/property_owner/owner-invoices",
+          "url": "http://localhost:3100/dashboard/property_owner/owner-invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "b349563f7df03164b16364b6ede64e3d02fd2a3d17b990d9b3d1ff8602be6e68",
+          "file": "harness/baseline/plotOwner/owner-invoices.html"
+        },
+        "owner-invoices/_id_": {
+          "pattern": "/dashboard/property_owner/owner-invoices/[id]",
+          "status": "unfillable",
+          "reason": "/api/v1/property-owner/owner-invoices returned no items"
+        }
+      }
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/tenant",
+          "url": "http://localhost:3100/dashboard/tenant",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a00f5a2b006d65472d64b755f42e9cdc7b614c532d06ff509af02bf42ccf01ea",
+          "file": "harness/baseline/tenant/index.html"
+        },
+        "invoices": {
+          "pattern": "/dashboard/tenant/invoices",
+          "url": "http://localhost:3100/dashboard/tenant/invoices",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ce1e28d235efc62ab52be50f3923112e6c4f0ce44eb8988f37bb0f4a53d7f01d",
+          "file": "harness/baseline/tenant/invoices.html"
+        },
+        "invoices/_id_": {
+          "pattern": "/dashboard/tenant/invoices/[id]",
+          "url": "http://localhost:3100/dashboard/tenant/invoices/6af2bda2070970ba11b15d6d",
+          "params": {
+            "id": "6af2bda2070970ba11b15d6d"
+          },
+          "label": "INV-26-000001",
+          "idSource": "/api/v1/tenant",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "f1fecad3b268d3ddc78119eb329e6cd41e49779f0c8ba88ef23d0824e53e72a8",
+          "file": "harness/baseline/tenant/invoices___id_.html"
+        },
+        "leases": {
+          "pattern": "/dashboard/tenant/leases",
+          "url": "http://localhost:3100/dashboard/tenant/leases",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a22deb179a2f9bd0e63ff640ed546e38f1a2b0c3d68271f438d1aae3b35a27d1",
+          "file": "harness/baseline/tenant/leases.html"
+        },
+        "leases/_leaseId_": {
+          "pattern": "/dashboard/tenant/leases/[leaseId]",
+          "url": "http://localhost:3100/dashboard/tenant/leases/6af2bda0070970ba11b15bab",
+          "params": {
+            "leaseId": "6af2bda0070970ba11b15bab"
+          },
+          "label": "HH-2026-001",
+          "idSource": "/api/v1/tenant",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "1df76d2aa9ad4a907a3723d0e0a0fb8807efe44c8d84aaa02fdc4c4990790c4d",
+          "file": "harness/baseline/tenant/leases___leaseId_.html"
+        },
+        "maintenance": {
+          "pattern": "/dashboard/tenant/maintenance",
+          "url": "http://localhost:3100/dashboard/tenant/maintenance",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a54df8b76750dbada955f12578b073e02ade36c7329aa36646c11bc0abe9327c",
+          "file": "harness/baseline/tenant/maintenance.html"
+        },
+        "payments": {
+          "pattern": "/dashboard/tenant/payments",
+          "url": "http://localhost:3100/dashboard/tenant/payments",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "eb7fd47b7cf9aa77784200f54aef23625940bb28453b8b520976d8fbed942874",
+          "file": "harness/baseline/tenant/payments.html"
+        },
+        "settings": {
+          "pattern": "/dashboard/tenant/settings",
+          "url": "http://localhost:3100/dashboard/tenant/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a78f9f7a43c1e6e94d2e4285ee4c340918cd72a93c714c6b86000166ae7e7f8a",
+          "file": "harness/baseline/tenant/settings.html"
+        },
+        "utility-bills": {
+          "pattern": "/dashboard/tenant/utility-bills",
+          "url": "http://localhost:3100/dashboard/tenant/utility-bills",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "21d3ec92159941b2116b51b9990d590410bf6ede70d06451e0d3624634ff42dc",
+          "file": "harness/baseline/tenant/utility-bills.html"
+        },
+        "utility-bills/_billId_": {
+          "pattern": "/dashboard/tenant/utility-bills/[billId]",
+          "status": "unfillable",
+          "reason": "/api/v1/tenant/utility-bills returned no items"
+        }
+      }
+    },
+    "platform": {
+      "email": "platform.staff@sukaan.test",
+      "routes": {
+        "index": {
+          "pattern": "/dashboard/global",
+          "url": "http://localhost:3100/dashboard/global",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7f7846d3d29554683e8e18ac34dede60b2ac16746815002856e05a4a1046287b",
+          "file": "harness/baseline/platform/index.html"
+        },
+        "admin/messages": {
+          "pattern": "/dashboard/global/admin/messages",
+          "url": "http://localhost:3100/dashboard/global/admin/messages",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "ef619b129ce7a97359685e72eaaf88a031e6b056c213c6eda921f3cde6c64d86",
+          "file": "harness/baseline/platform/admin__messages.html"
+        },
+        "audit-logs": {
+          "pattern": "/dashboard/global/audit-logs",
+          "url": "http://localhost:3100/dashboard/global/audit-logs",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "2fff2128054b602857458390ebe282107564a580c6c0202fc863c514e584b03e",
+          "file": "harness/baseline/platform/audit-logs.html"
+        },
+        "audit-logs/_id_": {
+          "pattern": "/dashboard/global/audit-logs/[id]",
+          "status": "unfillable",
+          "reason": "/api/v1/global/audit-logs returned no items"
+        },
+        "companies": {
+          "pattern": "/dashboard/global/companies",
+          "url": "http://localhost:3100/dashboard/global/companies",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "280d64d44562f65f504cc0d3b029570831b148bf2a1c0700671035ee644c7b8f",
+          "file": "harness/baseline/platform/companies.html"
+        },
+        "companies/_id_": {
+          "pattern": "/dashboard/global/companies/[id]",
+          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a32"
+          },
+          "label": "Hamar Homes",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "29d012c0f6ca0c29a38c8a9338d45c37c05bbcf1ae2fe313b21188d16854f1e3",
+          "file": "harness/baseline/platform/companies___id_.html"
+        },
+        "companies/_id_/edit": {
+          "pattern": "/dashboard/global/companies/[id]/edit",
+          "url": "http://localhost:3100/dashboard/global/companies/6af2bd9b070970ba11b15a32/edit",
+          "params": {
+            "id": "6af2bd9b070970ba11b15a32"
+          },
+          "label": "Hamar Homes",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "29632332cc83d006876e0ac6e2c4a34398ec6df3cc1a2917c59a54202355d5d5",
+          "file": "harness/baseline/platform/companies___id___edit.html"
+        },
+        "companies/analytics": {
+          "pattern": "/dashboard/global/companies/analytics",
+          "url": "http://localhost:3100/dashboard/global/companies/analytics",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "7b968c34a72617bac1fd4590a0d4db0bb29ae03696747f2e62d718822057da6c",
+          "file": "harness/baseline/platform/companies__analytics.html"
+        },
+        "companies/new": {
+          "pattern": "/dashboard/global/companies/new",
+          "url": "http://localhost:3100/dashboard/global/companies/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a683ae545c942e6a73f15b16ba57893a9fd7060158a6913e8c7f342e38988017",
+          "file": "harness/baseline/platform/companies__new.html"
+        },
+        "messages": {
+          "pattern": "/dashboard/global/messages",
+          "url": "http://localhost:3100/dashboard/global/messages",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "980057d36480bea94b10cf40d1463fbcd18bec6c422d878ea2c3d43cabf590d2",
+          "file": "harness/baseline/platform/messages.html"
+        },
+        "reports/companies": {
+          "pattern": "/dashboard/global/reports/companies",
+          "url": "http://localhost:3100/dashboard/global/reports/companies",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "a20758a96ba0e62850605eb8162f6ceca7bf5d6cb939910fbc872a8993de3415",
+          "file": "harness/baseline/platform/reports__companies.html"
+        },
+        "setting": {
+          "pattern": "/dashboard/global/setting",
+          "url": "http://localhost:3100/dashboard/global/setting",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "90dc150c5268cafd166fb3d764faf223fc22a917519747f7db8b2374acb71c9a",
+          "file": "harness/baseline/platform/setting.html"
+        },
+        "settings": {
+          "pattern": "/dashboard/global/settings",
+          "url": "http://localhost:3100/dashboard/global/settings",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "df49f362f01345c171d7a73d7801ceeaa6585d48c277ea14c727df8609a33ab9",
+          "file": "harness/baseline/platform/settings.html"
+        },
+        "settings/email-templates": {
+          "pattern": "/dashboard/global/settings/email-templates",
+          "url": "http://localhost:3100/dashboard/global/settings/email-templates",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "561bf4f4d5b27515cd6dabd91695708495d1b5446ddaf6c07d60a172e6801c83",
+          "file": "harness/baseline/platform/settings__email-templates.html"
+        },
+        "user": {
+          "pattern": "/dashboard/global/user",
+          "url": "http://localhost:3100/dashboard/global/user",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "eb7d3b5c79ce04804b416c93c23a334546ebd6c348487b962f85438fe0ac964a",
+          "file": "harness/baseline/platform/user.html"
+        },
+        "user/_view_": {
+          "pattern": "/dashboard/global/user/[view]",
+          "url": "http://localhost:3100/dashboard/global/user/6af2bdcd070970ba11b16809",
+          "params": {
+            "view": "6af2bdcd070970ba11b16809"
+          },
+          "label": "Sukaan platform staff",
+          "idSource": "/api/v1/global",
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "e4a148a5df74ec171b728c5f4d9479decd6361c0b3d06d4190b24681d1918e76",
+          "file": "harness/baseline/platform/user___view_.html"
+        },
+        "user/new": {
+          "pattern": "/dashboard/global/user/new",
+          "url": "http://localhost:3100/dashboard/global/user/new",
+          "params": {},
+          "label": null,
+          "idSource": null,
+          "status": "ok",
+          "httpStatus": 200,
+          "hash": "fc3b81b55232ab14725d9081a7eec232ef75cd33a874b9581e0469b0923f18cc",
+          "file": "harness/baseline/platform/user__new.html"
+        }
+      }
+    }
+  },
+  "unfillablePortals": {
+    "utility": {
+      "reason": "no UTILITY_ADMIN login in the demo seed",
+      "routes": [
+        "/dashboard/utility",
+        "/dashboard/utility/bills",
+        "/dashboard/utility/bills/[billId]",
+        "/dashboard/utility/bills/[billId]/edit",
+        "/dashboard/utility/bills/new",
+        "/dashboard/utility/customers",
+        "/dashboard/utility/settings",
+        "/dashboard/utility/settings/automation",
+        "/dashboard/utility/settings/integrations",
+        "/dashboard/utility/settings/pdf",
+        "/dashboard/utility/units"
+      ]
+    }
+  },
+  "dirty": false
+}
