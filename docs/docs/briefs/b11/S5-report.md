@@ -180,13 +180,39 @@ My mongod is stopped. The worktree is clean.
 
 O1 (string-literal element access unseen by the code check, pre-existing) and O3 (no count pin on the opaque list) are not fixed here: both predate the split and belong with P1-T1 / a later list hardening; recording them is the right outcome of this run. O2: the code residue keys are pinned by label, the schema keys literally; the stale and new rules catch a re-pointed key either way. O4: the handler factory is the first in `src/`, by design. O5: squashing `b7426fd` with `244dd72` at merge keeps every commit green; I have not rewritten history. O6: S5-12 above.
 
-## Summary of the reopening (5 lines)
+### Addendum: b082dbd's six dropped Company relations, the D1 mechanism applied (2026-11-10)
 
-1. `f864c0d` (pushed) fixes ARCH-REVIEW-S5's two defects in one new commit; K-S2 and K-C6 are unchanged.
-2. D1: `deleteUser` refuses, explicitly and with the frozen 500 body, a login that uploaded Documents; proven live (red at `244dd72`: "expected 200 to be 500"; green 2/2).
-3. D2: the kernel dynamic-delegate rule now catches `const del = p[m]; del.count({})`, `Reflect.get(p, m).findMany({})`, aliases of either, and `Reflect.get(<client>, k)`; three new negatives are red against the old rule and green now, controls still pass.
-4. Gates: golden master 31/31 identical, architecture 84/84, tsc clean, mongo live 4 files 31/31 0 skipped on 27185 with the exact-dbpath check; merge-tree clean against `2866520`, `f2bc481` and the current s7/s8 tips.
-5. RUN-DECISION S5-12: K-S3 (`Person.userId` reversal, R6-J-1) stays deferred per the contract; `double-sale.ts:794` on b9 reads it.
+The review noted that `b082dbd` (J's replay of `454dada`) dropped six core → Company relations, and each dropped relation also drops Prisma's emulated Restrict. Closed in **one new commit, `d924d3b`**, pushed.
+
+**Delete paths.** `grep` over `src/` and `scripts/` for `company.delete` / `company.deleteMany` finds two: `CompanyController.deleteCompany` (`DELETE /global/company/delete/:id`, `src/routes/global/index.ts:51`), a plain `prisma.company.delete` whose catch answers 500 `{ success: false, error: "Failed to delete company" }`; and `src/prisma/purge-company-data.ts:139`, which deletes Ownership, Document, Unit, UnitType, Facility and Building (lines 123–131) before the Company, so the Restrict never fired there, before or after. The six relations are child → Company only, so no other parent delete is affected; deleting a Building, Unit etc. never met these relations.
+
+**Proof, live on 27185 (exact dbpath checked), three generated clients, one probe (`C:\dev\sukaan-wt\.b11-s5-scripts\company-delete-probe.js`, outputs `company-delete-probe.{base,old,new}.txt`).** For each kind: create a Company and one row of that kind, call `company.delete`, read back.
+
+**The orchestrator's instruction named `345758a` as the "before". For these six that is wrong: `345758a` is J's proof tip and already contains `b082dbd`, so under its client all six deletes go through.** The before for the replay is **`9043585`**, the commit under it. I generated a client from each (`prisma generate --schema` on `git show <sha>:prisma/schema.prisma` with an `output` into my scripts folder).
+
+| Relation dropped by `b082dbd` | Delete path | Before (`9043585` client) | After (`345758a` and `f864c0d` clients) | Action (`d924d3b`) |
+|---|---|---|---|---|
+| `Building.company` | `deleteCompany`; purge script | REFUSED P2014 `'CompanyBuildings'`; Company kept | DELETED; 1 Building left naming the Company | explicit refusal, same 500 body; red/green test |
+| `UnitType.company` | same | REFUSED P2014 `'CompanyToUnitType'` | DELETED; 1 UnitType orphaned | same |
+| `Unit.company` | same | REFUSED P2014 `'CompanyToUnit'` | DELETED; 1 Unit orphaned | same |
+| `Ownership.company` | same | REFUSED P2014 `'CompanyToOwnership'` | DELETED; 1 Ownership orphaned | same (test uses a soft-deleted Ownership: the relation counted those too) |
+| `Facility.company` | same | REFUSED P2014 `'CompanyToFacility'` | DELETED; 1 Facility orphaned | same |
+| `Document.company` | same | REFUSED P2014 `'CompanyToDocument'` | DELETED; 1 Document orphaned | same |
+| (control: a Company with none of the six) | `deleteCompany` | DELETED | DELETED | unchanged: 200 and an audit row |
+| any of the six | `purge-company-data.ts` | never refused: the six kinds are deleted first | same | none; evidence is the script's order |
+
+**The fix.** `deleteCompany` counts the six kinds for the Company (all rows, soft-deleted included, as the relation did) in one `Promise.all`, and if any exist answers the same 500 body before deleting, with no audit row, as before. The 65 other required Company relations (Tenant, Lease, Invoice, CompanySettings, …) still carry their Restrict and still refuse as they did; the schema is untouched. Platform reading core needs no list entry.
+
+**The test.** `src/controller/global/company/company-delete.mongo.test.ts` (live, `TIER2_INDEX_TEST_URL`, own database, `@/lib/prisma` proxied; the object store and the mailer mocked off the import graph): one case per kind → 500, frozen body, Company and row still there, no audit row; a bare Company → 200 with its audit row; unknown id → 404. **Red and green on 27185:** with `f864c0d`'s `CompanyController.ts` swapped in, `6 failed | 1 passed`, each `expected 200 to be 500`; with the fix 7/7.
+
+**Gates on `d924d3b`:** golden master **31/31 identical** (steps hook, `t2-seed` copy, 27185, `.gm-slot-1` 00:40–00:41; `golden-master-out/s5-c5.log`, `s5-c5.compare.txt`); tsc clean; architecture **84/84**; mongo suites live on 27185 with the exact-dbpath check (`golden-master-out/s5-c5.mongo.txt`): `company-delete.mongo` **7/7**, `user-delete.mongo` 2/2, `counter-floor-survey` 4/4, `partial-unique-indexes` 22/22, `gateway-overpayment-survey` 3/3 → **38 passed, 0 failed, 0 skipped** in 5 files; all-NUL scan 0, no secrets; mongod stopped afterwards. **Overlap:** merge-tree clean against step 9 `2866520` and `a990ba7`, step 8 `f2bc481` and `5bae99d`, and `phase-0/boundaries` `78dfb56`; shared files unchanged from §10 (`CompanyController.ts` is touched by S5 only).
+
+## Summary of the reopening (4 lines)
+
+1. Three review commits on `spike/b11-s5-kernel`, tip **`d924d3b`**, pushed: `f864c0d` (D1 the uploader delete refusal; D2 J-3 widened to E3/E4 and aliases) and `d924d3b` (the D1 mechanism applied to `b082dbd`'s six dropped Company relations); K-S2, K-C6 and the schema are unchanged.
+2. Each fix has a live red/green test on 27185 with the exact-dbpath check: `user-delete.mongo` (red "expected 200 to be 500", green 2/2), D2's three negatives (red 3 failed against the old rule, green), `company-delete.mongo` (red 6 failed | 1 passed at `f864c0d`, green 7/7); the "before" for the six is `9043585`, not `345758a`, which already contains the replay.
+3. Gates on the tip: golden master 31/31 identical, architecture 84/84, tsc clean, mongo live 5 files 38/38 with 0 skipped; merge-tree clean against step 9 `2866520`/`a990ba7`, step 8 `f2bc481`/`5bae99d` and `phase-0/boundaries` `78dfb56`.
+4. RUN-DECISION S5-12: K-S3 (`Person.userId` reversal, R6-J-1) stays deferred per the contract (`double-sale.ts:794` on b9 reads it); the purge script never met the Restrict and is unchanged; O1 and O3 are recorded as pre-existing for P1-T1.
 
 ## Summary (8 lines)
 
