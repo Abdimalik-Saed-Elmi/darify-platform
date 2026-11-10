@@ -83,6 +83,11 @@ export interface UnitRow {
   facility?: UnitFacilitySummary | null;
   createdAt: string;
   updatedAt?: string;
+  /**
+   * null at runtime for a Unit with no Building (a Plot, ADR-028): the API selects the relation and
+   * it is absent. The type stays non-null so that files outside the catalogue's Appendix B keep
+   * type-checking; the files listed there guard every read (R9-1).
+   */
   building: UnitBuildingRef;
 }
 
@@ -322,7 +327,7 @@ export function formToApiPayload(form: UnitFormData): Record<string, unknown> {
 export function unitToFormData(unit: UnitDetail): UnitFormData {
   const typeLabel = formatUnitType(unit.unitType);
   return {
-    buildingId: unit.buildingId ?? unit.building.id,
+    buildingId: unit.buildingId ?? unit.building?.id ?? "",
     unitNumber: unit.unitNumber,
     floorNumber: String(unit.floorNumber),
     unitTypeId: unit.unitTypeId ?? unit.unitTypeCatalog?.id ?? "",

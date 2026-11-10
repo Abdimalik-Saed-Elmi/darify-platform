@@ -401,9 +401,10 @@ export function LeaseForm(props: Props) {
 
   const selectedUnit = units.find((u) => u.id === unitId);
 
+  // R9-1 rule 2: a unit with no Building (a Plot) is not offered for a lease.
   const unitOptions = useMemo(
     () =>
-      units.map((u) => ({
+      units.filter((u) => u.building).map((u) => ({
         value: u.id,
         label: `${u.building.name} — ${u.unitNumber}${
           u.monthlyRent != null ? ` · ${formatCurrency(u.monthlyRent)}` : ""
@@ -642,7 +643,7 @@ export function LeaseForm(props: Props) {
               <p className="text-xs text-slate-500">
                 {isEdit
                   ? leaseLabel ||
-                    `${lease?.unit.building.name} · ${lease?.unit.unitNumber}`
+                    `${lease?.unit.building ? `${lease.unit.building.name} · ` : ""}${lease?.unit.unitNumber}`
                   : "Set up a rental contract for an apartment"}
               </p>
             </div>
@@ -797,7 +798,7 @@ export function LeaseForm(props: Props) {
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Input
                       readOnly
-                      value={`${lease.unit.building.name} — ${lease.unit.unitNumber}`}
+                      value={`${lease.unit.building ? `${lease.unit.building.name} — ` : ""}${lease.unit.unitNumber}`}
                       className={cn(baseInput, "bg-slate-50 sm:flex-1")}
                     />
                     {lease.status !== "TERMINATED" &&

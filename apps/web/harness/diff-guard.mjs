@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * Brief 13 diff guard (docs/briefs/b13/RUN-DECISIONS.md decision 5; allowlist from
+ * docs/ui/PATTERN-CATALOGUE.md Appendix B, kept in harness/allowlist.json).
+ *
+ * Fails when the branch (committed and uncommitted changes together, measured from the merge
+ * base with the base ref) modifies or deletes any file that EXISTS on the base ref and is not on
+ * the allowlist. New files are always allowed. package.json may change only inside "scripts".
+ *
+ *   node harness/diff-guard.mjs [--base <ref>]      (default: allowlist.json baseRef)
+ *   npm run guard
+ *
+ * Exit code 0 = green, 1 = violations, 2 = the guard itself could not run.
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "..");
+const allowlistPath = path.join(here, "allowlist.json");
+
+function git(args, opts = {}) {
+  return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts });
+}
+
+function parseArgs(argv) {
+  const out = { base: null };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--base") out.base = argv[++i];
+    else if (argv[i] === "--help" || argv[i] === "-h") {
+      console.log("usage: node harness/diff-guard.mjs [--base <ref>]");
+      process.exit(0);
+    } else {
+      console.error(`unknown argument ${argv[i]}`);
+      process.exit(2);
+    }
+  }
+  return out;
+}
+
+function stripScripts(jsonText, label) {
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (err) {
+    throw new Error(`${label} is not valid JSON: ${err.message}`);
+  }
+  const { scripts, ...rest } = parsed;
+  void scripts;
+  return JSON.stringify(rest);
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const allowlist = JSON.parse(fs.readFileSync(allowlistPath, "utf8"));
+  const base = args.base || allowlist.baseRef;
+
+  let mergeBase;
+  try {
+    mergeBase = git(["merge-base", base, "HEAD"]).trim();
+  } catch (err) {
+    console.error(`diff-guard: cannot find merge base of ${base} and HEAD (${err.stderr || err.message})`);
+    process.exit(2);
+  }
+
+  const allowed = new Map();
+  for (const e of allowlist.allow) allowed.set(e.path, `allow: ${e.rule}`);
+  for (const group of ["displayGuards", "optionFilters"]) {
+    const g = allowlist.r91[group];
+    for (const p of g.paths) if (!allowed.has(p)) allowed.set(p, `r91 ${group}: ${g.rule}`);
+  }
+  const scriptsOnly = new Map(allowlist.scriptsOnly.map((e) => [e.path, e.rule]));
+  const exempt = allowlist.exemptPrefixes.paths;
+  const protectedPaths = allowlist.protected.paths;
+
+  const isProtected = (p) => protectedPaths.some((x) => (x.endsWith("/") ? p.startsWith(x) : p === x));
+  const isExempt = (p) => !isProtected(p) && exempt.some((x) => p.startsWith(x));
+
+  // Working tree (and index) against the merge base: catches committed and uncommitted changes.
+  // --no-renames: a rename shows as D + A, so the deleted side is judged like any deletion.
+  const raw = git(["diff", "--name-status", "--no-renames", "-z", mergeBase]);
+  const parts = raw.split("\0").filter((s) => s.length > 0);
+  const changes = [];
+  for (let i = 0; i < parts.length; i += 2) changes.push({ status: parts[i], path: parts[i + 1].replace(/\\/g, "/") });
+  // Untracked files are new files: allowed, but counted for the summary.
+  const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter(Boolean);
+
+  const violations = [];
+  const accepted = [];
+  let added = 0;
+  for (const c of changes) {
+    if (c.status === "A") {
+      added += 1;
+      continue;
+    }
+    const p = c.path;
+    if (scriptsOnly.has(p)) {
+      if (c.status !== "M") {
+        violations.push({ ...c, why: `${p} may not be ${c.status === "D" ? "deleted" : "changed this way"} (${scriptsOnly.get(p)})` });
+        continue;
+      }
+      const before = git(["show", `${mergeBase}:${p}`]);
+      const after = fs.readFileSync(path.join(repo, p), "utf8");
+      let same;
+      try {
+        same = stripScripts(before, `${p}@${mergeBase.slice(0, 7)}`) === stripScripts(after, p);
+      } catch (err) {
+        violations.push({ ...c, why: err.message });
+        continue;
+      }
+      if (same) accepted.push({ ...c, rule: `scriptsOnly: ${scriptsOnly.get(p)}` });
+      else violations.push({ ...c, why: `${p} changed outside its scripts block (${scriptsOnly.get(p)})` });
+      continue;
+    }
+    if (isProtected(p)) {
+      violations.push({ ...c, why: `${p} is guard-protected (${allowlist.protected.rule})` });
+      continue;
+    }
+    if (isExempt(p)) {
+      accepted.push({ ...c, rule: `exempt: ${allowlist.exemptPrefixes.rule}` });
+      continue;
+    }
+    if (allowed.has(p)) {
+      if (c.status === "D") violations.push({ ...c, why: `${p} is on the allowlist for modification, not deletion` });
+      else accepted.push({ ...c, rule: allowed.get(p) });
+      continue;
+    }
+    violations.push({ ...c, why: `${p} exists on ${base} and is not on the allowlist (status ${c.status})` });
+  }
+
+  console.log(`diff-guard: base ${base} (merge base ${mergeBase.slice(0, 12)}), ${changes.length} changed path(s), ${untracked.length} untracked`);
+  console.log(`  new files: ${added + untracked.length}`);
+  if (accepted.length) {
+    console.log(`  allowed modifications (${accepted.length}):`);
+    for (const a of accepted) console.log(`    ${a.status} ${a.path}\n        ${a.rule}`);
+  }
+  if (violations.length) {
+    console.log(`  VIOLATIONS (${violations.length}):`);
+    for (const v of violations) console.log(`    ${v.status} ${v.path}\n        ${v.why}`);
+    console.log("diff-guard: FAIL");
+    process.exit(1);
+  }
+  console.log("diff-guard: OK");
+}
+
+main();
