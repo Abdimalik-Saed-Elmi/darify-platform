@@ -157,3 +157,41 @@ Condition: a cutover must not proceed with any step 8 problem. Fix: run each Uni
 - **The observer is registered** on every path that writes Ownership through the application, including the seed and the scenario: S01 to S03 produced RECORDED Mandates. If a process ever writes Ownership without pm loaded, the old Mandate stays open with the row on it, so the fee is unchanged and the next sync catches up.
 - **Frozen fee-settings responses:** `mandateId` is shimmed out, and the list screens take `[0]` of the filtered list. The golden master's screen files are identical.
 - **The index is not created** by `db push` or the seed. It exists only through the up script, or through `ensureOneActiveMandateIndex` after a push (ADR-049 D2, documented).
+
+## Addendum (2026-11-10): the fixes on `8cd581e`
+
+**What I did**
+- Worktree `C:\dev\sukaan-wt\b11-ledger-s8`, checked out at `8cd581e` (detached), then `npx prisma generate`.
+- Read every fix diff, from `aa837b8` to `8cd581e`; D1 line by line.
+- Re-ran P4, P5, P7b, P8, P9 and the backfill probe, rewritten for the transactional routes: `C:\dev\sukaan-wt\.b11-ledger-scripts\s8\probe2.ts`, output in `out\probe2.log`.
+- Ran on mongod 27190, dbpath `.mongo-b11-ledger-s8`, checked by an exact `--dbpath` match before and after every run, then stopped.
+- I first found 27190 held by another reviewer's mongod (dbpath `.mongo-b11-ledger-s6`). I refused it, left it alone, and waited until the port was free.
+- Golden master skipped, as asked.
+- Pure and static tests: `mandate-rules.test.ts` and `ownership-change-transaction.test.ts` pass, 19/19.
+
+**Results: 6 of 6 confirmed, no new defects.**
+
+| # | Probe | Result on `8cd581e` | Status |
+|---|---|---|---|
+| D1 | **P4:** failure injected on the Mandate create, inside the route's transaction. | The Ownership change rolls back (still active, not deleted). Mandates unchanged. The fee row is the same one the old lookup returns. A 300 Payment takes fee 30. | Confirmed |
+| D1 | **P4b:** stranded state built directly (live row on a closed Mandate). | `FeeTermsStrandedError` from both `feeSettingsForUnit` and the Payment. No Owner Ledger row is written, so it fails loud rather than posting fee 0. The next sync moves the row back; then fee 30. A **soft-deleted** row left on a closed Mandate is not treated as stranded and answers null, as H6 requires. | Confirmed |
+| D2 | **P5:** reactivate an old Ownership beside the active one, in a transaction. | `OneActiveMandateError` (409, `ONE_ACTIVE_MANDATE`). Still 1 active Ownership. No Unit Event written. Mandates unchanged. Fee 10 as before. | Confirmed |
+| D3 | **P7b:** Unit created 2024-01-01, no Lease; first Owner from 2025-06-01. | The Company Mandate runs 2024-01-01 → 2025-06-01, closed and not deleted. A re-sync leaves it the same. | Confirmed |
+| D4 | **P8:** only Ownership made inactive with an end date in 2027. | A Company Mandate opens from today, so the Unit has one open Mandate. The fee row is on it and is the old lookup's row. `ensureOpenMandate` succeeds. A sync dated tomorrow keeps the same Mandate. | Confirmed |
+| D5 | **P9:** PRO_RATA on A's Mandate, then a change to B. | B's Mandate inherits PRO_RATA. The guard asks the Mandate that covers the day: January (A's) and March (B's) are both PRO_RATA. | Confirmed |
+| D6 | **Backfill** on the same seven shapes as before, plus B7 (the D4 shape). | **B2** (two active Ownerships) is left exactly as it was: no Mandate, fee row unattached, three problems reported, so the hook throws. **B1, B3, B4, B5, B6** match the first review. **B7** gets a closed BACKFILL Mandate (feesAreAssumed true) and an open BACKFILL_ASSUMED Company Mandate from today. A re-run plans 0. | Confirmed |
+
+**D1 code read (money)**
+- The four routes now call `prisma.$transaction((tx) => changeOwnership(tx, …))`:
+  - `OwnershipController` update and delete;
+  - `UnitAssignmentController` clear and end date.
+- In sync step 3, every live row with a Mandate that is not the open one now moves.
+- `feeSettingsForUnit` reads all live rows and throws when any of them is off the open Mandate, including when there is no open Mandate at all.
+- Callers of `postOwnerRentCollection`: `rent-postings` (record payment) and `payment-split`. Neither catches the throw; both run inside the Payment's transaction, so the Payment is refused rather than posted without a fee (S8-14).
+- `ensureOpenMandate(prisma)` in the fee-settings PUT still syncs without a transaction. It syncs only when the Unit has no open Mandate. Step 3 now recovers any row an interrupted sync leaves behind, and the throw stops a fee being read in between, so no money is at risk.
+
+**Notes (not defects)**
+- The static D1 test matches the literal name `prisma` only, so a plain client passed under another name would get past it. Worth widening when the composition root arrives.
+- The new `AppError` catch in the five Ownership routes answers any `AppError` with its own status. Today, only the Mandate service throws one in those paths.
+- The D4 "from today" Company Mandate starts at the sync instant, not at UTC midnight. Its day matches; a cosmetic difference only.
+- The 409 that replaces the old 200 still needs the orchestrator's decision or a pin (S8-13).
