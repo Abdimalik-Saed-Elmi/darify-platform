@@ -73,3 +73,9 @@ Past owners' names and user names are composable from existing endpoints; "who a
 **R9-19. Note, decision 4: the manager and tenant portals are unchanged.** The new endpoints have no manager or tenant mirror.
 
 **R9-20. Note: the deal stages are hidden below `lg`.** The `ProgressRail` analogue is `hidden lg:block`; followed as it is, a narrow screen shows no stage list. **Default applied this run:** follow the analogue.
+
+**R9-21. The unit history returns no user, so the History "By" column is "—" on every row.** *(the owner's note, Brief 13)*
+The History section on the unit page (decision 3) was built and shows `—` in "By" for every entry. The history read returns no user id at all, not even the `authorisedByPersonId` R9-4 names, so there is nothing to resolve through `GET /users`.
+- **Why it matters (the owner):** this page is meant to be the proof of the whole architecture: one unit, every business line's events, in order. A history with no attribution is a weak proof. Every entry should say who did it.
+- **Ask:** the history endpoint returns the acting user (and, where ADR-044 records one, the authorising person) on each event. This is a response addition, so it needs the owner's approval under ADR-018. It supersedes R9-4's default (b).
+- **Default applied this run:** "By" shows `—`, and the screen will fill it unchanged once the field is returned.

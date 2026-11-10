@@ -267,3 +267,9 @@ They predate Phase 0, and they break ADR-020, ADR-019 and ADR-041(d).
 **Why it is a task, not a snapshot:** the owner ruled that these are findings to fix, not entries to hold (round 7). The hop check and its 21-entry shrink-only snapshot exist on the kernel proof (`spike/b9-gu-kernel`). This task brings each crossing to zero by repointing it through a lawful reader, and lands the hop check on the main line.
 
 **Count:** 21. **Owner:** the Phase 1 architecture task owner, the same as P1-T1. **Acceptance:** the hop check runs on the main line with an empty snapshot.
+
+## P1-LINT. The web app's lint cannot run (Brief 13 decision 18)
+
+**What:** In sukaan-web, `npm run lint` calls `next lint`, which Next.js 16 removed, and the eslint config crashes when it is run directly. This is the case on the base branch, before any Brief 13 change. The web app therefore has no working lint.
+**Fix:** migrate to an `eslint.config.mjs` flat config built on `eslint-config-next`, point the `lint` script at `eslint .`, fix or baseline the findings, and make lint a gate again. Brief 13's sections used a substitute flat config (kept in `C:\dev\sukaan-wt\.b13-s2-scripts\`), which is a starting point.
+**Acceptance:** `npm run lint` exits 0 on the web line.
