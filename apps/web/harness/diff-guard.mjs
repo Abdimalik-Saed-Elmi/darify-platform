@@ -67,7 +67,10 @@ function main() {
 
   const allowed = new Map();
   for (const e of allowlist.allow) allowed.set(e.path, `allow: ${e.rule}`);
-  for (const p of allowlist.r91.paths) if (!allowed.has(p)) allowed.set(p, `r91: ${allowlist.r91.rule}`);
+  for (const group of ["displayGuards", "optionFilters"]) {
+    const g = allowlist.r91[group];
+    for (const p of g.paths) if (!allowed.has(p)) allowed.set(p, `r91 ${group}: ${g.rule}`);
+  }
   const scriptsOnly = new Map(allowlist.scriptsOnly.map((e) => [e.path, e.rule]));
   const exempt = allowlist.exemptPrefixes.paths;
   const protectedPaths = allowlist.protected.paths;
