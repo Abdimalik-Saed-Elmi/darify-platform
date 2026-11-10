@@ -1,7 +1,7 @@
-# All questions closed — rounds 1 to 7
+# All questions closed — rounds 1 to 8
 
 **Date:** 2026-11-07 (Brief 11, section 2)
-**Covers:** every entry in `docs/questions/` — `PHASE-0-questions.md` (round 1) and rounds 2 to 7, with their answer files, `PHASE-0-answers-round-7-partial.md` included. Round 8 does not exist; if it is opened during this run the orchestrator appends it.
+**Covers:** every entry in `docs/questions/` — `PHASE-0-questions.md` (round 1) and rounds 2 to 8, with their answer files, `PHASE-0-answers-round-7-partial.md` included. Round 8 (from Brief 11, answered through Brief 12) was appended in Brief 12 section E; its R8-2 has no owner answer on file.
 **Rule of closure** (the owner's instruction in `BRIEF-11.md`): where the owner answered, that answer is the resolution; where only the agents' default exists, the default is the resolution ("take the recommended option everywhere"); where `ADR-049` (there is no production) removes the reason the question was asked, it is closed as **moot**.
 **Status column:** **built** (the resolution is in code or on a branch, named where a file says so), **recorded only** (decided in an ADR, plan or answer file; nothing built yet, or the build is a later step), **moot** (only mattered because production existed; see ADR-049's void and dormant tables, cited as V*n*, D*n*, U*n*).
 **Gates:** three round-7 entries are **release gates for the first real data**, not closed work (ADR-049 U10). They are marked GATE in the reason and counted as recorded only.
@@ -188,6 +188,8 @@
 | 7 | N-1 | The 7,885 m widened radius | Coordinates are location evidence only at 4+ decimals and accuracy 15 m or better; otherwise the location check is dropped for that chain; the radius is exactly 15 m; a chain placed only by coarse coordinates is held `NO_TITLE_CHAIN` | Owner: "this one is mine" (partial answers) | built — `spike/b9-sa-sales` `1b89aa4`, integration `4c4008d` |
 | 7 | N-3 | Two logins for one person | Compare people, not logins | Owner's answer (partial) | built |
 | 7 | A3 H-1 | The seller is never compared with the chain's current owner | Closed first: `SELLER_NOT_TITLE_HOLDER`; the buyer's resale closes | Owner: "the single most important defect found this week" | built — `d6ddbfb`, confirmed in `RECHECK-A3-double-sale.md` |
+| 8 | R8-1 | Step 9 adds one core → pm crossing (`unit-rental-compat.ts` importing pm's rental-profile service) | (a) ratify the single entry as a held exception with a removal condition; it goes when step 13 shims the 60 response paths and drops the Unit's rental columns | Owner ratified (`PHASE-0-answers-round-8.md`, Brief 12): "That is the discipline working, not eroding." Threshold 1 written before counting; the count was 1 | built — on `phase-0/boundaries` `fcf7f55`; the removal (step 13) is not built |
+| 8 | R8-2 | Step 8's D2 fix changes one frozen response (`PUT /ownerships/:id {isActive:true}` beside an active Ownership: was 200 writing two active Ownerships, now 409 `ONE_ACTIVE_MANDATE`, nothing written) | (a) keep the 409 and record it as a deliberate fix of a corrupting path | **Default applied, owner may overturn.** No owner answer is recorded in `PHASE-0-answers-round-8.md`; the agents' default is the resolution under the rule of closure. (b) would restore the 200 and is one branch in the route | built — step 8 `8cd581e` (confirmed 6/6), on `phase-0/boundaries` `fcf7f55`; default applied, owner may overturn |
 
 ---
 
@@ -224,6 +226,8 @@ Created by round 7 and kept as gates, not closed (ADR-049 U10; gate items 10–1
 - **R7-AS-4** — an association receipt/expense document for money that is not a levy, with its own posting and reconciliation term.
 - **R7-SA-11** — the sukaan-web title form sends `coordinateDecimals` (or coordinates as strings). The API side is built; the web side is the gate.
 
+A fourth first-real-data gate was added by the owner in Brief 12 (not a question row): **P2-1**, the books inversion, is gate item 13; 65 allowlist entries remain after slices 1 to 4.
+
 Round 2's **Q5** (which data-protection law applies) is moot as a snapshot gate but returns at T-IMPORT and as a live question for third parties' identity documents; it stays on the owner's list and is not closed here.
 
 ## Recorded only, and nothing in Brief 11 builds it
@@ -256,7 +260,8 @@ Also decided and unbuilt from earlier rounds: O7 (R5-P-6 / R6-A-1), the C4 one-l
 | R5 | 61 | 42 | 15 | 4 | the answer file says 60; R5-A2-1a is a correction to R5-A2-1 and is counted as its own row here |
 | R6 | 28 | 23 | 5 | 0 | |
 | R7 | 23 | 11 | 10 | 2 | 18 filed entries, R7-SA-11 (appended), R7-SA-8 (raised by the answers), and N-1, N-3 and A3 H-1 from the partial answers |
-| **total** | **175** | **106** | **52** | **17** | |
+| R8 | 2 | 2 | 0 | 0 | R8-1 ratified by the owner; R8-2 default applied, owner may overturn |
+| **total** | **177** | **108** | **52** | **17** | |
 
 Of the 52 recorded only: three are GATEs for the first real data (R7-AC-1, R7-AS-4, R7-SA-11); eight are Brief 10's unbuilt round-7 consequences; four are open owner actions (Q4-1 / R5-3, R5-D-1, R5-D-3, Q12(a)).
 

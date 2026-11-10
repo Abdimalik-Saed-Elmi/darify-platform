@@ -39,3 +39,27 @@ Re-point at the final tip of `phase-0/boundaries`; two clean cycles on it. The c
 4. I will merge it into a new branch `spike/b12-demo` without force-pushing.
 5. I will run two full reset, start, walkthrough, stop cycles and record the output here.
 6. I will then tell you whether DEMO.md needs any change for the final tree.
+
+---
+
+# Phase 2 (final tip)
+
+Branch `spike/b12-demo` (pushed), tip `5ec0066`: `origin/phase-0/boundaries` fcf7f55 + merge of `origin/spike/b11-demo` (184c1ed), merge `697c769` with no conflicts, plus one commit. Worktree `C:\dev\sukaan-wt\b12-demo`; `npm ci` and `prisma generate` done; `demo:typecheck` clean; no NUL bytes. Web is unchanged: `C:\dev\sukaan-wt\b12-web` on `spike/b12-demo-web`.
+
+## Fix (demo scripts only)
+`scripts/demo/seed-three-lines.ts` now calls `registerBooksModulePorts()` (from `@/routes/books-module-ports`) at the start of `seedThreeLines`, as `src/index.ts` does. `demo:start` already gets it through `src/index.ts`; `reset` and `walkthrough` do not load `src/index.ts` (walkthrough only talks to the API). Two lines. No production code changed or needed changing.
+
+## Two clean cycles (own mongod 127.0.0.1:27193, dbpath `C:\dev\sukaan-wt\.mongo-b12-demo`, port checked free first)
+| Step | Cycle 1 | Cycle 2 |
+|---|---|---|
+| demo:reset | exit 0, 133 s | exit 0, 98 s |
+| demo:start, API /health | 23 s | 20 s |
+| demo:start, web answering | 33 s | 21 s |
+| web sign-in (next-auth) for ahmed, yusuf.admin, platform.staff, abdirahman.owner, hodan.tenant, hassan.manager | all 6 sessions returned (roles ADMIN, ADMIN, GLOBAL_ADMIN, PROPERTY_OWNER, TENANT, MANAGER) | same, all 6 |
+| demo:walkthrough | exit 0, 6 s | exit 0, 7 s |
+| demo:stop | exit 0, 4 s; 4000, 3000, 27193 all closed | exit 0; ports closed |
+
+Both resets ended with the reconciliation `MATCHED` (every check ok), Plot 14 sold and handed over, Plot 14A close refused with SAME_ADDRESS, SAME_COORDINATES, SAME_PLOT. Walkthrough: association month, Plot 15 handover, Plot 15A refused, the hold upheld by the second admin and a further close refused. Logs and sign-in script: `C:\dev\sukaan-wt\.b12-demo2-scripts\` (env.sh, reset/start/walk/stop/signin logs).
+
+## DEMO.md
+No change needed: it names no branch, and the commands, logins and screens are the same on the final tree. Stopped at the end: API, web, mongod 27193.
