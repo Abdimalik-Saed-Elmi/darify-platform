@@ -30,14 +30,13 @@ import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { apiFetch } from "@/lib/api-client";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
 import { PaymentMethodSelect } from "@/app/dashboard/admin/financial/_components/PaymentMethodSelect";
 import { levyHref, levyPaths, useAssociation, useOwnerOptions } from "./levy-api";
 import { levyKeys, moneyMinor, toCents } from "./levy-types";
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export function RecordLevyPaymentForm({ associationId }: { associationId: string }) {
   const router = useRouter();
@@ -48,7 +47,7 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
   const [personId, setPersonId] = useState("");
   const [amount, setAmount] = useState("");
   const [paymentMethodId, setPaymentMethodId] = useState("");
-  const [paidAt, setPaidAt] = useState(todayIso());
+  const [paidAt, setPaidAt] = useState(todayLocal());
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -64,7 +63,7 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
         body: JSON.stringify({
           personId,
           amountMinor: cents,
-          paidAt: `${paidAt}T00:00:00.000Z`,
+          paidAt: dayToApiInstant(paidAt),
           paymentMethodId: paymentMethodId || undefined,
           notes: notes.trim() || undefined,
         }),
