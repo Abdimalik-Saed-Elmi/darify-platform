@@ -127,6 +127,7 @@ export default function PropertyOwnerUnitDetailPage() {
             </CardContent>
           </Card>
 
+          {data.unit.building ? (
           <Card className="border-slate-200">
             <CardHeader>
               <div className="flex items-start gap-3">
@@ -160,6 +161,7 @@ export default function PropertyOwnerUnitDetailPage() {
               ) : null}
             </CardContent>
           </Card>
+          ) : null}
         </div>
       ) : null}
     </div>

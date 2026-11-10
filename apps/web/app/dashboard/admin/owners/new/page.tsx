@@ -308,10 +308,13 @@ export default function NewOwnerPage() {
                   className="rounded-xl"
                   options={[
                     { value: "_none", label: "Skip — create owner only" },
-                    ...(unitsData || []).map((u) => ({
-                      value: u.id,
-                      label: `${u.unitNumber} · ${u.building.name}`,
-                    })),
+                    // R9-1 rule 2: a unit with no Building (a Plot) is not offered for assignment.
+                    ...(unitsData || [])
+                      .filter((u) => u.building)
+                      .map((u) => ({
+                        value: u.id,
+                        label: `${u.unitNumber} · ${u.building.name}`,
+                      })),
                   ]}
                 />
                 <p className="text-xs text-slate-500">

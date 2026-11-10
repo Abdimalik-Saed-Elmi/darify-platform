@@ -77,7 +77,7 @@ export function getAssignmentColumns(handlers: {
       cell: ({ row }) => (
         <EntityContextCell
           icon={Building2}
-          title={`${row.original.building.name} — ${row.original.unitNumber}`}
+          title={`${row.original.building ? `${row.original.building.name} — ` : ""}${row.original.unitNumber}`}
           subtitle={`Floor ${row.original.floorNumber}`}
           meta={
             UNIT_STATUS_LABELS[row.original.status] ?? row.original.status

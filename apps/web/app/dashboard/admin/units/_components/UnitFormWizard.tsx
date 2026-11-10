@@ -265,16 +265,16 @@ export function UnitFormWizard(props: Props) {
   });
 
   const selectedBuilding = useMemo(() => {
-    const id = isEdit ? unit?.building.id : form.buildingId;
+    const id = isEdit ? unit?.building?.id : form.buildingId;
     return (buildings || []).find((b) => b.id === id);
-  }, [buildings, form.buildingId, isEdit, unit?.building.id]);
+  }, [buildings, form.buildingId, isEdit, unit?.building?.id]);
 
   const validationOptions = useMemo(
     () => ({
       mode: props.mode,
-      buildingFloors: selectedBuilding?.floors ?? unit?.building.floors,
+      buildingFloors: selectedBuilding?.floors ?? unit?.building?.floors,
     }),
-    [props.mode, selectedBuilding?.floors, unit?.building.floors],
+    [props.mode, selectedBuilding?.floors, unit?.building?.floors],
   );
 
   const selectedUnitType = useMemo(
@@ -741,7 +741,7 @@ export function UnitFormWizard(props: Props) {
                     description="Building assignment, unit identity, and layout"
                   />
 
-                  {isEdit && unit && (
+                  {isEdit && unit && unit.building && (
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
                       <div className="flex items-center gap-3">
                         <Building2 className="h-5 w-5 text-slate-400" />
