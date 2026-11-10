@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sukaan Features Guide</title>
+<!--
+  The look of the Features Guide. Measured from the version 3 guide: US Letter, one-inch side margins,
+  Calibri, navy headings, blue subheadings, the orange logo accent, green and blue callouts.
+  Everything is in points (pt) so a page here is a page in the PDF. build.mjs fills {{PAGES}}.
+-->
+<style>
+  @page { size: 612pt 792pt; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+    font-size: 10.4pt; line-height: 13.2pt; color: #1b2733;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { position: relative; width: 612pt; height: 792pt; overflow: hidden; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+
+  /* header: the small logo mark and the running title, top right */
+  .hdr { position: absolute; top: 38pt; right: 72pt; height: 17pt; display: flex; align-items: center; gap: 6pt; }
+  .hdr img { height: 17pt; width: 10pt; display: block; }
+  .hdr span { font-size: 8.1pt; letter-spacing: 1.45pt; color: #5b6b78; white-space: nowrap; }
+  /* footer: a hairline and "Page N of M", centred */
+  .ftr { position: absolute; left: 72pt; right: 72pt; top: 738pt; border-top: 1pt solid #d7e0e7; text-align: center;
+         font-size: 8.1pt; line-height: 10pt; color: #5b6b78; padding-top: 4pt; }
+
+  .content { position: absolute; left: 72pt; right: 72pt; top: 63pt; }
+
+  h1 { margin: 0; font-size: 18pt; line-height: 25pt; font-weight: 700; color: #052d4e; padding-bottom: 5pt; border-bottom: 1pt solid #116dbb; }
+  h2 { margin: 11pt 0 3pt; font-size: 13.4pt; line-height: 19pt; font-weight: 700; color: #116dbb; }
+  h3 { margin: 12pt 0 3pt; font-size: 13.4pt; line-height: 19pt; font-weight: 700; color: #116dbb; }
+  p { margin: 0 0 6pt; }
+  p.intro { margin: 10pt 0 5pt; }
+  strong { font-weight: 700; }
+
+  /* the screenshot, full width of the text column, with its italic caption */
+  figure.shot { margin: 0; }
+  figure.shot img { display: block; width: 100%; height: auto; max-height: var(--shot-h, 300pt); object-fit: cover; object-position: top left;
+                    border: 0.5pt solid #d7e0e7; }
+  figure.shot figcaption { text-align: center; font-style: italic; font-size: 9pt; line-height: 12pt; color: #5b6b78; margin-top: 1pt; }
+
+  /* "What it does": bullets, each with a bold lead phrase */
+  ul { list-style: none; margin: 0; padding: 0 0 0 27pt; }
+  ul li { position: relative; margin: 0 0 2.5pt; }
+  ul li::before { content: "\2022"; position: absolute; left: -14pt; color: #1b2733; }
+
+  /* the callout: green for why it matters, blue for a fact about the product */
+  .callout { margin: 8pt 0 0 -11.4pt; width: 469.4pt; padding: 5pt 8pt 7pt 9pt; border-left: 2.88pt solid; }
+  .callout .t { font-weight: 700; font-size: 10.4pt; line-height: 15pt; }
+  .callout .x { font-size: 9.9pt; line-height: 13.5pt; }
+  .callout.green { background: #eff7ee; border-color: #4a9142; }
+  .callout.green .t { color: #4a9142; }
+  .callout.blue  { background: #eaf2fa; border-color: #116dbb; }
+  .callout.blue .t { color: #116dbb; }
+
+  /* tables (Who uses it, Additional Modules): navy head, zebra rows, hairlines */
+  table { border-collapse: collapse; width: 468pt; margin: 6pt 0 8pt -6pt; font-size: 9.5pt; line-height: 11.8pt; }
+  th { background: #052d4e; color: #fff; text-align: left; font-weight: 700; padding: 3.5pt 6pt; border: 0.48pt solid #d7e0e7; }
+  td { padding: 4pt 6pt; border: 0.48pt solid #d7e0e7; vertical-align: top; }
+  td:first-child { font-weight: 700; width: 140pt; }
+  tbody tr:nth-child(even) td { background: #f1f5f8; }
+
+  /* cover */
+  .cover .logo { position: absolute; left: 148.5pt; top: 177pt; width: 315pt; height: 107pt; }
+  .cover .tagline { position: absolute; left: 0; right: 0; top: 289pt; text-align: center; font-size: 17.1pt; line-height: 23pt; color: #116dbb; }
+  .cover .rule { position: absolute; left: 72pt; width: 468pt; top: 343pt; height: 2pt; background: #116dbb; }
+  .cover .title { position: absolute; left: 0; right: 0; top: 362pt; text-align: center; font-size: 22pt; line-height: 31pt; font-weight: 700; color: #1b2733; }
+  .cover .subtitle { position: absolute; left: 40pt; right: 40pt; top: 399pt; text-align: center; font-size: 12pt; line-height: 16pt; color: #5b6b78; }
+  .cover .audience { position: absolute; left: 0; right: 0; top: 493pt; text-align: center; font-size: 11.1pt; line-height: 14pt; color: #5b6b78; }
+  .cover .year { position: absolute; left: 0; right: 0; top: 506pt; text-align: center; font-size: 11.1pt; line-height: 14pt; color: #5b6b78; }
+
+  /* contents: numbered features, dotted leaders, page numbers */
+  .toc { list-style: none; margin: 10pt 0 0; padding: 0; }
+  .toc li { display: flex; align-items: baseline; margin: 0; padding: 0; font-size: 9pt; line-height: 12.5pt; }
+  .toc li::before { content: none; }
+  .toc .name { white-space: nowrap; }
+  .toc .dots { flex: 1; border-bottom: 1.2pt dotted #5b6b78; margin: 0 3pt; position: relative; top: -2pt; }
+  .toc .pg { white-space: nowrap; }
+
+  .endlogo { display: block; width: 195pt; height: auto; margin: 22pt auto 0; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+{{PAGES}}
+</body>
+</html>

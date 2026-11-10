@@ -1,0 +1,600 @@
+# Sukaan Features Guide, version 4: the words
+#
+# HOW TO EDIT THIS FILE (no technical knowledge needed)
+#   * Lines that start with "#" followed by a space at the very top are notes and are ignored.
+#   * Each page is a block that starts with a line like [feature], [cover], [about] or [modules].
+#   * A feature page is written in this order: its heading (a line starting with "## "), the name
+#     of its screenshot, the caption under the screenshot, one or two plain sentences of
+#     introduction, the bullets (each starts with "- " and a **bold lead phrase**, then a colon),
+#     and one coloured callout.
+#   * Feature numbers are added automatically, in the order the blocks appear. The contents page
+#     and the page numbers are worked out for you.
+#   * "shot:" is the name of a picture in the shots folder. If the picture is missing the guide will
+#     not build, so a page can never appear without a real screen behind it.
+#   * "callout green:" is for why it matters, or an outcome. "callout blue:" is for a fact about the
+#     product. Write it as:  callout green: Bold title | one or two sentences
+#   * To take a page out of the guide, delete its block (and add one honest line to [modules]).
+
+[cover]
+logo: yes
+tagline: Property Management Platform
+title: Features Guide
+subtitle: Property management, association management and real estate, on one platform
+audience: For property companies, building managers, owners' associations and real estate teams
+year: 2026
+
+[about]
+# What Sukaan Does
+Sukaan is a complete, cloud-based system for property companies. It replaces spreadsheets, paper receipt books and scattered WhatsApp messages with one place to run your buildings, your owners' associations and your property sales.
+
+### Three businesses, one system
+- **Property management**: set up buildings and apartments, sign tenants to leases, bill rent, deposits and utilities each month, collect payments with numbered receipts, pay owners, suppliers and staff, and report to owners.
+- **Association management**: run an owners' association: record each owner's share of the building, set the budget, issue each owner's levy, record payments and receipts, chase arrears, and prove that the money adds up.
+- **Real estate**: list plots and units for sale, take offers and deposits, keep the chain of title evidence, catch a plot sold twice, close the sale, and hand the unit over to be managed.
+- **One record for every unit**: a unit keeps its identity across all three businesses, so what it was, who owned it and what happened to it can be read in one place.
+
+### The monthly cycle, handled for you
+- Set up your property: buildings, floors and apartments.
+- Register tenants and sign them to a lease. The rent schedule is created automatically.
+- Bill rent, deposits and utilities on one invoice, generated automatically each month.
+- Remind tenants by SMS, WhatsApp and email, by hand or automatically before and after the due date.
+- Collect payments by cash, EVC Plus, eDahab, bank or online through WaafiPay, with a numbered receipt for every payment.
+- Issue each association owner's levy, record what they pay and reconcile it with the bank.
+- Pay owners, suppliers and staff from your money accounts, and report with statements, collection reports and profit and loss.
+
+### Who uses it
+| Who | What they see |
+| Company administrator | The full system: property, tenants, finance, staff and payroll, associations, real estate, operations, reports and settings. |
+| Building manager | The same tools, limited to the buildings they are assigned to. |
+| Property owner | Their own units, their statement and their maintenance requests. |
+| Tenant | Their lease, invoices, payments, utility bills and maintenance requests. |
+| Utility provider | A separate portal to bill water, electricity or waste for the units they serve. |
+| Sukaan platform staff | Switch the association and real estate businesses on or off for each company. |
+
+callout blue: Every company is separate | Each company's data, users, branding and integrations are private to that company.
+
+# ---------------------------------------------------------------------------------------------
+# PROPERTY MANAGEMENT (features 1 to 23: the wording of the version 3 guide, where unchanged)
+# ---------------------------------------------------------------------------------------------
+
+[feature]
+## Dashboard — Your Business at a Glance
+shot: dashboard
+caption: The Sukaan dashboard
+intro: The moment you sign in, the dashboard shows how your property business is doing today. No spreadsheets, no phone calls to the office.
+- **Occupancy at a glance**: total apartments, how many are occupied, how many are vacant, and your occupancy rate.
+- **Money in and out**: total collected, rent, security deposits, utilities, outstanding balances, expenses and net income.
+- **Filter by period and building**: switch between all time, this month, this year or a custom range, for one building or all of them.
+- **One-click shortcuts**: add a tenant, record a payment, create a lease, add a unit or log a maintenance request straight from the home screen.
+- **Latest activity**: recent maintenance requests and expenses, so nothing slips through the cracks.
+callout green: Why it matters | Owners and managers see the health of the whole portfolio in seconds, and can act on problems before they grow.
+
+[feature]
+## Buildings — Your Whole Portfolio in One Place
+shot: buildings
+caption: The buildings register
+intro: Every property you manage lives in Sukaan, whether it is a large apartment block, a business centre or a single villa.
+- **Register each building**: with its address, floors and details.
+- **See the picture at once**: units, occupancy and the assigned building manager for every building.
+- **Open any building**: to see its apartments, tenants and performance in one view.
+- **Assign building managers**: so each team member only works on the buildings they run.
+callout blue: Built for growing companies | Add as many buildings as your plan allows, and manage them all from one account.
+
+[feature]
+## Register a New Building — Six Simple Steps
+shot: building-new
+caption: The Register New Building form
+intro: Adding a property takes a few minutes. A step-by-step form with a progress bar walks you through everything, and you can save at any step.
+- **1. Basic info**: building name, code, type (residential, commercial or mixed use), description and a cover photo.
+- **2. Location**: address, city and country.
+- **3. Details**: number of floors and units, year built, parking spaces, and the property manager's name, phone and email.
+- **4. Amenities**: tick features such as elevator, covered parking, generator, water storage, 24/7 security, gym or swimming pool.
+- **5. Gallery**: extra photos of the building.
+- **6. Quick setup**: generate the building's apartments automatically, floor by floor.
+- Mark one building as your **head office** if needed.
+callout green: From empty to ready in minutes | With Quick setup, a new building and all of its apartments are ready to lease as soon as you save.
+
+[feature]
+## Apartments — Every Unit, Floor by Floor
+shot: units
+caption: Apartments grouped by building and floor
+intro: Apartments are organised by building and floor, so your team can find any unit and see instantly whether it is rented or vacant.
+- **Floor-by-floor view**: with vacant and occupied counts on every floor.
+- **Add apartments**: one at a time, or in bulk with the Bulk pattern tool, which creates a whole floor or building in one step.
+- **Set the details**: the rent, unit type, pricing and photos for each apartment.
+- **Always current**: occupancy updates automatically from the leases, so it is never out of date.
+callout green: Save hours of setup | Bulk creation turns what used to be a day of data entry into a few clicks.
+
+[feature]
+## Tenants — A Complete Record of Every Tenant
+shot: tenants
+caption: The tenant register
+intro: Keep every tenant's details, lease, payments and history in one searchable register.
+- **Register tenants**: with their contact details, unit and lease start date.
+- **Move over quickly**: import tenants from Excel to leave your old system, and export to Excel at any time.
+- **Find anyone**: search and filter by name, unit or status.
+- **Tenant portal**: give a tenant their own login so they can see their invoices, payments and leases, and report maintenance issues themselves.
+- **Full history**: open a tenant to see their leases, invoices, payments and balance.
+callout blue: Better tenant relationships | Tenants can check their own balance and receipts online, which means fewer calls and disputes for your office.
+
+[feature]
+## Register a New Tenant
+shot: tenant-new
+caption: The Tenant Registration Form
+intro: The tenant registration form captures everything you need to know about a new tenant, in one clear page.
+- **Personal details**: title, full name, phone number, gender, date of birth (age is calculated automatically), nationality and email.
+- **Identity**: ID type and number, plus an upload of the ID document (PDF, JPG or PNG).
+- **Profile photo**: so staff can recognise the tenant.
+- **References**: the name and phone number of a reference person, plus any notes.
+- **Quick to start**: only the full name and phone number are required, so a tenant can be registered in under a minute and completed later.
+- **What comes next**: after saving, create the tenant's lease and, if you wish, their portal login.
+callout blue: Moving from another system? | Use Import Tenants on the tenant list to bring in all your tenants from an Excel file at once.
+
+[feature]
+## Tenant Profile — Everything About One Tenant
+shot: tenant-profile
+caption: A tenant's profile page
+intro: Open any tenant to see their whole relationship with your company on a single page.
+- **Money summary**: rent amount, total paid, outstanding balance and security deposit held.
+- **Identity**: profile photo and ID document stored on file.
+- **Contact information**: and the unit and lease they are on.
+- **Portal access**: create a secure login in one click so the tenant can view leases, pay rent and receive reminders online.
+- **Easy to change**: edit the tenant's details or go back to the list at any time.
+callout green: One click, full picture | When a tenant calls about their balance, your staff have the answer on screen straight away.
+
+[feature]
+## Leases — Contracts Without the Paperwork
+shot: leases
+caption: Lease management
+intro: A lease connects a tenant to an apartment. Sukaan uses it to plan rent automatically for the whole term.
+- **One list**: every lease shows the tenant, unit, term, rent and status.
+- **Automatic rent schedule**: generated for the full term of the lease.
+- **Clear status**: track every lease as Active, Expired or Terminated.
+- **Renew, terminate or archive**: and every past lease keeps its own history.
+- **Owner-occupied units**: supported, where the owner lives in the unit and only pays utilities.
+- **Expiry reminders**: automatic reminders before a lease expires, so renewals are never missed.
+callout green: Never miss a renewal | Sukaan tells you and the tenant in advance when a lease is about to end.
+
+[feature]
+## Create a Lease — Step by Step
+shot: lease-new
+caption: The create-lease form, with its progress rail on the left
+intro: The lease form guides your staff through every detail in one scrolling page. A progress rail on the left shows which parts are complete.
+- **Property**: the apartment and how often rent is billed (every 1, 3, 6 or 12 months). Only vacant apartments are offered.
+- **Occupant and ownership**: the tenant, the unit owner, and whether the unit is rented or owner-occupied.
+- **Lease term**: start and end dates, with quick presets such as 12 months.
+- **Rent and charges**: monthly rent, payment period and discount.
+- **Security deposit**: held as a guarantee, plus the estimated contract total.
+- **Legal terms, attachments and notes**: the signed contract, IDs and anything else.
+- **Save lease**: the unit becomes occupied and the rent schedule is created for the whole term.
+callout blue: No mistakes, no double bookings | An apartment that already has an active lease cannot be leased again.
+
+[feature]
+## Invoices — Automatic, Accurate Billing
+shot: invoices
+caption: The invoices screen with the financial breakdown
+intro: Invoices bill tenants for rent, security deposits and utilities (water, electricity and waste) together on one clear bill.
+- **Auto-Generate Invoices**: creates the month's invoices for all tenants in one click, or on a schedule you choose.
+- **Financial breakdown**: shows what was billed, paid and outstanding for rent, deposits and each utility.
+- **Filter and spot**: filter by billing month, status, due date or building, and spot overdue invoices instantly.
+- **Clear status**: every invoice is Unpaid, Partially paid, Paid or Overdue.
+- **Act from the list**: send reminders, record payments or download a PDF right from the invoice list.
+callout blue: Utilities on the same bill | Meter readings for water and electricity become charges on the tenant's invoice automatically.
+
+[feature]
+## Invoice View — Every Detail of a Bill
+shot: invoice-view
+caption: An invoice with its payment status and quick actions
+intro: Open any invoice to see exactly what is owed and what has been paid, then download or print it with your company branding.
+- **The headline numbers**: amount due, total, amount paid and due date at the top of the page.
+- **Who and what**: tenant, phone, property and unit details, with the billing period.
+- **Charge by charge**: a breakdown of rent, water, electricity and waste.
+- **Download or print**: a branded invoice with your logo, colours and contact details.
+- **Quick Actions**: edit the invoice or go back to all invoices from one panel.
+callout green: Answer questions instantly | Staff can show a tenant exactly what they owe and why, charge by charge.
+
+[feature]
+## Invoice and Receipt Design — Your Brand on Every Document
+shot: pdf-design
+caption: Settings, PDF documents, with a live preview
+intro: This is what your tenants receive. Every invoice and receipt is a clean A4 PDF with your logo, colours and contact details.
+- **Invoice**: bill-to details, property and period, a billing summary of each charge, payment instructions (such as your bank account), totals and a clear Amount Due.
+- **Receipt**: the receipt number, the amount received, how it was paid, and a PAID stamp.
+- **Design it yourself**: logo and size, brand colours, tagline, phone numbers, email, address, tax ID, bank details and footer text. A live preview updates as you type.
+- **Send it on**: download, print, or send the PDF to the tenant by email or WhatsApp.
+callout green: Look professional from day one | Branded documents build trust with tenants and owners, and make payment instructions impossible to miss.
+
+[feature]
+## Send Payment Reminders — SMS, WhatsApp and Email
+shot: reminder
+caption: The Send Payment Reminder window
+intro: Click the bell icon on any unpaid invoice to remind the tenant. Choose one channel or all three at once.
+- **Who and how much**: the window shows the tenant, their phone and email, and the outstanding amount with its due date.
+- **Choose delivery channels**: SMS (through Hormuud), WhatsApp (through your linked WhatsApp number) and Email (through your company email). Each channel shows whether it is ready to send.
+- **Compose the message**: a ready-made reminder is filled in with the tenant's name, amount, unit and due date. Edit it before sending if you like.
+- **Attach the invoice**: add the invoice PDF to email and WhatsApp messages with one switch.
+- **Always on record**: every message is logged, so you always know who was reminded and when.
+callout blue: Manual or automatic | Send a reminder yourself whenever you need to, or let Automation send them for you on a schedule (see Automation).
+
+[feature]
+## Payments and Receipts — Every Dollar Accounted For
+shot: payments
+caption: Payments with receipt numbers, methods and owner accounts
+intro: Record tenant payments in seconds. Sukaan issues a numbered receipt and splits each payment correctly between deposit, rent and utilities.
+- **Record Payment**: against an invoice, or use Bulk Record Payment to enter many payments at once.
+- **Any method**: cash, EVC Plus, eDahab, bank transfer and more.
+- **A receipt for every payment**: each one gets a receipt number and can be sent to the tenant.
+- **Summary cards**: total collected, rent, deposits and utilities collected.
+- **Partial payments**: the invoice stays partially paid until it is settled.
+- **Owner's share**: each payment shows the owner's net share, so owner statements are always right.
+callout blue: Owners get paid correctly | Only the rent share counts as owner income. Sukaan deducts your service fee and tracks each owner's balance automatically.
+
+[feature]
+## Messages — Talk to Tenants on Any Channel
+shot: messages
+caption: Composing a message
+intro: Send one-off messages to a tenant or any contact by email, WhatsApp or SMS, from the same screen.
+- **Pick the channel**: Email, WhatsApp or SMS.
+- **Choose a tenant**: their email or phone fills in automatically, or type any address or number.
+- **Write and send**: a subject (for email) and your message, then send.
+- **The message log**: records every email, WhatsApp and SMS: who it went to, when, who sent it, and whether it was delivered or failed.
+- **Bulk SMS**: send one message to all tenants, the tenants of one building, all owners or all staff.
+callout green: All your communication in one place | No more searching through personal phones. Every message to a tenant is on record.
+
+[feature]
+## Automation — Reminders That Send Themselves
+shot: automation
+caption: Automation settings
+intro: Switch on automation and Sukaan does the routine work every month for you.
+- **Monthly auto-invoices**: invoices are created automatically on the day and hour you choose.
+- **Rent reminders**: before the due date, for example 7, 3 and 1 days before.
+- **Overdue notices**: invoices past their due date are marked overdue, and tenants are reminded until they pay.
+- **Lease expiry reminders**: for example 60, 30 and 7 days before a lease ends, to the tenant and your team.
+- **Maintenance alerts**: when a repair request has had no update for too long.
+- **Your choice of channels**: Email and/or SMS. Reminders are only sent during daytime hours in your time zone.
+- **A job log**: shows what ran, when, and how many messages went out.
+callout green: Collect rent faster | Timely, polite reminders are the easiest way to cut late payments, with no extra work for your staff.
+
+[feature]
+## Owners — Transparent Accounts for Property Owners
+shot: owner-account
+caption: An owner's account
+intro: Many companies manage units on behalf of owners. Sukaan keeps each owner's account up to date automatically.
+- **A running balance**: for every owner, with rent income in and service fees and charges out.
+- **Owned units**: with their occupancy (rented or vacant) and the service fee for each unit.
+- **Owner top-up**: record money an owner puts in, for example to pay for repairs.
+- **Owner payout**: record money paid out to the owner from their balance.
+- **Your fee, your way**: set the service fee per unit as a percentage or a fixed amount.
+callout blue: Owners trust what they can see | Owners can also have their own login to see their units, statement and maintenance requests.
+
+[feature]
+## Maintenance — Track Every Repair
+shot: maintenance
+caption: Maintenance requests
+intro: Log every problem reported in a building or unit, assign it to a staff member, and follow it until it is fixed.
+- **Status and priority**: each request is Open, In progress, Completed or Cancelled, and Low, Medium, High or Urgent.
+- **Assign it**: to a staff member responsible for that building.
+- **Focus on what is urgent**: filter by building, status or priority.
+- **Full repair cost**: expenses and supplies used for a repair are linked to the request, so you can see what each repair really cost.
+- **Tenants can help**: they can report problems themselves from their portal.
+callout green: Happier tenants | Nothing is forgotten, and you can show owners exactly what was repaired and what it cost.
+
+[feature]
+## Expenses — Know Where Every Dollar Goes
+shot: expenses
+caption: The expenses register
+intro: Record all spending, such as security, cleaning, fuel and repairs, against the building it belongs to.
+- **Complete records**: each expense has a category, the building (and unit if needed), an amount, a date and the money account it was paid from.
+- **Summary cards**: total expenses, the filtered amount, this month's spending and the number of categories.
+- **Search and filter**: by building or category.
+- **Owner charges**: an expense on an owner's unit can be charged to that owner's account automatically.
+- **Your own categories**: create expense categories to match how you run the business.
+callout blue: Real profit, not guesses | Expenses feed straight into the Expenses report and Profit and Loss.
+
+[feature]
+## Finance — Cash, Mobile Money and Bank Accounts
+shot: finance-accounts
+caption: Finance accounts with live balances
+intro: Finance accounts are the places your company holds money: the cash box, mobile-money wallets such as EVC Plus and eDahab, and bank accounts.
+- **Every payment has a home**: each payment received goes into an account, and every expense and salary is paid from one.
+- **Live balances**: for each account, always up to date.
+- **Transfers between accounts**: for example banking the cash box, keep the balances right.
+- **Account statement report**: every transaction in and out of an account, with the opening and closing balance.
+callout green: Always reconciled | At the end of the day you know exactly how much should be in the cash box, the wallet and the bank.
+
+[feature]
+## Staff and Payroll — HR Built In
+shot: staff
+caption: The staff register
+intro: Manage your team and pay them from the same system you use to run your buildings.
+- **Staff records**: with designation, contact details and building assignments.
+- **Salary structures**: with allowances and deductions.
+- **Advances**: record salary advances, which are recovered from later payroll.
+- **Payroll**: generate the monthly payroll for selected staff in one step, then pay it from a money account.
+- **Payslips**: for every employee, ready to print or share.
+callout blue: One system for everything | No separate payroll spreadsheet. Salaries show up in your expenses and profit and loss automatically.
+
+[feature]
+## Reports — Insights You Can Act On
+shot: reports
+caption: The reports centre
+intro: Choose a report, apply filters, then print it or export it for your owners, accountant or management team.
+- **Rent Collection**: paid and unpaid rent and deposits by month or year, exportable to Excel.
+- **Expenses Report**: spending by category, building and month.
+- **Occupancy and Vacancy**: occupancy rates and the list of vacant apartments.
+- **Maintenance Cost Analysis**: repair costs by building, category and date.
+- **Tenant History and Tenant Statement**: a tenant's full lease and payment record.
+- **Account Statement**: every transaction in a cash box, mobile wallet or bank account.
+- **Profit and Loss**: income, expenses and net profit for any period.
+callout green: Ready for owners and auditors | Clear, printable statements build trust with property owners and make month-end simple.
+
+[feature]
+## Integrations — SMS, WhatsApp, Email and Online Payments
+shot: integrations
+caption: Settings, Integrations
+intro: Connect Sukaan to the services you already use, so tenants get reminders and receipts automatically. Each company uses its own accounts.
+- **SMS through Hormuud**: send text messages to tenants, owners and staff, such as rent reminders, notices and bulk announcements.
+- **WhatsApp Web**: link your company WhatsApp by scanning a QR code, just like WhatsApp Web. Send messages, invoices and sign-in codes from your own number.
+- **Email through Resend**: send invoices, receipts, notices and alerts by email, using your own templates.
+- **WaafiPay**: let tenants pay rent online by mobile wallet.
+- **Check before you go live**: each integration shows its status (Configured or Not configured) and has a test button.
+- **Private to you**: credentials are stored encrypted and belong to your company only.
+callout blue: Set up once, use everywhere | Once connected, the same channels power manual reminders, the message composer, automatic reminders and password-reset codes.
+
+# ---------------------------------------------------------------------------------------------
+# ASSOCIATION MANAGEMENT (features 24 to 34)
+# ---------------------------------------------------------------------------------------------
+
+[feature]
+## Associations — Every Owners' Group on One Register
+shot: associations
+caption: The associations register
+intro: When the flats of a building belong to different owners, those owners share the cost of running it. Sukaan keeps each owners' association on its own register, apart from your rental business.
+- **One line per association**: its name, the flats it covers, the number of owners and the date it began.
+- **Its own bank account**: each association is tied to its own money account, so its funds never mix with yours.
+- **Open any association**: to see its flats, its owners and what they owe.
+- **Register a new one**: in a single form, whenever a building's owners organise themselves.
+callout blue: Built for the buildings you do not rent out | A flat can be rented through you, belong to an association, or both, and Sukaan keeps the records for each business separate.
+
+[feature]
+## Register a New Association — Shares That Always Add Up
+shot: association-new
+caption: The Register New Association form
+intro: Name the association, choose its flats and give every flat its share of the building. Sukaan will not save it until the shares make a whole.
+- **Name and bank account**: the association's name, the money account it uses and the date it takes effect.
+- **Choose the flats**: tick the flats that belong to the association.
+- **Give each flat its share**: by floor area, by title-deed area or by a fixed value. This share decides what the flat pays and how much its vote weighs.
+- **Shares must add up**: if they do not come to exactly 100%, the form tells you by how much, and nothing is saved.
+callout green: No half-finished associations | Because the shares must come to a whole, every levy that follows divides the budget exactly, with nothing missing and nothing extra.
+
+[feature]
+## Association Profile — Flats, Owners and Shares
+shot: association-profile
+caption: An association with its flats and their shares
+intro: Open an association to see every flat it covers, who owns it, and what share each flat carries.
+- **The flat roster**: each flat with its owner and its share, and a total at the foot.
+- **Correct it when it changes**: edit the association's details from the same page.
+- **Go further**: jump from here to the owners, the levies, the payments and the statements of this association.
+callout green: One page to start from | A new committee member can see the whole association in half a minute.
+
+[feature]
+## Owners and Their Shares — Who Holds What
+shot: association-owners
+caption: The association's owners and their combined shares
+intro: An owner may hold one flat or several. This register groups them by person, so you see each owner once, with everything they hold.
+- **One line per owner**: the flats they own and their combined share of the building.
+- **Joint owners**: where a flat has more than one owner, each owner's part is shown.
+- **Always up to date**: the owners come from your ownership records, so there is nothing to type twice.
+callout blue: Owners are recorded once | The same person can own flats in your rental buildings and in an association, and is one person in Sukaan.
+
+[feature]
+## Budgets — Plan the Year's Costs
+shot: association-budgets
+caption: The association's budgets
+intro: A budget is the amount the association needs to collect for a period: cleaning, security, generator fuel, lift service. Every levy starts from it.
+- **Add a budget**: choose the period, enter the total and a short note of what it covers.
+- **See them all**: every budget for the association, with its period, amount and status.
+- **Cancel with a reason**: a budget made in error is cancelled, not erased, and the reason is kept.
+callout green: Nobody guesses what they owe | Each owner's levy is worked out from the agreed budget and their share, so any owner can check the sum.
+
+[feature]
+## The Levy Run — Every Owner's Levy in One Click
+shot: levy-run
+caption: Running the levies for a month
+intro: Once the budget is set, one click issues every owner's levy for the month, each in proportion to their flat's share.
+- **See it before you run it**: the screen lists every flat with its share and what it will be charged.
+- **Fair to the cent**: where the budget does not divide exactly, the spare cent is given to a named flat, and the screen shows which one and why.
+- **Excluded flats**: if a flat is excused for a period, record it with a reason. The shortfall is shown, so the committee knows what is not being collected.
+- **No double runs**: if the budget is missing or the month was already issued, the button tells you so instead of running.
+callout green: A month's levies in seconds | What used to be a spreadsheet and an evening is one click, with the working shown.
+
+[feature]
+## Levy Notices — A Clear Bill for Every Owner
+shot: levy-notice
+caption: A levy notice, ready to print or send
+intro: Each levy comes with a notice the owner can read in a minute: what is charged, for which flat, for which period, and by when.
+- **A notice on every levy**: open it from the Notice button beside the levy.
+- **Print or download**: a clean PDF carrying the association's name.
+- **Plain figures**: the flat, its share, the budget it comes from and the amount due.
+callout blue: Every owner gets the same clear notice | Nobody has to ask what a charge is for.
+
+[feature]
+## Levy Payments and Receipts — Every Payment Recorded
+shot: levy-payments
+caption: Levy payments with their receipt numbers
+intro: When an owner pays, record it once. Sukaan numbers the receipt and settles the oldest levy first.
+- **Record a payment**: choose the owner, the amount, the date and how it was paid.
+- **A numbered receipt**: print it or download it for the owner.
+- **Part payments**: an owner can pay some now and the rest later, and the levy shows exactly what is left.
+- **Corrections**: cancel a payment recorded in error, with a reason. It stays on record, marked cancelled, and the levy it paid is marked as reopened.
+callout green: Every dollar has a receipt | When an owner says they paid, the answer is on screen in seconds.
+
+[feature]
+## Arrears — Who Owes What
+shot: arrears
+caption: The association's arrears
+intro: See at a glance which owners are behind with their levies, and by how much.
+- **By owner**: each owner with the levies they have not yet paid.
+- **As at any date**: choose the date, and the list shows what was owed on that day.
+- **Totals that agree**: the figures come from the same levies and payments as everything else, so the list always matches the statements.
+callout blue: Chase the right owner | The committee can see who owes, how much, and for which months.
+
+[feature]
+## The Owner's Statement — One Owner, One Page
+shot: statement
+caption: An association owner's statement
+intro: A statement tells one owner their whole story for a period: what they were charged, what they paid and where they stand.
+- **Levies and payments**: every line, in date order, for the dates you choose.
+- **Arrears and credit**: what the owner still owes, or has paid in advance.
+- **Print it**: a PDF for the owner or the committee.
+callout green: Ready for the annual meeting | Any owner's position can be shown and explained on a single page.
+
+[feature]
+## Reconciliation — Proof That the Money Adds Up
+shot: reconciliation
+caption: The reconciliation for a month
+intro: At the end of a period, Sukaan checks three things against each other: what the bank holds, what the association's fund should hold, and what the owners owe.
+- **One click**: run it for any period.
+- **Every check shown**: each test has a tick or a cross, and a cross says in words what does not agree.
+- **Saved as evidence**: every run is kept, so you can show that the books were checked each month.
+callout green: Know the books are right | If the bank, the fund and the owners' balances agree, you can say so with proof in hand.
+
+# ---------------------------------------------------------------------------------------------
+# REAL ESTATE (features 35 to 41)
+# ---------------------------------------------------------------------------------------------
+
+[feature]
+## Listings — What You Have for Sale
+shot: listings
+caption: The listings register
+intro: Put any plot or unit up for sale, set an asking price, and watch it move from listed to sold.
+- **One list**: each listing with its unit, asking price and state: Draft, Listed, Under offer, Withdrawn or Sold.
+- **Possession shown**: a unit that is empty, or still let to a tenant, says so, so a buyer is never surprised.
+- **Price protected**: the asking price cannot be changed while an offer is on the table.
+- **Move it yourself**: withdraw a listing, or put it back on the market. The deal moves it for you once an offer is made.
+callout blue: For sale does not mean out of management | A unit you manage can be listed for sale while its tenant stays, and both records agree.
+
+[feature]
+## The Offer and the Reservation — From Interest to Commitment
+shot: deal
+caption: A deal in reservation, with its progress shown
+intro: A deal follows the buyer from first offer, through a reserved unit, to the closing. The progress is always visible.
+- **Record the offer**: choose the listing, the buyer and the price offered.
+- **Reserve the unit**: once the deposit is taken, the unit is reserved and no other offer can proceed.
+- **Progress at a glance**: Offer, Reservation and Closing, each with its date and the name of the person who moved it.
+- **Walk away cleanly**: withdraw an offer, or record a deal that fell through, with the refund paid from the account you choose.
+callout green: Every deal tells its own story | Dates, people and money are written down as they happen.
+
+[feature]
+## Deposits — Taking and Correcting a Deposit
+shot: deposit
+caption: Taking a reservation deposit
+intro: A deposit is real money, so Sukaan treats it like a payment: it goes into one of your accounts, with a method and a date.
+- **Take the deposit**: the agreed price, the deposit amount, the account it goes into and how it was paid.
+- **Correct a mistake**: change a deposit with a reason of at least ten characters. The correction is shown, with the amounts before and after.
+- **Forfeit or refund**: if a buyer walks away, keep the deposit as the seller's, or refund it from the account you choose.
+- **No overdrawing**: a refund the account cannot cover is refused, with the reason.
+callout green: Deposits you can trust | The deposit, every correction and every refund are on the record, with who did it and why.
+
+[feature]
+## Title Evidence — The Chain Behind Every Plot
+shot: title-chain
+caption: A plot's title evidence with its completeness score
+intro: Before you sell land, you need to know who owned it and how it was proved. Sukaan keeps the chain of owners and the papers behind each link.
+- **The chain of owners**: each owner, the dates they held the plot and how they came by it.
+- **The papers**: sale deeds, witnesses with their identity, elders' and municipal approvals, tax receipts and a survey, each attached to the link it proves.
+- **A completeness score**: a grade and a score out of 100, with each check ticked or crossed, and a plain sentence for whatever is missing.
+- **Where the plot is**: record its coordinates, to the accuracy your survey allows.
+callout green: Know how strong the title is before you sell | A plot with a weak chain is visible at once, and you can see exactly what to collect.
+
+[feature]
+## The Double-Sale Check — Stopping One Plot Sold Twice
+shot: hold
+caption: A hold raised on a possible double sale
+intro: When two records seem to describe the same land, Sukaan stops the sale before money changes hands, and asks a person to decide.
+- **Three tests**: the same plot number, the same address, or coordinates a few metres apart.
+- **The hold says why**: it names the other unit and its buyer, and shows what matched.
+- **Cleared or upheld**: clear it if the plots are different, or uphold it if it is one plot sold twice, with a written reason.
+- **Someone independent decides**: nobody who opened, moved or raised the deal may clear its hold. Another administrator must.
+callout green: One plot, one sale | The check runs on every closing, so a mistake or a fraud is caught before the deal is final.
+
+[feature]
+## Closing a Sale — From Agreement to Ownership
+shot: closing
+caption: A deal at closing, held for a possible double sale
+intro: Closing is the moment the unit changes hands. Sukaan lets it happen only when everything it depends on is in order.
+- **Start closing**: move a reserved deal to closing, with the date and the name of who started it.
+- **Refused when it should be**: an open double-sale hold stops the close, and the screen says which hold and what to do next.
+- **Closed means owned**: when a sale closes, the buyer becomes the owner and the title chain ends with them.
+- **Refusals are recorded**: a refused attempt appears in the deal's history, so there is no doubt who tried what.
+callout blue: Nothing closes by accident | The rules are the same for every deal and every administrator.
+
+[feature]
+## Handover — A Sold Unit Starts Its Next Life
+shot: handover
+caption: A closed deal after its unit was handed over
+intro: Once a unit is sold, the new owner may want it managed. One step hands it over, and nothing is typed twice.
+- **Hand over the unit**: choose Property Management or an association, and the transfer date.
+- **The owner is carried across**: the buyer is recorded as the owner of the unit in the new business.
+- **The sale is closed off**: the deal records that the unit was handed over, and when.
+- **Seen in your buildings**: the unit now appears among your managed units, ready for a lease.
+callout green: From sold to managed in one step | The buyer who becomes your client does not have to be entered again.
+
+# ---------------------------------------------------------------------------------------------
+# ONE UNIT, THREE BUSINESSES, THE SWITCHES
+# ---------------------------------------------------------------------------------------------
+
+[feature]
+## The Unit's Whole Life — One Record Across All Three Businesses
+shot: unit-life
+caption: Plot 14: listed, sold, handed over and managed, on one timeline
+intro: A unit never loses its identity. This is Plot 14: bought by a company client, sold on, and then handed over to be managed. Its whole story is one list, in plain words.
+- **One timeline**: ownership began, listed, offer made, deposit taken, sold, handed over, management began, each with its date.
+- **Newest first**: the latest event is at the top, so you see where the unit stands today.
+- **Every business writes to it**: property management, associations and real estate each add their part, so you never ask three departments.
+- **It never changes**: events are added, never edited or deleted. A mistake is corrected by a new line that says so.
+- **It reads correctly always**: even if one business line is later switched off, its part of the story stays in the history.
+callout green: The single best way to see what Sukaan is | Most systems manage a unit or sell it. Sukaan follows one unit through renting, owning in an association, and selling, and nothing is lost on the way.
+
+[feature]
+## The Module Switch — How a Company Gets Each Business
+shot: module-platform
+caption: Sukaan platform staff switching a company's businesses on
+intro: Property management is part of every company's account. Association management and real estate are switched on for the companies that choose them.
+- **A switch for each business**: platform staff turn association management and real estate on, or to read-only, for each company.
+- **Always with a reason**: every change asks why, and the reason is kept.
+- **Read-only, not gone**: a business set to read-only still shows everything it holds, but nothing new can be entered.
+- **Takes effect at once**: when a business is switched on, its menu appears for the company's administrators.
+callout blue: Every company is separate | Switching a business on for one company changes nothing for any other.
+
+[feature]
+## Module Access — Who in Your Company Uses What
+shot: module-company
+caption: The company's own module access screen
+intro: Once a business line is switched on for your company, you choose which of your people may use it.
+- **A row for each person**: each member of staff, with a switch for association management and real estate.
+- **Menus follow the choice**: people see the Association and Real Estate menus only if they are allowed to use them.
+- **Clear when something is not available**: if your company has not been given a business line, the screen says so and tells you to contact Sukaan.
+callout blue: Built for growing companies | Start with property management, and add the other businesses when you are ready, with no new system to learn.
+
+[modules]
+# Additional Modules
+Sukaan also includes the following modules, available to every company on the platform:
+| Module | What it gives you |
+| Utilities | Meter readings, utility charges, and a portal for external water, electricity and waste providers. |
+| Inventory | Track supplies, stock levels and low-stock alerts, and link supplies used to maintenance jobs. |
+| Shop (POS) | Sell products to tenants, on credit or paid, with a separate shop account per tenant. |
+| Unit types and assignment | Define unit types (studio, 2-bedroom, shop) and see which tenant and owner is on each unit. |
+| Email templates | Design your own invoice, receipt and notice emails, with the tenant's details filled in automatically. |
+| Recycle bin | Deleted invoices and payments go to a recycle bin first, so mistakes can be undone. |
+| Users and security | User roles, two-factor sign-in, password reset by code, and audit logs. |
+
+Working in Sukaan, with no screen in this guide yet:
+| Coming | What it will give you |
+| Changing an association's membership | Adding a flat to an association, or removing one, with a new schedule of shares. It works, but has no screen yet. |
+| Association owner portal | Association owners signing in to see their own levies, receipts and statements. Planned. |
+| Deal papers | Attaching the signed offer and agreement to a deal. Planned. |
+| Handover with new shares or joint buyers | Handing a sold unit into an association with a fresh share schedule, or to more than one buyer. It works, but has no screen yet. |
+| A register of title chains | One list of every plot's chain with its score and current holder. Planned. |
+callout green: Ready to see it live? | Contact us for a live demonstration of Sukaan using your own buildings, associations and plots.
+logo
