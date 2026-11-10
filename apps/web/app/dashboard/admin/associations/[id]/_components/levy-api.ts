@@ -32,12 +32,12 @@ export const levyPaths = {
 export const ASSOCIATIONS_HREF = "/dashboard/admin/associations";
 export const levyHref = {
   association: (id: string) => `${ASSOCIATIONS_HREF}/${id}`,
-  payments: (id: string) => `${ASSOCIATIONS_HREF}/${id}/levy-payments`,
+  payments: (id: string) => `${ASSOCIATIONS_HREF}/payments?association=${id}`,
   recordPayment: (id: string) => `${ASSOCIATIONS_HREF}/${id}/levy-payments/record`,
   payment: (id: string, paymentId: string) => `${ASSOCIATIONS_HREF}/${id}/levy-payments/${paymentId}`,
-  arrears: (id: string) => `${ASSOCIATIONS_HREF}/${id}/arrears`,
-  statement: (id: string) => `${ASSOCIATIONS_HREF}/${id}/statement`,
-  reconciliation: (id: string) => `${ASSOCIATIONS_HREF}/${id}/reconciliation`,
+  arrears: (id: string) => `${ASSOCIATIONS_HREF}/arrears?association=${id}`,
+  statement: (id: string) => `${ASSOCIATIONS_HREF}/statements?association=${id}`,
+  reconciliation: (id: string) => `${ASSOCIATIONS_HREF}/reconciliation?association=${id}`,
   levies: (id: string) => `${ASSOCIATIONS_HREF}/${id}/levies`,
   /** The existing admin report (Brief 8 E); it takes its ids typed by hand. */
   ownerStatementReport: "/dashboard/admin/reports/association-owner-statement",

@@ -3,14 +3,11 @@
 // Follows: app/dashboard/admin/accounting/account-balances/page.tsx (HealthCheckPanel) on a ui/ page shell. Catalogue row 17.
 
 import Link from "@/lib/portal-link";
-import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { LevyReconciliationPanel } from "../_components/LevyReconciliationPanel";
-import { levyHref, useAssociation } from "../_components/levy-api";
+import { LevyReconciliationPanel } from "./LevyReconciliationPanel";
+import { levyHref, useAssociation } from "./levy-api";
 
-export default function LevyReconciliationPage() {
-  const params = useParams();
-  const id = params?.id as string;
+export function LevyReconciliationPage({ associationId: id }: { associationId: string }) {
   const association = useAssociation(id);
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-8">

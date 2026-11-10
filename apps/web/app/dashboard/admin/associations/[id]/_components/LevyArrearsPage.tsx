@@ -4,14 +4,11 @@
 // (header as financial/payments/_components/List.tsx; breadcrumb as units/_components/UnitDetailView.tsx). Catalogue row 13.
 
 import Link from "@/lib/portal-link";
-import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { LevyArrearsPanel } from "../_components/LevyArrearsPanel";
-import { levyHref, useAssociation } from "../_components/levy-api";
+import { LevyArrearsPanel } from "./LevyArrearsPanel";
+import { levyHref, useAssociation } from "./levy-api";
 
-export default function LevyArrearsPage() {
-  const params = useParams();
-  const id = params?.id as string;
+export function LevyArrearsPage({ associationId: id }: { associationId: string }) {
   const association = useAssociation(id);
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-6 lg:p-8">
