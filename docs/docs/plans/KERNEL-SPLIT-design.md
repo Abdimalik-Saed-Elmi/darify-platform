@@ -290,3 +290,5 @@ Tonight's sections reach the machinery directly through `src/lib/**` and `src/ut
 - **R6 candidate: `Person.userId` reversal (§3.3).** It is a migration on the client's real data. Default: (a), reverse to `User.personId` in the build. If that default is wrong, the link stays as residue K-S3 until Phase 1, and nothing else changes.
 - **R6 candidate: the tenancy-key rule (§4).** It narrows ADR-041(j) for one field name, which contradicts an accepted ADR's letter. Default: the rule, recorded in the split's ADR. If wrong, 10 or 11 opaque-reference entries replace it, with the same test outcome.
 - **A RUN-DECISION, not a question:** map the kernel in place rather than move the files (§2.3). That is the smaller of two safe options, and it is reversible.
+
+**Addendum (Brief 12 integration, 2026-11-10): kernel residue K-C7.** Landing the Brief 8 modules onto the kernel added one core -> platform read: `src/areas/core/ownership.service.ts -> model:User` (the handover's owner-login check). Its threshold was written first (= 1) and it is named in the kernel's pin test. It sits beside K-C1..K-C5 and goes with K-S1.
