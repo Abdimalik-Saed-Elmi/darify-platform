@@ -22,7 +22,7 @@
 
   /* header: the small logo mark and the running title, top right */
   .hdr { position: absolute; top: 38pt; right: 72pt; height: 17pt; display: flex; align-items: center; gap: 6pt; }
-  .hdr img { height: 17pt; width: 10pt; display: block; }
+  .hdr img { height: 17pt; width: auto; display: block; }
   .hdr span { font-size: 8.1pt; letter-spacing: 1.0pt; color: #5b6b78; white-space: nowrap; }
   /* footer: a hairline and "Page N of M", centred */
   .ftr { position: absolute; left: 72pt; right: 72pt; top: 738pt; border-top: 1pt solid #d7e0e7; text-align: center;
@@ -66,7 +66,7 @@
   tbody tr:nth-child(even) td { background: #f1f5f8; }
 
   /* cover */
-  .cover .logo { position: absolute; left: 148.5pt; top: 177pt; width: 315pt; height: 107pt; }
+  .cover .logo { position: absolute; left: 0; right: 0; margin: 0 auto; top: 100pt; height: 180pt; width: auto; }
   .cover .tagline { position: absolute; left: 0; right: 0; top: 289pt; text-align: center; font-size: 17.1pt; line-height: 23pt; color: #116dbb; }
   .cover .rule { position: absolute; left: 72pt; width: 468pt; top: 343pt; height: 2pt; background: #116dbb; }
   .cover .title { position: absolute; left: 0; right: 0; top: 362pt; text-align: center; font-size: 22pt; line-height: 31pt; font-weight: 700; color: #1b2733; }
@@ -82,7 +82,7 @@
   .toc .dots { flex: 1; border-bottom: 1.2pt dotted #5b6b78; margin: 0 3pt; position: relative; top: -2pt; }
   .toc .pg { white-space: nowrap; }
 
-  .endlogo { display: block; width: 195pt; height: auto; margin: 22pt auto 0; }
+  .endlogo { display: block; width: 120pt; height: auto; margin: 22pt auto 0; }
   .center { text-align: center; }
 </style>
 </head>

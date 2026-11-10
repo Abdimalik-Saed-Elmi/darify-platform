@@ -252,5 +252,7 @@ try {
   console.log(`Printed ${path.relative(process.cwd(), OUT)}: ${printed} pages (${(pdf.length / 1048576).toFixed(1)} MB). Fonts: ${report.fonts.join(" | ")}`);
 } finally {
   await browser.close();
-  fs.rmSync(buildDir, { recursive: true, force: true });
+  // SUKAAN_GUIDE_KEEP=1 keeps the laid-out HTML, so the pages can be previewed as images.
+  if (process.env.SUKAAN_GUIDE_KEEP) console.log(`Kept the laid-out HTML: ${htmlFile}`);
+  else fs.rmSync(buildDir, { recursive: true, force: true });
 }
