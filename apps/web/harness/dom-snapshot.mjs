@@ -374,6 +374,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  *      keyframe rules come out in insertion order, which varies with mount order.
  *  N21 sonner's injected <style> block is emptied for the same reason (two of them swap order).
  *  N22 hidden streamed Suspense segments (<div hidden id="S:n">) are dropped: see dropStreamedSegments.
+ *  N24 px-valued stroke-dasharray attributes are dropped: recharts animates a line by its dasharray
+ *      and the value left on the path (0px 0px, or the full length twice) depends on when layout ran.
  *  N23 inline animation-* style declarations are dropped: Radix Presence writes animation-duration
  *      on a tab panel while it mounts and clears it after; which state is caught is timing.
  */
@@ -415,6 +417,8 @@ function normalise(html, today = todayStrings()) {
     const kept = css.split(";").map((d) => d.trim()).filter((d) => d && !/^animation(-|:)/.test(d));
     return ` style="${kept.length ? kept.join("; ") + ";" : ""}"`;
   });
+  s = s.replace(/<style type="text\/css">SONNER<\/style>/g, ""); // N21 (the placeholder an earlier rule version left)
+  s = s.replace(/ stroke-dasharray="[\d.]+px [\d.]+px"/g, ""); // N24 recharts draw-animation state (px dasharrays are animation, not design)
   s = dropStreamedSegments(s); // N22
   s = s.replace(/ selected=""/g, ""); // N18
   s = s.replace(/\b\d+d \d+h \d+m\b/g, "UPTIME"); // N19

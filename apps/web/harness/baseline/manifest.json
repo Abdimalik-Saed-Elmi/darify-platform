@@ -1083,7 +1083,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9e232896da4ab9ad44a5faa45466c8aae641054cf2d9287f07e27f45bcda8c6e",
+          "hash": "f79273f3a7fca39359114fcbecea3946d043620c9a5302a5e9cce456fc765253",
           "file": "harness/baseline/admin/notifications.html"
         },
         "notifications/send-sms": {
@@ -1375,7 +1375,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "acded698feafbbaeddd1dbd4e6ba2b6fa7047b2ee28ef271f32744fdacd18600",
+          "hash": "952ca916f8d0c092598f3ce060a50897e6962c8976501a2d6b163e52a6ee9a6a",
           "file": "harness/baseline/admin/reports__communication__sms-delivery.html"
         },
         "reports/communication/sms-failed": {
@@ -1397,7 +1397,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "19e6a56008ba5633b07291f0b5507e67c34425cbb6003c37fcc27023d5797869",
+          "hash": "02af5743e3995bc45b3b03182240e05f55005aa6a2119371fb4d2739ca1a36c2",
           "file": "harness/baseline/admin/reports__expense-analysis.html"
         },
         "reports/expenses": {
@@ -1463,7 +1463,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "4142b3f199da3b39a7539e1e17853d68228523fddde304fb5bc4357b381637f7",
+          "hash": "8065b36f6ca12d561038a1f1b83d47ca10cffd9b2adac7c07723d6eda69107de",
           "file": "harness/baseline/admin/reports__monthly-income.html"
         },
         "reports/occupancy": {
@@ -2868,7 +2868,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "971fab3e08bb177c019cd3d6b41fa13c39b8b1551b3c89d0f8703dff57ebdfb0",
+          "hash": "ff432f4a58ae6d7d3ca0cdea4542b19252bcdfdf6493192c2a3fa8cdcb8b91fa",
           "file": "harness/baseline/manager/reports__communication__sms-delivery.html"
         },
         "reports/communication/sms-failed": {
@@ -2890,7 +2890,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "9fd303575240c472ada7a630824c335a52049ac1e21e0bb78aa94dc5b089fe08",
+          "hash": "ee0b39c04f2bc8436dcdd91d0b3f9b9a5c5a77f07e2c7fc408457d8792ae18b5",
           "file": "harness/baseline/manager/reports__expense-analysis.html"
         },
         "reports/expenses": {
@@ -2956,7 +2956,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "f67867c1c3acdca5cf5072ee73407269e618a89fefb46acf348c16ff68834bf2",
+          "hash": "e1b092f0c6ac5e4c73267e7e2930ddcb536e7d111c92e83264af3e7e112264b4",
           "file": "harness/baseline/manager/reports__monthly-income.html"
         },
         "reports/occupancy": {
@@ -2967,7 +2967,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "920878e5e467e8f8ae83bbf070275adee7978e8455793a6815dfbc08b9f1b355",
+          "hash": "3aee62e36d41553e1718f4baf283c6069559d26fbfbd5d024f15f47da713fd91",
           "file": "harness/baseline/manager/reports__occupancy.html"
         },
         "reports/occupancy-vacancy": {
@@ -3374,7 +3374,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "c2c73898cd641e972ffe9780b1590d9d4be5b47d60d417199892b52354d4bb00",
+          "hash": "ec6d681a0aac9053a2bda6e12ba58799d121eb74b875c2e2c861bd41308f69da",
           "file": "harness/baseline/platform/companies__new.html"
         },
         "messages": {
@@ -3407,7 +3407,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "a4b62414af5eebae665f2990df0cdccb48734eaf8c6b96d87374f1f03ec215a6",
+          "hash": "e48d9deaf681937f7243b1f3f41c8b3581a48feffe79f24caa046c956e9e8aaf",
           "file": "harness/baseline/platform/setting.html"
         },
         "settings": {
@@ -3464,7 +3464,7 @@
           "idSource": null,
           "status": "ok",
           "httpStatus": 200,
-          "hash": "8985cd2abb8c0affbc7164bc9e0bb2d642709699094a2a6f07d788d0605aceb3",
+          "hash": "0bd4d8ed85ef7c0e1164ad77324be2e93b2b74e55fc87d57114cef7d30cd4f4e",
           "file": "harness/baseline/platform/user__new.html"
         }
       }
@@ -3762,5 +3762,5 @@
     }
   },
   "dirty": false,
-  "renormalisedAt": "2026-11-10T11:59:11.654Z"
+  "renormalisedAt": "2026-11-10T12:32:58.878Z"
 }
