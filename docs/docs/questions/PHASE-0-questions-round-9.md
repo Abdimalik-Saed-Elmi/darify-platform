@@ -1,0 +1,73 @@
+# Phase 0 questions, round 9 (from Brief 13)
+
+**Date:** 2026-11-10
+**What qualifies.** Brief 13 opens an entry only for: a screen that needs data no endpoint returns; a shared component that cannot be extended without changing an existing usage; a flow the existing design has no analogue for; or anything touching money a user would notice. Source: `docs/ui/PATTERN-CATALOGUE.md` Appendix A, as corrected by `docs/briefs/b13/CATALOGUE-REVIEW.md`. The owner is away; each entry carries the default applied this run so he can overturn it.
+
+---
+
+**R9-1. Units with no Building crash Property Management pages.** *(touches PM files; "Property Management must not move")*
+Plots have no Building (ADR-028) and the API returns `building: null`; the web reads `unit.building.id`, `.name` and so on unconditionally in about 25 PM files (list in the catalogue, R9-1). The Apartments list, a new lease, unit edit and every plot's unit page throw. The seeded demo has four such plots.
+- **Why it matters:** the unit page is the proof of the architecture, and the DOM-snapshot baseline would otherwise pin a crash.
+- **Options:** (a) null guards in those PM files; (b) an API shim returning a synthetic building (ADR-018 compliant, but invents data); (c) keep plots out of the PM unit endpoints.
+- **Default applied this run:** (a). Units with a building render byte-identically (harness-proven); only building-less units change, from crash to rendered. The baseline records the crashing pages as "crash at baseline", then they must render after the fix. Files: catalogue Appendix B section B.
+
+**R9-2. No endpoint lists or searches Persons; deals return ids only.**
+A deal offer needs an existing `buyerPersonId`; the deal list and detail return `buyerPersonId`, `sellerPersonId`, `unitId`, `listingId` with no names. Names exist only for current association owners and unit-history ownerships.
+- **Why it matters:** an offer form cannot pick a buyer, and an id is not an acceptable display.
+- **Options:** (a) a persons search endpoint; (b) names added to the deal reads; (c) resolve client-side from existing endpoints and leave the rest as gaps.
+- **Default applied this run:** (c). A picker only from endpoints that return `personId` with a name; if none, the offer form is a NONE-question row; unresolvable columns are marked gaps, never shown as ids.
+
+**R9-3. The levy run has no preview.**
+The rent and owner runs have a GET preview; the levy run is POST only.
+- **Why it matters:** "preview before commit" with the residual visible.
+- **Options:** (a) a preview endpoint; (b) show inputs from existing endpoints, result after; (c) compute in the browser (rejected: it duplicates the apportionment).
+- **Default applied this run:** (b). The confirm shows association, period, budget total, roster units and quotas, and exclusions; the result shows residual and exclusions. The analogue is `GenerateOwnerInvoices.tsx`, not the rent run.
+
+**R9-4. `authorisedByPersonId` is stored but not returned by the unit history.**
+Past owners' names and user names are composable from existing endpoints; "who authorised" (ADR-044) is not.
+- **Why it matters:** History entries should say who authorised them.
+- **Options:** (a) add the field to the history event; (b) omit "authorised by".
+- **Default applied this run:** (b). The By column uses names composable from `GET /users` where the event has a user; otherwise it is blank.
+
+**R9-5. The owner portal has no association endpoint, and non-admin roles cannot read the company's modules.**
+- **Why it matters:** decision 4's owner-portal levy statement and receipts, and gating that menu entry.
+- **Options:** (a) owner-scoped endpoints and a modules read; (b) defer.
+- **Default applied this run:** (b). Catalogue rows 16 and 40 are not built.
+
+**R9-6. A deal paper has no readable URL.** The deal read returns link rows only; signed URLs appear in the unit's documents.
+- **Options:** (a) URLs on the deal read; (b) join by `documentId` from `GET /units/:id`.
+- **Default applied this run:** (b), refetched on open.
+
+**R9-7. An association's property is an id only.** No property endpoint. **Options:** (a) add a name to the association read; (b) omit it. **Default applied this run:** (b).
+
+**R9-8. Owners' phone and email are selected but not returned by the association read.** **Options:** (a) return them; (b) omit the Contact column. **Default applied this run:** (b).
+
+**R9-9. A listing row has no unit label.** **Options:** (a) add unit number and building to the listing read; (b) a second read of `GET /units`. **Default applied this run:** (b).
+
+**R9-11. Two money styles on one screen.** *(money a user would notice)* API sentences print "12.50 USD", "1250.00" and "12.50"; the web prints "$12.50".
+- **Options:** (a) show the API sentences as given beside web-formatted figures; (b) the API stops embedding money; (c) the screen shows only the figures.
+- **Default applied this run:** (a), sentences unmodified (ADR-018 frozen wording).
+
+**R9-12. How a quota shows.** There is no basis-point precedent; one decimal makes three 3,333-point quotas read 99.9%.
+- **Options:** (a) two decimals ("33.33%"); (b) one decimal plus an explicit total from `quotaSum`; (c) basis points.
+- **Default applied this run:** (a), with the total taken from `quotaSum`.
+
+**R9-13. Levy dates are UTC days; most web formatters read the local day.**
+- **Options:** (a) the owner-invoice formatters, which read the ISO day; (b) the billing-period ones.
+- **Default applied this run:** (a).
+
+**R9-14. A signed document link lives 300 seconds; the query cache holds 60; a null or `file://` URL can arrive.**
+- **Options:** (a) refetch on open and treat null as "not available"; (b) a longer TTL.
+- **Default applied this run:** (a). In `demo:click` the local-storage driver's `file://` links will not preview; the demo says so.
+
+**R9-16. The acknowledged shortfall is refused as a 400 with no code.** *(money a user would notice)* "Insufficient balance in {account}".
+- **Options:** (a) the API adds a code; (b) an up-front acknowledgement checkbox sending `acknowledgeShortfall: true`.
+- **Default applied this run:** neither; the API sentence in the standard red toast, and the acknowledged path is not built.
+
+**R9-17. Unit History with a module off.** The history read is not module-gated and returns association and sales events; ADR-008 says history stays complete, Brief 13 section 9 says a switched-off module's data is not reachable.
+- **Options:** (a) show all entries; (b) hide the module's entries at Current Use none.
+- **Default applied this run:** (a), because the History section renders only for units that already have such a role.
+
+**R9-18. Note, decision 2: "shown locked" waits for a design.** The web app has never had a locked-module pattern. Switched-off modules are hidden (`withInHouseUtilityRoutes` precedent); `read_only` keeps the section with no write actions. "Shown locked" returns only when the owner approves a locked design (ADR-008 amendment).
+
+**R9-19. Note, decision 4: the manager and tenant portals are unchanged.** The new endpoints have no manager or tenant mirror.

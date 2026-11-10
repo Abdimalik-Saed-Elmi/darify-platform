@@ -39,3 +39,14 @@ Agreed with the owner in the opening grilling (2026-11-10), before any section s
 
 ## Decisions taken during the run
 (one line each: two safe options, the smaller taken)
+1. (Catalogue review) Ruling 1: PM files that dereference `building` unconditionally get null guards; units with a building render byte-identically (harness-proven); the baseline records today's crashes as "crash at baseline" and they must render after the fix. File list in catalogue Appendix B section B.
+2. (Catalogue review) Ruling 2: new menu entries are additive and carry `data-module` markers (`assoc`, `sales`, `platform`, `module-access`, `history`); the harness masks exactly those elements.
+3. (Catalogue review) Ruling 3: shared dialogs are not extended; Dialogs that need other wording or fields (exclusion, deposit correction, module switch, hold uphold) are local dialogs following `CancelWithReasonDialog` / `HardDeleteConfirmDialog`, named in a header comment.
+4. (Catalogue review) Ruling 4 and review 16: the levy run's analogue is `GenerateOwnerInvoices.tsx`, not the rent run; where they differ the owner run wins (period-only commit, success toast, "Last result" button, `preventAutoClose` and `loadingLabel`). Inputs are shown before the confirm; nothing is apportioned in the browser.
+5. (Catalogue review) Ruling 5: the owner-portal levy statement and menu entry are deferred (R9-5).
+6. (Catalogue review) Ruling 6: no id is shown as a display; names are resolved from existing endpoints or the column is marked a round-9 gap (R9-2).
+7. (Catalogue review) Ruling 7: the acknowledged-shortfall 400 shows the API sentence in the standard red toast; the acknowledged path waits for R9-16.
+8. (Catalogue review) Ruling 8: no Delete row action and no hard-delete dialog on association or sales records; edits use PATCH.
+9. (Catalogue review 10) A new menu `SectionType` built by a pure function is a small extension of `withInHouseUtilityRoutes` (which only appends sub-items); the section shows when `currentUse.use` is not `none` and the user's own module access is granted; `read_only` uses a `readOnly` prop as `property_owner/owner-invoices/page.tsx:30-45` does.
+10. (Catalogue review 24) An excluded unit's shortfall takes the amber tone ("waiting or owed"), not the red of a failed skip.
+11. (Catalogue review 15) `package.json` (scripts block only) is on the allowlist for `demo:click` and the harness; harness, diff-guard and demo files are new files exempt by name.
