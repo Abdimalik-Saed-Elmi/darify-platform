@@ -49,7 +49,7 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("CompanySettings", "platform", "ADR-019 (Company settings)", { note: "Content is mostly PM preferences (rent reminders, auto-invoice, billing period); see report." }),
   e("CompanyPdfSettings", "platform", "ADR-019 (branding)"),
   e("User", "platform", "ADR-019"),
-  e("AuditLog", "platform", "ADR-019 (audit log; record refs opaque)"),
+  e("AuditLog", "kernel", "ADR-019 (audit log; record refs opaque); kernel split: the audit writer is kernel machinery, so the model it writes is kernel (KERNEL-SPLIT-design.md)"),
   e("Notification", "platform", "ADR-019 (messaging)"),
   e("NotificationDelivery", "platform", "ADR-019 (messaging)"),
   e("CompanySmsSettings", "platform", "ADR-019 (messaging)"),

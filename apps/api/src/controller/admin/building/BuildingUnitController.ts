@@ -9,7 +9,7 @@ import {
   withDerivedOccupancy,
 } from "@/utils/occupancy";
 import logger from "@/utils/logger";
-import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany, resolveBuildingId } from "@/utils/building-access";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";

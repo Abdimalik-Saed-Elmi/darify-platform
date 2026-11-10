@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { ALLOWED_READS, ruleInvariantFailures } from "./areas";
 import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
 import { checkCode } from "./code-check";
-import { CODE_AREA_MAP, globToRegExp, makeAreaResolver } from "./code-area-map";
+import { CODE_AREA_MAP, globToRegExp, makeAreaResolver, unmappedMachineryFiles } from "./code-area-map";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_SCHEMA_VIOLATIONS } from "./known-violations";
 import { readSchema } from "./load-repo";
@@ -136,7 +136,7 @@ describe("audit log stays opaque (ADR-019)", () => {
     const edited = addToModel(addToModel(REAL_SCHEMA, "AuditLog", 'unitId String? @db.ObjectId', 'unit Unit? @relation("AuditUnit", fields: [unitId], references: [id])'), "Unit", 'auditLogs AuditLog[] @relation("AuditUnit")');
     const text = run(edited).failures.join("\n");
     expect(text).toMatch(/AuditLog\.unit declares a relation to Unit/);
-    expect(text).toMatch(/New cross-area stored link: AuditLog\.unit -> Unit \(platform -> core\)/);
+    expect(text).toMatch(/New cross-area stored link: AuditLog\.unit -> Unit \(kernel -> core\)/);
   });
 });
 
@@ -286,7 +286,10 @@ describe("ADR-041(c), (d): Modules, Shared Capabilities and the empty assoc and 
     expect(ruleInvariantFailures({ ...ALLOWED_READS, pm: [...ALLOWED_READS.pm, "assoc"] })).toEqual([expect.stringMatching(/^pm may read assoc, but a Module never reads another Module/)]);
     expect(ruleInvariantFailures({ ...ALLOWED_READS, assoc: [...ALLOWED_READS.assoc, "sales"] })).toEqual([expect.stringMatching(/^assoc may read sales/)]);
     expect(ruleInvariantFailures({ ...ALLOWED_READS, books: [...ALLOWED_READS.books, "pm"] })).toEqual([expect.stringMatching(/^books may read pm/)]);
-    expect(ruleInvariantFailures({ ...ALLOWED_READS, platform: ["core"] })).toEqual([expect.stringMatching(/^platform may read core/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, platform: [...ALLOWED_READS.platform, "pm"] })).toEqual([expect.stringMatching(/^platform may read pm, but platform reads only kernel and core/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, core: [...ALLOWED_READS.core, "platform"] })).toEqual([expect.stringMatching(/^core may read platform, but core reads only kernel/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, kernel: ["core"] })).toEqual([expect.stringMatching(/^kernel may read core, but kernel reads nothing/)]);
+    expect(ruleInvariantFailures({ ...ALLOWED_READS, pm: ALLOWED_READS.pm.filter((a) => a !== "kernel") })).toEqual([expect.stringMatching(/^pm may not read kernel/)]);
     expect(ruleInvariantFailures({ ...ALLOWED_READS, hr: [...ALLOWED_READS.hr, "billing"] })).toEqual([expect.stringMatching(/^hr may read billing/)]);
   });
 });
@@ -367,7 +370,8 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   });
 
   it("exempts only listed fields: without the list, JournalLine.supplierId is a books -> stock implied link", () => {
-    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [] });
+    // brief 9 GU: keep the other entries (AuditLog.userId), drop only supplierId.
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: OPAQUE_REFERENCE_FIELDS.filter((o) => o.field !== "JournalLine.supplierId") });
     expect(result.failures).toEqual([expect.stringMatching(/^New cross-area implied link: JournalLine\.supplierId -> Supplier \(books -> stock\)/)]);
   });
 
@@ -393,7 +397,108 @@ describe("ADR-041(e), (g): declared opaque references", () => {
   });
 
   it("fails when an opaque entry has no rationale", () => {
-    const result = run(REAL_SCHEMA, { opaqueReferenceFields: [{ field: "JournalLine.supplierId", rationale: " " }] });
+    const result = run(REAL_SCHEMA, { opaqueReferenceFields: OPAQUE_REFERENCE_FIELDS.map((o) => (o.field === "JournalLine.supplierId" ? { ...o, rationale: " " } : o)) }); // brief 9 GU: keep AuditLog.userId
     expect(result.failures).toEqual([expect.stringMatching(/^Opaque reference JournalLine\.supplierId has no rationale/)]);
+  });
+});
+
+/**
+ * The kernel split (round 5 R5-B-6; docs/plans/KERNEL-SPLIT-design.md). Re-proves the two
+ * failure modes the layering flip proved on 454dada (ARCHITECTURE-TEST-report.md, Revision 3,
+ * "Failure modes re-proved", edits (a) and (b)) under the kernel rules, and pins what the kernel
+ * makes legal and what it does not.
+ */
+describe("kernel split: kernel -> nothing, core -> kernel, platform -> kernel + core", () => {
+  const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
+  const coreMirrors = run(REAL_SCHEMA).coreMirrors;
+  const check = (files: { path: string; text: string }[]) =>
+    checkCode({ files, areaOfFile: makeAreaResolver(CODE_AREA_MAP), areaOfModel, coreMirrors, allowlist: [] });
+
+  it("failure mode (a): a core model re-acquiring its Company relation fails on the link and on the mirror", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Facility", 'company Company @relation("ProbeFacilityCompany", fields: [companyId], references: [id])'),
+      "Company",
+      'facilities Facility[] @relation("ProbeFacilityCompany")',
+    );
+    const text = run(edited).failures.join("\n");
+    expect(text).toMatch(/New cross-area stored link: Facility\.company -> Company \(core -> platform\) at schema\.prisma:\d+\. core may not read platform/);
+    expect(text).toMatch(/Platform model gained a mirror list not in the snapshot: Company\.facilities -> Facility\./);
+  });
+
+  it("failure mode (b): a new mirror list on a core model fails", () => {
+    const edited = addToModel(
+      addToModel(REAL_SCHEMA, "Supplier", "probeFacilityId String? @db.ObjectId", 'probeFacility Facility? @relation("ProbeFacilitySuppliers", fields: [probeFacilityId], references: [id], onDelete: NoAction, onUpdate: NoAction)'),
+      "Facility",
+      'probeSuppliers Supplier[] @relation("ProbeFacilitySuppliers")',
+    );
+    const result = run(edited);
+    expect(result.newViolations).toEqual([]); // stock -> core is allowed
+    expect(result.failures).toEqual([expect.stringMatching(/^Core model gained a mirror list not in the snapshot: Facility\.probeSuppliers -> Supplier\. ADR-020/)]);
+  });
+
+  it("the tenancy key is exactly `companyId`: any other id naming Company on a core model is still a link", () => {
+    expect(run(REAL_SCHEMA).newViolations).toEqual([]); // core's ten companyId fields pass
+    const edited = addToModel(REAL_SCHEMA, "Property", "managingCompanyId String? @db.ObjectId");
+    expect(run(edited).failures).toEqual([expect.stringMatching(/^New cross-area implied link: Property\.managingCompanyId -> Company \(core -> platform\)/)]);
+  });
+
+  it("a stored link from a kernel model fails (kernel reads nothing)", () => {
+    const edited = addToModel(addToModel(REAL_SCHEMA, "AuditLog", 'probeUser User? @relation("ProbeAuditUser", fields: [userId], references: [id])'), "User", 'probeAuditLogs AuditLog[] @relation("ProbeAuditUser")');
+    expect(run(edited).failures.join("\n")).toMatch(/New cross-area stored link: AuditLog\.probeUser -> User \(kernel -> platform\)/);
+  });
+
+  it("kernel code may import nothing outside the kernel", () => {
+    const result = check([
+      { path: "src/lib/prisma.ts", text: 'import { ensureOwnerPerson } from "@/areas/core/person.service";\nexport default ensureOwnerPerson;\n' },
+      { path: "src/areas/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
+      { path: "src/utils/money.ts", text: 'import { getCompanySettings } from "@/utils/company-settings";\nexport const m = getCompanySettings;\n' },
+      { path: "src/utils/company-settings.ts", text: "export const getCompanySettings = 1;\n" },
+    ]);
+    expect(result.failures).toEqual([
+      expect.stringMatching(/src\/lib\/prisma\.ts:1 \(kernel\) imports src\/areas\/core\/person\.service\.ts \(core\)\. kernel may not read core\./),
+      expect.stringMatching(/src\/utils\/money\.ts:1 \(kernel\) imports src\/utils\/company-settings\.ts \(platform\)\. kernel may not read platform\./),
+    ]);
+  });
+
+  it("core still may not read platform: a core file importing platform code or the User model fails", () => {
+    const result = check([
+      { path: "src/areas/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport { send } from "@/services/sms/sms.service";\nexport const f = () => prisma.user.findMany({});\nexport const g = send;\n' },
+      { path: "src/lib/prisma.ts", text: "export default {} as any;\n" },
+      { path: "src/services/sms/sms.service.ts", text: "export const send = 1;\n" },
+    ]);
+    expect(result.failures).toEqual([
+      expect.stringMatching(/src\/areas\/core\/probe\.ts:3 \(core\) uses the User model \(platform\)\. core may not read platform\./),
+      expect.stringMatching(/src\/areas\/core\/probe\.ts:2 \(core\) imports src\/services\/sms\/sms\.service\.ts \(platform\)\. core may not read platform\./),
+    ]);
+  });
+
+  it("makes the machinery and platform -> core legal: core reaching kernel files and platform reading core pass", () => {
+    const result = check([
+      { path: "src/areas/core/probe.ts", text: 'import prisma from "@/lib/prisma";\nimport logger from "@/utils/logger";\nimport { getCompanyIdOrRespond } from "@/utils/company-context";\nimport { createAuditLog } from "@/lib/audit-log-writer";\nimport { uploadFile } from "@/lib/digitalocean-spaces";\nexport const f = () => prisma.auditLog.create({});\n' },
+      { path: "src/lib/prisma.ts", text: "export default {} as any;\n" },
+      { path: "src/utils/logger.ts", text: "export default 1;\n" },
+      { path: "src/utils/company-context.ts", text: "export const getCompanyIdOrRespond = 1;\n" },
+      { path: "src/lib/audit-log-writer.ts", text: "export const createAuditLog = 1;\n" },
+      { path: "src/lib/digitalocean-spaces.ts", text: "export const uploadFile = 1;\n" },
+      { path: "src/controller/global/company/probe-lists.ts", text: 'import prisma from "@/lib/prisma";\nimport { ensureOwnerPerson } from "@/areas/core/person.service";\nexport const f = () => prisma.building.findMany({});\n' },
+      { path: "src/areas/core/person.service.ts", text: "export const ensureOwnerPerson = 1;\n" },
+    ]);
+    expect(result.failures).toEqual([]);
+  });
+
+  it("still fails when platform reads a Module (platform reads only kernel and core)", () => {
+    const result = check([
+      { path: "src/controller/global/company/probe-lists.ts", text: 'import prisma from "@/lib/prisma";\nexport const f = () => prisma.lease.findMany({});\n' },
+      { path: "src/lib/prisma.ts", text: "export default {} as any;\n" },
+    ]);
+    expect(result.failures).toEqual([expect.stringMatching(/probe-lists\.ts:2 \(platform\) uses the Lease model \(pm\)\. platform may not read pm\./)]);
+  });
+
+  it("fails when a new file in a machinery folder is left unmapped (contract amendment A2)", () => {
+    const resolve = makeAreaResolver(CODE_AREA_MAP);
+    expect(unmappedMachineryFiles(["src/utils/apportion.ts", "src/utils/money.ts", "src/kernel/clock.ts", "src/routes/x.ts"], resolve)).toEqual([
+      expect.stringMatching(/^src\/utils\/apportion\.ts is in a machinery folder but maps to no area/),
+    ]);
+    expect(resolve("src/kernel/clock.ts")).toBe("kernel");
   });
 });

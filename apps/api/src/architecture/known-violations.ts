@@ -20,13 +20,16 @@ import type { AllowlistEntry } from "./schema-check";
  *   (opaque-references.ts), not a link.
  */
 export const KNOWN_SCHEMA_VIOLATIONS: readonly AllowlistEntry[] = [
+  // ----- kernel split residue (KERNEL-SPLIT-design.md §3, §5). Named by key in the design.
+  // Not machinery: each is core holding a login (User) where it will hold a Person. Removed by
+  // the owner-identity move (design §3) and the login link reversal; none may be added to.
+  { key: "Ownership.owner -> User", reason: "stored, core -> platform: the Owner is still a login (ADR-003); step 6 added personId beside it", basis: "Kernel split residue K-S1 (design §3.1): readers repointed to Person (ADR-026), then the relation is dropped; ownerId stays as an opaque login id" },
+  { key: "Person.userId -> User", reason: "implied, core -> platform: the login a Person signs in with (ADR-003)", basis: "Kernel split residue K-S3 (design §3.3): the link is reversed to User.personId (platform -> core, allowed), with the partial unique index moved; not in round 5's count" },
   // platform reads nothing (ADR-019)
   { key: "Company.currentPlan -> SubscriptionPlan", reason: "stored, platform -> billing: Company caches its current plan; ADR-019 says platform reads nothing", basis: "ADR-019; ADR-041(b): Entitlements (platform) become the access source in step 12, but no Phase 0 step drops this cached plan link" },
   { key: "Company.currentMembership -> CompanyMembership", reason: "stored, platform -> billing: Company caches its current membership; ADR-019", basis: "ADR-019; ADR-041(b): as Company.currentPlan; no Phase 0 step drops it" },
   { key: "User.utilityCompany -> UtilityCompany", reason: "stored, platform -> utility: Utility Provider portal logins hang off User; ADR-019, ADR-011", basis: "ADR-041(f): moves in Phase 1" },
   { key: "User.utilityCompanyIds -> UtilityCompany", reason: "implied, platform -> utility: id list of Utility Providers a User may act for; ADR-019, ADR-011", basis: "ADR-041(f): moves in Phase 1" },
-  { key: "SmsBatch.building -> Building", reason: "stored, platform -> core: messaging targets a Building scope; ADR-019 puts messaging in platform", basis: "ADR-041(e): to be made opaque (needs a schema change; no Phase 0 step scheduled)" },
-  { key: "SmsMessage.building -> Building", reason: "stored, platform -> core: as SmsBatch.building; ADR-019", basis: "ADR-041(e): to be made opaque (needs a schema change; no Phase 0 step scheduled)" },
 
   // core reads only platform (ADR-014)
   { key: "Document.tenant -> Tenant", reason: "stored, core -> pm: becomes a Person link in step 10 (ADR-014)", basis: "ADR-014: removed in step 10" },

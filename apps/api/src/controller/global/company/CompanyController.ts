@@ -9,6 +9,11 @@ import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import { sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
+import {
+  companyBuildingsForBranches,
+  companyListsForCompanyPage,
+  companyListsForCompanyReport,
+} from "./company-core-lists";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -252,12 +257,9 @@ export const createCompany = async (req: Request, res: Response) => {
             fileType: originalFile.mimetype,
             status: "PENDING",
             isRequired: false, // Custom documents are not required by default
-            uploadedBy: {
-              connect: { id: req.user?.id },
-            },
-            company: {
-              connect: { id: newCompany.id },
-            },
+            // Kernel split K-S2: the uploader is an opaque actor id, like createdById (design section 3.2).
+            uploadedById: req.user?.id as string,
+            companyId: newCompany.id,
           },
         });
 
@@ -413,20 +415,12 @@ export const createCompany = async (req: Request, res: Response) => {
 
 export const getAllCompanies = async (_req: Request, res: Response) => {
   try {
-    const companies = await prisma.company.findMany({
-      include: {
-        users: true,
-        buildings: {
-          where: { isDeleted: false },
-          include: {
-            units: { where: { isDeleted: false }, select: { id: true } },
-          },
-        },
-        documents: true,
-        units: { where: { isDeleted: false }, select: { id: true } },
-      },
+    const found = await prisma.company.findMany({
+      include: { users: true },
       orderBy: { createdAt: "desc" },
     });
+    const listsOf = await companyListsForCompanyPage(found.map((c) => c.id));
+    const companies = found.map((company) => ({ ...company, ...listsOf(company.id) }));
 
     return res.status(200).json({
       success: true,
@@ -446,24 +440,15 @@ export const getAllCompanies = async (_req: Request, res: Response) => {
 
 export const getCompanyById = async (req: Request, res: Response) => {
   try {
-    const company = await prisma.company.findUnique({
+    const found = await prisma.company.findUnique({
       where: { id: req.params.id },
-      include: {
-        users: true,
-        buildings: {
-          where: { isDeleted: false },
-          include: {
-            units: { where: { isDeleted: false }, select: { id: true } },
-          },
-        },
-        documents: true,
-        units: { where: { isDeleted: false }, select: { id: true } },
-      },
+      include: { users: true },
     });
 
-    if (!company) {
+    if (!found) {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
+    const company = { ...found, ...(await companyListsForCompanyPage([found.id]))(found.id) };
 
     return res.status(200).json({
       success: true,
@@ -568,6 +553,25 @@ export const deleteCompany = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
+    // Kernel split, b082dbd (ARCH-REVIEW-S5, after D1): the six core -> Company relations (Building,
+    // UnitType, Unit, Ownership, Facility, Document) are gone, and with them the emulated Restrict that
+    // refused this delete while the Company had any such row (P2014 -> 500, proven at 9043585). The
+    // refusal is kept explicitly, with the same status and body (ADR-018), soft-deleted rows included, as
+    // the relation counted them. Every other Company relation still refuses as before.
+    const byCompany = { where: { companyId: req.params.id } };
+    const coreRows = await Promise.all([
+      prisma.building.count(byCompany),
+      prisma.unitType.count(byCompany),
+      prisma.unit.count(byCompany),
+      prisma.ownership.count(byCompany),
+      prisma.facility.count(byCompany),
+      prisma.document.count(byCompany),
+    ]);
+    if (coreRows.some((n) => n > 0)) {
+      console.error("Error deleting company:", `company ${req.params.id} still has core rows (Building, UnitType, Unit, Ownership, Facility, Document: ${coreRows.join("/")}); the delete is refused`);
+      return res.status(500).json({ success: false, error: "Failed to delete company" });
+    }
+
     await prisma.company.delete({ where: { id: req.params.id } });
 
     await createAuditLog({
@@ -617,22 +621,18 @@ export const toggleCompanyActiveStatus = async (req: Request, res: Response) => 
 
 export const getCompanyReport = async (req: Request, res: Response) => {
   try {
-    const company = await prisma.company.findUnique({
+    const found = await prisma.company.findUnique({
       where: { id: req.params.id },
-      include: {
-        users: true,
-        // Not repointed to Address (ADR-029): this file is in platform, and platform may not
-        // import core code (architecture test, ADR-019). The old fields stay equal to the Address
-        // until step 13 (scripts/p0-step4-address-check.ts); step 13 must decide this reader.
-        buildings: true,
-        units: { where: { isDeleted: false }, select: { id: true } },
-        documents: true,
-      },
+      // The Buildings are loaded whole by companyListsForCompanyReport and are not repointed to
+      // Address (ADR-029): the old fields stay equal to the Address until step 13
+      // (scripts/p0-step4-address-check.ts); step 13 must decide this reader.
+      include: { users: true },
     });
 
-    if (!company) {
+    if (!found) {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
+    const company = { ...found, ...(await companyListsForCompanyReport(found.id)) };
 
     const propertyOwners = company.users.filter(
       (u) => u.role === UserRole.PROPERTY_OWNER
@@ -667,37 +667,13 @@ export const getCompanyBranches = async (req: Request, res: Response) => {
   try {
     const company = await prisma.company.findUnique({
       where: { id: req.params.id },
-      include: {
-        buildings: {
-          include: {
-            staffAssignments: {
-              where: { isDeleted: false, isActive: true },
-              select: {
-                user: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    role: true,
-                    isActive: true,
-                  },
-                },
-              },
-            },
-            units: {
-              where: { isDeleted: false },
-              select: { id: true },
-            },
-          },
-        },
-      },
     });
 
     if (!company) {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
-    const buildings = company.buildings.map((building) => {
+    const buildings = (await companyBuildingsForBranches(company.id)).map((building) => {
       const users = dedupeUsersFromStaffAssignments(building.staffAssignments);
       return {
         ...building,

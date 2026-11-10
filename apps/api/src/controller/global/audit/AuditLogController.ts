@@ -409,52 +409,11 @@ export const getAuditLogStats = async (req: Request, res: Response) => {
 };
 
 /**
- * Create audit log entry (for internal use)
+ * Create audit log entry (for internal use). The writer is kernel machinery
+ * (KERNEL-SPLIT-design.md §2): it moved, unchanged, to src/lib/audit-log-writer.ts,
+ * and is re-exported here so every existing caller keeps its import.
  */
-export const createAuditLog = async (data: {
-  action: string;
-  entityType: string;
-  entityId?: string;
-  oldData?: any;
-  newData?: any;
-  description?: string;
-  ipAddress?: string;
-  userAgent?: string;
-  userId?: string;
-  userName?: string;
-  userEmail?: string;
-  userRole?: string;
-  companyId?: string;
-  companyName?: string;
-  metadata?: any;
-}) => {
-  try {
-    const auditLog = await prisma.auditLog.create({
-      data: {
-        action: data.action,
-        entityType: data.entityType,
-        entityId: data.entityId,
-        oldData: data.oldData,
-        newData: data.newData,
-        description: data.description,
-        ipAddress: data.ipAddress,
-        userAgent: data.userAgent,
-        userId: data.userId,
-        userName: data.userName,
-        userEmail: data.userEmail,
-        userRole: data.userRole,
-        companyId: data.companyId,
-        companyName: data.companyName,
-        metadata: data.metadata,
-      },
-    });
-
-    return auditLog;
-  } catch (error) {
-    console.error("Error creating audit log:", error);
-    throw error;
-  }
-};
+export { createAuditLog } from "@/lib/audit-log-writer";
 
 /**
  * Soft delete audit log

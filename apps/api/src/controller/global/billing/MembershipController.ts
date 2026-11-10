@@ -21,12 +21,13 @@ import {
   oneTimePaymentSchema,
 } from "@/validation/global/subscription/SubscriptionValidation";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+import { liveBuildingAndUnitCounts } from "@/controller/global/company/company-core-lists";
 
 export const getCompaniesBilling = async (_req: Request, res: Response) => {
   try {
     const expiringSoonDays = await getExpiringSoonDays();
 
-    const companies = await prisma.company.findMany({
+    const found = await prisma.company.findMany({
       where: { isDeleted: false },
       orderBy: { name: "asc" },
       select: {
@@ -56,8 +57,6 @@ export const getCompaniesBilling = async (_req: Request, res: Response) => {
         },
         _count: {
           select: {
-            buildings: { where: { isDeleted: false } },
-            units: { where: { isDeleted: false } },
             users: {
               where: {
                 isDeleted: false,
@@ -68,6 +67,10 @@ export const getCompaniesBilling = async (_req: Request, res: Response) => {
         },
       },
     });
+
+    // Live Buildings and Units are counted by companyId: core holds no relation to Company (Q4-14).
+    const countsOf = await liveBuildingAndUnitCounts(found.map((c) => c.id));
+    const companies = found.map((c) => ({ ...c, _count: { ...countsOf(c.id), users: c._count.users } }));
 
     const enriched = await Promise.all(
       companies.map(async (c) => {

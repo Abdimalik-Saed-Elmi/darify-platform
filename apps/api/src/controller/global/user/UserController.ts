@@ -322,6 +322,18 @@ export const deleteUser = async (req: Request, res: Response) => {
       });
     }
 
+    // Kernel split K-S2 (ARCH-REVIEW-S5 D1): Document.uploadedBy's relation is gone, and with it the
+    // emulated Restrict that refused this delete for a login that uploaded Documents (P2014 -> 500).
+    // The refusal is kept explicitly, with the same status and body (ADR-018), deleted Documents included.
+    const uploadedDocuments = await prisma.document.count({ where: { uploadedById: id } });
+    if (uploadedDocuments > 0) {
+      console.error("Error deleting user:", `user ${id} uploaded ${uploadedDocuments} document(s); the delete is refused (Document.uploadedById)`);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to delete user",
+      });
+    }
+
     await prisma.user.delete({
       where: { id },
     });

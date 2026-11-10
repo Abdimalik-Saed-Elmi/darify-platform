@@ -1,0 +1,197 @@
+{
+  "companies": {
+    "body": {
+      "data": {
+        "companies": [
+          {
+            "buildings": [
+              {
+                "address": "1 Road",
+                "id": "id0036",
+                "isActive": true,
+                "name": "B Block 1"
+              }
+            ],
+            "businessType": "PROPERTY_MANAGEMENT",
+            "createdAt": "2026-10-01T00:01:08.000Z",
+            "currency": "USD",
+            "email": "b@company.test",
+            "id": "id0031",
+            "isActive": true,
+            "isDeleted": false,
+            "logo": null,
+            "maxBuildings": 5,
+            "metrics": {
+              "buildingCount": 1,
+              "propertyOwnerCount": 1,
+              "unitCount": 4,
+              "userCount": 3
+            },
+            "name": "Company B",
+            "phone": "0611111111",
+            "primaryColor": "#000000",
+            "secondaryColor": "#FFFFFF",
+            "timezone": "Africa/Mogadishu",
+            "units": [
+              {
+                "id": "id0037"
+              },
+              {
+                "id": "id0038"
+              },
+              {
+                "id": "id0044"
+              },
+              {
+                "id": "id0045"
+              }
+            ],
+            "users": [
+              {
+                "email": "admin@B.test",
+                "id": "id0032",
+                "isActive": true,
+                "name": "Admin B",
+                "role": "ADMIN"
+              },
+              {
+                "email": "manager@B.test",
+                "id": "id0033",
+                "isActive": false,
+                "name": "Manager B",
+                "role": "MANAGER"
+              },
+              {
+                "email": "owner@B.test",
+                "id": "id0034",
+                "isActive": true,
+                "name": "Owner B",
+                "role": "PROPERTY_OWNER"
+              }
+            ]
+          },
+          {
+            "buildings": [
+              {
+                "address": "1 Road",
+                "id": "id0010",
+                "isActive": true,
+                "name": "A Block 1"
+              },
+              {
+                "address": "2 Road",
+                "id": "id0017",
+                "isActive": false,
+                "name": "A Block 2"
+              }
+            ],
+            "businessType": "PROPERTY_MANAGEMENT",
+            "createdAt": "2026-10-01T00:00:06.000Z",
+            "currency": "USD",
+            "currentMembershipId": "id0004",
+            "currentPlanId": "id0002",
+            "email": "a@company.test",
+            "id": "id0003",
+            "isActive": true,
+            "isDeleted": false,
+            "logo": null,
+            "maxBuildings": 5,
+            "metrics": {
+              "buildingCount": 2,
+              "propertyOwnerCount": 1,
+              "unitCount": 6,
+              "userCount": 3
+            },
+            "name": "Company A",
+            "phone": "0611111111",
+            "primaryColor": "#000000",
+            "secondaryColor": "#FFFFFF",
+            "timezone": "Africa/Mogadishu",
+            "units": [
+              {
+                "id": "id0011"
+              },
+              {
+                "id": "id0012"
+              },
+              {
+                "id": "id0018"
+              },
+              {
+                "id": "id0019"
+              },
+              {
+                "id": "id0025"
+              },
+              {
+                "id": "id0026"
+              }
+            ],
+            "users": [
+              {
+                "email": "admin@A.test",
+                "id": "id0006",
+                "isActive": true,
+                "name": "Admin A",
+                "role": "ADMIN"
+              },
+              {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              },
+              {
+                "email": "owner@A.test",
+                "id": "id0008",
+                "isActive": true,
+                "name": "Owner A",
+                "role": "PROPERTY_OWNER"
+              }
+            ]
+          }
+        ],
+        "filters": {},
+        "summary": {
+          "activeCompanies": 2,
+          "totalBuildings": 3,
+          "totalCompanies": 2,
+          "totalPropertyOwners": 2,
+          "totalUnits": 10,
+          "totalUsers": 6
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "perf": {
+    "body": {
+      "data": {
+        "filters": {
+          "companyId": "id0003"
+        },
+        "performanceData": [
+          {
+            "company": {
+              "businessType": "PROPERTY_MANAGEMENT",
+              "id": "id0003",
+              "isActive": true,
+              "name": "Company A"
+            },
+            "metrics": {
+              "activeBuildings": 1,
+              "activeUsers": 3
+            }
+          }
+        ],
+        "systemMetrics": {
+          "totalCompanies": 1
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  }
+}
