@@ -30,6 +30,8 @@ import { useSidebarContext } from './SidebarContextProvider'
 import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
 import { useBulkBillContext } from '@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api'
+import { useSession } from 'next-auth/react'
+import { anyModuleOn, moduleUseFor, useModuleAccess, type ModuleAccessData } from '@/app/dashboard/admin/module-access/_components/module-access-api'
 
 interface RouteType {
     id: number;
@@ -49,6 +51,8 @@ interface RouteType {
 interface SectionType {
     title: string;
     routes: RouteType[];
+    /** Marks a section that belongs to a switched module (Brief 13); emitted as data-module on the wrapper. */
+    dataModule?: string;
 }
 
 // Professional section divider (dark sidebar)
@@ -158,7 +162,20 @@ const GlobalRoutes: SectionType[] = [
                 ],
             },
         ]
-    }
+    },
+    {
+        title: "Modules",
+        dataModule: "platform-modules",
+        routes: [
+            {
+                id: 880,
+                icon: Package,
+                label: "Company Modules",
+                href: "dashboard/global/modules",
+                isShare: false,
+            },
+        ],
+    },
 ];
 
 //////////////////////////////
@@ -724,9 +741,101 @@ function withInHouseUtilityRoutes(sections: SectionType[]): SectionType[] {
     }))
 }
 
+/**
+ * The Association Management section (Brief 13 section 2). Hrefs are the routes the association screens use:
+ * the screens that belong to one association take it as `?association=<id>`.
+ */
+const associationSection: SectionType = {
+    title: "Association",
+    dataModule: "assoc",
+    routes: [
+        { id: 810, icon: Building2, label: "Associations", href: "dashboard/admin/associations", isShare: false },
+        {
+            id: 811,
+            icon: Receipt,
+            label: "Levies",
+            href: "dashboard/admin/associations/budgets",
+            isShare: false,
+            isDropdown: true,
+            subItems: [
+                { id: 8111, label: "Budgets", href: "dashboard/admin/associations/budgets" },
+                { id: 8112, label: "Levy Run", href: "dashboard/admin/associations/levy-runs" },
+                { id: 8113, label: "Payments", href: "dashboard/admin/associations/payments" },
+                { id: 8114, label: "Arrears", href: "dashboard/admin/associations/arrears" },
+            ],
+        },
+        {
+            id: 812,
+            icon: BarChart3,
+            label: "Statements",
+            href: "dashboard/admin/associations/statements",
+            isShare: false,
+            isDropdown: true,
+            subItems: [
+                { id: 8121, label: "Owner Statements", href: "dashboard/admin/associations/statements" },
+                { id: 8122, label: "Reconciliation", href: "dashboard/admin/associations/reconciliation" },
+            ],
+        },
+    ],
+}
+
+const moduleAccessSection: SectionType = {
+    title: "Module Access",
+    dataModule: "module-access",
+    routes: [
+        { id: 881, icon: Shield, label: "Module Access", href: "dashboard/admin/module-access", isShare: false },
+    ],
+}
+
+/**
+ * The Real Estate section (Brief 13 section 5). Not called "Sales": id 700 is the shop terminal.
+ * Hrefs are the fixed paths of the real estate screens (listings, deals, titles, holds).
+ */
+const realEstateSection: SectionType = {
+    title: "Real Estate",
+    dataModule: "sales",
+    routes: [
+        { id: 820, icon: Home, label: "Listings", href: "dashboard/admin/real-estate/listings", isShare: false },
+        { id: 821, icon: TrendingUp, label: "Deals", href: "dashboard/admin/real-estate/deals", isShare: false },
+        { id: 822, icon: FileText, label: "Titles", href: "dashboard/admin/real-estate/titles", isShare: false },
+        { id: 823, icon: Shield, label: "Holds", href: "dashboard/admin/real-estate/holds", isShare: false },
+    ],
+}
+
+/**
+ * Admin sections that exist only for a switched module the Company may use and the signed-in user may enter
+ * (current use is not "none" and the user's own access row is granted). Appends whole sections before "System";
+ * it never touches an existing section.
+ */
+function withAssociationSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
+    if (moduleUseFor(access, userId, "assoc") === "none") return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, associationSection] : [...sections.slice(0, at), associationSection, ...sections.slice(at)]
+}
+
+/** The Real Estate section, by the same rule (Brief 13 section 5). */
+function withRealEstateSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
+    if (moduleUseFor(access, userId, "sales") === "none") return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, realEstateSection] : [...sections.slice(0, at), realEstateSection, ...sections.slice(at)]
+}
+
+/**
+ * The company administrator's grant entry (Brief 13 section 9): present when any switched module is on for the Company.
+ * Appends a whole section before "System"; it never touches an existing section.
+ */
+function withModuleAccessSection(sections: SectionType[], access: ModuleAccessData | undefined): SectionType[] {
+    if (!anyModuleOn(access)) return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, moduleAccessSection] : [...sections.slice(0, at), moduleAccessSection, ...sections.slice(at)]
+}
+
 const SidebarRoutes = ({ role }: { role: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const inHouseUtility = useBulkBillContext(role === "ADMIN")
+    const moduleAccess = useModuleAccess(role === "ADMIN")
+    const { data: session } = useSession()
+    const sessionUserId = (session?.user as { id?: string } | undefined)?.id
     const showCollapsed = isCollapsed && !isMobileOpen
 
     let sections: SectionType[] = [];
@@ -735,6 +844,9 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = GlobalRoutes;
     } else if (role === "ADMIN") {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
+        sections = withAssociationSection(sections, moduleAccess.data, sessionUserId);
+        sections = withRealEstateSection(sections, moduleAccess.data, sessionUserId);
+        sections = withModuleAccessSection(sections, moduleAccess.data);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
@@ -789,7 +901,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 }
 
                 return (
-                    <div key={`section-${index}`} className="mb-2">
+                    <div key={`section-${index}`} className="mb-2" data-module={section.dataModule}>
                         <SectionDivider title={section.title} />
                         <div className="space-y-0.5 px-2">
                             {section.routes.map((route) => (

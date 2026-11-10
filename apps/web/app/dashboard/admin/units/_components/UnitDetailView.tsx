@@ -15,6 +15,7 @@ import {
   Edit,
   Eye,
   FileText,
+  History,
   Home,
   ImageIcon,
   Layers,
@@ -54,6 +55,8 @@ import {
 } from "./types";
 import { getActiveCurrency } from "@/lib/money";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
+import { hasAssociationOrSaleRole, useUnitHistory } from "./unit-history-api";
+import { UnitHistoryTable } from "./UnitHistoryTable";
 
 function DetailRow({
   label,
@@ -83,6 +86,7 @@ function Section({
   iconBg = "bg-slate-100",
   badge,
   action,
+  dataModule,
   children,
 }: {
   title: string;
@@ -92,10 +96,15 @@ function Section({
   iconBg?: string;
   badge?: string | number;
   action?: React.ReactNode;
+  /** Brief 13 (Appendix B A.2): the DOM-snapshot harness masks elements that carry `data-module`. Unset for every PM section. */
+  dataModule?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section
+      data-module={dataModule}
+      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+    >
       <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
           {Icon && (
@@ -206,6 +215,10 @@ export function UnitDetailView({ unit }: Props) {
   const [galleryIndex, setGalleryIndex] = useState(0);
 
   const gallery = useMemo(() => buildUnitMediaGallery(unit), [unit]);
+  // Brief 13 decision 3: the unit's whole life across the three lines. Nothing is rendered while it
+  // loads, on error, or for a unit with no Association or Real Estate role (R9-17: entries show as returned).
+  const { data: history } = useUnitHistory(unit.id);
+  const historyEvents = history && hasAssociationOrSaleRole(history) ? history.events : null;
   const coverImage = unit.imageUrl ?? gallery[0]?.url;
   const currency = getActiveCurrency(); // Company currency
   const lease = unit.currentLease ?? null;
@@ -735,6 +748,20 @@ export function UnitDetailView({ unit }: Props) {
           </Section>
         </div>
       </div>
+
+      {historyEvents && (
+        <Section
+          title="History"
+          description={`${historyEvents.length} event(s) recorded`}
+          icon={History}
+          iconBg="bg-slate-100"
+          iconColor="text-slate-600"
+          badge={historyEvents.length}
+          dataModule="history"
+        >
+          <UnitHistoryTable events={historyEvents} />
+        </Section>
+      )}
 
       {gallery.length > 0 && (
         <Section

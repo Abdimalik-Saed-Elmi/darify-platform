@@ -1,0 +1,233 @@
+"use client";
+
+// Follows: app/dashboard/admin/financial/payments/_components/RecordPaymentForm.tsx and the section-card form of
+// financial/expenses/_components/ExpenseForm.tsx (catalogue rows 22 and 24): a section card in FinancialFormShell, "Are you
+// sure?" confirm, toast, then the new record. Save is POST. The buyer is picked from the only endpoints that return a
+// personId with a name (association owners, a unit's owners); no persons endpoint exists (R9-2).
+
+import { useMemo, useState } from "react";
+import Link from "@/lib/portal-link";
+import { useRouter } from "@/lib/portal-nav";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, FileText, Loader2 } from "lucide-react";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { CurrencyIcon } from "@/components/ui/currency-icon";
+import { apiFetch } from "@/lib/api-client";
+import { adminToast } from "@/lib/admin-toast";
+import { formatApiError } from "@/lib/format-api-error";
+import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
+import { dealPaths, unitLabel, useAssociationOwners, useDeals, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
+import { dealHref, dealKeys, moneyMinor, toCents, type DealRow } from "./deal-types";
+
+export function OfferForm() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const listings = useOpenListings();
+  const units = useUnitLabels((listings.data ?? []).map((l) => l.unitId));
+  const assocOwners = useAssociationOwners();
+  const deals = useDeals();
+  const dealOwners = useUnitOwners((deals.data ?? []).map((d) => d.unitId));
+
+  const [listingId, setListingId] = useState("");
+  const [buyerPersonId, setBuyerPersonId] = useState("");
+  const [sellerPersonId, setSellerPersonId] = useState("");
+  const [price, setPrice] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const listing = listings.data?.find((l) => l.id === listingId);
+  const unitOwners = useUnitOwners(listing ? [listing.unitId] : []);
+
+  const people = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of [...(assocOwners.data ?? []), ...(dealOwners.data ?? []), ...(unitOwners.data ?? [])]) m.set(p.personId, p.name);
+    return [...m].map(([personId, name]) => ({ personId, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [assocOwners.data, dealOwners.data, unitOwners.data]);
+  const sellers = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of unitOwners.data ?? []) m.set(p.personId, p.name);
+    return [...m].map(([personId, name]) => ({ personId, name }));
+  }, [unitOwners.data]);
+
+  const cents = toCents(price);
+  const buyerName = people.find((p) => p.personId === buyerPersonId)?.name;
+
+  const offerMutation = useMutation({
+    mutationFn: async () => {
+      if (!listingId) throw new Error("Listing is required");
+      if (!buyerPersonId) throw new Error("Buyer is required");
+      if (!cents) throw new Error("Valid offer price is required");
+      const res = await apiFetch<DealRow>(dealPaths.deals, {
+        method: "POST",
+        body: JSON.stringify({
+          listingId,
+          buyerPersonId,
+          sellerPersonId: sellerPersonId || undefined,
+          offerPriceMinor: cents,
+        }),
+      });
+      if (!res.success) throw new Error(formatApiError(res.error));
+      return res.data as DealRow;
+    },
+    onSuccess: async (deal) => {
+      setConfirmOpen(false);
+      adminToast({ title: "Offer recorded" });
+      await queryClient.invalidateQueries({ queryKey: dealKeys.list });
+      router.push(dealHref.detail(deal.id));
+    },
+    onError: (e) => {
+      setConfirmOpen(false);
+      adminToast({ title: "Error", description: e instanceof Error ? e.message : "Failed", variant: "destructive" });
+    },
+  });
+
+  return (
+    <FinancialFormShell backHref={dealHref.list} backLabel="Back to deals" title="New Offer" subtitle="A buyer's offer on a listed unit opens a deal">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 bg-linear-to-r from-teal-50 to-emerald-50 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100">
+              <FileText className="h-4 w-4 text-teal-600" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Offer</h2>
+              <p className="text-xs text-slate-500">The listing, the buyer and the price offered.</p>
+            </div>
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5 md:col-span-2">
+              <Label className="text-sm font-medium text-slate-700">
+                Listing <span className="text-red-500">*</span>
+              </Label>
+              <SearchableSelect
+                value={listingId}
+                onValueChange={(v) => {
+                  setListingId(v);
+                  setSellerPersonId("");
+                }}
+                placeholder={listings.isLoading ? "Loading listings…" : "Select listed unit"}
+                searchPlaceholder="Search listings…"
+                emptyText="No listed units found."
+                options={(listings.data ?? []).map((l) => ({
+                  value: l.id,
+                  label: `${unitLabel(units.data?.[l.unitId]) || "Unit"} · asking ${l.askingPrice}`,
+                  keywords: unitLabel(units.data?.[l.unitId]),
+                }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">
+                Buyer <span className="text-red-500">*</span>
+              </Label>
+              <SearchableSelect
+                value={buyerPersonId}
+                onValueChange={setBuyerPersonId}
+                placeholder={assocOwners.isLoading ? "Loading people…" : "Select buyer"}
+                searchPlaceholder="Search people…"
+                emptyText="No people found."
+                options={people.map((p) => ({ value: p.personId, label: p.name }))}
+              />
+              <p className="text-xs text-slate-500">Only people already on record as an owner (of a flat in an association, or of a unit in a deal) can be chosen: no list of people exists yet.</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">Offer price <span className="text-red-500">*</span></Label>
+              <div className="relative">
+                <CurrencyIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="pl-9"
+                  placeholder="0.00"
+                />
+              </div>
+              {listing ? <p className="text-xs text-slate-500">Asking {listing.askingPrice}</p> : null}
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <Label className="text-sm font-medium text-slate-700">Seller</Label>
+              <SearchableSelect
+                value={sellerPersonId}
+                onValueChange={setSellerPersonId}
+                placeholder="The unit's one recorded owner"
+                searchPlaceholder="Search owners…"
+                emptyText="Choose a listing first."
+                options={sellers.map((p) => ({ value: p.personId, label: p.name }))}
+              />
+              <p className="text-xs text-slate-500">Leave empty when the unit has exactly one owner on record; joint owners must be named.</p>
+            </div>
+          </div>
+          <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-6">
+            <Button variant="outline" asChild>
+              <Link href={dealHref.list}>Cancel</Link>
+            </Button>
+            <Button
+              className="bg-slate-900 shadow-sm hover:bg-slate-800"
+              disabled={!listingId || !buyerPersonId || !cents || offerMutation.isPending}
+              onClick={() => setConfirmOpen(true)}
+            >
+              {offerMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+              Record offer
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-slate-600">
+                <p>Are you sure you want to record this offer?</p>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-slate-500">Unit</span>
+                    <span className="font-medium text-slate-900">{listing ? unitLabel(units.data?.[listing.unitId]) : "—"}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
+                    <span className="text-slate-500">Buyer</span>
+                    <span className="font-medium text-slate-900">{buyerName ?? "—"}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
+                    <span className="text-slate-500">Offer price</span>
+                    <span className="font-semibold tabular-nums text-slate-900">{moneyMinor(cents)}</span>
+                  </div>
+                </div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={offerMutation.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                offerMutation.mutate();
+              }}
+            >
+              {offerMutation.isPending ? "Recording…" : "Yes, record offer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </FinancialFormShell>
+  );
+}
