@@ -85,7 +85,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** The page has stopped loading: no skeletons, no spinners, and nothing changed for a moment. */
 async function settle(page, label) {
   await page.waitForFunction(
-    () => !document.querySelector('[class*="animate-pulse"], [aria-busy="true"], [data-loading="true"]'),
+    () => !document.querySelector('[class*="animate-pulse"], [aria-busy="true"], [data-loading="true"]') && !/\bLoading\b[^\n]{0,28}(\u2026|\.\.\.)/.test(document.body.innerText),
     { timeout: STEP_TIMEOUT },
   ).catch(() => { throw new Error(`${label}: the page was still loading after ${STEP_TIMEOUT / 1000}s`); });
   await sleep(450);
@@ -103,11 +103,15 @@ async function waitText(page, text, timeout = STEP_TIMEOUT) {
  *   {"text": "...", "nth": 1}  the nth match (default 0)
  */
 async function locate(page, target) {
-  const spec = typeof target === "string" ? (target.startsWith("css=") ? { css: target.slice(4) } : { text: target.replace(/^text=/, "") }) : target;
+  const spec = (typeof target === "object" && target.row) ? target : typeof target === "string" ? (target.startsWith("css=") ? { css: target.slice(4) } : { text: target.replace(/^text=/, "") }) : target;
   const found = await page.evaluate((s) => {
     const visible = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
     let list = [];
-    if (s.css) list = [...document.querySelectorAll(s.css)].filter(visible);
+    if (s.row) {
+      const want = s.row.toLowerCase();
+      const tr = [...document.querySelectorAll("tr")].filter(visible).find((r) => (r.innerText || "").toLowerCase().includes(want));
+      if (tr) list = [...tr.querySelectorAll("button, a")].filter(visible);
+    } else if (s.css) list = [...document.querySelectorAll(s.css)].filter(visible);
     else {
       const want = s.text.toLowerCase().trim();
       const tiers = ['button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="combobox"]', "a", "label, td, th, li, h1, h2, h3, span, p, div"];
@@ -278,7 +282,7 @@ try {
         await runStep(state, step);
       }
     } catch (e) {
-      failures.push(`${scene.name} (step ${stepNo} ${JSON.stringify(scene.steps[stepNo - 1]).slice(0, 120)}): ${e.message}`);
+      failures.push(`${scene.name} (step ${stepNo} ${JSON.stringify(scene.steps[stepNo - 1] || "sign-in").slice(0, 120)}): ${e.message}`);
       console.error(`  FAILED at step ${stepNo}: ${e.message}`);
       // keep what the screen looked like when it failed, for the person who tunes the manifest
       try { fs.mkdirSync(path.join(OUT, "_failed"), { recursive: true }); await state.page.screenshot({ path: path.join(OUT, "_failed", `${scene.name}.png`) }); } catch { /* ignore */ }

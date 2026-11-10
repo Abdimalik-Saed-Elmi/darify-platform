@@ -17,41 +17,44 @@
       "login": "admin",
       "steps": [
         {
-          "goto": "/dashboard/admin/associations/{refs.association.id}/levy-payments/record"
+          "goto": "/dashboard/admin/associations/payments?association={refs.association.id}"
         },
         {
-          "waitText": "Record"
+          "waitText": "LRC-"
+        },
+        {
+          "click": "Record Payment"
+        },
+        {
+          "sleep": 3000
         },
         {
           "shot": "s4-01-record-form"
         },
         {
           "click": {
-            "text": "Owner"
+            "text": "Select owner"
           }
         },
         {
+          "sleep": 600
+        },
+        {
           "click": {
-            "text": "Abdirahman"
+            "text": "Fadumo"
           }
         },
         {
           "type": {
             "nearLabel": "Amount",
-            "text": "150"
+            "text": "180"
           }
         },
         {
+          "sleep": 500
+        },
+        {
           "shot": "s4-02-record-filled"
-        },
-        {
-          "click": "Record payment"
-        },
-        {
-          "waitText": "RCP"
-        },
-        {
-          "shot": "s4-03-receipt"
         }
       ]
     },
@@ -63,25 +66,37 @@
           "goto": "/dashboard/admin/associations/payments?association={refs.association.id}"
         },
         {
-          "waitText": "RCP"
+          "waitText": "LRC-"
         },
         {
           "shot": "s4-04-payments"
         },
         {
           "click": {
-            "css": "tbody tr",
-            "nth": 0
+            "row": "LRC-2026-00002",
+            "nth": 1
           }
         },
         {
-          "waitText": "Cancel payment"
+          "sleep": 3500
         },
         {
           "shot": "s4-05-payment-detail"
         },
         {
-          "click": "Cancel payment"
+          "goto": "/dashboard/admin/associations/payments?association={refs.association.id}"
+        },
+        {
+          "waitText": "LRC-"
+        },
+        {
+          "click": {
+            "row": "LRC-2026-00002",
+            "nth": 2
+          }
+        },
+        {
+          "sleep": 1200
         },
         {
           "type": {
@@ -91,24 +106,135 @@
         },
         {
           "shot": "s4-06-cancel-dialog"
+        }
+      ]
+    },
+    {
+      "name": "s5-listings",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/listings"
+        },
+        {
+          "waitText": "Plot"
+        },
+        {
+          "sleep": 800
         },
         {
           "click": {
-            "text": "Cancel payment",
+            "row": "Plot 18",
             "nth": 1
           }
         },
         {
-          "waitText": "Cancelled"
+          "sleep": 3500
         },
         {
-          "shot": "s4-07-cancelled"
+          "shot": "s5-03-detail-under-offer"
         },
         {
-          "goto": "/dashboard/admin/associations/{refs.association.id}/levies"
+          "goto": "/dashboard/admin/real-estate/listings"
         },
         {
-          "shot": "s4-08-levy-reopened"
+          "waitText": "Plot"
+        },
+        {
+          "click": {
+            "row": "Plot 18",
+            "nth": 2
+          }
+        },
+        {
+          "sleep": 3500
+        },
+        {
+          "shot": "s5-04-edit-form"
+        }
+      ]
+    },
+    {
+      "name": "s6-deals",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$76,000.00"
+        },
+        {
+          "click": "$76,000.00"
+        },
+        {
+          "waitText": "double sale"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "scrollTo": "double sale"
+        },
+        {
+          "shot": "s6-03-close-refused-by-hold"
+        },
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "$82,000.00"
+        },
+        {
+          "click": "$82,000.00"
+        },
+        {
+          "waitText": "Handed over"
+        },
+        {
+          "scrollTo": "Handed over"
+        },
+        {
+          "shot": "s6-04-handed-over"
+        }
+      ]
+    },
+    {
+      "name": "s9-switches",
+      "login": "platform",
+      "steps": [
+        {
+          "goto": "/dashboard/global/modules"
+        },
+        {
+          "waitText": "Select a company"
+        },
+        {
+          "click": "Select a company"
+        },
+        {
+          "click": "Hamar Homes"
+        },
+        {
+          "waitText": "Association"
+        },
+        {
+          "sleep": 1000
+        },
+        {
+          "shot": "s9-01-platform-switch"
+        },
+        {
+          "login": "admin"
+        },
+        {
+          "goto": "/dashboard/admin/module-access"
+        },
+        {
+          "sleep": 2000
+        },
+        {
+          "shot": "s9-02-company-access"
         }
       ]
     },
@@ -124,6 +250,9 @@
         },
         {
           "waitText": "Checks"
+        },
+        {
+          "waitGone": "Running"
         },
         {
           "shot": "s4-09-reconciliation"
@@ -154,105 +283,6 @@
         },
         {
           "shot": "s2-02-quota-sum-refused"
-        }
-      ]
-    },
-    {
-      "name": "s5-listings",
-      "login": "admin",
-      "steps": [
-        {
-          "goto": "/dashboard/admin/real-estate/listings"
-        },
-        {
-          "waitText": "Plot"
-        },
-        {
-          "shot": "s5-01-list"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/listings/new"
-        },
-        {
-          "shot": "s5-02-new-listing"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/listings"
-        },
-        {
-          "click": "Plot 18"
-        },
-        {
-          "waitText": "Listing"
-        },
-        {
-          "shot": "s5-03-detail-under-offer"
-        },
-        {
-          "click": "Edit"
-        },
-        {
-          "type": {
-            "nearLabel": "Asking price",
-            "text": "99999"
-          }
-        },
-        {
-          "click": "Save"
-        },
-        {
-          "waitText": "cannot change"
-        },
-        {
-          "shot": "s5-04-frozen-price-refused"
-        }
-      ]
-    },
-    {
-      "name": "s6-deals",
-      "login": "admin",
-      "steps": [
-        {
-          "goto": "/dashboard/admin/real-estate/deals"
-        },
-        {
-          "waitText": "Plot"
-        },
-        {
-          "shot": "s6-01-deals"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/deals/new"
-        },
-        {
-          "shot": "s6-02-offer-form"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/deals"
-        },
-        {
-          "click": "Plot 14A"
-        },
-        {
-          "waitText": "double sale"
-        },
-        {
-          "shot": "s6-03-close-refused-by-hold"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/deals"
-        },
-        {
-          "click": {
-            "text": "Plot 14",
-            "exact": true
-          }
-        },
-        {
-          "waitText": "Handed over"
-        },
-        {
-          "shot": "s6-04-handed-over"
         }
       ]
     },
@@ -289,66 +319,6 @@
         },
         {
           "shot": "s7-04-hold"
-        },
-        {
-          "click": "Clear"
-        },
-        {
-          "type": {
-            "css": "textarea",
-            "text": "Checked with both sellers; the plots are different."
-          }
-        },
-        {
-          "click": {
-            "text": "Clear",
-            "nth": 1
-          }
-        },
-        {
-          "waitText": "cannot be cleared"
-        },
-        {
-          "shot": "s7-05-clear-refused-own-deal"
-        },
-        {
-          "login": "admin2"
-        },
-        {
-          "goto": "/dashboard/admin/real-estate/holds"
-        },
-        {
-          "click": "Plot 14A"
-        },
-        {
-          "waitText": "Uphold"
-        },
-        {
-          "shot": "s7-06-second-admin"
-        }
-      ]
-    },
-    {
-      "name": "s9-switches",
-      "login": "platform",
-      "steps": [
-        {
-          "goto": "/dashboard/global/modules"
-        },
-        {
-          "waitText": "Hamar Homes"
-        },
-        {
-          "shot": "s9-01-platform-switch"
-        },
-        {
-          "login": "admin"
-        },
-        {
-          "goto": "/dashboard/admin/module-access"
-        },
-        {
-          "shot": "s9-02-company-access"
         }
       ]
     }

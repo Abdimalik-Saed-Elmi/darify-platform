@@ -53,10 +53,13 @@
       "waitText": "Asha Ahmed Jama",
       "setup": [
         {
-          "click": "Asha Ahmed Jama"
+          "click": {
+            "row": "Asha Ahmed Jama",
+            "nth": 2
+          }
         },
         {
-          "waitText": "Asha Ahmed Jama"
+          "sleep": 2500
         }
       ]
     },
@@ -84,10 +87,13 @@
       "waitText": "Asha Ahmed Jama",
       "setup": [
         {
-          "click": "Asha Ahmed Jama"
+          "click": {
+            "row": "Asha Ahmed Jama",
+            "nth": 1
+          }
         },
         {
-          "waitText": "Amount"
+          "sleep": 2500
         }
       ]
     },
@@ -135,10 +141,13 @@
       "waitText": "Abdirahman Warsame Ali",
       "setup": [
         {
-          "click": "Abdirahman Warsame Ali"
+          "click": {
+            "row": "Abdirahman Warsame Ali",
+            "nth": 0
+          }
         },
         {
-          "waitText": "Abdirahman Warsame Ali"
+          "sleep": 2500
         }
       ]
     },
@@ -231,7 +240,7 @@
       "name": "levy-payments",
       "login": "admin",
       "route": "/dashboard/admin/associations/payments?association={refs.association.id}",
-      "waitText": "RCP"
+      "waitText": "LRC-"
     },
     {
       "name": "arrears",
@@ -241,7 +250,12 @@
     {
       "name": "statement",
       "login": "admin",
-      "route": "/dashboard/admin/associations/statements?association={refs.association.id}"
+      "route": "/dashboard/admin/associations/statements?association={refs.association.id}",
+      "setup": [
+        {
+          "waitGone": "Loading statement"
+        }
+      ]
     },
     {
       "name": "reconciliation",
@@ -253,6 +267,9 @@
         },
         {
           "waitText": "Checks"
+        },
+        {
+          "waitGone": "Running"
         }
       ]
     },
@@ -268,7 +285,7 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": "Plot 18"
+          "click": "$91,000.00"
         },
         {
           "waitText": "Reservation"
@@ -281,16 +298,22 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": "Plot 17"
+          "waitText": "$70,000.00"
+        },
+        {
+          "click": "$70,000.00"
         },
         {
           "waitText": "Offer"
         },
         {
+          "sleep": 2500
+        },
+        {
           "click": "Take deposit"
         },
         {
-          "waitText": "deposit"
+          "sleep": 3000
         }
       ]
     },
@@ -326,10 +349,13 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": "Plot 14A"
+          "click": "$76,000.00"
         },
         {
           "waitText": "double sale"
+        },
+        {
+          "scrollTo": "double sale"
         }
       ]
     },
@@ -339,30 +365,22 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": {
-            "text": "Plot 14",
-            "exact": true
-          }
+          "click": "$82,000.00"
         },
         {
           "waitText": "Handed over"
+        },
+        {
+          "scrollTo": "Handed over"
         }
       ]
     },
     {
       "name": "unit-life",
       "login": "admin",
-      "route": "/dashboard/admin/units",
+      "route": "/dashboard/admin/units/{refs.plots.sold.unitId}",
+      "waitText": "History",
       "setup": [
-        {
-          "click": {
-            "text": "Plot 14",
-            "exact": true
-          }
-        },
-        {
-          "waitText": "History"
-        },
         {
           "scrollTo": "History"
         }
@@ -372,7 +390,18 @@
       "name": "module-platform",
       "login": "platform",
       "route": "/dashboard/global/modules",
-      "waitText": "Hamar Homes"
+      "waitText": "Select a company",
+      "setup": [
+        {
+          "click": "Select a company"
+        },
+        {
+          "click": "Hamar Homes"
+        },
+        {
+          "waitText": "Association"
+        }
+      ]
     },
     {
       "name": "module-company",
