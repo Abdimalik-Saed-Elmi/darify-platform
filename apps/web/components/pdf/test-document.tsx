@@ -29,9 +29,9 @@ const styles = StyleSheet.create({
 export const TestDocument = () => (
   <Document
     title="Test PDF Document"
-    author="SkyProperty Travel"
-    creator="SkyProperty Travel"
-    producer="SkyProperty Travel System"
+    author="Sukaan"
+    creator="Sukaan"
+    producer="Sukaan System"
     language="en-US"
   >
     <Page size="A4" style={styles.page}>

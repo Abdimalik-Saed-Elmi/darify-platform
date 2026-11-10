@@ -5,8 +5,8 @@ const BACKGROUND_COLOR = "#002888";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SkyProperty",
-    short_name: "SkyProperty",
+    name: "Sukaan",
+    short_name: "Sukaan",
     description: "Smart Property & Payment Platform",
     start_url: "/",
     scope: "/",

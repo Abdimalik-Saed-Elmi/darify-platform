@@ -211,7 +211,7 @@ function createEmailTemplate(data: PassengerEmailData): string {
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">🏢 SkyProperty</div>
+      <div class="logo">🏢 Sukaan</div>
       <h1>Flight Booking Confirmation</h1>
     </div>
 
@@ -261,7 +261,7 @@ function createEmailTemplate(data: PassengerEmailData): string {
 
     <div class="footer">
       <p>Safe travels! ✈️</p>
-      <p><strong>SkyProperty</strong></p>
+      <p><strong>Sukaan</strong></p>
       <p>Property management platform</p>
     </div>
   </div>
@@ -330,7 +330,7 @@ async function sendOne(transporter: nodemailer.Transporter, item: EmailItem, bas
   }
 
   const mailOptions: any = {
-    from: `"SkyProperty" <${process.env.EMAIL_USER}>`,
+    from: `"Sukaan" <${process.env.EMAIL_USER}>`,
     to: item.email,
     subject: `✈️ Flight Booking Confirmation - ${item.data.bookingNumber}`,
     html,

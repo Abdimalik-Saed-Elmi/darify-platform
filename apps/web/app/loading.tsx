@@ -9,7 +9,7 @@ export default function Loading() {
           <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-[#0078f0]/20">
             <Image
               src="/sky-logo.png"
-              alt="SkyProperty"
+              alt="Sukaan"
               width={56}
               height={56}
               className="h-12 w-12 object-contain"

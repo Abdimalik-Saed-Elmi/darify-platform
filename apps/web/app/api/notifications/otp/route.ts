@@ -126,12 +126,12 @@ function createOTPEmailTemplate(data: OTPEmailData): string {
 <body>
   <div class="container">
     <div class="header">
-      <div class="logo">🏢 SkyProperty</div>
+      <div class="logo">🏢 Sukaan</div>
       <h1 style="margin: 10px 0; color: #2563eb;">Login Verification Code</h1>
     </div>
 
     <p>Dear <strong>${userName}</strong>,</p>
-    <p>You've requested to sign in to your SkyProperty account. Please use the verification code below to complete your login:</p>
+    <p>You've requested to sign in to your Sukaan account. Please use the verification code below to complete your login:</p>
 
     <div class="otp-container">
       <p style="color: white; margin: 0; font-size: 16px;">Your verification code is:</p>
@@ -152,7 +152,7 @@ function createOTPEmailTemplate(data: OTPEmailData): string {
     <div class="warning">
       <div class="warning-title">⚠️ Security Notice</div>
       <p style="margin: 10px 0; color: #92400e;">
-        SkyProperty will never ask you for your password or verification code via email or phone. 
+        Sukaan will never ask you for your password or verification code via email or phone. 
         If you receive such a request, it's likely a phishing attempt. Please report it immediately.
       </p>
     </div>
@@ -161,7 +161,7 @@ function createOTPEmailTemplate(data: OTPEmailData): string {
 
     <div class="footer">
       <p>Stay secure! 🔒</p>
-      <p><strong>SkyProperty</strong></p>
+      <p><strong>Sukaan</strong></p>
       <p>Property management platform</p>
       <p style="font-size: 12px; color: #a0aec0; margin-top: 10px;">
         This is an automated email. Please do not reply to this message.
@@ -176,9 +176,9 @@ function createOTPEmailTemplate(data: OTPEmailData): string {
 async function sendOTPEmail(transporter: nodemailer.Transporter, data: OTPEmailData) {
   const html = createOTPEmailTemplate(data);
   const mailOptions = {
-    from: `"SkyProperty" <${process.env.EMAIL_USER}>`,
+    from: `"Sukaan" <${process.env.EMAIL_USER}>`,
     to: data.email,
-    subject: `🔐 Your SkyProperty Login Verification Code: ${data.otp}`,
+    subject: `🔐 Your Sukaan Login Verification Code: ${data.otp}`,
     html,
   };
 

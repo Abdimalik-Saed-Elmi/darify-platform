@@ -95,9 +95,9 @@ export const InvoiceDocument: React.FC<InvoiceDocumentProps> = ({ invoiceData: r
   return (
     <Document
       title={`Invoice ${invoiceData.invoiceNumber}`}
-      author={invoiceData.company.name || 'SkyProperty'}
-      creator={invoiceData.company.name || 'SkyProperty'}
-      producer="SkyProperty System"
+      author={invoiceData.company.name || 'Sukaan'}
+      creator={invoiceData.company.name || 'Sukaan'}
+      producer="Sukaan System"
       language="en-US"
     >
       <Page size="A4" style={commonStyles.page}>

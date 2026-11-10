@@ -53,7 +53,7 @@ export default function SidebarLogo({ userRole }: SidebarLogoProps) {
                 <div className="relative flex min-w-0 flex-1 items-center gap-2 py-0.5">
                     <Image
                         src="/logo.png"
-                        alt="SkyProperty"
+                        alt="Sukaan"
                         width={160}
                         height={40}
                         className="h-9 w-auto max-w-[calc(100%-1.25rem)] object-contain object-left"
@@ -89,7 +89,7 @@ export default function SidebarLogo({ userRole }: SidebarLogoProps) {
                             >
                                 <Image
                                     src="/sky-logo.png"
-                                    alt="SkyProperty"
+                                    alt="Sukaan"
                                     fill
                                     className="object-contain p-1"
                                     sizes="44px"
