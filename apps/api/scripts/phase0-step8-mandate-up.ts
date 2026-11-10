@@ -14,8 +14,10 @@
  *     updatedAt; each closed Owner Mandate carries today's live terms frozen on itself (closedFeeTerms,
  *     ADR-025); a soft-deleted row stays history and charges nothing (ADR-040 H6);
  *   - periodApportionment is the schema default, WHOLE_PERIOD (ADR-046).
- * It creates the partial unique index (one active Mandate per Unit) first, so a data fault that would
- * plan two open Mandates fails the Unit instead of writing both.
+ * It creates the partial unique index (one active Mandate per Unit) first, and runs each Unit's sync in
+ * its own transaction, so a data fault that would plan two open Mandates (two active Ownerships) fails
+ * that Unit and leaves it exactly as it was: no Mandate, its fee rows unattached, the problem reported
+ * (ledger review D6). A cutover does not proceed with any step 8 problem.
  *
  * Then it checks: every non-deleted Unit has exactly one open Mandate; every fee row has a Mandate; every
  * live fee row is on its Unit's open Mandate; the Unit
@@ -35,7 +37,7 @@ import { ensureOneActiveMandateIndex, listIndexNames, ONE_ACTIVE_MANDATE_INDEX }
 import { syncMandatesForUnit, type MandateSyncResult } from "@/areas/pm/mandate/mandate.service";
 import { checkUnitHistory } from "./phase0-step7-unit-history-up";
 
-type Db = Prisma.TransactionClient & Pick<PrismaClient, "$runCommandRaw">;
+type Db = Prisma.TransactionClient & Pick<PrismaClient, "$runCommandRaw" | "$transaction">;
 
 type LiveDeleted = { live: number; deleted: number };
 export type Step8Report = {
@@ -90,7 +92,9 @@ export async function mandateStepUp(db: Db, opts: { dryRun: boolean; log: (m: st
   const results: MandateSyncResult[] = [];
   for (const u of units) {
     try {
-      const r = await syncMandatesForUnit(db, { unitId: u.id, companyId: u.companyId, origin: "BACKFILL", dryRun: opts.dryRun });
+      const r = opts.dryRun
+        ? await syncMandatesForUnit(db, { unitId: u.id, companyId: u.companyId, origin: "BACKFILL", dryRun: true })
+        : await db.$transaction((tx) => syncMandatesForUnit(tx, { unitId: u.id, companyId: u.companyId, origin: "BACKFILL" }));
       results.push(r);
       report.planned.created += r.created;
       report.planned.changed += r.changed;

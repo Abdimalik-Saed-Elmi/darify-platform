@@ -214,6 +214,20 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     expect(await unitsWithProRataMandate(prisma, companyId, d("2024-12-01"), [u])).toEqual([]);
   });
 
+  it("D6: a Unit the index refuses at backfill (two active Ownerships) is left exactly as it was, and reported (ledger probe BF.b2)", async () => {
+    const u = (await prisma.unit.create({ data: { companyId, unitNumber: "107", floorNumber: 1 } })).id;
+    await prisma.ownership.create({ data: { companyId, unitId: u, ownerId: ownerA, startDate: d("2024-01-01"), isActive: true, ownerShare: 10_000 } });
+    await prisma.ownership.create({ data: { companyId, unitId: u, ownerId: ownerB, startDate: d("2024-06-01"), isActive: true, ownerShare: 10_000 } });
+    const row = await prisma.unitFeeSettings.create({ data: { companyId, unitId: u, serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] } });
+    const report = await mandateStepUp(prisma, { dryRun: false, log: (m) => log.push(m), logDir });
+    expect(report.problems.some((p) => p.includes(u))).toBe(true);
+    expect(await prisma.managementMandate.count({ where: { unitId: u } })).toBe(0);
+    expect((await prisma.unitFeeSettings.findUniqueOrThrow({ where: { id: row.id } })).mandateId).toBeNull();
+    // The data fix: end one Ownership. The backfill test that follows runs the up script again and takes the Unit
+    // (one closed BACKFILL Mandate with assumed fees, one open), so its totals include it.
+    await prisma.ownership.updateMany({ where: { unitId: u, ownerId: ownerA }, data: { isActive: false, endDate: d("2024-06-01") } });
+  });
+
   it("backfills a Unit that has no Mandates yet (BACKFILL per past period, BACKFILL_ASSUMED for the Company), then the down removes it all", async () => {
     // A second Unit written as the pre-step-8 data stood: two Ownership rows and one fee row, no Mandate.
     const unit2 = (await prisma.unit.create({ data: { companyId, unitNumber: "102", floorNumber: 1 } })).id;
@@ -241,16 +255,16 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     // (103 also has a closed RECORDED Company Mandate over the span its deleted Ownership left uncovered: D3 keeps a span once recorded.)
     expect(report.origin.RECORDED.live).toBe(2 + 2 + 1 + 2 + 2);
     expect(report.origin.RECORDED.deleted).toBe(1);
-    expect(report.feesAreAssumed.true.live).toBe(2);
+    expect(report.feesAreAssumed.true.live).toBe(2 + 1); // unit 2's two, unit 107's closed A
 
     const again = await mandateStepUp(prisma, { dryRun: false, log: (m) => log.push(m), logDir });
     expect(again.planned).toEqual({ created: 0, changed: 0, closedNow: 0 });
 
     const down = await mandateStepDown(prisma, { dryRun: false, log: (m) => log.push(m) });
-    expect(down.mandates).toBe(13); // unit 1: 2, unit 2: 3, unit 103: 3, unit 104: 1, unit 105: 2, unit 106: 2
+    expect(down.mandates).toBe(15); // unit 1: 2, unit 2: 3, unit 103: 3, unit 104: 1, unit 105: 2, unit 106: 2, unit 107: 2
     expect(await prisma.managementMandate.count()).toBe(0);
     expect(await prisma.unitFeeSettings.count({ where: { mandateId: { not: null } } })).toBe(0);
-    expect(await prisma.unitFeeSettings.count()).toBe(3);
+    expect(await prisma.unitFeeSettings.count()).toBe(4);
     expect(await listIndexNames(prisma)).not.toContain(ONE_ACTIVE_MANDATE_INDEX.name);
   });
 });
