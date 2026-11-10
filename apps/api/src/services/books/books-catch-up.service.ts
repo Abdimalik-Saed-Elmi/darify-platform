@@ -13,7 +13,7 @@ import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./suppl
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import logger from "@/utils/logger";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
-import { ensureChartOfAccounts, getBooksStartDate, postJournalEntry, type JournalSource } from "./books.service";
+import { COMPANY_BOOK, ensureChartOfAccounts, getBooksStartDate, postJournalEntry, type JournalSource } from "./books.service";
 import { expenseDateOf } from "./event-postings.service";
 import { invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
 import {
@@ -292,7 +292,7 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
   }
 
   // ------------------------------------------- Cash & Bank Opening Balances
-  for (const a of await db.account.findMany({ where: { companyId, isDeleted: false } })) {
+  for (const a of await db.account.findMany({ where: { companyId, isDeleted: false, ...COMPANY_BOOK } })) {
     if (a.openingBalance == null || !a.openingDate) continue;
     add({
       kind: "CASH_AND_BANK_OPENING",

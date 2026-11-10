@@ -4,9 +4,13 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.service";
 import { repostInvoicePayments } from "@/services/books/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
+import { applyInOrder } from "@/utils/payment-application";
+
+import { assertResplitKeepsOwner } from "@/areas/pm/unit-handover";
 import {
   allocatePaymentsChronologically,
   CHARGE_LABELS,
+  classifySplitProblem,
   CHARGE_TYPES,
   chargesToPaymentFields,
   emptyCharges,
@@ -14,6 +18,7 @@ import {
   overpaidCharges,
   type ChargeAmounts,
   type ChargeType,
+  type SplitProblemGroup,
 } from "./charges";
 
 /**
@@ -35,6 +40,24 @@ export type SplitProblem = {
   payments: { id: string; receiptNumber: string; paidAt: Date; amount: number; split: ChargeAmounts; gateway: boolean }[];
   /** A split that would settle the Invoice exactly, oldest Payment first (a suggestion). */
   suggestion: Record<string, ChargeAmounts>;
+  /**
+   * Round 5 R5-A2-1, the addition (brief 8 A): RENT_OVER_WITHIN_TOTAL is the list staff work, and
+   * it can reach empty; OVER_TOTAL is shown apart, acknowledged, with `groupReason`. Fields are
+   * added only: the list, its order and every older field are unchanged.
+   */
+  group: SplitProblemGroup;
+  /** Total paid minus total billed (OVER_TOTAL only; 0 otherwise). */
+  excess: number;
+  /** What is also over inside the total, beyond what `excess` explains (classifySplitProblem). */
+  overWithinTotal: number;
+  groupReason: string;
+};
+
+export const SPLIT_PROBLEM_REASONS: Record<SplitProblemGroup, string> = {
+  RENT_OVER_WITHIN_TOTAL:
+    "A charge was paid more than the invoice billed while the total paid is within what it billed, so another charge is short by the same amount: a payment was put on the wrong charge (rent taken twice before C5, or a deposit chosen twice). Fix the split now.",
+  OVER_TOTAL:
+    "The payer paid more than the invoice billed (usually a WaafiPay payment above the balance; M1 records the excess on rent). Expected. No re-split can clear it, and no partial refund may be used to clear it until the partial WaafiPay refund (known-bugs row 11) is fixed in Phase 1 (R5-A2-1a): today's refund would move the Owner's rent into Company income.",
 };
 
 /** Every Invoice whose Payments' splits pay a charge more than it billed. */
@@ -55,18 +78,18 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
     // (assertNotOverpaid). One gateway payment no longer hides rent paid twice on its Invoice.
     const over = overpaidCharges(billed, list);
     if (!over.length) continue;
+    const kind = classifySplitProblem(billed, list, over);
     const splits = allocatePaymentsChronologically(billed, list);
     // Suggestion: settle each charge in the default order, oldest Payment first.
     const left = { ...billed };
     const suggestion: Record<string, ChargeAmounts> = {};
     for (const p of list) {
-      let amount = round2(p.amount);
       const s = emptyCharges();
-      for (const t of CHARGE_TYPES) {
-        const take = round2(Math.min(amount, left[t]));
-        s[t] = take;
-        left[t] = round2(left[t] - take);
-        amount = round2(amount - take);
+      // The lifted application order (brief 8 D), charge by charge in CHARGE_TYPES order.
+      const { parts, left: amount } = applyInOrder(round2(p.amount), CHARGE_TYPES.map((t) => ({ key: t, owed: left[t] })), round2);
+      for (const part of parts) {
+        s[part.key] = part.amount;
+        left[part.key] = round2(left[part.key] - part.amount);
       }
       if (amount > 0) s.RENT = round2(s.RENT + amount);
       suggestion[p.id] = s;
@@ -86,6 +109,10 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
         gateway: !!p.gatewayReference,
       })),
       suggestion,
+      group: kind.group,
+      excess: kind.excess,
+      overWithinTotal: kind.overWithinTotal,
+      groupReason: SPLIT_PROBLEM_REASONS[kind.group],
     });
   }
   if (out.length) {
@@ -126,6 +153,9 @@ export async function fixPaymentSplit(
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   const invoice = await tx.invoice.findFirst({ where: { id: payment.invoiceId, companyId } });
   if (!invoice) throw new JournalRuleError("Invoice not found");
+  // Brief 8 I, ledger review D2: never move a seller's rent to the buyer of a handed-over Unit.
+  const ownerUnitId = payment.unitId ?? invoice.unitId;
+  if (ownerUnitId) await assertResplitKeepsOwner(tx, { companyId, unitId: ownerUnitId, paymentId: payment.id });
 
   const split = emptyCharges();
   for (const t of CHARGE_TYPES) split[t] = num(input.split[t]);

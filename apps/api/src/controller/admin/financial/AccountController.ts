@@ -14,6 +14,9 @@ import {
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import { postCashAndBankOpening } from "@/services/books/event-postings.service";
 import type { AuthRequest } from "@/types/authTypes";
+// ----- brief 9 SW -----
+import { cashAndBankAccountVisible } from "@/services/books/book-access";
+// ----- end brief 9 SW -----
 import {
   hasDuplicateCompanyCode,
   withOptionalCode,
@@ -56,6 +59,11 @@ export const getAccountById = async (req: Request, res: Response) => {
       },
     });
 
+    // ----- brief 9 SW ----- a Module's Book's account answers only while the Company may read that Module
+    if (row && !(await cashAndBankAccountVisible(companyId, req.params.accountId, "read"))) {
+      return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
+    }
+    // ----- end brief 9 SW -----
     if (!row) {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
     }
@@ -141,6 +149,11 @@ export const updateAccount = async (req: Request, res: Response) => {
     const existing = await prisma.account.findFirst({
       where: { id: req.params.accountId, companyId, isDeleted: false },
     });
+    // ----- brief 9 SW ----- a Module's Book's account answers only while the Company may write that Module
+    if (existing && !(await cashAndBankAccountVisible(companyId, req.params.accountId, "write"))) {
+      return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
+    }
+    // ----- end brief 9 SW -----
     if (!existing) {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
     }
@@ -198,6 +211,11 @@ export const setAccountOpeningBalance = async (req: Request, res: Response) => {
       where: { id: req.params.accountId, companyId, isDeleted: false },
       select: { id: true },
     });
+    // ----- brief 9 SW ----- a Module's Book's account answers only while the Company may write that Module
+    if (existing && !(await cashAndBankAccountVisible(companyId, req.params.accountId, "write"))) {
+      return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
+    }
+    // ----- end brief 9 SW -----
     if (!existing) {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
     }
@@ -244,6 +262,11 @@ export const deleteAccount = async (req: Request, res: Response) => {
     const existing = await prisma.account.findFirst({
       where: { id: req.params.accountId, companyId, isDeleted: false },
     });
+    // ----- brief 9 SW ----- a Module's Book's account answers only while the Company may write that Module
+    if (existing && !(await cashAndBankAccountVisible(companyId, req.params.accountId, "write"))) {
+      return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
+    }
+    // ----- end brief 9 SW -----
     if (!existing) {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
     }

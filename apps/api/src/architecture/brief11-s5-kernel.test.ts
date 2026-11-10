@@ -92,9 +92,13 @@ describe("K-C6: the Unit page's currency is composed at the route (design §3.4)
 });
 
 describe("what the split leaves as named residue this run", () => {
-  it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C5 on the code allowlist", () => {
+  // Brief 12 integration: the Brief 8/9 modules were written while core read platform (ADR-019, pre-kernel).
+  // Under the kernel rules one more core -> platform model read surfaced (the handover's owner-login check,
+  // src/areas/core/ownership.service.ts -> model:User). Threshold written before counting: exactly one. It is
+  // named K-C7 (K-C6 is closed) and goes with K-S1, so the pin names it here instead of being loosened.
+  it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C5 plus the integration's K-C7 on the code allowlist", () => {
     expect(KNOWN_SCHEMA_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => v.key).sort()).toEqual(["Ownership.owner -> User", "Person.userId -> User"]);
-    expect(KNOWN_CODE_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => /K-C\d/.exec(v.basis)![0]).sort()).toEqual(["K-C1", "K-C2", "K-C3", "K-C4", "K-C5"]);
+    expect(KNOWN_CODE_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => /K-C\d/.exec(v.basis)![0]).sort()).toEqual(["K-C1", "K-C2", "K-C3", "K-C4", "K-C5", "K-C7"]);
   });
 });
 describe("D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b", () => {

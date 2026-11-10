@@ -99,6 +99,16 @@ export const JOURNAL_SOURCE = {
    * start date (sourceId = "batch:<StockBatch.id>" or "cash:<Account.id>").
    */
   OPENING_CATCH_UP: "OPENING_CATCH_UP",
+  /** An association Levy (sourceId = Levy.id, assoc_levies), in the association's Book (levy-posting-plans.ts). */
+  ASSOC_LEVY: "ASSOC_LEVY",
+  /** A sales reservation deposit received and held for the buyer (sourceId = Deal.id). Brief 8 G. */
+  SALES_DEPOSIT_RECEIVED: "SALES_DEPOSIT_RECEIVED",
+  /** A held sales deposit refunded to the buyer: the deal was withdrawn or fell through (sourceId = Deal.id). */
+  SALES_DEPOSIT_REFUND: "SALES_DEPOSIT_REFUND",
+  /** A held sales deposit forfeited by the buyer, now owed to the seller (sourceId = Deal.id). */
+  SALES_DEPOSIT_FORFEIT: "SALES_DEPOSIT_FORFEIT",
+  /** A held sales deposit applied to the price at closing, now owed to the seller (sourceId = Deal.id). */
+  SALES_DEPOSIT_APPLIED: "SALES_DEPOSIT_APPLIED",
 } as const;
 
 export type JournalSourceType = (typeof JOURNAL_SOURCE)[keyof typeof JOURNAL_SOURCE] | (string & {});

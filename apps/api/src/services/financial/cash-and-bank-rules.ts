@@ -56,6 +56,14 @@ export const CASH_AND_BANK_REFERENCE = {
   BULK_UTILITY_BILL_PAYMENT: "BULK_UTILITY_BILL_PAYMENT",
   /** A cancelled Bulk Utility Bill payment put back (CREDIT); referenceId is the BulkUtilityBillPayment id. */
   BULK_UTILITY_BILL_PAYMENT_CANCEL: "BULK_UTILITY_BILL_PAYMENT_CANCEL",
+  /** A levy payment into an association's account (CREDIT); referenceId is the LevyPayment id (brief 8 D). */
+  LEVY_PAYMENT: "LEVY_PAYMENT",
+  /** A cancelled levy payment taken back out (DEBIT); referenceId is the LevyPayment id. */
+  LEVY_PAYMENT_CANCEL: "LEVY_PAYMENT_CANCEL",
+  /** A sales reservation deposit received (CREDIT); referenceId is the Deal id. Brief 8 G. */
+  SALES_DEPOSIT: "SALES_DEPOSIT",
+  /** A sales reservation deposit refunded to the buyer (DEBIT); referenceId is the Deal id. */
+  SALES_DEPOSIT_REFUND: "SALES_DEPOSIT_REFUND",
 } as const;
 
 export type CashAndBankReference =

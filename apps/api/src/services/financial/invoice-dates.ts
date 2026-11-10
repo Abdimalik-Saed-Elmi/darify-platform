@@ -3,19 +3,13 @@
  * Day of the invoice month) and the Billing Period of the Utility Charges on it.
  */
 import type { UtilitiesPeriodMode } from "@/services/utility/utility-charge-rules";
+import { DEFAULT_DUE_DAY, normalizeDueDay, periodDueDate, startOfLocalDay } from "@/utils/due-date";
 
-export const DEFAULT_INVOICE_DUE_DAY = 5;
+// The due-date rule is module-neutral and lives in src/utils/due-date.ts (brief 8 lift).
+export const DEFAULT_INVOICE_DUE_DAY = DEFAULT_DUE_DAY;
 
 /** Company Invoice Due Day clamped to 1–28 (default the 5th). */
-export function normalizeInvoiceDueDay(day: number | null | undefined): number {
-  const n = Number(day);
-  if (day == null || !Number.isFinite(n)) return DEFAULT_INVOICE_DUE_DAY;
-  return Math.min(28, Math.max(1, Math.floor(n)));
-}
-
-function startOfLocalDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
-}
+export const normalizeInvoiceDueDay = normalizeDueDay;
 
 /**
  * Due date of an Invoice: the Invoice Due Day of the invoice month (the month
@@ -26,13 +20,7 @@ export function invoiceDueDate(input: {
   dueDay: number | null | undefined;
   leaseStart?: Date | null;
 }): Date {
-  const day = normalizeInvoiceDueDay(input.dueDay);
-  const due = new Date(input.invoiceMonth.getFullYear(), input.invoiceMonth.getMonth(), day, 0, 0, 0, 0);
-  if (input.leaseStart) {
-    const start = startOfLocalDay(input.leaseStart);
-    if (start.getTime() > due.getTime()) return start;
-  }
-  return due;
+  return periodDueDate({ periodMonth: input.invoiceMonth, dueDay: input.dueDay, notBefore: input.leaseStart });
 }
 
 const MONTH_RE = /^(\d{4})-(\d{2})$/;

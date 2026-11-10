@@ -11,6 +11,11 @@
  *  OVER_TOTAL              total paid > total billed (a gateway overpayment);
  *  RENT_OVER_WITHIN_TOTAL  rent paid > rent billed while the total is within
  *                          billed (the pre-C5 rent double count).
+ * And R5-A2-2's own count, both groups together: rentOverGateway, the Invoices
+ * whose splits put rent over what was billed (rentOverGatewayExcess: the rent
+ * paid over), and overTotalWithinOver, the OVER_TOTAL Invoices with a charge
+ * also over inside the total. The grouping is the split report's own
+ * (charges.ts classifySplitProblem).
  * Then one line per such Invoice (its number and amounts; no tenant data).
  *
  * Exit codes:
@@ -57,20 +62,41 @@ async function main() {
   try {
     await client.connect();
     const out = await collectGatewayOverpayments(client.db(dbName));
-    console.log(["company", "companyId", "gatewayInvoices", "overTotal", "overTotalExcess", "rentOverWithinTotal", "rentOverWithinTotalExcess"].join("\t"));
+    console.log(
+      [
+        "company", "companyId", "gatewayInvoices", "overTotal", "overTotalExcess", "rentOverWithinTotal", "rentOverWithinTotalExcess",
+        "rentOverGateway", "rentOverGatewayExcess", "overTotalWithinOver",
+      ].join("\t"),
+    );
     for (const c of out.companies) {
-      console.log(["COMPANY", c.companyId, c.gatewayInvoices, c.overTotal, c.overTotalExcess.toFixed(2), c.rentOverWithinTotal, c.rentOverWithinTotalExcess.toFixed(2)].join("\t"));
-    }
-    console.log(["group", "companyId", "invoiceNumber", "billedTotal", "paidTotal", "billedRent", "paidRent", "gatewayPayments", "payments"].join("\t"));
-    for (const h of out.hits) {
       console.log(
-        [h.group, h.companyId, h.invoiceNumber, h.billedTotal.toFixed(2), h.paidTotal.toFixed(2), h.billedRent.toFixed(2), h.paidRent.toFixed(2), h.gatewayPayments, h.payments].join("\t"),
+        [
+          "COMPANY", c.companyId, c.gatewayInvoices, c.overTotal, c.overTotalExcess.toFixed(2), c.rentOverWithinTotal, c.rentOverWithinTotalExcess.toFixed(2),
+          c.rentOverGateway, c.rentOverGatewayExcess.toFixed(2), c.overTotalWithinOver,
+        ].join("\t"),
       );
     }
-    const sum = (k: "overTotal" | "rentOverWithinTotal" | "gatewayInvoices") => out.companies.reduce((s, c) => s + c[k], 0);
+    console.log(
+      ["group", "companyId", "invoiceNumber", "billedTotal", "paidTotal", "billedRent", "paidRent", "gatewayPayments", "payments", "rentOver", "overWithinTotal"].join("\t"),
+    );
+    for (const h of out.hits) {
+      console.log(
+        [
+          h.group, h.companyId, h.invoiceNumber, h.billedTotal.toFixed(2), h.paidTotal.toFixed(2), h.billedRent.toFixed(2), h.paidRent.toFixed(2), h.gatewayPayments, h.payments,
+          h.rentOver.toFixed(2), h.overWithinTotal.toFixed(2),
+        ].join("\t"),
+      );
+    }
+    type Count = "overTotal" | "rentOverWithinTotal" | "gatewayInvoices" | "rentOverGateway" | "overTotalWithinOver";
+    const sum = (k: Count) => out.companies.reduce((s, c) => s + c[k], 0);
+    const rentPaidOver = out.companies.reduce((s, c) => Math.round((s + c.rentOverGatewayExcess) * 100) / 100, 0);
     console.log(
       `  ${out.companies.length} Company(ies); ${sum("gatewayInvoices")} gateway-paid Invoice(s); ` +
         `OVER_TOTAL ${sum("overTotal")}; RENT_OVER_WITHIN_TOTAL ${sum("rentOverWithinTotal")}.`,
+    );
+    console.log(
+      `  R5-A2-2: ${sum("rentOverGateway")} gateway-paid Invoice(s) with rent paid over what was billed, ${rentPaidOver.toFixed(2)} of rent over in all; ` +
+        `${sum("overTotalWithinOver")} OVER_TOTAL Invoice(s) also have a charge over inside the total.`,
     );
   } finally {
     await client.close();

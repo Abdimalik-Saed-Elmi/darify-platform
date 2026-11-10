@@ -10,7 +10,7 @@ import { emptyCharges, type ChargeAmounts } from "./charges";
 import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/books/rent-postings.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
-import { fixPaymentSplit, listSplitProblems } from "./payment-split.service";
+import { fixPaymentSplit, listSplitProblems, SPLIT_PROBLEM_REASONS } from "./payment-split.service";
 
 /**
  * Tier 2 C5 (ledger review, M1 note 3; round 4 Q4-7). M1 stopped one gateway payment on an
@@ -167,5 +167,66 @@ describe("C5: split corrections and the split report take rent once, gateway pay
     expect(problems.map((p) => p.over)).toEqual([[{ type: "RENT", label: "Rent", billed: 600, paid: 700 }]]);
     await expect(fix(ctx, "g1", { RENT: 600, SECURITY_DEPOSIT: 700 })).rejects.toThrow(/Security deposit would still be paid 700\.00 of 600\.00/);
     await expect(fix(ctx, "g1", { RENT: 700, SECURITY_DEPOSIT: 600 })).rejects.toThrow(/Rent would still be paid 700\.00 of 600\.00/);
+  });
+});
+
+/** A Payment row as a pre-C5 correction or an old code path left it (not through the live checks). */
+const seedPayment = (ctx: Ctx, id: string, amount: number, allocation: Partial<ChargeAmounts>, paidAt: string, gatewayReference: string | null = null) =>
+  ctx.db.seed("financialPayment", {
+    id, companyId: C, invoiceId: "i1", unitId: "u1", tenantId: "t1", amount, accountId: "bank",
+    paidAt: day(paidAt), receiptNumber: `RCP-${id}`, gatewayReference,
+    allocatedRent: allocation.RENT ?? 0, allocatedDeposit: allocation.SECURITY_DEPOSIT ?? 0,
+    allocatedWater: 0, allocatedElectricity: 0, allocatedWaste: 0, createdAt: day(paidAt),
+  });
+
+describe("the split report in two groups (round 5 R5-A2-1, the addition; brief 8 A)", () => {
+  it("RENT_OVER_WITHIN_TOTAL: rent taken twice inside the total is the act-now group, and the list reaches empty once fixed", async () => {
+    const ctx = await setup();
+    await pay(ctx, "g1", 600, ch({ RENT: 600 }), "2026-09-02", "INV-g1-ref");
+    seedPayment(ctx, "m1", 600, { RENT: 600 }, "2026-09-03");
+    const [p] = await listSplitProblems(ctx.db.asGlobalClient, C);
+    expect({ group: p.group, excess: p.excess, overWithinTotal: p.overWithinTotal, groupReason: p.groupReason }).toEqual({
+      group: "RENT_OVER_WITHIN_TOTAL", excess: 0, overWithinTotal: 600, groupReason: SPLIT_PROBLEM_REASONS.RENT_OVER_WITHIN_TOTAL,
+    });
+    await fix(ctx, "m1", { SECURITY_DEPOSIT: 600 });
+    expect((await listSplitProblems(ctx.db.asGlobalClient, C)).filter((x) => x.group === "RENT_OVER_WITHIN_TOTAL")).toEqual([]);
+  });
+
+  it("a deposit chosen twice inside the total is in the act-now group too (the same defect, the same fix)", async () => {
+    const ctx = await setup();
+    seedPayment(ctx, "m1", 600, { SECURITY_DEPOSIT: 600 }, "2026-09-02");
+    seedPayment(ctx, "m2", 600, { SECURITY_DEPOSIT: 600 }, "2026-09-03");
+    const [p] = await listSplitProblems(ctx.db.asGlobalClient, C);
+    expect([p.group, p.over.map((o) => o.type), p.excess, p.overWithinTotal]).toEqual(["RENT_OVER_WITHIN_TOTAL", ["SECURITY_DEPOSIT"], 0, 600]);
+  });
+
+  it("OVER_TOTAL: a gateway overpayment is the acknowledged group, with its excess and the row 11 reason; no re-split clears it", async () => {
+    const ctx = await setup();
+    await pay(ctx, "g1", 1300, ch({ RENT: 700, SECURITY_DEPOSIT: 600 }), "2026-09-02", "INV-g1-ref");
+    const [p] = await listSplitProblems(ctx.db.asGlobalClient, C);
+    expect({ group: p.group, excess: p.excess, overWithinTotal: p.overWithinTotal }).toEqual({ group: "OVER_TOTAL", excess: 100, overWithinTotal: 0 });
+    expect(p.groupReason).toBe(SPLIT_PROBLEM_REASONS.OVER_TOTAL);
+    expect(p.groupReason).toMatch(/row 11/);
+    await expect(fix(ctx, "g1", { RENT: 600, SECURITY_DEPOSIT: 700 })).rejects.toThrow(/would still be paid/);
+  });
+
+  it("an OVER_TOTAL Invoice that also took rent twice inside its total stays OVER_TOTAL, and says how much is mis-split", async () => {
+    const ctx = await setup();
+    // 1300 on 1200 billed, all on rent: 100 over the total, and 600 on rent where the deposit was owed.
+    seedPayment(ctx, "g1", 1300, { RENT: 1300 }, "2026-09-02", "INV-g1-ref");
+    const [p] = await listSplitProblems(ctx.db.asGlobalClient, C);
+    expect([p.group, p.excess, p.overWithinTotal]).toEqual(["OVER_TOTAL", 100, 600]);
+    // It is not in the act-now group, because no re-split is accepted while the total is over.
+    await expect(fix(ctx, "g1", { RENT: 700, SECURITY_DEPOSIT: 600 })).rejects.toThrow(/Rent would still be paid 700\.00 of 600\.00/);
+  });
+
+  it("the older fields, the list and its order are unchanged: only group, excess, overWithinTotal and groupReason are added", async () => {
+    const ctx = await setup();
+    await pay(ctx, "g1", 600, ch({ RENT: 600 }), "2026-09-02", "INV-g1-ref");
+    seedPayment(ctx, "m1", 600, { RENT: 600 }, "2026-09-03");
+    const [p] = await listSplitProblems(ctx.db.asGlobalClient, C);
+    expect(Object.keys(p).sort()).toEqual(
+      ["billed", "excess", "group", "groupReason", "invoiceId", "invoiceNumber", "over", "overWithinTotal", "payments", "suggestion", "tenant"],
+    );
   });
 });

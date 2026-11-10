@@ -18,6 +18,7 @@ import {
 import unitCompanyRoutes from "./unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "./unit/OwnershipById.Routes";
+import { unitHandoverRoutes, unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
 import ownerRoutes from "./owner/Owner.Routes";
 import ownerBootstrapRoutes from "./owner/OwnerBootstrap.Routes";
 import unitAssignmentListRoutes from "./owner/UnitAssignment.Routes";
@@ -64,6 +65,19 @@ import hrmRoutes from "./hrm/Hrm.Routes";
 import utilityCompanyRoutes from "./utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "./utility/BulkUtilityBill.Routes";
 import accountingRoutes from "./accounting/Accounting.Routes";
+import salesRoutes from "./sales/Sales.Routes";
+import associationRoutes from "./association/Association.Routes";
+import assocLevyRoutes from "./assoc/Levy.Routes";
+// ----- brief 8 section E -----
+import associationStatementRoutes from "./association/AssociationStatement.Routes";
+// ----- brief 8 section D -----
+import levyPaymentRoutes from "./assoc/LevyPayment.Routes";
+import salesDealRoutes from "./sales/Deal.Routes";
+// ----- brief 8 section H -----
+import salesTitleRoutes from "./sales/Title.Routes";
+// ----- brief 9 SW -----
+import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
+// ----- end brief 9 SW -----
 
 
 const adminRoutes = Router();
@@ -82,12 +96,17 @@ adminRoutes.use("/users", companyUsersRoutes);
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
 adminRoutes.use("/units/:unitId/leases", leaseUnderUnitRoutes);
 adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+// brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
+adminRoutes.use("/units/:unitId/handover", unitHandoverRoutes);
+adminRoutes.use("/units/:unitId/history", unitHistoryRoutes);
 adminRoutes.use("/units/:unitId/owners/bootstrap", ownerBootstrapRoutes);
 adminRoutes.use("/units/:unitId/assignment", unitAssignmentRoutes);
 adminRoutes.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
 adminRoutes.use("/unit-assignments", unitAssignmentListRoutes);
 adminRoutes.use("/ownerships", ownershipByIdRoutes);
 adminRoutes.use("/owners", ownerRoutes);
+// ----- brief 8 section E ----- association owner statements and the three-way reconciliation
+adminRoutes.use("/associations", associationStatementRoutes);
 
 // Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
 adminRoutes.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
@@ -106,6 +125,9 @@ adminRoutes.use("/sms", smsAdminRoutes);
 adminRoutes.use("/messages", outboundMessageRoutes);
 adminRoutes.use("/communication", communicationAdminRoutes);
 adminRoutes.use("/units", unitCompanyRoutes);
+
+// Association Management (brief 8 B), behind its Module switch (requireModule in the router).
+adminRoutes.use("/associations", associationRoutes);
 
 // Building module (canonical)
 adminRoutes.use("/buildings", buildingCoreRoutes);
@@ -142,6 +164,10 @@ adminRoutes.use("/financial", financialRoutes);
 adminRoutes.use("/hrm", hrmRoutes);
 // The books (Chart of Accounts, Manual Journals, Books Start Date) — admins only
 adminRoutes.use("/accounting", accountingRoutes);
+// Association Management (brief 8 section C), behind the assoc module switch.
+adminRoutes.use("/assoc", assocLevyRoutes);
+// ----- brief 8 section D -----
+adminRoutes.use("/associations/:associationId", levyPaymentRoutes);
 adminRoutes.use("/utility-companies", utilityCompanyRoutes);
 // Bulk Utility Bills (in-house Utility Providers): owed to Suppliers, paid from Cash & Bank
 adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
@@ -150,5 +176,16 @@ adminRoutes.use("/supplier-accounts", supplierAccountRoutes);
 adminRoutes.use("/audit-logs", auditRoutes);
 adminRoutes.use("/reports", reportRoutes);
 adminRoutes.use("/automation", automationRoutes);
+// Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)
+adminRoutes.use("/sales", salesRoutes);
+// Real Estate: sale Deals (brief 8 G), behind the sales module switch
+adminRoutes.use("/sales/deals", salesDealRoutes);
+// ----- brief 8 section H -----
+// Title evidence and double-sale holds, behind the sales module switch (requireModule in the router).
+adminRoutes.use("/sales/title", salesTitleRoutes);
+// ----- brief 9 SW -----
+// Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
+adminRoutes.use("/module-access", moduleAccessRoutes);
+// ----- end brief 9 SW -----
 
 export default adminRoutes;

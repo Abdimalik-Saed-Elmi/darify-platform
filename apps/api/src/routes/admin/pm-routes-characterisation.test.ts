@@ -1,0 +1,213 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import fs from "fs";
+import path from "path";
+import http from "http";
+import net from "net";
+import type { AddressInfo } from "net";
+import express from "express";
+import { Prisma } from "@prisma/client";
+
+/**
+ * Brief 9 SW, characterisation outside the golden master (contract §4; CONTRACT-REVIEW 4.5, 24).
+ * The golden master calls controllers directly, so it never runs middleware: a store read or a gate
+ * added on PM's routes would pass 31/31 and could still refuse PM requests in production. This drives
+ * EVERY admin route that is not assoc's, sales' or the new module-access API through the REAL admin
+ * router (only `authenticate` is stubbed), for a Company with no Entitlement rows, and compares each
+ * answer (status and body) with the answers recorded on the base commit 9fad621 by this same file.
+ *
+ * Self-contained on purpose: it imports nothing brief 9 added except the route walker, so the same
+ * file runs on the base tree. To re-record: SW_CHAR_OUT=<file> npx vitest run <this file> on the base.
+ *
+ * Deterministic: a fixed clock (Date only), the in-memory client with sequential ids, no network (any
+ * socket to a non-loopback host is refused), and a fresh, identically seeded database per request.
+ */
+const h = vi.hoisted(() => {
+  if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = Array.from({ length: 48 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+  return { db: null as unknown as import("@/test-support/fake-prisma").FakePrisma };
+});
+vi.mock("@/lib/prisma", () => ({
+  default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }),
+}));
+vi.mock("@/middlewares/auth", async (importActual) => {
+  const actual = await importActual<typeof import("@/middlewares/auth")>();
+  return {
+    ...actual,
+    authenticate: (req: express.Request, _res: express.Response, next: express.NextFunction) => {
+      const raw = req.header("x-test-user");
+      if (raw) (req as unknown as { user: unknown }).user = JSON.parse(raw);
+      next();
+    },
+  };
+});
+// whatsapp-web.js launches a headless Chrome child process (out of this guard's reach) that dials
+// web.whatsapp.com: replace it with a client that never starts, so the route answers its own error.
+vi.mock("whatsapp-web.js", () => {
+  class Client {
+    on() {
+      return this;
+    }
+    async initialize() {
+      throw new Error("no browser in characterisation");
+    }
+    async destroy() {}
+    async logout() {}
+  }
+  class LocalAuth {}
+  class MessageMedia {}
+  return { Client, LocalAuth, MessageMedia, default: { Client, LocalAuth, MessageMedia } };
+});
+// The WhatsApp Web connect path also spawns a PowerShell to kill stale browsers (whatsapp-web.service.ts,
+// its only importer of child_process). Nothing in its answer depends on that, and under a full-suite
+// load the spawn alone outran this file's 20 s request timeout. No child process either.
+vi.mock("child_process", async (importActual) => {
+  const actual = await importActual<typeof import("child_process")>();
+  const execSync = () => Buffer.alloc(0);
+  return { ...actual, execSync, default: { ...actual, execSync } };
+});
+vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined, http: () => undefined } }));
+
+import { FakePrisma } from "@/test-support/fake-prisma";
+import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
+
+const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-9fad621.json");
+const C = "665f0000000000000000c001";
+const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
+const IDS = {
+  buildingId: "665f0000000000000000b001",
+  branchId: "665f0000000000000000b001",
+  unitId: "665f0000000000000000d001",
+  tenantId: "665f0000000000000000e001",
+  leaseId: "665f0000000000000000f001",
+  ownerId: "665f0000000000000000a0b1",
+  invoiceId: "665f00000000000000001001",
+  accountId: "665f00000000000000002001",
+};
+/** Brief 8's and brief 9's switched routes, and the new layer-2 API: not PM, and changed on purpose. */
+const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/];
+
+function seed(db: FakePrisma, withEntitlements: boolean) {
+  db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
+  db.seed("user", { ...ADMIN, isDeleted: false, isActive: true });
+  db.seed("user", { id: IDS.ownerId, companyId: C, role: "PROPERTY_OWNER", name: "Owner One", email: "o@x.test", isDeleted: false, isActive: true });
+  db.seed("building", { id: IDS.buildingId, companyId: C, name: "Waberi Heights", isDeleted: false, isActive: true });
+  db.seed("unit", { id: IDS.unitId, companyId: C, buildingId: IDS.buildingId, unitNumber: "101", floorNumber: 1, status: "OCCUPIED", rentAmount: 500, isDeleted: false });
+  db.seed("tenant", { id: IDS.tenantId, companyId: C, displayName: "Hodan Ali", isActive: true, isDeleted: false });
+  db.seed("lease", { id: IDS.leaseId, companyId: C, unitId: IDS.unitId, startDate: new Date("2025-01-01T00:00:00Z"), endDate: new Date("2025-12-31T00:00:00Z"), rentAmount: 500, status: "ACTIVE", occupantType: "TENANT", isDeleted: false });
+  db.seed("leaseTenant", { companyId: C, leaseId: IDS.leaseId, tenantId: IDS.tenantId, isDeleted: false });
+  db.seed("ownership", { companyId: C, unitId: IDS.unitId, ownerId: IDS.ownerId, startDate: new Date("2024-01-01T00:00:00Z"), isActive: true, isDeleted: false });
+  db.seed("invoice", { id: IDS.invoiceId, companyId: C, unitId: IDS.unitId, tenantId: IDS.tenantId, leaseId: IDS.leaseId, invoiceNumber: "INV-25-000001", totalAmount: 500, rentAmount: 500, paidAmount: 0, balance: 500, status: "PENDING", isDeleted: false, invoiceDate: new Date("2025-03-01T00:00:00Z"), dueDate: new Date("2025-03-05T00:00:00Z") });
+  db.seed("account", { id: IDS.accountId, companyId: C, name: "Cash", type: "CASH", balance: 0, openingBalance: 0, isActive: true, isDeleted: false });
+  db.seed("auditLog", { companyId: C, action: "CREATE", entityType: "UNIT", entityId: IDS.unitId, description: "Unit created", isDeleted: false, timestamp: new Date("2025-01-01T00:00:00Z") });
+  if (withEntitlements) {
+    // The in-memory client numbers ids and ticks its clock in sequence; these two rows give both back
+    // afterwards, so every row a route creates gets the same id and time as in the recording.
+    const counters = db as unknown as { seq: number; clock: number };
+    const saved = { seq: counters.seq, clock: counters.clock };
+    // Brief 9 only: rows in the store must not change any PM answer either.
+    db.seed("entitlement", { companyId: C, capability: "assoc", status: "suspended", source: "manual_override", startsOn: new Date("2025-01-01T00:00:00Z"), endsOn: null, trialEndsOn: null });
+    db.seed("entitlement", { companyId: C, capability: "sales", status: "active", source: "manual_override", startsOn: new Date("2025-01-01T00:00:00Z"), endsOn: null, trialEndsOn: null });
+    Object.assign(counters, saved);
+  }
+}
+
+let base = "";
+let server: http.Server;
+let routes: ListedRoute[] = [];
+const realConnect = net.Socket.prototype.connect;
+const refusedHosts = new Set<string>();
+
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2025-03-18T09:00:00.000Z") });
+  // No network beyond this test's own loopback server.
+  // Fail closed: only an explicit loopback host (or a local pipe) connects. Node's own callers (tls,
+  // http) pass the normalised form `[options, cb]`, so both shapes are read.
+  net.Socket.prototype.connect = function (this: net.Socket, ...args: unknown[]) {
+    const first = Array.isArray(args[0]) ? (args[0] as unknown[])[0] : args[0];
+    const opts = (typeof first === "object" && first ? first : {}) as { host?: string; path?: string };
+    const host = opts.host ?? (typeof args[1] === "string" ? (args[1] as string) : undefined);
+    const loopback = !!opts.path || (!!host && ["127.0.0.1", "localhost", "::1"].includes(host));
+    if (!loopback) {
+      refusedHosts.add(String(host ?? "unknown"));
+      process.nextTick(() => this.destroy(new Error(`network refused in characterisation: ${host ?? "unknown"}`)));
+      return this;
+    }
+    return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
+  } as typeof net.Socket.prototype.connect;
+  const { default: adminRoutes } = await import("@/routes/admin");
+  routes = listRoutes(adminRoutes as never).filter((r) => !NOT_PM.some((re) => re.test(r.path)));
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1/admin", adminRoutes);
+  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: "unhandled" }));
+  await new Promise<void>((resolve) => (server = app.listen(0, "127.0.0.1", resolve)));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1/admin`;
+}, 180_000);
+afterAll(() => {
+  if (refusedHosts.size) console.info(`[pm characterisation] refused connections to: ${[...refusedHosts].sort().join(", ")}`);
+  server?.close();
+  net.Socket.prototype.connect = realConnect;
+  vi.useRealTimers();
+});
+
+function call(method: string, p: string): Promise<{ status: number; body: unknown }> {
+  const payload = method === "GET" || method === "DELETE" ? undefined : "{}";
+  return new Promise((resolve) => {
+    const req = http.request(`${base}${p}`, { method, headers: { "content-type": "application/json", "x-test-user": JSON.stringify(ADMIN), ...(payload ? { "content-length": 2 } : {}) } }, (res) => {
+      let text = "";
+      res.on("data", (c) => (text += c));
+      res.on("end", () => {
+        let body: unknown = text;
+        try {
+          body = text ? JSON.parse(text) : null;
+        } catch {
+          /* keep the text */
+        }
+        resolve({ status: res.statusCode ?? 0, body });
+      });
+    });
+    req.setTimeout(20_000, () => {
+      req.destroy();
+      resolve({ status: -1, body: "timeout" });
+    });
+    req.on("error", (e) => resolve({ status: -2, body: String(e.message) }));
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+async function sweep(withEntitlements: boolean): Promise<Record<string, { status: number; body: unknown }>> {
+  const out: Record<string, { status: number; body: unknown }> = {};
+  for (const r of routes) {
+    h.db = new FakePrisma({ schema: true });
+    seed(h.db, withEntitlements);
+    out[`${r.method} ${r.path}`] = await call(r.method, fillPath(r.path, IDS));
+  }
+  return out;
+}
+
+const hasStore = Prisma.dmmf.datamodel.models.some((m) => m.name === "Entitlement");
+
+describe("PM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows", () => {
+  it("every PM route: same status and same body as recorded at 9fad621", async () => {
+    const now = await sweep(false);
+    if (process.env.SW_CHAR_OUT) {
+      fs.mkdirSync(path.dirname(process.env.SW_CHAR_OUT), { recursive: true });
+      fs.writeFileSync(process.env.SW_CHAR_OUT, `${JSON.stringify(now, null, 1)}\n`);
+      return;
+    }
+    const recorded = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as typeof now;
+    const statuses: Record<string, number> = {};
+    for (const v of Object.values(now)) statuses[v.status] = (statuses[v.status] ?? 0) + 1;
+    console.info(`[pm characterisation] ${Object.keys(now).length} PM routes; statuses ${JSON.stringify(statuses)}`);
+    expect(Object.keys(now).sort()).toEqual(Object.keys(recorded).sort());
+    const differ = Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(recorded[k]));
+    expect(differ, differ.map((k) => `${k}\n  was ${JSON.stringify(recorded[k]).slice(0, 300)}\n  now ${JSON.stringify(now[k]).slice(0, 300)}`).join("\n")).toEqual([]);
+  }, 600_000);
+
+  it.skipIf(!hasStore || !!process.env.SW_CHAR_OUT)("...and the same again with Entitlement rows for assoc (suspended) and sales (active) in the store", async () => {
+    const now = await sweep(true);
+    const recorded = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as typeof now;
+    const differ = Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(recorded[k]));
+    expect(differ, differ.map((k) => `${k}\n  was ${JSON.stringify(recorded[k]).slice(0, 300)}\n  now ${JSON.stringify(now[k]).slice(0, 300)}`).join("\n")).toEqual([]);
+  }, 600_000);
+});

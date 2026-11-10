@@ -125,6 +125,8 @@ export type LedgerAccountSeed = {
   systemKey: string | null;
   cashAndBankAccountId: string | null;
   isBuiltIn: boolean;
+  /** The Book (brief 8 contract A7); omitted for the Company's own Book. */
+  bookRef?: string;
 };
 
 /**

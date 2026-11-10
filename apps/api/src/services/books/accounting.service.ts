@@ -29,6 +29,7 @@ import {
   ensureBooksSettings,
   getBooksStartDate,
   ensureChartOfAccounts,
+  COMPANY_BOOK,
   getLedgerTotals,
   postJournalEntry,
   reverseJournalEntryById,
@@ -40,9 +41,15 @@ const CATCH_UP_BUDGET_MS = 20_000;
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
 import { UTILITY_SUPPLIER_VERSION } from "./supplier-utility-repost.service";
 import { accountOpeningEligibility, getAccountOpening, setAccountOpening } from "./account-opening.service";
+// ----- brief 9 SW -----
+import { journalEntryVisible, ledgerAccountVisible } from "./book-access";
+// ----- end brief 9 SW -----
 
 /** Set an account's opening balance (admin): posted on the System Start Date against Opening Balances. */
 export async function setLedgerAccountOpening(companyId: string, ledgerAccountId: string, input: { amount?: unknown }, createdById?: string | null) {
+  // ----- brief 9 SW ----- a Module's Book is written only while the Company may write that Module
+  if (!(await ledgerAccountVisible(companyId, ledgerAccountId, "write"))) throw new JournalRuleError("Ledger Account not found");
+  // ----- end brief 9 SW -----
   return withCashAndBankTransaction((tx) => setAccountOpening(tx, companyId, ledgerAccountId, input, { createdById }));
 }
 import {
@@ -93,7 +100,7 @@ export async function getFirstActivity(companyId: string): Promise<{ date: Date;
 
 export async function getBooksSettingsView(companyId: string) {
   const settings = await ensureBooksSettings(db(), companyId);
-  const entryCount = await prisma.journalEntry.count({ where: { companyId } });
+  const entryCount = await prisma.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
   const catchUp = await previewBooksCatchUp(db(), companyId);
   // Waiting records are brought into the books by the system, not by a button.
   const repostDue = !!settings.booksStartDate && (settings.utilitySupplierVersion ?? 0) < UTILITY_SUPPLIER_VERSION;
@@ -120,7 +127,7 @@ export async function setBooksStartDate(companyId: string, date: unknown, create
   await ensureChartOfAccounts(db(), companyId);
   await withCashAndBankTransaction(async (tx) => {
     const settings = await ensureBooksSettings(tx, companyId);
-    const entryCount = await tx.journalEntry.count({ where: { companyId } });
+    const entryCount = await tx.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
     const booksStartDate = planBooksStartDate({
       date: typeof date === "string" ? date : "",
       now: new Date(),
@@ -196,7 +203,7 @@ export async function getChartOfAccounts(companyId: string) {
   if (await getBooksStartDate(db(), companyId)) startBackgroundCatchUp(companyId, db(), { minIntervalMs: 5 * 60_000 });
   const [settings, accounts, cashAccounts, categories, totals] = await Promise.all([
     prisma.booksSettings.findFirst({ where: { companyId } }),
-    prisma.ledgerAccount.findMany({ where: { companyId } }),
+    prisma.ledgerAccount.findMany({ where: { companyId, ...COMPANY_BOOK } }),
     prisma.account.findMany({
       where: { companyId },
       select: { id: true, name: true, isDeleted: true, isActive: true },
@@ -271,7 +278,7 @@ export async function createLedgerAccount(companyId: string, input: { name?: unk
   await ensureChartOfAccounts(db(), companyId);
   return withCashAndBankTransaction(async (tx) => {
     const existing = await tx.ledgerAccount.findMany({
-      where: { companyId },
+      where: { companyId, ...COMPANY_BOOK },
       select: { name: true, code: true, kind: true, cashAndBankAccountId: true },
     });
     if (existing.some((a) => !a.cashAndBankAccountId && sameName(a.name, name))) {
@@ -322,6 +329,9 @@ export async function updateLedgerAccount(
   return withCashAndBankTransaction(async (tx) => {
     const account = await tx.ledgerAccount.findFirst({ where: { id, companyId } });
     if (!account) throw new JournalRuleError("Ledger Account not found");
+    // ----- brief 9 SW -----
+    if (!(await ledgerAccountVisible(companyId, id, "write"))) throw new JournalRuleError("Ledger Account not found");
+    // ----- end brief 9 SW -----
     const data: Prisma.LedgerAccountUpdateInput = {};
     if (input.name !== undefined) {
       if (account.cashAndBankAccountId) {
@@ -521,6 +531,9 @@ export async function getLedgerAccountHistory(
   id: string,
   options: { from?: Date; to?: Date } = {},
 ) {
+  // ----- brief 9 SW ----- a Module's Book shows only while the Company may read that Module
+  if (!(await ledgerAccountVisible(companyId, id, "read"))) throw new JournalRuleError("Ledger Account not found");
+  // ----- end brief 9 SW -----
   const account = await prisma.ledgerAccount.findFirst({ where: { id, companyId } });
   if (!account) throw new JournalRuleError("Ledger Account not found");
   const kind = account.kind as LedgerAccountKind;
@@ -728,6 +741,9 @@ async function accountParties(
 
 /** One Journal Entry with its lines and account names. */
 export async function getJournalEntryDetail(companyId: string, id: string) {
+  // ----- brief 9 SW ----- a Module's Book shows only while the Company may read that Module
+  if (!(await journalEntryVisible(companyId, id, "read"))) throw new JournalRuleError("Journal Entry not found");
+  // ----- end brief 9 SW -----
   const entry = await prisma.journalEntry.findFirst({ where: { id, companyId } });
   if (!entry) throw new JournalRuleError("Journal Entry not found");
   const lines = await prisma.journalLine.findMany({
@@ -825,7 +841,8 @@ export async function createManualJournal(
 ): Promise<JournalEntry> {
   const plan = planManualJournal(input);
   const accounts = await tx.ledgerAccount.findMany({
-    where: { companyId, id: { in: plan.lines.map((l) => l.ledgerAccountId) } },
+    // The Company's Book only: a Manual Journal never writes to an association's Book (ADR-045 control 1).
+    where: { companyId, ...COMPANY_BOOK, id: { in: plan.lines.map((l) => l.ledgerAccountId) } },
   });
   const byId = new Map(accounts.map((a) => [a.id, a]));
   for (const line of plan.lines) {

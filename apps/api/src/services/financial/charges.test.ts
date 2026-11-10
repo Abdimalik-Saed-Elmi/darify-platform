@@ -5,6 +5,7 @@ import {
   invoiceChargeAmounts,
   resolveAllocation,
   storedPaymentCharges,
+  classifySplitProblem,
 } from "./charges";
 
 const rentAndDeposit = {
@@ -184,5 +185,28 @@ describe("allocatePaymentsChronologically", () => {
     ]);
     expect(result.get("a")).toMatchObject({ RENT: 500, SECURITY_DEPOSIT: 100 });
     expect(result.get("b")).toMatchObject({ RENT: 0, SECURITY_DEPOSIT: 200 });
+  });
+});
+
+describe("classifySplitProblem (round 5 R5-A2-1, the addition): the split report's two groups", () => {
+  const billed = { SECURITY_DEPOSIT: 600, RENT: 600, WATER: 0, ELECTRICITY: 0, WASTE: 0 };
+  it("within the total: RENT_OVER_WITHIN_TOTAL, the whole over is mis-split", () => {
+    expect(classifySplitProblem(billed, [{ amount: 600 }, { amount: 600 }], [{ billed: 600, paid: 1200 }])).toEqual({
+      group: "RENT_OVER_WITHIN_TOTAL", billedTotal: 1200, paidTotal: 1200, excess: 0, overWithinTotal: 600,
+    });
+  });
+  it("over the total, explained by the excess: OVER_TOTAL with nothing mis-split", () => {
+    expect(classifySplitProblem(billed, [{ amount: 1300 }], [{ billed: 600, paid: 700 }])).toEqual({
+      group: "OVER_TOTAL", billedTotal: 1200, paidTotal: 1300, excess: 100, overWithinTotal: 0,
+    });
+  });
+  it("over the total and also mis-split inside it: OVER_TOTAL with the mis-split part", () => {
+    expect(classifySplitProblem(billed, [{ amount: 1300 }], [{ billed: 600, paid: 1300 }])).toEqual(
+      expect.objectContaining({ group: "OVER_TOTAL", excess: 100, overWithinTotal: 600 }),
+    );
+  });
+  it("an excess within the 0.02 tolerance is not OVER_TOTAL (the tolerance the overpay checks use)", () => {
+    expect(classifySplitProblem(billed, [{ amount: 1200.02 }], [{ billed: 600, paid: 600.02 }]).group).toBe("RENT_OVER_WITHIN_TOTAL");
+    expect(classifySplitProblem(billed, [{ amount: 1200.03 }], [{ billed: 600, paid: 600.03 }]).group).toBe("OVER_TOTAL");
   });
 });

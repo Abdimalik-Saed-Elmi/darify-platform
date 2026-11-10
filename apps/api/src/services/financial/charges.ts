@@ -9,6 +9,9 @@
  * replayed rent-first.
  */
 
+// Relative, not "@/": scripts/gateway-overpayment-survey.ts loads this file under plain ts-node (no path aliases).
+import { applyInOrder, isOverpaymentRefused, overApplied } from "../../utils/payment-application";
+
 /** Default order in which a Payment settles an Invoice's charges. */
 export const CHARGE_TYPES = [
   "SECURITY_DEPOSIT",
@@ -160,12 +163,13 @@ function fillInOrder(
   order: readonly ChargeType[],
 ): ChargeAmounts {
   const out = emptyCharges();
-  let left = round2(Math.max(0, num(amount)));
-  for (const t of order) {
-    const take = round2(Math.min(left, remaining[t]));
-    out[t] = take;
-    left = round2(left - take);
-  }
+  // The order of application is the lifted, module-neutral rule (brief 8 D).
+  const { parts, left } = applyInOrder(
+    round2(Math.max(0, num(amount))),
+    order.map((t) => ({ key: t, owed: remaining[t] })),
+    round2,
+  );
+  for (const p of parts) out[p.key] = p.amount;
   if (left > 0) out.RENT = round2(out.RENT + left);
   return out;
 }
@@ -195,7 +199,8 @@ export function resolveAllocation(input: {
 
   const remaining = remainingCharges(input.charges, input.priorPaid);
   const owed = totalOfCharges(remaining);
-  if (!input.allowOverpayment && amount > owed + TOLERANCE) {
+  // M1 (lifted): only money already taken may exceed what is owed.
+  if (isOverpaymentRefused({ amount, owed, tolerance: TOLERANCE, moneyAlreadyTaken: !!input.allowOverpayment })) {
     throw new Error(`Payment exceeds what the invoice still owes (${owed.toFixed(2)})`);
   }
   const requested = input.requested;
@@ -238,9 +243,43 @@ export function overpaidCharges<T extends PaymentChargeFields & { id: string }>(
 ): { type: ChargeType; billed: number; paid: number }[] {
   let paid = emptyCharges();
   for (const split of allocatePaymentsChronologically(charges, payments).values()) paid = sumCharges(paid, split);
-  return CHARGE_TYPES.filter((t) => !(t === "RENT" && options.allowRentOver))
-    .filter((t) => paid[t] > charges[t] + TOLERANCE)
-    .map((t) => ({ type: t, billed: round2(charges[t]), paid: round2(paid[t]) }));
+  // C5 / M1 (lifted): rent is exempt only for the gateway payment being recorded.
+  return overApplied(
+    CHARGE_TYPES.map((t) => ({ key: t, billed: charges[t], paid: paid[t] })),
+    { tolerance: TOLERANCE, exemptKey: options.allowRentOver ? ("RENT" as const) : undefined },
+  ).map((o) => ({ type: o.key, billed: round2(o.billed), paid: round2(o.paid) }));
+}
+
+export type SplitProblemGroup = "RENT_OVER_WITHIN_TOTAL" | "OVER_TOTAL";
+
+/**
+ * Which kind of split problem an Invoice has (round 5 R5-A2-1, the addition; brief 8 A). The
+ * split-problem report and the pre-release gateway survey both use it, so they cannot disagree.
+ *
+ *  OVER_TOTAL              total paid > total billed (+ TOLERANCE): the payer paid more than the
+ *                          Invoice. No re-split can clear it (some charge stays over whatever the
+ *                          split), and no partial refund may clear it until known-bugs row 11 is
+ *                          fixed (R5-A2-1a). Expected: acknowledged, not acted on.
+ *  RENT_OVER_WITHIN_TOTAL  otherwise: a charge paid more than it billed inside the total, so another
+ *                          charge is short by the same amount. Fixable now by a re-split. In the
+ *                          report this group holds any such charge: rent taken twice is the case C5
+ *                          named; a deposit chosen twice is the same defect with the same fix.
+ *
+ * `overWithinTotal` is the part of the charges' overpayment that the total's excess does not
+ * explain (the sum over the over charges of paid - billed, minus the excess): what is mis-split.
+ * On an OVER_TOTAL Invoice, a value above 0 means a charge was also taken twice inside the total.
+ */
+export function classifySplitProblem(
+  charges: ChargeAmounts,
+  payments: { amount: number }[],
+  over: { billed: number; paid: number }[],
+): { group: SplitProblemGroup; billedTotal: number; paidTotal: number; excess: number; overWithinTotal: number } {
+  const billedTotal = totalOfCharges(charges);
+  const paidTotal = round2(payments.reduce((s, p) => s + p.amount, 0));
+  const overTotal = paidTotal > billedTotal + TOLERANCE;
+  const excess = overTotal ? round2(paidTotal - billedTotal) : 0;
+  const mis = round2(over.reduce((s, o) => s + (o.paid - o.billed), 0) - excess);
+  return { group: overTotal ? "OVER_TOTAL" : "RENT_OVER_WITHIN_TOTAL", billedTotal, paidTotal, excess, overWithinTotal: mis > TOLERANCE ? mis : 0 };
 }
 
 /**

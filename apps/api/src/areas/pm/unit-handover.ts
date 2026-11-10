@@ -1,0 +1,219 @@
+import type { Prisma } from "@prisma/client";
+import { HandoverRefused, type HandoverTarget, type OwnershipChangeListener } from "@/areas/core/unit-handover";
+import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.service";
+import { NO_MANDATE_YET, type ManagementMandatePort } from "@/areas/pm/management-mandate.port";
+import { ownershipHandover } from "@/areas/core/unit-history.service";
+import { businessDay } from "@/services/books/books.service";
+import { JournalRuleError } from "@/services/books/journal-rules";
+import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
+
+/**
+ * Property Management's side of the unit handover (brief 8 section I). pm reads only its own
+ * records and core: never sales or assoc.
+ *
+ * Two roles:
+ *   - TARGET: the Unit comes into PM. pm's role table (RentalUnit, section F's minimal
+ *     pm.rental_unit) attaches from the transfer date through F's attachRentalUnit, or CONTINUES when
+ *     the Unit was already in PM while it was for sale (section F's hard part: both roles at once).
+ *   - LISTENER on every change of Owner, whatever the target, because a tenanted Unit has a pm Lease
+ *     whether it goes to PM or to an association.
+ *
+ * THE LEASE IS NOT WRITTEN. Not here, not by anything this calls: syncUnitOccupancy writes only the
+ * Occupancy caches (Unit.status, Ownership.occupancyType) and appends lease Unit Events if the
+ * Lease changed (it did not, so it appends none). The tenant keeps the same Lease, invoices,
+ * schedules and receipts; the new Owner inherits the Lease by inheriting the Unit.
+ *
+ * WHY THE GUARD (ADR-046 M6-Q1 and M6-Q2, with today's code). Today's collection code credits rent
+ * to the Unit's ACTIVE Owner at the moment of payment (owner-ledger.service.ts
+ * postOwnerRentCollection: known-bugs row 9, reproduced in Phase 0 and fixed in Phase 1). After a
+ * change of Owner, rent for a period before the change, collected after it, would go to the buyer;
+ * M6-Q1 says it goes to the seller, whose Ownership covers the period. So the handover REFUSES while
+ * the Unit has an open Invoice for a period that starts before the transfer date. With that guard,
+ * every payment collected after the handover is for a period the buyer owns, and today's code puts
+ * it on the right Owner. Likewise a transfer dated before Invoices or Management Charges already
+ * issued for later periods is a back-dated change of Owner, which M6-Q2 allows only as a correction
+ * that reverses and re-posts; that correction is not built, so it is refused too.
+ */
+type Db = Prisma.TransactionClient;
+
+const MONEY_EPSILON = 0.005;
+
+/** Business days ("YYYY-MM-DD" in the business timezone; ledger review D6), from..to inclusive. */
+function daysBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let d = new Date(`${from}T00:00:00.000Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) {
+    out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
+}
+const prevDay = (day: string) => new Date(new Date(`${day}T00:00:00.000Z`).getTime() - 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * What blocks a change of Owner on this Unit at `transferDate`, in pm's records. Empty: none.
+ * Days are compared as BUSINESS days (ledger review D6): Invoice periods are stored at local
+ * midnight, which for Mogadishu is 21:00Z on the day before.
+ */
+export async function ownerChangeBlockers(db: Db, args: { companyId: string; unitId: string; transferDate: Date }) {
+  const { companyId, unitId, transferDate } = args;
+  const transferDay = transferDate.toISOString().slice(0, 10);
+  const invoices = await db.invoice.findMany({
+    where: { companyId, unitId, isDeleted: false, status: { not: "CANCELLED" } },
+    select: { id: true, leaseId: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentPeriods: true, balance: true, status: true },
+    orderBy: { periodStartDate: "asc" },
+  });
+  const view = (i: (typeof invoices)[number]) => ({
+    invoiceNumber: i.invoiceNumber,
+    periodStart: businessDay(i.periodStartDate),
+    periodEnd: businessDay(i.periodEndDate),
+    balance: i.balance,
+    status: i.status,
+  });
+  const openBeforeTransfer = invoices.filter((i) => businessDay(i.periodStartDate) < transferDay && i.balance > MONEY_EPSILON).map(view);
+  const issuedForLaterPeriods = invoices.filter((i) => businessDay(i.periodStartDate) >= transferDay).map(view);
+  const chargeLines = await db.ownerInvoiceLine.findMany({
+    where: { companyId, unitId, ownerInvoice: { status: { not: "CANCELLED" } } },
+    select: { ownerInvoice: { select: { invoiceNumber: true, periodStart: true } } },
+  });
+  const managementChargesForLaterPeriods = chargeLines
+    .filter((l) => businessDay(l.ownerInvoice.periodStart) >= transferDay)
+    .map((l) => ({ invoiceNumber: l.ownerInvoice.invoiceNumber, periodStart: businessDay(l.ownerInvoice.periodStart) }));
+
+  // Ledger review D1: rent days before the transfer that no Invoice covers yet. Invoiced later (back
+  // rent, a manual Invoice), today's code would post them to the buyer. Every day of a rent-bearing
+  // tenant Lease before the transfer must be on some Invoice (its period, or a rentPeriods line).
+  const leases = await db.lease.findMany({
+    where: { companyId, unitId, isDeleted: false, occupantType: "TENANT", rentAmount: { gt: 0 }, status: { notIn: ["PENDING", "CANCELLED"] } },
+    select: { id: true, startDate: true, endDate: true, terminatedAt: true },
+  });
+  const unbilledBeforeTransfer: Array<{ leaseId: string; fromDay: string; toDay: string; days: number }> = [];
+  for (const l of leases) {
+    const first = businessDay(l.startDate);
+    const ends = [prevDay(transferDay), ...(l.endDate ? [businessDay(l.endDate)] : []), ...(l.terminatedAt ? [businessDay(l.terminatedAt)] : [])];
+    const last = ends.sort()[0];
+    if (last < first) continue;
+    const covered = new Set<string>();
+    for (const i of invoices.filter((x) => x.leaseId === l.id)) {
+      const spans: Array<{ s: string; e: string }> = [{ s: businessDay(i.periodStartDate), e: businessDay(i.periodEndDate) }];
+      for (const rp of Array.isArray(i.rentPeriods) ? (i.rentPeriods as Array<{ periodStart?: string; periodEnd?: string }>) : []) {
+        if (rp?.periodStart && rp?.periodEnd) spans.push({ s: businessDay(new Date(rp.periodStart)), e: businessDay(new Date(rp.periodEnd)) });
+      }
+      for (const sp of spans) for (const d of daysBetween(sp.s, sp.e)) covered.add(d);
+    }
+    const gap = daysBetween(first, last).filter((d) => !covered.has(d));
+    if (gap.length) unbilledBeforeTransfer.push({ leaseId: l.id, fromDay: gap[0], toDay: gap[gap.length - 1], days: gap.length });
+  }
+  return { openBeforeTransfer, issuedForLaterPeriods, managementChargesForLaterPeriods, unbilledBeforeTransfer };
+}
+
+/**
+ * Ledger review D2: re-splitting a Payment must not move rent already credited to one Owner onto
+ * another. Today's re-split re-posts to the Unit's LIVE Owner (known-bugs row 9). On a Unit whose
+ * current Ownership began by a handover, that would take a seller's rent and give it to the buyer,
+ * so it is refused. Units whose Owner changed the old way keep today's behaviour (Phase 0).
+ */
+export async function assertResplitKeepsOwner(db: Db, args: { companyId: string; unitId: string; paymentId: string }): Promise<void> {
+  const posted = await db.ownerLedgerTransaction.findFirst({
+    where: { companyId: args.companyId, referenceId: args.paymentId, type: "RENT_INCOME", isDeleted: false },
+    select: { ownerId: true },
+  });
+  if (!posted) return;
+  const active = await db.ownership.findFirst({
+    where: { companyId: args.companyId, unitId: args.unitId, isDeleted: false, isActive: true },
+    orderBy: { startDate: "desc" },
+    select: { id: true, ownerId: true },
+  });
+  if (!active || active.ownerId === posted.ownerId) return;
+  const h = await ownershipHandover(db, active.id);
+  if (!h) return;
+  throw new JournalRuleError(
+    `This Payment's rent was credited to the Owner before the Unit was sold (handover on ${h.transferDate.slice(0, 10)}). Re-splitting it now would move that rent to the new Owner, so it is refused. Record a correction instead.`,
+  );
+}
+
+export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET): { target: HandoverTarget; listener: OwnershipChangeListener } {
+  const target: HandoverTarget = {
+    module: "pm",
+    acceptsJointOwnership: false,
+    async check() {
+      // Nothing beyond the Unit itself, which the caller has checked: any live Unit can be managed.
+    },
+    async attach(db, { companyId, unitId, on, context }) {
+      const open = (await listRentalUnitPeriods(db, companyId, unitId)).find((p) => p.effectiveTo === null);
+      if (open) return { module: "pm", roleKind: "PM_RENTAL_UNIT", ref: open.id, outcome: "CONTINUED" };
+      // Section F's role service: its rules, its row, and the ROLE_ATTACHED Unit Event through core.
+      const row = await attachRentalUnit(db, { companyId, unitId, effectiveFrom: on, context });
+      return { module: "pm", roleKind: "PM_RENTAL_UNIT", ref: row.id, outcome: "ATTACHED" };
+    },
+  };
+
+  const listener: OwnershipChangeListener = {
+    module: "pm",
+    async beforeOwnershipChange(db, { companyId, unitId, transferDate, buyerCount }) {
+      // Ledger review D5: joint buyers into a Unit pm still manages (its RentalUnit or a running Lease),
+      // whatever the target. pm has no Representative Owner yet, and its rent lookup would credit one
+      // co-owner with everything.
+      if (buyerCount > 1) {
+        const inPm = (await listRentalUnitPeriods(db, companyId, unitId)).some((p) => p.effectiveTo === null);
+        const leased = await db.lease.count({ where: { companyId, unitId, isDeleted: false, status: { in: ["ACTIVE", "PENDING"] } } });
+        if (inPm || leased) {
+          throw new HandoverRefused(
+            "JOINT_OWNERSHIP_WHILE_IN_PM",
+            "Property Management still manages this Unit (a rental role or a Lease) and deals with one Representative Owner (ADR-004). Hand it over to one buyer, or end PM's role first.",
+            { buyers: buyerCount, rentalRoleOpen: inPm, leases: leased },
+          );
+        }
+      }
+      // Ledger review D4: the seller lives in the Unit on an owner-occupier Lease (rent 0). After the
+      // sale the buyer's Ownership would be cached OWNER_OCCUPIED and the seller would stay rent-free.
+      const ownerLease = await db.lease.findFirst({
+        where: { companyId, unitId, isDeleted: false, occupantType: "OWNER", status: { in: ["ACTIVE", "PENDING"] } },
+        select: { id: true },
+      });
+      if (ownerLease) {
+        throw new HandoverRefused(
+          "OWNER_OCCUPIED_LEASE_OPEN",
+          "The seller occupies the Unit on an owner-occupier Lease. End that Lease, or replace it with a tenant Lease, before the handover.",
+          { leaseId: ownerLease.id },
+        );
+      }
+      const b = await ownerChangeBlockers(db, { companyId, unitId, transferDate });
+      if (b.openBeforeTransfer.length) {
+        throw new HandoverRefused(
+          "RENT_OPEN_BEFORE_TRANSFER",
+          "The Unit has unpaid Invoices for periods that start before the transfer date. Rent for those periods belongs to the seller (ADR-046 M6-Q1), but a payment recorded after the handover would be credited to the buyer. Settle or cancel them before the handover.",
+          { invoices: b.openBeforeTransfer },
+        );
+      }
+      if (b.unbilledBeforeTransfer.length) {
+        throw new HandoverRefused(
+          "RENT_UNBILLED_BEFORE_TRANSFER",
+          "Rent for days before the transfer date has not been invoiced. It belongs to the seller (ADR-046 M6-Q1), but an Invoice raised after the handover would be posted to the buyer. Invoice and settle it before the handover.",
+          { unbilled: b.unbilledBeforeTransfer },
+        );
+      }
+      if (b.issuedForLaterPeriods.length || b.managementChargesForLaterPeriods.length) {
+        throw new HandoverRefused(
+          "BACKDATED_TRANSFER_NEEDS_CORRECTION",
+          "Invoices or Management Charges were already issued for periods from the transfer date onward, under the seller. A back-dated change of Owner is allowed only as a correction that reverses and re-posts them (ADR-046 M6-Q2), which is not built yet.",
+          { invoices: b.issuedForLaterPeriods, managementCharges: b.managementChargesForLaterPeriods },
+        );
+      }
+    },
+    async afterOwnershipChange(db, { companyId, unitId, transferDate, transfer }) {
+      // The new Ownership carries the Occupancy cache's default (VACANT); pm's single cache writer
+      // fills it from the Unit's Lease, exactly as createOwnershipRecord does after openOwnership.
+      const occupancy = await syncUnitOccupancy(unitId, db);
+      const m = await mandate.ownerChanged(db, {
+        companyId,
+        unitId,
+        transferDate,
+        endedOwnershipIds: transfer.ended.map((o) => o.ownershipId),
+        newOwnerships: transfer.began.map((o) => ({ ownershipId: o.ownershipId, personId: o.personId, ownerShare: o.ownerShare })),
+        arrearsAssignedToBuyer: [],
+      });
+      return { occupancy, mandateImplemented: mandate.implemented, mandate: m };
+    },
+  };
+
+  return { target, listener };
+}

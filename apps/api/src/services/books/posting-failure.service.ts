@@ -64,6 +64,14 @@ export const POSTING_FAILURE_OPERATION = {
    * by hand, and follow the runbook's T4 procedure (R-RC5-2).
    */
   WAAFI_APPROVED_NOT_RECORDED: "WAAFI_APPROVED_NOT_RECORDED",
+  /**
+   * An association's three-way reconciliation (ADR-001 / ADR-045 control 4,
+   * brief 8 section E) found bank != fund - owners, or the books' levies
+   * receivable / owner credit disagreeing with the owners' register, by any
+   * amount down to one cent. sourceType ASSOC_RECONCILIATION; sourceId is the
+   * AssocReconciliation row, which holds every side and each failed check.
+   */
+  ASSOC_RECONCILIATION_MISMATCH: "ASSOC_RECONCILIATION_MISMATCH",
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

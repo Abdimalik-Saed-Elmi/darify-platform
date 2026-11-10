@@ -56,8 +56,32 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // Dead code that Brief 8 section A deletes; mapped only so no file under src/lib or src/utils is unchecked.
   ...r("platform", "src/utils/pdfGenerator.ts"),
 
+  // ----- brief 8 section I -----
+  // Contract A2: each new file outside src/areas/** has its own line. The handover's HTTP layer is core
+  // (it imports no Module); the Modules' ports are wired in src/routes/admin/unit/UnitHandover.Routes.ts.
+  ...r("core", "src/controller/admin/unit/UnitHandoverController.ts", "src/validation/admin/unit/UnitHandoverValidation.ts"),
+  // ----- end brief 8 section I -----
+  // ----- brief 8 section H -----
+  ...r("sales",
+    "src/controller/admin/sales/TitleController.ts",
+    "src/controller/admin/sales/TitleController.test.ts",
+    "src/validation/admin/sales/TitleValidation.ts",
+  ),
+  ...r("platform", "src/middlewares/module-switch.ts", "src/middlewares/module-switch.test.ts"),
+  // ----- brief 9 SW -----
+  // Contract §1: each new file outside src/areas/** and src/services/books/** has its own line. The
+  // store, the four layers and the hidden-trace filters are src/areas/platform/** (the first rules);
+  // the books check is src/services/books/book-access.ts (the books folder rule); the two route files
+  // are under the composition root (CODE_UNCHECKED_GLOBS). The route walker is test support (platform
+  // machinery, like the switch), outside load-repo's checked set.
+  ...r("platform", "src/test-support/express-routes.ts"),
+  // ----- end brief 9 SW -----
+
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
+  // ----- brief 8 section C ----- the assoc admin controllers (A2)
+  ...r("assoc", "src/controller/admin/assoc/**"),
+  // ----- end brief 8 section C -----
   ...r("books",
     "src/services/financial/cash-and-bank-*",
     "src/controller/admin/financial/AccountController.ts",
@@ -116,12 +140,38 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/otp-delivery.service.ts",
     "src/services/company-currency.ts",
     "src/utils/company-*.ts",
+    // ----- brief 8 section C ----- lifts: pure, module-neutral (contract §2 R1, §5 A2)
+    "src/utils/apportion.ts",
+    "src/utils/calendar-period.ts",
+    "src/utils/due-date.ts",
+    // ----- end brief 8 section C -----
+    // ----- brief 8 section E -----
+    "src/utils/statement-lines.ts",
+    // ----- brief 8 section D -----
+    "src/utils/payment-application.ts",
+    // ----- end brief 8 section D -----
     "src/utils/pdf-settings.ts",
     "src/utils/platform-integration-settings.ts",
     "src/utils/sms-*.ts",
     "src/utils/integration-credentials-crypto.ts",
+    // ----- brief 8 integration -----
+    "src/types/authTypes.ts", // auth request types (platform); a C controller imports it
+    // ----- end brief 8 integration -----
   ),
   ...r("utility", "src/utils/utility-integration-settings.ts", "src/middlewares/utility-parent-company.ts"),
+  // ----- brief 8 section G -----
+  // The sales Deal controller (its service lives in src/areas/sales). src/routes/admin/sales/** is
+  // under the composition root (CODE_UNCHECKED_GLOBS). Matches no existing glob.
+  ...r("sales", "src/controller/admin/sales/**"),
+  // A byte-identical copy of section F's module switch (bb120a0), with F's own map line.
+  ...r("platform", "src/middlewares/module-switch.ts"),
+  // ----- end brief 8 section G -----
+
+  // ----- brief 8 section F -----
+  // Everything else F adds is under src/areas/{core,pm,sales}/** (the first rules) or is the
+  // composition root src/routes/admin/sales/** (unchecked by design, CODE_UNCHECKED_GLOBS).
+  ...r("platform", "src/middlewares/module-switch.ts"),
+  // ----- end brief 8 section F -----
 
   // ---- folders
   ...r("core",
@@ -152,6 +202,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/rent/**",
     "src/validation/admin/owner/**",
   ),
+  // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/areas/assoc/**) -----
+  ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
+  // ----- end brief 8 section B -----
   ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**"),
   ...r("billing", "src/controller/global/billing/**", "src/controller/global/subscription/**", "src/controller/global/system-fee/**", "src/validation/global/subscription/**"),
   ...r("utility",

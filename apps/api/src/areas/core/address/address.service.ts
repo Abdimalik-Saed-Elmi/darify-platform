@@ -8,23 +8,33 @@ import type { BackfillClient } from "../property/property-backfill";
 import {
   ADDRESS_VALUES_SELECT,
   addressValuesFromBuilding,
+  BUILDING_ADDRESS_FIELDS,
   buildingAddressMismatches,
+  type AddressValues,
   LEGACY_BUILDING_ADDRESS_SELECT,
   type LegacyBuildingAddressKey,
 } from "./address";
 
 type Tx = Prisma.TransactionClient;
 
+/**
+ * A new Address of the Company from its values (a missing value is stored as null). Never merged
+ * with an Address that merely looks alike (ADR-029 amendment, ADR-003). Used for a Building's
+ * Address and, from Brief 8, for a plot named on a title chain.
+ */
+export async function createAddressTx(tx: Tx, input: { companyId: string; values: Partial<AddressValues> }): Promise<string> {
+  const values = {} as AddressValues;
+  for (const k of Object.values(BUILDING_ADDRESS_FIELDS)) values[k] = input.values[k] ?? null;
+  const address = await tx.address.create({ data: { companyId: input.companyId, ...values }, select: { id: true } });
+  return address.id;
+}
+
 /** The Address for a Building being created, from the same values written to its old fields. */
 export async function createBuildingAddressTx(
   tx: Tx,
   input: { companyId: string } & Partial<Record<LegacyBuildingAddressKey, string | null | undefined>>,
 ): Promise<string> {
-  const address = await tx.address.create({
-    data: { companyId: input.companyId, ...addressValuesFromBuilding(input) },
-    select: { id: true },
-  });
-  return address.id;
+  return createAddressTx(tx, { companyId: input.companyId, values: addressValuesFromBuilding(input) });
 }
 
 /**

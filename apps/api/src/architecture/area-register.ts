@@ -87,10 +87,27 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("MaintenanceRequest", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared work-order core vs assoc-owned." }),
   e("Expense", "pm", "ADR-019", { provisional: true, note: "Phase 2 decides shared expense core vs assoc-owned." }),
   e("ExpenseCategory", "pm", "ADR-019 (part of expenses)", { provisional: true, note: "Also used by stock SupplierBill." }),
-
   // --------------------------------------------------------- assoc, sales
-  // Empty until their first models arrive (ADR-041(c)). Their rules already
-  // exist in areas.ts.
+  // Their rules exist in areas.ts (ADR-041(c)). New collections take the
+  // area prefix (ADR-021).
+  // ----- brief 8 section B -----
+  e("Association", "assoc", "ADR-041(c); CONTEXT.md (Association); brief 8 B", { collection: "assoc_associations" }),
+  e("AssocUnit", "assoc", "ADR-041(c); role-object pattern: assoc's role table on core Unit (brief 8 B)", { collection: "assoc_units" }),
+  e("ParticipationQuota", "assoc", "ADR-042 (Participation Quota arrives with Associations); ADR-004 basis points", { collection: "assoc_quotas" }),
+  // ----- end brief 8 section B -----
+  // ----- brief 8 section D -----
+  e("LevyPayment", "assoc", "brief 8 D: a payment to an association, applied to levies oldest due first", { collection: "assoc_levy_payments" }),
+  e("LevyAllocation", "assoc", "brief 8 D: one numbered step of a levy payment's application", { collection: "assoc_levy_allocations" }),
+  // ----- brief 8 section G -----
+  e("Deal", "sales", "brief 8 G (contracts §3): the sale Deal pipeline", { collection: "sales_deals" }),
+  e("DealEvent", "sales", "brief 8 G (contracts §3): append-only Deal transitions", { collection: "sales_deal_events" }),
+  e("DealDocument", "sales", "ADR-014 (a module attaches core Documents by its own link rows); brief 8 G", { collection: "sales_deal_documents" }),
+  // ----- end brief 8 section G -----
+  // ----- brief 8 section H -----
+  e("TitleChain", "sales", "Brief 8 H; ADR-006 (the title chain attaches to Property and Units)", { collection: "sales_title_chains" }),
+  e("TitleLink", "sales", "Brief 8 H (owners in sequence are core Persons, ADR-003)", { collection: "sales_title_links" }),
+  e("TitleEvidence", "sales", "Brief 8 H; ADR-014 (a module's own attachment row to a core Document)", { collection: "sales_title_evidence" }),
+  e("DoubleSaleHold", "sales", "Brief 8 H (double-sale detection)", { collection: "sales_title_holds" }),
 
   // --------------------------------------------------------------- books
   e("LedgerAccount", "books", "ADR-009 (ledger)"),
@@ -154,6 +171,10 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("SupplierBill", "stock", "ADR-011 (supplier bills)"),
   e("SupplierPayment", "stock", "ADR-011 (supplier bills)"),
 
+  // --------------------------------------------------------------- assoc
+  // ----- brief 8 section E -----
+  e("AssocReconciliation", "assoc", "ADR-001 / ADR-045 control 4; brief 8 contract section 3", { collection: "assoc_reconciliations" }),
+
   // ------------------------------------------------------------------ hr
   e("Designation", "hr", "ADR-011 (employees)"),
   e("Employee", "hr", "ADR-011"),
@@ -166,6 +187,35 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Payroll", "hr", "ADR-011"),
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
+
+  // ----- brief 8 section F -----
+  e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {
+    collection: "pm_rental_units",
+    note: "Period only. The rental fields move here in step 9 (ADR-005); no existing Unit has a row yet.",
+  }),
+
+  e("SalesInventoryItem", "sales", "brief 8 F; contracts section 3, renamed by amendment A1 (stock owns `InventoryItem`)", {
+    collection: "sales_inventory_items",
+    note: "The sales role table: a Unit in sales inventory over an effective-dated period, never deleted.",
+  }),
+  e("Listing", "sales", "brief 8 F; contracts section 3", { collection: "sales_listings" }),
+  // ----- end brief 8 section F -----
+  // ----- brief 8 section I -----
+  // STUBS of sections F, B and G (BRIEF-8-contracts.md section 3, amendment A1). Integration keeps
+  // the owners' entries; these name the same models, areas and collections.
+  // ----- end brief 8 section I -----
+  // ----- brief 8 section C -----
+  // Section C's own models.
+  e("AssocBudget", "assoc", "brief 8 §C: an association's budget per period", { collection: "assoc_budgets" }),
+  e("LevyRun", "assoc", "brief 8 §C: one levy run per association per period (idempotency)", { collection: "assoc_levy_runs" }),
+  e("Levy", "assoc", "ADR-009 (assoc Levies are assoc Source Documents); brief 8 §C", { collection: "assoc_levies" }),
+  // ----- end brief 8 section C -----
+  // ----- brief 9 SW -----
+  // The Entitlement store, step 12 built early on a spike (SW-RD-1), in RESERVED_PLACEMENTS' area.
+  e("Entitlement", "platform", "ADR-041(b), ADR-043: the Entitlement store, read on every request", { collection: "platform_entitlements" }),
+  e("EntitlementChange", "platform", "ADR-043: the append-only Entitlement change log (actor, reason, payment ref)", { collection: "platform_entitlement_changes" }),
+  e("UserModuleAccess", "platform", "ADR-027 (layer 2 belongs to the Company's administrator); Plan p.27 four layers", { collection: "platform_user_module_access" }),
+  // ----- end brief 9 SW -----
 ];
 
 /**

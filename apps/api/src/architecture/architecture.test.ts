@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { AREAS, ruleInvariantFailures } from "./areas";
 import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
-import { checkCode } from "./code-check";
+import { analyseSource, checkCode } from "./code-check";
 import { CODE_AREA_MAP, isCompositionRoot, makeAreaResolver, unmappedMachineryFiles } from "./code-area-map";
 import mirrorSnapshot from "./mirror-snapshot.json";
 import { KNOWN_CODE_VIOLATIONS } from "./known-code-violations";
@@ -138,5 +138,58 @@ describe("code dependencies between areas", () => {
         `unmapped: ${codeResult.unmappedFiles.length} (composition roots: ${roots}, not yet mapped: ${codeResult.unmappedFiles.length - roots})`,
     );
     expect(codeResult.mappedFiles.length).toBeGreaterThan(codeResult.unmappedFiles.length);
+  });
+});
+
+describe("brief 8 B: assoc code on disk reads only core and platform", () => {
+  // Stricter than the rule (ADR-041(c) also lets assoc read books, stock and hr): the brief's
+  // "done when" is that assoc, in the register, reads only core and platform. This proves it of
+  // the real files, by the same parser the code check uses.
+  const files = readSourceFiles();
+  const resolve = makeAreaResolver(CODE_AREA_MAP);
+  const areaOfModel = new Map(AREA_REGISTER.map((e) => [e.model, e.area]));
+  const delegates = new Map([...areaOfModel.keys()].map((m) => [m.charAt(0).toLowerCase() + m.slice(1), m]));
+  const known = new Set(files.map((f) => f.path));
+  const resolveSpec = (spec: string, from: string): string | undefined => {
+    let base: string;
+    if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
+    else if (spec.startsWith(".")) {
+      const parts = from.split("/").slice(0, -1);
+      for (const seg of spec.split("/")) seg === ".." ? parts.pop() : seg !== "." && parts.push(seg);
+      base = parts.join("/");
+    } else return undefined;
+    return [base, `${base}.ts`, `${base}/index.ts`].find((c) => known.has(c));
+  };
+  const assocFiles = files.filter((f) => resolve(f.path) === "assoc");
+
+  it("finds the assoc files (domain, controller, validation)", () => {
+    const paths = assocFiles.map((f) => f.path);
+    expect(paths).toEqual(expect.arrayContaining(["src/areas/assoc/association.service.ts", "src/areas/assoc/quota-rules.ts", "src/controller/admin/association/AssociationController.ts", "src/validation/admin/association/AssociationValidation.ts"]));
+  });
+
+  it("every model they touch and every file they import is assoc, core, platform, books or kernel (integration: ADR-041(c), ADR-009 levies post through books; the kernel split: every area reads the kernel)", () => {
+    const outside: string[] = [];
+    for (const f of assocFiles) {
+      const facts = analyseSource(f.path, f.text, delegates);
+      for (const m of facts.models) {
+        const area = areaOfModel.get(m.model);
+        if (area && !["assoc", "core", "platform", "books", "kernel"].includes(area)) outside.push(`${f.path}:${m.line} model ${m.model} (${area})`);
+      }
+      for (const imp of facts.imports) {
+        const target = resolveSpec(imp.spec, f.path);
+        if (!target) continue; // a package (express, zod, @prisma/client)
+        const area = resolve(target);
+        if (!area || !["assoc", "core", "platform", "books", "kernel"].includes(area)) outside.push(`${f.path}:${imp.line} imports ${target} (${area ?? "unmapped"})`);
+      }
+    }
+    expect(outside, report(outside)).toEqual([]);
+  });
+
+  it("the assoc schema links point only at core, platform and the one books money Account (contract §3)", () => {
+    const assocModels = AREA_REGISTER.filter((e) => e.area === "assoc").map((e) => e.model);
+    // Integration: sections C, D and E add assoc models beside B's three.
+    expect(assocModels).toEqual(expect.arrayContaining(["AssocUnit", "Association", "ParticipationQuota"]));
+    const outside = schemaResult.violations.filter((v) => v.fromArea === "assoc");
+    expect(outside).toEqual([]);
   });
 });

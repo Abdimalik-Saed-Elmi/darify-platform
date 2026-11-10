@@ -1367,6 +1367,10 @@ model SmsMessage {
   user           User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
   notificationId String?       @db.ObjectId
   notification   Notification? @relation(fields: [notificationId], references: [id])
+  /// brief 9 SW: what the message is about (the sender's relatedEntityType, e.g. "ASSOC_ASSOCIATION"), so
+  /// a Module the Company may not read leaves no SMS in its lists. Written only when the sender names
+  /// one; never set on older rows. Hidden from frozen responses (FROZEN_RESPONSE_OMIT).
+  relatedEntityType String?
 
   @@index([companyId, createdAt])
   @@index([companyId, batchId])
@@ -1524,7 +1528,17 @@ enum UnitEventType {
   LEASED
   LEASE_TERMINATED
   LEASE_RENEWED
+  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
+  ROLE_ATTACHED
+  /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
+  ROLE_DETACHED
   CORRECTION
+  /// Brief 8 H: a title evidence chain, owner or piece of evidence was recorded or changed (module "sales").
+  TITLE_EVIDENCE_RECORDED
+  /// Brief 8 H: a sale was held as a possible double sale (on the sold Unit and every Unit it matched).
+  DOUBLE_SALE_HOLD_RAISED
+  /// Brief 8 H: a double-sale hold was resolved, cleared or upheld, by a named person on a date.
+  DOUBLE_SALE_HOLD_RESOLVED
 }
 
 /// Who wrote a Unit Event. A record of provenance, not a link: it stores no id (as PersonOrigin).
@@ -1546,11 +1560,12 @@ model UnitEvent {
   origin               UnitEventOrigin @default(RECORDED)
   /// The business date the event happened on.
   occurredOn           DateTime
-  /// The Module (or core) whose record the event is about: "core" or "pm". A label, not a link.
+  /// The Module (or core) whose record the event is about: "core", "pm", "assoc" or "sales". A label, not a link.
   module               String
   /// Self-contained snapshot in business language: { text, names, facts }.
   summary              Json
-  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE"), opaque.
+  /// Kind of the record the event is about ("OWNERSHIP" | "LEASE" | a role kind: "PM_RENTAL_UNIT",
+  /// "ASSOC_UNIT", "SALES_INVENTORY_ITEM"), opaque.
   sourceKind           String
   /// Id of that record as an opaque string (no @db.ObjectId, no relation; ADR-012, ADR-019).
   sourceRef            String
@@ -1876,6 +1891,10 @@ model Account {
   description    String?
   isActive       Boolean     @default(true)
   isDeleted      Boolean     @default(false)
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef        String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -3684,6 +3703,10 @@ model LedgerAccount {
   cashAndBankAccountId String?           @db.ObjectId
   isBuiltIn            Boolean           @default(false)
   isActive             Boolean           @default(true)
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef              String?
   /// Unique per Company: "<companyId>:<systemKey>", "<companyId>:cash:<accountId>"
   /// or "<companyId>:custom:<uuid>", so seeding twice can never duplicate.
   uniqueKey            String            @unique
@@ -3702,6 +3725,10 @@ model LedgerAccount {
 model JournalEntry {
   id           String    @id @default(auto()) @map("_id") @db.ObjectId
   companyId    String    @db.ObjectId
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef      String?
   date         DateTime
   memo         String
   /// JOURNAL_SOURCE, e.g. EXPENSE, PAYROLL_LINE, TRANSFER, MANUAL.
@@ -3736,6 +3763,10 @@ model JournalEntry {
 model JournalLine {
   id              String        @id @default(auto()) @map("_id") @db.ObjectId
   companyId       String        @db.ObjectId
+  /// brief 8 section E (contract A7, ADR-009): the Book this row belongs to. NEVER SET on the
+  /// Company's own Book (every existing row): Company reads filter `bookRef: { isSet: false }`.
+  /// "assoc:<associationId>" for an association's Book. Opaque; hidden from frozen responses.
+  bookRef         String?
   journalEntryId  String        @db.ObjectId
   journalEntry    JournalEntry  @relation(fields: [journalEntryId], references: [id])
   ledgerAccountId String        @db.ObjectId
@@ -3899,6 +3930,88 @@ model BulkUtilityBillPayment {
   @@index([paidAt])
 }
 
+// ===== brief 8 section F =====
+// The role-object pattern (CONTEXT.md "Unit"): one core Unit, a role table per Module keyed on
+// unitId. A role row is effective-dated and never deleted (src/areas/core/unit-roles.ts). Links are
+// plain ObjectId scalars with no declared relation to core or platform, like UnitEvent, so no core
+// or platform model gains a mirror list (ADR-020). New collections take their area prefix (ADR-021).
+
+/// pm's role table, MINIMAL: the period only. No rental field has moved here; that is step 9
+/// (ADR-005). No existing Unit has a row: nothing backfills it and no PM code reads it yet.
+model RentalUnit {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  unitId           String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo). Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, unitId])
+  @@index([unitId, effectiveTo])
+  @@map("pm_rental_units")
+}
+
+/// sales's role table: the Unit is in the Company's sales inventory over the period. Named
+/// SalesInventoryItem because `InventoryItem` is already stock's model (ADR-011); the collection is
+/// the contract's `sales_inventory_items`.
+model SalesInventoryItem {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  unitId           String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo). Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, unitId])
+  @@index([unitId, effectiveTo])
+  @@map("sales_inventory_items")
+}
+
+enum ListingState {
+  DRAFT
+  LISTED
+  UNDER_OFFER
+  WITHDRAWN
+  SOLD
+}
+
+/// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
+model Listing {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String             @db.ObjectId
+  /// The SalesInventoryItem this listing offers (same area; a plain scalar, as contract A3 asks).
+  salesInventoryItemId String          @db.ObjectId
+  unitId           String             @db.ObjectId
+  /// Integer minor units (cents) of `currency` (ADR-010).
+  askingPriceMinor Int
+  /// ISO code: the Company's currency when the listing was made.
+  currency         String
+  state            ListingState       @default(DRAFT)
+  stateChangedAt   DateTime
+  /// First time it was LISTED.
+  listedAt         DateTime?
+  /// The Company's own date from which the Unit is offered. Possession (vacant or subject to a
+  /// tenancy) is read at request time from pm through the composition root, never stored here.
+  availableFrom    DateTime?
+  notes            String?
+  createdByUserId  String?            @db.ObjectId
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([companyId, state])
+  @@index([salesInventoryItemId, state])
+  @@index([unitId])
+  @@map("sales_listings")
+}
+
 // ===== brief 8 section B =====
 // Association Management: the Association, its role table on core Unit, and Participation Quotas
 // (ADR-041(c), ADR-042, ADR-046). Written only by src/areas/assoc/association.service.ts.
@@ -3914,3 +4027,603 @@ enum PeriodApportionment {
   /// Each Owner owes for the days they held the Unit.
   PRO_RATA
 }
+
+/// A building (or site) whose floors or flats belong to different Owners, run as one Association.
+model Association {
+  id                  String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String              @db.ObjectId
+  /// The core Property it sits on, when there is one; its Units must then be on that Property.
+  propertyId          String?             @db.ObjectId
+  name                String
+  periodApportionment PeriodApportionment @default(WHOLE_PERIOD)
+  /// The books money Account (cash, bank, wallet) the Association banks into (contract §3).
+  moneyAccountId      String?             @db.ObjectId
+  isDeleted           Boolean             @default(false)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@index([companyId])
+  @@index([propertyId])
+  @@map("assoc_associations")
+}
+
+/// The role table: a core Unit is in an Association from effectiveFrom until effectiveTo.
+/// Attaching writes a row; detaching sets effectiveTo once. Never deleted; the Unit's id never changes.
+model AssocUnit {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  /// UTC midnight of the first day in the Association.
+  effectiveFrom DateTime
+  /// UTC midnight of the first day out of it (exclusive). Null while attached.
+  effectiveTo   DateTime?
+  attachedById  String?   @db.ObjectId
+  detachedById  String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId, effectiveTo])
+  @@map("assoc_units")
+}
+
+/// A Unit's Participation Quota in an Association, in basis points (10000 = 100%; ADR-042, ADR-004).
+/// Written as schedules: every version covers exactly the Units attached from its effectiveFrom and
+/// sums to exactly 10000. A change is a new version; the old rows are closed (effectiveTo), never edited.
+model ParticipationQuota {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String    @db.ObjectId
+  associationId String    @db.ObjectId
+  unitId        String    @db.ObjectId
+  basisPoints   Int
+  /// The schedule this row belongs to: 1, 2, 3 ... per Association.
+  version       Int
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  createdById   String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([associationId, version, unitId])
+  @@index([companyId])
+  @@index([associationId, effectiveTo])
+  @@index([unitId])
+  @@map("assoc_quotas")
+}
+
+// ===== brief 8 section G =====
+// The sale Deal pipeline (src/areas/sales/deal.service.ts, the only writer). Area: sales.
+// Every link is a plain ObjectId scalar with no declared relation, so no core, platform or books
+// model gains a mirror list (ADR-020) and the deal reads correctly with no other module present.
+// Money is integer minor units (cents; ADR-010); the books side is in Journal Entries.
+
+/// The Deal pipeline (deal-rules.ts). LISTED is the start of every Deal and is never stored on a
+/// Deal: the first DealEvent records LISTED -> OFFER.
+enum SalesDealState {
+  LISTED
+  OFFER
+  RESERVATION
+  CLOSING
+  CLOSED
+  WITHDRAWN
+  FALLEN_THROUGH
+  FORFEITED
+}
+
+/// One buyer's deal on one Listing. Its state changes only by a named transition, written with a
+/// DealEvent in the same transaction (a compare-and-set on `state` and `version`).
+model Deal {
+  id                      String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String         @db.ObjectId
+  listingId               String         @db.ObjectId
+  /// The core Unit being sold (copied from the Listing when the offer is made; never changes).
+  unitId                  String         @db.ObjectId
+  buyerPersonId           String         @db.ObjectId
+  /// The seller (core Person): named on the offer, or the Unit's one owner then.
+  sellerPersonId          String?        @db.ObjectId
+  state                   SalesDealState
+  offerPriceMinor         Int
+  agreedPriceMinor        Int?
+  /// The Company's currency when the offer was made.
+  currency                String
+  /// The reservation deposit received, in minor units (0 until reserved).
+  depositMinor            Int            @default(0)
+  /// The Cash & Bank Account (books Account) the deposit was paid into.
+  depositAccountId        String?        @db.ObjectId
+  depositPaymentMethodId  String?        @db.ObjectId
+  depositReceivedAt       DateTime?
+  /// What became of the deposit: REFUNDED | FORFEITED | APPLIED_TO_PRICE; null while held.
+  depositOutcome          String?
+  depositSettledAt        DateTime?
+  /// The Cash & Bank Account a refund was paid from.
+  depositSettledAccountId String?        @db.ObjectId
+  /// Business date of the last transition.
+  stateChangedAt          DateTime
+  /// Bumped by every transition (the compare-and-set).
+  version                 Int            @default(0)
+  createdById             String?        @db.ObjectId
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  @@index([companyId, state])
+  @@index([listingId])
+  @@index([unitId])
+  @@map("sales_deals")
+}
+
+// ===== brief 8 section C =====
+// The budget and the levy run (BRIEF-8 §C). Money in integer minor units (ADR-010).
+// Links are plain ObjectId scalars with no declared relation, so no core or
+// platform model gains a mirror list (ADR-020).
+
+/// One association's budget for one period: what the Levies of that period sum to, exactly.
+model AssocBudget {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  /// First day of the period (local midnight, as PM's billing periods).
+  periodStart   DateTime
+  /// Last day of the period (inclusive).
+  periodEnd     DateTime
+  /// Months the period covers (1 monthly, 3 quarterly, 12 annual…).
+  periodMonths  Int      @default(1)
+  totalMinor    Int
+  memo          String?
+  createdById   String?  @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([associationId, periodStart])
+  @@index([companyId, associationId])
+  @@map("assoc_budgets")
+}
+
+/// One levy run per association per period: the record that makes the run idempotent.
+model LevyRun {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId       String   @db.ObjectId
+  associationId   String   @db.ObjectId
+  budgetId        String   @db.ObjectId
+  periodStart     DateTime
+  periodEnd       DateTime
+  totalMinor      Int
+  levyCount       Int
+  dueDate         DateTime
+  /// ISSUING from claiming the period until the last planned Levy is posted; then ISSUED.
+  status          String
+  /// The plan, fixed when the run claims its period: [{ unitId, personId, amountMinor, residualMinor, basisPoints, ownerWeight }].
+  /// An interrupted run resumes from it, issuing only the Levies still missing.
+  plannedLevies   Json
+  /// Who took each residual cent, in award order: { units: unitId[], owners: { [unitId]: personId[] } }.
+  /// The next period's run passes it back as the tie-break (src/utils/apportion.ts).
+  residualHistory Json
+  /// Stage 1 of the apportionment, kept for review: [{ unitId, basisPoints, amountMinor, residualMinor }].
+  unitAllocations Json
+  createdById     String?  @db.ObjectId
+  createdAt       DateTime @default(now())
+
+  @@unique([associationId, periodStart])
+  @@index([companyId, associationId])
+  @@map("assoc_levy_runs")
+}
+
+/// A charge to one Owner (Person) for one Unit for one period. Posted Dr Levies Receivable / Cr Fund.
+model Levy {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  associationId String   @db.ObjectId
+  levyRunId     String   @db.ObjectId
+  unitId        String   @db.ObjectId
+  personId      String   @db.ObjectId
+  /// LVY-<period year>-<5+ digit sequence>, from the association's ASSOC_LEVY counter (document-numbering.ts,
+  /// period "<associationId>:<year>"), so unique per association, not per Company.
+  levyNumber    String
+  amountMinor   Int
+  /// Cents this Levy took from the remainder within its Unit (0 or 1).
+  residualMinor Int
+  /// Participation Quota of the Unit (basis points) and this Owner's weight, as apportioned.
+  basisPoints   Int
+  ownerWeight   Int
+  dueDate       DateTime
+  periodStart   DateTime
+  periodEnd     DateTime
+  createdAt     DateTime @default(now())
+
+  @@unique([associationId, levyNumber])
+  @@unique([levyRunId, unitId, personId])
+  @@index([companyId, associationId, periodStart])
+  @@index([companyId, personId])
+  @@map("assoc_levies")
+}
+
+// ===== brief 8 section E =====
+/// Control 4 of ADR-001 / ADR-045: one three-way reconciliation of an association for a period.
+/// A row is written for every run (never edited), so a mismatch and its correction are both kept.
+/// All money in integer minor units (ADR-010). Sides as at periodEnd, inclusive.
+model AssocReconciliation {
+  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String   @db.ObjectId
+  associationId         String   @db.ObjectId
+  periodStart           DateTime
+  periodEnd             DateTime
+  /// Books: the association bank Ledger Account (Dr - Cr).
+  bankMinor             Int
+  /// Books: the association fund Ledger Account (Cr - Dr).
+  fundMinor             Int
+  /// Source documents: owners' net balance = arrearsMinor - ownerCreditMinor (positive = owners owe).
+  ownersMinor           Int
+  /// Source documents: levies charged less payments applied to them.
+  arrearsMinor          Int
+  /// Source documents: payments not applied to any levy (a liability to the owner).
+  ownerCreditMinor      Int
+  /// Books: the levies receivable Ledger Account (Dr - Cr).
+  booksReceivableMinor  Int
+  /// Books: the owner credit Ledger Account (Cr - Dr).
+  booksOwnerCreditMinor Int
+  /// The association's Book (contract A7) the books sides were read from.
+  bookRef                String
+  /// Books: sum(debit - credit) over every line of that Book; 0 when it balances on its own.
+  bookNetMinor           Int
+  /// bankMinor - (fundMinor - ownersMinor); 0 when the three sides agree.
+  differenceMinor       Int
+  /// MATCHED or MISMATCH.
+  status                String
+  /// One line per failed check, empty when MATCHED.
+  mismatches            String[]
+  createdAt             DateTime @default(now())
+
+  @@index([companyId, associationId, periodStart])
+  @@map("assoc_reconciliations")
+}
+
+// ===== brief 8 section D =====
+/// A levy payment's state. A correction cancels it by a Reversal; nothing is deleted.
+enum LevyPaymentStatus {
+  PAID
+  CANCELLED
+}
+
+/// A payment by an owner (a Person) to an association, applied to that owner's
+/// open levies oldest due first (brief 8 D). Money in integer minor units (ADR-010).
+/// Its cash is an AccountTransaction (referenceType LEVY_PAYMENT) and its journal
+/// entry has sourceType LEVY_PAYMENT, sourceId = this id.
+model LevyPayment {
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String            @db.ObjectId
+  associationId         String            @db.ObjectId
+  personId              String            @db.ObjectId
+  amountMinor           Int
+  /// What reached levies (the sum of its LevyAllocation rows).
+  appliedMinor          Int
+  /// What no open levy owed: credited to Owner Credit, a liability (amountMinor = applied + overpayment).
+  overpaymentMinor      Int               @default(0)
+  /// LRC-<year>-<seq>, from the DocumentNumberCounter kind ASSOC_RECEIPT, period `<associationId>:<year>`.
+  receiptNumber         String
+  paidAt                DateTime
+  /// The Cash & Bank Account (books Account) the money landed in.
+  accountId             String            @db.ObjectId
+  paymentMethodId       String?           @db.ObjectId
+  /// Set on a gateway (WaafiPay) payment: its transaction's referenceId. At most one payment per reference.
+  gatewayReference      String?
+  /// The rule that ordered its allocations (OLDEST_DUE_FIRST), stored so a later change of rule never re-reads history.
+  applicationOrder      String
+  status                LevyPaymentStatus @default(PAID)
+  cancelledAt           DateTime?
+  cancelReason          String?
+  cancelledById         String?           @db.ObjectId
+  /// A correction's replacement points at the payment it replaces.
+  replacesLevyPaymentId String?           @db.ObjectId
+  notes                 String?
+  recordedById          String?           @db.ObjectId
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  /// Each association numbers its own receipts (amendment A6: period `<associationId>:<year>`).
+  @@unique([associationId, receiptNumber])
+  @@index([companyId, associationId, personId])
+  @@index([companyId, gatewayReference])
+  @@map("assoc_levy_payments")
+}
+
+/// One step of a levy payment's application: `sequence` 1, 2, 3… is the order
+/// the payment reached the levies (oldest due first), shown on the owner's
+/// statement. Never edited or deleted; a cancelled payment's rows stay and no
+/// longer count.
+model LevyAllocation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String   @db.ObjectId
+  levyPaymentId String   @db.ObjectId
+  levyId        String   @db.ObjectId
+  amountMinor   Int
+  sequence      Int
+  createdAt     DateTime @default(now())
+
+  @@unique([levyPaymentId, sequence])
+  @@index([companyId, levyId])
+  @@map("assoc_levy_allocations")
+}
+
+/// Append-only: one row per transition (kind TRANSITION) and per refused close (CLOSE_BLOCKED,
+/// fromState = toState = CLOSING). Never edited or deleted.
+model DealEvent {
+  id         String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String         @db.ObjectId
+  dealId     String         @db.ObjectId
+  kind       String         @default("TRANSITION")
+  fromState  SalesDealState
+  toState    SalesDealState
+  /// The business date of the change.
+  occurredAt DateTime
+  byUserId   String?        @db.ObjectId
+  note       String?
+  /// What it did: the deposit effect, amounts in minor units, the Journal Entry and Cash & Bank row ids, a hold id.
+  facts      Json?
+  createdAt  DateTime       @default(now())
+
+  @@index([dealId, createdAt])
+  @@index([companyId])
+  @@map("sales_deal_events")
+}
+
+/// A signed paper of a Deal: the sales attachment link to a core Document (ADR-014).
+model DealDocument {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId  String   @db.ObjectId
+  dealId     String   @db.ObjectId
+  documentId String   @db.ObjectId
+  /// OFFER_LETTER | RESERVATION_AGREEMENT | DEPOSIT_RECEIPT | SALE_AGREEMENT | TRANSFER_DEED | REFUND_RECEIPT | FORFEITURE_NOTICE | OTHER
+  kind       String
+  byUserId   String?  @db.ObjectId
+  attachedAt DateTime @default(now())
+
+  @@index([dealId])
+  @@index([documentId])
+  @@map("sales_deal_documents")
+}
+// (end brief 8 section G)
+
+// ===== brief 8 section H =====
+// The title evidence chain and double-sale detection (src/areas/sales/title/**, src/areas/sales/double-sale.ts).
+// Links to core (Unit, Property, Address, Person, Document) are plain ObjectIds with no declared
+// relation, so no core model gains a mirror list (ADR-020). Nothing here is ever deleted.
+
+/// How precisely a title date is known: informal deeds and elders' accounts are often dated to the year.
+enum TitleDatePrecision {
+  DAY
+  MONTH
+  YEAR
+}
+
+enum TitleAcquisition {
+  PURCHASE
+  INHERITANCE
+  GIFT
+  ALLOCATION
+  OTHER
+}
+
+enum TitleEvidenceKind {
+  SALE_DEED
+  WITNESS
+  ELDERS_APPROVAL
+  MUNICIPAL_APPROVAL
+  TAX_RECEIPT
+  COORDINATE_SURVEY
+  IDENTITY_DOCUMENT
+  OTHER
+}
+
+enum DoubleSaleHoldStatus {
+  OPEN
+  RESOLVED
+}
+
+/// CLEARED: the parties established it is not a double sale. UPHELD: it is; the sale stays blocked.
+enum DoubleSaleResolution {
+  CLEARED
+  UPHELD
+}
+
+/// The title evidence chain of one Unit (a Plot or any other kind): where no registry exists, title is evidenced.
+model TitleChain {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String   @db.ObjectId
+  /// The core Unit. One chain per Unit.
+  unitId              String   @db.ObjectId
+  /// The Unit's core Property when the chain was opened (ADR-006: the chain attaches to Property and Units).
+  propertyId          String?  @db.ObjectId
+  /// A core Address naming the plot (ADR-029).
+  addressId           String?  @db.ObjectId
+  plotNumber          String?
+  parcelNumber        String?
+  /// The plot in the evidence's own words.
+  plotDescription     String?
+  latitude            Float?
+  longitude           Float?
+  /// The reading's own stated accuracy, in metres, when known.
+  coordinateAccuracyM Float?
+  createdByUserId     String?  @db.ObjectId
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([unitId])
+  @@index([companyId])
+  @@map("sales_title_chains")
+}
+
+/// One owner in a chain, oldest first (sequence 1). The last is the current owner, the seller.
+model TitleLink {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String             @db.ObjectId
+  titleChainId            String             @db.ObjectId
+  sequence                Int
+  /// The owner, a core Person (ADR-003).
+  ownerPersonId           String             @db.ObjectId
+  acquiredOn              DateTime?
+  acquiredOnPrecision     TitleDatePrecision @default(DAY)
+  relinquishedOn          DateTime?
+  relinquishedOnPrecision TitleDatePrecision @default(DAY)
+  acquiredBy              TitleAcquisition   @default(PURCHASE)
+  note                    String?
+  recordedByUserId        String?            @db.ObjectId
+  createdAt               DateTime           @default(now())
+
+  @@unique([titleChainId, sequence])
+  @@index([companyId])
+  @@index([ownerPersonId])
+  @@map("sales_title_links")
+}
+
+/// A piece of evidence on a chain, or behind one link: sales' attachment row to a core Document (ADR-014).
+model TitleEvidence {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String            @db.ObjectId
+  titleChainId     String            @db.ObjectId
+  /// The transfer it evidences; null for evidence about the whole chain.
+  titleLinkId      String?           @db.ObjectId
+  kind             TitleEvidenceKind
+  /// A witness, elder or official: a core Person, with identity numbers on the Person.
+  personId         String?           @db.ObjectId
+  /// The stored file: a core Document.
+  documentId       String?           @db.ObjectId
+  issuedOn         DateTime?
+  /// A receipt or approval number.
+  reference        String?
+  issuer           String?
+  note             String?
+  recordedByUserId String?           @db.ObjectId
+  createdAt        DateTime          @default(now())
+
+  @@index([companyId])
+  @@index([titleChainId])
+  @@map("sales_title_evidence")
+}
+
+/// A sale refused at closing as a possible double sale. Lifted only by an explicit, attributed, dated resolution.
+model DoubleSaleHold {
+  id                 String                @id @default(auto()) @map("_id") @db.ObjectId
+  companyId          String                @db.ObjectId
+  /// The deal that was refused (section G's Deal).
+  dealId             String                @db.ObjectId
+  unitId             String                @db.ObjectId
+  titleChainId       String?               @db.ObjectId
+  status             DoubleSaleHoldStatus  @default(OPEN)
+  /// sha256 of the sorted match keys: the same hits never raise a second hold.
+  fingerprint        String
+  matchKinds         String[]
+  /// Every match: kind, key, summary, detail and the counterpart (unit, chain, deals).
+  matches            Json
+  /// The printable record: both parties, both chains, with dates, as they were when it was raised.
+  record             Json
+  raisedAt           DateTime              @default(now())
+  raisedByUserId     String?               @db.ObjectId
+  resolution         DoubleSaleResolution?
+  resolutionNote     String?
+  /// The business date it was resolved with the parties.
+  resolvedOn         DateTime?
+  /// When the resolution was recorded.
+  resolvedAt         DateTime?
+  resolvedByUserId   String?               @db.ObjectId
+  resolvedByPersonId String?               @db.ObjectId
+
+  @@unique([dealId, fingerprint])
+  @@index([companyId, status])
+  @@index([unitId])
+  @@map("sales_title_holds")
+}
+
+// ----- brief 9 SW -----
+// The Entitlement store (Phase 0 step 12, built early on a spike: SW-RD-1; ADR-041(b), ADR-043) and
+// user module access (layer 2 of the four, ADR-027). All three are platform models. Every link is a
+// plain ObjectId scalar with no declared relation, so Company and User gain no mirror list
+// (ADR-020, ADR-041(i)). Capability keys, never plan names (Plan p.25). New collections take the
+// platform_ prefix (ADR-021).
+
+/// Where an Entitlement came from (ADR-043). Phase 0's PM backfill would be `grandfathered`; it is not built tonight.
+enum EntitlementSource {
+  plan
+  add_on
+  trial
+  manual_override
+  grandfathered
+}
+
+/// The six statuses (ADR-043). All are defined; Phase 0 WRITES only `active` and `read_only`.
+/// What the Company can use right now is never stored: it is derived (src/areas/platform/entitlements/current-use.ts).
+enum EntitlementStatus {
+  trial
+  active
+  past_due
+  read_only
+  suspended
+  archived
+}
+
+/// One per Company per capability: what the Company is entitled to. Written only by platform
+/// staff (global admin) and by billing later, never by a Company admin (ADR-027; R7-SW-1).
+model Entitlement {
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
+  companyId   String            @db.ObjectId
+  /// A capability key from the platform catalogue ("assoc", "sales"), never a plan name.
+  capability  String
+  source      EntitlementSource
+  status      EntitlementStatus
+  /// Entitled from this date (inclusive).
+  startsOn    DateTime
+  /// Entitled until this date (exclusive), or open. Past it the Current Use lapses to read only.
+  endsOn      DateTime?
+  /// A trial's end (status `trial` only; not written in Phase 0).
+  trialEndsOn DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([companyId, capability])
+  @@map("platform_entitlements")
+}
+
+/// Append-only: one row per change to an Entitlement, written in the same transaction (ADR-043).
+/// Never updated or deleted; the architecture test forbids update, upsert and delete on its delegate.
+model EntitlementChange {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  entitlementId String             @db.ObjectId
+  companyId     String             @db.ObjectId
+  capability    String
+  /// Null on the change that created the Entitlement.
+  fromStatus    EntitlementStatus?
+  toStatus      EntitlementStatus
+  fromSource    EntitlementSource?
+  toSource      EntitlementSource
+  /// The User who made the change (platform staff, or a fixture's user).
+  actorUserId   String             @db.ObjectId
+  /// Required free text.
+  reason        String
+  /// The billing event that caused the change, when one did.
+  paymentRef    String?
+  at            DateTime           @default(now())
+
+  @@index([entitlementId, at])
+  @@index([companyId, capability, at])
+  @@map("platform_entitlement_changes")
+}
+
+/// Layer 2: may this user enter this capability? Written by the Company's own administrator, and
+/// only within what the Company is entitled to. With no row, the Company's ADMIN users may enter and
+/// every other user may not (SW-RD-4).
+model UserModuleAccess {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId       String   @db.ObjectId
+  userId          String   @db.ObjectId
+  capability      String
+  granted         Boolean
+  changedByUserId String   @db.ObjectId
+  reason          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, capability])
+  @@index([companyId, capability])
+  @@map("platform_user_module_access")
+}
+// ----- end brief 9 SW -----

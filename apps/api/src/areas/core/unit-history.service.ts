@@ -1,4 +1,4 @@
-import type { Prisma, UnitEventOrigin } from "@prisma/client";
+import type { Prisma, UnitEventOrigin, UnitEventType } from "@prisma/client";
 import {
   foldEvents,
   ownershipState,
@@ -8,7 +8,10 @@ import {
   type LeaseState,
   type OwnershipState,
   type SourceKind,
+  rolesFromEvents,
+  viewFromFold,
 } from "@/areas/core/unit-history-rules";
+import { UNIT_ROLE_KINDS, type UnitRoleKind } from "@/areas/core/unit-roles";
 
 /**
  * Core Unit History service (Phase 0 step 7; ADR-012, ADR-032, ADR-044). Every Unit Event is written
@@ -84,7 +87,7 @@ export async function recordSourceStates(
   args: {
     companyId: string;
     unitId: string;
-    module: "core" | "pm";
+    module: "core" | "pm" | "assoc" | "sales";
     sourceKind: SourceKind;
     rows: SourceRow[];
     /** ADR-044: the Person who authorised the change, when known. Null in the backfill. */
@@ -93,6 +96,8 @@ export async function recordSourceStates(
     now?: Date;
     /** BACKFILL only from the step 7 backfill; application code leaves it unset (RECORDED). */
     origin?: UnitEventOrigin;
+    /** Brief 8 I: stored as summary.context on each event appended (a handover's grouping). */
+    context?: Record<string, unknown>;
   },
 ): Promise<number> {
   const existing = await loadUnitEvents(db, args.unitId, args.sourceKind);
@@ -126,6 +131,7 @@ export async function recordSourceStates(
             names,
             facts: d.facts,
             ...(d.dateUnknown ? { dateUnknown: true } : {}),
+            ...(args.context ? { context: args.context } : {}),
           } as Prisma.InputJsonValue,
         },
         select: { id: true },
@@ -163,7 +169,7 @@ export async function recordSourceStates(
 export async function syncOwnershipHistory(
   db: Db,
   unitId: string,
-  opts: { authorisedByPersonId?: string | null; now?: Date; origin?: UnitEventOrigin } = {},
+  opts: { authorisedByPersonId?: string | null; now?: Date; origin?: UnitEventOrigin; context?: Record<string, unknown> } = {},
 ): Promise<number> {
   const rows = await db.ownership.findMany({
     where: { unitId },
@@ -193,5 +199,177 @@ export async function syncOwnershipHistory(
     authorisedByPersonId: opts.authorisedByPersonId ?? null,
     now: opts.now,
     origin: opts.origin,
+    context: opts.context,
   });
+}
+
+/**
+ * Brief 8 F: a Module attached or detached its role on a Unit (unit-roles.ts). Written by the Module's
+ * own role service, through this one core writer, in the same transaction as the role row. One event
+ * per change, never edited:
+ *   ROLE_ATTACHED  on effectiveFrom: the role period began.
+ *   ROLE_DETACHED  on effectiveTo:   the role period ended.
+ * `module` is the role's Module ("pm", "sales", "assoc"); `sourceKind` is the role kind
+ * (PM_RENTAL_UNIT, SALES_INVENTORY_ITEM, ASSOC_UNIT) and `sourceRef` the role row's id, both opaque
+ * (ADR-012). Role events name no Person. They are a separate stream from the Ownership and Lease
+ * periods: recordSourceStates reads only its own sourceKind, so they never enter that fold.
+ *
+ * Copied from section F's branch (b8-f, 07:00) so section I writes against F's interface. Section I
+ * adds one optional field, `context`, stored as summary.context (the handover's grouping).
+ */
+export async function recordUnitRoleChange(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    kind: UnitRoleKind;
+    roleId: string;
+    change: "ATTACHED" | "DETACHED";
+    effectiveFrom: Date;
+    effectiveTo: Date | null;
+    /** ADR-044: the Person who authorised it, when known. */
+    authorisedByPersonId?: string | null;
+    /** Brief 8 I: stored as summary.context (a handover's grouping). */
+    context?: Record<string, unknown>;
+  },
+): Promise<{ id: string }> {
+  const { label, module } = UNIT_ROLE_KINDS[args.kind];
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const type = args.change === "ATTACHED" ? "ROLE_ATTACHED" : "ROLE_DETACHED";
+  const occurredOn = args.change === "ATTACHED" ? args.effectiveFrom : (args.effectiveTo ?? args.effectiveFrom);
+  const text = args.change === "ATTACHED" ? `Attached as ${label}, from ${day(args.effectiveFrom)}` : `Detached as ${label}, on ${day(occurredOn)}`;
+  return db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type,
+      origin: "RECORDED",
+      occurredOn,
+      module,
+      sourceKind: args.kind,
+      sourceRef: args.roleId,
+      personIds: [],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: {
+        text,
+        names: [],
+        facts: { type, role: args.kind, effectiveFrom: args.effectiveFrom.toISOString(), effectiveTo: args.effectiveTo ? args.effectiveTo.toISOString() : null },
+        ...(args.context ? { context: args.context } : {}),
+      } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+}
+
+/**
+ * Brief 8 I: the Unit's whole history across the three lines, in one read. Core reads only core:
+ *   - roles:      the Module role periods, folded from the role Unit Events every Module writes on
+ *                 attach and detach (pm RentalUnit, assoc AssocUnit, sales SalesInventoryItem);
+ *   - ownerships: core Ownership itself (the only writer is core), with Owner's Share and Person;
+ *   - leases:     the lease periods, folded from pm's lease Unit Events (step 7's view);
+ *   - events:     every Unit Event, oldest first, with the handover each belongs to, if any.
+ * No module table is read, so the history reads the same with any Module switched off (ADR-012).
+ * ADR-012's per-role visibility (a sales agent sees ownership events only) is not applied: the
+ * route is ADMIN-only, as every route under /admin is.
+ */
+export async function readUnitHistory(db: Db, args: { companyId: string; unitId: string }) {
+  const events = await db.unitEvent.findMany({ where: { unitId: args.unitId, companyId: args.companyId }, orderBy: ORDER });
+  const view = viewFromFold(foldEvents(toFoldable(events.filter((e) => e.sourceKind === "OWNERSHIP" || e.sourceKind === "LEASE"))));
+  const owns = await db.ownership.findMany({
+    where: { unitId: args.unitId, companyId: args.companyId, isDeleted: false },
+    select: { id: true, personId: true, ownerId: true, ownerShare: true, startDate: true, endDate: true, isActive: true },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+  });
+  const personIds = [...new Set(owns.map((o) => o.personId).filter((p): p is string => !!p))];
+  const persons = personIds.length ? await db.person.findMany({ where: { id: { in: personIds } }, select: { id: true, name: true } }) : [];
+  const nameOf = new Map(persons.map((p) => [p.id, p.name]));
+  type Summary = { text?: string; context?: { handover?: { saleRef: string; from: string; to: string; transferDate: string } } };
+  return {
+    unitId: args.unitId,
+    roles: rolesFromEvents(events.map((e) => ({ type: e.type, sourceKind: e.sourceKind, sourceRef: e.sourceRef, summary: e.summary }))),
+    ownerships: owns.map((o) => ({
+      ownershipId: o.id,
+      personId: o.personId,
+      ownerId: o.ownerId,
+      name: (o.personId && nameOf.get(o.personId)) ?? null,
+      ownerShare: o.ownerShare ?? 10_000,
+      startDate: o.startDate.toISOString(),
+      endDate: o.endDate ? o.endDate.toISOString() : null,
+      isActive: o.isActive,
+    })),
+    leases: view.leases,
+    events: events.map((e) => {
+      const s = e.summary as Summary;
+      return {
+        id: e.id,
+        occurredOn: e.occurredOn.toISOString(),
+        type: e.type,
+        module: e.module,
+        sourceKind: e.sourceKind,
+        sourceRef: e.sourceRef,
+        text: s.text ?? "",
+        handover: s.context?.handover ?? null,
+      };
+    }),
+  };
+}
+
+/** The event types written by Module code through appendUnitEvent; the period types go through recordSourceStates. */
+export type AppendableUnitEventType = Exclude<UnitEventType, "OWNERSHIP_BEGAN" | "OWNERSHIP_ENDED" | "LEASED" | "LEASE_TERMINATED" | "LEASE_RENEWED" | "CORRECTION">;
+
+/**
+ * Appends one dated, self-contained Unit Event written by a Module about its own record (Brief 8:
+ * sales' title evidence and double-sale holds). Like every event it references no module table:
+ * the record is an opaque kind and reference, and the summary is business words (ADR-012).
+ * `authorisedByPersonId` records who authorised it when known (ADR-044). Never edited or deleted.
+ */
+export async function appendUnitEvent(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    type: AppendableUnitEventType;
+    module: string;
+    occurredOn: Date;
+    sourceKind: string;
+    sourceRef: string;
+    personIds: string[];
+    authorisedByPersonId?: string | null;
+    text: string;
+    facts: Record<string, unknown>;
+  },
+): Promise<string> {
+  const row = await db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type: args.type,
+      origin: "RECORDED",
+      occurredOn: args.occurredOn,
+      module: args.module,
+      sourceKind: args.sourceKind,
+      sourceRef: args.sourceRef,
+      personIds: [...new Set(args.personIds)],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: { text: args.text, names: [], facts: { type: args.type, ...args.facts } } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+  return row.id;
+}
+
+/**
+ * Brief 8 I (ledger review D1, D2): did this Ownership begin by a unit handover? Its OWNERSHIP_BEGAN
+ * event carries summary.context.handover (written by transferOwnership). pm uses this to keep its
+ * live-Owner lookups (known-bugs row 9) from moving a seller's money to the buyer, on handed-over
+ * Units only, so nothing changes for any Unit whose Owner changed the old way.
+ */
+export async function ownershipHandover(db: Db, ownershipId: string): Promise<{ saleRef: string; transferDate: string } | null> {
+  const e = await db.unitEvent.findFirst({
+    where: { sourceKind: "OWNERSHIP", sourceRef: ownershipId, type: "OWNERSHIP_BEGAN" },
+    select: { summary: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  const h = (e?.summary as { context?: { handover?: { saleRef: string; transferDate: string } } } | undefined)?.context?.handover;
+  return h ? { saleRef: h.saleRef, transferDate: h.transferDate } : null;
 }
