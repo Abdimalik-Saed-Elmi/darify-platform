@@ -22,9 +22,11 @@ Every screen section reads this file in full before anything else. The section's
 
 ## Code
 - **Web:** sukaan-web. Make your own worktree `C:\dev\sukaan-wt\b13-<section>-web` from the clone behind `C:\dev\sukaan-wt\b12-web`. Your branch is `spike/b13-<section>`, cut from `origin/phase-0/screens` as it is when you start. Run npm ci, or copy node_modules from `b12-web`.
-- **API and seed:** the demo branch worktree `C:\dev\sukaan-wt\b12-demo` (sukaan-api `spike/b12-demo`).
-  - **Run it, never edit it.** Read `scripts/demo/env.ts`, `reset.ts` and `start.ts` for the env and ports.
-  - **Use only the ports your message gives you,** each with its own mongod dbpath. Check the port with netstat and the exact dbpath first. Never use 4000, 3000 or 27189 (the owner's), or any port another agent holds.
+- **API and seed:** sukaan-api `spike/b12-demo`.
+  - **Make your own detached worktree `C:\dev\sukaan-wt13-<section>-api`** at `origin/spike/b12-demo`, and copy node_modules from `C:\dev\sukaan-wt12-demo`, then run `npx prisma generate`.
+  - **Never run the demo scripts from `b12-demo` or from another section's worktree.** Their pid files (`.demo/*.pid`) live in the worktree, and `demo:reset` and `demo:stop` end whatever those files name. Run the API, never edit it.
+  - **Set your ports with the env vars the scripts already read:** `DEMO_MONGO_PORT`, `DEMO_MONGO_DBPATH` (your own folder), `DEMO_API_PORT`, `DEMO_WEB_PORT` and `DEMO_WEB_DIR` (your web worktree). See `scripts/demo/env.ts` and `web.ts`.
+  - **Use only the ports your message gives you.** Check the port with netstat and the exact dbpath first. Never use 4000, 3000 or 27189 (the owner's), or any port another agent holds.
   - **`demo:reset` against your own mongod is allowed.** A screen that writes (a levy run, a deal) mutates only your database.
 
 ## How you build
