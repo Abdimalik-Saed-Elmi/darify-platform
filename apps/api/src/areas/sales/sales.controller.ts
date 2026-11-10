@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
+import { startOfUtcDay } from "@/utils/date-buckets";
 import { formatMoney } from "@/utils/money";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
@@ -75,7 +76,7 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       const parsed = inventoryAttachSchema.safeParse(req.body ?? {});
       if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
       const row = await prisma.$transaction((tx) =>
-        attachInventoryItem(tx, { companyId, unitId: req.params.unitId, effectiveFrom: parsed.data.effectiveFrom ?? new Date(), byUserId: who(req).id }),
+        attachInventoryItem(tx, { companyId, unitId: req.params.unitId, effectiveFrom: parsed.data.effectiveFrom ?? startOfUtcDay(new Date()), byUserId: who(req).id }),
       );
       await audit(req, companyId, "CREATE", "SALES_INVENTORY_ITEM", row.id, row, "Unit added to sales inventory");
       return res.status(201).json({ success: true, data: row });

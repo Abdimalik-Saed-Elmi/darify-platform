@@ -26,6 +26,8 @@ async function main() {
     console.error("\nThe demo database is empty. Run `npm run demo:reset` first, then start again.");
     process.exit(2);
   }
+  const { startWeb } = await import("./web");
+  startWeb((m) => console.log(m));
   console.log(`Sukaan demo: API on http://localhost:${DEMO_API_PORT} (health: http://localhost:${DEMO_API_PORT}/health). Ctrl+C stops it.\n`);
   await import("../../src/index");
 }
