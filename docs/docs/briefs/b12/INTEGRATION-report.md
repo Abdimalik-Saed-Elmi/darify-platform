@@ -142,3 +142,12 @@ None from the merges themselves. K-C7 (RD-3) is an ADR bookkeeping item for the 
 6. Every database suite live on 27192 (exact dbpath; all three variables set): **16/16 files, 139/139 passed, 0 failed, 0 skipped**, counted per suite in 2.2.
 7. Full vitest on the tip **1,639 passed, 0 failed, 111 skipped** (= the mongo suites without a URL, run live); tsc clean; architecture **135/135** (583 files, 433 mapped).
 8. Scripts in `C:\dev\sukaan-wt\.b12-int-scripts\`, outputs in `b12-int\golden-master-out\`; no force-push, stash, deletion, worktree removal or commit to main; every commit as abdimalik; NUL scan clean before each push; no slot held and 27192 free at the end.
+
+## Addendum (Brief 13, 2026-11-10): RD-5 verified on a real database
+
+The owner asked for RD-5's explanation to be proven, not just stated (`docs/briefs/b13/MONTHLYRENT-verification.md`).
+- **The method:** the two routes, `GET /admin/unit-assignments` and `GET /admin/units/:unitId/assignment`, were called on the seeded demo database before step 9 (`cf3f13d`) and after it (`5ec0066` = `fcf7f55` + demo scripts). There were 47 calls covering 66 records, signed in as the company admin.
+- **The result:** all 47 responses are **byte-identical** across the two trees.
+- **The correction:** the explanation given above was wrong in its detail. Real Prisma did **not** answer `monthlyRent` as null before step 9. It answered real values: 58 of 66 records are numeric, and the 8 nulls are the four plots, null on both trees. The `monthlyRent: null` difference exists only in the test's in-memory fake, which lacked the key.
+- **The verdict:** there is no response change, and the characterisation claim stands at **430/430** on real data.
+- **The caveat:** this is one seed, read as one role. After step 9 the value comes from the RentalProfile rather than the Unit row, so the two must stay in agreement. That is step 9's single-writer guarantee, not a response-shape question.

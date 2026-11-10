@@ -4,6 +4,7 @@
 |---|---|---|
 | Tue 06:48 | **Opening grilling closed** | Eight decisions agreed with the owner: `b13/RUN-DECISIONS.md`. ADR-008 amended (hidden, not shown locked). Web line `phase-0/screens` @ `9349fe3` pushed |
 | Tue 06:48 | **Section 1 started** (pattern catalogue), alone (Sonnet, cartographer) | And the owner's check of the Brief 12 `monthlyRent: null` drift on a real database (Haiku, by the owner's instruction) |
+| Tue 07:02 | **`monthlyRent` drift verified on a real database** (Haiku) | Both assignment routes, before step 9 (`cf3f13d`) and after (`fcf7f55`), on the seeded demo: 47 responses byte-identical, 66 records, 0 differences. **The PM-route claim is 430/430.** The integrator's explanation was wrong in its detail (real values, not null, before step 9; the difference lived only in the test fake). Corrected in `b12/INTEGRATION-report.md` |
 
 ## The order for this run (the owner, unattended five hours)
 1. Section 1 alone, then its Opus review. Nothing else starts until the review is in.
