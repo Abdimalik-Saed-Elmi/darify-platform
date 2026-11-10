@@ -118,13 +118,16 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
     [owners],
   );
 
+  // R9-1 rule 2: a unit with no Building (a Plot) is not offered for assignment.
   const unitOptions = useMemo(
     () =>
-      units.map((u) => ({
-        value: u.id,
-        label: `${u.building.name} — ${u.unitNumber}`,
-        keywords: `${u.unitNumber} ${u.building.name}`,
-      })),
+      units
+        .filter((u) => u.building)
+        .map((u) => ({
+          value: u.id,
+          label: `${u.building.name} — ${u.unitNumber}`,
+          keywords: `${u.unitNumber} ${u.building.name}`,
+        })),
     [units],
   );
 
@@ -173,7 +176,8 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
         {selectedUnit && (
           <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5">
             <p className="text-sm font-medium text-slate-900">
-              {selectedUnit.building.name} — {selectedUnit.unitNumber}
+              {selectedUnit.building ? `${selectedUnit.building.name} — ` : ""}
+              {selectedUnit.unitNumber}
             </p>
             <OccupancyStatusPair
               occupancyType={

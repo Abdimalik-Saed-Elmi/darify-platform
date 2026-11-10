@@ -504,7 +504,7 @@ export default function EditOwnerPage() {
                         <td className="p-3">
                           <span className="flex items-center gap-2 text-slate-700">
                             <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
-                            {row.unit.building.name}
+                            {row.unit.building?.name}
                           </span>
                         </td>
                         <td className="p-3 text-slate-600">
@@ -594,10 +594,13 @@ export default function EditOwnerPage() {
                   searchPlaceholder="Search units…"
                   emptyText="No units found."
                   className="rounded-xl"
-                  options={(unitsForAdd || []).map((u) => ({
-                    value: u.id,
-                    label: `${u.unitNumber} · ${u.building.name}`,
-                  }))}
+                  // R9-1 rule 2: a unit with no Building (a Plot) is not offered for assignment.
+                  options={(unitsForAdd || [])
+                    .filter((u) => u.building)
+                    .map((u) => ({
+                      value: u.id,
+                      label: `${u.unitNumber} · ${u.building.name}`,
+                    }))}
                 />
               </div>
               <div className="space-y-2">
@@ -663,7 +666,8 @@ export default function EditOwnerPage() {
             {editRow && (
               <div className="space-y-4 py-2">
                 <p className="text-sm text-slate-600">
-                  {editRow.unit.unitNumber} · {editRow.unit.building.name}
+                  {editRow.unit.unitNumber}
+                  {editRow.unit.building ? ` · ${editRow.unit.building.name}` : ""}
                 </p>
                 <div className="space-y-2">
                   <Label>Start</Label>

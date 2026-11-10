@@ -1,0 +1,63 @@
+{
+  "$comment": "Brief 13 diff guard (RUN-DECISIONS decision 5). Source of truth: docs/ui/PATTERN-CATALOGUE.md Appendix B (confirmed, docs repo 2a7833b). The guard fails when a branch modifies or deletes any file that exists on baseRef and is not listed here. New files are always allowed. Only the orchestrator edits this file.",
+  "baseRef": "origin/phase-0/screens",
+  "allow": [
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform | module-access); no RouteType field"
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
+      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else"
+    }
+  ],
+  "scriptsOnly": [
+    {
+      "path": "package.json",
+      "rule": "Appendix B A3: only the scripts block may change"
+    }
+  ],
+  "r91": {
+    "rule": "Appendix B section B (ruling 1, N1): one revertible commit; every unit with a building renders byte-identically, harness-proven",
+    "displayGuards": {
+      "rule": "Rule 1: a guard on a building read changes only a building-less unit, from a crash to a rendered page; the fallback is an omitted building name, never an invented label",
+      "paths": [
+        "app/dashboard/admin/units/_components/floor-utils.ts",
+        "app/dashboard/admin/units/_components/List.tsx",
+        "app/dashboard/admin/units/_components/FloorColumn.tsx",
+        "app/dashboard/admin/units/_components/FloorUnitsView.tsx",
+        "app/dashboard/admin/units/_components/Column.tsx",
+        "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
+        "app/dashboard/admin/units/_components/types.ts",
+        "app/dashboard/admin/units/_components/UnitDetailView.tsx",
+        "app/dashboard/admin/unit-types/_components/AssignUnitTypeToUnitsDialog.tsx",
+        "app/dashboard/admin/unit-assignments/_components/Column.tsx",
+        "app/dashboard/admin/unit-assignments/_components/List.tsx",
+        "app/dashboard/admin/unit-assignments/[unitId]/page.tsx",
+        "app/dashboard/admin/owners/[id]/_components/OwnerUnitsTab.tsx",
+        "app/dashboard/admin/owners/[id]/_components/ServiceChargeDialog.tsx",
+        "app/dashboard/admin/owners/[id]/_components/OwnerLedgerTab.tsx",
+        "app/dashboard/property_owner/my-unit/[unitId]/page.tsx"
+      ]
+    },
+    "optionFilters": {
+      "rule": "Rule 2: a form or dialog that offers units for a lease or an assignment omits building-less units from its options (a plot cannot be leased or assigned from the web this run); display reads in the same files are guarded",
+      "paths": [
+        "app/dashboard/admin/leases/_components/LeaseForm.tsx",
+        "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
+        "app/dashboard/admin/unit-assignments/_components/AssignDialog.tsx",
+        "app/dashboard/admin/owners/_components/BulkAssignUnitsDialog.tsx",
+        "app/dashboard/admin/owners/new/page.tsx",
+        "app/dashboard/admin/owners/[id]/edit/page.tsx"
+      ]
+    }
+  },
+  "exemptPrefixes": {
+    "rule": "RUN-DECISIONS decision 11 (catalogue review 15): harness, diff-guard and demo files are exempt by name",
+    "paths": ["harness/", "scripts/demo/", "docs/demo/"]
+  },
+  "protected": {
+    "rule": "Inside the exempt prefixes these stay fixed: a section may not re-baseline or widen its own allowlist",
+    "paths": ["harness/allowlist.json", "harness/baseline/"]
+  }
+}

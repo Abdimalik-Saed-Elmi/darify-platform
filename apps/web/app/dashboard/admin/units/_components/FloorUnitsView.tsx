@@ -70,7 +70,7 @@ export function FloorUnitsView({ buildingId, floorNumber }: Props) {
     staleTime: 60 * 1000,
   });
 
-  const buildingName = units[0]?.building.name;
+  const buildingName = units[0]?.building?.name;
   const statusCounts = useMemo(() => {
     const counts: Record<Occupancy, number> = {
       RENTED: 0,

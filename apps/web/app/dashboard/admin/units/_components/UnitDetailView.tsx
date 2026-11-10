@@ -220,7 +220,7 @@ export function UnitDetailView({ unit }: Props) {
   const depositDue = unit.depositOutstanding ?? 0;
   const currentRent = lease?.rentAmount ?? unit.monthlyRent ?? null;
 
-  const buildingLocation = [unit.building.city, unit.building.country]
+  const buildingLocation = [unit.building?.city, unit.building?.country]
     .filter(Boolean)
     .join(", ");
 
@@ -291,13 +291,15 @@ export function UnitDetailView({ unit }: Props) {
               </h1>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-                <Link
-                  href={`/dashboard/admin/buildings/${unit.building.id}`}
-                  className="inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-slate-900 hover:underline"
-                >
-                  <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
-                  {unit.building.name}
-                </Link>
+                {unit.building ? (
+                  <Link
+                    href={`/dashboard/admin/buildings/${unit.building.id}`}
+                    className="inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-slate-900 hover:underline"
+                  >
+                    <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
+                    {unit.building.name}
+                  </Link>
+                ) : null}
                 <span className="inline-flex items-center gap-1.5">
                   <Layers className="h-4 w-4 shrink-0 text-slate-400" />
                   Floor {unit.floorNumber}
@@ -382,7 +384,7 @@ export function UnitDetailView({ unit }: Props) {
           label="Size"
           value={formatSize(unit)}
           sub={`Floor ${unit.floorNumber}${
-            unit.building.floors ? ` of ${unit.building.floors}` : ""
+            unit.building?.floors ? ` of ${unit.building.floors}` : ""
           }`}
           icon={Layers}
         />
@@ -548,7 +550,7 @@ export function UnitDetailView({ unit }: Props) {
             iconColor="text-blue-600"
           >
             <dl>
-              <DetailRow label="Building" value={unit.building.name} />
+              <DetailRow label="Building" value={unit.building?.name} />
               <DetailRow label="Floor" value={unit.floorNumber} />
               <DetailRow label="Unit number" value={unit.unitNumber} />
               <DetailRow
@@ -613,6 +615,7 @@ export function UnitDetailView({ unit }: Props) {
         </div>
 
         <div className="space-y-6">
+          {unit.building ? (
           <Section
             title="Building"
             description="Parent property"
@@ -637,6 +640,7 @@ export function UnitDetailView({ unit }: Props) {
               <DetailRow label="Unit" value={unit.unitNumber} />
             </dl>
           </Section>
+          ) : null}
 
           <Section
             title="Layout summary"

@@ -72,7 +72,8 @@ async function fetchBuildingUnits(buildingId: string): Promise<BuildingUnit[]> {
     const totalPages = res.pagination?.totalPages ?? 1;
     if (page >= totalPages) break;
   }
-  return sortByUnit(all, (u) => u.building?.name, (u) => u.unitNumber);
+  // R9-1 rule 2: a unit with no Building (a Plot) is not offered for assignment.
+  return sortByUnit(all.filter((u) => u.building), (u) => u.building?.name, (u) => u.unitNumber);
 }
 
 type Props = {
@@ -500,7 +501,8 @@ export function BulkAssignConflictsDialog({
               className="flex items-center justify-between gap-3 px-3 py-2"
             >
               <span className="font-medium text-slate-900">
-                {c.building.name} — {c.unitNumber}
+                {c.building ? `${c.building.name} — ` : ""}
+                {c.unitNumber}
               </span>
               <span className="truncate text-slate-500">
                 {c.currentOwner.name}

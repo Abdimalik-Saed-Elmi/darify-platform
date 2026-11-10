@@ -92,7 +92,7 @@ async function fetchUnitsForAssign(
   }
 
   return all.sort((a, b) => {
-    const buildingCmp = a.building.name.localeCompare(b.building.name);
+    const buildingCmp = (a.building?.name ?? "").localeCompare(b.building?.name ?? "");
     if (buildingCmp !== 0) return buildingCmp;
     if (a.floorNumber !== b.floorNumber) return a.floorNumber - b.floorNumber;
     return compareUnitNumbers(a.unitNumber, b.unitNumber);
@@ -557,8 +557,12 @@ export function AssignUnitTypeToUnitsDialog({
                           {unit.unitNumber}
                         </td>
                         <td className="px-3 py-2.5 text-slate-600">
-                          {unit.building.name}
-                          <span className="text-slate-400"> · </span>
+                          {unit.building ? (
+                            <>
+                              {unit.building.name}
+                              <span className="text-slate-400"> · </span>
+                            </>
+                          ) : null}
                           Floor {unit.floorNumber}
                         </td>
                         <td className="px-3 py-2.5 text-slate-600">

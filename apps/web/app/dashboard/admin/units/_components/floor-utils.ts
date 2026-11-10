@@ -30,7 +30,7 @@ export function groupUnitsByFloor(units: UnitRow[]): FloorRow[] {
   >();
 
   for (const unit of units) {
-    const key = floorKey(unit.building.id, unit.floorNumber);
+    const key = floorKey(unit.building?.id ?? "", unit.floorNumber);
     let entry = map.get(key);
     if (!entry) {
       entry = {
@@ -45,7 +45,7 @@ export function groupUnitsByFloor(units: UnitRow[]): FloorRow[] {
 
   return Array.from(map.values())
     .map((entry) => ({
-      id: floorKey(entry.building.id, entry.floorNumber),
+      id: floorKey(entry.building?.id ?? "", entry.floorNumber),
       building: entry.building,
       floorNumber: entry.floorNumber,
       unitCount:
@@ -57,7 +57,7 @@ export function groupUnitsByFloor(units: UnitRow[]): FloorRow[] {
       ownerOccupiedCount: entry.counts.OWNER_OCCUPIED,
     }))
     .sort((a, b) => {
-      const buildingCmp = a.building.name.localeCompare(b.building.name);
+      const buildingCmp = (a.building?.name ?? "").localeCompare(b.building?.name ?? "");
       if (buildingCmp !== 0) return buildingCmp;
       return a.floorNumber - b.floorNumber;
     });
@@ -70,7 +70,7 @@ export function floorLabel(floorNumber: number): string {
 /** Searchable text for floor rows (building name, number, and display label). */
 export function floorSearchText(row: FloorRow): string {
   const label = floorLabel(row.floorNumber);
-  return `${row.building.name} ${row.floorNumber} ${label}`;
+  return `${row.building?.name ?? ""} ${row.floorNumber} ${label}`;
 }
 
 /** Column filter for the admin floors list search input. */
@@ -78,7 +78,7 @@ export function matchesFloorSearch(row: FloorRow, filterValue: unknown): boolean
   const query = String(filterValue ?? "").trim().toLowerCase();
   if (!query) return true;
 
-  if (row.building.name.toLowerCase().includes(query)) return true;
+  if (row.building?.name.toLowerCase().includes(query)) return true;
 
   const floorLabelMatch = query.match(/^floor\s*(\d+)?$/);
   if (floorLabelMatch) {
