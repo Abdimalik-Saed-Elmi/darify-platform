@@ -119,6 +119,7 @@ async function main() {
   await deleteAll("MaintenanceRequest", () => prisma.maintenanceRequest.deleteMany());
   await deleteAll("OwnerLedgerTransaction", () => prisma.ownerLedgerTransaction.deleteMany());
   await deleteAll("UnitFeeSettings", () => prisma.unitFeeSettings.deleteMany());
+  await deleteAll("ManagementMandate", () => prisma.managementMandate.deleteMany());
   await deleteAll("Ownership", () => prisma.ownership.deleteMany());
   await deleteAll("Document", () => prisma.document.deleteMany());
   await deleteAll("SmsMessage", () => prisma.smsMessage.deleteMany());

@@ -46,7 +46,9 @@ async function setup() {
   db.seed("employee", { id: "e1", companyId: C, fullName: "Cali" });
   db.seed("building", { id: "b1", companyId: C, name: "Tower A" });
   db.seed("ownership", { companyId: C, unitId: "u1", ownerId: "o1", isDeleted: false, isActive: true, startDate: day("2025-01-01") });
-  db.seed("unitFeeSettings", { companyId: C, unitId: "u1", serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [], isDeleted: false });
+  // Phase 0 step 8: the fee comes from the Unit's open Management Mandate.
+  db.seed("managementMandate", { id: "m1", companyId: C, unitId: "u1", ownershipId: null, startDate: day("2025-01-01"), endDate: null, isActive: true, isDeleted: false, origin: "RECORDED", feesAreAssumed: false, periodApportionment: "WHOLE_PERIOD" });
+  db.seed("unitFeeSettings", { companyId: C, unitId: "u1", mandateId: "m1", serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [], isDeleted: false });
   db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
 
   // ---- History before the Books Start Date ----

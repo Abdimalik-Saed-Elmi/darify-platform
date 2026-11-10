@@ -21,6 +21,7 @@ import {
   ownerProfileUnitsQuerySchema,
   ownerUnitServiceChargeSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
 
 /**
  * Owner profile endpoints (issue 02): stat cards, per-Building counts, and the
@@ -276,6 +277,9 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
                 select: { id: true, name: true, serviceChargeRate: true },
               },
               feeSettings: {
+                // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+                where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+                take: 1,
                 select: {
                   id: true,
                   serviceFeeType: true,
@@ -314,7 +318,7 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
           ? lease.tenants.find((t) => t.role === "PRIMARY") ?? lease.tenants[0]
           : undefined;
       const tenant = leaseTenant?.tenant ?? null;
-      const fee = unit.feeSettings;
+      const fee = unit.feeSettings[0];
       return {
         ownershipId: row.id,
         startDate: row.startDate,

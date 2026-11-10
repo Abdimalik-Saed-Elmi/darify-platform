@@ -22,6 +22,7 @@ import {
   ownerPaymentsListQuerySchema,
   ownerPayoutSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -236,6 +237,9 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
               status: true,
               building: { select: { id: true, name: true } },
               feeSettings: {
+                // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+                where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+                take: 1,
                 select: {
                   id: true,
                   serviceFeeType: true,
@@ -260,7 +264,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
       const occupancyType = inferOccupancyType({
         activeLeaseOccupantType: row.unit.leases[0]?.occupantType ?? null,
       });
-      const fee = row.unit.feeSettings;
+      const fee = row.unit.feeSettings[0];
       return {
         ...row,
         occupancyType,

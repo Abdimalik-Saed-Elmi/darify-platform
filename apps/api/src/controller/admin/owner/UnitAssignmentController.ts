@@ -30,6 +30,8 @@ import {
   unitAssignmentListQuerySchema,
   unitAssignmentUpsertSchema,
 } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ACTIVE_MANDATE_FEE_ROW_WHERE } from "@/areas/pm/mandate/mandate.service";
+import { AppError } from "@/utils/errors";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -242,6 +244,9 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 buildingId: true,
                 building: { select: { id: true, name: true } },
                 feeSettings: {
+                  // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+                  where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+                  take: 1,
                   select: {
                     id: true,
                     serviceFeeType: true,
@@ -318,7 +323,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                   : null,
               }
             : null,
-          feeSettings: mapFeeSettings(row.unit.feeSettings),
+          feeSettings: mapFeeSettings(row.unit.feeSettings[0]),
         };
       });
 
@@ -401,6 +406,9 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
             },
           },
           feeSettings: {
+            // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+            where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+            take: 1,
             select: {
               id: true,
               serviceFeeType: true,
@@ -473,7 +481,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
                 : null,
             }
           : null,
-        feeSettings: mapFeeSettings(u.feeSettings),
+        feeSettings: mapFeeSettings(u.feeSettings[0]),
       };
     });
 
@@ -533,6 +541,9 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
           select: { id: true, name: true, address: true, location: true, ...BUILDING_ADDRESS_ID_SELECT },
         },
         feeSettings: {
+          // Phase 0 step 8: the live row of the Unit's open Mandate (one row per Mandate now).
+          where: ACTIVE_MANDATE_FEE_ROW_WHERE,
+          take: 1,
           select: {
             id: true,
             serviceFeeType: true,
@@ -698,7 +709,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
             }
           : null,
         ownerBalance: balance,
-        feeSettings: mapFeeSettings(fullUnit.feeSettings),
+        feeSettings: mapFeeSettings(fullUnit.feeSettings[0]),
         activeLease,
         leases: fullUnit.leases,
         ledgerTransactions,
@@ -736,11 +747,14 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
       const active = await getActiveOwnershipForUnit(unitId, companyId);
       if (active) {
         // Phase 0 step 6: the core Ownership service is the only writer (ADR-004).
-        await changeOwnership(prisma, active.id, {
-          isActive: false,
-          isDeleted: true,
-          endDate: new Date(),
-        });
+        // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+        await prisma.$transaction((tx) =>
+          changeOwnership(tx, active.id, {
+            isActive: false,
+            isDeleted: true,
+            endDate: new Date(),
+          }),
+        );
         await createAuditLog({
           action: "DELETE",
           entityType: "OWNERSHIP",
@@ -809,7 +823,8 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
     let result;
     if (existing && existing.ownerId === body.ownerId) {
       if (body.endDate !== undefined) {
-        await changeOwnership(prisma, existing.id, { endDate: body.endDate });
+        // Phase 0 step 8: the Mandate follows in the same transaction (ledger review D1).
+        await prisma.$transaction((tx) => changeOwnership(tx, existing.id, { endDate: body.endDate }));
       }
       await syncUnitOccupancy(unitId);
       result = await prisma.ownership.findUniqueOrThrow({
@@ -855,6 +870,8 @@ export const upsertUnitAssignment = async (req: Request, res: Response) => {
       message: "Unit assignment saved",
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error upserting unit assignment:", error);
     return res.status(500).json({
       success: false,
@@ -1026,6 +1043,8 @@ export const bulkAssignUnitsToOwner = async (req: Request, res: Response) => {
       message: `Assigned ${created.length} unit(s) to ${owner.name}`,
     });
   } catch (error) {
+    // Phase 0 step 8 (ledger review D2): a refused Mandate (one open per Unit) is a 409, nothing was written.
+    if (error instanceof AppError) return res.status(error.statusCode).json({ success: false, error: error.message, code: (error as { code?: string }).code });
     logger.error("Error bulk assigning units to owner:", error);
     return res.status(500).json({
       success: false,
