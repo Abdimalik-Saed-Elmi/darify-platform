@@ -20,6 +20,10 @@ import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
 import { repostSupplierUtilities } from "@/services/books/supplier-utility-repost.service";
 import { initiateInvoiceWaafiPayment } from "@/services/financial/waafi-invoice-payment.service";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// As src/index.ts does (P2-1 slice 1): the catch-up (D7) and the supplier-utility re-post (N4) read the modules through the books' ports.
+registerBooksModulePorts();
 
 
 // Brief 9 B1, ledger re-review N3: the WaafiPay initiation reads the app's Prisma client and calls
