@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { readRentalProfile, readRentalProfiles, rentalValuesFor, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -14,6 +15,7 @@ import { getOwnerBalance } from "@/services/owner-ledger.service";
 import {
   resolveServiceChargeRate,
   serviceChargeRateUnitSelect,
+  withServiceChargeOverride,
 } from "@/services/service-charge-rate.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 import { ownerServiceChargeTotals } from "@/services/owner-invoice/owner-invoice.service";
@@ -158,7 +160,8 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
     let monthlyServiceCharge = 0;
     let unitsWithoutRate = 0;
 
-    for (const { unit } of ownerships) {
+    // Phase 0 step 9 (ADR-005): the Management Charge override comes from the pm RentalProfile.
+    for (const unit of await withServiceChargeOverride(prisma, ownerships.map((o) => o.unit))) {
       if (seen.has(unit.id)) continue;
       seen.add(unit.id);
       const occupancy = deriveOccupancy(unit.leases[0] ?? null);
@@ -308,9 +311,11 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
       }),
       prisma.ownership.count({ where }),
     ]);
+    // Phase 0 step 9 (ADR-005): the Management Charge override comes from the pm RentalProfile.
+    const rentals = await readRentalProfiles(prisma, rows.map((r) => r.unit.id));
 
     const data = rows.map((row) => {
-      const { unit } = row;
+      const unit = { ...row.unit, serviceChargeOverride: rentalValuesFor(rentals, row.unit.id).serviceChargeOverride };
       const lease = unit.leases[0] ?? null;
       const occupancy = deriveOccupancy(lease);
       const leaseTenant =
@@ -419,7 +424,6 @@ export const setOwnerUnitServiceCharge = async (
             id: true,
             unitNumber: true,
             buildingId: true,
-            serviceChargeOverride: true,
           },
         },
       },
@@ -433,17 +437,23 @@ export const setOwnerUnitServiceCharge = async (
     if (denyIfManagerBuildingDenied(req, res, ownership.unit.buildingId)) return;
 
     const next = parsed.data.serviceChargeOverride ?? null;
-    const updated = await prisma.unit.update({
-      where: { id: ownership.unit.id },
-      data: { serviceChargeOverride: next },
-      select: { id: true, unitNumber: true, ...serviceChargeRateUnitSelect },
+    // Phase 0 step 9 (ADR-005): the override is written to the pm RentalProfile by its single
+    // writer, which also writes the Unit's ADR-018 mirror column (so Unit.updatedAt moves as before).
+    const before = await readRentalProfile(prisma, ownership.unit.id);
+    const updated = await prisma.$transaction(async (tx) => {
+      const unit = await tx.unit.findUniqueOrThrow({
+        where: { id: ownership.unit.id },
+        select: { id: true, companyId: true, unitNumber: true, ...serviceChargeRateUnitSelect },
+      });
+      const rental = await writeRentalFields(tx, unit, { serviceChargeOverride: next });
+      return { ...unit, serviceChargeOverride: rental.serviceChargeOverride };
     });
 
     await createAuditLog({
       action: "UPDATE",
       entityType: "UNIT",
       entityId: updated.id,
-      oldData: { serviceChargeOverride: ownership.unit.serviceChargeOverride },
+      oldData: { serviceChargeOverride: before.serviceChargeOverride },
       newData: { serviceChargeOverride: next },
       description: `Set Owner Service Charge override for unit ${updated.unitNumber} to ${
         next == null ? "none (use unit type rate)" : next

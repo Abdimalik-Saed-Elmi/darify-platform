@@ -225,4 +225,8 @@ export const KNOWN_CODE_VIOLATIONS: readonly AllowlistEntry[] = [
   { key: "src/utils/plan-limits.ts -> model:Unit", reason: "billing reads only platform (ADR-009); existing billing -> core plan-limit counts (ADR-041(b))", basis: "ADR-041(b): plan-limit counts; removed with the step-12 platform port (where the counting runs is part of that design)" },
   { key: "src/utils/sms-recipient-phone.ts -> model:Tenant", reason: "ADR-019: platform reads nothing; existing pm access in platform code (messaging, settings, auth)", basis: "ADR-019 (platform reads nothing): no Phase 0 step scheduled" },
   { key: "src/validation/admin/building/BuildingValidation.ts -> import:src/utils/occupancy.ts", reason: "ADR-020: core code reaches pm (Occupancy, Leases, Tenants, maintenance); repoint in Phase 0 (ADR-005, ADR-014)", basis: "ADR-020; ADR-005: Occupancy leaves core; candidate for step 9 repointing" },
+  // Phase 0 step 9 (ADR-005): the ONE core -> pm crossing the move adds, added against a threshold
+  // written before counting (Brief 11 section 7). Core Unit writers hand the rental values to pm
+  // through this file and nowhere else.
+  { key: "src/areas/core/unit-rental-compat.ts -> import:src/areas/pm/rental-profile/rental-profile.service.ts", reason: "ADR-018 shim part 3: core Unit screens still accept and return the rental fields, which now live on pm's RentalProfile (ADR-005); the core side of the shim hands them to pm", basis: "ADR-018 exit condition (end of Phase 1: frontend moves to the new shape, or Unit writes are composed at a composition root); step 13 drops the Unit mirror columns" },
 ];

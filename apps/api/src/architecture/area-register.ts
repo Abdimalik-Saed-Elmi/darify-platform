@@ -34,7 +34,7 @@ const e = (model: string, area: Area, basis: string, extra: { collection?: strin
 export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ---------------------------------------------------------------- core
   e("Building", "core", "CONTEXT.md; mandate core list"),
-  e("Unit", "core", "CONTEXT.md; ADR-005", { note: "Rental fields and the Occupancy cache (status) leave for pm in step 9 (ADR-005)." }),
+  e("Unit", "core", "CONTEXT.md; ADR-005", { note: "Rental fields and the Occupancy cache (status) left for pm in step 9 (ADR-005, RentalProfile); their Unit columns are an ADR-018 mirror until step 13 drops them." }),
   e("UnitType", "core", "ADR-019 (unit-type catalogue is core)", { note: "serviceChargeRate goes to pm (ADR-005, ADR-019)." }),
   e("Facility", "core", "ADR-005; CONTEXT.md"),
   e("Ownership", "core", "ADR-004", { note: "occupancyType is an Occupancy cache that moves to pm (ADR-005)." }),
@@ -65,6 +65,10 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ------------------------------------------------------------------ pm
   e("Tenant", "pm", "CONTEXT.md (Tenant is a PM role); ADR-011"),
   e("Lease", "pm", "CONTEXT.md; ADR-011"),
+  e("RentalProfile", "pm", "ADR-005 (Phase 0 step 9): the Unit rents, the Occupancy cache and the Management Charge override leave core", {
+    collection: "pm_rental_profiles",
+    note: "1:1 with Unit on a plain unitId (no relation). The same columns stay on Unit as a read-only ADR-018 mirror until step 13 drops them.",
+  }),
   e("LeaseTenant", "pm", "CONTEXT.md (Lease parties)"),
   e("RentSchedule", "pm", "CONTEXT.md (rent)"),
   e("Invoice", "pm", "ADR-009 (rent Invoice stays in pm)"),

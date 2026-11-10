@@ -431,6 +431,8 @@ export async function getUnitStatementProfile(
     bathrooms: unit.bathrooms,
     status: unitStatusCache(occupancy),
     occupancy,
+    // Phase 0 step 9 (ADR-005): this reads the ADR-018 mirror column, not pm's RentalProfile,
+    // because utility -> pm is not a decided direction (ADR-011). Repoint or drop at step 13.
     monthlyRent: unit.monthlyRent,
     building: unit.building!,
     tenant: selectBillableTenant(unit.leases[0]?.tenants ?? []),

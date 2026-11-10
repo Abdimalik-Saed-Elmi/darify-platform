@@ -2,6 +2,7 @@ import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { ensureBuildingProperty } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
+import { createRentalProfileForNewUnit, handRentalFieldsToPm, splitRentalFields } from "@/areas/core/unit-rental-compat";
 import type { Prisma } from "@prisma/client";
 import {
   OCCUPANCY_LEASE_SELECT,
@@ -465,19 +466,26 @@ export const createUnit = async (req: Request, res: Response) => {
     try {
       // Phase 0 step 3 (ADR-006): the Unit belongs to its Building's Property.
       const propertyId = await ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
-      const unit = await prisma.unit.create({
-        data: {
-          ...unitScalarCreateData({
-            ...body,
-            unitType: body.unitType ?? catalogTypeName,
-          }),
-          ...(body.facilityId ? { facilityId: body.facilityId } : {}),
-          ...(body.unitTypeId ? { unitTypeId: body.unitTypeId } : {}),
-          companyId,
-          buildingId,
-          ...(propertyId ? { propertyId } : {}),
-        },
-        include: unitFacilityInclude,
+      const scalars = unitScalarCreateData({
+        ...body,
+        unitType: body.unitType ?? catalogTypeName,
+      });
+      // Phase 0 step 9 (ADR-005): the rental fields live on pm's RentalProfile. The Unit columns
+      // written here are the ADR-018 mirror, with the same values (unit-rental-compat.ts).
+      const unit = await prisma.$transaction(async (tx) => {
+        const created = await tx.unit.create({
+          data: {
+            ...scalars,
+            ...(body.facilityId ? { facilityId: body.facilityId } : {}),
+            ...(body.unitTypeId ? { unitTypeId: body.unitTypeId } : {}),
+            companyId,
+            buildingId,
+            ...(propertyId ? { propertyId } : {}),
+          },
+          include: unitFacilityInclude,
+        });
+        await createRentalProfileForNewUnit(tx, created, splitRentalFields(scalars).rental);
+        return created;
       });
 
       await createAuditLog({
@@ -784,9 +792,12 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
     try {
       // Phase 0 step 3 (ADR-006): the Units belong to their Building's Property.
       const propertyId = await ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
-      const created = await prisma.$transaction(
-        toCreate.map((m) =>
-          prisma.unit.create({
+      // Phase 0 step 9 (ADR-005): each new Unit gets its pm RentalProfile in the same transaction;
+      // the Unit columns are the ADR-018 mirror (unit-rental-compat.ts).
+      const created = await prisma.$transaction(async (tx) => {
+        const out: Prisma.UnitGetPayload<{ include: typeof unitFacilityInclude }>[] = [];
+        for (const m of toCreate) {
+          const unit = await tx.unit.create({
             data: {
               ...m,
               companyId,
@@ -794,9 +805,12 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
               ...(propertyId ? { propertyId } : {}),
             },
             include: unitFacilityInclude,
-          }),
-        ),
-      );
+          });
+          await createRentalProfileForNewUnit(tx, unit, splitRentalFields(m).rental);
+          out.push(unit);
+        }
+        return out;
+      });
 
       await createAuditLog({
         action: "CREATE",
@@ -919,19 +933,26 @@ export const updateUnit = async (req: Request, res: Response) => {
     }
 
     try {
-      const updated = await prisma.unit.update({
-        where: { id: unitId },
-        data: {
-          ...unitScalarUpdateData({
-            ...body,
-            ...(catalogTypeName && body.unitType === undefined
-              ? { unitType: catalogTypeName }
-              : {}),
-          }),
-          ...(body.facilityId !== undefined && { facilityId: body.facilityId }),
-          ...(body.unitTypeId !== undefined && { unitTypeId: body.unitTypeId }),
-        },
-        include: unitFacilityInclude,
+      const scalars = unitScalarUpdateData({
+        ...body,
+        ...(catalogTypeName && body.unitType === undefined
+          ? { unitType: catalogTypeName }
+          : {}),
+      });
+      // Phase 0 step 9 (ADR-005): the changed rental fields go to pm's RentalProfile in the same
+      // transaction; the Unit columns are the ADR-018 mirror (unit-rental-compat.ts).
+      const updated = await prisma.$transaction(async (tx) => {
+        const row = await tx.unit.update({
+          where: { id: unitId },
+          data: {
+            ...scalars,
+            ...(body.facilityId !== undefined && { facilityId: body.facilityId }),
+            ...(body.unitTypeId !== undefined && { unitTypeId: body.unitTypeId }),
+          },
+          include: unitFacilityInclude,
+        });
+        await handRentalFieldsToPm(tx, row, splitRentalFields(scalars).rental);
+        return row;
       });
 
       await createAuditLog({

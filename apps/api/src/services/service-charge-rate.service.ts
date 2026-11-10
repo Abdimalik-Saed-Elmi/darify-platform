@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { readRentalProfiles, rentalValuesFor, type RentalDb } from "@/areas/pm/rental-profile/rental-profile.service";
 
 /**
  * Owner Service Charge rate resolution (CONTEXT.md: "Service Charge Rate").
@@ -18,12 +19,24 @@ export interface ServiceChargeRateUnit {
   unitTypeCatalog?: { serviceChargeRate?: number | null } | null;
 }
 
-/** Prisma select that loads everything resolveServiceChargeRate needs. */
+/**
+ * Prisma select that loads what resolveServiceChargeRate needs FROM THE UNIT. Select `id` beside
+ * it and pass the rows through withServiceChargeOverride(): since Phase 0 step 9 (ADR-005) the
+ * override lives on the pm RentalProfile, not on the Unit.
+ */
 export const serviceChargeRateUnitSelect = {
-  serviceChargeOverride: true,
   unitTypeId: true,
   unitTypeCatalog: { select: { serviceChargeRate: true } },
 } satisfies Prisma.UnitSelect;
+
+/** Attach each Unit's Management Charge override from its pm RentalProfile (one query for all). */
+export async function withServiceChargeOverride<T extends { id: string }>(
+  db: RentalDb,
+  units: readonly T[],
+): Promise<(T & { serviceChargeOverride: number | null })[]> {
+  const rentals = await readRentalProfiles(db, units.map((u) => u.id));
+  return units.map((u) => ({ ...u, serviceChargeOverride: rentalValuesFor(rentals, u.id).serviceChargeOverride }));
+}
 
 function isRate(v: number | null | undefined): v is number {
   return typeof v === "number" && Number.isFinite(v) && v >= 0;

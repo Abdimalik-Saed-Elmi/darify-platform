@@ -7,6 +7,7 @@ import {
   type Occupancy,
 } from "@/utils/occupancy";
 import type { ReportScope } from "./types";
+import { readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
 
 export type OccupancyVacancyRow = {
   id: string;
@@ -70,6 +71,8 @@ export async function getOccupancyVacancyReport(
     OWNER_OCCUPIED: 0,
     VACANT: 0,
   };
+  // Phase 0 step 9 (ADR-005): the Unit's asking rent comes from the pm RentalProfile.
+  const rentals = await readRentalProfiles(prisma, units.map((u) => u.id));
 
   const rows: OccupancyVacancyRow[] = units.map((u) => {
     const activeLease = u.leases[0] ?? null;
@@ -87,7 +90,7 @@ export async function getOccupancyVacancyReport(
       tenantName,
       occupancy,
       status: occupancyLabel(occupancy),
-      rentAmount: activeLease?.rentAmount ?? u.monthlyRent,
+      rentAmount: activeLease?.rentAmount ?? rentalValuesFor(rentals, u.id).monthlyRent,
     };
   });
 

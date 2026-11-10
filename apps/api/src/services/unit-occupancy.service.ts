@@ -1,5 +1,6 @@
 import { syncLeaseHistoryForUnit } from "@/areas/pm/lease-history";
 import { writeOwnershipOccupancyCache } from "@/areas/core/ownership.service";
+import { ensureRentalProfile, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { DbClient } from "@/services/rent-schedule.service";
@@ -25,17 +26,25 @@ export async function syncUnitOccupancy(
   unitId: string,
   db: DbClient = prisma,
 ): Promise<Occupancy> {
+  // `status` here is the Unit's ADR-018 mirror column, read only to keep the mirror in step with the
+  // profile (ledger review S7, D3); the decision is the derived Occupancy below, never this value.
   const unit = await db.unit.findFirst({
     where: { id: unitId },
-    select: { id: true, status: true, ...OCCUPANCY_LEASE_SELECT },
+    select: { id: true, companyId: true, status: true, ...OCCUPANCY_LEASE_SELECT },
   });
   if (!unit) return "VACANT";
 
   const occupancy = occupancyFromLeases(unit.leases);
 
+  // Phase 0 step 9 (ADR-005): the Occupancy cache lives on the pm RentalProfile (created from the
+  // Unit's own columns if the backfill has not reached it, D2). Its single writer also writes the
+  // Unit's mirror column, in one transaction when the caller's client can open one (D3). Written
+  // when EITHER copy differs from the derived value, so a mirror left stale by a failed write heals
+  // on the next sync.
   const status = unitStatusCache(occupancy);
-  if (unit.status !== status) {
-    await db.unit.update({ where: { id: unit.id }, data: { status } });
+  const rental = await ensureRentalProfile(db, unit.id);
+  if (rental.status !== status || unit.status !== status) {
+    await writeRentalFields(db, unit, { status });
   }
 
   const occupancyType = ownershipOccupancyCache(occupancy);
@@ -108,8 +117,13 @@ export async function resyncRetiredUnitStatuses(
   companyId: string,
   db: DbClient = prisma,
 ): Promise<number> {
+  // Phase 0 step 9 (ADR-005): the cache is read from the pm RentalProfile.
+  const retired = await db.rentalProfile.findMany({
+    where: { companyId, status: "MAINTENANCE" },
+    select: { unitId: true },
+  });
   const stale = await db.unit.findMany({
-    where: { companyId, isDeleted: false, status: "MAINTENANCE" },
+    where: { id: { in: retired.map((r) => r.unitId) }, isDeleted: false },
     select: { id: true },
   });
   await syncUnitsOccupancy(

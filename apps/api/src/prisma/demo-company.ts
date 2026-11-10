@@ -46,6 +46,7 @@ import { runCreateLeaseTransaction } from "@/services/lease.service";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { createOwnerInvoice, draftOwnerInvoice, recordOwnerInvoicePayment } from "@/services/owner-invoice/owner-invoice.service";
 import { createOwnershipRecord } from "@/services/ownership-creation.service";
+import { createRentalProfile, pickRentalValues } from "@/areas/pm/rental-profile/rental-profile.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import { syncSchedulesFromInvoices } from "@/services/rent-schedule.service";
 import { ensureSaleCounter } from "@/services/shop/sale-number.service";
@@ -411,6 +412,8 @@ export async function seedDemoCompany(options: {
         waterMeterSerial: spec.type === "Shop" ? null : `WM-${b.code}-${spec.unitNumber}`,
       },
     });
+    // Phase 0 step 9 (ADR-005): the rents live on the pm RentalProfile; the columns above are the mirror.
+    await createRentalProfile(db, unit, pickRentalValues(unit));
     units.set(`${spec.building}-${spec.unitNumber}`, { id: unit.id, spec, index });
     if (spec.owner !== null) {
       const owner = OWNERS[spec.owner];
@@ -1382,6 +1385,8 @@ export async function seedDemoCompany(options: {
         waterMeterSerial: a.meters ? `WM-${b.code}-${a.unitNumber}` : null,
       },
     });
+    // Phase 0 step 9 (ADR-005): the rents live on the pm RentalProfile; the columns above are the mirror.
+    await createRentalProfile(db, unit, pickRentalValues(unit));
     await db.$transaction(async (tx) => {
       await createOwnershipRecord({ unitId: unit.id, companyId: C, ownerId: owners[3].id, startDate: addedOn, isActive: true }, tx);
       if (a.deletedFee) {
