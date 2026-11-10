@@ -30,6 +30,7 @@ import { useSidebarContext } from './SidebarContextProvider'
 import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
 import { useBulkBillContext } from '@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api'
+import { anyModuleOn, useModuleAccess, type ModuleAccessData } from '@/app/dashboard/admin/module-access/_components/module-access-api'
 
 interface RouteType {
     id: number;
@@ -49,6 +50,8 @@ interface RouteType {
 interface SectionType {
     title: string;
     routes: RouteType[];
+    /** Marks a section that belongs to a switched module (Brief 13); emitted as data-module on the wrapper. */
+    dataModule?: string;
 }
 
 // Professional section divider (dark sidebar)
@@ -158,7 +161,20 @@ const GlobalRoutes: SectionType[] = [
                 ],
             },
         ]
-    }
+    },
+    {
+        title: "Modules",
+        dataModule: "platform-modules",
+        routes: [
+            {
+                id: 880,
+                icon: Package,
+                label: "Company Modules",
+                href: "dashboard/global/modules",
+                isShare: false,
+            },
+        ],
+    },
 ];
 
 //////////////////////////////
@@ -724,9 +740,28 @@ function withInHouseUtilityRoutes(sections: SectionType[]): SectionType[] {
     }))
 }
 
+const moduleAccessSection: SectionType = {
+    title: "Module Access",
+    dataModule: "module-access",
+    routes: [
+        { id: 881, icon: Shield, label: "Module Access", href: "dashboard/admin/module-access", isShare: false },
+    ],
+}
+
+/**
+ * The company administrator's grant entry (Brief 13 section 9): present when any switched module is on for the Company.
+ * Appends a whole section before "System"; it never touches an existing section.
+ */
+function withModuleAccessSection(sections: SectionType[], access: ModuleAccessData | undefined): SectionType[] {
+    if (!anyModuleOn(access)) return sections
+    const at = sections.findIndex((section) => section.title === "System")
+    return at < 0 ? [...sections, moduleAccessSection] : [...sections.slice(0, at), moduleAccessSection, ...sections.slice(at)]
+}
+
 const SidebarRoutes = ({ role }: { role: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const inHouseUtility = useBulkBillContext(role === "ADMIN")
+    const moduleAccess = useModuleAccess(role === "ADMIN")
     const showCollapsed = isCollapsed && !isMobileOpen
 
     let sections: SectionType[] = [];
@@ -735,6 +770,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = GlobalRoutes;
     } else if (role === "ADMIN") {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
+        sections = withModuleAccessSection(sections, moduleAccess.data);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
@@ -789,7 +825,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 }
 
                 return (
-                    <div key={`section-${index}`} className="mb-2">
+                    <div key={`section-${index}`} className="mb-2" data-module={section.dataModule}>
                         <SectionDivider title={section.title} />
                         <div className="space-y-0.5 px-2">
                             {section.routes.map((route) => (
