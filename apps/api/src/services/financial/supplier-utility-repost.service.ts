@@ -8,27 +8,30 @@ import {
 } from "@/services/financial/charges";
 import { collectionOf } from "@/services/owner-ledger.service";
 import logger from "@/utils/logger";
-import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
-import { syncJournalEntry } from "./books.service";
-import { utilitySubledger } from "./ports/subledger-port";
-import { JOURNAL_SOURCE } from "./posting-plans";
-import { planInvoiceJournal, planPaymentJournal } from "./rent-posting-plans";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
+import { syncJournalEntry } from "@/services/books/books.service";
+import { utilitySubledger } from "@/services/books/ports/subledger-port";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { planInvoiceJournal, planPaymentJournal } from "@/services/books/rent-posting-plans";
 import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
-import type { SupplierShare } from "./supplier-utility-rules";
+import type { SupplierShare } from "@/services/books/supplier-utility-rules";
+import { UTILITY_SUPPLIER_VERSION } from "@/services/books/supplier-utility-version";
 
 /**
  * Re-post Invoices (and their Payments) that carry a Supplier's utility share
  * so their entries hold it for the Supplier (ADR-0006). Each changed entry is
  * reversed on its own date and posted again — nothing deleted, every past
- * balance exact. Runs once per Company (BooksSettings.utilitySupplierVersion),
- * and again whenever a Utility Provider's Supplier or buying rate changes.
+ * balance exact. Runs once per Company (BooksSettings.utilitySupplierVersion,
+ * `services/books/supplier-utility-version`), and again whenever a Utility
+ * Provider's Supplier or buying rate changes. pm's since P2-1 slice 6: the
+ * Invoices, Payments and Owner Ledger rows it reads are pm's; the books call
+ * it before the catch-up through the catch-up port's `beforeCatchUp`.
  */
 
 type Db = Prisma.TransactionClient;
 type Run = <T>(work: (tx: Db) => Promise<T>) => Promise<T>;
 
-export const UTILITY_SUPPLIER_VERSION = 1;
 const REASON = "Supplier utility share";
 
 export async function repostSupplierUtilities(
@@ -166,9 +169,4 @@ export async function repostInvoicePayments(
         if (r.status === "POSTED") payments += 1;
       }
   return payments;
-}
-
-/** A Utility Provider's Supplier or buying rate changed: re-post its Invoices on the next sync. */
-export async function markSupplierUtilitiesStale(db: Db, companyId: string): Promise<void> {
-  await db.booksSettings.updateMany({ where: { companyId }, data: { utilitySupplierVersion: 0 } });
 }

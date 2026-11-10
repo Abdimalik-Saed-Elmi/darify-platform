@@ -16,7 +16,7 @@ import {
 import { emptyCharges, type ChargeAmounts } from "@/services/financial/charges";
 import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
-import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
+import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
 import { syncExpenseMoney, type ExpenseBooksState } from "@/services/financial/expense-money.service";
 import { recordOwnerPayout, recordOwnerTopUp } from "@/services/financial/owner-money.service";
 import {
@@ -24,7 +24,7 @@ import {
   postOwnerInvoicePaymentBooks,
   reverseOwnerInvoiceIssued,
   reverseOwnerInvoicePaymentBooks,
-} from "./owner-postings.service";
+} from "@/services/books/owner-postings.service";
 import {
   assertInvoiceCancellable,
   cancelPaymentInBooks,
@@ -513,5 +513,71 @@ describe("Owner money, Owner Invoices, deposits", () => {
     expect(ctx.db.all("journalEntry")).toHaveLength(0);
     expect(ownerLedgerTotal(ctx.db)).toBe(450);
     expect(ctx.db.all("account").find((a) => a.id === "cash")!.balance).toBe(1500);
+  });
+});
+
+describe("criterion 7 (P2-1 slice 6): the Payment's own record changes with its posting, in one transaction", () => {
+  // The two writes the books used to make on FinancialPayment (void, refund) and the two indirect paths
+  // (the Invoice's totals, the Owner Ledger rows) are pm's now, in the same transaction as the Reversal.
+  const state = (ctx: Ctx) => ({
+    payment: (({ id, isDeleted, status, cancelledAt, cancelReason, cancelledById, notes }) => ({ id, isDeleted, status, cancelledAt, cancelReason, cancelledById, notes }))(
+      ctx.db.all("financialPayment")[0] as Record<string, unknown>,
+    ),
+    invoice: (({ paidAmount, balance, status }) => ({ paidAmount, balance, status }))(ctx.db.all("invoice")[0] as Record<string, unknown>),
+    ownerRows: ctx.db.all("ownerLedgerTransaction").map((r) => ({ type: r.type, amount: r.amount, isDeleted: r.isDeleted })),
+    cash: ctx.db.all("account").map((a) => [a.id, a.balance]),
+    entries: ctx.db.all("journalEntry").length,
+  });
+
+  it("voided: cancelled with the reason and who, rent share off the Owner Ledger, Invoice reopened, entry reversed", async () => {
+    const ctx = await setup();
+    await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
+    await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }) });
+    const payment = ctx.db.all("financialPayment")[0];
+    await ctx.run((tx) => cancelPaymentInBooks(tx, { companyId: C, payment: payment as never, reason: "Recorded twice", cancelledById: "staff1" }));
+    const after = state(ctx);
+    expect(after.payment).toMatchObject({ isDeleted: true, cancelReason: "Recorded twice", cancelledById: "staff1" });
+    expect(after.payment.cancelledAt).toBeInstanceOf(Date);
+    expect(after.invoice).toMatchObject({ paidAmount: 0, balance: 500 });
+    expect(after.ownerRows.length).toBeGreaterThan(0);
+    expect(after.ownerRows.every((r) => r.isDeleted)).toBe(true);
+    expect(ctx.db.all("journalEntry").filter((e) => e.reversalOfId)).toHaveLength(1);
+    await expectInvariants(ctx);
+  });
+
+  it("a failed Reversal posting leaves the Payment PAID, the Invoice paid, the Owner Ledger rows and the cash exactly as they were", async () => {
+    const ctx = await setup();
+    await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
+    await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }) });
+    const before = state(ctx);
+    ctx.db.failOn.add("journalEntry");
+    await expect(cancelPay(ctx, "p1")).rejects.toThrow(/journalEntry/);
+    ctx.db.failOn.delete("journalEntry");
+    expect(state(ctx)).toEqual(before);
+    expect(before.payment).toMatchObject({ isDeleted: false, status: "PAID" });
+  });
+
+  it("refunded: REFUNDED with the notes, rent share off the Owner Ledger, Invoice reopened, entry reversed; a failed posting leaves it PAID", async () => {
+    const ctx = await setup();
+    await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
+    await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }), accountId: "bank" });
+    const payment = ctx.db.all("financialPayment")[0];
+    const before = state(ctx);
+    const refund = () =>
+      ctx.run((tx) =>
+        refundPaymentInBooks(tx, { companyId: C, payment: payment as never, refundAmount: 500, notes: "Refunded in full", cashDescription: "WaafiPay refund" }),
+      );
+    ctx.db.failOn.add("journalEntry");
+    await expect(refund()).rejects.toThrow(/journalEntry/);
+    ctx.db.failOn.delete("journalEntry");
+    expect(state(ctx)).toEqual(before);
+    await refund();
+    const after = state(ctx);
+    expect(after.payment).toMatchObject({ status: "REFUNDED", notes: "Refunded in full" });
+    expect(after.invoice).toMatchObject({ paidAmount: 0, balance: 500 });
+    expect(after.ownerRows.every((r) => r.isDeleted)).toBe(true);
+    expect(ctx.db.all("account").find((a) => a.id === "bank")!.balance).toBe(5000);
+    expect(ctx.db.all("journalEntry").filter((e) => e.reversalOfId)).toHaveLength(1);
+    await expectInvariants(ctx);
   });
 });

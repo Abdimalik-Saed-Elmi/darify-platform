@@ -27,7 +27,7 @@ import {
 } from "./opening-balances.service";
 import { recordOwnerPayout } from "@/services/financial/owner-money.service";
 import { postCashAndBankOpening } from "./event-postings.service";
-import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
+import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 // The books read stock and shop through their module ports (P2-1); plug them in as the app does.

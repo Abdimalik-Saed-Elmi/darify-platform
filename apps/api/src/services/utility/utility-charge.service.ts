@@ -1,4 +1,4 @@
-import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { LeaseStatus, UtilityType, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";

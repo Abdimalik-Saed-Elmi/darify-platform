@@ -1,4 +1,4 @@
-import { syncInvoiceBooksNow } from "@/services/books/rent-postings.service";
+import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
 import { sortByUnit } from "@/utils/unit-order";
 import {
   attachPendingUtilityCharges,

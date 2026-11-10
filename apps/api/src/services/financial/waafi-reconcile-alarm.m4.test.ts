@@ -24,8 +24,8 @@ vi.mock("@/utils/logger", () => {
   return { default: { error: push, warn: push, info: () => undefined } };
 });
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
-vi.mock("@/services/books/rent-postings.service", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@/services/books/rent-postings.service")>();
+vi.mock("@/services/financial/rent-postings.service", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/services/financial/rent-postings.service")>();
   return {
     ...real,
     recordPaymentInBooks: async (...args: Parameters<typeof real.recordPaymentInBooks>) => {

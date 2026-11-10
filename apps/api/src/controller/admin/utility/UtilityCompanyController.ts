@@ -20,7 +20,7 @@ import {
   utilityCompanyListSelect,
 } from "./utility-company.helpers";
 import { validateAssignedBuildingIds } from "@/services/utility/utility-building.service";
-import { markSupplierUtilitiesStale } from "@/services/books/supplier-utility-repost.service";
+import { markSupplierUtilitiesStale } from "@/services/books/supplier-utility-version";
 import { DEFAULT_UNIT_LABEL } from "@/controller/utility/utility.helpers";
 
 interface Request extends ExpressRequest {

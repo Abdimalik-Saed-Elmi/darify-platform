@@ -1,4 +1,4 @@
-import { syncInvoiceBooksNow } from "@/services/books/rent-postings.service";
+import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
 import { InvoiceStatus, LeaseStatus } from '@prisma/client';
 import { attachPendingUtilityCharges } from '@/services/utility/utility-charge.service';
 import type { UtilitiesPeriodMode } from '@/services/utility/utility-charge-rules';

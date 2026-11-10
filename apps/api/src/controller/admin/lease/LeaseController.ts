@@ -6,7 +6,7 @@ import {
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { billWaitingChargesIfLeaseEnded } from "@/services/utility/utility-charge.service";
-import { postSecurityDepositRefund } from "@/services/books/rent-postings.service";
+import { postSecurityDepositRefund } from "@/services/financial/rent-postings.service";
 import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,

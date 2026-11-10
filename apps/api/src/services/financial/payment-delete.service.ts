@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { syncRentScheduleFromInvoice } from "@/services/financial/invoice.service";
-import { cancelPaymentInBooks } from "@/services/books/rent-postings.service";
+import { cancelPaymentInBooks } from "@/services/financial/rent-postings.service";
 import logger from "@/utils/logger";
 
 export class PaymentDeleteError extends Error {

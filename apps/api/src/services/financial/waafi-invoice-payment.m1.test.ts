@@ -19,7 +19,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { assertNotOverpaid } from "@/services/books/rent-postings.service";
+import { assertNotOverpaid } from "@/services/financial/rent-postings.service";
 import {
   finalizeWaafiPayTransaction,
   handleWaafiPayHppWebhook,

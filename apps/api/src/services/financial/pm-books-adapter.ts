@@ -23,8 +23,9 @@ import {
   planOwnerTopUpJournal,
   planPaymentJournal,
 } from "@/services/books/rent-posting-plans";
-import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.service";
-import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "@/services/books/supplier-utility.service";
+import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
+import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import { paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
 import { OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
 import { collectionOf } from "@/services/owner-ledger.service";
@@ -462,5 +463,12 @@ export function registerPmBooksPorts(): void {
     kinds: ["INVOICE", "PAYMENT", "EXPENSE", "OWNER_TOP_UP", "OWNER_PAYOUT", "OWNER_INVOICE", "OWNER_INVOICE_PAYMENT"],
     sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
     listWaiting: listWaitingPmDocuments,
+    // Invoices carrying a Supplier's utility share are re-posted once (and after a Provider's Supplier changes).
+    async beforeCatchUp(db, companyId) {
+      const reposted = await repostSupplierUtilities(companyId, { db });
+      return reposted.invoices || reposted.payments || reposted.failed
+        ? `Supplier utility re-post for ${companyId}: ${reposted.invoices} Invoice(s), ${reposted.payments} Payment(s), ${reposted.failed} failed`
+        : null;
+    },
   });
 }

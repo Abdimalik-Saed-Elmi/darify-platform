@@ -113,7 +113,7 @@ export async function recomputeInvoiceTotals(db: Prisma.TransactionClient, invoi
 export async function recomputeInvoiceBalances(invoiceId: string) {
   const updated = await recomputeInvoiceTotals(prisma, invoiceId);
   if (!updated) return null;
-  const { syncInvoiceBooksNow } = await import("@/services/books/rent-postings.service");
+  const { syncInvoiceBooksNow } = await import("@/services/financial/rent-postings.service");
   await syncInvoiceBooksNow(updated.companyId, updated.id);
   await syncRentScheduleFromInvoice(updated);
   return updated;

@@ -18,7 +18,7 @@ import { changeBooksStartDate } from "./books-start-change.service";
 import { createManualJournal } from "./accounting.service";
 import { syncExpenseMoney } from "@/services/financial/expense-money.service";
 import { confirmOpeningBalances, gatherOpeningLines } from "./opening-balances.service";
-import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
+import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 // The books read stock and shop through their module ports (P2-1); plug them in as the app does.

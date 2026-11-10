@@ -30,7 +30,7 @@ import { syncExpenseMoney } from "@/services/financial/expense-money.service";
 import { disburseSalaryAdvance, paySalaryLine, recoverSalaryAdvances } from "@/services/hrm/payroll-money.service";
 import { confirmOpeningBalances } from "@/services/books/opening-balances.service";
 import { recordOwnerPayout, recordOwnerTopUp } from "@/services/financial/owner-money.service";
-import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { computeInvoiceStatus, generateInvoiceNumber, generateReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
   postCashAndBank,

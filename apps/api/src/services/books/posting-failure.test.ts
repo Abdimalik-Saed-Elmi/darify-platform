@@ -41,9 +41,9 @@ vi.mock("@/lib/prisma", () => ({
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { ensureChartOfAccounts } from "./books.service";
-import { syncInvoiceBooksNow } from "./rent-postings.service";
+import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
 import { runBooksCatchUp } from "./books-catch-up.service";
-import { repostSupplierUtilities } from "./supplier-utility-repost.service";
+import { repostSupplierUtilities } from "@/services/financial/supplier-utility-repost.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 // The books read stock and shop through their module ports (P2-1); plug them in as the app does.

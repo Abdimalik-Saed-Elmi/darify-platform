@@ -8,7 +8,7 @@ import { postCashAndBank, withCashAndBankTransaction } from "./cash-and-bank-pos
 import { planPaymentEntries } from "./cash-and-bank-rules";
 import { emptyCharges, type ChargeAmounts } from "./charges";
 import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
-import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { fixPaymentSplit, listSplitProblems } from "./payment-split.service";

@@ -55,7 +55,7 @@ import {
   cancelPaymentRecord,
   PaymentDeleteError,
 } from "@/services/financial/payment-delete.service";
-import { recordPaymentInBooks } from "@/services/books/rent-postings.service";
+import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { format, startOfDay } from "date-fns";
 import { invoiceDueDate, normalizeInvoiceDueDay } from "@/services/financial/invoice-dates";

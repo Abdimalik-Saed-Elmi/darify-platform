@@ -25,12 +25,12 @@ import {
   postJournalEntry,
   reverseJournalEntry,
   syncJournalEntry,
-} from "./books.service";
-import { JournalRuleError } from "./journal-rules";
+} from "@/services/books/books.service";
+import { JournalRuleError } from "@/services/books/journal-rules";
 import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
-import { JOURNAL_SOURCE } from "./posting-plans";
-import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import {
   planDepositSettlementJournal,
   planInvoiceJournal,
@@ -38,7 +38,7 @@ import {
   planRefundKeptJournal,
   planSecurityDepositRefundJournal,
   type InvoiceRentSide,
-} from "./rent-posting-plans";
+} from "@/services/books/rent-posting-plans";
 
 /**
  * Rent money into the books (ticket 12): Invoices, Payments (with the Owner

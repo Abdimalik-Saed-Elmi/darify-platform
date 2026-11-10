@@ -49,7 +49,7 @@ async function main() {
   const { confirmOpeningBalances, getOpeningBalances } = await import("@/services/books/opening-balances.service");
   const { postOwnerInvoiceIssued } = await import("@/services/books/owner-postings.service");
   const { recordOwnerPayout } = await import("@/services/financial/owner-money.service");
-  const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/books/rent-postings.service");
+  const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
   const { generateReceiptNumber } = await import("@/services/financial/account-ledger.service");
   const { postCashAndBank, withCashAndBankTransaction } = await import("@/services/financial/cash-and-bank-posting.service");
   const { CASH_AND_BANK_REFERENCE, planPaymentEntries } = await import("@/services/financial/cash-and-bank-rules");

@@ -6,7 +6,7 @@ import {
   DEPOSIT_SETTLEMENT_REFERENCE,
   postDepositSettlement,
   recordPaymentInBooks,
-} from "@/services/books/rent-postings.service";
+} from "@/services/financial/rent-postings.service";
 import { generateReceiptNumber } from "./account-ledger.service";
 import { chargeSplitsForPayments } from "./payment-allocation.service";
 import {

@@ -7,7 +7,7 @@ import {
   assertInvoiceCancellable,
   syncInvoiceBooks,
   syncInvoiceBooksNow,
-} from "@/services/books/rent-postings.service";
+} from "@/services/financial/rent-postings.service";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {

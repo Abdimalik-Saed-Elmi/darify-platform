@@ -1,8 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { assertBooksOpenFor } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
-import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/books/rent-postings.service";
-import { repostInvoicePayments } from "@/services/books/supplier-utility-repost.service";
+import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/financial/rent-postings.service";
+import { repostInvoicePayments } from "@/services/financial/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
 import { applyInOrder } from "@/utils/payment-application";
 

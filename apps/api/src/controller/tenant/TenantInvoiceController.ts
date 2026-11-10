@@ -17,7 +17,7 @@ import {
   isWaafiPayConfigured,
 } from "@/services/financial/waafi-invoice-payment.service";
 import { getUserFriendlyWaafiMessage } from "@/services/waafipay.service";
-import { invoiceCollectionRefusedAfterHandover } from "@/services/books/rent-postings.service"; // brief 11 S11 (R7-B1-1(c))
+import { invoiceCollectionRefusedAfterHandover } from "@/services/financial/rent-postings.service"; // brief 11 S11 (R7-B1-1(c))
 
 async function tenantProfileForUser(userId: string, companyId: string | undefined) {
   if (!companyId) return null;

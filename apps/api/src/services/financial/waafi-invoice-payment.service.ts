@@ -23,7 +23,7 @@ import {
   assertInvoiceRentGoesToLiveOwner,
   recordPaymentInBooks,
   refundPaymentInBooks,
-} from "@/services/books/rent-postings.service";
+} from "@/services/financial/rent-postings.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";

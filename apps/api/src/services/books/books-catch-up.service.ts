@@ -1,6 +1,5 @@
 import type { Prisma } from "@prisma/client";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
-import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import logger from "@/utils/logger";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "./posting-failure.service";
 import { COMPANY_BOOK, ensureChartOfAccounts, getBooksStartDate, postJournalEntry, type JournalSource } from "./books.service";
@@ -220,10 +219,11 @@ export function startBackgroundCatchUp(companyId: string, db: Db, options: { min
   BACKGROUND.add(companyId);
   void (async () => {
     try {
-      // Invoices carrying a Supplier's utility share are re-posted once (and after a Provider's Supplier changes).
-      const reposted = await repostSupplierUtilities(companyId, { db });
-      if (reposted.invoices || reposted.payments || reposted.failed) {
-        logger.info(`Supplier utility re-post for ${companyId}: ${reposted.invoices} Invoice(s), ${reposted.payments} Payment(s), ${reposted.failed} failed`);
+      // A module's re-posting first (pm: Invoices carrying a Supplier's utility share are re-posted once,
+      // and after a Provider's Supplier changes), through the catch-up port.
+      for (const provider of catchUpProviders()) {
+        const summary = await provider.beforeCatchUp?.(db, companyId);
+        if (summary) logger.info(summary);
       }
       for (let round = 0; round < 50; round++) {
         const out = await runBooksCatchUp(companyId, { db, maxMs: 60_000 });

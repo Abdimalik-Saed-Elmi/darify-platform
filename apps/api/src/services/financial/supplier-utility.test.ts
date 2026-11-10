@@ -8,10 +8,10 @@ import { postCashAndBank, withCashAndBankTransaction } from "@/services/financia
 import { planPaymentEntries } from "@/services/financial/cash-and-bank-rules";
 import { emptyCharges, type ChargeAmounts } from "@/services/financial/charges";
 import { recordSupplierPayoutTx, supplierLedgerBalances } from "@/services/supplier/supplier-bill.service";
-import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
-import { supplierUtilityBalances } from "./books-subledgers.service";
+import { ensureChartOfAccounts, getLedgerTotals } from "@/services/books/books.service";
+import { supplierUtilityBalances } from "@/services/books/books-subledgers.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
-import { invoiceSupplierShares, paymentSupplierCollections } from "./supplier-utility-rules";
+import { invoiceSupplierShares, paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 

@@ -7,13 +7,13 @@ import {
   type ChargeAmounts,
   type UtilityChargeType,
 } from "@/services/financial/charges";
-import { utilitySubledger } from "./ports/subledger-port";
+import { utilitySubledger } from "@/services/books/ports/subledger-port";
 import {
   capShares,
   invoiceSupplierShares,
   paymentSupplierCollections,
   type SupplierShare,
-} from "./supplier-utility-rules";
+} from "@/services/books/supplier-utility-rules";
 
 /**
  * Suppliers' shares of an Invoice's Utility Charges, read from the database

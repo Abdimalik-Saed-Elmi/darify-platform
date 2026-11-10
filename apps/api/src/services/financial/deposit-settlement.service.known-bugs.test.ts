@@ -16,8 +16,8 @@ vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => holder.db.asGlobalClient[prop] }),
 }));
 // The books side is not under test here; the receipt numbering is.
-vi.mock("@/services/books/rent-postings.service", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/books/rent-postings.service")>()),
+vi.mock("@/services/financial/rent-postings.service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/financial/rent-postings.service")>()),
   recordPaymentInBooks: vi.fn(async () => ({ invoice: null })),
   postDepositSettlement: vi.fn(async () => undefined),
 }));

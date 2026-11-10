@@ -11,14 +11,14 @@ import { attachInventoryItem } from "@/areas/sales/inventory-item.service";
 import { attachRentalUnit } from "@/areas/pm/rental-unit.service";
 import { changeMembership } from "@/areas/assoc/association.service";
 import { fixPaymentSplit } from "@/services/financial/payment-split.service";
-import { recordPaymentInBooks } from "@/services/books/rent-postings.service";
+import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 import { getOwnerBalance, postOwnerRentCollection } from "@/services/owner-ledger.service";
 import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
 import { runBooksCatchUp } from "@/services/books/books-catch-up.service";
-import { syncInvoiceBooks } from "@/services/books/rent-postings.service";
+import { syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { syncExpenseOwnerCharge } from "@/services/owner-charge.service";
-import { repostSupplierUtilities } from "@/services/books/supplier-utility-repost.service";
+import { repostSupplierUtilities } from "@/services/financial/supplier-utility-repost.service";
 import { initiateInvoiceWaafiPayment } from "@/services/financial/waafi-invoice-payment.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 

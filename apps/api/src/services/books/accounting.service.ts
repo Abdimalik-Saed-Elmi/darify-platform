@@ -39,7 +39,7 @@ import { isBooksCatchUpRunning, previewBooksCatchUp, runBooksCatchUp, startBackg
 /** Post for about this long per request (under proxy timeouts); the page asks again for the rest. */
 const CATCH_UP_BUDGET_MS = 20_000;
 import { changeBooksStartDate, previewStartDateChange } from "./books-start-change.service";
-import { UTILITY_SUPPLIER_VERSION } from "./supplier-utility-repost.service";
+import { supplierUtilityRepostDue } from "./supplier-utility-version";
 import { accountOpeningEligibility, getAccountOpening, setAccountOpening } from "./account-opening.service";
 // ----- brief 9 SW -----
 import { journalEntryVisible, ledgerAccountVisible } from "./book-access";
@@ -103,7 +103,7 @@ export async function getBooksSettingsView(companyId: string) {
   const entryCount = await prisma.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
   const catchUp = await previewBooksCatchUp(db(), companyId);
   // Waiting records are brought into the books by the system, not by a button.
-  const repostDue = !!settings.booksStartDate && (settings.utilitySupplierVersion ?? 0) < UTILITY_SUPPLIER_VERSION;
+  const repostDue = supplierUtilityRepostDue(settings);
   const syncing =
     catchUp.total > 0 || repostDue || isBooksCatchUpRunning(companyId) ? startBackgroundCatchUp(companyId, db()) : false;
   return {

@@ -139,6 +139,13 @@ export type CatchUpProvider = {
    * admin should look at (shown with the pending list).
    */
   listWaiting(db: Db, companyId: string, start: Date, warn: (message: string) => void): Promise<CatchUpCandidate[]>;
+  /**
+   * Re-posting the module must do before the books catch up (once, or when
+   * something it depends on changed; pm's Supplier-utility re-post). Each
+   * entry it changes is reversed on its own date and posted again. Returns a
+   * one-line summary when it did anything, for the books' log, else null.
+   */
+  beforeCatchUp?(db: Db, companyId: string): Promise<string | null>;
 };
 
 const providers = new Map<string, CatchUpProvider>();
