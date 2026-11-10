@@ -78,10 +78,8 @@ export default function UnitAssignmentDetailPage() {
       floorNumber: data.unit.floorNumber,
       status: data.unit.status,
       monthlyRent: data.unit.monthlyRent,
-      building: {
-        id: data.unit.building.id,
-        name: data.unit.building.name,
-      },
+      // null for a Unit with no Building (a Plot, ADR-028); every read below guards it (R9-1).
+      building: data.unit.building,
       updatedAt: data.assignment?.updatedAt,
       assignment: data.assignment
         ? {
@@ -183,7 +181,8 @@ export default function UnitAssignmentDetailPage() {
               />
             </div>
             <h1 className="truncate text-xl font-bold tracking-tight text-slate-900">
-              {unit.building.name} — {unit.unitNumber}
+              {unit.building ? `${unit.building.name} — ` : ""}
+              {unit.unitNumber}
             </h1>
             <p className="text-sm text-slate-500">
               Floor {unit.floorNumber}
@@ -309,13 +308,15 @@ export default function UnitAssignmentDetailPage() {
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900">
-                    {unit.building.name}
-                  </p>
+                  {unit.building ? (
+                    <p className="font-semibold text-slate-900">
+                      {unit.building.name}
+                    </p>
+                  ) : null}
                   <p className="text-xs text-slate-500">
                     {unit.unitNumber} · Floor {unit.floorNumber}
                   </p>
-                  {(unit.building.address || unit.building.location) && (
+                  {unit.building && (unit.building.address || unit.building.location) && (
                     <p className="mt-0.5 text-xs text-slate-400">
                       {unit.building.address || unit.building.location}
                     </p>
@@ -650,7 +651,7 @@ export default function UnitAssignmentDetailPage() {
         open={feeOpen}
         onOpenChange={setFeeOpen}
         unitId={unit.id}
-        unitLabel={`${unit.building.name} — ${unit.unitNumber}`}
+        unitLabel={`${unit.building ? `${unit.building.name} — ` : ""}${unit.unitNumber}`}
         initial={feeSettings}
         invalidateKeys={[
           ["unit-assignment-detail", unitId],
