@@ -42,6 +42,7 @@ import { DOCUMENT_PRIVATE, recordDocument } from "@/areas/core/document/document
 import { handOverUnit } from "@/areas/core/unit-handover";
 import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
 import type { DemoRefs } from "./env";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 type Db = Prisma.TransactionClient;
 
@@ -164,6 +165,7 @@ function paper(name: string, text: string): Express.Multer.File {
 export type SeedLog = (message: string) => void;
 
 export async function seedThreeLines(options: { client: DemoClient; log?: SeedLog; today?: Date }): Promise<{ refs: DemoRefs; lines: string[] }> {
+  registerBooksModulePorts(); // same composition root src/index.ts uses (P2-1)
   const db = options.client as unknown as Db & DemoClient;
   const log = options.log ?? (() => {});
   const today = options.today ?? new Date();
