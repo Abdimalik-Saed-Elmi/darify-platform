@@ -37,6 +37,9 @@ const STATUS_LABEL: Record<string, string> = {
   archived: "Archived",
 };
 
+// A stable empty list: a fresh `[]` default would re-run the effect below on every render.
+const NO_MODULES: CompanyModule[] = [];
+
 const day = (value: string | null) => (value ? format(new Date(value), "d MMM yyyy") : "—");
 
 function currentLabel(m: CompanyModule): string {
@@ -52,7 +55,7 @@ export function ModuleSwitchPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: companies = [] } = useQuery({ queryKey: COMPANIES_KEY, queryFn: fetchCompanies });
-  const { data: modules = [], isLoading } = useQuery({
+  const { data: modules = NO_MODULES, isLoading } = useQuery({
     queryKey: moduleKey(companyId),
     queryFn: () => fetchCompanyModules(companyId),
     enabled: !!companyId,
