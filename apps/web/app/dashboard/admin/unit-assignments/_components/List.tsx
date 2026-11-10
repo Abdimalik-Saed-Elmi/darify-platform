@@ -422,7 +422,7 @@ export function UnitAssignmentList() {
         unitId={selected?.id ?? null}
         unitLabel={
           selected
-            ? `${selected.building.name} — ${selected.unitNumber}`
+            ? `${selected.building ? `${selected.building.name} — ` : ""}${selected.unitNumber}`
             : undefined
         }
         initial={selected?.feeSettings}

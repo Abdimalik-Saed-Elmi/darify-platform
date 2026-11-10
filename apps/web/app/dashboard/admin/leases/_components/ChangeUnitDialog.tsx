@@ -56,7 +56,8 @@ export function ChangeUnitDialog({ lease, open, onOpenChange }: Props) {
       if (!res.success) {
         throw new Error(formatApiError(res.error) || "Failed to load apartments");
       }
-      return sortByUnit(res.data || [], (u) => u.building?.name, (u) => u.unitNumber);
+      // R9-1 rule 2: a unit with no Building (a Plot) is not offered for a lease.
+      return sortByUnit((res.data || []).filter((u) => u.building), (u) => u.building?.name, (u) => u.unitNumber);
     },
     enabled: open,
     staleTime: 30_000,

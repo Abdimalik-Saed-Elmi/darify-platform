@@ -130,12 +130,14 @@ function UnitActions({ unit }: { unit: UnitRow }) {
           icon={Edit}
           className="bg-orange-500 hover:bg-orange-600"
         />
-        <ActionIconBtn
-          label="Delete apartment"
-          icon={Trash2}
-          className="bg-red-500 hover:bg-red-600"
-          onClick={() => setShowDeleteDialog(true)}
-        />
+        {unit.building ? (
+          <ActionIconBtn
+            label="Delete apartment"
+            icon={Trash2}
+            className="bg-red-500 hover:bg-red-600"
+            onClick={() => setShowDeleteDialog(true)}
+          />
+        ) : null}
       </div>
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
@@ -151,9 +153,14 @@ function UnitActions({ unit }: { unit: UnitRow }) {
                   This action cannot be undone.
                 </p>
                 <p>
-                  Delete unit <strong>{unit.unitNumber}</strong> in{" "}
-                  <strong>{unit.building.name}</strong>? Linked records may block
-                  deletion until removed.
+                  Delete unit <strong>{unit.unitNumber}</strong>
+                  {unit.building ? (
+                    <>
+                      {" "}
+                      in <strong>{unit.building.name}</strong>
+                    </>
+                  ) : null}
+                  ? Linked records may block deletion until removed.
                 </p>
               </div>
             </AlertDialogDescription>
@@ -198,7 +205,7 @@ export const columns: ColumnDef<UnitRow>[] = [
           </div>
           <StackedCell
             primary={unit.unitNumber}
-            secondary={`${unit.building.name} · Floor ${unit.floorNumber}`}
+            secondary={`${unit.building ? `${unit.building.name} · ` : ""}Floor ${unit.floorNumber}`}
           />
         </div>
       );
