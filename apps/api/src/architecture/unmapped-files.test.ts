@@ -31,11 +31,13 @@ describe("brief 9 GU: every checked file maps to an area, is a composition root,
       expect.stringMatching(/now mapped: src\/types\/companySettings\.ts/),
       expect.stringMatching(/now mapped: src\/types\/scaa\.types\.ts/),
     ]);
-    expect(unmappedFileFailures(paths.filter((p) => p !== "src/utils/softDelete.ts"), resolve, root)).toEqual([expect.stringMatching(/no longer exists: src\/utils\/softDelete\.ts/)]);
+    // The "gone" probe was src/utils/softDelete.ts until the kernel split mapped it (Brief 12 integration): a file still on the list.
+    expect(unmappedFileFailures(paths.filter((p) => p !== "src/config/uniqueness-cutoff.ts"), resolve, root)).toEqual([expect.stringMatching(/no longer exists: src\/config\/uniqueness-cutoff\.ts/)]);
   });
 
-  it("lists exactly the 60 files unmapped on 9fad621 outside the composition roots, each with a basis", () => {
-    expect(KNOWN_UNMAPPED_FILES).toHaveLength(60);
+  // 60 on 9fad621; 54 since the Brief 12 integration, where the kernel split's mapping of six src/utils files made their entries stale (the list only shrinks).
+  it("lists exactly the 54 files still unmapped (60 on 9fad621) outside the composition roots, each with a basis", () => {
+    expect(KNOWN_UNMAPPED_FILES).toHaveLength(54);
     expect(KNOWN_UNMAPPED_FILES.filter((k) => !k.basis.trim())).toEqual([]);
   });
 });
