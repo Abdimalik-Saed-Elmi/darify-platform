@@ -17,7 +17,7 @@
  * Unit (R10-D3 (b)); the money then waits for a person to refund it. The move is a compare-and-set on
  * the state it was read in (reservation.service.ts), so two writers can never both move one record.
  */
-import { getZonedParts } from "@/utils/business-timezone";
+import { businessDateOf, DEFAULT_COMPANY_TIMEZONE, resolveCompanyTimeZone } from "@/utils/business-timezone";
 
 export const RESERVATION_STATES = ["HELD", "REFUNDED", "CONVERTED", "FORFEITED"] as const;
 export type ReservationState = (typeof RESERVATION_STATES)[number];
@@ -120,42 +120,17 @@ export function utcDayOf(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
-/** The default zone when a Company's is missing or not a real IANA name (round 10 G2's reading). */
-export const DEFAULT_COMPANY_TIMEZONE = "Africa/Mogadishu";
+/** The default zone (round 10 R10-G1/R10-R8): re-exported from the one resolver, business-timezone.ts. */
+export { DEFAULT_COMPANY_TIMEZONE };
 
 /**
  * "Today" for a Company: the calendar day `now` falls on in the Company's time zone (round 10 item G:
- * `Company.timezone`, not the process zone), as UTC midnight of that date, so it compares with
- * `holdUntil` and lease dates stored the same way. An unknown zone name reads as Africa/Mogadishu.
+ * `Company.timezone`, through Brief 15 A's single resolver `resolveCompanyTimeZone`, whose
+ * Africa/Mogadishu fallback is a logged guard), as UTC midnight of that date, so it compares with
+ * `holdUntil` and lease dates stored the same way.
  */
 export function companyToday(now: Date, timezone: string | null | undefined): Date {
-  let parts: { year: number; month: number; day: number };
-  try {
-    parts = getZonedParts(now, timezone && timezone.trim() ? timezone.trim() : DEFAULT_COMPANY_TIMEZONE);
-    if (!Number.isFinite(parts.year)) throw new Error("bad zone");
-  } catch {
-    parts = getZonedParts(now, DEFAULT_COMPANY_TIMEZONE);
-  }
-  return new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
-}
-
-/** A "YYYY-MM-DD" string or a Date, taken as a calendar date and stored as UTC midnight; or throws. */
-function parseCalendarDay(value: unknown, what: string): Date {
-  let day: Date;
-  if (value instanceof Date) {
-    day = utcDayOf(value);
-  } else if (typeof value === "string") {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-    const parsed = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date(value);
-    if (Number.isNaN(parsed.getTime())) throw new ReservationRuleError(`The ${what} is not a valid date`);
-    if (m && (parsed.getUTCMonth() !== Number(m[2]) - 1 || parsed.getUTCDate() !== Number(m[3]))) {
-      throw new ReservationRuleError(`The ${what} is not a valid date`);
-    }
-    day = utcDayOf(parsed);
-  } else {
-    throw new ReservationRuleError(`The ${what} is not a valid date`);
-  }
-  return day;
+  return businessDateOf(now, resolveCompanyTimeZone(timezone));
 }
 
 /**
