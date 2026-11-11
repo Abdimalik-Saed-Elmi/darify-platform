@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { unitBuildingId, unitPlaceKey, unitPlaceNamer } from "@/utils/unit-place";
+import { unitPlaceKey, unitPlaceNamer } from "@/utils/unit-place";
 import { readRentalProfile, readRentalProfiles, rentalValuesFor, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
@@ -172,7 +172,8 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
       const placeKey = unitPlaceKey(unit);
       let bucket = byBuilding.get(placeKey);
       if (!bucket) {
-        bucket = { id: unitBuildingId(unit), name: place(unit), ...emptyCounts() };
+        // The Building row as selected (id, name), or a Property group for a Unit with no Building.
+        bucket = { ...(unit.building ?? { id: null, name: place(unit) }), ...emptyCounts() };
         byBuilding.set(placeKey, bucket);
       }
       addOccupancy(bucket, occupancy);

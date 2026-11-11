@@ -45,7 +45,7 @@ describe.skipIf(!local)("Association service on a real mongod", { timeout: 120_0
 
   it("a 9999 schedule is refused and the transaction leaves no Association, role or quota behind", async () => {
     const quotas = units.map((unitId) => ({ unitId, basisPoints: 3333 }));
-    await expect(prisma.$transaction((tx) => createAssociation(tx, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/sum to 9999/);
+    await expect(prisma.$transaction((tx) => createAssociation(tx, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/add up to 99.99%/);
     expect(await prisma.association.count()).toBe(0);
     expect(await prisma.assocUnit.count()).toBe(0);
     expect(await prisma.participationQuota.count()).toBe(0);
