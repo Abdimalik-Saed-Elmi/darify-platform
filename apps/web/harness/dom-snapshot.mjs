@@ -708,7 +708,7 @@ async function waitQuiet(page, idleMs, clock) {
     // After an error response React Query retries with 1 s, 2 s and 4 s pauses (three times by
     // default); a one-second quiet window would take the page between two attempts, and the
     // 40 s deadline would take a slow failing report before its last attempt (Brief 13 run 2:
-    // admin/reports/meter-readings and manager/notifications/sms-logs, R9-22 and R9-23).
+    // admin/reports/meter-readings and manager/notifications/sms-logs, R9-33 and R9-34).
     if (t.lastErrorAt) clock.deadline = Math.max(clock.deadline, clock.t0 + READY_DEADLINE_AFTER_ERROR_MS);
     const need = t.lastErrorAt && Date.now() - t.lastErrorAt < POST_ERROR_WINDOW_MS ? Math.max(idleMs, POST_ERROR_QUIET_MS) : idleMs;
     if (t.pending === 0) {
