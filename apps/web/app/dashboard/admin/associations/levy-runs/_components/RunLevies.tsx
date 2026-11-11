@@ -66,6 +66,7 @@ import {
   type PeriodOwnersRow,
 } from "../../_levy/levy-api";
 import { LevyExclusionDialog } from "./LevyExclusionDialog";
+import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { LevyNoticeDialog } from "./LevyNoticeDialog";
 
 const money = (minor: number) => formatMoney(minorToMajor(minor));
@@ -161,6 +162,7 @@ function ResidualCard({
  * excluded unit's shortfall with its reason and who recorded it.
  */
 export function RunLevies() {
+  const { readOnly } = useAssociationUse();
   const associationId = useAssociationParam();
   const id = associationId ?? "";
   const params = useSearchParams();
@@ -566,9 +568,11 @@ export function RunLevies() {
                 Showing {visibleRows.length} of {rows.length} rows
               </span>
             )}
-            <Button variant="outline" size="sm" disabled={!budget} onClick={() => setExclusionOpen(true)}>
-              Exclude units
-            </Button>
+            {!readOnly ? (
+              <Button variant="outline" size="sm" disabled={!budget} onClick={() => setExclusionOpen(true)}>
+                Exclude units
+              </Button>
+            ) : null}
           </div>
         </div>
 
@@ -739,18 +743,20 @@ export function RunLevies() {
                 Last result
               </Button>
             )}
-            <Button
-              disabled={!canRun}
-              onClick={() => setConfirmOpen(true)}
-              className="bg-indigo-600 hover:bg-indigo-500"
-            >
-              {run.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <FileStack className="mr-2 h-4 w-4" />
-              )}
-              Run levies
-            </Button>
+            {!readOnly ? (
+              <Button
+                disabled={!canRun}
+                onClick={() => setConfirmOpen(true)}
+                className="bg-indigo-600 hover:bg-indigo-500"
+              >
+                {run.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <FileStack className="mr-2 h-4 w-4" />
+                )}
+                Run levies
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>
