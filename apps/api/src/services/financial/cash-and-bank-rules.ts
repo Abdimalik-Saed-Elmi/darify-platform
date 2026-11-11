@@ -68,6 +68,12 @@ export const CASH_AND_BANK_REFERENCE = {
   /** A sales deposit's recorded amount corrected: CREDIT when up, DEBIT when down; referenceId is the Deal id. */
   SALES_DEPOSIT_CORRECTION: "SALES_DEPOSIT_CORRECTION",
   // ----- end brief 9 SA -----
+  // ----- brief 14 D -----
+  /** A PM holding deposit received (CREDIT); referenceId is the Reservation id. R10-D5. */
+  HOLDING_DEPOSIT: "HOLDING_DEPOSIT",
+  /** A PM holding deposit refunded to the prospective tenant (DEBIT); referenceId is the Reservation id. */
+  HOLDING_DEPOSIT_REFUND: "HOLDING_DEPOSIT_REFUND",
+  // ----- end brief 14 D -----
 } as const;
 
 export type CashAndBankReference =

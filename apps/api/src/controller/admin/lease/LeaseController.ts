@@ -27,6 +27,11 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerLeaseUnitWhere } from "@/utils/manager-scope";
 import { assertUnitInCompany } from "@/utils/unit-access";
+// ----- brief 14 D -----
+import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
+import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
+import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+// ----- end brief 14 D -----
 import {
   leaseChangeUnitSchema,
   leaseCreateSchema,
@@ -393,6 +398,10 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error creating lease:", error);
+    // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
+    if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
     const msg = error instanceof Error ? error.message : "Failed to create lease";
     if (
       msg.includes("already") ||
@@ -436,6 +445,27 @@ export const updateLease = async (req: Request, res: Response) => {
 
     const body = parsed.data;
     const prevStatus = existing.status;
+
+    // ----- brief 14 D -----
+    // R10-D10: a change of the Lease's dates is a new term (a renewal or extension, ADR-012), checked
+    // against the Company's minimum. A Lease whose dates are not being set is never re-checked, and a
+    // Lease being ended is not a term being sold.
+    if (body.startDate !== undefined || body.endDate !== undefined) {
+      const ending = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
+      if (!ending.has(body.status ?? existing.status)) {
+        try {
+          await assertLeaseTermMeetsMinimum(companyId, {
+            startDate: body.startDate ?? existing.startDate,
+            endDate: body.endDate !== undefined ? body.endDate : existing.endDate,
+            occupantType: body.occupantType ?? existing.occupantType,
+          });
+        } catch (ruleErr) {
+          if (ruleErr instanceof LeaseMinimumError) return res.status(400).json({ success: false, error: ruleErr.message });
+          throw ruleErr;
+        }
+      }
+    }
+    // ----- end brief 14 D -----
 
     // Marking the Security Deposit refunded pays it out of a Cash & Bank Account.
     let refundEntries: CashAndBankEntry[] = [];
@@ -738,6 +768,7 @@ export const changeLeaseUnitHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error changing lease unit:", error);
+    if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
     const msg =
       error instanceof Error ? error.message : "Failed to change lease unit";
     if (
@@ -819,6 +850,7 @@ export const swapLeaseUnitsHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error swapping lease units:", error);
+    if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
     const msg =
       error instanceof Error ? error.message : "Failed to swap lease units";
     if (

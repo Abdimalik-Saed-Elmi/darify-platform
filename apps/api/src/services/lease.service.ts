@@ -1,4 +1,8 @@
 import { linkOwnerOccupierProfile } from "@/areas/pm/person-links";
+// ----- brief 14 D -----
+import { assertUnitNotHeldForOthers, personIdsOfTenants } from "@/areas/pm/reservation/reservation.service";
+import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
+// ----- end brief 14 D -----
 import type { Prisma } from "@prisma/client";
 import {
   LeaseOccupantType,
@@ -195,6 +199,18 @@ export async function runCreateLeaseTransaction(input: {
 
   const status = data.status ?? LeaseStatus.PENDING;
 
+  // ----- brief 14 D -----
+  // R10-D9 (a), D10: the Company's minimum term, on the Lease's dates only (a letting with an end date).
+  await assertLeaseTermMeetsMinimum(companyId, { startDate: data.startDate, endDate: data.endDate ?? null, occupantType });
+  // R10-D2: a live Reservation holds the Unit against anyone but the reserving Person, for the held
+  // dates. Checked here and again inside the transaction, as the active-Lease count is. A PENDING
+  // Lease still holds nothing (R10-D1 (a)).
+  // An owner-occupier's Lease names no prospective tenant, so against a hold it is someone else.
+  const leasePersonIds: (string | null)[] =
+    occupantType === LeaseOccupantType.OWNER ? [] : await personIdsOfTenants(prisma, companyId, (data.tenants ?? []).map((t) => t.tenantId));
+  await assertUnitNotHeldForOthers(prisma, { companyId, unitId, startDate: data.startDate, personIds: leasePersonIds });
+  // ----- end brief 14 D -----
+
   return prisma.$transaction(async (tx) => {
     // Assign owner during lease create only when unit was unassigned
     if (!existingOwnership && assignOwnerId) {
@@ -269,6 +285,8 @@ export async function runCreateLeaseTransaction(input: {
     if (activeInsideTx > 0) {
       throw new Error("Unit already has an active lease");
     }
+    // brief 14 D (R10-D2): the hold, re-checked inside the transaction.
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId, startDate: data.startDate, personIds: leasePersonIds });
 
     const billing = resolveLeaseBillingFields({
       billingPeriodMonths: data.billingPeriodMonths,
@@ -617,6 +635,14 @@ const leaseUnitChangeInclude = {
  * Move a lease to another unit. Target must be vacant (no other ACTIVE lease)
  * or the lease’s current unit. Re-derives both Units' Occupancy caches.
  */
+// ----- brief 14 D -----
+/** The Person ids of a Lease's current Tenants, for the Reservation hold check (R10-D2). */
+async function leasePersonIdsOf(db: DbClient, companyId: string, leaseId: string): Promise<(string | null)[]> {
+  const rows = await db.leaseTenant.findMany({ where: { leaseId, isDeleted: false }, select: { tenantId: true } });
+  return personIdsOfTenants(db, companyId, rows.map((r) => r.tenantId));
+}
+// ----- end brief 14 D -----
+
 export async function changeLeaseUnit(input: {
   companyId: string;
   leaseId: string;
@@ -664,6 +690,8 @@ export async function changeLeaseUnit(input: {
     if (otherActive > 0) {
       throw new Error("Unit already has another active lease");
     }
+    // brief 14 D (R10-D2): a Lease moved onto a Unit is a Lease on that Unit; a live hold for someone else refuses it.
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: newUnitId, startDate: lease.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseId) });
 
     const oldUnitId = lease.unitId;
 
@@ -747,6 +775,9 @@ export async function swapLeaseUnits(input: {
     if (a.unitId !== unitIdA || b.unitId !== unitIdB) {
       throw new Error("Lease units changed; refresh and try again");
     }
+    // brief 14 D (R10-D2): each Lease lands on the other's Unit; a live hold for someone else on either refuses the swap.
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdB, startDate: leaseA.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseIdA) });
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdA, startDate: leaseB.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseIdB) });
 
     // Two-step swap to avoid unique conflicts if any exist at app level;
     // Prisma MongoDB has no unique on (unitId + ACTIVE), but we still

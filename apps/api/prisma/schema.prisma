@@ -276,6 +276,14 @@ model CompanySettings {
    */
   invoiceDueDay Int? @default(5)
 
+  /**
+   * Brief 14 D (R10-D9 (a), D10): the shortest term a new Lease or renewal may have, checked on the
+   * Lease's dates only. Default one month. `minimumLeaseUnit` is MONTHS or DAYS. Existing Leases are
+   * never re-checked. Billing stays monthly; daily letting (R10-D9 (b)) is not built.
+   */
+  minimumLeaseLength Int    @default(1)
+  minimumLeaseUnit   String @default("MONTHS")
+
   emailAddress          String?
   emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
   smtpHost              String?
@@ -4788,3 +4796,77 @@ model AssocBudgetCancellation {
   @@map("assoc_budget_cancellations")
 }
 // ----- end brief 11 S11 -----
+// ----- brief 14 D (round 10, R10-D1 to D5, D8) -----
+/// The state of a PM Reservation. HELD: the holding deposit is held and the Unit is reserved until
+/// `holdUntil` (inclusive). REFUNDED: the deposit was paid back. Conversion into a Lease (R10-D6) and
+/// forfeit (R10-D7, waits on A) are not built; no other state exists yet.
+enum PmReservationState {
+  HELD
+  REFUNDED
+}
+
+/// A Property Management reservation: a prospective tenant (a core Person, R10-D4) holds a Unit until a
+/// date against a holding deposit (R10-D8), by pattern of the sales Deal (sales_deals), not by import.
+/// Nothing is inferred from another record and nothing moves by itself: when `holdUntil` passes, the
+/// record stays HELD and merely stops holding the Unit (R10-D3 (b)); a person then refunds the money.
+/// Every change is a named transition, compare-and-set on `state` and `version`, with a
+/// ReservationEvent in the same transaction. `UnitStatus` gains no value (R10-D2, ADR-018).
+model Reservation {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String             @db.ObjectId
+  /// The core Unit held.
+  unitId                  String             @db.ObjectId
+  /// The prospective tenant: a core Person. The Tenant role is created on conversion (R10-D4).
+  personId                String             @db.ObjectId
+  state                   PmReservationState
+  /// The last calendar day the hold covers, stored as UTC midnight of that date. Required (R10-D3).
+  holdUntil               DateTime
+  /// The holding deposit received, in integer minor units (ADR-010). Always more than zero (R10-D8).
+  depositMinor            Int
+  /// The Company's currency when the deposit was received.
+  currency                String
+  /// The Cash & Bank Account (books Account) the deposit was paid into.
+  depositAccountId        String             @db.ObjectId
+  depositPaymentMethodId  String?            @db.ObjectId
+  depositReceivedAt       DateTime
+  /// What became of the deposit: REFUNDED; null while held.
+  depositOutcome          String?
+  depositSettledAt        DateTime?
+  /// The Cash & Bank Account a refund was paid from.
+  depositSettledAccountId String?            @db.ObjectId
+  note                    String?
+  /// Business date of the last transition.
+  stateChangedAt          DateTime
+  /// Bumped by every transition (the compare-and-set).
+  version                 Int                @default(0)
+  createdById             String?            @db.ObjectId
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  @@index([companyId, state])
+  @@index([unitId, state])
+  @@index([personId])
+  @@map("pm_reservations")
+}
+
+/// Append-only: one row per Reservation transition (kind TRANSITION). Never edited or deleted.
+model ReservationEvent {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String             @db.ObjectId
+  reservationId String             @db.ObjectId
+  kind          String             @default("TRANSITION")
+  fromState     PmReservationState
+  toState       PmReservationState
+  /// The business date of the change.
+  occurredAt    DateTime
+  byUserId      String?            @db.ObjectId
+  note          String?
+  /// What it did: the deposit effect, amounts in minor units, the Journal Entry and Cash & Bank row ids.
+  facts         Json?
+  createdAt     DateTime           @default(now())
+
+  @@index([reservationId, createdAt])
+  @@index([companyId])
+  @@map("pm_reservation_events")
+}
+// ----- end brief 14 D -----

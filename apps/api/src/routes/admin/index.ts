@@ -44,6 +44,10 @@ import automationRoutes from "./automation/Automation.Routes";
 import tenantRoutes from "./tenant/Tenant.Routes";
 import tenantDocumentsRoutes from "./tenant/TenantDocuments.Routes";
 import leaseUnderUnitRoutes from "./lease/LeaseUnderUnit.Routes";
+// ----- brief 14 D -----
+import reservationUnderUnitRoutes from "./lease/ReservationUnderUnit.Routes";
+import reservationRoutes from "./lease/Reservation.Routes";
+// ----- end brief 14 D -----
 import leaseUnderTenantRoutes from "./lease/LeaseUnderTenant.Routes";
 import leaseRoutes from "./lease/Lease.Routes";
 import {
@@ -95,6 +99,8 @@ adminRoutes.use("/users", companyUsersRoutes);
 
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
 adminRoutes.use("/units/:unitId/leases", leaseUnderUnitRoutes);
+// brief 14 D: PM reservations of a Unit for a prospective tenant (round 10 D)
+adminRoutes.use("/units/:unitId/reservations", reservationUnderUnitRoutes);
 adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
 // brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
 adminRoutes.use("/units/:unitId/handover", unitHandoverRoutes);
@@ -117,6 +123,8 @@ adminRoutes.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
 adminRoutes.use("/lease-tenants", leaseTenantsByIdRouter);
 adminRoutes.use("/rent-schedules", rentScheduleByIdRouter);
 adminRoutes.use("/leases", leaseRoutes);
+// brief 14 D
+adminRoutes.use("/reservations", reservationRoutes);
 adminRoutes.use("/tenants", tenantRoutes);
 adminRoutes.use("/facilities", facilityCompanyRoutes);
 adminRoutes.use("/unit-types", unitTypeCompanyRoutes);

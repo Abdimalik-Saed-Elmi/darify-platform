@@ -1,0 +1,383 @@
+/**
+ * The PM Reservation service (brief 14 D; round 10 R10-D1 (a), D2 to D5, D8). The only writer of
+ * Reservation and ReservationEvent. By pattern of the sales Deal service (src/areas/sales/deal.service.ts),
+ * never by import: pm does not read sales (ADR-041(c)).
+ *
+ * - A Reservation is made with its holding deposit in one transaction: the record (HELD), the cash
+ *   into a Cash & Bank Account, the Journal Entry (Dr Cash & Bank / Cr Holding Deposits Held) and the
+ *   first ReservationEvent. Every later change is requested by name, dated, attributed, and written
+ *   as a ReservationEvent in the same transaction as the state change and its money.
+ * - The state change is a compare-and-set on the state the record was read in (the WaafiPay pattern):
+ *   a second writer finds nothing to move and is refused.
+ * - Money goes through the books' existing rails exactly as the Deal's does: `withCashAndBankTransaction`
+ *   + `postCashAndBank` for the cash, `postJournalEntry` for the entry, both in that transaction. The
+ *   deposit is a LIABILITY while held (reservation-posting-plans.ts); it is never posted as income.
+ *   No new books crossing: pm already posts through these functions.
+ * - The hold is derived, never stored (R10-D3 (b)): HELD and hold-until not yet passed, read against
+ *   the Company's own calendar day (round 10 item G). Nothing here expires or refunds on its own.
+ * - Layer 4 (record scope) is pm's own check (src/areas/pm/record-scope.ts), on every read and change,
+ *   so jobs, exports and imports that bypass the route are refused the same way.
+ *
+ * Not built, by decision: conversion of the deposit into the Lease (R10-D6), forfeit (R10-D7, waits
+ * on item A), a change of the hold-until date, and daily letting (R10-D9 (b)).
+ */
+import type { Prisma, Reservation, ReservationEvent } from "@prisma/client";
+import prisma from "@/lib/prisma";
+import { NotFoundError } from "@/utils/errors";
+import { companyCurrency } from "@/services/company-currency";
+import { postCashAndBank, withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
+import { CASH_AND_BANK_REFERENCE, isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
+import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { ensureHoldingDepositAccount } from "@/services/books/holding-deposit-accounts";
+import { assertPmRecordInScope, type PmRecordScope } from "../record-scope";
+import {
+  assertTransition,
+  companyToday,
+  holdRefusesLease,
+  isHoldLive,
+  isReservationState,
+  minorToMajor,
+  parseHoldUntil,
+  positiveMinor,
+  ReservationRuleError,
+  transitionDate,
+  UnitHeldByReservation,
+  type DepositEffect,
+  type ReservationState,
+} from "./reservation-rules";
+import { planHoldingDepositReceipt, planHoldingDepositRefund } from "./reservation-posting-plans";
+
+type Db = Prisma.TransactionClient;
+/** The Prisma client (or a test stand-in): queries plus `$transaction`. */
+export type PmDb = Db & TransactionRunner;
+
+const defaultDb = () => prisma as unknown as PmDb;
+
+/** The Reservation moved between being read and being written: another change got there first (409). */
+export class ReservationStateChanged extends Error {
+  readonly statusCode = 409;
+  constructor() {
+    super("The reservation was changed by someone else; reload it and try again");
+    this.name = "ReservationStateChanged";
+  }
+}
+
+/**
+ * Who and when, on every request that changes a Reservation. `scope` is the caller's record scope;
+ * the controllers always pass it, and an internal caller that omits it acts for the whole Company.
+ */
+export type Attribution = { companyId: string; byUserId?: string | null; occurredAt?: Date | string | null; note?: string | null; now?: Date; scope?: PmRecordScope };
+
+/** A Reservation as the API shows it: the record plus whether it holds the Unit today (derived). */
+export type ReservationView = Reservation & { holdLive: boolean };
+export type ReservationDetail = ReservationView & { events: ReservationEvent[] };
+
+const OBJECT_ID = /^[0-9a-f]{24}$/i;
+
+const DEPOSIT_OUTCOME: Partial<Record<DepositEffect, string>> = { REFUND: "REFUNDED" };
+
+async function companyTodayFor(db: Db, companyId: string, now: Date): Promise<Date> {
+  const company = await db.company.findUnique({ where: { id: companyId }, select: { timezone: true } });
+  return companyToday(now, company?.timezone);
+}
+
+async function loadReservation(db: Db, companyId: string, reservationId: string, scope?: PmRecordScope): Promise<Reservation> {
+  const reservation = OBJECT_ID.test(reservationId) ? await db.reservation.findFirst({ where: { id: reservationId, companyId } }) : null;
+  if (!reservation) throw new NotFoundError("Reservation not found");
+  if (scope) await assertPmRecordInScope(db, scope, { unitId: reservation.unitId, what: `reservation ${reservation.id}` });
+  return reservation;
+}
+
+/**
+ * One transaction on a Reservation (withCashAndBankTransaction, which retries write conflicts). A
+ * write conflict that survives the retries means the record changed under this call, which is
+ * `ReservationStateChanged` (409), not a raw database error.
+ */
+async function reservationTransaction<T>(work: (tx: Db) => Promise<T>, options: { client: PmDb }): Promise<T> {
+  try {
+    return await withCashAndBankTransaction(work, options);
+  } catch (err) {
+    if (isRetryableWriteConflict(err)) throw new ReservationStateChanged();
+    throw err;
+  }
+}
+
+async function findPerson(db: Db, companyId: string, personId: unknown): Promise<string> {
+  if (typeof personId !== "string" || !OBJECT_ID.test(personId)) throw new ReservationRuleError("Choose the prospective tenant");
+  const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true } });
+  if (!person) throw new ReservationRuleError("The prospective tenant was not found");
+  return person.id;
+}
+
+/** Post one deposit Journal Entry; strict, so a deposit can never move without its entry. */
+async function postReservationJournal(
+  tx: Db,
+  reservation: { id: string; companyId: string },
+  input: { type: string; date: Date; memo: string; lines: ReturnType<typeof planHoldingDepositReceipt>; byUserId?: string | null },
+): Promise<string | null> {
+  if (!input.lines) return null;
+  const result = await postJournalEntry(
+    tx,
+    { companyId: reservation.companyId, date: input.date, source: { type: input.type, id: reservation.id }, memo: input.memo, lines: input.lines, createdById: input.byUserId },
+    { strict: true },
+  );
+  return result.status === "SKIPPED" ? null : result.entry.id;
+}
+
+/** The live hold on a Unit, if any (R10-D2: at most one hold is live on a Unit at a time). */
+async function liveHoldOnUnit(db: Db, companyId: string, unitId: string, today: Date, excludeId?: string): Promise<Reservation | null> {
+  const held = await db.reservation.findMany({
+    where: { companyId, unitId, state: "HELD", ...(excludeId ? { id: { not: excludeId } } : {}) },
+    orderBy: [{ holdUntil: "desc" }, { id: "asc" }],
+  });
+  return held.find((r) => isHoldLive(r, today)) ?? null;
+}
+
+// ------------------------------------------------------------------ create
+
+/**
+ * A prospective tenant reserves a Unit until a date, paying the holding deposit into a Cash & Bank
+ * Account. One transaction: the record, the cash, the entry and the event.
+ */
+export async function createReservation(
+  input: Attribution & { unitId: string; personId: unknown; holdUntil: unknown; depositMinor: unknown; moneyAccountId: unknown; paymentMethodId?: unknown },
+  db: PmDb = defaultDb(),
+): Promise<ReservationView> {
+  const now = input.now ?? new Date();
+  const { companyId } = input;
+  if (typeof input.unitId !== "string" || !OBJECT_ID.test(input.unitId)) throw new ReservationRuleError("Choose the unit");
+  const unit = await db.unit.findFirst({ where: { id: input.unitId, companyId, isDeleted: false }, select: { id: true, buildingId: true } });
+  if (!unit) throw new NotFoundError("Unit not found");
+  if (input.scope) await assertPmRecordInScope(db, input.scope, { unitId: unit.id, what: `unit ${unit.id}` });
+  if (typeof input.moneyAccountId !== "string" || !input.moneyAccountId) {
+    throw new ReservationRuleError("Choose the Cash & Bank Account the holding deposit is paid into");
+  }
+  const accountId = input.moneyAccountId;
+  const personId = await findPerson(db, companyId, input.personId);
+  const today = await companyTodayFor(db, companyId, now);
+  const holdUntil = parseHoldUntil(input.holdUntil, today);
+  const depositMinor = positiveMinor(input.depositMinor, "The holding deposit");
+  const at = transitionDate({ occurredAt: input.occurredAt, now });
+  const currency = await companyCurrency(companyId, db);
+  const existing = await liveHoldOnUnit(db, companyId, unit.id, today);
+  if (existing) throw new UnitHeldByReservation(existing.id, existing.holdUntil);
+
+  const created = await reservationTransaction(
+    async (tx) => {
+      // Re-checked inside the transaction, as the Lease re-counts its active Leases.
+      const racing = await liveHoldOnUnit(tx, companyId, unit.id, today);
+      if (racing) throw new UnitHeldByReservation(racing.id, racing.holdUntil);
+      let paymentMethodId: string | null = null;
+      if (input.paymentMethodId) {
+        const method = await tx.paymentMethod.findFirst({
+          where: { id: String(input.paymentMethodId), companyId, isDeleted: false, isActive: true },
+          select: { id: true },
+        });
+        if (!method) throw new ReservationRuleError("Payment method not found");
+        paymentMethodId = method.id;
+      }
+      const reservation = await tx.reservation.create({
+        data: {
+          companyId,
+          unitId: unit.id,
+          personId,
+          state: "HELD",
+          holdUntil,
+          depositMinor,
+          currency,
+          depositAccountId: accountId,
+          depositPaymentMethodId: paymentMethodId,
+          depositReceivedAt: at,
+          depositOutcome: null,
+          depositSettledAt: null,
+          depositSettledAccountId: null,
+          note: input.note ?? null,
+          stateChangedAt: at,
+          version: 0,
+          createdById: input.byUserId ?? null,
+        },
+      });
+      await assertBooksOpenFor(tx, companyId, at, "The holding deposit");
+      const ledger = await ensureHoldingDepositAccount(tx, { companyId });
+      const [cash] = await postCashAndBank(tx, {
+        companyId,
+        entries: [{ accountId, type: "CREDIT", amount: minorToMajor(depositMinor) }],
+        referenceType: CASH_AND_BANK_REFERENCE.HOLDING_DEPOSIT,
+        referenceId: reservation.id,
+        description: "Holding deposit received, held for the prospective tenant",
+        requireActive: true,
+      });
+      const journalEntryId = await postReservationJournal(tx, reservation, {
+        type: JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED,
+        date: at,
+        memo: "Holding deposit received, held for the prospective tenant",
+        lines: planHoldingDepositReceipt({ ledger, amountMinor: depositMinor, unitId: unit.id, buildingId: unit.buildingId, accountId }),
+        byUserId: input.byUserId,
+      });
+      await tx.reservationEvent.create({
+        data: {
+          companyId,
+          reservationId: reservation.id,
+          kind: "TRANSITION",
+          fromState: "HELD",
+          toState: "HELD",
+          occurredAt: at,
+          byUserId: input.byUserId ?? null,
+          note: input.note ?? null,
+          facts: { effect: "RECEIVE", amountMinor: depositMinor, holdUntil: holdUntil.toISOString(), accountId, accountTransactionId: cash.transactionId, journalEntryId } as Prisma.InputJsonValue,
+        },
+      });
+      return reservation;
+    },
+    { client: db },
+  );
+  return { ...created, holdLive: isHoldLive(created, today) };
+}
+
+// ------------------------------------------------------------ transitions
+
+type MoneyResult = { data: Prisma.ReservationUpdateManyMutationInput; facts: Record<string, unknown> };
+
+/**
+ * One transition: refuse it unless the state machine allows it, then, in one transaction,
+ * compare-and-set the state, do its money, and append its ReservationEvent.
+ */
+async function transition(
+  db: PmDb,
+  input: Attribution & { reservationId: string; to: ReservationState },
+  money: (tx: Db, reservation: Reservation, at: Date, effect: DepositEffect) => Promise<MoneyResult>,
+): Promise<Reservation> {
+  const now = input.now ?? new Date();
+  const reservation = await loadReservation(db, input.companyId, input.reservationId, input.scope);
+  const from = reservation.state as ReservationState;
+  const effect = assertTransition(from, input.to);
+  const at = transitionDate({ occurredAt: input.occurredAt, lastChangedAt: reservation.stateChangedAt, now });
+
+  return reservationTransaction(
+    async (tx) => {
+      const moved = await tx.reservation.updateMany({
+        where: { id: reservation.id, companyId: reservation.companyId, state: reservation.state, version: reservation.version },
+        data: { state: input.to, stateChangedAt: at, version: { increment: 1 } },
+      });
+      if (moved.count !== 1) throw new ReservationStateChanged();
+      const { data, facts } = await money(tx, reservation, at, effect);
+      if (Object.keys(data).length > 0) await tx.reservation.updateMany({ where: { id: reservation.id }, data });
+      await tx.reservationEvent.create({
+        data: {
+          companyId: reservation.companyId,
+          reservationId: reservation.id,
+          kind: "TRANSITION",
+          fromState: from,
+          toState: input.to,
+          occurredAt: at,
+          byUserId: input.byUserId ?? null,
+          note: input.note ?? null,
+          facts: { effect, ...facts } as Prisma.InputJsonValue,
+        },
+      });
+      return tx.reservation.findFirstOrThrow({ where: { id: reservation.id } });
+    },
+    { client: db },
+  );
+}
+
+/** Settle the held deposit on leaving HELD: refund it (the only settlement built). */
+function settleDeposit(input: Attribution & { refundAccountId?: unknown }) {
+  return async (tx: Db, reservation: Reservation, at: Date, effect: DepositEffect): Promise<MoneyResult> => {
+    const heldMinor = reservation.depositOutcome ? 0 : reservation.depositMinor;
+    if (effect !== "REFUND" || heldMinor <= 0) return { data: {}, facts: {} };
+    await assertBooksOpenFor(tx, reservation.companyId, at, "This change to the holding deposit");
+    const ledger = await ensureHoldingDepositAccount(tx, { companyId: reservation.companyId });
+    const accountId = input.refundAccountId ?? reservation.depositAccountId;
+    if (typeof accountId !== "string" || !accountId) throw new ReservationRuleError("Choose the Cash & Bank Account the holding deposit is refunded from");
+    const unit = await tx.unit.findFirst({ where: { id: reservation.unitId }, select: { buildingId: true } });
+    const [cash] = await postCashAndBank(tx, {
+      companyId: reservation.companyId,
+      entries: [{ accountId, type: "DEBIT", amount: minorToMajor(heldMinor) }],
+      referenceType: CASH_AND_BANK_REFERENCE.HOLDING_DEPOSIT_REFUND,
+      referenceId: reservation.id,
+      description: "Holding deposit refunded to the prospective tenant",
+      requireFunds: true,
+    });
+    const journalEntryId = await postReservationJournal(tx, reservation, {
+      type: JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND,
+      date: at,
+      memo: "Holding deposit refunded to the prospective tenant",
+      lines: planHoldingDepositRefund({ ledger, amountMinor: heldMinor, unitId: reservation.unitId, buildingId: unit?.buildingId, accountId }),
+      byUserId: input.byUserId,
+    });
+    return {
+      data: { depositOutcome: DEPOSIT_OUTCOME[effect], depositSettledAt: at, depositSettledAccountId: accountId },
+      facts: { amountMinor: heldMinor, accountId, accountTransactionId: cash.transactionId, journalEntryId },
+    };
+  };
+}
+
+/** HELD -> REFUNDED: the holding deposit is paid back. Allowed before or after the hold-until day. */
+export async function refundReservation(input: Attribution & { reservationId: string; refundAccountId?: unknown }, db: PmDb = defaultDb()): Promise<ReservationView> {
+  const refunded = await transition(db, { ...input, to: "REFUNDED" }, settleDeposit(input));
+  return { ...refunded, holdLive: false };
+}
+
+// ------------------------------------------------------------------- reads
+
+export async function getReservation(input: { companyId: string; reservationId: string; scope?: PmRecordScope; now?: Date }, db: PmDb = defaultDb()): Promise<ReservationDetail> {
+  const reservation = await loadReservation(db, input.companyId, input.reservationId, input.scope);
+  const [events, today] = await Promise.all([
+    db.reservationEvent.findMany({ where: { reservationId: reservation.id, companyId: reservation.companyId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+    companyTodayFor(db, input.companyId, input.now ?? new Date()),
+  ]);
+  return { ...reservation, holdLive: isHoldLive(reservation, today), events };
+}
+
+/**
+ * The Company's Reservations, newest first. `live` narrows to the ones holding their Unit today (or,
+ * when false, to the ones that are not). A scoped caller sees only Units in their Buildings.
+ */
+export async function listReservations(
+  input: { companyId: string; unitId?: unknown; personId?: unknown; state?: unknown; live?: unknown; scope?: PmRecordScope; now?: Date },
+  db: PmDb = defaultDb(),
+): Promise<ReservationView[]> {
+  const where: Prisma.ReservationWhereInput = { companyId: input.companyId };
+  if (typeof input.unitId === "string" && input.unitId) where.unitId = input.unitId;
+  if (typeof input.personId === "string" && input.personId) where.personId = input.personId;
+  if (isReservationState(input.state)) where.state = input.state;
+  if (input.scope && input.scope.buildingIds !== null) {
+    const units = await db.unit.findMany({ where: { companyId: input.companyId, buildingId: { in: input.scope.buildingIds } }, select: { id: true } });
+    const ids = units.map((u) => u.id);
+    where.unitId = typeof where.unitId === "string" ? (ids.includes(where.unitId) ? where.unitId : { in: [] }) : { in: ids };
+  }
+  const [rows, today] = await Promise.all([
+    db.reservation.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
+    companyTodayFor(db, input.companyId, input.now ?? new Date()),
+  ]);
+  const views = rows.map((r) => ({ ...r, holdLive: isHoldLive(r, today) }));
+  const live = input.live === true || input.live === "true" ? true : input.live === false || input.live === "false" ? false : null;
+  return live === null ? views : views.filter((v) => v.holdLive === live);
+}
+
+// ------------------------------------------------------ the hold, for Leases
+
+/**
+ * R10-D2, for the Lease writers (src/services/lease.service.ts): refuses a Lease on a Unit that a
+ * live Reservation holds for someone else, for the held dates. The Lease's parties are given as
+ * Person ids (a Tenant's `personId`, which may be missing: then it is someone else). Pure in effect;
+ * it reads the Company's zone and the Unit's HELD Reservations only.
+ */
+export async function assertUnitNotHeldForOthers(
+  db: Db,
+  input: { companyId: string; unitId: string; startDate: Date; personIds: readonly (string | null | undefined)[]; now?: Date },
+): Promise<void> {
+  const today = await companyTodayFor(db, input.companyId, input.now ?? new Date());
+  const held = await db.reservation.findMany({ where: { companyId: input.companyId, unitId: input.unitId, state: "HELD" }, orderBy: [{ holdUntil: "desc" }, { id: "asc" }] });
+  const blocking = held.find((r) => holdRefusesLease(r, { startDate: input.startDate, personIds: input.personIds }, today));
+  if (blocking) throw new UnitHeldByReservation(blocking.id, blocking.holdUntil);
+}
+
+/** The Person ids behind a set of Tenant profiles, for the hold check. Missing Persons stay missing. */
+export async function personIdsOfTenants(db: Db, companyId: string, tenantIds: readonly string[]): Promise<(string | null)[]> {
+  if (!tenantIds.length) return [];
+  const tenants = await db.tenant.findMany({ where: { id: { in: [...new Set(tenantIds)] }, companyId }, select: { personId: true } });
+  return tenants.map((t) => t.personId ?? null);
+}

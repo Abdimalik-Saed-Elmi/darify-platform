@@ -188,6 +188,14 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
 
+  // ----- brief 14 D -----
+  e("Reservation", "pm", "round 10 R10-D1 (a): a PM reservation of a Unit for a prospective tenant (a core Person, D4), by pattern of the sales Deal, not by import", {
+    collection: "pm_reservations",
+    note: "Holds the Unit until holdUntil (D2, D3 (b)); the holding deposit is a books liability (D5). Conversion (D6) and forfeit (D7) are not built.",
+  }),
+  e("ReservationEvent", "pm", "round 10 R10-D1 (a): append-only Reservation transitions, as sales_deal_events", { collection: "pm_reservation_events" }),
+  // ----- end brief 14 D -----
+
   // ----- brief 8 section F -----
   e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {
     collection: "pm_rental_units",

@@ -1,0 +1,186 @@
+/**
+ * The PM Reservation as an explicit state machine (pure, no Prisma). Brief 14 D, round 10 R10-D1 (a):
+ * a new record beside the Lease, by pattern of the sales Deal (src/areas/sales/deal-rules.ts), never
+ * by import (ADR-041(c): pm does not read sales).
+ *
+ *   HELD --refund--> REFUNDED
+ *
+ * HELD is where every Reservation starts: the holding deposit is received as the record is made
+ * (R10-D8: every reservation carries a deposit). Conversion into a Lease (R10-D6) and forfeit
+ * (R10-D7, which waits on item A) are NOT built: no transition and no endpoint exists for them yet.
+ *
+ * A transition is only ever requested, by name, by a person. Nothing is inferred from a date or
+ * another record: when the hold-until day passes the record stays HELD and merely stops holding the
+ * Unit (R10-D3 (b)); the money then waits for a person to refund it. The move is a compare-and-set on
+ * the state it was read in (reservation.service.ts), so two writers can never both move one record.
+ */
+import { getZonedParts } from "@/utils/business-timezone";
+
+export const RESERVATION_STATES = ["HELD", "REFUNDED"] as const;
+export type ReservationState = (typeof RESERVATION_STATES)[number];
+
+/** States a Reservation can no longer leave. */
+export const TERMINAL_RESERVATION_STATES: readonly ReservationState[] = ["REFUNDED"];
+
+/** What happens to the held deposit on entering a state. */
+export type DepositEffect = "NONE" | "RECEIVE" | "REFUND";
+
+/** Every legal move, and what it does to the deposit. Anything not listed is refused. */
+export const RESERVATION_TRANSITIONS: Readonly<Record<ReservationState, Partial<Record<ReservationState, DepositEffect>>>> = {
+  HELD: { REFUNDED: "REFUND" },
+  REFUNDED: {},
+};
+
+/** A move the state machine does not allow (the API answers 409). */
+export class IllegalReservationTransition extends Error {
+  readonly statusCode = 409;
+  constructor(
+    readonly from: ReservationState,
+    readonly to: ReservationState,
+  ) {
+    super(
+      TERMINAL_RESERVATION_STATES.includes(from)
+        ? `The reservation is ${label(from)} and can no longer change`
+        : `A reservation that is ${label(from)} cannot move to ${label(to)}`,
+    );
+    this.name = "IllegalReservationTransition";
+  }
+}
+
+/** A rule the user broke (the API answers 400). */
+export class ReservationRuleError extends Error {
+  readonly statusCode = 400;
+  constructor(message: string) {
+    super(message);
+    this.name = "ReservationRuleError";
+  }
+}
+
+export function label(state: ReservationState): string {
+  return state.toLowerCase().replace(/_/g, " ");
+}
+
+export function isReservationState(v: unknown): v is ReservationState {
+  return typeof v === "string" && (RESERVATION_STATES as readonly string[]).includes(v);
+}
+
+/** The deposit effect of `from -> to`, or throws IllegalReservationTransition. */
+export function assertTransition(from: ReservationState, to: ReservationState): DepositEffect {
+  const effect = RESERVATION_TRANSITIONS[from]?.[to];
+  if (!effect) throw new IllegalReservationTransition(from, to);
+  return effect;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The business date of a transition: given, or now. It may not be before the Reservation's last
+ * transition (the history reads in order) nor more than a day in the future.
+ */
+export function transitionDate(input: { occurredAt?: Date | string | null; lastChangedAt?: Date | null; now: Date }): Date {
+  const raw = input.occurredAt ?? input.now;
+  const at = raw instanceof Date ? raw : new Date(raw);
+  if (Number.isNaN(at.getTime())) throw new ReservationRuleError("The date of the change is not a valid date");
+  if (at.getTime() > input.now.getTime() + DAY_MS) throw new ReservationRuleError("A reservation change cannot be dated in the future");
+  if (input.lastChangedAt && at.getTime() < input.lastChangedAt.getTime()) {
+    throw new ReservationRuleError("A reservation change cannot be dated before the reservation's previous change");
+  }
+  return at;
+}
+
+/** A whole, positive amount in minor units (cents), or throws. R10-D8: required, more than zero, no upper limit. */
+export function positiveMinor(value: unknown, what: string): number {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof n !== "number" || !Number.isSafeInteger(n) || n <= 0) {
+    throw new ReservationRuleError(`${what} must be a whole, positive amount in minor units (cents)`);
+  }
+  return n;
+}
+
+/** Minor units -> the major-unit amount the books store (2 decimals). Exact for any safe integer of cents. */
+export function minorToMajor(minor: number): number {
+  return Math.round(minor) / 100;
+}
+
+// ------------------------------------------------------------------ days
+
+/** UTC midnight of the calendar date a Date falls on, read in UTC (the frame core and assoc store dates in). */
+export function utcDayOf(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+/** The default zone when a Company's is missing or not a real IANA name (round 10 G2's reading). */
+export const DEFAULT_COMPANY_TIMEZONE = "Africa/Mogadishu";
+
+/**
+ * "Today" for a Company: the calendar day `now` falls on in the Company's time zone (round 10 item G:
+ * `Company.timezone`, not the process zone), as UTC midnight of that date, so it compares with
+ * `holdUntil` and lease dates stored the same way. An unknown zone name reads as Africa/Mogadishu.
+ */
+export function companyToday(now: Date, timezone: string | null | undefined): Date {
+  let parts: { year: number; month: number; day: number };
+  try {
+    parts = getZonedParts(now, timezone && timezone.trim() ? timezone.trim() : DEFAULT_COMPANY_TIMEZONE);
+    if (!Number.isFinite(parts.year)) throw new Error("bad zone");
+  } catch {
+    parts = getZonedParts(now, DEFAULT_COMPANY_TIMEZONE);
+  }
+  return new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+}
+
+/**
+ * The hold-until date as the record stores it: a "YYYY-MM-DD" string or a Date, taken as a calendar
+ * date and stored as UTC midnight. Required (R10-D3), and not before today, or there is nothing to hold.
+ */
+export function parseHoldUntil(value: unknown, today: Date): Date {
+  if (value === undefined || value === null || value === "") throw new ReservationRuleError("Give the date the unit is held until");
+  let day: Date;
+  if (value instanceof Date) {
+    day = utcDayOf(value);
+  } else if (typeof value === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    const parsed = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date(value);
+    if (Number.isNaN(parsed.getTime())) throw new ReservationRuleError("The hold-until date is not a valid date");
+    if (m && (parsed.getUTCMonth() !== Number(m[2]) - 1 || parsed.getUTCDate() !== Number(m[3]))) {
+      throw new ReservationRuleError("The hold-until date is not a valid date");
+    }
+    day = utcDayOf(parsed);
+  } else {
+    throw new ReservationRuleError("The hold-until date is not a valid date");
+  }
+  if (day.getTime() < today.getTime()) throw new ReservationRuleError("The hold-until date cannot be before today");
+  return day;
+}
+
+/**
+ * Whether a Reservation holds its Unit on `today`: it is HELD and its hold-until day has not passed
+ * (the hold covers the hold-until day itself). Derived, never stored, like Occupancy: at the date the
+ * record does not change, it simply stops holding (R10-D3 (b)).
+ */
+export function isHoldLive(reservation: { state: string; holdUntil: Date }, today: Date): boolean {
+  return reservation.state === "HELD" && utcDayOf(reservation.holdUntil).getTime() >= utcDayOf(today).getTime();
+}
+
+/**
+ * Whether a live hold refuses a Lease (R10-D2): the Lease is for someone other than the reserving
+ * Person, and it would start on or before the hold-until day. A Lease that starts after the hold
+ * lapses is not refused. A Lease whose parties include the reserving Person is that person's own and
+ * is never refused by their hold (its conversion of the deposit is R10-D6, not built).
+ */
+export function holdRefusesLease(
+  reservation: { state: string; holdUntil: Date; personId: string },
+  lease: { startDate: Date; personIds: readonly (string | null | undefined)[] },
+  today: Date,
+): boolean {
+  if (!isHoldLive(reservation, today)) return false;
+  if (lease.personIds.some((p) => !!p && p === reservation.personId)) return false;
+  return utcDayOf(lease.startDate).getTime() <= utcDayOf(reservation.holdUntil).getTime();
+}
+
+/** The refusal a held Unit answers a Lease with (the API answers 400, as the Lease's "already has an active lease"). */
+export class UnitHeldByReservation extends ReservationRuleError {
+  constructor(readonly reservationId: string, holdUntil: Date) {
+    super(`The unit is reserved for someone else until ${utcDayOf(holdUntil).toISOString().slice(0, 10)}; the lease is not available to another person before then`);
+    this.name = "UnitHeldByReservation";
+  }
+}
