@@ -256,6 +256,12 @@ describe.skipIf(!local)("Brief 15 A: the Company's day, on a real mongod", () =>
       expect((await viaPlatform(bad)).statusCode, bad).toBe(400);
     }
     expect(await zone()).toBe(ZONE);
+    // Ledger review F3: a zone west of UTC is refused on both paths until labels are read by their UTC parts.
+    const west = await viaProfile("America/New_York");
+    expect(west.statusCode).toBe(400);
+    expect(west.body.code).toBe("TIMEZONE_UNSUPPORTED");
+    expect((await viaPlatform("America/New_York")).statusCode).toBe(400);
+    expect(await zone()).toBe(ZONE);
 
     // Before any posting, both paths may change it.
     expect((await viaProfile("Africa/Nairobi")).statusCode).toBe(200);
@@ -275,5 +281,24 @@ describe.skipIf(!local)("Brief 15 A: the Company's day, on a real mongod", () =>
     // A form that re-sends every field, the zone unchanged, still saves.
     expect((await viaProfile(ZONE)).statusCode).toBe(200);
     expect((await viaPlatform(ZONE)).statusCode).toBe(200);
+  });
+
+  it("ledger review F1: a platform update that leaves the zone out leaves it alone, before and after the lock", async () => {
+    const C = await company("Africa/Nairobi");
+    const platform = makeUpdateCompany(COMPANY_TIME_ZONE_PORTS);
+    const staff = { id: new BSON.ObjectId().toHexString(), role: "GLOBAL_ADMIN", email: "s@x.test" };
+    const rename = async (name: string) => {
+      const res = fakeRes();
+      await platform({ user: staff, params: { id: C }, body: { name, isActive: true }, ip: "127.0.0.1", get: () => "test" } as never, res as never);
+      return res;
+    };
+    expect((await rename("Hamar Homes II")).statusCode).toBe(200);
+    expect((await db.company.findUniqueOrThrow({ where: { id: C } })).timezone).toBe("Africa/Nairobi");
+    await raw.collection("JournalEntry").insertOne({ companyId: new BSON.ObjectId(C), date: label("2025-12-01"), memo: "first", sourceType: "MANUAL" });
+    const after = await rename("Hamar Homes III");
+    expect(after.statusCode).toBe(200);
+    const row = await db.company.findUniqueOrThrow({ where: { id: C } });
+    expect(row.timezone).toBe("Africa/Nairobi");
+    expect(row.name).toBe("Hamar Homes III");
   });
 });

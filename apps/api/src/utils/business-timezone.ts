@@ -52,6 +52,32 @@ export function isKnownTimeZone(name: string): boolean {
 }
 
 /**
+ * Ledger review F3 (Brief 15 A): a stored calendar day is a date label (UTC midnight) and is read
+ * through the Company's zone in reports, PM month keys and `paymentMonth`. West of UTC that reads
+ * the day before, so a new Company may not take such a zone until labels are read by their UTC
+ * parts (R10-G3, G4). True when the zone is behind UTC at either solstice of a fixed year (so a
+ * DST zone counts on either side).
+ */
+export function isWestOfUtc(name: string): boolean {
+  for (const probe of [Date.UTC(2025, 0, 15, 12), Date.UTC(2025, 6, 15, 12)]) {
+    const p = getZonedParts(new Date(probe), name);
+    const wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    if (wall < probe) return true;
+  }
+  return false;
+}
+
+/** A zone a Company may be given (registration and both write paths): on the list, and not west of UTC. */
+export function isSupportedCompanyTimeZone(name: string): boolean {
+  return isKnownTimeZone(name) && !isWestOfUtc(name);
+}
+
+/** The list the zone select is fed with: the list, less the zones west of UTC (ledger review F3). */
+export function supportedCompanyTimeZoneList(): readonly string[] {
+  return companyTimeZoneList().filter((z) => !isWestOfUtc(z));
+}
+
+/**
  * The Company's own zone (`Company.timezone`). After the one-time fix
  * (scripts/b15-fix-company-timezones.ts) and with both write paths validated, a missing or invalid
  * name cannot be stored; this fallback is only a logged guard (R10-R8(a)), so one bad row never

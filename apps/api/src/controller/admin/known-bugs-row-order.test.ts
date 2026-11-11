@@ -25,6 +25,8 @@ vi.mock("@/lib/prisma", () => {
       count: async () => 0,
     },
     user: { findFirst: async () => ({ id: "o1", name: "Owner", email: "o@x.test", phone: null }) },
+    // Brief 15 A: the month filter reads the Company's zone.
+    company: { findFirst: async () => ({ timezone: "Africa/Mogadishu" }) },
     ownerLedgerTransaction: { findMany: empty, count: async () => 0, findFirst: async () => null },
     ownership: {
       findMany: async (args: unknown) => {

@@ -1,10 +1,11 @@
 import type { CompanyTimeZoneReader } from "@/areas/core/unit-handover";
 import {
-  companyTimeZoneList,
   COUNTRY_DEFAULT_TIMEZONES,
   DEFAULT_COMPANY_TIMEZONE,
   isKnownTimeZone,
+  isWestOfUtc,
   resolveCompanyTimeZone,
+  supportedCompanyTimeZoneList,
 } from "@/utils/business-timezone";
 
 /**
@@ -39,7 +40,7 @@ export async function companyTimeZone(db: unknown, companyId: string): Promise<s
 /** What the zone select is fed with (R10-R10(a)): the list, the default, and the country presets. */
 export function companyTimeZoneOptions() {
   return {
-    zones: companyTimeZoneList(),
+    zones: supportedCompanyTimeZoneList(),
     defaultZone: DEFAULT_COMPANY_TIMEZONE,
     countryDefaults: COUNTRY_DEFAULT_TIMEZONES,
   };
@@ -51,13 +52,14 @@ export type CompanyTimeZonePorts = { hasPostings: CompanyPostingsReader };
 
 export const TIMEZONE_INVALID = "TIMEZONE_INVALID";
 export const TIMEZONE_LOCKED = "TIMEZONE_LOCKED";
+export const TIMEZONE_UNSUPPORTED = "TIMEZONE_UNSUPPORTED";
 
 export const TIMEZONE_LOCKED_MESSAGE =
   "The time zone cannot be changed: this Company's books already have postings, and every posted date was decided in this zone. Contact support if it is wrong.";
 
 export class CompanyTimeZoneError extends Error {
   constructor(
-    readonly code: typeof TIMEZONE_INVALID | typeof TIMEZONE_LOCKED,
+    readonly code: typeof TIMEZONE_INVALID | typeof TIMEZONE_LOCKED | typeof TIMEZONE_UNSUPPORTED,
     message: string,
   ) {
     super(message);
@@ -69,11 +71,19 @@ export function invalidTimeZoneMessage(name: unknown): string {
   return `"${String(name ?? "")}" is not a time zone on the list. Choose one from the list, for example ${DEFAULT_COMPANY_TIMEZONE}.`;
 }
 
-/** A zone a Company may hold: on the list, in its exact case (R10-R10(a)). */
+export function westOfUtcMessage(name: string): string {
+  return `"${name}" is behind UTC. Time zones west of UTC are not supported yet: this version would record their dates a day early. Choose a zone at or east of UTC, for example ${DEFAULT_COMPANY_TIMEZONE}.`;
+}
+
+/**
+ * A zone a Company may hold: on the list, in its exact case (R10-R10(a)), and not west of UTC
+ * (ledger review F3) until stored dates are read by their UTC parts.
+ */
 export function assertTimeZoneOnList(name: unknown): string {
   if (typeof name !== "string" || !isKnownTimeZone(name)) {
     throw new CompanyTimeZoneError(TIMEZONE_INVALID, invalidTimeZoneMessage(name));
   }
+  if (isWestOfUtc(name)) throw new CompanyTimeZoneError(TIMEZONE_UNSUPPORTED, westOfUtcMessage(name));
   return name;
 }
 

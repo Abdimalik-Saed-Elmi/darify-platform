@@ -76,6 +76,9 @@ import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-r
  * Against pm-routes-at-9fad621.json (kept beside it): 428 of 430 routes byte-identical; GET /unit-assignments
  * and GET /units/:unitId/assignment gained the key `monthlyRent: null`, Phase 0 step 9's explicit rent field
  * (attachRentalFields), which real Prisma answered as null at 9fad621 too; only the in-memory row lacked it.
+ * Brief 15 A: GET /dashboard (maintenanceTrend) and GET /sms/analytics (timeline) re-recorded. They had
+ * been recorded in a UTC+3 process, so their day buckets were local midnights (21:00Z) labelled a day
+ * early; with the process zone pinned to UTC (src/utils/process-zone.ts) they are what production gives.
  */
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
 const C = "665f0000000000000000c001";

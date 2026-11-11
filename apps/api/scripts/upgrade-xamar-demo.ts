@@ -43,7 +43,7 @@ async function main() {
   // As src/index.ts does: the books read stock, shop, hr and utility through their module ports (P2-1).
   (await import("@/routes/books-module-ports")).registerBooksModulePorts();
   const { setBooksStartDate } = await import("@/services/books/accounting.service");
-  const { getBooksSettings } = await import("@/services/books/books.service");
+  const { getBooksSettings, getBooksStartDate } = await import("@/services/books/books.service");
   const { postTransfer } = await import("@/services/books/event-postings.service");
   const { syncExpenseMoney } = await import("@/services/financial/expense-money.service");
   const { confirmOpeningBalances, getOpeningBalances } = await import("@/services/books/opening-balances.service");
@@ -110,7 +110,8 @@ async function main() {
     // ---------------------------------------------------------- phase upgrade
     const settings = await getBooksSettings(db as any, C);
     if (!settings?.booksStartDate) throw new Error("No Books Start Date: run phase start first");
-    const S = settings.booksStartDate;
+    // Brief 15 A (ledger review F5): the stored date is a label; compare records with the moment the books open.
+    const S = (await getBooksStartDate(db as any, C))!;
     const opening = await getOpeningBalances(db as any, C);
     if (opening.status === "CONFIRMED") throw new Error("Opening Balances already confirmed; this phase ran before");
 

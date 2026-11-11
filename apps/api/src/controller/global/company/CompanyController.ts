@@ -2,7 +2,7 @@ import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
-import { companySchema } from "@/validation/global/CompanyValidation";
+import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
 import { BuildingKind, UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
@@ -87,7 +87,8 @@ export const createCompany = async (req: Request, res: Response) => {
         : undefined,
   };
 
-  const validation = companySchema.safeParse(processedBody);
+  // Brief 15 A (ledger review F1): registration's schema carries the zone default; updates do not.
+  const validation = companyCreateSchema.safeParse(processedBody);
   if (!validation.success) {
     console.error("Validation errors:", validation.error.format());
     return res.status(400).json({

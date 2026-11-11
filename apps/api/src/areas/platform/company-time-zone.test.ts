@@ -8,8 +8,8 @@ import {
   TIMEZONE_LOCKED_MESSAGE,
 } from "./company-time-zone";
 import { fixCompanyTimeZones, type TimeZoneFixDb } from "./company-time-zone-fix";
-import { companyTimeZoneList, isKnownTimeZone } from "@/utils/business-timezone";
-import { companySchema } from "@/validation/global/CompanyValidation";
+import { companyTimeZoneList, isKnownTimeZone, isSupportedCompanyTimeZone, isWestOfUtc } from "@/utils/business-timezone";
+import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { FakePrisma } from "@/test-support/fake-prisma";
 
 /** Brief 15 A: the Company's zone is one of a real list, and locked from the first posting (R10-R8 to R10). */
@@ -23,7 +23,10 @@ describe("the time zone list (R10-R10(a))", () => {
     const options = companyTimeZoneOptions();
     expect(options.defaultZone).toBe("Africa/Mogadishu");
     expect(options.countryDefaults.Somalia).toBe("Africa/Mogadishu");
-    expect(options.zones).toEqual(list);
+    expect(options.zones).toEqual(list.filter((z) => !isWestOfUtc(z)));
+    expect(options.zones).toContain("UTC");
+    expect(options.zones).toContain("Africa/Mogadishu");
+    expect(options.zones).not.toContain("America/New_York");
   });
   it("refuses abbreviations, offsets, another case and aliases, although ICU accepts every one of them", () => {
     for (const bad of ["EAT", "+03:00", "africa/mogadishu", "AFRICA/MOGADISHU", "US/Eastern", "Mogadishu Time", "", " Africa/Mogadishu"]) {
@@ -33,16 +36,41 @@ describe("the time zone list (R10-R10(a))", () => {
     expect(() => new Intl.DateTimeFormat("en-US", { timeZone: "US/Eastern" })).not.toThrow();
     expect(() => new Intl.DateTimeFormat("en-US", { timeZone: "EAT" })).not.toThrow();
   });
+  it("ledger review F3: a zone west of UTC is refused with its own sentence until dates are read by their UTC parts", () => {
+    for (const west of ["America/New_York", "America/Sao_Paulo", "Pacific/Honolulu", "Atlantic/Azores"]) {
+      expect(isKnownTimeZone(west), west).toBe(true);
+      expect(isWestOfUtc(west), west).toBe(true);
+      expect(isSupportedCompanyTimeZone(west), west).toBe(false);
+    }
+    for (const east of ["UTC", "Africa/Mogadishu", "Asia/Tokyo", "Asia/Kolkata", "Pacific/Auckland"]) {
+      expect(isSupportedCompanyTimeZone(east), east).toBe(isKnownTimeZone(east));
+    }
+    const err = (() => {
+      try {
+        planCompanyTimeZoneWrite({ current: "Africa/Mogadishu", next: "America/New_York", locked: false });
+      } catch (e) {
+        return e as CompanyTimeZoneError;
+      }
+    })();
+    expect(err?.code).toBe("TIMEZONE_UNSUPPORTED");
+    expect(err?.message).toBe(
+      '"America/New_York" is behind UTC. Time zones west of UTC are not supported yet: this version would record their dates a day early. Choose a zone at or east of UTC, for example Africa/Mogadishu.',
+    );
+  });
   it("registration defaults to Africa/Mogadishu and refuses a zone not on the list", () => {
     const base = {
       businessType: "PROPERTY_MANAGEMENT", name: "Hamar Homes", email: "a@x.test", phone: "0612345678", country: "Somalia", city: "Mogadishu",
       currency: "USD", superAdminName: "Ahmed", superAdminEmail: "s@x.test", password: "12345678",
     };
-    expect(companySchema.parse(base).timezone).toBe("Africa/Mogadishu");
-    expect(companySchema.parse({ ...base, timezone: "Africa/Nairobi" }).timezone).toBe("Africa/Nairobi");
-    expect(companySchema.safeParse({ ...base, timezone: "EAT" }).success).toBe(false);
-    // An update that does not send the zone leaves it alone (no default on update).
+    expect(companyCreateSchema.parse(base).timezone).toBe("Africa/Mogadishu");
+    expect(companyCreateSchema.parse({ ...base, timezone: "Africa/Nairobi" }).timezone).toBe("Africa/Nairobi");
+    expect(companyCreateSchema.safeParse({ ...base, timezone: "EAT" }).success).toBe(false);
+    expect(companyCreateSchema.safeParse({ ...base, timezone: "America/New_York" }).success).toBe(false);
+    // Ledger review F1: an update that does not send the zone leaves it alone. Under zod 4 a default
+    // survives .partial(), so the update schema carries none.
     expect(companySchema.partial().parse({ name: "X" }).timezone).toBeUndefined();
+    expect("timezone" in companySchema.partial().parse({ name: "X" })).toBe(false);
+    expect(companySchema.partial().safeParse({ timezone: "EAT" }).success).toBe(false);
   });
 });
 

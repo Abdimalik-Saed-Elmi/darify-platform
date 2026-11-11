@@ -122,11 +122,18 @@ export async function getBooksSettings(db: Db, companyId: string) {
  * midnight on that day in its own zone (journal-rules `booksStartInstant`), so every "dated before
  * the Books Start Date" comparison keeps its meaning. The stored label itself is
  * `getBooksSettings(...).booksStartDate`. A start stored by earlier code at the zone's midnight is
- * re-labelled once by scripts/b15-relabel-books-start.ts (R10-G4(a)); no reader guesses its frame.
+ * re-labelled once by scripts/b15-relabel-books-start.ts (R10-G4(a)); no reader guesses its frame:
+ * a stored value that is not a UTC midnight is refused (ledger review F2), so the books can never
+ * open a day early.
  */
 export async function getBooksStartDate(db: Db, companyId: string): Promise<Date | null> {
   const label = (await getBooksSettings(db, companyId))?.booksStartDate ?? null;
   if (!label) return null;
+  if (label.getUTCHours() || label.getUTCMinutes() || label.getUTCSeconds() || label.getUTCMilliseconds()) {
+    throw new JournalRuleError(
+      `The Books Start Date is stored in an older form (${label.toISOString()}) and must be converted once before the books can be used. Contact support.`,
+    );
+  }
   return booksStartInstant(label, await companyTimeZone(db, companyId));
 }
 
