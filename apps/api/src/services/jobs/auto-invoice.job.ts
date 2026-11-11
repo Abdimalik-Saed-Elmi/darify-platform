@@ -6,6 +6,7 @@ import {
   isSameLocalMonth,
 } from '@/services/financial/auto-invoice.service';
 import type { JobRunSummary } from '@/services/jobs/types';
+import { resolveCompanyTimeZone } from '@/utils/business-timezone';
 
 export async function runAutoGenerateInvoicesJob(input?: {
   companyId?: string;
@@ -32,7 +33,8 @@ export async function runAutoGenerateInvoicesJob(input?: {
         continue;
       }
 
-      const timeZone = c.timezone || 'UTC';
+      // The same zone the service bills in (Brief 14 G8), so the hour gate and the month agree.
+      const timeZone = resolveCompanyTimeZone(c.timezone);
       const local = getZonedParts(now, timeZone);
       const dayOfMonth = Math.min(28, Math.max(1, settings.autoInvoiceDayOfMonth ?? 1));
       const hour = Math.min(23, Math.max(0, settings.autoInvoiceHour ?? 2));

@@ -16,10 +16,9 @@ import {
 } from '@/utils/lease-period';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
-import { startOfDay } from 'date-fns';
 import {
-  getZonedParts,
-  zonedTimeToUtc,
+  businessDateOf,
+  resolveCompanyTimeZone,
 } from '@/utils/business-timezone';
 
 // Re-export timezone helpers used by jobs / controllers.
@@ -49,12 +48,14 @@ export async function autoGenerateInvoicesForCompany(
     where: { id: companyId, isDeleted: false },
     select: { timezone: true },
   });
-  const timeZone = company?.timezone || 'UTC';
+  const timeZone = resolveCompanyTimeZone(company?.timezone);
   const now = new Date();
-  const zoned = getZonedParts(now, timeZone);
-  const nowLocal = startOfDay(
-    zonedTimeToUtc(zoned.year, zoned.month, zoned.day, 0, 0, 0, 0, timeZone),
-  );
+  // The Company's business date at run time (Brief 14 G8, round 10 R10-G8): the calendar date on the
+  // Company's wall clock, as a UTC-midnight date label (R10-G3(a)). Before Brief 14 this took the
+  // zone's midnight as an instant and then `startOfDay` again, which in a UTC process landed one day
+  // early at every hour: at the default 02:00 local on the 1st it billed the previous month and the
+  // job then stamped the current month done, so December was never auto-invoiced.
+  const nowLocal = businessDateOf(now, timeZone);
 
   const settings = await getOrCreateCompanySettings(companyId);
   const standard =

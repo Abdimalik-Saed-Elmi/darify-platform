@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { ConflictError } from "@/utils/errors";
+import { businessDateOf, resolveCompanyTimeZone } from "@/utils/business-timezone";
 import { OWNER_SHARE_WHOLE, transferOwnership, type OwnershipTransferResult, type TransferBuyer } from "@/areas/core/ownership.service";
 import type { UnitRoleKind } from "@/areas/core/unit-roles";
 
@@ -147,6 +148,11 @@ export type HandoverInput = {
   authorisedByPersonId?: string | null;
   /** The clock (the frozen "now" under the harness). */
   now?: Date;
+  /**
+   * The Company's zone (`Company.timezone`), handed in by the composition root like `now`: core may
+   * not read platform's Company (areas.ts). Missing or unknown reads as Africa/Mogadishu (R10-G2).
+   */
+  timeZone?: string | null;
 };
 
 export type HandoverResult = {
@@ -175,7 +181,11 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   const now = input.now ?? new Date();
   // Opening the buyer's Ownership makes it the active one at once, so collections from now on credit
   // the buyer. A future date would credit them with rent for days the seller still owns.
-  if (transferDate.getTime() > now.getTime()) {
+  // "Today" is the Company's business day, not the UTC day (R9-32c, Brief 14 G8): between 00:00 and
+  // 03:00 in Mogadishu the UTC day is still yesterday, and a handover recorded on the day the Unit
+  // changes hands was refused as "in the future". Tomorrow, by the Company's clock, still is.
+  const today = businessDateOf(now, resolveCompanyTimeZone(input.timeZone));
+  if (transferDate.getTime() > today.getTime()) {
     throw new HandoverRefused("FUTURE_TRANSFER", "The transfer date is in the future. Record the handover on or after the day the Unit changes hands.", {
       transferDate: transferDate.toISOString(),
     });
