@@ -64,3 +64,9 @@
 - "Payment Methods" under Cash.
 - The lock using the nearest existing style: the catalogue rule working.
 - Archived Leases staying its own item, because the catalogue has no archived-view pattern.
+
+## Brief 15 (the owner, 2026-11-11, night)
+- **The rulings questions R10-R1 to R10-R15:** the owner treats every answer as given. Each "Default proposed" in `docs/questions/r10/RULINGS-GRILL.md` is adopted and built tonight.
+- **Profit & Loss:** stays as it is. "Owner Service Charges" and "Service profit" read differently; no wording is needed.
+- **Bank Deposits:** the button "Record Transfer" becomes "Record Deposit".
+- **U3:** accounts 4300 keep their names until after the presentation (see EXISTING-DEFECTS U3).
