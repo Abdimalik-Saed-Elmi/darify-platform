@@ -675,6 +675,9 @@ const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatu
  *   on its Unit's days (start to `moveOutDate ?? endDate`; open-ended runs for ever); a live Reservation
  *   for someone else refuses it exactly as it refuses a new Lease. So the sitting tenant cannot extend
  *   (or open-end) a Lease over a live hold. A Lease being ended is not checked.
+ * - Ledger review F1 (brief 15 C): a change of the parties (`tenants`, or the occupant type) is a lease
+ *   writer too: the reserving Person removed from their own Lease would leave another person's Lease on
+ *   the held days. It is checked with the new parties.
  * - R10-R3 (a): when the hold applies, the Unit's letting guard is written inside the transaction.
  */
 export async function assertLeaseUpdateAllowed(
@@ -698,7 +701,8 @@ export async function assertLeaseUpdateAllowed(
   }
   const activating = body.status === LeaseStatus.ACTIVE && lease.status !== LeaseStatus.ACTIVE;
   const datesMove = body.startDate !== undefined || body.endDate !== undefined || body.moveOutDate !== undefined;
-  if ((activating || datesMove) && !ENDED_LEASE_STATUSES.has(status)) {
+  const partiesChange = body.tenants !== undefined || body.occupantType !== undefined; // ledger review F1
+  if ((activating || datesMove || partiesChange) && !ENDED_LEASE_STATUSES.has(status)) {
     if (input.inTransaction) await claimUnitLetting(db, companyId, lease.unitId);
     else await ensureUnitLettingGuard(db, companyId, lease.unitId);
     const personIds: (string | null)[] =
@@ -709,6 +713,34 @@ export async function assertLeaseUpdateAllowed(
           : await leasePersonIdsOf(db, companyId, lease.id);
     await assertUnitNotHeldForOthers(db, { companyId, unitId: lease.unitId, startDate, lastDay: leaseLastDay({ endDate, moveOutDate }), personIds, now: input.now });
   }
+}
+
+/**
+ * Ledger review F1 (brief 15 C): a change to a Lease's parties (a LeaseTenant added, updated or
+ * removed) is a lease writer. On a Lease that has not ended it runs in one transaction that writes the
+ * Unit's letting guard (R10-R3 (a)), makes the change, and then checks the hold with the parties as
+ * they now stand: a live Reservation for someone else refuses it, and the change rolls back. An ended
+ * Lease lets nothing, so its parties change as before, without a transaction.
+ */
+export async function withLeasePartiesChange<T>(
+  input: { companyId: string; leaseId: string; now?: Date },
+  change: (db: DbClient) => Promise<T>,
+): Promise<T> {
+  const { companyId } = input;
+  const lease = await prisma.lease.findFirst({
+    where: { id: input.leaseId, companyId, isDeleted: false },
+    select: { id: true, unitId: true, startDate: true, endDate: true, moveOutDate: true, status: true, occupantType: true },
+  });
+  if (!lease || ENDED_LEASE_STATUSES.has(lease.status)) return change(prisma);
+  await ensureUnitLettingGuard(prisma, companyId, lease.unitId);
+  return lettingTransaction(async (tx) => {
+    await claimUnitLetting(tx, companyId, lease.unitId);
+    const out = await change(tx);
+    // An owner-occupier's Lease names no prospective tenant: against a hold it is someone else.
+    const personIds = lease.occupantType === LeaseOccupantType.OWNER ? [] : await leasePersonIdsOf(tx, companyId, lease.id);
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: lease.unitId, startDate: lease.startDate, lastDay: leaseLastDay(lease), personIds, now: input.now });
+    return out;
+  });
 }
 // ----- end brief 14 D -----
 

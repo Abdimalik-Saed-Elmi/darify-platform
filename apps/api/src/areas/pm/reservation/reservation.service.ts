@@ -471,11 +471,23 @@ export async function convertReservation(
   input: Attribution & { reservationId: string; leaseId: unknown; refundAccountId?: unknown },
   db: PmDb = defaultDb(),
 ): Promise<ReservationView> {
+  // Ledger review F2: the conversion writes the Unit's letting guard, so make sure it exists first.
+  const before = await loadReservation(db, input.companyId, input.reservationId, input.scope);
+  await ensureUnitLettingGuard(db, input.companyId, before.unitId);
   const converted = await transition(db, { ...input, to: "CONVERTED" }, async (tx, reservation, at, effect) => {
     if (effect !== "TRANSFER" || reservation.depositOutcome) throw new ReservationStateChanged();
     const companyId = reservation.companyId;
     await assertBooksOpenFor(tx, companyId, at, "This change to the holding deposit");
+    // Ledger review F2: under the Unit's guard, and with a write to the Lease itself, so a termination
+    // (or any other writer of this Lease) in flight conflicts with this transaction; the Lease's state
+    // is re-read on this transaction's snapshot and must still be PENDING or ACTIVE.
+    await claimUnitLetting(tx, companyId, reservation.unitId);
     const lease = await convertibleLease(tx, reservation, input.leaseId);
+    const stillOpen = await tx.lease.updateMany({
+      where: { id: lease.id, companyId, isDeleted: false, status: { in: [...CONVERTIBLE_LEASE_STATUSES] as ("PENDING" | "ACTIVE")[] } },
+      data: { updatedAt: new Date() },
+    });
+    if (stillOpen.count !== 1) throw new ReservationRuleError("The lease has ended; a reservation converts only into a pending or active lease");
 
     // The deposit due on the Lease's deposit Invoice: billed less what its Payments already put on it.
     const leaseDepositMinor = majorToMinor(lease.securityDeposit);
@@ -487,7 +499,7 @@ export async function convertReservation(
           })
         : null;
     if (leaseDepositMinor > 0 && !invoice) {
-      throw new ReservationRuleError("Issue the lease's security deposit invoice first; the holding deposit is paid onto it");
+      throw new ReservationRuleError("Issue the lease's deposit invoice first, then convert.");
     }
     let depositDueMinor = 0;
     if (invoice) {

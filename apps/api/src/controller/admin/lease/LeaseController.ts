@@ -11,6 +11,7 @@ import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,
   planDepositSettlement,
+  securityDepositHeld, // brief 15 C (ledger review F2)
 } from "@/services/financial/deposit-settlement.service";
 import {
   postCashAndBank,
@@ -1144,6 +1145,13 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
     }
 
     const updated = await withCashAndBankTransaction(async (tx) => {
+      // brief 15 C (ledger review F2): the deposit held is read again on this transaction's snapshot. A
+      // payment onto the deposit (a reservation's conversion above all) committed since the plan was made
+      // would otherwise stay in Security Deposits Held on a terminated Lease with nothing settling it.
+      const heldNow = await securityDepositHeld(companyId, leaseId, tx);
+      if (Math.abs(heldNow - settlement.held) > 0.005) {
+        throw new Error("The lease's security deposit changed while it was being settled; reload the lease and try again");
+      }
       const row = await tx.lease.update({
         where: { id: leaseId },
         data: {

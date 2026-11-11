@@ -17,7 +17,8 @@ const h = vi.hoisted(() => ({ db: null as unknown as import("@/test-support/fake
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }) }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { assertLeaseUpdateAllowed, changeLeaseUnit, runCreateLeaseTransaction, swapLeaseUnits } from "@/services/lease.service";
+import { assertLeaseUpdateAllowed, changeLeaseUnit, runCreateLeaseTransaction, swapLeaseUnits, withLeasePartiesChange } from "@/services/lease.service";
+import { addLeaseTenant, deleteLeaseTenant, updateLeaseTenant } from "@/controller/admin/lease/LeaseTenantController";
 import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
 import { createReservation, type PmDb } from "./reservation.service";
 import { UnitHeldByReservation, UnitLetOnHoldDates } from "./reservation-rules";
@@ -181,5 +182,93 @@ describe("the update path (ledger review F1 and test 5)", () => {
     h.db.seed("companySettings", { companyId: C, minimumLeaseLength: 6 });
     await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { endDate: utc("2027-05-13") }, now })).rejects.toThrow("minimum of 6 months");
     await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { endDate: utc("2027-05-14") }, now })).resolves.toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------- brief 15 C, ledger review
+
+const guardVersion = (unitId: string) => (h.db.all("unitLettingGuard").find((g) => g.id === unitId)?.version as number | undefined) ?? 0;
+type Res = { statusCode: number; body: { success?: boolean; error?: unknown } };
+function res(): Res & { status(c: number): Res; json(b: unknown): Res } {
+  const r = { statusCode: 200, body: {} as Res["body"] } as Res & { status(c: number): Res; json(b: unknown): Res };
+  r.status = (c: number) => ((r.statusCode = c), r);
+  r.json = (b: unknown) => ((r.body = b as Res["body"]), r);
+  return r;
+}
+const user = { id: "f00000000000000000000001", email: "staff@example.invalid", role: "ADMIN", companyId: C };
+const call = async (handler: (req: never, res: never) => Promise<unknown>, req: Record<string, unknown>) => {
+  const out = res();
+  await handler({ user, params: {}, body: {}, ...req } as never, out as never);
+  return out;
+};
+
+describe("R10-R3 (a): every Lease writer writes the Unit's letting guard (ledger review test 1)", () => {
+  const pending = () => ({ id: L_PENDING, unitId: HELD_UNIT, startDate: utc("2026-11-15"), endDate: utc("2027-10-31") as Date | null, status: "PENDING", occupantType: "TENANT" });
+
+  it("an update that moves a date writes it inside its transaction", async () => {
+    setup();
+    await assertLeaseUpdateAllowed(h.db.asGlobalClient as never, { companyId: C, lease: pending(), body: { endDate: utc("2027-12-31") }, now }); // outside: makes sure it exists
+    const before = guardVersion(HELD_UNIT);
+    await assertLeaseUpdateAllowed(h.db.asGlobalClient as never, { companyId: C, lease: pending(), body: { endDate: utc("2027-12-31") }, now, inTransaction: true });
+    expect(guardVersion(HELD_UNIT)).toBe(before + 1);
+  });
+
+  it("change-unit writes the destination Unit's guard; a swap writes both Units'", async () => {
+    setup();
+    await changeLeaseUnit({ companyId: C, leaseId: L_OTHER, newUnitId: HELD_UNIT });
+    expect(guardVersion(HELD_UNIT)).toBe(1);
+    const fake = setup();
+    await swapLeaseUnits({ companyId: C, leaseIdA: L_OTHER, leaseIdB: L_THIRD });
+    expect([guardVersion(OTHER_UNIT), guardVersion(THIRD_UNIT)]).toEqual([1, 1]);
+    expect(fake.all("lease").find((l) => l.id === L_OTHER)).toMatchObject({ unitId: THIRD_UNIT });
+  });
+
+  it("adding, updating and removing a Lease's tenant each write it (LeaseTenantController)", async () => {
+    setup();
+    const added = await call(addLeaseTenant, { params: { leaseId: L_PENDING }, body: { tenantId: T3 } });
+    expect(added.statusCode).toBe(201);
+    expect(guardVersion(HELD_UNIT)).toBe(1);
+    const row = h.db.all("leaseTenant").find((t) => t.leaseId === L_PENDING && t.tenantId === T3)!;
+    expect((await call(updateLeaseTenant, { params: { leaseTenantId: row.id }, body: { isActive: true } })).statusCode).toBe(200);
+    expect(guardVersion(HELD_UNIT)).toBe(2);
+    expect((await call(deleteLeaseTenant, { params: { leaseTenantId: row.id } })).statusCode).toBe(200);
+    expect(guardVersion(HELD_UNIT)).toBe(3);
+  });
+});
+
+describe("ledger review F1: a change of a Lease's parties meets the hold", () => {
+  /** The reserving person's own Lease on the held days: Cali PRIMARY, Ayaan (the reserving person) a co-tenant. */
+  async function ownLeaseWithCoTenant() {
+    const fake = setup();
+    await hold(fake);
+    const own = await runCreateLeaseTransaction({
+      companyId: C,
+      unitId: HELD_UNIT,
+      data: { startDate: utc("2026-11-20"), endDate: utc("2027-11-30"), rentAmount: 550, tenants: [{ tenantId: T3, role: "PRIMARY" }, { tenantId: T1, role: "CO_TENANT" }] } as never,
+    });
+    return { fake, own };
+  }
+
+  it("removing the reserving person from their own Lease on the held days is refused, and nothing changes", async () => {
+    const { fake, own } = await ownLeaseWithCoTenant();
+    const ayaan = fake.all("leaseTenant").find((t) => t.leaseId === own.id && t.tenantId === T1)!;
+    const out = await call(deleteLeaseTenant, { params: { leaseTenantId: ayaan.id } });
+    expect(out.statusCode).toBe(400);
+    expect(out.body.error).toMatch(/reserved for someone else from 2026-11-07 until 2026-11-30/);
+    expect(fake.all("leaseTenant").find((t) => t.id === ayaan.id)).toMatchObject({ isDeleted: false });
+    // the service refuses it however it is written, and rolls the change back
+    await expect(
+      withLeasePartiesChange({ companyId: C, leaseId: own.id, now }, (db) => db.leaseTenant.updateMany({ where: { leaseId: own.id, tenantId: T1 }, data: { isDeleted: true } })),
+    ).rejects.toBeInstanceOf(UnitHeldByReservation);
+    expect(fake.all("leaseTenant").find((t) => t.id === ayaan.id)).toMatchObject({ isDeleted: false });
+    // adding someone to it is fine: the reserving person is still a party
+    expect((await call(addLeaseTenant, { params: { leaseId: own.id }, body: { tenantId: T2 } })).statusCode).toBe(201);
+  });
+
+  it("an update that changes only the tenants is checked with the new parties", async () => {
+    const { own } = await ownLeaseWithCoTenant();
+    const lease = { id: own.id, unitId: HELD_UNIT, startDate: own.startDate, endDate: own.endDate, status: "PENDING", occupantType: "TENANT" };
+    await expect(assertLeaseUpdateAllowed(h.db.asGlobalClient as never, { companyId: C, lease, body: { tenants: [{ tenantId: T3 }] }, now })).rejects.toBeInstanceOf(UnitHeldByReservation);
+    await expect(assertLeaseUpdateAllowed(h.db.asGlobalClient as never, { companyId: C, lease, body: { tenants: [{ tenantId: T3 }, { tenantId: T1 }] }, now })).resolves.toBeUndefined();
   });
 });

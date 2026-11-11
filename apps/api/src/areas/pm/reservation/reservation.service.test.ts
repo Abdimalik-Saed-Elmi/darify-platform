@@ -583,7 +583,7 @@ describe("R10-R4 (a), R10-R5 (a): Convert to lease, one recorded transfer", () =
     await expect(convert(ctx, { reservationId: r.id, leaseId: "f10000000000000000000002" })).rejects.toThrow("not the reserving person's");
     await expect(convert(ctx, { reservationId: r.id, leaseId: "f10000000000000000000003" })).rejects.toThrow("for another unit");
     await expect(convert(ctx, { reservationId: r.id, leaseId: "f10000000000000000000004" })).rejects.toThrow("has ended");
-    await expect(convert(ctx, { reservationId: r.id, leaseId: "f10000000000000000000005" })).rejects.toThrow("Issue the lease's security deposit invoice first");
+    await expect(convert(ctx, { reservationId: r.id, leaseId: "f10000000000000000000005" })).rejects.toThrow("Issue the lease's deposit invoice first, then convert.");
     await expect(convert(ctx, { reservationId: r.id, leaseId: "nope" })).rejects.toBeInstanceOf(ReservationRuleError);
     expect((await getReservation({ companyId: C, reservationId: r.id, now }, ctx.db)).state).toBe("HELD");
     expect(ctx.fake.all("financialPayment")).toHaveLength(0);

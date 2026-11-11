@@ -16,7 +16,11 @@ import type { Prisma } from "@prisma/client";
 
 type Db = Prisma.TransactionClient;
 
-export type SourceRef = { type: string; id: string };
+/**
+ * A Journal Entry's source. `companyId` (brief 15 C, ledger review F6) is the entry's Company, so a
+ * describer can scope its reads; a describer that requires it describes nothing without it.
+ */
+export type SourceRef = { type: string; id: string; companyId?: string };
 
 /** The source types a module describes for the accounting screens: the 16 the books looked up themselves before the inversion. */
 export const DESCRIBED_SOURCE_TYPES = [

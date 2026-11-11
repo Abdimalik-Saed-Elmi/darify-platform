@@ -481,7 +481,12 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
   const ownerInvoicePaymentIds = ids(JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT);
   // brief 14 D (ledger review F3): a holding deposit's Reservation, whose "View" opens from its Unit.
   const reservationIds = ids(JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED, JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND, JOURNAL_SOURCE.HOLDING_DEPOSIT_FORFEIT);
-  const reservations = reservationIds.length ? await db.reservation.findMany({ where: { id: { in: reservationIds } }, select: { id: true, unitId: true } }) : [];
+  // brief 15 C (ledger review F6): scoped to the entries' Companies; a ref without one is left bare (fails closed).
+  const reservationCompanies = [...new Set(refs.filter((r) => reservationIds.includes(r.id) && r.companyId).map((r) => r.companyId as string))];
+  const reservations =
+    reservationIds.length && reservationCompanies.length
+      ? await db.reservation.findMany({ where: { id: { in: reservationIds }, companyId: { in: reservationCompanies } }, select: { id: true, unitId: true } })
+      : [];
   const unitOfReservation = new Map(reservations.map((r) => [r.id, r.unitId] as [string, string]));
   const [invoices, payments, leaseTenants, ownerMoney, ownerInvoicePayments] = await Promise.all([
     invoiceIds.length ? db.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, tenantId: true } }) : [],

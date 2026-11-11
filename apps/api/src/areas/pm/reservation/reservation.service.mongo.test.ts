@@ -346,6 +346,37 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
     expect(await prisma.reservationEvent.count({ where: { reservationId: r.id } })).toBe(2);
   });
 
+  it("ledger review F2: a conversion racing a termination of its Lease cannot commit a transfer onto a Lease that ends", async () => {
+    const r = await reserved(50_000);
+    const { lease } = await leaseWithDepositInvoice(400);
+    await prisma.lease.update({ where: { id: lease.id }, data: { status: "ACTIVE" } });
+    // the termination's transaction, open: it writes the Lease (and, as termination does, not the Unit's guard)
+    let release!: () => void;
+    let entered!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const inside = new Promise<void>((resolve) => (entered = resolve));
+    const termination = prisma.$transaction(
+      async (tx) => {
+        await tx.lease.update({ where: { id: lease.id }, data: { status: "TERMINATED", endDate: utc("2026-11-24"), moveOutDate: utc("2026-11-24") } });
+        entered();
+        await gate;
+      },
+      { timeout: 30_000, maxWait: 10_000 },
+    );
+    await inside;
+    const conversion = convertReservation({ ...by(), now: day("2026-11-25"), reservationId: r.id, leaseId: lease.id }, db).then(
+      () => "converted",
+      (e: unknown) => e,
+    );
+    await sleep(250);
+    release();
+    await termination;
+    expect(await conversion).not.toBe("converted");
+    expect(await prisma.financialPayment.count({ where: { companyId: C } })).toBe(0);
+    expect(await prisma.reservation.findUniqueOrThrow({ where: { id: r.id } })).toMatchObject({ state: "HELD" });
+    expect((await balances())["Holding Deposits Held"]).toBe(500);
+  });
+
   it("R10-R6: forfeit on real MongoDB: Dr 2070 / Cr Forfeited Holding Deposits, owed to owners; no cash, no income; the Owner on the date named", async () => {
     const owner = await prisma.user.create({ data: { email: "owner-pm-test@example.invalid", password: "not-a-login", name: "Abdi Owner", role: "PROPERTY_OWNER", companyId: C } as never });
     await prisma.ownership.create({ data: { companyId: C, unitId: unit, ownerId: owner.id, startDate: utc("2025-01-01"), isActive: true, ownerShare: 10_000 } as never });

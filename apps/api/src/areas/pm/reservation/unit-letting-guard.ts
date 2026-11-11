@@ -50,7 +50,7 @@ export class UnitLettingConflict extends Error {
 
 /** Outside any transaction: make sure the Unit's guard document exists. Idempotent; a concurrent insert is fine. */
 export async function ensureUnitLettingGuard(db: Db, companyId: string, unitId: string): Promise<void> {
-  const found = await db.unitLettingGuard.findFirst({ where: { id: unitId }, select: { id: true } });
+  const found = await db.unitLettingGuard.findFirst({ where: { id: unitId, companyId }, select: { id: true } });
   if (found) return;
   try {
     await db.unitLettingGuard.create({ data: { id: unitId, companyId, version: 0 } });
