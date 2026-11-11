@@ -135,7 +135,7 @@
     },
     {
       "name": "Brief 14: the owner's sidebar restructure and the Service rename",
-      "rule": "Accepted shared change (the owner's instruction, 2026-11-11, landed by the orchestrator): the company-administrator sidebar regrouped into the three business lines plus Money & Books, Reports, Services, Shop & Stock, Staff, Communication and System; create actions and duplicate entries removed from the navigation; Apartments becomes Units; locked lines shown locked with the existing module-access hooks; and every user-facing \"Utility\" label becomes \"Service\" (labels only: no route, URL, identifier, API field or collection changes). Proven by harness:compare: the admin sidebar and the declared rename are the only differences this branch makes. Listed file by file; docs/briefs/b14/nav-report.md gives each file its reason.",
+      "rule": "Accepted shared change (the owner's instruction, 2026-11-11, landed by the orchestrator): the company-administrator sidebar regrouped into the three business lines plus Money & Books, Reports, Services, Shop & Stock, Staff, Communication and System; create actions and duplicate entries removed from the navigation; Apartments becomes Units; locked lines shown locked with the existing module-access hooks; and every user-facing \"Utility\" label becomes \"Service\" (labels only: no route, URL, identifier, API field or collection changes). Proven by harness:compare: the admin sidebar and the declared rename are the only differences this branch makes. Listed file by file; docs/briefs/b14/nav-report.md gives each file its reason. Round 2 (the owner, grilled 2026-11-11): the seven lower sections become one-at-a-time dropdowns, line sub-groups start open (SidebarDropdown gains optional open/onOpenChange/isLabel/defaultOpen; without them it behaves as before), the manager menu gets the same layout and fixes, Utility Charges reads Service Bills, Transfers reads Bank Deposits. This group overrides Appendix B A.1 for SidebarRoutes, managerRoutes included.",
       "paths": [
         "app/dashboard/_components/settings/UtilityIntegrationDefaultsBar.tsx",
         "app/dashboard/_components/settings/integration-api.ts",
@@ -194,7 +194,9 @@
         "components/pdf-html/DownloadUnitUtilityStatementPdfButton.tsx",
         "components/pdf-html/UnitUtilityStatementPdfTemplate.tsx",
         "components/utility/UtilityUsageSection.tsx",
-        "lib/billing-period.ts"
+        "lib/billing-period.ts",
+        "app/sidebar/_components/SidebarDropdown.tsx",
+        "app/dashboard/admin/financial/bank-deposits/_components/List.tsx"
       ]
     }
   ],
