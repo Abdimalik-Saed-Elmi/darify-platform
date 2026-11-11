@@ -5,7 +5,7 @@ import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-mini
 // ----- end brief 14 D -----
 // ----- brief 15 C -----
 import { leaseLastDay } from "@/areas/pm/reservation/reservation-rules";
-import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
+import { claimUnitLetting, ensureUnitLettingGuard, UnitLettingConflict } from "@/areas/pm/reservation/unit-letting-guard";
 import { withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
 
 /**
@@ -727,14 +727,17 @@ export async function withLeasePartiesChange<T>(
   change: (db: DbClient) => Promise<T>,
 ): Promise<T> {
   const { companyId } = input;
-  const lease = await prisma.lease.findFirst({
-    where: { id: input.leaseId, companyId, isDeleted: false },
-    select: { id: true, unitId: true, startDate: true, endDate: true, moveOutDate: true, status: true, occupantType: true },
-  });
-  if (!lease || ENDED_LEASE_STATUSES.has(lease.status)) return change(prisma);
-  await ensureUnitLettingGuard(prisma, companyId, lease.unitId);
+  const leaseSelect = { id: true, unitId: true, startDate: true, endDate: true, moveOutDate: true, status: true, occupantType: true } as const;
+  const first = await prisma.lease.findFirst({ where: { id: input.leaseId, companyId, isDeleted: false }, select: leaseSelect });
+  if (!first || ENDED_LEASE_STATUSES.has(first.status)) return change(prisma);
+  await ensureUnitLettingGuard(prisma, companyId, first.unitId);
   return lettingTransaction(async (tx) => {
-    await claimUnitLetting(tx, companyId, lease.unitId);
+    await claimUnitLetting(tx, companyId, first.unitId);
+    // Re-review RR2: the Lease is read again on this transaction's snapshot, so a retry checks the hold
+    // against the Lease's dates and Unit as they now stand, not as they were before the conflict.
+    const lease = await tx.lease.findFirst({ where: { id: input.leaseId, companyId, isDeleted: false }, select: leaseSelect });
+    if (!lease || ENDED_LEASE_STATUSES.has(lease.status)) return change(tx);
+    if (lease.unitId !== first.unitId) throw new UnitLettingConflict(); // moved to another Unit meanwhile: reload
     const out = await change(tx);
     // An owner-occupier's Lease names no prospective tenant: against a hold it is someone else.
     const personIds = lease.occupantType === LeaseOccupantType.OWNER ? [] : await leasePersonIdsOf(tx, companyId, lease.id);

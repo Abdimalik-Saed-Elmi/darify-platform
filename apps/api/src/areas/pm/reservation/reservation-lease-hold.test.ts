@@ -249,6 +249,20 @@ describe("ledger review F1: a change of a Lease's parties meets the hold", () =>
     return { fake, own };
   }
 
+  it("re-review RR2: the hold is checked against the Lease as its transaction reads it, not a read taken before", async () => {
+    const fake = setup();
+    await hold(fake);
+    // the read before the transaction is stale (as if another writer moved the dates since): it says the
+    // PENDING Lease starts after the hold; the stored Lease runs over the held days
+    vi.spyOn(fake.asGlobalClient.lease, "findFirst").mockResolvedValueOnce({
+      id: L_PENDING, unitId: HELD_UNIT, startDate: utc("2027-01-01"), endDate: utc("2027-12-31"), moveOutDate: null, status: "PENDING", occupantType: "TENANT",
+    } as never);
+    await expect(
+      withLeasePartiesChange({ companyId: C, leaseId: L_PENDING, now }, (db) => db.leaseTenant.create({ data: { leaseId: L_PENDING, tenantId: T3, role: "CO_TENANT" } })),
+    ).rejects.toBeInstanceOf(UnitHeldByReservation);
+    expect(fake.all("leaseTenant").filter((t) => t.leaseId === L_PENDING && t.tenantId === T3)).toHaveLength(0);
+  });
+
   it("removing the reserving person from their own Lease on the held days is refused, and nothing changes", async () => {
     const { fake, own } = await ownLeaseWithCoTenant();
     const ayaan = fake.all("leaseTenant").find((t) => t.leaseId === own.id && t.tenantId === T1)!;
