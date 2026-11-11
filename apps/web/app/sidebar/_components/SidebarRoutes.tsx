@@ -22,6 +22,17 @@ import {
     Package,
     ShoppingCart,
     BookOpen,
+    Lock,
+    Landmark,
+    Scale,
+    Wallet,
+    Store,
+    BadgeCheck,
+    PlusCircle,
+    MinusCircle,
+    HandCoins,
+    MessageSquare,
+    Workflow,
 } from "lucide-react";
 import SidebarItem from './SidebarItem'
 import SidebarDropdown from './SidebarDropdown'
@@ -181,6 +192,8 @@ const GlobalRoutes: SectionType[] = [
 //////////////////////////////
 // 🟢 ADMIN - Company Owner
 //////////////////////////////
+// Brief 14 nav (the owner's instruction): three equal business lines, then what they share. Navigation only:
+// every href is the route it was before; only the grouping and the labels change.
 const adminRoutes: SectionType[] = [
     {
         title: "Overview",
@@ -195,18 +208,18 @@ const adminRoutes: SectionType[] = [
         ],
     },
     {
-        title: "Management",
+        title: "Property Management",
         routes: [
             {
                 id: 2,
                 icon: Building,
-                label: "Property",
+                label: "Register",
                 href: "dashboard/admin/buildings",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 21, label: "Buildings", href: "dashboard/admin/buildings" },
-                    { id: 23, label: "Apartments", href: "dashboard/admin/units" },
+                    { id: 21, label: "Properties", href: "dashboard/admin/buildings" },
+                    { id: 23, label: "Units", href: "dashboard/admin/units" },
                     { id: 24, label: "Unit Types", href: "dashboard/admin/unit-types" },
                     { id: 25, label: "Owners", href: "dashboard/admin/owners" },
                     { id: 26, label: "Unit Assignment", href: "dashboard/admin/unit-assignments" },
@@ -215,42 +228,67 @@ const adminRoutes: SectionType[] = [
             {
                 id: 3,
                 icon: Users,
-                label: "Tenants",
+                label: "Letting",
                 href: "dashboard/admin/tenants",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 31, label: "All Tenants", href: "dashboard/admin/tenants" },
+                    { id: 31, label: "Tenants", href: "dashboard/admin/tenants" },
                     { id: 33, label: "Leases", href: "dashboard/admin/leases" },
+                    // Stays: the catalogue has no archived-view pattern to fold it into (Brief 14 nav report).
                     { id: 34, label: "Archived Leases", href: "dashboard/admin/leases/archived" },
+                    { id: 51, label: "Maintenance", href: "dashboard/admin/maintenance" },
                 ],
             },
             {
                 id: 4,
                 icon: DollarSign,
-                label: "Financial",
-                href: "dashboard/admin/financial/payments",
+                label: "Rent & charges",
+                href: "dashboard/admin/financial/invoices",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 41, label: "Payments", href: "dashboard/admin/financial/payments" },
-                    { id: 42, label: "Payment Methods", href: "dashboard/admin/financial/payment-methods" },
                     { id: 43, label: "Invoices", href: "dashboard/admin/financial/invoices" },
+                    { id: 41, label: "Payments", href: "dashboard/admin/financial/payments" },
+                    { id: 49, label: "Service Charges", href: "dashboard/admin/financial/utility-charges" },
+                ],
+            },
+            {
+                id: 10,
+                icon: CreditCard,
+                label: "Owners",
+                href: "dashboard/admin/financial/owner-invoices",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 50, label: "Owner Invoices", href: "dashboard/admin/financial/owner-invoices" },
-                    { id: 44, label: "Expenses", href: "dashboard/admin/financial/expenses" },
-                    { id: 756, label: "Suppliers", href: "dashboard/admin/suppliers" },
-                    { id: 45, label: "Expense Categories", href: "dashboard/admin/financial/expense-categories" },
+                    { id: 48, label: "Owner Payments", href: "dashboard/admin/financial/owner-payments" },
+                ],
+            },
+        ],
+    },
+    {
+        title: "Money & Books",
+        routes: [
+            {
+                id: 11,
+                icon: Landmark,
+                label: "Cash",
+                href: "dashboard/admin/financial/accounts",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 46, label: "Cash & Bank", href: "dashboard/admin/financial/accounts" },
                     { id: 47, label: "Transfers", href: "dashboard/admin/financial/bank-deposits" },
-                    { id: 48, label: "Owner Payments", href: "dashboard/admin/financial/owner-payments" },
-                    { id: 49, label: "Utility Charges", href: "dashboard/admin/financial/utility-charges" },
+                    // Not in the owner's shape; kept because no other screen links to it (Brief 14 nav report).
+                    { id: 42, label: "Payment Methods", href: "dashboard/admin/financial/payment-methods" },
                 ],
             },
             {
                 // The books — admins only (not in the Building Manager routes).
                 id: 750,
                 icon: BookOpen,
-                label: "Accounting",
+                label: "Books",
                 href: "dashboard/admin/accounting/chart-of-accounts",
                 isShare: false,
                 isDropdown: true,
@@ -258,97 +296,89 @@ const adminRoutes: SectionType[] = [
                     { id: 73, label: "System Start", href: "dashboard/admin/accounting/system-start" },
                     { id: 71, label: "Chart of Accounts", href: "dashboard/admin/accounting/chart-of-accounts" },
                     { id: 72, label: "Manual Journals", href: "dashboard/admin/accounting/manual-journals" },
+                ],
+            },
+            {
+                id: 12,
+                icon: Scale,
+                label: "Statements",
+                href: "dashboard/admin/accounting/balance-sheet",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 752, label: "Balance Sheet", href: "dashboard/admin/accounting/balance-sheet" },
                     { id: 753, label: "Profit & Loss", href: "dashboard/admin/accounting/profit-and-loss" },
-                    { id: 754, label: "Expenses by Category", href: "dashboard/admin/accounting/expenses" },
-                    { id: 755, label: "Account balances", href: "dashboard/admin/accounting/account-balances" },
+                    { id: 755, label: "Account Balances", href: "dashboard/admin/accounting/account-balances" },
                 ],
             },
             {
-                id: 9,
-                icon: UserCog,
-                label: "HRM",
-                href: "dashboard/admin/hrm/staff",
+                id: 13,
+                icon: Receipt,
+                label: "Costs",
+                href: "dashboard/admin/financial/expenses",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 91, label: "Staff", href: "dashboard/admin/hrm/staff" },
-                    { id: 92, label: "Designations", href: "dashboard/admin/hrm/designations" },
-                    { id: 93, label: "Salary Structures", href: "dashboard/admin/hrm/salary-structures" },
-                    { id: 94, label: "Allowances", href: "dashboard/admin/hrm/allowances" },
-                    { id: 95, label: "Deductions", href: "dashboard/admin/hrm/deductions" },
-                    { id: 96, label: "Advances", href: "dashboard/admin/hrm/advances" },
-                    { id: 97, label: "Payrolls", href: "dashboard/admin/hrm/payrolls" },
-                    { id: 98, label: "Payslips", href: "dashboard/admin/hrm/payslips" },
+                    { id: 44, label: "Expenses", href: "dashboard/admin/financial/expenses" },
+                    { id: 756, label: "Suppliers", href: "dashboard/admin/suppliers" },
+                    { id: 45, label: "Expense Categories", href: "dashboard/admin/financial/expense-categories" },
                 ],
             },
-            {
-                id: 5,
-                icon: Wrench,
-                label: "Operations",
-                href: "dashboard/admin/maintenance",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 51, label: "Maintenance", href: "dashboard/admin/maintenance" },
-                    { id: 52, label: "SMS", href: "dashboard/admin/notifications" },
-                    { id: 53, label: "Messages", href: "dashboard/admin/messages" },
-                ],
-            },
-            {
-                id: 58,
-                icon: Zap,
-                label: "Utilities",
-                href: "dashboard/admin/utilities",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 581, label: "Utility Companies", href: "dashboard/admin/utilities" },
-                    { id: 582, label: "New Utility Company", href: "dashboard/admin/utilities/new" },
-                ],
-            },
+        ],
+    },
+    {
+        title: "Reports",
+        routes: [
             {
                 id: 6,
                 icon: BarChart3,
-                label: "Reports",
-                href: "dashboard/admin/reports",
+                label: "Property",
+                href: "dashboard/admin/reports/rent-collection",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 61, label: "All Reports", href: "dashboard/admin/reports" },
                     { id: 62, label: "Rent Collection", href: "dashboard/admin/reports/rent-collection" },
-                    { id: 70, label: "Meter Readings", href: "dashboard/admin/reports/meter-readings" },
-                    { id: 63, label: "Expenses", href: "dashboard/admin/reports/expenses" },
                     { id: 64, label: "Occupancy & Vacancy", href: "dashboard/admin/reports/occupancy-vacancy" },
-                    { id: 65, label: "Maintenance Costs", href: "dashboard/admin/reports/maintenance" },
                     { id: 66, label: "Tenant History", href: "dashboard/admin/reports/tenant-history" },
                     { id: 67, label: "Tenant Statement", href: "dashboard/admin/reports/tenant-statement" },
+                    { id: 65, label: "Maintenance Costs", href: "dashboard/admin/reports/maintenance" },
+                    { id: 70, label: "Meter Readings", href: "dashboard/admin/reports/meter-readings" },
+                ],
+            },
+            {
+                id: 14,
+                icon: Wallet,
+                label: "Money",
+                href: "dashboard/admin/reports/account-statement",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 68, label: "Cash & Bank Statement", href: "dashboard/admin/reports/account-statement" },
-                    { id: 69, label: "Profit & Loss", href: "dashboard/admin/accounting/profit-and-loss" },
+                    { id: 63, label: "Expenses", href: "dashboard/admin/reports/expenses" },
+                ],
+            },
+            {
+                id: 16,
+                icon: Store,
+                label: "Shop",
+                href: "dashboard/admin/reports/stock-valuation",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 79, label: "Stock Valuation", href: "dashboard/admin/reports/stock-valuation" },
                 ],
             },
         ],
     },
     {
-        title: "Inventory & Sales",
+        title: "Services",
         routes: [
-            {
-                id: 600,
-                icon: Package,
-                label: "Inventory",
-                href: "dashboard/admin/inventory",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 601, label: "Add new inventory", href: "dashboard/admin/inventory/new" },
-                    { id: 602, label: "All inventory", href: "dashboard/admin/inventory" },
-                    { id: 603, label: "Add new stock", href: "dashboard/admin/inventory/stock-in" },
-                    { id: 604, label: "Use Inventory", href: "dashboard/admin/inventory/usage" },
-                    { id: 605, label: "Stock valuation", href: "dashboard/admin/reports/stock-valuation" },
-                ],
-            },
-       
+            { id: 58, icon: Zap, label: "Service Providers", href: "dashboard/admin/utilities", isShare: false },
+        ],
+    },
+    {
+        title: "Shop & Stock",
+        routes: [
             {
                 id: 700,
                 icon: ShoppingCart,
@@ -358,31 +388,52 @@ const adminRoutes: SectionType[] = [
                 isDropdown: true,
                 subItems: [
                     { id: 701, label: "Terminal", href: "dashboard/admin/pos" },
-                    { id: 702, label: "All sales", href: "dashboard/admin/pos?tab=sales" },
-                    { id: 705, label: "All products", href: "dashboard/admin/pos/products" },
-                    { id: 706, label: "Shop accounts", href: "dashboard/admin/pos?tab=ledger" },
-                    { id: 703, label: "New product", href: "dashboard/admin/pos/products/new" },
-                    { id: 704, label: "Add stock", href: "dashboard/admin/pos/products/stock-in" },
+                    { id: 702, label: "Sales", href: "dashboard/admin/pos?tab=sales" },
+                    { id: 705, label: "Products", href: "dashboard/admin/pos/products" },
+                    { id: 706, label: "Shop Accounts", href: "dashboard/admin/pos?tab=ledger" },
+                ],
+            },
+            {
+                id: 600,
+                icon: Package,
+                label: "Stock",
+                href: "dashboard/admin/inventory",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 602, label: "Inventory", href: "dashboard/admin/inventory" },
+                    { id: 603, label: "Stock In", href: "dashboard/admin/inventory/stock-in" },
+                    { id: 604, label: "Usage", href: "dashboard/admin/inventory/usage" },
                 ],
             },
         ],
     },
     {
+        title: "Staff",
+        routes: [
+            { id: 91, icon: UserCog, label: "Staff", href: "dashboard/admin/hrm/staff", isShare: false },
+            { id: 92, icon: BadgeCheck, label: "Designations", href: "dashboard/admin/hrm/designations", isShare: false },
+            { id: 93, icon: Layers, label: "Salary Structures", href: "dashboard/admin/hrm/salary-structures", isShare: false },
+            { id: 94, icon: PlusCircle, label: "Allowances", href: "dashboard/admin/hrm/allowances", isShare: false },
+            { id: 95, icon: MinusCircle, label: "Deductions", href: "dashboard/admin/hrm/deductions", isShare: false },
+            { id: 96, icon: HandCoins, label: "Advances", href: "dashboard/admin/hrm/advances", isShare: false },
+            { id: 97, icon: Wallet, label: "Payrolls", href: "dashboard/admin/hrm/payrolls", isShare: false },
+            { id: 98, icon: FileText, label: "Payslips", href: "dashboard/admin/hrm/payslips", isShare: false },
+        ],
+    },
+    {
+        title: "Communication",
+        routes: [
+            { id: 52, icon: MessageSquare, label: "SMS", href: "dashboard/admin/notifications", isShare: false },
+            { id: 53, icon: Inbox, label: "Messages", href: "dashboard/admin/messages", isShare: false },
+        ],
+    },
+    {
         title: "System",
         routes: [
-            {
-                id: 7,
-                icon: Shield,
-                label: "Admin",
-                href: "dashboard/admin/users",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 71, label: "Users", href: "dashboard/admin/users" },
-                    { id: 72, label: "Audit Logs", href: "dashboard/admin/audit" },
-                    { id: 73, label: "Automation", href: "dashboard/admin/settings/automation" },
-                ],
-            },
+            { id: 71, icon: Users, label: "Users", href: "dashboard/admin/users", isShare: false },
+            { id: 72, icon: Shield, label: "Audit Logs", href: "dashboard/admin/audit", isShare: false },
+            { id: 73, icon: Workflow, label: "Automation", href: "dashboard/admin/settings/automation", isShare: false },
             {
                 id: 8,
                 icon: Settings,
@@ -392,9 +443,8 @@ const adminRoutes: SectionType[] = [
                 isDropdown: true,
                 subItems: [
                     { id: 81, label: "General", href: "dashboard/admin/settings" },
-                    { id: 82, label: "Email templates", href: "dashboard/admin/settings/email-templates" },
-                    { id: 83, label: "PDF documents", href: "dashboard/admin/settings/pdf" },
-                    // TEMP — remove later (job-demo)
+                    { id: 82, label: "Email Templates", href: "dashboard/admin/settings/email-templates" },
+                    { id: 83, label: "PDF Documents", href: "dashboard/admin/settings/pdf" },
                 ],
             },
         ],
@@ -727,18 +777,33 @@ const tenantRoutes: SectionType[] = [
     },
 ];
 
-/** Admin entries that exist only for a Company with an in-house Utility Provider. */
+/**
+ * Admin entries that exist only for a Company with an in-house Service Provider (code name: utility):
+ * Bulk Bills under Services, and a "Services" group with Service Profit under Reports, after "Money".
+ */
 function withInHouseUtilityRoutes(sections: SectionType[]): SectionType[] {
-    return sections.map((section) => ({
-        ...section,
-        routes: section.routes.map((route) =>
-            route.id === 58
-                ? { ...route, subItems: [...(route.subItems ?? []), { id: 583, label: "Bulk Utility Bills", href: "dashboard/admin/utilities/bulk-bills" }] }
-                : route.id === 6
-                  ? { ...route, subItems: [...(route.subItems ?? []), { id: 791, label: "Utility Profit", href: "dashboard/admin/reports/utility-profit" }] }
-                  : route,
-        ),
-    }))
+    return sections.map((section) => {
+        if (section.title === "Services") {
+            return {
+                ...section,
+                routes: [...section.routes, { id: 583, icon: Receipt, label: "Bulk Bills", href: "dashboard/admin/utilities/bulk-bills", isShare: false }],
+            }
+        }
+        if (section.title === "Reports") {
+            const at = section.routes.findIndex((route) => route.id === 14) + 1
+            const serviceReports: RouteType = {
+                id: 15,
+                icon: Zap,
+                label: "Services",
+                href: "dashboard/admin/reports/utility-profit",
+                isShare: false,
+                isDropdown: true,
+                subItems: [{ id: 791, label: "Service Profit", href: "dashboard/admin/reports/utility-profit" }],
+            }
+            return { ...section, routes: [...section.routes.slice(0, at), serviceReports, ...section.routes.slice(at)] }
+        }
+        return section
+    })
 }
 
 /**
@@ -746,10 +811,20 @@ function withInHouseUtilityRoutes(sections: SectionType[]): SectionType[] {
  * the screens that belong to one association take it as `?association=<id>`.
  */
 const associationSection: SectionType = {
-    title: "Association",
+    title: "Association Management",
     dataModule: "assoc",
     routes: [
-        { id: 810, icon: Building2, label: "Associations", href: "dashboard/admin/associations", isShare: false },
+        {
+            id: 810,
+            icon: Building2,
+            label: "Register",
+            href: "dashboard/admin/associations",
+            isShare: false,
+            isDropdown: true,
+            subItems: [
+                { id: 8101, label: "Associations", href: "dashboard/admin/associations" },
+            ],
+        },
         {
             id: 811,
             icon: Receipt,
@@ -779,13 +854,8 @@ const associationSection: SectionType = {
     ],
 }
 
-const moduleAccessSection: SectionType = {
-    title: "Module Access",
-    dataModule: "module-access",
-    routes: [
-        { id: 881, icon: Shield, label: "Module Access", href: "dashboard/admin/module-access", isShare: false },
-    ],
-}
+/** The company administrator's grant entry (Brief 13 section 9), under System after Users. */
+const moduleAccessRoute: RouteType = { id: 881, icon: Shield, label: "Module Access", href: "dashboard/admin/module-access", isShare: false }
 
 /**
  * The Real Estate section (Brief 13 section 5). Not called "Sales": id 700 is the shop terminal.
@@ -803,31 +873,36 @@ const realEstateSection: SectionType = {
 }
 
 /**
- * Admin sections that exist only for a switched module the Company may use and the signed-in user may enter
- * (current use is not "none" and the user's own access row is granted). Appends whole sections before "System";
- * it never touches an existing section.
+ * A business line the Company has not been sold, or the signed-in user may not enter, is shown locked, not hidden
+ * (ADR-008 as amended by R7-SW-2: the module is shown locked; its data is not reachable). Every entry keeps its
+ * route and takes the Lock icon (the one System Start already uses); the route answers with the API's own
+ * "This needs the … module" refusal, as a typed URL does.
  */
-function withAssociationSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
-    if (moduleUseFor(access, userId, "assoc") === "none") return sections
-    const at = sections.findIndex((section) => section.title === "System")
-    return at < 0 ? [...sections, associationSection] : [...sections.slice(0, at), associationSection, ...sections.slice(at)]
-}
-
-/** The Real Estate section, by the same rule (Brief 13 section 5). */
-function withRealEstateSection(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
-    if (moduleUseFor(access, userId, "sales") === "none") return sections
-    const at = sections.findIndex((section) => section.title === "System")
-    return at < 0 ? [...sections, realEstateSection] : [...sections.slice(0, at), realEstateSection, ...sections.slice(at)]
+function lockedSection(section: SectionType): SectionType {
+    return { ...section, routes: section.routes.map((route) => ({ ...route, icon: Lock })) }
 }
 
 /**
- * The company administrator's grant entry (Brief 13 section 9): present when any switched module is on for the Company.
- * Appends a whole section before "System"; it never touches an existing section.
+ * Inserts the two switched business lines after Property Management, so the three lines read as equals. Nothing is
+ * added until the module-access read has answered (decision 9: "none" until known); then a line the user may use is
+ * shown in full (read_only screens remove their own write actions), and one they may not is shown locked.
  */
-function withModuleAccessSection(sections: SectionType[], access: ModuleAccessData | undefined): SectionType[] {
+function withBusinessLines(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
+    if (!access || !userId) return sections
+    const line = (section: SectionType, capability: "assoc" | "sales") =>
+        moduleUseFor(access, userId, capability) === "none" ? lockedSection(section) : section
+    const at = sections.findIndex((section) => section.title === "Property Management") + 1
+    return [...sections.slice(0, at), line(associationSection, "assoc"), line(realEstateSection, "sales"), ...sections.slice(at)]
+}
+
+/** Module Access sits under System, after Users, when any switched module is on for the Company (Brief 13 section 9). */
+function withModuleAccessRoute(sections: SectionType[], access: ModuleAccessData | undefined): SectionType[] {
     if (!anyModuleOn(access)) return sections
-    const at = sections.findIndex((section) => section.title === "System")
-    return at < 0 ? [...sections, moduleAccessSection] : [...sections.slice(0, at), moduleAccessSection, ...sections.slice(at)]
+    return sections.map((section) =>
+        section.title === "System"
+            ? { ...section, routes: [section.routes[0], moduleAccessRoute, ...section.routes.slice(1)] }
+            : section,
+    )
 }
 
 const SidebarRoutes = ({ role }: { role: string }) => {
@@ -844,9 +919,8 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = GlobalRoutes;
     } else if (role === "ADMIN") {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
-        sections = withAssociationSection(sections, moduleAccess.data, sessionUserId);
-        sections = withRealEstateSection(sections, moduleAccess.data, sessionUserId);
-        sections = withModuleAccessSection(sections, moduleAccess.data);
+        sections = withBusinessLines(sections, moduleAccess.data, sessionUserId);
+        sections = withModuleAccessRoute(sections, moduleAccess.data);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
