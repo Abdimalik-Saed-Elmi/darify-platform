@@ -172,7 +172,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
       if (mode === "create" && createUserAccount) {
         if (userMode === "existing") {
           if (!assignExistingUserId) {
-            throw new Error("Select an existing utility admin to assign");
+            throw new Error("Select an existing service provider admin to assign");
           }
         } else {
           if (!memberName.trim() || !memberEmail.trim()) {
@@ -209,7 +209,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
       }
 
       if (!selectedBuildingIds.length) {
-        throw new Error("Select at least one building for this utility company");
+        throw new Error("Select at least one building for this service provider");
       }
 
       body.assignedBuildingIds = allBuildingsSelected
@@ -252,12 +252,12 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
       adminToast({
         title:
           mode === "edit"
-            ? "Utility company updated"
+            ? "Service provider updated"
             : createUserAccount
               ? userMode === "existing"
                 ? "Company registered and user assigned"
                 : "Company registered with user account"
-              : "Utility company registered",
+              : "Service provider registered",
       });
       await invalidateUtilityCompanyCaches(queryClient, {
         companyId: mode === "edit" ? companyId : data?.id,
@@ -280,7 +280,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
 
   const typeBadge = resolveUtilityTypeBadge(type);
   const pageTitle =
-    mode === "edit" ? "Edit utility company" : "Register utility company";
+    mode === "edit" ? "Edit service provider" : "Register service provider";
   const typeChangedOnEdit =
     mode === "edit" &&
     !!company &&
@@ -348,7 +348,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
             <div className="p-6 md:p-8">
               <SectionHeader
                 title="Company information"
-                description="Core details for this utility provider. It is automatically linked to your property company for shared integrations."
+                description="Core details for this service provider. It is automatically linked to your property company for shared integrations."
               />
 
               {mode === "edit" ? (
@@ -370,7 +370,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Label className="text-sm font-medium text-slate-700">
-                    Utility type <span className="text-red-500">*</span>
+                    Service type <span className="text-red-500">*</span>
                   </Label>
                   <Select
                     value={type}
@@ -412,7 +412,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
                       )}
                     >
                       {switchingBillingModel
-                        ? "Changing between waste and metered types switches how new bills are created (fixed fee vs meter readings). Existing bills are unchanged. Update rate or fixed amount in the utility portal settings afterward."
+                        ? "Changing between waste and metered types switches how new bills are created (fixed fee vs meter readings). Existing bills are unchanged. Update rate or fixed amount in the service provider portal settings afterward."
                         : "Type will update for this company. Existing bills keep their original readings and amounts."}
                     </p>
                   ) : null}
@@ -486,11 +486,11 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
                         htmlFor="isOwnCompanyUtility"
                         className="text-sm font-medium text-slate-900"
                       >
-                        Own utility (our company)
+                        Own service (our company)
                       </Label>
                       <p className="text-xs text-slate-500">
-                        When checked, this utility uses the property company&apos;s integrations
-                        and PDF settings. When unchecked, the utility provider configures their
+                        When checked, this service uses the property company&apos;s integrations
+                        and PDF settings. When unchecked, the service provider configures their
                         own Email, SMS, WhatsApp, and PDF settings.
                       </p>
                     </div>
@@ -505,7 +505,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
               <div className="p-6 md:p-8">
                 <SectionHeader
                   title="Buying & selling"
-                  description="Your own utility: what the Supplier charges the Company, what Tenants pay, and the profit between them."
+                  description="Your own service: what the Supplier charges the Company, what Tenants pay, and the profit between them."
                 />
                 <BuyingRatesSection
                   type={type}
@@ -531,7 +531,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
             <div className="p-6 md:p-8">
               <SectionHeader
                 title="Assigned buildings"
-                description="Choose which buildings this utility company can bill. Select all for full portfolio access."
+                description="Choose which buildings this service provider can bill. Select all for full portfolio access."
               />
 
               {loadingBuildings ? (
@@ -556,7 +556,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
                       <p className="text-xs text-slate-500">
                         {allBuildingsSelected
                           ? "This company can bill every building"
-                          : "Only selected buildings appear in the utility portal"}
+                          : "Only selected buildings appear in the service provider portal"}
                       </p>
                     </div>
                     <div className="flex gap-2">
@@ -622,7 +622,7 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
               <div className="p-6 md:p-8">
                 <SectionHeader
                   title="Primary contact account"
-                  description="Create a new login, or assign an existing utility admin so one person can manage multiple utilities"
+                  description="Create a new login, or assign an existing service provider admin so one person can manage multiple services"
                 />
 
                 <div className="mb-6 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
@@ -679,24 +679,24 @@ export function UtilityCompanyForm({ mode, companyId }: Props) {
                         <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2.5 text-xs text-blue-900">
                           <Users className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           <span>
-                            Assign someone who already manages another utility.
-                            They will see all assigned utilities in one portal.
+                            Assign someone who already manages another service provider.
+                            They will see all assigned services in one portal.
                           </span>
                         </div>
                         <Label className="text-sm font-medium text-slate-700">
-                          Utility admin <span className="text-red-500">*</span>
+                          Service provider admin <span className="text-red-500">*</span>
                         </Label>
                         <Select
                           value={assignExistingUserId}
                           onValueChange={setAssignExistingUserId}
                         >
                           <SelectTrigger className={cn(baseInput, "mt-1.5")}>
-                            <SelectValue placeholder="Select an existing utility admin" />
+                            <SelectValue placeholder="Select an existing service provider admin" />
                           </SelectTrigger>
                           <SelectContent>
                             {assignableUsers.length === 0 ? (
                               <SelectItem value="__none" disabled>
-                                No other utility admins yet
+                                No other service provider admins yet
                               </SelectItem>
                             ) : (
                               assignableUsers.map((u) => (

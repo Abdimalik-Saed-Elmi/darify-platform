@@ -113,7 +113,7 @@ export function UtilityUsageSection({
       <div className="mb-3">
         <h2 className="text-base font-semibold text-slate-900">Usage &amp; collections</h2>
         <p className="text-xs text-slate-500">
-          Consumption billed and money collected for each utility · {periodLabel}
+          Consumption billed and money collected for each service · {periodLabel}
         </p>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

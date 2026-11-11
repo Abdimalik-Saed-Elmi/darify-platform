@@ -290,7 +290,7 @@ export function UnitPendingBillsView({
             {pendingTypes.length === 0 ? (
               <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <p className="px-5 py-10 text-center text-sm text-slate-500">
-                  This unit has no pending utility bills.
+                  This unit has no pending service bills.
                 </p>
               </section>
             ) : (

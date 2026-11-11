@@ -113,7 +113,7 @@ export function BuyingRatesSection({
               <p className="mt-0.5 text-emerald-700">
                 {waste
                   ? "Per Unit fee against the per-Building cost: the report shows the real profit per Building."
-                  : "Before meter losses: the Utility Profit report shows what was bought but not billed."}
+                  : "Before meter losses: the Service Profit report shows what was bought but not billed."}
               </p>
             </>
           )}

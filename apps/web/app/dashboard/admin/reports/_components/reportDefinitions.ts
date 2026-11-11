@@ -140,9 +140,9 @@ export const REPORT_CARDS: ReportCardDef[] = [
   },
   {
     href: "/dashboard/admin/reports/utility-profit",
-    title: "Utility Profit",
+    title: "Service Profit",
     description:
-      "In-house utilities per Building and month: bought vs billed to Tenants, lost on the meters, cost, income and profit",
+      "In-house services per Building and month: bought vs billed to Tenants, lost on the meters, cost, income and profit",
     icon: Zap,
     iconBg: "bg-amber-100",
     iconColor: "text-amber-700",

@@ -280,7 +280,7 @@ export function UnitStatementReminderDialog({
         body.pdf = {
           base64,
           filename: safePdfFilename(
-            `${formatUnitReference(context?.unit.unitNumber ?? unitId)}-Utilities`,
+            `${formatUnitReference(context?.unit.unitNumber ?? unitId)}-Services`,
             "Statement",
           ),
         };
@@ -349,7 +349,7 @@ export function UnitStatementReminderDialog({
           <DialogHeader className="space-y-1 px-6 pt-5">
             <DialogTitle className="flex items-center gap-2 text-slate-900">
               <Bell className="h-5 w-5 text-teal-600" />
-              Send utility statement reminder
+              Send service statement reminder
             </DialogTitle>
             <DialogDescription>
               Deliver the combined pending-bills PDF via WhatsApp, SMS, or
@@ -384,7 +384,7 @@ export function UnitStatementReminderDialog({
             ) : !hasPendingBills ? (
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 flex gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                This unit has no pending utility bills. Nothing to send.
+                This unit has no pending service bills. Nothing to send.
               </div>
             ) : (
               <div className="space-y-4 py-4">
@@ -658,7 +658,7 @@ export function UnitStatementReminderDialog({
         description={
           <>
             <p>
-              Send this utility statement reminder via{" "}
+              Send this service statement reminder via{" "}
               <span className="font-semibold text-slate-900">
                 {selected
                   .map((ch) => CHANNEL_META[ch].shortLabel)

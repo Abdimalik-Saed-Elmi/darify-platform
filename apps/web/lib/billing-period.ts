@@ -257,7 +257,7 @@ export function invoicePeriodSummary(invoice: InvoicePeriodFields): PeriodSummar
   if (periods.RENT) parts.push({ label: "Rent", period: formatPeriodShort(periods.RENT.start, periods.RENT.end) });
   const utilities = UTILITY_CHARGE_TYPES.filter((t) => periods[t]).map((t) => ({ t, p: periods[t]! }));
   if (utilities.length > 0 && utilities.every((u) => samePeriod(u.p, utilities[0].p))) {
-    parts.push({ label: "Utilities", period: formatPeriodShort(utilities[0].p.start, utilities[0].p.end) });
+    parts.push({ label: "Services", period: formatPeriodShort(utilities[0].p.start, utilities[0].p.end) });
   } else {
     for (const u of utilities) {
       parts.push({ label: CHARGE_LABELS[u.t], period: formatPeriodShort(u.p.start, u.p.end) });

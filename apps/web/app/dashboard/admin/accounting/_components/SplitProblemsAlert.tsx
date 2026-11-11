@@ -59,7 +59,7 @@ export function SplitProblemsAlert({ className }: { className?: string }) {
             {data.length} invoice{data.length === 1 ? " has" : "s have"} payments split wrongly
           </p>
           <p className="mt-0.5 text-xs text-rose-800/90 dark:text-rose-300">
-            A charge was paid more than the invoice billed, so the amounts owed by charge (rent, deposit, utilities) are wrong. The total paid is right — fix
+            A charge was paid more than the invoice billed, so the amounts owed by charge (rent, deposit, services) are wrong. The total paid is right — fix
             which charge each payment settled. New payments can no longer be split this way.
           </p>
         </div>

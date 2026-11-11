@@ -27,7 +27,7 @@ const STEPS = [
     num: 1,
     icon: ReceiptText,
     title: "Invoice Created",
-    desc: "An invoice carries rent and optionally a security deposit and Utility Charges (water, electricity, waste). The full amount is marked as outstanding.",
+    desc: "An invoice carries rent and optionally a security deposit and Service Charges (water, electricity, waste). The full amount is marked as outstanding.",
     accent: "text-blue-600 bg-blue-50",
   },
   {
@@ -40,7 +40,7 @@ const STEPS = [
   {
     num: 3,
     icon: Layers,
-    title: "Payment Allocation (Deposit → Rent → Utilities)",
+    title: "Payment Allocation (Deposit → Rent → Services)",
     desc: "By default, each payment covers the security deposit first, then rent, then water, electricity and waste. Any overpayment goes to rent. You can adjust the split per charge when recording a payment.",
     accent: "text-violet-600 bg-violet-50",
   },

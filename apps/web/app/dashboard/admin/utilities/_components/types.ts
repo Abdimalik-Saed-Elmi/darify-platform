@@ -85,7 +85,7 @@ export const UTILITY_TYPE_BADGE: Record<UtilityType, UtilityTypeBadge> = {
 };
 
 const FALLBACK_TYPE_BADGE: UtilityTypeBadge = {
-  label: "Utility",
+  label: "Service",
   className: "bg-slate-100 text-slate-800 border-slate-200",
   tone: "bg-slate-100 text-slate-700 border border-slate-200",
 };

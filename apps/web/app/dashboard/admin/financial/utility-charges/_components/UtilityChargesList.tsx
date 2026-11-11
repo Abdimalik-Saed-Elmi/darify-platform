@@ -250,7 +250,7 @@ export function UtilityChargesList() {
     },
     onSuccess: () => {
       setRemoveTarget(null);
-      adminToast({ title: "Utility charge removed" });
+      adminToast({ title: "Service charge removed" });
       refresh();
     },
     onError: (e) =>
@@ -334,7 +334,7 @@ export function UtilityChargesList() {
       {
         id: "utility",
         accessorFn: (r) => TYPE_ORDER.indexOf(r.type),
-        header: "Utility",
+        header: "Service",
         cell: ({ row }) => {
           const s = TYPE_STYLE[row.original.type];
           const Icon = s.icon;
@@ -468,7 +468,7 @@ export function UtilityChargesList() {
             <Gauge className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Utility Charges</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Service Charges</h1>
             <p className="mt-1 max-w-xl text-sm text-slate-500">
               In-house electricity, water and waste — recorded from meter readings and
               invoiced to tenants straight away.
@@ -605,7 +605,7 @@ export function UtilityChargesList() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All utilities</SelectItem>
+              <SelectItem value={ALL}>All services</SelectItem>
               {TYPE_ORDER.map((t) => (
                 <SelectItem key={t} value={t}>
                   {UTILITY_TYPE_LABEL[t]}
@@ -646,7 +646,7 @@ export function UtilityChargesList() {
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {error ? (
           <div className="m-4 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            Error loading utility charges: {(error as Error).message}
+            Error loading service charges: {(error as Error).message}
           </div>
         ) : isLoading ? (
           <div className="p-4">
@@ -657,7 +657,7 @@ export function UtilityChargesList() {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
               <Zap className="h-6 w-6 text-slate-400" />
             </div>
-            <h2 className="text-sm font-medium text-slate-900">No utility charges yet</h2>
+            <h2 className="text-sm font-medium text-slate-900">No service charges yet</h2>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
               Record this period&apos;s meter readings — each charge is invoiced to the
               tenant as soon as it is recorded.
@@ -677,7 +677,7 @@ export function UtilityChargesList() {
             hideToolbar
             dateFilter
             paginationResetKey={`${buildingId}|${month}|${allMonths}|${utility}|${status}`}
-            emptyMessage={`No utility charges for ${scopeLabel} with these filters.`}
+            emptyMessage={`No service charges for ${scopeLabel} with these filters.`}
           />
         )}
       </div>
@@ -685,7 +685,7 @@ export function UtilityChargesList() {
       <ConfirmActionDialog
         open={!!removeTarget}
         onOpenChange={(o) => !o && setRemoveTarget(null)}
-        title="Remove utility charge?"
+        title="Remove service charge?"
         description={
           removeTarget && (
             <p>
@@ -717,7 +717,7 @@ export function UtilityChargesList() {
               <span className="font-semibold text-slate-900">
                 {invoiceTarget.tenant?.displayName || "this tenant"}
               </span>
-              , {invoiceTarget.unit?.unitNumber ?? "unit"}) on a utility invoice now.
+              , {invoiceTarget.unit?.unitNumber ?? "unit"}) on a service invoice now.
             </p>
           )
         }

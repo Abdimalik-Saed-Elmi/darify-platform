@@ -210,7 +210,7 @@ export default function MeterReadingsReportPage() {
           <Button asChild variant="outline" className="border-slate-200 bg-white">
             <Link href="/dashboard/admin/financial/utility-charges">
               <ClipboardList className="mr-2 h-4 w-4" />
-              Utility charges
+              Service charges
             </Link>
           </Button>
           <Button asChild variant="ghost" className="text-slate-600">
@@ -225,7 +225,7 @@ export default function MeterReadingsReportPage() {
       {/* Filters */}
       <section className="print:hidden flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-end">
         <div className="space-y-1">
-          <Label className="text-xs uppercase tracking-wide text-zinc-500">Utility</Label>
+          <Label className="text-xs uppercase tracking-wide text-zinc-500">Service</Label>
           <div className="flex h-10 items-center gap-1 rounded-lg bg-slate-100 p-1">
             {(Object.keys(TYPE_STYLE) as MeterUtilityType[]).map((t) => {
               const Icon = TYPE_STYLE[t].icon;

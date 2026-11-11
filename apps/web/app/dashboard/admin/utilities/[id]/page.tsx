@@ -23,10 +23,10 @@ export default function UtilityCompanyDetailsPage() {
       );
       if (!response.success) {
         throw new Error(
-          formatApiError(response.error) || "Failed to fetch utility company",
+          formatApiError(response.error) || "Failed to fetch service provider",
         );
       }
-      if (!response.data) throw new Error("Utility company not found");
+      if (!response.data) throw new Error("Service provider not found");
       return response.data;
     },
     enabled: !!id,
@@ -48,7 +48,7 @@ export default function UtilityCompanyDetailsPage() {
           <AlertCircle className="h-6 w-6 text-red-500" />
         </div>
         <h2 className="text-lg font-semibold text-slate-900">
-          Utility company not found
+          Service provider not found
         </h2>
         <p className="mt-1 max-w-sm text-sm text-slate-500">
           {error instanceof Error ? error.message : "This company does not exist."}
@@ -56,7 +56,7 @@ export default function UtilityCompanyDetailsPage() {
         <Button variant="outline" className="mt-5" asChild>
           <Link href="/dashboard/admin/utilities">
             <ChevronLeft className="mr-1.5 h-4 w-4" />
-            Back to utility companies
+            Back to service providers
           </Link>
         </Button>
       </div>

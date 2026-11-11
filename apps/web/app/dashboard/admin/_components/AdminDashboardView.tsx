@@ -652,7 +652,7 @@ export function AdminDashboardView({
             >
                     {utilityTotal > 0 && (
                         <FinanceCard
-                            label="Utilities Collected"
+                            label="Services Collected"
                             value={formatMoney(utilityTotal)}
                             sub={utilityParts.join(" · ")}
                             icon={Zap}

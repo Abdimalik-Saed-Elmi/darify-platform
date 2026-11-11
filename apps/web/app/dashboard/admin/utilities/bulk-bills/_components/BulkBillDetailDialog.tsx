@@ -123,7 +123,7 @@ export function BulkBillDetailDialog({ billId, onClose }: { billId: string | nul
       <DetailDialog
         open={!!billId}
         onOpenChange={(o) => (!o ? onClose() : undefined)}
-        a11yTitle={ready ? `${UTILITY_LABEL[bill.utilityType]} bill, ${periodText(bill.periodStart, bill.periodEnd)}` : 'Bulk Utility Bill'}
+        a11yTitle={ready ? `${UTILITY_LABEL[bill.utilityType]} bill, ${periodText(bill.periodStart, bill.periodEnd)}` : 'Bulk Bill'}
         loading={!ready && !error}
         error={error}
         size="lg"
@@ -414,7 +414,7 @@ function PayBulkBillDialog({ bill, onClose }: { bill: BulkBillDetail | null; onC
     <Dialog open={!!bill} onOpenChange={(o) => (!o ? onClose() : undefined)}>
       <FormDialogContent className='sm:max-w-md'>
         <DialogHeader className="text-left">
-          <DialogTitle className="text-base">Pay Bulk Utility Bill</DialogTitle>
+          <DialogTitle className="text-base">Pay Bulk Bill</DialogTitle>
           <DialogDescription>
             {bill ? (
               <>

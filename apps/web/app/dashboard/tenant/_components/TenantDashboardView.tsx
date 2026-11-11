@@ -202,7 +202,7 @@ export function TenantDashboardView({ data }: Props) {
             <div className="flex h-9 w-9 items-center justify-center rounded-md bg-sky-50">
               <Zap className="h-4 w-4 text-sky-600" />
             </div>
-            <span className="text-sm font-semibold text-slate-900">Utility bills</span>
+            <span className="text-sm font-semibold text-slate-900">Service bills</span>
           </div>
           <ChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-600" />
         </Link>

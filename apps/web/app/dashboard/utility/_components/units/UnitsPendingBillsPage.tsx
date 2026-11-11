@@ -65,7 +65,7 @@ export function UnitsPendingBillsPage() {
 
   const headerSubtitle = useMemo(() => {
     if (!selectedUnit) {
-      return "Search a unit to view its profile and all pending utility bills in one statement.";
+      return "Search a unit to view its profile and all pending service bills in one statement.";
     }
     return `Pending waste, water, and electricity bills for ${formatUnitDisplay(selectedUnit.unitNumber)}.`;
   }, [selectedUnit]);
@@ -121,7 +121,7 @@ export function UnitsPendingBillsPage() {
         <div className="print:hidden rounded-xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center">
           <Building2 className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-700">
-            Select a unit to open its utility statement
+            Select a unit to open its service statement
           </p>
           <p className="mt-1 text-sm text-slate-500">
             Pending waste, water, and electricity bills appear together with

@@ -114,7 +114,7 @@ export function UtilityUserList({ companyId }: Props) {
     mutationFn: async () => {
       if (!editing && userMode === "existing") {
         if (!assignExistingUserId) {
-          throw new Error("Select an existing utility admin");
+          throw new Error("Select an existing service provider admin");
         }
         const res = await apiFetch(
           `/api/v1/admin/utility-companies/${companyId}/users`,
@@ -191,7 +191,7 @@ export function UtilityUserList({ companyId }: Props) {
   if (companyError || !company) {
     return (
       <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {companyError instanceof Error ? companyError.message : "Utility company not found"}
+        {companyError instanceof Error ? companyError.message : "Service provider not found"}
       </div>
     );
   }
@@ -219,7 +219,7 @@ export function UtilityUserList({ companyId }: Props) {
             </span>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Manage login accounts for this utility provider&apos;s staff.
+            Manage login accounts for this service provider&apos;s staff.
           </p>
         </div>
         <button
@@ -252,7 +252,7 @@ export function UtilityUserList({ companyId }: Props) {
             <Users className="mb-4 h-12 w-12 text-indigo-400" />
             <h2 className="text-base font-semibold text-slate-900">No users yet</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Create the first login account for this utility company.
+              Create the first login account for this service provider.
             </p>
             <button
               type="button"
@@ -287,10 +287,10 @@ export function UtilityUserList({ companyId }: Props) {
           <DialogHeader>
             <DialogTitle>
               {editing
-                ? "Edit utility user"
+                ? "Edit service provider user"
                 : userMode === "existing"
                   ? "Assign existing admin"
-                  : "New utility user"}
+                  : "New service provider user"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -324,19 +324,19 @@ export function UtilityUserList({ companyId }: Props) {
             {!editing && userMode === "existing" ? (
               <div className="space-y-1.5">
                 <Label>
-                  Utility admin <span className="text-red-500">*</span>
+                  Service provider admin <span className="text-red-500">*</span>
                 </Label>
                 <Select
                   value={assignExistingUserId}
                   onValueChange={setAssignExistingUserId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select an admin from another utility" />
+                    <SelectValue placeholder="Select an admin from another service provider" />
                   </SelectTrigger>
                   <SelectContent>
                     {assignableUsers.length === 0 ? (
                       <SelectItem value="__none" disabled>
-                        No other utility admins available
+                        No other service provider admins available
                       </SelectItem>
                     ) : (
                       assignableUsers.map((u) => (

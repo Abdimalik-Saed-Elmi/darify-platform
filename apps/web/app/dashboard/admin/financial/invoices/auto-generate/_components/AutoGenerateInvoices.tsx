@@ -532,7 +532,7 @@ export function AutoGenerateInvoices() {
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs text-slate-500">Utilities month</span>
+            <span className="text-xs text-slate-500">Services month</span>
             <MonthPicker
               value={utilitiesMonth}
               onChange={(v) => {
@@ -540,7 +540,7 @@ export function AutoGenerateInvoices() {
                 setUtilitiesMonth(v);
               }}
               max={utilitiesMonthMax}
-              aria-label="Utilities month"
+              aria-label="Services month"
               className="h-8 w-[160px] text-xs"
             />
             {data?.utilitiesPeriodStart && data?.utilitiesPeriodEnd && (

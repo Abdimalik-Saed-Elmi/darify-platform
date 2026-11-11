@@ -785,7 +785,7 @@ export function RecordReadingsSheet() {
               className="h-9 w-9 shrink-0 border-slate-200"
               asChild
             >
-              <Link href="/dashboard/admin/financial/utility-charges" aria-label="Back to utility charges">
+              <Link href="/dashboard/admin/financial/utility-charges" aria-label="Back to service charges">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -946,18 +946,18 @@ export function RecordReadingsSheet() {
               <Zap className="h-6 w-6 text-slate-400" />
             </div>
             <h2 className="text-sm font-medium text-slate-900">
-              No in-house Utility Provider for this building
+              No in-house Service Provider for this building
             </h2>
             <p className="mt-1 max-w-md text-sm text-slate-500">
-              To bill utilities from here, set up an in-house Utility Provider (your own
-              company&apos;s utility) with a rate per unit for electricity or water, or a
-              fixed waste fee, and assign it to this building under Utilities.
+              To bill services from here, set up an in-house Service Provider (your own
+              company&apos;s service) with a rate per unit for electricity or water, or a
+              fixed waste fee, and assign it to this building under Services.
             </p>
             {portal.kind === "admin" && (
               <Button asChild variant="outline" className="mt-4">
                 <Link href="/dashboard/admin/utilities">
                   <Settings2 className="mr-2 h-4 w-4" />
-                  Go to Utilities
+                  Go to Services
                 </Link>
               </Button>
             )}
@@ -1105,7 +1105,7 @@ export function RecordReadingsSheet() {
                         />
                       </th>
                       <th className="px-3 py-2.5 font-medium">Unit · Tenant</th>
-                      <th className="px-3 py-2.5 font-medium">Utility</th>
+                      <th className="px-3 py-2.5 font-medium">Service</th>
                       <th className="px-3 py-2.5 text-right font-medium">Previous</th>
                       <th className="px-3 py-2.5 font-medium">Current</th>
                       <th className="px-3 py-2.5 text-right font-medium">Used</th>
@@ -1541,7 +1541,7 @@ export function RecordReadingsSheet() {
               Keep recording
             </Button>
             <Button asChild className="bg-indigo-600 hover:bg-indigo-500">
-              <Link href="/dashboard/admin/financial/utility-charges">View utility charges</Link>
+              <Link href="/dashboard/admin/financial/utility-charges">View service charges</Link>
             </Button>
           </DialogFooter>
         </DialogContent>

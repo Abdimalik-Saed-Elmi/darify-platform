@@ -164,7 +164,7 @@ export function CategoriesTab() {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Expense categories</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Group expenses (e.g. Rent, Utilities, Payroll). Every expense must use one category.
+            Group expenses (e.g. Rent, Services, Payroll). Every expense must use one category.
           </p>
         </div>
         <Button
@@ -189,7 +189,7 @@ export function CategoriesTab() {
             </div>
             <h3 className="font-semibold text-slate-900">No categories yet</h3>
             <p className="max-w-sm text-sm text-slate-600">
-              Create a category (e.g. &quot;rent&quot;, &quot;Utilities&quot;) before logging expenses.
+              Create a category (e.g. &quot;rent&quot;, &quot;Services&quot;) before logging expenses.
             </p>
             <Button onClick={openCreate} className="mt-1 rounded-full">
               <Plus className="mr-2 h-4 w-4" />
@@ -279,7 +279,7 @@ export function CategoriesTab() {
                 id="cat-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. rent, Utilities"
+                placeholder="e.g. rent, Services"
                 className="rounded-xl"
               />
             </div>

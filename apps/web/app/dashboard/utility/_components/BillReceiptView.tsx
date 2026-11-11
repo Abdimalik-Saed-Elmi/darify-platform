@@ -35,7 +35,7 @@ export function BillReceiptView({ bill }: Props) {
             </div>
             <div>
               <h2 className="text-lg font-bold">{bill.utilityCompany.name}</h2>
-              <p className="text-sm text-slate-300">Utility bill / receipt</p>
+              <p className="text-sm text-slate-300">Service bill / receipt</p>
             </div>
           </div>
           <span

@@ -108,7 +108,7 @@ function TypeSelector({
       </div>
 
       {selectedType && companiesForType.length > 1 && (
-        <Field label="Utility company" required>
+        <Field label="Service provider" required>
           <div className="grid gap-2 sm:grid-cols-2">
             {companiesForType.map((company) => {
               const active = selectedCompanyId === company.id;
@@ -429,7 +429,7 @@ export function BillForm() {
     setFormError(null);
     setReadingError(null);
     if (!selectedType || !selectedCompanyId) {
-      setFormError("Select a utility type and company.");
+      setFormError("Select a service type and company.");
       return false;
     }
     if (!selectedUnitId) {
@@ -481,7 +481,7 @@ export function BillForm() {
   const validateBulk = (): boolean => {
     setFormError(null);
     if (!selectedType || !selectedCompanyId) {
-      setFormError("Select a utility type and company.");
+      setFormError("Select a service type and company.");
       return false;
     }
     const filled = bulkRows.filter((r) => r.unitId);
@@ -642,7 +642,7 @@ export function BillForm() {
             </h1>
             <p className="mt-1 text-sm text-slate-500">
               {mode === "single"
-                ? "Issue a utility bill for one occupied unit"
+                ? "Issue a service bill for one occupied unit"
                 : "Bill multiple units in one submission"}
             </p>
           </div>
@@ -672,7 +672,7 @@ export function BillForm() {
 
         {!availableTypes.length ? (
           <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            No utility companies are assigned to your account. Contact your
+            No service providers are assigned to your account. Contact your
             property admin.
           </div>
         ) : (
@@ -680,7 +680,7 @@ export function BillForm() {
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-100 px-6 py-5">
                 <SectionHeader
-                  title="Utility type"
+                  title="Service type"
                   description="Choose the service you are billing for"
                 />
               </div>

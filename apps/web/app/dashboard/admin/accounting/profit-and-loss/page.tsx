@@ -160,7 +160,7 @@ export default function ProfitAndLossPage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <Highlight label="Service Fees" value={data.highlights.serviceFees} />
                 <Highlight label="Owner Service Charges" value={data.highlights.ownerServiceCharges} />
-                <Highlight label="Utility profit" value={data.highlights.utilityProfit} />
+                <Highlight label="Service profit" value={data.highlights.utilityProfit} />
                 <Highlight label="Shop gross profit" value={data.highlights.shopGrossProfit} />
                 <Highlight label="Stock losses" value={data.highlights.stockLosses} />
               </div>

@@ -81,7 +81,7 @@ export const UnitUtilityStatementPdfTemplate = forwardRef<
     >
       <PdfStatementHeader
         context={context}
-        title="UTILITY STATEMENT"
+        title="SERVICE STATEMENT"
         generatedAt={generatedAt}
         scope={
           <>
@@ -102,7 +102,7 @@ export const UnitUtilityStatementPdfTemplate = forwardRef<
             </span>
           </h2>
           <p className="text-xs mt-1" style={{ color: "#4b5563" }}>
-            Combined unpaid utility statement for this unit.
+            Combined unpaid service statement for this unit.
           </p>
         </div>
         <div className="text-right">
@@ -319,7 +319,7 @@ export const UnitUtilityStatementPdfTemplate = forwardRef<
           className="mb-4 rounded border px-4 py-6 text-center text-sm"
           style={{ color: "#64748b", borderColor: "#e2e8f0" }}
         >
-          This unit has no pending utility bills.
+          This unit has no pending service bills.
         </p>
       )}
 
@@ -328,8 +328,8 @@ export const UnitUtilityStatementPdfTemplate = forwardRef<
           context={context}
           referenceLabel="Statement"
           referenceValue={reference}
-          thankYouText="Please settle all pending utility bills by their due dates."
-          noticeText="This statement lists unpaid utility bills only (waste, water, and electricity)."
+          thankYouText="Please settle all pending service bills by their due dates."
+          noticeText="This statement lists unpaid service bills only (waste, water, and electricity)."
         />
       </div>
     </div>

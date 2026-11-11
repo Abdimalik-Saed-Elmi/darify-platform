@@ -112,7 +112,7 @@ export async function revertUtilityIntegrationToCompanyDefaults(
   channel: "email" | "sms" | "whatsapp",
 ) {
   if (scope !== "utility") {
-    throw new Error("Company defaults revert is only supported for utility scope");
+    throw new Error("Company defaults revert is only supported for service scope");
   }
   const save =
     channel === "email"

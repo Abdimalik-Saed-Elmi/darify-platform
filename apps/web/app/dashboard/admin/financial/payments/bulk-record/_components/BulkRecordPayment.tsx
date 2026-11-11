@@ -785,7 +785,7 @@ export function BulkRecordPayment() {
           value={formatMoney(selectedSplit.deposit)}
           sub={
             selectedSplit.utilities > 0
-              ? `Utilities ${formatMoney(selectedSplit.utilities)} also selected`
+              ? `Services ${formatMoney(selectedSplit.utilities)} also selected`
               : "Of selected lines"
           }
           icon={Shield}

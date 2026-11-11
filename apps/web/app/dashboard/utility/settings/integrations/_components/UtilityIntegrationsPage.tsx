@@ -87,7 +87,7 @@ export function UtilityIntegrationsPage() {
                   </Badge>
                 </div>
                 <p className="mt-1 max-w-xl text-sm text-slate-300">
-                  Configure bill reminder channels for your utility companies. By default,
+                  Configure bill reminder channels for your service providers. By default,
                   settings inherit from your linked property company.
                 </p>
               </div>
@@ -101,7 +101,7 @@ export function UtilityIntegrationsPage() {
 
         {companies.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">
-            No utility companies assigned.
+            No service providers assigned.
           </div>
         ) : (
           <div className="space-y-4">
@@ -152,14 +152,14 @@ export function UtilityIntegrationsPage() {
                     {integrationCompany.isOwnCompanyUtility ? (
                       <>
                         {" "}
-                        This utility uses your property company&apos;s integrations — toggle
+                        This service uses your property company&apos;s integrations — toggle
                         company defaults per channel or customize your own Hormuud SMS, WhatsApp
                         Web, and Resend email setup.
                       </>
                     ) : (
                       <>
                         {" "}
-                        This is an external utility provider — configure Hormuud SMS, WhatsApp
+                        This is an external service provider — configure Hormuud SMS, WhatsApp
                         Web, and Resend email below.
                       </>
                     )}

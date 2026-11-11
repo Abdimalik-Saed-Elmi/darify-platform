@@ -288,7 +288,7 @@ export function PaymentList() {
           />
           {utilityTypes.length > 0 && (
             <StatCard
-              label="Utilities Collected"
+              label="Services Collected"
               value={formatMoney(utilitiesCollected)}
               sub={utilityTypes
                 .map(

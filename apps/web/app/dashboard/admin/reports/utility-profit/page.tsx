@@ -60,7 +60,7 @@ const monthLabel = (key: string) => {
 const qty = (n: number) => (Math.round(n * 1000) / 1000).toLocaleString();
 
 const UTILITY_OPTIONS = [
-  { value: "ALL", label: "All utilities" },
+  { value: "ALL", label: "All services" },
   { value: "ELECTRICITY", label: "Electricity" },
   { value: "WATER", label: "Water" },
   { value: "WASTE", label: "Waste" },
@@ -72,7 +72,7 @@ function downloadCsv(data: ProfitReport) {
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [
-    ["Month", "Building", "Utility", "Unit", "Bought", "Billed to Tenants", "Lost", "Lost %", "Cost", "Income", "Profit"].join(","),
+    ["Month", "Building", "Service", "Unit", "Bought", "Billed to Tenants", "Lost", "Lost %", "Cost", "Income", "Profit"].join(","),
     ...data.rows.map((r) =>
       [r.month, r.buildingName, UTILITY_LABEL[r.utilityType], r.unitLabel, r.bought, r.billed, r.lost, r.lostPct, r.cost, r.income, r.profit]
         .map(esc)
@@ -131,11 +131,11 @@ export default function UtilityProfitReportPage() {
         icon={<Zap />}
         breadcrumbs={[
           { label: "Reports", href: "/dashboard/admin/reports" },
-          { label: "Bulk Utility Bills", href: "/dashboard/admin/utilities/bulk-bills" },
-          { label: "Utility Profit" },
+          { label: "Bulk Bills", href: "/dashboard/admin/utilities/bulk-bills" },
+          { label: "Service Profit" },
         ]}
-        title="Utility Profit"
-        description="In-house electricity, water and waste: what the Company bought on Bulk Utility Bills against what it billed Tenants, per Building and month."
+        title="Service Profit"
+        description="In-house electricity, water and waste: what the Company bought on Bulk Bills against what it billed Tenants, per Building and month."
         onExport={data ? () => downloadCsv(data) : undefined}
         exportLabel="Export CSV"
       />
@@ -187,12 +187,12 @@ export default function UtilityProfitReportPage() {
             />
           </div>
           <div className="w-full space-y-1.5 sm:w-44">
-            <Label className="text-xs font-medium text-slate-600">Utility</Label>
+            <Label className="text-xs font-medium text-slate-600">Service</Label>
             <SearchableSelect
               value={draft.utility}
               onValueChange={(v) => setDraft((d) => ({ ...d, utility: v }))}
               options={UTILITY_OPTIONS}
-              placeholder="Utility"
+              placeholder="Service"
             />
           </div>
           <Button type="submit" disabled={isFetching}>
@@ -206,8 +206,8 @@ export default function UtilityProfitReportPage() {
       ) : (
         <>
           <KpiGrid cols={4}>
-            <KpiCard label="Cost" icon={<Receipt />} loading={isLoading} value={formatMoney(data?.totals.cost)} sub="Bulk Utility Bills" />
-            <KpiCard label="Income" icon={<Coins />} tone="brand" loading={isLoading} value={formatMoney(data?.totals.income)} sub="Utility Charges on Invoices" />
+            <KpiCard label="Cost" icon={<Receipt />} loading={isLoading} value={formatMoney(data?.totals.cost)} sub="Bulk Bills" />
+            <KpiCard label="Income" icon={<Coins />} tone="brand" loading={isLoading} value={formatMoney(data?.totals.income)} sub="Service Charges on Invoices" />
             <KpiCard
               label="Profit"
               icon={<TrendingUp />}
@@ -234,7 +234,7 @@ export default function UtilityProfitReportPage() {
           {missingBills ? (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 print:hidden">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              Some months have Utility Charges but no Bulk Utility Bill yet, so their cost shows as zero and profit is overstated.
+              Some months have Service Charges but no Bulk Bill yet, so their cost shows as zero and profit is overstated.
             </div>
           ) : null}
 
@@ -250,14 +250,14 @@ export default function UtilityProfitReportPage() {
                 className="py-16"
                 icon={<Gauge />}
                 title="Nothing for these months"
-                body="Enter Bulk Utility Bills and invoice Utility Charges to see bought, billed and profit here."
+                body="Enter Bulk Bills and invoice Service Charges to see bought, billed and profit here."
               />
             ) : (
               <div className={cn("overflow-x-auto transition-opacity", isFetching && "opacity-60")}>
                 <table className="w-full min-w-[920px] text-left text-sm">
                   <thead>
                     <tr>
-                      <th className={cn(th, "px-4")}>Building / utility</th>
+                      <th className={cn(th, "px-4")}>Building / service</th>
                       <th className={cn(th, "px-4 text-right")}>Bought</th>
                       <th className={cn(th, "px-4 text-right")}>Billed to Tenants</th>
                       <th className={cn(th, "px-4 text-right")}>Lost</th>
@@ -302,7 +302,7 @@ export default function UtilityProfitReportPage() {
                                     <p className="truncate font-medium text-slate-900">{r.buildingName}</p>
                                     <p className="text-[11px] text-slate-500">
                                       {UTILITY_LABEL[r.utilityType]}
-                                      {r.billCount === 0 ? " · no Bulk Utility Bill" : ""}
+                                      {r.billCount === 0 ? " · no Bulk Bill" : ""}
                                     </p>
                                   </div>
                                 </div>
@@ -369,8 +369,8 @@ export default function UtilityProfitReportPage() {
             )}
           </section>
           <p className="text-xs text-slate-500">
-            Billed to Tenants is the usage on Utility Charges of Invoices that are not cancelled. Waste has no meter, so its
-            rows show cost, income and profit only. Utility profit is always Company income, even on an Owner&apos;s Unit.
+            Billed to Tenants is the usage on Service Charges of Invoices that are not cancelled. Waste has no meter, so its
+            rows show cost, income and profit only. Service profit is always Company income, even on an Owner&apos;s Unit.
           </p>
         </>
       )}

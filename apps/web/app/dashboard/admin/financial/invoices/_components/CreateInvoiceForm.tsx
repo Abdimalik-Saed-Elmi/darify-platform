@@ -612,7 +612,7 @@ export function CreateInvoiceForm() {
   const availableAll = CHARGE_ORDER.filter((k) => availability[k]?.ok);
   const presets: Array<{ id: string; label: string; icon: LucideIcon; keys: ChargeKey[] }> = [
     { id: "rent", label: "Rent only", icon: Home, keys: ["RENT"] },
-    { id: "utilities", label: "Utilities only", icon: Gauge, keys: availableUtilities },
+    { id: "utilities", label: "Services only", icon: Gauge, keys: availableUtilities },
     { id: "all", label: "Everything", icon: Sparkles, keys: availableAll },
   ];
   const sameSet = (keys: ChargeKey[]) =>
@@ -943,7 +943,7 @@ export function CreateInvoiceForm() {
                   </div>
                   {utilityUnit && utilityUnit.pendingCount > 0 && (
                     <span className="rounded-full bg-amber-400/90 px-2.5 py-1 text-[11px] font-semibold text-amber-950">
-                      {utilityUnit.pendingCount} pending utility{" "}
+                      {utilityUnit.pendingCount} pending service{" "}
                       {utilityUnit.pendingCount === 1 ? "charge" : "charges"} ·{" "}
                       {formatMoney(utilityUnit.pendingAmount)}
                     </span>
@@ -1093,7 +1093,7 @@ export function CreateInvoiceForm() {
             </div>
             {apartment && !loadingUtilities && availableUtilities.length === 0 && (
               <p className="mt-3 text-xs text-slate-500">
-                Utilities can be billed here only when the Company runs its own (in-house) water,
+                Services can be billed here only when the Company runs its own (in-house) water,
                 electricity or waste provider for this building with a tariff set.
               </p>
             )}
@@ -1345,7 +1345,7 @@ export function CreateInvoiceForm() {
                 <p className="mt-2 text-xs text-slate-500">
                   {needsInvoicePeriod
                     ? "Suggested from the lease's current open period. A deposit-only invoice never clashes with the period's rent invoice."
-                    : "Each charge above covers its own period — rent defaults to the lease's open period, utilities to the month before. Only rent is checked for a duplicate invoice."}
+                    : "Each charge above covers its own period — rent defaults to the lease's open period, services to the month before. Only rent is checked for a duplicate invoice."}
                 </p>
               </div>
 
@@ -1611,7 +1611,7 @@ function FeedbackBlock({
           {duplicateInvoice.message}
         </p>
         <p className="mt-1 text-[11px] text-red-600/80">
-          Add the utilities or deposit to that invoice instead, or untick Rent to bill them on
+          Add the services or deposit to that invoice instead, or untick Rent to bill them on
           their own invoice.
         </p>
         <Link

@@ -74,7 +74,7 @@ export function rowUtilitiesTotal(row: RentCollectionRow): number {
 
 const utilitiesColumn: ColumnDef<RentCollectionRow> = {
   id: "utilities",
-  header: "Utilities",
+  header: "Services",
   cell: ({ row }) => {
     const c = toChargeAmounts(row.original.charges);
     const types = c ? UTILITY_CHARGE_TYPES.filter((t) => c[t] > 0) : [];
