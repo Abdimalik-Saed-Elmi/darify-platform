@@ -135,10 +135,10 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
       // In-house utility rates are set per Building; a Unit with no Building (ADR-028) has none.
       const rateBuildingId = unitBuildingId(u);
       // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
-      let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : {};
-      if (!rates && rateBuildingId) {
-        rates = await inHouseRatesForBuilding(companyId, rateBuildingId);
-        ratesByBuilding.set(rateBuildingId, rates);
+      let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : undefined;
+      if (!rates) {
+        rates = rateBuildingId ? await inHouseRatesForBuilding(companyId, rateBuildingId) : {};
+        if (rateBuildingId) ratesByBuilding.set(rateBuildingId, rates);
       }
       const lease = u.leases[0];
       const previousReadings: Partial<Record<UtilityChargeType, number>> = {};

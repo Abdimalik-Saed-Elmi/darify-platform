@@ -446,10 +446,10 @@ export async function getBulkInvoicePreview(
     // In-house utility rates are set per Building; a Unit with no Building has none.
     const rateBuildingId = unitBuildingId(lease.unit);
     // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
-    let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : {};
-    if (!rates && rateBuildingId) {
-      rates = await inHouseRatesForBuilding(companyId, rateBuildingId);
-      ratesByBuilding.set(rateBuildingId, rates);
+    let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : undefined;
+    if (!rates) {
+      rates = rateBuildingId ? await inHouseRatesForBuilding(companyId, rateBuildingId) : {};
+      if (rateBuildingId) ratesByBuilding.set(rateBuildingId, rates);
     }
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {
