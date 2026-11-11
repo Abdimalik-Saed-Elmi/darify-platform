@@ -59,7 +59,8 @@ describe("resolveCompanyTimeZone and isKnownTimeZone (R10-G2 default, as far as 
   it("an unknown name reads as Africa/Mogadishu and is reported", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(isKnownTimeZone("Mogadishu Time")).toBe(false);
-    expect(isKnownTimeZone("EAT")).toBe(false);
+    expect(isKnownTimeZone("Africa/Mogadisho")).toBe(false); // a misspelling, the likely real-world case
+    // Note: "EAT" is NOT unknown; ICU accepts legacy abbreviations, so a three-letter code is not a usable negative.
     expect(resolveCompanyTimeZone("Mogadishu Time")).toBe(MOG);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0][0])).toContain('"Mogadishu Time" is not an IANA zone');
