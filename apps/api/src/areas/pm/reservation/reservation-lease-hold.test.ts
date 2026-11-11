@@ -146,8 +146,10 @@ describe("the update path (ledger review F1 and test 5)", () => {
     await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { status: "ACTIVE", tenants: [{ tenantId: T1 }] }, now })).resolves.toBeUndefined();
     // brief 15 C (R10-R1 (a)): moving the END is a hold matter too; this lease runs over the held days
     await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { endDate: utc("2027-12-31") }, now })).rejects.toBeInstanceOf(UnitHeldByReservation);
-    // an update that neither activates nor moves a date is not a hold matter
-    await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { occupantType: "TENANT" }, now })).resolves.toBeUndefined();
+    // an update that neither activates, moves a date nor changes the parties is not a hold matter
+    await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: {}, now })).resolves.toBeUndefined();
+    // ledger review F1: a change of the occupant type is a change of parties, checked like a date move
+    await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { occupantType: "TENANT" }, now })).rejects.toBeInstanceOf(UnitHeldByReservation);
     // and a lease being ended is never refused by a hold
     await expect(assertLeaseUpdateAllowed(db(), { companyId: C, lease: pending(), body: { status: "CANCELLED", endDate: utc("2027-12-31") }, now })).resolves.toBeUndefined();
   });

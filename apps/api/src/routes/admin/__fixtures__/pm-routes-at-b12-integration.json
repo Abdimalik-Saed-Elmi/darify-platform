@@ -8661,5 +8661,19 @@
    "success": false,
    "error": "No valid fields to update"
   }
+ },
+ "POST /reservations/:reservationId/convert": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/forfeit": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
  }
 }

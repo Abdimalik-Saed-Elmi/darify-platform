@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({ default: {} }));
+// The receipt counter (document-numbering.ts) uses the global client, so it points at this test's fake.
+const h = vi.hoisted(() => ({ db: null as unknown as import("@/test-support/fake-prisma").FakePrisma }));
+vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }) }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { getLedgerTotals } from "@/services/books/books.service";
@@ -48,6 +50,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 function setup(options: { started?: boolean; timezone?: string } = {}) {
   const fake = new FakePrisma({ schema: true });
+  h.db = fake;
   fake.seed("company", { id: C, currency: "USD", name: "Hamar Homes", timezone: options.timezone ?? "Africa/Mogadishu" });
   if (options.started !== false) fake.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
   fake.seed("account", { id: BANK, companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
