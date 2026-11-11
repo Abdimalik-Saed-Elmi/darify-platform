@@ -103,6 +103,19 @@ export async function findPersonIdByLogin(db: Db, userId: string): Promise<strin
   return row?.id ?? null;
 }
 
+/**
+ * Brief 15 B (round 10 R10-B, slice 1): THE reader of the login-to-Person link as it stands today
+ * (Person.userId), for the Persons endpoint and "give this Person an owner login". Every new read
+ * of the link goes through here, so the R6-J-1 reversal (User.personId) has one place to repoint.
+ * Scoped to the Company: an id of another Company, or of no Person, is absent from the map.
+ * A Person with no login maps to null.
+ */
+export async function readLoginLinks(db: Db, companyId: string, personIds: readonly string[]): Promise<Map<string, string | null>> {
+  if (!personIds.length) return new Map();
+  const rows = await db.person.findMany({ where: { id: { in: [...personIds] }, companyId }, select: { id: true, userId: true } });
+  return new Map(rows.map((r) => [r.id, r.userId ?? null]));
+}
+
 /** Clears the login from every Person that holds it (ADR-024: a login with several profiles stays unlinked). */
 export async function clearLoginFromPersons(db: Db, userId: string): Promise<void> {
   await db.person.updateMany({ where: { userId }, data: { userId: null } });

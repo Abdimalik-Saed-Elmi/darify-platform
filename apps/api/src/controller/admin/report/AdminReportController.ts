@@ -1,5 +1,6 @@
 import { Response } from "express";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { managerReportScope } from "@/utils/manager-scope";
@@ -109,10 +110,10 @@ export const adminReportDashboardFinancials = async (
 
     let periodRange: ReturnType<typeof resolveReportDateRange> | undefined;
     if (parsed.data.periodMode) {
-      const resolved = resolveRentCollectionDateRange(parsed.data);
+      const resolved = resolveRentCollectionDateRange(parsed.data, await companyTimeZone(prisma, companyId));
       periodRange = resolved.allTime ? undefined : resolved.range;
     } else if (hasLegacyRange) {
-      periodRange = resolveReportDateRange(parsed.data, 0);
+      periodRange = resolveReportDateRange(parsed.data, 0, await companyTimeZone(prisma, companyId));
     }
 
     const data = await getDashboardFinancials(scope, periodRange);
@@ -150,7 +151,7 @@ export const adminReportMaintenanceSummary = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getMaintenanceSummary(scope, range);
@@ -188,7 +189,7 @@ export const adminReportRentCollection = async (
       });
     }
 
-    const { range, allTime } = resolveRentCollectionDateRange(rest);
+    const { range, allTime } = resolveRentCollectionDateRange(rest, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getRentCollectionReport(scope, range, {
@@ -229,7 +230,7 @@ export const adminReportMonthlyIncome = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getMonthlyIncome(scope, range);
@@ -264,7 +265,7 @@ export const adminReportOverdue = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const range = resolveReportDateRange(rest, 0);
+    const range = resolveReportDateRange(rest, 0, await companyTimeZone(prisma, companyId));
     const asOf = range.to;
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
@@ -337,7 +338,7 @@ export const adminReportOccupancy = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const [snapshot, trend] = await Promise.all([
@@ -380,7 +381,7 @@ export const adminReportLeaseAnalytics = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getLeaseAnalytics(scope, range);
@@ -418,7 +419,7 @@ export const adminReportExpenseAnalysis = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getExpenseAnalysis(scope, range);
@@ -453,7 +454,7 @@ export const adminReportExpenses = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const range = resolveReportDateRange(rest, 5);
+    const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getExpensesReport(scope, range, categoryId);
@@ -528,7 +529,7 @@ export const adminReportMaintenanceCosts = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getMaintenanceCostsReport(scope, range);
@@ -579,7 +580,7 @@ export const adminReportTenantHistory = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const data = await getTenantHistoryReport(
       companyId,
       tenantId,
@@ -629,7 +630,7 @@ export const adminReportTenantStatement = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 5);
+    const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
     const data = await getTenantStatementReport(companyId, tenantId, range);
     if (!data) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
@@ -674,7 +675,7 @@ export const adminReportAccountStatement = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 5);
+    const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
     const data = await getAccountStatementReport(companyId, accountId, range);
     if (!data) {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
@@ -713,7 +714,7 @@ export const adminReportBuildingPerformance = async (
       });
     }
 
-    const range = resolveReportDateRange(rest, 11);
+    const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
     const scope = managerReportScope(req, res, companyId, buildingId);
     if (!scope) return;
     const data = await getBuildingPerformance(scope, range);
@@ -738,7 +739,7 @@ export const adminReportStockValuation = async (req: AuthRequest, res: Response)
         details: parsed.error.flatten(),
       });
     }
-    const asOf = resolveAsOfDate(parsed.data.asOf);
+    const asOf = resolveAsOfDate(parsed.data.asOf, await companyTimeZone(prisma, companyId));
     const kinds: StockItemKind[] =
       parsed.data.kind === "ALL" ? ["SUPPLY", "SHOP_PRODUCT"] : [parsed.data.kind];
     const data = await getStockValuationReport({ companyId, asOf, kinds });
@@ -760,7 +761,8 @@ export const adminReportUtilityProfit = async (req: AuthRequest, res: Response) 
     if (!companyId) return;
     const MONTH = /^(\d{4})-(\d{2})$/;
     const q = (k: string) => (typeof req.query[k] === "string" ? (req.query[k] as string).trim() : "");
-    const nowKey = currentBusinessMonthKey();
+    const tz = await companyTimeZone(prisma, companyId);
+    const nowKey = currentBusinessMonthKey(new Date(), tz);
     const [ny, nm] = nowKey.split("-").map(Number);
     const sixBack = new Date(Date.UTC(ny, nm - 1 - 5, 1));
     const defaultFrom = `${sixBack.getUTCFullYear()}-${String(sixBack.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -779,8 +781,8 @@ export const adminReportUtilityProfit = async (req: AuthRequest, res: Response) 
     const utilityType = type === "ELECTRICITY" || type === "WATER" || type === "WASTE" ? type : undefined;
     const data = await getUtilityProfitReport({
       companyId,
-      from: businessMonthDateRange(fy, fm).from,
-      to: businessMonthDateRange(ty, tm).to,
+      from: businessMonthDateRange(fy, fm, tz).from,
+      to: businessMonthDateRange(ty, tm, tz).to,
       buildingId,
       utilityType,
     });

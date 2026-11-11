@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '@/lib/prisma';
+import { resolveCompanyTimeZone } from '@/utils/business-timezone';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { normalizeInvoiceDueDay } from '@/services/financial/invoice-dates';
 
@@ -50,7 +51,7 @@ export const getAutomationSettings = async (req: Request, res: Response) => {
       success: true,
       data: serializeAutomationSettings(
         settings,
-        company?.timezone || 'UTC',
+        resolveCompanyTimeZone(company?.timezone), // Brief 15 A: never 'UTC' by default
       ),
     });
   } catch (error) {
@@ -219,7 +220,7 @@ export const updateAutomationSettings = async (req: Request, res: Response) => {
       success: true,
       data: serializeAutomationSettings(
         settings,
-        company?.timezone || 'UTC',
+        resolveCompanyTimeZone(company?.timezone), // Brief 15 A: never 'UTC' by default
       ),
     });
   } catch (error) {

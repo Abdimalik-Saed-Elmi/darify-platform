@@ -2,9 +2,9 @@ import { endOfMonth, startOfDay, startOfMonth } from "date-fns";
 import { businessCalendarMonthKey } from "@/utils/business-timezone";
 import { invoiceChargeAmounts, type InvoiceChargeFields } from "./charges";
 
-/** Match lease + billing month (handles off-by-one period end dates). */
-export function billingMonthKey(leaseId: string, periodStart: Date): string {
-  return `${leaseId}|${businessCalendarMonthKey(periodStart)}`;
+/** Match lease + billing month (handles off-by-one period end dates), in the Company's zone. */
+export function billingMonthKey(leaseId: string, periodStart: Date, timeZone: string): string {
+  return `${leaseId}|${businessCalendarMonthKey(periodStart, timeZone)}`;
 }
 
 export function billingMonthBounds(periodStart: Date): { gte: Date; lte: Date } {

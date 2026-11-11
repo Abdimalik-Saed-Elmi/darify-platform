@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { booksStartInstant } from "./journal-rules";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { accountOpeningEligibility, getAccountOpening, setAccountOpening } from "./account-opening.service";
 import { ensureChartOfAccounts, getLedgerTotals } from "./books.service";
@@ -62,9 +63,10 @@ describe("account opening balances", () => {
     await changeBooksStartDate(C, { date: "2026-08-01", reason: "Accountant's date" }, { db: ctx.db.asGlobalClient, run: ctx.run });
     const active = ctx.db.all("journalEntry").filter((e) => e.sourceType === "ACCOUNT_OPENING" && !e.reversedAt && !e.reversalOfId);
     expect(active).toHaveLength(1);
-    expect((active[0].date as Date).getTime()).toBe(
-      ctx.db.all("booksSettings")[0].booksStartDate instanceof Date ? (ctx.db.all("booksSettings")[0].booksStartDate as Date).getTime() : NaN,
-    );
+    // Brief 15 A: stored as the label (1 August, UTC midnight); the opening is dated the moment the books open.
+    const stored = ctx.db.all("booksSettings")[0].booksStartDate as Date;
+    expect(stored.toISOString()).toBe("2026-08-01T00:00:00.000Z");
+    expect((active[0].date as Date).getTime()).toBe(booksStartInstant(stored, "Africa/Mogadishu").getTime());
     expect(await ctx.credit("CAPITAL")).toBe(10000);
   });
 });

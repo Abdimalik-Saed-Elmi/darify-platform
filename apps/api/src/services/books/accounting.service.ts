@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import type { JournalEntry, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   postCashAndBank,
   withCashAndBankTransaction,
@@ -21,6 +22,7 @@ import {
   accountBalance,
   JournalRuleError,
   planBooksStartDate,
+  booksStartInstant,
   roundMoney,
   runningBalances,
   type LedgerAccountKind,
@@ -130,10 +132,12 @@ export async function setBooksStartDate(companyId: string, date: unknown, create
   await withCashAndBankTransaction(async (tx) => {
     const settings = await ensureBooksSettings(tx, companyId);
     const entryCount = await tx.journalEntry.count({ where: { companyId, ...COMPANY_BOOK } });
+    // Brief 15 A (R10-G3(a)): stored as the date label, UTC midnight of the day.
     const booksStartDate = planBooksStartDate({
       date: typeof date === "string" ? date : "",
       now: new Date(),
       hasEntries: entryCount > 0,
+      timeZone: await companyTimeZone(tx, companyId),
     });
     await tx.booksSettings.update({ where: { id: settings.id }, data: { booksStartDate } });
   });
@@ -146,7 +150,9 @@ export async function setBooksStartDate(companyId: string, date: unknown, create
  * (summed into Opening Balances) and how many it would post one by one.
  */
 export async function previewSystemStart(companyId: string, date: unknown) {
-  const start = planBooksStartDate({ date: typeof date === "string" ? date : "", now: new Date(), hasEntries: false });
+  // The moment the date would open the books (Brief 15 A): the Company's midnight on the label.
+  const timeZone = await companyTimeZone(prisma, companyId);
+  const start = booksStartInstant(planBooksStartDate({ date: typeof date === "string" ? date : "", now: new Date(), hasEntries: false, timeZone }), timeZone);
   const [after, invoicesBefore, paymentsBefore] = await Promise.all([
     previewBooksCatchUp(db(), companyId, start),
     prisma.invoice.count({ where: { companyId, isDeleted: false, status: { not: "CANCELLED" }, invoiceDate: { lt: start } } }),

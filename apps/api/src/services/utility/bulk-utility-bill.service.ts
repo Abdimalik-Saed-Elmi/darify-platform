@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { companyCurrency } from "@/services/company-currency";
 import { formatMoney } from "@/utils/money";
 import {
@@ -384,18 +385,19 @@ export type BulkBillListFilters = {
   search?: string;
 };
 
-const monthBounds = (key: string | undefined, edge: "from" | "to") => {
+const monthBounds = (key: string | undefined, edge: "from" | "to", timeZone: string) => {
   const m = key ? /^(\d{4})-(\d{2})$/.exec(key) : null;
   if (!m) return undefined;
-  const range = businessMonthDateRange(Number(m[1]), Number(m[2]));
+  const range = businessMonthDateRange(Number(m[1]), Number(m[2]), timeZone);
   // Bill periods are stored as UTC day starts; widen by a day so time zones never drop one.
   return edge === "from" ? new Date(range.from.getTime() - 86_400_000) : range.to;
 };
 
 export async function listBulkUtilityBills(companyId: string, filters: BulkBillListFilters = {}, now = new Date()) {
   const status = filters.status?.toUpperCase();
-  const from = monthBounds(filters.fromMonth, "from");
-  const to = monthBounds(filters.toMonth, "to");
+  const tz = await companyTimeZone(prisma, companyId);
+  const from = monthBounds(filters.fromMonth, "from", tz);
+  const to = monthBounds(filters.toMonth, "to", tz);
   const where: Prisma.BulkUtilityBillWhereInput = {
     companyId,
     ...(filters.buildingId ? { buildingId: filters.buildingId } : {}),
@@ -434,9 +436,9 @@ export async function listBulkUtilityBills(companyId: string, filters: BulkBillL
       select: { status: true, balance: true, dueDate: true },
     }),
     (() => {
-      const key = businessCalendarMonthKey(now);
+      const key = businessCalendarMonthKey(now, tz);
       const [y, m] = key.split("-").map(Number);
-      const range = businessMonthDateRange(y, m);
+      const range = businessMonthDateRange(y, m, tz);
       return prisma.bulkUtilityBillPayment.aggregate({
         where: { companyId, isCancelled: false, paidAt: { gte: range.from, lte: range.to } },
         _sum: { amount: true },

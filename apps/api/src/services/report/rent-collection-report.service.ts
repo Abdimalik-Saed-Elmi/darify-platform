@@ -1,5 +1,6 @@
 import { InvoiceStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { unitPlaceName } from "@/utils/unit-place";
 import {
   allocatePaymentsChronologically,
@@ -92,7 +93,8 @@ export async function getRentCollectionReport(
     ? {}
     : { periodStartDate: { gte: range.from, lte: range.to } };
 
-  const { fromKey, toKey } = monthRangeKeys(range);
+  const tz = await companyTimeZone(prisma, scope.companyId);
+  const { fromKey, toKey } = monthRangeKeys(range, tz);
   // Orphans: billing month only (`paymentMonth`) — never cash `paidAt`.
   const orphanPaymentWhere = {
     ...scopedFinancialPaymentWhere(scope),
@@ -158,7 +160,7 @@ export async function getRentCollectionReport(
   const orphanPayments = options.allTime
     ? orphanPaymentCandidates
     : orphanPaymentCandidates.filter((p) => {
-        const key = resolveFinancialPaymentBillingMonth(p);
+        const key = resolveFinancialPaymentBillingMonth(p, tz);
         return key >= fromKey && key <= toKey;
       });
 
@@ -194,7 +196,7 @@ export async function getRentCollectionReport(
       apartment: `${buildingName} / ${inv.unit.unitNumber}`,
       buildingName,
       unitNumber: inv.unit.unitNumber,
-      month: calendarMonthKey(inv.periodStartDate),
+      month: calendarMonthKey(inv.periodStartDate, tz),
       rentAmount,
       securityDepositAmount,
       collectedRent,
@@ -224,7 +226,7 @@ export async function getRentCollectionReport(
       apartment: p.unit ? `${buildingName} / ${unitNumber}` : "—",
       buildingName,
       unitNumber,
-      month: resolveFinancialPaymentBillingMonth(p),
+      month: resolveFinancialPaymentBillingMonth(p, tz),
       rentAmount: amount,
       securityDepositAmount: 0,
       collectedRent: amount,

@@ -5,13 +5,15 @@ import { PlatformEmailTemplateType } from "@prisma/client";
  * every visible text; the predecessor's developer credit is gone. The version marker below is
  * what ensureDefaultPlatformEmailTemplates() tests to upgrade a stored default once, so a stored
  * template is never rewritten on every read. Bump it whenever these defaults change.
+ * v3 (Brief 15 E): the predecessor's footer contacts are replaced by visible placeholders until
+ * the owner supplies Sukaan's phone, e-mail and postal address. Never invent them.
  */
-export const PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER = "sukaan-platform-email-v2";
+export const PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER = "sukaan-platform-email-v3";
 
 export const PLATFORM_WELCOME_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- sukaan-platform-email-v2 -->
+<!-- sukaan-platform-email-v3 -->
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 </head>
@@ -89,15 +91,12 @@ Professional Property Management System
 </p>
 <table cellpadding="0" cellspacing="0" align="center">
 <tr>
-<td style="padding:0 8px;font-size:13px;color:#475569;">0771993322</td>
-<td style="padding:0 8px;font-size:13px;color:#475569;">|</td>
-<td style="padding:0 8px;font-size:13px;color:#475569;">0771993311</td>
+<td style="padding:0 8px;font-size:13px;color:#475569;">[phone to be supplied]</td>
 </tr>
 </table>
 <p style="margin:14px 0 0;font-size:13px;color:#475569;line-height:1.8;">
-info@skyport.so<br/>
-Enza Home, Wabari District<br/>
-Mogadishu, Somalia
+[e-mail to be supplied]<br/>
+[postal address to be supplied]
 </p>
 <div style="height:1px;background:#e2e8f0;margin:24px 0;"></div>
 <p style="margin:0;font-size:12px;color:#94a3b8;">© {{year}} Sukaan.</p>
@@ -115,7 +114,7 @@ Mogadishu, Somalia
 export const PLATFORM_CREDENTIALS_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- sukaan-platform-email-v2 -->
+<!-- sukaan-platform-email-v3 -->
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 </head>
@@ -199,10 +198,9 @@ Do not forward this email. If you did not expect this account creation, please c
 Professional Property Management System
 </p>
 <p style="margin:0;font-size:13px;color:#475569;line-height:1.8;">
-0771993322 | 0771993311<br/>
-info@skyport.so<br/>
-Enza Home, Wabari District<br/>
-Mogadishu, Somalia
+[phone to be supplied]<br/>
+[e-mail to be supplied]<br/>
+[postal address to be supplied]
 </p>
 <div style="height:1px;background:#e2e8f0;margin:24px 0;"></div>
 <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">

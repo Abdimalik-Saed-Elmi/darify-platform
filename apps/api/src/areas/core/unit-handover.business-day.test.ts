@@ -76,7 +76,7 @@ describe("R9-32c: the transfer date is measured against the Company's business d
     const err = await attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), "Mogadishu Time").catch((e) => e);
     expect(err).toBeInstanceOf(HandoverRefused);
     expect(err.code).toBe("COMPANY_TIMEZONE_INVALID");
-    expect(err.message).toBe('The Company\'s time zone "Mogadishu Time" is not a recognised zone, so today\'s date cannot be decided. Correct it in the Company settings, then record the handover.');
+    expect(err.message).toBe('The Company\'s time zone "Mogadishu Time" is not on the time zone list, so today\'s date cannot be decided. Contact support to correct it, then record the handover.');
     expect(err.details).toEqual({ timeZone: "Mogadishu Time" });
     // The same through the port, which is how the HTTP path reads it.
     const viaPort: HandoverPorts = { ...ports, companyTimeZone: async () => "Africa/Mogadisho" }; // a misspelling ("EAT" would pass: ICU knows the abbreviation)

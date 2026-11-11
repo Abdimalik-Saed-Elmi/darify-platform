@@ -6,6 +6,7 @@ import {
   normalBalanceSide,
   normalizeJournalLines,
   planBooksStartDate,
+  booksStartInstant,
   reverseLines,
   runningBalances,
   sameLines,
@@ -86,24 +87,35 @@ describe("booksGate", () => {
 
 describe("planBooksStartDate", () => {
   const now = new Date("2026-10-07T10:00:00Z");
-  it("sets it to the start of that day in the business timezone", () => {
-    const out = planBooksStartDate({ date: "2026-10-01", now, hasEntries: false });
+  const timeZone = "Africa/Mogadishu";
+  it("stores the day as its date label, UTC midnight (Brief 15 A, R10-G3(a)); the books open at the Company's midnight on it", () => {
+    const out = planBooksStartDate({ date: "2026-10-01", now, hasEntries: false, timeZone });
+    expect(out.toISOString()).toBe("2026-10-01T00:00:00.000Z");
     // Africa/Mogadishu is UTC+3: midnight there is 21:00 UTC the day before.
-    expect(out.toISOString()).toBe("2026-09-30T21:00:00.000Z");
+    expect(booksStartInstant(out, timeZone).toISOString()).toBe("2026-09-30T21:00:00.000Z");
+    expect(booksStartInstant(out, "America/New_York").toISOString()).toBe("2026-10-01T04:00:00.000Z");
+    expect(booksStartInstant(out, "UTC").toISOString()).toBe("2026-10-01T00:00:00.000Z");
+  });
+  it("tomorrow, by the Company's clock, is still allowed; the day after is the future (the tolerance it always had)", () => {
+    // 22:30Z on 7 October is 01:30 on 8 October in Mogadishu: 9 October is tomorrow there.
+    const late = new Date("2026-10-07T22:30:00Z");
+    expect(planBooksStartDate({ date: "2026-10-09", now: late, hasEntries: false, timeZone }).toISOString()).toBe("2026-10-09T00:00:00.000Z");
+    expect(() => planBooksStartDate({ date: "2026-10-10", now: late, hasEntries: false, timeZone })).toThrow(/future/);
+    expect(() => planBooksStartDate({ date: "2026-10-09", now: late, hasEntries: false, timeZone: "UTC" })).toThrow(/future/);
   });
   it("refuses a missing or malformed date", () => {
-    expect(() => planBooksStartDate({ date: "", now, hasEntries: false })).toThrow(JournalRuleError);
-    expect(() => planBooksStartDate({ date: "01/10/2026", now, hasEntries: false })).toThrow(
+    expect(() => planBooksStartDate({ date: "", now, hasEntries: false, timeZone })).toThrow(JournalRuleError);
+    expect(() => planBooksStartDate({ date: "01/10/2026", now, hasEntries: false, timeZone })).toThrow(
       JournalRuleError,
     );
   });
   it("refuses a future date", () => {
-    expect(() => planBooksStartDate({ date: "2026-12-01", now, hasEntries: false })).toThrow(
+    expect(() => planBooksStartDate({ date: "2026-12-01", now, hasEntries: false, timeZone })).toThrow(
       /future/,
     );
   });
   it("is locked once anything has posted", () => {
-    expect(() => planBooksStartDate({ date: "2026-10-01", now, hasEntries: true })).toThrow(
+    expect(() => planBooksStartDate({ date: "2026-10-01", now, hasEntries: true, timeZone })).toThrow(
       /locked/,
     );
   });

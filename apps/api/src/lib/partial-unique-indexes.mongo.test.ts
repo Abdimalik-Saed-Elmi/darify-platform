@@ -48,7 +48,10 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
 
   for (const index of PARTIAL_UNIQUE_INDEXES) {
     const field = Object.keys(index.key).find((k) => k !== "companyId")!;
-    const doc = (value: string, createdAt: Date) => ({ companyId: C, [field]: value, createdAt, amount: 1 });
+    // A document the index covers also meets its equality filters (M14: isDeleted false); a $type
+    // filter is met by the string value itself.
+    const covered = Object.fromEntries(Object.entries(index.extraFilter ?? {}).filter(([, v]) => v === null || typeof v !== "object"));
+    const doc = (value: string, createdAt: Date) => ({ companyId: C, ...covered, [field]: value, createdAt, amount: 1 });
 
     describe(index.name, () => {
       it("tolerates duplicates created before T: the index builds and reads are unaffected", async () => {

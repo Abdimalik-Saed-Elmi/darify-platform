@@ -1,3 +1,4 @@
+import "./utils/process-zone"; // first: the process zone never decides a day (Brief 15 A, R10-G1)
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";

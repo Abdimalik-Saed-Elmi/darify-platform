@@ -9,7 +9,6 @@ import {
   businessYearDateRange,
   currentBusinessMonthKey,
   getZonedParts,
-  getBusinessTimezone,
   zonedTimeToUtc,
 } from "@/utils/business-timezone";
 import type { DateRange, ReportScope } from "@/services/report/types";
@@ -148,13 +147,14 @@ export function resolveReportDateRange(
     "from" | "to" | "startDate" | "endDate" | "dateFrom" | "dateTo" | "period"
   >,
   defaultMonthsBack: number,
+  timeZone: string,
 ): DateRange {
   if (parsed.period === "all_time") {
     return { from: new Date(0), to: new Date() };
   }
 
   if (parsed.period && parsed.period !== "custom") {
-    return capDateRange(...periodToRange(parsed.period), MAX_RANGE_MONTHS);
+    return capDateRange(...periodToRange(parsed.period, timeZone), MAX_RANGE_MONTHS);
   }
 
   const toRaw = parsed.to ?? parsed.endDate ?? parsed.dateTo;
@@ -194,6 +194,7 @@ export function resolveRentCollectionDateRange(
     | "month"
     | "year"
   >,
+  timeZone: string,
 ): { range: DateRange; allTime: boolean } {
   const mode =
     parsed.periodMode ??
@@ -212,35 +213,33 @@ export function resolveRentCollectionDateRange(
   }
 
   if (mode === "month") {
-    const monthStr = parsed.month ?? currentBusinessMonthKey();
+    const monthStr = parsed.month ?? currentBusinessMonthKey(new Date(), timeZone);
     const [y, m] = monthStr.split("-").map(Number);
-    const range = businessMonthDateRange(y, m || 1);
+    const range = businessMonthDateRange(y, m || 1, timeZone);
     return { range, allTime: false };
   }
 
   if (mode === "year") {
-    const tz = getBusinessTimezone();
     const y =
-      parsed.year ?? getZonedParts(new Date(), tz).year;
-    return { range: businessYearDateRange(y, tz), allTime: false };
+      parsed.year ?? getZonedParts(new Date(), timeZone).year;
+    return { range: businessYearDateRange(y, timeZone), allTime: false };
   }
 
   if (mode === "custom") {
     return {
-      range: resolveReportDateRange({ ...parsed, period: "custom" }, 5),
+      range: resolveReportDateRange({ ...parsed, period: "custom" }, 5, timeZone),
       allTime: false,
     };
   }
 
   return {
-    range: resolveReportDateRange(parsed, 5),
+    range: resolveReportDateRange(parsed, 5, timeZone),
     allTime: false,
   };
 }
 
-function periodToRange(period: NonNullable<ReportRangeQuery["period"]>): [Date, Date] {
+function periodToRange(period: NonNullable<ReportRangeQuery["period"]>, tz: string): [Date, Date] {
   const now = new Date();
-  const tz = getBusinessTimezone();
   const zoned = getZonedParts(now, tz);
   const todayStart = zonedTimeToUtc(
     zoned.year,
@@ -310,12 +309,12 @@ export const stockValuationQuerySchema = z.object({
 });
 
 /**
- * "As of 2026-09-30" means the end of that day in the business timezone; a
+ * "As of 2026-09-30" means the end of that day in the Company's zone; a
  * full timestamp is used as is; nothing means now.
  */
-export function resolveAsOfDate(value: string | undefined, now = new Date()): Date {
+export function resolveAsOfDate(value: string | undefined, timeZone: string, now = new Date()): Date {
   if (!value) return now;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!m) return new Date(value);
-  return zonedTimeToUtc(Number(m[1]), Number(m[2]), Number(m[3]), 23, 59, 59, 999, getBusinessTimezone());
+  return zonedTimeToUtc(Number(m[1]), Number(m[2]), Number(m[3]), 23, 59, 59, 999, timeZone);
 }

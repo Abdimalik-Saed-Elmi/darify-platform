@@ -1,3 +1,4 @@
+import { DEFAULT_COMPANY_TIMEZONE } from "@/utils/business-timezone";
 import { Response } from "express";
 import type { AuthRequest } from "@/middlewares/auth";
 import {
@@ -37,7 +38,9 @@ export const globalReportCompaniesFinancials = async (
         details: parsed.error.flatten(),
       });
     }
-    const range = resolveReportDateRange(parsed.data, 11);
+    // Brief 15 A: a platform-wide report spans every Company, so no one Company's zone applies; its
+    // preset periods ("today", "this month") are cut in the registration default zone.
+    const range = resolveReportDateRange(parsed.data, 11, DEFAULT_COMPANY_TIMEZONE);
     const data = await getCompaniesFinancials(range);
     return res.status(200).json({ success: true, data, meta: { range } });
   } catch (e) {

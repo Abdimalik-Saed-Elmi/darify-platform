@@ -15,6 +15,7 @@ import {
 } from "./chart-of-accounts";
 import {
   booksGate,
+  booksStartInstant,
   JournalRuleError,
   normalizeJournalLines,
   reverseLines,
@@ -22,7 +23,8 @@ import {
   toCents,
 } from "./journal-rules";
 import type { JournalLineInput, JournalSourceType } from "./posting-plans";
-import { getBusinessTimezone, getZonedParts } from "@/utils/business-timezone";
+import { businessDayKey } from "@/utils/business-timezone";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 
 /**
  * The books engine: the only writer of Journal Entries.
@@ -114,14 +116,43 @@ export async function getBooksSettings(db: Db, companyId: string) {
   return db.booksSettings.findFirst({ where: { companyId } });
 }
 
+/**
+ * The moment the Company's books open, or null before the Books Start Date is set. Brief 15 A
+ * (R10-G3(a)): the stored date is a label (UTC midnight of the day) and this returns the Company's
+ * midnight on that day in its own zone (journal-rules `booksStartInstant`), so every "dated before
+ * the Books Start Date" comparison keeps its meaning. The stored label itself is
+ * `getBooksSettings(...).booksStartDate`. A start stored by earlier code at the zone's midnight is
+ * re-labelled once by scripts/b15-relabel-books-start.ts (R10-G4(a)); no reader guesses its frame:
+ * a stored value that is not a UTC midnight is refused (ledger review F2), so the books can never
+ * open a day early.
+ */
 export async function getBooksStartDate(db: Db, companyId: string): Promise<Date | null> {
-  return (await getBooksSettings(db, companyId))?.booksStartDate ?? null;
+  const label = (await getBooksSettings(db, companyId))?.booksStartDate ?? null;
+  if (!label) return null;
+  if (label.getUTCHours() || label.getUTCMinutes() || label.getUTCSeconds() || label.getUTCMilliseconds()) {
+    throw new JournalRuleError(
+      `The Books Start Date is stored in an older form (${label.toISOString()}) and must be converted once before the books can be used. Contact support.`,
+    );
+  }
+  return booksStartInstant(label, await companyTimeZone(db, companyId));
 }
 
-/** "YYYY-MM-DD" of a date in the business timezone. */
-export function businessDay(date: Date): string {
-  const p = getZonedParts(date, getBusinessTimezone());
-  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+/**
+ * "YYYY-MM-DD" of a date in the Company's zone (Brief 15 A: the zone is the Company's own, never
+ * the server-wide BUSINESS_TZ, which is retired). Callers read the zone once with
+ * `companyTimeZone(db, companyId)`.
+ */
+export function businessDay(date: Date, timeZone: string): string {
+  return businessDayKey(date, timeZone);
+}
+
+/**
+ * The Lock (R10-R9(a)): true once the Company has a Journal Entry in any book (its own or an
+ * association's), reversed ones included. Platform's time zone guard gets this as a port.
+ */
+export async function companyHasJournalEntries(db: unknown, companyId: string): Promise<boolean> {
+  const entry = await (db as Db).journalEntry.findFirst({ where: { companyId }, select: { id: true } });
+  return !!entry;
 }
 
 /**
@@ -138,7 +169,7 @@ export async function assertBooksOpenFor(
   const start = await getBooksStartDate(db, companyId);
   if (start && date.getTime() < start.getTime()) {
     throw new JournalRuleError(
-      `${what} is dated before the Books Start Date (${businessDay(start)}). Money before that date is part of the Opening Balances and cannot be recorded or changed.`,
+      `${what} is dated before the Books Start Date (${businessDay(start, await companyTimeZone(db, companyId))}). Money before that date is part of the Opening Balances and cannot be recorded or changed.`,
     );
   }
 }
