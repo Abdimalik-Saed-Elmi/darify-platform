@@ -35,8 +35,10 @@ import {
     Workflow,
 } from "lucide-react";
 import SidebarItem from './SidebarItem'
-import SidebarDropdown from './SidebarDropdown'
+import SidebarDropdown, { hasActiveSubItem, type SidebarSubItem } from './SidebarDropdown'
 import { LucideIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useSidebarContext } from './SidebarContextProvider'
 import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
@@ -64,6 +66,20 @@ interface SectionType {
     routes: RouteType[];
     /** Marks a section that belongs to a switched module (Brief 13); emitted as data-module on the wrapper. */
     dataModule?: string;
+    /**
+     * Brief 14 nav2 (the owner's design): the section is drawn as one closed dropdown line with this icon, below a
+     * thin divider; its sub-groups become small grey labels inside it. One such section is open at a time.
+     */
+    dropdownIcon?: LucideIcon;
+}
+
+/** A dropdown section's contents: plain entries as links, each sub-group as its label followed by its links. */
+function sectionSubItems(section: SectionType): SidebarSubItem[] {
+    return section.routes.flatMap((route): SidebarSubItem[] =>
+        route.isDropdown
+            ? [{ id: route.id, label: route.label, href: "", isLabel: true }, ...(route.subItems ?? [])]
+            : [{ id: route.id, label: route.label, href: route.href }],
+    )
 }
 
 // Professional section divider (dark sidebar)
@@ -269,6 +285,7 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "Money & Books",
+        dropdownIcon: Landmark,
         routes: [
             {
                 id: 11,
@@ -328,6 +345,7 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "Reports",
+        dropdownIcon: BarChart3,
         routes: [
             {
                 id: 6,
@@ -372,12 +390,14 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "Services",
+        dropdownIcon: Zap,
         routes: [
             { id: 58, icon: Zap, label: "Service Providers", href: "dashboard/admin/utilities", isShare: false },
         ],
     },
     {
         title: "Shop & Stock",
+        dropdownIcon: ShoppingCart,
         routes: [
             {
                 id: 700,
@@ -410,6 +430,7 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "Staff",
+        dropdownIcon: UserCog,
         routes: [
             { id: 91, icon: UserCog, label: "Staff", href: "dashboard/admin/hrm/staff", isShare: false },
             { id: 92, icon: BadgeCheck, label: "Designations", href: "dashboard/admin/hrm/designations", isShare: false },
@@ -423,6 +444,7 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "Communication",
+        dropdownIcon: MessageSquare,
         routes: [
             { id: 52, icon: MessageSquare, label: "SMS", href: "dashboard/admin/notifications", isShare: false },
             { id: 53, icon: Inbox, label: "Messages", href: "dashboard/admin/messages", isShare: false },
@@ -430,6 +452,7 @@ const adminRoutes: SectionType[] = [
     },
     {
         title: "System",
+        dropdownIcon: Settings,
         routes: [
             { id: 71, icon: Users, label: "Users", href: "dashboard/admin/users", isShare: false },
             { id: 72, icon: Shield, label: "Audit Logs", href: "dashboard/admin/audit", isShare: false },
@@ -454,6 +477,9 @@ const adminRoutes: SectionType[] = [
 //////////////////////////////
 // 🟡 MANAGER — Building (property)
 //////////////////////////////
+// Brief 14 nav2 (the owner's design): the administrator's treatment. Property Management is the open line; the
+// rest are one-line dropdowns under a thin divider. Create actions are off the menu (each list page has its own
+// create button); "Apartments" reads Units and "Utility" reads Service. Every href is the route it was before.
 const managerRoutes: SectionType[] = [
     {
         title: "Overview",
@@ -468,18 +494,18 @@ const managerRoutes: SectionType[] = [
         ],
     },
     {
-        title: "Management",
+        title: "Property Management",
         routes: [
             {
                 id: 2,
                 icon: Building,
-                label: "Property",
+                label: "Register",
                 href: "dashboard/building_manager/buildings",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
                     { id: 21, label: "Buildings", href: "dashboard/building_manager/buildings" },
-                    { id: 23, label: "Apartments", href: "dashboard/building_manager/units" },
+                    { id: 23, label: "Units", href: "dashboard/building_manager/units" },
                     { id: 24, label: "Unit Types", href: "dashboard/building_manager/unit-types" },
                     { id: 25, label: "Owners", href: "dashboard/building_manager/owners" },
                     { id: 26, label: "Unit Assignment", href: "dashboard/building_manager/unit-assignments" },
@@ -488,7 +514,7 @@ const managerRoutes: SectionType[] = [
             {
                 id: 3,
                 icon: Users,
-                label: "Tenants",
+                label: "Letting",
                 href: "dashboard/building_manager/tenants",
                 isShare: false,
                 isDropdown: true,
@@ -496,83 +522,116 @@ const managerRoutes: SectionType[] = [
                     { id: 31, label: "All Tenants", href: "dashboard/building_manager/tenants" },
                     { id: 33, label: "Leases", href: "dashboard/building_manager/leases" },
                     { id: 34, label: "Archived Leases", href: "dashboard/building_manager/leases/archived" },
+                    { id: 51, label: "Maintenance", href: "dashboard/building_manager/maintenance" },
                 ],
             },
             {
                 id: 4,
                 icon: DollarSign,
-                label: "Financial",
-                href: "dashboard/building_manager/financial/payments",
+                label: "Rent & charges",
+                href: "dashboard/building_manager/financial/invoices",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 41, label: "Payments", href: "dashboard/building_manager/financial/payments" },
-                    { id: 42, label: "Payment Methods", href: "dashboard/building_manager/financial/payment-methods" },
                     { id: 43, label: "Invoices", href: "dashboard/building_manager/financial/invoices" },
-                    { id: 50, label: "Owner Invoices", href: "dashboard/building_manager/financial/owner-invoices" },
-                    { id: 44, label: "Expenses", href: "dashboard/building_manager/financial/expenses" },
-                    { id: 45, label: "Expense Categories", href: "dashboard/building_manager/financial/expense-categories" },
-                    { id: 46, label: "Cash & Bank", href: "dashboard/building_manager/financial/accounts" },
-                    { id: 47, label: "Transfers", href: "dashboard/building_manager/financial/bank-deposits" },
-                    { id: 48, label: "Owner Payments", href: "dashboard/building_manager/financial/owner-payments" },
-                    { id: 49, label: "Utility Charges", href: "dashboard/building_manager/financial/utility-charges" },
+                    { id: 41, label: "Payments", href: "dashboard/building_manager/financial/payments" },
+                    { id: 49, label: "Service Charges", href: "dashboard/building_manager/financial/utility-charges" },
                 ],
             },
             {
-                id: 5,
-                icon: Wrench,
-                label: "Operations",
-                href: "dashboard/building_manager/maintenance",
+                id: 10,
+                icon: CreditCard,
+                label: "Owners",
+                href: "dashboard/building_manager/financial/owner-invoices",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 51, label: "Maintenance", href: "dashboard/building_manager/maintenance" },
-                    { id: 52, label: "SMS", href: "dashboard/building_manager/notifications" },
+                    { id: 50, label: "Owner Invoices", href: "dashboard/building_manager/financial/owner-invoices" },
+                    { id: 48, label: "Owner Payments", href: "dashboard/building_manager/financial/owner-payments" },
                 ],
             },
+        ],
+    },
+    {
+        title: "Money & Books",
+        dropdownIcon: Landmark,
+        routes: [
+            {
+                id: 11,
+                icon: Landmark,
+                label: "Cash",
+                href: "dashboard/building_manager/financial/accounts",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 46, label: "Cash & Bank", href: "dashboard/building_manager/financial/accounts" },
+                    { id: 47, label: "Transfers", href: "dashboard/building_manager/financial/bank-deposits" },
+                    { id: 42, label: "Payment Methods", href: "dashboard/building_manager/financial/payment-methods" },
+                ],
+            },
+            {
+                id: 13,
+                icon: Receipt,
+                label: "Costs",
+                href: "dashboard/building_manager/financial/expenses",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 44, label: "Expenses", href: "dashboard/building_manager/financial/expenses" },
+                    { id: 45, label: "Expense Categories", href: "dashboard/building_manager/financial/expense-categories" },
+                ],
+            },
+        ],
+    },
+    {
+        title: "Reports",
+        dropdownIcon: BarChart3,
+        routes: [
+            { id: 61, icon: BarChart3, label: "All Reports", href: "dashboard/building_manager/reports", isShare: false },
             {
                 id: 6,
                 icon: BarChart3,
-                label: "Reports",
-                href: "dashboard/building_manager/reports",
+                label: "Property",
+                href: "dashboard/building_manager/reports/rent-collection",
                 isShare: false,
                 isDropdown: true,
                 subItems: [
-                    { id: 61, label: "All Reports", href: "dashboard/building_manager/reports" },
                     { id: 62, label: "Rent Collection", href: "dashboard/building_manager/reports/rent-collection" },
-                    { id: 70, label: "Meter Readings", href: "dashboard/building_manager/reports/meter-readings" },
-                    { id: 63, label: "Expenses", href: "dashboard/building_manager/reports/expenses" },
                     { id: 64, label: "Occupancy & Vacancy", href: "dashboard/building_manager/reports/occupancy-vacancy" },
-                    { id: 65, label: "Maintenance Costs", href: "dashboard/building_manager/reports/maintenance" },
                     { id: 66, label: "Tenant History", href: "dashboard/building_manager/reports/tenant-history" },
                     { id: 67, label: "Tenant Statement", href: "dashboard/building_manager/reports/tenant-statement" },
+                    { id: 65, label: "Maintenance Costs", href: "dashboard/building_manager/reports/maintenance" },
+                    { id: 70, label: "Meter Readings", href: "dashboard/building_manager/reports/meter-readings" },
+                ],
+            },
+            {
+                id: 14,
+                icon: Wallet,
+                label: "Money",
+                href: "dashboard/building_manager/reports/account-statement",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 68, label: "Cash & Bank Statement", href: "dashboard/building_manager/reports/account-statement" },
+                    { id: 63, label: "Expenses", href: "dashboard/building_manager/reports/expenses" },
+                ],
+            },
+            {
+                id: 16,
+                icon: Store,
+                label: "Shop",
+                href: "dashboard/building_manager/reports/stock-valuation",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
                     { id: 79, label: "Stock Valuation", href: "dashboard/building_manager/reports/stock-valuation" },
                 ],
             },
         ],
     },
     {
-        title: "Inventory",
-        routes: [
-            {
-                id: 600,
-                icon: Package,
-                label: "Inventory",
-                href: "dashboard/building_manager/inventory",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 601, label: "Add new inventory", href: "dashboard/building_manager/inventory/new" },
-                    { id: 602, label: "All inventory", href: "dashboard/building_manager/inventory" },
-                    { id: 603, label: "Add new stock", href: "dashboard/building_manager/inventory/stock-in" },
-                    { id: 604, label: "Use Inventory", href: "dashboard/building_manager/inventory/usage" },
-                ],
-            },
-        ],
-    },
-    {
-        title: "Sales",
+        title: "Shop & Stock",
+        dropdownIcon: ShoppingCart,
         routes: [
             {
                 id: 700,
@@ -586,39 +645,35 @@ const managerRoutes: SectionType[] = [
                     { id: 702, label: "All sales", href: "dashboard/building_manager/pos?tab=sales" },
                     { id: 705, label: "All products", href: "dashboard/building_manager/pos/products" },
                     { id: 706, label: "Shop accounts", href: "dashboard/building_manager/pos?tab=ledger" },
-                    { id: 703, label: "New product", href: "dashboard/building_manager/pos/products/new" },
-                    { id: 704, label: "Add stock", href: "dashboard/building_manager/pos/products/stock-in" },
                 ],
             },
+            {
+                id: 600,
+                icon: Package,
+                label: "Stock",
+                href: "dashboard/building_manager/inventory",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 602, label: "All inventory", href: "dashboard/building_manager/inventory" },
+                    { id: 604, label: "Use Inventory", href: "dashboard/building_manager/inventory/usage" },
+                ],
+            },
+        ],
+    },
+    {
+        title: "Communication",
+        dropdownIcon: MessageSquare,
+        routes: [
+            { id: 52, icon: MessageSquare, label: "SMS", href: "dashboard/building_manager/notifications", isShare: false },
         ],
     },
     {
         title: "System",
+        dropdownIcon: Settings,
         routes: [
-            {
-                id: 7,
-                icon: UserCog,
-                label: "Users",
-                href: "dashboard/building_manager/users",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 71, label: "All Users", href: "dashboard/building_manager/users" },
-                    { id: 72, label: "New User", href: "dashboard/building_manager/users/new" },
-                ],
-            },
-        ],
-    },
-    {
-        title: "Account",
-        routes: [
-            {
-                id: 8,
-                icon: Settings,
-                label: "Settings",
-                href: "dashboard/building_manager/settings",
-                isShare: true,
-            },
+            { id: 71, icon: UserCog, label: "Users", href: "dashboard/building_manager/users", isShare: false },
+            { id: 8, icon: Settings, label: "Settings", href: "dashboard/building_manager/settings", isShare: true },
         ],
     },
 ];
@@ -931,6 +986,18 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = utilityRoutes;
     }
 
+    // One dropdown section open at a time; the one holding the current page opens by itself on every navigation.
+    const pathName = usePathname()
+    const searchParams = useSearchParams()
+    const activeDropdownSection =
+        sections.find((section) => section.dropdownIcon && hasActiveSubItem(sectionSubItems(section), pathName, searchParams))?.title ?? null
+    const [openSection, setOpenSection] = useState<string | null>(null)
+    const search = searchParams.toString()
+    useEffect(() => {
+        setOpenSection(activeDropdownSection)
+    }, [pathName, search, activeDropdownSection])
+    const firstDropdownSection = sections.findIndex((section) => section.dropdownIcon)
+
     const renderRoute = (route: RouteType) => (
         route.isDropdown ? (
             <SidebarDropdown
@@ -970,6 +1037,28 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                             {isDashboardSection && !showCollapsed && (
                                 <div className="mx-4 my-3 border-b border-white/10" />
                             )}
+                        </div>
+                    );
+                }
+
+                if (section.dropdownIcon) {
+                    return (
+                        <div key={`section-${index}`} data-module={section.dataModule} data-nav-section={section.title}>
+                            {index === firstDropdownSection && !showCollapsed && (
+                                <div className="mx-4 my-3 border-b border-white/10" />
+                            )}
+                            <div className="px-2">
+                                <SidebarDropdown
+                                    id={index}
+                                    icon={section.dropdownIcon}
+                                    label={section.title}
+                                    href=""
+                                    isShare={false}
+                                    subItems={sectionSubItems(section)}
+                                    open={openSection === section.title}
+                                    onOpenChange={(open) => setOpenSection(open ? section.title : null)}
+                                />
+                            </div>
                         </div>
                     );
                 }

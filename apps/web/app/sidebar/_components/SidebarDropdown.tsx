@@ -14,11 +14,21 @@ interface SidebarDropdownProps {
   href: string;
   isShare: boolean;
   isCategory?: boolean;
-  subItems: {
-    id: number;
-    label: string;
-    href: string;
-  }[];
+  subItems: SidebarSubItem[];
+  /**
+   * Brief 14 nav2 (extended, not changed): when `open` is given the parent decides, so it can keep one section
+   * open at a time. Without it the dropdown keeps its own state exactly as before.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface SidebarSubItem {
+  id: number;
+  label: string;
+  href: string;
+  /** Brief 14 nav2: a small grey sub-group label inside an open section; not a link and never active. */
+  isLabel?: boolean;
 }
 
 const normalizePath = (path: string) => `/${path}`.replace('//', '/');
@@ -63,22 +73,29 @@ const matchesSubItem = (
   return allowPrefix && normalizedPathName.startsWith(`${normalizedHref}/`);
 };
 
-const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems }: SidebarDropdownProps) => {
+/** True when the current page is one of the links in `subItems` (labels are skipped). */
+export const hasActiveSubItem = (subItems: SidebarSubItem[], pathName: string, searchParams: URLSearchParams) => {
+  const linkItems = subItems.filter(item => !item.isLabel);
+  return linkItems.some(item => matchesSubItem(item.href, pathName, searchParams, true, linkItems));
+};
+
+const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpenChange }: SidebarDropdownProps) => {
   const pathName = usePathname();
   const searchParams = useSearchParams();
   const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebarContext();
   const showCollapsed = isCollapsed && !isMobileOpen;
-  const [isOpen, setIsOpen] = useState(false);
+  const [ownOpen, setIsOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : ownOpen;
+  const linkItems = subItems.filter(item => !item.isLabel);
 
-  const isAnySubItemActive = subItems.some(item =>
-    matchesSubItem(item.href, pathName, searchParams, true, subItems)
-  );
+  const isAnySubItemActive = hasActiveSubItem(subItems, pathName, searchParams);
 
   React.useEffect(() => {
-    if (isAnySubItemActive && !showCollapsed) {
+    if (!isControlled && isAnySubItemActive && !showCollapsed) {
       setIsOpen(true);
     }
-  }, [isAnySubItemActive, showCollapsed]);
+  }, [isControlled, isAnySubItemActive, showCollapsed]);
 
   React.useEffect(() => {
     if (showCollapsed) {
@@ -88,7 +105,8 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems }: SidebarDro
 
   const toggleDropdown = () => {
     if (!showCollapsed) {
-      setIsOpen(!isOpen);
+      if (isControlled) onOpenChange?.(!isOpen);
+      else setIsOpen(!isOpen);
     }
   };
 
@@ -163,7 +181,17 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems }: SidebarDro
       {isOpen && !showCollapsed && (
         <div className="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
           {subItems.map((item) => {
-            const isActive = matchesSubItem(item.href, pathName, searchParams, false, subItems);
+            if (item.isLabel) {
+              return (
+                <p
+                  key={`label-${item.id}`}
+                  className="px-3 pt-3 pb-1 first:pt-1.5 text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 select-none"
+                >
+                  {item.label}
+                </p>
+              );
+            }
+            const isActive = matchesSubItem(item.href, pathName, searchParams, false, linkItems);
 
             return (
               <Link
