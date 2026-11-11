@@ -223,8 +223,8 @@ describe("Opening Balances", () => {
       ["Rent Income", 250],
       ["Service Fee Income", 15],
     ]);
-    // Before the opening date the books hold nothing.
-    expect((await getBalanceSheetReport(ctx.db.direct, C, day("2026-09-30", 23))).totals.assets).toBe(0);
+    // Before the opening date the books hold nothing (Brief 15 A: the books open at the Company's midnight, opensAt).
+    expect((await getBalanceSheetReport(ctx.db.direct, C, new Date(opensAt.getTime() - 1))).totals.assets).toBe(0);
 
     // Re-open (reason required): the opening entry and the catch-up are reversed on the start date.
     await expect(ctx.run((tx) => reopenOpeningBalances(tx, C, { reason: " " }))).rejects.toThrow(/reason/);
