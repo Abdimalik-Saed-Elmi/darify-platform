@@ -355,7 +355,7 @@ export async function prepareUtilityCharge(input: {
       fixedAmount: rate.fixedAmount,
     });
   } catch (err) {
-    throw new UtilityChargeError(err instanceof Error ? err.message : "Invalid service charge");
+    throw new UtilityChargeError(err instanceof Error ? err.message : "Invalid service bill");
   }
 
   const unitSerials = await prisma.unit.findUnique({

@@ -100,7 +100,7 @@ async function createBillRecord(
 ): Promise<CreatedBillResult> {
   if (ctx.utilityCompany.isOwnCompanyUtility) {
     throw new Error(
-      "In-house services are billed from the company admin (Property Management → Rent & charges → Service Charges), not as separate service bills",
+      "In-house services are billed from the company admin (Property Management → Rent & charges → Service Bills), not as separate service bills",
     );
   }
 
