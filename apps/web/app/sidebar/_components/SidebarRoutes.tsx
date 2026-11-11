@@ -73,6 +73,9 @@ interface SectionType {
     dropdownIcon?: LucideIcon;
 }
 
+/** The three business lines: their sub-groups start open on every page (the owner's design, Brief 14 nav2). */
+const BUSINESS_LINE_TITLES = new Set(["Property Management", "Association Management", "Real Estate"])
+
 /** A dropdown section's contents: plain entries as links, each sub-group as its label followed by its links. */
 function sectionSubItems(section: SectionType): SidebarSubItem[] {
     return section.routes.flatMap((route): SidebarSubItem[] =>
@@ -998,7 +1001,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
     }, [pathName, search, activeDropdownSection])
     const firstDropdownSection = sections.findIndex((section) => section.dropdownIcon)
 
-    const renderRoute = (route: RouteType) => (
+    const renderRoute = (route: RouteType, defaultOpen?: boolean) => (
         route.isDropdown ? (
             <SidebarDropdown
                 id={route.id}
@@ -1008,6 +1011,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 isShare={route.isShare}
                 isCategory={route.isCategory}
                 subItems={route.subItems || []}
+                defaultOpen={defaultOpen}
             />
         ) : (
             <SidebarItem
@@ -1068,7 +1072,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                         <SectionDivider title={section.title} />
                         <div className="space-y-0.5 px-2">
                             {section.routes.map((route) => (
-                                <div key={route.id}>{renderRoute(route)}</div>
+                                <div key={route.id}>{renderRoute(route, BUSINESS_LINE_TITLES.has(section.title) || undefined)}</div>
                             ))}
                         </div>
                     </div>

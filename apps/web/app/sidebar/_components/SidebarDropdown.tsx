@@ -21,6 +21,8 @@ interface SidebarDropdownProps {
    */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Brief 14 nav2 (extended): starts open (a business line's sub-group); the user can still close it. */
+  defaultOpen?: boolean;
 }
 
 export interface SidebarSubItem {
@@ -79,12 +81,12 @@ export const hasActiveSubItem = (subItems: SidebarSubItem[], pathName: string, s
   return linkItems.some(item => matchesSubItem(item.href, pathName, searchParams, true, linkItems));
 };
 
-const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpenChange }: SidebarDropdownProps) => {
+const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpenChange, defaultOpen }: SidebarDropdownProps) => {
   const pathName = usePathname();
   const searchParams = useSearchParams();
   const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebarContext();
   const showCollapsed = isCollapsed && !isMobileOpen;
-  const [ownOpen, setIsOpen] = useState(false);
+  const [ownOpen, setIsOpen] = useState(defaultOpen ?? false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : ownOpen;
   const linkItems = subItems.filter(item => !item.isLabel);
@@ -100,8 +102,10 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
   React.useEffect(() => {
     if (showCollapsed) {
       setIsOpen(false);
+    } else if (defaultOpen) {
+      setIsOpen(true);
     }
-  }, [showCollapsed]);
+  }, [showCollapsed, defaultOpen]);
 
   const toggleDropdown = () => {
     if (!showCollapsed) {
