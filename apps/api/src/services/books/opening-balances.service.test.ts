@@ -230,7 +230,7 @@ describe("Opening Balances", () => {
     await expect(ctx.run((tx) => reopenOpeningBalances(tx, C, { reason: " " }))).rejects.toThrow(/reason/);
     const out = await ctx.run((tx) => reopenOpeningBalances(tx, C, { reason: "Stock was missed" }));
     expect(out.catchUpsReversed).toBe(1);
-    expect(out.reversal.date).toEqual(start);
+    expect(out.reversal.date).toEqual(opensAt); // the reversal keeps the opening entry's own date
     const draft = await getOpeningBalances(ctx.db.direct, C);
     expect(draft.status).toBe("DRAFT");
     if (draft.status === "DRAFT") {
