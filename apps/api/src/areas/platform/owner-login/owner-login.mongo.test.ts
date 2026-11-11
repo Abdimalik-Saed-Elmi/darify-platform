@@ -193,6 +193,24 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
     expect(OwnerLoginRuleError).toBeDefined();
   });
 
+  it("a Person whose only login was deleted (on the company users screen) is given a new one; the deleted row is kept", async () => {
+    const { C, admin, U, deal } = await plot19();
+    // The seed's own Sucaad: an owner login, its Person made from it, the deal on that Person.
+    const sucaad = await ownerLogin(C, "Sucaad");
+    await db.deal.update({ where: { id: deal }, data: { buyerPersonId: sucaad.personId } });
+    // Deleted where nothing syncs the Person (CompanyUsers): the Person still names the dead login.
+    await db.user.update({ where: { id: sucaad.userId }, data: { isDeleted: true } });
+    const transferDate = day("2025-07-01");
+    await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate })).rejects.toMatchObject({ code: "BUYER_HAS_NO_OWNER_LOGIN" });
+    await pause();
+    const out = await give({ companyId: C, personId: sucaad.personId, email: "sucaad.again@hamarhomes.test", passwordHash: "h", actor: admin });
+    expect(out.replacedDeletedLoginId).toBe(sucaad.userId);
+    expect(await db.user.findUniqueOrThrow({ where: { id: sucaad.userId }, select: { isDeleted: true } })).toEqual({ isDeleted: true });
+    expect((await db.person.findUniqueOrThrow({ where: { id: sucaad.personId } })).userId).toBe(out.user.id);
+    await handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate });
+    expect(await db.ownership.findFirst({ where: { unitId: U, isActive: true }, select: { ownerId: true, personId: true } })).toEqual({ ownerId: out.user.id, personId: sucaad.personId });
+  });
+
   it("the warning: a login given to an existing Person cannot be deleted; every other owner login is as before", async () => {
     const { C, admin, seller, buyerPersonId } = await plot19();
     await pause();

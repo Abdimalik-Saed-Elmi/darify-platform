@@ -62,7 +62,7 @@ export async function giveOwnerLoginHandler(req: Request, res: Response) {
       userEmail: user.email,
       userRole: user.role,
       companyId,
-      metadata: { module: "platform-owner-login", personId: out.personId },
+      metadata: { module: "platform-owner-login", personId: out.personId, replacedDeletedLoginId: out.replacedDeletedLoginId },
     });
 
     return res.status(201).json({ success: true, data: { ...out.user, personId: out.personId }, message: "Owner login created" });

@@ -13,8 +13,9 @@ import { findPersonIdByLogin, readLoginLinks, setPersonLogin } from "@/areas/cor
  * What it keeps as it is (round 10 B.md, "what it does not do"):
  * - Ownership.ownerId stays a required login, owner money stays keyed on it, and the gate stays.
  * - One login per Person today. R10-B2's default (a) allows several logins per Person, but the link is
- *   still the single Person.userId, so a Person that already holds a login (an owner or a tenant login,
- *   live or deleted) is refused rather than relinked: relinking would silently detach the other login.
+ *   still the single Person.userId, so a Person that already holds a LIVE login (an owner or a tenant
+ *   login) is refused rather than relinked: relinking would silently detach the other login. A login
+ *   already deleted is replaced (the deleted row is kept; the audit entry names it).
  * - The login's name and phone are copied from the Person once, so the existing owner-edit sync
  *   (ensureOwnerPerson) finds them equal. User.email is the sign-in email the admin types; it is never
  *   written to Person.email, nor read from it (ADR-026).
@@ -89,8 +90,13 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
   if (!name) throw new OwnerLoginRuleError("PERSON_NEEDS_NAME", "Record the person's name before giving them an owner login.");
 
   const links = await readLoginLinks(db, input.companyId, [person.id]);
-  if (links.get(person.id)) {
-    throw new OwnerLoginRuleError("PERSON_HAS_LOGIN", `${name} already has a login, so a second one cannot be given yet.`, 409);
+  const heldId = links.get(person.id) ?? null;
+  // A login already deleted (on the company users screen, which leaves the Person as it was) is not
+  // a login any more: the handover gate refuses it too. It is replaced, as clearLoginFromPersons
+  // would detach it; the deleted login row itself is kept. A live login of any role is refused.
+  const held = heldId ? await db.user.findUnique({ where: { id: heldId }, select: { id: true, isDeleted: true, role: true } }) : null;
+  if (held && !held.isDeleted) {
+    throw new OwnerLoginRuleError("PERSON_HAS_LOGIN", `${name} already has a login, so a second one cannot be given yet.`, 409, { role: held.role });
   }
 
   const email = input.email.trim();
@@ -117,7 +123,7 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
     throw e;
   }
   await setPersonLogin(db, person.id, user.id);
-  return { user, personId: person.id, personName: name };
+  return { user, personId: person.id, personName: name, replacedDeletedLoginId: held ? held.id : null };
 }
 
 /**
