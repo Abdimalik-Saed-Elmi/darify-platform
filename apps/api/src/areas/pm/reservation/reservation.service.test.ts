@@ -102,7 +102,7 @@ describe("a reservation end to end", () => {
     expect(ledgerAccount(ctx, HOLDING_DEPOSIT_ACCOUNTS.HOLDING_DEPOSITS_HELD.customId)).toMatchObject({ kind: "LIABILITY", code: "2070", name: "Holding Deposits Held", isBuiltIn: true });
     expect(ctx.fake.all("accountTransaction")).toEqual([expect.objectContaining({ accountId: BANK, type: "CREDIT", amount: 500, referenceType: "HOLDING_DEPOSIT", referenceId: r.id })]);
 
-    const refunded = await refundReservation({ ...by, reservationId: r.id, occurredAt: day("2026-11-20"), note: "Ayaan changed her mind" }, ctx.db);
+    const refunded = await refundReservation({ ...by, reservationId: r.id, now: day("2026-11-20"), occurredAt: day("2026-11-20"), note: "Ayaan changed her mind" }, ctx.db);
     expect(refunded).toMatchObject({ state: "REFUNDED", depositOutcome: "REFUNDED", depositSettledAccountId: BANK, version: 1, holdLive: false });
     expect(await heldBalance(ctx)).toBe(0);
     expect(bankBalance(ctx)).toBe(1000);
