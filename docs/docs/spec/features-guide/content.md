@@ -358,14 +358,14 @@ callout blue: Built for the buildings you do not rent out | A flat can be rented
 
 [feature]
 ## Register a New Association — Shares That Always Add Up
-shot: association-new
-caption: The Register New Association form
+shot: f3-02-sum-refused
+caption: The form refusing shares that come to 70%, not 100%
 intro: Name the association, tick its flats and give every flat its share of the building. Sukaan will not save it until the shares make a whole.
 - **Name and start date**: the association's name and the day it takes effect.
 - **Choose the flats**: tick the flats that belong to the association, from a list of your units.
 - **How a mid-period change is shared**: choose whether a levy is split for the whole period or apportioned when an owner changes.
 - **Give each flat its share**: type each flat's share as a percentage. This share decides what the flat pays and how much its vote weighs.
-- **Shares must add up**: the form states that they must come to 100%, and nothing is saved until they do.
+- **Shares must add up**: if they do not, a red message says so in Sukaan's own words, "Participation Quotas refused: Quotas sum to 7000 basis points; they must sum to exactly 10000" (that is 70% against a whole of 100%), and nothing is saved.
 callout green: No half-finished associations | Because the shares must come to a whole, every levy that follows divides the budget exactly, with nothing missing and nothing extra.
 
 [feature]
@@ -431,6 +431,28 @@ intro: When an owner pays, record it once. Sukaan numbers the receipt and settle
 callout green: Every dollar has a receipt | When an owner says they paid, the answer is on screen in seconds.
 
 [feature]
+## Recording a Payment — Checked Before It Is Saved
+shot: f1-04a-overpayment-refused
+caption: A payment larger than the levies still owed is refused
+intro: Recording a payment takes four steps: the owner, the amount, how it was paid, and a final "Are you sure?". Sukaan checks the figure before anything is written.
+- **Choose the owner and the amount**: pick the owner from the list, type the amount and choose the method, such as Bank transfer or Cash.
+- **A last look**: a confirmation asks you to check the details, then "Yes, record payment" saves it and opens the numbered receipt.
+- **Overpayment refused**: if the amount is more than the owner's open levies, a red message says "Payment exceeds what the levies still owe (488.00)", and nothing is recorded.
+- **The receipt shows where it went**: the levies it settled, oldest first, with a preview ready to print.
+callout green: A payment that cannot be right never gets in | The check happens before the receipt number is used, so the receipt book has no gaps and no mistakes.
+
+[feature]
+## Cancelling a Payment — Nothing Is Erased
+shot: f2-03-levies-reopened
+caption: The levies, with the cancelled payment's levies marked REOPENED
+intro: A payment recorded by mistake is cancelled, not deleted. Sukaan keeps the payment, shows it as cancelled with the reason, and puts the levies it paid back on the books.
+- **Cancel with a reason**: press Cancel payment, type why, and confirm. A message says "Payment cancelled".
+- **The money goes back**: the amount comes back out of the association's bank account and the levies are owed again.
+- **Marked on the levies**: each levy it had settled carries an amber REOPENED mark with the date and your note.
+- **The receipt remembers**: it stays in the list, shown as Cancelled with the reason.
+callout blue: The history stays whole | Auditors can see what was recorded, what was cancelled, by whom and why.
+
+[feature]
 ## Arrears — Who Owes What
 shot: arrears
 caption: The association's arrears
@@ -478,6 +500,16 @@ intro: Put any plot or unit up for sale, set an asking price, and watch it move 
 callout blue: For sale does not mean out of management | A unit you manage can be listed for sale while its tenant stays, and both records agree.
 
 [feature]
+## Protected Prices — Hands Off While an Offer Is Open
+shot: f4-03-price-refused
+caption: Trying to re-price a listing that is under offer
+intro: Once a buyer has made an offer, the asking price they are bargaining against must not move. Sukaan enforces it, so nobody can quietly change the price under a buyer.
+- **Edit as usual**: open a listing and change its details, its notes or its possession.
+- **The price is frozen under offer**: if you try to change it, a red message says "The asking price cannot change while the listing is UNDER_OFFER", and the listing stays as it was.
+- **Free again when the deal ends**: if the offer is withdrawn or falls through, the price can be changed again.
+callout green: What the buyer was offered is what the buyer gets | The record of the asking price cannot be altered behind a buyer's back.
+
+[feature]
 ## The Offer and the Reservation — From Interest to Commitment
 shot: deal
 caption: A deal in reservation, with its progress shown
@@ -498,6 +530,27 @@ intro: A deposit is real money, so Sukaan treats it like a payment: it goes into
 - **Forfeit or refund**: if a buyer walks away, keep the deposit as the seller's, or refund it from the account you choose.
 - **No overdrawing**: a refund the account cannot cover is refused, with the reason.
 callout green: Deposits you can trust | The deposit, every correction and every refund are on the record, with who did it and why.
+
+[feature]
+## Correcting a Deposit — Every Change Explained
+shot: f6-09-deal-after-correct
+caption: A deposit corrected from $7,000.00 to $6,500.00, with the reason in the history
+intro: A wrong deposit is corrected openly. The old figure is not overwritten: the correction, its reason and both amounts are written into the deal's history.
+- **Correct deposit**: enter the right amount and say what was wrong, in at least ten characters.
+- **Confirmed before it counts**: an "Are you sure?" dialog, then a message says "Deposit corrected".
+- **The money follows**: the cash and bank account is adjusted by the difference, so its balance stays true.
+- **Read it later**: the history shows "Deposit corrected $7,000.00 to $6,500.00" with the reason, and who made the change.
+callout green: A correction is a new line, never an eraser | Nobody can change a deposit without leaving a trail.
+
+[feature]
+## Forfeits Are Checked Too — Money Stays Where the Rules Put It
+shot: f6-29-forfeit-refused-under-hold
+caption: A forfeit refused because the sale is held for a possible double sale
+intro: Keeping a buyer's deposit is a serious step. Sukaan applies the same double-sale check before it lets money change owner.
+- **Forfeit the deposit**: when a buyer walks away, keep the deposit as owed to the seller, after an "Are you sure?".
+- **Refused under a hold**: if the sale is held, a red message says "Forfeit failed: Sale refused: possible double sale" and names the hold and why, ending "Resolve the hold, with the parties, before closing."
+- **Refunds from the account you choose**: a deal that falls through can refund the deposit, and the account's balance falls by the refund.
+callout blue: The same rule everywhere | A held plot cannot be closed, forfeited or quietly dropped until a person has decided.
 
 [feature]
 ## Title Evidence — The Chain Behind Every Plot
@@ -522,6 +575,17 @@ intro: When two records seem to describe the same land, Sukaan stops the sale be
 callout green: One plot, one sale | The check runs on every closing, so a mistake or a fraud is caught before the deal is final.
 
 [feature]
+## Who May Clear a Hold — Never the Person Who Ran the Deal
+shot: f5-05-clear-refused
+caption: The administrator who ran the deal is refused when trying to clear its hold
+intro: A hold exists so that someone independent looks again. Sukaan makes sure the person deciding is not the person who made the deal.
+- **Clear or uphold**: both need a written reason of at least twenty characters, and a date.
+- **Refused for the deal's own people**: the message reads "Hold ... cannot be cleared by a user who raised or worked on deal .... Another user, who has not, must clear it."
+- **A second administrator decides**: signed in as someone who never touched the deal, he can clear the hold, or uphold it, which blocks that sale for good.
+- **The reason is kept**: on the hold and on the unit's history.
+callout green: Nobody marks their own homework | The rule is built in, so it does not depend on anyone's good intentions.
+
+[feature]
 ## Closing a Sale — From Agreement to Ownership
 shot: closing
 caption: A deal at closing, held for a possible double sale
@@ -535,9 +599,9 @@ callout blue: Nothing closes by accident | The rules are the same for every deal
 [feature]
 ## Handover — A Sold Unit Starts Its Next Life
 shot: handover
-caption: A closed deal after its unit was handed over
+caption: The Hand over unit dialog on a closed sale (Plot 19)
 intro: Once a unit is sold, the new owner may want it managed. One step hands it over, and nothing is typed twice.
-- **Hand over the unit**: choose Property Management or an association, and the transfer date.
+- **Hand over the unit**: on a closed sale, press Hand over unit, choose Property Management (or an association) and the transfer date. The dialog explains that it moves the seller's ownership to the buyer, in one step, and that nothing is deleted.
 - **The owner is carried across**: the buyer is recorded as the owner of the unit in the new business.
 - **The sale is closed off**: the deal records that the unit was handed over, and when.
 - **Seen in your buildings**: the unit now appears among your managed units, ready for a lease.
