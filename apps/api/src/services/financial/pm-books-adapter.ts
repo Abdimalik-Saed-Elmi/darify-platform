@@ -476,6 +476,10 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
   const leaseIds = ids(JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND);
   const ownerMoneyIds = ids(JOURNAL_SOURCE.OWNER_PAYOUT, JOURNAL_SOURCE.OWNER_TOP_UP);
   const ownerInvoicePaymentIds = ids(JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT);
+  // brief 14 D (ledger review F3): a holding deposit's Reservation, whose "View" opens from its Unit.
+  const reservationIds = ids(JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED, JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND);
+  const reservations = reservationIds.length ? await db.reservation.findMany({ where: { id: { in: reservationIds } }, select: { id: true, unitId: true } }) : [];
+  const unitOfReservation = new Map(reservations.map((r) => [r.id, r.unitId] as [string, string]));
   const [invoices, payments, leaseTenants, ownerMoney, ownerInvoicePayments] = await Promise.all([
     invoiceIds.length ? db.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, tenantId: true } }) : [],
     paymentIds.length ? db.financialPayment.findMany({ where: { id: { in: paymentIds } }, select: { id: true, tenantId: true } }) : [],
@@ -513,6 +517,12 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
         if (t) d = { tenantId: t };
         break;
       }
+      case JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED:
+      case JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND: {
+        const u = unitOfReservation.get(ref.id);
+        if (u) d = { parentId: u };
+        break;
+      }
       case JOURNAL_SOURCE.OWNER_PAYOUT:
       case JOURNAL_SOURCE.OWNER_TOP_UP: {
         const o = ownerOf.get(ref.id);
@@ -544,6 +554,9 @@ export function registerPmBooksPorts(): void {
       JOURNAL_SOURCE.OWNER_PAYOUT,
       JOURNAL_SOURCE.OWNER_TOP_UP,
       JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT,
+      // brief 14 D (ledger review F3)
+      JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED,
+      JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND,
     ],
     describe: describePmSources,
   });

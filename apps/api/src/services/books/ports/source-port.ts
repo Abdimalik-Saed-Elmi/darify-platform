@@ -29,6 +29,9 @@ export const DESCRIBED_SOURCE_TYPES = [
   "OWNER_PAYOUT",
   "OWNER_TOP_UP",
   "OWNER_INVOICE_PAYMENT",
+  // brief 14 D (ledger review F3): a holding deposit's Reservation; its "View" opens from the Unit.
+  "HOLDING_DEPOSIT_RECEIVED",
+  "HOLDING_DEPOSIT_REFUND",
   // hr
   "PAYROLL_LINE",
   "ADVANCE_RECOVERY",

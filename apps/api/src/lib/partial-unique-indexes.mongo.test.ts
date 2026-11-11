@@ -48,7 +48,9 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
 
   for (const index of PARTIAL_UNIQUE_INDEXES) {
     const field = Object.keys(index.key).find((k) => k !== "companyId")!;
-    const doc = (value: string, createdAt: Date) => ({ companyId: C, [field]: value, createdAt, amount: 1 });
+    // brief 14 D: an index whose filter needs a constant (state: "HELD") gets it on every document, so the cases below cover it.
+    const constants = Object.fromEntries(Object.entries(index.extraFilter ?? {}).filter(([, v]) => typeof v === "string"));
+    const doc = (value: string, createdAt: Date) => ({ companyId: C, [field]: value, createdAt, amount: 1, ...constants });
 
     describe(index.name, () => {
       it("tolerates duplicates created before T: the index builds and reads are unaffected", async () => {

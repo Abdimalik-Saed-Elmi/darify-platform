@@ -103,8 +103,8 @@ describe("source-description port", () => {
     expect(() => assertSourceTypesDescribed()).not.toThrow();
   });
 
-  it("F1: refuses to describe anything while one of the 16 types has no describer, naming it; and a type outside the list cannot be registered", async () => {
-    expect(DESCRIBED_SOURCE_TYPES).toHaveLength(16);
+  it("F1: refuses to describe anything while one of the 18 types has no describer, naming it; and a type outside the list cannot be registered", async () => {
+    expect(DESCRIBED_SOURCE_TYPES).toHaveLength(18); // 16 at P2-1 slice 7a; brief 14 D added the two holding-deposit types
     const allBut = (gone: string) => DESCRIBED_SOURCE_TYPES.filter((t) => t !== gone);
     registerSourceDescriber({ area: "nearly-all", types: allBut("DEPOSIT_SETTLEMENT"), describe: async () => new Map() });
     expect(() => assertSourceTypesDescribed()).toThrow(/no source describer registered for DEPOSIT_SETTLEMENT/);

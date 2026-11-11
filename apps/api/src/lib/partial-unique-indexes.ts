@@ -46,7 +46,24 @@ export const PARTIAL_UNIQUE_INDEXES: PartialUniqueIndex[] = [
     key: { companyId: 1, receiptNumber: 1 },
     reason: "M2: no two receipts of a Company share a number (from the cutoff)",
   },
+  // ----- brief 14 D -----
+  // Ledger review F2: "one held reservation per Unit" made race-safe natively. A partial filter can
+  // say "state is HELD" but not "and holdUntil has not passed" (that is a comparison with today),
+  // so the index covers every HELD record, lapsed or live. The service agrees: a Unit with a HELD
+  // reservation whose hold has lapsed takes no new reservation until that deposit is refunded
+  // (reservation.service.ts). Leases are not affected: a lapsed hold frees the Unit for them.
+  {
+    collection: "pm_reservations",
+    name: "Reservation_companyId_unitId_key",
+    key: { companyId: 1, unitId: 1 },
+    reason: "brief 14 D (R10-D2; ledger review F2): one HELD reservation per Unit",
+    extraFilter: { state: "HELD" },
+  },
+  // ----- end brief 14 D -----
 ];
+
+/** Brief 14 D: the reservation index on its own, for the pm tests that build it. */
+export const RESERVATION_HELD_INDEX: PartialUniqueIndex = PARTIAL_UNIQUE_INDEXES.find((i) => i.collection === "pm_reservations")!;
 
 export const partialFilterFor = (index: PartialUniqueIndex, cutoff: Date): Record<string, unknown> => ({
   ...(index.extraFilter ?? {}),

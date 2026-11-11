@@ -19,10 +19,11 @@ const h = vi.hoisted(() => ({ client: null as unknown as import("@prisma/client"
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.client as unknown as Record<string | symbol, unknown>)[p] }) }));
 
 import { getLedgerTotals } from "@/services/books/books.service";
-import { runCreateLeaseTransaction } from "@/services/lease.service";
+import { assertLeaseUpdateAllowed, runCreateLeaseTransaction } from "@/services/lease.service";
 import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+import { applyPartialUniqueIndexes, RESERVATION_HELD_INDEX, type RunCommand } from "@/lib/partial-unique-indexes";
 import { createReservation, getReservation, refundReservation, type PmDb } from "./reservation.service";
-import { IllegalReservationTransition, UnitHeldByReservation } from "./reservation-rules";
+import { IllegalReservationTransition, ReservationRuleError, UnitHeldByReservation } from "./reservation-rules";
 
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const DB = "b14_pm_reservation_test";
@@ -58,6 +59,10 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
     await prisma.$connect();
     h.client = prisma;
     db = prisma as unknown as PmDb;
+    // Ledger review F2: the native partial unique index (one HELD reservation per Unit), as production builds it.
+    const run: RunCommand = (command) => prisma.$runCommandRaw(command as never);
+    const out = await applyPartialUniqueIndexes(run, new Date("2026-01-01T00:00:00Z"), { indexes: [RESERVATION_HELD_INDEX] });
+    if (!out.ok) throw new Error(`reservation index: ${out.reports.map((r) => `${r.state} ${r.detail}`).join("; ")}`);
   }, 600_000);
   afterAll(async () => {
     if (prisma) {
@@ -151,6 +156,37 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
     // once refunded, the Unit is free on the held dates too
     await refundReservation({ ...by(), reservationId: r.id }, db);
     expect((await leaseFor(t2, "2026-11-15")).status).toBe("PENDING");
+  });
+
+  it("two reservations of one Unit at the same instant: the index lets one in, the other is refused as a rule, one deposit is held (ledger review F2)", async () => {
+    const results = await Promise.allSettled([
+      reserved(50_000),
+      createReservation({ ...by(), unitId: unit, personId: p2, holdUntil: "2026-12-15", depositMinor: 20_000, moneyAccountId: bank }, db),
+    ]);
+    const won = results.filter((r) => r.status === "fulfilled");
+    expect(won).toHaveLength(1);
+    const lost = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(lost.reason).toBeInstanceOf(ReservationRuleError);
+    expect(await prisma.reservation.count({ where: { companyId: C, unitId: unit } })).toBe(1);
+    expect(await prisma.reservationEvent.count({ where: { companyId: C } })).toBe(1);
+    const held = (won[0] as PromiseFulfilledResult<{ depositMinor: number }>).value.depositMinor / 100;
+    expect(await balances()).toEqual({ "Cash & Bank": held, "Holding Deposits Held": held });
+    expect(await expectEveryEntryBalances()).toEqual(["HOLDING_DEPOSIT_RECEIVED"]);
+    // a second HELD record cannot be written past the service either: the index is the last word
+    await expect(
+      prisma.reservation.create({ data: { companyId: C, unitId: unit, personId: p2, state: "HELD", holdUntil: utc("2026-12-15"), depositMinor: 1, currency: "USD", depositAccountId: bank, depositReceivedAt: now, stateChangedAt: now } }),
+    ).rejects.toThrow(/Unique constraint|E11000/);
+  });
+
+  it("the real Lease writer's update path: another person's PENDING lease cannot go ACTIVE, nor move its start, onto the held dates (ledger review F1)", async () => {
+    await reserved();
+    const pending = await leaseFor(t2, "2026-12-01");
+    const lease = { id: pending.id, unitId: unit, startDate: pending.startDate, endDate: pending.endDate, status: pending.status, occupantType: pending.occupantType };
+    await expect(assertLeaseUpdateAllowed(prisma, { companyId: C, lease, body: { startDate: utc("2026-11-20") }, now })).rejects.toBeInstanceOf(UnitHeldByReservation);
+    const early = await prisma.lease.update({ where: { id: pending.id }, data: { startDate: utc("2026-11-20") } });
+    await expect(assertLeaseUpdateAllowed(prisma, { companyId: C, lease: { ...lease, startDate: early.startDate }, body: { status: "ACTIVE" }, now })).rejects.toBeInstanceOf(UnitHeldByReservation);
+    await expect(assertLeaseUpdateAllowed(prisma, { companyId: C, lease, body: { status: "ACTIVE" }, now })).resolves.toBeUndefined();
+    await expect(assertLeaseUpdateAllowed(prisma, { companyId: C, lease, body: { endDate: utc("2026-12-15") }, now })).rejects.toBeInstanceOf(LeaseMinimumError);
   });
 
   it("the real Lease writer: the Company's minimum term, read from CompanySettings, on the dates only", async () => {

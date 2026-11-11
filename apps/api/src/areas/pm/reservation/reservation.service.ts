@@ -42,6 +42,7 @@ import {
   positiveMinor,
   ReservationRuleError,
   transitionDate,
+  UnitHasHeldDeposit,
   UnitHeldByReservation,
   type DepositEffect,
   type ReservationState,
@@ -110,13 +111,18 @@ async function findPerson(db: Db, companyId: string, personId: unknown): Promise
   return person.id;
 }
 
-/** Post one deposit Journal Entry; strict, so a deposit can never move without its entry. */
+/**
+ * Post one deposit Journal Entry; strict, so a deposit can never move without its entry. A plan that
+ * yields nothing is an error here, not a skip (ledger review F5): the cash row is written in the
+ * same transaction, so a null plan would be cash moving with no entry. The guards upstream
+ * (positiveMinor, heldMinor > 0) make it unreachable; this holds even if one is removed.
+ */
 async function postReservationJournal(
   tx: Db,
   reservation: { id: string; companyId: string },
   input: { type: string; date: Date; memo: string; lines: ReturnType<typeof planHoldingDepositReceipt>; byUserId?: string | null },
 ): Promise<string | null> {
-  if (!input.lines) return null;
+  if (!input.lines) throw new ReservationRuleError("The holding deposit has no amount to post");
   const result = await postJournalEntry(
     tx,
     { companyId: reservation.companyId, date: input.date, source: { type: input.type, id: reservation.id }, memo: input.memo, lines: input.lines, createdById: input.byUserId },
@@ -125,14 +131,22 @@ async function postReservationJournal(
   return result.status === "SKIPPED" ? null : result.entry.id;
 }
 
-/** The live hold on a Unit, if any (R10-D2: at most one hold is live on a Unit at a time). */
-async function liveHoldOnUnit(db: Db, companyId: string, unitId: string, today: Date, excludeId?: string): Promise<Reservation | null> {
-  const held = await db.reservation.findMany({
-    where: { companyId, unitId, state: "HELD", ...(excludeId ? { id: { not: excludeId } } : {}) },
-    orderBy: [{ holdUntil: "desc" }, { id: "asc" }],
-  });
-  return held.find((r) => isHoldLive(r, today)) ?? null;
+/**
+ * Refuses a new reservation while the Unit carries a HELD one (R10-D2, and ledger review F2). A live
+ * hold refuses as a hold; a lapsed one refuses until its deposit is refunded, which is what the native
+ * partial unique index (src/lib/partial-unique-indexes.ts, pm_reservations {companyId, unitId} where
+ * state = HELD) enforces under concurrency. The service and the index say the same thing.
+ */
+async function assertNoHeldReservation(db: Db, companyId: string, unitId: string, today: Date): Promise<void> {
+  const held = await db.reservation.findMany({ where: { companyId, unitId, state: "HELD" }, orderBy: [{ holdUntil: "desc" }, { id: "asc" }] });
+  if (!held.length) return;
+  const live = held.find((r) => isHoldLive(r, today));
+  if (live) throw new UnitHeldByReservation(live.id, live.holdUntil);
+  throw new UnitHasHeldDeposit(held[0].id, held[0].holdUntil);
 }
+
+/** MongoDB's duplicate key through Prisma: the index refused a second HELD reservation on the Unit. */
+const isDuplicateKey = (err: unknown): boolean => !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
 
 // ------------------------------------------------------------------ create
 
@@ -160,14 +174,14 @@ export async function createReservation(
   const depositMinor = positiveMinor(input.depositMinor, "The holding deposit");
   const at = transitionDate({ occurredAt: input.occurredAt, now });
   const currency = await companyCurrency(companyId, db);
-  const existing = await liveHoldOnUnit(db, companyId, unit.id, today);
-  if (existing) throw new UnitHeldByReservation(existing.id, existing.holdUntil);
+  await assertNoHeldReservation(db, companyId, unit.id, today);
 
-  const created = await reservationTransaction(
-    async (tx) => {
-      // Re-checked inside the transaction, as the Lease re-counts its active Leases.
-      const racing = await liveHoldOnUnit(tx, companyId, unit.id, today);
-      if (racing) throw new UnitHeldByReservation(racing.id, racing.holdUntil);
+  let created: Reservation;
+  try {
+    created = await reservationTransaction(
+      async (tx) => {
+      // Re-checked inside the transaction, as the Lease re-counts its active Leases; the index is the last word.
+      await assertNoHeldReservation(tx, companyId, unit.id, today);
       let paymentMethodId: string | null = null;
       if (input.paymentMethodId) {
         const method = await tx.paymentMethod.findFirst({
@@ -229,9 +243,15 @@ export async function createReservation(
         },
       });
       return reservation;
-    },
-    { client: db },
-  );
+      },
+      { client: db },
+    );
+  } catch (err) {
+    // Two reservations of one Unit at the same instant: the index lets one in; the other is answered
+    // as the rule it broke, not as a database error (ledger review F2).
+    if (isDuplicateKey(err)) throw new UnitHasHeldDeposit(null, null);
+    throw err;
+  }
   return { ...created, holdLive: isHoldLive(created, today) };
 }
 
@@ -262,7 +282,7 @@ async function transition(
       });
       if (moved.count !== 1) throw new ReservationStateChanged();
       const { data, facts } = await money(tx, reservation, at, effect);
-      if (Object.keys(data).length > 0) await tx.reservation.updateMany({ where: { id: reservation.id }, data });
+      if (Object.keys(data).length > 0) await tx.reservation.updateMany({ where: { id: reservation.id, companyId: reservation.companyId }, data });
       await tx.reservationEvent.create({
         data: {
           companyId: reservation.companyId,
@@ -276,7 +296,7 @@ async function transition(
           facts: { effect, ...facts } as Prisma.InputJsonValue,
         },
       });
-      return tx.reservation.findFirstOrThrow({ where: { id: reservation.id } });
+      return tx.reservation.findFirstOrThrow({ where: { id: reservation.id, companyId: reservation.companyId } });
     },
     { client: db },
   );
@@ -291,7 +311,7 @@ function settleDeposit(input: Attribution & { refundAccountId?: unknown }) {
     const ledger = await ensureHoldingDepositAccount(tx, { companyId: reservation.companyId });
     const accountId = input.refundAccountId ?? reservation.depositAccountId;
     if (typeof accountId !== "string" || !accountId) throw new ReservationRuleError("Choose the Cash & Bank Account the holding deposit is refunded from");
-    const unit = await tx.unit.findFirst({ where: { id: reservation.unitId }, select: { buildingId: true } });
+    const unit = await tx.unit.findFirst({ where: { id: reservation.unitId, companyId: reservation.companyId }, select: { buildingId: true } });
     const [cash] = await postCashAndBank(tx, {
       companyId: reservation.companyId,
       entries: [{ accountId, type: "DEBIT", amount: minorToMajor(heldMinor) }],

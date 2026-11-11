@@ -177,6 +177,22 @@ export function holdRefusesLease(
   return utcDayOf(lease.startDate).getTime() <= utcDayOf(reservation.holdUntil).getTime();
 }
 
+/**
+ * The refusal a Unit answers a new reservation with while an earlier HELD reservation's deposit is
+ * still held, after its hold-until day (ledger review F2): the native index allows one HELD record
+ * per Unit, so the old deposit is refunded first. Leases are not refused by a lapsed hold.
+ */
+export class UnitHasHeldDeposit extends ReservationRuleError {
+  constructor(readonly reservationId: string | null, holdUntil: Date | null) {
+    super(
+      holdUntil
+        ? `The unit's earlier reservation (held until ${utcDayOf(holdUntil).toISOString().slice(0, 10)}) still holds its deposit; refund it before reserving the unit again`
+        : "The unit already carries a held reservation; refund it before reserving the unit again",
+    );
+    this.name = "UnitHasHeldDeposit";
+  }
+}
+
 /** The refusal a held Unit answers a Lease with (the API answers 400, as the Lease's "already has an active lease"). */
 export class UnitHeldByReservation extends ReservationRuleError {
   constructor(readonly reservationId: string, holdUntil: Date) {

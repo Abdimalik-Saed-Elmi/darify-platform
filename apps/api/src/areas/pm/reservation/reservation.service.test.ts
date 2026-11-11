@@ -7,7 +7,7 @@ import { getLedgerTotals } from "@/services/books/books.service";
 import { HOLDING_DEPOSIT_ACCOUNTS } from "@/services/books/holding-deposit-accounts";
 import { RecordNotInScope } from "@/areas/platform/access/access-refusal";
 import { assertUnitNotHeldForOthers, createReservation, getReservation, listReservations, personIdsOfTenants, refundReservation, type PmDb } from "./reservation.service";
-import { IllegalReservationTransition, ReservationRuleError, UnitHeldByReservation } from "./reservation-rules";
+import { IllegalReservationTransition, ReservationRuleError, UnitHasHeldDeposit, UnitHeldByReservation } from "./reservation-rules";
 
 /**
  * The PM Reservation service on the in-memory client (brief 14 D), by pattern of deal.service.test.ts:
@@ -141,7 +141,30 @@ describe("a reservation end to end", () => {
     expect(bankBalance(ctx)).toBe(1000);
   });
 
-  it("a refund may be paid from a different Cash & Bank Account, and is refused when that Account cannot cover it", async () => {
+  it("a refund paid from a different Cash & Bank Account: that Account pays, and the journal's cash line is that Account's (ledger review, test 1)", async () => {
+    const ctx = setup();
+    const OTHER = "e00000000000000000000002";
+    ctx.fake.seed("account", { id: OTHER, companyId: C, name: "Petty Cash", balance: 900, isDeleted: false, isActive: true });
+    const r = await reserve(ctx);
+    const refunded = await refundReservation({ ...by, reservationId: r.id, refundAccountId: OTHER }, ctx.db);
+    expect(refunded).toMatchObject({ state: "REFUNDED", depositAccountId: BANK, depositSettledAccountId: OTHER });
+    // the cash: the bank keeps the receipt, petty cash paid the refund
+    expect(bankBalance(ctx)).toBe(1500);
+    expect(ctx.fake.all("account").find((a) => a.id === OTHER)!.balance).toBe(400);
+    expect(ctx.fake.all("accountTransaction").map((t) => [t.accountId, t.type, t.amount, t.referenceType])).toEqual([
+      [BANK, "CREDIT", 500, "HOLDING_DEPOSIT"],
+      [OTHER, "DEBIT", 500, "HOLDING_DEPOSIT_REFUND"],
+    ]);
+    // the books: the refund's cash line is petty cash's Ledger Account, not the bank's
+    const refund = ctx.fake.all("journalEntry").find((e) => e.sourceType === "HOLDING_DEPOSIT_REFUND")!;
+    const cashLine = ctx.fake.all("journalLine").find((l) => l.journalEntryId === refund.id && (l.credit as number) > 0)!;
+    expect(ctx.fake.all("ledgerAccount").find((a) => a.id === cashLine.ledgerAccountId)).toMatchObject({ cashAndBankAccountId: OTHER });
+    expect(await bankLedger(ctx)).toBe(500);
+    expect(await heldBalance(ctx)).toBe(0);
+    expectBooksSound(ctx);
+  });
+
+  it("a refund from a different Cash & Bank Account is refused when that Account cannot cover it", async () => {
     const ctx = setup();
     ctx.fake.seed("account", { id: "e00000000000000000000002", companyId: C, name: "Petty Cash", balance: 100, isDeleted: false, isActive: true });
     const r = await reserve(ctx);
@@ -167,19 +190,46 @@ describe("what a reservation refuses", () => {
     expect(bankBalance(ctx)).toBe(1000);
   });
 
-  it("a Unit carries one live hold at a time; a lapsed or refunded hold frees it for a new reservation", async () => {
+  it("a Unit carries one HELD reservation: a live hold refuses as a hold; a lapsed one frees the Unit for leases, but a new reservation waits until its deposit is refunded (ledger review F2)", async () => {
     const ctx = setup();
     const first = await reserve(ctx);
     await expect(reserve(ctx, { personId: P2 })).rejects.toBeInstanceOf(UnitHeldByReservation);
     await expect(reserve(ctx, { personId: P2 })).rejects.toThrow("reserved for someone else until 2026-11-30");
     // the day after the hold-until day: the first record is still HELD, but it no longer holds (R10-D3 (b))
     const later = day("2026-12-01");
-    const second = await createReservation({ ...by, now: later, unitId: UNIT, personId: P2, holdUntil: "2026-12-15", depositMinor: 20_000, moneyAccountId: BANK }, ctx.db);
-    expect(second.state).toBe("HELD");
     expect((await getReservation({ companyId: C, reservationId: first.id, now: later }, ctx.db))).toMatchObject({ state: "HELD", holdLive: false });
-    expect(await heldBalance(ctx)).toBe(700);
+    await expect(assertUnitNotHeldForOthers(ctx.db, { companyId: C, unitId: UNIT, startDate: utc("2026-12-01"), personIds: [P2], now: later })).resolves.toBeUndefined();
+    // its deposit is still held, and the native index allows one HELD record per Unit: the old deposit is refunded first
+    const again = () => createReservation({ ...by, now: later, unitId: UNIT, personId: P2, holdUntil: "2026-12-15", depositMinor: 20_000, moneyAccountId: BANK }, ctx.db);
+    await expect(again()).rejects.toBeInstanceOf(UnitHasHeldDeposit);
+    await expect(again()).rejects.toThrow("earlier reservation (held until 2026-11-30) still holds its deposit; refund it before reserving the unit again");
+    await refundReservation({ ...by, now: later, reservationId: first.id }, ctx.db);
+    expect((await again()).state).toBe("HELD");
+    expect(await heldBalance(ctx)).toBe(200);
     // nothing was refunded by itself
-    expect(ctx.fake.all("journalEntry").map((e) => e.sourceType)).toEqual(["HOLDING_DEPOSIT_RECEIVED", "HOLDING_DEPOSIT_RECEIVED"]);
+    expect(ctx.fake.all("journalEntry").map((e) => e.sourceType)).toEqual(["HOLDING_DEPOSIT_RECEIVED", "HOLDING_DEPOSIT_REFUND", "HOLDING_DEPOSIT_RECEIVED"]);
+  });
+
+  it("another Company reaches nothing: its reads answer not found, and its Units are not held by this Company's reservation", async () => {
+    const ctx = setup();
+    const C2 = "c0000000000000000000000d";
+    ctx.fake.seed("company", { id: C2, currency: "USD", name: "Other Co", timezone: "Africa/Mogadishu" });
+    const r = await reserve(ctx);
+    await expect(getReservation({ companyId: C2, reservationId: r.id, now }, ctx.db)).rejects.toThrow("Reservation not found");
+    await expect(refundReservation({ companyId: C2, byUserId: STAFF, now, reservationId: r.id }, ctx.db)).rejects.toThrow("Reservation not found");
+    expect(await listReservations({ companyId: C2, now }, ctx.db)).toEqual([]);
+    await expect(assertUnitNotHeldForOthers(ctx.db, { companyId: C2, unitId: UNIT, startDate: utc("2026-11-15"), personIds: [P2], now })).resolves.toBeUndefined();
+    expect(ctx.fake.all("journalEntry")).toHaveLength(1);
+    expect(ctx.fake.all("reservation")).toHaveLength(1);
+  });
+
+  it("the held account must be a liability: a wrong-kind account at its key refuses the deposit and nothing moves", async () => {
+    const ctx = setup();
+    ctx.fake.seed("ledgerAccount", { companyId: C, uniqueKey: `${C}:custom:pm-holding-deposits-held`, kind: "REVENUE", name: "Holding Deposits Held", code: "2070", isBuiltIn: true });
+    await expect(reserve(ctx)).rejects.toThrow("must be a liability account");
+    expect(ctx.fake.all("reservation")).toHaveLength(0);
+    expect(ctx.fake.all("journalEntry")).toHaveLength(0);
+    expect(bankBalance(ctx)).toBe(1000);
   });
 
   it("the deposit is refused before the Books Start Date, and no record is left behind", async () => {
