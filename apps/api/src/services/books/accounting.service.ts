@@ -425,7 +425,7 @@ async function lineContexts(
     const e = entryById.get(l.journalEntryId);
     const tenantId = e?.sourceId ? described.get(sourceKey({ type: e.sourceType, id: e.sourceId }))?.tenantId : undefined;
     const unit = l.unitId ? unitById.get(l.unitId) : undefined;
-    const building = l.buildingId ? buildingName.get(l.buildingId) : unit ? buildingName.get(unit.buildingId!) : undefined;
+    const building = l.buildingId ? buildingName.get(l.buildingId) : unit?.buildingId ? buildingName.get(unit.buildingId) : undefined;
     out.set(l.id, {
       tenant: tenantId ? tenantName.get(tenantId) ?? null : null,
       // Unit numbers are often stored as "UNIT 202" already: add the word only when missing.

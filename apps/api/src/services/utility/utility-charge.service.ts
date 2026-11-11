@@ -34,9 +34,15 @@ export type InHouseRate = {
  * Rates of the Company's in-house Utility Providers that serve a Building
  * (a provider with no assigned Buildings serves them all).
  */
+/**
+ * In-house rates serving a Building. `buildingId` null is a Unit with no Building (ADR-028): as
+ * written, only a company-wide provider (empty assignedBuildingIds) serves it. Whether that is
+ * right, or such a Unit should have no in-house rate as the bulk preview and the utility unit
+ * list assume, is round 10 F4, with the owner. The behaviour here is unchanged until then.
+ */
 export async function inHouseRatesForBuilding(
   companyId: string,
-  buildingId: string,
+  buildingId: string | null,
 ): Promise<Partial<Record<UtilityChargeType, InHouseRate>>> {
   const providers = await prisma.utilityCompany.findMany({
     where: {
@@ -57,7 +63,7 @@ export async function inHouseRatesForBuilding(
   });
   const out: Partial<Record<UtilityChargeType, InHouseRate>> = {};
   for (const p of providers) {
-    const serves = p.assignedBuildingIds.length === 0 || p.assignedBuildingIds.includes(buildingId);
+    const serves = p.assignedBuildingIds.length === 0 || (buildingId != null && p.assignedBuildingIds.includes(buildingId));
     if (!serves || out[p.type]) continue;
     out[p.type] = {
       utilityCompanyId: p.id,
@@ -294,7 +300,7 @@ export async function prepareUtilityCharge(input: {
     throw new UtilityChargeError("Utilities can only be billed on the unit's active lease");
   }
 
-  const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId!);
+  const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId);
   const rate = rates[input.type];
   if (!rate) {
     throw new UtilityChargeError(

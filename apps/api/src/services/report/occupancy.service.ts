@@ -4,9 +4,11 @@ import { occupancyUnitWhere } from "@/utils/occupancy";
 import prisma from "@/lib/prisma";
 import { enumerateMonths } from "@/utils/date-buckets";
 import type { DateRange, ReportScope } from "./types";
+import { NO_PLACE } from "@/utils/unit-place";
 
 export type OccupancySnapshotRow = {
-  buildingId: string;
+  /** null for the Units of one Property that have no Building (ADR-028); buildingName is then the Property's name. */
+  buildingId: string | null;
   buildingName: string;
   total: number;
   occupied: number;
@@ -81,7 +83,8 @@ export async function getOccupancySnapshot(
   }
 
   for (const row of totalsByBuilding) {
-    const bid = row.buildingId!;
+    if (row.buildingId == null) continue; // Units with no Building: their own rows, below.
+    const bid = row.buildingId;
     if (!byBuilding.has(bid)) {
       const b = await prisma.building.findFirst({
         where: { id: bid, companyId: scope.companyId, isDeleted: false },
@@ -123,6 +126,40 @@ export async function getOccupancySnapshot(
     tVac += v.vacant;
   }
   rows.sort((a, b) => b.total - a.total);
+
+  // Units with no Building (ADR-028): one row per Property, named as unit-place names them,
+  // after the Buildings, so the rows still sum to the totals.
+  if (totalsByBuilding.some((r) => r.buildingId == null)) {
+    const noBuilding: Prisma.UnitWhereInput = { AND: [unitWhere, { buildingId: null }] };
+    const [byProperty, occupiedByProperty] = await Promise.all([
+      prisma.unit.groupBy({ by: ["propertyId"], where: noBuilding, _count: { _all: true } }),
+      prisma.unit.groupBy({
+        by: ["propertyId"],
+        where: { AND: [noBuilding, occupancyUnitWhere("OCCUPIED") as Prisma.UnitWhereInput] },
+        _count: { _all: true },
+      }),
+    ]);
+    const propertyIds = byProperty.map((r) => r.propertyId).filter((id): id is string => !!id);
+    const names = new Map(
+      (propertyIds.length ? await prisma.property.findMany({ where: { id: { in: propertyIds } }, select: { id: true, name: true } }) : []).map((p) => [p.id, p.name]),
+    );
+    const occupiedOf = new Map(occupiedByProperty.map((r) => [r.propertyId ?? null, r._count._all]));
+    for (const r of byProperty) {
+      const total = r._count._all;
+      const occupied = Math.min(occupiedOf.get(r.propertyId ?? null) ?? 0, total);
+      rows.push({
+        buildingId: null,
+        buildingName: (r.propertyId ? names.get(r.propertyId) : undefined) ?? NO_PLACE,
+        total,
+        occupied,
+        vacant: total - occupied,
+        occupancyRate: total > 0 ? round4(occupied / total) : 0,
+      });
+      tTotal += total;
+      tOcc += occupied;
+      tVac += total - occupied;
+    }
+  }
 
   return {
     buildings: rows,

@@ -1,5 +1,4 @@
 import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
-import { sortByUnit } from "@/utils/unit-order";
 import {
   attachPendingUtilityCharges,
   inHouseRatesForBuilding,
@@ -20,7 +19,7 @@ import {
 } from "@prisma/client";
 import { format, max, parseISO, startOfDay } from "date-fns";
 import prisma from "@/lib/prisma";
-import { unitBuildingId } from "@/utils/unit-place";
+import { sortByUnitPlace, unitBuildingId } from "@/utils/unit-place";
 import {
   generateInvoiceNumber,
   computeInvoiceStatus,
@@ -73,7 +72,8 @@ export type BulkInvoicePreviewRow = {
   unit: {
     id: string;
     unitNumber: string;
-    building: { id: string; name: string };
+    /** null for a Unit with no Building (ADR-028); such rows sort after every Building. */
+    building: { id: string; name: string } | null;
   };
   rentAmount: number;
   securityDeposit: number;
@@ -445,10 +445,11 @@ export async function getBulkInvoicePreview(
 
     // In-house utility rates are set per Building; a Unit with no Building has none.
     const rateBuildingId = unitBuildingId(lease.unit);
+    // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
     let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : {};
-    if (!rates) {
-      rates = await inHouseRatesForBuilding(companyId, rateBuildingId as string);
-      ratesByBuilding.set(rateBuildingId as string, rates);
+    if (!rates && rateBuildingId) {
+      rates = await inHouseRatesForBuilding(companyId, rateBuildingId);
+      ratesByBuilding.set(rateBuildingId, rates);
     }
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {
@@ -490,7 +491,7 @@ export async function getBulkInvoicePreview(
       leaseId: lease.id,
       contractNumber: lease.contractNumber,
       tenant: primaryTenant,
-      unit: lease.unit as typeof lease.unit & { building: NonNullable<typeof lease.unit.building> },
+      unit: lease.unit,
       utilities,
       rentAmount: currentRentAmount,
       securityDeposit: depositAmount,
@@ -539,7 +540,7 @@ export async function getBulkInvoicePreview(
     invoiceDueDay: dueDay,
     defaultDueDate: format(invoiceDueDate({ invoiceMonth: pStart, dueDay }), "yyyy-MM-dd"),
     stats,
-    rows: sortByUnit(rows, (r) => r.unit.building.name, (r) => r.unit.unitNumber),
+    rows: sortByUnitPlace(rows, (r) => r.unit, (r) => r.unit.unitNumber),
   };
 }
 
@@ -564,7 +565,8 @@ async function createLeaseInvoice(input: {
   companyId: string;
   lease: InvoiceLease;
   tenantId: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028); Invoice.buildingId is optional. */
+  buildingId: string | null;
   rentPeriods: RentPeriod[];
   /** Invoice period when it carries no rent (deposit / utilities only). */
   fallbackPeriod: { periodStart: Date; periodEnd: Date };
@@ -798,7 +800,7 @@ export async function bulkGenerateInvoices(
       companyId,
       lease,
       tenantId,
-      buildingId: lease.unit.buildingId!,
+      buildingId: lease.unit.buildingId,
       rentPeriods,
       fallbackPeriod: { periodStart: pStart, periodEnd: pEnd },
       dueDate,

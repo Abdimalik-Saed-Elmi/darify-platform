@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { enumeratePeriods, type Granularity } from "@/utils/date-buckets";
 import type { DateRange, ReportScope } from "./types";
 import { scopedLeaseWhere } from "./types";
+import { NO_PLACE } from "@/utils/unit-place";
 
 /** Rent share of Payments made in a window (utilities and deposits excluded). */
 async function rentCollected(
@@ -83,7 +84,8 @@ export type RentCollectionResult = {
     rate: number;
   }>;
   byBuilding: Array<{
-    buildingId: string;
+    /** null for the Units of one Property that have no Building (ADR-028); buildingName is then the Property's name. */
+    buildingId: string | null;
     buildingName: string;
     expected: number;
     collected: number;
@@ -164,6 +166,45 @@ export async function getRentCollection(
       collected: round2(collected),
       rate: expected > 0 ? round4(collected / expected) : 0,
     });
+  }
+
+  // Units with no Building (ADR-028): one row per Property, so byBuilding still sums to the
+  // totals. A Building scope (a manager's) holds no such Unit, so none is read for it.
+  if (!scope.buildingIds?.length || scope.unitIds?.length) {
+    const noBuilding = await prisma.unit.findMany({
+      where: {
+        companyId: scope.companyId,
+        isDeleted: false,
+        buildingId: null,
+        ...(scope.unitIds?.length ? { id: { in: scope.unitIds } } : {}),
+      },
+      select: { id: true, propertyId: true },
+    });
+    const byProperty = new Map<string | null, string[]>();
+    for (const u of noBuilding) byProperty.set(u.propertyId ?? null, [...(byProperty.get(u.propertyId ?? null) ?? []), u.id]);
+    const propertyIds = [...byProperty.keys()].filter((id): id is string => !!id);
+    const names = new Map(
+      (propertyIds.length ? await prisma.property.findMany({ where: { id: { in: propertyIds } }, select: { id: true, name: true } }) : []).map((p) => [p.id, p.name]),
+    );
+    for (const [propertyId, unitIds] of byProperty) {
+      const lw: typeof leaseWhere = { ...leaseWhere, unitId: { in: unitIds } };
+      const [ex, col] = await Promise.all([
+        prisma.rentSchedule.aggregate({
+          where: { companyId: scope.companyId, isDeleted: false, dueDate: { gte: range.from, lte: range.to }, lease: lw },
+          _sum: { expectedAmount: true },
+        }),
+        rentCollected(scope.companyId, { paidAt: { gte: range.from, lte: range.to }, lease: lw }),
+      ]);
+      const expected = ex._sum.expectedAmount ?? 0;
+      const collected = col._sum.amount ?? 0;
+      byBuilding.push({
+        buildingId: null,
+        buildingName: (propertyId ? names.get(propertyId) : undefined) ?? NO_PLACE,
+        expected: round2(expected),
+        collected: round2(collected),
+        rate: expected > 0 ? round4(collected / expected) : 0,
+      });
+    }
   }
 
   byBuilding.sort((a, b) => b.collected - a.collected);

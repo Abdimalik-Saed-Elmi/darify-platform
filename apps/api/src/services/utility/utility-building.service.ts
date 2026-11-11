@@ -70,9 +70,12 @@ export async function assertUnitBuildingAssigned(
     select: { buildingId: true },
   });
   if (!unit) return false;
+  // A Unit with no Building (ADR-028) is in no assigned Building: only a utility admin with no
+  // Building restriction (company-wide) reaches it.
+  if (!unit.buildingId) return assignedBuildingIds.length === 0;
   return assertBuildingAssigned(
     parentCompanyId,
-    unit.buildingId!,
+    unit.buildingId,
     assignedBuildingIds,
   );
 }

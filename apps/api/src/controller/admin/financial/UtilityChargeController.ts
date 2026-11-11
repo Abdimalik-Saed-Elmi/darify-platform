@@ -134,10 +134,11 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
     for (const u of sortByUnit(units, (x) => x.building?.name ?? null, (x) => x.unitNumber)) {
       // In-house utility rates are set per Building; a Unit with no Building (ADR-028) has none.
       const rateBuildingId = unitBuildingId(u);
+      // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
       let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : {};
-      if (!rates) {
-        rates = await inHouseRatesForBuilding(companyId, rateBuildingId as string);
-        ratesByBuilding.set(rateBuildingId as string, rates);
+      if (!rates && rateBuildingId) {
+        rates = await inHouseRatesForBuilding(companyId, rateBuildingId);
+        ratesByBuilding.set(rateBuildingId, rates);
       }
       const lease = u.leases[0];
       const previousReadings: Partial<Record<UtilityChargeType, number>> = {};
@@ -301,7 +302,7 @@ export const createUtilityChargesBulk = async (req: Request, res: Response) => {
           where: { id: row.unitId, isDeleted: false },
           select: { buildingId: true },
         });
-        if (!unit || !req.managerScope.buildingIds.includes(unit.buildingId!)) {
+        if (!unit || !unit.buildingId || !req.managerScope.buildingIds.includes(unit.buildingId)) {
           failures.push({ index, ...row, error: "Building not in your assignments" });
           continue;
         }
