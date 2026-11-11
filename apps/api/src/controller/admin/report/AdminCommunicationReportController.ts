@@ -1,5 +1,6 @@
 import { Response } from "express";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import logger from "@/utils/logger";
@@ -69,7 +70,7 @@ export const adminReportCommunicationSmsDelivery = async (
       });
     }
 
-    const range = resolveReportDateRange(parsed.data, 2);
+    const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
     const filters = filtersFromParsed(parsed.data);
     const data = await getSmsDeliveryOverviewReport(companyId, range, filters);
 
@@ -114,7 +115,7 @@ export const adminReportCommunicationSmsFailed = async (
       });
     }
 
-    const range = resolveReportDateRange(parsed.data, 2);
+    const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
     const filters: CommunicationSmsFilters = {
       ...(buildingId ? { buildingId } : {}),
       ...(batchId ? { batchId } : {}),
@@ -165,7 +166,7 @@ export const adminReportCommunicationSmsByBuilding = async (
       });
     }
 
-    const range = resolveReportDateRange(parsed.data, 2);
+    const range = resolveReportDateRange(parsed.data, 2, await companyTimeZone(prisma, companyId));
     const data = await getSmsByBuildingReport(
       companyId,
       range,
@@ -211,7 +212,7 @@ export const adminReportCommunicationRentReminderEffectiveness = async (
       });
     }
 
-    const range = resolveReportDateRange(rangeParts, 11);
+    const range = resolveReportDateRange(rangeParts, 11, await companyTimeZone(prisma, companyId));
 
     const data = await getRentReminderSmsEffectivenessReport({
       companyId,
@@ -261,7 +262,7 @@ export const adminReportCommunicationSmsExport = async (
       });
     }
 
-    const range = resolveReportDateRange(parsed.data, 5);
+    const range = resolveReportDateRange(parsed.data, 5, await companyTimeZone(prisma, companyId));
     const filters = filtersFromParsed(parsed.data);
 
     res.setHeader("Content-Type", "text/csv; charset=utf-8");

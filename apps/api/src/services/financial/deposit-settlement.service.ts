@@ -2,6 +2,7 @@ import { FinancialPaymentStatus, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   DEPOSIT_SETTLEMENT_REFERENCE,
   postDepositSettlement,
@@ -225,7 +226,7 @@ export async function applyDepositSettlement(
           fromSecurityDeposit: true,
           paymentMethodId: method.id,
           accountId,
-          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(tx, input.companyId)),
           paidAt: now,
           status: app.amount + 1e-9 >= invoice.balance ? "PAID" : "PARTIAL",
           receiptNumber,

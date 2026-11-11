@@ -37,7 +37,8 @@ import {
   getBulkInvoicePreview,
 } from "@/services/financial/bulk-invoice-generate.service";
 import { createAuditLogger, EntityType } from "@/lib/audit-logger";
-import { businessMonthDateRange } from "@/utils/business-timezone";
+import { businessMonthDateRange, getZonedParts } from "@/utils/business-timezone";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   autoGenerateInvoicesSchema,
   bulkInvoiceGenerateSchema,
@@ -211,11 +212,12 @@ export const listInvoices = async (req: Request, res: Response) => {
     }
 
     if (month) {
-      const filterYear = year ?? new Date().getFullYear();
-      // Business-TZ calendar month of invoice periodStartDate (month billed FOR).
-      // Avoids UTC-server miss of Mogadishu-midnight period starts (Aug 31 21:00Z).
+      // Brief 15 A: the Company's zone decides the month (and this year), never the server's.
+      const tz = await companyTimeZone(prisma, companyId);
+      const filterYear = year ?? getZonedParts(new Date(), tz).year;
+      // Calendar month of invoice periodStartDate (month billed FOR), in the Company's zone.
       const { from: periodMonthStart, to: periodMonthEnd } =
-        businessMonthDateRange(filterYear, month);
+        businessMonthDateRange(filterYear, month, tz);
       where.periodStartDate = {
         gte: periodMonthStart,
         lte: periodMonthEnd,

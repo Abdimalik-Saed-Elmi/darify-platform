@@ -50,6 +50,7 @@ import { createOwnerInvoice, draftOwnerInvoice, recordOwnerInvoicePayment } from
 import { createOwnershipRecord } from "@/services/ownership-creation.service";
 import { createRentalProfile, pickRentalValues } from "@/areas/pm/rental-profile/rental-profile.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { syncSchedulesFromInvoices } from "@/services/rent-schedule.service";
 import { ensureSaleCounter } from "@/services/shop/sale-number.service";
 import { recordShopAccountPayment, voidShopSale } from "@/services/shop/shop-account.service";
@@ -698,7 +699,7 @@ export async function seedDemoCompany(options: {
           ...chargesToPaymentFields(allocation),
           paymentMethodId: viaMethod[via],
           accountId,
-          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(db, C)),
           paidAt,
           status: amount >= invoice.balance ? "PAID" : "PARTIAL",
           receiptNumber,

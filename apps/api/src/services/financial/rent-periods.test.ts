@@ -151,11 +151,11 @@ describe("findInvoiceForScheduleMonth / rentPaidForPeriod", () => {
   });
 
   it("matches a schedule period to the rent line of its month", () => {
-    const hit = findInvoiceForScheduleMonth([combined], d(2026, 9, 1), localKey)!;
+    const hit = findInvoiceForScheduleMonth([combined], d(2026, 9, 1), "Africa/Mogadishu")!;
     expect(hit.invoice.id).toBe("inv");
     expect(hit.index).toBe(1);
     expect(hit.period.kind).toBe("BACK_RENT");
-    expect(findInvoiceForScheduleMonth([combined], d(2026, 11, 1), localKey)).toBeNull();
+    expect(findInvoiceForScheduleMonth([combined], d(2026, 11, 1), "Africa/Mogadishu")).toBeNull();
   });
 
   it("collected rent settles the oldest period first", () => {

@@ -166,8 +166,9 @@ export function findCoveringInvoice<T extends RentCoverageInvoice>(
 export function findInvoiceForScheduleMonth<T extends RentCoverageInvoice>(
   invoices: T[],
   schedulePeriodStart: Date,
-  monthKey: (d: Date) => string = calendarMonthKey,
+  timeZone: string,
 ): { invoice: T; period: RentPeriod; index: number; periods: RentPeriod[] } | null {
+  const monthKey = (d: Date) => calendarMonthKey(d, timeZone);
   const key = monthKey(schedulePeriodStart);
   for (const invoice of invoices) {
     const periods = invoiceRentPeriods(invoice);

@@ -29,12 +29,16 @@ import { recordOwnerPayout } from "@/services/financial/owner-money.service";
 import { postCashAndBankOpening } from "./event-postings.service";
 import { recordPaymentInBooks, syncInvoiceBooks } from "@/services/financial/rent-postings.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
+import { booksStartInstant } from "./journal-rules";
 
 // The books read stock and shop through their module ports (P2-1); plug them in as the app does.
 registerBooksModulePorts();
 
 const C = "c1";
 const start = new Date("2026-10-01T00:00:00Z");
+// Brief 15 A (R10-G3(a)): the stored Books Start Date is a date label; the books open, and the opening
+// entries are dated, at the Company's midnight on it (no Company row here: the Africa/Mogadishu guard).
+const opensAt = booksStartInstant(start, "Africa/Mogadishu");
 const day = (d: string, h = 9) => new Date(`${d}T${String(h).padStart(2, "0")}:00:00Z`);
 
 async function setup() {
@@ -164,7 +168,7 @@ describe("Opening Balances", () => {
     const { entry } = await ctx.run((tx) =>
       confirmOpeningBalances(tx, C, { amounts: { SHOP_RECEIVABLE: 25 } }, { createdById: "admin" }),
     );
-    expect(entry.date).toEqual(start);
+    expect(entry.date).toEqual(opensAt);
     const lines = ctx.db.all("journalLine").filter((l) => l.journalEntryId === entry.id);
     expect(() => normalizeJournalLines(lines as never)).not.toThrow();
     const ob = ctx.db.all("ledgerAccount").find((a) => a.systemKey === "OPENING_BALANCES")!;
@@ -208,7 +212,7 @@ describe("Opening Balances", () => {
     await ctx.run((tx) => syncInvoiceBooks(tx, { companyId: C, invoiceId: "i3" }));
     await ctx.run((tx) => setMissingBatchCost(tx, { companyId: C, kind: "SUPPLY", itemId: "s2", batchId: "sb2", costPerUnit: 3 }));
     const catchUps = ctx.db.all("journalEntry").filter((e) => e.sourceType === "OPENING_CATCH_UP");
-    expect(catchUps.map((e) => [e.totalAmount, (e.date as Date).toISOString()])).toEqual([[15, start.toISOString()]]);
+    expect(catchUps.map((e) => [e.totalAmount, (e.date as Date).toISOString()])).toEqual([[15, opensAt.toISOString()]]);
 
     await expectHealthy(ctx);
     const sheet = await expectBalanced(ctx);
@@ -219,14 +223,14 @@ describe("Opening Balances", () => {
       ["Rent Income", 250],
       ["Service Fee Income", 15],
     ]);
-    // Before the opening date the books hold nothing.
-    expect((await getBalanceSheetReport(ctx.db.direct, C, day("2026-09-30", 23))).totals.assets).toBe(0);
+    // Before the opening date the books hold nothing (Brief 15 A: the books open at the Company's midnight, opensAt).
+    expect((await getBalanceSheetReport(ctx.db.direct, C, new Date(opensAt.getTime() - 1))).totals.assets).toBe(0);
 
     // Re-open (reason required): the opening entry and the catch-up are reversed on the start date.
     await expect(ctx.run((tx) => reopenOpeningBalances(tx, C, { reason: " " }))).rejects.toThrow(/reason/);
     const out = await ctx.run((tx) => reopenOpeningBalances(tx, C, { reason: "Stock was missed" }));
     expect(out.catchUpsReversed).toBe(1);
-    expect(out.reversal.date).toEqual(start);
+    expect(out.reversal.date).toEqual(opensAt); // the reversal keeps the opening entry's own date
     const draft = await getOpeningBalances(ctx.db.direct, C);
     expect(draft.status).toBe("DRAFT");
     if (draft.status === "DRAFT") {
@@ -250,7 +254,7 @@ describe("Opening Balances", () => {
     );
     const entry = ctx.db.all("journalEntry").find((e) => e.sourceType === "OPENING_CATCH_UP")!;
     expect(entry).toMatchObject({ totalAmount: 500, sourceId: "cash:bank" });
-    expect(entry.date).toEqual(start);
+    expect(entry.date).toEqual(opensAt);
     await expectHealthy(ctx);
     await expectBalanced(ctx);
   });

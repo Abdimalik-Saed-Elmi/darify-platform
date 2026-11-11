@@ -15,12 +15,12 @@ import { businessCalendarMonthKey } from "@/utils/business-timezone";
 
 /**
  * The month a Bulk Utility Bill or Utility Charge period belongs to: the month
- * its middle falls in (business timezone), so a bill for 1–30 Sep and charges
+ * its middle falls in (the Company's zone, Brief 15 A), so a bill for 1–30 Sep and charges
  * for 1–30 Sep line up however their times were stored.
  */
-export function periodMonth(start: Date, end: Date | null | undefined): string {
+export function periodMonth(start: Date, end: Date | null | undefined, timeZone: string): string {
   const mid = end ? (start.getTime() + end.getTime()) / 2 : start.getTime() + 12 * 3_600_000;
-  return businessCalendarMonthKey(new Date(mid));
+  return businessCalendarMonthKey(new Date(mid), timeZone);
 }
 
 export type ProfitBill = {

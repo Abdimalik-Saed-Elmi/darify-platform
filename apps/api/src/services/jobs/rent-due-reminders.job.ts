@@ -1,6 +1,7 @@
 import { InvoiceStatus } from '@prisma/client';
 import { addDays } from 'date-fns';
 import prisma from '@/lib/prisma';
+import { resolveCompanyTimeZone } from '@/utils/business-timezone';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { resolveAutomatedChannels } from '@/services/messaging/automated-message.service';
 import {
@@ -42,7 +43,7 @@ export async function runRentDueRemindersJob(input?: {
     try {
       const settings = await getOrCreateCompanySettings(c.id);
       if (!settings.automationEnabled) continue;
-      const timeZone = c.timezone || 'UTC';
+      const timeZone = resolveCompanyTimeZone(c.timezone); // Brief 15 A: the Company's zone; never 'UTC' by default (R10-R8(a))
       if (!forceRun && !isReminderHour(localHour(now, timeZone))) continue;
 
       const channels = await resolveAutomatedChannels(c.id);

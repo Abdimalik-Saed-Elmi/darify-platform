@@ -1,5 +1,6 @@
 import { FinancialPaymentStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { enumerateMonths } from "@/utils/date-buckets";
 import type { DateRange, ReportScope } from "./types";
 import {
@@ -24,7 +25,8 @@ export async function getMonthlyIncome(
   range: DateRange,
 ): Promise<MonthlyIncomeResult> {
   const months = enumerateMonths(range.from, range.to);
-  const { fromKey, toKey } = monthRangeKeys(range);
+  const tz = await companyTimeZone(prisma, scope.companyId);
+  const { fromKey, toKey } = monthRangeKeys(range, tz);
 
   const financialPayments = await prisma.financialPayment.findMany({
       where: {
@@ -55,8 +57,8 @@ export async function getMonthlyIncome(
   const byMonth = new Map<string, number>();
 
   for (const row of financialPayments) {
-    const key = resolveFinancialPaymentBillingMonth(row);
-    if (billingMonthKeyInRange(key, range)) {
+    const key = resolveFinancialPaymentBillingMonth(row, tz);
+    if (billingMonthKeyInRange(key, range, tz)) {
       byMonth.set(key, (byMonth.get(key) ?? 0) + row.amount);
     }
   }

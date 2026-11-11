@@ -1,4 +1,14 @@
 import { z } from "zod";
+import { DEFAULT_COMPANY_TIMEZONE, isSupportedCompanyTimeZone } from "@/utils/business-timezone";
+
+// Brief 15 A (R10-G2, R10-R8(a), R10-R10(a)): one of the time zone list, exact case, and not west of
+// UTC (ledger review F3). A change after the first posting is refused by the service guard.
+const timeZoneField = z
+  .string()
+  .trim()
+  .refine(isSupportedCompanyTimeZone, {
+    message: `Choose a time zone from the list (at or east of UTC), for example ${DEFAULT_COMPANY_TIMEZONE}`,
+  });
 
 export const companySchema = z.object({
   businessType: z.enum([
@@ -28,7 +38,10 @@ export const companySchema = z.object({
   taxNumber: z.string().optional(),
   registrationNumber: z.string().optional(),
   currency: z.string().min(1, "Currency is required"),
-  timezone: z.string().min(1, "Timezone is required"),
+  // No default here: under zod 4 `.partial()` still applies a default, and the platform update parses
+  // with `companySchema.partial()`, so an update that omits the zone would reset it (ledger review F1).
+  // Registration's default lives on companyCreateSchema below.
+  timezone: timeZoneField.optional(),
   settings: z.any().optional(), // JSON settings for company-specific configurations (maps to 'setting' in schema)
   isActive: z.boolean().default(true),
   primaryColor: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Invalid color hex").optional(),
@@ -40,6 +53,11 @@ export const companySchema = z.object({
     .email("Invalid email format.")
     .max(255),
   password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+/** Registration: the zone defaults to Africa/Mogadishu (R10-R8(a)). Used by createCompany only. */
+export const companyCreateSchema = companySchema.extend({
+  timezone: timeZoneField.default(DEFAULT_COMPANY_TIMEZONE),
 });
 
 export const companyUpdateSchema = z.object({

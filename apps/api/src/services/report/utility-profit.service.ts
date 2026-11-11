@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { businessCalendarMonthKey } from "@/utils/business-timezone";
 import { buildUtilityProfitRows, periodMonth, type ProfitBill, type ProfitCharge } from "./utility-profit-rules";
 
@@ -14,8 +15,9 @@ export async function getUtilityProfitReport(input: {
   // Fetch a little wider than the range, then keep periods whose month is in range.
   const wideFrom = new Date(input.from.getTime() - 45 * 86_400_000);
   const wideTo = new Date(input.to.getTime() + 45 * 86_400_000);
-  const fromKey = businessCalendarMonthKey(input.from);
-  const toKey = businessCalendarMonthKey(input.to);
+  const tz = await companyTimeZone(prisma, companyId);
+  const fromKey = businessCalendarMonthKey(input.from, tz);
+  const toKey = businessCalendarMonthKey(input.to, tz);
   const inRange = (month: string) => month >= fromKey && month <= toKey;
 
   const [providers, bills, charges] = await Promise.all([
@@ -74,7 +76,7 @@ export async function getUtilityProfitReport(input: {
   const profitBills: ProfitBill[] = bills
     .map((b) => ({
       buildingId: b.buildingId,
-      month: periodMonth(b.periodStart, b.periodEnd),
+      month: periodMonth(b.periodStart, b.periodEnd, tz),
       utilityType: b.utilityType,
       usage: b.usage,
       totalAmount: b.totalAmount,
@@ -86,7 +88,7 @@ export async function getUtilityProfitReport(input: {
     const buildingId = buildingOfUnit.get(c.unitId);
     if (!buildingId) continue;
     if (input.buildingId && buildingId !== input.buildingId) continue;
-    const month = periodMonth(c.periodStart, c.periodEnd);
+    const month = periodMonth(c.periodStart, c.periodEnd, tz);
     if (!inRange(month)) continue;
     profitCharges.push({ buildingId, month, utilityType: c.type, unitsUsed: c.unitsUsed, amount: c.amount });
   }

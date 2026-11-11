@@ -26,7 +26,8 @@ import {
   getTrialBalanceReport,
 } from "@/services/report/accounting-reports.service";
 import { openLegacyStockItems } from "@/services/report/stock-valuation.service";
-import { getBusinessTimezone, getZonedParts, zonedTimeToUtc } from "@/utils/business-timezone";
+import { businessDayKey, zonedTimeToUtc } from "@/utils/business-timezone";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   catchUpBooks,
   changeSystemStartDate,
@@ -239,21 +240,20 @@ export const postReopenOpeningBalances = handle("re-open the Opening Balances", 
 
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** "YYYY-MM-DD" → that day's start (or end) in the business timezone. */
-function businessDayBound(value: unknown, endOfDay: boolean): Date | null {
+/** "YYYY-MM-DD" → that day's start (or end) in the Company's zone (Brief 15 A: never BUSINESS_TZ). */
+function businessDayBound(value: unknown, endOfDay: boolean, timeZone: string): Date | null {
   if (typeof value !== "string") return null;
   const m = DAY_RE.exec(value.trim());
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   return endOfDay
-    ? zonedTimeToUtc(y, mo, d, 23, 59, 59, 999, getBusinessTimezone())
-    : zonedTimeToUtc(y, mo, d, 0, 0, 0, 0, getBusinessTimezone());
+    ? zonedTimeToUtc(y, mo, d, 23, 59, 59, 999, timeZone)
+    : zonedTimeToUtc(y, mo, d, 0, 0, 0, 0, timeZone);
 }
 
-/** Today ("YYYY-MM-DD") in the business timezone. */
-function todayKey(): string {
-  const p = getZonedParts(new Date(), getBusinessTimezone());
-  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+/** Today ("YYYY-MM-DD") in the Company's zone. */
+function todayKey(timeZone: string): string {
+  return businessDayKey(new Date(), timeZone);
 }
 
 function dayParam(value: unknown, fallback: string): string {
@@ -262,41 +262,44 @@ function dayParam(value: unknown, fallback: string): string {
 
 /** GET /accounting/reports/balance-sheet?asOf=YYYY-MM-DD */
 export const getBalanceSheet = handle("load the Balance Sheet", async (req, companyId) => {
-  const asOf = dayParam(req.query.asOf, todayKey());
+  const tz = await companyTimeZone(prisma, companyId);
+  const asOf = dayParam(req.query.asOf, todayKey(tz));
   return {
     data: {
       asOfDay: asOf,
-      ...(await getBalanceSheetReport(prisma as unknown as Prisma.TransactionClient, companyId, businessDayBound(asOf, true)!)),
+      ...(await getBalanceSheetReport(prisma as unknown as Prisma.TransactionClient, companyId, businessDayBound(asOf, true, tz)!)),
     },
   };
 });
 
 /** GET /accounting/reports/profit-and-loss?from&to&compare=1 */
 export const getProfitAndLoss = handle("load the Profit & Loss", async (req, companyId) => {
-  const today = todayKey();
+  const tz = await companyTimeZone(prisma, companyId);
+  const today = todayKey(tz);
   const from = dayParam(req.query.from, `${today.slice(0, 8)}01`);
   const to = dayParam(req.query.to, today);
   if (from > to) throw new JournalRuleError("The period starts after it ends");
   const compare = req.query.compare === "1" || req.query.compare === "true";
   const prev = compare ? previousPeriod(from, to) : null;
   const data = await getProfitAndLossReport(prisma as unknown as Prisma.TransactionClient, companyId, {
-    from: businessDayBound(from, false)!,
-    to: businessDayBound(to, true)!,
-    previous: prev ? { from: businessDayBound(prev.from, false)!, to: businessDayBound(prev.to, true)! } : null,
+    from: businessDayBound(from, false, tz)!,
+    to: businessDayBound(to, true, tz)!,
+    previous: prev ? { from: businessDayBound(prev.from, false, tz)!, to: businessDayBound(prev.to, true, tz)! } : null,
   });
   return { data: { fromDay: from, toDay: to, previousDays: prev, ...data } };
 });
 
 /** GET /accounting/reports/expenses?from&to&buildingId */
 export const getExpensesBreakdown = handle("load the Expenses report", async (req, companyId) => {
-  const today = todayKey();
+  const tz = await companyTimeZone(prisma, companyId);
+  const today = todayKey(tz);
   const from = dayParam(req.query.from, `${today.slice(0, 8)}01`);
   const to = dayParam(req.query.to, today);
   if (from > to) throw new JournalRuleError("The period starts after it ends");
   const buildingId = typeof req.query.buildingId === "string" && /^[a-f0-9]{24}$/i.test(req.query.buildingId) ? req.query.buildingId : null;
   const data = await getExpensesBreakdownReport(prisma as unknown as Prisma.TransactionClient, companyId, {
-    from: businessDayBound(from, false)!,
-    to: businessDayBound(to, true)!,
+    from: businessDayBound(from, false, tz)!,
+    to: businessDayBound(to, true, tz)!,
     buildingId,
   });
   return { data: { fromDay: from, toDay: to, ...data } };
@@ -304,11 +307,12 @@ export const getExpensesBreakdown = handle("load the Expenses report", async (re
 
 /** GET /accounting/reports/trial-balance?asOf=YYYY-MM-DD */
 export const getTrialBalance = handle("load the Account balances", async (req, companyId) => {
-  const asOf = dayParam(req.query.asOf, todayKey());
+  const tz = await companyTimeZone(prisma, companyId);
+  const asOf = dayParam(req.query.asOf, todayKey(tz));
   return {
     data: {
       asOfDay: asOf,
-      ...(await getTrialBalanceReport(prisma as unknown as Prisma.TransactionClient, companyId, businessDayBound(asOf, true)!)),
+      ...(await getTrialBalanceReport(prisma as unknown as Prisma.TransactionClient, companyId, businessDayBound(asOf, true, tz)!)),
     },
   };
 });
