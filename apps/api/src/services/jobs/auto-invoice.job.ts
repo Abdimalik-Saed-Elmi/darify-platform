@@ -6,7 +6,7 @@ import {
   isSameLocalMonth,
 } from '@/services/financial/auto-invoice.service';
 import type { JobRunSummary } from '@/services/jobs/types';
-import { resolveCompanyTimeZone } from '@/utils/business-timezone';
+import { isKnownTimeZone, resolveCompanyTimeZone } from '@/utils/business-timezone';
 
 export async function runAutoGenerateInvoicesJob(input?: {
   companyId?: string;
@@ -33,8 +33,16 @@ export async function runAutoGenerateInvoicesJob(input?: {
         continue;
       }
 
-      // The same zone the service bills in (Brief 14 G8), so the hour gate and the month agree.
+      // The same zone the service bills in (Brief 14 G8), so the hour gate and the month agree. A
+      // Company whose zone is not an IANA name is billed on Africa/Mogadishu's calendar (R10-G2
+      // default) and the fallback is recorded in this run's errors, not only logged (ledger review F3).
+      // A missing zone reads as Mogadishu silently until R10-G2 is answered.
       const timeZone = resolveCompanyTimeZone(c.timezone);
+      if (c.timezone?.trim() && !isKnownTimeZone(c.timezone)) {
+        errors.push(
+          `company ${c.id}: timezone ${JSON.stringify(c.timezone)} is not an IANA zone; billed on ${timeZone} (R10-G2 default). Correct it in the Company settings.`,
+        );
+      }
       const local = getZonedParts(now, timeZone);
       const dayOfMonth = Math.min(28, Math.max(1, settings.autoInvoiceDayOfMonth ?? 1));
       const hour = Math.min(23, Math.max(0, settings.autoInvoiceHour ?? 2));

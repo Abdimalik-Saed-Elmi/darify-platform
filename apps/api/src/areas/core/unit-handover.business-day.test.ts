@@ -68,6 +68,19 @@ describe("R9-32c: the transfer date is measured against the Company's business d
 
   it("no zone handed in reads as Africa/Mogadishu (R10-G2 default), never as the UTC day", async () => {
     await expect(attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), undefined)).rejects.toBeInstanceOf(ReachedTheSalesPort);
+    await expect(attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), null)).rejects.toBeInstanceOf(ReachedTheSalesPort);
+    await expect(attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), "  ")).rejects.toBeInstanceOf(ReachedTheSalesPort);
+  });
+
+  it("a zone that is not an IANA name is refused with its own sentence (ledger review F3): the check refuses rather than guesses", async () => {
+    const err = await attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), "Mogadishu Time").catch((e) => e);
+    expect(err).toBeInstanceOf(HandoverRefused);
+    expect(err.code).toBe("COMPANY_TIMEZONE_INVALID");
+    expect(err.message).toBe('The Company\'s time zone "Mogadishu Time" is not a recognised zone, so today\'s date cannot be decided. Correct it in the Company settings, then record the handover.');
+    expect(err.details).toEqual({ timeZone: "Mogadishu Time" });
+    // The same through the port, which is how the HTTP path reads it.
+    const viaPort: HandoverPorts = { ...ports, companyTimeZone: async () => "EAT" };
+    await expect(handOverUnit(noDb, viaPort, { companyId: "c", unitId: "u", saleRef: "d", to: "pm", transferDate: day("2025-12-01"), now: utc("2025-11-30T22:00:00Z") })).rejects.toMatchObject({ code: "COMPANY_TIMEZONE_INVALID" });
   });
 
   it("with no zone handed in, the zone is read through the companyTimeZone port (platform's reader of Company.timezone), for this Company", async () => {

@@ -104,9 +104,9 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   });
 
   // ------------------------------------------------------------------ fixtures
-  async function company() {
+  async function company(timezone = "Africa/Mogadishu") {
     const c = await db.company.create({
-      data: { name: "Handover Co", businessType: "PROPERTY_MANAGEMENT", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" } as Prisma.CompanyUncheckedCreateInput,
+      data: { name: "Handover Co", businessType: "PROPERTY_MANAGEMENT", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone } as Prisma.CompanyUncheckedCreateInput,
       select: { id: true },
     });
     return c.id;
@@ -313,6 +313,24 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "BACKDATED_TRANSFER_NEEDS_CORRECTION" });
     await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-08-01") })).rejects.toMatchObject({ code: "FUTURE_TRANSFER" });
     expect(await snapshot()).toEqual(before);
+  });
+
+  it("R9-32c (Brief 14 G8): \"today\" is this Company's own day, read from Company.timezone through the platform port, not Mogadishu's and not UTC's", async () => {
+    // The date check runs before the sale is looked up, so with a sale reference that exists nowhere
+    // the next refusal, SALE_NOT_FOUND, is the proof that the date was accepted.
+    const utc = (iso: string) => new Date(iso);
+    const nowhere = () => new BSON.ObjectId().toHexString();
+    // Tokyo (UTC+9): 16:00Z on 14 July is 01:00 on 15 July in Tokyo, 19:00 on 14 July in Mogadishu, and 14 July in UTC.
+    // Dated 15 July: today in Tokyo. Without the port (Mogadishu fallback) or with the UTC day it would be refused.
+    const tokyo = await company("Asia/Tokyo");
+    await expect(handover({ companyId: tokyo, unitId: nowhere(), saleRef: nowhere(), to: "pm", transferDate: day("2025-07-15"), now: utc("2025-07-14T16:00:00Z") })).rejects.toMatchObject({ code: "SALE_NOT_FOUND" });
+    // New York (UTC-4 in July): 02:00Z on 15 July is 22:00 on 14 July there, though 05:00 on 15 July in Mogadishu and 15 July in UTC.
+    // Dated 15 July: tomorrow in New York, refused. Without the port it would be accepted, and the buyer credited a day early.
+    const newYork = await company("America/New_York");
+    await expect(handover({ companyId: newYork, unitId: nowhere(), saleRef: nowhere(), to: "pm", transferDate: day("2025-07-15"), now: utc("2025-07-15T02:00:00Z") })).rejects.toMatchObject({ code: "FUTURE_TRANSFER" });
+    // A zone that is not an IANA name is refused with its own code (ledger review F3), never guessed.
+    const badZone = await company("Mogadishu Time");
+    await expect(handover({ companyId: badZone, unitId: nowhere(), saleRef: nowhere(), to: "pm", transferDate: day("2025-07-14"), now: utc("2025-07-14T16:00:00Z") })).rejects.toMatchObject({ code: "COMPANY_TIMEZONE_INVALID" });
   });
 
   it("a buyer with no owner login cannot be given an Ownership yet (Ownership.ownerId is a required User), and nothing is written", async () => {

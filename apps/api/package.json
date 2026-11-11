@@ -5,7 +5,8 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc && tsc-alias",
-    "test": "vitest run",
+    "test": "vitest run && npm run -s test:business-day",
+    "test:business-day": "node scripts/business-day-zones.js",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
     "dev": "ts-node-dev --respawn --transpile-only -r tsconfig-paths/register src/index.ts",

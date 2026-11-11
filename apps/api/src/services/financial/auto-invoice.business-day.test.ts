@@ -100,11 +100,49 @@ describe("G8: the month billed is the Company's local month at run time (Mogadis
     expect(invoice.periodStartDate).toEqual(pmMonthStart(2025, 12));
   });
 
-  it("02:00 local on 1 December, the default schedule (23:00Z on 30 November), bills December, not November", async () => {
+  it("02:00 local on 1 December, the default schedule (23:00Z on 30 November), bills December, not November, due on 5 December", async () => {
     const { out, invoice } = await runAt("2025-11-30T23:00:00Z");
     expect(out.createdCount).toBe(1);
     expect(invoice.periodStartDate).toEqual(pmMonthStart(2025, 12));
     expect(invoice.periodEndDate).toEqual(new Date(2025, 11, 31));
+    expect(invoice.dueDate).toEqual(new Date(2025, 11, 5));
+  });
+
+  it("with Invoice Due Day 1 the invoice is due on 1 December itself", async () => {
+    db.settings = { billingPeriodStandard: "CALENDAR", invoiceDueDay: 1 };
+    const { invoice } = await runAt("2025-11-30T23:00:00Z");
+    expect(invoice.dueDate).toEqual(new Date(2025, 11, 1));
+  });
+
+  it("a 30-day month: 02:00 local on 1 November bills 1 to 30 November, due 5 November", async () => {
+    const { invoice } = await runAt("2025-10-31T23:00:00Z");
+    expect(invoice.periodStartDate).toEqual(pmMonthStart(2025, 11));
+    expect(invoice.periodEndDate).toEqual(new Date(2025, 10, 30));
+    expect(invoice.dueDate).toEqual(new Date(2025, 10, 5));
+  });
+
+  it("a leap year: 00:00 local on 29 February 2028 is still February (1 to 29), and 02:00 local on 1 March is March", async () => {
+    const feb = await runAt("2028-02-28T21:00:00Z"); // 00:00 Mogadishu, 29 February 2028
+    expect(feb.invoice.periodStartDate).toEqual(pmMonthStart(2028, 2));
+    expect(feb.invoice.periodEndDate).toEqual(new Date(2028, 1, 29));
+    expect(feb.invoice.dueDate).toEqual(new Date(2028, 1, 5));
+    const mar = await runAt("2028-02-29T23:00:00Z"); // 02:00 Mogadishu, 1 March 2028
+    expect(mar.invoice.periodStartDate).toEqual(pmMonthStart(2028, 3));
+    expect(mar.invoice.periodEndDate).toEqual(new Date(2028, 2, 31));
+  });
+
+  it("LEASE_MONTHS with a mid-month anchor: a lease from the 18th is billed 18 November to 17 December on 1 December, and 18 December to 17 January from the 18th", async () => {
+    db.settings = { billingPeriodStandard: "LEASE_MONTHS", invoiceDueDay: 5 };
+    db.leases = [lease({ startDate: dateLabel(2025, 1, 18) })];
+    const dec1 = await runAt("2025-11-30T23:00:00Z"); // 02:00 Mogadishu, 1 December
+    expect(dec1.invoice.periodStartDate).toEqual(new Date(2025, 10, 18));
+    expect(dec1.invoice.periodEndDate).toEqual(new Date(2025, 11, 17));
+    expect(dec1.invoice.dueDate).toEqual(new Date(2025, 10, 5)); // PM's existing rule: the due day of the period's first month
+    const dec18 = await runAt("2025-12-17T23:00:00Z"); // 02:00 Mogadishu, 18 December
+    expect(dec18.invoice.periodStartDate).toEqual(new Date(2025, 11, 18));
+    expect(dec18.invoice.periodEndDate).toEqual(new Date(2026, 0, 17));
+    const dec17 = await runAt("2025-12-16T23:00:00Z"); // 02:00 Mogadishu, 17 December: still the November-anchored period
+    expect(dec17.invoice.periodStartDate).toEqual(new Date(2025, 10, 18));
   });
 
   it("02:59 local on 1 December (23:59Z on 30 November) bills December", async () => {
@@ -121,7 +159,8 @@ describe("G8: the month billed is the Company's local month at run time (Mogadis
     const { invoice } = await runAt("2025-12-31T23:00:00Z");
     expect(invoice.periodStartDate).toEqual(pmMonthStart(2026, 1));
     // The due day is the Company's Invoice Due Day of the billed month (January), not December's.
-    expect((invoice.dueDate as Date).getTime()).toBeGreaterThanOrEqual(pmMonthStart(2026, 1).getTime());
+    expect(invoice.dueDate).toEqual(new Date(2026, 0, 5));
+    expect(invoice.periodEndDate).toEqual(new Date(2026, 0, 31));
   });
 
   it("LEASE_MONTHS (the default standard) picks the anniversary period that contains the Company's day", async () => {

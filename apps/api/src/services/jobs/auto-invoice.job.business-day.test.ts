@@ -95,6 +95,27 @@ describe("G8: the job fires on the Company's local day and hour", () => {
   });
 });
 
+describe("G8: the job resolves the Company's zone as the service does (ledger review F3, F6 item 3)", () => {
+  it("a Company whose timezone is not an IANA name is billed at 02:00 Mogadishu, and the fallback is in the run's errors", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const db = setup(null, "Mogadishu Time");
+    const summary = await tick("2025-11-30T23:00:00Z"); // 02:00 local, 1 December, on Mogadishu's calendar
+    expect(generated).toEqual([A]);
+    expect(lastRunOf(db)).toEqual(utc("2025-11-30T23:00:00Z"));
+    expect(summary.errors).toEqual([
+      `company ${A}: timezone "Mogadishu Time" is not an IANA zone; billed on Africa/Mogadishu (R10-G2 default). Correct it in the Company settings.`,
+    ]);
+    warn.mockRestore();
+  });
+
+  it("a Company with no timezone reads as Africa/Mogadishu (R10-G2 default) with no error line, not as UTC", async () => {
+    setup(null, "");
+    const summary = await tick("2025-11-30T23:00:00Z"); // 02:00 Mogadishu; in UTC it is still 30 November
+    expect(generated).toEqual([A]);
+    expect(summary.errors).toEqual([]);
+  });
+});
+
 describe("G8: December into January, by the Company's month", () => {
   it("stamped in December (02:00 local on 1 December), it runs again at 02:00 local on 1 January 2026", async () => {
     const db = setup(utc("2025-11-30T23:00:00Z"));

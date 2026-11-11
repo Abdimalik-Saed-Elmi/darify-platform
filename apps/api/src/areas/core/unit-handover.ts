@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { ConflictError } from "@/utils/errors";
-import { businessDateOf, resolveCompanyTimeZone } from "@/utils/business-timezone";
+import { businessDateOf, isKnownTimeZone, resolveCompanyTimeZone } from "@/utils/business-timezone";
 import { OWNER_SHARE_WHOLE, transferOwnership, type OwnershipTransferResult, type TransferBuyer } from "@/areas/core/ownership.service";
 import type { UnitRoleKind } from "@/areas/core/unit-roles";
 
@@ -196,6 +196,15 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   // 03:00 in Mogadishu the UTC day is still yesterday, and a handover recorded on the day the Unit
   // changes hands was refused as "in the future". Tomorrow, by the Company's clock, still is.
   const zone = input.timeZone ?? (ports.companyTimeZone ? await ports.companyTimeZone(db, input.companyId) : null);
+  // A "not in the future" check refuses rather than guesses (ledger review F3): an unknown zone name
+  // is refused with its own code. A missing zone reads as Africa/Mogadishu until R10-G2 is answered.
+  if (zone?.trim() && !isKnownTimeZone(zone)) {
+    throw new HandoverRefused(
+      "COMPANY_TIMEZONE_INVALID",
+      `The Company's time zone "${zone}" is not a recognised zone, so today's date cannot be decided. Correct it in the Company settings, then record the handover.`,
+      { timeZone: zone },
+    );
+  }
   const today = businessDateOf(now, resolveCompanyTimeZone(zone));
   if (transferDate.getTime() > today.getTime()) {
     throw new HandoverRefused("FUTURE_TRANSFER", "The transfer date is in the future. Record the handover on or after the day the Unit changes hands.", {
