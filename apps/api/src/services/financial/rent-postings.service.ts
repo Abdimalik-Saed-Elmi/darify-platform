@@ -30,6 +30,7 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
+import { ensureHoldingDepositAccount } from "@/services/books/holding-deposit-accounts";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import {
   planDepositSettlementJournal,
@@ -245,9 +246,46 @@ export type RecordedPayment = {
   invoiceId: string | null;
   unitId: string | null;
   fromSecurityDeposit?: boolean | null;
+  /** Brief 15 C (R10-R4 (a)): a reservation's holding deposit transferred onto the Lease's deposit Invoice. */
+  fromHoldingDeposit?: boolean | null;
   /** Set on a WaafiPay payment (its transaction's referenceId). */
   gatewayReference?: string | null;
 };
+
+// ----- brief 15 C -----
+/**
+ * The ids, among `paymentIds`, of Payments that are holding deposits transferred from a Reservation
+ * (fromHoldingDeposit, R10-R4 (a)). The flag is hidden from whole-row reads (ADR-018 omit), so every
+ * reader that re-posts or reverses Payments asks for it here, by a filter, rather than trusting a row.
+ */
+export async function holdingDepositPaymentIds(tx: Db, companyId: string, paymentIds: readonly string[]): Promise<Set<string>> {
+  if (!paymentIds.length) return new Set();
+  const rows = await tx.financialPayment.findMany({ where: { companyId, id: { in: [...paymentIds] }, fromHoldingDeposit: true }, select: { id: true } });
+  return new Set(rows.map((r) => r.id));
+}
+
+/** The Holding Deposits Held Ledger Account a transferred Payment is debited to, or null for any other Payment. */
+export async function holdingDepositAccountFor(tx: Db, companyId: string, fromHoldingDeposit: boolean | null | undefined): Promise<string | null> {
+  return fromHoldingDeposit ? (await ensureHoldingDepositAccount(tx, { companyId })).holdingDepositsHeldId : null;
+}
+
+/** The Payment memo, naming where a non-cash Payment came from. */
+export function paymentMemo(p: { receiptNumber: string | null; fromSecurityDeposit?: boolean | null; fromHoldingDeposit?: boolean | null }): string {
+  return `Payment ${p.receiptNumber}${p.fromSecurityDeposit ? " (from Security Deposit)" : p.fromHoldingDeposit ? " (from Holding Deposit)" : ""}`;
+}
+
+/**
+ * A transferred holding deposit is the Reservation's conversion, recorded once (R10-R4 (a)). Cancelling
+ * it here would put the money back in Holding Deposits Held under a Reservation that is CONVERTED, and
+ * its cash reversal would take money out of an Account it never came into. Refused; correcting a wrong
+ * conversion needs its own reversing document, which is not built.
+ */
+export async function assertNotHoldingDepositTransfer(tx: Db, companyId: string, paymentId: string): Promise<void> {
+  if ((await holdingDepositPaymentIds(tx, companyId, [paymentId])).size) {
+    throw new JournalRuleError("This Payment is a reservation's holding deposit transferred to the lease; it cannot be cancelled or re-split here");
+  }
+}
+// ----- end brief 15 C -----
 
 /**
  * Everything a recorded Payment does besides its own row and cash (which the
@@ -305,6 +343,7 @@ export async function recordPaymentInBooks(
     amount: payment.amount,
     accountId: payment.accountId,
     fromSecurityDeposit: payment.fromSecurityDeposit,
+    holdingDepositAccountId: await holdingDepositAccountFor(tx, companyId, payment.fromHoldingDeposit),
     rentShare: allocation.RENT,
     invoiceRentSide: side,
     ownerCollection: owner,
@@ -324,7 +363,7 @@ export async function recordPaymentInBooks(
       companyId,
       date: payment.paidAt,
       source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
-      memo: `Payment ${payment.receiptNumber}${payment.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+      memo: paymentMemo(payment),
       lines,
       createdById: input.recordedById,
     });
@@ -399,6 +438,7 @@ export async function cancelPaymentInBooks(
   const { companyId, payment } = input;
   const reason = input.reason.trim();
   if (!reason) throw new JournalRuleError("A reason is required to cancel a Payment");
+  await assertNotHoldingDepositTransfer(tx, companyId, payment.id); // brief 15 C
   const alreadyRefunded = payment.status === "REFUNDED";
   if (!alreadyRefunded) await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   const now = input.now ?? new Date();

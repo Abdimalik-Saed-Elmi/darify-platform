@@ -3,11 +3,14 @@
  * a new record beside the Lease, by pattern of the sales Deal (src/areas/sales/deal-rules.ts), never
  * by import (ADR-041(c): pm does not read sales).
  *
- *   HELD --refund--> REFUNDED
+ *   HELD --refund-->  REFUNDED
+ *   HELD --convert--> CONVERTED   (brief 15 C, R10-R5 (a): onto the reserving Person's own Lease)
+ *   HELD --forfeit--> FORFEITED   (brief 15 C, R10-R6 (a): owed to the Unit's owners, never income)
  *
  * HELD is where every Reservation starts: the holding deposit is received as the record is made
- * (R10-D8: every reservation carries a deposit). Conversion into a Lease (R10-D6) and forfeit
- * (R10-D7, which waits on item A) are NOT built: no transition and no endpoint exists for them yet.
+ * (R10-D8: every reservation carries a deposit). It holds the Unit from `holdFrom` (the intended
+ * move-in date, R10-R1 (a)) to `holdUntil`, both inclusive. The three exits are terminal; only HELD is
+ * in the native one-per-Unit index.
  *
  * A transition is only ever requested, by name, by a person. Nothing is inferred from a date or
  * another record: when the hold-until day passes the record stays HELD and merely stops holding the
@@ -16,19 +19,21 @@
  */
 import { getZonedParts } from "@/utils/business-timezone";
 
-export const RESERVATION_STATES = ["HELD", "REFUNDED"] as const;
+export const RESERVATION_STATES = ["HELD", "REFUNDED", "CONVERTED", "FORFEITED"] as const;
 export type ReservationState = (typeof RESERVATION_STATES)[number];
 
 /** States a Reservation can no longer leave. */
-export const TERMINAL_RESERVATION_STATES: readonly ReservationState[] = ["REFUNDED"];
+export const TERMINAL_RESERVATION_STATES: readonly ReservationState[] = ["REFUNDED", "CONVERTED", "FORFEITED"];
 
 /** What happens to the held deposit on entering a state. */
-export type DepositEffect = "NONE" | "RECEIVE" | "REFUND";
+export type DepositEffect = "NONE" | "RECEIVE" | "REFUND" | "TRANSFER" | "FORFEIT";
 
 /** Every legal move, and what it does to the deposit. Anything not listed is refused. */
 export const RESERVATION_TRANSITIONS: Readonly<Record<ReservationState, Partial<Record<ReservationState, DepositEffect>>>> = {
-  HELD: { REFUNDED: "REFUND" },
+  HELD: { REFUNDED: "REFUND", CONVERTED: "TRANSFER", FORFEITED: "FORFEIT" },
   REFUNDED: {},
+  CONVERTED: {},
+  FORFEITED: {},
 };
 
 /** A move the state machine does not allow (the API answers 409). */
@@ -102,6 +107,12 @@ export function minorToMajor(minor: number): number {
   return Math.round(minor) / 100;
 }
 
+/** A PM Float amount (major units) -> integer minor units, rounded once (ADR-010). Negative reads as 0. */
+export function majorToMinor(major: number | null | undefined): number {
+  const n = Number(major ?? 0);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
+}
+
 // ------------------------------------------------------------------ days
 
 /** UTC midnight of the calendar date a Date falls on, read in UTC (the frame core and assoc store dates in). */
@@ -128,28 +139,63 @@ export function companyToday(now: Date, timezone: string | null | undefined): Da
   return new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
 }
 
-/**
- * The hold-until date as the record stores it: a "YYYY-MM-DD" string or a Date, taken as a calendar
- * date and stored as UTC midnight. Required (R10-D3), and not before today, or there is nothing to hold.
- */
-export function parseHoldUntil(value: unknown, today: Date): Date {
-  if (value === undefined || value === null || value === "") throw new ReservationRuleError("Give the date the unit is held until");
+/** A "YYYY-MM-DD" string or a Date, taken as a calendar date and stored as UTC midnight; or throws. */
+function parseCalendarDay(value: unknown, what: string): Date {
   let day: Date;
   if (value instanceof Date) {
     day = utcDayOf(value);
   } else if (typeof value === "string") {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
     const parsed = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date(value);
-    if (Number.isNaN(parsed.getTime())) throw new ReservationRuleError("The hold-until date is not a valid date");
+    if (Number.isNaN(parsed.getTime())) throw new ReservationRuleError(`The ${what} is not a valid date`);
     if (m && (parsed.getUTCMonth() !== Number(m[2]) - 1 || parsed.getUTCDate() !== Number(m[3]))) {
-      throw new ReservationRuleError("The hold-until date is not a valid date");
+      throw new ReservationRuleError(`The ${what} is not a valid date`);
     }
     day = utcDayOf(parsed);
   } else {
-    throw new ReservationRuleError("The hold-until date is not a valid date");
+    throw new ReservationRuleError(`The ${what} is not a valid date`);
   }
+  return day;
+}
+
+/**
+ * The hold-until date as the record stores it: a calendar date at UTC midnight. Required (R10-D3), and
+ * not before today, or there is nothing to hold.
+ */
+export function parseHoldUntil(value: unknown, today: Date): Date {
+  if (value === undefined || value === null || value === "") throw new ReservationRuleError("Give the date the unit is held until");
+  const day = parseCalendarDay(value, "hold-until date");
   if (day.getTime() < today.getTime()) throw new ReservationRuleError("The hold-until date cannot be before today");
   return day;
+}
+
+/**
+ * Brief 15 C (R10-R1 (a)): the held range, the intended move-in date (`holdFrom`) to the hold-until
+ * date, both calendar days and both inclusive. The move-in date is required, not before today, and not
+ * after the hold-until date.
+ */
+export function parseHoldDates(input: { holdFrom: unknown; holdUntil: unknown }, today: Date): { holdFrom: Date; holdUntil: Date } {
+  if (input.holdFrom === undefined || input.holdFrom === null || input.holdFrom === "") throw new ReservationRuleError("Give the move-in date the unit is held from");
+  const holdFrom = parseCalendarDay(input.holdFrom, "move-in date");
+  if (holdFrom.getTime() < today.getTime()) throw new ReservationRuleError("The move-in date cannot be before today");
+  const holdUntil = parseHoldUntil(input.holdUntil, today);
+  if (holdUntil.getTime() < holdFrom.getTime()) throw new ReservationRuleError("The hold-until date cannot be before the move-in date");
+  return { holdFrom, holdUntil };
+}
+
+/** The last day a Lease runs (inclusive), as R10-R1 (a) reads it: `moveOutDate ?? endDate`; null is open-ended. */
+export function leaseLastDay(lease: { endDate?: Date | null; moveOutDate?: Date | null }): Date | null {
+  const end = lease.moveOutDate ?? lease.endDate ?? null;
+  return end ? utcDayOf(end) : null;
+}
+
+/** Whether two calendar-day ranges share a day. Both ends inclusive; a null end runs for ever. */
+export function daysOverlap(a: { from: Date; to: Date | null }, b: { from: Date; to: Date | null }): boolean {
+  const aFrom = utcDayOf(a.from).getTime();
+  const bFrom = utcDayOf(b.from).getTime();
+  const aTo = a.to ? utcDayOf(a.to).getTime() : Number.POSITIVE_INFINITY;
+  const bTo = b.to ? utcDayOf(b.to).getTime() : Number.POSITIVE_INFINITY;
+  return aFrom <= bTo && bFrom <= aTo;
 }
 
 /**
@@ -162,19 +208,34 @@ export function isHoldLive(reservation: { state: string; holdUntil: Date }, toda
 }
 
 /**
- * Whether a live hold refuses a Lease (R10-D2): the Lease is for someone other than the reserving
- * Person, and it would start on or before the hold-until day. A Lease that starts after the hold
- * lapses is not refused. A Lease whose parties include the reserving Person is that person's own and
- * is never refused by their hold (its conversion of the deposit is R10-D6, not built).
+ * Whether a live hold refuses a Lease (R10-D2; brief 15 C, R10-R1 (a)): the Lease is for someone other
+ * than the reserving Person, and its days (start to `moveOutDate ?? endDate`; open-ended runs for ever)
+ * share a day with the held range, `holdFrom` to `holdUntil`. So a sitting tenant's Lease that ends
+ * before the move-in date is not refused, and extending it into the held range is. A Lease whose
+ * parties include the reserving Person is that person's own and is never refused by their hold (its
+ * deposit transfer is the explicit conversion, R10-R5 (a)).
  */
 export function holdRefusesLease(
-  reservation: { state: string; holdUntil: Date; personId: string },
-  lease: { startDate: Date; personIds: readonly (string | null | undefined)[] },
+  reservation: { state: string; holdFrom: Date; holdUntil: Date; personId: string },
+  lease: { startDate: Date; lastDay: Date | null; personIds: readonly (string | null | undefined)[] },
   today: Date,
 ): boolean {
   if (!isHoldLive(reservation, today)) return false;
   if (lease.personIds.some((p) => !!p && p === reservation.personId)) return false;
-  return utcDayOf(lease.startDate).getTime() <= utcDayOf(reservation.holdUntil).getTime();
+  return daysOverlap({ from: lease.startDate, to: lease.lastDay }, { from: reservation.holdFrom, to: reservation.holdUntil });
+}
+
+/**
+ * Brief 15 C (R10-R4 (a)): what a conversion does with the holding deposit, in minor units.
+ * - Up to the deposit still due on the Lease's deposit Invoice is transferred (one non-cash Payment).
+ * - Any excess is refunded; the ruling forbids refunding and re-taking the transferred part, not the surplus.
+ * - A shortfall stays due on the deposit Invoice.
+ * A Lease with no deposit due takes no transfer: the whole holding deposit is the excess.
+ */
+export function planConversion(input: { depositMinor: number; depositDueMinor: number }): { transferMinor: number; excessMinor: number; shortfallMinor: number } {
+  const due = Math.max(0, Math.round(input.depositDueMinor));
+  const transferMinor = Math.min(input.depositMinor, due);
+  return { transferMinor, excessMinor: input.depositMinor - transferMinor, shortfallMinor: due - transferMinor };
 }
 
 /**
@@ -193,10 +254,28 @@ export class UnitHasHeldDeposit extends ReservationRuleError {
   }
 }
 
-/** The refusal a held Unit answers a Lease with (the API answers 400, as the Lease's "already has an active lease"). */
+const iso = (d: Date) => utcDayOf(d).toISOString().slice(0, 10);
+
+/** The refusal a held Unit answers a Lease (or another reservation) with (the API answers 400, as the Lease's "already has an active lease"). */
 export class UnitHeldByReservation extends ReservationRuleError {
-  constructor(readonly reservationId: string, holdUntil: Date) {
-    super(`The unit is reserved for someone else until ${utcDayOf(holdUntil).toISOString().slice(0, 10)}; the lease is not available to another person before then`);
+  constructor(readonly reservationId: string, holdFrom: Date, holdUntil: Date) {
+    super(`The unit is reserved for someone else from ${iso(holdFrom)} until ${iso(holdUntil)}; it is not available to another person on those dates`);
     this.name = "UnitHeldByReservation";
+  }
+}
+
+/**
+ * Brief 15 C (R10-R1 (a), the R10-D2 ruling): a reservation whose dates overlap an ACTIVE Lease on the
+ * Unit is refused. The Lease runs to `moveOutDate ?? endDate`; an open-ended one always overlaps.
+ * PENDING Leases are outside this test (R10-D1 (a) stands).
+ */
+export class UnitLetOnHoldDates extends ReservationRuleError {
+  constructor(readonly leaseId: string, lastDay: Date | null) {
+    super(
+      lastDay
+        ? `The unit is let until ${iso(lastDay)}; a reservation's move-in date must come after the current lease ends`
+        : "The unit is let on a lease with no end date; give the lease an end date before reserving the unit",
+    );
+    this.name = "UnitLetOnHoldDates";
   }
 }

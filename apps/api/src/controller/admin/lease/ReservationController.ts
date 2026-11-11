@@ -6,7 +6,16 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
-import { createReservation, getReservation, listReservations, refundReservation, ReservationStateChanged } from "@/areas/pm/reservation/reservation.service";
+import {
+  convertReservation,
+  createReservation,
+  forfeitReservation,
+  getReservation,
+  listReservations,
+  refundReservation,
+  ReservationStateChanged,
+} from "@/areas/pm/reservation/reservation.service";
+import { JournalRuleError } from "@/services/books/journal-rules";
 import { IllegalReservationTransition, ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
 import { pmRecordScope } from "@/areas/pm/record-scope";
 import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal";
@@ -19,7 +28,8 @@ import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access
  * change is a named transition; the body carries its date (`occurredAt`, default now) and a `note`,
  * and the signed-in user is recorded as who made it.
  *
- * Not here, by decision: conversion into a Lease (R10-D6), forfeit (R10-D7), daily letting (R10-D9 (b)).
+ * Brief 15 C adds the move-in date (`holdFrom`, R10-R1), "Convert to lease" (R10-R4, R5) and forfeit
+ * (R10-R6). Not here, by decision: daily letting (R10-D9 (b)).
  */
 interface Request extends ExpressRequest {
   user?: { id: string; email: string; role: string; companyId?: string; name?: string; buildingIds?: string[] };
@@ -30,6 +40,8 @@ function respondError(res: Response, error: unknown, what: string) {
     return res.status(409).json({ success: false, error: error.message });
   }
   if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message });
+  // brief 15 C: the rent books' own refusals on the conversion's Payment (overpaid charge, books not open).
+  if (error instanceof JournalRuleError) return res.status(400).json({ success: false, error: error.message });
   const money = cashAndBankRuleMessage(error);
   if (money) return res.status(400).json({ success: false, error: money });
   if (error instanceof AccessRefused) return res.status(error.statusCode).json(accessRefusalBody(error));
@@ -87,8 +99,8 @@ export const getPmReservation = async (req: Request, res: Response) => {
 
 /**
  * POST /units/:unitId/reservations
- * { personId, holdUntil (YYYY-MM-DD), depositMinor, moneyAccountId, paymentMethodId?, occurredAt?, note? }
- * The prospective tenant's holding deposit is received and the Unit is held until the date.
+ * { personId, holdFrom (YYYY-MM-DD, the move-in date), holdUntil (YYYY-MM-DD), depositMinor, moneyAccountId, paymentMethodId?, occurredAt?, note? }
+ * The prospective tenant's holding deposit is received and the Unit is held from the move-in date until the hold-until date.
  */
 export const createPmReservationForUnit = async (req: Request, res: Response) => {
   try {
@@ -102,6 +114,7 @@ export const createPmReservationForUnit = async (req: Request, res: Response) =>
       ...attribution(req, companyId),
       unitId: unit.id,
       personId: b.personId,
+      holdFrom: b.holdFrom,
       holdUntil: b.holdUntil,
       depositMinor: b.depositMinor,
       moneyAccountId: b.moneyAccountId,
@@ -141,5 +154,62 @@ export const refundPmReservation = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return respondError(res, error, "refund the holding deposit");
+  }
+};
+
+/**
+ * POST /reservations/:reservationId/convert  { leaseId, refundAccountId?, occurredAt?, note? }
+ * Brief 15 C (R10-R4 (a), R10-R5 (a)): "Convert to lease". The holding deposit transfers onto the named
+ * Lease (the reserving Person's, on the same Unit) as one non-cash Payment on its deposit Invoice; any
+ * excess is refunded from `refundAccountId` (default: the Account it was paid into).
+ */
+export const convertPmReservation = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await convertReservation({
+      ...attribution(req, companyId),
+      reservationId: req.params.reservationId,
+      leaseId: req.body?.leaseId,
+      refundAccountId: req.body?.refundAccountId,
+    });
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "RESERVATION",
+      entityId: data.id,
+      newData: data,
+      companyId,
+      userId: req.user?.id,
+      description: "Reservation converted to a lease; holding deposit transferred",
+      metadata: { module: "admin-reservations", unitId: data.unitId, leaseId: data.convertedLeaseId },
+    });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "convert the reservation to a lease");
+  }
+};
+
+/**
+ * POST /reservations/:reservationId/forfeit  { occurredAt?, note? }
+ * Brief 15 C (R10-R6 (a)): the holding deposit is forfeited to Forfeited Holding Deposits, owed to owners.
+ */
+export const forfeitPmReservation = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const data = await forfeitReservation({ ...attribution(req, companyId), reservationId: req.params.reservationId });
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "RESERVATION",
+      entityId: data.id,
+      newData: data,
+      companyId,
+      userId: req.user?.id,
+      description: "Holding deposit forfeited, owed to the unit's owners",
+      metadata: { module: "admin-reservations", unitId: data.unitId },
+    });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return respondError(res, error, "forfeit the holding deposit");
   }
 };

@@ -15,7 +15,7 @@ import { assertLeaseMeetsMinimum, leaseMinimumFrom, type LeaseMinimum } from "./
 type Db = Prisma.TransactionClient;
 
 export async function readLeaseMinimum(companyId: string, db: Db = prisma): Promise<LeaseMinimum> {
-  const row = await db.companySettings.findUnique({ where: { companyId }, select: { minimumLeaseLength: true, minimumLeaseUnit: true } });
+  const row = await db.companySettings.findUnique({ where: { companyId }, select: { minimumLeaseLength: true } });
   return leaseMinimumFrom(row);
 }
 

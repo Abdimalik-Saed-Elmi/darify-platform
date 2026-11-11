@@ -191,9 +191,11 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ----- brief 14 D -----
   e("Reservation", "pm", "round 10 R10-D1 (a): a PM reservation of a Unit for a prospective tenant (a core Person, D4), by pattern of the sales Deal, not by import", {
     collection: "pm_reservations",
-    note: "Holds the Unit until holdUntil (D2, D3 (b)); the holding deposit is a books liability (D5). Conversion (D6) and forfeit (D7) are not built.",
+    note: "Holds the Unit from holdFrom to holdUntil (D2, D3 (b), R10-R1); the holding deposit is a books liability (D5). Brief 15 C: converted onto the reserving Person's Lease (R10-R4, R5) or forfeited to the owners' pooled liability (R10-R6).",
   }),
   e("ReservationEvent", "pm", "round 10 R10-D1 (a): append-only Reservation transitions, as sales_deal_events", { collection: "pm_reservation_events" }),
+  // brief 15 C
+  e("UnitLettingGuard", "pm", "round 10 R10-R3 (a): one document per Unit that every letting or holding transaction writes, so a reservation and a lease on one Unit cannot both commit", { collection: "pm_unit_letting_guards" }),
   // ----- end brief 14 D -----
 
   // ----- brief 8 section F -----

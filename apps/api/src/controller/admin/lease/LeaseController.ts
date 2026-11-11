@@ -19,6 +19,7 @@ import {
 import {
   CASH_AND_BANK_REFERENCE,
   cashAndBankRuleMessage,
+  isRetryableWriteConflict, // brief 15 C
   planSecurityDepositRefundEntries,
   type CashAndBankEntry,
 } from "@/services/financial/cash-and-bank-rules";
@@ -31,6 +32,9 @@ import { assertUnitInCompany } from "@/utils/unit-access";
 import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
 import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
 // ----- end brief 14 D -----
+
+/** Brief 15 C (R10-R3 (a)): a reservation or another Lease on the same Unit committed at the same moment. */
+const UNIT_LETTING_CONFLICT = "The unit was changed by someone else at the same moment; reload it and try again";
 import {
   leaseChangeUnitSchema,
   leaseCreateSchema,
@@ -402,6 +406,7 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
       return res.status(400).json({ success: false, error: error.message });
     }
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg = error instanceof Error ? error.message : "Failed to create lease";
     if (
       msg.includes("already") ||
@@ -620,8 +625,9 @@ export const updateLease = async (req: Request, res: Response) => {
           }
         }
 
-        // brief 14 D (ledger review F1): the hold and the minimum, re-checked inside the transaction.
-        await assertLeaseUpdateAllowed(tx, { companyId, lease: existing, body });
+        // brief 14 D (ledger review F1): the hold and the minimum, re-checked inside the transaction;
+        // brief 15 C (R10-R3 (a)): with the Unit's letting guard written first.
+        await assertLeaseUpdateAllowed(tx, { companyId, lease: existing, body, inTransaction: true });
 
         const row = await tx.lease.update({
           where: { id: leaseId },
@@ -687,6 +693,7 @@ export const updateLease = async (req: Request, res: Response) => {
     if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
       return res.status(400).json({ success: false, error: error.message });
     }
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg = error instanceof Error ? error.message : "Failed to update lease";
     if (
       msg.includes("terminationReason") ||
@@ -766,6 +773,7 @@ export const changeLeaseUnitHandler = async (req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error("Error changing lease unit:", error);
     if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
       error instanceof Error ? error.message : "Failed to change lease unit";
     if (
@@ -848,6 +856,7 @@ export const swapLeaseUnitsHandler = async (req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error("Error swapping lease units:", error);
     if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
       error instanceof Error ? error.message : "Failed to swap lease units";
     if (

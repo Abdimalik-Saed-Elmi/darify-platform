@@ -32,6 +32,8 @@ export const DESCRIBED_SOURCE_TYPES = [
   // brief 14 D (ledger review F3): a holding deposit's Reservation; its "View" opens from the Unit.
   "HOLDING_DEPOSIT_RECEIVED",
   "HOLDING_DEPOSIT_REFUND",
+  // brief 15 C (R10-R6 (a)): a forfeited holding deposit; its "View" opens from the Unit too.
+  "HOLDING_DEPOSIT_FORFEIT",
   // hr
   "PAYROLL_LINE",
   "ADVANCE_RECOVERY",

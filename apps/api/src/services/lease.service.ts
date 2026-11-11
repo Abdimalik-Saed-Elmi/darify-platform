@@ -3,6 +3,21 @@ import { linkOwnerOccupierProfile } from "@/areas/pm/person-links";
 import { assertUnitNotHeldForOthers, personIdsOfTenants } from "@/areas/pm/reservation/reservation.service";
 import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
 // ----- end brief 14 D -----
+// ----- brief 15 C -----
+import { leaseLastDay } from "@/areas/pm/reservation/reservation-rules";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
+import { withCashAndBankTransaction, type TransactionRunner } from "@/services/financial/cash-and-bank-posting.service";
+
+/**
+ * A transaction that lets a Unit (brief 15 C, R10-R3 (a)): it writes the Unit's letting guard, so it
+ * may lose a write conflict to a reservation (or another Lease) on the same Unit. It is retried on a
+ * fresh snapshot, where its own in-transaction re-checks see what the other committed and refuse with
+ * the rule's message. Nothing else about the transaction changes.
+ */
+function lettingTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  return withCashAndBankTransaction(work, { client: prisma as unknown as TransactionRunner });
+}
+// ----- end brief 15 C -----
 import type { Prisma } from "@prisma/client";
 import {
   LeaseOccupantType,
@@ -208,10 +223,15 @@ export async function runCreateLeaseTransaction(input: {
   // An owner-occupier's Lease names no prospective tenant, so against a hold it is someone else.
   const leasePersonIds: (string | null)[] =
     occupantType === LeaseOccupantType.OWNER ? [] : await personIdsOfTenants(prisma, companyId, (data.tenants ?? []).map((t) => t.tenantId));
-  await assertUnitNotHeldForOthers(prisma, { companyId, unitId, startDate: data.startDate, personIds: leasePersonIds });
+  // brief 15 C (R10-R1 (a)): the Lease's days, start to end (open-ended runs for ever), against the held days.
+  const leaseLast = leaseLastDay({ endDate: data.endDate ?? null });
+  await assertUnitNotHeldForOthers(prisma, { companyId, unitId, startDate: data.startDate, lastDay: leaseLast, personIds: leasePersonIds });
+  await ensureUnitLettingGuard(prisma, companyId, unitId); // brief 15 C (R10-R3 (a))
   // ----- end brief 14 D -----
 
-  return prisma.$transaction(async (tx) => {
+  return lettingTransaction(async (tx) => {
+    // brief 15 C (R10-R3 (a)): the Unit's letting guard, before the in-transaction re-checks below.
+    await claimUnitLetting(tx, companyId, unitId);
     // Assign owner during lease create only when unit was unassigned
     if (!existingOwnership && assignOwnerId) {
       const owner = await tx.user.findFirst({
@@ -286,7 +306,7 @@ export async function runCreateLeaseTransaction(input: {
       throw new Error("Unit already has an active lease");
     }
     // brief 14 D (R10-D2): the hold, re-checked inside the transaction.
-    await assertUnitNotHeldForOthers(tx, { companyId, unitId, startDate: data.startDate, personIds: leasePersonIds });
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId, startDate: data.startDate, lastDay: leaseLast, personIds: leasePersonIds });
 
     const billing = resolveLeaseBillingFields({
       billingPeriodMonths: data.billingPeriodMonths,
@@ -645,39 +665,49 @@ async function leasePersonIdsOf(db: DbClient, companyId: string, leaseId: string
 const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
 
 /**
- * What an update of an existing Lease must satisfy (brief 14 D; ledger review F1), in the service so
- * that every writer meets it. Called by the controller before, and again inside, its transaction.
+ * What an update of an existing Lease must satisfy (brief 14 D; ledger review F1; brief 15 C), in the
+ * service so that every writer meets it. Called by the controller before, and again inside, its
+ * transaction (`inTransaction: true`).
  * - R10-D10: a change of the dates is a new term (a renewal or extension), checked against the
  *   Company's minimum; a Lease whose dates are not being set is never re-checked, and a Lease being
  *   ended is not a term being sold.
- * - R10-D2: a Lease that goes ACTIVE, or whose start moves, lands on its Unit's dates; a live
- *   Reservation for someone else refuses it exactly as it refuses a new Lease.
+ * - R10-D2 and R10-R1 (a): a Lease that goes ACTIVE, or whose start, end or move-out date moves, lands
+ *   on its Unit's days (start to `moveOutDate ?? endDate`; open-ended runs for ever); a live Reservation
+ *   for someone else refuses it exactly as it refuses a new Lease. So the sitting tenant cannot extend
+ *   (or open-end) a Lease over a live hold. A Lease being ended is not checked.
+ * - R10-R3 (a): when the hold applies, the Unit's letting guard is written inside the transaction.
  */
 export async function assertLeaseUpdateAllowed(
   db: DbClient,
   input: {
     companyId: string;
-    lease: { id: string; unitId: string; startDate: Date; endDate: Date | null; status: string; occupantType: string };
-    body: { startDate?: Date; endDate?: Date | null; status?: string; occupantType?: string; tenants?: Array<{ tenantId: string }> };
+    lease: { id: string; unitId: string; startDate: Date; endDate: Date | null; moveOutDate?: Date | null; status: string; occupantType: string };
+    body: { startDate?: Date; endDate?: Date | null; moveOutDate?: Date | null; status?: string; occupantType?: string; tenants?: Array<{ tenantId: string }> };
     now?: Date;
+    inTransaction?: boolean;
   },
 ): Promise<void> {
   const { companyId, lease, body } = input;
   const status = body.status ?? lease.status;
   const occupantType = body.occupantType ?? lease.occupantType;
   const startDate = body.startDate ?? lease.startDate;
+  const endDate = body.endDate !== undefined ? body.endDate : lease.endDate;
+  const moveOutDate = body.moveOutDate !== undefined ? body.moveOutDate : (lease.moveOutDate ?? null);
   if ((body.startDate !== undefined || body.endDate !== undefined) && !ENDED_LEASE_STATUSES.has(status)) {
-    await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate: body.endDate !== undefined ? body.endDate : lease.endDate, occupantType }, db);
+    await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate, occupantType }, db);
   }
   const activating = body.status === LeaseStatus.ACTIVE && lease.status !== LeaseStatus.ACTIVE;
-  if (activating || body.startDate !== undefined) {
+  const datesMove = body.startDate !== undefined || body.endDate !== undefined || body.moveOutDate !== undefined;
+  if ((activating || datesMove) && !ENDED_LEASE_STATUSES.has(status)) {
+    if (input.inTransaction) await claimUnitLetting(db, companyId, lease.unitId);
+    else await ensureUnitLettingGuard(db, companyId, lease.unitId);
     const personIds: (string | null)[] =
       occupantType === LeaseOccupantType.OWNER
         ? []
         : body.tenants?.length
           ? await personIdsOfTenants(db, companyId, body.tenants.map((t) => t.tenantId))
           : await leasePersonIdsOf(db, companyId, lease.id);
-    await assertUnitNotHeldForOthers(db, { companyId, unitId: lease.unitId, startDate, personIds, now: input.now });
+    await assertUnitNotHeldForOthers(db, { companyId, unitId: lease.unitId, startDate, lastDay: leaseLastDay({ endDate, moveOutDate }), personIds, now: input.now });
   }
 }
 // ----- end brief 14 D -----
@@ -715,8 +745,10 @@ export async function changeLeaseUnit(input: {
   if (!newUnit) {
     throw new Error("Unit not found");
   }
+  await ensureUnitLettingGuard(prisma, companyId, newUnitId); // brief 15 C (R10-R3 (a))
 
-  return prisma.$transaction(async (tx) => {
+  return lettingTransaction(async (tx) => {
+    await claimUnitLetting(tx, companyId, newUnitId); // brief 15 C (R10-R3 (a))
     const target = await tx.unit.findFirst({
       where: { id: newUnitId, companyId, isDeleted: false },
       select: { id: true, buildingId: true },
@@ -730,7 +762,7 @@ export async function changeLeaseUnit(input: {
       throw new Error("Unit already has another active lease");
     }
     // brief 14 D (R10-D2): a Lease moved onto a Unit is a Lease on that Unit; a live hold for someone else refuses it.
-    await assertUnitNotHeldForOthers(tx, { companyId, unitId: newUnitId, startDate: lease.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseId) });
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: newUnitId, startDate: lease.startDate, lastDay: leaseLastDay(lease), personIds: await leasePersonIdsOf(tx, companyId, leaseId) });
 
     const oldUnitId = lease.unitId;
 
@@ -784,8 +816,13 @@ export async function swapLeaseUnits(input: {
 
   const unitIdA = leaseA.unitId;
   const unitIdB = leaseB.unitId;
+  // brief 15 C (R10-R3 (a)): each Lease lands on the other's Unit, so both Units' guards are written.
+  await ensureUnitLettingGuard(prisma, companyId, unitIdA);
+  await ensureUnitLettingGuard(prisma, companyId, unitIdB);
 
-  return prisma.$transaction(async (tx) => {
+  return lettingTransaction(async (tx) => {
+    await claimUnitLetting(tx, companyId, unitIdA);
+    await claimUnitLetting(tx, companyId, unitIdB);
     // Re-read inside the transaction for consistency
     const [a, b] = await Promise.all([
       tx.lease.findFirst({
@@ -815,8 +852,8 @@ export async function swapLeaseUnits(input: {
       throw new Error("Lease units changed; refresh and try again");
     }
     // brief 14 D (R10-D2): each Lease lands on the other's Unit; a live hold for someone else on either refuses the swap.
-    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdB, startDate: leaseA.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseIdA) });
-    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdA, startDate: leaseB.startDate, personIds: await leasePersonIdsOf(tx, companyId, leaseIdB) });
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdB, startDate: leaseA.startDate, lastDay: leaseLastDay(leaseA), personIds: await leasePersonIdsOf(tx, companyId, leaseIdA) });
+    await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdA, startDate: leaseB.startDate, lastDay: leaseLastDay(leaseB), personIds: await leasePersonIdsOf(tx, companyId, leaseIdB) });
 
     // Two-step swap to avoid unique conflicts if any exist at app level;
     // Prisma MongoDB has no unique on (unitId + ACTIVE), but we still

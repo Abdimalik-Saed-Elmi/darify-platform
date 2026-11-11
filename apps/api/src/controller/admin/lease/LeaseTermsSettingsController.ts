@@ -1,10 +1,12 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
-import { leaseMinimumFrom, LeaseMinimumError, validateLeaseMinimum } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+import { LEASE_MINIMUM_DESCRIPTION, LEASE_MINIMUM_UNIT, leaseMinimumFrom, LeaseMinimumError, validateLeaseMinimum } from "@/areas/pm/lease-minimum/lease-minimum-rules";
 
 /**
- * The Company's lease terms (brief 14 D; round 10 R10-D9 (a), D10): the minimum lease length.
+ * The Company's lease terms (brief 14 D; round 10 R10-D9 (a), D10): the minimum lease length, in
+ * whole months only (brief 15 C, R10-R7 (a)): "the shortest lease, in whole months; rent is billed
+ * monthly". The answer keeps `minimumLeaseUnit: "MONTHS"` and carries that description for the screen.
  * By pattern of AutomationSettingsController.ts (the same CompanySettings row, read with
  * getOrCreateCompanySettings, written with one update). Its own endpoint, so the automation
  * settings answer keeps its shape (ADR-018). It lives in the lease folder (pm) because it applies a
@@ -19,9 +21,9 @@ const getCompanyIdOrRespond = (req: Request, res: Response): string | null => {
   return companyId;
 };
 
-function serializeLeaseTerms(settings: { minimumLeaseLength?: number | null; minimumLeaseUnit?: string | null }) {
+function serializeLeaseTerms(settings: { minimumLeaseLength?: number | null }) {
   const minimum = leaseMinimumFrom(settings);
-  return { minimumLeaseLength: minimum.length, minimumLeaseUnit: minimum.unit };
+  return { minimumLeaseLength: minimum.months, minimumLeaseUnit: LEASE_MINIMUM_UNIT, description: LEASE_MINIMUM_DESCRIPTION };
 }
 
 /** GET /api/v1/admin/settings/lease-terms */
@@ -37,7 +39,7 @@ export const getLeaseTermsSettings = async (req: Request, res: Response) => {
   }
 };
 
-/** PUT /api/v1/admin/settings/lease-terms  { minimumLeaseLength, minimumLeaseUnit } */
+/** PUT /api/v1/admin/settings/lease-terms  { minimumLeaseLength, minimumLeaseUnit? ("MONTHS" only) } */
 export const updateLeaseTermsSettings = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -51,8 +53,8 @@ export const updateLeaseTermsSettings = async (req: Request, res: Response) => {
     let minimum;
     try {
       minimum = validateLeaseMinimum({
-        length: body.minimumLeaseLength !== undefined ? body.minimumLeaseLength : was.length,
-        unit: body.minimumLeaseUnit !== undefined ? body.minimumLeaseUnit : was.unit,
+        length: body.minimumLeaseLength !== undefined ? body.minimumLeaseLength : was.months,
+        unit: body.minimumLeaseUnit,
       });
     } catch (ruleErr) {
       if (ruleErr instanceof LeaseMinimumError) return res.status(400).json({ success: false, error: ruleErr.message });
@@ -60,7 +62,7 @@ export const updateLeaseTermsSettings = async (req: Request, res: Response) => {
     }
     const settings = await prisma.companySettings.update({
       where: { companyId },
-      data: { minimumLeaseLength: minimum.length, minimumLeaseUnit: minimum.unit },
+      data: { minimumLeaseLength: minimum.months },
     });
     return res.status(200).json({ success: true, data: serializeLeaseTerms(settings) });
   } catch (error) {

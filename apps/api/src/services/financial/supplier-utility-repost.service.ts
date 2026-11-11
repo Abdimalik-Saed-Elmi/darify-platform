@@ -13,7 +13,7 @@ import { syncJournalEntry } from "@/services/books/books.service";
 import { utilitySubledger } from "@/services/books/ports/subledger-port";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planInvoiceJournal, planPaymentJournal } from "@/services/books/rent-posting-plans";
-import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { holdingDepositAccountFor, holdingDepositPaymentIds, invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE, paymentMemo } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import type { SupplierShare } from "@/services/books/supplier-utility-rules";
 import { UTILITY_SUPPLIER_VERSION } from "@/services/books/supplier-utility-version";
@@ -129,6 +129,8 @@ export async function repostInvoicePayments(
       ).sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
       const splits = allocatePaymentsChronologically(invoiceChargeAmounts(invoice), list);
       const side = (await invoicePostedRentSide(tx, companyId, invoice.id))?.side;
+      // brief 15 C: a transferred holding deposit re-posts from Holding Deposits Held, never as cash.
+      const fromHolding = await holdingDepositPaymentIds(tx, companyId, list.map((p) => p.id));
       for (const p of list) {
         const split = splits.get(p.id) ?? storedPaymentCharges(p) ?? emptyCharges();
         const ownerRows = await tx.ownerLedgerTransaction.findMany({
@@ -145,11 +147,12 @@ export async function repostInvoicePayments(
           companyId,
           date: p.paidAt,
           source: { type: JOURNAL_SOURCE.PAYMENT, id: p.id },
-          memo: `Payment ${p.receiptNumber}${p.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+          memo: paymentMemo({ ...p, fromHoldingDeposit: fromHolding.has(p.id) }),
           lines: planPaymentJournal({
             amount: p.amount,
             accountId: p.accountId,
             fromSecurityDeposit: p.fromSecurityDeposit,
+            holdingDepositAccountId: await holdingDepositAccountFor(tx, companyId, fromHolding.has(p.id)),
             rentShare: split.RENT,
             invoiceRentSide: side ?? (owner ? "OWNER" : "COMPANY"),
             ownerCollection: owner,

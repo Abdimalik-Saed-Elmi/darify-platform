@@ -8650,7 +8650,8 @@
    "success": true,
    "data": {
     "minimumLeaseLength": 1,
-    "minimumLeaseUnit": "MONTHS"
+    "minimumLeaseUnit": "MONTHS",
+    "description": "The shortest lease, in whole months; rent is billed monthly."
    }
   }
  },
