@@ -7,6 +7,7 @@ import {
 } from "@prisma/client";
 import { addDays, addMonths, addYears, startOfDay, isBefore, max, min } from "date-fns";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   BILLING_PERIOD_STANDARD,
   type BillingPeriodStandardValue,
@@ -259,7 +260,7 @@ export async function recomputeScheduleStatus(
       },
     },
   });
-  const covering = findInvoiceForScheduleMonth(candidates, schedule.periodStartDate);
+  const covering = findInvoiceForScheduleMonth(candidates, schedule.periodStartDate, await companyTimeZone(db, schedule.companyId));
   const invoice = covering?.invoice ?? null;
 
   let rentPaid = 0;
@@ -331,15 +332,16 @@ export async function withCoveringInvoices<T extends { periodStartDate: Date }>(
     orderBy: { createdAt: "desc" },
   });
   // Every rent period an invoice carries (back rent + current) counts as invoiced.
+  const tz = await companyTimeZone(prisma, companyId);
   const byMonth = new Map<string, (typeof invoices)[number]>();
   for (const inv of invoices) {
     for (const p of invoiceRentPeriods(inv)) {
-      const key = calendarMonthKey(p.periodStart);
+      const key = calendarMonthKey(p.periodStart, tz);
       if (!byMonth.has(key)) byMonth.set(key, inv);
     }
   }
   return rows.map((r) => {
-    const inv = byMonth.get(calendarMonthKey(r.periodStartDate));
+    const inv = byMonth.get(calendarMonthKey(r.periodStartDate, tz));
     return {
       ...r,
       invoice: inv

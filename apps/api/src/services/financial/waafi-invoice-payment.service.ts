@@ -27,6 +27,7 @@ import {
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   extractWaafiPaymentState,
   extractWaafiTransactionId,
@@ -1172,7 +1173,7 @@ export async function finalizeWaafiPayTransaction(
           ...chargesToPaymentFields(allocation),
           paymentMethodId: paymentMethod.id,
           accountId,
-          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(db, tx.companyId)),
           paymentPeriod: `${invoice.periodStartDate.toISOString().slice(0, 10)} – ${invoice.periodEndDate.toISOString().slice(0, 10)}`,
           paidAt,
           status: paymentStatus,

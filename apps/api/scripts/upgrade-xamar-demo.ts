@@ -264,7 +264,7 @@ async function main() {
           data: {
             companyId: C, invoiceId: invoice.id, tenantId: invoice.tenantId, unitId: invoice.unitId, leaseId: invoice.leaseId,
             amount, billedAmount: invoice.totalAmount, ...chargesToPaymentFields(allocation),
-            paymentMethodId: viaMethod[via], accountId, paymentMonth: calendarMonthKey(invoice.periodStartDate), paidAt,
+            paymentMethodId: viaMethod[via], accountId, paymentMonth: calendarMonthKey(invoice.periodStartDate, "Africa/Mogadishu"), paidAt,
             status: amount >= invoice.balance ? "PAID" : "PARTIAL", receiptNumber, recordedById: A,
           },
         });

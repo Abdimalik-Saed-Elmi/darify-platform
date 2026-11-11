@@ -1,58 +1,94 @@
 /**
- * Business-calendar timezone helpers.
+ * Business-calendar time zone helpers (round 10 R10-G1 to G3 and R10-R8 to R11; Brief 15 section A).
  *
- * Invoice/schedule `periodStartDate` values are stored via date-fns `startOfDay`
- * in whatever TZ the process used when writing (often Africa/Mogadishu UTC+3):
- *   2026-09-01T00:00+03:00 → 2026-08-31T21:00:00.000Z
+ * One source: a Company's day is decided by `Company.timezone` and nothing else. The server-wide
+ * `BUSINESS_TZ` setting is retired: no helper here has a default zone, so every caller names the
+ * Company's (platform's `companyTimeZone(db, companyId)` reads it).
  *
- * Server-local `getMonth()` / `new Date(y, m-1, 1)` break on UTC deploys:
- * that instant becomes August, and September Prisma ranges miss most rows.
- *
- * Always attribute billing months in a fixed business TZ (default Mogadishu).
+ * A calendar day is stored as UTC midnight of the Company's date (R10-G3(a)): a date label, not a
+ * moment. "Today" and moments (a payment captured from the clock, a posting) go through the zone.
+ * So that the existing PM arithmetic (date-fns `startOfDay`, `new Date(y, m, d)`, `getMonth()`)
+ * produces those labels on any machine, the process's own zone is pinned to UTC on the first
+ * import of this module (`pinProcessZoneToUtc`). Production already ran at UTC; a developer
+ * machine at UTC+3 no longer writes 21:00Z "midnights" (round 10 frames (b) and (c)).
  */
 
+import "./process-zone";
 import logger from "@/lib/logger";
 
-export const DEFAULT_BUSINESS_TIMEZONE = "Africa/Mogadishu";
+/** Registration's default, and the zone Somalia preselects (R10-G2, R10-R8(a), R10-R10(a)). */
+export const DEFAULT_COMPANY_TIMEZONE = "Africa/Mogadishu";
 
-export function getBusinessTimezone(): string {
-  const fromEnv = process.env.BUSINESS_TZ?.trim();
-  return fromEnv || DEFAULT_BUSINESS_TIMEZONE;
-}
+/** Countries with a decided default zone (R10-R10(a): Somalia preselects Africa/Mogadishu). */
+export const COUNTRY_DEFAULT_TIMEZONES: Readonly<Record<string, string>> = Object.freeze({
+  Somalia: DEFAULT_COMPANY_TIMEZONE,
+  SO: DEFAULT_COMPANY_TIMEZONE,
+});
 
-/** True when `name` is a zone Intl knows; an unknown name makes Intl.DateTimeFormat throw. */
-export function isKnownTimeZone(name: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: name });
-    return true;
-  } catch {
-    return false;
+let zoneList: readonly string[] | null = null;
+
+/**
+ * The real list (R10-R10(a)): `Intl.supportedValuesOf("timeZone")` plus `UTC`, which ICU leaves
+ * out. These are canonical IANA names in their exact case; nothing else is a Company's zone.
+ */
+export function companyTimeZoneList(): readonly string[] {
+  if (!zoneList) {
+    const names = new Set<string>(Intl.supportedValuesOf("timeZone"));
+    names.add("UTC");
+    zoneList = Object.freeze([...names].sort());
   }
+  return zoneList;
 }
 
 /**
- * The Company's own zone (`Company.timezone`, free text today), as far as the Brief 14 G8 fixes need
- * it (round 10 R10-G2 default): a missing or unknown name reads as Africa/Mogadishu and is reported,
- * so one bad row never throws inside a job or refuses a handover.
+ * True only for a name on the list, in its exact case. Aliases (an old name the list does not
+ * carry), abbreviations ("EAT"), offsets ("+03:00") and another case ("africa/mogadishu") are
+ * refused, although ICU itself accepts all of them.
+ */
+export function isKnownTimeZone(name: string): boolean {
+  return companyTimeZoneList().includes(name);
+}
+
+/**
+ * The Company's own zone (`Company.timezone`). After the one-time fix
+ * (scripts/b15-fix-company-timezones.ts) and with both write paths validated, a missing or invalid
+ * name cannot be stored; this fallback is only a logged guard (R10-R8(a)), so one bad row never
+ * throws inside a job.
  */
 export function resolveCompanyTimeZone(raw: string | null | undefined): string {
   const name = raw?.trim();
   if (name && isKnownTimeZone(name)) return name;
   logger.warn(
-    `Company.timezone ${JSON.stringify(raw ?? null)} is not an IANA zone; using ${DEFAULT_BUSINESS_TIMEZONE}`,
+    `Company.timezone ${JSON.stringify(raw ?? null)} is not on the time zone list; using ${DEFAULT_COMPANY_TIMEZONE}`,
   );
-  return DEFAULT_BUSINESS_TIMEZONE;
+  return DEFAULT_COMPANY_TIMEZONE;
 }
 
 /**
  * The business date that the instant `at` falls on in `timeZone`, as a date label: UTC midnight of
- * that calendar date (round 10 R10-G3(a), the form core and assoc store every date in). It is NOT
+ * that calendar date (round 10 R10-G3(a), the form every calendar day is stored in). It is NOT
  * local midnight as an instant. At 02:00 on 1 December in Mogadishu (23:00Z on 30 November) it is
  * 1 December 00:00Z.
  */
 export function businessDateOf(at: Date, timeZone: string): Date {
   const p = getZonedParts(at, timeZone);
   return new Date(Date.UTC(p.year, p.month - 1, p.day));
+}
+
+/** "YYYY-MM-DD" of the business date the instant `at` falls on in `timeZone`. */
+export function businessDayKey(at: Date, timeZone: string): string {
+  const p = getZonedParts(at, timeZone);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+/** A "YYYY-MM-DD" business date as its date label (UTC midnight, R10-G3(a)); null if not a real date. */
+export function dateLabelFromKey(key: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((key ?? "").trim());
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const label = new Date(Date.UTC(y, mo - 1, d));
+  if (label.getUTCFullYear() !== y || label.getUTCMonth() !== mo - 1 || label.getUTCDate() !== d) return null;
+  return label;
 }
 
 export type ZonedParts = {
@@ -120,10 +156,10 @@ export function zonedTimeToUtc(
   return new Date(utc);
 }
 
-/** YYYY-MM for `date` in the business timezone. */
+/** YYYY-MM for `date` in the Company's zone. */
 export function businessCalendarMonthKey(
   date: Date,
-  timeZone: string = getBusinessTimezone(),
+  timeZone: string,
 ): string {
   const { year, month } = getZonedParts(date, timeZone || "UTC");
   return `${year}-${String(month).padStart(2, "0")}`;
@@ -133,7 +169,7 @@ export function businessCalendarMonthKey(
 export function businessMonthDateRange(
   year: number,
   month: number,
-  timeZone: string = getBusinessTimezone(),
+  timeZone: string,
 ): { from: Date; to: Date } {
   const tz = timeZone || "UTC";
   const from = zonedTimeToUtc(year, month, 1, 0, 0, 0, 0, tz);
@@ -148,7 +184,7 @@ export function businessMonthDateRange(
 /** Inclusive UTC range covering a full calendar year in `timeZone`. */
 export function businessYearDateRange(
   year: number,
-  timeZone: string = getBusinessTimezone(),
+  timeZone: string,
 ): { from: Date; to: Date } {
   const tz = timeZone || "UTC";
   const from = zonedTimeToUtc(year, 1, 1, 0, 0, 0, 0, tz);
@@ -156,10 +192,10 @@ export function businessYearDateRange(
   return { from, to: new Date(nextStart.getTime() - 1) };
 }
 
-/** Current YYYY-MM in the business timezone. */
+/** Current YYYY-MM in the Company's zone. */
 export function currentBusinessMonthKey(
-  now: Date = new Date(),
-  timeZone: string = getBusinessTimezone(),
+  now: Date,
+  timeZone: string,
 ): string {
   return businessCalendarMonthKey(now, timeZone);
 }

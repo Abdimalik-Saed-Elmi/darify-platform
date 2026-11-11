@@ -6,6 +6,13 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { uploadFile } from "@/lib/digitalocean-spaces";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
+import {
+  assertCompanyTimeZoneWritable,
+  companyTimeZoneOptions,
+  CompanyTimeZoneError,
+  TIMEZONE_LOCKED,
+  type CompanyTimeZonePorts,
+} from "@/areas/platform/company-time-zone";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -73,6 +80,15 @@ function toPublicProfile<
   };
 }
 
+/**
+ * GET .../company-profile/timezones (and the platform's /company/timezones). Brief 15 A
+ * (R10-R10(a)): the API serves the list the searchable select is fed with, so the browser's own
+ * zone list can never disagree with what the API accepts. Somalia preselects Africa/Mogadishu.
+ */
+export const getCompanyTimeZoneOptions = async (_req: ExpressRequest, res: Response) => {
+  return res.status(200).json({ success: true, data: companyTimeZoneOptions() });
+};
+
 /** GET /api/v1/admin/settings/company-profile */
 export const getCompanyProfile = async (req: Request, res: Response) => {
   try {
@@ -108,8 +124,12 @@ export const getCompanyProfile = async (req: Request, res: Response) => {
   }
 };
 
-/** PUT /api/v1/admin/settings/company-profile */
-export const updateCompanyProfile = async (req: Request, res: Response) => {
+/**
+ * PUT /api/v1/admin/settings/company-profile. Brief 15 A: the time zone is one of the list, and
+ * locked from the Company's first posting (R10-R9(a)); the guard is platform's
+ * `assertCompanyTimeZoneWritable`, with the postings reader handed in by the composition root.
+ */
+export const makeUpdateCompanyProfile = (ports: CompanyTimeZonePorts) => async (req: Request, res: Response) => {
   try {
     const companyId = req.user?.companyId;
     if (!companyId) {
@@ -138,6 +158,17 @@ export const updateCompanyProfile = async (req: Request, res: Response) => {
         success: false,
         error: "Company not found",
         code: "NOT_FOUND",
+      });
+    }
+
+    try {
+      await assertCompanyTimeZoneWritable(prisma, ports, { companyId, current: existing.timezone, next: parsed.data.timezone });
+    } catch (zoneError) {
+      if (!(zoneError instanceof CompanyTimeZoneError)) throw zoneError;
+      return res.status(zoneError.code === TIMEZONE_LOCKED ? 409 : 400).json({
+        success: false,
+        error: zoneError.message,
+        code: zoneError.code,
       });
     }
 

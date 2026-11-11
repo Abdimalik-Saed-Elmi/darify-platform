@@ -1,3 +1,4 @@
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { Prisma } from "@prisma/client";
 import logger from "@/utils/logger";
 import {
@@ -98,7 +99,8 @@ export async function invoiceOwnerForPosting(
   companyId: string,
   invoice: { unitId: string; periodStartDate: Date; invoiceNumber?: string | null },
 ): Promise<string | null> {
-  const across = await dayOwnerAcrossHandover(db, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate) });
+  const tz = await companyTimeZone(db, companyId);
+  const across = await dayOwnerAcrossHandover(db, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate, tz) });
   if (!across) return findActiveUnitOwnerId(db, companyId, invoice.unitId);
   if (!across.ownerId) {
     throw new JournalRuleError(
@@ -119,7 +121,8 @@ export async function assertInvoiceRentGoesToLiveOwner(
   companyId: string,
   invoice: { unitId: string; periodStartDate: Date; invoiceNumber: string },
 ): Promise<void> {
-  const across = await dayOwnerAcrossHandover(tx, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate) });
+  const tz = await companyTimeZone(tx, companyId);
+  const across = await dayOwnerAcrossHandover(tx, { companyId, unitId: invoice.unitId, day: businessDay(invoice.periodStartDate, tz) });
   if (!across) return;
   if (across.ownerId && across.ownerId === (await findActiveUnitOwnerId(tx, companyId, invoice.unitId))) return;
   throw new JournalRuleError(

@@ -6,7 +6,7 @@
  * Money: amounts are stored as Float (the repo norm) but always rounded to
  * cents here, and balance is checked in integer cents, so 0.1 + 0.2 = 0.3.
  */
-import { getBusinessTimezone, zonedTimeToUtc } from "@/utils/business-timezone";
+import { businessDateOf, zonedTimeToUtc } from "@/utils/business-timezone";
 
 export type LedgerAccountKind = "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
 
@@ -84,18 +84,30 @@ export function booksGate(date: Date, booksStartDate: Date | null | undefined): 
   return { post: true };
 }
 
+/**
+ * The moment the books open (Brief 15 A, R10-G3(a)). The Books Start Date is stored as a date
+ * label, UTC midnight of the day; the books open at the Company's midnight on that day, in its own
+ * zone (21:00Z the day before, for Mogadishu). `getBooksStartDate` returns this moment, so every
+ * comparison with it ("dated before the Books Start Date") is the Company's business day, as it was
+ * when the moment itself was stored.
+ */
+export function booksStartInstant(label: Date, timeZone: string): Date {
+  return zonedTimeToUtc(label.getUTCFullYear(), label.getUTCMonth() + 1, label.getUTCDate(), 0, 0, 0, 0, timeZone);
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Setting the Books Start Date ("YYYY-MM-DD"): stored as the start of that day
- * in the business timezone. Not in the future; locked once any Journal Entry
- * exists (moving it would leave posted entries on the wrong side of it).
+ * Setting the Books Start Date ("YYYY-MM-DD"): stored as that day's date label, UTC midnight
+ * (R10-G3(a), Brief 15 A; before, the zone's midnight, 21:00Z the day before in Mogadishu). Not
+ * in the future: no later than the day after the Company's today, the tolerance it always had;
+ * locked once any Journal Entry exists (moving it would leave posted entries on the wrong side).
  */
 export function planBooksStartDate(input: {
   date: string;
   now: Date;
   hasEntries: boolean;
-  timeZone?: string;
+  timeZone: string;
 }): Date {
   if (input.hasEntries) {
     throw new JournalRuleError(
@@ -109,8 +121,8 @@ export function planBooksStartDate(input: {
   if (probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) {
     throw new JournalRuleError("Books Start Date must be a real date");
   }
-  const start = zonedTimeToUtc(y, mo, d, 0, 0, 0, 0, input.timeZone ?? getBusinessTimezone());
-  if (start.getTime() > input.now.getTime() + DAY_MS) {
+  const start = new Date(Date.UTC(y, mo - 1, d));
+  if (start.getTime() > businessDateOf(input.now, input.timeZone).getTime() + DAY_MS) {
     throw new JournalRuleError("Books Start Date cannot be in the future");
   }
   return start;

@@ -103,7 +103,7 @@ describe("G8: the job resolves the Company's zone as the service does (ledger re
     expect(generated).toEqual([A]);
     expect(lastRunOf(db)).toEqual(utc("2025-11-30T23:00:00Z"));
     expect(summary.errors).toEqual([
-      `company ${A}: timezone "Mogadishu Time" is not an IANA zone; billed on Africa/Mogadishu (R10-G2 default). Correct it in the Company settings.`,
+      `company ${A}: timezone "Mogadishu Time" is not on the time zone list; billed on Africa/Mogadishu (R10-R8 guard). Contact support to correct it.`,
     ]);
     warn.mockRestore();
   });

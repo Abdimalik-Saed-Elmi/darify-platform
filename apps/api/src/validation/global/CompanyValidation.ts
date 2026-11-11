@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_COMPANY_TIMEZONE, isKnownTimeZone } from "@/utils/business-timezone";
 
 export const companySchema = z.object({
   businessType: z.enum([
@@ -28,7 +29,13 @@ export const companySchema = z.object({
   taxNumber: z.string().optional(),
   registrationNumber: z.string().optional(),
   currency: z.string().min(1, "Currency is required"),
-  timezone: z.string().min(1, "Timezone is required"),
+  // Brief 15 A (R10-G2, R10-R8(a), R10-R10(a)): one of the time zone list, exact case; registration
+  // defaults to Africa/Mogadishu. A change after the first posting is refused by the service guard.
+  timezone: z
+    .string()
+    .trim()
+    .default(DEFAULT_COMPANY_TIMEZONE)
+    .refine(isKnownTimeZone, { message: `Choose a time zone from the list, for example ${DEFAULT_COMPANY_TIMEZONE}` }),
   settings: z.any().optional(), // JSON settings for company-specific configurations (maps to 'setting' in schema)
   isActive: z.boolean().default(true),
   primaryColor: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Invalid color hex").optional(),

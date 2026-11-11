@@ -1,8 +1,9 @@
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { JournalEntry, Prisma } from "@prisma/client";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { businessDay, COMPANY_BOOK, getBooksStartDate, reverseJournalEntryById } from "./books.service";
 import { runBooksCatchUp, START_DATE_CHANGE_REASON, type CatchUpResult } from "./books-catch-up.service";
-import { JournalRuleError, planBooksStartDate } from "./journal-rules";
+import { booksStartInstant, JournalRuleError, planBooksStartDate } from "./journal-rules";
 import { reopenOpeningBalances } from "./opening-balances.service";
 import { findActiveOpeningEntry } from "./opening-catch-up.service";
 import { moveAccountOpenings } from "./account-opening.service";
@@ -70,7 +71,9 @@ export type StartChangePreview = {
 };
 
 export async function previewStartDateChange(db: Db, companyId: string, date: unknown, now = new Date()): Promise<StartChangePreview> {
-  const to = planBooksStartDate({ date: typeof date === "string" ? date : "", now, hasEntries: false });
+  // Brief 15 A: the stored date is a label; the moment the books open is the Company's midnight on it.
+  const timeZone = await companyTimeZone(db, companyId);
+  const to = booksStartInstant(planBooksStartDate({ date: typeof date === "string" ? date : "", now, hasEntries: false, timeZone }), timeZone);
   const from = await getBooksStartDate(db, companyId);
   const direction = !from || to.getTime() === from.getTime() ? (from ? "SAME" : "EARLIER") : to > from ? "LATER" : "EARLIER";
   const { automatic, manual } = direction === "LATER" ? await entriesBefore(db, companyId, to) : { automatic: [], manual: [] };
@@ -94,6 +97,7 @@ export async function changeBooksStartDate(
   const reason = typeof input.reason === "string" ? input.reason.trim() : "";
   if (!reason) throw new JournalRuleError("Give a reason for changing the System Start Date");
   const preview = await previewStartDateChange(db, companyId, input.date, options.now);
+  const tz = await companyTimeZone(db, companyId);
   if (!preview.from) throw new JournalRuleError("The System Start Date is not set yet");
   if (preview.direction === "SAME") throw new JournalRuleError("That is already the System Start Date");
   if (preview.blockingManualJournals.length) {
@@ -102,7 +106,7 @@ export async function changeBooksStartDate(
       .map((m) => (m.number ? `MJ-${String(m.number).padStart(4, "0")}` : m.memo))
       .join(", ");
     throw new JournalRuleError(
-      `${preview.blockingManualJournals.length} Manual Journal(s) are dated before ${businessDay(preview.to)} (${list}). Reverse them first, then change the date.`,
+      `${preview.blockingManualJournals.length} Manual Journal(s) are dated before ${businessDay(preview.to, tz)} (${list}). Reverse them first, then change the date.`,
     );
   }
   // ----- brief 9 AS (A1 C-1, A2 E-4) -----
@@ -110,7 +114,7 @@ export async function changeBooksStartDate(
   const blockingAssociationEntries = preview.direction === "LATER" ? await associationEntriesBefore(db, companyId, preview.to) : 0;
   if (blockingAssociationEntries) {
     throw new JournalRuleError(
-      `${blockingAssociationEntries} association Journal Entr${blockingAssociationEntries === 1 ? "y is" : "ies are"} dated before ${businessDay(preview.to)}. ` +
+      `${blockingAssociationEntries} association Journal Entr${blockingAssociationEntries === 1 ? "y is" : "ies are"} dated before ${businessDay(preview.to, tz)}. ` +
         "An association's Book has no start date of its own yet, so the Company's Books Start Date cannot move past its entries.",
     );
   }
@@ -137,7 +141,9 @@ export async function changeBooksStartDate(
   // 3. The new date, then everything from it on that is not in the books yet.
   await run(async (tx) => {
     const settings = await tx.booksSettings.findFirstOrThrow({ where: { companyId } });
-    await tx.booksSettings.update({ where: { id: settings.id }, data: { booksStartDate: preview.to } });
+    // Stored as the date label (R10-G3(a)); preview.to is the moment that label opens the books.
+    const label = planBooksStartDate({ date: typeof input.date === "string" ? input.date : "", now: options.now ?? new Date(), hasEntries: false, timeZone: tz });
+    await tx.booksSettings.update({ where: { id: settings.id }, data: { booksStartDate: label } });
     await moveAccountOpenings(tx, companyId, preview.to, options.createdById);
   });
   const posted = await runBooksCatchUp(companyId, { db, run: options.run, createdById: options.createdById, maxMs: options.maxMs });

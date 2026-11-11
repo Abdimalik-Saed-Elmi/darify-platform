@@ -91,7 +91,8 @@ const IDS = {
   accountId: "665f00000000000000002001",
 };
 /** Brief 8's and brief 9's switched routes, and the new layer-2 API: not PM, and changed on purpose. */
-const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/];
+// Brief 15 A: the Company time zone list (R10-R10(a)) is a new platform read, not PM.
+const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/];
 
 function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });

@@ -40,7 +40,7 @@ export async function runAutoGenerateInvoicesJob(input?: {
       const timeZone = resolveCompanyTimeZone(c.timezone);
       if (c.timezone?.trim() && !isKnownTimeZone(c.timezone)) {
         errors.push(
-          `company ${c.id}: timezone ${JSON.stringify(c.timezone)} is not an IANA zone; billed on ${timeZone} (R10-G2 default). Correct it in the Company settings.`,
+          `company ${c.id}: timezone ${JSON.stringify(c.timezone)} is not on the time zone list; billed on ${timeZone} (R10-R8 guard). Contact support to correct it.`,
         );
       }
       const local = getZonedParts(now, timeZone);

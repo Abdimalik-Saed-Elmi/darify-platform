@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companySchema } from "@/validation/global/CompanyValidation";
+import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
 import { BuildingKind, UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
@@ -485,7 +486,11 @@ const COMPANY_UPDATE_PRISMA_KEYS = [
   "secondaryColor",
 ] as const;
 
-export const updateCompany = async (req: Request, res: Response) => {
+/**
+ * PUT /company/update/:id (platform staff). Brief 15 A: the time zone is one of the list, and locked
+ * from the Company's first posting (R10-R9(a)): the same guard as the company admin's profile.
+ */
+export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Request, res: Response) => {
   try {
     const company = await prisma.company.findUnique({ where: { id: req.params.id } });
     if (!company) {
@@ -508,6 +513,13 @@ export const updateCompany = async (req: Request, res: Response) => {
         error: "Invalid request data",
         issues: validation.error.issues,
       });
+    }
+
+    try {
+      await assertCompanyTimeZoneWritable(prisma, ports, { companyId: company.id, current: company.timezone, next: validation.data.timezone });
+    } catch (zoneError) {
+      if (!(zoneError instanceof CompanyTimeZoneError)) throw zoneError;
+      return res.status(zoneError.code === TIMEZONE_LOCKED ? 409 : 400).json({ success: false, error: zoneError.message, code: zoneError.code });
     }
 
     const prismaPayload = Object.fromEntries(
