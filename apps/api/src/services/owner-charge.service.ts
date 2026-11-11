@@ -1,3 +1,4 @@
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import {
   postOwnerLedgerEntry,
@@ -35,8 +36,9 @@ async function assertChargeAfterHandover(
 ): Promise<void> {
   const row = await tx.expense.findFirst({ where: { id: args.expenseId, companyId: args.companyId }, select: { expenseDate: true, createdAt: true } });
   if (!row) return;
+  const tz = await companyTimeZone(tx, args.companyId);
   // The Expense's date, as books dates it (event-postings.service expenseDateOf), as a business day.
-  const across = await dayOwnerAcrossHandover(tx, { companyId: args.companyId, unitId: args.unitId, day: businessDay(row.expenseDate ?? row.createdAt) });
+  const across = await dayOwnerAcrossHandover(tx, { companyId: args.companyId, unitId: args.unitId, day: businessDay(row.expenseDate ?? row.createdAt, tz) });
   if (!across) return;
   throw new JournalRuleError(
     `This Expense is dated before the Unit was sold (handover on ${across.handover.transferDate.slice(0, 10)}). Charged now it would go to the new Owner, though the cost was in the previous Owner's time, so it is refused. Record it without the owner charge, or as a correction to the previous Owner.`,

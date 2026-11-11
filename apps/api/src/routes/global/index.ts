@@ -9,7 +9,7 @@ import {
   deleteCompany,
   getAllCompanies,
   getCompanyById,
-  updateCompany,
+  makeUpdateCompany,
   toggleCompanyActiveStatus,
   getCompanyReport,
   getCompanyAnalytics,
@@ -19,6 +19,8 @@ import {
   uploadCompanyLogo,
   uploadCompanyDocument,
 } from "../../controller/global/company/CompanyController";
+import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
+import { COMPANY_TIME_ZONE_PORTS } from "@/routes/company-time-zone.ports";
 import { createUser, deleteUser, getAllUsers, getUserById, updateUser } from "@/controller/global/user/UserController";
 // Import the route modules
 import dashboardRoutes from "./dashboardRoutes";
@@ -46,9 +48,10 @@ globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));
 
 // Company setup routes
 globalRoutes.post("/company/setup", companyDocumentsUpload, validateUploadedFileContent, createCompany); // Create company with super admin
+globalRoutes.get("/company/timezones", getCompanyTimeZoneOptions); // Brief 15 A: the time zone list for the searchable select
 globalRoutes.get("/company/get", getAllCompanies); // Get all companies
 globalRoutes.get("/company/get-by-id/:id", getCompanyById); // Get company by ID
-globalRoutes.put("/company/update/:id", companyDocumentsUpload, validateUploadedFileContent, updateCompany); // Update company
+globalRoutes.put("/company/update/:id", companyDocumentsUpload, validateUploadedFileContent, makeUpdateCompany(COMPANY_TIME_ZONE_PORTS)); // Update company (Brief 15 A: the zone guard)
 globalRoutes.post("/company/upload/:id/logo", companyDocumentsUpload, validateUploadedFileContent, uploadCompanyLogo); // Upload company logo
 globalRoutes.post("/company/upload/:id/document", companyDocumentsUpload, validateUploadedFileContent, uploadCompanyDocument); // Upload company document
 globalRoutes.delete("/company/delete/:id", deleteCompany); // Delete company

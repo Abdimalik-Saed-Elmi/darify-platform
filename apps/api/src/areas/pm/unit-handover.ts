@@ -4,6 +4,7 @@ import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.
 import { NO_MANDATE_YET, type ManagementMandatePort } from "@/areas/pm/management-mandate.port";
 import { ownershipHandover } from "@/areas/core/unit-history.service";
 import { businessDay, findActiveJournalEntry, getBooksStartDate } from "@/services/books/books.service";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
@@ -53,12 +54,14 @@ const prevDay = (day: string) => new Date(new Date(`${day}T00:00:00.000Z`).getTi
 
 /**
  * What blocks a change of Owner on this Unit at `transferDate`, in pm's records. Empty: none.
- * Days are compared as BUSINESS days (ledger review D6): Invoice periods are stored at local
- * midnight, which for Mogadishu is 21:00Z on the day before.
+ * Days are compared as BUSINESS days in the Company's zone (ledger review D6; Brief 15 A: the
+ * Company's own zone, not BUSINESS_TZ). Invoice periods written by earlier code at local midnight
+ * (21:00Z the day before, for Mogadishu) and the UTC-midnight labels written now read the same.
  */
 export async function ownerChangeBlockers(db: Db, args: { companyId: string; unitId: string; transferDate: Date }) {
   const { companyId, unitId, transferDate } = args;
   const transferDay = transferDate.toISOString().slice(0, 10);
+  const tz = await companyTimeZone(db, companyId);
   const invoices = await db.invoice.findMany({
     where: { companyId, unitId, isDeleted: false, status: { not: "CANCELLED" } },
     select: { id: true, leaseId: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentPeriods: true, balance: true, status: true, invoiceDate: true, totalAmount: true },
@@ -66,20 +69,20 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
   });
   const view = (i: (typeof invoices)[number]) => ({
     invoiceNumber: i.invoiceNumber,
-    periodStart: businessDay(i.periodStartDate),
-    periodEnd: businessDay(i.periodEndDate),
+    periodStart: businessDay(i.periodStartDate, tz),
+    periodEnd: businessDay(i.periodEndDate, tz),
     balance: i.balance,
     status: i.status,
   });
-  const openBeforeTransfer = invoices.filter((i) => businessDay(i.periodStartDate) < transferDay && i.balance > MONEY_EPSILON).map(view);
-  const issuedForLaterPeriods = invoices.filter((i) => businessDay(i.periodStartDate) >= transferDay).map(view);
+  const openBeforeTransfer = invoices.filter((i) => businessDay(i.periodStartDate, tz) < transferDay && i.balance > MONEY_EPSILON).map(view);
+  const issuedForLaterPeriods = invoices.filter((i) => businessDay(i.periodStartDate, tz) >= transferDay).map(view);
   const chargeLines = await db.ownerInvoiceLine.findMany({
     where: { companyId, unitId, ownerInvoice: { status: { not: "CANCELLED" } } },
     select: { ownerInvoice: { select: { invoiceNumber: true, periodStart: true } } },
   });
   const managementChargesForLaterPeriods = chargeLines
-    .filter((l) => businessDay(l.ownerInvoice.periodStart) >= transferDay)
-    .map((l) => ({ invoiceNumber: l.ownerInvoice.invoiceNumber, periodStart: businessDay(l.ownerInvoice.periodStart) }));
+    .filter((l) => businessDay(l.ownerInvoice.periodStart, tz) >= transferDay)
+    .map((l) => ({ invoiceNumber: l.ownerInvoice.invoiceNumber, periodStart: businessDay(l.ownerInvoice.periodStart, tz) }));
 
   // Ledger review D1: rent days before the transfer that no Invoice covers yet. Invoiced later (back
   // rent, a manual Invoice), today's code would post them to the buyer. Every day of a rent-bearing
@@ -90,15 +93,15 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
   });
   const unbilledBeforeTransfer: Array<{ leaseId: string; fromDay: string; toDay: string; days: number }> = [];
   for (const l of leases) {
-    const first = businessDay(l.startDate);
-    const ends = [prevDay(transferDay), ...(l.endDate ? [businessDay(l.endDate)] : []), ...(l.terminatedAt ? [businessDay(l.terminatedAt)] : [])];
+    const first = businessDay(l.startDate, tz);
+    const ends = [prevDay(transferDay), ...(l.endDate ? [businessDay(l.endDate, tz)] : []), ...(l.terminatedAt ? [businessDay(l.terminatedAt, tz)] : [])];
     const last = ends.sort()[0];
     if (last < first) continue;
     const covered = new Set<string>();
     for (const i of invoices.filter((x) => x.leaseId === l.id)) {
-      const spans: Array<{ s: string; e: string }> = [{ s: businessDay(i.periodStartDate), e: businessDay(i.periodEndDate) }];
+      const spans: Array<{ s: string; e: string }> = [{ s: businessDay(i.periodStartDate, tz), e: businessDay(i.periodEndDate, tz) }];
       for (const rp of Array.isArray(i.rentPeriods) ? (i.rentPeriods as Array<{ periodStart?: string; periodEnd?: string }>) : []) {
-        if (rp?.periodStart && rp?.periodEnd) spans.push({ s: businessDay(new Date(rp.periodStart)), e: businessDay(new Date(rp.periodEnd)) });
+        if (rp?.periodStart && rp?.periodEnd) spans.push({ s: businessDay(new Date(rp.periodStart), tz), e: businessDay(new Date(rp.periodEnd), tz) });
       }
       for (const sp of spans) for (const d of daysBetween(sp.s, sp.e)) covered.add(d);
     }
@@ -115,7 +118,7 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
   const notPostedBeforeTransfer: ReturnType<typeof view>[] = [];
   if (booksStart) {
     for (const i of invoices) {
-      if (businessDay(i.periodStartDate) >= transferDay || i.invoiceDate.getTime() < booksStart.getTime() || !(i.totalAmount > MONEY_EPSILON)) continue;
+      if (businessDay(i.periodStartDate, tz) >= transferDay || i.invoiceDate.getTime() < booksStart.getTime() || !(i.totalAmount > MONEY_EPSILON)) continue;
       if (!(await findActiveJournalEntry(db, companyId, { type: JOURNAL_SOURCE.INVOICE, id: i.id }))) notPostedBeforeTransfer.push(view(i));
     }
   }
@@ -133,6 +136,7 @@ export async function assertResplitKeepsOwner(db: Db, args: { companyId: string;
     where: { companyId: args.companyId, referenceId: args.paymentId, type: "RENT_INCOME", isDeleted: false },
     select: { ownerId: true },
   });
+  const tz = await companyTimeZone(db, args.companyId);
   if (!posted) {
     // Brief 9 B1, ledger review D7: a Payment with NO Owner Ledger row yet (its rent share was 0, or
     // it never posted) has no Owner to keep, so the check above saw nothing and the re-split put the
@@ -141,7 +145,7 @@ export async function assertResplitKeepsOwner(db: Db, args: { companyId: string;
     const pay = await db.financialPayment.findFirst({ where: { id: args.paymentId, companyId: args.companyId }, select: { invoiceId: true } });
     const inv = pay?.invoiceId ? await db.invoice.findFirst({ where: { id: pay.invoiceId, companyId: args.companyId }, select: { periodStartDate: true } }) : null;
     if (!inv) return;
-    const across = await dayOwnerAcrossHandover(db, { companyId: args.companyId, unitId: args.unitId, day: businessDay(inv.periodStartDate) });
+    const across = await dayOwnerAcrossHandover(db, { companyId: args.companyId, unitId: args.unitId, day: businessDay(inv.periodStartDate, tz) });
     if (!across) return;
     if (across.ownerId && across.ownerId === (await findActiveUnitOwnerId(db, args.companyId, args.unitId))) return;
     throw new JournalRuleError(
@@ -170,9 +174,10 @@ export async function assertResplitKeepsOwner(db: Db, args: { companyId: string;
 async function handoverAfterPaymentDays(db: Db, args: { companyId: string; unitId: string; paymentId: string }) {
   const pay = await db.financialPayment.findFirst({ where: { id: args.paymentId, companyId: args.companyId }, select: { invoiceId: true, paymentMonth: true, paidAt: true } });
   if (!pay) return null;
+  const tz = await companyTimeZone(db, args.companyId);
   const inv = pay.invoiceId ? await db.invoice.findFirst({ where: { id: pay.invoiceId, companyId: args.companyId }, select: { periodStartDate: true } }) : null;
   const month = /^(\d{4})-(0[1-9]|1[0-2])(?!\d)/.exec(pay.paymentMonth ?? "");
-  const days = [inv ? businessDay(inv.periodStartDate) : month ? `${month[1]}-${month[2]}-01` : null, businessDay(pay.paidAt)].filter((d): d is string => !!d).sort();
+  const days = [inv ? businessDay(inv.periodStartDate, tz) : month ? `${month[1]}-${month[2]}-01` : null, businessDay(pay.paidAt, tz)].filter((d): d is string => !!d).sort();
   return handoverAfterDay(db, { companyId: args.companyId, unitId: args.unitId, day: days[0] });
 }
 

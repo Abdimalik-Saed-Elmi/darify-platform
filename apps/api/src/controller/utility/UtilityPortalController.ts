@@ -192,10 +192,12 @@ export const getUtilityDashboard = async (req: AuthRequest, res: Response) => {
     }
 
     const periodMode = parsed.data.periodMode ?? "all";
+    // Brief 15 A: a Utility Provider is not a Company; its portal reads its parent Company's zone.
+    const { companyTimeZone } = await import("@/areas/platform/company-time-zone");
     const { range, allTime } = resolveRentCollectionDateRange({
       ...parsed.data,
       periodMode,
-    });
+    }, await companyTimeZone(prisma, ctx.parentCompanyId));
     const billPeriodFilter = allTime
       ? {}
       : utilityBillPeriodWhere(range.from, range.to);

@@ -60,7 +60,7 @@ describe.skipIf(!local)("the sales Deal service on a real mongod", () => {
       data: { name: "Hodan Realty", businessType: "REAL_ESTATE", phone: "+252610000000", email: "sales-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     C = company.id;
-    await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: day("2026-10-01") } });
+    await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: new Date("2026-10-01T00:00:00.000Z") } }); // a date label (Brief 15 A, R10-G3(a))
     bank = (await prisma.account.create({ data: { companyId: C, name: "Salaam Bank", balance: 1000 } })).id;
     const unit = await prisma.unit.create({ data: { companyId: C, unitNumber: "12A", floorNumber: 1 } });
     // brief 9 SA: F's Listing now requires its currency and date (the fixture predated them).

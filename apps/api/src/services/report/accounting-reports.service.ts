@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { COMPANY_BOOK, getBooksStartDate, getLedgerTotals } from "@/services/books/books.service";
+import { COMPANY_BOOK, getBooksSettings, getLedgerTotals } from "@/services/books/books.service";
 import {
   ownerLedgerBalances,
   outstandingSalaryAdvances,
@@ -23,7 +23,8 @@ import {
 } from "@/services/books/financial-statements";
 import { accountBalance, toCents, type LedgerAccountKind } from "@/services/books/journal-rules";
 import { findActiveOpeningEntry } from "@/services/books/opening-catch-up.service";
-import { getBusinessTimezone, getZonedParts, zonedTimeToUtc } from "@/utils/business-timezone";
+import { getZonedParts, zonedTimeToUtc } from "@/utils/business-timezone";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 
 /**
  * The accounting reports, all read from the books (admin only): Balance Sheet,
@@ -51,7 +52,8 @@ export async function loadStatementAccounts(db: Db, companyId: string): Promise<
 }
 
 async function booksMeta(db: Db, companyId: string) {
-  const booksStartDate = await getBooksStartDate(db, companyId);
+  // Brief 15 A: the Books Start Date shown is the stored date label (R10-G3(a)), as the settings show it.
+  const booksStartDate = (await getBooksSettings(db, companyId))?.booksStartDate ?? null;
   const opening = booksStartDate ? await findActiveOpeningEntry(db, companyId) : null;
   return {
     booksStartDate,
@@ -61,8 +63,7 @@ async function booksMeta(db: Db, companyId: string) {
 }
 
 /** Midnight (business timezone) of 1 January of the date's year. */
-function startOfBusinessYear(date: Date): Date {
-  const tz = getBusinessTimezone();
+function startOfBusinessYear(date: Date, tz: string): Date {
   const { year } = getZonedParts(date, tz);
   return zonedTimeToUtc(year, 1, 1, 0, 0, 0, 0, tz);
 }
@@ -70,7 +71,7 @@ function startOfBusinessYear(date: Date): Date {
 // ---------------------------------------------------------- Balance Sheet
 
 export async function getBalanceSheetReport(db: Db, companyId: string, asOf: Date) {
-  const yearStart = startOfBusinessYear(asOf);
+  const yearStart = startOfBusinessYear(asOf, await companyTimeZone(db, companyId));
   const [meta, accounts, totals, totalsBeforeYear] = await Promise.all([
     booksMeta(db, companyId),
     loadStatementAccounts(db, companyId),

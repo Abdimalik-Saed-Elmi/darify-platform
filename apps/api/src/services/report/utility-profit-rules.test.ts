@@ -82,8 +82,8 @@ describe("buildUtilityProfitRows", () => {
 
 describe("periodMonth", () => {
   it("uses the middle of the period, so stored times never shift the month", () => {
-    expect(periodMonth(new Date("2026-08-31T21:00:00Z"), new Date("2026-09-29T21:00:00Z"))).toBe("2026-09");
-    expect(periodMonth(new Date("2026-09-01T00:00:00Z"), new Date("2026-09-30T00:00:00Z"))).toBe("2026-09");
-    expect(periodMonth(new Date("2026-09-01T00:00:00Z"), null)).toBe("2026-09");
+    expect(periodMonth(new Date("2026-08-31T21:00:00Z"), new Date("2026-09-29T21:00:00Z"), "Africa/Mogadishu")).toBe("2026-09");
+    expect(periodMonth(new Date("2026-09-01T00:00:00Z"), new Date("2026-09-30T00:00:00Z"), "Africa/Mogadishu")).toBe("2026-09");
+    expect(periodMonth(new Date("2026-09-01T00:00:00Z"), null, "Africa/Mogadishu")).toBe("2026-09");
   });
 });

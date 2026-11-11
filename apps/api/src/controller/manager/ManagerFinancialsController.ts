@@ -1,3 +1,5 @@
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import prisma from "@/lib/prisma";
 import { Response } from "express";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getManagerScopeOrRespond } from "@/utils/manager-scope";
@@ -22,7 +24,7 @@ export const getManagerFinancialsOverview = async (
     let period: ReturnType<typeof resolveReportDateRange> | undefined;
     if (parsed.success) {
       if (parsed.data.periodMode) {
-        const resolved = resolveRentCollectionDateRange(parsed.data);
+        const resolved = resolveRentCollectionDateRange(parsed.data, await companyTimeZone(prisma, scope.companyId));
         period = resolved.allTime ? undefined : resolved.range;
       } else {
         const hasPeriod = Boolean(
@@ -33,7 +35,7 @@ export const getManagerFinancialsOverview = async (
             parsed.data.dateFrom ||
             parsed.data.dateTo,
         );
-        period = hasPeriod ? resolveReportDateRange(parsed.data, 0) : undefined;
+        period = hasPeriod ? resolveReportDateRange(parsed.data, 0, await companyTimeZone(prisma, scope.companyId)) : undefined;
       }
     }
 

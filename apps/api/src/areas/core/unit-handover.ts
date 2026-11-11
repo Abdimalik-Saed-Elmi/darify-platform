@@ -197,11 +197,12 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   // changes hands was refused as "in the future". Tomorrow, by the Company's clock, still is.
   const zone = input.timeZone ?? (ports.companyTimeZone ? await ports.companyTimeZone(db, input.companyId) : null);
   // A "not in the future" check refuses rather than guesses (ledger review F3): an unknown zone name
-  // is refused with its own code. A missing zone reads as Africa/Mogadishu until R10-G2 is answered.
+  // is refused with its own code. A missing zone reads as Africa/Mogadishu (R10-R8(a)). Brief 15 A:
+  // the zone is locked from the first posting (R10-R9(a)), so the sentence sends the user to support.
   if (zone?.trim() && !isKnownTimeZone(zone)) {
     throw new HandoverRefused(
       "COMPANY_TIMEZONE_INVALID",
-      `The Company's time zone "${zone}" is not a recognised zone, so today's date cannot be decided. Correct it in the Company settings, then record the handover.`,
+      `The Company's time zone "${zone}" is not on the time zone list, so today's date cannot be decided. Contact support to correct it, then record the handover.`,
       { timeZone: zone },
     );
   }

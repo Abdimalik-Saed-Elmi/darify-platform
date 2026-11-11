@@ -63,7 +63,7 @@ describe("resolveCompanyTimeZone and isKnownTimeZone (R10-G2 default, as far as 
     // Note: "EAT" is NOT unknown; ICU accepts legacy abbreviations, so a three-letter code is not a usable negative.
     expect(resolveCompanyTimeZone("Mogadishu Time")).toBe(MOG);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0][0])).toContain('"Mogadishu Time" is not an IANA zone');
+    expect(String(warn.mock.calls[0][0])).toContain('"Mogadishu Time" is not on the time zone list');
     warn.mockRestore();
   });
 });

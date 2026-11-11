@@ -35,7 +35,8 @@ import {
   type ChargeAmounts,
 } from "@/services/financial/charges";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
-import { businessMonthDateRange } from "@/utils/business-timezone";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { businessMonthDateRange, getZonedParts } from "@/utils/business-timezone";
 import {
   paymentCreateSchema,
   paymentBulkCreateSchema,
@@ -299,10 +300,12 @@ export const listPayments = async (req: Request, res: Response) => {
     const andClauses: Prisma.FinancialPaymentWhereInput[] = [];
 
     if (month) {
-      const filterYear = year ?? new Date().getFullYear();
+      // Brief 15 A: the Company's zone decides the month (and this year), never the server's.
+      const tz = await companyTimeZone(prisma, companyId);
+      const filterYear = year ?? getZonedParts(new Date(), tz).year;
       const monthKey = `${filterYear}-${String(month).padStart(2, "0")}`;
       const { from: periodMonthStart, to: periodMonthEnd } =
-        businessMonthDateRange(filterYear, month);
+        businessMonthDateRange(filterYear, month, tz);
       // Billing month only — never cash `paidAt`. Invoiced payments follow
       // invoice period; orphans use `paymentMonth` (billing month field).
       andClauses.push({
@@ -542,7 +545,7 @@ export const createPayment = async (req: Request, res: Response) => {
           accountId: body.accountId,
           // Billing month the payment is FOR (invoice period), not cash date.
           paymentMonth: invoice
-            ? calendarMonthKey(invoice.periodStartDate)
+            ? calendarMonthKey(invoice.periodStartDate, await companyTimeZone(tx, companyId))
             : body.paymentMonth,
           paymentPeriod: body.paymentPeriod,
           paidAt: body.paidAt,
@@ -863,7 +866,7 @@ export const createBulkPayments = async (req: Request, res: Response) => {
               ...chargesToPaymentFields(allocation),
               paymentMethodId: body.paymentMethodId,
               accountId: body.accountId,
-              paymentMonth: calendarMonthKey(invoice.periodStartDate),
+              paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(tx, companyId)),
               paymentPeriod: body.paymentPeriod,
               paidAt: body.paidAt,
               status,

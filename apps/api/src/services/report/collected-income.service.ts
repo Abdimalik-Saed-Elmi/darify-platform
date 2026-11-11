@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import { FinancialPaymentStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { chargeSplitsForPayments } from "@/services/financial/payment-allocation.service";
 import type { ChargeAmounts } from "@/services/financial/charges";
 import type { DateRange, ReportScope } from "./types";
@@ -42,8 +43,9 @@ export function scopedFinancialPaymentWhere(
 function financialPaymentsForBillingRange(
   scope: ReportScope,
   range: DateRange,
+  timeZone: string,
 ): Prisma.FinancialPaymentWhereInput {
-  const { fromKey, toKey } = monthRangeKeys(range);
+  const { fromKey, toKey } = monthRangeKeys(range, timeZone);
   return {
     ...scopedFinancialPaymentWhere(scope),
     status: { not: FinancialPaymentStatus.REFUNDED },
@@ -116,13 +118,14 @@ export async function aggregateCollectedIncomeSplit(
   scope: ReportScope,
   range: DateRange,
 ): Promise<CollectedIncomeSplit> {
+  const tz = await companyTimeZone(prisma, scope.companyId);
   const financialPayments = await prisma.financialPayment.findMany({
-    where: financialPaymentsForBillingRange(scope, range),
+    where: financialPaymentsForBillingRange(scope, range, tz),
     select: paymentChargeSelect,
   });
 
   const inRange = financialPayments.filter((p) =>
-    billingMonthKeyInRange(resolveFinancialPaymentBillingMonth(p), range),
+    billingMonthKeyInRange(resolveFinancialPaymentBillingMonth(p, tz), range, tz),
   );
   const splits = await chargeSplitsForPayments(scope.companyId, inRange);
 
@@ -170,9 +173,10 @@ export async function listFinancialPaymentsForBillingRange(
   scope: ReportScope,
   range: DateRange,
 ) {
-  const { fromKey, toKey } = monthRangeKeys(range);
+  const tz = await companyTimeZone(prisma, scope.companyId);
+  const { fromKey, toKey } = monthRangeKeys(range, tz);
   const rows = await prisma.financialPayment.findMany({
-    where: financialPaymentsForBillingRange(scope, range),
+    where: financialPaymentsForBillingRange(scope, range, tz),
     include: {
       tenant: { select: { displayName: true } },
       unit: {
@@ -188,7 +192,7 @@ export async function listFinancialPaymentsForBillingRange(
   });
 
   return rows.filter((p) => {
-    const key = resolveFinancialPaymentBillingMonth(p);
+    const key = resolveFinancialPaymentBillingMonth(p, tz);
     return key >= fromKey && key <= toKey;
   });
 }

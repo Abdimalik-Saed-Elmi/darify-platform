@@ -1,3 +1,4 @@
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { Prisma } from "@prisma/client";
 import {
   businessDay,
@@ -102,7 +103,8 @@ export async function gatherOpeningLines(
   start: Date,
 ): Promise<{ lines: OpeningLineDraft[]; warnings: string[] }> {
   const warnings: string[] = [];
-  const day = businessDay(start);
+  const tz = await companyTimeZone(db, companyId);
+  const day = businessDay(start, tz);
   const lines: OpeningLineDraft[] = [];
 
   // ---------------------------------------------------- Cash & Bank Accounts
@@ -138,8 +140,8 @@ export async function gatherOpeningLines(
     if (account.openingDate && account.openingBalance != null) {
       notes.push(
         account.openingDate.getTime() < start.getTime()
-          ? `Includes its Opening Balance of ${fmt(account.openingBalance)} on ${businessDay(account.openingDate)}.`
-          : `Its Opening Balance of ${fmt(account.openingBalance)} on ${businessDay(account.openingDate)} is after the Books Start Date and was posted on its own.`,
+          ? `Includes its Opening Balance of ${fmt(account.openingBalance)} on ${businessDay(account.openingDate, tz)}.`
+          : `Its Opening Balance of ${fmt(account.openingBalance)} on ${businessDay(account.openingDate, tz)} is after the Books Start Date and was posted on its own.`,
       );
     }
     const byDate =
@@ -235,7 +237,7 @@ export async function gatherOpeningLines(
       receivable.push({
         id: `advance:${p.id}`,
         label: p.receiptNumber,
-        detail: `Paid before the start for ${invoice.invoiceNumber} (dated ${businessDay(invoice.invoiceDate)}) · ${tenant}`,
+        detail: `Paid before the start for ${invoice.invoiceNumber} (dated ${businessDay(invoice.invoiceDate, tz)}) · ${tenant}`,
         date: p.paidAt,
         amount: -p.amount,
         href: `/dashboard/admin/financial/invoices/${invoice.id}`,
@@ -579,6 +581,7 @@ export async function confirmOpeningBalances(
 ) {
   const start = await getBooksStartDate(tx, companyId);
   if (!start) throw new JournalRuleError("Set the Books Start Date before the Opening Balances");
+  const tz = await companyTimeZone(tx, companyId);
   if (await findActiveOpeningEntry(tx, companyId)) {
     throw new JournalRuleError("The Opening Balances are already confirmed. Re-open them first to change them.");
   }
@@ -598,7 +601,7 @@ export async function confirmOpeningBalances(
       companyId,
       date: start,
       source: openingBalancesSource(companyId),
-      memo: memo ? `Opening Balances at ${businessDay(start)}: ${memo}` : `Opening Balances at ${businessDay(start)}`,
+      memo: memo ? `Opening Balances at ${businessDay(start, tz)}: ${memo}` : `Opening Balances at ${businessDay(start, tz)}`,
       lines: plan.journalLines,
       createdById: options.createdById,
     },

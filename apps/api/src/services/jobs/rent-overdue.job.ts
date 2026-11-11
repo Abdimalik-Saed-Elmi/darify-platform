@@ -1,5 +1,6 @@
 import { InvoiceStatus } from '@prisma/client';
 import prisma from '@/lib/prisma';
+import { resolveCompanyTimeZone } from '@/utils/business-timezone';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { resolveAutomatedChannels } from '@/services/messaging/automated-message.service';
 import {
@@ -41,7 +42,7 @@ export async function runRentOverdueJob(input?: {
   for (const c of companies) {
     try {
       companiesProcessed++;
-      const timeZone = c.timezone || 'UTC';
+      const timeZone = resolveCompanyTimeZone(c.timezone); // Brief 15 A: the Company's zone; never 'UTC' by default (R10-R8(a))
       const todayKey = localDateKey(now, timeZone);
       const todayUtc = new Date(`${todayKey}T00:00:00Z`);
 
