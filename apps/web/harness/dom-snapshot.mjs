@@ -37,6 +37,11 @@
  * a page whose only difference is the `<masked data-module>` placeholders as "masked-only"
  * (Appendix B A1: the baseline predates the module sections, so their masked wrappers are new).
  *
+ * Known limit (run 2): the seed stamps its records with the day it was run and N8 normalises only
+ * the capture day, so a compare on a later day than the seed must re-seed first (reset-b13.ts on
+ * the harness mongod); overnight, 89 pages differed only by "TODAY" against "10 Nov 2026", chart
+ * axis days and "due in 7 days" dates. Same calendar month is still required for the seed's months.
+ *
  * Exit codes: 0 green, 1 differences (compare) or capture failure, 2 the harness could not run.
  * Uses the puppeteer already in dependencies (package.json "puppeteer"); nothing new is installed.
  */
