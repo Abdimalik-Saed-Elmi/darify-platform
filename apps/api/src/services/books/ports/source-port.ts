@@ -7,14 +7,42 @@ import type { Prisma } from "@prisma/client";
  * Tenant a record is about, the record a "View" link opens from, a stock
  * event's item kind. The books never read the module's records themselves.
  *
- * Each `JOURNAL_SOURCE` type has exactly one describer. A type nobody
- * describes gets no description (a bare link, as before the inversion for
- * sources the books never looked up). No money is read here.
+ * Each of the `DESCRIBED_SOURCE_TYPES` has exactly one describer; the books
+ * refuse to describe anything while one of them has none (slice 7a review F1),
+ * as the catch-up port refuses to scan with a kind unowned. A type outside the
+ * list (Opening Balances, Manual Journals, Transfers, the books' own) is never
+ * described: a bare link, as before the inversion. No money is read here.
  */
 
 type Db = Prisma.TransactionClient;
 
 export type SourceRef = { type: string; id: string };
+
+/** The source types a module describes for the accounting screens: the 16 the books looked up themselves before the inversion. */
+export const DESCRIBED_SOURCE_TYPES = [
+  // pm
+  "INVOICE",
+  "PAYMENT",
+  "PAYMENT_REFUND_KEPT",
+  "DEPOSIT_SETTLEMENT",
+  "SECURITY_DEPOSIT_REFUND",
+  "OWNER_PAYOUT",
+  "OWNER_TOP_UP",
+  "OWNER_INVOICE_PAYMENT",
+  // hr
+  "PAYROLL_LINE",
+  "ADVANCE_RECOVERY",
+  // stock
+  "STOCK_IN",
+  "STOCK_OPENING",
+  "SUPPLY_USAGE",
+  "STOCK_ADJUSTMENT",
+  // shop
+  "SHOP_ACCOUNT_PAYMENT",
+  // utility
+  "BULK_UTILITY_BILL_PAYMENT",
+] as const;
+export type DescribedSourceType = (typeof DESCRIBED_SOURCE_TYPES)[number];
 
 export type SourceDescription = {
   /** The Tenant the record is about (an Invoice's, a Payment's, a Lease's first Tenant). */
@@ -43,9 +71,13 @@ export const sourceKey = (ref: SourceRef) => `${ref.type}:${ref.id}`;
 
 const describers = new Map<string, SourceDescriber>();
 
-/** Register (or replace) an area's describer. One describer per source type. */
+/** Register (or replace) an area's describer. One describer per source type, and only the listed types. */
 export function registerSourceDescriber(describer: SourceDescriber): void {
   if (!describer.types.length) throw new Error(`source describer for ${describer.area} lists no types`);
+  const unknown = describer.types.filter((t) => !(DESCRIBED_SOURCE_TYPES as readonly string[]).includes(t));
+  if (unknown.length) {
+    throw new Error(`source describer for ${describer.area} lists ${unknown.join(", ")}, not among DESCRIBED_SOURCE_TYPES`);
+  }
   for (const [area, other] of describers) {
     if (area === describer.area) continue;
     const shared = describer.types.filter((t) => other.types.includes(t));
@@ -56,8 +88,22 @@ export function registerSourceDescriber(describer: SourceDescriber): void {
   describers.set(describer.area, describer);
 }
 
+/** Refuse to describe anything while one of the listed types has no describer: a missing module must be loud, not a bare link. */
+export function assertSourceTypesDescribed(): void {
+  const covered = new Set<string>();
+  for (const d of describers.values()) for (const t of d.types) covered.add(t);
+  const missing = DESCRIBED_SOURCE_TYPES.filter((t) => !covered.has(t));
+  if (missing.length) {
+    throw new Error(
+      `Books: no source describer registered for ${missing.join(", ")}. ` +
+        "Register the module ports (src/routes/books-module-ports.ts) before reading the accounting screens.",
+    );
+  }
+}
+
 /** Each ref's description from the area that owns its type, in one map. */
 export async function describeSources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  assertSourceTypesDescribed();
   const out = new Map<string, SourceDescription>();
   for (const describer of describers.values()) {
     const mine = refs.filter((r) => describer.types.includes(r.type));

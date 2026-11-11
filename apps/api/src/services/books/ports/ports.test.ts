@@ -19,7 +19,7 @@ import {
   type CatchUpKind,
   type CatchUpProvider,
 } from "./catch-up-port";
-import { describeSources, registerSourceDescriber, resetSourceDescribersForTests } from "./source-port";
+import { assertSourceTypesDescribed, DESCRIBED_SOURCE_TYPES, describeSources, registerSourceDescriber, resetSourceDescribersForTests } from "./source-port";
 import { resetSubledgersForTests, shopSubledger, stockSubledger } from "./subledger-port";
 
 /**
@@ -94,10 +94,31 @@ describe("source-description port", () => {
     registerSourceDescriber({ area: "a", types: ["INVOICE"], describe: async () => new Map() });
     expect(() => registerSourceDescriber({ area: "b", types: ["INVOICE", "PAYMENT"], describe: async () => new Map() })).toThrow(/one describer per type/);
     registerSourceDescriber({ area: "c", types: ["PAYMENT"], describe: async () => new Map([["INVOICE:x", { tenantId: "t" }]]) });
+    // Every other type covered (F1), so the lookup gets as far as the describer's answer.
+    registerSourceDescriber({ area: "rest", types: DESCRIBED_SOURCE_TYPES.filter((t) => t !== "INVOICE" && t !== "PAYMENT"), describe: async () => new Map() });
     await expect(describeSources({} as Prisma.TransactionClient, [{ type: "PAYMENT", id: "x" }])).rejects.toThrow(/described INVOICE:x, a type it did not register for/);
     resetSourceDescribersForTests();
     expect(() => registerBooksModulePorts()).not.toThrow();
     expect(() => registerBooksModulePorts()).not.toThrow();
+    expect(() => assertSourceTypesDescribed()).not.toThrow();
+  });
+
+  it("F1: refuses to describe anything while one of the 16 types has no describer, naming it; and a type outside the list cannot be registered", async () => {
+    expect(DESCRIBED_SOURCE_TYPES).toHaveLength(16);
+    const allBut = (gone: string) => DESCRIBED_SOURCE_TYPES.filter((t) => t !== gone);
+    registerSourceDescriber({ area: "nearly-all", types: allBut("DEPOSIT_SETTLEMENT"), describe: async () => new Map() });
+    expect(() => assertSourceTypesDescribed()).toThrow(/no source describer registered for DEPOSIT_SETTLEMENT/);
+    // The lookup refuses even for a type that is covered: a missing module is loud, not a bare link.
+    await expect(describeSources({} as Prisma.TransactionClient, [{ type: "INVOICE", id: "x" }])).rejects.toThrow(/DEPOSIT_SETTLEMENT/);
+    registerSourceDescriber({ area: "the-rest", types: ["DEPOSIT_SETTLEMENT"], describe: async () => new Map() });
+    expect(() => assertSourceTypesDescribed()).not.toThrow();
+    expect(() => registerSourceDescriber({ area: "x", types: ["OPENING_BALANCES"], describe: async () => new Map() })).toThrow(/not among DESCRIBED_SOURCE_TYPES/);
+    // With the app's registration, every describer is one of the five areas and each type has exactly one.
+    resetSourceDescribersForTests();
+    registerBooksModulePorts();
+    for (const t of DESCRIBED_SOURCE_TYPES) {
+      expect(() => registerSourceDescriber({ area: "later", types: [t], describe: async () => new Map() })).toThrow(/one describer per type/);
+    }
   });
 });
 
