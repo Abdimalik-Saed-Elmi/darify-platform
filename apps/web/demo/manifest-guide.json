@@ -59,7 +59,7 @@
           }
         },
         {
-          "sleep": 2500
+          "sleep": 9000
         }
       ]
     },
@@ -93,7 +93,7 @@
           }
         },
         {
-          "sleep": 2500
+          "sleep": 9000
         }
       ]
     },
@@ -147,7 +147,7 @@
           }
         },
         {
-          "sleep": 2500
+          "sleep": 9000
         }
       ]
     },
@@ -285,10 +285,19 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": "$91,000.00"
+          "waitText": "Plot 18"
+        },
+        {
+          "click": {
+            "row": "Plot 18",
+            "nth": 1
+          }
         },
         {
           "waitText": "Reservation"
+        },
+        {
+          "sleep": 1500
         }
       ]
     },
@@ -298,10 +307,13 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "waitText": "$70,000.00"
+          "waitText": "Plot 17"
         },
         {
-          "click": "$70,000.00"
+          "click": {
+            "row": "Plot 17",
+            "nth": 1
+          }
         },
         {
           "waitText": "Offer"
@@ -349,29 +361,22 @@
       "route": "/dashboard/admin/real-estate/deals",
       "setup": [
         {
-          "click": "$76,000.00"
+          "waitText": "Plot 14A"
+        },
+        {
+          "click": {
+            "row": "Plot 14A",
+            "nth": 1
+          }
         },
         {
           "waitText": "double sale"
         },
         {
+          "sleep": 1500
+        },
+        {
           "scrollTo": "double sale"
-        }
-      ]
-    },
-    {
-      "name": "handover",
-      "login": "admin",
-      "route": "/dashboard/admin/real-estate/deals",
-      "setup": [
-        {
-          "click": "$82,000.00"
-        },
-        {
-          "waitText": "Handed over"
-        },
-        {
-          "scrollTo": "Handed over"
         }
       ]
     },
@@ -407,6 +412,60 @@
       "name": "module-company",
       "login": "admin",
       "route": "/dashboard/admin/module-access"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "handover",
+      "login": "admin",
+      "steps": [
+        {
+          "goto": "/dashboard/admin/real-estate/deals"
+        },
+        {
+          "waitText": "Plot 19"
+        },
+        {
+          "click": {
+            "row": "Plot 19",
+            "nth": 1
+          }
+        },
+        {
+          "waitText": "Closed"
+        },
+        {
+          "sleep": 2500
+        },
+        {
+          "click": "Hand over unit"
+        },
+        {
+          "sleep": 1200
+        },
+        {
+          "shot": "handover"
+        },
+        {
+          "click": {
+            "text": "Hand over unit",
+            "nth": 1
+          }
+        },
+        {
+          "waitCss": "[role=\"status\"]",
+          "timeout": 60000
+        },
+        {
+          "sleep": 4000
+        },
+        {
+          "scrollTo": "Handed over"
+        },
+        {
+          "shot": "handover-after"
+        }
+      ]
     }
   ]
 }
