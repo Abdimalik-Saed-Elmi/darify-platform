@@ -104,7 +104,7 @@ describe("Association API", () => {
   it("refuses 3333 x 3 with 400 and the reason, and writes nothing", async () => {
     const res = await api("POST", "/", { name: "Bad", effectiveFrom: "2026-01-01", quotas: units.map((unitId) => ({ unitId, basisPoints: 3333 })) });
     expect(res.status).toBe(400);
-    expect(String(res.body.error)).toMatch(/sum to 9999 basis points/);
+    expect(String(res.body.error)).toMatch(/add up to 99.99%/);
     expect(h.db.all("association")).toEqual([]);
   });
 

@@ -1,8 +1,7 @@
 import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
-import { sortByUnit } from "@/utils/unit-order";
 import {
   attachPendingUtilityCharges,
-  inHouseRatesForBuilding,
+  inHouseRateReader,
   prepareUtilityCharge,
   previousMeterReading,
   UtilityChargeError,
@@ -20,6 +19,7 @@ import {
 } from "@prisma/client";
 import { format, max, parseISO, startOfDay } from "date-fns";
 import prisma from "@/lib/prisma";
+import { sortByUnitPlace, unitBuildingId } from "@/utils/unit-place";
 import {
   generateInvoiceNumber,
   computeInvoiceStatus,
@@ -72,7 +72,8 @@ export type BulkInvoicePreviewRow = {
   unit: {
     id: string;
     unitNumber: string;
-    building: { id: string; name: string };
+    /** null for a Unit with no Building (ADR-028); such rows sort after every Building. */
+    building: { id: string; name: string } | null;
   };
   rentAmount: number;
   securityDeposit: number;
@@ -306,7 +307,10 @@ export async function getBulkInvoicePreview(
     }
   }
   const selectedLeases = [...leaseByUnit.values()].sort((a, b) => {
-    const buildingCmp = a.unit.building!.name.localeCompare(b.unit.building!.name);
+    // Units with no Building (ADR-028) come after every Building.
+    const an = a.unit.building?.name ?? null;
+    const bn = b.unit.building?.name ?? null;
+    const buildingCmp = an != null && bn != null ? an.localeCompare(bn) : an != null ? -1 : bn != null ? 1 : 0;
     if (buildingCmp !== 0) return buildingCmp;
     return a.unit.unitNumber.localeCompare(b.unit.unitNumber, undefined, {
       numeric: true,
@@ -314,7 +318,7 @@ export async function getBulkInvoicePreview(
   });
 
   const rows: BulkInvoicePreviewRow[] = [];
-  const ratesByBuilding = new Map<string, Awaited<ReturnType<typeof inHouseRatesForBuilding>>>();
+  const ratesFor = inHouseRateReader(companyId);
 
   for (const lease of selectedLeases) {
     const primaryTenant = lease.tenants[0]?.tenant;
@@ -439,11 +443,9 @@ export async function getBulkInvoicePreview(
       rowStatus = "NO_ACTION";
     }
 
-    let rates = ratesByBuilding.get(lease.unit.building!.id);
-    if (!rates) {
-      rates = await inHouseRatesForBuilding(companyId, lease.unit.building!.id);
-      ratesByBuilding.set(lease.unit.building!.id, rates);
-    }
+    // The rates billing will use (prepareUtilityCharge): a Unit with no Building (ADR-028) gets the
+    // company-wide providers' rates (R10-R15 (a)).
+    const rates = await ratesFor(unitBuildingId(lease.unit));
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {
       const rate = rates[type];
@@ -484,7 +486,7 @@ export async function getBulkInvoicePreview(
       leaseId: lease.id,
       contractNumber: lease.contractNumber,
       tenant: primaryTenant,
-      unit: lease.unit as typeof lease.unit & { building: NonNullable<typeof lease.unit.building> },
+      unit: lease.unit,
       utilities,
       rentAmount: currentRentAmount,
       securityDeposit: depositAmount,
@@ -533,7 +535,7 @@ export async function getBulkInvoicePreview(
     invoiceDueDay: dueDay,
     defaultDueDate: format(invoiceDueDate({ invoiceMonth: pStart, dueDay }), "yyyy-MM-dd"),
     stats,
-    rows: sortByUnit(rows, (r) => r.unit.building.name, (r) => r.unit.unitNumber),
+    rows: sortByUnitPlace(rows, (r) => r.unit, (r) => r.unit.unitNumber),
   };
 }
 
@@ -558,7 +560,8 @@ async function createLeaseInvoice(input: {
   companyId: string;
   lease: InvoiceLease;
   tenantId: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028); Invoice.buildingId is optional. */
+  buildingId: string | null;
   rentPeriods: RentPeriod[];
   /** Invoice period when it carries no rent (deposit / utilities only). */
   fallbackPeriod: { periodStart: Date; periodEnd: Date };
@@ -792,7 +795,7 @@ export async function bulkGenerateInvoices(
       companyId,
       lease,
       tenantId,
-      buildingId: lease.unit.buildingId!,
+      buildingId: lease.unit.buildingId,
       rentPeriods,
       fallbackPeriod: { periodStart: pStart, periodEnd: pEnd },
       dueDate,

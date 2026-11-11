@@ -5,8 +5,23 @@ import {
   exceedsLimit,
   isStaffRole,
   needsStaffSeat,
+  planLimitRefusal,
   resolvePlanLimits,
 } from "./plan-limit-rules";
+
+describe("planLimitRefusal (round 10 E4)", () => {
+  it("names the plan, the limit, the count, what this adds, and who to contact", () => {
+    expect(planLimitRefusal({ resource: "units", limit: 20, current: 18, requested: 10, planName: "Starter" })).toBe(
+      "Your Starter plan allows 20 units. You have 18 and this adds 10. Contact Sukaan support to move to a larger plan.",
+    );
+    expect(planLimitRefusal({ resource: "buildings", limit: 1, current: 1, requested: 1, planName: "Starter" })).toBe(
+      "Your Starter plan allows 1 building. You have 1 and this adds 1. Contact Sukaan support to move to a larger plan.",
+    );
+    expect(planLimitRefusal({ resource: "staff", limit: 2, current: 2, requested: 1, planName: null })).toBe(
+      "Without a subscription plan your company may have 2 staff logins. You have 2 and this adds 1. Contact Sukaan support to move to a larger plan.",
+    );
+  });
+});
 
 describe("resolvePlanLimits", () => {
   it("uses the active Plan's limits", () => {
@@ -14,6 +29,7 @@ describe("resolvePlanLimits", () => {
       resolvePlanLimits({
         maxBuildings: 3,
         currentPlan: {
+          name: "Professional",
           maxBuildings: 10,
           maxUnits: 200,
           maxStaffUsers: 15,
@@ -25,6 +41,7 @@ describe("resolvePlanLimits", () => {
       maxUnits: 200,
       maxStaffUsers: 15,
       hasActivePlan: true,
+      planName: "Professional",
     });
   });
 
@@ -51,6 +68,7 @@ describe("resolvePlanLimits", () => {
       maxUnits: -1,
       maxStaffUsers: NO_PLAN_DEFAULT_MAX_STAFF_USERS,
       hasActivePlan: false,
+      planName: null,
     });
   });
 

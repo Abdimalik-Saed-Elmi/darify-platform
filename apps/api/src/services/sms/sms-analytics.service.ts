@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
+import { managerScopedSmsBatchWhere, managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
 
 export type SmsTimelineBucket = {
   date: string;
@@ -197,22 +197,7 @@ export async function getDashboardCommunicationSnapshot(
     mgrRaw.length > 0 ? managerScopedSmsWhere(mgrRaw) : ({} as const);
 
   const batchWhere: Prisma.SmsBatchWhereInput =
-    mgrRaw.length > 0
-      ? {
-          companyId,
-          OR: [
-            { buildingId: { in: mgrRaw } },
-            {
-              messages: {
-                some: {
-                  companyId,
-                  AND: [managerScopedSmsWhere(mgrRaw)],
-                },
-              },
-            },
-          ],
-        }
-      : { companyId };
+    mgrRaw.length > 0 ? managerScopedSmsBatchWhere(companyId, mgrRaw) : { companyId };
 
   const now = new Date();
   const todayStart = new Date(now);

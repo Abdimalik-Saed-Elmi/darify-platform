@@ -64,7 +64,7 @@ function dedupeUsersFromStaffAssignments(
 const notImplemented = (res: Response, feature: string) => {
   return res.status(501).json({
     success: false,
-    error: `${feature} is not implemented for the SkyProperty schema yet`,
+    error: `${feature} is not implemented in Sukaan yet`,
   });
 };
 

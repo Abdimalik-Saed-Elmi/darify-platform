@@ -1,5 +1,6 @@
 import { LeaseStatus, LeaseTenantRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitPlaceNamer } from "@/utils/unit-place";
 import {
   deriveOccupancy,
   isOccupied,
@@ -73,6 +74,7 @@ export async function getOccupancyVacancyReport(
   };
   // Phase 0 step 9 (ADR-005): the Unit's asking rent comes from the pm RentalProfile.
   const rentals = await readRentalProfiles(prisma, units.map((u) => u.id));
+  const place = await unitPlaceNamer(prisma, units);
 
   const rows: OccupancyVacancyRow[] = units.map((u) => {
     const activeLease = u.leases[0] ?? null;
@@ -86,7 +88,7 @@ export async function getOccupancyVacancyReport(
     return {
       id: u.id,
       unitNumber: u.unitNumber,
-      building: u.building!.name,
+      building: place(u),
       tenantName,
       occupancy,
       status: occupancyLabel(occupancy),

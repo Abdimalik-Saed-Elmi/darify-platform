@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { unitPlaceOf } from "@/utils/unit-place";
 import { formatMoney } from "@/utils/money";
 import logger from "@/utils/logger";
 import { decodeStoredUrl } from "@/lib/sanitize";
@@ -227,6 +228,7 @@ export async function getPaymentReceiptContext(
       unit: {
         select: {
           unitNumber: true,
+          propertyId: true,
           building: { select: { name: true } },
         },
       },
@@ -258,7 +260,7 @@ export async function getPaymentReceiptContext(
     remainingBalance: formatAmount(remainingBalance, payment.company.currency),
     receiptNumber: payment.receiptNumber,
     invoiceNumber: payment.invoice?.invoiceNumber || "—",
-    property: payment.unit?.building!.name || "—",
+    property: await unitPlaceOf(prisma, payment.unit),
     unit: payment.unit?.unitNumber || "—",
     company: payment.company.name,
     companyLogo: decodeStoredUrl(payment.company.logo) || "",

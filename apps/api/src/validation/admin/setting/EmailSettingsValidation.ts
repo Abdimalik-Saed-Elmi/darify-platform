@@ -11,7 +11,7 @@ export const emailSettingsPutSchema = z.object({
 
 export const emailSettingsTestSchema = z.object({
   to: z.string().email(),
-  subject: z.string().trim().min(1).max(200).default("SkyProperty test email"),
+  subject: z.string().trim().min(1).max(200).default("Sukaan test email"),
   message: z.string().trim().min(1).max(5000),
   fromEmail: z.string().email().optional(),
   fromName: z.string().optional(),

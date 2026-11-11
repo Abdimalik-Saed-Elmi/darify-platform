@@ -8,7 +8,7 @@ export const getSystemSettings = async (req: Request, res: Response) => {
     // In a real app, you'd store these in a database table
     const settings = {
       general: {
-        appName: "SkyProperty",
+        appName: "Sukaan",
         appVersion: "1.0.0",
         timezone: "UTC",
         language: "en",
@@ -129,7 +129,7 @@ export const exportSystemConfig = async (req: Request, res: Response) => {
   try {
     const config = {
       general: {
-        appName: "SkyProperty",
+        appName: "Sukaan",
         appVersion: "1.0.0",
         timezone: "UTC",
         language: "en",
@@ -148,7 +148,7 @@ export const exportSystemConfig = async (req: Request, res: Response) => {
     };
 
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', 'attachment; filename=skyproperty-config.json');
+    res.setHeader('Content-Disposition', 'attachment; filename=sukaan-config.json');
     
     return res.status(200).json(config);
   } catch (error) {

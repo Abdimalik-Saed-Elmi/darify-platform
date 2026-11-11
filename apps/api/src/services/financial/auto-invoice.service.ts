@@ -3,6 +3,7 @@ import { InvoiceStatus, LeaseStatus } from '@prisma/client';
 import { attachPendingUtilityCharges } from '@/services/utility/utility-charge.service';
 import type { UtilitiesPeriodMode } from '@/services/utility/utility-charge-rules';
 import prisma from '@/lib/prisma';
+import { unitBuildingId } from '@/utils/unit-place';
 import {
   generateInvoiceNumber,
   computeInvoiceStatus,
@@ -125,7 +126,7 @@ export async function autoGenerateInvoicesForCompany(
         companyId,
         tenantId: primaryTenant.id,
         unitId: lease.unitId,
-        buildingId: lease.unit.building!.id,
+        buildingId: unitBuildingId(lease.unit),
         leaseId: lease.id,
         invoiceNumber,
         totalAmount: periodRent,

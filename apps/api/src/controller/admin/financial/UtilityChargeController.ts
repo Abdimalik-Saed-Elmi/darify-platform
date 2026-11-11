@@ -7,6 +7,7 @@ import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import { LeaseStatus, type Prisma } from "@prisma/client";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { unitBuildingId, unitPlaceNamer } from "@/utils/unit-place";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
@@ -16,7 +17,7 @@ import {
 } from "@/utils/manager-scope";
 import {
   deletePendingUtilityCharge,
-  inHouseRatesForBuilding,
+  inHouseRateReader,
   invoicePendingUtilityCharges,
   previousMeterReading,
   recordUtilityCharge,
@@ -120,7 +121,7 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
       },
     });
 
-    const ratesByBuilding = new Map<string, Awaited<ReturnType<typeof inHouseRatesForBuilding>>>();
+    const ratesFor = inHouseRateReader(companyId);
     const pendingCounts = await prisma.utilityCharge.groupBy({
       by: ["leaseId"],
       where: { companyId, isDeleted: false, amount: { gt: 0 }, AND: [nullOrUnset("invoiceId")] },
@@ -130,12 +131,10 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
     const pendingByLease = new Map(pendingCounts.map((p) => [p.leaseId, p]));
 
     const data: Array<Record<string, unknown>> = [];
-    for (const u of sortByUnit(units, (x) => x.building!.name, (x) => x.unitNumber)) {
-      let rates = ratesByBuilding.get(u.building!.id);
-      if (!rates) {
-        rates = await inHouseRatesForBuilding(companyId, u.building!.id);
-        ratesByBuilding.set(u.building!.id, rates);
-      }
+    for (const u of sortByUnit(units, (x) => x.building?.name ?? null, (x) => x.unitNumber)) {
+      // The rates billing will use (prepareUtilityCharge): a Unit with no Building (ADR-028) gets the
+      // company-wide providers' rates (R10-R15 (a)).
+      const rates = await ratesFor(unitBuildingId(u));
       const lease = u.leases[0];
       const previousReadings: Partial<Record<UtilityChargeType, number>> = {};
       for (const type of ["ELECTRICITY", "WATER"] as const) {
@@ -239,7 +238,7 @@ export const listUtilityCharges = async (req: Request, res: Response) => {
         .sort(
           (a, b) =>
             b.periodEnd.getTime() - a.periodEnd.getTime() ||
-            (a.unit?.building!.name ?? "").localeCompare(b.unit?.building!.name ?? "") ||
+            (a.unit?.building?.name ?? "\uffff").localeCompare(b.unit?.building?.name ?? "\uffff") ||
             compareUnitNumbers(a.unit?.unitNumber, b.unit?.unitNumber) ||
             TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type),
         ),
@@ -298,7 +297,7 @@ export const createUtilityChargesBulk = async (req: Request, res: Response) => {
           where: { id: row.unitId, isDeleted: false },
           select: { buildingId: true },
         });
-        if (!unit || !req.managerScope.buildingIds.includes(unit.buildingId!)) {
+        if (!unit || !unit.buildingId || !req.managerScope.buildingIds.includes(unit.buildingId)) {
           failures.push({ index, ...row, error: "Building not in your assignments" });
           continue;
         }
@@ -426,9 +425,11 @@ export const getMeterReport = async (req: Request, res: Response) => {
         usagePurpose: true,
         electricityMeterSerial: true,
         waterMeterSerial: true,
+        propertyId: true,
         building: { select: { name: true } },
       },
     });
+    const place = await unitPlaceNamer(prisma, units);
 
     const charges = await prisma.utilityCharge.findMany({
       where: {
@@ -457,7 +458,7 @@ export const getMeterReport = async (req: Request, res: Response) => {
       units: units.map((u) => ({
         unitId: u.id,
         unitNumber: u.unitNumber,
-        buildingName: u.building!.name,
+        buildingName: place(u),
         category: unitCategory(u),
         meterSerial: q.type === "ELECTRICITY" ? u.electricityMeterSerial : u.waterMeterSerial,
       })),

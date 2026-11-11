@@ -1,10 +1,10 @@
-import { sortByUnit } from "@/utils/unit-order";
 import {
   LeaseStatus,
   UtilityBillStatus,
   UtilityType,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { sortByUnitPlace, unitPlaceNamer, unitPlaceOf } from "@/utils/unit-place";
 import {
   BUILDING_ADDRESS_ID_SELECT,
   rebuildBuildingAddressFields,
@@ -23,7 +23,8 @@ export type OccupiedUnitRow = {
   id: string;
   unitNumber: string;
   floorNumber: number;
-  building: { id: string; name: string };
+  /** null for a Unit with no Building (ADR-028); its place is then the Property, see unit-place.ts. */
+  building: { id: string; name: string } | null;
   tenant: {
     id: string;
     displayName: string | null;
@@ -92,6 +93,7 @@ export async function listOccupiedUnits(
       id: true,
       unitNumber: true,
       floorNumber: true,
+      propertyId: true,
       building: { select: { id: true, name: true } },
       leases: {
         where: {
@@ -120,11 +122,11 @@ export async function listOccupiedUnits(
     },
   });
 
-  return sortByUnit(units, (u) => u.building!.name, (u) => u.unitNumber).map((u) => ({
+  return sortByUnitPlace(units, (u) => u, (u) => u.unitNumber).map((u) => ({
     id: u.id,
     unitNumber: u.unitNumber,
     floorNumber: u.floorNumber,
-    building: u.building!,
+    building: u.building,
     tenant: selectBillableTenant(u.leases[0]?.tenants ?? []),
   }));
 }
@@ -151,6 +153,7 @@ export async function getOccupiedUnitById(
       unitNumber: true,
       floorNumber: true,
       buildingId: true,
+      propertyId: true,
       building: { select: { id: true, name: true } },
       leases: {
         where: {
@@ -220,8 +223,8 @@ export async function resolveCustomerForUnit(
   if (existing) {
     const patch = customerRefreshFor(existing, {
       unitNumber: occupied.unitNumber,
-      buildingId: occupied.buildingId!,
-      buildingName: occupied.building!.name,
+      buildingId: occupied.buildingId,
+      buildingName: await unitPlaceOf(prisma, occupied),
       tenant: occupied.tenant,
     });
     if (!patch) return existing;
@@ -240,7 +243,7 @@ export async function resolveCustomerForUnit(
       tenantId: occupied.tenant.id,
       houseNo: occupied.unitNumber,
       customerName: occupied.tenant.displayName ?? occupied.unitNumber,
-      area: occupied.building!.name,
+      area: await unitPlaceOf(prisma, occupied),
     },
   });
 }
@@ -343,7 +346,8 @@ export type UnitStatementProfile = {
   status: "AVAILABLE" | "OCCUPIED";
   occupancy: Occupancy;
   monthlyRent: number | null;
-  building: { id: string; name: string; address: string | null };
+  /** null for a Unit with no Building (ADR-028). */
+  building: { id: string; name: string; address: string | null } | null;
   tenant: {
     id: string;
     displayName: string | null;
@@ -434,7 +438,7 @@ export async function getUnitStatementProfile(
     // Phase 0 step 9 (ADR-005): this reads the ADR-018 mirror column, not pm's RentalProfile,
     // because utility -> pm is not a decided direction (ADR-011). Repoint or drop at step 13.
     monthlyRent: unit.monthlyRent,
-    building: unit.building!,
+    building: unit.building,
     tenant: selectBillableTenant(unit.leases[0]?.tenants ?? []),
   };
 }

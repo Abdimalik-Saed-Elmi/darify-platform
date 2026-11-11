@@ -4,31 +4,40 @@ import {
   STAFF_LOGIN_ROLES,
   exceedsLimit,
   isUnlimited,
+  planLimitRefusal,
   resolvePlanLimits,
   type CompanyPlanLimits,
+  type PlanLimitResource,
 } from "./plan-limit-rules";
 
 export {
   isStaffRole,
   needsStaffSeat,
   resolvePlanLimits,
+  type PlanLimitResource,
 } from "./plan-limit-rules";
 
-export type PlanLimitResource = "buildings" | "units" | "staff";
-
+/**
+ * Refused by a Plan limit. `code`, `limit` and `current` keep their meaning in the 403 body
+ * (ADR-018); `planName` and `requested` are added, and the sentence is the round 10 E4 one.
+ */
 export class PlanLimitError extends Error {
   code = "PLAN_LIMIT_EXCEEDED";
   resource: PlanLimitResource;
   limit: number;
   current: number;
+  /** How many this request would add. */
+  requested: number;
+  /** The active Plan's name, or null without one. */
+  planName: string | null;
 
-  constructor(resource: PlanLimitResource, limit: number, current: number) {
-    super(
-      `Plan limit exceeded for ${resource}: ${current}/${limit}. Upgrade your subscription to add more.`,
-    );
+  constructor(resource: PlanLimitResource, limit: number, current: number, requested = 1, planName: string | null = null) {
+    super(planLimitRefusal({ resource, limit, current, requested, planName }));
     this.resource = resource;
     this.limit = limit;
     this.current = current;
+    this.requested = requested;
+    this.planName = planName;
   }
 }
 
@@ -47,6 +56,7 @@ export async function getCompanyPlanLimits(
       maxBuildings: true,
       currentPlan: {
         select: {
+          name: true,
           maxBuildings: true,
           maxUnits: true,
           maxStaffUsers: true,
@@ -75,7 +85,7 @@ export async function checkPlanLimit(
     });
 
     if (exceedsLimit(current, increment, limit)) {
-      throw new PlanLimitError("buildings", limit, current);
+      throw new PlanLimitError("buildings", limit, current, increment, limits.planName);
     }
     return;
   }
@@ -89,7 +99,7 @@ export async function checkPlanLimit(
     });
 
     if (exceedsLimit(current, increment, limit)) {
-      throw new PlanLimitError("units", limit, current);
+      throw new PlanLimitError("units", limit, current, increment, limits.planName);
     }
     return;
   }
@@ -107,7 +117,7 @@ export async function checkPlanLimit(
     });
 
     if (exceedsLimit(current, increment, limit)) {
-      throw new PlanLimitError("staff", limit, current);
+      throw new PlanLimitError("staff", limit, current, increment, limits.planName);
     }
   }
 }

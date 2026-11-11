@@ -19,7 +19,15 @@ export function compareUnitNumbers(a: string | null | undefined, b: string | nul
   return collator.compare(x, y);
 }
 
-/** Stable sort of rows by building name, then unit number. */
+/** Building names in order; a Unit with no Building (null or undefined) comes after every Building. */
+function compareBuildingNames(a: string | null | undefined, b: string | null | undefined): number {
+  if (a != null && b != null) return collator.compare(a, b);
+  if (a != null) return -1;
+  if (b != null) return 1;
+  return 0;
+}
+
+/** Stable sort of rows by building name (Units with no Building last), then unit number. */
 export function sortByUnit<T>(
   rows: T[],
   buildingOf: (row: T) => string | null | undefined,
@@ -27,7 +35,7 @@ export function sortByUnit<T>(
 ): T[] {
   return [...rows].sort(
     (a, b) =>
-      collator.compare(buildingOf(a) ?? "", buildingOf(b) ?? "") ||
+      compareBuildingNames(buildingOf(a), buildingOf(b)) ||
       compareUnitNumbers(unitOf(a), unitOf(b)),
   );
 }

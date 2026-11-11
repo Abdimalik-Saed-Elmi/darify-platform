@@ -78,7 +78,7 @@ describe("quotas sum to exactly 10000 (enforced in the service that writes them)
 
   it("thirds as 3333 x 3 (9999) is refused, and nothing is written", async () => {
     const quotas = units.slice(0, 3).map((unitId) => ({ unitId, basisPoints: 3333 }));
-    await expect(tx((t) => createAssociation(t, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/sum to 9999 basis points; they must sum to exactly 10000/);
+    await expect(tx((t) => createAssociation(t, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/add up to 99.99%. They must add up to exactly 100%/);
     expect(db.all("association")).toEqual([]);
     expect(db.all("assocUnit")).toEqual([]);
     expect(db.all("participationQuota")).toEqual([]);
@@ -87,19 +87,30 @@ describe("quotas sum to exactly 10000 (enforced in the service that writes them)
   it("a 9999 schedule is refused; so is 10001, a zero quota, a fraction and a duplicate Unit", async () => {
     const at = d("2026-01-01");
     const make = (quotas: { unitId: string; basisPoints: number }[]) => tx((t) => createAssociation(t, { companyId: C, name: "X", effectiveFrom: at, quotas }));
-    await expect(make([{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }])).rejects.toThrow(/sum to 9999/);
-    await expect(make([{ unitId: units[0], basisPoints: 5001 }, { unitId: units[1], basisPoints: 5000 }])).rejects.toThrow(/sum to 10001/);
-    await expect(make([{ unitId: units[0], basisPoints: 10_000 }, { unitId: units[1], basisPoints: 0 }])).rejects.toThrow(/from 1 to 10000/);
-    await expect(make([{ unitId: units[0], basisPoints: 5000.5 }, { unitId: units[1], basisPoints: 4999.5 }])).rejects.toThrow(/whole number/);
-    await expect(make([{ unitId: units[0], basisPoints: 5000 }, { unitId: units[0], basisPoints: 5000 }])).rejects.toThrow(/more than one quota/);
+    await expect(make([{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }])).rejects.toThrow(/add up to 99.99%/);
+    await expect(make([{ unitId: units[0], basisPoints: 5001 }, { unitId: units[1], basisPoints: 5000 }])).rejects.toThrow(/add up to 100.01%/);
+    await expect(make([{ unitId: units[0], basisPoints: 10_000 }, { unitId: units[1], basisPoints: 0 }])).rejects.toThrow(/more than 0% and no more than 100%/);
+    await expect(make([{ unitId: units[0], basisPoints: 5000.5 }, { unitId: units[1], basisPoints: 4999.5 }])).rejects.toThrow(/at most two decimals/);
+    await expect(make([{ unitId: units[0], basisPoints: 5000 }, { unitId: units[0], basisPoints: 5000 }])).rejects.toThrow(/has two quotas/);
     expect(db.all("participationQuota")).toEqual([]);
   });
 
   it("the pure rule names every failure", () => {
     expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 3333 }, { unitId: "u2", basisPoints: 3333 }, { unitId: "u3", basisPoints: 3333 }], ["u1", "u2", "u3"])).toEqual([
-      "Quotas sum to 9999 basis points; they must sum to exactly 10000.",
+      "The quotas add up to 99.99%. They must add up to exactly 100%.",
     ]);
-    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 10_000 }], ["u1", "u2"])).toEqual(["Unit u2 is attached to the Association but has no quota."]);
+    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 10_000 }], ["u1", "u2"])).toEqual(["Unit u2 is in the Association but has no quota."]);
+    // Round 10 H4: percent, and a Unit named by its number when the caller can name it.
+    const byNumber = (id: string) => ({ u1: "A-101", u2: "A-102" })[id] ?? id;
+    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 7000 }], ["u1"], byNumber)).toEqual(["The quotas add up to 70%. They must add up to exactly 100%."]);
+    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 0 }, { unitId: "u2", basisPoints: 10_000 }], ["u1", "u2"], byNumber)).toEqual([
+      "Unit A-101's quota must be more than 0% and no more than 100%.",
+    ]);
+    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 5000 }, { unitId: "u1", basisPoints: 5000 }], ["u1"], byNumber)).toEqual(["Unit A-101 has two quotas. Give it one."]);
+    expect(quotaScheduleFailures([{ unitId: "u1", basisPoints: 3333.5 }, { unitId: "u2", basisPoints: 6666.5 }], ["u1", "u2"], byNumber)).toEqual([
+      "Unit A-101's quota must be a percentage with at most two decimals.",
+      "Unit A-102's quota must be a percentage with at most two decimals.",
+    ]);
     expect(quotaScheduleFailures([], [])).toEqual(["An Association's quota schedule needs at least one Unit."]);
   });
 });
@@ -172,8 +183,8 @@ describe("AssocUnit: the role table on core Unit", () => {
 
   it("attaching a Unit without giving it a quota is refused (the schedule must cover the attached Units)", async () => {
     const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Gap", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[0], basisPoints: 10_000 }] }));
-    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), attach: [units[1]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/attached to the Association but has no quota/);
-    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), detach: [units[0]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/not attached to the Association on that date/);
+    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), attach: [units[1]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/is in the Association but has no quota/);
+    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), detach: [units[0]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/not in the Association on that date/);
     expect(db.all("assocUnit")).toHaveLength(1);
   });
 

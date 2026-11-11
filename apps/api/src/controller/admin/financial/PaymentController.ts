@@ -6,6 +6,7 @@ import {
 } from "@prisma/client";
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { unitPlaceNamer } from "@/utils/unit-place";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
@@ -1218,9 +1219,11 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
     const billingStandard =
       settings.billingPeriodStandard ?? BILLING_PERIOD_STANDARD.LEASE_MONTHS;
 
+    // A Unit with no Building (ADR-028) is kept; its place is named by unit-place.ts.
     const validLeaseTenants = tenant.leaseTenants.filter(
-      (lt) => lt.lease && lt.lease.unit && lt.lease.unit.building,
+      (lt) => lt.lease && lt.lease.unit,
     );
+    const place = await unitPlaceNamer(prisma, validLeaseTenants.map((lt) => lt.lease.unit));
 
     const leaseIds = validLeaseTenants.map((lt) => lt.lease.id);
     const depositInvoices =
@@ -1258,7 +1261,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         leaseId: lt.lease.id,
         unitId: lt.lease.unit.id,
         unitNumber: lt.lease.unit.unitNumber,
-        buildingName: lt.lease.unit.building!.name,
+        buildingName: place(lt.lease.unit),
         rentAmount: monthlyRent,
         periodRentAmount: periodRent,
         paymentFrequency: lt.lease.paymentFrequency,

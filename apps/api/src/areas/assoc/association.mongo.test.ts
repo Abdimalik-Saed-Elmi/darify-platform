@@ -45,7 +45,7 @@ describe.skipIf(!local)("Association service on a real mongod", { timeout: 120_0
 
   it("a 9999 schedule is refused and the transaction leaves no Association, role or quota behind", async () => {
     const quotas = units.map((unitId) => ({ unitId, basisPoints: 3333 }));
-    await expect(prisma.$transaction((tx) => createAssociation(tx, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/sum to 9999/);
+    await expect(prisma.$transaction((tx) => createAssociation(tx, { companyId: C, name: "Bad thirds", effectiveFrom: d("2026-01-01"), quotas }))).rejects.toThrow(/add up to 99.99%/);
     expect(await prisma.association.count()).toBe(0);
     expect(await prisma.assocUnit.count()).toBe(0);
     expect(await prisma.participationQuota.count()).toBe(0);
@@ -80,7 +80,7 @@ describe.skipIf(!local)("Association service on a real mongod", { timeout: 120_0
     );
     await prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-06-01"), detach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 5000 }] }));
     // A refused change after that rolls back completely, too.
-    await expect(prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-07-01"), attach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }, { unitId: units[2], basisPoints: 2 }] }))).rejects.toThrow(/sum to 10001 basis points/);
+    await expect(prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-07-01"), attach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }, { unitId: units[2], basisPoints: 2 }] }))).rejects.toThrow(/add up to 100.01%/);
     expect(await prisma.participationQuota.count()).toBe(5);
     expect(await prisma.assocUnit.count({ where: { effectiveTo: null } })).toBe(2);
     for (const day of ["2026-01-01", "2026-05-31", "2026-06-01", "2026-12-31"]) {

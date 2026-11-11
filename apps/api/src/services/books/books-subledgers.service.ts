@@ -202,7 +202,8 @@ export async function tenantReceivableByTenant(db: Db, companyId: string, now = 
     db.unit.findMany({ where: { id: { in: [...unitIds] } }, select: { id: true, unitNumber: true, buildingId: true } }),
   ]);
   const buildings = await db.building.findMany({
-    where: { id: { in: [...new Set(units.map((u) => u.buildingId!))] } },
+    // A Unit with no Building (ADR-028) has no name to look up; its row keeps building: null.
+    where: { id: { in: [...new Set(units.map((u) => u.buildingId).filter((id): id is string => !!id))] } },
     select: { id: true, name: true },
   });
   const unitById = new Map(units.map((u) => [u.id, u]));
