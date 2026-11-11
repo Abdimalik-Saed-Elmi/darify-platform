@@ -129,7 +129,7 @@ export async function resolveUtilityContext(
   if (!user) {
     res.status(403).json({
       success: false,
-      error: "Utility company account not configured",
+      error: "Service provider account not configured",
     });
     return null;
   }
@@ -138,7 +138,7 @@ export async function resolveUtilityContext(
   if (!assignedIds.length) {
     res.status(403).json({
       success: false,
-      error: "Utility company account not configured",
+      error: "Service provider account not configured",
     });
     return null;
   }
@@ -163,7 +163,7 @@ export async function resolveUtilityContext(
   if (!selectedId) {
     res.status(403).json({
       success: false,
-      error: "Utility company account not configured",
+      error: "Service provider account not configured",
     });
     return null;
   }
@@ -179,7 +179,7 @@ export async function resolveUtilityContext(
   if (!utilityCompany) {
     res.status(403).json({
       success: false,
-      error: "Utility company account not configured",
+      error: "Service provider account not configured",
     });
     return null;
   }
@@ -187,7 +187,7 @@ export async function resolveUtilityContext(
   if (!utilityCompany.isActive) {
     res.status(403).json({
       success: false,
-      error: "Utility company is inactive",
+      error: "Service provider is inactive",
     });
     return null;
   }

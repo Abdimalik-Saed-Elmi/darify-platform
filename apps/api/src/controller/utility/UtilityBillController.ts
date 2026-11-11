@@ -100,7 +100,7 @@ async function createBillRecord(
 ): Promise<CreatedBillResult> {
   if (ctx.utilityCompany.isOwnCompanyUtility) {
     throw new Error(
-      "In-house utilities are billed from the company admin (Financial → Utility Charges), not as separate utility bills",
+      "In-house services are billed from the company admin (Property Management → Rent & charges → Service Charges), not as separate service bills",
     );
   }
 
@@ -132,7 +132,7 @@ async function createBillRecord(
     ctx.utilityCompany.assignedBuildingIds,
   );
   if (!unitAllowed) {
-    throw new Error("This unit's building is not assigned to your utility company");
+    throw new Error("This unit's building is not assigned to your service provider");
   }
 
   let customer;

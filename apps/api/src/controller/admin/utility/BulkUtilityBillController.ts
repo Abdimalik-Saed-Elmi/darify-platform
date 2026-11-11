@@ -42,7 +42,7 @@ function fail(res: Response, error: unknown, what: string) {
   if ((error as { code?: string })?.code === "P2002") {
     return res
       .status(400)
-      .json({ success: false, error: "This Building already has a bill from this Utility Provider for that period" });
+      .json({ success: false, error: "This Building already has a bill from this Service Provider for that period" });
   }
   logger.error(`Bulk Utility Bills: ${what}`, error);
   return res.status(500).json({ success: false, error: `Failed to ${what}` });
@@ -55,7 +55,7 @@ export const getContext = async (req: AuthRequest, res: Response) => {
     if (!companyId) return;
     return res.status(200).json({ success: true, data: await getBulkUtilityBillContext(companyId) });
   } catch (error) {
-    return fail(res, error, "load Bulk Utility Bill settings");
+    return fail(res, error, "load Bulk Bill settings");
   }
 };
 
@@ -74,7 +74,7 @@ export const listBills = async (req: AuthRequest, res: Response) => {
     });
     return res.status(200).json({ success: true, data });
   } catch (error) {
-    return fail(res, error, "load Bulk Utility Bills");
+    return fail(res, error, "load Bulk Bills");
   }
 };
 
@@ -85,7 +85,7 @@ export const getBill = async (req: AuthRequest, res: Response) => {
     if (!companyId) return;
     return res.status(200).json({ success: true, data: await getBulkUtilityBill(companyId, req.params.billId) });
   } catch (error) {
-    return fail(res, error, "load the Bulk Utility Bill");
+    return fail(res, error, "load the Bulk Bill");
   }
 };
 
@@ -119,9 +119,9 @@ export const createBill = async (req: AuthRequest, res: Response) => {
       },
       createdById: req.user?.id,
     });
-    return res.status(201).json({ success: true, data: bill, message: "Bulk Utility Bill saved" });
+    return res.status(201).json({ success: true, data: bill, message: "Bulk Bill saved" });
   } catch (error) {
-    return fail(res, error, "save the Bulk Utility Bill");
+    return fail(res, error, "save the Bulk Bill");
   }
 };
 
@@ -159,9 +159,9 @@ export const cancelBill = async (req: AuthRequest, res: Response) => {
       reason: String(req.body?.reason ?? ""),
       userId: req.user?.id,
     });
-    return res.status(200).json({ success: true, data: bill, message: "Bulk Utility Bill cancelled" });
+    return res.status(200).json({ success: true, data: bill, message: "Bulk Bill cancelled" });
   } catch (error) {
-    return fail(res, error, "cancel the Bulk Utility Bill");
+    return fail(res, error, "cancel the Bulk Bill");
   }
 };
 

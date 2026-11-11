@@ -133,7 +133,7 @@ export const listUtilityCompanies = async (req: Request, res: Response) => {
     logger.error("Error listing utility companies:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to list utility companies",
+      error: "Failed to list service providers",
     });
   }
 };
@@ -205,7 +205,7 @@ export const getUtilityCompanyById = async (req: Request, res: Response) => {
     logger.error("Error fetching utility company:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to fetch utility company",
+      error: "Failed to fetch service provider",
     });
   }
 };
@@ -254,7 +254,7 @@ export const createUtilityCompany = async (req: Request, res: Response) => {
       if (!existingAdmin) {
         return res.status(400).json({
           success: false,
-          error: "Selected user is not an active utility admin in this company",
+          error: "Selected user is not an active service provider admin in this company",
         });
       }
     }
@@ -415,13 +415,13 @@ export const createUtilityCompany = async (req: Request, res: Response) => {
     return res.status(201).json({
       success: true,
       data: withCount,
-      message: "Utility company registered successfully",
+      message: "Service provider registered successfully",
     });
   } catch (error) {
     logger.error("Error creating utility company:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to register utility company",
+      error: "Failed to register service provider",
     });
   }
 };
@@ -545,13 +545,13 @@ export const updateUtilityCompany = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       data: withCount,
-      message: "Utility company updated successfully",
+      message: "Service provider updated successfully",
     });
   } catch (error) {
     logger.error("Error updating utility company:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to update utility company",
+      error: "Failed to update service provider",
     });
   }
 };
@@ -638,13 +638,13 @@ export const deleteUtilityCompany = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      message: "Utility company removed successfully",
+      message: "Service provider removed successfully",
     });
   } catch (error) {
     logger.error("Error deleting utility company:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to remove utility company",
+      error: "Failed to remove service provider",
     });
   }
 };

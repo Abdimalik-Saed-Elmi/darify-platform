@@ -22,7 +22,7 @@ export const listMyUtilityCompanies = async (req: AuthRequest, res: Response) =>
     logger.error("List my utility companies error:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to list utility companies",
+      error: "Failed to list service providers",
     });
   }
 };
@@ -52,7 +52,7 @@ export const setMyActiveUtilityCompany = async (
     if (!ok) {
       return res.status(403).json({
         success: false,
-        error: "You are not assigned to that utility company",
+        error: "You are not assigned to that service provider",
       });
     }
 
@@ -60,13 +60,13 @@ export const setMyActiveUtilityCompany = async (
     return res.status(200).json({
       success: true,
       data: companies,
-      message: "Active utility company updated",
+      message: "Active service provider updated",
     });
   } catch (error) {
     logger.error("Set active utility company error:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to set active utility company",
+      error: "Failed to set active service provider",
     });
   }
 };
@@ -400,7 +400,7 @@ export const updateUtilitySettings = async (req: AuthRequest, res: Response) => 
     if (!targetCompany) {
       return res.status(403).json({
         success: false,
-        error: "You are not assigned to that utility company",
+        error: "You are not assigned to that service provider",
       });
     }
 
@@ -501,7 +501,7 @@ export const listOccupiedUnitsForBilling = async (
       if (!allowed) {
         return res.status(403).json({
           success: false,
-          error: "This building is not assigned to your utility company",
+          error: "This building is not assigned to your service provider",
         });
       }
     }
@@ -550,7 +550,7 @@ export const getUnitBillingContext = async (req: AuthRequest, res: Response) => 
     if (!allowed) {
       return res.status(403).json({
         success: false,
-        error: "This unit's building is not assigned to your utility company",
+        error: "This unit's building is not assigned to your service provider",
       });
     }
 
@@ -641,7 +641,7 @@ export const getUnitPendingBills = async (req: AuthRequest, res: Response) => {
     logger.error("Get unit pending bills error:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to load pending utility bills",
+      error: "Failed to load pending service bills",
     });
   }
 };

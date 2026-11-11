@@ -88,12 +88,12 @@ function formatDate(d: Date): string {
 
 function utilityTemplates(vars: TemplateVars) {
   return {
-    sms: `Hi {tenantName}, utility bill reminder: {amount} due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
-    whatsapp: `Hi {tenantName}! 👋\n\nReminder: your utility bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nThank you,\n{company}`,
-    emailSubject: `Utility Bill Reminder - #{invoiceNumber}`,
+    sms: `Hi {tenantName}, service bill reminder: {amount} due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
+    whatsapp: `Hi {tenantName}! 👋\n\nReminder: your service bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nThank you,\n{company}`,
+    emailSubject: `Service Bill Reminder - #{invoiceNumber}`,
     emailBody: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px">
   <p>Dear {tenantName},</p>
-  <p>This is a reminder that your utility bill of <strong>{amount}</strong> is due on <strong>{dueDate}</strong>.</p>
+  <p>This is a reminder that your service bill of <strong>{amount}</strong> is due on <strong>{dueDate}</strong>.</p>
   <table style="width:100%;border-collapse:collapse;margin:16px 0">
     <tr><td style="padding:8px 0;color:#64748b">Bill</td><td style="padding:8px 0;font-weight:600">#{invoiceNumber}</td></tr>
     <tr><td style="padding:8px 0;color:#64748b">Property</td><td style="padding:8px 0">{property}</td></tr>
@@ -109,12 +109,12 @@ function utilityTemplates(vars: TemplateVars) {
 
 function utilitySendTemplates(vars: TemplateVars) {
   return {
-    sms: `Hi {tenantName}, your utility bill of {amount} is due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
-    whatsapp: `Hi {tenantName}! 👋\n\nYour utility bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nPlease see the attached bill PDF for details.\n\nThank you,\n{company}`,
-    emailSubject: `Utility Bill - #{invoiceNumber}`,
+    sms: `Hi {tenantName}, your service bill of {amount} is due {dueDate} for {unit} at {property}. Bill #{invoiceNumber}. - {company}`,
+    whatsapp: `Hi {tenantName}! 👋\n\nYour service bill of *{amount}* is due on *{dueDate}* for unit *{unit}* at {property}.\n\nBill: #{invoiceNumber}\n\nPlease see the attached bill PDF for details.\n\nThank you,\n{company}`,
+    emailSubject: `Service Bill - #{invoiceNumber}`,
     emailBody: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px">
   <p>Dear {tenantName},</p>
-  <p>Please find your utility bill of <strong>{amount}</strong> due on <strong>{dueDate}</strong>.</p>
+  <p>Please find your service bill of <strong>{amount}</strong> due on <strong>{dueDate}</strong>.</p>
   <table style="width:100%;border-collapse:collapse;margin:16px 0">
     <tr><td style="padding:8px 0;color:#64748b">Bill</td><td style="padding:8px 0;font-weight:600">#{invoiceNumber}</td></tr>
     <tr><td style="padding:8px 0;color:#64748b">Property</td><td style="padding:8px 0">{property}</td></tr>

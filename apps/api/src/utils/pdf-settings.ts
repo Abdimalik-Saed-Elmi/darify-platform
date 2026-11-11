@@ -355,7 +355,7 @@ export async function resolveEffectiveUtilityPdfContext(
 
   return {
     companyName:
-      pick(resolvedSettings.pdfCompanyName, baseline.pdfCompanyName) ?? "Utility",
+      pick(resolvedSettings.pdfCompanyName, baseline.pdfCompanyName) ?? "Service provider",
     logoUrl: withCacheBust(
       decodeStoredUrl(pick(resolvedSettings.pdfHeaderLogoUrl, baseline.pdfHeaderLogoUrl)),
       utility.updatedAt,

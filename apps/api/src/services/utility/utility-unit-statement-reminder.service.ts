@@ -93,19 +93,19 @@ function renderStatementTemplate(template: string, vars: TemplateVars): string {
 
 function statementTemplates() {
   return {
-    sms: `Hi {tenantName}, utility reminder: {amount} due ({billCount} bill(s)) for {unit} at {property}. Due {dueDate}. - {company}`,
-    whatsapp: `Hi {tenantName}! 👋\n\nReminder: you have *{billCount}* unpaid utility bill(s) totaling *{amount}* for unit *{unit}* at {property}.\n\nDue: *{dueDate}*\n\nPlease see the attached statement PDF for details.\n\nThank you,\n{company}`,
-    emailSubject: `Utility statement reminder — {unit}`,
+    sms: `Hi {tenantName}, service reminder: {amount} due ({billCount} bill(s)) for {unit} at {property}. Due {dueDate}. - {company}`,
+    whatsapp: `Hi {tenantName}! 👋\n\nReminder: you have *{billCount}* unpaid service bill(s) totaling *{amount}* for unit *{unit}* at {property}.\n\nDue: *{dueDate}*\n\nPlease see the attached statement PDF for details.\n\nThank you,\n{company}`,
+    emailSubject: `Service statement reminder — {unit}`,
     emailBody: `<div style="font-family:Inter,system-ui,sans-serif;line-height:1.6;color:#0f172a;max-width:560px">
   <p>Dear {tenantName},</p>
-  <p>This is a reminder that you have <strong>{billCount}</strong> unpaid utility bill(s) totaling <strong>{amount}</strong>.</p>
+  <p>This is a reminder that you have <strong>{billCount}</strong> unpaid service bill(s) totaling <strong>{amount}</strong>.</p>
   <table style="width:100%;border-collapse:collapse;margin:16px 0">
     <tr><td style="padding:8px 0;color:#64748b">Property</td><td style="padding:8px 0">{property}</td></tr>
     <tr><td style="padding:8px 0;color:#64748b">Unit</td><td style="padding:8px 0">{unit}</td></tr>
     <tr><td style="padding:8px 0;color:#64748b">Amount due</td><td style="padding:8px 0;font-weight:600;color:#dc2626">{amount}</td></tr>
     <tr><td style="padding:8px 0;color:#64748b">Due date</td><td style="padding:8px 0">{dueDate}</td></tr>
   </table>
-  <p>The combined utility statement PDF is attached. Please arrange payment at your earliest convenience.</p>
+  <p>The combined service statement PDF is attached. Please arrange payment at your earliest convenience.</p>
   <p style="color:#64748b;font-size:13px">— {company}</p>
 </div>`,
   };
@@ -241,7 +241,7 @@ export async function sendUnitPendingStatement(
     throw new Error("Unit not found");
   }
   if (context.billCount < 1) {
-    throw new Error("No pending utility bills to send for this unit");
+    throw new Error("No pending service bills to send for this unit");
   }
 
   const vars: TemplateVars = {
