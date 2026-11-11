@@ -19,6 +19,8 @@ import type { JournalLineInput } from "../posting-plans";
  */
 
 type Db = Prisma.TransactionClient;
+/** How the books run one posting transaction (the caller's `withCashAndBankTransaction`, or a test's). */
+export type CatchUpRun = <T>(work: (tx: Db) => Promise<T>) => Promise<T>;
 
 export const CATCH_UP_KINDS = [
   "INVOICE",
@@ -91,6 +93,8 @@ export const CATCH_UP_SEQUENCE = {
   OWNER_INVOICES: 16,
   /** Owner Invoice Payments. */
   OWNER_INVOICE_PAYMENTS: 17,
+  /** The next free block for a module that comes later (assoc, sales): above every value above and below 20. */
+  NEXT_FREE_BELOW_UTILITY: 18,
   /** Bulk Utility Bills and their payments. */
   UTILITY_BILLS: 20,
   /** Supplier Bills and Supplier payments. */
@@ -102,6 +106,9 @@ export const CATCH_UP_SEQUENCE = {
   /** Shop sales and Shop Account payments. */
   SHOP_SALES: 60,
 } as const;
+
+/** The blocks the books scan themselves; no provider may claim them (slice 5 review S5-F1). */
+export const BOOKS_SEQUENCES: readonly number[] = [CATCH_UP_SEQUENCE.TRANSFERS, CATCH_UP_SEQUENCE.CASH_AND_BANK_OPENINGS];
 
 /** One module record waiting for its Journal Entry, as the owning module describes it. */
 export type CatchUpCandidate = {
@@ -132,6 +139,13 @@ export type CatchUpProvider = {
   /** A `CATCH_UP_SEQUENCE` value: where these records sat in the scan before the inversion. */
   sequence: number;
   /**
+   * Every `CATCH_UP_SEQUENCE` value its candidates may carry when its kinds
+   * spanned several blocks (pm). Defaults to `[sequence]`. Checked against
+   * every other provider's values and against the books' own, so two
+   * providers can never share a block (slice 5 review S5-F1).
+   */
+  sequences?: readonly number[];
+  /**
    * The module's records dated on or after `start` that want a Journal Entry,
    * each with its lines. The books drop the ones already settled, so listing
    * one that has an entry is harmless; listing one dated before `start` is
@@ -145,8 +159,11 @@ export type CatchUpProvider = {
    * entry it changes is reversed on its own date and posted again. Returns a
    * one-line summary when it did anything, for the books' log, else null.
    */
-  beforeCatchUp?(db: Db, companyId: string): Promise<string | null>;
+  beforeCatchUp?(db: Db, companyId: string, run?: CatchUpRun): Promise<string | null>;
 };
+
+/** The block values a provider may emit: its declared ones, else its `sequence`. */
+export const providerSequences = (p: Pick<CatchUpProvider, "sequence" | "sequences">): readonly number[] => p.sequences ?? [p.sequence];
 
 const providers = new Map<string, CatchUpProvider>();
 
@@ -160,6 +177,14 @@ const keyOf = (p: Pick<CatchUpProvider, "area" | "kinds">) => `${p.area}:${[...p
  */
 export function registerCatchUpProvider(provider: CatchUpProvider): void {
   if (!provider.kinds.length) throw new Error(`catch-up provider for ${provider.area} lists no kinds`);
+  const mine = providerSequences(provider);
+  if (!mine.includes(provider.sequence)) {
+    throw new Error(`catch-up provider for ${provider.area} declares sequences ${mine.join(", ")} that leave out its own ${provider.sequence}`);
+  }
+  const booksOwned = mine.filter((s) => BOOKS_SEQUENCES.includes(s));
+  if (booksOwned.length) {
+    throw new Error(`catch-up provider for ${provider.area} claims sequence ${booksOwned.join(", ")}, which the books scan themselves: one provider per sequence`);
+  }
   const key = keyOf(provider);
   for (const [otherKey, other] of providers) {
     if (otherKey === key) continue;
@@ -167,8 +192,9 @@ export function registerCatchUpProvider(provider: CatchUpProvider): void {
     if (shared.length) {
       throw new Error(`catch-up provider for ${provider.area} lists ${shared.join(", ")}, already listed by ${other.area}: one provider per kind`);
     }
-    if (other.sequence === provider.sequence) {
-      throw new Error(`catch-up provider for ${provider.area} reuses sequence ${provider.sequence} of ${other.area}: one provider per sequence`);
+    const sharedSequences = mine.filter((s) => providerSequences(other).includes(s));
+    if (sharedSequences.length) {
+      throw new Error(`catch-up provider for ${provider.area} reuses sequence ${sharedSequences.join(", ")} of ${other.area}: one provider per sequence`);
     }
   }
   providers.set(key, provider);

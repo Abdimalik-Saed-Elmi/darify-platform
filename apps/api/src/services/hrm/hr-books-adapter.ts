@@ -6,6 +6,7 @@ import {
   registerCatchUpProvider,
   type CatchUpCandidate,
 } from "@/services/books/ports/catch-up-port";
+import { registerSourceDescriber, sourceKey, type SourceDescription, type SourceRef } from "@/services/books/ports/source-port";
 import { registerHrSubledger, type HrSubledger } from "@/services/books/ports/subledger-port";
 import { JOURNAL_SOURCE, planAdvanceDisbursementJournal, planSalaryPaymentJournal } from "@/services/books/posting-plans";
 
@@ -63,9 +64,25 @@ async function listWaitingPayroll(db: Db, companyId: string): Promise<CatchUpCan
   return out;
 }
 
+/** A salary line's (or its advance recovery's) Payroll, for the accounting screens' "View" link (P2-1 slice 7a). */
+async function describeHrSources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  const lineIds = refs.map((r) => r.id);
+  const payrollLines = lineIds.length
+    ? await db.payrollLine.findMany({ where: { id: { in: lineIds } }, select: { id: true, payrollId: true } })
+    : [];
+  const payrollOf = new Map(payrollLines.map((l) => [l.id, l.payrollId] as [string, string]));
+  const out = new Map<string, SourceDescription>();
+  for (const ref of refs) {
+    const payrollId = payrollOf.get(ref.id);
+    if (payrollId) out.set(sourceKey(ref), { parentId: payrollId });
+  }
+  return out;
+}
+
 /** Plug the hr area into the books' ports. Idempotent. */
 export function registerHrBooksPorts(): void {
   registerHrSubledger(hrSubledger);
+  registerSourceDescriber({ area: "hr", types: [JOURNAL_SOURCE.PAYROLL_LINE, JOURNAL_SOURCE.ADVANCE_RECOVERY], describe: describeHrSources });
   registerCatchUpProvider({
     area: "hr",
     kinds: ["PAYROLL_LINE", "SALARY_ADVANCE"],

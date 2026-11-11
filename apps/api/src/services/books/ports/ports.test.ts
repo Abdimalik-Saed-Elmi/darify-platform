@@ -19,6 +19,7 @@ import {
   type CatchUpKind,
   type CatchUpProvider,
 } from "./catch-up-port";
+import { describeSources, registerSourceDescriber, resetSourceDescribersForTests } from "./source-port";
 import { resetSubledgersForTests, shopSubledger, stockSubledger } from "./subledger-port";
 
 /**
@@ -34,6 +35,7 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`);
 afterEach(() => {
   resetCatchUpProvidersForTests();
   resetSubledgersForTests();
+  resetSourceDescribersForTests();
   resetDrawRepostsForTests();
 });
 
@@ -66,9 +68,36 @@ describe("catch-up port: one owner per kind, one provider per sequence", () => {
     expect(() => registerCatchUpProvider(provider({ area: "stock", kinds: ["STOCK"], sequence: 50 }))).not.toThrow();
   });
 
+  it("S5-F1: a provider's declared blocks are checked too: no sharing a block with another provider or with the books, and no emitting an undeclared one", async () => {
+    registerCatchUpProvider(provider({ area: "p", kinds: ["INVOICE"], sequence: 10, sequences: [10, 15] }));
+    expect(() => registerCatchUpProvider(provider({ area: "q", kinds: ["SHOP"], sequence: 15 }))).toThrow(/reuses sequence 15 of p/);
+    expect(() => registerCatchUpProvider(provider({ area: "q", kinds: ["SHOP"], sequence: 60, sequences: [60, 10] }))).toThrow(/reuses sequence 10 of p/);
+    expect(() => registerCatchUpProvider(provider({ area: "q", kinds: ["SHOP"], sequence: CATCH_UP_SEQUENCE.TRANSFERS }))).toThrow(/the books scan themselves/);
+    expect(() => registerCatchUpProvider(provider({ area: "q", kinds: ["SHOP"], sequence: 60, sequences: [61] }))).toThrow(/leave out its own 60/);
+    // The app's pm registration claims 10 to 12 and 15 to 17: a later module on any of them is refused at registration.
+    resetCatchUpProvidersForTests();
+    registerBooksModulePorts();
+    for (const s of [10, 11, 12, 15, 16, 17]) {
+      expect(() => registerCatchUpProvider(provider({ area: "later", kinds: ["SHOP"], sequence: s }))).toThrow(/one provider per (kind|sequence)/);
+    }
+    expect(() => registerCatchUpProvider(provider({ area: "later", kinds: ["SHOP"], sequence: CATCH_UP_SEQUENCE.NEXT_FREE_BELOW_UTILITY }))).toThrow(/one provider per kind/);
+  });
+
   it("refuses a provider for a kind the books still scan inline", () => {
     registerCatchUpProvider(provider({ area: "t", kinds: [...MODULE_KINDS, "TRANSFER"], sequence: 1 }));
     expect(() => assertCatchUpKindsCovered(INLINE)).toThrow(/TRANSFER is scanned by the books and listed by the t provider/);
+  });
+});
+
+describe("source-description port", () => {
+  it("one describer per source type; a describer may not describe a type it did not register; the app's registration covers the linked types once", async () => {
+    registerSourceDescriber({ area: "a", types: ["INVOICE"], describe: async () => new Map() });
+    expect(() => registerSourceDescriber({ area: "b", types: ["INVOICE", "PAYMENT"], describe: async () => new Map() })).toThrow(/one describer per type/);
+    registerSourceDescriber({ area: "c", types: ["PAYMENT"], describe: async () => new Map([["INVOICE:x", { tenantId: "t" }]]) });
+    await expect(describeSources({} as Prisma.TransactionClient, [{ type: "PAYMENT", id: "x" }])).rejects.toThrow(/described INVOICE:x, a type it did not register for/);
+    resetSourceDescribersForTests();
+    expect(() => registerBooksModulePorts()).not.toThrow();
+    expect(() => registerBooksModulePorts()).not.toThrow();
   });
 });
 
@@ -203,6 +232,21 @@ describe("catch-up order on equal dates", () => {
       "Owner Invoice Payment OR-1 (OI-1)",
       "Bulk Utility Bill",
     ]);
+  });
+
+  it("S5-F1: refuses a provider that lists a record in a block it did not declare", async () => {
+    const { db } = await setup();
+    registerCatchUpProvider(rest);
+    registerCatchUpProvider(provider({ area: "shop", kinds: ["SHOP"], sequence: CATCH_UP_SEQUENCE.SHOP_SALES }));
+    registerCatchUpProvider(
+      provider({
+        area: "stock",
+        kinds: ["STOCK"],
+        sequence: CATCH_UP_SEQUENCE.STOCK_MOVEMENTS,
+        listWaiting: async () => [{ kind: "STOCK", sequence: 15, source: { type: JOURNAL_SOURCE.STOCK_IN, id: "x" }, date: day("2026-10-05"), memo: "m", lines }],
+      }),
+    );
+    await expect(previewBooksCatchUp(db.direct, C)).rejects.toThrow(/stock provider listed a record in block 15, which it did not declare/);
   });
 
   it("refuses a provider that lists a kind it did not register for", async () => {

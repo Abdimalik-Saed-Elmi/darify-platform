@@ -4,6 +4,7 @@ import {
   registerCatchUpProvider,
   type CatchUpCandidate,
 } from "@/services/books/ports/catch-up-port";
+import { registerSourceDescriber, sourceKey, type SourceDescription, type SourceRef } from "@/services/books/ports/source-port";
 import { registerUtilitySubledger, type UtilitySubledger } from "@/services/books/ports/subledger-port";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planBulkUtilityBillJournal, planBulkUtilityBillPaymentJournal } from "@/services/books/utility-posting-plans";
@@ -88,9 +89,25 @@ async function listWaitingBulkBills(db: Db, companyId: string): Promise<CatchUpC
   return out;
 }
 
+/** A Bulk Utility Bill payment's bill, for the accounting screens' "View" link (P2-1 slice 7a). */
+async function describeUtilitySources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  const bulkBillPaymentIds = refs.map((r) => r.id);
+  const bulkBillPayments = bulkBillPaymentIds.length
+    ? await db.bulkUtilityBillPayment.findMany({ where: { id: { in: bulkBillPaymentIds } }, select: { id: true, bulkUtilityBillId: true } })
+    : [];
+  const billOf = new Map(bulkBillPayments.map((p) => [p.id, p.bulkUtilityBillId] as [string, string]));
+  const out = new Map<string, SourceDescription>();
+  for (const ref of refs) {
+    const billId = billOf.get(ref.id);
+    if (billId) out.set(sourceKey(ref), { parentId: billId });
+  }
+  return out;
+}
+
 /** Plug the utility area into the books' ports. Idempotent. */
 export function registerUtilityBooksPorts(): void {
   registerUtilitySubledger(utilitySubledger);
+  registerSourceDescriber({ area: "utility", types: [JOURNAL_SOURCE.BULK_UTILITY_BILL_PAYMENT], describe: describeUtilitySources });
   registerCatchUpProvider({
     area: "utility",
     kinds: ["BULK_UTILITY_BILL", "BULK_UTILITY_BILL_PAYMENT"],

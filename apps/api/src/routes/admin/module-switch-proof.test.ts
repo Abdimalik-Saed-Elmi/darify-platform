@@ -58,6 +58,11 @@ import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-r
 import { AREA_REGISTER } from "@/architecture/area-register";
 import { readSourceFiles } from "@/architecture/load-repo";
 import { RecordNotInScope, requireInScope, accessRefusalBody } from "@/areas/platform/access/access-refusal";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+// The books read the modules through their ports (P2-1); plug them in as src/index.ts does: the Ledger Account
+// history names Suppliers and Tenants through them (slice 7a).
+registerBooksModulePorts();
 
 const C = "665f0000000000000000c001";
 const OTHER = "665f0000000000000000c002";

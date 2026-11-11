@@ -35,6 +35,8 @@ import {
   reverseJournalEntryById,
 } from "./books.service";
 import { isBooksCatchUpRunning, previewBooksCatchUp, runBooksCatchUp, startBackgroundCatchUp } from "./books-catch-up.service";
+import { describeSources, sourceKey, type SourceDescription, type SourceRef } from "./ports/source-port";
+import { pmSubledger, stockSubledger } from "./ports/subledger-port";
 
 /** Post for about this long per request (under proxy timeouts); the page asks again for the rest. */
 const CATCH_UP_BUDGET_MS = 20_000;
@@ -396,42 +398,32 @@ async function lineContexts(
   entryById: Map<string, Pick<JournalEntry, "sourceType" | "sourceId">>,
 ): Promise<Map<string, { tenant: string | null; unit: string | null; party: string | null }>> {
   const ids = (pick: (l: (typeof lines)[number]) => string | null) => [...new Set(lines.map(pick).filter((x): x is string => !!x))];
-  const sourceIds = (type: string) =>
-    [...new Set(lines.map((l) => entryById.get(l.journalEntryId)).filter((e) => e?.sourceType === type && e.sourceId).map((e) => e!.sourceId!))];
-  const invoiceIds = sourceIds(JOURNAL_SOURCE.INVOICE);
-  const paymentIds = sourceIds(JOURNAL_SOURCE.PAYMENT);
-  const [invoices, payments, units, buildings, owners, suppliers] = await Promise.all([
-    invoiceIds.length ? prisma.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, tenantId: true, unitId: true } }) : [],
-    paymentIds.length ? prisma.financialPayment.findMany({ where: { id: { in: paymentIds } }, select: { id: true, tenantId: true, unitId: true } }) : [],
+  const sourceRefs = (type: string): SourceRef[] =>
+    [...new Set(lines.map((l) => entryById.get(l.journalEntryId)).filter((e) => e?.sourceType === type && e.sourceId).map((e) => e!.sourceId!))].map(
+      (id) => ({ type, id }),
+    );
+  // The Tenant behind an Invoice or Payment is the pm area's to say (source-description port);
+  // Units and Buildings are core's, Owners platform's, Suppliers the stock area's.
+  const [described, units, buildings, owners, suppliers] = await Promise.all([
+    describeSources(db(), [...sourceRefs(JOURNAL_SOURCE.INVOICE), ...sourceRefs(JOURNAL_SOURCE.PAYMENT)]),
     prisma.unit.findMany({ where: { id: { in: ids((l) => l.unitId) } }, select: { id: true, unitNumber: true, buildingId: true } }),
     prisma.building.findMany({ where: { id: { in: ids((l) => l.buildingId) } }, select: { id: true, name: true } }),
     prisma.user.findMany({ where: { id: { in: ids((l) => l.ownerId) } }, select: { id: true, name: true } }),
-    prisma.supplier.findMany({ where: { id: { in: ids((l) => l.supplierId) } }, select: { id: true, name: true } }),
+    stockSubledger().supplierContacts(db(), ids((l) => l.supplierId)),
   ]);
-  const tenantIds = [...new Set([...invoices, ...payments].map((x) => x.tenantId))];
-  const tenants = tenantIds.length
-    ? await prisma.tenant.findMany({
-        where: { id: { in: tenantIds } },
-        select: { id: true, displayName: true, contactPhone: true, user: { select: { name: true } } },
-      })
-    : [];
+  const tenantIds = [...new Set([...described.values()].map((d) => d.tenantId).filter((x): x is string => !!x))];
+  const tenants = tenantIds.length ? await pmSubledger().tenantContacts(db(), tenantIds) : new Map<string, { name: string | null; contactPhone: string | null }>();
   // The same name the Tenant pages show: the portal user's name, else the display name.
-  const tenantName = new Map(
-    tenants.map((t) => [t.id, t.user?.name?.trim() || t.displayName?.trim() || t.contactPhone || "Unnamed tenant"]),
-  );
-  const tenantOfSource = new Map<string, string>([
-    ...invoices.map((i) => [`INVOICE:${i.id}`, i.tenantId] as [string, string]),
-    ...payments.map((p) => [`PAYMENT:${p.id}`, p.tenantId] as [string, string]),
-  ]);
+  const tenantName = new Map([...tenants].map(([id, t]) => [id, t.name || t.contactPhone || "Unnamed tenant"]));
   const unitById = new Map(units.map((u) => [u.id, u]));
   const buildingName = new Map(buildings.map((b) => [b.id, b.name]));
   const ownerName = new Map(owners.map((o) => [o.id, o.name ?? "Owner"]));
-  const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
+  const supplierName = new Map([...suppliers].map(([id, s]) => [id, s.name]));
 
   const out = new Map<string, { tenant: string | null; unit: string | null; party: string | null }>();
   for (const l of lines) {
     const e = entryById.get(l.journalEntryId);
-    const tenantId = e?.sourceId ? tenantOfSource.get(`${e.sourceType}:${e.sourceId}`) : undefined;
+    const tenantId = e?.sourceId ? described.get(sourceKey({ type: e.sourceType, id: e.sourceId }))?.tenantId : undefined;
     const unit = l.unitId ? unitById.get(l.unitId) : undefined;
     const building = l.buildingId ? buildingName.get(l.buildingId) : unit ? buildingName.get(unit.buildingId!) : undefined;
     out.set(l.id, {
@@ -446,77 +438,23 @@ async function lineContexts(
   return out;
 }
 
+/**
+ * Where a Journal Entry's source record lives, for the "View" link: the record
+ * itself, and where the owning area says the link opens from (the Payroll of a
+ * salary line, the Owner of Owner money, the Owner Invoice or Bulk Utility
+ * Bill of its payment, the item of a stock event, the Tenant of a Shop
+ * Account payment), through the source-description port.
+ */
 async function sourceLinks(entries: Pick<JournalEntry, "id" | "sourceType" | "sourceId">[]) {
-  const lineIds = entries
-    .filter((e) => (e.sourceType === JOURNAL_SOURCE.PAYROLL_LINE || e.sourceType === JOURNAL_SOURCE.ADVANCE_RECOVERY) && e.sourceId)
-    .map((e) => e.sourceId!);
-  const payrollLines = lineIds.length
-    ? await prisma.payrollLine.findMany({ where: { id: { in: lineIds } }, select: { id: true, payrollId: true } })
-    : [];
-  const payrollOf = new Map(payrollLines.map((l) => [l.id, l.payrollId]));
-  // Owner Payout / Top-up link to the Owner; an Owner Invoice Payment to its Owner Invoice.
-  const idsOf = (...types: string[]) =>
-    entries.filter((e) => types.includes(e.sourceType) && e.sourceId).map((e) => e.sourceId!);
-  const ownerMoneyIds = idsOf(JOURNAL_SOURCE.OWNER_PAYOUT, JOURNAL_SOURCE.OWNER_TOP_UP);
-  const ownerInvoicePaymentIds = idsOf(JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT);
-  const bulkBillPaymentIds = idsOf(JOURNAL_SOURCE.BULK_UTILITY_BILL_PAYMENT);
-  // Stock events link to their item (Supply or Shop Product); a Shop Account payment to its Tenant.
-  const batchIds = idsOf(JOURNAL_SOURCE.STOCK_IN, JOURNAL_SOURCE.STOCK_OPENING);
-  const usageIds = idsOf(JOURNAL_SOURCE.SUPPLY_USAGE);
-  const adjustmentIds = idsOf(JOURNAL_SOURCE.STOCK_ADJUSTMENT);
-  const shopPaymentIds = idsOf(JOURNAL_SOURCE.SHOP_ACCOUNT_PAYMENT);
-  const [batches, usages, adjustments, shopPayments] = await Promise.all([
-    batchIds.length
-      ? prisma.stockBatch.findMany({ where: { id: { in: batchIds } }, select: { id: true, itemId: true, itemKind: true } })
-      : [],
-    usageIds.length
-      ? prisma.inventoryUsage.findMany({ where: { id: { in: usageIds } }, select: { id: true, itemId: true } })
-      : [],
-    adjustmentIds.length
-      ? prisma.stockAdjustment.findMany({ where: { id: { in: adjustmentIds } }, select: { id: true, itemId: true, itemKind: true } })
-      : [],
-    shopPaymentIds.length
-      ? prisma.posTenantPayment.findMany({ where: { id: { in: shopPaymentIds } }, select: { id: true, tenantId: true } })
-      : [],
-  ]);
-  const kindOf = new Map<string, string>([
-    ...batches.map((b) => [b.id, b.itemKind] as [string, string]),
-    ...usages.map((u) => [u.id, "SUPPLY"] as [string, string]),
-    ...adjustments.map((a) => [a.id, a.itemKind] as [string, string]),
-  ]);
-  const [ownerMoney, ownerInvoicePayments, bulkBillPayments] = await Promise.all([
-    ownerMoneyIds.length
-      ? prisma.ownerLedgerTransaction.findMany({ where: { id: { in: ownerMoneyIds } }, select: { id: true, ownerId: true } })
-      : [],
-    ownerInvoicePaymentIds.length
-      ? prisma.ownerInvoicePayment.findMany({
-          where: { id: { in: ownerInvoicePaymentIds } },
-          select: { id: true, ownerInvoiceId: true },
-        })
-      : [],
-    bulkBillPaymentIds.length
-      ? prisma.bulkUtilityBillPayment.findMany({
-          where: { id: { in: bulkBillPaymentIds } },
-          select: { id: true, bulkUtilityBillId: true },
-        })
-      : [],
-  ]);
-  const parentOf = new Map<string, string>([
-    ...payrollOf,
-    ...ownerMoney.map((t) => [t.id, t.ownerId] as [string, string]),
-    ...ownerInvoicePayments.map((p) => [p.id, p.ownerInvoiceId] as [string, string]),
-    ...bulkBillPayments.map((p) => [p.id, p.bulkUtilityBillId] as [string, string]),
-    ...batches.map((b) => [b.id, b.itemId] as [string, string]),
-    ...usages.map((u) => [u.id, u.itemId] as [string, string]),
-    ...adjustments.map((a) => [a.id, a.itemId] as [string, string]),
-    ...shopPayments.map((p) => [p.id, p.tenantId] as [string, string]),
-  ]);
+  const refs: SourceRef[] = entries.filter((e) => e.sourceId).map((e) => ({ type: e.sourceType, id: e.sourceId! }));
+  const described = refs.length ? await describeSources(db(), refs) : new Map<string, SourceDescription>();
   return (
     e: Pick<JournalEntry, "sourceType" | "sourceId">,
   ): { type: string; id: string; parentId?: string; itemKind?: string } | null => {
     if (!e.sourceId) return null;
-    const parentId = parentOf.get(e.sourceId);
-    const itemKind = kindOf.get(e.sourceId);
+    const d = described.get(sourceKey({ type: e.sourceType, id: e.sourceId }));
+    const parentId = d?.parentId ?? undefined;
+    const itemKind = d?.itemKind ?? undefined;
     return { type: e.sourceType, id: e.sourceId, ...(parentId ? { parentId } : {}), ...(itemKind ? { itemKind } : {}) };
   };
 }
@@ -649,23 +587,19 @@ async function tenantOfLines(lines: { journalEntryId: string }[]): Promise<Map<s
     where: { id: { in: [...new Set(lines.map((l) => l.journalEntryId))] } },
     select: { id: true, sourceType: true, sourceId: true },
   });
-  const ids = (...types: string[]) => entries.filter((e) => types.includes(e.sourceType) && e.sourceId).map((e) => e.sourceId!);
-  const [invoices, payments, leaseTenants] = await Promise.all([
-    prisma.invoice.findMany({ where: { id: { in: ids(JOURNAL_SOURCE.INVOICE) } }, select: { id: true, tenantId: true } }),
-    prisma.financialPayment.findMany({ where: { id: { in: ids(JOURNAL_SOURCE.PAYMENT, JOURNAL_SOURCE.PAYMENT_REFUND_KEPT) } }, select: { id: true, tenantId: true } }),
-    prisma.leaseTenant.findMany({
-      where: { leaseId: { in: ids(JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND) } },
-      select: { leaseId: true, tenantId: true },
-    }),
+  // The Tenant behind an Invoice, a Payment (or what it kept) or a Lease is the pm area's to say.
+  const wanted = new Set<string>([
+    JOURNAL_SOURCE.INVOICE,
+    JOURNAL_SOURCE.PAYMENT,
+    JOURNAL_SOURCE.PAYMENT_REFUND_KEPT,
+    JOURNAL_SOURCE.DEPOSIT_SETTLEMENT,
+    JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND,
   ]);
-  const bySource = new Map<string, string>([
-    ...invoices.map((i) => [i.id, i.tenantId] as [string, string]),
-    ...payments.map((p) => [p.id, p.tenantId] as [string, string]),
-  ]);
-  for (const lt of leaseTenants) if (!bySource.has(lt.leaseId)) bySource.set(lt.leaseId, lt.tenantId);
+  const refs: SourceRef[] = entries.filter((e) => wanted.has(e.sourceType) && e.sourceId).map((e) => ({ type: e.sourceType, id: e.sourceId! }));
+  const described = refs.length ? await describeSources(db(), refs) : new Map<string, SourceDescription>();
   const out = new Map<string, string>();
   for (const e of entries) {
-    const t = e.sourceId ? bySource.get(e.sourceId) : undefined;
+    const t = e.sourceId ? described.get(sourceKey({ type: e.sourceType, id: e.sourceId }))?.tenantId : undefined;
     if (t) out.set(e.id, t);
   }
   return out;
@@ -698,6 +632,7 @@ async function accountParties(
     totals.set(k, t);
   }
   const ids = [...totals.keys()].filter(Boolean);
+  // Owners are platform's; Suppliers the stock area's and Tenants the pm area's (subledger port).
   const names = new Map<string, { name: string; detail: string | null }>(
     by === "OWNER"
       ? (await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true } })).map((u) => [
@@ -705,19 +640,8 @@ async function accountParties(
           { name: u.name ?? "Owner", detail: u.phone ?? null },
         ])
       : by === "SUPPLIER"
-        ? (await prisma.supplier.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true } })).map((s) => [
-            s.id,
-            { name: s.name, detail: s.phone ?? null },
-          ])
-        : (
-            await prisma.tenant.findMany({
-              where: { id: { in: ids } },
-              select: { id: true, displayName: true, contactPhone: true, user: { select: { name: true, phone: true } } },
-            })
-          ).map((t) => [
-            t.id,
-            { name: t.user?.name?.trim() || t.displayName?.trim() || "Unnamed tenant", detail: t.user?.phone ?? t.contactPhone ?? null },
-          ]),
+        ? [...(await stockSubledger().supplierContacts(db(), ids))].map(([id, s]) => [id, { name: s.name, detail: s.phone }])
+        : [...(await pmSubledger().tenantContacts(db(), ids))].map(([id, t]) => [id, { name: t.name ?? "Unnamed tenant", detail: t.phone }]),
   );
   const LABEL = { OWNER: "Owner", SUPPLIER: "Supplier", TENANT: "Tenant" } as const;
   const PATH = { OWNER: "owners", SUPPLIER: "suppliers", TENANT: "tenants" } as const;

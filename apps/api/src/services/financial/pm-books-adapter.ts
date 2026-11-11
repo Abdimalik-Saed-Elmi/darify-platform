@@ -6,6 +6,7 @@ import {
   registerCatchUpProvider,
   type CatchUpCandidate,
 } from "@/services/books/ports/catch-up-port";
+import { registerSourceDescriber, sourceKey, type SourceDescription, type SourceRef } from "@/services/books/ports/source-port";
 import {
   registerPmSubledger,
   utilitySubledger,
@@ -199,7 +200,11 @@ export const pmSubledger: PmSubledger = {
     return new Map(
       tenants.map((t) => [
         t.id,
-        { name: t.user?.name?.trim() || t.displayName?.trim() || null, phone: t.user?.phone ?? t.contactPhone ?? null },
+        {
+          name: t.user?.name?.trim() || t.displayName?.trim() || null,
+          phone: t.user?.phone ?? t.contactPhone ?? null,
+          contactPhone: t.contactPhone ?? null,
+        },
       ]),
     );
   },
@@ -455,17 +460,109 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
   return out;
 }
 
+// ------------------------------------------------------------ source descriptions
+
+/**
+ * What pm says about the records behind Journal Entries, for the accounting
+ * screens (P2-1 slice 7a; the books' `lineContexts`, `sourceLinks` and
+ * `tenantOfLines` reads, moved line for line): the Tenant of an Invoice, a
+ * Payment or a Lease (its first Tenant), the Owner behind Owner money, the
+ * Owner Invoice behind its payment.
+ */
+async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  const ids = (...types: string[]) => refs.filter((r) => types.includes(r.type)).map((r) => r.id);
+  const invoiceIds = ids(JOURNAL_SOURCE.INVOICE);
+  const paymentIds = ids(JOURNAL_SOURCE.PAYMENT, JOURNAL_SOURCE.PAYMENT_REFUND_KEPT);
+  const leaseIds = ids(JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND);
+  const ownerMoneyIds = ids(JOURNAL_SOURCE.OWNER_PAYOUT, JOURNAL_SOURCE.OWNER_TOP_UP);
+  const ownerInvoicePaymentIds = ids(JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT);
+  const [invoices, payments, leaseTenants, ownerMoney, ownerInvoicePayments] = await Promise.all([
+    invoiceIds.length ? db.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, tenantId: true } }) : [],
+    paymentIds.length ? db.financialPayment.findMany({ where: { id: { in: paymentIds } }, select: { id: true, tenantId: true } }) : [],
+    leaseIds.length ? db.leaseTenant.findMany({ where: { leaseId: { in: leaseIds } }, select: { leaseId: true, tenantId: true } }) : [],
+    ownerMoneyIds.length ? db.ownerLedgerTransaction.findMany({ where: { id: { in: ownerMoneyIds } }, select: { id: true, ownerId: true } }) : [],
+    ownerInvoicePaymentIds.length
+      ? db.ownerInvoicePayment.findMany({ where: { id: { in: ownerInvoicePaymentIds } }, select: { id: true, ownerInvoiceId: true } })
+      : [],
+  ]);
+  const tenantOfInvoice = new Map(invoices.map((i) => [i.id, i.tenantId] as [string, string]));
+  const tenantOfPayment = new Map(payments.map((p) => [p.id, p.tenantId] as [string, string]));
+  // A Lease's first Tenant (the first LeaseTenant row, as the books took it).
+  const tenantOfLease = new Map<string, string>();
+  for (const lt of leaseTenants) if (!tenantOfLease.has(lt.leaseId)) tenantOfLease.set(lt.leaseId, lt.tenantId);
+  const ownerOf = new Map(ownerMoney.map((t) => [t.id, t.ownerId] as [string, string]));
+  const ownerInvoiceOf = new Map(ownerInvoicePayments.map((p) => [p.id, p.ownerInvoiceId] as [string, string]));
+  const out = new Map<string, SourceDescription>();
+  for (const ref of refs) {
+    let d: SourceDescription | undefined;
+    switch (ref.type) {
+      case JOURNAL_SOURCE.INVOICE: {
+        const t = tenantOfInvoice.get(ref.id);
+        if (t) d = { tenantId: t };
+        break;
+      }
+      case JOURNAL_SOURCE.PAYMENT:
+      case JOURNAL_SOURCE.PAYMENT_REFUND_KEPT: {
+        const t = tenantOfPayment.get(ref.id);
+        if (t) d = { tenantId: t };
+        break;
+      }
+      case JOURNAL_SOURCE.DEPOSIT_SETTLEMENT:
+      case JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND: {
+        const t = tenantOfLease.get(ref.id);
+        if (t) d = { tenantId: t };
+        break;
+      }
+      case JOURNAL_SOURCE.OWNER_PAYOUT:
+      case JOURNAL_SOURCE.OWNER_TOP_UP: {
+        const o = ownerOf.get(ref.id);
+        if (o) d = { parentId: o };
+        break;
+      }
+      case JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT: {
+        const p = ownerInvoiceOf.get(ref.id);
+        if (p) d = { parentId: p };
+        break;
+      }
+    }
+    if (d) out.set(sourceKey(ref), d);
+  }
+  return out;
+}
+
 /** Plug the pm area into the books' ports. Idempotent. */
 export function registerPmBooksPorts(): void {
   registerPmSubledger(pmSubledger);
+  registerSourceDescriber({
+    area: "pm",
+    types: [
+      JOURNAL_SOURCE.INVOICE,
+      JOURNAL_SOURCE.PAYMENT,
+      JOURNAL_SOURCE.PAYMENT_REFUND_KEPT,
+      JOURNAL_SOURCE.DEPOSIT_SETTLEMENT,
+      JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND,
+      JOURNAL_SOURCE.OWNER_PAYOUT,
+      JOURNAL_SOURCE.OWNER_TOP_UP,
+      JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT,
+    ],
+    describe: describePmSources,
+  });
   registerCatchUpProvider({
     area: "pm",
     kinds: ["INVOICE", "PAYMENT", "EXPENSE", "OWNER_TOP_UP", "OWNER_PAYOUT", "OWNER_INVOICE", "OWNER_INVOICE_PAYMENT"],
     sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
+    sequences: [
+      CATCH_UP_SEQUENCE.INVOICES,
+      CATCH_UP_SEQUENCE.PAYMENTS,
+      CATCH_UP_SEQUENCE.EXPENSES,
+      CATCH_UP_SEQUENCE.OWNER_MONEY,
+      CATCH_UP_SEQUENCE.OWNER_INVOICES,
+      CATCH_UP_SEQUENCE.OWNER_INVOICE_PAYMENTS,
+    ],
     listWaiting: listWaitingPmDocuments,
     // Invoices carrying a Supplier's utility share are re-posted once (and after a Provider's Supplier changes).
-    async beforeCatchUp(db, companyId) {
-      const reposted = await repostSupplierUtilities(companyId, { db });
+    async beforeCatchUp(db, companyId, run) {
+      const reposted = await repostSupplierUtilities(companyId, { db, run });
       return reposted.invoices || reposted.payments || reposted.failed
         ? `Supplier utility re-post for ${companyId}: ${reposted.invoices} Invoice(s), ${reposted.payments} Payment(s), ${reposted.failed} failed`
         : null;

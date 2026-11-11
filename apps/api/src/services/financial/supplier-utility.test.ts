@@ -13,6 +13,7 @@ import { supplierUtilityBalances } from "@/services/books/books-subledgers.servi
 import { recordPaymentInBooks, syncInvoiceBooks } from "./rent-postings.service";
 import { invoiceSupplierShares, paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
+import { isBooksCatchUpRunning, startBackgroundCatchUp } from "@/services/books/books-catch-up.service";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 // The books read stock and shop through their module ports (P2-1); plug them in as the app does.
@@ -193,5 +194,24 @@ describe("a Supplier's utility, like an Owner's rent", () => {
     expect(reversals.map((e) => (e.date as Date).toISOString().slice(0, 10)).sort()).toEqual(["2026-09-02", "2026-09-03"]);
     // Once done, it does not run again.
     expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0 });
+  });
+
+  it("S6-F1: the books' background catch-up runs the re-post through the catch-up port's beforeCatchUp, stamps the version and re-posts the Invoice", async () => {
+    const ctx = await setup();
+    await ctx.db.direct.utilityCompany.update({ where: { id: "power" }, data: { supplierId: null } });
+    await issue(ctx);
+    expect(await balance(ctx, "UTILITY_INCOME")).toBe(40);
+    await ctx.db.direct.utilityCompany.update({ where: { id: "power" }, data: { supplierId: "blue" } });
+    await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { utilitySupplierVersion: 0 } });
+
+    // Not called directly: the books' job asks each provider to re-post first (pm's hook), then catches up.
+    expect(startBackgroundCatchUp(C, ctx.db.asGlobalClient, { run: ctx.run })).toBe(true);
+    for (let i = 0; i < 200 && isBooksCatchUpRunning(C); i++) await new Promise((r) => setTimeout(r, 25));
+    expect(isBooksCatchUpRunning(C)).toBe(false);
+
+    expect((await ctx.db.direct.booksSettings.findFirst({ where: { companyId: C } }))?.utilitySupplierVersion).toBe(1);
+    expect(await balance(ctx, "UTILITY_INCOME")).toBe(7);
+    expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(33);
+    expect(ctx.db.all("journalEntry").filter((e) => e.reversalOfId)).toHaveLength(1);
   });
 });

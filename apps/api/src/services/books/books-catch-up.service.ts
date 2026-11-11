@@ -8,7 +8,9 @@ import {
   assertCatchUpKindsCovered,
   CATCH_UP_SEQUENCE,
   catchUpProviders,
+  providerSequences,
   type CatchUpKind,
+  type CatchUpRun,
 } from "./ports/catch-up-port";
 
 export { CATCH_UP_KINDS, CATCH_UP_LABELS, type CatchUpKind } from "./ports/catch-up-port";
@@ -144,8 +146,12 @@ async function findPending(db: Db, companyId: string, start: Date): Promise<{ pe
         throw new Error(`Books catch-up: the ${provider.area} provider listed a ${c.kind} record, which it did not register for`);
       }
       const { lines, sequence, ...rest } = c;
+      const seq = sequence ?? provider.sequence;
+      if (!providerSequences(provider).includes(seq)) {
+        throw new Error(`Books catch-up: the ${provider.area} provider listed a record in block ${seq}, which it did not declare`);
+      }
       if (lines === null) continue;
-      add({ ...rest, seq: sequence ?? provider.sequence, lines: typeof lines === "function" ? lines : async () => lines });
+      add({ ...rest, seq, lines: typeof lines === "function" ? lines : async () => lines });
     }
   }
 
@@ -209,7 +215,7 @@ export const isBooksCatchUpRunning = (companyId: string) => RUNNING.has(companyI
  * are waiting, post them in the background (in rounds, until none are left
  * or a round makes no progress). Returns at once; never throws.
  */
-export function startBackgroundCatchUp(companyId: string, db: Db, options: { minIntervalMs?: number } = {}): boolean {
+export function startBackgroundCatchUp(companyId: string, db: Db, options: { minIntervalMs?: number; run?: CatchUpRun } = {}): boolean {
   // One background job per Company for its whole run (re-post + catch-up rounds):
   // the page asks every few seconds, and must not start another.
   if (BACKGROUND.has(companyId) || RUNNING.has(companyId)) return true;
@@ -222,11 +228,11 @@ export function startBackgroundCatchUp(companyId: string, db: Db, options: { min
       // A module's re-posting first (pm: Invoices carrying a Supplier's utility share are re-posted once,
       // and after a Provider's Supplier changes), through the catch-up port.
       for (const provider of catchUpProviders()) {
-        const summary = await provider.beforeCatchUp?.(db, companyId);
+        const summary = await provider.beforeCatchUp?.(db, companyId, options.run);
         if (summary) logger.info(summary);
       }
       for (let round = 0; round < 50; round++) {
-        const out = await runBooksCatchUp(companyId, { db, maxMs: 60_000 });
+        const out = await runBooksCatchUp(companyId, { db, maxMs: 60_000, run: options.run });
         if (!out.remaining || !(out.total || out.failed.length)) break;
       }
     } catch (err) {

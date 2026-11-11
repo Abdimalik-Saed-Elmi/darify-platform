@@ -4,6 +4,7 @@ import {
   registerCatchUpProvider,
   type CatchUpCandidate,
 } from "@/services/books/ports/catch-up-port";
+import { registerSourceDescriber, sourceKey, type SourceDescription, type SourceRef } from "@/services/books/ports/source-port";
 import { registerStockSubledger, type StockSubledger } from "@/services/books/ports/subledger-port";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planSupplierBillJournal, planSupplierPaymentJournal } from "@/services/books/utility-posting-plans";
@@ -121,6 +122,11 @@ export const stockSubledger: StockSubledger = {
     const rows = await db.supplier.findMany({ where: { companyId, id: { in: unique } } });
     return new Map(rows.map((s) => [s.id, s.name]));
   },
+  // The accounting screens' Supplier labels (was the books' own read, P2-1 slice 7a).
+  async supplierContacts(db, supplierIds) {
+    const rows = await db.supplier.findMany({ where: { id: { in: supplierIds } }, select: { id: true, name: true, phone: true } });
+    return new Map(rows.map((s) => [s.id, { name: s.name, phone: s.phone ?? null }]));
+  },
 };
 
 // -------------------------------------------------------------- catch-up
@@ -182,9 +188,40 @@ async function listWaitingStockMovements(db: Db, companyId: string, start: Date)
 
 // -------------------------------------------------------------- register
 
+/** A stock event's item and kind, for the accounting screens' "View" link (P2-1 slice 7a). */
+async function describeStockSources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  const ids = (...types: string[]) => refs.filter((r) => types.includes(r.type)).map((r) => r.id);
+  const batchIds = ids(JOURNAL_SOURCE.STOCK_IN, JOURNAL_SOURCE.STOCK_OPENING);
+  const usageIds = ids(JOURNAL_SOURCE.SUPPLY_USAGE);
+  const adjustmentIds = ids(JOURNAL_SOURCE.STOCK_ADJUSTMENT);
+  const [batches, usages, adjustments] = await Promise.all([
+    batchIds.length ? db.stockBatch.findMany({ where: { id: { in: batchIds } }, select: { id: true, itemId: true, itemKind: true } }) : [],
+    usageIds.length ? db.inventoryUsage.findMany({ where: { id: { in: usageIds } }, select: { id: true, itemId: true } }) : [],
+    adjustmentIds.length
+      ? db.stockAdjustment.findMany({ where: { id: { in: adjustmentIds } }, select: { id: true, itemId: true, itemKind: true } })
+      : [],
+  ]);
+  const byId = new Map<string, SourceDescription>([
+    ...batches.map((b) => [b.id, { parentId: b.itemId, itemKind: b.itemKind }] as [string, SourceDescription]),
+    ...usages.map((u) => [u.id, { parentId: u.itemId, itemKind: "SUPPLY" }] as [string, SourceDescription]),
+    ...adjustments.map((a) => [a.id, { parentId: a.itemId, itemKind: a.itemKind }] as [string, SourceDescription]),
+  ]);
+  const out = new Map<string, SourceDescription>();
+  for (const ref of refs) {
+    const d = byId.get(ref.id);
+    if (d) out.set(sourceKey(ref), d);
+  }
+  return out;
+}
+
 /** Plug the stock area into the books' ports. Idempotent. */
 export function registerStockBooksPorts(): void {
   registerStockSubledger(stockSubledger);
+  registerSourceDescriber({
+    area: "stock",
+    types: [JOURNAL_SOURCE.STOCK_IN, JOURNAL_SOURCE.STOCK_OPENING, JOURNAL_SOURCE.SUPPLY_USAGE, JOURNAL_SOURCE.STOCK_ADJUSTMENT],
+    describe: describeStockSources,
+  });
   registerCatchUpProvider({
     area: "stock",
     kinds: ["SUPPLIER_BILL", "SUPPLIER_PAYMENT"],

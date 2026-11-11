@@ -5,6 +5,7 @@ import {
   registerCatchUpProvider,
   type CatchUpCandidate,
 } from "@/services/books/ports/catch-up-port";
+import { registerSourceDescriber, sourceKey, type SourceDescription, type SourceRef } from "@/services/books/ports/source-port";
 import { registerShopSubledger, type ShopSubledger } from "@/services/books/ports/subledger-port";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planShopAccountPaymentJournal } from "@/services/books/stock-posting-plans";
@@ -68,9 +69,25 @@ async function listWaitingShop(db: Db, companyId: string, start: Date): Promise<
   return out;
 }
 
+/** A Shop Account payment's Tenant, for the accounting screens' "View" link (P2-1 slice 7a). */
+async function describeShopSources(db: Db, refs: SourceRef[]): Promise<Map<string, SourceDescription>> {
+  const shopPaymentIds = refs.map((r) => r.id);
+  const shopPayments = shopPaymentIds.length
+    ? await db.posTenantPayment.findMany({ where: { id: { in: shopPaymentIds } }, select: { id: true, tenantId: true } })
+    : [];
+  const tenantOf = new Map(shopPayments.map((p) => [p.id, p.tenantId] as [string, string]));
+  const out = new Map<string, SourceDescription>();
+  for (const ref of refs) {
+    const tenantId = tenantOf.get(ref.id);
+    if (tenantId) out.set(sourceKey(ref), { parentId: tenantId });
+  }
+  return out;
+}
+
 /** Plug the shop area into the books' ports. Idempotent. */
 export function registerShopBooksPorts(): void {
   registerShopSubledger(shopSubledger);
+  registerSourceDescriber({ area: "shop", types: [JOURNAL_SOURCE.SHOP_ACCOUNT_PAYMENT], describe: describeShopSources });
   registerCatchUpProvider({ area: "shop", kinds: ["SHOP"], sequence: CATCH_UP_SEQUENCE.SHOP_SALES, listWaiting: listWaitingShop });
   registerDrawRepost("SHOP_SALE_LINE", repostShopSalesAfterBatchCost);
 }

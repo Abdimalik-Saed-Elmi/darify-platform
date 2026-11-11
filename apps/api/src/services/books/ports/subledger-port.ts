@@ -66,6 +66,8 @@ export type StockSubledger = {
   ): Promise<{ bills: SupplierBillForBooks[]; payments: SupplierBillPaymentForBooks[] }>;
   /** Supplier names by id, for the Opening Balances lines. */
   supplierNames(db: Db, companyId: string, supplierIds: string[]): Promise<Map<string, string>>;
+  /** Supplier name and phone by id, for the accounting screens' party labels. */
+  supplierContacts(db: Db, supplierIds: string[]): Promise<Map<string, { name: string; phone: string | null }>>;
 };
 
 /** What the shop area tells the books. */
@@ -196,8 +198,14 @@ export type PmSubledger = {
   leaseDepositSettlements(db: Db, companyId: string, leaseIds: string[]): Promise<LeaseDepositSettlementForBooks[]>;
   /** Tenant names by id, for the Opening Balances lines. */
   tenantNames(db: Db, tenantIds: string[]): Promise<Map<string, string>>;
-  /** Tenant name and phone by id (the login's first, then the profile's), for Tenant Receivable by Tenant. */
-  tenantContacts(db: Db, tenantIds: string[]): Promise<Map<string, { name: string | null; phone: string | null }>>;
+  /**
+   * Tenant name and phone by id (the login's first, then the profile's; `contactPhone` is
+   * the profile's alone), for Tenant Receivable by Tenant and the accounting screens.
+   */
+  tenantContacts(
+    db: Db,
+    tenantIds: string[],
+  ): Promise<Map<string, { name: string | null; phone: string | null; contactPhone: string | null }>>;
   /**
    * Each Supplier's utility side on pm's Invoices, worked out from the records:
    * its share on every Invoice carrying one of the Company's in-house Utility
