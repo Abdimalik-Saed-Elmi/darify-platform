@@ -38,8 +38,8 @@ export function PaymentReceiptPdf({ payment, company }: PaymentReceiptPdfProps) 
     <Document
       title={`Receipt ${payment.receiptNumber}`}
       author={company.name}
-      creator="SkyProperty"
-      producer="SkyProperty"
+      creator="Sukaan"
+      producer="Sukaan"
       language="en-US"
     >
       <Page size="A4" style={pdfStyles.page}>

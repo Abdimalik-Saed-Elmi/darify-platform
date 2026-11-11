@@ -92,7 +92,7 @@ const NotFoundPage = () => {
                 width={200}
                 height={200}
                 src="/logo.png"
-                alt="SkyProperty Logo"
+                alt="Sukaan Logo"
                 className="h-24 w-auto mx-auto drop-shadow-xl brightness-110 contrast-110"
                 priority
               />

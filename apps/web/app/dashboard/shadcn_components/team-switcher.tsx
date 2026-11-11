@@ -42,7 +42,7 @@ export function TeamSwitcher({
   const allTeams = [
     { id: "airline", name: "SkyAir Airlines", logo: Globe, plan: "Enterprise" },
     { id: "agency", name: "Global Travel Agency", logo: Building, plan: "Premium" },
-    { id: "travel", name: "SkyProperty", logo: Globe, plan: "Standard" }
+    { id: "travel", name: "Sukaan", logo: Globe, plan: "Standard" }
   ]
 
   const handleTeamChange = (value: string) => {

@@ -150,9 +150,9 @@ export const ReceiptDocument: React.FC<ReceiptDocumentProps> = ({ receiptData: r
   return (
     <Document
       title={`Receipt ${receiptData.payment.paymentNumber}`}
-      author={receiptData.company.name || 'SkyProperty'}
-      creator={receiptData.company.name || 'SkyProperty'}
-      producer="SkyProperty System"
+      author={receiptData.company.name || 'Sukaan'}
+      creator={receiptData.company.name || 'Sukaan'}
+      producer="Sukaan System"
       language="en-US"
     >
       <Page size="A4" style={commonStyles.page}>

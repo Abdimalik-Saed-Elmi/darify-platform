@@ -139,7 +139,7 @@ export function getNavigationItems(role: string): NavigationItem[] {
 export function AppSidebar() {
   const brand = {
     logo: "🏢",
-    title: "SkyProperty",
+    title: "Sukaan",
   };
   const style = {
     background: "bg-[#f9f7f2]",

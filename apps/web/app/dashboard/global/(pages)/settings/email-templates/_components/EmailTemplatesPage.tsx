@@ -89,7 +89,7 @@ type EditorState = {
 const QUERY_KEY = ["global", "email-templates"] as const;
 const API_BASE = "/api/v1/global/settings/email-templates";
 const NEW_TEMPLATE_VALUE = "__new__";
-const PLATFORM_NAME = "SkyProperty";
+const PLATFORM_NAME = "Sukaan";
 
 const TYPE_META: Record<
   EmailTemplateType,

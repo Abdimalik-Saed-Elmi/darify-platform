@@ -48,8 +48,8 @@ export function InvoicePdf({ invoice, company }: InvoicePdfProps) {
     <Document
       title={`Invoice ${invoice.invoiceNumber}`}
       author={company.name}
-      creator="SkyProperty"
-      producer="SkyProperty"
+      creator="Sukaan"
+      producer="Sukaan"
       language="en-US"
     >
       <Page size="A4" style={pdfStyles.page}>

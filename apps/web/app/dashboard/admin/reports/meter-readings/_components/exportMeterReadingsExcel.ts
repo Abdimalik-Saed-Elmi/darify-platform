@@ -168,7 +168,7 @@ export async function exportMeterReadingsToExcel(options: {
   const typeLabel = METER_TYPE_LABEL[report.type];
 
   const wb: ExcelWorkbook = new Workbook();
-  wb.creator = companyName || "SkyProperty";
+  wb.creator = companyName || "Sukaan";
   wb.created = new Date();
   wb.title = `${typeLabel} Meter Readings ${report.monthLabel}`;
 

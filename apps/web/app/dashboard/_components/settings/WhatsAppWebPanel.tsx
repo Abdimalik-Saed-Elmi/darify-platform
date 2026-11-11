@@ -78,7 +78,7 @@ export function WhatsAppWebPanel({
   const syncedReadyRef = useRef(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [testPhone, setTestPhone] = useState("");
-  const [testMessage, setTestMessage] = useState("SkyProperty WhatsApp test message");
+  const [testMessage, setTestMessage] = useState("Sukaan WhatsApp test message");
   const [testFeedback, setTestFeedback] = useState<IntegrationFeedback | null>(null);
   const [actionFeedback, setActionFeedback] = useState<IntegrationFeedback | null>(null);
   const [customizing, setCustomizing] = useState(!isOwnCompanyUtility);
@@ -450,7 +450,7 @@ export function WhatsAppWebPanel({
               <Shield className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" />
               <div className="text-xs leading-relaxed text-slate-600">
                 Sessions are stored securely on the server. Only link a number you control. You can
-                disconnect at any time — this removes the linked session from SkyProperty.
+                disconnect at any time — this removes the linked session from Sukaan.
               </div>
             </div>
 

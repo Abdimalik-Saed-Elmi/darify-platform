@@ -5,7 +5,7 @@ export function TestSidebar() {
   const sidebarConfig = {
     brand: {
       logo: "🏢",
-      title: "SkyProperty",
+      title: "Sukaan",
     },
     menu: [
       {

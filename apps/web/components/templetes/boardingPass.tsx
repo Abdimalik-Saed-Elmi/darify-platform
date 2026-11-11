@@ -256,7 +256,7 @@ export const downloadBoardingPassPDF = async (
 ) => {
   const boardingPassData: BoardingPassData = {
     ...data,
-    companyName: companyName || data.companyName || 'SkyProperty',
+    companyName: companyName || data.companyName || 'Sukaan',
     companyLogo: companyLogo || data.companyLogo,
   };
 

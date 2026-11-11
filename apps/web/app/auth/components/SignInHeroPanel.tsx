@@ -52,7 +52,7 @@ export function SignInHeroPanel() {
         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-white/20">
           <Image
             src="/sky-logo.png"
-            alt="SkyProperty"
+            alt="Sukaan"
             width={56}
             height={56}
             className="h-full w-full object-contain p-2"
@@ -60,7 +60,7 @@ export function SignInHeroPanel() {
           />
         </div>
         <div>
-          <p className="text-lg font-bold tracking-tight text-white">SkyProperty</p>
+          <p className="text-lg font-bold tracking-tight text-white">Sukaan</p>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">
             Property Management
           </p>
