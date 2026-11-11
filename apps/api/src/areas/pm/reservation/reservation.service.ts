@@ -40,6 +40,7 @@ import { allocatePaymentsChronologically, chargesToPaymentFields, emptyCharges, 
 import { generateReceiptNumber } from "@/services/financial/account-ledger.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { ownershipsHeldOn } from "@/areas/core/ownership-period";
 import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
@@ -541,7 +542,7 @@ export async function convertReservation(
           paymentMethodId,
           // The Cash & Bank Account that received the holding deposit's cash; this Payment moves none.
           accountId: reservation.depositAccountId,
-          paymentMonth: calendarMonthKey(invoice.periodStartDate),
+          paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(tx, companyId)),
           paidAt: at,
           status: amount + 1e-9 >= (invoice.balance ?? 0) ? "PAID" : "PARTIAL",
           receiptNumber,

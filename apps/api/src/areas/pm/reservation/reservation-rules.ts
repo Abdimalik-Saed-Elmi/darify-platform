@@ -133,6 +133,25 @@ export function companyToday(now: Date, timezone: string | null | undefined): Da
   return businessDateOf(now, resolveCompanyTimeZone(timezone));
 }
 
+/** A "YYYY-MM-DD" string or a Date, taken as a calendar date and stored as UTC midnight; or throws. */
+function parseCalendarDay(value: unknown, what: string): Date {
+  let day: Date;
+  if (value instanceof Date) {
+    day = utcDayOf(value);
+  } else if (typeof value === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    const parsed = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date(value);
+    if (Number.isNaN(parsed.getTime())) throw new ReservationRuleError(`The ${what} is not a valid date`);
+    if (m && (parsed.getUTCMonth() !== Number(m[2]) - 1 || parsed.getUTCDate() !== Number(m[3]))) {
+      throw new ReservationRuleError(`The ${what} is not a valid date`);
+    }
+    day = utcDayOf(parsed);
+  } else {
+    throw new ReservationRuleError(`The ${what} is not a valid date`);
+  }
+  return day;
+}
+
 /**
  * The hold-until date as the record stores it: a calendar date at UTC midnight. Required (R10-D3), and
  * not before today, or there is nothing to hold.
