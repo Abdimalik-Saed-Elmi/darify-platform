@@ -15,6 +15,17 @@ describe("platform e-mail defaults (round 10 H3)", () => {
     }
   });
 
+  it("print none of the predecessor's contacts; the footer shows placeholders until the owner supplies Sukaan's (Brief 15 E)", () => {
+    for (const def of defs) {
+      expect(def.htmlBody).not.toMatch(/0771993322|0771993311|skyport|Enza Home|Wabari/i);
+      expect(def.htmlBody).toContain("[phone to be supplied]");
+      expect(def.htmlBody).toContain("[e-mail to be supplied]");
+      expect(def.htmlBody).toContain("[postal address to be supplied]");
+      // The upgrade test in ensureDefaultPlatformEmailTemplates() rewrites a row holding these, so the defaults must not.
+      expect(def.htmlBody).not.toMatch(/Welcome aboard|Account access|emailShell/);
+    }
+  });
+
   it("carry the version marker that the one-time upgrade tests, so stored templates are not rewritten on every read", () => {
     expect(PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER).toMatch(/^sukaan-platform-email-v\d+$/);
     for (const def of defs) expect(def.htmlBody).toContain(PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER);
