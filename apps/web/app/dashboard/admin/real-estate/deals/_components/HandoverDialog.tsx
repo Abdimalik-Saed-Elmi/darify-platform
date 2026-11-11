@@ -18,10 +18,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { dealPaths } from "./deal-api";
 import { dealKeys } from "./deal-types";
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 function HandoverBody({
   onOpenChange,
@@ -39,7 +38,7 @@ function HandoverBody({
   const queryClient = useQueryClient();
   const [to, setTo] = useState<"pm" | "assoc">("pm");
   const [associationId, setAssociationId] = useState("");
-  const [transferDate, setTransferDate] = useState(todayIso());
+  const [transferDate, setTransferDate] = useState(todayLocal());
 
   const associations = useQuery({
     queryKey: ["handover-associations"],
@@ -59,7 +58,7 @@ function HandoverBody({
           saleRef: dealId,
           to,
           associationId: to === "assoc" ? associationId : undefined,
-          transferDate: `${transferDate}T00:00:00.000Z`,
+          transferDate: dayToApiInstant(transferDate),
         }),
       });
       if (!res.success) throw new Error(formatApiError(res.error));

@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { EmptyState, Section, SkeletonBar, StatusPill } from "@/components/business-kit";
 import { BalancedPill } from "@/app/dashboard/admin/accounting/_components/report-kit";
 import { apiFetch } from "@/lib/api-client";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
 import { formatOwnerInvoiceDate, formatOwnerInvoicePeriod } from "@/lib/owner-invoices";
@@ -49,13 +50,12 @@ const CHECK_LABEL: Record<string, string> = {
   NOT_INTEGER: "Every figure is a whole number of cents",
 };
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
-const monthStartIso = () => `${todayIso().slice(0, 8)}01`;
+const monthStartIso = () => `${todayLocal().slice(0, 8)}01`;
 
 export function LevyReconciliationPanel({ associationId }: { associationId: string }) {
   const queryClient = useQueryClient();
   const [periodStart, setPeriodStart] = useState(monthStartIso());
-  const [periodEnd, setPeriodEnd] = useState(todayIso());
+  const [periodEnd, setPeriodEnd] = useState(todayLocal());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [identities, setIdentities] = useState<Record<string, string>>({});
 

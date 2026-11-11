@@ -172,7 +172,8 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
           cancelTarget ? (
             <>
               <p>
-                {moneyMinor(cancelTarget.amountMinor)} comes back out of{" "}
+                {moneyMinor(cancelTarget.amountMinor)}{" "}
+                comes back out of{" "}
                 the association&apos;s Cash & Bank Account and the levies it paid are reopened.
               </p>
               <p className="mt-1 text-xs text-slate-500">
