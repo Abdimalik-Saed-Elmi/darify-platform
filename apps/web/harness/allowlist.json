@@ -112,7 +112,7 @@
     },
     {
       "name": "Brief 13: the modules' own screens",
-      "rule": "Files Brief 13 itself created under app/dashboard/admin/associations/ and app/dashboard/admin/real-estate/ (each was added on phase-0/screens, not inherited from Property Management). A later Brief 13 change to them, here run 2's deal names (existing double-sale preview), the local-day dates and the cancel dialog's space, is not a PM change. Listed file by file, so a new edit to any other file still fails. Landed by the orchestrator.",
+      "rule": "Files Brief 13 itself created under app/dashboard/admin/associations/ and app/dashboard/admin/real-estate/ (each was added on phase-0/screens, not inherited from Property Management). A later Brief 13 change to them, here run 2's deal names (existing double-sale preview), the local-day dates and the cancel dialog's space, is not a PM change. Listed file by file, so a new edit to any other file still fails. Landed by the orchestrator. Brief 14 adds 7 more for R9-30 (the owner: hide write controls at read_only), each also created on the line.",
       "paths": [
         "app/dashboard/admin/associations/[id]/_components/CorrectLevyPaymentDialog.tsx",
         "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
@@ -123,7 +123,14 @@
         "app/dashboard/admin/real-estate/deals/_components/DealList.tsx",
         "app/dashboard/admin/real-estate/deals/_components/HandoverDialog.tsx",
         "app/dashboard/admin/real-estate/deals/_components/deal-api.ts",
-        "app/dashboard/admin/real-estate/holds/_components/ResolveHoldDialog.tsx"
+        "app/dashboard/admin/real-estate/holds/_components/ResolveHoldDialog.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentColumns.tsx",
+        "app/dashboard/admin/associations/budgets/_components/BudgetColumns.tsx",
+        "app/dashboard/admin/associations/budgets/_components/BudgetList.tsx",
+        "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx",
+        "app/dashboard/admin/real-estate/holds/_components/HoldDetailView.tsx",
+        "app/dashboard/admin/real-estate/titles/[id]/page.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/TitleDetailView.tsx"
       ]
     }
   ],
