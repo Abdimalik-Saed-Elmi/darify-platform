@@ -145,8 +145,10 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
     const unit = await prisma.unit.create({ data: { companyId: company.id, buildingId: building.id, unitNumber: "101", floorNumber: 1 } });
     const tenant = await prisma.tenant.create({ data: { companyId: company.id, displayName: "Asha Flat" } });
     const lease = await prisma.lease.create({
-      data: { companyId: company.id, unitId: unit.id, status: "ACTIVE", startDate: day(2025, 1, 1), rentAmount: 100, paymentFrequency: "MONTHLY", billingPeriodMonths: 1, securityDeposit: 0, currency: "USD" },
+      data: { companyId: company.id, unitId: unit.id, status: "ACTIVE", startDate: day(2025, 1, 1), endDate: null, rentAmount: 100, paymentFrequency: "MONTHLY", billingPeriodMonths: 1, securityDeposit: 0, currency: "USD" },
     });
+    // endDate written as null: on MongoDB `where: { endDate: null }` (the preview's open-ended lease)
+    // does not match a field never written, and the app writes it.
     await prisma.leaseTenant.create({ data: { leaseId: lease.id, tenantId: tenant.id, role: "PRIMARY", isActive: true } });
     await prisma.utilityCompany.create({
       data: { name: "Jubba Water (invented)", type: "WATER", phone: "+252610000001", unitLabel: "m³", isOwnCompanyUtility: true, ratePerUnit: 1.5, assignedBuildingIds: [], parentCompanyId: company.id, isActive: true },
