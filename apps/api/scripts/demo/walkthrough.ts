@@ -14,7 +14,8 @@ applyDemoEnv("serve");
 
 const API = demoApiBase();
 const money = (minor: number) => `$${(minor / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const today = () => new Date().toISOString().slice(0, 10);
+// The demo Company's own calendar day (Brief 15: the Company's time zone decides the day, never the server's UTC).
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Mogadishu" }).format(new Date());
 
 let stepNo = 0;
 function step(title: string) {
