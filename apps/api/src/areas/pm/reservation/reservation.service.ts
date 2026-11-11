@@ -83,7 +83,7 @@ async function companyTodayFor(db: Db, companyId: string, now: Date): Promise<Da
 }
 
 async function loadReservation(db: Db, companyId: string, reservationId: string, scope?: PmRecordScope): Promise<Reservation> {
-  const reservation = OBJECT_ID.test(reservationId) ? await db.reservation.findFirst({ where: { id: reservationId, companyId } }) : null;
+  const reservation = await db.reservation.findFirst({ where: { id: reservationId, companyId } });
   if (!reservation) throw new NotFoundError("Reservation not found");
   if (scope) await assertPmRecordInScope(db, scope, { unitId: reservation.unitId, what: `reservation ${reservation.id}` });
   return reservation;
