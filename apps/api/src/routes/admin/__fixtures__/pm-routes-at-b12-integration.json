@@ -8669,5 +8669,45 @@
    "success": false,
    "error": "Reservation not found"
   }
+ },
+ "GET /persons": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "POST /persons": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "name": [
+     "Invalid input: expected string, received undefined"
+    ]
+   }
+  }
+ },
+ "GET /persons/:personId": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "code": "PERSON_NOT_FOUND",
+   "error": "No person with that id in this company."
+  }
+ },
+ "POST /persons/:personId/owner-login": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "email": [
+     "Invalid input: expected string, received undefined"
+    ],
+    "password": [
+     "Invalid input: expected string, received undefined"
+    ]
+   }
+  }
  }
 }
