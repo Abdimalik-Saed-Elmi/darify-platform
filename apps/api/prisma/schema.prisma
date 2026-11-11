@@ -276,6 +276,13 @@ model CompanySettings {
    */
   invoiceDueDay Int? @default(5)
 
+  /**
+   * Brief 14 D (R10-D9 (a), D10), brief 15 C (R10-R7 (a)): the shortest lease, in whole months; rent
+   * is billed monthly. Checked on the Lease's dates only, for new Leases and renewals. Default one
+   * month. There is no unit: daily letting is a Phase 1 item (R10-D9), and this setting does not give it.
+   */
+  minimumLeaseLength Int    @default(1)
+
   emailAddress          String?
   emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
   smtpHost              String?
@@ -2127,6 +2134,13 @@ model FinancialPayment {
    * is Owner rent income, but no new cash was received.
    */
   fromSecurityDeposit  Boolean?               @default(false)
+  /**
+   * Brief 15 C (R10-R4 (a), D6): a PM holding deposit transferred onto the Lease's deposit Invoice when
+   * its Reservation is converted. Non-cash, as fromSecurityDeposit: Dr Holding Deposits Held / Cr Rent
+   * Receivable; the cash arrived with the Reservation. No default, so no existing document gains it, and
+   * hidden from responses (ADR-018, prisma-client-options.ts); readers ask for it by name.
+   */
+  fromHoldingDeposit   Boolean?
   /// Cancelled by a Reversal (ADR-0002): isDeleted is also set so it no longer counts anywhere,
   /// but a cancelled Payment stays listed as Cancelled with its reason. Null on deleted legacy rows.
   cancelledAt          DateTime?
@@ -4789,3 +4803,103 @@ model AssocBudgetCancellation {
   @@map("assoc_budget_cancellations")
 }
 // ----- end brief 11 S11 -----
+// ----- brief 14 D (round 10, R10-D1 to D5, D8) -----
+/// The state of a PM Reservation. HELD: the holding deposit is held and the Unit is reserved from
+/// `holdFrom` to `holdUntil` (inclusive). REFUNDED: the deposit was paid back. CONVERTED (brief 15 C,
+/// R10-R5): the deposit transferred onto the reserving Person's Lease, any excess refunded. FORFEITED
+/// (R10-R6): the deposit moved to Forfeited Holding Deposits, owed to owners. Only HELD is in the
+/// one-per-Unit index (src/lib/partial-unique-indexes.ts).
+enum PmReservationState {
+  HELD
+  REFUNDED
+  CONVERTED
+  FORFEITED
+}
+
+/// A Property Management reservation: a prospective tenant (a core Person, R10-D4) holds a Unit until a
+/// date against a holding deposit (R10-D8), by pattern of the sales Deal (sales_deals), not by import.
+/// Nothing is inferred from another record and nothing moves by itself: when `holdUntil` passes, the
+/// record stays HELD and merely stops holding the Unit (R10-D3 (b)); a person then refunds the money.
+/// Every change is a named transition, compare-and-set on `state` and `version`, with a
+/// ReservationEvent in the same transaction. `UnitStatus` gains no value (R10-D2, ADR-018).
+model Reservation {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String             @db.ObjectId
+  /// The core Unit held.
+  unitId                  String             @db.ObjectId
+  /// The prospective tenant: a core Person. The Tenant role is created on conversion (R10-D4).
+  personId                String             @db.ObjectId
+  state                   PmReservationState
+  /// Brief 15 C (R10-R1 (a)): the intended move-in date, the first calendar day the hold covers, stored
+  /// as UTC midnight of that date. Required. The held range is holdFrom to holdUntil, both inclusive.
+  holdFrom                DateTime
+  /// The last calendar day the hold covers, stored as UTC midnight of that date. Required (R10-D3).
+  holdUntil               DateTime
+  /// The holding deposit received, in integer minor units (ADR-010). Always more than zero (R10-D8).
+  depositMinor            Int
+  /// The Company's currency when the deposit was received.
+  currency                String
+  /// The Cash & Bank Account (books Account) the deposit was paid into.
+  depositAccountId        String             @db.ObjectId
+  depositPaymentMethodId  String?            @db.ObjectId
+  depositReceivedAt       DateTime
+  /// What became of the deposit: REFUNDED, TRANSFERRED (converted) or FORFEITED; null while held.
+  depositOutcome          String?
+  depositSettledAt        DateTime?
+  /// The Cash & Bank Account a refund (or a conversion's excess refund) was paid from.
+  depositSettledAccountId String?            @db.ObjectId
+  /// Brief 15 C (R10-R5 (a)): the reserving Person's Lease on the same Unit it was converted into.
+  convertedLeaseId        String?            @db.ObjectId
+  /// The part of the deposit transferred onto that Lease's deposit Invoice, in minor units (R10-R4 (a)).
+  transferredMinor        Int?
+  note                    String?
+  /// Business date of the last transition.
+  stateChangedAt          DateTime
+  /// Bumped by every transition (the compare-and-set).
+  version                 Int                @default(0)
+  createdById             String?            @db.ObjectId
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  @@index([companyId, state])
+  @@index([unitId, state])
+  @@index([personId])
+  @@map("pm_reservations")
+}
+
+/// Append-only: one row per Reservation transition (kind TRANSITION). Never edited or deleted.
+model ReservationEvent {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String             @db.ObjectId
+  reservationId String             @db.ObjectId
+  kind          String             @default("TRANSITION")
+  fromState     PmReservationState
+  toState       PmReservationState
+  /// The business date of the change.
+  occurredAt    DateTime
+  byUserId      String?            @db.ObjectId
+  note          String?
+  /// What it did: the deposit effect, amounts in minor units, the Journal Entry and Cash & Bank row ids.
+  facts         Json?
+  createdAt     DateTime           @default(now())
+
+  @@index([reservationId, createdAt])
+  @@index([companyId])
+  @@map("pm_reservation_events")
+}
+
+/// Brief 15 C (R10-R3 (a)): one document per Unit, `id` equal to the Unit's id, written (version + 1)
+/// inside every transaction that lets or holds the Unit: lease create, a lease update that activates it
+/// or moves its dates, a lease moved onto it, and reservation create. Two such transactions on one Unit
+/// therefore write the same document, so MongoDB refuses one with a write conflict and its retry re-reads
+/// what the other committed. No index can say "a Reservation's dates do not overlap a Lease's" (two
+/// collections, and a range test), so this document is how the race is closed natively.
+model UnitLettingGuard {
+  /// The Unit's id (core Unit), used as this document's own id.
+  id        String @id @map("_id") @db.ObjectId
+  companyId String @db.ObjectId
+  version   Int    @default(0)
+
+  @@map("pm_unit_letting_guards")
+}
+// ----- end brief 14 D -----

@@ -451,8 +451,8 @@ async function lineContexts(
  * Bill of its payment, the item of a stock event, the Tenant of a Shop
  * Account payment), through the source-description port.
  */
-async function sourceLinks(entries: Pick<JournalEntry, "id" | "sourceType" | "sourceId">[]) {
-  const refs: SourceRef[] = entries.filter((e) => e.sourceId).map((e) => ({ type: e.sourceType, id: e.sourceId! }));
+async function sourceLinks(entries: Pick<JournalEntry, "id" | "sourceType" | "sourceId" | "companyId">[]) {
+  const refs: SourceRef[] = entries.filter((e) => e.sourceId).map((e) => ({ type: e.sourceType, id: e.sourceId!, companyId: e.companyId }));
   const described = refs.length ? await describeSources(db(), refs) : new Map<string, SourceDescription>();
   return (
     e: Pick<JournalEntry, "sourceType" | "sourceId">,

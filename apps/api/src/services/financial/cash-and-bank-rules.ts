@@ -68,6 +68,12 @@ export const CASH_AND_BANK_REFERENCE = {
   /** A sales deposit's recorded amount corrected: CREDIT when up, DEBIT when down; referenceId is the Deal id. */
   SALES_DEPOSIT_CORRECTION: "SALES_DEPOSIT_CORRECTION",
   // ----- end brief 9 SA -----
+  // ----- brief 14 D -----
+  /** A PM holding deposit received (CREDIT); referenceId is the Reservation id. R10-D5. */
+  HOLDING_DEPOSIT: "HOLDING_DEPOSIT",
+  /** A PM holding deposit refunded to the prospective tenant (DEBIT); referenceId is the Reservation id. */
+  HOLDING_DEPOSIT_REFUND: "HOLDING_DEPOSIT_REFUND",
+  // ----- end brief 14 D -----
 } as const;
 
 export type CashAndBankReference =
@@ -175,14 +181,17 @@ export function planAdvanceCancellationEntries(advance: {
 
 /**
  * A Payment lands in its receiving account — except a Security Deposit applied
- * to rent at move-out, whose cash was already received as the deposit.
+ * to rent at move-out, whose cash was already received as the deposit, and a
+ * reservation's holding deposit transferred to the lease (brief 15 C), whose cash
+ * arrived with the reservation.
  */
 export function planPaymentEntries(payment: {
   accountId: string;
   amount: number;
   fromSecurityDeposit?: boolean | null;
+  fromHoldingDeposit?: boolean | null;
 }): CashAndBankEntry[] {
-  return payment.fromSecurityDeposit ? [] : moneyIn(payment.accountId, payment.amount);
+  return payment.fromSecurityDeposit || payment.fromHoldingDeposit ? [] : moneyIn(payment.accountId, payment.amount);
 }
 
 /**
@@ -193,6 +202,7 @@ export function planPaymentReversalEntries(payment: {
   accountId: string;
   amount: number;
   fromSecurityDeposit?: boolean | null;
+  fromHoldingDeposit?: boolean | null;
   alreadyRefunded?: boolean;
 }): CashAndBankEntry[] {
   if (payment.alreadyRefunded) return [];
