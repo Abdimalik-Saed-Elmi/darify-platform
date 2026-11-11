@@ -46,7 +46,22 @@ export const PARTIAL_UNIQUE_INDEXES: PartialUniqueIndex[] = [
     key: { companyId: 1, receiptNumber: 1 },
     reason: "M2: no two receipts of a Company share a number (from the cutoff)",
   },
+  {
+    // M14 (Brief 14 H ledger review 2, G4): two bulk rent runs at once, or a run re-entered after a
+    // stop, must not leave a second charge for the same Unit, utility type and period. It covers the
+    // charges the overlap refusal counts (prepareUtilityCharge: isDeleted false). A Utility Charge
+    // has no cancelled state: its soft delete is its cancellation. A duplicate key is answered as
+    // that refusal (isUtilityChargePeriodTaken in utility-charge.service.ts).
+    collection: "UtilityCharge",
+    name: "UtilityCharge_companyId_unitId_type_periodStart_key",
+    key: { companyId: 1, unitId: 1, type: 1, periodStart: 1 },
+    reason: "M14: one Utility Charge per Unit, utility type and period start (not deleted)",
+    extraFilter: { isDeleted: false },
+  },
 ];
+
+/** The M14 index's name: the target of the P2002 that answers a concurrent second charge. */
+export const UTILITY_CHARGE_PERIOD_INDEX = "UtilityCharge_companyId_unitId_type_periodStart_key";
 
 export const partialFilterFor = (index: PartialUniqueIndex, cutoff: Date): Record<string, unknown> => ({
   ...(index.extraFilter ?? {}),
