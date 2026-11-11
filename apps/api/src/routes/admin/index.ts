@@ -78,6 +78,9 @@ import salesTitleRoutes from "./sales/Title.Routes";
 // ----- brief 9 SW -----
 import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
 // ----- end brief 9 SW -----
+// ----- brief 15 B -----
+import personRoutes from "./person/Person.Routes";
+// ----- end brief 15 B -----
 
 
 const adminRoutes = Router();
@@ -187,5 +190,9 @@ adminRoutes.use("/sales/title", salesTitleRoutes);
 // Layer 2: the Company administrator grants Modules to its own users, within its Entitlement.
 adminRoutes.use("/module-access", moduleAccessRoutes);
 // ----- end brief 9 SW -----
+// ----- brief 15 B -----
+// The Company's Persons (search, record with no login) and "give this Person an owner login".
+adminRoutes.use("/persons", personRoutes);
+// ----- end brief 15 B -----
 
 export default adminRoutes;

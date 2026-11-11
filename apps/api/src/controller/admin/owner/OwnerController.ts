@@ -1,4 +1,5 @@
 import { syncOwnerPerson } from "@/areas/pm/person-links";
+import { ownerLoginDeletionRefusal } from "@/areas/platform/owner-login/owner-login.service";
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -435,6 +436,15 @@ export const deleteOwner = async (req: Request, res: Response) => {
         data: { activeOwnershipCount: ownershipCount },
       });
     }
+
+    // ----- brief 15 B -----
+    // A login given to an existing Person ("give this Person an owner login") is not deleted, because
+    // the sync below would also delete that Person (R10-B4). Every other owner login: null, unchanged.
+    const refusal = await ownerLoginDeletionRefusal(prisma, { companyId, userId: ownerId });
+    if (refusal) {
+      return res.status(refusal.statusCode).json({ success: false, code: refusal.code, error: refusal.message, details: refusal.details });
+    }
+    // ----- end brief 15 B -----
 
     await prisma.user.update({
       where: { id: ownerId },
