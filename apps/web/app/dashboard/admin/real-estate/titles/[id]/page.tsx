@@ -13,6 +13,7 @@ import { AlertCircle, ChevronLeft, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
+import { useSalesUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { TitleDetailView } from "../_components/TitleDetailView";
 import { TitleLocationDialog } from "../_components/TitleLocationDialog";
 import { CompletenessPanel } from "../_components/CompletenessPanel";
@@ -21,6 +22,7 @@ import { titleHref, useUnitChain } from "../_components/title-api";
 type UnitHead = { unitNumber: string; building?: { name: string } | null };
 
 export default function TitleDetailPage() {
+  const { readOnly } = useSalesUse();
   const params = useParams();
   const unitId = params?.id as string;
   const [openChain, setOpenChain] = useState(false);
@@ -87,9 +89,11 @@ export default function TitleDetailPage() {
               <p className="mt-1 max-w-sm text-sm text-slate-500">
                 This unit has no title evidence. Open its chain to record the plot, its coordinates, the owners and their papers.
               </p>
-              <Button size="sm" className="mt-5" onClick={() => setOpenChain(true)}>
-                Open title chain
-              </Button>
+              {!readOnly ? (
+                <Button size="sm" className="mt-5" onClick={() => setOpenChain(true)}>
+                  Open title chain
+                </Button>
+              ) : null}
             </div>
           </div>
           {chain.data.emptyScore && <CompletenessPanel completeness={chain.data.emptyScore} />}

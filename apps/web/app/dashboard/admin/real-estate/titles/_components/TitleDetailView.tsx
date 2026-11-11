@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { AddOwnerDialog } from "./AddOwnerDialog";
 import { CompletenessPanel } from "./CompletenessPanel";
 import { TitleEvidenceUpload } from "./TitleEvidenceUpload";
+import { useSalesUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { TitleLocationDialog } from "./TitleLocationDialog";
 import { titleHref } from "./title-api";
 import { ACQUIRED_BY, GRADE_LABEL, GRADE_TONE, evidenceKindLabel, type TitleChainView, type TitleEvidence } from "./title-types";
@@ -133,6 +134,7 @@ function EvidenceTable({ rows, linkLabel }: { rows: TitleEvidence[]; linkLabel: 
 }
 
 export function TitleDetailView({ unitId, unitLabel, view }: { unitId: string; unitLabel: string; view: TitleChainView }) {
+  const { readOnly } = useSalesUse();
   const [locationOpen, setLocationOpen] = useState(false);
   const [ownerOpen, setOwnerOpen] = useState(false);
   const { chain, links, evidence, completeness } = view;
@@ -180,14 +182,18 @@ export function TitleDetailView({ unitId, unitLabel, view }: { unitId: string; u
             <Button variant="outline" size="sm" asChild>
               <Link href={`/dashboard/admin/units/${unitId}`}>View unit</Link>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setLocationOpen(true)}>
-              <Pencil className="mr-1.5 h-4 w-4" />
-              Edit location
-            </Button>
-            <Button size="sm" onClick={() => setOwnerOpen(true)}>
-              <PlusIcon />
-              Add owner
-            </Button>
+            {!readOnly ? (
+              <>
+                <Button variant="outline" size="sm" onClick={() => setLocationOpen(true)}>
+                  <Pencil className="mr-1.5 h-4 w-4" />
+                  Edit location
+                </Button>
+                <Button size="sm" onClick={() => setOwnerOpen(true)}>
+                  <PlusIcon />
+                  Add owner
+                </Button>
+              </>
+            ) : null}
           </div>
         </div>
       </div>
@@ -289,9 +295,11 @@ export function TitleDetailView({ unitId, unitLabel, view }: { unitId: string; u
             {!hasReading && <p className="text-sm text-slate-400">No coordinates recorded.</p>}
           </Section>
 
-          <Section title="Add evidence" description="Uploaded privately; opened by a short-lived link" icon={FileText}>
-            <TitleEvidenceUpload unitId={unitId} chainId={chain.id} links={links} />
-          </Section>
+          {!readOnly ? (
+            <Section title="Add evidence" description="Uploaded privately; opened by a short-lived link" icon={FileText}>
+              <TitleEvidenceUpload unitId={unitId} chainId={chain.id} links={links} />
+            </Section>
+          ) : null}
         </div>
       </div>
 

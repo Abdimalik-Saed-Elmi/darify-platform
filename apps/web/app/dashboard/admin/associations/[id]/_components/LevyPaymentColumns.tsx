@@ -34,7 +34,8 @@ type Lookups = {
   associationId: string;
   ownerName: (personId: string) => string | null;
   methodName: (methodId: string | null) => string | null;
-  onCancel: (payment: LevyPaymentRow) => void;
+  /** Omitted at read_only: the Cancel action is then not offered (R9-30). */
+  onCancel?: (payment: LevyPaymentRow) => void;
 };
 
 export function getLevyPaymentColumns({ associationId, ownerName, methodName, onCancel }: Lookups): ColumnDef<LevyPaymentRow>[] {
@@ -115,7 +116,7 @@ export function getLevyPaymentColumns({ associationId, ownerName, methodName, on
           icon={Eye}
           className="bg-sky-500 hover:bg-sky-600"
         />
-        {payment.status === "PAID" && (
+        {payment.status === "PAID" && onCancel && (
           <ActionIconBtn label="Cancel payment" icon={Ban} className="bg-red-500 hover:bg-red-600" onClick={() => onCancel(payment)} />
         )}
       </div>
