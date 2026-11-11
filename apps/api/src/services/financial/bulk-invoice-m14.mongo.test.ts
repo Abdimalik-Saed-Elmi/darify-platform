@@ -30,6 +30,8 @@ const gate = vi.hoisted(() => ({
   opened: null as null | Promise<void>,
   /** Throw from every UtilityCharge create (the global client and every transaction client). */
   failChargeCreate: false,
+  /** Run once after an overlap check found nothing, before the caller writes (review F2: a competitor commits there). */
+  onArrive: null as null | (() => Promise<void>),
 }));
 
 vi.mock("@/lib/prisma", async () => {
@@ -60,6 +62,11 @@ vi.mock("@/lib/prisma", async () => {
               gate.arrived++;
               if (gate.arrived >= gate.holdFor) gate.open?.();
               await gate.opened;
+            }
+            if (gate.onArrive && isOverlapCheck(args)) {
+              const once = gate.onArrive;
+              gate.onArrive = null;
+              await once();
             }
             return out;
           };
@@ -121,6 +128,7 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
     gate.holdFor = 0;
     gate.arrived = 0;
     gate.failChargeCreate = false;
+    gate.onArrive = null;
     gate.opened = new Promise<void>((resolve) => {
       gate.open = resolve;
       // Never hang: a hold that is not met opens after 20 s, and the case then fails on `arrived`.
@@ -208,5 +216,53 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
     // Soft-deleting (cancelling) the first frees its slot for a corrected charge.
     await prisma.utilityCharge.update({ where: { id: first.id }, data: { isDeleted: true } });
     await expect(prisma.utilityCharge.create({ data: base })).resolves.toBeTruthy();
+  });
+
+  // ----- M14 ledger review F1 and F2: the single-invoice create and the invoice period change -----
+  type Res = { status: number; json: { success: boolean; error?: string } };
+  const call = async (handler: string, body: unknown, params: Record<string, string> = {}): Promise<Res> => {
+    const ctl = (await import("@/controller/admin/financial/InvoiceController")) as unknown as Record<string, (req: unknown, res: unknown) => Promise<unknown>>;
+    const out: Res = { status: 200, json: { success: false } };
+    const res = { status(c: number) { out.status = c; return res; }, json(b: Res["json"]) { out.json = b; return res; } };
+    await ctl[handler]({ params, query: {}, body, user: { id: "000000000000000000000a01", companyId: ids.companyId, role: "ADMIN" }, headers: {}, get: () => undefined }, res);
+    return out;
+  };
+  const tenantId = async () => (await prisma.leaseTenant.findFirstOrThrow({ where: { leaseId: ids.leaseId } })).tenantId;
+  const createBody = async () => ({
+    tenantId: await tenantId(), unitId: ids.unitId, leaseId: ids.leaseId, includeRent: true, rentAmount: 100, rentPeriod: "MONTHLY",
+    dueDate: "2025-03-05", periodStartDate: "2025-03-01", periodEndDate: "2025-03-31", utilities: [{ type: "WATER", currentReading: 10 }],
+  });
+
+  it("F1: two single invoice creates at once for the same Unit, type and period: one Invoice and one charge; the other is the 409 overlap refusal", async () => {
+    // Utility-only, so the rent-period check (findExistingInvoiceForPeriod, outside the
+    // transaction) cannot answer first: the race is on the charge alone.
+    const body = { ...(await createBody()), includeRent: false, rentAmount: undefined };
+    gate.holdFor = 2;
+    const results = await Promise.all([call("createInvoice", body), call("createInvoice", body)]);
+    expect(gate.arrived).toBe(2); // both passed the overlap check before either wrote
+    console.log(`M14 F1 race: ${JSON.stringify(results.map((r) => [r.status, r.json.error ?? "created"]))}`);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(results.find((r) => r.status === 409)!.json).toMatchObject({ success: false, error: "This unit already has a water charge for that period" });
+    const all = await charges();
+    expect(all).toHaveLength(1);
+    const inv = await invoices();
+    expect(inv).toHaveLength(1);
+    expect(inv[0]).toMatchObject({ totalAmount: 15, waterAmount: 15, isUtilityOnly: true, id: all[0].invoiceId });
+  });
+
+  it("F2: a period change whose charge update meets the index (a competitor committed after its overlap check) is the 409 overlap refusal; the Invoice and its charge are unchanged", async () => {
+    const made = await call("createInvoice", await createBody());
+    expect(made.status).toBe(201);
+    const [invoiceBefore] = await invoices();
+    const [chargeBefore] = await charges();
+    const competitor = { companyId: ids.companyId, unitId: ids.unitId, leaseId: ids.leaseId, tenantId: await tenantId(), type: "WATER" as const, periodStart: day(2025, 4, 1), periodEnd: day(2025, 4, 30), amount: 9 };
+    gate.onArrive = async () => {
+      await prisma.utilityCharge.create({ data: competitor });
+    };
+    const out = await call("updateInvoice", { notes: "moved", utilityPeriods: [{ type: "WATER", periodStart: "2025-04-01", periodEnd: "2025-04-30" }] }, { invoiceId: invoiceBefore.id });
+    expect(out.status).toBe(409);
+    expect(out.json).toMatchObject({ success: false, error: "This unit already has a water charge for that period" });
+    expect(await prisma.invoice.findUniqueOrThrow({ where: { id: invoiceBefore.id } })).toEqual(invoiceBefore);
+    expect(await prisma.utilityCharge.findUniqueOrThrow({ where: { id: chargeBefore.id } })).toEqual(chargeBefore);
   });
 });

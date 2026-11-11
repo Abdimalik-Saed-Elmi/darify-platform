@@ -125,3 +125,71 @@ describe("M14: a bulk rent run writes its Invoice and Utility Charges in one tra
     expect(db.all("utilityCharge")).toEqual([expect.objectContaining({ unitId, type: "WATER", invoiceId: null })]);
   });
 });
+
+/**
+ * M14 ledger review F1 and F2: the single-invoice create and the invoice period change. A
+ * concurrent charge for the same Unit, type and period meets the partial unique index (P2002) inside
+ * the transaction; the answer is the 409 overlap refusal and nothing is written.
+ */
+describe("M14 review F1/F2: the single invoice create and the period change write in one transaction", () => {
+  const p2002 = () => Object.assign(new Error(`Unique constraint failed on the constraint: \`${INDEX}\``), { code: "P2002", meta: { target: INDEX } });
+  /** Make the transaction client's utilityCharge[method] meet the index: the competitor's charge is committed first. */
+  const meetIndex = (db: FakePrisma, method: "create" | "update", competitor: Record<string, unknown>) => {
+    holder.wrapTx = (tx) =>
+      new Proxy(tx, {
+        get: (t, prop) =>
+          prop !== "utilityCharge"
+            ? t[prop]
+            : new Proxy(t.utilityCharge as Record<string | symbol, unknown>, {
+                get: (d, p) =>
+                  p !== method
+                    ? d[p]
+                    : async () => {
+                        db.seed("utilityCharge", { ...competitor, isDeleted: false });
+                        throw p2002();
+                      },
+              }),
+      });
+  };
+  const call = async (handler: (req: unknown, res: unknown) => unknown, body: unknown, params: Record<string, string> = {}) => {
+    let status = 200;
+    let json: unknown;
+    const res = { status(c: number) { status = c; return res; }, json(b: unknown) { json = b; return res; } };
+    const req = { params, query: {}, body, user: { id: "a1", companyId: C, role: "ADMIN" }, headers: {}, get: () => undefined };
+    await handler(req, res);
+    return { status, json: json as { success: boolean; error?: string } };
+  };
+  const tenantOf = (db: FakePrisma) => db.all("leaseTenant")[0].tenantId as string;
+  const createBody = (db: FakePrisma, unitId: string, leaseId: string) => ({
+    tenantId: tenantOf(db), unitId, leaseId, includeRent: true, rentAmount: 100, rentPeriod: "MONTHLY",
+    dueDate: "2025-03-05", periodStartDate: "2025-03-01", periodEndDate: "2025-03-31",
+    utilities: [{ type: "WATER", currentReading: 10 }],
+  });
+
+  it("F1: a single create whose charge meets the index answers the 409 overlap refusal and writes no Invoice and no number", async () => {
+    const { db, unitId, leaseId } = world();
+    const { createInvoice } = await import("@/controller/admin/financial/InvoiceController");
+    const body = createBody(db, unitId, leaseId);
+    meetIndex(db, "create", { companyId: C, unitId, leaseId, tenantId: tenantOf(db), type: "WATER", periodStart: new Date("2025-03-01"), periodEnd: new Date("2025-03-31"), amount: 15, invoiceId: null });
+    const out = await call(createInvoice as never, body);
+    expect(out.status).toBe(409);
+    expect(out.json).toMatchObject({ success: false, error: "This unit already has a water charge for that period" });
+    expect(db.all("invoice")).toEqual([]);
+    expect(db.all("utilityCharge")).toEqual([expect.objectContaining({ invoiceId: null })]);
+    expect(db.all("documentNumberCounter").every((c) => c.lastNumber === 0)).toBe(true);
+  });
+
+  it("F2: a period change whose charge update meets the index answers the 409 overlap refusal and leaves the Invoice and its charge as they were", async () => {
+    const { db, unitId, leaseId } = world();
+    const { createInvoice, updateInvoice } = await import("@/controller/admin/financial/InvoiceController");
+    const made = await call(createInvoice as never, createBody(db, unitId, leaseId));
+    expect(made.status).toBe(201);
+    const before = { invoice: { ...db.all("invoice")[0] }, charge: { ...db.all("utilityCharge")[0] } };
+    meetIndex(db, "update", { companyId: C, unitId, leaseId, tenantId: tenantOf(db), type: "WATER", periodStart: new Date("2025-04-01"), periodEnd: new Date("2025-04-30"), amount: 9, invoiceId: null });
+    const out = await call(updateInvoice as never, { notes: "moved", utilityPeriods: [{ type: "WATER", periodStart: "2025-04-01", periodEnd: "2025-04-30" }] }, { invoiceId: before.invoice.id as string });
+    expect(out.status).toBe(409);
+    expect(out.json).toMatchObject({ success: false, error: "This unit already has a water charge for that period" });
+    expect(db.all("invoice")).toEqual([before.invoice]);
+    expect(db.all("utilityCharge").find((c) => c.id === before.charge.id)).toEqual(before.charge);
+  });
+});
