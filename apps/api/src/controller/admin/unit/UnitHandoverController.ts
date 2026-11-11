@@ -37,9 +37,6 @@ export function makeUnitHandoverHandler(ports: HandoverPorts) {
       if (!unit) return res.status(404).json({ success: false, error: "Unit not found" });
 
       const body = parsed.data;
-      // The Company's zone decides which day is "today" for the transfer date (R9-32c). Read here, in
-      // the composition root, because core may not read platform's Company.
-      const company = await prisma.company.findFirst({ where: { id: companyId, isDeleted: false }, select: { timezone: true } });
       const result = await prisma.$transaction(
         (tx) =>
           handOverUnit(tx, ports, {
@@ -51,7 +48,6 @@ export function makeUnitHandoverHandler(ports: HandoverPorts) {
             transferDate: body.transferDate,
             buyers: body.buyers,
             residualShareHolder: body.residualShareHolder ?? null,
-            timeZone: company?.timezone,
           }),
         TX,
       );

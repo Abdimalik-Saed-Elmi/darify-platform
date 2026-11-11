@@ -129,7 +129,17 @@ export type HandoverPorts = {
   listeners: readonly OwnershipChangeListener[];
   /** Brief 9 B1 (R6-LR-I-1). When absent, the handover records a disclosure of "nothing known". */
   tenancyDisclosure?: TenancyDisclosureReader;
+  /**
+   * Brief 14 G8 (R9-32c): reads `Company.timezone`, the stored text, for the business-day check. Core
+   * may not read platform's Company, so platform implements it (src/areas/platform/company-time-zone.ts)
+   * and the composition root hands it in. When absent and no `timeZone` is given, the day is read in
+   * Africa/Mogadishu (R10-G2 default), never the UTC day.
+   */
+  companyTimeZone?: CompanyTimeZoneReader;
 };
+
+/** Platform's reader of the Company's zone, injected (src/routes/admin/unit/UnitHandover.Routes.ts); core imports no Module. */
+export type CompanyTimeZoneReader = (db: Db, companyId: string) => Promise<string | null | undefined>;
 
 export type HandoverInput = {
   companyId: string;
@@ -149,8 +159,9 @@ export type HandoverInput = {
   /** The clock (the frozen "now" under the harness). */
   now?: Date;
   /**
-   * The Company's zone (`Company.timezone`), handed in by the composition root like `now`: core may
-   * not read platform's Company (areas.ts). Missing or unknown reads as Africa/Mogadishu (R10-G2).
+   * The Company's zone (`Company.timezone`), when the caller already holds it (tests, the harness);
+   * otherwise it is read through `ports.companyTimeZone`. Missing or unknown reads as Africa/Mogadishu
+   * (R10-G2 default).
    */
   timeZone?: string | null;
 };
@@ -184,7 +195,8 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   // "Today" is the Company's business day, not the UTC day (R9-32c, Brief 14 G8): between 00:00 and
   // 03:00 in Mogadishu the UTC day is still yesterday, and a handover recorded on the day the Unit
   // changes hands was refused as "in the future". Tomorrow, by the Company's clock, still is.
-  const today = businessDateOf(now, resolveCompanyTimeZone(input.timeZone));
+  const zone = input.timeZone ?? (ports.companyTimeZone ? await ports.companyTimeZone(db, input.companyId) : null);
+  const today = businessDateOf(now, resolveCompanyTimeZone(zone));
   if (transferDate.getTime() > today.getTime()) {
     throw new HandoverRefused("FUTURE_TRANSFER", "The transfer date is in the future. Record the handover on or after the day the Unit changes hands.", {
       transferDate: transferDate.toISOString(),

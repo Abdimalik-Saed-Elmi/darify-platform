@@ -70,6 +70,17 @@ describe("R9-32c: the transfer date is measured against the Company's business d
     await expect(attempt(day("2025-12-01"), utc("2025-11-30T22:00:00Z"), undefined)).rejects.toBeInstanceOf(ReachedTheSalesPort);
   });
 
+  it("with no zone handed in, the zone is read through the companyTimeZone port (platform's reader of Company.timezone), for this Company", async () => {
+    const asked: string[] = [];
+    const withPort: HandoverPorts = { ...ports, companyTimeZone: async (_db, companyId) => (asked.push(companyId), "Africa/Mogadishu") };
+    const go = (tz?: string) => handOverUnit(noDb, withPort, { companyId: "c", unitId: "u", saleRef: "d", to: "pm", transferDate: day("2025-12-01"), now: utc("2025-11-30T22:00:00Z"), timeZone: tz });
+    await expect(go()).rejects.toBeInstanceOf(ReachedTheSalesPort);
+    expect(asked).toEqual(["c"]);
+    // A zone handed in by the caller wins over the port, as the harness's `now` does over the clock.
+    await expect(go("UTC")).rejects.toMatchObject({ code: "FUTURE_TRANSFER" });
+    expect(asked).toEqual(["c"]);
+  });
+
   it("the refusal is a HandoverRefused carrying the date label it refused", async () => {
     const err = await attempt(day("2025-12-02"), utc("2025-11-30T22:00:00Z"), "Africa/Mogadishu").catch((e) => e);
     expect(err).toBeInstanceOf(HandoverRefused);
