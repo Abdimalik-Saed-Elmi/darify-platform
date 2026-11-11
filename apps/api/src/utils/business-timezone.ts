@@ -33,7 +33,9 @@ let zoneList: readonly string[] | null = null;
  */
 export function companyTimeZoneList(): readonly string[] {
   if (!zoneList) {
-    const names = new Set<string>(Intl.supportedValuesOf("timeZone"));
+    // Node 22 has it at runtime; the repo's TypeScript lib (ES2020) does not declare it yet.
+    const intl = Intl as unknown as { supportedValuesOf(key: "timeZone"): string[] };
+    const names = new Set<string>(intl.supportedValuesOf("timeZone"));
     names.add("UTC");
     zoneList = Object.freeze([...names].sort());
   }
