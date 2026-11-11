@@ -73,8 +73,8 @@ export default function PropertyOwnerMyUnitPage() {
   return (
     <div className="space-y-6 p-4 md:p-8">
       <div>
-        <p className="text-sm font-medium text-slate-500">My unit</p>
-        <h1 className="text-2xl font-black text-slate-900">Your apartments</h1>
+        <p className="text-sm font-medium text-slate-500">My units</p>
+        <h1 className="text-2xl font-black text-slate-900">Your units</h1>
         <p className="mt-1 text-sm text-slate-600">
           Units linked to your ownership records.
         </p>

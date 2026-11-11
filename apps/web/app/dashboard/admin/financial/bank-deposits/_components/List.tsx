@@ -123,7 +123,7 @@ export function BankDepositList() {
           className="inline-flex shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
         >
           <PlusIcon className="mr-2 h-4 w-4" />
-          Record Transfer
+          Record Deposit
         </button>
       </div>
 
@@ -165,7 +165,7 @@ export function BankDepositList() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Record Transfer</DialogTitle>
+            <DialogTitle>Record Deposit</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
@@ -253,7 +253,7 @@ export function BankDepositList() {
                 }
                 onClick={() => setConfirmOpen(true)}
               >
-                Record Transfer
+                Record Deposit
               </Button>
             </div>
           </div>
