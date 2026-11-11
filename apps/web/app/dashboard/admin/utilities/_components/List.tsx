@@ -41,7 +41,7 @@ export function UtilityCompanyList() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Utility Companies
+            Service Providers
           </h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Register electricity, water, and waste providers, then manage their login accounts.
@@ -75,7 +75,7 @@ export function UtilityCompanyList() {
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
             <Zap className="mb-4 h-12 w-12 text-amber-400" />
-            <h2 className="text-base font-semibold text-slate-900">No utility companies yet</h2>
+            <h2 className="text-base font-semibold text-slate-900">No service providers yet</h2>
             <p className="mt-1 text-sm text-slate-500">
               Register your first electricity, water, or waste provider.
             </p>

@@ -262,7 +262,7 @@ export function BillListToolbar({
           </div>
 
           <FacetedFilterTrigger
-            title="Utility type"
+            title="Service type"
             selectedLabel={typeLabel}
             selectedCount={utilityType !== "_all" ? 1 : 0}
             open={typeOpen}

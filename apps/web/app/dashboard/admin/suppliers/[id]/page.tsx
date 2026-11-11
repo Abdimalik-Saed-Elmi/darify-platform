@@ -167,7 +167,7 @@ export default function SupplierProfilePage() {
           value={money(data?.ledger.owed)}
           sub={
             data?.ledger.openBills
-              ? `${money(data.ledger.utilityPayable)} utility + ${money(data.ledger.openBills)} bills`
+              ? `${money(data.ledger.utilityPayable)} service + ${money(data.ledger.openBills)} bills`
               : 'Owed to Suppliers (from the books)'
           }
         />
@@ -426,7 +426,7 @@ export default function SupplierProfilePage() {
                       <td className={td}>
                         <p className="font-medium text-slate-900">
                           {b.number}
-                          {b.kind === 'UTILITY_BILL' ? <StatusPill tone="info" dot={false} className="ml-2">Utility</StatusPill> : null}
+                          {b.kind === 'UTILITY_BILL' ? <StatusPill tone="info" dot={false} className="ml-2">Service</StatusPill> : null}
                         </p>
                         <p className="max-w-[300px] truncate text-xs text-slate-500">
                           {b.description}

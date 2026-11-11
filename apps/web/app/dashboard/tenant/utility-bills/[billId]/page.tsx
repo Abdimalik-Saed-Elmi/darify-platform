@@ -67,7 +67,7 @@ export default function TenantUtilityBillDetailPage() {
           </Link>
           <span className="mx-2 text-slate-300">/</span>
           <Link href="/dashboard/tenant/utility-bills" className="hover:text-slate-900">
-            Utility bills
+            Service bills
           </Link>
           <span className="mx-2 text-slate-300">/</span>
           <span className="font-medium text-slate-900">#{bill.billNumber}</span>

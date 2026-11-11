@@ -155,7 +155,7 @@ export function TenantReceivablePanel() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm font-semibold text-slate-900">How old is it?</p>
           <p className="text-xs text-slate-500">
-            Utilities {money(utilities)} · Rent {money(totals.RENT)} · Deposits {money(totals.SECURITY_DEPOSIT)}
+            Services {money(utilities)} · Rent {money(totals.RENT)} · Deposits {money(totals.SECURITY_DEPOSIT)}
           </p>
         </div>
         {isLoading ? (

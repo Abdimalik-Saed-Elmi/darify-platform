@@ -63,7 +63,7 @@ function RowActions({ row }: { row: UtilityCompanyRow }) {
       if (!res.success) throw new Error(formatApiError(res.error));
     },
     onSuccess: async () => {
-      adminToast({ title: "Utility company removed" });
+      adminToast({ title: "Service provider removed" });
       await invalidateUtilityCompanyCaches(queryClient, { companyId: row.id });
       setOpen(false);
     },
@@ -111,7 +111,7 @@ function RowActions({ row }: { row: UtilityCompanyRow }) {
             <AlertDialogTitle>Remove {row.name}?</AlertDialogTitle>
           </AlertDialogHeader>
           <p className="text-sm text-slate-600">
-            Associated utility users will also be removed.
+            Associated service provider users will also be removed.
           </p>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

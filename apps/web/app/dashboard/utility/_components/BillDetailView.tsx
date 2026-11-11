@@ -520,7 +520,7 @@ export function BillDetailView({ bill, autoPrint = false }: Props) {
 
         <Section
           title="Bill preview"
-          description="Print-ready utility bill document"
+          description="Print-ready service bill document"
           icon={FileText}
           iconColor="text-teal-600"
           iconBg="bg-teal-50"

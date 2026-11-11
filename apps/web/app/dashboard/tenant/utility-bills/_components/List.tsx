@@ -56,13 +56,13 @@ export function TenantUtilityBillsList() {
               Home
             </Link>
             <span className="mx-2 text-slate-300">/</span>
-            <span className="font-medium text-slate-900">Utility bills</span>
+            <span className="font-medium text-slate-900">Service bills</span>
           </nav>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Utility bills
+            Service bills
           </h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
-            Electricity and water bills from your utility providers.
+            Electricity and water bills from your service providers.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function TenantUtilityBillsList() {
               </div>
               <h2 className="text-sm font-medium text-slate-900">No bills yet</h2>
               <p className="mt-1 max-w-sm text-sm text-slate-500">
-                Utility bills issued to your unit will appear here when available.
+                Service bills issued to your unit will appear here when available.
               </p>
             </div>
           ) : (

@@ -175,7 +175,7 @@ export function NewBulkBillDialog({
     },
     onSuccess: async (bill) => {
       const building = buildings.find((b) => b.id === buildingId)?.name
-      adminToast({ title: 'Bulk Utility Bill saved', description: `${money(bill.totalAmount)} owed · ${building ?? ''}` })
+      adminToast({ title: 'Bulk Bill saved', description: `${money(bill.totalAmount)} owed · ${building ?? ''}` })
       onOpenChange(false)
       await invalidateBulkBills(queryClient)
       onCreated(bill.id)
@@ -189,7 +189,7 @@ export function NewBulkBillDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <FormDialogContent className='sm:max-w-xl'>
         <DialogHeader className="text-left">
-          <DialogTitle className="text-base">New Bulk Utility Bill</DialogTitle>
+          <DialogTitle className="text-base">New Bulk Bill</DialogTitle>
           <DialogDescription>
             What the Supplier billed the Company for one Building and period. It is owed until paid.
           </DialogDescription>
@@ -204,7 +204,7 @@ export function NewBulkBillDialog({
         >
           {/* Utility picker as segmented cards */}
           <div className="space-y-1.5">
-            <Label required>Utility</Label>
+            <Label required>Service</Label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {providers.map((p) => {
                 const Icon = UTILITY_ICON[p.type]

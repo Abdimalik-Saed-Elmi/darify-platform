@@ -253,7 +253,7 @@ export function RentCollectionHeroStats({
       />
       {utilities && (
         <ColorStatCard
-          label="Utilities"
+          label="Services"
           value={utilities.total}
           sub={utilities.breakdown}
           icon={Zap}

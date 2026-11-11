@@ -49,7 +49,7 @@ export function DownloadUnitUtilityStatementPdfButton({
     try {
       await generatePdfFromElement({
         filename: safePdfFilename(
-          `${formatUnitReference(statement.unit.unitNumber)}-Utilities`,
+          `${formatUnitReference(statement.unit.unitNumber)}-Services`,
           "Statement",
         ),
         element: templateRef.current,

@@ -7,7 +7,7 @@ export function PlacementHelp() {
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
       <p>
         Each charge is invoiced immediately — on the month&apos;s invoice if nothing has
-        been paid on it yet, otherwise on its own utility invoice. Zero usage records the
+        been paid on it yet, otherwise on its own service invoice. Zero usage records the
         reading without billing.
       </p>
     </div>

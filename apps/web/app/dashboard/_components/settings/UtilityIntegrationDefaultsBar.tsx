@@ -83,7 +83,7 @@ export function UtilityIntegrationDefaultsBar({
             <p className="mt-0.5 text-xs text-teal-900/80">
               {usingDefaults
                 ? `Inherited from ${companyName}. Values below are read-only.`
-                : `This utility has its own ${channel} configuration.`}
+                : `This service has its own ${channel} configuration.`}
             </p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export function UtilityIntegrationDefaultsBar({
       {!usingDefaults && !meta.isPersisted && (
         <div className="flex items-center gap-2 text-xs text-teal-800">
           <Settings2 className="h-3.5 w-3.5" />
-          Save to create a utility-specific override.
+          Save to create a service-specific override.
         </div>
       )}
     </div>

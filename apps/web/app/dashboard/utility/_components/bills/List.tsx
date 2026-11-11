@@ -255,7 +255,7 @@ export function BillList() {
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Bills</h1>
           <p className="max-w-xl text-sm text-muted-foreground">
-            Manage utility bills across water, electricity, and waste services.
+            Manage service bills across water, electricity, and waste services.
           </p>
         </div>
 

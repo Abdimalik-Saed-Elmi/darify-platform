@@ -250,7 +250,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
       if (!res.success) throw new Error(formatApiError(res.error));
     },
     onSuccess: async () => {
-      adminToast({ title: "Utility company removed" });
+      adminToast({ title: "Service provider removed" });
       await invalidateUtilityCompanyCaches(queryClient, { companyId: company.id });
       router.push("/dashboard/admin/utilities");
     },
@@ -269,7 +269,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
           href="/dashboard/admin/utilities"
           className="transition-colors hover:text-slate-900"
         >
-          Utility companies
+          Service providers
         </Link>
         <span className="mx-2 text-slate-300">/</span>
         <span className="font-medium text-slate-900">{company.name}</span>
@@ -375,7 +375,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
         <StatTile
           label="Type"
           value={typeBadge.label}
-          sub="Utility category"
+          sub="Service category"
           icon={TypeIcon}
           iconClass={typeTone.tile}
         />
@@ -410,7 +410,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
           >
             <dl>
               <DetailRow label="Company name" value={company.name} />
-              <DetailRow label="Utility type" value={typeBadge.label} />
+              <DetailRow label="Service type" value={typeBadge.label} />
               <DetailRow
                 label="Property company"
                 value={company.parentCompany?.name ?? "Linked to your organization"}
@@ -426,7 +426,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
           {company.isOwnCompanyUtility ? (
             <Section
               title="Buying & selling"
-              description="Your own utility: Supplier, buying rate, selling rate and profit"
+              description="Your own service: Supplier, buying rate, selling rate and profit"
               icon={TypeIcon}
               iconBg={typeTone.sectionBg}
               iconColor={typeTone.icon}
@@ -444,7 +444,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
           {(company.contactPerson || company.email || company.phone) && (
             <Section
               title="Quick contact"
-              description="Reach this utility provider directly"
+              description="Reach this service provider directly"
               icon={Phone}
               iconBg="bg-emerald-50"
               iconColor="text-emerald-600"
@@ -588,7 +588,7 @@ export function UtilityCompanyDetailView({ company }: Props) {
             <AlertDialogTitle>Remove {company.name}?</AlertDialogTitle>
           </AlertDialogHeader>
           <p className="text-sm text-slate-600">
-            Associated utility users will also be removed. This action cannot be undone.
+            Associated service provider users will also be removed. This action cannot be undone.
           </p>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

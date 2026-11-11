@@ -349,7 +349,7 @@ export function BulkBillTable({
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-6 py-12 text-center">
         <Layers className="mb-3 h-8 w-8 text-slate-300" />
         <p className="text-sm font-medium text-slate-700">
-          Select a utility type first
+          Select a service type first
         </p>
         <p className="mt-1 text-sm text-slate-500">
           Choose water, electricity, or waste above to add units.

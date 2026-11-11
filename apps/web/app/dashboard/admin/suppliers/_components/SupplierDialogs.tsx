@@ -483,7 +483,7 @@ export function PayoutDialog({
         <DialogHeader className="text-left">
           <DialogTitle className="text-base">Pay {supplierName}</DialogTitle>
           <DialogDescription>
-            What Tenants paid for its utility: <b className="tabular-nums text-amber-700">{money(payable)}</b> payable now.
+            What Tenants paid for its service: <b className="tabular-nums text-amber-700">{money(payable)}</b> payable now.
           </DialogDescription>
         </DialogHeader>
         <form

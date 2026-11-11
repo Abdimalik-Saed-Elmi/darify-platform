@@ -120,7 +120,7 @@ export function ExpenseCategoryList() {
             Expense Categories
           </h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
-            Group expenses (e.g. Rent, Utilities, Payroll). Every expense must
+            Group expenses (e.g. Rent, Services, Payroll). Every expense must
             use one category.
           </p>
         </div>
@@ -160,7 +160,7 @@ export function ExpenseCategoryList() {
               No categories yet
             </h2>
             <p className="mt-1.5 max-w-sm text-sm text-slate-500">
-              Create a category (e.g. &quot;rent&quot;, &quot;Utilities&quot;)
+              Create a category (e.g. &quot;rent&quot;, &quot;Services&quot;)
               before logging expenses.
             </p>
             <button

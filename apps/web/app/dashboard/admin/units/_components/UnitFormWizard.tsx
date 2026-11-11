@@ -974,7 +974,7 @@ export function UnitFormWizard(props: Props) {
                     <Field
                       label="Electricity meter serial"
                       htmlFor="electricityMeterSerial"
-                      hint="Printed on the unit's electricity meter — shown on utility charges"
+                      hint="Printed on the unit's electricity meter — shown on service charges"
                     >
                       <div className="relative">
                         <Zap className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-500" />
@@ -994,7 +994,7 @@ export function UnitFormWizard(props: Props) {
                     <Field
                       label="Water meter serial"
                       htmlFor="waterMeterSerial"
-                      hint="Printed on the unit's water meter — shown on utility charges"
+                      hint="Printed on the unit's water meter — shown on service charges"
                     >
                       <div className="relative">
                         <Droplets className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-500" />

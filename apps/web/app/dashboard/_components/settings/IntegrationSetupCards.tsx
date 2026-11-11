@@ -131,10 +131,10 @@ function scopeLabel(scope: IntegrationScope, companyName?: string) {
     return {
       title: companyName
         ? `${companyName} messaging`
-        : "Utility company messaging",
+        : "Service provider messaging",
       subtitle:
         "SMS, WhatsApp, and email for bill reminders. Inherits property company credentials until you customize.",
-      badge: companyName ?? "Utility portal",
+      badge: companyName ?? "Service provider portal",
       icon: Building2,
     };
   }

@@ -120,11 +120,11 @@ export function BulkBillsPage() {
         <EmptyState
           className="py-20"
           icon={<Zap />}
-          title="No in-house Utility Provider"
-          body="Bulk Utility Bills are for electricity, water or waste the Company buys and sells to Tenants itself. Mark a Utility Provider as your own to start."
+          title="No in-house Service Provider"
+          body="Bulk Bills are for electricity, water or waste the Company buys and sells to Tenants itself. Mark a Service Provider as your own to start."
           action={
             <Button asChild size="sm" variant="outline" className="border-slate-300">
-              <Link href="/dashboard/admin/utilities">Utility Providers</Link>
+              <Link href="/dashboard/admin/utilities">Service Providers</Link>
             </Button>
           }
         />
@@ -136,14 +136,14 @@ export function BulkBillsPage() {
     <div className="space-y-5">
       <PageHeader
         icon={<FileStack />}
-        breadcrumbs={[{ label: 'Utilities', href: '/dashboard/admin/utilities' }, { label: 'Bulk Utility Bills' }]}
-        title="Bulk Utility Bills"
+        breadcrumbs={[{ label: 'Services', href: '/dashboard/admin/utilities' }, { label: 'Bulk Bills' }]}
+        title="Bulk Bills"
         description="What Suppliers bill the Company for each Building's main meter or waste service, and what is still owed."
         actions={
           <>
             <Button asChild variant="outline" size="sm" className="flex-1 border-slate-300 bg-white sm:flex-none">
               <Link href="/dashboard/admin/reports/utility-profit">
-                <TrendingUp /> Utility profit
+                <TrendingUp /> Service profit
               </Link>
             </Button>
             <Button
@@ -216,11 +216,11 @@ export function BulkBillsPage() {
             <SearchableSelect
               value={providerId}
               onValueChange={setProviderId}
-              placeholder="Utility"
-              searchPlaceholder="Search utilities…"
+              placeholder="Service"
+              searchPlaceholder="Search services…"
               className={fieldCls}
               options={[
-                { value: 'all', label: 'All utilities' },
+                { value: 'all', label: 'All services' },
                 ...providers.map((p) => ({ value: p.id, label: `${p.name} (${UTILITY_LABEL[p.type]})` })),
               ]}
             />
@@ -252,7 +252,7 @@ export function BulkBillsPage() {
         </div>
 
         {error ? (
-          <EmptyState icon={<AlertCircle />} title="Could not load Bulk Utility Bills" body={(error as Error).message} />
+          <EmptyState icon={<AlertCircle />} title="Could not load Bulk Bills" body={(error as Error).message} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -260,7 +260,7 @@ export function BulkBillsPage() {
                 <tr>
                   <th className={th}>Period</th>
                   <th className={th}>Building</th>
-                  <th className={cn(th, 'hidden md:table-cell')}>Utility</th>
+                  <th className={cn(th, 'hidden md:table-cell')}>Service</th>
                   <th className={cn(th, 'hidden text-right lg:table-cell')}>Usage</th>
                   <th className={cn(th, 'hidden text-right sm:table-cell')}>Total</th>
                   <th className={cn(th, 'hidden text-right lg:table-cell')}>Paid</th>
@@ -305,7 +305,7 @@ export function BulkBillsPage() {
                 <EmptyState
                   icon={<Search />}
                   title="No bills match"
-                  body="Try another Building, utility or period, or clear the filters."
+                  body="Try another Building, service or period, or clear the filters."
                   action={
                     <Button variant="outline" size="sm" className="border-slate-300" onClick={clear}>
                       Clear filters
@@ -315,7 +315,7 @@ export function BulkBillsPage() {
               ) : (
                 <EmptyState
                   icon={<FileStack />}
-                  title="No Bulk Utility Bills yet"
+                  title="No Bulk Bills yet"
                   body="Enter each Building's main meter bill (or waste fee) when the Supplier's bill arrives."
                   action={
                     <Button size="sm" disabled={!activeProviders.length} onClick={() => setCreating(true)}>

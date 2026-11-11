@@ -220,17 +220,17 @@ export function UtilityDashboardView({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-200/80">
-              Utility portal
+              Service provider portal
             </p>
             <h1 className="mt-1 text-xl font-bold text-white sm:text-2xl">
               Welcome back, {firstName}
             </h1>
             <p className="mt-1 text-sm text-slate-300">
               {multi
-                ? `Managing ${companies.length} utility companies`
+                ? `Managing ${companies.length} service providers`
                 : companies[0]
                   ? companies[0].company.name
-                  : "Utility billing portal"}
+                  : "Service billing portal"}
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/15 sm:block sm:shrink-0 sm:bg-transparent sm:p-0 sm:ring-0 sm:text-right">
@@ -427,7 +427,7 @@ export function UtilityDashboardView({
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-            Your utilities
+            Your services
           </h2>
           <span className="text-xs text-slate-400">
             {companies.length} compan{companies.length === 1 ? "y" : "ies"}
@@ -438,10 +438,10 @@ export function UtilityDashboardView({
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
             <Building2 className="mb-3 h-10 w-10 text-slate-300" />
             <p className="text-sm font-medium text-slate-800">
-              No utility companies assigned
+              No service providers assigned
             </p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
-              Ask your property admin to assign you to a utility company.
+              Ask your property admin to assign you to a service provider.
             </p>
           </div>
         ) : (

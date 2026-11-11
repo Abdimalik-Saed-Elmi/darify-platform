@@ -387,7 +387,7 @@ export function PdfSettingsPage() {
                 </Badge>
               </div>
               <p className="mt-1 max-w-xl text-sm text-slate-300">
-                Customize how your utility bill invoices and payment receipts look.
+                Customize how your service bill invoices and payment receipts look.
                 Changes apply company-wide and update preview instantly.
               </p>
             </div>
@@ -425,7 +425,7 @@ export function PdfSettingsPage() {
           <Building2 className="h-4 w-4 text-teal-700" />
           <AlertDescription className="text-teal-950">
             PDF branding inherits from your linked property company. Values below reflect
-            those defaults (read-only). Ask your property admin to uncheck &quot;Own utility
+            those defaults (read-only). Ask your property admin to uncheck &quot;Own service
             (our company)&quot; if you need separate PDF branding.
           </AlertDescription>
         </Alert>

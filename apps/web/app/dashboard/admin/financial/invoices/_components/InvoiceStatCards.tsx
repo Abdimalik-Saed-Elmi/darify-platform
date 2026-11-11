@@ -222,7 +222,7 @@ export function InvoiceStatCards({ stats }: { stats: InvoiceListStats }) {
       />
       {hasUtilities && (
         <BreakdownCard
-          title="Utilities"
+          title="Services"
           icon={Zap}
           billed={utilitySum(stats.billedByCharge)}
           paid={utilitySum(stats.paidByCharge)}

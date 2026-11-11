@@ -179,12 +179,12 @@ export function CompanySettingsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-bold text-white">Billing settings</h1>
                   <Badge className="border-white/20 bg-white/15 text-white hover:bg-white/15">
-                    Utility portal
+                    Service provider portal
                   </Badge>
                 </div>
                 <p className="mt-1 max-w-xl text-sm text-slate-300">
-                  Configure rates, fees, and payment instructions for each utility
-                  company you manage. SMS, WhatsApp, and email live under Integrations.
+                  Configure rates, fees, and payment instructions for each service
+                  provider you manage. SMS, WhatsApp, and email live under Integrations.
                 </p>
               </div>
             </div>
@@ -198,7 +198,7 @@ export function CompanySettingsPage() {
         <div className="space-y-4">
           {companies.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">
-              No utility companies assigned.
+              No service providers assigned.
             </div>
           ) : (
             companies.map((company) => {

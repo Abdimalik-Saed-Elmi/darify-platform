@@ -120,7 +120,7 @@ export const BillPdfTemplate = forwardRef<HTMLDivElement, BillPdfTemplateProps>(
               className="font-bold tracking-tight"
               style={{ color: "#0f172a", fontSize: "26px", letterSpacing: "0.02em" }}
             >
-              UTILITY BILL
+              SERVICE BILL
             </h1>
             <p className="text-xs mt-1" style={{ color: "#64748b" }}>
               Issued {formatPdfDate(bill.issueDate)}
@@ -158,7 +158,7 @@ export const BillPdfTemplate = forwardRef<HTMLDivElement, BillPdfTemplateProps>(
             </h2>
             <p className="text-xs mt-1" style={{ color: "#4b5563" }}>
               {isPaid
-                ? "This utility bill has been paid in full."
+                ? "This service bill has been paid in full."
                 : "Please settle this bill by the due date."}
             </p>
           </div>
