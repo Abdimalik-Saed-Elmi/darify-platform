@@ -41,10 +41,11 @@ Sign in at http://localhost:3000. **The password for every login is `12345678`.*
 | A property owner | `abdirahman.owner@hamarhomes.test` | Owner portal. Also `fadumo.owner@`, `mohamed.owner@`, `khadija.owner@`, `abdikarim.owner@`, `nimco.owner@` (all `hamarhomes.test`). |
 | A tenant | `hodan.tenant@hamarhomes.test` | Tenant portal. Also `yusuf.tenant@` and `asha.tenant@`. Asha is the one behind on rent. |
 | A building manager | `hassan.manager@hamarhomes.test` | Manager screens for two buildings. |
+| A buyer (guide data only) | `sucaad.buyer@hamarhomes.test` | The buyer of Plot 19, the sale that is closed but not yet handed over. Added by the guide data; not in the plain reset. |
 
 ## One command for the integrated screens (sukaan-web `phase-0/screens`, with the guide data)
 
-Run in the API project (`sukaan-api`, branch `spike/b12-demo` with `spike/b13-guide-seed` merged), once after each reset.
+Run in the API project (`sukaan-api`, branch `spike/b13-guide-seed-2`, which is `spike/b12-demo` with the guide data), once after each reset.
 These are the ports and folders used for the guide; change them freely. `CORS_ORIGIN` must name the web address, or
 every page says "Failed to fetch".
 
@@ -55,11 +56,20 @@ every page says "Failed to fetch".
     npx ts-node -r tsconfig-paths/register --transpile-only scripts/demo/guide-messages.ts
     npm run demo:start          (leave open; then in a second window)  npm run demo:walkthrough
 
-Then open http://localhost:3215 (the guide data adds three listed plots, more association payments and a message log).
+Then open http://localhost:3215 (the guide data adds three listed plots, more association payments, a message log, and **Plot 19**: Jazeera Road block 4, sold for $55,000 with a title scored 100 out of 100, closed and not yet handed over, so **Real Estate > Deals > Plot 19 > Hand over unit** can be clicked on a fresh demo).
 Everything stops with `npm run demo:stop`.
 
 **Regenerate the Features Guide** (after the demo above is up and its screens captured by `npm run demo:click` in sukaan-web, branch `spike/b13-demo-click`):
 `node docs/spec/features-guide/build.mjs` writes `docs/spec/Sukaan-Features-Guide-v4.pdf`.
+
+## Reminders, SMS, WhatsApp and email show "Not configured"
+
+This is by design in the demo. A company counts as configured only when it holds a real credential: an SMS provider
+password (stored encrypted), an email provider API key with a sender address, or a live WhatsApp session. The demo
+has none, and it holds no fake ones, so nothing can be sent: the invoice reminder screen says each channel is not
+configured and the message log shows only the invented history. A real company turns them on under Settings, by
+entering its own SMS provider account, its email provider key and sender, and scanning the WhatsApp code; the
+reminders then use those channels.
 
 ## What is there to see, line by line
 
@@ -154,24 +164,35 @@ over today.
 
 ## Not yet verified
 
-Things the click-through (`demo:click`, walk manifest) could not prove on screen. They are built according to the section
-reports and tests, but nobody has seen them work in a browser:
+The click-through (`demo:click`) has driven every flow listed under each line above, signed in as the real users, on
+the integrated screens. Run 2 proved the six that were left open: recording a levy payment and its receipt; cancelling
+one and the levy showing as reopened; the refusal when owners' shares do not add up to 100%; the refusal to change an
+asking price while a listing is under offer; the deal's own administrator refused a hold and the second administrator
+upholding it; and taking, correcting, forfeiting and refunding a deposit, then handing a unit over from a deal. Each refusal
+on screen uses the API's own sentence. Buyer and seller names now show on the deal screens, and the screens carry the
+Sukaan name and logo.
 
-- Recording a levy payment end to end (choosing the owner, amount and method in the form), and the receipt it opens.
-- Confirming the cancellation of a levy payment, and the levy showing as reopened afterwards (the dialog and its reopen
-  wording were seen; the confirmation was not clicked).
-- The refusal when association quotas do not add up to 100% (the screen was seen refusing a form with no unit ticked; the sum
-  refusal itself was not triggered).
-- The refusal of the frozen asking price on a listing that is under offer, and creating a listing (the form was seen empty).
-- The refusal when the administrator who ran a deal tries to clear its hold, and the second administrator upholding it (the
-  clear dialog needs a date picked; the rule text is on the hold page).
-- Taking a deposit through to the money account, correcting a deposit, forfeit and fall-through refunds.
-- Hand over unit, clicked on a deal (the result after a handover was seen on Plot 14; the dialog itself was not).
-- The switch refusal when a company is not entitled to a module; saving a module change.
-- Deal lists and detail pages show "Buyer name not available" and no unit name in the deal list: the screens read names only from
-  records the Real Estate line can see, so a buyer who is not yet a recorded owner has no name on screen.
-- The screens carry the SkyProperty logo and company name in the sidebar, not Sukaan's.
-- Reminders, SMS, WhatsApp and email integrations show "Not configured": nothing is sent from the demo.
+What nobody has yet seen work in a browser:
+
+- **Creating a listing.** The form was seen, empty; no listing was saved through it.
+- **Handing a unit over into an association** (only the handover into Property Management was clicked).
+- **The module switch:** the refusal when a company is not entitled to a module, and saving a module change.
+- **Read-only screens not swept:** with a module at read-only, the levies, record payment, budgets, levy runs, arrears,
+  reconciliation, holds and titles screens were not opened. Three screens that were opened still show write buttons that
+  are then refused (round 9, R9-30).
+- **Tenant and building manager links** to the new modules, typed into the address bar (their API calls are refused; the
+  web pages were not reached because the sign-in timed out).
+- **The audit log with a module off:** the demo's audit log was empty, so it proves nothing either way.
+
+Known open defects, written up in round 9 rather than worked around:
+
+- **R9-29:** with Real Estate off, a sales deposit's journal entry still opens by its id and the trial balance still includes it,
+  because deposits post into the company's own book. This is waiting for the owner's decision.
+- **R9-31:** the occupancy and vacancy report fails in every state. R9-33: the admin meter-readings report fails on the demo
+  data. R9-34: the manager's SMS logs page calls a route the manager API does not have.
+- **R9-32 (c):** in the first three hours of a Mogadishu day, the API refuses a handover dated "today", because it checks the
+  date in UTC. The screens now send the local day, but the API should check in the company's time zone.
+- **R9-35:** the API's e-mail texts still say SkyProperty.
 
 ## When something looks wrong
 
