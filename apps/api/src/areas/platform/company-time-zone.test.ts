@@ -19,7 +19,7 @@ describe("the time zone list (R10-R10(a))", () => {
     expect(list).toContain("UTC");
     expect(list).toContain("Africa/Mogadishu");
     expect(new Set(list).size).toBe(list.length);
-    for (const name of Intl.supportedValuesOf("timeZone")) expect(isKnownTimeZone(name)).toBe(true);
+    for (const name of (Intl as unknown as { supportedValuesOf(k: "timeZone"): string[] }).supportedValuesOf("timeZone")) expect(isKnownTimeZone(name)).toBe(true);
     const options = companyTimeZoneOptions();
     expect(options.defaultZone).toBe("Africa/Mogadishu");
     expect(options.countryDefaults.Somalia).toBe("Africa/Mogadishu");
