@@ -365,7 +365,7 @@ intro: Name the association, tick its flats and give every flat its share of the
 - **Choose the flats**: tick the flats that belong to the association, from a list of your units.
 - **How a mid-period change is shared**: choose whether a levy is split for the whole period or apportioned when an owner changes.
 - **Give each flat its share**: type each flat's share as a percentage. This share decides what the flat pays and how much its vote weighs.
-- **Shares must add up**: if they do not, a red message says so in Sukaan's own words, "Participation Quotas refused: Quotas sum to 7000 basis points; they must sum to exactly 10000" (that is 70% against a whole of 100%), and nothing is saved.
+- **Shares must add up**: if they do not, a red message says so in Sukaan's own words, "Participation Quotas refused: The quotas add up to 70%. They must add up to exactly 100%.", and nothing is saved.
 callout green: No half-finished associations | Because the shares must come to a whole, every levy that follows divides the budget exactly, with nothing missing and nothing extra.
 
 [feature]
@@ -505,7 +505,7 @@ shot: f4-03-price-refused
 caption: Trying to re-price a listing that is under offer
 intro: Once a buyer has made an offer, the asking price they are bargaining against must not move. Sukaan enforces it, so nobody can quietly change the price under a buyer.
 - **Edit as usual**: open a listing and change its details, its notes or its possession.
-- **The price is frozen under offer**: if you try to change it, a red message says "The asking price cannot change while the listing is UNDER_OFFER", and the listing stays as it was.
+- **The price is frozen under offer**: if you try to change it, a red message says "The asking price cannot change while an offer is being considered. Let the offer close or fall through first.", and the listing stays as it was.
 - **Free again when the deal ends**: if the offer is withdrawn or falls through, the price can be changed again.
 callout green: What the buyer was offered is what the buyer gets | The record of the asking price cannot be altered behind a buyer's back.
 
