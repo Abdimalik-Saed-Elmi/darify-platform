@@ -11,11 +11,48 @@
  * Always attribute billing months in a fixed business TZ (default Mogadishu).
  */
 
+import logger from "@/lib/logger";
+
 export const DEFAULT_BUSINESS_TIMEZONE = "Africa/Mogadishu";
 
 export function getBusinessTimezone(): string {
   const fromEnv = process.env.BUSINESS_TZ?.trim();
   return fromEnv || DEFAULT_BUSINESS_TIMEZONE;
+}
+
+/** True when `name` is a zone Intl knows; an unknown name makes Intl.DateTimeFormat throw. */
+export function isKnownTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The Company's own zone (`Company.timezone`, free text today), as far as the Brief 14 G8 fixes need
+ * it (round 10 R10-G2 default): a missing or unknown name reads as Africa/Mogadishu and is reported,
+ * so one bad row never throws inside a job or refuses a handover.
+ */
+export function resolveCompanyTimeZone(raw: string | null | undefined): string {
+  const name = raw?.trim();
+  if (name && isKnownTimeZone(name)) return name;
+  logger.warn(
+    `Company.timezone ${JSON.stringify(raw ?? null)} is not an IANA zone; using ${DEFAULT_BUSINESS_TIMEZONE}`,
+  );
+  return DEFAULT_BUSINESS_TIMEZONE;
+}
+
+/**
+ * The business date that the instant `at` falls on in `timeZone`, as a date label: UTC midnight of
+ * that calendar date (round 10 R10-G3(a), the form core and assoc store every date in). It is NOT
+ * local midnight as an instant. At 02:00 on 1 December in Mogadishu (23:00Z on 30 November) it is
+ * 1 December 00:00Z.
+ */
+export function businessDateOf(at: Date, timeZone: string): Date {
+  const p = getZonedParts(at, timeZone);
+  return new Date(Date.UTC(p.year, p.month - 1, p.day));
 }
 
 export type ZonedParts = {

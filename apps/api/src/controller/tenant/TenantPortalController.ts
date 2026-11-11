@@ -436,7 +436,7 @@ export const listTenantUtilityBills = async (req: AuthRequest, res: Response) =>
     logger.error("listTenantUtilityBills", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to load utility bills",
+      error: "Failed to load service bills",
     });
   }
 };
@@ -469,7 +469,7 @@ export const getTenantUtilityBill = async (req: AuthRequest, res: Response) => {
     logger.error("getTenantUtilityBill", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to load utility bill",
+      error: "Failed to load service bill",
     });
   }
 };

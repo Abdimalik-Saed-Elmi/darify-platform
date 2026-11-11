@@ -4,7 +4,7 @@ import { UserRole } from "@prisma/client";
 import type { Request, Response } from "express";
 
 const notImplemented = (_req: Request, res: Response) =>
-  res.status(501).json({ success: false, error: "Reports module is not migrated to SkyProperty yet" });
+  res.status(501).json({ success: false, error: "Reports module is not migrated to Sukaan yet" });
 
 const reportsRoutes = Router();
 

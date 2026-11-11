@@ -99,7 +99,7 @@ export const putUtilityPdfSettings = async (req: AuthRequest, res: Response) => 
       return res.status(400).json({
         success: false,
         error:
-          "PDF branding inherits from your property company. Uncheck \"Own utility (our company)\" in admin settings to customize PDF branding here.",
+          "PDF branding inherits from your property company. Uncheck \"Own service (our company)\" in admin settings to customize PDF branding here.",
       });
     }
 

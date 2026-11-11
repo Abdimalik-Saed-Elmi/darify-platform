@@ -7,6 +7,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitBuildingId, unitPlaceName, unitPlaceNamer } from "@/utils/unit-place";
 import { RentalProfileMissingError } from "@/areas/pm/rental-profile/rental-profile.service";
 import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
@@ -91,9 +92,10 @@ export function ownerInvoiceVisibleWhere(
 }
 
 /** A manager may change an Owner Invoice only when every line is in their Buildings. */
-export function assertInScope(scope: BuildingScope, buildingIds: string[]) {
+/** A Unit with no Building (null id) is outside every Building scope. */
+export function assertInScope(scope: BuildingScope, buildingIds: Array<string | null>) {
   if (!scope) return;
-  if (buildingIds.some((id) => !scope.includes(id))) {
+  if (buildingIds.some((id) => !id || !scope.includes(id))) {
     throw new OwnerInvoiceError(
       "This owner invoice covers units outside your buildings",
       403,
@@ -178,6 +180,7 @@ const draftUnitSelect = {
   unitNumber: true,
   unitType: true,
   buildingId: true,
+  propertyId: true,
   building: { select: { id: true, name: true } },
   ...serviceChargeRateUnitSelect,
   unitTypeCatalog: {
@@ -191,7 +194,8 @@ type DraftUnit = Prisma.UnitGetPayload<{ select: typeof draftUnitSelect }> & { s
 export type DraftLine = {
   unitId: string;
   unitLabel: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028); buildingName is then the Property's name. */
+  buildingId: string | null;
   buildingName: string;
   unitTypeId: string | null;
   unitTypeName: string;
@@ -200,13 +204,13 @@ export type DraftLine = {
   rateSource: ResolvedServiceChargeRate["source"];
 };
 
-function toDraftLine(unit: DraftUnit): DraftLine {
+function toDraftLine(unit: DraftUnit, place: (u: DraftUnit) => string = unitPlaceName): DraftLine {
   const resolved = resolveServiceChargeRate(unit);
   return {
     unitId: unit.id,
     unitLabel: unit.unitNumber,
-    buildingId: unit.building!.id,
-    buildingName: unit.building!.name,
+    buildingId: unitBuildingId(unit),
+    buildingName: place(unit),
     unitTypeId: unit.unitTypeCatalog?.id ?? null,
     unitTypeName: unit.unitTypeCatalog?.name ?? unit.unitType ?? "",
     rate: resolved.amount,
@@ -288,7 +292,8 @@ async function loadDraftLines(
   // without one is REFUSED (ledger review S7, D1): charging the Unit Type rate where an override may
   // be held is not a defensible figure. The cure is the step 9 backfill.
   try {
-    return sortDraftLines((await withServiceChargeOverride(prisma, units)).map(toDraftLine));
+    const place = await unitPlaceNamer(prisma, units);
+    return sortDraftLines((await withServiceChargeOverride(prisma, units)).map((u) => toDraftLine(u, place)));
   } catch (e) {
     if (e instanceof RentalProfileMissingError) {
       throw new OwnerInvoiceError(
@@ -548,9 +553,9 @@ export async function previewOwnerInvoiceGeneration(input: {
     if (!lines.length) continue;
     const unitsWithoutRate = lines.filter((l) => l.rate == null).length;
     const inScope =
-      !input.scope || lines.every((l) => input.scope!.includes(l.buildingId));
+      !input.scope || lines.every((l) => l.buildingId != null && input.scope!.includes(l.buildingId));
     const visible =
-      !input.scope || lines.some((l) => input.scope!.includes(l.buildingId));
+      !input.scope || lines.some((l) => l.buildingId != null && input.scope!.includes(l.buildingId));
     if (!visible) continue;
     const ex = existingByOwner.get(owner.id) ?? null;
     rows.push({

@@ -65,7 +65,7 @@ export async function createBulkUtilityBillTx(
   const provider = await tx.utilityCompany.findFirst({
     where: { id: input.utilityCompanyId, parentCompanyId: companyId, isDeleted: false },
   });
-  if (!provider) throw new BulkUtilityBillError("Utility Provider not found", 404);
+  if (!provider) throw new BulkUtilityBillError("Service Provider not found", 404);
   const building = await tx.building.findFirst({
     where: { id: input.buildingId, companyId, isDeleted: false },
   });

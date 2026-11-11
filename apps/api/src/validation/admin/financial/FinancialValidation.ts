@@ -86,13 +86,13 @@ export const invoiceCreateSchema = z
       if ((u.periodStart == null) !== (u.periodEnd == null)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Give both the start and end of the utility period",
+          message: "Give both the start and end of the service period",
           path: ["utilities", i, "periodStart"],
         });
       } else if (u.periodStart && u.periodEnd && u.periodEnd < u.periodStart) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Utility period end must be on or after its start",
+          message: "Service period end must be on or after its start",
           path: ["utilities", i, "periodEnd"],
         });
       }
@@ -108,7 +108,7 @@ export const invoiceCreateSchema = z
     if (new Set(types).size !== types.length) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Each utility can appear only once on an invoice",
+        message: "Each service can appear only once on an invoice",
         path: ["utilities"],
       });
     }
@@ -159,7 +159,7 @@ export const invoiceUpdateSchema = z
       if (u.periodEnd < u.periodStart) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Utility period end must be on or after its start",
+          message: "Service period end must be on or after its start",
           path: ["utilityPeriods", i, "periodEnd"],
         });
       }

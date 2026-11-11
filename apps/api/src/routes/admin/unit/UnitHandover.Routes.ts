@@ -6,6 +6,7 @@ import { makePmHandover } from "@/areas/pm/unit-handover";
 import { NO_MANDATE_YET } from "@/areas/pm/management-mandate.port";
 import { readTenancyDisclosure } from "@/areas/pm/tenancy-encumbrance";
 import { assocHandoverTarget } from "@/areas/assoc/unit-handover-target";
+import { readCompanyTimeZone } from "@/areas/platform/company-time-zone";
 // ----- brief 9 SW -----
 import { requireModulesFrom, type SwitchedModule } from "@/middlewares/module-switch";
 // ----- end brief 9 SW -----
@@ -25,6 +26,8 @@ export const UNIT_HANDOVER_PORTS: HandoverPorts = {
   listeners: [pm.listener],
   // Brief 9 B1 (R6-LR-I-1): pm's tenancy disclosure, passed through as a plain value.
   tenancyDisclosure: readTenancyDisclosure,
+  // Brief 14 G8 (R9-32c): platform's reader of the Company's zone, for the business-day check.
+  companyTimeZone: readCompanyTimeZone,
 };
 
 // ----- brief 9 SW -----

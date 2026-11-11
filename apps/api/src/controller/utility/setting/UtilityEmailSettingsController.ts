@@ -149,7 +149,7 @@ export const putUtilityEmailSettings = async (req: AuthRequest, res: Response) =
         return res.status(400).json({
           success: false,
           error:
-            "This utility manages its own integrations and cannot revert to property company defaults",
+            "This service manages its own integrations and cannot revert to property company defaults",
         });
       }
       await clearUtilityEmailOverride(ctx.utilityCompanyId);
@@ -230,7 +230,7 @@ export const putUtilityEmailSettings = async (req: AuthRequest, res: Response) =
     } else if (!existing?.resendApiKeyEncrypted && !body.apiKey?.trim()) {
       return res.status(400).json({
         success: false,
-        error: "Resend API key is required for custom utility email settings",
+        error: "Resend API key is required for custom service email settings",
       });
     }
 

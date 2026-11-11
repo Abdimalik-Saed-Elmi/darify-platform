@@ -72,7 +72,7 @@ describe("planLevies: budget -> Units by quota -> Owners by share, exact to the 
   });
 
   it("refuses quotas that do not sum to 10000, a Unit with no Owner, and an empty association", () => {
-    expect(() => planLevies({ totalMinor: 100, units: [soleOwner("u1", 5000), soleOwner("u2", 4999)] })).toThrow(/sum to 9999/);
+    expect(() => planLevies({ totalMinor: 100, units: [soleOwner("u1", 5000), soleOwner("u2", 4999)] })).toThrow(/add up to 99.99%/);
     expect(() => planLevies({ totalMinor: 100, units: [soleOwner("u1", 5000), { unitId: "u2", basisPoints: 5000, owners: [] }] })).toThrow(LevyPlanError);
     expect(() => planLevies({ totalMinor: 100, units: [] })).toThrow(/no Units/);
   });

@@ -169,7 +169,7 @@ function buildOtpWhatsAppText(params: {
 }): string {
   const action =
     params.purpose === "password_reset" ? "password reset" : "sign-in";
-  return `SkyProperty security code for ${action}: *${params.otp}*\n\nHi ${params.userName || "there"}, this code expires in 10 minutes. Do not share it.`;
+  return `Sukaan security code for ${action}: *${params.otp}*\n\nHi ${params.userName || "there"}, this code expires in 10 minutes. Do not share it.`;
 }
 
 async function sendViaLegacyEmailBridge(params: {

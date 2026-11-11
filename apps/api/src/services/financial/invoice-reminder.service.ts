@@ -6,6 +6,7 @@ import {
   SmsMessageSource,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitPlaceOf } from "@/utils/unit-place";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { isSmsCryptoConfigured } from "@/utils/sms-credentials-crypto";
@@ -297,6 +298,7 @@ export async function getInvoiceReminderContext(
       unit: {
         select: {
           unitNumber: true,
+          propertyId: true,
           building: { select: { name: true } },
         },
       },
@@ -322,7 +324,7 @@ export async function getInvoiceReminderContext(
     dueDate: invoice.dueDate,
     periodStartDate: invoice.periodStartDate,
     periodEndDate: invoice.periodEndDate,
-    property: invoice.unit.building!.name,
+    property: await unitPlaceOf(prisma, invoice.unit),
     unit: invoice.unit.unitNumber,
     invoiceNumber: invoice.invoiceNumber,
     company: invoice.company.name,

@@ -229,7 +229,7 @@ describe("runLevyRun refuses, and writes nothing, when the levy cannot be right"
   it("quotas that do not sum to 10000", async () => {
     seedAssociation({ quotas: [5000, 4999] });
     await createAssocBudget({ companyId: C, associationId: A, periodStart: day(2026, 3, 1), totalMinor: 100 });
-    await expect(runLevyRun({ companyId: C, associationId: A, periodStart: day(2026, 3, 1) })).rejects.toThrow(/sum to 9999/);
+    await expect(runLevyRun({ companyId: C, associationId: A, periodStart: day(2026, 3, 1) })).rejects.toThrow(/add up to 99.99%/);
     nothingWritten();
   });
 

@@ -82,6 +82,14 @@ async function assertUnitsInCompany(db: Db, companyId: string, unitIds: string[]
   }
 }
 
+/** Names Units by number in a refusal (round 10 H4); an id that is not found is shown as itself. */
+async function unitLabelsFor(db: Db, unitIds: string[]): Promise<(unitId: string) => string> {
+  if (!unitIds.length) return (id) => id;
+  const rows = await db.unit.findMany({ where: { id: { in: unitIds } }, select: { id: true, unitNumber: true } });
+  const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
+  return (id) => numbers.get(id) ?? id;
+}
+
 /** Creates an Association with its first Units and quota schedule, effective from one day. */
 export async function createAssociation(
   db: Db,
@@ -165,8 +173,13 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   await assertUnitsInCompany(db, change.companyId, attach, association.propertyId ?? null);
   // The rule, checked before anything is written.
   const attachedOnDay = [...open.map((r) => r.unitId).filter((id) => !detach.includes(id)), ...attach];
-  const failures = quotaScheduleFailures(change.quotas, attachedOnDay);
-  if (failures.length) throw new ValidationError(`Participation Quotas refused: ${failures.join(" ")}`);
+  let failures = quotaScheduleFailures(change.quotas, attachedOnDay);
+  if (failures.length) {
+    // Only a refusal reads the Unit numbers, so a good write makes no extra query.
+    const unitLabel = await unitLabelsFor(db, [...new Set([...change.quotas.map((q) => q.unitId), ...attachedOnDay])]);
+    failures = quotaScheduleFailures(change.quotas, attachedOnDay, unitLabel);
+    throw new ValidationError(`Participation Quotas refused: ${failures.join(" ")}`);
+  }
 
   // Every ASSOC_UNIT row of the Unit, in any Association: core's rules then give one Association at
   // a time and no overlap with a closed period, as for every Module's role table.

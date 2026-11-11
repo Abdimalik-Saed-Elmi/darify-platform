@@ -412,6 +412,8 @@ export const createBuilding = async (req: Request, res: Response) => {
           code: e.code,
           limit: e.limit,
           current: e.current,
+        planName: e.planName,
+        requested: e.requested,
         });
       }
       throw e;
@@ -485,6 +487,8 @@ export const createBuilding = async (req: Request, res: Response) => {
             code: e.code,
             limit: e.limit,
             current: e.current,
+          planName: e.planName,
+          requested: e.requested,
           });
         }
         throw e;

@@ -1,5 +1,6 @@
 import { InvoiceStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitPlaceName } from "@/utils/unit-place";
 import {
   allocatePaymentsChronologically,
   emptyCharges,
@@ -212,7 +213,7 @@ export async function getRentCollectionReport(
 
   for (const p of orphanPayments) {
     const amount = round2(p.amount);
-    const buildingName = p.unit?.building!.name ?? "—";
+    const buildingName = unitPlaceName(p.unit);
     const unitNumber = p.unit?.unitNumber ?? "—";
 
     allRows.push({

@@ -10,6 +10,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveSmsRecipients } from "@/services/sms/sms-recipient-resolve.service";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { getSmsAnalyticsPayload } from "@/services/sms/sms-analytics.service";
+import { managerScopedSmsBatchWhere, managerScopedSmsRecipientWhere, managerScopedSmsWhere } from "@/services/sms/sms-manager-scope";
 import { resolveSmsActorUserId } from "@/services/messaging/sms-actor";
 import {
   smsBulkSchema,
@@ -183,6 +184,11 @@ export const listSmsMessages = async (req: Request, res: Response) => {
       ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated)] } : {}),
       // ----- end brief 9 SW -----
     };
+    // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).
+    if (req.managerScope) {
+      const ands = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : [];
+      where.AND = [...ands, managerScopedSmsWhere(req.managerScope.buildingIds)];
+    }
 
     const [rows, total] = await Promise.all([
       prisma.smsMessage.findMany({
@@ -238,10 +244,14 @@ export const listSmsBatches = async (req: Request, res: Response) => {
     const page = Number(req.query.page) || 1;
     const limit = Math.min(Number(req.query.limit) || 20, 50);
     const skip = (page - 1) * limit;
+    // Round 10 H2: a building manager reads only the batches of their Buildings.
+    const where: Prisma.SmsBatchWhereInput = req.managerScope
+      ? managerScopedSmsBatchWhere(companyId, req.managerScope.buildingIds)
+      : { companyId };
 
     const [rows, total] = await Promise.all([
       prisma.smsBatch.findMany({
-        where: { companyId },
+        where,
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
@@ -259,7 +269,7 @@ export const listSmsBatches = async (req: Request, res: Response) => {
           building: { select: { id: true, name: true } },
         },
       }),
-      prisma.smsBatch.count({ where: { companyId } }),
+      prisma.smsBatch.count({ where }),
     ]);
 
     return res.status(200).json({
@@ -291,7 +301,12 @@ export const getSmsAnalytics = async (req: Request, res: Response) => {
     }
 
     const days = parsed.data.days ?? 7;
-    const data = await getSmsAnalyticsPayload(companyId, days);
+    // Round 10 H2: a building manager sees the analytics of their Buildings only.
+    const data = await getSmsAnalyticsPayload(
+      companyId,
+      days,
+      req.managerScope ? managerScopedSmsWhere(req.managerScope.buildingIds) : {},
+    );
 
     return res.status(200).json({
       success: true,
@@ -326,6 +341,8 @@ export const listSmsRecipients = async (req: Request, res: Response) => {
       where: {
         companyId,
         isDeleted: false,
+        // Round 10 H2: a building manager sees only Tenants on an active Lease in their Buildings.
+        ...(req.managerScope ? managerScopedSmsRecipientWhere(req.managerScope.buildingIds) : {}),
         ...(search
           ? {
               OR: [
