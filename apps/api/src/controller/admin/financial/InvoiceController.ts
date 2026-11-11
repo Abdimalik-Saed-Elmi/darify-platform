@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, UtilityType } from "@prisma/client";
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
@@ -58,6 +58,8 @@ import {
 } from "@/services/financial/charges";
 import {
   attachPendingUtilityCharges,
+  isUtilityChargePeriodTaken,
+  periodTakenRefusal,
   prepareUtilityCharge,
   UtilityChargeError,
   type PreparedUtilityCharge,
@@ -479,42 +481,53 @@ export const createInvoice = async (req: Request, res: Response) => {
       });
     }
 
-    const invoiceNumber = await generateInvoiceNumber(companyId);
     const status = computeInvoiceStatus(utilityAmounts.totalAmount, 0, body.dueDate);
 
-    const created = await prisma.invoice.create({
-      data: {
-        companyId,
-        tenantId: body.tenantId,
-        unitId: body.unitId,
-        buildingId: unit.buildingId,
-        leaseId: body.leaseId,
-        invoiceNumber,
-        totalAmount: utilityAmounts.totalAmount,
-        rentAmount: amounts.rentAmount,
-        securityDepositAmount: amounts.includesSecurityDeposit
-          ? amounts.securityDepositAmount
-          : null,
-        includesSecurityDeposit: amounts.includesSecurityDeposit,
-        waterAmount: utilityAmounts.waterAmount,
-        electricityAmount: utilityAmounts.electricityAmount,
-        wasteAmount: utilityAmounts.wasteAmount,
-        isUtilityOnly,
-        paidAmount: 0,
-        balance: utilityAmounts.totalAmount,
-        status,
-        rentPeriod: body.rentPeriod,
-        dueDate: body.dueDate,
-        periodStartDate: invoicePeriod.start,
-        periodEndDate: invoicePeriod.end,
-        notes: body.notes,
-        allowWaafiPay: body.allowWaafiPay,
-      },
-      include: invoiceInclude,
+    // M14 (review F1): the number, the Invoice and its Utility Charges are one transaction, as in
+    // the bulk run. A concurrent charge for the same Unit, type and period meets the partial unique
+    // index; that is answered as the overlap refusal (409) and nothing is written.
+    const created = await withCashAndBankTransaction(async (tx) => {
+      const invoiceNumber = await generateInvoiceNumber(companyId, tx);
+      const invoice = await tx.invoice.create({
+        data: {
+          companyId,
+          tenantId: body.tenantId,
+          unitId: body.unitId,
+          buildingId: unit.buildingId,
+          leaseId: body.leaseId,
+          invoiceNumber,
+          totalAmount: utilityAmounts.totalAmount,
+          rentAmount: amounts.rentAmount,
+          securityDepositAmount: amounts.includesSecurityDeposit
+            ? amounts.securityDepositAmount
+            : null,
+          includesSecurityDeposit: amounts.includesSecurityDeposit,
+          waterAmount: utilityAmounts.waterAmount,
+          electricityAmount: utilityAmounts.electricityAmount,
+          wasteAmount: utilityAmounts.wasteAmount,
+          isUtilityOnly,
+          paidAmount: 0,
+          balance: utilityAmounts.totalAmount,
+          status,
+          rentPeriod: body.rentPeriod,
+          dueDate: body.dueDate,
+          periodStartDate: invoicePeriod.start,
+          periodEndDate: invoicePeriod.end,
+          notes: body.notes,
+          allowWaafiPay: body.allowWaafiPay,
+        },
+        include: invoiceInclude,
+      });
+      for (const charge of preparedCharges) {
+        await tx.utilityCharge.create({ data: { ...charge, invoiceId: invoice.id } });
+      }
+      return invoice;
+    }).catch(async (writeErr: unknown) => {
+      if (!isUtilityChargePeriodTaken(writeErr)) throw writeErr;
+      return periodTakenRefusal(companyId, preparedCharges);
     });
-
-    for (const charge of preparedCharges) {
-      await prisma.utilityCharge.create({ data: { ...charge, invoiceId: created.id } });
+    if (created instanceof UtilityChargeError) {
+      return res.status(created.status).json({ success: false, error: created.message });
     }
     // Waiting in-house Utility Charges for this lease land on its new rent invoice.
     await attachPendingUtilityCharges(created.id);
@@ -825,7 +838,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
     }
 
     // New Billing Periods for the Utility Charges already on this invoice.
-    const utilityPeriodUpdates: Array<{ id: string; periodStart: Date; periodEnd: Date }> = [];
+    const utilityPeriodUpdates: Array<{ id: string; unitId: string; type: UtilityType; periodStart: Date; periodEnd: Date }> = [];
     if (body.utilityPeriods?.length) {
       const onInvoice = await prisma.utilityCharge.findMany({
         where: { invoiceId: existing.id, isDeleted: false },
@@ -870,7 +883,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
             error: `This unit already has a ${p.type.toLowerCase()} charge for that period`,
           });
         }
-        utilityPeriodUpdates.push({ id: charge.id, periodStart: p.periodStart, periodEnd: p.periodEnd });
+        utilityPeriodUpdates.push({ id: charge.id, unitId: charge.unitId, type: charge.type, periodStart: p.periodStart, periodEnd: p.periodEnd });
       }
     }
 
@@ -882,38 +895,49 @@ export const updateInvoice = async (req: Request, res: Response) => {
       false,
     );
 
-    const updated = await prisma.invoice.update({
-      where: { id: existing.id },
-      data: {
-        tenantId: nextTenantId,
-        unitId: nextUnitId,
-        buildingId: nextBuildingId,
-        leaseId: nextLeaseId,
-        totalAmount: nextTotal,
-        rentAmount: nextRentAmount,
-        securityDepositAmount: nextDepositAmount,
-        includesSecurityDeposit: nextIncludesDeposit,
-        paidAmount,
-        balance: nextBalance,
-        status: nextStatus,
-        ...(body.rentPeriod !== undefined ? { rentPeriod: body.rentPeriod } : {}),
-        dueDate: nextDueDate,
-        periodStartDate: nextPeriodStart,
-        periodEndDate: nextPeriodEnd,
-        ...(nextRentPeriods ? { rentPeriods: nextRentPeriods } : {}),
-        ...(body.notes !== undefined ? { notes: body.notes } : {}),
-        ...(body.allowWaafiPay !== undefined
-          ? { allowWaafiPay: body.allowWaafiPay }
-          : {}),
-      },
-      include: invoiceInclude,
-    });
-
-    for (const u of utilityPeriodUpdates) {
-      await prisma.utilityCharge.update({
-        where: { id: u.id },
-        data: { periodStart: u.periodStart, periodEnd: u.periodEnd },
+    // M14 (review F2): the Invoice and its charges' new periods are one transaction. A concurrent
+    // charge holding the new period meets the partial unique index; that is answered as the overlap
+    // refusal (409) and the Invoice is left as it was.
+    const updated = await withCashAndBankTransaction(async (tx) => {
+      const row = await tx.invoice.update({
+        where: { id: existing.id },
+        data: {
+          tenantId: nextTenantId,
+          unitId: nextUnitId,
+          buildingId: nextBuildingId,
+          leaseId: nextLeaseId,
+          totalAmount: nextTotal,
+          rentAmount: nextRentAmount,
+          securityDepositAmount: nextDepositAmount,
+          includesSecurityDeposit: nextIncludesDeposit,
+          paidAmount,
+          balance: nextBalance,
+          status: nextStatus,
+          ...(body.rentPeriod !== undefined ? { rentPeriod: body.rentPeriod } : {}),
+          dueDate: nextDueDate,
+          periodStartDate: nextPeriodStart,
+          periodEndDate: nextPeriodEnd,
+          ...(nextRentPeriods ? { rentPeriods: nextRentPeriods } : {}),
+          ...(body.notes !== undefined ? { notes: body.notes } : {}),
+          ...(body.allowWaafiPay !== undefined
+            ? { allowWaafiPay: body.allowWaafiPay }
+            : {}),
+        },
+        include: invoiceInclude,
       });
+      for (const u of utilityPeriodUpdates) {
+        await tx.utilityCharge.update({
+          where: { id: u.id },
+          data: { periodStart: u.periodStart, periodEnd: u.periodEnd },
+        });
+      }
+      return row;
+    }).catch(async (writeErr: unknown) => {
+      if (!isUtilityChargePeriodTaken(writeErr)) throw writeErr;
+      return periodTakenRefusal(companyId, utilityPeriodUpdates);
+    });
+    if (updated instanceof UtilityChargeError) {
+      return res.status(updated.status).json({ success: false, error: updated.message });
     }
 
     // Charges changed → its Journal Entry is reversed and re-posted.

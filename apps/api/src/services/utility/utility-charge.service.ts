@@ -3,6 +3,7 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import { LeaseStatus, UtilityType, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
+import { UTILITY_CHARGE_PERIOD_INDEX } from "@/lib/partial-unique-indexes";
 import {
   computeInvoiceStatus,
   generateInvoiceNumber,
@@ -21,6 +22,49 @@ export class UtilityChargeError extends Error {
     super(message);
     this.name = "UtilityChargeError";
   }
+}
+
+/** The overlap refusal: the Unit already has a charge of this type for the period (409). */
+export function utilityChargeOverlapError(type: UtilityChargeType): UtilityChargeError {
+  return new UtilityChargeError(`This unit already has a ${type.toLowerCase()} charge for that period`, 409);
+}
+
+/**
+ * M14: a P2002 on UtilityCharge_companyId_unitId_type_periodStart_key. A second charge for the
+ * same Unit, type and period start written by a concurrent run (both passed the overlap check)
+ * is refused by the native partial unique index; the caller answers it as the overlap refusal.
+ */
+export function isUtilityChargePeriodTaken(err: unknown): boolean {
+  if (!err || typeof err !== "object" || (err as { code?: unknown }).code !== "P2002") return false;
+  const target = (err as { meta?: { target?: unknown } }).meta?.target;
+  const text = Array.isArray(target) ? target.join(",") : String(target ?? (err as Error).message ?? "");
+  return text.includes(UTILITY_CHARGE_PERIOD_INDEX);
+}
+
+/**
+ * M14: the overlap refusal after the partial unique index refused one of `charges`: the first whose
+ * Unit, type and period start another live charge now holds (`id`: the charge itself, when it is
+ * being moved rather than created).
+ */
+export async function periodTakenRefusal(
+  companyId: string,
+  charges: Array<{ id?: string; unitId: string; type: UtilityChargeType; periodStart: Date | string }>,
+): Promise<UtilityChargeError> {
+  for (const charge of charges) {
+    const taken = await prisma.utilityCharge.findFirst({
+      where: {
+        companyId,
+        unitId: charge.unitId,
+        type: charge.type,
+        periodStart: new Date(charge.periodStart),
+        isDeleted: false,
+        ...(charge.id ? { id: { not: charge.id } } : {}),
+      },
+      select: { id: true },
+    });
+    if (taken) return utilityChargeOverlapError(charge.type);
+  }
+  return utilityChargeOverlapError(charges[0]?.type ?? "WATER");
 }
 
 export type InHouseRate = {
@@ -338,7 +382,7 @@ export async function prepareUtilityCharge(input: {
     select: { id: true },
   });
   if (overlapping) {
-    throw new UtilityChargeError(`This unit already has a ${input.type.toLowerCase()} charge for that period`, 409);
+    throw utilityChargeOverlapError(input.type);
   }
 
   const previousReading =
@@ -397,7 +441,10 @@ export async function recordUtilityCharge(input: Parameters<typeof prepareUtilit
     select: { id: true, rentAmount: true },
   });
 
-  const charge = await prisma.utilityCharge.create({ data: prepared });
+  // M14: a concurrent entry that also passed the overlap check is refused by the index.
+  const charge = await prisma.utilityCharge.create({ data: prepared }).catch((err: unknown) => {
+    throw isUtilityChargePeriodTaken(err) ? utilityChargeOverlapError(prepared.type) : err;
+  });
 
   // No usage, nothing to bill: the charge only records the Meter Reading.
   if (!(charge.amount > 0)) {

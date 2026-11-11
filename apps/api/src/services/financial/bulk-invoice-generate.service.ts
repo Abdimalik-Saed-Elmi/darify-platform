@@ -1,7 +1,10 @@
 import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import {
   attachPendingUtilityCharges,
   inHouseRateReader,
+  isUtilityChargePeriodTaken,
+  periodTakenRefusal,
   prepareUtilityCharge,
   previousMeterReading,
   UtilityChargeError,
@@ -642,47 +645,60 @@ async function createLeaseInvoice(input: {
       ? uPeriod
       : input.fallbackPeriod;
 
-  const invoiceNumber = await generateInvoiceNumber(input.companyId);
   const status = computeInvoiceStatus(totals.totalAmount, 0, input.dueDate);
 
-  const createdInvoice = await prisma.invoice.create({
-    data: {
-      companyId: input.companyId,
-      tenantId: input.tenantId,
-      unitId: input.lease.unitId,
-      buildingId: input.buildingId,
-      leaseId: input.lease.id,
-      invoiceNumber,
-      totalAmount: totals.totalAmount,
-      rentAmount: amounts.rentAmount,
-      ...(rent ? { rentPeriods: serializeRentPeriods(rent.periods) } : {}),
-      securityDepositAmount: amounts.includesSecurityDeposit
-        ? amounts.securityDepositAmount
-        : null,
-      includesSecurityDeposit: amounts.includesSecurityDeposit,
-      waterAmount: totals.waterAmount,
-      electricityAmount: totals.electricityAmount,
-      wasteAmount: totals.wasteAmount,
-      isUtilityOnly,
-      paidAmount: 0,
-      balance: totals.totalAmount,
-      status,
-      rentPeriod: input.lease.paymentFrequency as never,
-      dueDate: input.dueDate,
-      periodStartDate: period.periodStart,
-      periodEndDate: period.periodEnd,
-      notes: input.notes ?? "Bulk-generated invoice",
-    },
-  });
-  for (const charge of prepared) {
-    await prisma.utilityCharge.create({ data: { ...charge, invoiceId: createdInvoice.id } });
+  // M14: the number, the Invoice and its Utility Charges are one transaction, so a stop between
+  // them leaves nothing, and a concurrent run's second charge for the same Unit, type and period is
+  // refused by the partial unique index (answered as the overlap refusal). The retrying runner
+  // re-runs the whole invoice on a write conflict (M3), as invoicePendingUtilityCharges does.
+  let created: { id: string; invoiceNumber: string };
+  try {
+    created = await withCashAndBankTransaction(async (tx) => {
+      const invoiceNumber = await generateInvoiceNumber(input.companyId, tx);
+      const invoice = await tx.invoice.create({
+        data: {
+          companyId: input.companyId,
+          tenantId: input.tenantId,
+          unitId: input.lease.unitId,
+          buildingId: input.buildingId,
+          leaseId: input.lease.id,
+          invoiceNumber,
+          totalAmount: totals.totalAmount,
+          rentAmount: amounts.rentAmount,
+          ...(rent ? { rentPeriods: serializeRentPeriods(rent.periods) } : {}),
+          securityDepositAmount: amounts.includesSecurityDeposit
+            ? amounts.securityDepositAmount
+            : null,
+          includesSecurityDeposit: amounts.includesSecurityDeposit,
+          waterAmount: totals.waterAmount,
+          electricityAmount: totals.electricityAmount,
+          wasteAmount: totals.wasteAmount,
+          isUtilityOnly,
+          paidAmount: 0,
+          balance: totals.totalAmount,
+          status,
+          rentPeriod: input.lease.paymentFrequency as never,
+          dueDate: input.dueDate,
+          periodStartDate: period.periodStart,
+          periodEndDate: period.periodEnd,
+          notes: input.notes ?? "Bulk-generated invoice",
+        },
+      });
+      for (const charge of prepared) {
+        await tx.utilityCharge.create({ data: { ...charge, invoiceId: invoice.id } });
+      }
+      return invoice;
+    });
+  } catch (err) {
+    if (!isUtilityChargePeriodTaken(err)) throw err;
+    return { created: false, error: (await periodTakenRefusal(input.companyId, prepared)).message };
   }
   // Waiting charges of the same utilities period join it — once (the charges
   // just created are already on the invoice, so they are not waiting).
-  await attachPendingUtilityCharges(createdInvoice.id, { period: uPeriod });
-  await syncInvoiceBooksNow(input.companyId, createdInvoice.id);
+  await attachPendingUtilityCharges(created.id, { period: uPeriod });
+  await syncInvoiceBooksNow(input.companyId, created.id);
 
-  return { created: true, invoiceNumber };
+  return { created: true, invoiceNumber: created.invoiceNumber };
 }
 
 function parseYmd(s: string): Date {
