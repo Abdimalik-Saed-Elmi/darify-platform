@@ -669,7 +669,7 @@ export function EditInvoiceForm({ invoice }: Props) {
                   {utilityTypes.length > 0 && (
                     <div className="mb-2 space-y-1 border-b border-slate-200 pb-2 text-xs">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                        Service Charges (read-only)
+                        Service Bills (read-only)
                       </p>
                       {utilityTypes.map((t) => (
                         <div

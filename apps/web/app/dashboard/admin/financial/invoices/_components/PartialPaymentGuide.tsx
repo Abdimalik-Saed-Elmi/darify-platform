@@ -27,7 +27,7 @@ const STEPS = [
     num: 1,
     icon: ReceiptText,
     title: "Invoice Created",
-    desc: "An invoice carries rent and optionally a security deposit and Service Charges (water, electricity, waste). The full amount is marked as outstanding.",
+    desc: "An invoice carries rent and optionally a security deposit and Service Bills (water, electricity, waste). The full amount is marked as outstanding.",
     accent: "text-blue-600 bg-blue-50",
   },
   {

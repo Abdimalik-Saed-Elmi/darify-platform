@@ -207,7 +207,7 @@ export default function UtilityProfitReportPage() {
         <>
           <KpiGrid cols={4}>
             <KpiCard label="Cost" icon={<Receipt />} loading={isLoading} value={formatMoney(data?.totals.cost)} sub="Bulk Bills" />
-            <KpiCard label="Income" icon={<Coins />} tone="brand" loading={isLoading} value={formatMoney(data?.totals.income)} sub="Service Charges on Invoices" />
+            <KpiCard label="Income" icon={<Coins />} tone="brand" loading={isLoading} value={formatMoney(data?.totals.income)} sub="Service Bills on Invoices" />
             <KpiCard
               label="Profit"
               icon={<TrendingUp />}
@@ -234,7 +234,7 @@ export default function UtilityProfitReportPage() {
           {missingBills ? (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 print:hidden">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              Some months have Service Charges but no Bulk Bill yet, so their cost shows as zero and profit is overstated.
+              Some months have Service Bills but no Bulk Bill yet, so their cost shows as zero and profit is overstated.
             </div>
           ) : null}
 
@@ -250,7 +250,7 @@ export default function UtilityProfitReportPage() {
                 className="py-16"
                 icon={<Gauge />}
                 title="Nothing for these months"
-                body="Enter Bulk Bills and invoice Service Charges to see bought, billed and profit here."
+                body="Enter Bulk Bills and invoice Service Bills to see bought, billed and profit here."
               />
             ) : (
               <div className={cn("overflow-x-auto transition-opacity", isFetching && "opacity-60")}>
@@ -369,7 +369,7 @@ export default function UtilityProfitReportPage() {
             )}
           </section>
           <p className="text-xs text-slate-500">
-            Billed to Tenants is the usage on Service Charges of Invoices that are not cancelled. Waste has no meter, so its
+            Billed to Tenants is the usage on Service Bills of Invoices that are not cancelled. Waste has no meter, so its
             rows show cost, income and profit only. Service profit is always Company income, even on an Owner&apos;s Unit.
           </p>
         </>

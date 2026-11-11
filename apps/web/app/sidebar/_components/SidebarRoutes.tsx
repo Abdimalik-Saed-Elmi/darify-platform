@@ -269,7 +269,7 @@ const adminRoutes: SectionType[] = [
                 subItems: [
                     { id: 43, label: "Invoices", href: "dashboard/admin/financial/invoices" },
                     { id: 41, label: "Payments", href: "dashboard/admin/financial/payments" },
-                    { id: 49, label: "Service Charges", href: "dashboard/admin/financial/utility-charges" },
+                    { id: 49, label: "Service Bills", href: "dashboard/admin/financial/utility-charges" },
                 ],
             },
             {
@@ -299,7 +299,7 @@ const adminRoutes: SectionType[] = [
                 isDropdown: true,
                 subItems: [
                     { id: 46, label: "Cash & Bank", href: "dashboard/admin/financial/accounts" },
-                    { id: 47, label: "Transfers", href: "dashboard/admin/financial/bank-deposits" },
+                    { id: 47, label: "Bank Deposits", href: "dashboard/admin/financial/bank-deposits" },
                     // Not in the owner's shape; kept because no other screen links to it (Brief 14 nav report).
                     { id: 42, label: "Payment Methods", href: "dashboard/admin/financial/payment-methods" },
                 ],
@@ -538,7 +538,7 @@ const managerRoutes: SectionType[] = [
                 subItems: [
                     { id: 43, label: "Invoices", href: "dashboard/building_manager/financial/invoices" },
                     { id: 41, label: "Payments", href: "dashboard/building_manager/financial/payments" },
-                    { id: 49, label: "Service Charges", href: "dashboard/building_manager/financial/utility-charges" },
+                    { id: 49, label: "Service Bills", href: "dashboard/building_manager/financial/utility-charges" },
                 ],
             },
             {
@@ -568,7 +568,7 @@ const managerRoutes: SectionType[] = [
                 isDropdown: true,
                 subItems: [
                     { id: 46, label: "Cash & Bank", href: "dashboard/building_manager/financial/accounts" },
-                    { id: 47, label: "Transfers", href: "dashboard/building_manager/financial/bank-deposits" },
+                    { id: 47, label: "Bank Deposits", href: "dashboard/building_manager/financial/bank-deposits" },
                     { id: 42, label: "Payment Methods", href: "dashboard/building_manager/financial/payment-methods" },
                 ],
             },
@@ -815,7 +815,7 @@ const tenantRoutes: SectionType[] = [
             {
                 id: 5,
                 icon: Zap,
-                label: "Utility Bills",
+                label: "Service Bills",
                 href: "dashboard/tenant/utility-bills",
                 isShare: false,
             },

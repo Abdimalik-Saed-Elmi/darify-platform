@@ -210,7 +210,7 @@ export default function MeterReadingsReportPage() {
           <Button asChild variant="outline" className="border-slate-200 bg-white">
             <Link href="/dashboard/admin/financial/utility-charges">
               <ClipboardList className="mr-2 h-4 w-4" />
-              Service charges
+              Service bills
             </Link>
           </Button>
           <Button asChild variant="ghost" className="text-slate-600">
