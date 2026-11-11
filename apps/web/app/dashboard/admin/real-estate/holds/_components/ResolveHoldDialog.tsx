@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { holdPaths } from "./hold-api";
 import { holdKeys, MIN_RESOLUTION_NOTE, SELF_CLEARANCE_CODE, type HoldRow } from "./hold-types";
 
@@ -48,7 +49,7 @@ export function ResolveHoldDialog({
 function Form({ hold, outcome, onClose }: { hold: HoldRow; outcome: Outcome; onClose: () => void }) {
   const queryClient = useQueryClient();
   const upheld = outcome === "UPHELD";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
   const [note, setNote] = useState("");
   const [resolvedOn, setResolvedOn] = useState(today);
   const [typed, setTyped] = useState("");
@@ -61,7 +62,7 @@ function Form({ hold, outcome, onClose }: { hold: HoldRow; outcome: Outcome; onC
     mutationFn: async () => {
       const res = await apiFetch(holdPaths.resolve(hold.id), {
         method: "POST",
-        body: JSON.stringify({ outcome, note: note.trim(), resolvedOn: `${resolvedOn}T00:00:00.000Z` }),
+        body: JSON.stringify({ outcome, note: note.trim(), resolvedOn: dayToApiInstant(resolvedOn) }),
       });
       if (!res.success) {
         const err = new Error(formatApiError(res.error)) as Error & { code?: string };

@@ -21,10 +21,26 @@
  *   node harness/dom-snapshot.mjs compare [--baseline harness/baseline] [--out harness/.compare/current]
  *                                          [--shots <dir>]   screenshots of pages that were crash-at-baseline
  *                                          [--allow-crash]   a page still crashing is reported, not failed
+ *                                          [--expect-rename "A=>B[,C=>D]"]  (repeatable) a declared,
+ *                               accepted text change: each substitution is applied to the baseline
+ *                               page text before comparing, and nothing else is forgiven. Used for
+ *                               Brief 13 run 2's branding ("SkyProperty=>Sukaan" and the favicon's
+ *                               content hash); the report counts the pages each substitution touched.
  *   both modes: [--fresh-login] ignore the cached sessions in harness/.sessions (see restoreSession)
  *              [--only <text>]  only routes whose pattern contains the text (trials; in compare mode
  *                               only those baseline entries are compared)
  *   npm run harness:capture / npm run harness:compare
+ *
+ * Compare mode re-applies `normalise` to the baseline page before hashing it (every rule is
+ * idempotent, so a rule added after the capture, such as N25, takes effect without a re-capture or
+ * a `renormalise` of the protected baseline), strips the CRLF a Windows checkout adds, and classes
+ * a page whose only difference is the `<masked data-module>` placeholders as "masked-only"
+ * (Appendix B A1: the baseline predates the module sections, so their masked wrappers are new).
+ *
+ * Known limit (run 2): the seed stamps its records with the day it was run and N8 normalises only
+ * the capture day, so a compare on a later day than the seed must re-seed first (reset-b13.ts on
+ * the harness mongod); overnight, 89 pages differed only by "TODAY" against "10 Nov 2026", chart
+ * axis days and "due in 7 days" dates. Same calendar month is still required for the seed's months.
  *
  * Exit codes: 0 green, 1 differences (compare) or capture failure, 2 the harness could not run.
  * Uses the puppeteer already in dependencies (package.json "puppeteer"); nothing new is installed.
@@ -71,6 +87,15 @@ function parseArgs(argv) {
     else if (a === "--keep") out.keep = true; // capture: keep the role's other pages already in --out (merge, do not wipe)
     else if (a === "--skip-existing") out.skipExisting = true; // capture: skip a page whose file already exists in --out (resume)
     else if (a === "--parallel") out.parallel = Number(argv[++i]); // capture: at most this many roles (browser contexts) at once
+    else if (a === "--expect-rename") {
+      // compare: declared substitutions applied to the baseline text ("From=>To", comma-separated or repeated)
+      out.renames ??= [];
+      for (const pair of argv[++i].split(",")) {
+        const m = pair.match(/^(.+?)=>(.*)$/);
+        if (!m) { console.error(`--expect-rename: expected From=>To, got "${pair}"`); process.exit(2); }
+        out.renames.push([m[1], m[2]]);
+      }
+    }
     else if (a === "--help" || a === "-h") {
       console.log("usage: node harness/dom-snapshot.mjs capture|compare [--out dir] [--baseline dir] [--roles a,b] [--shots dir] [--allow-crash]");
       process.exit(0);
@@ -166,6 +191,9 @@ const first = (endpoint, param, idField = "id") => ({ endpoint, param, idField }
  */
 const FAMILIES = [
   [/^accounting\/ledger-accounts\/\[id\]/, first("/accounting/ledger-accounts", "id")],
+  // Brief 13 association routes (admin only): the first association by id; a levy payment of it
+  [/^associations\/\[id\]\/levy-payments\/\[paymentId\]/, { special: "levyPayment" }],
+  [/^associations\/\[id\]/, first("/associations", "id")],
   [/^branch\/\[branchId\]/, first("/branches", "branchId")],
   [/^buildings\/\[id\]/, first("/buildings", "id")],
   [/^expense\/\[expenseId\]/, first("/expenses", "expenseId")],
@@ -258,6 +286,13 @@ async function resolveInstances(rel, ctx) {
     const plotOwner = owners.find((o) => o.email === ROLES.plotOwner.email);
     if (plotOwner) out.push({ variant: "plot-owner", params: { [spec.param]: String(plotOwner.id) }, label: `${labelOf(plotOwner)} (owns a plot)`, source: ctx.apiBase });
     return out;
+  }
+  if (spec.special === "levyPayment") {
+    const a = await listFirst("/associations");
+    if (!a.item) return { unfillable: a.error };
+    const p = await listFirst(`/associations/${a.item.id}/levy-payments`);
+    if (!p.item) return { unfillable: `association ${labelOf(a.item)}: ${p.error}` };
+    return [{ variant: null, params: { id: String(a.item.id), paymentId: String(p.item.id) }, label: `${labelOf(a.item)} / payment ${p.item.id}`, source: ctx.apiBase }];
   }
   if (spec.special === "payrollLine") {
     const p = await listFirst("/hrm/payrolls");
@@ -378,6 +413,16 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  *      and the value left on the path (0px 0px, or the full length twice) depends on when layout ran.
  *  N23 inline animation-* style declarations are dropped: Radix Presence writes animation-duration
  *      on a tab panel while it mounts and clears it after; which state is caught is timing.
+ *  N25 the <meta> elements inside <head> are sorted among themselves (each keeps a meta slot; the
+ *      other head elements stay where they are). Next 16 streams the layout's metadata and React
+ *      hoists it into <head> in resolution order, so `next-size-adjust` and the two `theme-color`
+ *      entries swap places on a few pages from one build to the next (4 of 322 in the Brief 13
+ *      integration compare, head order the only difference). The relative order of <meta>
+ *      elements carries no meaning: each is a name/property plus content declaration read by key,
+ *      and the HTML specification attaches no semantics to their order (the only ordering rule,
+ *      charset within the first 1024 bytes, concerns the served document, not this snapshot). The
+ *      set is still compared exactly: a meta added, removed or changed still differs. <link> and
+ *      <style> are not reordered (stylesheet order is cascade order).
  */
 function normalise(html, today = todayStrings()) {
   let s = html;
@@ -432,6 +477,15 @@ function normalise(html, today = todayStrings()) {
   s = s.replace(/recharts\d+-/g, "rechartsN-"); // N16
   s = s.replace(/>(?=<)/g, ">\n"); // N11
   s = s.replace(/\n{2,}/g, "\n"); // N11 (a removed element leaves no blank line, so renormalise equals a fresh capture)
+  s = s.replace(/<head>\n([\s\S]*?)<\/head>/, (m, inner) => { // N25 (after N11: one element per line)
+    const lines = inner.split("\n");
+    const slots = [];
+    const metas = [];
+    lines.forEach((l, i) => { if (/^<meta\b[^>]*>$/.test(l)) { slots.push(i); metas.push(l); } });
+    metas.sort();
+    slots.forEach((i, k) => { lines[i] = metas[k]; });
+    return `<head>\n${lines.join("\n")}</head>`;
+  });
   return s;
 }
 
@@ -640,13 +694,23 @@ async function newRolePage(browser) {
 
 const readTracker = (page) => page.evaluate(() => (window.__harness ? { ...window.__harness } : { pending: 0, count: 0, lastErrorAt: 0 })).catch(() => ({ pending: 0, count: 0, lastErrorAt: 0 }));
 
-async function waitQuiet(page, idleMs, deadline) {
+// Readiness after an error (React Query retries a failed read three times, with 1 s, 2 s and 4 s
+// pauses, so the final error state arrives 7 s plus four round trips after the first failure):
+const POST_ERROR_QUIET_MS = 8000; // quiet needed after an error response (was 5 s: two report pages were still taken between attempts)
+const POST_ERROR_WINDOW_MS = 20000; // for how long after the last error response the longer quiet applies (was 10 s)
+const READY_DEADLINE_MS = 40000; // a page with no failed request
+const READY_DEADLINE_AFTER_ERROR_MS = 90000; // a page whose read failed: a slow 500 (the meter-readings report takes seconds per attempt) needs the whole retry chain to finish
+
+async function waitQuiet(page, idleMs, clock) {
   let quietSince = null;
-  while (Date.now() < deadline) {
+  while (Date.now() < clock.deadline) {
     const t = await readTracker(page);
     // After an error response React Query retries with 1 s, 2 s and 4 s pauses (three times by
-    // default); a one-second quiet window would take the page between two attempts.
-    const need = t.lastErrorAt && Date.now() - t.lastErrorAt < 10000 ? Math.max(idleMs, 5000) : idleMs;
+    // default); a one-second quiet window would take the page between two attempts, and the
+    // 40 s deadline would take a slow failing report before its last attempt (Brief 13 run 2:
+    // admin/reports/meter-readings and manager/notifications/sms-logs, R9-33 and R9-34).
+    if (t.lastErrorAt) clock.deadline = Math.max(clock.deadline, clock.t0 + READY_DEADLINE_AFTER_ERROR_MS);
+    const need = t.lastErrorAt && Date.now() - t.lastErrorAt < POST_ERROR_WINDOW_MS ? Math.max(idleMs, POST_ERROR_QUIET_MS) : idleMs;
     if (t.pending === 0) {
       quietSince ??= Date.now();
       if (Date.now() - quietSince >= need) return true;
@@ -660,14 +724,16 @@ async function waitQuiet(page, idleMs, deadline) {
  * Page readiness: after `load`, wait until no non-prefetch request has been in flight for a
  * second, then until the DOM stays unchanged over three samples; if any request started while
  * the DOM was settling (a dependent query, a late fetch, a client-side redirect) do both again.
- * Bounded at 40 s, after which the page is taken as it is (the determinism run would show it).
+ * Bounded at 40 s (90 s once a request has failed, so the retry chain can end in its final error
+ * state), after which the page is taken as it is (the determinism run would show it).
  */
 async function waitReady(page) {
   const t0 = Date.now();
-  const deadline = t0 + 40000;
+  const clock = { t0, deadline: t0 + READY_DEADLINE_MS };
   const trace = [];
   for (;;) {
-    const quiet = await waitQuiet(page, 1000, deadline);
+    const quiet = await waitQuiet(page, 1000, clock);
+    const deadline = clock.deadline;
     const tq = Date.now() - t0;
     const before = (await readTracker(page)).count;
     const html = await settle(page);
@@ -900,10 +966,26 @@ async function compare(opts, log) {
   fs.rmSync(opts.out, { recursive: true, force: true });
   const cur = await capture({ ...opts, mode: "compare", shotsFor }, log);
 
-  const report = { identical: 0, differing: [], crashFixed: [], stillCrashing: [], statusChanged: [], missing: [], extra: [], unfillable: 0 };
+  const renames = opts.renames || [];
+  const report = { identical: 0, identicalRenormalised: 0, maskedOnly: [], renames: renames.map(([from, to]) => ({ from, to, pages: 0 })), differing: [], crashFixed: [], stillCrashing: [], statusChanged: [], missing: [], extra: [], unfillable: 0 };
   const diffDir = path.join(path.dirname(opts.out), "diffs");
   fs.rmSync(diffDir, { recursive: true, force: true });
   const roleNames = opts.roles || Object.keys(base.roles);
+  // The baseline page as the current rules see it: CRLF from a Windows checkout removed, every
+  // normalisation rule re-applied (idempotent; a rule added since the capture takes effect), then
+  // the declared substitutions. The hash of that text is what the current page must equal.
+  const baseToday = todayStrings(new Date(base.capturedAt));
+  const readLf = (file) => fs.readFileSync(path.join(repo, file), "utf8").replace(/\r\n?/g, "\n");
+  const baselineText = (file) => {
+    let text = normalise(readLf(file), baseToday);
+    renames.forEach(([from, to], i) => {
+      if (text.includes(from)) { report.renames[i].pages += 1; text = text.split(from).join(to); }
+    });
+    return text;
+  };
+  const sha = (text) => createHash("sha256").update(text).digest("hex");
+  // N10's placeholders: a masked element serialises as <masked data-module="x"></masked>, two lines after N11.
+  const withoutMasks = (text) => text.split("\n").filter((l) => !/^<masked data-module="[^"]*">$/.test(l) && l !== "</masked>").join("\n");
   for (const roleName of roleNames) {
     const b = base.roles[roleName]?.routes || {};
     const c = cur.roles[roleName]?.routes || {};
@@ -924,8 +1006,10 @@ async function compare(opts, log) {
       }
       if (ce.status !== be.status) { report.statusChanged.push(`${name}: ${be.status} -> ${ce.status}`); continue; }
       if (ce.hash === be.hash) { report.identical += 1; continue; }
-      const aText = fs.readFileSync(path.join(repo, be.file), "utf8");
-      const bText = fs.readFileSync(path.join(repo, ce.file), "utf8");
+      const aText = baselineText(be.file);
+      const bText = readLf(ce.file);
+      if (sha(aText) === sha(bText)) { report.identicalRenormalised += 1; continue; }
+      if (withoutMasks(aText) === withoutMasks(bText)) { report.maskedOnly.push(name); continue; }
       const diff = unifiedDiff(aText, bText, be.file, ce.file);
       const diffFile = path.join(diffDir, roleName, `${slug.replace(/\//g, "__")}.diff`);
       fs.mkdirSync(path.dirname(diffFile), { recursive: true });
@@ -936,7 +1020,9 @@ async function compare(opts, log) {
   }
 
   console.log("\nharness compare: baseline " + (base.commit || "?").slice(0, 12) + (base.dirty ? " (dirty)" : "") + " vs current " + (cur.commit || "?").slice(0, 12) + (cur.dirty ? " (dirty)" : ""));
-  console.log(`  identical: ${report.identical}; unfillable both times: ${report.unfillable}`);
+  console.log(`  identical: ${report.identical}; identical once the baseline is re-normalised${renames.length ? " and the declared substitutions applied" : ""}: ${report.identicalRenormalised}; masked-only (differs by the data-module placeholders alone): ${report.maskedOnly.length}; unfillable both times: ${report.unfillable}`);
+  for (const r of report.renames) console.log(`  declared substitution "${r.from}" => "${r.to}" applied on ${r.pages} baseline page(s)`);
+  if (report.maskedOnly.length) { console.log(`  masked-only (${report.maskedOnly.length}):`); for (const x of report.maskedOnly) console.log(`    ${x}`); }
   if (report.crashFixed.length) { console.log(`  crash-at-baseline now rendering (${report.crashFixed.length}):`); for (const x of report.crashFixed) console.log(`    ${x}`); }
   if (report.stillCrashing.length) { console.log(`  crash-at-baseline STILL CRASHING (${report.stillCrashing.length}):`); for (const x of report.stillCrashing) console.log(`    ${x}`); }
   if (report.statusChanged.length) { console.log(`  STATUS CHANGED (${report.statusChanged.length}):`); for (const x of report.statusChanged) console.log(`    ${x}`); }
@@ -1004,7 +1090,11 @@ async function main() {
   process.exit(await compare(opts, log));
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(2);
-});
+// The rules are importable for offline checks (harness/normalise-check.mjs); main runs only as a script.
+export { normalise, todayStrings };
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(2);
+  });
+}

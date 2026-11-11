@@ -16,6 +16,7 @@ import { DateInput } from "@/components/ui/date-input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PaymentMethodSelect } from "@/app/dashboard/admin/financial/_components/PaymentMethodSelect";
 import { toDayInput } from "@/lib/owner-invoices";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { toCents, type LevyPaymentRow } from "./levy-types";
 
 export type LevyCorrection = {
@@ -121,7 +122,7 @@ function CorrectForm({
                 reason: reason.trim(),
                 replacement: {
                   amountMinor: cents,
-                  paidAt: `${paidAt}T00:00:00.000Z`,
+                  paidAt: dayToApiInstant(paidAt),
                   paymentMethodId: methodId || undefined,
                   notes: notes.trim() || undefined,
                 },

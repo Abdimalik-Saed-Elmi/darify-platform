@@ -152,7 +152,7 @@ function BrandPanel() {
         <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2 shadow-xl backdrop-blur-md">
           <Image
             src="/sky-logo.png"
-            alt="SkyProperty"
+            alt="Sukaan"
             width={48}
             height={48}
             className="h-full w-full object-contain"
@@ -160,7 +160,7 @@ function BrandPanel() {
           />
         </div>
         <div>
-          <p className="text-lg font-bold tracking-tight text-white">SkyProperty</p>
+          <p className="text-lg font-bold tracking-tight text-white">Sukaan</p>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">
             Property Management
           </p>
@@ -231,7 +231,7 @@ function BrandPanel() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-3.5 text-orange-400" />
           <p className="text-[11px] text-white/35">
-            © {new Date().getFullYear()} SkyProperty · Sky Nova Tech
+            © {new Date().getFullYear()} Sukaan · Sky Nova Tech
           </p>
         </div>
       </motion.div>
@@ -257,7 +257,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
             <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
               <Image
                 src="/logo.png"
-                alt="SkyProperty"
+                alt="Sukaan"
                 width={120}
                 height={40}
                 className="h-9 w-auto object-contain"
@@ -270,7 +270,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
             <div className="my-auto w-full max-w-[440px] space-y-5">
               {children}
               <p className="text-center text-[10px] text-white/30 lg:hidden">
-                © {new Date().getFullYear()} SkyProperty · Secure property portal
+                © {new Date().getFullYear()} Sukaan · Secure property portal
               </p>
             </div>
           </div>

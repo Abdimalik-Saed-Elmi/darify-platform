@@ -287,7 +287,7 @@ function SmsForm({
   const [password, setPassword] = useState("");
   const [senderId, setSenderId] = useState("");
   const [testPhone, setTestPhone] = useState("");
-  const [testMessage, setTestMessage] = useState("SkyProperty SMS test message");
+  const [testMessage, setTestMessage] = useState("Sukaan SMS test message");
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [sending, setSending] = useState(false);
@@ -586,9 +586,9 @@ function EmailForm({
   const [fromEmail, setFromEmail] = useState("");
   const [fromName, setFromName] = useState("");
   const [testTo, setTestTo] = useState("");
-  const [testSubject, setTestSubject] = useState("SkyProperty test email");
+  const [testSubject, setTestSubject] = useState("Sukaan test email");
   const [testMessage, setTestMessage] = useState(
-    "This is a test message from your SkyProperty Resend integration settings.",
+    "This is a test message from your Sukaan Resend integration settings.",
   );
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
@@ -647,7 +647,7 @@ function EmailForm({
     try {
       const res = await testEmailSettings(scope, {
         to: testTo.trim(),
-        subject: testSubject.trim() || "SkyProperty test email",
+        subject: testSubject.trim() || "Sukaan test email",
         message: testMessage.trim(),
         ...emailPayload(),
       });

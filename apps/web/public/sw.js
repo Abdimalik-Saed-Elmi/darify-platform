@@ -1,5 +1,5 @@
 /* SkyProperty PWA service worker — network-first for navigations, cache-first for icons */
-const CACHE_NAME = "skyproperty-v3";
+const CACHE_NAME = "skyproperty-v4";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

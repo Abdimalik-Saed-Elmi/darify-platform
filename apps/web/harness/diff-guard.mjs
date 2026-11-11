@@ -71,6 +71,8 @@ function main() {
     const g = allowlist.r91[group];
     for (const p of g.paths) if (!allowed.has(p)) allowed.set(p, `r91 ${group}: ${g.rule}`);
   }
+  // Named groups of accepted shared changes (Brief 13 run 2: the branding), same shape as the r91 groups.
+  for (const g of allowlist.accepted || []) for (const p of g.paths) if (!allowed.has(p)) allowed.set(p, `accepted (${g.name}): ${g.rule}`);
   const scriptsOnly = new Map(allowlist.scriptsOnly.map((e) => [e.path, e.rule]));
   const exempt = allowlist.exemptPrefixes.paths;
   const protectedPaths = allowlist.protected.paths;

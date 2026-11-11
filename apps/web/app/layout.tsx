@@ -20,7 +20,7 @@ const playfair = Playfair_Display({
 });
 
 const BRAND = {
-  name: "SkyProperty",
+  name: "Sukaan",
   tagline: "Smart Property & Payment Platform",
   /** Vibrant sky blue from brand mark */
   themeColor: "#0078f0",
@@ -36,16 +36,16 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "SkyProperty is a smart property & payment platform for property management companies and owners. Manage buildings, tenants, rent collection, maintenance, and tenant Messages in one place.",
+    "Sukaan is a smart property & payment platform for property management companies and owners. Manage buildings, tenants, rent collection, maintenance, and tenant Messages in one place.",
   keywords: [
-    "SkyProperty",
+    "Sukaan",
     "property management",
     "rent collection",
     "tenant portal",
     "smart payments",
   ],
-  authors: [{ name: "SkyProperty" }],
-  creator: "SkyProperty",
+  authors: [{ name: "Sukaan" }],
+  creator: "Sukaan",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
