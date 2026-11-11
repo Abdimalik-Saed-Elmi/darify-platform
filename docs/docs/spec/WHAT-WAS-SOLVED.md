@@ -10,14 +10,14 @@ Done = built, tested, in the system. Other tags say what is not.
 - **Need:** a property owner's own menu. **Now:** In progress tonight.
 
 ## Registration and capacity
-- **Need:** countries listed, Somalia default, +252 filled in. **Now:** Built; being placed on the form.
+- **Need:** countries listed, Somalia default, +252 filled in. **Now:** Built, not yet placed on the form (next).
 - **Need:** a free map to set a location. **Now:** Built, no key. Not used for titles until a zoom rule exists, because a loose pin is not proof.
 - **Need:** registration must not stop at five units. **Now:** The error names the plan, the limit and who to ask. The live cause is still unknown.
 - **Need:** realistic plan limits. **Now:** Waiting for real numbers.
 
 ## Reservations and leases
 - **Need:** hold a unit with a holding deposit. **Now:** In progress tonight (built and tested, landing tonight).
-- **Need:** minimum lease length as a company setting. **Now:** Done, default one month.
+- **Need:** minimum lease length as a company setting. **Now:** In progress tonight, with the reservations. Default one month.
 - **Need:** daily letting. **Now:** Agreed, not built yet. Next phase.
 
 ## Dates and money
