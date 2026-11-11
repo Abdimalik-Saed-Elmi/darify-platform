@@ -184,7 +184,7 @@ describe("AssocUnit: the role table on core Unit", () => {
   it("attaching a Unit without giving it a quota is refused (the schedule must cover the attached Units)", async () => {
     const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Gap", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[0], basisPoints: 10_000 }] }));
     await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), attach: [units[1]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/is in the Association but has no quota/);
-    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), detach: [units[0]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/not attached to the Association on that date/);
+    await expect(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), detach: [units[0]], quotas: [{ unitId: units[0], basisPoints: 10_000 }] }))).rejects.toThrow(/not in the Association on that date/);
     expect(db.all("assocUnit")).toHaveLength(1);
   });
 

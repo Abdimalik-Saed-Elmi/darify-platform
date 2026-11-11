@@ -121,12 +121,6 @@ export async function getTenantHistoryReport(
 
   const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
 
-  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
-
-  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
-
-  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
-
   return {
     tenant: {
       id: tenant.id,
