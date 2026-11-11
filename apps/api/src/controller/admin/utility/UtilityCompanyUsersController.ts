@@ -58,7 +58,7 @@ export const listUtilityCompanyUsers = async (req: Request, res: Response) => {
     logger.error("Error listing utility company users:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to list utility company users",
+      error: "Failed to list service provider users",
     });
   }
 };
@@ -99,7 +99,7 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
       if (!existing) {
         return res.status(400).json({
           success: false,
-          error: "Selected user is not an active utility admin in this company",
+          error: "Selected user is not an active service provider admin in this company",
         });
       }
 
@@ -109,7 +109,7 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
       if (alreadyAssigned) {
         return res.status(400).json({
           success: false,
-          error: "User is already assigned to this utility company",
+          error: "User is already assigned to this service provider",
         });
       }
 
@@ -153,7 +153,7 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
       return res.status(200).json({
         success: true,
         data: formattedUser,
-        message: "Utility admin assigned to this company",
+        message: "Service provider admin assigned to this company",
       });
     }
 
@@ -186,7 +186,7 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
         if (alreadyAssigned) {
           return res.status(400).json({
             success: false,
-            error: "User is already assigned to this utility company",
+            error: "User is already assigned to this service provider",
           });
         }
 
@@ -197,7 +197,7 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
         return res.status(200).json({
           success: true,
           data: formatUtilityUser(updated!),
-          message: "Existing utility admin assigned to this company",
+          message: "Existing service provider admin assigned to this company",
         });
       }
 
@@ -253,13 +253,13 @@ export const createUtilityCompanyUser = async (req: Request, res: Response) => {
     return res.status(201).json({
       success: true,
       data: formattedUser,
-      message: "Utility company user created successfully",
+      message: "Service provider user created successfully",
     });
   } catch (error) {
     logger.error("Error creating utility company user:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to create utility company user",
+      error: "Failed to create service provider user",
     });
   }
 };
@@ -358,13 +358,13 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       data: formatUtilityUser(updatedUser),
-      message: "Utility company user updated successfully",
+      message: "Service provider user updated successfully",
     });
   } catch (error) {
     logger.error("Error updating utility company user:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to update utility company user",
+      error: "Failed to update service provider user",
     });
   }
 };
@@ -414,13 +414,13 @@ export const deleteUtilityCompanyUser = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      message: "Utility company user removed successfully",
+      message: "Service provider user removed successfully",
     });
   } catch (error) {
     logger.error("Error deleting utility company user:", error);
     return res.status(500).json({
       success: false,
-      error: "Failed to remove utility company user",
+      error: "Failed to remove service provider user",
     });
   }
 };

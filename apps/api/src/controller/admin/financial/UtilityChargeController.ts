@@ -166,7 +166,7 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
 
     return res.status(200).json({ success: true, data });
   } catch (error) {
-    return sendError(res, error, "Failed to load units for utility charges");
+    return sendError(res, error, "Failed to load units for service charges");
   }
 };
 
@@ -250,7 +250,7 @@ export const listUtilityCharges = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    return sendError(res, error, "Failed to list utility charges");
+    return sendError(res, error, "Failed to list service charges");
   }
 };
 
@@ -270,9 +270,9 @@ export const createUtilityCharge = async (req: Request, res: Response) => {
       ...parsed.data,
       createdById: userId(req),
     });
-    return res.status(201).json({ success: true, data: charge, message: "Utility charge recorded" });
+    return res.status(201).json({ success: true, data: charge, message: "Service charge recorded" });
   } catch (error) {
-    return sendError(res, error, "Failed to record utility charge");
+    return sendError(res, error, "Failed to record service charge");
   }
 };
 
@@ -320,7 +320,7 @@ export const createUtilityChargesBulk = async (req: Request, res: Response) => {
           index,
           unitId: row.unitId,
           type: row.type,
-          error: err instanceof Error ? err.message : "Failed to record utility charge",
+          error: err instanceof Error ? err.message : "Failed to record service charge",
         });
       }
     }
@@ -331,7 +331,7 @@ export const createUtilityChargesBulk = async (req: Request, res: Response) => {
       data: { createdCount: successes.length, failedCount: failures.length, successes, failures },
     });
   } catch (error) {
-    return sendError(res, error, "Failed to record utility charges");
+    return sendError(res, error, "Failed to record service charges");
   }
 };
 
@@ -354,11 +354,11 @@ export const invoicePendingCharges = async (req: Request, res: Response) => {
 
     const result = await invoicePendingUtilityCharges({ companyId, leaseId: lease.id });
     if (!result) {
-      return res.status(400).json({ success: false, error: "No waiting utility charges to invoice" });
+      return res.status(400).json({ success: false, error: "No waiting service charges to invoice" });
     }
     return res.status(201).json({ success: true, data: result, message: `Invoice ${result.invoiceNumber} created` });
   } catch (error) {
-    return sendError(res, error, "Failed to invoice utility charges");
+    return sendError(res, error, "Failed to invoice service charges");
   }
 };
 
@@ -375,9 +375,9 @@ export const deleteUtilityCharge = async (req: Request, res: Response) => {
     if (await denyIfManagerUnitDenied(req, res, charge.unitId)) return;
 
     await deletePendingUtilityCharge(companyId, req.params.chargeId);
-    return res.status(200).json({ success: true, message: "Utility charge removed" });
+    return res.status(200).json({ success: true, message: "Service charge removed" });
   } catch (error) {
-    return sendError(res, error, "Failed to remove utility charge");
+    return sendError(res, error, "Failed to remove service charge");
   }
 };
 

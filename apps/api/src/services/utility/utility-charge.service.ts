@@ -315,7 +315,7 @@ export async function prepareUtilityCharge(input: {
   }
   const { lease, tenantId } = occupied;
   if (input.leaseId && input.leaseId !== lease.id) {
-    throw new UtilityChargeError("Utilities can only be billed on the unit's active lease");
+    throw new UtilityChargeError("Services can only be billed on the unit's active lease");
   }
 
   const rates = await inHouseRatesForBuilding(input.companyId, lease.unit.buildingId);
@@ -355,7 +355,7 @@ export async function prepareUtilityCharge(input: {
       fixedAmount: rate.fixedAmount,
     });
   } catch (err) {
-    throw new UtilityChargeError(err instanceof Error ? err.message : "Invalid utility charge");
+    throw new UtilityChargeError(err instanceof Error ? err.message : "Invalid service charge");
   }
 
   const unitSerials = await prisma.unit.findUnique({

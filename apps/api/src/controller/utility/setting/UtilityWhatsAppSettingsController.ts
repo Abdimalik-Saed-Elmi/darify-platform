@@ -123,7 +123,7 @@ export const putUtilityWhatsAppSettings = async (req: AuthRequest, res: Response
         return res.status(400).json({
           success: false,
           error:
-            "This utility manages its own integrations and cannot revert to property company defaults",
+            "This service manages its own integrations and cannot revert to property company defaults",
         });
       }
       await clearUtilityWhatsAppOverride(ctx.utilityCompanyId);

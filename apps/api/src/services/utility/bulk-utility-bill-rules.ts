@@ -142,7 +142,7 @@ const text = (v: unknown, max: number) => {
 
 export function planBulkUtilityBill(provider: BulkBillProvider, input: BulkBillInput, now = new Date()): BulkBillPlan {
   if (!provider.isOwnCompanyUtility) {
-    throw new BulkUtilityBillError("Bulk Utility Bills are only for in-house Utility Providers");
+    throw new BulkUtilityBillError("Bulk Bills are only for in-house Service Providers");
   }
   const { periodStart, periodEnd } = input;
   if (!(periodStart instanceof Date) || Number.isNaN(periodStart.getTime())) {
@@ -174,7 +174,7 @@ export function planBulkUtilityBill(provider: BulkBillProvider, input: BulkBillI
   if (totalAmount <= 0) {
     throw new BulkUtilityBillError(
       metered && suggestedTotal === null
-        ? "Enter the bill total (no buying rate is set for this Utility Provider)"
+        ? "Enter the bill total (no buying rate is set for this Service Provider)"
         : "The bill total must be more than zero",
     );
   }
