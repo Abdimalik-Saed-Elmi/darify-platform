@@ -2243,7 +2243,8 @@ model OwnerInvoiceLine {
   ownerInvoice   OwnerInvoice @relation(fields: [ownerInvoiceId], references: [id])
   unitId         String       @db.ObjectId
   unit           Unit         @relation(fields: [unitId], references: [id])
-  buildingId     String       @db.ObjectId
+  /// Optional (round 10 H1, as ADR-028 made Unit.buildingId): a Unit with no Building is still billed.
+  buildingId     String?      @db.ObjectId
 
   @@index([ownerInvoiceId])
   @@index([companyId, buildingId])

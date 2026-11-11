@@ -80,7 +80,7 @@ describe.skipIf(!local)("Association service on a real mongod", { timeout: 120_0
     );
     await prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-06-01"), detach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 5000 }] }));
     // A refused change after that rolls back completely, too.
-    await expect(prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-07-01"), attach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }, { unitId: units[2], basisPoints: 2 }] }))).rejects.toThrow(/sum to 10001 basis points/);
+    await expect(prisma.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-07-01"), attach: [units[2]], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 4999 }, { unitId: units[2], basisPoints: 2 }] }))).rejects.toThrow(/add up to 100.01%/);
     expect(await prisma.participationQuota.count()).toBe(5);
     expect(await prisma.assocUnit.count({ where: { effectiveTo: null } })).toBe(2);
     for (const day of ["2026-01-01", "2026-05-31", "2026-06-01", "2026-12-31"]) {

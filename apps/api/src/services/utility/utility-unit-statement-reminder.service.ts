@@ -2,6 +2,7 @@ import { SmsMessageSource } from "@prisma/client";
 import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import prisma from "@/lib/prisma";
+import { unitPlaceName } from "@/utils/unit-place";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { resolveUtilityResendConfig } from "@/services/integration/company-email";
 import {
@@ -160,7 +161,7 @@ export async function getUnitStatementReminderContext(
     tenantName: tenantRow?.displayName?.trim() || "Tenant",
     amount: formatAmount(statement.totals.grandTotal, await companyCurrency(parentCompanyId)),
     dueDate: earliestDue ? formatDate(earliestDue) : "—",
-    property: statement.unit.building.name,
+    property: unitPlaceName(statement.unit),
     unit: statement.unit.unitNumber,
     billCount: String(statement.totals.billCount),
     invoiceNumber: `UNIT-${statement.unit.unitNumber}`,
@@ -179,7 +180,7 @@ export async function getUnitStatementReminderContext(
     unit: {
       id: statement.unit.id,
       unitNumber: statement.unit.unitNumber,
-      buildingName: statement.unit.building.name,
+      buildingName: unitPlaceName(statement.unit),
     },
     tenant: {
       id: tenantRow?.id ?? null,

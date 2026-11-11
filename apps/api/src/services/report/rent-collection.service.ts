@@ -60,7 +60,7 @@ async function buildingsInScope(
     });
     const map = new Map<string, string>();
     for (const u of units) {
-      map.set(u.building!.id, u.building!.name);
+      if (u.building) map.set(u.building.id, u.building.name);
     }
     return [...map.entries()].map(([id, name]) => ({ id, name }));
   }

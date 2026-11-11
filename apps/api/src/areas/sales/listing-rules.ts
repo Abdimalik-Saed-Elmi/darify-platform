@@ -27,6 +27,8 @@
  *                      because occupancy is a pm-only fact (ADR-005).
  */
 
+import { plainStateLabel } from "./state-labels";
+
 export const LISTING_STATES = ["DRAFT", "LISTED", "UNDER_OFFER", "WITHDRAWN", "SOLD"] as const;
 export type ListingState = (typeof LISTING_STATES)[number];
 export const OPEN_LISTING_STATES: readonly ListingState[] = ["DRAFT", "LISTED", "UNDER_OFFER"];
@@ -61,7 +63,7 @@ export function assertTransition(from: ListingState, to: ListingState, by: Trans
   if (mayTransition(from, to, by)) return;
   const other: TransitionActor = by === "STAFF" ? "DEAL" : "STAFF";
   const hint = mayTransition(from, to, other) ? (by === "STAFF" ? " Only a deal can make that change." : " Only staff can make that change.") : "";
-  throw new ListingRuleError("BAD_TRANSITION", `A listing cannot move from ${from} to ${to}.${hint}`);
+  throw new ListingRuleError("BAD_TRANSITION", `A listing cannot move from ${plainStateLabel(from)} to ${plainStateLabel(to)}.${hint}`);
 }
 
 /** A price in minor units: a positive safe integer (ADR-010). */
@@ -71,8 +73,18 @@ export function assertAskingPriceMinor(value: unknown): asserts value is number 
   }
 }
 
+/**
+ * The price is frozen UNDER_OFFER and SOLD (F-5). The refusal names the state in words (round 10
+ * H4). Staff cannot withdraw a listing UNDER_OFFER (F-4), so the sentence does not suggest it:
+ * the Deal has to close or fall through first.
+ */
 export function assertPriceEditable(state: ListingState): void {
-  if (!PRICE_EDITABLE_STATES.includes(state)) throw new ListingRuleError("PRICE_FROZEN", `The asking price cannot change while the listing is ${state}.`);
+  if (PRICE_EDITABLE_STATES.includes(state)) return;
+  const message =
+    state === "SOLD"
+      ? "The asking price cannot change once the unit is sold."
+      : "The asking price cannot change while an offer is being considered. Let the offer close or fall through first.";
+  throw new ListingRuleError("PRICE_FROZEN", message);
 }
 
 /** The read-time availability of a listing's Unit. */

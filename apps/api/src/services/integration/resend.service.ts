@@ -27,7 +27,7 @@ export function buildResendConfig(input: {
 }
 
 function formatFrom(cfg: ResendConfig): string {
-  const label = cfg.fromName || "SkyProperty";
+  const label = cfg.fromName || "Sukaan";
   return `${label} <${cfg.fromEmail}>`;
 }
 

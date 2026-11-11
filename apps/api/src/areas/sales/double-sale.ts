@@ -36,6 +36,7 @@ import type { DoubleSaleHold, DoubleSaleResolution, Prisma } from "@prisma/clien
 import { appendUnitEvent } from "@/areas/core/unit-history.service";
 import { findPersonIdByLogin } from "@/areas/core/person.service";
 import { assertSalesRecordInScope, type SalesRecordScope } from "./record-scope";
+import { plainStateLabel } from "./state-labels";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/utils/errors";
 import {
   addressKey,
@@ -410,7 +411,7 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
     if (other.standing === "DEAD") continue;
     let why: string | null = null;
     if (other.standing === "LIVE") {
-      why = `Unit ${unitLabel} is already in another live sale, deal ${other.dealId} (${other.state}) to ${other.buyer.name ?? "an unnamed buyer"}.`;
+      why = `Unit ${unitLabel} is already in another live sale, deal ${other.dealId} (${plainStateLabel(other.state)}) to ${other.buyer.name ?? "an unnamed buyer"}.`;
     } else {
       // A closed sale is a resale only when the chain shows title passing from that sale's seller
       // to its buyer (brief 9 SA, review A3 H-1, P6b: a buyer who is on the chain only as an owner
@@ -496,7 +497,7 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
         kind: "SAME_UNIT_NUMBER",
         summary:
           `Unit ${unitLabel} and unit ${s.unitNumber} in the same building are the same unit number once written the same way (${myKey}): one flat may be recorded twice.` +
-          (live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${d.state}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale."),
+          (live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${plainStateLabel(d.state)}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale."),
         detail: { unitNumberKey: myKey, mine: unit.unitNumber, theirs: s.unitNumber },
         counterpart: { unitId: s.id, unitNumber: s.unitNumber, titleChainId: null, deals },
       });
@@ -642,7 +643,7 @@ export async function findDoubleSaleHits(db: Db, args: { companyId: string; deal
         const standing = standingKey(deals);
         for (const f of found) {
           const live = deals.filter((d) => d.standing !== "DEAD");
-          const suffix = live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${d.state}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale.";
+          const suffix = live.length ? ` That unit is in ${live.map((d) => `deal ${d.dealId} (${plainStateLabel(d.state)}) to ${d.buyer.name ?? "an unnamed buyer"}`).join(", ")}.` : " That unit is in no live or closed sale.";
           matches.push({ ...f, key: `${f.key}|${standing}`, summary: f.summary + suffix, counterpart });
         }
         counterparts.set(`chain:${other.chain.id}`, { unitId: other.chain.unitId, unitNumber: other.unit?.unitNumber ?? null, chain: chainBrief(other), deals });

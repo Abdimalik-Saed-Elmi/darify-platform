@@ -15,31 +15,43 @@
  * Thirds cannot be held as 3333 x 3 (= 9999): that is refused, not rounded. Three equal Units are
  * held as 3334 + 3333 + 3333, with the caller choosing which Unit carries the extra basis point
  * (ADR-004's thirds note, and largest-remainder apportionment, section C, for the same reason).
+ *
+ * The refusal speaks in percent and names a Unit by its number (round 10 H4): the web shows the
+ * API's sentence verbatim (catalogue pattern 16), and a person types percent, not basis points.
  */
+
+import { formatBasisPointsPercent } from "@/areas/core/basis-points";
 
 /** 100% in basis points. */
 export const QUOTA_WHOLE = 10_000;
 
 export type QuotaInput = { unitId: string; basisPoints: number };
 
+/** Names a Unit for a sentence: its number when known, otherwise its id. */
+export type UnitLabel = (unitId: string) => string;
+const byId: UnitLabel = (id) => id;
+
 /** One line per broken rule; empty when the schedule may be written. */
-export function quotaScheduleFailures(quotas: readonly QuotaInput[], attachedUnitIds: readonly string[]): string[] {
+export function quotaScheduleFailures(quotas: readonly QuotaInput[], attachedUnitIds: readonly string[], unitLabel: UnitLabel = byId): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   let sum = 0;
   for (const q of quotas) {
-    if (seen.has(q.unitId)) out.push(`Unit ${q.unitId} has more than one quota.`);
+    const name = `Unit ${unitLabel(q.unitId)}`;
+    if (seen.has(q.unitId)) out.push(`${name} has two quotas. Give it one.`);
     seen.add(q.unitId);
-    if (!Number.isInteger(q.basisPoints) || q.basisPoints < 1 || q.basisPoints > QUOTA_WHOLE) {
-      out.push(`Unit ${q.unitId} has a quota of ${q.basisPoints}; a quota is a whole number of basis points from 1 to ${QUOTA_WHOLE}.`);
+    if (!Number.isInteger(q.basisPoints)) {
+      out.push(`${name}'s quota must be a percentage with at most two decimals.`);
+    } else if (q.basisPoints < 1 || q.basisPoints > QUOTA_WHOLE) {
+      out.push(`${name}'s quota must be more than 0% and no more than 100%.`);
     }
     sum += q.basisPoints;
   }
   const attached = new Set(attachedUnitIds);
-  for (const id of attached) if (!seen.has(id)) out.push(`Unit ${id} is attached to the Association but has no quota.`);
-  for (const id of seen) if (!attached.has(id)) out.push(`Unit ${id} has a quota but is not attached to the Association on that date.`);
+  for (const id of attached) if (!seen.has(id)) out.push(`Unit ${unitLabel(id)} is in the Association but has no quota.`);
+  for (const id of seen) if (!attached.has(id)) out.push(`Unit ${unitLabel(id)} has a quota but is not in the Association on that date.`);
   if (!quotas.length) out.push("An Association's quota schedule needs at least one Unit.");
-  else if (sum !== QUOTA_WHOLE) out.push(`Quotas sum to ${sum} basis points; they must sum to exactly ${QUOTA_WHOLE}.`);
+  else if (sum !== QUOTA_WHOLE) out.push(`The quotas add up to ${formatBasisPointsPercent(sum)}. They must add up to exactly 100%.`);
   return out;
 }
 

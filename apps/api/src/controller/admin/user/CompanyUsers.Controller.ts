@@ -444,6 +444,8 @@ export const createCompanyUser = async (req: Request, res: Response) => {
             code: e.code,
             limit: e.limit,
             current: e.current,
+          planName: e.planName,
+          requested: e.requested,
           });
         }
         throw e;

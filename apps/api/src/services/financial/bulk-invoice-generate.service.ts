@@ -20,6 +20,7 @@ import {
 } from "@prisma/client";
 import { format, max, parseISO, startOfDay } from "date-fns";
 import prisma from "@/lib/prisma";
+import { unitBuildingId } from "@/utils/unit-place";
 import {
   generateInvoiceNumber,
   computeInvoiceStatus,
@@ -306,7 +307,10 @@ export async function getBulkInvoicePreview(
     }
   }
   const selectedLeases = [...leaseByUnit.values()].sort((a, b) => {
-    const buildingCmp = a.unit.building!.name.localeCompare(b.unit.building!.name);
+    // Units with no Building (ADR-028) come after every Building.
+    const an = a.unit.building?.name ?? null;
+    const bn = b.unit.building?.name ?? null;
+    const buildingCmp = an != null && bn != null ? an.localeCompare(bn) : an != null ? -1 : bn != null ? 1 : 0;
     if (buildingCmp !== 0) return buildingCmp;
     return a.unit.unitNumber.localeCompare(b.unit.unitNumber, undefined, {
       numeric: true,
@@ -439,10 +443,12 @@ export async function getBulkInvoicePreview(
       rowStatus = "NO_ACTION";
     }
 
-    let rates = ratesByBuilding.get(lease.unit.building!.id);
+    // In-house utility rates are set per Building; a Unit with no Building has none.
+    const rateBuildingId = unitBuildingId(lease.unit);
+    let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : {};
     if (!rates) {
-      rates = await inHouseRatesForBuilding(companyId, lease.unit.building!.id);
-      ratesByBuilding.set(lease.unit.building!.id, rates);
+      rates = await inHouseRatesForBuilding(companyId, rateBuildingId as string);
+      ratesByBuilding.set(rateBuildingId as string, rates);
     }
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {

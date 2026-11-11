@@ -1,6 +1,7 @@
 import { InvoiceStatus, LeaseTenantRole, RentScheduleStatus } from "@prisma/client";
 import { startOfDay, differenceInCalendarDays } from "date-fns";
 import prisma from "@/lib/prisma";
+import { unitBuildingId, unitPlaceNamer } from "@/utils/unit-place";
 import type { ReportScope } from "./types";
 import { scopedLeaseWhere } from "./types";
 
@@ -24,7 +25,8 @@ export type OverdueRow = {
   agingBucket: AgingBucket;
   daysPastDue: number;
   unitNumber: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028). */
+  buildingId: string | null;
   buildingName: string;
   primaryTenantName: string | null;
 };
@@ -71,6 +73,7 @@ export async function getOverdueSchedules(
       unit: {
         select: {
           unitNumber: true,
+          propertyId: true,
           building: { select: { id: true, name: true } },
         },
       },
@@ -94,6 +97,7 @@ export async function getOverdueSchedules(
           unit: {
             select: {
               unitNumber: true,
+              propertyId: true,
               building: { select: { id: true, name: true } },
             },
           },
@@ -124,6 +128,7 @@ export async function getOverdueSchedules(
 
   const rows: OverdueRow[] = [];
   let totalOutstanding = 0;
+  const place = await unitPlaceNamer(prisma, [...invoices.map((i) => i.unit), ...schedules.map((s) => s.lease.unit)]);
 
   for (const inv of invoices) {
     const outstanding = inv.balance;
@@ -150,8 +155,8 @@ export async function getOverdueSchedules(
       agingBucket,
       daysPastDue,
       unitNumber: inv.unit.unitNumber,
-      buildingId: inv.unit.building!.id,
-      buildingName: inv.unit.building!.name,
+      buildingId: unitBuildingId(inv.unit),
+      buildingName: place(inv.unit),
       primaryTenantName: primary,
     });
 
@@ -183,8 +188,8 @@ export async function getOverdueSchedules(
       agingBucket,
       daysPastDue,
       unitNumber: s.lease.unit.unitNumber,
-      buildingId: s.lease.unit.building!.id,
-      buildingName: s.lease.unit.building!.name,
+      buildingId: unitBuildingId(s.lease.unit),
+      buildingName: place(s.lease.unit),
       primaryTenantName: primary,
     });
 

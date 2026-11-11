@@ -15,6 +15,7 @@
  * rotate instead of landing on the same Unit or Owner every period.
  */
 import { apportionLargestRemainderDetailed } from "@/utils/apportion";
+import { formatBasisPointsPercent } from "@/areas/core/basis-points";
 
 export const QUOTA_WHOLE = 10_000;
 
@@ -80,7 +81,7 @@ export function planLevies(input: {
   const quotaSum = input.units.reduce((s, u) => s + u.basisPoints, 0);
   if (input.units.length === 0) throw new LevyPlanError("The association has no Units with a Participation Quota for this period");
   if (quotaSum !== QUOTA_WHOLE) {
-    throw new LevyPlanError(`Participation Quotas for this period sum to ${quotaSum} basis points, not ${QUOTA_WHOLE}`);
+    throw new LevyPlanError(`The Participation Quotas for this period add up to ${formatBasisPointsPercent(quotaSum)}. They must add up to exactly 100%.`);
   }
   const ownerless = input.units.filter((u) => !u.owners.some((o) => o.weight > 0) && !((u.excludedWeight ?? 0) > 0)).map((u) => u.unitId);
   if (ownerless.length) throw new LevyPlanError("Some Units have no Owner for this period", { unitIds: ownerless });

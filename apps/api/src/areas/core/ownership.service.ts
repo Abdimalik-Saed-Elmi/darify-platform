@@ -4,6 +4,7 @@ import { syncOwnershipHistory } from "@/areas/core/unit-history.service";
 import { notifyOwnershipObservers } from "@/areas/core/ownership-observers";
 import { ConflictError } from "@/utils/errors";
 import { standingSharesWithDesignatedHolder } from "@/areas/core/ownership-shares";
+import { formatBasisPointsPercent } from "@/areas/core/basis-points";
 
 /**
  * Core Ownership service: the ONLY code that writes Ownership (Phase 0 step 6; ADR-004, ADR-042).
@@ -177,11 +178,11 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
   const shares = buyerShares(buyers, input.residualShareHolder ?? null);
   for (const b of shares.buyers) {
     if (!Number.isInteger(b.ownerShare) || b.ownerShare < 1 || b.ownerShare > OWNER_SHARE_WHOLE) {
-      refuse("BAD_OWNER_SHARE", "Each Owner's Share is a whole number of basis points from 1 to 10000.", { buyer: b });
+      refuse("BAD_OWNER_SHARE", "Each buyer's share must be more than 0% and no more than 100%.", { buyer: b });
     }
   }
   const total = shares.buyers.reduce((n, b) => n + b.ownerShare, 0);
-  if (total !== OWNER_SHARE_WHOLE) refuse("SHARES_DO_NOT_SUM", "The buyers' Owner's Shares must sum to exactly 10000 (100%).", { total });
+  if (total !== OWNER_SHARE_WHOLE) refuse("SHARES_DO_NOT_SUM", `The buyers' shares add up to ${formatBasisPointsPercent(total)}. They must add up to exactly 100%.`, { total });
 
   const active = await db.ownership.findMany({
     where: { unitId: input.unitId, companyId: input.companyId, isDeleted: false, isActive: true },

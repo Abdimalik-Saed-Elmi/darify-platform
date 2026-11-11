@@ -2,6 +2,7 @@ import { LeaseStatus, NotificationType } from '@prisma/client';
 import { RELATED_ENTITY_LEASE } from '@/constants/notification-entities';
 import { addDays, endOfDay, startOfDay } from 'date-fns';
 import prisma from '@/lib/prisma';
+import { unitPlaceNamer } from '@/utils/unit-place';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import {
   resolveCompanyAdminUserIds,
@@ -67,16 +68,17 @@ export async function runLeaseExpiryRemindersJob(input?: {
             endDate: true,
             contractNumber: true,
             unit: {
-              select: { unitNumber: true, building: { select: { name: true } } },
+              select: { unitNumber: true, propertyId: true, building: { select: { name: true } } },
             },
           },
         });
+        const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
 
         for (const lease of leases) {
           if (!lease.endDate) continue;
           const endDate = lease.endDate.toISOString().slice(0, 10);
           const unitLabel = lease.unit
-            ? `${lease.unit.unitNumber} at ${lease.unit.building!.name}`
+            ? `${lease.unit.unitNumber} at ${place(lease.unit)}`
             : 'your unit';
 
           const tenant = await resolveLeasePrimaryTenantRecipient(lease.id);

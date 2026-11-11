@@ -1,5 +1,6 @@
 import { InvoiceStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitPlaceNamer } from "@/utils/unit-place";
 import type { DateRange } from "./types";
 
 export type TenantHistoryResult = {
@@ -86,6 +87,7 @@ export async function getTenantHistoryReport(
         unit: {
           select: {
             unitNumber: true,
+            propertyId: true,
             building: { select: { name: true } },
           },
         },
@@ -117,6 +119,14 @@ export async function getTenantHistoryReport(
     take: 20,
   });
 
+  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
+
+  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
+
+  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
+
+  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
+
   return {
     tenant: {
       id: tenant.id,
@@ -131,7 +141,7 @@ export async function getTenantHistoryReport(
       id: l.id,
       contractNumber: l.contractNumber,
       unit: l.unit.unitNumber,
-      building: l.unit.building!.name,
+      building: place(l.unit),
       startDate: l.startDate.toISOString(),
       endDate: l.endDate?.toISOString() ?? null,
       rentAmount: l.rentAmount,

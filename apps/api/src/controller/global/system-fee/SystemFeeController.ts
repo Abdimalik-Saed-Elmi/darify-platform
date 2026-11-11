@@ -609,7 +609,6 @@ export const getSystemFeeByIdStats = async (req: Request, res: Response) => {
     ];
 
     const usageByAgency = [
-      { agencyName: "SkyProperty", tickets: Math.floor(totalTickets * 0.36), revenue: (totalRevenue._sum.systemFeeAmount || 0) * 0.36 },
       { agencyName: "Global Tours", tickets: Math.floor(totalTickets * 0.26), revenue: (totalRevenue._sum.systemFeeAmount || 0) * 0.26 },
       { agencyName: "Elite Travel", tickets: Math.floor(totalTickets * 0.22), revenue: (totalRevenue._sum.systemFeeAmount || 0) * 0.22 },
       { agencyName: "Premium Tours", tickets: Math.floor(totalTickets * 0.16), revenue: (totalRevenue._sum.systemFeeAmount || 0) * 0.16 }

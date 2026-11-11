@@ -1,6 +1,7 @@
 import { FinancialPaymentStatus, LeaseStatus } from "@prisma/client";
 import { chargeSplitsForPayments } from "@/services/financial/payment-allocation.service";
 import prisma from "@/lib/prisma";
+import { unitPlaceNamer } from "@/utils/unit-place";
 import { computeOutstandingBulk } from "./outstanding.service";
 import { getOverdueSchedules } from "./overdue.service";
 import type { ReportScope } from "./types";
@@ -45,9 +46,11 @@ export async function getPropertyOwnerFinancials(input: {
     select: {
       id: true,
       unitNumber: true,
+      propertyId: true,
       building: { select: { name: true } },
     },
   });
+  const place = await unitPlaceNamer(prisma, units);
 
   const activeLeases = await prisma.lease.findMany({
     where: {
@@ -134,7 +137,7 @@ export async function getPropertyOwnerFinancials(input: {
     perUnit.push({
       unitId: u.id,
       unitNumber: u.unitNumber,
-      buildingName: u.building!.name,
+      buildingName: place(u),
       activeLeaseId: lid,
       rentCollectedYTD: round2(ry),
       outstanding: round2(out),

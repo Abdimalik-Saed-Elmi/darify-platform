@@ -1,6 +1,7 @@
 import { InvoiceStatus } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitBuildingId, unitPlaceKey, unitPlaceNamer } from "@/utils/unit-place";
 import type { DateRange, ReportScope } from "./types";
 import { scopedLeaseWhere } from "./types";
 
@@ -11,13 +12,15 @@ export type OutstandingLeaseRow = {
   rentOutstanding: number;
   depositOutstanding: number;
   unitNumber: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028); the place is then the Property. */
+  buildingId: string | null;
   buildingName: string;
   status: string;
 };
 
 export type OutstandingBuildingRow = {
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028); the place is then the Property. */
+  buildingId: string | null;
   buildingName: string;
   outstanding: number;
   leaseCount: number;
@@ -163,11 +166,13 @@ export async function getOutstandingByLeaseAndBuilding(
       unit: {
         select: {
           unitNumber: true,
+          propertyId: true,
           building: { select: { id: true, name: true } },
         },
       },
     },
   });
+  const place = await unitPlaceNamer(prisma, leases.map((l) => l.unit));
 
   const ids = leases.map((l) => l.id);
   const bulk = await computeOutstandingBreakdownBulk(ids);
@@ -175,7 +180,7 @@ export async function getOutstandingByLeaseAndBuilding(
   const byLease: OutstandingLeaseRow[] = [];
   const byB = new Map<
     string,
-    { name: string; outstanding: number; count: number }
+    { buildingId: string | null; name: string; outstanding: number; count: number }
   >();
 
   let total = 0;
@@ -194,13 +199,14 @@ export async function getOutstandingByLeaseAndBuilding(
       rentOutstanding: o.rentOutstanding,
       depositOutstanding: o.depositOutstanding,
       unitNumber: l.unit.unitNumber,
-      buildingId: l.unit.building!.id,
-      buildingName: l.unit.building!.name,
+      buildingId: unitBuildingId(l.unit),
+      buildingName: place(l.unit),
       status: l.status,
     });
-    const bid = l.unit.building!.id;
+    const bid = unitPlaceKey(l.unit);
     const ex = byB.get(bid) ?? {
-      name: l.unit.building!.name,
+      buildingId: unitBuildingId(l.unit),
+      name: place(l.unit),
       outstanding: 0,
       count: 0,
     };
@@ -210,8 +216,8 @@ export async function getOutstandingByLeaseAndBuilding(
   }
 
   const byBuilding: OutstandingBuildingRow[] = [...byB.entries()].map(
-    ([buildingId, v]) => ({
-      buildingId,
+    ([, v]) => ({
+      buildingId: v.buildingId,
       buildingName: v.name,
       outstanding: round2(v.outstanding),
       leaseCount: v.count,

@@ -17,7 +17,7 @@ import {
   renderEmailTemplate,
   type EmailTemplateVars,
 } from "@/services/integration/email-template.service";
-import { getPlatformDefaultTemplateDefs } from "@/services/integration/platform-email-defaults";
+import { getPlatformDefaultTemplateDefs, PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER } from "@/services/integration/platform-email-defaults";
 
 /** Inline CID ids — must match `cid:` refs used when sending. */
 export const PLATFORM_LOGO_CID = "skyproperty-logo";
@@ -175,7 +175,9 @@ export async function ensureDefaultPlatformEmailTemplates(): Promise<
     return created;
   }
 
-  // One-time upgrade of legacy shell defaults to the professional SkyProperty HTML.
+  // One-time upgrade of a stored default template to the current Sukaan HTML. The test is the
+  // version marker (round 10 H3), not a brand string, so a stored default is rewritten once per
+  // version and never on every read.
   for (const def of defs) {
     const defaults = existing.filter((r) => r.isDefault && r.type === def.type);
     for (const row of defaults) {
@@ -183,7 +185,7 @@ export async function ensureDefaultPlatformEmailTemplates(): Promise<
         row.htmlBody.includes("Welcome aboard") ||
         row.htmlBody.includes("Account access") ||
         row.htmlBody.includes("emailShell") ||
-        !row.htmlBody.includes("Sky Nova Technology");
+        !row.htmlBody.includes(PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER);
       if (isLegacyShell) {
         await prisma.platformEmailTemplate.update({
           where: { id: row.id },
@@ -356,7 +358,7 @@ export function buildPlatformEmailVars(
   const loginUrl = getPlatformLoginUrl();
 
   return {
-    platformName: "SkyProperty",
+    platformName: "Sukaan",
     platformLogo: assets.platformLogo,
     developerLogo: assets.developerLogo,
     companyName: "Horizon Properties",
@@ -454,7 +456,7 @@ export async function sendCompanyOnboardingEmails(
     }
 
     const platformName =
-      input.platformName?.trim() || config.fromName?.trim() || "SkyProperty";
+      input.platformName?.trim() || config.fromName?.trim() || "Sukaan";
 
     const vars = buildPlatformEmailVars({
       platformName,

@@ -65,7 +65,7 @@ export async function sendSmtpTestMessage(input: {
 }) {
   const transport = createSmtpTransport(input.config);
   await transport.verify();
-  const fromLabel = input.config.fromName || "SkyProperty";
+  const fromLabel = input.config.fromName || "Sukaan";
   const info = await transport.sendMail({
     from: `"${fromLabel}" <${input.config.fromEmail}>`,
     to: input.to.trim(),
@@ -96,7 +96,7 @@ export async function sendSmtpMessage(input: {
   attachments?: SmtpAttachment[];
 }) {
   const transport = createSmtpTransport(input.config);
-  const fromLabel = input.config.fromName || "SkyProperty";
+  const fromLabel = input.config.fromName || "Sukaan";
   const info = await transport.sendMail({
     from: `"${fromLabel}" <${input.config.fromEmail}>`,
     to: input.to.trim(),

@@ -36,16 +36,50 @@ export interface CompanyPlanLimits {
   maxUnits: number;
   maxStaffUsers: number;
   hasActivePlan: boolean;
+  /** The active Plan's name, for the refusal; null without an active Plan. */
+  planName: string | null;
 }
 
 export interface CompanyPlanSnapshot {
   maxBuildings?: number | null;
   currentPlan?: {
+    name?: string | null;
     maxBuildings: number;
     maxUnits: number;
     maxStaffUsers: number;
     isActive: boolean;
   } | null;
+}
+
+export type PlanLimitResource = "buildings" | "units" | "staff";
+
+const RESOURCE_NOUNS: Record<PlanLimitResource, [one: string, many: string]> = {
+  buildings: ["building", "buildings"],
+  units: ["unit", "units"],
+  staff: ["staff login", "staff logins"],
+};
+
+function countNoun(resource: PlanLimitResource, n: number): string {
+  const [one, many] = RESOURCE_NOUNS[resource];
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/**
+ * The plan-limit refusal (round 10 E4). It names the Plan, the limit, what the Company has, what
+ * this request adds, and who can change it: a Company admin cannot assign a Plan (ADR-027), so
+ * the person is sent to Sukaan support, not to an "upgrade" they cannot perform.
+ */
+export function planLimitRefusal(input: {
+  resource: PlanLimitResource;
+  limit: number;
+  current: number;
+  requested: number;
+  planName: string | null;
+}): string {
+  const allows = input.planName
+    ? `Your ${input.planName} plan allows ${countNoun(input.resource, input.limit)}.`
+    : `Without a subscription plan your company may have ${countNoun(input.resource, input.limit)}.`;
+  return `${allows} You have ${input.current} and this adds ${input.requested}. Contact Sukaan support to move to a larger plan.`;
 }
 
 export function resolvePlanLimits(
@@ -58,6 +92,7 @@ export function resolvePlanLimits(
       maxUnits: NO_PLAN_DEFAULT_MAX_UNITS,
       maxStaffUsers: NO_PLAN_DEFAULT_MAX_STAFF_USERS,
       hasActivePlan: false,
+      planName: null,
     };
   }
   return {
@@ -65,6 +100,7 @@ export function resolvePlanLimits(
     maxUnits: plan.maxUnits,
     maxStaffUsers: plan.maxStaffUsers,
     hasActivePlan: true,
+    planName: plan.name?.trim() || null,
   };
 }
 

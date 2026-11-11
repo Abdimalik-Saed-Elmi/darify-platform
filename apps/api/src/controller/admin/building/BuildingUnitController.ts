@@ -415,6 +415,8 @@ export const createUnit = async (req: Request, res: Response) => {
           code: e.code,
           limit: e.limit,
           current: e.current,
+        planName: e.planName,
+        requested: e.requested,
         });
       }
       throw e;
@@ -784,6 +786,8 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
           code: e.code,
           limit: e.limit,
           current: e.current,
+        planName: e.planName,
+        requested: e.requested,
         });
       }
       throw e;

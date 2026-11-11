@@ -52,6 +52,7 @@ import {
   rentScheduleByIdRouter,
 } from "@/routes/admin/rent/RentSchedule.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import { smsManagerRoutes } from "@/routes/admin/sms/SmsAdmin.Routes";
 
 const router = Router();
 
@@ -87,6 +88,8 @@ router.use("/tenants", tenantRoutes);
 router.use("/facilities", facilityCompanyRoutes);
 router.use("/unit-types", unitTypeCompanyRoutes);
 router.use("/maintenance-requests", maintenanceCompanyRoutes);
+// Round 10 H2: the SMS section, read-only, scoped to the manager's Buildings.
+router.use("/sms", smsManagerRoutes);
 router.use("/units", unitCompanyRoutes);
 
 router.use("/buildings", managerBuildingCoreRoutes);

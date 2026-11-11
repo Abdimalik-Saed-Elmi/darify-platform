@@ -138,20 +138,22 @@ async function seedSubscriptionPlans() {
 
   const planIds: Record<string, string> = {};
 
+  // Create-only (round 10 E3). A plan that already exists is left exactly as platform staff have
+  // it, numbers and feature matrix included: a later seed run must never reset limits a customer
+  // was sold. Changing a live plan's numbers is a data change made by platform staff, not a seed.
   for (const planSeed of PLAN_SEEDS) {
-    const plan = await prisma.subscriptionPlan.upsert({
+    const existing = await prisma.subscriptionPlan.findUnique({
       where: { name: planSeed.name },
-      update: {
-        monthlyPrice: planSeed.monthlyPrice,
-        setupPrice: planSeed.setupPrice,
-        maxBuildings: planSeed.maxBuildings,
-        maxUnits: planSeed.maxUnits,
-        maxStaffUsers: planSeed.maxStaffUsers,
-        sortOrder: planSeed.sortOrder,
-        isActive: true,
-        isDeleted: false,
-      },
-      create: {
+      select: { id: true },
+    });
+    if (existing) {
+      planIds[planSeed.name] = existing.id;
+      console.log(`↩️  Kept plan: ${planSeed.name} (exists; the seed does not overwrite plans)`);
+      continue;
+    }
+
+    const plan = await prisma.subscriptionPlan.create({
+      data: {
         name: planSeed.name,
         monthlyPrice: planSeed.monthlyPrice,
         setupPrice: planSeed.setupPrice,
@@ -167,18 +169,8 @@ async function seedSubscriptionPlans() {
     planIds[planSeed.name] = plan.id;
 
     for (const [featureKey, featureValue] of Object.entries(planSeed.features)) {
-      await prisma.subscriptionPlanFeature.upsert({
-        where: {
-          planId_featureKey: {
-            planId: plan.id,
-            featureKey,
-          },
-        },
-        update: {
-          valueType: featureValue.valueType,
-          value: featureValue.value,
-        },
-        create: {
+      await prisma.subscriptionPlanFeature.create({
+        data: {
           planId: plan.id,
           featureKey,
           valueType: featureValue.valueType,
@@ -187,7 +179,7 @@ async function seedSubscriptionPlans() {
       });
     }
 
-    console.log(`✅ Upserted plan: ${planSeed.name}`);
+    console.log(`✅ Created plan: ${planSeed.name}`);
   }
 
   return planIds;

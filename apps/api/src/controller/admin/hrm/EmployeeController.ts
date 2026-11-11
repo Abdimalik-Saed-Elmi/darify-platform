@@ -46,6 +46,8 @@ async function ensureStaffSeatAvailable(
         code: e.code,
         limit: e.limit,
         current: e.current,
+      planName: e.planName,
+      requested: e.requested,
       });
       return false;
     }

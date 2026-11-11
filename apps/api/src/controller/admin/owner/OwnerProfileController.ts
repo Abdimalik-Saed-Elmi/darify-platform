@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { unitBuildingId, unitPlaceKey, unitPlaceNamer } from "@/utils/unit-place";
 import { readRentalProfile, readRentalProfiles, rentalValuesFor, writeRentalFields } from "@/areas/pm/rental-profile/rental-profile.service";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
@@ -135,6 +136,7 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
           unit: {
             select: {
               id: true,
+              propertyId: true,
               building: { select: { id: true, name: true } },
               leases: activeLeaseSelect,
               ...serviceChargeRateUnitSelect,
@@ -155,8 +157,9 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
     const totals = emptyCounts();
     const byBuilding = new Map<
       string,
-      { id: string; name: string } & OccupancyCounts
+      { id: string | null; name: string } & OccupancyCounts
     >();
+    const place = await unitPlaceNamer(prisma, ownerships.map((o) => o.unit));
     let monthlyServiceCharge = 0;
     let unitsWithoutRate = 0;
 
@@ -166,10 +169,11 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
       seen.add(unit.id);
       const occupancy = deriveOccupancy(unit.leases[0] ?? null);
       addOccupancy(totals, occupancy);
-      let bucket = byBuilding.get(unit.building!.id);
+      const placeKey = unitPlaceKey(unit);
+      let bucket = byBuilding.get(placeKey);
       if (!bucket) {
-        bucket = { ...unit.building!, ...emptyCounts() };
-        byBuilding.set(unit.building!.id, bucket);
+        bucket = { id: unitBuildingId(unit), name: place(unit), ...emptyCounts() };
+        byBuilding.set(placeKey, bucket);
       }
       addOccupancy(bucket, occupancy);
       const rate = resolveServiceChargeRate(unit);

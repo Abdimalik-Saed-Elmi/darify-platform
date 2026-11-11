@@ -37,7 +37,8 @@ export type UtilityCustomerSnapshot = {
 
 export type UnitBillingTarget = {
   unitNumber: string;
-  buildingId: string;
+  /** null for a Unit with no Building (ADR-028). */
+  buildingId: string | null;
   buildingName: string;
   tenant: BillableTenant | null;
 };
