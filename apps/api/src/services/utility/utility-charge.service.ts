@@ -41,6 +41,32 @@ export function isUtilityChargePeriodTaken(err: unknown): boolean {
   return text.includes(UTILITY_CHARGE_PERIOD_INDEX);
 }
 
+/**
+ * M14: the overlap refusal after the partial unique index refused one of `charges`: the first whose
+ * Unit, type and period start another live charge now holds (`id`: the charge itself, when it is
+ * being moved rather than created).
+ */
+export async function periodTakenRefusal(
+  companyId: string,
+  charges: Array<{ id?: string; unitId: string; type: UtilityChargeType; periodStart: Date | string }>,
+): Promise<UtilityChargeError> {
+  for (const charge of charges) {
+    const taken = await prisma.utilityCharge.findFirst({
+      where: {
+        companyId,
+        unitId: charge.unitId,
+        type: charge.type,
+        periodStart: new Date(charge.periodStart),
+        isDeleted: false,
+        ...(charge.id ? { id: { not: charge.id } } : {}),
+      },
+      select: { id: true },
+    });
+    if (taken) return utilityChargeOverlapError(charge.type);
+  }
+  return utilityChargeOverlapError(charges[0]?.type ?? "WATER");
+}
+
 export type InHouseRate = {
   utilityCompanyId: string;
   ratePerUnit: number | null;

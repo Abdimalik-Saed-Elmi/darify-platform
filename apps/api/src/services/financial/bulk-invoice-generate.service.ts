@@ -4,10 +4,10 @@ import {
   attachPendingUtilityCharges,
   inHouseRateReader,
   isUtilityChargePeriodTaken,
+  periodTakenRefusal,
   prepareUtilityCharge,
   previousMeterReading,
   UtilityChargeError,
-  utilityChargeOverlapError,
   type PreparedUtilityCharge,
 } from "@/services/utility/utility-charge.service";
 import {
@@ -554,21 +554,6 @@ type InvoiceLease = {
 };
 
 /**
- * M14: the overlap refusal for a run whose charge the partial unique index refused: the first
- * of its charges whose Unit, type and period start another charge now holds.
- */
-async function periodTakenRefusal(companyId: string, unitId: string, prepared: PreparedUtilityCharge[]) {
-  for (const charge of prepared) {
-    const taken = await prisma.utilityCharge.findFirst({
-      where: { companyId, unitId, type: charge.type, periodStart: charge.periodStart, isDeleted: false },
-      select: { id: true },
-    });
-    if (taken) return utilityChargeOverlapError(charge.type);
-  }
-  return utilityChargeOverlapError(prepared[0]?.type ?? "WATER");
-}
-
-/**
  * One Invoice for a lease: the rent periods asked for (back rent + current,
  * each its own line), the Security Deposit, and the Utility Charges entered for
  * the utilities period. Rent periods another Invoice already covers are left
@@ -706,7 +691,7 @@ async function createLeaseInvoice(input: {
     });
   } catch (err) {
     if (!isUtilityChargePeriodTaken(err)) throw err;
-    return { created: false, error: (await periodTakenRefusal(input.companyId, input.lease.unitId, prepared)).message };
+    return { created: false, error: (await periodTakenRefusal(input.companyId, prepared)).message };
   }
   // Waiting charges of the same utilities period join it — once (the charges
   // just created are already on the invoice, so they are not waiting).
