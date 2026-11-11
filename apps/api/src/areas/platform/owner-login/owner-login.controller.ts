@@ -37,17 +37,8 @@ export async function giveOwnerLoginHandler(req: Request, res: Response) {
 
     const passwordHash = await bcrypt.hash(body.data.password, 10);
     const companyId = user.companyId;
-    const out = await prisma.$transaction(
-      (tx) =>
-        giveOwnerLogin(tx, {
-          companyId,
-          personId: personId.data,
-          email: body.data.email,
-          passwordHash,
-          actor: { userId: user.id, role: user.role, companyId },
-        }),
-      TX,
-    );
+    const input = { companyId, personId: personId.data, email: body.data.email, passwordHash, actor: { userId: user.id, role: user.role, companyId } };
+    const out = await prisma.$transaction((tx) => giveOwnerLogin(tx, input), TX);
 
     await createAuditLog({
       action: "CREATE",

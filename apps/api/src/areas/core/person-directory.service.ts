@@ -85,11 +85,11 @@ export async function searchPersons(
 ): Promise<PersonRow[]> {
   assertCompanyAdmin(input.actor, input.companyId);
   const q = input.q?.trim() ?? "";
-  const contains = (field: "name" | "phone" | "nationalId" | "passportNumber" | "email") => ({ [field]: { contains: q, mode: "insensitive" as const } });
+  const text = { contains: q, mode: "insensitive" as const };
   const where: Prisma.PersonWhereInput = {
     ...pickable(input.companyId),
     ...(input.kind ? { kind: input.kind } : {}),
-    ...(q ? { OR: [contains("name"), contains("phone"), contains("nationalId"), contains("passportNumber"), contains("email")] } : {}),
+    ...(q ? { OR: [{ name: text }, { phone: text }, { nationalId: text }, { passportNumber: text }, { email: text }] } : {}),
   };
   const take = Math.min(Math.max(input.limit ?? PERSON_SEARCH_LIMIT, 1), 50);
   const rows = await db.person.findMany({ where, select: personRowSelect, orderBy: [{ name: "asc" }, { id: "asc" }], take });
