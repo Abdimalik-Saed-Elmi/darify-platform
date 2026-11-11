@@ -22,6 +22,7 @@ import { formatApiError } from "@/lib/format-api-error";
 import { formatOwnerInvoiceDate } from "@/lib/owner-invoices";
 import type { LevyReceiptPrintable } from "@/lib/association-levy-documents";
 import { cn } from "@/lib/utils";
+import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { StatCard } from "@/app/dashboard/admin/financial/_components/StatCard";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { CorrectLevyPaymentDialog, type LevyCorrection } from "./CorrectLevyPaymentDialog";
@@ -99,6 +100,7 @@ export function LevyPaymentDetailView({
   paymentId: string;
   autoPrint?: boolean;
 }) {
+  const { readOnly } = useAssociationUse();
   const queryClient = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [correctOpen, setCorrectOpen] = useState(false);
@@ -226,7 +228,7 @@ export function LevyPaymentDetailView({
             </div>
 
             <div className="flex shrink-0 flex-wrap gap-2">
-              {!cancelled && (
+              {!cancelled && !readOnly && (
                 <>
                   <Button
                     size="sm"

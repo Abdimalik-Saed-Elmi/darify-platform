@@ -24,6 +24,7 @@ import { formatApiError } from "@/lib/format-api-error";
 import { formatOwnerInvoiceDate, formatOwnerInvoicePeriod } from "@/lib/owner-invoices";
 import { minorToMajor } from "@/lib/association-statements";
 import { cn } from "@/lib/utils";
+import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { levyPaths } from "./levy-api";
 import { levyKeys, moneyMinor, type ReconciliationRow } from "./levy-types";
 
@@ -53,6 +54,7 @@ const CHECK_LABEL: Record<string, string> = {
 const monthStartIso = () => `${todayLocal().slice(0, 8)}01`;
 
 export function LevyReconciliationPanel({ associationId }: { associationId: string }) {
+  const { readOnly } = useAssociationUse();
   const queryClient = useQueryClient();
   const [periodStart, setPeriodStart] = useState(monthStartIso());
   const [periodEnd, setPeriodEnd] = useState(todayLocal());
@@ -119,7 +121,8 @@ export function LevyReconciliationPanel({ associationId }: { associationId: stri
         </div>
       )}
 
-      {/* Controls: the period and the run */}
+      {/* Controls: the period and the run (a write: not offered at read_only, R9-30) */}
+      {!readOnly ? (
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-slate-700">From</Label>
@@ -138,6 +141,7 @@ export function LevyReconciliationPanel({ associationId }: { associationId: stri
           {runMutation.isPending ? "Running…" : "Run reconciliation"}
         </Button>
       </div>
+      ) : null}
 
       {history.isLoading ? (
         <Section title="Reconciliation" flush>

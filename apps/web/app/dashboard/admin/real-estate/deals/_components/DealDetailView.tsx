@@ -28,6 +28,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { useSalesUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -148,6 +149,7 @@ function eventDetails(e: DealEventRow): string {
 }
 
 export function DealDetailView({ deal }: { deal: DealView }) {
+  const { readOnly } = useSalesUse();
   const queryClient = useQueryClient();
   const users = useCompanyUserNames();
   const units = useUnitLabels([deal.unitId]);
@@ -277,6 +279,7 @@ export function DealDetailView({ deal }: { deal: DealView }) {
             </div>
           </div>
 
+          {!readOnly ? (
           <div className="flex shrink-0 flex-wrap gap-2">
             {deal.state === "OFFER" && (
               <Button size="sm" asChild className="bg-linear-to-r from-emerald-600 to-teal-600 shadow-sm hover:from-emerald-500 hover:to-teal-500">
@@ -327,6 +330,7 @@ export function DealDetailView({ deal }: { deal: DealView }) {
               </>
             )}
           </div>
+          ) : null}
         </div>
       </div>
 
