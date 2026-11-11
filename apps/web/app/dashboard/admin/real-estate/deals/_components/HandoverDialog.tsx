@@ -4,6 +4,8 @@
 // row 33): a Dialog that hands a unit's ownership to the buyer. The request is POST /units/:unitId/handover. A refusal (future
 // date, buyer without an owner login, an association that needs quotas) is the API's own sentence in the standard red toast.
 // Not built: a new quota schedule for a unit new to an association, and joint buyers (the API accepts both; no precedent here).
+// Brief 15 B: the one exception is BUYER_HAS_NO_OWNER_LOGIN, the refusal that is the point of the screen: an inline red block
+// with the API sentence and "Give the buyer an owner login" (GiveOwnerLoginDialog.tsx), which hands over again once given.
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +23,10 @@ import { formatApiError } from "@/lib/format-api-error";
 import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { dealPaths } from "./deal-api";
 import { dealKeys } from "./deal-types";
+import { BUYER_HAS_NO_OWNER_LOGIN, GiveOwnerLoginDialog, NoOwnerLoginBlock, type NoOwnerLogin } from "./GiveOwnerLoginDialog";
+
+/** Thrown for the refusal shown inline, so `onError` stays silent for it (CreateInvoiceForm.tsx:816-818,834). */
+const SHOWN_INLINE = "shown-inline";
 
 function HandoverBody({
   onOpenChange,
@@ -39,6 +45,8 @@ function HandoverBody({
   const [to, setTo] = useState<"pm" | "assoc">("pm");
   const [associationId, setAssociationId] = useState("");
   const [transferDate, setTransferDate] = useState(todayLocal());
+  const [noOwnerLogin, setNoOwnerLogin] = useState<NoOwnerLogin | null>(null);
+  const [givingLoginTo, setGivingLoginTo] = useState<string | null>(null);
 
   const associations = useQuery({
     queryKey: ["handover-associations"],
@@ -61,9 +69,15 @@ function HandoverBody({
           transferDate: dayToApiInstant(transferDate),
         }),
       });
+      if (!res.success && res.code === BUYER_HAS_NO_OWNER_LOGIN) {
+        const personId = (res.details as { personId?: unknown } | undefined)?.personId;
+        setNoOwnerLogin({ message: formatApiError(res.error), personId: typeof personId === "string" ? personId : null });
+        throw new Error(SHOWN_INLINE);
+      }
       if (!res.success) throw new Error(formatApiError(res.error));
       return res;
     },
+    onMutate: () => setNoOwnerLogin(null),
     onSuccess: async () => {
       onOpenChange(false);
       adminToast({ title: "Unit handed over", description: `${unitText} now belongs to ${buyerName || "the buyer"}.` });
@@ -75,6 +89,7 @@ function HandoverBody({
       ]);
     },
     onError: (e) => {
+      if (e instanceof Error && e.message === SHOWN_INLINE) return;
       adminToast({ title: "Handover failed", description: e instanceof Error ? e.message : "Failed", variant: "destructive" });
     },
   });
@@ -127,6 +142,7 @@ function HandoverBody({
             <DateInput value={transferDate} onChange={(e) => setTransferDate(e.target.value)} />
             <p className="text-xs text-slate-500">On or after the day the unit changes hands; not in the future.</p>
           </div>
+          {noOwnerLogin ? <NoOwnerLoginBlock refusal={noOwnerLogin} onGive={() => setGivingLoginTo(noOwnerLogin.personId)} /> : null}
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -137,6 +153,15 @@ function HandoverBody({
             Hand over unit
           </Button>
         </DialogFooter>
+        <GiveOwnerLoginDialog
+          personId={givingLoginTo}
+          buyerName={buyerName}
+          onCancel={() => setGivingLoginTo(null)}
+          onGiven={() => {
+            setGivingLoginTo(null);
+            handover.mutate();
+          }}
+        />
     </>
   );
 }
