@@ -38,6 +38,8 @@ const SHOTS = path.join(OUT, "shots");
 const PASSWORD = process.env.DEMO_PASSWORD || "12345678";
 const PASSES = (process.env.LOCKED_PASSES || "on,assoc_ro,sales_ro,assoc_none,sales_none").split(",");
 const SKIP_WEB = process.env.LOCKED_SKIP_WEB === "1";
+// LOCKED_LEAN=1: a representative subset of web routes and no web sessions for owner, tenant, manager (the dev server compiles slowly on a small machine)
+const LEAN = process.env.LOCKED_LEAN === "1" ? new Set(["associations register", "association detail", "listings", "deals", "unit detail + History (unit with assoc events)", "accounting: association ledger account by id", "report: association owner statement", "levy payment receipt", "deal detail"]) : null;
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const LOGINS = {
@@ -104,7 +106,7 @@ async function signInWeb(browser, who) {
   await page.waitForSelector("#email", { timeout: 90000 });
   await page.type("#email", LOGINS[who], { delay: 4 });
   await page.type("#password", PASSWORD, { delay: 4 });
-  await Promise.all([page.waitForFunction(() => location.pathname.startsWith("/dashboard"), { timeout: 120000 }), page.click('button[type="submit"]')]);
+  await Promise.all([page.waitForFunction(() => location.pathname.startsWith("/dashboard"), { timeout: 240000 }), page.click('button[type="submit"]')]);
   const cookies = await context.cookies();
   const token = cookies.find((c) => c.name === "auth_token")?.value;
   return { context, page, token };
@@ -338,7 +340,7 @@ async function webSweep(label, state, browser, sessions, ids, results) {
   await adminPage.screenshot({ path: path.join(SHOTS, `${label}__menu.png`) });
 
   const shotFor = new Set(["associations register", "association detail", "listings", "listing detail", "deals", "levy payments", "unit detail + History (unit with assoc events)", "unit detail + History (unit with sales events)", "accounting: ledger accounts", "report: association owner statement", "company module access", "admin dashboard", "accounting: association ledger account by id", "arrears", "titles"]);
-  for (const [mod, tpl, name] of WEB_ROUTES) {
+  for (const [mod, tpl, name] of WEB_ROUTES.filter((r) => !LEAN || LEAN.has(r[2]))) {
     const route = fillPath(tpl, ids);
     if (!route) { results.push({ pass: label, kind: "web", surface: name, module: mod, route: tpl, login: "admin", result: "SKIPPED (no id discovered)" }); continue; }
     try {
@@ -361,7 +363,8 @@ async function webSweep(label, state, browser, sessions, ids, results) {
     }
   }
   // other logins, direct URL to the module pages and the unit History
-  for (const who of ["owner", "tenant", "manager"]) {
+  for (const who of LEAN ? [] : ["owner", "tenant", "manager"]) {
+    if (!sessions[who]) { results.push({ pass: label, kind: "web", surface: "direct URL as " + who, module: "assoc,sales", login: who, error: "no web session (sign-in failed)" }); continue; }
     const pg = sessions[who].page;
     for (const [mod, tpl, name] of WEB_ROUTES.filter((r) => ["associations register", "listings", "deals", "levy payments", "titles"].includes(r[2]))) {
       const route = fillPath(tpl, ids);
@@ -393,19 +396,27 @@ const PLAN = {
 };
 
 async function main() {
-  const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const browser = await puppeteer.launch({ headless: true, protocolTimeout: 600000, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const sessions = {};
   const tokens = {};
   const results = [];
   try {
-    for (const who of ["admin", "platform", ...(SKIP_WEB ? ["owner", "tenant", "manager"] : ["owner", "tenant", "manager"])]) {
-      sessions[who] = await signInWeb(browser, who);
-      tokens[who] = sessions[who].token;
-      if (!tokens[who]) throw new Error(`no auth_token cookie for ${who}`);
-      log(`signed in ${who}`);
+    // the API allows only about 10 sign-ins per 15 minutes: the web sign-in token is reused as the API bearer, and cached for reruns
+    const cacheFile = process.env.LOCKED_TOKEN_CACHE;
+    const cache = cacheFile && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, "utf8")) : {};
+    let plat = cache.platform;
+    for (let i = 0; !plat && i < 20; i++) { const r = await api(null, "POST", "/auth/login", { email: LOGINS.platform, password: PASSWORD }); plat = r.json?.data?.token; if (!plat) { log("platform login " + r.status + ", waiting"); await sleep(60000); } }
+    if (!plat) throw new Error("no API token for platform");
+    tokens.platform = plat; cache.platform = plat;
+    sessions.admin = await signInWeb(browser, "admin");
+    tokens.admin = sessions.admin.token; cache.admin = tokens.admin;
+    log("web signed in admin");
+    for (const who of ["owner", "tenant", "manager"]) {
+      if (LEAN) { const r = await api(null, "POST", "/auth/login", { email: LOGINS[who], password: PASSWORD }); tokens[who] = r.json?.data?.token; cache[who] = tokens[who]; log("api login " + who + " " + r.status); continue; }
+      try { sessions[who] = await signInWeb(browser, who); tokens[who] = sessions[who].token; cache[who] = tokens[who]; log("web signed in " + who); } catch (e) { log("web sign-in failed for " + who + ": " + String(e.message).slice(0, 80)); }
     }
     let ids = null;
-    let prev = { assoc: "on", sales: "on" };
+    let prev = { assoc: process.env.LOCKED_START_ASSOC || "on", sales: "on" }; // LOCKED_START_ASSOC=read_only when resuming a run that stopped mid-way
     for (const label of PASSES) {
       const want = PLAN[label];
       if (!want) throw new Error(`unknown pass ${label}`);
@@ -421,6 +432,7 @@ async function main() {
       log(`pass ${label} done: ${results.filter((r) => r.pass === label).length} rows`);
     }
   } finally {
+    if (process.env.LOCKED_TOKEN_CACHE) fs.writeFileSync(process.env.LOCKED_TOKEN_CACHE, JSON.stringify(tokens));
     fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 1));
     await browser.close().catch(() => {});
   }
