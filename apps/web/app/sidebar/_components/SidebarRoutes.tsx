@@ -698,7 +698,7 @@ const propertyOwnerRoutes: SectionType[] = [
             {
                 id: 2,
                 icon: Building,
-                label: "My Unit",
+                label: "My Units",
                 href: "dashboard/property_owner/my-unit",
                 isShare: false,
             },
