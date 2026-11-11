@@ -31,6 +31,7 @@ export const dealPaths = {
   associations: `${API}/associations`,
   association: (id: string) => `${API}/associations/${enc(id)}`,
   users: `${API}/users`,
+  dealRecord: (id: string) => `${API}/sales/title/deals/${enc(id)}/double-sale`,
 };
 
 export function useDeals() {
@@ -192,5 +193,31 @@ export function useDealHandover(unitId: string | undefined, dealId: string) {
       if (!r.success) throw new Error(formatApiError(r.error));
       return (r.data?.events ?? []).map((e) => e.handover).find((h) => h && h.saleRef === dealId) ?? null;
     },
+  });
+}
+
+export type DealParties = { buyer: string; seller: string; unitNumber: string };
+
+/**
+ * The buyer, seller and unit number of each deal, from the existing double-sale preview (GET /sales/title/deals/:id/double-sale),
+ * whose `record.thisSale` names both Persons by id even when neither is yet an owner. A read only: nothing is held or raised.
+ */
+export function useDealParties(dealIds: string[]) {
+  const key = [...new Set(dealIds)].sort();
+  return useQuery({
+    queryKey: ["deal-parties", key],
+    enabled: key.length > 0,
+    queryFn: async () => {
+      const out: Record<string, DealParties> = {};
+      await Promise.all(
+        key.map(async (id) => {
+          const r = await apiFetch<{ record?: { thisSale?: { unitNumber: string | null; buyer?: { name: string | null }; seller?: { name: string | null } | null } } }>(dealPaths.dealRecord(id));
+          const t = r.success ? r.data?.record?.thisSale : undefined;
+          if (t) out[id] = { buyer: t.buyer?.name ?? "", seller: t.seller?.name ?? "", unitNumber: t.unitNumber ?? "" };
+        }),
+      );
+      return out;
+    },
+    staleTime: 60_000,
   });
 }
