@@ -109,14 +109,37 @@
         "public/sky-logo.png",
         "public/sw.js"
       ]
+    },
+    {
+      "name": "Brief 13: the modules' own screens",
+      "rule": "Files Brief 13 itself created under app/dashboard/admin/associations/ and app/dashboard/admin/real-estate/ (each was added on phase-0/screens, not inherited from Property Management). A later Brief 13 change to them, here run 2's deal names (existing double-sale preview), the local-day dates and the cancel dialog's space, is not a PM change. Listed file by file, so a new edit to any other file still fails. Landed by the orchestrator.",
+      "paths": [
+        "app/dashboard/admin/associations/[id]/_components/CorrectLevyPaymentDialog.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentList.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyReconciliationPanel.tsx",
+        "app/dashboard/admin/associations/[id]/_components/RecordLevyPaymentForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/DealList.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/HandoverDialog.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/deal-api.ts",
+        "app/dashboard/admin/real-estate/holds/_components/ResolveHoldDialog.tsx"
+      ]
     }
   ],
   "exemptPrefixes": {
     "rule": "RUN-DECISIONS decision 11 (catalogue review 15): harness, diff-guard and demo files are exempt by name",
-    "paths": ["harness/", "scripts/demo/", "docs/demo/"]
+    "paths": [
+      "harness/",
+      "scripts/demo/",
+      "docs/demo/"
+    ]
   },
   "protected": {
     "rule": "Inside the exempt prefixes these stay fixed: a section may not re-baseline or widen its own allowlist",
-    "paths": ["harness/allowlist.json", "harness/baseline/"]
+    "paths": [
+      "harness/allowlist.json",
+      "harness/baseline/"
+    ]
   }
 }
