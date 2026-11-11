@@ -1,7 +1,7 @@
 import { syncInvoiceBooksNow } from "@/services/financial/rent-postings.service";
 import {
   attachPendingUtilityCharges,
-  inHouseRatesForBuilding,
+  inHouseRateReader,
   prepareUtilityCharge,
   previousMeterReading,
   UtilityChargeError,
@@ -318,7 +318,7 @@ export async function getBulkInvoicePreview(
   });
 
   const rows: BulkInvoicePreviewRow[] = [];
-  const ratesByBuilding = new Map<string, Awaited<ReturnType<typeof inHouseRatesForBuilding>>>();
+  const ratesFor = inHouseRateReader(companyId);
 
   for (const lease of selectedLeases) {
     const primaryTenant = lease.tenants[0]?.tenant;
@@ -443,14 +443,9 @@ export async function getBulkInvoicePreview(
       rowStatus = "NO_ACTION";
     }
 
-    // In-house utility rates are set per Building; a Unit with no Building has none.
-    const rateBuildingId = unitBuildingId(lease.unit);
-    // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
-    let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : undefined;
-    if (!rates) {
-      rates = rateBuildingId ? await inHouseRatesForBuilding(companyId, rateBuildingId) : {};
-      if (rateBuildingId) ratesByBuilding.set(rateBuildingId, rates);
-    }
+    // The rates billing will use (prepareUtilityCharge): a Unit with no Building (ADR-028) gets the
+    // company-wide providers' rates (R10-R15 (a)).
+    const rates = await ratesFor(unitBuildingId(lease.unit));
     const utilities: BulkInvoicePreviewRow["utilities"] = {};
     for (const type of ["ELECTRICITY", "WATER", "WASTE"] as const) {
       const rate = rates[type];

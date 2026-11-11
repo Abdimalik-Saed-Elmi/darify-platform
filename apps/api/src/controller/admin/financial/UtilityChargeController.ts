@@ -17,7 +17,7 @@ import {
 } from "@/utils/manager-scope";
 import {
   deletePendingUtilityCharge,
-  inHouseRatesForBuilding,
+  inHouseRateReader,
   invoicePendingUtilityCharges,
   previousMeterReading,
   recordUtilityCharge,
@@ -121,7 +121,7 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
       },
     });
 
-    const ratesByBuilding = new Map<string, Awaited<ReturnType<typeof inHouseRatesForBuilding>>>();
+    const ratesFor = inHouseRateReader(companyId);
     const pendingCounts = await prisma.utilityCharge.groupBy({
       by: ["leaseId"],
       where: { companyId, isDeleted: false, amount: { gt: 0 }, AND: [nullOrUnset("invoiceId")] },
@@ -132,14 +132,9 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
 
     const data: Array<Record<string, unknown>> = [];
     for (const u of sortByUnit(units, (x) => x.building?.name ?? null, (x) => x.unitNumber)) {
-      // In-house utility rates are set per Building; a Unit with no Building (ADR-028) has none.
-      const rateBuildingId = unitBuildingId(u);
-      // (Round 10 F4, with the owner: prepareUtilityCharge lets a company-wide provider serve such a Unit.)
-      let rates = rateBuildingId ? ratesByBuilding.get(rateBuildingId) : undefined;
-      if (!rates) {
-        rates = rateBuildingId ? await inHouseRatesForBuilding(companyId, rateBuildingId) : {};
-        if (rateBuildingId) ratesByBuilding.set(rateBuildingId, rates);
-      }
+      // The rates billing will use (prepareUtilityCharge): a Unit with no Building (ADR-028) gets the
+      // company-wide providers' rates (R10-R15 (a)).
+      const rates = await ratesFor(unitBuildingId(u));
       const lease = u.leases[0];
       const previousReadings: Partial<Record<UtilityChargeType, number>> = {};
       for (const type of ["ELECTRICITY", "WATER"] as const) {

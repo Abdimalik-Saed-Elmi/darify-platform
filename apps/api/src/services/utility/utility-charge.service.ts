@@ -30,20 +30,22 @@ export type InHouseRate = {
   unitLabel: string;
 };
 
+export type InHouseRates = Partial<Record<UtilityChargeType, InHouseRate>>;
+
 /**
  * Rates of the Company's in-house Utility Providers that serve a Building
- * (a provider with no assigned Buildings serves them all).
- */
-/**
- * In-house rates serving a Building. `buildingId` null is a Unit with no Building (ADR-028): as
- * written, only a company-wide provider (empty assignedBuildingIds) serves it. Whether that is
- * right, or such a Unit should have no in-house rate as the bulk preview and the utility unit
- * list assume, is round 10 F4, with the owner. The behaviour here is unchanged until then.
+ * (a provider with no assigned Buildings serves them all). This is the rule billing uses
+ * (`prepareUtilityCharge`), and the one every screen that shows a Unit's rates must use.
+ *
+ * `buildingId` null is a Unit with no Building, a Plot (ADR-028). Only a company-wide provider
+ * (empty assignedBuildingIds) serves it; a provider assigned to particular Buildings never does.
+ * The owner's ruling (round 10, H review F4; R10-R15 (a)): billing is right, and a screen shows
+ * the company-wide rates the Plot will actually be billed at.
  */
 export async function inHouseRatesForBuilding(
   companyId: string,
   buildingId: string | null,
-): Promise<Partial<Record<UtilityChargeType, InHouseRate>>> {
+): Promise<InHouseRates> {
   const providers = await prisma.utilityCompany.findMany({
     where: {
       parentCompanyId: companyId,
@@ -61,7 +63,7 @@ export async function inHouseRatesForBuilding(
     },
     orderBy: { createdAt: "asc" },
   });
-  const out: Partial<Record<UtilityChargeType, InHouseRate>> = {};
+  const out: InHouseRates = {};
   for (const p of providers) {
     const serves = p.assignedBuildingIds.length === 0 || (buildingId != null && p.assignedBuildingIds.includes(buildingId));
     if (!serves || out[p.type]) continue;
@@ -73,6 +75,22 @@ export async function inHouseRatesForBuilding(
     };
   }
   return out;
+}
+
+/**
+ * A per-request reader of `inHouseRatesForBuilding`, read once per Building and once for the
+ * Units with no Building. The bulk rent run preview and the utility unit list read rates through
+ * it, so the screen and the charge agree for every Unit, a Plot included (R10-R15 (a)).
+ */
+export function inHouseRateReader(companyId: string): (buildingId: string | null) => Promise<InHouseRates> {
+  const read = new Map<string | null, InHouseRates>();
+  return async (buildingId) => {
+    const known = read.get(buildingId);
+    if (known) return known;
+    const rates = await inHouseRatesForBuilding(companyId, buildingId);
+    read.set(buildingId, rates);
+    return rates;
+  };
 }
 
 /** Last Meter Reading for a Unit: latest Utility Charge, else latest in-house Utility Bill. */

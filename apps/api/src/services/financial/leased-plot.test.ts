@@ -18,6 +18,9 @@ import { bulkGenerateInvoices, getBulkInvoicePreview } from "./bulk-invoice-gene
 import { tenantReceivableByTenant } from "@/services/books/books-subledgers.service";
 import { getOccupancySnapshot } from "@/services/report/occupancy.service";
 import { getRentCollection } from "@/services/report/rent-collection.service";
+import { prepareUtilityCharge } from "@/services/utility/utility-charge.service";
+import { listUtilityChargeUnits } from "@/controller/admin/financial/UtilityChargeController";
+import type { Request, Response } from "express";
 
 const C = "67d9361000000000000000c1";
 const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
@@ -51,7 +54,34 @@ function world() {
     isUtilityOnly: false, rentPeriod: "MONTHLY", dueDate: day(2025, 2, 5), invoiceDate: day(2025, 2, 1),
     periodStartDate: day(2025, 2, 1), periodEndDate: day(2025, 2, 28), isDeleted: false,
   });
-  return { db, buildingId: idOf(building), plotId: idOf(plot), tenantId: idOf(t2), flatLeaseId: idOf(flatLease), plotLeaseId: idOf(plotLease) };
+  return { db, buildingId: idOf(building), flatId: idOf(flat), plotId: idOf(plot), tenantId: idOf(t2), flatLeaseId: idOf(flatLease), plotLeaseId: idOf(plotLease) };
+}
+
+/**
+ * The world plus two in-house providers: Water company-wide (no assigned Buildings), and
+ * Electricity assigned to the Building only. The Plot is billed Water and never Electricity.
+ */
+function worldWithProviders() {
+  const w = world();
+  const provider = (name: string, type: string, ratePerUnit: number, unitLabel: string, assignedBuildingIds: string[]) =>
+    idOf(w.db.seed("utilityCompany", {
+      name, type, phone: "+252610000000", unitLabel, isOwnCompanyUtility: true, ratePerUnit, fixedAmount: null,
+      assignedBuildingIds, parentCompanyId: C, isActive: true, isDeleted: false, createdAt: day(2024, 1, 1),
+    }));
+  const waterId = provider("Jubba Water (invented)", "WATER", 1.5, "m³", []);
+  const electricityId = provider("Waberi Power (invented)", "ELECTRICITY", 0.4, "kWh", [w.buildingId]);
+  return { ...w, waterId, electricityId };
+}
+
+function callController(handler: (req: Request, res: Response) => unknown, query: Record<string, string> = {}) {
+  let status = 200;
+  let body: unknown;
+  const res = {
+    status(c: number) { status = c; return res; },
+    json(b: unknown) { body = b; return res; },
+  };
+  const req = { params: {}, query, body: {}, user: { id: "a1", companyId: C, role: "ADMIN" }, headers: {}, get: () => undefined };
+  return Promise.resolve(handler(req as unknown as Request, res as unknown as Response)).then(() => ({ status, body }));
 }
 
 describe("a leased Plot (a Unit with no Building) in the rent run and the reports", () => {
@@ -107,5 +137,54 @@ describe("a leased Plot (a Unit with no Building) in the rent run and the report
         expect.objectContaining({ buildingId: null, buildingName: "Jubba Plots", expected: 200 }),
       ]),
     );
+  });
+});
+
+describe("a leased Plot's utility rates: the screens show what billing charges (R10-R15 (a))", () => {
+  it("billing: a company-wide provider serves the Plot; a provider assigned to a Building does not", async () => {
+    const { plotId, waterId } = worldWithProviders();
+    const water = await prepareUtilityCharge({
+      companyId: C, unitId: plotId, type: "WATER", periodStart: day(2025, 3, 1), periodEnd: day(2025, 3, 31), currentReading: 10,
+    });
+    expect(water).toMatchObject({ utilityCompanyId: waterId, amount: 15 });
+    await expect(
+      prepareUtilityCharge({ companyId: C, unitId: plotId, type: "ELECTRICITY", periodStart: day(2025, 3, 1), periodEnd: day(2025, 3, 31), currentReading: 10 }),
+    ).rejects.toThrow(/No in-house electricity provider/);
+  });
+
+  it("bulk preview: the Plot shows the company-wide Water rate and no Electricity; the flat shows both", async () => {
+    const { flatLeaseId, plotLeaseId } = worldWithProviders();
+    const preview = await getBulkInvoicePreview(C, day(2025, 3, 1), day(2025, 3, 31));
+    const flat = preview.rows.find((r) => r.leaseId === flatLeaseId)!;
+    const plot = preview.rows.find((r) => r.leaseId === plotLeaseId)!;
+    expect(Object.keys(flat.utilities).sort()).toEqual(["ELECTRICITY", "WATER"]);
+    expect(Object.keys(plot.utilities)).toEqual(["WATER"]);
+    expect(plot.utilities.WATER).toMatchObject({ ratePerUnit: 1.5, unitLabel: "m³" });
+  });
+
+  it("bulk generate: the Plot's Water, as the preview offered it, is billed on its invoice", async () => {
+    const { db, plotLeaseId, plotId, waterId } = worldWithProviders();
+    const result = await bulkGenerateInvoices(C, day(2025, 3, 1), day(2025, 3, 31), [
+      { leaseId: plotLeaseId, includeRent: true, includeBackRent: false, includeSecurityDeposit: false, utilities: [{ type: "WATER", currentReading: 10 }] },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.createdCount).toBe(1);
+    const charges = db.all("utilityCharge").filter((c) => c.unitId === plotId);
+    expect(charges).toEqual([expect.objectContaining({ type: "WATER", utilityCompanyId: waterId, amount: 15 })]);
+    expect(charges[0].invoiceId).toBeTruthy();
+  });
+
+  it("the utility unit list: the Plot's rates are the company-wide Water rate, the same as billing", async () => {
+    const { plotId, flatId, waterId, electricityId } = worldWithProviders();
+    const { status, body } = await callController(listUtilityChargeUnits);
+    expect(status).toBe(200);
+    const data = (body as { data: Array<{ unitId: string; building: unknown; rates: Record<string, { utilityCompanyId: string }> }> }).data;
+    const plot = data.find((d) => d.unitId === plotId)!;
+    const flat = data.find((d) => d.unitId === flatId)!;
+    expect(plot.building).toBeNull();
+    expect(Object.keys(plot.rates)).toEqual(["WATER"]);
+    expect(plot.rates.WATER.utilityCompanyId).toBe(waterId);
+    expect(flat.rates.ELECTRICITY.utilityCompanyId).toBe(electricityId);
+    expect(flat.rates.WATER.utilityCompanyId).toBe(waterId);
   });
 });
