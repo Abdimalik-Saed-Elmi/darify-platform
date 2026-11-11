@@ -785,7 +785,7 @@ export function RecordReadingsSheet() {
               className="h-9 w-9 shrink-0 border-slate-200"
               asChild
             >
-              <Link href="/dashboard/admin/financial/utility-charges" aria-label="Back to service charges">
+              <Link href="/dashboard/admin/financial/utility-charges" aria-label="Back to service bills">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -1541,7 +1541,7 @@ export function RecordReadingsSheet() {
               Keep recording
             </Button>
             <Button asChild className="bg-indigo-600 hover:bg-indigo-500">
-              <Link href="/dashboard/admin/financial/utility-charges">View service charges</Link>
+              <Link href="/dashboard/admin/financial/utility-charges">View service bills</Link>
             </Button>
           </DialogFooter>
         </DialogContent>
