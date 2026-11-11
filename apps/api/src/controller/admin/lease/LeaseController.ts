@@ -29,7 +29,6 @@ import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerLeaseUni
 import { assertUnitInCompany } from "@/utils/unit-access";
 // ----- brief 14 D -----
 import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
-import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
 import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
 // ----- end brief 14 D -----
 import {
@@ -42,6 +41,7 @@ import {
 } from "@/validation/admin/lease/LeaseValidation";
 import {
   assertLeaseInCompany,
+  assertLeaseUpdateAllowed,
   applyLeaseOccupancyUpdate,
   applyLeaseStatusSideEffects,
   changeLeaseUnit,
@@ -447,23 +447,13 @@ export const updateLease = async (req: Request, res: Response) => {
     const prevStatus = existing.status;
 
     // ----- brief 14 D -----
-    // R10-D10: a change of the Lease's dates is a new term (a renewal or extension, ADR-012), checked
-    // against the Company's minimum. A Lease whose dates are not being set is never re-checked, and a
-    // Lease being ended is not a term being sold.
-    if (body.startDate !== undefined || body.endDate !== undefined) {
-      const ending = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
-      if (!ending.has(body.status ?? existing.status)) {
-        try {
-          await assertLeaseTermMeetsMinimum(companyId, {
-            startDate: body.startDate ?? existing.startDate,
-            endDate: body.endDate !== undefined ? body.endDate : existing.endDate,
-            occupantType: body.occupantType ?? existing.occupantType,
-          });
-        } catch (ruleErr) {
-          if (ruleErr instanceof LeaseMinimumError) return res.status(400).json({ success: false, error: ruleErr.message });
-          throw ruleErr;
-        }
-      }
+    // R10-D10 (the minimum term on a date change) and R10-D2 (the hold on activation or a moved start),
+    // in the service (ledger review F1); checked here and again inside the transaction below.
+    try {
+      await assertLeaseUpdateAllowed(prisma, { companyId, lease: existing, body });
+    } catch (ruleErr) {
+      if (ruleErr instanceof LeaseMinimumError || ruleErr instanceof ReservationRuleError) return res.status(400).json({ success: false, error: ruleErr.message });
+      throw ruleErr;
     }
     // ----- end brief 14 D -----
 
@@ -630,6 +620,9 @@ export const updateLease = async (req: Request, res: Response) => {
           }
         }
 
+        // brief 14 D (ledger review F1): the hold and the minimum, re-checked inside the transaction.
+        await assertLeaseUpdateAllowed(tx, { companyId, lease: existing, body });
+
         const row = await tx.lease.update({
           where: { id: leaseId },
           data,
@@ -690,6 +683,10 @@ export const updateLease = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error updating lease:", error);
+    // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
+    if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
     const msg = error instanceof Error ? error.message : "Failed to update lease";
     if (
       msg.includes("terminationReason") ||

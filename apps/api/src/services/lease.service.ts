@@ -641,6 +641,45 @@ async function leasePersonIdsOf(db: DbClient, companyId: string, leaseId: string
   const rows = await db.leaseTenant.findMany({ where: { leaseId, isDeleted: false }, select: { tenantId: true } });
   return personIdsOfTenants(db, companyId, rows.map((r) => r.tenantId));
 }
+
+const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
+
+/**
+ * What an update of an existing Lease must satisfy (brief 14 D; ledger review F1), in the service so
+ * that every writer meets it. Called by the controller before, and again inside, its transaction.
+ * - R10-D10: a change of the dates is a new term (a renewal or extension), checked against the
+ *   Company's minimum; a Lease whose dates are not being set is never re-checked, and a Lease being
+ *   ended is not a term being sold.
+ * - R10-D2: a Lease that goes ACTIVE, or whose start moves, lands on its Unit's dates; a live
+ *   Reservation for someone else refuses it exactly as it refuses a new Lease.
+ */
+export async function assertLeaseUpdateAllowed(
+  db: DbClient,
+  input: {
+    companyId: string;
+    lease: { id: string; unitId: string; startDate: Date; endDate: Date | null; status: string; occupantType: string };
+    body: { startDate?: Date; endDate?: Date | null; status?: string; occupantType?: string; tenants?: Array<{ tenantId: string }> };
+    now?: Date;
+  },
+): Promise<void> {
+  const { companyId, lease, body } = input;
+  const status = body.status ?? lease.status;
+  const occupantType = body.occupantType ?? lease.occupantType;
+  const startDate = body.startDate ?? lease.startDate;
+  if ((body.startDate !== undefined || body.endDate !== undefined) && !ENDED_LEASE_STATUSES.has(status)) {
+    await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate: body.endDate !== undefined ? body.endDate : lease.endDate, occupantType }, db);
+  }
+  const activating = body.status === LeaseStatus.ACTIVE && lease.status !== LeaseStatus.ACTIVE;
+  if (activating || body.startDate !== undefined) {
+    const personIds: (string | null)[] =
+      occupantType === LeaseOccupantType.OWNER
+        ? []
+        : body.tenants?.length
+          ? await personIdsOfTenants(db, companyId, body.tenants.map((t) => t.tenantId))
+          : await leasePersonIdsOf(db, companyId, lease.id);
+    await assertUnitNotHeldForOthers(db, { companyId, unitId: lease.unitId, startDate, personIds, now: input.now });
+  }
+}
 // ----- end brief 14 D -----
 
 export async function changeLeaseUnit(input: {
