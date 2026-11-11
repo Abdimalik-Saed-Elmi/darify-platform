@@ -43,3 +43,24 @@
 **Not decided (the owner's own to give):**
 - **R10-E2:** the real plan numbers.
 - **The e-mail footer:** the phone, address and contact that replace the predecessor's.
+
+## The sidebar and the Service rename (the owner, 2026-11-11, evening)
+
+**"Utility Charges" becomes "Service Bills", not "Service Charges".**
+- "Service Charges" clashed with the owner's existing service charge on Owner Invoices. In the owner's words: "Two different sums of money cannot carry one name."
+- The owner's service charge is existing and does not move.
+- "Service bills" is what the tenant pages already say.
+- Any screen, report, PDF or statement that shows both is reported to the owner, who words the distinction himself.
+
+**Tonight:** the tenant menu "Utility Bills" becomes "Service Bills", and "Transfers" becomes "Bank Deposits" ("the label is simply untrue today").
+
+**Deliberately not tonight (recorded as defects):**
+- **"Stock In" and "Usage" open create forms,** which contradicts the rule that a navigation item is a place. They stay until each has a list page behind it, because removing them now would strand the function.
+- **Four refusal messages still say "utility":** "Utility company not found", "Bulk Utility Bill not found", "Utility charge not found" and "Choose the Utility Provider". The PM route characterisation fixture pins their wording, so they change after the presentation, together with a deliberate change to that fixture.
+
+**Approved as done:**
+- **The 63 "utility" strings left in the API are DATA, not labels.** Account names and journal texts are recorded by the golden master; renaming them would move the baseline. Nobody is to "finish the rename" on them.
+- Dropping "All Reports" and "Expenses by Category" from the sidebar; both stay reachable.
+- "Payment Methods" under Cash.
+- The lock using the nearest existing style: the catalogue rule working.
+- Archived Leases staying its own item, because the catalogue has no archived-view pattern.
