@@ -93,7 +93,11 @@ export async function syncTenantPerson(db: Db, tenantId: string): Promise<string
     await updatePersonIdentity(db, personId, rest);
   } else {
     await updatePersonIdentity(db, personId, identity);
-    await db.person.update({ where: { id: personId }, data: { isDeleted: t.isDeleted }, select: { id: true } });
+    // Brief 16 (ledger review F3; R10-B4 (a): "a Person is deleted on its own"): a deleted profile does
+    // not delete its Person, who may be a buyer, a seller, a title-chain party, an association owner or
+    // another profile's Person; pm cannot read those lines to ask. A live profile's Person is live, as
+    // before. Only a Person CREATED above for a deleted profile is born deleted (ADR-030).
+    if (!t.isDeleted) await db.person.update({ where: { id: personId }, data: { isDeleted: false }, select: { id: true } });
   }
   if (t.userId) await relinkTenantLogin(db, t.userId);
   return personId;
@@ -136,7 +140,10 @@ export async function linkOwnerOccupierProfile(db: Db, tenantId: string, ownerUs
   else await syncTenantPerson(db, tenantId);
 }
 
-/** Owner writers (pm owner screens) call this after creating, editing or deleting an owner login. */
+/**
+ * Owner writers (pm owner screens) call this after creating, editing or deleting an owner login.
+ * After a delete it carries nothing to the Person (brief 16: the login's deleted flag is not synced).
+ */
 export async function syncOwnerPerson(db: Db, userId: string): Promise<void> {
   await ensureOwnerPerson(db, userId);
 }

@@ -30,6 +30,7 @@ import path from "path";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { createPerson } from "@/areas/core/person.service";
 import {
+  isDeletedFlagMismatch,
   planPersonBackfill,
   reconcilePersonCounts,
   type PersonReconcileFacts,
@@ -239,7 +240,7 @@ export async function gatherReconcileFacts(db: Db): Promise<PersonReconcileFacts
     distinctTenantPersonIds: new Set(notLinked.map((t) => t.personId)).size,
     companiesWithoutExactlyOneSelfPerson: companies.filter((c) => selfCount.get(c.id) !== 1).length,
     ownerUsersWithoutExactlyOnePerson: owners.filter((o) => loginCount.get(o.id) !== 1).length,
-    deletedFlagMismatches: notLinked.filter((t) => personById.get(t.personId as string)?.isDeleted !== t.isDeleted).length,
+    deletedFlagMismatches: notLinked.filter((t) => isDeletedFlagMismatch({ tenantDeleted: t.isDeleted, personDeleted: personById.get(t.personId as string)?.isDeleted })).length,
   };
 }
 

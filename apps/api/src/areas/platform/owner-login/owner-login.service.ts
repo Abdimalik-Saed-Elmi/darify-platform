@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { findPersonIdByLogin, readLoginLinks, setPersonLogin } from "@/areas/core/person.service";
+import { readLoginLinks, setPersonLogin } from "@/areas/core/person.service";
 
 /**
  * "Give this Person an owner login" (brief 15 B; round 10 R10-B slice 1, step 3). Platform: a login
@@ -35,8 +35,7 @@ export type OwnerLoginCode =
   | "PERSON_IS_COMPANY"
   | "PERSON_NEEDS_NAME"
   | "PERSON_HAS_LOGIN"
-  | "EMAIL_TAKEN"
-  | "OWNER_LOGIN_OF_EXISTING_PERSON";
+  | "EMAIL_TAKEN";
 
 export class OwnerLoginRuleError extends Error {
   constructor(
@@ -94,6 +93,7 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
   // A login already deleted (on the company users screen, which leaves the Person as it was) is not
   // a login any more: the handover gate refuses it too. It is replaced, as clearLoginFromPersons
   // would detach it; the deleted login row itself is kept. A live login of any role is refused.
+  // (Brief 16: the owner delete leaves the Person in the same state, live and naming the deleted login.)
   const held = heldId ? await db.user.findUnique({ where: { id: heldId }, select: { id: true, isDeleted: true, role: true } }) : null;
   if (held && !held.isDeleted) {
     throw new OwnerLoginRuleError("PERSON_HAS_LOGIN", `${name} already has a login, so a second one cannot be given yet.`, 409, { role: held.role });
@@ -124,32 +124,4 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
   }
   await setPersonLogin(db, person.id, user.id);
   return { user, personId: person.id, personName: name, replacedDeletedLoginId: held ? held.id : null };
-}
-
-/**
- * The warning in brief 15 B: deleting an owner login soft-deletes its Person (ensureOwnerPerson, via
- * OwnerController.deleteOwner). A login given by giveOwnerLogin belongs to a Person recorded BEFORE it
- * (a buyer, a title-chain party), so that deletion would erase a Person other records use. This slice
- * must not open that path, so such a login cannot be deleted until R10-B4 is answered.
- *
- * "Recorded before the login" is the fact itself: every other owner login's Person is created after
- * its login (ensureOwnerPerson on create, BACKFILL_OWNER_USER after the logins existed), so for them
- * this returns null and deleteOwner behaves exactly as before. The existing path for a Person that
- * became shared later (a seller in a sale, an owner-occupier's profile) is unchanged: a known defect
- * reported for R10-B4, not fixed here.
- */
-export async function ownerLoginDeletionRefusal(db: Db, input: { companyId: string; userId: string }): Promise<OwnerLoginRuleError | null> {
-  const login = await db.user.findFirst({ where: { id: input.userId, companyId: input.companyId }, select: { id: true, createdAt: true } });
-  if (!login) return null;
-  const personId = await findPersonIdByLogin(db, login.id);
-  if (!personId) return null;
-  const person = await db.person.findFirst({ where: { id: personId, companyId: input.companyId }, select: { id: true, name: true, createdAt: true } });
-  if (!person || person.createdAt.getTime() >= login.createdAt.getTime()) return null;
-  const who = person.name?.trim() || "this person";
-  return new OwnerLoginRuleError(
-    "OWNER_LOGIN_OF_EXISTING_PERSON",
-    `This owner login was given to ${who}, who was recorded before it. Deleting the login would also delete ${who}'s record, which a sale or a title chain may still use, so it cannot be deleted yet.`,
-    409,
-    { personId: person.id },
-  );
 }
