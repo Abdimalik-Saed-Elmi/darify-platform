@@ -234,9 +234,22 @@ export type PersonReconcileFacts = {
   distinctTenantPersonIds: number;
   companiesWithoutExactlyOneSelfPerson: number;
   ownerUsersWithoutExactlyOnePerson: number;
-  /** Non-owner-linked Tenants whose Person's deleted flag differs from the Tenant's (ADR-030). */
+  /** Non-owner-linked Tenants whose Person's deleted flag is wrong for the Tenant's: see isDeletedFlagMismatch. */
   deletedFlagMismatches: number;
 };
+
+/**
+ * The step 5 reconcile's deleted-flag check for one non-owner-linked Tenant and its Person.
+ * The backfill creates a deleted Tenant's Person deleted (ADR-030), but since brief 16 (ledger review
+ * F3) a profile deleted at runtime leaves its Person live, so "deleted Tenant, live Person" is a
+ * correct state and is not counted. Still counted: a live Tenant whose Person is deleted, and a Tenant
+ * whose Person is missing. What this gives up: a backfill that created a deleted Tenant's Person live
+ * is no longer caught here (planPersonBackfill's own test still pins that the flag is carried).
+ */
+export function isDeletedFlagMismatch(input: { tenantDeleted: boolean; personDeleted: boolean | undefined }): boolean {
+  if (input.personDeleted === undefined) return true;
+  return input.personDeleted && !input.tenantDeleted;
+}
 
 /** Returns one line per broken equality; empty means the counts reconcile. */
 export function reconcilePersonCounts(f: PersonReconcileFacts): string[] {
