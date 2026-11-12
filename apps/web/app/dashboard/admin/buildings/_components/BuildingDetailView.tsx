@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "@/lib/portal-link";
 import {
   BarChart3,
+  Briefcase,
   Building2,
   Calendar,
   Car,
@@ -32,6 +33,11 @@ import {
   formatBuildingDate,
   formatFileSize,
 } from "./building-media";
+import { useBuildingBusinesses } from "./building-businesses-api";
+import {
+  BuildingBusinessesTable,
+  buildBusinessRows,
+} from "./BuildingBusinessesTable";
 import { BUILDING_KIND_LABELS, type BuildingDetail } from "./types";
 
 function DetailRow({
@@ -115,6 +121,7 @@ function Section({
   iconBg = "bg-slate-100",
   badge,
   action,
+  dataModule,
   children,
 }: {
   title: string;
@@ -124,10 +131,15 @@ function Section({
   iconBg?: string;
   badge?: string | number;
   action?: React.ReactNode;
+  /** Brief 13 (Appendix B A.2): the DOM-snapshot harness masks elements that carry `data-module`. Unset for every PM section. */
+  dataModule?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section
+      data-module={dataModule}
+      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+    >
       <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
           {Icon && (
@@ -233,6 +245,9 @@ export function BuildingDetailView({ building }: Props) {
     () => [...gallery, ...documents],
     [gallery, documents],
   );
+
+  const { data: businesses } = useBuildingBusinesses(building.id);
+  const businessRows = useMemo(() => buildBusinessRows(businesses), [businesses]);
 
   const unitCount = building.units?.length ?? building.totalUnits ?? 0;
   const teamCount = building.staffAssignments?.length ?? 0;
@@ -434,6 +449,20 @@ export function BuildingDetailView({ building }: Props) {
           color="emerald"
         />
       </div>
+
+      {businessRows.length > 0 && (
+        <Section
+          title="Businesses"
+          description="Where this building has been, in date order"
+          icon={Briefcase}
+          iconBg="bg-slate-100"
+          iconColor="text-slate-600"
+          badge={businessRows.length}
+          dataModule="businesses"
+        >
+          <BuildingBusinessesTable rows={businessRows} />
+        </Section>
+      )}
 
       {/* Main grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
