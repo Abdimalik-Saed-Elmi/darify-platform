@@ -126,6 +126,14 @@ function walk(v: unknown, visit: (key: string | null, value: unknown) => void, k
 }
 
 /** R1 labels from the database: every document's rank by _id within its collection. */
+/**
+ * Collections whose documents take ANOTHER record's id as their own `_id` by design, so they are never
+ * referred to by id themselves. They get no label: otherwise the record they shadow would be named after
+ * them (Brief 16: pm_unit_letting_guards uses the Unit's id, and turned "Unit#41" into
+ * "pm_unit_letting_guards#1" in every output that names that Unit).
+ */
+const ID_SHADOWING_COLLECTIONS = new Set(["pm_unit_letting_guards"]);
+
 export async function labelsFromDatabase(url: string): Promise<Map<string, string>> {
   const { MongoClient } = await import("mongodb");
   const mc = new MongoClient(url);
@@ -135,6 +143,7 @@ export async function labelsFromDatabase(url: string): Promise<Map<string, strin
     const db = mc.db();
     const names = (await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name).sort();
     for (const name of names) {
+      if (ID_SHADOWING_COLLECTIONS.has(name)) continue;
       let n = 0;
       for await (const d of db.collection(name).find({}, { projection: { _id: 1 } }).sort({ _id: 1 })) {
         labels.set(String(d._id), `${name}#${++n}`);

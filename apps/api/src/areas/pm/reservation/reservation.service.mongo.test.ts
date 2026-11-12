@@ -284,6 +284,8 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
     for (let i = 0; i < 5; i++) {
       await prisma.reservation.deleteMany({ where: { companyId: C } });
       await prisma.leaseTenant.deleteMany({});
+      // when the lease won the previous round it wrote its rent schedules; they go before their Lease
+      await prisma.rentSchedule.deleteMany({});
       await prisma.lease.deleteMany({ where: { companyId: C } });
       // an ACTIVE lease, so whichever commits first refuses the other (a PENDING lease would hold nothing)
       const [res, lease] = await Promise.all([settle(reserved(1_000)), settle(leaseFor(t2, "2026-11-15", "2027-11-30", "ACTIVE"))]);
