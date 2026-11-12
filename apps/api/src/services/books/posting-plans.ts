@@ -118,6 +118,20 @@ export const JOURNAL_SOURCE = {
    */
   SALES_DEPOSIT_CORRECTION: "SALES_DEPOSIT_CORRECTION",
   // ----- end brief 9 SA -----
+  // ----- brief 14 D -----
+  /** A PM holding deposit received and held for a prospective tenant (sourceId = Reservation.id, pm_reservations). R10-D5. */
+  HOLDING_DEPOSIT_RECEIVED: "HOLDING_DEPOSIT_RECEIVED",
+  /** A held PM holding deposit refunded to the prospective tenant (sourceId = Reservation.id). R10-D5. */
+  HOLDING_DEPOSIT_REFUND: "HOLDING_DEPOSIT_REFUND",
+  // ----- end brief 14 D -----
+  // ----- brief 15 C -----
+  /**
+   * A held PM holding deposit forfeited: Dr Holding Deposits Held / Cr Forfeited Holding Deposits, owed
+   * to owners (sourceId = Reservation.id). R10-R6 (a). Never income. A conversion posts no source of its
+   * own: its transfer is a PAYMENT (fromHoldingDeposit), its excess a HOLDING_DEPOSIT_REFUND.
+   */
+  HOLDING_DEPOSIT_FORFEIT: "HOLDING_DEPOSIT_FORFEIT",
+  // ----- end brief 15 C -----
 } as const;
 
 export type JournalSourceType = (typeof JOURNAL_SOURCE)[keyof typeof JOURNAL_SOURCE] | (string & {});

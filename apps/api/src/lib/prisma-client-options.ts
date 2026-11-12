@@ -39,6 +39,11 @@ export const FROZEN_RESPONSE_OMIT = {
   document: { visibility: true },
   // ----- end brief 9 AC -----
   journalLine: { bookRef: true, fundRef: true }, // fundRef: brief 9 AS (A1 C-6), edited in place
+  // ----- brief 15 C -----
+  // fromHoldingDeposit: a holding deposit transferred onto a Lease's deposit Invoice (R10-R4 (a)).
+  // Payments are returned whole by many handlers; the readers that need the flag ask for it.
+  financialPayment: { fromHoldingDeposit: true },
+  // ----- end brief 15 C -----
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

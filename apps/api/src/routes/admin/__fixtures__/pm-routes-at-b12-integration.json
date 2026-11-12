@@ -8603,6 +8603,73 @@
    ]
   }
  },
+ "GET /units/:unitId/reservations": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "POST /units/:unitId/reservations": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "Choose the Cash & Bank Account the holding deposit is paid into"
+  }
+ },
+ "GET /reservations": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "GET /reservations/:reservationId": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/refund": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "GET /settings/lease-terms": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "minimumLeaseLength": 1,
+    "minimumLeaseUnit": "MONTHS",
+    "description": "The shortest lease, in whole months; rent is billed monthly."
+   }
+  }
+ },
+ "PUT /settings/lease-terms": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "No valid fields to update"
+  }
+ },
+ "POST /reservations/:reservationId/convert": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/forfeit": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
  "GET /persons": {
   "status": 200,
   "body": {

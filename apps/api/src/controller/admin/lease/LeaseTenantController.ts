@@ -5,7 +5,20 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { assertLeaseInCompany } from "@/services/lease.service";
+import { assertLeaseInCompany, withLeasePartiesChange } from "@/services/lease.service";
+// ----- brief 15 C (ledger review F1) -----
+import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
+import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
+
+/** A change of parties refused by a Reservation's hold (400), or raced on the Unit (409); else null. */
+function partiesChangeRefusal(res: Response, error: unknown) {
+  if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message });
+  if (isRetryableWriteConflict(error)) {
+    return res.status(409).json({ success: false, error: "The unit was changed by someone else at the same moment; reload it and try again" });
+  }
+  return null;
+}
+// ----- end brief 15 C -----
 import { assertTenantInCompany } from "@/utils/tenant-access";
 import {
   leaseTenantCreateSchema,
@@ -120,20 +133,23 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
       }
     }
 
-    const created = await prisma.leaseTenant.create({
-      data: {
-        leaseId,
-        tenantId: body.tenantId,
-        role,
-        startDate: body.startDate ?? undefined,
-        endDate: body.endDate ?? undefined,
-      },
-      include: {
-        tenant: {
-          select: tenantWithUserSelect,
+    // brief 15 C (ledger review F1): the parties change writes the Unit's guard and meets the hold.
+    const created = await withLeasePartiesChange({ companyId, leaseId }, (db) =>
+      db.leaseTenant.create({
+        data: {
+          leaseId,
+          tenantId: body.tenantId,
+          role,
+          startDate: body.startDate ?? undefined,
+          endDate: body.endDate ?? undefined,
         },
-      },
-    });
+        include: {
+          tenant: {
+            select: tenantWithUserSelect,
+          },
+        },
+      }),
+    );
     // Phase 0 step 7: the lease's tenants are part of its Unit History period (ADR-012).
     await syncLeaseHistoryForLease(prisma, leaseId);
 
@@ -152,6 +168,8 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
       message: "Lease tenant added",
     });
   } catch (error) {
+    const refused = partiesChangeRefusal(res, error); // brief 15 C
+    if (refused) return refused;
     logger.error("Error adding lease tenant:", error);
     return res.status(500).json({
       success: false,
@@ -220,20 +238,23 @@ export const updateLeaseTenant = async (req: Request, res: Response) => {
       }
     }
 
-    const updated = await prisma.leaseTenant.update({
-      where: { id: leaseTenantId },
-      data: {
-        ...(body.role !== undefined && { role: body.role }),
-        ...(body.startDate !== undefined && { startDate: body.startDate }),
-        ...(body.endDate !== undefined && { endDate: body.endDate }),
-        ...(body.isActive !== undefined && { isActive: body.isActive }),
-      },
-      include: {
-        tenant: {
-          select: tenantWithUserSelect,
+    // brief 15 C (ledger review F1): the parties change writes the Unit's guard and meets the hold.
+    const updated = await withLeasePartiesChange({ companyId, leaseId: existing.leaseId }, (db) =>
+      db.leaseTenant.update({
+        where: { id: leaseTenantId },
+        data: {
+          ...(body.role !== undefined && { role: body.role }),
+          ...(body.startDate !== undefined && { startDate: body.startDate }),
+          ...(body.endDate !== undefined && { endDate: body.endDate }),
+          ...(body.isActive !== undefined && { isActive: body.isActive }),
         },
-      },
-    });
+        include: {
+          tenant: {
+            select: tenantWithUserSelect,
+          },
+        },
+      }),
+    );
 
     await createAuditLog({
       action: "UPDATE",
@@ -251,6 +272,8 @@ export const updateLeaseTenant = async (req: Request, res: Response) => {
       message: "Lease tenant updated",
     });
   } catch (error) {
+    const refused = partiesChangeRefusal(res, error); // brief 15 C
+    if (refused) return refused;
     logger.error("Error updating lease tenant:", error);
     return res.status(500).json({
       success: false,
@@ -285,10 +308,13 @@ export const deleteLeaseTenant = async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.leaseTenant.update({
-      where: { id: leaseTenantId },
-      data: { isDeleted: true, isActive: false },
-    });
+    // brief 15 C (ledger review F1): removing a party writes the Unit's guard and meets the hold.
+    await withLeasePartiesChange({ companyId, leaseId: existing.leaseId }, (db) =>
+      db.leaseTenant.update({
+        where: { id: leaseTenantId },
+        data: { isDeleted: true, isActive: false },
+      }),
+    );
     // Phase 0 step 7: the lease's tenants are part of its Unit History period (ADR-012).
     await syncLeaseHistoryForLease(prisma, existing.leaseId);
 
@@ -306,6 +332,8 @@ export const deleteLeaseTenant = async (req: Request, res: Response) => {
       message: "Lease tenant removed",
     });
   } catch (error) {
+    const refused = partiesChangeRefusal(res, error); // brief 15 C
+    if (refused) return refused;
     logger.error("Error deleting lease tenant:", error);
     return res.status(500).json({
       success: false,

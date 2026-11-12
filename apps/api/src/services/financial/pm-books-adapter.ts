@@ -24,7 +24,7 @@ import {
   planOwnerTopUpJournal,
   planPaymentJournal,
 } from "@/services/books/rent-posting-plans";
-import { invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE } from "./rent-postings.service";
+import { holdingDepositAccountFor, holdingDepositPaymentIds, invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE, paymentMemo } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import { paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
@@ -328,6 +328,8 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
     const ordered = [...list].sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
     for (const [id, split] of allocatePaymentsChronologically(invoiceChargeAmounts(invoice), ordered)) splits.set(id, split);
   }
+  // brief 15 C: a transferred holding deposit posts from Holding Deposits Held, never as cash.
+  const fromHolding = await holdingDepositPaymentIds(db, companyId, payments.map((p) => p.id));
   for (const payment of payments) {
     const invoice = payment.invoiceId ? invoiceById.get(payment.invoiceId) : undefined;
     const rentShare = splits.get(payment.id)?.RENT ?? storedPaymentCharges(payment)?.RENT ?? payment.amount;
@@ -336,7 +338,7 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
       sequence: CATCH_UP_SEQUENCE.PAYMENTS,
       source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
       date: payment.paidAt,
-      memo: `Payment ${payment.receiptNumber}${payment.fromSecurityDeposit ? " (from Security Deposit)" : ""}`,
+      memo: paymentMemo({ ...payment, fromHoldingDeposit: fromHolding.has(payment.id) }),
       createdById: payment.recordedById,
       lines: async (tx) => {
         const owner = collectionOf(ownerRowsByPayment.get(payment.id) ?? []);
@@ -345,6 +347,7 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
           amount: payment.amount,
           accountId: payment.accountId,
           fromSecurityDeposit: payment.fromSecurityDeposit,
+          holdingDepositAccountId: await holdingDepositAccountFor(tx, companyId, fromHolding.has(payment.id)),
           rentShare,
           invoiceRentSide: posted?.side ?? (owner ? "OWNER" : "COMPANY"),
           ownerCollection: owner,
@@ -476,6 +479,15 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
   const leaseIds = ids(JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND);
   const ownerMoneyIds = ids(JOURNAL_SOURCE.OWNER_PAYOUT, JOURNAL_SOURCE.OWNER_TOP_UP);
   const ownerInvoicePaymentIds = ids(JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT);
+  // brief 14 D (ledger review F3): a holding deposit's Reservation, whose "View" opens from its Unit.
+  const reservationIds = ids(JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED, JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND, JOURNAL_SOURCE.HOLDING_DEPOSIT_FORFEIT);
+  // brief 15 C (ledger review F6): scoped to the entries' Companies; a ref without one is left bare (fails closed).
+  const reservationCompanies = [...new Set(refs.filter((r) => reservationIds.includes(r.id) && r.companyId).map((r) => r.companyId as string))];
+  const reservations =
+    reservationIds.length && reservationCompanies.length
+      ? await db.reservation.findMany({ where: { id: { in: reservationIds }, companyId: { in: reservationCompanies } }, select: { id: true, unitId: true } })
+      : [];
+  const unitOfReservation = new Map(reservations.map((r) => [r.id, r.unitId] as [string, string]));
   const [invoices, payments, leaseTenants, ownerMoney, ownerInvoicePayments] = await Promise.all([
     invoiceIds.length ? db.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, tenantId: true } }) : [],
     paymentIds.length ? db.financialPayment.findMany({ where: { id: { in: paymentIds } }, select: { id: true, tenantId: true } }) : [],
@@ -513,6 +525,13 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
         if (t) d = { tenantId: t };
         break;
       }
+      case JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED:
+      case JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND:
+      case JOURNAL_SOURCE.HOLDING_DEPOSIT_FORFEIT: {
+        const u = unitOfReservation.get(ref.id);
+        if (u) d = { parentId: u };
+        break;
+      }
       case JOURNAL_SOURCE.OWNER_PAYOUT:
       case JOURNAL_SOURCE.OWNER_TOP_UP: {
         const o = ownerOf.get(ref.id);
@@ -544,6 +563,11 @@ export function registerPmBooksPorts(): void {
       JOURNAL_SOURCE.OWNER_PAYOUT,
       JOURNAL_SOURCE.OWNER_TOP_UP,
       JOURNAL_SOURCE.OWNER_INVOICE_PAYMENT,
+      // brief 14 D (ledger review F3)
+      JOURNAL_SOURCE.HOLDING_DEPOSIT_RECEIVED,
+      JOURNAL_SOURCE.HOLDING_DEPOSIT_REFUND,
+      // brief 15 C (R10-R6 (a))
+      JOURNAL_SOURCE.HOLDING_DEPOSIT_FORFEIT,
     ],
     describe: describePmSources,
   });

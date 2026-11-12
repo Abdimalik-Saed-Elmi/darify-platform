@@ -11,6 +11,7 @@ import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,
   planDepositSettlement,
+  securityDepositHeld, // brief 15 C (ledger review F2)
 } from "@/services/financial/deposit-settlement.service";
 import {
   postCashAndBank,
@@ -19,6 +20,7 @@ import {
 import {
   CASH_AND_BANK_REFERENCE,
   cashAndBankRuleMessage,
+  isRetryableWriteConflict, // brief 15 C
   planSecurityDepositRefundEntries,
   type CashAndBankEntry,
 } from "@/services/financial/cash-and-bank-rules";
@@ -27,6 +29,13 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerLeaseUnitWhere } from "@/utils/manager-scope";
 import { assertUnitInCompany } from "@/utils/unit-access";
+// ----- brief 14 D -----
+import { ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
+import { LeaseMinimumError } from "@/areas/pm/lease-minimum/lease-minimum-rules";
+// ----- end brief 14 D -----
+
+/** Brief 15 C (R10-R3 (a)): a reservation or another Lease on the same Unit committed at the same moment. */
+const UNIT_LETTING_CONFLICT = "The unit was changed by someone else at the same moment; reload it and try again";
 import {
   leaseChangeUnitSchema,
   leaseCreateSchema,
@@ -37,6 +46,7 @@ import {
 } from "@/validation/admin/lease/LeaseValidation";
 import {
   assertLeaseInCompany,
+  assertLeaseUpdateAllowed,
   applyLeaseOccupancyUpdate,
   applyLeaseStatusSideEffects,
   changeLeaseUnit,
@@ -393,6 +403,11 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error creating lease:", error);
+    // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
+    if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg = error instanceof Error ? error.message : "Failed to create lease";
     if (
       msg.includes("already") ||
@@ -436,6 +451,17 @@ export const updateLease = async (req: Request, res: Response) => {
 
     const body = parsed.data;
     const prevStatus = existing.status;
+
+    // ----- brief 14 D -----
+    // R10-D10 (the minimum term on a date change) and R10-D2 (the hold on activation or a moved start),
+    // in the service (ledger review F1); checked here and again inside the transaction below.
+    try {
+      await assertLeaseUpdateAllowed(prisma, { companyId, lease: existing, body });
+    } catch (ruleErr) {
+      if (ruleErr instanceof LeaseMinimumError || ruleErr instanceof ReservationRuleError) return res.status(400).json({ success: false, error: ruleErr.message });
+      throw ruleErr;
+    }
+    // ----- end brief 14 D -----
 
     // Marking the Security Deposit refunded pays it out of a Cash & Bank Account.
     let refundEntries: CashAndBankEntry[] = [];
@@ -600,6 +626,10 @@ export const updateLease = async (req: Request, res: Response) => {
           }
         }
 
+        // brief 14 D (ledger review F1): the hold and the minimum, re-checked inside the transaction;
+        // brief 15 C (R10-R3 (a)): with the Unit's letting guard written first.
+        await assertLeaseUpdateAllowed(tx, { companyId, lease: existing, body, inTransaction: true });
+
         const row = await tx.lease.update({
           where: { id: leaseId },
           data,
@@ -660,6 +690,11 @@ export const updateLease = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error updating lease:", error);
+    // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
+    if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg = error instanceof Error ? error.message : "Failed to update lease";
     if (
       msg.includes("terminationReason") ||
@@ -738,6 +773,8 @@ export const changeLeaseUnitHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error changing lease unit:", error);
+    if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
       error instanceof Error ? error.message : "Failed to change lease unit";
     if (
@@ -819,6 +856,8 @@ export const swapLeaseUnitsHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error swapping lease units:", error);
+    if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
+    if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
       error instanceof Error ? error.message : "Failed to swap lease units";
     if (
@@ -1106,6 +1145,13 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
     }
 
     const updated = await withCashAndBankTransaction(async (tx) => {
+      // brief 15 C (ledger review F2): the deposit held is read again on this transaction's snapshot. A
+      // payment onto the deposit (a reservation's conversion above all) committed since the plan was made
+      // would otherwise stay in Security Deposits Held on a terminated Lease with nothing settling it.
+      const heldNow = await securityDepositHeld(companyId, leaseId, tx);
+      if (Math.abs(heldNow - settlement.held) > 0.005) {
+        throw new Error("The lease's security deposit changed while it was being settled; reload the lease and try again");
+      }
       const row = await tx.lease.update({
         where: { id: leaseId },
         data: {

@@ -40,7 +40,7 @@ export async function getPlatformSummary(): Promise<PlatformSummaryResult> {
       where: {
         isDeleted: false,
         status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit")],
+        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
         paidAt: { gte: monthStart, lte: monthEnd },
       },
       _sum: { amount: true },
@@ -64,7 +64,7 @@ export async function getPlatformSummary(): Promise<PlatformSummaryResult> {
       where: {
         isDeleted: false,
         status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit")],
+        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
         paidAt: { gte: from12, lte: now },
       },
       select: { amount: true, paidAt: true },
@@ -145,7 +145,7 @@ export async function getCompaniesFinancials(
           companyId: c.id,
           isDeleted: false,
           status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit")],
+        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
           paidAt: { gte: range.from, lte: range.to },
         },
         _sum: { amount: true },
