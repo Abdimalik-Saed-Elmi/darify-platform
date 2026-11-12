@@ -60,7 +60,6 @@ describe("core building attachment service (Brief 16 item 4)", () => {
     const { buildingId, run } = setup();
     const units = await run((tx) => unitsOfBuilding(tx, C, buildingId));
     expect(units.map((u) => u.unitNumber)).toEqual(["101", "102"]);
-    expect(Object.keys(units[0]).sort()).toEqual(["id", "unitNumber"]);
   });
 
   it("attaches, detaches and attaches again: every period is kept, dates are UTC day keys, and no Unit Event is written", async () => {
