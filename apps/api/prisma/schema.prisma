@@ -4903,3 +4903,188 @@ model UnitLettingGuard {
   @@map("pm_unit_letting_guards")
 }
 // ----- end brief 14 D -----
+// ----- brief 16 -----
+// Building-level attachments (BRIEF-16-contracts.md section 2; rulings D1 to D4). One dated row says
+// "this Building is in this business from effectiveFrom to effectiveTo", and carries the data that
+// belongs to the Building in that business. One table per Module, in one shape, the shape of the
+// per-unit role tables above (RentalUnit, SalesInventoryItem, AssocUnit): half-open
+// [effectiveFrom, effectiveTo), UTC-midnight day keys, null or unset effectiveTo = in force now.
+// WHICH Units are in the business is never stored here: it is always the per-unit role table.
+// Never deleted and no isDeleted: a period ends by effectiveTo, and a new period is a new row.
+// Every link is a plain ObjectId scalar with no declared relation, so Building and every other
+// core, platform or books model gains no mirror list (ADR-020). New collections take their area
+// prefix (ADR-021). No unique index, as the per-unit tables have none: "one open attachment per
+// Building per business" is checked by core's rules (src/areas/core/building-roles.ts) inside the
+// caller's transaction.
+
+/// pm's building attachment: the period only (ruling D1). No existing Building has a row: nothing
+/// backfills it (ruling D2), and mandates, leases, fee settings and staff assignments never read it.
+model PmBuildingAttachment {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  /// The core Building.
+  buildingId       String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@map("pm_building_attachments")
+}
+
+/// How the Company offers the Building's Units. WHOLE is recorded as a fact only: no flow sells a
+/// Building as one item (contract section 1).
+enum SalesSellMode {
+  UNIT_BY_UNIT
+  WHOLE
+}
+
+/// Whether the Company sells on its own account or for somebody else.
+enum SalesCapacity {
+  PRINCIPAL
+  AGENT
+}
+
+/// sales's building attachment: the Building is in the Company's sales business over the period,
+/// with what the Company paid and how it is offered (ruling D4). The Units for sale are the
+/// SalesInventoryItem rows; the price sold is the sum of the closed Deals, never stored here.
+model SalesBuildingAttachment {
+  id                  String        @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String        @db.ObjectId
+  /// The core Building.
+  buildingId          String        @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
+  effectiveFrom       DateTime
+  effectiveTo         DateTime?
+  sellMode            SalesSellMode
+  capacity            SalesCapacity
+  /// What the Company paid for the Building, in integer minor units of `currency` (ADR-010).
+  /// A recorded fact: nothing is posted to the books for it (ruling D4).
+  costMinor           Int?
+  /// The asking price for the whole Building, in integer minor units of `currency` (ADR-010).
+  askingPriceMinor    Int?
+  /// ISO code: the Company's currency when the attachment was made.
+  currency            String
+  offerTerms          String?
+  description         String?
+  viewingArrangements String?
+  attachedByUserId    String?       @db.ObjectId
+  detachedByUserId    String?       @db.ObjectId
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@map("sales_building_attachments")
+}
+
+/// How the owners' votes weigh: by Participation Quota, or one vote per Unit.
+enum AssocVotingRule {
+  BY_QUOTA
+  ONE_PER_UNIT
+}
+
+enum AssocSharedPartKind {
+  LIFT
+  STAIRS
+  ROOF
+  WATER_PUMP
+  GENERATOR
+  GUARD_HOUSE
+  GROUNDS
+  OTHER
+}
+
+enum AssocCommitteeOffice {
+  CHAIR
+  TREASURER
+  SECRETARY
+  MEMBER
+}
+
+/// assoc's building attachment: the Building is run by this Association over the period, with the
+/// Association's founding facts for it. The member Units are the AssocUnit rows.
+model AssocBuildingAttachment {
+  id                String          @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String          @db.ObjectId
+  associationId     String          @db.ObjectId
+  /// The core Building.
+  buildingId        String          @db.ObjectId
+  /// UTC midnight of the first day the Association runs the Building.
+  effectiveFrom     DateTime
+  /// UTC midnight of the first day it no longer does (exclusive). Null while attached.
+  effectiveTo       DateTime?
+  foundedOn         DateTime?
+  bylawsDatedOn     DateTime?
+  /// The bylaws file: a core Document, linked from here (ADR-014).
+  bylawsDocumentId  String?         @db.ObjectId
+  votingRule        AssocVotingRule
+  /// The share of the vote that makes a meeting valid, in basis points (10000 = 100%).
+  quorumBasisPoints Int?
+  attachedById      String?         @db.ObjectId
+  detachedById      String?         @db.ObjectId
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@map("assoc_building_attachments")
+}
+
+/// A shared (common) part of the Building under one attachment: it belongs to the Association, which
+/// means all owners jointly. Dated like a role row: ended by effectiveTo, never deleted.
+model AssocSharedPart {
+  id            String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String              @db.ObjectId
+  /// The AssocBuildingAttachment it was recorded under (same area).
+  attachmentId  String              @db.ObjectId
+  associationId String              @db.ObjectId
+  /// The core Building.
+  buildingId    String              @db.ObjectId
+  kind          AssocSharedPartKind
+  name          String
+  note          String?
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  attachedById  String?             @db.ObjectId
+  detachedById  String?             @db.ObjectId
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([attachmentId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@map("assoc_shared_parts")
+}
+
+/// A committee member of the Association under one attachment: a core Person holding an office over
+/// a term. Dated like a role row (the term of office): ended by effectiveTo, never deleted.
+model AssocCommitteeMember {
+  id            String               @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String               @db.ObjectId
+  /// The AssocBuildingAttachment it was recorded under (same area).
+  attachmentId  String               @db.ObjectId
+  associationId String               @db.ObjectId
+  /// The core Person.
+  personId      String               @db.ObjectId
+  office        AssocCommitteeOffice
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  attachedById  String?              @db.ObjectId
+  detachedById  String?              @db.ObjectId
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([companyId])
+  @@index([attachmentId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@index([personId])
+  @@map("assoc_committee_members")
+}
+// ----- end brief 16 -----
