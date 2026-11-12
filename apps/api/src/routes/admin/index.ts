@@ -85,6 +85,10 @@ import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
 // ----- brief 15 B -----
 import personRoutes from "./person/Person.Routes";
 // ----- end brief 15 B -----
+// ----- brief 16 PA -----
+import pmBuildingAttachmentRoutes from "./building/PmBuildingAttachment.Routes";
+import buildingBusinessesRoutes from "./building/BuildingBusinesses.Routes";
+// ----- end brief 16 PA -----
 
 
 const adminRoutes = Router();
@@ -139,6 +143,15 @@ adminRoutes.use("/units", unitCompanyRoutes);
 
 // Association Management (brief 8 B), behind its Module switch (requireModule in the router).
 adminRoutes.use("/associations", associationRoutes);
+
+// ----- brief 16 PA -----
+// The building page's "Businesses" read: the three businesses' periods, composed in the routes file.
+// Not module-gated: a switched Module at use none is answered locked, with no periods.
+adminRoutes.use("/buildings/:buildingId/businesses", buildingBusinessesRoutes);
+// Property Management's building attachment (the dated period, and the bulk attach of its Units).
+// PM has no module switch (ADR-027).
+adminRoutes.use("/pm/buildings/:buildingId", pmBuildingAttachmentRoutes);
+// ----- end brief 16 PA -----
 
 // Building module (canonical)
 adminRoutes.use("/buildings", buildingCoreRoutes);
