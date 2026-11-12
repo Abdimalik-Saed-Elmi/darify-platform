@@ -25,7 +25,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import type { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { readPerson, searchPersons } from "@/areas/core/person-directory.service";
-import { syncOwnerPerson } from "@/areas/pm/person-links";
+import { syncOwnerPerson, syncTenantPerson } from "@/areas/pm/person-links";
 import { deleteOwner } from "./OwnerController";
 
 type Db = Prisma.TransactionClient;
@@ -94,7 +94,7 @@ function world() {
   h.db.seed("person", { id: BUYER_OF, companyId: C, origin: "RECORDED", kind: "INDIVIDUAL", name: "Sahra Invented", phone: "+252610000002", isDeleted: false, isCompanySelf: false });
   // His only Ownership was deleted first, as the screen asks ("Remove or delete ownerships first").
   h.db.seed("ownership", { companyId: C, unitId: hex(0x41), ownerId: OWNER, personId: PERSON, startDate: D("2018-03-10"), isActive: false, isDeleted: true });
-  h.db.seed("tenant", { id: TENANT, companyId: C, personId: PERSON, displayName: "Cabdi Invented", contactEmail: "cabdi@example.test", isDeleted: false, isActive: true });
+  h.db.seed("tenant", { id: TENANT, companyId: C, personId: PERSON, displayName: "Cabdi Invented", contactEmail: "profile-only@example.test", contactPhone: "+252610000001", isDeleted: false, isActive: true });
   h.db.seed("deal", { id: DEAL_AS_SELLER, companyId: C, listingId: hex(0x11), unitId: hex(0x41), buyerPersonId: BUYER_OF, sellerPersonId: PERSON, state: "CLOSED", offerPriceMinor: 5_500_000, depositMinor: 500_000, currency: "USD" });
   h.db.seed("deal", { id: DEAL_AS_BUYER, companyId: C, listingId: hex(0x12), unitId: hex(0x42), buyerPersonId: PERSON, sellerPersonId: null, state: "RESERVED", offerPriceMinor: 3_000_000, depositMinor: 300_000, currency: "USD" });
 }
@@ -102,9 +102,10 @@ function world() {
 beforeEach(world);
 
 describe("brief 16: deleting an owner's login never deletes the Person behind it", () => {
-  it("the login goes (the row is kept, soft-deleted); the Person stays live, with no login, and its sale and tenant roles stay readable", async () => {
+  it("the login goes (the row is kept, soft-deleted); the Person stays live and as it was, and its sale and tenant roles stay readable", async () => {
     const dealsBefore = JSON.stringify(h.db.all("deal"));
     const tenantBefore = JSON.stringify(h.db.all("tenant"));
+    const personBefore = JSON.stringify(person());
 
     const out = await call(deleteOwner as never, { ownerId: OWNER });
 
@@ -113,9 +114,11 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     expect(out.body).toEqual({ success: true, message: "Owner deleted successfully" });
     // The login: soft-deleted, never removed.
     expect(user()).toMatchObject({ id: OWNER, isDeleted: true });
-    // The Person: live, and no longer holding the login that is gone (R5-P-8's rule for a login that went).
-    expect(person()).toMatchObject({ id: PERSON, isDeleted: false, name: "Cabdi Invented", phone: "+252610000001", email: "cabdi@example.test" });
-    expect(person().userId ?? null).toBeNull();
+    // The Person: live and untouched. It still names the soft-deleted login, exactly as after a delete on
+    // the company users screen (ledger review F1: the link is what keeps an owner-occupier's shared Person
+    // an owner's Person; R5-P-8's clearing is a hard-delete ruling and is not on the line).
+    expect(JSON.stringify(person())).toBe(personBefore);
+    expect(person()).toMatchObject({ id: PERSON, isDeleted: false, userId: OWNER, name: "Cabdi Invented", phone: "+252610000001", email: "cabdi@example.test" });
 
     // Sales still accepts and reads the Person as a party.
     expect(await salesFindsPerson(PERSON)).toEqual({ id: PERSON });
@@ -123,17 +126,17 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     // The tenant profile is untouched and still points at a live Person.
     expect(JSON.stringify(h.db.all("tenant"))).toBe(tenantBefore);
     expect(person(h.db.all("tenant")[0].personId as string).isDeleted).toBe(false);
-    // The Persons endpoint (core) still lists and reads the Person, now as one without a login.
-    expect(await readPerson(db(), { companyId: C, actor: admin, personId: PERSON })).toMatchObject({ id: PERSON, name: "Cabdi Invented", hasLogin: false });
+    // The Persons endpoint (core) still lists and reads the Person.
+    expect(await readPerson(db(), { companyId: C, actor: admin, personId: PERSON })).toMatchObject({ id: PERSON, name: "Cabdi Invented" });
     expect((await searchPersons(db(), { companyId: C, actor: admin, q: "cabdi" })).map((p) => p.id)).toEqual([PERSON]);
   });
 
-  it("the deletion is audited as before, and the audit entry names the Person the login was released from", async () => {
+  it("the deletion is audited exactly as before: the stored audit data gains no key", async () => {
     await call(deleteOwner as never, { ownerId: OWNER });
     const logs = h.db.all("auditLog");
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ action: "DELETE", entityType: "USER", entityId: OWNER, companyId: C, description: "Deleted property owner cabdi@example.test" });
-    expect(logs[0].metadata).toMatchObject({ module: "admin-owners", deletedUserName: "Cabdi Invented", deletedUserRole: "PROPERTY_OWNER", releasedPersonId: PERSON });
+    expect(logs[0].metadata).toEqual({ module: "admin-owners", deletedUserName: "Cabdi Invented", deletedUserRole: "PROPERTY_OWNER" });
   });
 
   it("a login given to a Person recorded before it (brief 15 B) is deleted too, and that Person stays: the refusal is no longer needed", async () => {
@@ -147,9 +150,24 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     expect(out.status).toBe(200);
     expect(out.body).toEqual({ success: true, message: "Owner deleted successfully" });
     expect(user(GIVEN).isDeleted).toBe(true);
-    expect(person(BUYER_OF).isDeleted).toBe(false);
-    expect(person(BUYER_OF).userId ?? null).toBeNull();
+    expect(person(BUYER_OF)).toMatchObject({ isDeleted: false, userId: GIVEN });
     expect(await salesFindsPerson(BUYER_OF)).toEqual({ id: BUYER_OF });
+  });
+
+  it("ledger review F1: the Ownership deleted, then the owner, then his own tenant profile: the Person, also a buyer and a seller, stays live", async () => {
+    // The Ownership is already deleted in this world (the first step of the sequence).
+    expect((await call(deleteOwner as never, { ownerId: OWNER })).status).toBe(200);
+
+    // What TenantController.deleteTenant writes (no active lease): the profile soft-deleted, then the pm sync.
+    await db().tenant.update({ where: { id: TENANT }, data: { isDeleted: true, isActive: false } });
+    await syncTenantPerson(db(), TENANT);
+
+    expect(h.db.all("tenant")[0]).toMatchObject({ id: TENANT, isDeleted: true, isActive: false });
+    // The Person is still the owner's Person (the link to the deleted login stands), so the profile's
+    // delete does not reach it and the profile's email is not written over the Person's (ADR-026).
+    expect(person()).toMatchObject({ id: PERSON, isDeleted: false, userId: OWNER, email: "cabdi@example.test" });
+    expect(await salesFindsPerson(PERSON)).toEqual({ id: PERSON });
+    expect(h.db.all("deal").map((d) => [d.id, d.buyerPersonId, d.sellerPersonId])).toEqual([[DEAL_AS_SELLER, BUYER_OF, PERSON], [DEAL_AS_BUYER, PERSON, null]]);
   });
 
   it("a login deleted on another screen (company users) is not carried to the Person by a later owner sync", async () => {
