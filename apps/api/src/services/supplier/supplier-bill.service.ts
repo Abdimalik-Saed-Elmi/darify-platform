@@ -555,7 +555,7 @@ export async function getSupplierProfile(
       number: b.reference ?? `${UTILITY_LABEL[b.utilityType] ?? b.utilityType} ${b.periodStart.toISOString().slice(0, 7)}`,
       reference: b.reference,
       description: `${UTILITY_LABEL[b.utilityType] ?? b.utilityType} bulk bill · ${nameOf(providers, b.utilityCompanyId) ?? "Utility Provider"}`,
-      category: "Utility Purchases",
+      category: "Service Purchases",
       building: nameOf(buildings, b.buildingId),
       billDate: b.billDate,
       dueDate: b.dueDate,

@@ -489,7 +489,7 @@ export async function deletePendingUtilityCharge(companyId: string, chargeId: st
     where: { id: chargeId, companyId, isDeleted: false },
     select: { id: true, invoiceId: true },
   });
-  if (!charge) throw new UtilityChargeError("Utility charge not found", 404);
+  if (!charge) throw new UtilityChargeError("Service bill not found", 404);
   if (charge.invoiceId) {
     throw new UtilityChargeError("This charge is already on an invoice; edit or cancel the invoice instead");
   }
