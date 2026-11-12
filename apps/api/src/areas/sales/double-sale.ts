@@ -707,7 +707,7 @@ export type DoubleSaleClear = { dealId: string; matches: DoubleSaleMatch[]; clea
  * hold blocks, including one whose resolution fields were never written (on MongoDB a missing
  * field is not null to a query, so nothing here filters on a nullable field).
  */
-const isCleared = (h: DoubleSaleHold) => h.status === "RESOLVED" && h.resolution === "CLEARED";
+export const isCleared = (h: DoubleSaleHold) => h.status === "RESOLVED" && h.resolution === "CLEARED";
 
 // ----- brief 9 SA (review A3 H-4; Brief 9 B, the deposit correction) -----
 /** The holds that block a deal: every one not positively RESOLVED and CLEARED. */

@@ -34,3 +34,44 @@ export const listingListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
 });
+
+// ----- brief 16 SA: building-level attachment (contract 3.1) -----
+// Dates in these bodies are YYYY-MM-DD, read as that UTC day (core stores the day key). Money is
+// integer minor units (ADR-010).
+
+const dayKey = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Dates are written YYYY-MM-DD")
+  .refine((s) => new Date(`${s}T00:00:00.000Z`).toISOString().slice(0, 10) === s, "That is not a real date")
+  .transform((s) => new Date(`${s}T00:00:00.000Z`));
+const nonNegativeMinor = z.number().int("Money is a whole number of cents").min(0, "Money cannot be negative").max(Number.MAX_SAFE_INTEGER);
+const currency = z.string().trim().regex(/^[A-Za-z]{3}$/, "Currency is a three-letter code").transform((c) => c.toUpperCase());
+const words = z.string().trim().max(2000).optional().nullable();
+const objectId = z.string().trim().regex(/^[0-9a-fA-F]{24}$/, "Not a valid id");
+
+export const buildingAttachmentFields = {
+  sellMode: z.enum(["UNIT_BY_UNIT", "WHOLE"]),
+  capacity: z.enum(["PRINCIPAL", "AGENT"]),
+  costMinor: nonNegativeMinor.optional().nullable(),
+  askingPriceMinor: minor.optional().nullable(),
+  currency,
+  offerTerms: words,
+  description: words,
+  viewingArrangements: words,
+};
+
+export const buildingAttachSchema = z.object({
+  effectiveFrom: dayKey,
+  ...buildingAttachmentFields,
+  currency: currency.optional(),
+  unitIds: z.array(objectId).min(1, "Name at least one unit, or leave unitIds out for every unit").max(1000).optional(),
+});
+
+export const buildingAttachmentUpdateSchema = z
+  .object(buildingAttachmentFields)
+  .partial()
+  .strict()
+  .refine((d) => Object.values(d).some((v) => v !== undefined), { message: "At least one field is required" });
+
+export const buildingAttachmentEndSchema = z.object({ effectiveTo: dayKey });
