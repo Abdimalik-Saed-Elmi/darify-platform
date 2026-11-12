@@ -14,7 +14,8 @@ export type BuildingStepId =
   | "details"
   | "amenities"
   | "gallery"
-  | "auto-generate";
+  | "auto-generate"
+  | "businesses";
 
 export const STEP_FIELD_KEYS: Record<BuildingStepId, string[]> = {
   basic: ["name", "imageFile"],
@@ -23,6 +24,7 @@ export const STEP_FIELD_KEYS: Record<BuildingStepId, string[]> = {
   amenities: [],
   gallery: [],
   "auto-generate": ["totalUnits", "floors", "unitsPerFloor"],
+  businesses: [],
 };
 
 export const STEP_ORDER: BuildingStepId[] = [
@@ -32,6 +34,7 @@ export const STEP_ORDER: BuildingStepId[] = [
   "amenities",
   "gallery",
   "auto-generate",
+  "businesses",
 ];
 
 export const FIELD_LABELS: Record<string, string> = {

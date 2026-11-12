@@ -47,6 +47,8 @@ import {
 } from "@/lib/unit-numbering";
 
 import { BUILDING_AMENITIES, COUNTRIES } from "./constants";
+import { BusinessesStep } from "./BusinessesStep";
+import { useBusinessesStep } from "./businesses-state";
 import {
   collectBuildingFormErrors,
   errorsForStep,
@@ -79,6 +81,11 @@ const STEPS: { id: StepId; title: string; description: string }[] = [
     id: "auto-generate",
     title: "Quick Setup",
     description: "Auto-generate apartments",
+  },
+  {
+    id: "businesses",
+    title: "Businesses",
+    description: "Which businesses it is in",
   },
 ];
 
@@ -150,6 +157,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
   const [savedBuildingId, setSavedBuildingId] = useState<string | null>(
     building?.id ?? null,
   );
+  const businesses = useBusinessesStep({ mode, buildingId: savedBuildingId });
   const [form, setForm] = useState<BuildingFormData>(() =>
     building ? buildingToFormData(building) : INITIAL_BUILDING_FORM,
   );
@@ -358,6 +366,9 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
         setField("galleryFiles", []);
       }
     }
+
+    // The businesses are saved after the building itself, as the uploads are: a failure here leaves the building saved.
+    await businesses.saveAll(buildingId, form.name);
   };
 
   const saveMutation = useMutation({
@@ -435,7 +446,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
         description: `Changes saved successfully${unitsMsg}.`,
       });
 
-      if (result.redirectAfter) {
+      if (result.redirectAfter && !businesses.failedRef.current) {
         router.push("/dashboard/admin/buildings");
       }
     },
@@ -455,6 +466,12 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
 
   const handleSave = (redirectAfter: boolean) => {
     if (!validateForSave()) return;
+    const businessProblem = businesses.problem();
+    if (businessProblem) {
+      setActiveStep("businesses");
+      adminToast({ title: "Complete this step", description: businessProblem, variant: "destructive" });
+      return;
+    }
     saveMutation.mutate(redirectAfter);
   };
 
@@ -1242,6 +1259,10 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
                     </>
                   )}
                 </div>
+              )}
+
+              {activeStep === "businesses" && (
+                <BusinessesStep controller={businesses} buildingName={form.name} />
               )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
