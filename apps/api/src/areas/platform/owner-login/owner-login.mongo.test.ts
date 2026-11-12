@@ -287,6 +287,30 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
     expect(await db.person.findUniqueOrThrow({ where: { id: nimco.personId }, select: { isDeleted: true, userId: true } })).toEqual({ isDeleted: false, userId: nimco.userId });
   });
 
+  it("brief 16 F3: deleting a tenant profile never deletes its Person; the buyer who also rents stays a buyer, and the handover completes", async () => {
+    const { C, admin, U, deal, buyerPersonId } = await plot19();
+    const adminOf = { userId: admin.userId, companyId: C };
+    // Sucaad, the recorded buyer with no login, also has a tenant profile on the same Person.
+    const profile = await db.tenant.create({
+      data: { companyId: C, displayName: "Sucaad Maxamed Cabdullaahi", contactPhone: "+252615550100", personId: buyerPersonId },
+      select: { id: true },
+    });
+    const dealBefore = await db.deal.findUniqueOrThrow({ where: { id: deal } });
+
+    // The real DELETE /admin/tenants/:tenantId handler (no active lease).
+    expect(await http(deleteTenant, adminOf, { tenantId: profile.id })).toEqual({ status: 200, body: { success: true, message: "Tenant deleted successfully" } });
+
+    expect(await db.tenant.findUniqueOrThrow({ where: { id: profile.id }, select: { isDeleted: true, isActive: true } })).toEqual({ isDeleted: true, isActive: false });
+    expect(await db.person.findUniqueOrThrow({ where: { id: buyerPersonId }, select: { isDeleted: true, name: true } })).toEqual({ isDeleted: false, name: "Sucaad Maxamed Cabdullaahi" });
+    expect(await db.deal.findUniqueOrThrow({ where: { id: deal } })).toEqual(dealBefore);
+    // The Persons endpoint still finds her, and the sale goes on: a login, then the handover, on the same Person.
+    expect((await searchPersons(db as unknown as Tx, { companyId: C, actor: admin, q: "sucaad" })).map((r) => r.id)).toEqual([buyerPersonId]);
+    await pause();
+    const out = await give({ companyId: C, personId: buyerPersonId, email: "sucaad.buyer@hamarhomes.test", passwordHash: "h", actor: admin });
+    await handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-07-01") });
+    expect(await db.ownership.findFirst({ where: { unitId: U, isActive: true }, select: { ownerId: true, personId: true } })).toEqual({ ownerId: out.user.id, personId: buyerPersonId });
+  });
+
   it("the Persons endpoint: search by name, phone and ID number inside the Company only; record an organisation; warn on a likely duplicate", async () => {
     const { C, admin, buyerPersonId, seller } = await plot19();
     const other = await company("Other Co");
