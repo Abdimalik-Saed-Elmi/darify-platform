@@ -5,6 +5,9 @@ import { formatMoney } from "@/utils/money";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
+import { assertBuilding, BuildingNotFoundError } from "@/areas/core/building-role.service";
+import { BuildingRoleRuleError } from "@/areas/core/building-roles";
+import { attachSalesBuilding, endSalesBuilding, readSalesBuildingPeriods, SalesBuildingRuleError, updateSalesBuildingAttachment } from "@/areas/sales/building-attachment.service";
 import { attachInventoryItem, detachInventoryItem, InventoryItemRuleError, listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
 import { ListingRuleError } from "@/areas/sales/listing-rules";
 import {
@@ -18,6 +21,9 @@ import {
   type TenancyEncumbranceReader,
 } from "@/areas/sales/listing.service";
 import {
+  buildingAttachmentEndSchema,
+  buildingAttachmentUpdateSchema,
+  buildingAttachSchema,
   inventoryAttachSchema,
   inventoryDetachSchema,
   listingCreateSchema,
@@ -39,8 +45,8 @@ type Who = { id?: string; email?: string; role?: string; name?: string };
 const who = (req: Request): Who => ((req as Request & { user?: Who }).user ?? {});
 
 const ruleStatus = (e: unknown): number | null => {
-  if (e instanceof UnitNotFoundError) return 404;
-  if (e instanceof UnitRoleRuleError || e instanceof InventoryItemRuleError) return 409;
+  if (e instanceof UnitNotFoundError || e instanceof BuildingNotFoundError) return 404;
+  if (e instanceof UnitRoleRuleError || e instanceof InventoryItemRuleError || e instanceof BuildingRoleRuleError || e instanceof SalesBuildingRuleError) return 409;
   if (e instanceof ListingRuleError) return e.code === "BAD_PRICE" || e.code === "BAD_INITIAL_STATE" ? 400 : 409;
   return null;
 };
@@ -48,8 +54,9 @@ const ruleStatus = (e: unknown): number | null => {
 function fail(res: Response, e: unknown, what: string) {
   const status = ruleStatus(e);
   if (status) {
-    const code = (e as { code?: string }).code ?? "UNIT_NOT_FOUND";
-    return res.status(status).json({ success: false, error: (e as Error).message, code });
+    const code = (e as { code?: string }).code ?? (e instanceof BuildingNotFoundError ? "BUILDING_NOT_FOUND" : "UNIT_NOT_FOUND");
+    const details = (e as { details?: unknown }).details;
+    return res.status(status).json({ success: false, error: (e as Error).message, code, ...(details === undefined ? {} : { details }) });
   }
   logger.error(`Error ${what}:`, e);
   return res.status(500).json({ success: false, error: `Failed to ${what}` });
@@ -63,6 +70,9 @@ async function audit(req: Request, companyId: string, action: string, entityType
   const u = who(req);
   await createAuditLog({ action, entityType, entityId, newData, description, userId: u.id, userEmail: u.email, userRole: u.role, userName: u.name, companyId });
 }
+
+/** The bulk building calls touch every Unit of a Building in one transaction: more time than the 5 s default. */
+const BULK_TX = { maxWait: 10_000, timeout: 60_000 };
 
 export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbranceReader } = {}) {
   const read = deps.readEncumbrance;
@@ -109,6 +119,67 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       return res.status(200).json({ success: true, data: await listInventoryItemPeriods(prisma, companyId, req.params.unitId) });
     } catch (e) {
       return fail(res, e, "list sales inventory");
+    }
+  };
+
+  /** GET /sales/buildings/:buildingId/attachments: every period with its counts (Brief 16, contract 3.1). */
+  const listBuildingAttachments = async (req: Request, res: Response) => {
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+      await assertBuilding(prisma, companyId, req.params.buildingId);
+      return res.status(200).json({ success: true, data: { periods: await readSalesBuildingPeriods(prisma, companyId, req.params.buildingId) } });
+    } catch (e) {
+      return fail(res, e, "list the building's sales periods");
+    }
+  };
+
+  /** POST /sales/buildings/:buildingId/attachment: opens the period and puts the building's units into inventory. */
+  const attachBuilding = async (req: Request, res: Response) => {
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+      const parsed = buildingAttachSchema.safeParse(req.body ?? {});
+      if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
+      const company = await prisma.company.findFirst({ where: { id: companyId }, select: { currency: true } });
+      const result = await prisma.$transaction(
+        (tx) => attachSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, ...parsed.data, currency: parsed.data.currency ?? company?.currency ?? "USD", byUserId: who(req).id }),
+        BULK_TX,
+      );
+      await audit(req, companyId, "CREATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, attachedUnitIds: result.attachedUnitIds }, "Building added to sales");
+      return res.status(201).json({ success: true, data: result });
+    } catch (e) {
+      return fail(res, e, "add the building to sales");
+    }
+  };
+
+  /** PATCH /sales/buildings/:buildingId/attachment: the open period's descriptive fields only. */
+  const updateBuildingAttachment = async (req: Request, res: Response) => {
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+      const parsed = buildingAttachmentUpdateSchema.safeParse(req.body ?? {});
+      if (!parsed.success) return badRequest(res, parsed.error.flatten());
+      const row = await prisma.$transaction((tx) => updateSalesBuildingAttachment(tx, { companyId, buildingId: req.params.buildingId, fields: parsed.data }));
+      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", row.id, parsed.data, "Building's sales details updated");
+      return res.status(200).json({ success: true, data: row });
+    } catch (e) {
+      return fail(res, e, "update the building's sales details");
+    }
+  };
+
+  /** POST /sales/buildings/:buildingId/attachment/end: refused while any unit has open business. */
+  const endBuildingAttachment = async (req: Request, res: Response) => {
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+      const parsed = buildingAttachmentEndSchema.safeParse(req.body ?? {});
+      if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
+      const result = await prisma.$transaction((tx) => endSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, effectiveTo: parsed.data.effectiveTo, byUserId: who(req).id }), BULK_TX);
+      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, detachedUnitIds: result.detachedUnitIds }, "Building taken out of sales");
+      return res.status(200).json({ success: true, data: result });
+    } catch (e) {
+      return fail(res, e, "take the building out of sales");
     }
   };
 
@@ -193,5 +264,5 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
     }
   };
 
-  return { attachInventory, detachInventory, listInventory, create, list, getOne, update, changeState };
+  return { attachInventory, detachInventory, listInventory, listBuildingAttachments, attachBuilding, updateBuildingAttachment, endBuildingAttachment, create, list, getOne, update, changeState };
 }

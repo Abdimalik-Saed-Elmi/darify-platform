@@ -38,7 +38,7 @@ describe("the module catalogue names every trace a switched Module writes", () =
   it("finds what it is looking for (the scan is not vacuous)", () => {
     expect([...written("assoc").audit]).toContain("ASSOCIATION");
     expect([...written("assoc").sms]).toContain("ASSOC_ASSOCIATION");
-    expect([...written("sales").audit].sort()).toEqual(["SALES_INVENTORY_ITEM", "SALES_LISTING"]);
+    expect([...written("sales").audit].sort()).toEqual(["SALES_BUILDING_ATTACHMENT", "SALES_INVENTORY_ITEM", "SALES_LISTING"]);
   });
 
   it("the association Book prefix is the one books writes (association-accounts.ts)", () => {
