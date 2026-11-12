@@ -57,7 +57,8 @@ export const MODULE_CATALOGUE: Readonly<Record<CapabilityKey, CatalogueEntry>> =
     switched: true,
     windDownDays: 60,
     roles: { read: ["ADMIN"], write: ["ADMIN"] },
-    auditEntityTypes: ["ASSOCIATION"],
+    // ASSOC_BUILDING_ATTACHMENT: Brief 16 item 4 (the building-level attachment and its children).
+    auditEntityTypes: ["ASSOCIATION", "ASSOC_BUILDING_ATTACHMENT"],
     smsRelatedEntityTypes: ["ASSOC_ASSOCIATION"],
     bookRefPrefix: "assoc:",
   },
@@ -67,7 +68,8 @@ export const MODULE_CATALOGUE: Readonly<Record<CapabilityKey, CatalogueEntry>> =
     switched: true,
     windDownDays: 60,
     roles: { read: ["ADMIN"], write: ["ADMIN"] },
-    auditEntityTypes: ["SALES_INVENTORY_ITEM", "SALES_LISTING"],
+    // SALES_BUILDING_ATTACHMENT: Brief 16 item 4 (the building-level attachment).
+    auditEntityTypes: ["SALES_INVENTORY_ITEM", "SALES_LISTING", "SALES_BUILDING_ATTACHMENT"],
     smsRelatedEntityTypes: [],
     bookRefPrefix: null,
   },
