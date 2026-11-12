@@ -573,7 +573,7 @@ export function AdminDashboardView({
             {/* Property stats */}
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <ColorStatCard
-                        label="Total Apartments"
+                        label="Total Units"
                         value={totalUnits}
                         sub="All units"
                         icon={Building2}
