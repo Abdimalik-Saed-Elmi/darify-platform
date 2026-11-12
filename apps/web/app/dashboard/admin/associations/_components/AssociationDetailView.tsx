@@ -5,18 +5,26 @@
 // The roster table is hand-written with a <tfoot> total, as accounting/_components/TenantReceivablePanel.tsx:215-311
 // does, because DataTable has no footer (pattern 6). Quotas are shown as the API returns them (R9-12).
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "@/lib/portal-link";
-import { Building2, Calendar, CheckCircle2, Edit, Layers, Percent, Users, UserCircle } from "lucide-react";
+import { Building2, Calendar, CheckCircle2, Edit, Layers, Percent, UserCheck, Users, UserCircle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { num, StatusPill, surface, td, th, tr } from "@/components/business-kit";
 import { formatOwnerInvoiceDate } from "@/lib/owner-invoices";
+import { formatPercent } from "@/app/dashboard/admin/reports/_components/types";
 import { EditAssociationDialog } from "./EditAssociationDialog";
+import { AssociationBuildingBlock } from "./AssociationBuildingBlock";
+import {
+  OFFICE_LABELS,
+  VOTING_RULE_LABELS,
+  useAssociationBuildingAttachments,
+  useBuildingsById,
+} from "./association-building-api";
 import { useAssociationUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
-import { APPORTIONMENT_LABELS, FULL_QUOTA, quotaPercent, type AssociationDetail } from "./types";
+import { APPORTIONMENT_LABELS, FULL_QUOTA, quotaPercent, type AssociationDetail, type AssociationUnit } from "./types";
 
 function DetailRow({ label, value }: { label: string; value?: string | number | null }) {
   if (value == null || value === "" || value === "—") return null;
@@ -132,6 +140,67 @@ export function AssociationDetailView({ association }: { association: Associatio
   ).size;
   const unownedCount = association.units.filter((u) => u.owners.length === 0).length;
 
+  // Building-level attachments (Brief 16 item 7). Everything built from them renders nothing while
+  // loading, on error, and when the association has no attachment.
+  const attachmentsQuery = useAssociationBuildingAttachments(association.id);
+  const openPeriods = (attachmentsQuery.data ?? []).filter((p) => !p.effectiveTo);
+  const hasAttachment = openPeriods.length > 0;
+  const buildingIds = Array.from(
+    new Set([
+      ...association.units.map((u) => u.buildingId).filter((b): b is string => !!b),
+      ...openPeriods.map((p) => p.buildingId),
+    ]),
+  );
+  const buildingQueries = useBuildingsById(buildingIds);
+  const buildingById = new Map(buildingIds.map((id, i) => [id, buildingQueries[i]?.data] as const));
+  const buildingName = (id: string) => buildingById.get(id)?.name ?? "Building";
+
+  // The roster is grouped under its building when any unit is in one; units with no building are "Plots".
+  const grouped = association.units.some((u) => u.buildingId);
+  const rosterGroups: { id: string; name: string; units: AssociationUnit[] }[] = [];
+  if (grouped) {
+    const byBuilding = new Map<string, AssociationUnit[]>();
+    const plots: AssociationUnit[] = [];
+    for (const u of association.units) {
+      if (!u.buildingId) plots.push(u);
+      else byBuilding.set(u.buildingId, [...(byBuilding.get(u.buildingId) ?? []), u]);
+    }
+    for (const [id, units] of byBuilding) rosterGroups.push({ id, name: buildingName(id), units });
+    rosterGroups.sort((a, b) => a.name.localeCompare(b.name));
+    if (plots.length > 0) rosterGroups.push({ id: "plots", name: "Plots", units: plots });
+  }
+
+  const committeeRows = openPeriods.flatMap((p) => p.committee);
+
+  const renderUnitRow = (u: AssociationUnit) => (
+    <tr key={u.unitId} className={tr}>
+      <td className={cn(td, "min-w-[140px]")}>
+        <span className="block truncate font-medium text-slate-900">Unit {u.unitNumber ?? "—"}</span>
+        {u.floorNumber != null ? (
+          <span className="block truncate text-xs text-slate-500">Floor {u.floorNumber}</span>
+        ) : null}
+      </td>
+      <td className={td}>
+        {u.owners.length === 0 ? (
+          <span className="text-slate-400">No owner</span>
+        ) : (
+          u.owners.map((o) => (
+            <span key={o.ownershipId} className="block truncate">
+              <span className="font-medium text-slate-900">{o.name ?? "Unnamed owner"}</span>
+              {u.owners.length > 1 ? (
+                <span className="text-xs text-slate-500"> · {quotaPercent(o.ownerShare)} of unit</span>
+              ) : null}
+              <span className="block text-[11px] text-slate-400">Since {formatOwnerInvoiceDate(o.since)}</span>
+            </span>
+          ))
+        )}
+      </td>
+      <td className={cn(td, num, "whitespace-nowrap font-semibold text-slate-900")}>
+        {quotaPercent(u.quotaBasisPoints)}
+      </td>
+    </tr>
+  );
+
   return (
     <div className="space-y-6 pb-10">
       {/* Breadcrumb */}
@@ -203,6 +272,20 @@ export function AssociationDetailView({ association }: { association: Associatio
         </div>
       </div>
 
+      {/* The building, as the building page presents it */}
+      {openPeriods.map((p) => {
+        const b = buildingById.get(p.buildingId);
+        if (!b) return null;
+        return (
+          <AssociationBuildingBlock
+            key={p.id}
+            building={b}
+            period={p}
+            unitCount={association.units.filter((u) => u.buildingId === p.buildingId).length}
+          />
+        );
+      })}
+
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Units" value={association.units.length} icon={Layers} color="indigo" />
@@ -239,6 +322,12 @@ export function AssociationDetailView({ association }: { association: Associatio
             iconColor="text-indigo-600"
             badge={association.units.length}
           >
+            {hasAttachment ? (
+              <div className="mb-3 space-y-1 text-sm text-slate-500">
+                <p>Each unit belongs to its own owner, named here.</p>
+                <p>An original owner who has sold the units is in the title chain, not listed here as a current owner.</p>
+              </div>
+            ) : null}
             <div className={cn(surface, "overflow-hidden")}>
               <div className="scroll-nice max-h-[560px] overflow-auto">
                 <table className="w-full min-w-[520px] border-separate border-spacing-0 text-sm">
@@ -256,37 +345,28 @@ export function AssociationDetailView({ association }: { association: Associatio
                           No units in this association yet.
                         </td>
                       </tr>
-                    ) : (
-                      association.units.map((u) => (
-                        <tr key={u.unitId} className={tr}>
-                          <td className={cn(td, "min-w-[140px]")}>
-                            <span className="block truncate font-medium text-slate-900">Unit {u.unitNumber ?? "—"}</span>
-                            {u.floorNumber != null ? (
-                              <span className="block truncate text-xs text-slate-500">Floor {u.floorNumber}</span>
-                            ) : null}
-                          </td>
-                          <td className={td}>
-                            {u.owners.length === 0 ? (
-                              <span className="text-slate-400">No owner</span>
-                            ) : (
-                              u.owners.map((o) => (
-                                <span key={o.ownershipId} className="block truncate">
-                                  <span className="font-medium text-slate-900">{o.name ?? "Unnamed owner"}</span>
-                                  {u.owners.length > 1 ? (
-                                    <span className="text-xs text-slate-500"> · {quotaPercent(o.ownerShare)} of unit</span>
-                                  ) : null}
-                                  <span className="block text-[11px] text-slate-400">
-                                    Since {formatOwnerInvoiceDate(o.since)}
-                                  </span>
+                    ) : grouped ? (
+                      rosterGroups.map((g) => (
+                        <Fragment key={g.id}>
+                          <tr className="border-b border-slate-200 bg-slate-100/70">
+                            <td colSpan={2} className="px-4 py-1.5 text-xs font-semibold text-slate-700">
+                              <span className="inline-flex items-center gap-1.5">
+                                <Building2 className="size-3.5 text-slate-400" />
+                                {g.name}
+                                <span className="font-normal text-slate-400">
+                                  · {g.units.length} unit{g.units.length !== 1 ? "s" : ""}
                                 </span>
-                              ))
-                            )}
-                          </td>
-                          <td className={cn(td, num, "whitespace-nowrap font-semibold text-slate-900")}>
-                            {quotaPercent(u.quotaBasisPoints)}
-                          </td>
-                        </tr>
+                              </span>
+                            </td>
+                            <td className="px-4 py-1.5 text-right text-xs font-semibold tabular-nums text-slate-700">
+                              {quotaPercent(g.units.reduce((sum, u) => sum + (u.quotaBasisPoints ?? 0), 0))}
+                            </td>
+                          </tr>
+                          {g.units.map(renderUnitRow)}
+                        </Fragment>
                       ))
+                    ) : (
+                      association.units.map(renderUnitRow)
                     )}
                   </tbody>
                   {association.units.length > 0 ? (
@@ -354,6 +434,51 @@ export function AssociationDetailView({ association }: { association: Associatio
               </ul>
             </Section>
           )}
+
+          {hasAttachment ? (
+            <Section
+              title="Committee"
+              description="Who holds office, and for what term"
+              icon={UserCheck}
+              iconBg="bg-emerald-50"
+              iconColor="text-emerald-600"
+              badge={committeeRows.length}
+            >
+              <div className={cn(surface, "overflow-hidden")}>
+                <div className="scroll-nice max-h-[560px] overflow-auto">
+                  <table className="w-full min-w-[520px] border-separate border-spacing-0 text-sm">
+                    <thead>
+                      <tr>
+                        <th className={th}>Name</th>
+                        <th className={th}>Office</th>
+                        <th className={th}>Term</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {committeeRows.length === 0 ? (
+                        <tr>
+                          <td colSpan={3} className={cn(td, "py-8 text-center text-slate-500")}>
+                            No committee recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        committeeRows.map((m) => (
+                          <tr key={m.id} className={tr}>
+                            <td className={cn(td, "font-medium text-slate-900")}>{m.name ?? "Unnamed member"}</td>
+                            <td className={td}>{OFFICE_LABELS[m.office]}</td>
+                            <td className={cn(td, "whitespace-nowrap")}>
+                              {formatOwnerInvoiceDate(m.effectiveFrom)}
+                              {m.effectiveTo ? ` – ${formatOwnerInvoiceDate(m.effectiveTo)}` : " · in office"}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </Section>
+          ) : null}
         </div>
 
         <div className="space-y-6">
@@ -369,6 +494,26 @@ export function AssociationDetailView({ association }: { association: Associatio
               <DetailRow label="Apportionment" value={APPORTIONMENT_LABELS[association.periodApportionment]} />
               <DetailRow label="Units" value={association.units.length} />
               <DetailRow label="Quota total" value={quotaPercent(association.quotaSum)} />
+              {openPeriods.map((p) => {
+                const suffix = openPeriods.length > 1 ? ` (${buildingName(p.buildingId)})` : "";
+                return (
+                  <Fragment key={p.id}>
+                    <DetailRow
+                      label={`Bylaws dated${suffix}`}
+                      value={p.bylawsDatedOn ? formatOwnerInvoiceDate(p.bylawsDatedOn) : null}
+                    />
+                    <DetailRow
+                      label={`Founded${suffix}`}
+                      value={p.foundedOn ? formatOwnerInvoiceDate(p.foundedOn) : null}
+                    />
+                    <DetailRow label={`Voting rule${suffix}`} value={VOTING_RULE_LABELS[p.votingRule]} />
+                    <DetailRow
+                      label={`Quorum${suffix}`}
+                      value={p.quorumBasisPoints != null ? formatPercent(p.quorumBasisPoints / FULL_QUOTA) : null}
+                    />
+                  </Fragment>
+                );
+              })}
             </dl>
           </Section>
 
