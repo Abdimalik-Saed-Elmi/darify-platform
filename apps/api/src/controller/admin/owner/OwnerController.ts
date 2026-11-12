@@ -1,4 +1,4 @@
-import { releaseOwnerLogin, syncOwnerPerson } from "@/areas/pm/person-links";
+import { syncOwnerPerson } from "@/areas/pm/person-links";
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -440,11 +440,13 @@ export const deleteOwner = async (req: Request, res: Response) => {
       where: { id: ownerId },
       data: { isDeleted: true },
     });
-    // Brief 16 (R10-B4 (a)): "A Person is never deleted by a login deletion." Only the login goes: the
-    // Person behind it stays live (it may be a sale party or a tenant profile's Person) and stops
-    // holding the deleted login. This replaces brief 15 B's refusal (OWNER_LOGIN_OF_EXISTING_PERSON),
-    // which existed only because the sync here used to delete the Person.
-    const releasedPersonId = await releaseOwnerLogin(prisma, ownerId);
+    // Brief 16 (R10-B4 (a)): "A Person is never deleted by a login deletion." Only the login goes. The
+    // sync no longer carries the deleted flag (ensureOwnerPerson), so the Person behind the login stays
+    // live (it may be a sale party or a tenant profile's Person) and keeps naming the soft-deleted login,
+    // as after a delete on the company users screen: that link is what keeps an owner-occupier's shared
+    // Person an owner's Person (person-links isOwnerPerson). This is why brief 15 B's refusal
+    // (OWNER_LOGIN_OF_EXISTING_PERSON) is gone: it existed only because this sync deleted the Person.
+    await syncOwnerPerson(prisma, ownerId);
 
     await createAuditLog({
       action: "DELETE",
@@ -463,7 +465,6 @@ export const deleteOwner = async (req: Request, res: Response) => {
         module: "admin-owners",
         deletedUserName: user.name,
         deletedUserRole: user.role,
-        ...(releasedPersonId ? { releasedPersonId } : {}),
       },
     });
 

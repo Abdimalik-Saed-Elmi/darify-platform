@@ -93,7 +93,7 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
   // A login already deleted (on the company users screen, which leaves the Person as it was) is not
   // a login any more: the handover gate refuses it too. It is replaced, as clearLoginFromPersons
   // would detach it; the deleted login row itself is kept. A live login of any role is refused.
-  // (Brief 16: the owner delete releases the Person itself, so after it no login is held at all.)
+  // (Brief 16: the owner delete leaves the Person in the same state, live and naming the deleted login.)
   const held = heldId ? await db.user.findUnique({ where: { id: heldId }, select: { id: true, isDeleted: true, role: true } }) : null;
   if (held && !held.isDeleted) {
     throw new OwnerLoginRuleError("PERSON_HAS_LOGIN", `${name} already has a login, so a second one cannot be given yet.`, 409, { role: held.role });
