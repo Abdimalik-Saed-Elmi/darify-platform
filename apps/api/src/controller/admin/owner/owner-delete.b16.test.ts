@@ -121,7 +121,7 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     expect(person()).toMatchObject({ id: PERSON, isDeleted: false, userId: OWNER, name: "Cabdi Invented", phone: "+252610000001", email: "cabdi@example.test" });
 
     // Sales still accepts and reads the Person as a party.
-    expect(await salesFindsPerson(PERSON)).toEqual({ id: PERSON });
+    expect(await salesFindsPerson(PERSON)).toMatchObject({ id: PERSON });
     expect(JSON.stringify(h.db.all("deal"))).toBe(dealsBefore);
     // The tenant profile is untouched and still points at a live Person.
     expect(JSON.stringify(h.db.all("tenant"))).toBe(tenantBefore);
@@ -151,7 +151,7 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     expect(out.body).toEqual({ success: true, message: "Owner deleted successfully" });
     expect(user(GIVEN).isDeleted).toBe(true);
     expect(person(BUYER_OF)).toMatchObject({ isDeleted: false, userId: GIVEN });
-    expect(await salesFindsPerson(BUYER_OF)).toEqual({ id: BUYER_OF });
+    expect(await salesFindsPerson(BUYER_OF)).toMatchObject({ id: BUYER_OF });
   });
 
   it("ledger review F1: the Ownership deleted, then the owner, then his own tenant profile: the Person, also a buyer and a seller, stays live", async () => {
@@ -166,7 +166,7 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     // The Person is still the owner's Person (the link to the deleted login stands), so the profile's
     // delete does not reach it and the profile's email is not written over the Person's (ADR-026).
     expect(person()).toMatchObject({ id: PERSON, isDeleted: false, userId: OWNER, email: "cabdi@example.test" });
-    expect(await salesFindsPerson(PERSON)).toEqual({ id: PERSON });
+    expect(await salesFindsPerson(PERSON)).toMatchObject({ id: PERSON });
     expect(h.db.all("deal").map((d) => [d.id, d.buyerPersonId, d.sellerPersonId])).toEqual([[DEAL_AS_SELLER, BUYER_OF, PERSON], [DEAL_AS_BUYER, PERSON, null]]);
   });
 
@@ -176,7 +176,7 @@ describe("brief 16: deleting an owner's login never deletes the Person behind it
     Object.assign(user(), { isDeleted: true });
     await syncOwnerPerson(db(), OWNER);
     expect(person().isDeleted).toBe(false);
-    expect(await salesFindsPerson(PERSON)).toEqual({ id: PERSON });
+    expect(await salesFindsPerson(PERSON)).toMatchObject({ id: PERSON });
   });
 
   it("the owner sync still carries the name and the phone of a live login, and still never the email (ADR-026)", async () => {

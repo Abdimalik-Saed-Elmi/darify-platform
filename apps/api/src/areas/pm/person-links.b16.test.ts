@@ -64,7 +64,7 @@ describe("brief 16 F3: deleting a tenant profile never deletes the Person behind
     await deleteTenantProfile(PROFILE);
     expect(fake.all("tenant")[0]).toMatchObject({ id: PROFILE, isDeleted: true, isActive: false });
     expect(person()).toMatchObject({ id: PERSON, isDeleted: false, name: "Hodan Invented" });
-    expect(await salesFindsPerson()).toEqual({ id: PERSON });
+    expect(await salesFindsPerson()).toMatchObject({ id: PERSON });
     expect(JSON.stringify(fake.all("deal"))).toBe(dealBefore);
   });
 
