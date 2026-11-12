@@ -33,8 +33,14 @@ export class AttachmentRefusal extends Error {
   }
 }
 
-export async function postAttachment(business: BusinessKey, buildingId: string, body: Record<string, unknown>, tail = "attachment") {
-  const res = await apiFetch(`${attachmentBase(business, buildingId)}/${tail}`, { method: "POST", body: JSON.stringify(body) });
+export async function postAttachment(
+  business: BusinessKey,
+  buildingId: string,
+  body: Record<string, unknown>,
+  tail = "attachment",
+  method: "POST" | "PATCH" = "POST",
+) {
+  const res = await apiFetch(`${attachmentBase(business, buildingId)}/${tail}`, { method, body: JSON.stringify(body) });
   if (!res.success) throw new AttachmentRefusal(formatApiError(res.error) || "Request failed", res.code, res.details);
   return res;
 }
@@ -44,11 +50,13 @@ export const endAttachment = (business: BusinessKey, buildingId: string, effecti
   postAttachment(business, buildingId, { effectiveTo }, "attachment/end");
 
 /** The building-level title chain, entered once and written to each unit's own chain (contract 3.1, D3). */
+export type TitleChainAnswer = { created: { unitId: string; chainId: string }[]; skipped: { unitId: string; reason: string }[] };
 export const postTitleChain = (buildingId: string, body: Record<string, unknown>) =>
-  apiFetch<{ created: string[]; skipped: { unitId: string; reason: string }[] }>(`${attachmentBase("sales", buildingId)}/title-chain`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  apiFetch<TitleChainAnswer>(`${attachmentBase("sales", buildingId)}/title-chain`, { method: "POST", body: JSON.stringify(body) });
+
+/** One evidence document, uploaded once on a created chain, attached to the building's other chains. */
+export const postTitleChainEvidence = (buildingId: string, body: Record<string, unknown>) =>
+  apiFetch(`${attachmentBase("sales", buildingId)}/title-chain/evidence`, { method: "POST", body: JSON.stringify(body) });
 
 export type PersonOption = { id: string; name: string; phone?: string | null; email?: string | null };
 

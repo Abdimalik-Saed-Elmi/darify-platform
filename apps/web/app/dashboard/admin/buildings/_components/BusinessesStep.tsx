@@ -7,7 +7,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, Lock, Plus, Trash2 } from "lucide-react";
+import { Lock, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -44,24 +44,10 @@ import {
   type VotingRule,
 } from "./businesses-types";
 import { EndAttachmentDialog } from "./EndAttachmentDialog";
+import { AssocEditor, PmUnitsEditor, SalesEditor } from "./OpenAttachmentEditors";
+import { FeedbackBlock, Field, baseInput } from "./businesses-parts";
 import { PersonSelect } from "./PersonSelect";
 import { TitleChainDialog } from "./TitleChainDialog";
-
-const baseInput =
-  "h-10 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:border-slate-900";
-
-/** Local copy of the wizard's Field (BuildingFormWizard.tsx:90), which is not exported. */
-function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
-        {label}
-      </Label>
-      {children}
-      {hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
-    </div>
-  );
-}
 
 /** Local copy of the wizard's SectionHeader (BuildingFormWizard.tsx:124). */
 function SectionHeader({ title, description }: { title: string; description: string }) {
@@ -69,19 +55,6 @@ function SectionHeader({ title, description }: { title: string; description: str
     <div className="mb-6 border-b border-slate-100 pb-5">
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
       <p className="mt-1 text-sm text-slate-500">{description}</p>
-    </div>
-  );
-}
-
-/** The red inline block of CreateInvoiceForm's FeedbackBlock: the API's own sentence, not only a toast. */
-function FeedbackBlock({ message, hint }: { message: string; hint?: string }) {
-  return (
-    <div className="rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
-      <p className="flex items-start gap-1.5 text-xs font-medium text-red-700">
-        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        {message}
-      </p>
-      {hint ? <p className="mt-1 text-[11px] text-red-600/80">{hint}</p> : null}
     </div>
   );
 }
@@ -170,6 +143,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   const { format } = useMoney();
   const [titleOpen, setTitleOpen] = useState(false);
   const [endFor, setEndFor] = useState<BusinessKey | null>(null);
+  const [editing, setEditing] = useState<Partial<Record<BusinessKey, boolean>>>({});
   const [refusal, setRefusal] = useState<Partial<Record<BusinessKey, string>>>({});
   const isEdit = c.mode === "edit";
   const exists = !!c.buildingId;
@@ -228,6 +202,21 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   const newAssoc = !assoc.locked && !assoc.readOnly && !assocOpen && a.on;
   const newPm = !pmState.readOnly && !pmOpen && pm.on;
 
+  const changeButton = (business: BusinessKey) =>
+    isEdit && !rowState(business).readOnly ? (
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="border-slate-200"
+          onClick={() => setEditing((e) => ({ ...e, [business]: !e[business] }))}
+        >
+          {editing[business] ? "Close" : business === "pm" ? "Change units" : "Change details"}
+        </Button>
+      </div>
+    ) : null;
+
   const unitLabel = (id: string) => c.units.find((u) => u.id === id)?.unitNumber ?? id;
   const readOnlyHint = "This module is read-only for your company: its records can be viewed but not changed.";
 
@@ -283,6 +272,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                   <Detail label="Viewing arrangements">{salesOpen.viewingArrangements}</Detail>
                 </dl>
               )}
+              {salesOpen && changeButton("sales")}
+              {salesOpen && editing.sales && <SalesEditor key={salesOpen.id} c={c} period={salesOpen} />}
               {newSales && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Field label="Starts on" htmlFor="sales-from" hint="The day the units of this building join Real Estate.">
@@ -407,13 +398,13 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
         <Row
           id="biz-assoc"
           title={BUSINESS_NAME.assoc}
-          hint={assoc.readOnly ? readOnlyHint : "An owners' association for this building"}
+          hint={!isEdit ? "Available once the building is saved and has units." : assoc.readOnly ? readOnlyHint : "An owners' association for this building"}
           checked={ticked("assoc")}
           locked={assoc.locked}
-          disabled={assoc.readOnly}
+          disabled={assoc.readOnly || !isEdit}
           onCheckedChange={(v) => toggle("assoc", v)}
         >
-          {assoc.locked ? (
+          {!isEdit ? null : assoc.locked ? (
             <LockedRow name={BUSINESS_NAME.assoc} />
           ) : (
             <>
@@ -441,6 +432,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                   </Detail>
                 </dl>
               )}
+              {assocOpen && changeButton("assoc")}
+              {assocOpen && editing.assoc && <AssocEditor key={assocOpen.id} c={c} period={assocOpen} />}
               {newAssoc && (
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -676,6 +669,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
               <Detail label="Which units">{c.units.length ? pmOpen.unitIds.map(unitLabel).join(", ") : null}</Detail>
             </dl>
           )}
+          {pmOpen && changeButton("pm")}
+          {pmOpen && editing.pm && <PmUnitsEditor key={pmOpen.id} c={c} period={pmOpen} />}
           {newPm && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -746,8 +741,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                 </Field>
               ) : (
                 <p className="text-xs text-slate-500">
-                  The units do not exist until the building is saved: once it is, all of them join Property Management. To choose some of
-                  them, save the building and open this step again.
+                  The units do not exist until the building is saved: once it is, all of them join Property Management. Afterwards, edit the
+                  building to choose which units it takes.
                 </p>
               )}
             </div>

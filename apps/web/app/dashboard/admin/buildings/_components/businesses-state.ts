@@ -106,7 +106,8 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
   const patchPm = (p: Partial<PmDraft>) => setDraft((d) => ({ ...d, pm: { ...d.pm, ...p } }));
 
   /** A business that will be started by this save: ticked, not locked, not read only, nothing in force. */
-  const startsNow = (business: BusinessKey) => draft[business].on && use[business] === "full" && !openOf(business);
+  const startsNow = (business: BusinessKey) =>
+    draft[business].on && use[business] === "full" && !openOf(business) && (business !== "assoc" || mode === "edit");
 
   const quotaTotalBp = Object.entries(draft.assoc.quotas).reduce((sum, [, pct]) => sum + basisPoints(pct), 0);
 
