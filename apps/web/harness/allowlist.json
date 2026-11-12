@@ -199,6 +199,18 @@
         "app/dashboard/admin/financial/bank-deposits/_components/List.tsx",
         "app/dashboard/property_owner/my-unit/page.tsx"
       ]
+    },
+    {
+      "name": "Brief 16: one building, three businesses (the registration step, the building page, the association page), and the manager's Send SMS",
+      "rule": "Accepted shared change (the owner's Brief 16, items 5, 6 and 7, landed by the orchestrator). BuildingFormWizard gains one last step, Businesses (a tick per business; every existing step and field is unchanged; the step count text changes), with building-validation.ts naming the new step. BuildingDetailView gains one Section, Businesses, marked data-module=businesses and rendering nothing when the building is in no business. AssociationDetailView shows its building at the top, the roster grouped under its building with a Plots group, the three ownership sentences, the committee and the bylaws, all only when the association has a building attachment. Brief 14 H (web): the manager's Send SMS is hidden on the two notifications pages. Each file's reason is in docs/briefs/b16/w1-report.md, w2-report.md, w3-report.md and docs/briefs/b14/hweb-report.md.",
+      "paths": [
+        "app/dashboard/admin/buildings/_components/BuildingFormWizard.tsx",
+        "app/dashboard/admin/buildings/_components/building-validation.ts",
+        "app/dashboard/admin/buildings/_components/BuildingDetailView.tsx",
+        "app/dashboard/admin/associations/_components/AssociationDetailView.tsx",
+        "app/dashboard/admin/notifications/page.tsx",
+        "app/dashboard/building_manager/notifications/send-sms/page.tsx"
+      ]
     }
   ],
   "exemptPrefixes": {
