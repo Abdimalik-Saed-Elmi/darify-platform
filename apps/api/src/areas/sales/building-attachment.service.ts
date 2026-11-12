@@ -52,7 +52,7 @@ export type OpenSalesBuildingAttachment = {
   costMinor?: number | null;
   /** Integer minor units of `currency` (ADR-010). */
   askingPriceMinor?: number | null;
-  /** ISO code. The caller supplies the Company's currency when the request names none. */
+  /** ISO code: the Company's currency (ADR-010), supplied by the caller from the Company, never from a request body. */
   currency: string;
   offerTerms?: string | null;
   description?: string | null;
@@ -166,9 +166,15 @@ export async function attachSalesBuilding(db: Db, args: AttachSalesBuilding) {
   return { attachment, attachedUnitIds, alreadyInSalesUnitIds };
 }
 
-export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "currency" | "offerTerms" | "description" | "viewingArrangements">>;
+/** What may be amended on the open period. Not `currency`: it is the Company's, set once on the tick (ledger review F3). */
+export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "offerTerms" | "description" | "viewingArrangements">>;
 
-/** The open period's descriptive fields. Its Building and dates never change here. */
+/**
+ * The open period's descriptive fields. Its Building, dates and currency never change here. The row
+ * is amended in place, so the row as it was is returned beside it (`before`): the caller audits the
+ * change with that before-image, which is the only history a changed cost or asking price has
+ * (ledger review F3).
+ */
 export async function updateSalesBuildingAttachment(db: Db, args: { companyId: string; buildingId: string; fields: SalesBuildingPatch }) {
   await assertBuilding(db, args.companyId, args.buildingId);
   const open = openPeriod(await listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId));
@@ -179,11 +185,11 @@ export async function updateSalesBuildingAttachment(db: Db, args: { companyId: s
   if (f.capacity !== undefined) patch.capacity = f.capacity;
   if (f.costMinor !== undefined) patch.costMinor = f.costMinor;
   if (f.askingPriceMinor !== undefined) patch.askingPriceMinor = f.askingPriceMinor;
-  if (f.currency !== undefined) patch.currency = f.currency;
   if (f.offerTerms !== undefined) patch.offerTerms = f.offerTerms;
   if (f.description !== undefined) patch.description = f.description;
   if (f.viewingArrangements !== undefined) patch.viewingArrangements = f.viewingArrangements;
-  return db.salesBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
+  const attachment = await db.salesBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
+  return { before: open, attachment };
 }
 
 const dayText = (d: Date) => d.toISOString().slice(0, 10);

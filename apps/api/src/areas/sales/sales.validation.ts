@@ -46,16 +46,18 @@ const dayKey = z
   .refine((s) => new Date(`${s}T00:00:00.000Z`).toISOString().slice(0, 10) === s, "That is not a real date")
   .transform((s) => new Date(`${s}T00:00:00.000Z`));
 const nonNegativeMinor = z.number().int("Money is a whole number of cents").min(0, "Money cannot be negative").max(Number.MAX_SAFE_INTEGER);
-const currency = z.string().trim().regex(/^[A-Za-z]{3}$/, "Currency is a three-letter code").transform((c) => c.toUpperCase());
 const words = z.string().trim().max(2000).optional().nullable();
 const objectId = z.string().trim().regex(/^[0-9a-fA-F]{24}$/, "Not a valid id");
 
+// Ledger review F3: there is NO `currency` here. The currency of a Building's sales period is the
+// Company's (ADR-010: one currency per Company), read by the controller on the tick the way a
+// Listing's is, and never taken from a request body. The tick's schema strips one that is sent; the
+// PATCH's is strict and refuses it.
 export const buildingAttachmentFields = {
   sellMode: z.enum(["UNIT_BY_UNIT", "WHOLE"]),
   capacity: z.enum(["PRINCIPAL", "AGENT"]),
   costMinor: nonNegativeMinor.optional().nullable(),
   askingPriceMinor: minor.optional().nullable(),
-  currency,
   offerTerms: words,
   description: words,
   viewingArrangements: words,
@@ -64,7 +66,6 @@ export const buildingAttachmentFields = {
 export const buildingAttachSchema = z.object({
   effectiveFrom: dayKey,
   ...buildingAttachmentFields,
-  currency: currency.optional(),
   unitIds: z.array(objectId).min(1, "Name at least one unit, or leave unitIds out for every unit").max(1000).optional(),
 });
 

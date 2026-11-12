@@ -5,13 +5,14 @@ import { AppError } from "@/utils/errors";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { AuditAction, AuditLogger, EntityType } from "@/lib/audit-logger";
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { BuildingRoleRuleError } from "@/areas/core/building-roles";
+import { BuildingRoleRuleError, openPeriod } from "@/areas/core/building-roles";
 import {
   attachAssocBuilding,
   BuildingAttachmentError,
   changeCommittee,
   changeSharedParts,
   endAssocBuilding,
+  listAssocBuildingAttachmentPeriods,
   readAssocBuildingPeriods,
   readAssocBuildingPeriodsOfAssociation,
   updateAssocBuildingAttachment,
@@ -52,8 +53,9 @@ function fail(res: Response, error: unknown, what: string) {
 
 const invalid = (res: Response, error: unknown) => res.status(400).json({ success: false, error: error, code: "VALIDATION_FAILED" });
 
-const audit = (req: AuthedRequest, companyId: string, action: AuditAction, entityId: string, newData: unknown, description: string) =>
-  new AuditLogger(req as never).log({ action, entityType: EntityType.ASSOC_BUILDING_ATTACHMENT, entityId, newData, description, metadata: { companyId } });
+/** `oldData` is the before-image of a row amended in place (ledger review F3); left out where a write only adds. */
+const audit = (req: AuthedRequest, companyId: string, action: AuditAction, entityId: string, newData: unknown, description: string, oldData?: unknown) =>
+  new AuditLogger(req as never).log({ action, entityType: EntityType.ASSOC_BUILDING_ATTACHMENT, entityId, ...(oldData === undefined ? {} : { oldData }), newData, description, metadata: { companyId } });
 
 const periodById = async (companyId: string, buildingId: string, id: string) => (await readAssocBuildingPeriods(prisma, companyId, buildingId)).find((p) => p.id === id) ?? null;
 
@@ -106,9 +108,14 @@ export const updateBuildingAttachmentHandler = async (req: AuthedRequest, res: R
     const parsed = updateAssocBuildingAttachmentSchema.safeParse(req.body);
     if (!parsed.success) return invalid(res, parsed.error.flatten());
     const buildingId = req.params.buildingId;
-    const row = await prisma.$transaction((tx) => updateAssocBuildingAttachment(tx, { ...parsed.data, companyId, buildingId }));
+    // Ledger review F3: the row is amended in place, so the row as it was is read in the same
+    // transaction and kept in the audit row as the before-image.
+    const { before, row } = await prisma.$transaction(async (tx) => {
+      const before = openPeriod(await listAssocBuildingAttachmentPeriods(tx, companyId, buildingId));
+      return { before, row: await updateAssocBuildingAttachment(tx, { ...parsed.data, companyId, buildingId }) };
+    });
     const data = await periodById(companyId, buildingId, row.id);
-    await audit(req, companyId, AuditAction.UPDATE, row.id, req.body, "Amended the building's association attachment");
+    await audit(req, companyId, AuditAction.UPDATE, row.id, req.body, "Amended the building's association attachment", before ?? undefined);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "amend the building's association attachment");

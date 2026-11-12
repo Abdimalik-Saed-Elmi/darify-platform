@@ -66,9 +66,10 @@ const badRequest = (res: Response, error: unknown) => res.status(400).json({ suc
 
 const view = (l: ListingView) => ({ ...l, askingPrice: formatMoney(l.askingPriceMinor / 100, l.currency) });
 
-async function audit(req: Request, companyId: string, action: string, entityType: string, entityId: string, newData: unknown, description: string) {
+/** `oldData` is the before-image of a row amended in place (ledger review F3); left out where a write only adds. */
+async function audit(req: Request, companyId: string, action: string, entityType: string, entityId: string, newData: unknown, description: string, oldData?: unknown) {
   const u = who(req);
-  await createAuditLog({ action, entityType, entityId, newData, description, userId: u.id, userEmail: u.email, userRole: u.role, userName: u.name, companyId });
+  await createAuditLog({ action, entityType, entityId, ...(oldData === undefined ? {} : { oldData }), newData, description, userId: u.id, userEmail: u.email, userRole: u.role, userName: u.name, companyId });
 }
 
 /** The bulk building calls touch every Unit of a Building in one transaction: more time than the 5 s default. */
@@ -143,7 +144,8 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
       const company = await prisma.company.findFirst({ where: { id: companyId }, select: { currency: true } });
       const result = await prisma.$transaction(
-        (tx) => attachSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, ...parsed.data, currency: parsed.data.currency ?? company?.currency ?? "USD", byUserId: who(req).id }),
+        // The currency is the Company's, as a Listing's is (ADR-010; ledger review F3): never the body's.
+        (tx) => attachSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, ...parsed.data, currency: company?.currency ?? "USD", byUserId: who(req).id }),
         BULK_TX,
       );
       await audit(req, companyId, "CREATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, attachedUnitIds: result.attachedUnitIds }, "Building added to sales");
@@ -153,16 +155,20 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
     }
   };
 
-  /** PATCH /sales/buildings/:buildingId/attachment: the open period's descriptive fields only. */
+  /**
+   * PATCH /sales/buildings/:buildingId/attachment: the open period's descriptive fields, with the cost
+   * and the asking price. The row is amended in place, so the audit row carries the row as it was
+   * (`oldData`) beside what was sent (ledger review F3). `currency` is not accepted.
+   */
   const updateBuildingAttachment = async (req: Request, res: Response) => {
     try {
       const companyId = getCompanyIdOrRespond(req, res);
       if (!companyId) return;
       const parsed = buildingAttachmentUpdateSchema.safeParse(req.body ?? {});
       if (!parsed.success) return badRequest(res, parsed.error.flatten());
-      const row = await prisma.$transaction((tx) => updateSalesBuildingAttachment(tx, { companyId, buildingId: req.params.buildingId, fields: parsed.data }));
-      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", row.id, parsed.data, "Building's sales details updated");
-      return res.status(200).json({ success: true, data: row });
+      const { before, attachment } = await prisma.$transaction((tx) => updateSalesBuildingAttachment(tx, { companyId, buildingId: req.params.buildingId, fields: parsed.data }));
+      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", attachment.id, parsed.data, "Building's sales details updated", before);
+      return res.status(200).json({ success: true, data: attachment });
     } catch (e) {
       return fail(res, e, "update the building's sales details");
     }
