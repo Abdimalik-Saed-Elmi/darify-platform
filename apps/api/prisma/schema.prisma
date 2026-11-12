@@ -276,6 +276,13 @@ model CompanySettings {
    */
   invoiceDueDay Int? @default(5)
 
+  /**
+   * Brief 14 D (R10-D9 (a), D10), brief 15 C (R10-R7 (a)): the shortest lease, in whole months; rent
+   * is billed monthly. Checked on the Lease's dates only, for new Leases and renewals. Default one
+   * month. There is no unit: daily letting is a Phase 1 item (R10-D9), and this setting does not give it.
+   */
+  minimumLeaseLength Int    @default(1)
+
   emailAddress          String?
   emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
   smtpHost              String?
@@ -2127,6 +2134,13 @@ model FinancialPayment {
    * is Owner rent income, but no new cash was received.
    */
   fromSecurityDeposit  Boolean?               @default(false)
+  /**
+   * Brief 15 C (R10-R4 (a), D6): a PM holding deposit transferred onto the Lease's deposit Invoice when
+   * its Reservation is converted. Non-cash, as fromSecurityDeposit: Dr Holding Deposits Held / Cr Rent
+   * Receivable; the cash arrived with the Reservation. No default, so no existing document gains it, and
+   * hidden from responses (ADR-018, prisma-client-options.ts); readers ask for it by name.
+   */
+  fromHoldingDeposit   Boolean?
   /// Cancelled by a Reversal (ADR-0002): isDeleted is also set so it no longer counts anywhere,
   /// but a cancelled Payment stays listed as Cancelled with its reason. Null on deleted legacy rows.
   cancelledAt          DateTime?
@@ -4789,3 +4803,288 @@ model AssocBudgetCancellation {
   @@map("assoc_budget_cancellations")
 }
 // ----- end brief 11 S11 -----
+// ----- brief 14 D (round 10, R10-D1 to D5, D8) -----
+/// The state of a PM Reservation. HELD: the holding deposit is held and the Unit is reserved from
+/// `holdFrom` to `holdUntil` (inclusive). REFUNDED: the deposit was paid back. CONVERTED (brief 15 C,
+/// R10-R5): the deposit transferred onto the reserving Person's Lease, any excess refunded. FORFEITED
+/// (R10-R6): the deposit moved to Forfeited Holding Deposits, owed to owners. Only HELD is in the
+/// one-per-Unit index (src/lib/partial-unique-indexes.ts).
+enum PmReservationState {
+  HELD
+  REFUNDED
+  CONVERTED
+  FORFEITED
+}
+
+/// A Property Management reservation: a prospective tenant (a core Person, R10-D4) holds a Unit until a
+/// date against a holding deposit (R10-D8), by pattern of the sales Deal (sales_deals), not by import.
+/// Nothing is inferred from another record and nothing moves by itself: when `holdUntil` passes, the
+/// record stays HELD and merely stops holding the Unit (R10-D3 (b)); a person then refunds the money.
+/// Every change is a named transition, compare-and-set on `state` and `version`, with a
+/// ReservationEvent in the same transaction. `UnitStatus` gains no value (R10-D2, ADR-018).
+model Reservation {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String             @db.ObjectId
+  /// The core Unit held.
+  unitId                  String             @db.ObjectId
+  /// The prospective tenant: a core Person. The Tenant role is created on conversion (R10-D4).
+  personId                String             @db.ObjectId
+  state                   PmReservationState
+  /// Brief 15 C (R10-R1 (a)): the intended move-in date, the first calendar day the hold covers, stored
+  /// as UTC midnight of that date. Required. The held range is holdFrom to holdUntil, both inclusive.
+  holdFrom                DateTime
+  /// The last calendar day the hold covers, stored as UTC midnight of that date. Required (R10-D3).
+  holdUntil               DateTime
+  /// The holding deposit received, in integer minor units (ADR-010). Always more than zero (R10-D8).
+  depositMinor            Int
+  /// The Company's currency when the deposit was received.
+  currency                String
+  /// The Cash & Bank Account (books Account) the deposit was paid into.
+  depositAccountId        String             @db.ObjectId
+  depositPaymentMethodId  String?            @db.ObjectId
+  depositReceivedAt       DateTime
+  /// What became of the deposit: REFUNDED, TRANSFERRED (converted) or FORFEITED; null while held.
+  depositOutcome          String?
+  depositSettledAt        DateTime?
+  /// The Cash & Bank Account a refund (or a conversion's excess refund) was paid from.
+  depositSettledAccountId String?            @db.ObjectId
+  /// Brief 15 C (R10-R5 (a)): the reserving Person's Lease on the same Unit it was converted into.
+  convertedLeaseId        String?            @db.ObjectId
+  /// The part of the deposit transferred onto that Lease's deposit Invoice, in minor units (R10-R4 (a)).
+  transferredMinor        Int?
+  note                    String?
+  /// Business date of the last transition.
+  stateChangedAt          DateTime
+  /// Bumped by every transition (the compare-and-set).
+  version                 Int                @default(0)
+  createdById             String?            @db.ObjectId
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  @@index([companyId, state])
+  @@index([unitId, state])
+  @@index([personId])
+  @@map("pm_reservations")
+}
+
+/// Append-only: one row per Reservation transition (kind TRANSITION). Never edited or deleted.
+model ReservationEvent {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String             @db.ObjectId
+  reservationId String             @db.ObjectId
+  kind          String             @default("TRANSITION")
+  fromState     PmReservationState
+  toState       PmReservationState
+  /// The business date of the change.
+  occurredAt    DateTime
+  byUserId      String?            @db.ObjectId
+  note          String?
+  /// What it did: the deposit effect, amounts in minor units, the Journal Entry and Cash & Bank row ids.
+  facts         Json?
+  createdAt     DateTime           @default(now())
+
+  @@index([reservationId, createdAt])
+  @@index([companyId])
+  @@map("pm_reservation_events")
+}
+
+/// Brief 15 C (R10-R3 (a)): one document per Unit, `id` equal to the Unit's id, written (version + 1)
+/// inside every transaction that lets or holds the Unit: lease create, a lease update that activates it
+/// or moves its dates, a lease moved onto it, and reservation create. Two such transactions on one Unit
+/// therefore write the same document, so MongoDB refuses one with a write conflict and its retry re-reads
+/// what the other committed. No index can say "a Reservation's dates do not overlap a Lease's" (two
+/// collections, and a range test), so this document is how the race is closed natively.
+model UnitLettingGuard {
+  /// The Unit's id (core Unit), used as this document's own id.
+  id        String @id @map("_id") @db.ObjectId
+  companyId String @db.ObjectId
+  version   Int    @default(0)
+
+  @@map("pm_unit_letting_guards")
+}
+// ----- end brief 14 D -----
+// ----- brief 16 -----
+// Building-level attachments (BRIEF-16-contracts.md section 2; rulings D1 to D4). One dated row says
+// "this Building is in this business from effectiveFrom to effectiveTo", and carries the data that
+// belongs to the Building in that business. One table per Module, in one shape, the shape of the
+// per-unit role tables above (RentalUnit, SalesInventoryItem, AssocUnit): half-open
+// [effectiveFrom, effectiveTo), UTC-midnight day keys, null or unset effectiveTo = in force now.
+// WHICH Units are in the business is never stored here: it is always the per-unit role table.
+// Never deleted and no isDeleted: a period ends by effectiveTo, and a new period is a new row.
+// Every link is a plain ObjectId scalar with no declared relation, so Building and every other
+// core, platform or books model gains no mirror list (ADR-020). New collections take their area
+// prefix (ADR-021). No unique index, as the per-unit tables have none: "one open attachment per
+// Building per business" is checked by core's rules (src/areas/core/building-roles.ts) inside the
+// caller's transaction.
+
+/// pm's building attachment: the period only (ruling D1). No existing Building has a row: nothing
+/// backfills it (ruling D2), and mandates, leases, fee settings and staff assignments never read it.
+model PmBuildingAttachment {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  /// The core Building.
+  buildingId       String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  attachedByUserId String?   @db.ObjectId
+  detachedByUserId String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@map("pm_building_attachments")
+}
+
+/// How the Company offers the Building's Units. WHOLE is recorded as a fact only: no flow sells a
+/// Building as one item (contract section 1).
+enum SalesSellMode {
+  UNIT_BY_UNIT
+  WHOLE
+}
+
+/// Whether the Company sells on its own account or for somebody else.
+enum SalesCapacity {
+  PRINCIPAL
+  AGENT
+}
+
+/// sales's building attachment: the Building is in the Company's sales business over the period,
+/// with what the Company paid and how it is offered (ruling D4). The Units for sale are the
+/// SalesInventoryItem rows; the price sold is the sum of the closed Deals, never stored here.
+model SalesBuildingAttachment {
+  id                  String        @id @default(auto()) @map("_id") @db.ObjectId
+  companyId           String        @db.ObjectId
+  /// The core Building.
+  buildingId          String        @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
+  effectiveFrom       DateTime
+  effectiveTo         DateTime?
+  sellMode            SalesSellMode
+  capacity            SalesCapacity
+  /// What the Company paid for the Building, in integer minor units of `currency` (ADR-010).
+  /// A recorded fact: nothing is posted to the books for it (ruling D4).
+  costMinor           Int?
+  /// The asking price for the whole Building, in integer minor units of `currency` (ADR-010).
+  askingPriceMinor    Int?
+  /// ISO code: the Company's currency when the attachment was made.
+  currency            String
+  offerTerms          String?
+  description         String?
+  viewingArrangements String?
+  attachedByUserId    String?       @db.ObjectId
+  detachedByUserId    String?       @db.ObjectId
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@map("sales_building_attachments")
+}
+
+/// How the owners' votes weigh: by Participation Quota, or one vote per Unit.
+enum AssocVotingRule {
+  BY_QUOTA
+  ONE_PER_UNIT
+}
+
+enum AssocSharedPartKind {
+  LIFT
+  STAIRS
+  ROOF
+  WATER_PUMP
+  GENERATOR
+  GUARD_HOUSE
+  GROUNDS
+  OTHER
+}
+
+enum AssocCommitteeOffice {
+  CHAIR
+  TREASURER
+  SECRETARY
+  MEMBER
+}
+
+/// assoc's building attachment: the Building is run by this Association over the period, with the
+/// Association's founding facts for it. The member Units are the AssocUnit rows.
+model AssocBuildingAttachment {
+  id                String          @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String          @db.ObjectId
+  associationId     String          @db.ObjectId
+  /// The core Building.
+  buildingId        String          @db.ObjectId
+  /// UTC midnight of the first day the Association runs the Building.
+  effectiveFrom     DateTime
+  /// UTC midnight of the first day it no longer does (exclusive). Null while attached.
+  effectiveTo       DateTime?
+  foundedOn         DateTime?
+  bylawsDatedOn     DateTime?
+  /// The bylaws file: a core Document, linked from here (ADR-014).
+  bylawsDocumentId  String?         @db.ObjectId
+  votingRule        AssocVotingRule
+  /// The share of the vote that makes a meeting valid, in basis points (10000 = 100%).
+  quorumBasisPoints Int?
+  attachedById      String?         @db.ObjectId
+  detachedById      String?         @db.ObjectId
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@map("assoc_building_attachments")
+}
+
+/// A shared (common) part of the Building under one attachment: it belongs to the Association, which
+/// means all owners jointly. Dated like a role row: ended by effectiveTo, never deleted.
+model AssocSharedPart {
+  id            String              @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String              @db.ObjectId
+  /// The AssocBuildingAttachment it was recorded under (same area).
+  attachmentId  String              @db.ObjectId
+  associationId String              @db.ObjectId
+  /// The core Building.
+  buildingId    String              @db.ObjectId
+  kind          AssocSharedPartKind
+  name          String
+  note          String?
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  attachedById  String?             @db.ObjectId
+  detachedById  String?             @db.ObjectId
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([companyId, buildingId])
+  @@index([attachmentId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@map("assoc_shared_parts")
+}
+
+/// A committee member of the Association under one attachment: a core Person holding an office over
+/// a term. Dated like a role row (the term of office): ended by effectiveTo, never deleted.
+model AssocCommitteeMember {
+  id            String               @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String               @db.ObjectId
+  /// The AssocBuildingAttachment it was recorded under (same area).
+  attachmentId  String               @db.ObjectId
+  associationId String               @db.ObjectId
+  /// The core Person.
+  personId      String               @db.ObjectId
+  office        AssocCommitteeOffice
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  attachedById  String?              @db.ObjectId
+  detachedById  String?              @db.ObjectId
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([companyId])
+  @@index([attachmentId, effectiveTo])
+  @@index([associationId, effectiveTo])
+  @@index([personId])
+  @@map("assoc_committee_members")
+}
+// ----- end brief 16 -----

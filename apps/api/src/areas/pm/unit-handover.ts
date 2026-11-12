@@ -40,7 +40,8 @@ import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
  */
 type Db = Prisma.TransactionClient;
 
-const MONEY_EPSILON = 0.005;
+/** Exported for the building attachment's end test (Brief 16), which asks the same question of an Invoice's balance. */
+export const MONEY_EPSILON = 0.005;
 
 /** Business days ("YYYY-MM-DD" in the business timezone; ledger review D6), from..to inclusive. */
 function daysBetween(from: string, to: string): string[] {

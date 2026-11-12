@@ -12,7 +12,7 @@
  * Payment (rent in, fees out), so Owner Funds Payable always equals the sum of
  * Owner Ledger balances.
  */
-import { roundMoney } from "./journal-rules";
+import { JournalRuleError, roundMoney } from "./journal-rules";
 import type { JournalLineInput } from "./posting-plans";
 import type { ChargeAmounts } from "./charge-heads";
 import {
@@ -97,7 +97,9 @@ export type OwnerRentCollection = {
 /**
  * A Payment clears Tenant Receivable by the amount paid, into the receiving
  * Cash & Bank Account (or out of Security Deposits Held when it is a deposit
- * applied to unpaid rent at move-out). Its rent share on an Owner's Unit then
+ * applied to unpaid rent at move-out, or out of Holding Deposits Held when it is
+ * a reservation's holding deposit transferred onto the Lease's deposit Invoice,
+ * brief 15 C, R10-R4 (a)). Its rent share on an Owner's Unit then
  * moves to Owner Funds Payable, less the fees, which become Service Fee Income.
  *
  * `invoiceRentSide` says where the Invoice put the rent. If ownership changed
@@ -108,6 +110,11 @@ export function planPaymentJournal(payment: {
   amount: number;
   accountId: string;
   fromSecurityDeposit?: boolean | null;
+  /**
+   * Brief 15 C (R10-R4 (a)): set (the Company's Holding Deposits Held Ledger Account id) when the
+   * Payment is a holding deposit transferred from a Reservation (fromHoldingDeposit). It moved no cash.
+   */
+  holdingDepositAccountId?: string | null;
   rentShare: number;
   invoiceRentSide: InvoiceRentSide;
   ownerCollection: OwnerRentCollection | null;
@@ -119,10 +126,15 @@ export function planPaymentJournal(payment: {
   const amount = amt(payment.amount);
   if (amount <= 0) return null;
   const d = dims(payment);
+  if (payment.fromSecurityDeposit && payment.holdingDepositAccountId) {
+    throw new JournalRuleError("A Payment comes from the Security Deposit or from a holding deposit, not both");
+  }
   const lines: JournalLineInput[] = [
     payment.fromSecurityDeposit
       ? { accountKey: "SECURITY_DEPOSITS_HELD", debit: amount, ...d }
-      : { cashAndBankAccountId: payment.accountId, debit: amount, ...d },
+      : payment.holdingDepositAccountId
+        ? { ledgerAccountId: payment.holdingDepositAccountId, debit: amount, ...d }
+        : { cashAndBankAccountId: payment.accountId, debit: amount, ...d },
     { accountKey: "RENT_RECEIVABLE", credit: amount, ...d },
   ];
   const held = payment.invoiceRentSide === "OWNER" ? "UNCOLLECTED_OWNER_RENT" : "RENT_INCOME";

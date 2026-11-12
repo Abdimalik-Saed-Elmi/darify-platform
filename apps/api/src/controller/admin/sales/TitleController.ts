@@ -11,6 +11,8 @@ import { AppError } from "@/utils/errors";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { uploadFile } from "@/lib/digitalocean-spaces";
 import { findPersonIdByLogin } from "@/areas/core/person.service";
+import { BuildingNotFoundError } from "@/areas/core/building-role.service";
+import { addEvidenceForBuilding, createTitleChainsForBuilding } from "@/areas/sales/building-title-chain.service";
 import { recordDocument } from "@/areas/core/document/document.service";
 // ----- brief 9 AC -----
 import { assertCompanyDocumentPrivate, DOCUMENT_PRIVATE, DocumentNotPrivate } from "@/areas/core/document/document.service";
@@ -29,6 +31,8 @@ import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldTe
 import { salesRecordScope } from "@/areas/sales/record-scope"; // brief 9 SA: layer 4
 import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
 import {
+  buildingTitleChainSchema,
+  buildingTitleEvidenceSchema,
   holdListSchema,
   holdResolveSchema,
   titleChainCreateSchema,
@@ -46,6 +50,8 @@ type Db = Parameters<typeof createTitleChain>[0];
 const db = prisma as unknown as Db;
 
 function fail(res: Response, error: unknown, what: string) {
+  // brief 16 SA: the building-level calls name a Building.
+  if (error instanceof BuildingNotFoundError) return res.status(404).json({ success: false, error: error.message, code: "BUILDING_NOT_FOUND" });
   if (error instanceof DoubleSaleBlocked) {
     return res.status(409).json({ success: false, code: error.code, error: error.message, data: { hold: error.hold, holds: error.holds } });
   }
@@ -354,5 +360,64 @@ export const resolveHold = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data: hold });
   } catch (error) {
     return fail(res, error, "resolve the hold");
+  }
+};
+
+// ----- brief 16 SA: the building-level title chain (contract 3.1, ruling D3) -----
+// One transaction over every Unit of the Building, through the same service functions as the
+// per-unit calls above. No audit row: like those calls, what happened is written to each Unit's history.
+const BULK_TX = { maxWait: 10_000, timeout: 60_000 };
+
+/** POST /sales/buildings/:buildingId/title-chain: the chain and its owners, written to each Unit that has no chain. */
+export const createBuildingTitleChains = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const parsed = buildingTitleChainSchema.safeParse(body(req));
+    if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
+    const { links, ...chain } = parsed.data;
+    const who = await actor(req);
+    const data = await prisma.$transaction(
+      (tx) =>
+        createTitleChainsForBuilding(tx as unknown as Db, {
+          companyId,
+          buildingId: req.params.buildingId,
+          chain,
+          links: links ?? [],
+          byUserId: who.userId,
+          byPersonId: who.personId,
+          scope: salesRecordScope(req.user, companyId),
+        }),
+      BULK_TX,
+    );
+    return res.status(201).json({ success: true, data });
+  } catch (error) {
+    return fail(res, error, "write the building's title chain");
+  }
+};
+
+/** POST /sales/buildings/:buildingId/title-chain/evidence: one existing private document, on each chain that lacks it. */
+export const addBuildingTitleEvidence = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const parsed = buildingTitleEvidenceSchema.safeParse(body(req));
+    if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
+    const who = await actor(req);
+    const data = await prisma.$transaction(
+      (tx) =>
+        addEvidenceForBuilding(tx as unknown as Db, {
+          companyId,
+          buildingId: req.params.buildingId,
+          evidence: parsed.data,
+          byUserId: who.userId,
+          byPersonId: who.personId,
+          scope: salesRecordScope(req.user, companyId),
+        }),
+      BULK_TX,
+    );
+    return res.status(201).json({ success: true, data });
+  } catch (error) {
+    return fail(res, error, "add the title evidence to the building's chains");
   }
 };

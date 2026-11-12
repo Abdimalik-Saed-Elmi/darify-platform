@@ -178,7 +178,7 @@ export async function recordBulkUtilityBillPaymentTx(
 ) {
   const { companyId } = input;
   const bill = await tx.bulkUtilityBill.findFirst({ where: { id: input.billId, companyId } });
-  if (!bill) throw new BulkUtilityBillError("Bulk Utility Bill not found", 404);
+  if (!bill) throw new BulkUtilityBillError("Bulk Bill not found", 404);
   const paidAt = input.paidAt ?? input.now ?? new Date();
   if (Number.isNaN(paidAt.getTime())) throw new BulkUtilityBillError("Payment date is invalid");
   await assertBooksOpenFor(tx, companyId, paidAt, "The payment date");
@@ -296,7 +296,7 @@ export async function cancelBulkUtilityBillTx(
   const reason = (input.reason ?? "").trim();
   if (!reason) throw new BulkUtilityBillError("A reason is required to cancel");
   const bill = await tx.bulkUtilityBill.findFirst({ where: { id: input.billId, companyId: input.companyId } });
-  if (!bill) throw new BulkUtilityBillError("Bulk Utility Bill not found", 404);
+  if (!bill) throw new BulkUtilityBillError("Bulk Bill not found", 404);
   const activePayments = await tx.bulkUtilityBillPayment.count({
     where: { bulkUtilityBillId: bill.id, isCancelled: false },
   });
@@ -480,6 +480,6 @@ export async function getBulkUtilityBill(companyId: string, billId: string, now 
       },
     },
   });
-  if (!bill) throw new BulkUtilityBillError("Bulk Utility Bill not found", 404);
+  if (!bill) throw new BulkUtilityBillError("Bulk Bill not found", 404);
   return { ...bill, overdue: isBulkBillOverdue(bill, now) };
 }

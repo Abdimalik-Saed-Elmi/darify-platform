@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { assertBooksOpenFor } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
-import { PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/financial/rent-postings.service";
+import { assertNotHoldingDepositTransfer, PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/financial/rent-postings.service";
 import { repostInvoicePayments } from "@/services/financial/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
 import { applyInOrder } from "@/utils/payment-application";
@@ -150,6 +150,7 @@ export async function fixPaymentSplit(
   if (!payment) throw new JournalRuleError("Payment not found");
   if (!payment.invoiceId) throw new JournalRuleError("This Payment has no Invoice to split against");
   if (payment.fromSecurityDeposit) throw new JournalRuleError("A Security Deposit applied to rent cannot be re-split");
+  await assertNotHoldingDepositTransfer(tx, companyId, payment.id); // brief 15 C
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   const invoice = await tx.invoice.findFirst({ where: { id: payment.invoiceId, companyId } });
   if (!invoice) throw new JournalRuleError("Invoice not found");

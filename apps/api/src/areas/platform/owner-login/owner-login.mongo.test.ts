@@ -8,7 +8,10 @@ import { handOverUnit, type HandoverInput } from "@/areas/core/unit-handover";
 import { attachInventoryItem } from "@/areas/sales/inventory-item.service";
 import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
 import { PersonDirectoryRuleError, recordPerson, searchPersons, readPerson } from "@/areas/core/person-directory.service";
-import { giveOwnerLogin, ownerLoginDeletionRefusal, OwnerLoginRuleError } from "./owner-login.service";
+import type { Request, Response } from "express";
+import { deleteOwner } from "@/controller/admin/owner/OwnerController";
+import { deleteTenant } from "@/controller/admin/tenant/TenantController";
+import { giveOwnerLogin, OwnerLoginRuleError } from "./owner-login.service";
 
 // The handover's pm listener and the books ports read the app client; here it is this file's own.
 const app = vi.hoisted(() => ({ db: null as unknown as Record<string | symbol, unknown> }));
@@ -67,7 +70,7 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
   const COLLECTIONS = [
     "Company", "User", "Unit", "Ownership", "Tenant", "Lease", "LeaseTenant", "Invoice", "OwnerLedgerTransaction", "UnitFeeSettings",
     "OwnerInvoice", "RentSchedule", "FinancialPayment", "core_persons", "core_unit_events", "pm_rental_units",
-    "sales_inventory_items", "sales_deals", "assoc_associations", "assoc_units", "assoc_quotas",
+    "sales_inventory_items", "sales_deals", "assoc_associations", "assoc_units", "assoc_quotas", "AuditLog",
   ];
 
   beforeAll(async () => {
@@ -115,6 +118,27 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
       select: { id: true },
     });
     return d.id;
+  }
+  /** The real handler, as the route calls it (ledger review F5): the Company admin's request, the status and body it answers. */
+  function http(handler: unknown, actor: { userId: string; companyId: string }, params: Record<string, string>) {
+    let status = 200;
+    let body: unknown;
+    const res = {
+      status(c: number) {
+        status = c;
+        return res;
+      },
+      json(b: unknown) {
+        body = b;
+        return res;
+      },
+    };
+    const req = {
+      params, query: {}, body: {}, ip: "127.0.0.1", headers: {}, socket: { remoteAddress: "127.0.0.1" }, get: () => undefined,
+      user: { id: actor.userId, email: "ahmed@example.test", companyId: actor.companyId, role: "ADMIN", name: "Ahmed" },
+    };
+    const run = handler as (req: Request, res: Response) => unknown;
+    return Promise.resolve(run(req as unknown as Request, res as unknown as Response)).then(() => ({ status, body }));
   }
   const handover = (input: HandoverInput) => db.$transaction((tx) => handOverUnit(tx, UNIT_HANDOVER_PORTS, { now: NOW, ...input }), { maxWait: 10_000, timeout: 30_000 });
   const give = (input: Parameters<typeof giveOwnerLogin>[1]) => db.$transaction((tx) => giveOwnerLogin(tx, input), { maxWait: 10_000, timeout: 30_000 });
@@ -211,19 +235,84 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
     expect(await db.ownership.findFirst({ where: { unitId: U, isActive: true }, select: { ownerId: true, personId: true } })).toEqual({ ownerId: out.user.id, personId: sucaad.personId });
   });
 
-  it("the warning: a login given to an existing Person cannot be deleted; every other owner login is as before", async () => {
-    const { C, admin, seller, buyerPersonId } = await plot19();
+  it("brief 16 (R10-B4 (a)): deleting an owner's login never deletes its Person; the buyer stays a buyer and can be given a login again", async () => {
+    const { C, admin, seller, U, deal, buyerPersonId } = await plot19();
+    const adminOf = { userId: admin.userId, companyId: C };
     await pause();
     const out = await give({ companyId: C, personId: buyerPersonId, email: "sucaad.buyer@hamarhomes.test", passwordHash: "h", actor: admin });
-    const refusal = await ownerLoginDeletionRefusal(db as unknown as Tx, { companyId: C, userId: out.user.id });
-    expect(refusal).toMatchObject({ code: "OWNER_LOGIN_OF_EXISTING_PERSON", statusCode: 409, details: { personId: buyerPersonId } });
-    // An owner login whose Person was made from it (the seller; every seeded owner) is not refused.
-    expect(await ownerLoginDeletionRefusal(db as unknown as Tx, { companyId: C, userId: seller.userId })).toBeNull();
-    const fresh = await ownerLogin(C, "Nimco");
-    expect(await ownerLoginDeletionRefusal(db as unknown as Tx, { companyId: C, userId: fresh.userId })).toBeNull();
-    // Another Company's login is not this Company's to judge.
-    const other = await company("Other Co");
-    expect(await ownerLoginDeletionRefusal(db as unknown as Tx, { companyId: other.C, userId: out.user.id })).toBeNull();
+    const dealBefore = await db.deal.findUniqueOrThrow({ where: { id: deal } });
+    const personBefore = await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } });
+
+    // The real DELETE /admin/owners/:ownerId handler. The login was given to a Person recorded before it:
+    // brief 15 B refused this with 409; it is deleted now, because the Person no longer goes with it.
+    expect(await http(deleteOwner, adminOf, { ownerId: out.user.id })).toEqual({ status: 200, body: { success: true, message: "Owner deleted successfully" } });
+
+    // The login row is kept, deleted. The Person is live and exactly as it was: it still names the
+    // deleted login, as after a delete on the company users screen (ledger review F1).
+    expect(await db.user.findUniqueOrThrow({ where: { id: out.user.id }, select: { isDeleted: true } })).toEqual({ isDeleted: true });
+    expect(await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } })).toEqual(personBefore);
+    expect(personBefore).toMatchObject({ isDeleted: false, userId: out.user.id, name: "Sucaad Maxamed Cabdullaahi" });
+    expect(await readPerson(db as unknown as Tx, { companyId: C, actor: admin, personId: buyerPersonId })).toMatchObject({ id: buyerPersonId });
+    // The sale is untouched and still names her; the handover finds her (a live Person) and asks only for a login.
+    expect(await db.deal.findUniqueOrThrow({ where: { id: deal } })).toEqual(dealBefore);
+    const transferDate = day("2025-07-01");
+    await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate })).rejects.toMatchObject({ code: "BUYER_HAS_NO_OWNER_LOGIN" });
+    // She is given a login again, on the SAME Person (the deleted one is replaced), and the handover completes.
+    await pause();
+    const again = await give({ companyId: C, personId: buyerPersonId, email: "sucaad.again@hamarhomes.test", passwordHash: "h", actor: admin });
+    expect(again).toMatchObject({ personId: buyerPersonId, replacedDeletedLoginId: out.user.id });
+    await handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate });
+    expect(await db.ownership.findFirst({ where: { unitId: U, isActive: true }, select: { ownerId: true, personId: true } })).toEqual({ ownerId: again.user.id, personId: buyerPersonId });
+
+    // The reviewer's sequence, on the seller (the sale's other party, with an owner-occupier tenant profile
+    // on his Person, ADR-024): the Ownership deleted, then the owner, then his own tenant profile.
+    const profile = await db.tenant.create({
+      data: { companyId: C, displayName: "Cabdi", contactEmail: "profile-only@example.test", personId: seller.personId, notes: "Owner-occupied profile for Cabdi" },
+      select: { id: true },
+    });
+    const sellerBefore = await db.person.findUniqueOrThrow({ where: { id: seller.personId }, select: { email: true } });
+    // While an Ownership row stands the delete is refused, as before.
+    expect((await http(deleteOwner, adminOf, { ownerId: seller.userId })).status).toBe(400);
+    await db.ownership.updateMany({ where: { ownerId: seller.userId, companyId: C }, data: { isDeleted: true } });
+    expect((await http(deleteOwner, adminOf, { ownerId: seller.userId })).status).toBe(200);
+    // The real DELETE /admin/tenants/:tenantId handler.
+    expect(await http(deleteTenant, adminOf, { tenantId: profile.id })).toEqual({ status: 200, body: { success: true, message: "Tenant deleted successfully" } });
+    expect(await db.tenant.findUniqueOrThrow({ where: { id: profile.id }, select: { isDeleted: true } })).toEqual({ isDeleted: true });
+    expect(await db.person.findUniqueOrThrow({ where: { id: seller.personId }, select: { isDeleted: true, userId: true, email: true } })).toEqual({ isDeleted: false, userId: seller.userId, email: sellerBefore.email });
+
+    // A login deleted where nothing syncs the Person (company users) is not carried by a later owner sync either.
+    const nimco = await ownerLogin(C, "Nimco");
+    await db.user.update({ where: { id: nimco.userId }, data: { isDeleted: true } });
+    expect(await ensureOwnerPerson(db as unknown as Tx, nimco.userId)).toBe(nimco.personId);
+    expect(await db.person.findUniqueOrThrow({ where: { id: nimco.personId }, select: { isDeleted: true, userId: true } })).toEqual({ isDeleted: false, userId: nimco.userId });
+  });
+
+  it("brief 16 F3: deleting a tenant profile never deletes its Person; the buyer who also rents stays a buyer, and the handover completes", async () => {
+    const { C, admin, U, deal, buyerPersonId } = await plot19();
+    const adminOf = { userId: admin.userId, companyId: C };
+    // Sucaad, the recorded buyer with no login, also has a tenant profile on the same Person.
+    const profile = await db.tenant.create({
+      data: { companyId: C, displayName: "Sucaad (flat 4)", contactEmail: "renter-only@example.test", personId: buyerPersonId },
+      select: { id: true },
+    });
+    const dealBefore = await db.deal.findUniqueOrThrow({ where: { id: deal } });
+    const personBefore = await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } });
+
+    // The real DELETE /admin/tenants/:tenantId handler (no active lease).
+    expect(await http(deleteTenant, adminOf, { tenantId: profile.id })).toEqual({ status: 200, body: { success: true, message: "Tenant deleted successfully" } });
+
+    expect(await db.tenant.findUniqueOrThrow({ where: { id: profile.id }, select: { isDeleted: true, isActive: true } })).toEqual({ isDeleted: true, isActive: false });
+    // RR1: the sparse profile's blanks, name and email are not written onto her Person. The ID number the
+    // double-sale and title checks match on is still there; the Person is exactly as it was.
+    expect(await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } })).toEqual(personBefore);
+    expect(personBefore).toMatchObject({ isDeleted: false, name: "Sucaad Maxamed Cabdullaahi", phone: "+252615550100", idType: "NATIONAL_ID", nationalId: "SOM-ID-7720-3841", email: null });
+    expect(await db.deal.findUniqueOrThrow({ where: { id: deal } })).toEqual(dealBefore);
+    // The Persons endpoint still finds her, and the sale goes on: a login, then the handover, on the same Person.
+    expect((await searchPersons(db as unknown as Tx, { companyId: C, actor: admin, q: "sucaad" })).map((r) => r.id)).toEqual([buyerPersonId]);
+    await pause();
+    const out = await give({ companyId: C, personId: buyerPersonId, email: "sucaad.buyer@hamarhomes.test", passwordHash: "h", actor: admin });
+    await handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-07-01") });
+    expect(await db.ownership.findFirst({ where: { unitId: U, isActive: true }, select: { ownerId: true, personId: true } })).toEqual({ ownerId: out.user.id, personId: buyerPersonId });
   });
 
   it("the Persons endpoint: search by name, phone and ID number inside the Company only; record an organisation; warn on a likely duplicate", async () => {

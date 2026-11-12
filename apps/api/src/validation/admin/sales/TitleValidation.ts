@@ -82,3 +82,18 @@ export const holdListSchema = z.object({
   unitId: z.string().trim().min(1).optional(),
   dealId: z.string().trim().min(1).optional(),
 });
+
+// ----- brief 16 SA: the building-level title chain (contract 3.1, ruling D3) -----
+// The chain fields are those of the unit chain create (no address: each Unit's chain takes its own
+// Property); each link is the body of POST /sales/title/chains/:id/links.
+export const buildingTitleChainSchema = titleChainCreateSchema
+  .omit({ addressId: true, address: true })
+  .extend({ links: z.array(titleLinkCreateSchema).max(50).optional() });
+
+// The JSON form of the evidence call: the document already exists (the web uploads the file once).
+export const buildingTitleEvidenceSchema = titleEvidenceCreateSchema
+  .omit({ titleLinkId: true })
+  .extend({
+    documentId: z.string().trim().min(1, "documentId is required"),
+    linkSequence: z.coerce.number().int().min(1).optional().nullable(),
+  });

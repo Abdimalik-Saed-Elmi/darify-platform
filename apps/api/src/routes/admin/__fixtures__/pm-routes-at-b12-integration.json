@@ -5118,7 +5118,7 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility charge not found"
+   "error": "Service bill not found"
   }
  },
  "GET /financial/owner-invoices/kpis": {
@@ -6163,7 +6163,7 @@
        },
        {
         "id": "id0032",
-        "name": "Utility Income",
+        "name": "Service Income",
         "code": "4300",
         "kind": "REVENUE",
         "systemKey": "UTILITY_INCOME",
@@ -6291,7 +6291,7 @@
        },
        {
         "id": "id0039",
-        "name": "Utility Purchases",
+        "name": "Service Purchases",
         "code": "5400",
         "kind": "EXPENSE",
         "systemKey": "UTILITY_PURCHASES",
@@ -6600,7 +6600,7 @@
     },
     {
      "id": "id0032",
-     "name": "Utility Income",
+     "name": "Service Income",
      "code": "4300",
      "kind": "REVENUE",
      "cashAndBankAccountId": null,
@@ -6656,7 +6656,7 @@
     },
     {
      "id": "id0039",
-     "name": "Utility Purchases",
+     "name": "Service Purchases",
      "code": "5400",
      "kind": "EXPENSE",
      "cashAndBankAccountId": null,
@@ -7051,49 +7051,49 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "PUT /utility-companies/:utilityCompanyId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "DELETE /utility-companies/:utilityCompanyId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "GET /utility-companies/:utilityCompanyId/users": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "POST /utility-companies/:utilityCompanyId/users": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "PUT /utility-companies/:utilityCompanyId/users/:userId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "DELETE /utility-companies/:utilityCompanyId/users/:userId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "GET /bulk-utility-bills/context": {
@@ -7128,7 +7128,7 @@
   "status": 400,
   "body": {
    "success": false,
-   "error": "Choose the Utility Provider"
+   "error": "Choose the Service Provider"
   }
  },
  "POST /bulk-utility-bills/payments/:paymentId/cancel": {
@@ -7142,14 +7142,14 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Bulk Utility Bill not found"
+   "error": "Bulk Bill not found"
   }
  },
  "POST /bulk-utility-bills/:billId/payments": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Bulk Utility Bill not found"
+   "error": "Bulk Bill not found"
   }
  },
  "POST /bulk-utility-bills/:billId/cancel": {
@@ -8603,6 +8603,73 @@
    ]
   }
  },
+ "GET /units/:unitId/reservations": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "POST /units/:unitId/reservations": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "Choose the Cash & Bank Account the holding deposit is paid into"
+  }
+ },
+ "GET /reservations": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "GET /reservations/:reservationId": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/refund": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "GET /settings/lease-terms": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "minimumLeaseLength": 1,
+    "minimumLeaseUnit": "MONTHS",
+    "description": "The shortest lease, in whole months; rent is billed monthly."
+   }
+  }
+ },
+ "PUT /settings/lease-terms": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "No valid fields to update"
+  }
+ },
+ "POST /reservations/:reservationId/convert": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/forfeit": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
  "GET /persons": {
   "status": 200,
   "body": {
@@ -8641,6 +8708,54 @@
      "Invalid input: expected string, received undefined"
     ]
    }
+  }
+ },
+ "GET /pm/buildings/:buildingId/attachments": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "periods": []
+   }
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveFrom": [
+     "Invalid input: expected string, received undefined"
+    ],
+    "unitIds": [
+     "Invalid input: expected array, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/units": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveFrom": [
+     "Invalid input: expected string, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/end": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveTo": [
+     "Invalid input: expected string, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
   }
  }
 }

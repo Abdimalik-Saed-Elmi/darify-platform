@@ -233,7 +233,10 @@ export async function ensureChartOfAccounts(db: Db, companyId: string): Promise<
   for (const seed of plan) await createLedgerAccount(db, companyId, seed);
   if (settings.chartVersion < CHART_OF_ACCOUNTS_VERSION) {
     for (const rename of planChartRenames(settings.chartVersion, ledgerAccounts)) {
-      await db.ledgerAccount.update({ where: { id: rename.id }, data: { name: rename.name } });
+      // Brief 16 ledger review F1: rename only while the account still carries the name this plan read,
+      // so a Company's own rename landing between the read and this write is kept.
+      const readName = ledgerAccounts.find((a) => a.id === rename.id)?.name;
+      await db.ledgerAccount.updateMany({ where: { id: rename.id, name: readName }, data: { name: rename.name } });
     }
     await db.booksSettings.update({
       where: { id: settings.id },

@@ -28,8 +28,9 @@ export function scopedFinancialPaymentWhere(
   const base: Prisma.FinancialPaymentWhereInput = {
     companyId: scope.companyId,
     isDeleted: false,
-    // Cash reports: a deposit applied to rent at move-out is not new money.
-    AND: [notTrue("fromSecurityDeposit")],
+    // Cash reports: a deposit applied to rent at move-out is not new money, nor (brief 15 C) a
+    // holding deposit transferred to the lease, whose cash arrived with the reservation.
+    AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
   };
   if (scope.unitIds?.length) {
     return { ...base, unitId: { in: scope.unitIds } };

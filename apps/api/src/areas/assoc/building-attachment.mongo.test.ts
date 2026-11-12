@@ -1,0 +1,78 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { PrismaClient } from "@prisma/client";
+import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
+import { attachAssocBuilding, endAssocBuilding, readAssocBuildingPeriods } from "./building-attachment.service";
+
+/**
+ * Brief 16 item 4 against a REAL local mongod (synthetic data only), through Prisma, as
+ * association.mongo.test.ts: a refusal rolls back in a real MongoDB transaction, and the tick and the end
+ * leave the rows the in-memory test expects. Runs only when ASSOC_MONGO_TEST_URL is set, only against
+ * 127.0.0.1, on a database whose name ends in _test.
+ */
+const URL = process.env.ASSOC_MONGO_TEST_URL;
+const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\/[a-z0-9_]+_test\?/.test(URL);
+
+const C = "665f0000000000000000c001";
+const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+const on = { isModuleOn: async () => true };
+
+describe.skipIf(!local)("Association building attachment on a real mongod", { timeout: 120_000 }, () => {
+  let prisma: PrismaClient;
+  let building: string;
+  let units: string[];
+  let foreignUnit: string;
+
+  beforeAll(async () => {
+    prisma = new PrismaClient({ ...sharedPrismaClientOptions, transactionOptions: { maxWait: 60_000, timeout: 120_000 }, datasourceUrl: URL });
+    await prisma.$connect();
+  }, 60_000);
+  afterAll(async () => {
+    await prisma?.$runCommandRaw({ dropDatabase: 1 });
+    await prisma?.$disconnect();
+  }, 60_000);
+  beforeEach(async () => {
+    await prisma.$runCommandRaw({ dropDatabase: 1 });
+    const property = await prisma.property.create({ data: { companyId: C, name: "Hodan Plot" }, select: { id: true } });
+    building = (await prisma.building.create({ data: { companyId: C, name: "Hodan Tower", propertyId: property.id }, select: { id: true } })).id;
+    const other = (await prisma.building.create({ data: { companyId: C, name: "Bakaaro Court", propertyId: property.id }, select: { id: true } })).id;
+    units = [];
+    for (let i = 1; i <= 2; i++) {
+      units.push((await prisma.unit.create({ data: { companyId: C, propertyId: property.id, buildingId: building, unitNumber: `10${i}`, floorNumber: 1 }, select: { id: true } })).id);
+    }
+    foreignUnit = (await prisma.unit.create({ data: { companyId: C, propertyId: property.id, buildingId: other, unitNumber: "201", floorNumber: 2 }, select: { id: true } })).id;
+  }, 60_000);
+
+  const counts = async () => [
+    await prisma.association.count(),
+    await prisma.assocUnit.count(),
+    await prisma.participationQuota.count(),
+    await prisma.assocBuildingAttachment.count(),
+    await prisma.assocSharedPart.count(),
+  ];
+
+  it("a Unit of another Building is refused and the transaction leaves nothing behind", async () => {
+    await expect(
+      prisma.$transaction((tx) =>
+        attachAssocBuilding(tx, { companyId: C, buildingId: building, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", sharedParts: [{ kind: "LIFT", name: "Lift" }], quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: foreignUnit, basisPoints: 5000 }] }, on),
+      ),
+    ).rejects.toMatchObject({ code: "UNIT_NOT_IN_BUILDING" });
+    expect(await counts()).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("the tick and the end: rows are written, closed by date, and read back in the contract's shape", async () => {
+    const done = await prisma.$transaction((tx) =>
+      attachAssocBuilding(tx, { companyId: C, buildingId: building, effectiveFrom: d("2026-01-01"), votingRule: "ONE_PER_UNIT", sharedParts: [{ kind: "ROOF", name: "Roof" }], quotas: [{ unitId: units[0], basisPoints: 6000 }, { unitId: units[1], basisPoints: 4000 }] }, on),
+    );
+    expect(await counts()).toEqual([1, 2, 2, 1, 1]);
+    const [period] = await readAssocBuildingPeriods(prisma, C, building);
+    expect(period).toMatchObject({ id: done.attachmentId, associationName: "Hodan Tower", unitCount: 2, votingRule: "ONE_PER_UNIT", effectiveTo: null });
+
+    await prisma.$transaction((tx) => endAssocBuilding(tx, { companyId: C, buildingId: building, effectiveTo: d("2026-07-01") }, on));
+    const [ended] = await readAssocBuildingPeriods(prisma, C, building);
+    expect(ended).toMatchObject({ id: done.attachmentId, effectiveTo: "2026-07-01T00:00:00.000Z", unitCount: 2 });
+    expect(ended.sharedParts[0].effectiveTo).toBe("2026-07-01T00:00:00.000Z");
+    expect(await prisma.assocUnit.count({ where: { effectiveTo: null } })).toBe(0);
+    expect(await prisma.participationQuota.count({ where: { effectiveTo: null } })).toBe(0);
+    expect(await counts()).toEqual([1, 2, 2, 1, 1]); // nothing deleted, nothing new
+  });
+});

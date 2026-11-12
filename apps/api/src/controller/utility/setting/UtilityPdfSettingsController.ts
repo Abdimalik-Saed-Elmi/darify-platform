@@ -91,7 +91,7 @@ export const putUtilityPdfSettings = async (req: AuthRequest, res: Response) => 
     if (!utility) {
       return res.status(404).json({
         success: false,
-        error: "Utility company not found",
+        error: "Service provider not found",
       });
     }
 

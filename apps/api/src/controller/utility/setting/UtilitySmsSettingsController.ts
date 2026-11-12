@@ -84,7 +84,7 @@ export const getUtilitySmsSettings = async (req: AuthRequest, res: Response) => 
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const utilityRow = await prisma.utilityCompanySmsSettings.findUnique({
@@ -124,7 +124,7 @@ export const putUtilitySmsSettings = async (req: AuthRequest, res: Response) => 
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     if (!isSmsCryptoConfigured()) {
@@ -312,7 +312,7 @@ export const postUtilitySmsSettingsTest = async (req: AuthRequest, res: Response
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = smsSettingsTestSchema.safeParse(req.body || {});
@@ -366,7 +366,7 @@ export const postUtilitySmsSettingsSendTest = async (req: AuthRequest, res: Resp
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = smsSettingsSendTestSchema.safeParse(req.body);

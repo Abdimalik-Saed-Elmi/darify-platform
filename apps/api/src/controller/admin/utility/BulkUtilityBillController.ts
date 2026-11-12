@@ -100,7 +100,7 @@ export const createBill = async (req: AuthRequest, res: Response) => {
     const body = req.body ?? {};
     const utilityCompanyId = str(body.utilityCompanyId);
     const buildingId = str(body.buildingId);
-    if (!utilityCompanyId) return res.status(400).json({ success: false, error: "Choose the Utility Provider" });
+    if (!utilityCompanyId) return res.status(400).json({ success: false, error: "Choose the Service Provider" });
     if (!buildingId) return res.status(400).json({ success: false, error: "Choose the Building" });
     const bill = await createBulkUtilityBill({
       companyId,

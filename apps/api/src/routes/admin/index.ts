@@ -44,6 +44,10 @@ import automationRoutes from "./automation/Automation.Routes";
 import tenantRoutes from "./tenant/Tenant.Routes";
 import tenantDocumentsRoutes from "./tenant/TenantDocuments.Routes";
 import leaseUnderUnitRoutes from "./lease/LeaseUnderUnit.Routes";
+// ----- brief 14 D -----
+import reservationUnderUnitRoutes from "./lease/ReservationUnderUnit.Routes";
+import reservationRoutes from "./lease/Reservation.Routes";
+// ----- end brief 14 D -----
 import leaseUnderTenantRoutes from "./lease/LeaseUnderTenant.Routes";
 import leaseRoutes from "./lease/Lease.Routes";
 import {
@@ -81,6 +85,10 @@ import moduleAccessRoutes from "./module-access/ModuleAccess.Routes";
 // ----- brief 15 B -----
 import personRoutes from "./person/Person.Routes";
 // ----- end brief 15 B -----
+// ----- brief 16 PA -----
+import pmBuildingAttachmentRoutes from "./building/PmBuildingAttachment.Routes";
+import buildingBusinessesRoutes from "./building/BuildingBusinesses.Routes";
+// ----- end brief 16 PA -----
 
 
 const adminRoutes = Router();
@@ -98,6 +106,8 @@ adminRoutes.use("/users", companyUsersRoutes);
 
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`
 adminRoutes.use("/units/:unitId/leases", leaseUnderUnitRoutes);
+// brief 14 D: PM reservations of a Unit for a prospective tenant (round 10 D)
+adminRoutes.use("/units/:unitId/reservations", reservationUnderUnitRoutes);
 adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
 // brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
 adminRoutes.use("/units/:unitId/handover", unitHandoverRoutes);
@@ -120,6 +130,8 @@ adminRoutes.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
 adminRoutes.use("/lease-tenants", leaseTenantsByIdRouter);
 adminRoutes.use("/rent-schedules", rentScheduleByIdRouter);
 adminRoutes.use("/leases", leaseRoutes);
+// brief 14 D
+adminRoutes.use("/reservations", reservationRoutes);
 adminRoutes.use("/tenants", tenantRoutes);
 adminRoutes.use("/facilities", facilityCompanyRoutes);
 adminRoutes.use("/unit-types", unitTypeCompanyRoutes);
@@ -131,6 +143,15 @@ adminRoutes.use("/units", unitCompanyRoutes);
 
 // Association Management (brief 8 B), behind its Module switch (requireModule in the router).
 adminRoutes.use("/associations", associationRoutes);
+
+// ----- brief 16 PA -----
+// The building page's "Businesses" read: the three businesses' periods, composed in the routes file.
+// Not module-gated: a switched Module at use none is answered locked, with no periods.
+adminRoutes.use("/buildings/:buildingId/businesses", buildingBusinessesRoutes);
+// Property Management's building attachment (the dated period, and the bulk attach of its Units).
+// PM has no module switch (ADR-027).
+adminRoutes.use("/pm/buildings/:buildingId", pmBuildingAttachmentRoutes);
+// ----- end brief 16 PA -----
 
 // Building module (canonical)
 adminRoutes.use("/buildings", buildingCoreRoutes);

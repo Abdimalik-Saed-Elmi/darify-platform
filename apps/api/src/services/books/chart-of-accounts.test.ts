@@ -27,6 +27,31 @@ describe("chart renames (version 3)", () => {
   });
 });
 
+describe("chart renames (version 5: Utility to Service, Brief 16 U3)", () => {
+  const accounts = [
+    { id: "u1", systemKey: "UTILITY_INCOME", name: "Utility Income" },
+    { id: "u2", systemKey: "UTILITY_PURCHASES", name: "Utility Purchases" },
+    { id: "u3", systemKey: "UNCOLLECTED_SUPPLIER_UTILITY", name: "Uncollected Supplier Utility" },
+  ];
+  it("renames the two accounts still on their old default name, and nothing else", () => {
+    expect(planChartRenames(4, accounts)).toEqual([
+      { id: "u1", name: "Service Income" },
+      { id: "u2", name: "Service Purchases" },
+    ]);
+  });
+  it("keeps a Company's own rename", () => {
+    const own = [{ id: "u1", systemKey: "UTILITY_INCOME", name: "Water and power income" }, accounts[1]];
+    expect(planChartRenames(4, own)).toEqual([{ id: "u2", name: "Service Purchases" }]);
+  });
+  it("does nothing for a Company already on version 5", () => {
+    expect(planChartRenames(5, accounts)).toEqual([]);
+  });
+  it("changes no key, code or kind of the two accounts", () => {
+    expect(DEFAULT_CHART.find((a) => a.key === "UTILITY_INCOME")).toMatchObject({ code: "4300", kind: "REVENUE", name: "Service Income" });
+    expect(DEFAULT_CHART.find((a) => a.key === "UTILITY_PURCHASES")).toMatchObject({ code: "5400", kind: "EXPENSE", name: "Service Purchases" });
+  });
+});
+
 describe("default Chart of Accounts", () => {
   it("has every account from the ticket, each with a unique key and code", () => {
     const names = DEFAULT_CHART.map((a) => a.name);
@@ -46,14 +71,14 @@ describe("default Chart of Accounts", () => {
       "Rent Income",
       "Service Fee Income",
       "Owner Service Charge Income",
-      "Utility Income",
+      "Service Income",
       "Shop Sales",
       "Other Income",
       "Cost of Shop Sales",
       "Supplies Used",
       "Repairs & Maintenance",
       "Salaries",
-      "Utility Purchases",
+      "Service Purchases",
       "Office",
       "Stock Losses",
       "Other Expenses",

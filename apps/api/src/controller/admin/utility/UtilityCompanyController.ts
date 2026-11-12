@@ -184,7 +184,7 @@ export const getUtilityCompanyById = async (req: Request, res: Response) => {
     if (!company) {
       return res.status(404).json({
         success: false,
-        error: "Utility company not found",
+        error: "Service provider not found",
       });
     }
 
@@ -453,7 +453,7 @@ export const updateUtilityCompany = async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({
         success: false,
-        error: "Utility company not found",
+        error: "Service provider not found",
       });
     }
 
@@ -575,7 +575,7 @@ export const deleteUtilityCompany = async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({
         success: false,
-        error: "Utility company not found",
+        error: "Service provider not found",
       });
     }
 

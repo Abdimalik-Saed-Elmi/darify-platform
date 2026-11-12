@@ -24,7 +24,7 @@ export async function assertUtilityCompanyInParent(
   if (!utilityCompany) {
     res.status(404).json({
       success: false,
-      error: "Utility company not found",
+      error: "Service provider not found",
     });
     return null;
   }

@@ -56,7 +56,7 @@ export type BuiltInAccount = {
 };
 
 /** Bump when DEFAULT_CHART gains or renames accounts, so existing Companies are topped up lazily. */
-export const CHART_OF_ACCOUNTS_VERSION = 4;
+export const CHART_OF_ACCOUNTS_VERSION = 5;
 
 export const DEFAULT_CHART: BuiltInAccount[] = [
   // The key keeps its first name (stored on rows); the account holds everything an Invoice bills.
@@ -78,14 +78,14 @@ export const DEFAULT_CHART: BuiltInAccount[] = [
   { key: "RENT_INCOME", kind: "REVENUE", code: "4000", name: "Rent Income", connectedTo: "Invoices (Company-owned Units)" },
   { key: "SERVICE_FEE_INCOME", kind: "REVENUE", code: "4100", name: "Service Fee Income", connectedTo: "Payments on Owners’ Units" },
   { key: "OWNER_SERVICE_CHARGE_INCOME", kind: "REVENUE", code: "4200", name: "Owner Service Charge Income", connectedTo: "Owner Invoices" },
-  { key: "UTILITY_INCOME", kind: "REVENUE", code: "4300", name: "Utility Income", connectedTo: "Utility Charges on Invoices" },
+  { key: "UTILITY_INCOME", kind: "REVENUE", code: "4300", name: "Service Income", connectedTo: "Utility Charges on Invoices" },
   { key: "SHOP_SALES", kind: "REVENUE", code: "4400", name: "Shop Sales", connectedTo: "Shop sales" },
   { key: "OTHER_INCOME", kind: "REVENUE", code: "4900", name: "Other Income", connectedTo: "Income types and Manual Journals" },
   { key: "COST_OF_SHOP_SALES", kind: "EXPENSE", code: "5000", name: "Cost of Shop Sales", connectedTo: "Shop sales (batch cost)" },
   { key: "SUPPLIES_USED", kind: "EXPENSE", code: "5100", name: "Supplies Used", connectedTo: "Supply usage" },
   { key: "REPAIRS_MAINTENANCE", kind: "EXPENSE", code: "5200", name: "Repairs & Maintenance", connectedTo: "Expenses and Supply usage for Maintenance Requests" },
   { key: "SALARIES", kind: "EXPENSE", code: "5300", name: "Salaries", connectedTo: "Payroll" },
-  { key: "UTILITY_PURCHASES", kind: "EXPENSE", code: "5400", name: "Utility Purchases", connectedTo: "Bulk Utility Bills" },
+  { key: "UTILITY_PURCHASES", kind: "EXPENSE", code: "5400", name: "Service Purchases", connectedTo: "Bulk Utility Bills" },
   { key: "OFFICE", kind: "EXPENSE", code: "5500", name: "Office", connectedTo: "Expenses" },
   { key: "STOCK_LOSSES", kind: "EXPENSE", code: "5600", name: "Stock Losses", connectedTo: "Stock Adjustments" },
   { key: "OTHER_EXPENSES", kind: "EXPENSE", code: "5900", name: "Other Expenses", connectedTo: "Expenses" },
@@ -163,6 +163,9 @@ export function planChartSeed(
 const RENAMED_DEFAULTS: [SystemAccountKey, string, number][] = [
   ["RENT_RECEIVABLE", "Rent Receivable", 3],
   ["OWED_TO_UTILITY_PROVIDERS", "Owed to Utility Providers", 3],
+  // Brief 16 U3 (the owner's Utility to Service rename): the name only; key, code and kind are unchanged.
+  ["UTILITY_INCOME", "Utility Income", 5],
+  ["UTILITY_PURCHASES", "Utility Purchases", 5],
 ];
 
 /**

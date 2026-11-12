@@ -188,6 +188,16 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("PayrollLine", "hr", "ADR-011"),
   e("Payslip", "hr", "ADR-011"),
 
+  // ----- brief 14 D -----
+  e("Reservation", "pm", "round 10 R10-D1 (a): a PM reservation of a Unit for a prospective tenant (a core Person, D4), by pattern of the sales Deal, not by import", {
+    collection: "pm_reservations",
+    note: "Holds the Unit from holdFrom to holdUntil (D2, D3 (b), R10-R1); the holding deposit is a books liability (D5). Brief 15 C: converted onto the reserving Person's Lease (R10-R4, R5) or forfeited to the owners' pooled liability (R10-R6).",
+  }),
+  e("ReservationEvent", "pm", "round 10 R10-D1 (a): append-only Reservation transitions, as sales_deal_events", { collection: "pm_reservation_events" }),
+  // brief 15 C
+  e("UnitLettingGuard", "pm", "round 10 R10-R3 (a): one document per Unit that every letting or holding transaction writes, so a reservation and a lease on one Unit cannot both commit", { collection: "pm_unit_letting_guards" }),
+  // ----- end brief 14 D -----
+
   // ----- brief 8 section F -----
   e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {
     collection: "pm_rental_units",
@@ -225,6 +235,24 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // ----- brief 11 S11 -----
   e("AssocBudgetCancellation", "assoc", "brief 11 S11, R7-AS-6: the append-only, attributed cancellation of a budget, releasing its month claims", { collection: "assoc_budget_cancellations" }),
   // ----- end brief 11 S11 -----
+  // ----- brief 16 -----
+  // Building-level attachments (BRIEF-16-contracts.md section 2). Each cites what its per-unit
+  // sibling cites, or "judgement" where no ADR names it.
+  e("PmBuildingAttachment", "pm", "judgement: Brief 16 item 4 (contract ruling D1): pm's dated attachment to a core Building, in the shape of the minimal pm role table RentalUnit (brief 8 F)", {
+    collection: "pm_building_attachments",
+    note: "Period only. No ADR names a building-level pm role (ADR-007 is the Mandate, per Unit). No existing Building has a row (ruling D2).",
+  }),
+  e("SalesBuildingAttachment", "sales", "judgement: Brief 16 item 4 (contract rulings D1, D4): sales's dated attachment to a core Building, in the shape of SalesInventoryItem (brief 8 F); ADR-010 for its money fields", {
+    collection: "sales_building_attachments",
+    note: "Cost and asking price are recorded facts; nothing is posted for them. The Units for sale stay in SalesInventoryItem.",
+  }),
+  e("AssocBuildingAttachment", "assoc", "ADR-041(c); judgement: Brief 16 item 4 (contract ruling D1): assoc's dated attachment to a core Building, in the shape of AssocUnit (brief 8 B); ADR-014 for the bylaws Document link", {
+    collection: "assoc_building_attachments",
+    note: "The member Units stay in AssocUnit.",
+  }),
+  e("AssocSharedPart", "assoc", "judgement: Brief 16 item 4: a shared part of the Building under one assoc building attachment, dated like a role row", { collection: "assoc_shared_parts" }),
+  e("AssocCommitteeMember", "assoc", "judgement: Brief 16 item 4; ADR-003 (a committee member is a core Person): an office held over a term under one assoc building attachment", { collection: "assoc_committee_members" }),
+  // ----- end brief 16 -----
 ];
 
 /**

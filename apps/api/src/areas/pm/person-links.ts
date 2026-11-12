@@ -86,6 +86,13 @@ export async function syncTenantPerson(db: Db, tenantId: string): Promise<string
       isDeleted: t.isDeleted,
     });
     await setTenantPersonId(db, t.id, personId);
+  } else if (t.isDeleted) {
+    // Brief 16 (ledger review F3 and RR1; R10-B4 (a): "a Person is deleted on its own"): a deleted
+    // profile writes NOTHING to a Person that exists: not the deleted flag, and not its identity
+    // details, whose blanks would erase the ID number the double-sale and title checks match on. That
+    // Person may be a buyer, a seller, a title-chain party, an association owner, an Owner or another
+    // profile's Person; pm cannot read those lines to ask. Only a Person CREATED above for a deleted
+    // profile is born deleted (ADR-030). The login link below is still kept in step.
   } else if (await isOwnerPerson(db, personId)) {
     // An owner-occupier profile shares its Owner's Person (ADR-024). The Owner's Person is not
     // deleted with the profile, and its email is not overwritten from the profile.
@@ -93,7 +100,7 @@ export async function syncTenantPerson(db: Db, tenantId: string): Promise<string
     await updatePersonIdentity(db, personId, rest);
   } else {
     await updatePersonIdentity(db, personId, identity);
-    await db.person.update({ where: { id: personId }, data: { isDeleted: t.isDeleted }, select: { id: true } });
+    await db.person.update({ where: { id: personId }, data: { isDeleted: false }, select: { id: true } });
   }
   if (t.userId) await relinkTenantLogin(db, t.userId);
   return personId;
@@ -136,7 +143,10 @@ export async function linkOwnerOccupierProfile(db: Db, tenantId: string, ownerUs
   else await syncTenantPerson(db, tenantId);
 }
 
-/** Owner writers (pm owner screens) call this after creating, editing or deleting an owner login. */
+/**
+ * Owner writers (pm owner screens) call this after creating, editing or deleting an owner login.
+ * After a delete it carries nothing to the Person (brief 16: the login's deleted flag is not synced).
+ */
 export async function syncOwnerPerson(db: Db, userId: string): Promise<void> {
   await ensureOwnerPerson(db, userId);
 }

@@ -203,6 +203,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/assoc/LevyPayment.Routes.ts",
       "src/routes/admin/association/Association.Routes.ts",
       "src/routes/admin/association/AssociationStatement.Routes.ts",
+      "src/routes/admin/building/BuildingBusinesses.Routes.ts",
       "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
@@ -220,7 +221,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
-  it("lists every assoc and sales route from the real router, each behind its own Module's gate (59 routes)", () => {
+  it("lists every assoc and sales route from the real router, each behind its own Module's gate (72 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
@@ -232,7 +233,9 @@ describe("the enumeration: every route, report and export that touches an assoc 
     for (const s of switchedRouters) expect(listed.filter((r) => ownerOf(r) === s).length, s.file).toBe(listRoutes(s.router as never).length);
     // 50 on SW's branch; AS (levy exclusions, reopenings, printables, reconciliation) and SA (deposit correction, holds) added 7 (integration);
     // brief 11 S11 added 2: the budget cancellation (R7-AS-6) and the association statement (R7-AS-1), both assoc.
-    expect(listed.length).toBe(59);
+    // Brief 16 SA added 6, all sales and all in Sales.Routes.ts: the building's periods, attach, update and end, and the building-level title chain and its evidence.
+    // brief 16 AA added 7: the association's building-level attachment (2 reads, the tick, its amendment, shared parts, committee, end).
+    expect(listed.length).toBe(72);
   });
 
   it("the handover is gated on its source and target from the request; the Unit's history is not gated (ADR-012)", () => {

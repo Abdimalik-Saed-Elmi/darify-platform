@@ -85,7 +85,7 @@ export const getUtilityEmailSettings = async (req: AuthRequest, res: Response) =
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const utilityRow = await getUtilityIntegrationSettings(ctx.utilityCompanyId);
@@ -133,7 +133,7 @@ export const putUtilityEmailSettings = async (req: AuthRequest, res: Response) =
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = utilityEmailPutSchema.safeParse(req.body);
@@ -260,7 +260,7 @@ export const postUtilityEmailSettingsTest = async (req: AuthRequest, res: Respon
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = emailSettingsTestSchema.safeParse(req.body);

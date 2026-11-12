@@ -62,6 +62,13 @@ export type MembershipChange = {
   /** The complete new schedule, for every Unit attached on effectiveFrom. */
   quotas: QuotaInput[];
   byUserId?: string | null;
+  /**
+   * Brief 16: the building-level end. Honoured ONLY when the change leaves no Unit attached and `quotas` is
+   * empty: the schedule in force is closed at the day and no new one is written (a schedule needs at least
+   * one Unit, so an Association that has let go of its last Unit has none). In every other case it is ignored
+   * and the rule above applies in full.
+   */
+  closing?: boolean;
 };
 
 async function loadAssociation(db: Db, companyId: string, associationId: string) {
@@ -173,7 +180,8 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   await assertUnitsInCompany(db, change.companyId, attach, association.propertyId ?? null);
   // The rule, checked before anything is written.
   const attachedOnDay = [...open.map((r) => r.unitId).filter((id) => !detach.includes(id)), ...attach];
-  let failures = quotaScheduleFailures(change.quotas, attachedOnDay);
+  const closing = change.closing === true && attach.length === 0 && attachedOnDay.length === 0 && change.quotas.length === 0;
+  let failures = closing ? [] : quotaScheduleFailures(change.quotas, attachedOnDay);
   if (failures.length) {
     // Only a refusal reads the Unit numbers, so a good write makes no extra query.
     const unitLabel = await unitLabelsFor(db, [...new Set([...change.quotas.map((q) => q.unitId), ...attachedOnDay])]);
@@ -219,7 +227,7 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   // Re-read and prove the invariant from what is stored, not from what was meant.
   const stored = await db.participationQuota.findMany({ where: { associationId: association.id }, select: { unitId: true, basisPoints: true, effectiveFrom: true, effectiveTo: true } });
   const sum = quotaSumOn(stored, at);
-  if (sum !== 10_000) throw new Error(`Invariant broken after write: quotas in force on ${at.toISOString().slice(0, 10)} sum to ${sum}`);
+  if (!closing && sum !== 10_000) throw new Error(`Invariant broken after write: quotas in force on ${at.toISOString().slice(0, 10)} sum to ${sum}`);
   return { version };
 }
 

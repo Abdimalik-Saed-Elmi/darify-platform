@@ -371,7 +371,7 @@ export const deleteUtilityCharge = async (req: Request, res: Response) => {
       where: { id: req.params.chargeId, companyId, isDeleted: false },
       select: { unitId: true },
     });
-    if (!charge) return res.status(404).json({ success: false, error: "Utility charge not found" });
+    if (!charge) return res.status(404).json({ success: false, error: "Service bill not found" });
     if (await denyIfManagerUnitDenied(req, res, charge.unitId)) return;
 
     await deletePendingUtilityCharge(companyId, req.params.chargeId);
