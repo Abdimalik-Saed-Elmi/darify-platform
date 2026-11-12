@@ -292,16 +292,20 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
     const adminOf = { userId: admin.userId, companyId: C };
     // Sucaad, the recorded buyer with no login, also has a tenant profile on the same Person.
     const profile = await db.tenant.create({
-      data: { companyId: C, displayName: "Sucaad Maxamed Cabdullaahi", contactPhone: "+252615550100", personId: buyerPersonId },
+      data: { companyId: C, displayName: "Sucaad (flat 4)", contactEmail: "renter-only@example.test", personId: buyerPersonId },
       select: { id: true },
     });
     const dealBefore = await db.deal.findUniqueOrThrow({ where: { id: deal } });
+    const personBefore = await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } });
 
     // The real DELETE /admin/tenants/:tenantId handler (no active lease).
     expect(await http(deleteTenant, adminOf, { tenantId: profile.id })).toEqual({ status: 200, body: { success: true, message: "Tenant deleted successfully" } });
 
     expect(await db.tenant.findUniqueOrThrow({ where: { id: profile.id }, select: { isDeleted: true, isActive: true } })).toEqual({ isDeleted: true, isActive: false });
-    expect(await db.person.findUniqueOrThrow({ where: { id: buyerPersonId }, select: { isDeleted: true, name: true } })).toEqual({ isDeleted: false, name: "Sucaad Maxamed Cabdullaahi" });
+    // RR1: the sparse profile's blanks, name and email are not written onto her Person. The ID number the
+    // double-sale and title checks match on is still there; the Person is exactly as it was.
+    expect(await db.person.findUniqueOrThrow({ where: { id: buyerPersonId } })).toEqual(personBefore);
+    expect(personBefore).toMatchObject({ isDeleted: false, name: "Sucaad Maxamed Cabdullaahi", phone: "+252615550100", idType: "NATIONAL_ID", nationalId: "SOM-ID-7720-3841", email: null });
     expect(await db.deal.findUniqueOrThrow({ where: { id: deal } })).toEqual(dealBefore);
     // The Persons endpoint still finds her, and the sale goes on: a login, then the handover, on the same Person.
     expect((await searchPersons(db as unknown as Tx, { companyId: C, actor: admin, q: "sucaad" })).map((r) => r.id)).toEqual([buyerPersonId]);
