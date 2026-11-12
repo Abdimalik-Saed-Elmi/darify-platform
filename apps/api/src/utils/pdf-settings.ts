@@ -335,7 +335,7 @@ export async function resolveEffectiveUtilityPdfContext(
   });
 
   if (!utility) {
-    throw new Error("Utility company not found");
+    throw new Error("Service provider not found");
   }
 
   if (utility.isOwnCompanyUtility) {
@@ -407,7 +407,7 @@ export async function getUtilityPdfSettingsFormPayload(utilityCompanyId: string)
   });
 
   if (!utility) {
-    throw new Error("Utility company not found");
+    throw new Error("Service provider not found");
   }
 
   if (utility.isOwnCompanyUtility) {

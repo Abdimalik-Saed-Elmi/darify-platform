@@ -56,7 +56,7 @@ export const getUtilityWhatsAppSettings = async (req: AuthRequest, res: Response
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const utilityRow = await prisma.utilityCompanyWhatsAppSettings.findUnique({
@@ -107,7 +107,7 @@ export const putUtilityWhatsAppSettings = async (req: AuthRequest, res: Response
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = utilityWhatsAppPutSchema.safeParse(req.body);
@@ -190,7 +190,7 @@ export const postUtilityWhatsAppWebConnect = async (req: AuthRequest, res: Respo
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const scope = { type: "utility" as const, utilityCompanyId: ctx.utilityCompanyId };
@@ -252,7 +252,7 @@ export const postUtilityWhatsAppWebDisconnect = async (req: AuthRequest, res: Re
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const blocked = await assertCustomWhatsAppAllowed(ctx.utilityCompanyId, res);
@@ -287,7 +287,7 @@ export const postUtilityWhatsAppSettingsSendTest = async (
 
     const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
     if (!integrationCtx) {
-      return res.status(404).json({ success: false, error: "Utility company not found" });
+      return res.status(404).json({ success: false, error: "Service provider not found" });
     }
 
     const parsed = whatsAppSettingsSendTestSchema.safeParse(req.body);

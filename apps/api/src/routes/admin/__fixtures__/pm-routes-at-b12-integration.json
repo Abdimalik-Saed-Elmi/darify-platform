@@ -5118,7 +5118,7 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility charge not found"
+   "error": "Service bill not found"
   }
  },
  "GET /financial/owner-invoices/kpis": {
@@ -7051,49 +7051,49 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "PUT /utility-companies/:utilityCompanyId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "DELETE /utility-companies/:utilityCompanyId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "GET /utility-companies/:utilityCompanyId/users": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "POST /utility-companies/:utilityCompanyId/users": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "PUT /utility-companies/:utilityCompanyId/users/:userId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "DELETE /utility-companies/:utilityCompanyId/users/:userId": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Utility company not found"
+   "error": "Service provider not found"
   }
  },
  "GET /bulk-utility-bills/context": {
@@ -7128,7 +7128,7 @@
   "status": 400,
   "body": {
    "success": false,
-   "error": "Choose the Utility Provider"
+   "error": "Choose the Service Provider"
   }
  },
  "POST /bulk-utility-bills/payments/:paymentId/cancel": {
@@ -7142,14 +7142,14 @@
   "status": 404,
   "body": {
    "success": false,
-   "error": "Bulk Utility Bill not found"
+   "error": "Bulk Bill not found"
   }
  },
  "POST /bulk-utility-bills/:billId/payments": {
   "status": 404,
   "body": {
    "success": false,
-   "error": "Bulk Utility Bill not found"
+   "error": "Bulk Bill not found"
   }
  },
  "POST /bulk-utility-bills/:billId/cancel": {
