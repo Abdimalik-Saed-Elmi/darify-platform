@@ -136,7 +136,20 @@ export async function linkOwnerOccupierProfile(db: Db, tenantId: string, ownerUs
   else await syncTenantPerson(db, tenantId);
 }
 
-/** Owner writers (pm owner screens) call this after creating, editing or deleting an owner login. */
+/** Owner writers (pm owner screens) call this after creating or editing an owner login. */
 export async function syncOwnerPerson(db: Db, userId: string): Promise<void> {
   await ensureOwnerPerson(db, userId);
+}
+
+/**
+ * Brief 16 (round 10 R10-B4 (a); "A Person is never deleted by a login deletion"): the owner delete
+ * calls this after soft-deleting an owner login, in place of the sync that carried the deleted flag.
+ * The Person stays as it is and stops holding the login that is gone (R5-P-8 (a): "the Person stays,
+ * its userId is cleared"), so the Persons endpoint shows it without a login and it can be given a new
+ * one. Returns the Person the login was released from, for the audit entry; null when it had none.
+ */
+export async function releaseOwnerLogin(db: Db, userId: string): Promise<string | null> {
+  const personId = await findPersonIdByLogin(db, userId);
+  if (personId) await clearLoginFromPersons(db, userId);
+  return personId;
 }

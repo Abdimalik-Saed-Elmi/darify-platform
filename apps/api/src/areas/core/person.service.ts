@@ -132,6 +132,12 @@ export async function findCompanySelfPersonId(db: Db, companyId: string): Promis
  * flagged for review (ADR-022/ADR-038 fallback); afterwards Person.email is never touched from
  * User.email (ADR-026). Name and phone are identity details and follow the owner's edits.
  * Returns null for a User that is not an owner or has no Company (a Person needs one, ADR-022).
+ *
+ * Brief 16 (round 10 R10-B4 (a); the owner's rule): "A Person is never deleted by a login deletion."
+ * The login's deleted flag is therefore NOT carried to a Person that exists: that Person may be a
+ * buyer, a seller, a title-chain party or a tenant profile's Person, and the other lines read it with
+ * `isDeleted: false`. Only a Person created here for a login that is already deleted is born deleted
+ * (ADR-030: it is that login's alone). A Person is deleted on its own, never from here.
  */
 export async function ensureOwnerPerson(db: Db, userId: string): Promise<string | null> {
   const u = await db.user.findUnique({
@@ -139,7 +145,7 @@ export async function ensureOwnerPerson(db: Db, userId: string): Promise<string 
     select: { id: true, companyId: true, role: true, name: true, email: true, phone: true, isDeleted: true },
   });
   if (!u || u.role !== "PROPERTY_OWNER" || !u.companyId) return null;
-  const existing = await db.person.findFirst({ where: { userId }, select: { id: true, name: true, phone: true, isDeleted: true } });
+  const existing = await db.person.findFirst({ where: { userId }, select: { id: true, name: true, phone: true } });
   if (!existing) {
     return createPerson(db, {
       companyId: u.companyId,
@@ -150,10 +156,10 @@ export async function ensureOwnerPerson(db: Db, userId: string): Promise<string 
       userId: u.id,
     });
   }
-  if (existing.name !== u.name || existing.phone !== u.phone || existing.isDeleted !== u.isDeleted) {
+  if (existing.name !== u.name || existing.phone !== u.phone) {
     await db.person.update({
       where: { id: existing.id },
-      data: { name: u.name, phone: u.phone, isDeleted: u.isDeleted },
+      data: { name: u.name, phone: u.phone },
       select: { id: true },
     });
   }

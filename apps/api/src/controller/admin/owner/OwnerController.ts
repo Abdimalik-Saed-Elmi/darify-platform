@@ -1,5 +1,4 @@
-import { syncOwnerPerson } from "@/areas/pm/person-links";
-import { ownerLoginDeletionRefusal } from "@/areas/platform/owner-login/owner-login.service";
+import { releaseOwnerLogin, syncOwnerPerson } from "@/areas/pm/person-links";
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -437,21 +436,15 @@ export const deleteOwner = async (req: Request, res: Response) => {
       });
     }
 
-    // ----- brief 15 B -----
-    // A login given to an existing Person ("give this Person an owner login") is not deleted, because
-    // the sync below would also delete that Person (R10-B4). Every other owner login: null, unchanged.
-    const refusal = await ownerLoginDeletionRefusal(prisma, { companyId, userId: ownerId });
-    if (refusal) {
-      return res.status(refusal.statusCode).json({ success: false, code: refusal.code, error: refusal.message, details: refusal.details });
-    }
-    // ----- end brief 15 B -----
-
     await prisma.user.update({
       where: { id: ownerId },
       data: { isDeleted: true },
     });
-    // Phase 0 step 5: carry the deleted flag to the owner's Person (ADR-030).
-    await syncOwnerPerson(prisma, ownerId);
+    // Brief 16 (R10-B4 (a)): "A Person is never deleted by a login deletion." Only the login goes: the
+    // Person behind it stays live (it may be a sale party or a tenant profile's Person) and stops
+    // holding the deleted login. This replaces brief 15 B's refusal (OWNER_LOGIN_OF_EXISTING_PERSON),
+    // which existed only because the sync here used to delete the Person.
+    const releasedPersonId = await releaseOwnerLogin(prisma, ownerId);
 
     await createAuditLog({
       action: "DELETE",
@@ -470,6 +463,7 @@ export const deleteOwner = async (req: Request, res: Response) => {
         module: "admin-owners",
         deletedUserName: user.name,
         deletedUserRole: user.role,
+        ...(releasedPersonId ? { releasedPersonId } : {}),
       },
     });
 
