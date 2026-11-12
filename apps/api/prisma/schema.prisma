@@ -4913,9 +4913,15 @@ model UnitLettingGuard {
 // Never deleted and no isDeleted: a period ends by effectiveTo, and a new period is a new row.
 // Every link is a plain ObjectId scalar with no declared relation, so Building and every other
 // core, platform or books model gains no mirror list (ADR-020). New collections take their area
-// prefix (ADR-021). No unique index, as the per-unit tables have none: "one open attachment per
-// Building per business" is checked by core's rules (src/areas/core/building-roles.ts) inside the
-// caller's transaction.
+// prefix (ADR-021). "One open attachment per Building per business" is checked by core's rules
+// (src/areas/core/building-roles.ts) inside the caller's transaction AND held by the database
+// (Brief 16 ledger review F1; ADR-001: never by application code alone). The three attachment
+// tables carry `openSlot`, a field that exists ONLY for that guard: the constant "OPEN" while the
+// row is open, and the row's own id once it is closed, written in the same update that sets
+// effectiveTo. `@@unique([companyId, buildingId, openSlot])` therefore admits one open row per
+// Building and any number of closed ones, with no partial filter (Prisma cannot declare one on
+// MongoDB). Two ticks at once: the second insert meets the index and its whole transaction, the
+// per-unit rows included, rolls back. The per-unit tables themselves still have no such index.
 
 /// pm's building attachment: the period only (ruling D1). No existing Building has a row: nothing
 /// backfills it (ruling D2), and mandates, leases, fee settings and staff assignments never read it.
@@ -4927,6 +4933,9 @@ model PmBuildingAttachment {
   /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
   effectiveFrom    DateTime
   effectiveTo      DateTime?
+  /// Only for the unique index below (ledger review F1): "OPEN" while the row is open, the row's own
+  /// id once it is closed. Never read as data: `effectiveTo` says whether the row is open.
+  openSlot         String
   attachedByUserId String?   @db.ObjectId
   detachedByUserId String?   @db.ObjectId
   createdAt        DateTime  @default(now())
@@ -4934,6 +4943,7 @@ model PmBuildingAttachment {
 
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
+  @@unique([companyId, buildingId, openSlot])
   @@map("pm_building_attachments")
 }
 
@@ -4973,6 +4983,9 @@ model SalesBuildingAttachment {
   offerTerms          String?
   description         String?
   viewingArrangements String?
+  /// Only for the unique index below (ledger review F1): "OPEN" while the row is open, the row's own
+  /// id once it is closed. Never read as data: `effectiveTo` says whether the row is open.
+  openSlot            String
   attachedByUserId    String?       @db.ObjectId
   detachedByUserId    String?       @db.ObjectId
   createdAt           DateTime      @default(now())
@@ -4980,6 +4993,7 @@ model SalesBuildingAttachment {
 
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
+  @@unique([companyId, buildingId, openSlot])
   @@map("sales_building_attachments")
 }
 
@@ -5026,6 +5040,9 @@ model AssocBuildingAttachment {
   votingRule        AssocVotingRule
   /// The share of the vote that makes a meeting valid, in basis points (10000 = 100%).
   quorumBasisPoints Int?
+  /// Only for the unique index below (ledger review F1): "OPEN" while the row is open, the row's own
+  /// id once it is closed. Never read as data: `effectiveTo` says whether the row is open.
+  openSlot          String
   attachedById      String?         @db.ObjectId
   detachedById      String?         @db.ObjectId
   createdAt         DateTime        @default(now())
@@ -5034,6 +5051,8 @@ model AssocBuildingAttachment {
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
   @@index([associationId, effectiveTo])
+  // Across ALL Associations (no associationId in it): one Association at a time per Building.
+  @@unique([companyId, buildingId, openSlot])
   @@map("assoc_building_attachments")
 }
 

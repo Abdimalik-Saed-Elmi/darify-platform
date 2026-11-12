@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, type BuildingUnit, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
-import { assertMayDetach, BuildingRoleRuleError, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, toUtcDayKey } from "@/areas/core/building-roles";
 import { attachRentalUnit, detachRentalUnit } from "@/areas/pm/rental-unit.service";
 import { MONEY_EPSILON, ownerChangeBlockers } from "@/areas/pm/unit-handover";
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
@@ -26,6 +26,10 @@ import { getOwnerBalance } from "@/services/owner-ledger.service";
  * Rows are never deleted: ending sets `effectiveTo` once, and attaching again is a new row. The rules
  * (one open period per Building, no overlap, UTC day keys) are the core building-attachment
  * service's, shared with sales and assoc. No Unit Event is written here. Callers pass a transaction.
+ *
+ * One open period per Building is also held by the database (ledger review F1): `openSlot` under a
+ * unique index (core building-roles.ts, `OPEN_SLOT`). The period row is the FIRST write of the tick,
+ * so a tick the index refuses has attached no Unit.
  */
 
 type Db = Prisma.TransactionClient;
@@ -42,7 +46,7 @@ export async function openPmBuildingAttachment(db: Db, args: OpenPmBuildingAttac
     periods: () => listPmBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
     create: (effectiveFrom) =>
       db.pmBuildingAttachment.create({
-        data: { companyId: args.companyId, buildingId: args.buildingId, effectiveFrom, effectiveTo: null, attachedByUserId: args.byUserId ?? null, detachedByUserId: null },
+        data: { companyId: args.companyId, buildingId: args.buildingId, effectiveFrom, effectiveTo: null, openSlot: OPEN_SLOT, attachedByUserId: args.byUserId ?? null, detachedByUserId: null },
       }),
   });
 }
@@ -50,7 +54,8 @@ export async function openPmBuildingAttachment(db: Db, args: OpenPmBuildingAttac
 export async function closePmBuildingAttachment(db: Db, args: ClosePmBuildingAttachment) {
   return detachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "PM_BUILDING_ATTACHMENT", effectiveTo: args.effectiveTo }, {
     periods: () => listPmBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
-    close: (id, effectiveTo) => db.pmBuildingAttachment.update({ where: { id }, data: { effectiveTo, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
+    // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
+    close: (id, effectiveTo) => db.pmBuildingAttachment.update({ where: { id }, data: { effectiveTo, openSlot: id, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
   });
 }
 

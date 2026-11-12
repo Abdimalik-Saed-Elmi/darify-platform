@@ -97,10 +97,15 @@ async function unitLabelsFor(db: Db, unitIds: string[]): Promise<(unitId: string
   return (id) => numbers.get(id) ?? id;
 }
 
-/** Creates an Association with its first Units and quota schedule, effective from one day. */
+/**
+ * Creates an Association with its first Units and quota schedule, effective from one day.
+ * `id` (Brief 16 ledger review F1) is given only by the building tick, which must write its period
+ * row, naming the Association, before the Association itself; every other caller leaves it out and
+ * the database chooses the id as before.
+ */
 export async function createAssociation(
   db: Db,
-  input: AssociationDetails & { companyId: string; effectiveFrom: Date; quotas: QuotaInput[]; byUserId?: string | null },
+  input: AssociationDetails & { companyId: string; effectiveFrom: Date; quotas: QuotaInput[]; byUserId?: string | null; id?: string },
 ): Promise<{ id: string }> {
   const name = input.name.trim();
   if (!name) throw new ValidationError("An Association needs a name");
@@ -110,6 +115,7 @@ export async function createAssociation(
   }
   const created = await db.association.create({
     data: {
+      ...(input.id ? { id: input.id } : {}),
       companyId: input.companyId,
       name,
       ...(input.propertyId ? { propertyId: input.propertyId } : {}),

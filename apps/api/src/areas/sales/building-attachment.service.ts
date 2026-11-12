@@ -1,6 +1,6 @@
 import type { Prisma, SalesCapacity, SalesSellMode } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, detachBuildingRole, unitsOfBuilding, type BuildingUnit } from "@/areas/core/building-role.service";
-import { assertMayDetach, BuildingRoleRuleError, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
 import { UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { AppError } from "@/utils/errors";
 import { isCleared } from "@/areas/sales/double-sale";
@@ -32,6 +32,10 @@ import { OPEN_LISTING_STATES } from "@/areas/sales/listing-rules";
  * (one open period per Building, no overlap, UTC day keys) are the core building-attachment
  * service's, shared with pm and assoc. No Unit Event is written for the period itself; the per-unit
  * functions write the Units' own. Callers pass a transaction.
+ *
+ * One open period per Building is also held by the database (ledger review F1): `openSlot` under a
+ * unique index (core building-roles.ts, `OPEN_SLOT`). The period row is the FIRST write of the tick,
+ * so a tick the index refuses has put no Unit into inventory.
  */
 
 type Db = Prisma.TransactionClient;
@@ -69,6 +73,7 @@ export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildin
           buildingId: args.buildingId,
           effectiveFrom,
           effectiveTo: null,
+          openSlot: OPEN_SLOT,
           sellMode: args.sellMode,
           capacity: args.capacity,
           costMinor: args.costMinor ?? null,
@@ -87,7 +92,8 @@ export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildin
 export async function closeSalesBuildingAttachment(db: Db, args: CloseSalesBuildingAttachment) {
   return detachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "SALES_BUILDING_ATTACHMENT", effectiveTo: args.effectiveTo }, {
     periods: () => listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
-    close: (id, effectiveTo) => db.salesBuildingAttachment.update({ where: { id }, data: { effectiveTo, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
+    // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
+    close: (id, effectiveTo) => db.salesBuildingAttachment.update({ where: { id }, data: { effectiveTo, openSlot: id, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
   });
 }
 

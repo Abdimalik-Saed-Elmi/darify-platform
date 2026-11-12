@@ -67,7 +67,10 @@ describe("AssocBuildingAttachment, AssocSharedPart and AssocCommitteeMember have
     expect(updates.length).toBeGreaterThanOrEqual(1);
     for (const u of updates) expect(u[2]).not.toMatch(/\b(buildingId|associationId|companyId|effectiveFrom)\b/);
     // The close is the detach core's detachBuildingRole calls: effectiveTo and who.
-    expect(updates.some((u) => u[1] === "update" && /^\{ effectiveTo, detachedById: [^}]*\}$/.test(u[2]))).toBe(true);
+    expect(updates.some((u) => u[1] === "update" && /^\{ effectiveTo, openSlot: id, detachedById: [^}]*\}$/.test(u[2]))).toBe(true);
+    // Ledger review F1: the open row takes the slot, and only the close gives it up (to the row id).
+    expect(src).toMatch(/effectiveTo: null,\s*openSlot: OPEN_SLOT,/);
+    expect(src.match(/openSlot:/g)).toHaveLength(2);
   });
 
   it("the patterns catch each kind of write (self-test)", () => {
