@@ -88,7 +88,7 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
       data: { name: "Hamar Homes", businessType: "PROPERTY_MANAGEMENT", phone: "+252610000000", email: "pm-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     C = company.id;
-    await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: day("2026-10-01") } });
+    await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: utc("2026-10-01") } });
     bank = (await prisma.account.create({ data: { companyId: C, name: "Salaam Bank", balance: 1000 } })).id;
     building = (await prisma.building.create({ data: { companyId: C, name: "Waberi Heights" } as never })).id;
     unit = (await prisma.unit.create({ data: { companyId: C, buildingId: building, unitNumber: "305", floorNumber: 3 } })).id;
