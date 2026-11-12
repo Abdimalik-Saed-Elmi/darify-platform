@@ -81,6 +81,37 @@ describe("brief 16 F3: deleting a tenant profile never deletes the Person behind
     expect(person().isDeleted).toBe(false);
   });
 
+  it("RR1, FAILS on 73bc72c: deleting a sparse profile writes none of its blanks onto the Person: the ID number, ID type and email survive", async () => {
+    // The Person carries what sales recorded; the tenant profile never had an ID number or an email.
+    Object.assign(person(), { idType: "NATIONAL_ID", nationalId: "INV-ID-7720-3841", passportNumber: "P0099", email: "hodan@example.test" });
+    Object.assign(fake.all("tenant")[0], { displayName: "Hodan (flat 4)", contactEmail: null, contactPhone: null, idType: null, nationalId: null, passportNumber: null });
+    const before = JSON.stringify(person());
+
+    await deleteTenantProfile(PROFILE);
+
+    expect(person()).toMatchObject({
+      isDeleted: false, name: "Hodan Invented", phone: "+252610000003", email: "hodan@example.test",
+      idType: "NATIONAL_ID", nationalId: "INV-ID-7720-3841", passportNumber: "P0099",
+    });
+    // Nothing at all is written to an existing Person by a deleted profile.
+    expect(JSON.stringify(person())).toBe(before);
+    await syncTenantPerson(db(), PROFILE);
+    expect(JSON.stringify(person())).toBe(before);
+  });
+
+  it("RR1, FAILS on 73bc72c: the same for an owner-occupier's shared Person: the deleted profile's blanks do not reach the owner's Person", async () => {
+    const OWNER = hex(0x0a1);
+    fake.seed("user", { id: OWNER, companyId: C, role: "PROPERTY_OWNER", name: "Hodan Invented", email: "hodan.signin@example.test", password: "x", isDeleted: false });
+    Object.assign(person(), { userId: OWNER, idType: "NATIONAL_ID", nationalId: "INV-ID-7720-3841" });
+    Object.assign(fake.all("tenant")[0], { displayName: "Hodan (owner-occupier)", contactPhone: null, idType: null, nationalId: null });
+    const before = JSON.stringify(person());
+
+    await deleteTenantProfile(PROFILE);
+
+    expect(person()).toMatchObject({ isDeleted: false, name: "Hodan Invented", phone: "+252610000003", idType: "NATIONAL_ID", nationalId: "INV-ID-7720-3841", userId: OWNER });
+    expect(JSON.stringify(person())).toBe(before);
+  });
+
   it("as before: a live profile's sync still writes its identity to the Person and leaves the Person live", async () => {
     await db().tenant.update({ where: { id: PROFILE }, data: { displayName: "Hodan Renamed", contactPhone: "+252610000009" } });
     await syncTenantPerson(db(), PROFILE);
