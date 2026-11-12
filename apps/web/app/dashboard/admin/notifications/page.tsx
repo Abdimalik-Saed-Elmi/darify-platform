@@ -3,9 +3,12 @@
 import Link from "@/lib/portal-link";
 import { ListChecks, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePortal } from "@/lib/portal";
 import { SmsAnalyticsStrip } from "./_components/SmsAnalyticsStrip";
 
 export default function SmsOverviewPage() {
+  // Round 10 H2 (b): the manager's SMS section is read-only; /manager/sms has no send route.
+  const { kind } = usePortal();
   return (
     <main
       className="min-h-screen p-4 md:p-8"
@@ -30,12 +33,14 @@ export default function SmsOverviewPage() {
                 SMS logs
               </Link>
             </Button>
-            <Button asChild className="gap-2">
-              <Link href="/dashboard/admin/notifications/send-sms">
-                <Send className="h-4 w-4" />
-                Send SMS
-              </Link>
-            </Button>
+            {kind !== "manager" ? (
+              <Button asChild className="gap-2">
+                <Link href="/dashboard/admin/notifications/send-sms">
+                  <Send className="h-4 w-4" />
+                  Send SMS
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </div>
         <SmsAnalyticsStrip />
