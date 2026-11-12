@@ -1,5 +1,11 @@
-import type { AssocVotingRule, Prisma } from "@prisma/client";
-import { attachBuildingRole, detachBuildingRole } from "@/areas/core/building-role.service";
+import type { AssocBuildingAttachment, AssocCommitteeOffice, AssocSharedPartKind, AssocVotingRule, PeriodApportionment, Prisma } from "@prisma/client";
+import { assertBuilding, attachBuildingRole, BuildingNotFoundError, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
+import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { changeMembership, createAssociation } from "@/areas/assoc/association.service";
+import { ownerLevyBalances } from "@/areas/assoc/levy-payments.service";
+import type { QuotaInput } from "@/areas/assoc/quota-rules";
+import { isModuleUsable } from "@/middlewares/module-switch";
+import { AppError } from "@/utils/errors";
 
 /**
  * assoc's building attachment (Brief 16 item 4; BRIEF-16-contracts.md section 2, ruling D1).
@@ -21,9 +27,55 @@ import { attachBuildingRole, detachBuildingRole } from "@/areas/core/building-ro
  * Rows are never deleted: ending sets `effectiveTo` once, and attaching again is a new row. The rules
  * (one open period per Building, no overlap, UTC day keys) are the core building-attachment
  * service's, shared with pm and sales. No Unit Event is written here. Callers pass a transaction.
+ *
+ * THE BULK ACTIONS (Brief 16 item 4, BRIEF-16-contracts.md 3.2): `attachAssocBuilding`,
+ * `updateAssocBuildingAttachment`, `changeSharedParts`, `changeCommittee`, `endAssocBuilding`. The truth
+ * is held per Unit: which Units are in the Association is always `AssocUnit`, written ONLY through the
+ * existing `changeMembership` / `createAssociation` (association.service.ts). THE RULE: through this path an
+ * Association can never claim a Unit that is not in this Building (`UNIT_NOT_IN_BUILDING`, checked before
+ * anything is written). Each write function checks that the Module is usable for writing (the route's gate
+ * is not the only one: a job or an import calls these too), and every refusal carries a `code`.
+ *
+ * An EXISTING Association attached to a Building: `changeMembership` rewrites the WHOLE quota schedule, which
+ * must cover exactly the Association's attached Units. So an Association that already holds Units in another
+ * Building cannot be attached here (`ASSOCIATION_HAS_OTHER_UNITS`): its schedule could not be written
+ * correctly from this Building's quotas alone. One that holds only Units of this Building may be, and then
+ * `quotas` must cover all of them (the Units already attached are not attached again).
+ * Ending: the Units are detached through `changeMembership` with `closing: true`, the one case where it
+ * leaves no schedule (it refuses that otherwise: a schedule needs a Unit).
  */
 
 type Db = Prisma.TransactionClient;
+
+/** A refusal with a stable code (and, where useful, the facts behind it in `details`). */
+export class BuildingAttachmentError extends AppError {
+  constructor(
+    readonly code: string,
+    message: string,
+    statusCode = 409,
+    readonly details?: unknown,
+  ) {
+    super(message, statusCode);
+    this.name = "BuildingAttachmentError";
+  }
+}
+
+export type BuildingAttachmentDeps = {
+  /** Default: the Company's Current Use of assoc allows writing (platform entitlements, layers 0 and 1). */
+  isModuleOn?: (companyId: string) => Promise<boolean> | boolean;
+};
+
+async function assertAssocWritable(companyId: string, deps: BuildingAttachmentDeps) {
+  const on = await (deps.isModuleOn ?? ((c: string) => isModuleUsable("assoc", c, "write")))(companyId);
+  if (!on) throw new BuildingAttachmentError("MODULE_DISABLED", "This needs the Association Management module.", 403);
+}
+
+/** An open effective-dated row: effectiveTo null or never written (the MongoDB note in association.service.ts). */
+const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+const KIND = "ASSOC_BUILDING_ATTACHMENT" as const;
+const day = (d: Date) => toUtcDayKey(d);
+const dayOrNull = (d: Date | null | undefined) => (d ? day(d) : null);
+const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 export type OpenAssocBuildingAttachment = {
   companyId: string;
@@ -74,3 +126,470 @@ export async function closeAssocBuildingAttachment(db: Db, args: CloseAssocBuild
     close: (id, effectiveTo) => db.assocBuildingAttachment.update({ where: { id }, data: { effectiveTo, detachedById: args.byUserId ?? null } }),
   });
 }
+
+// ------------------------------------------------------------------ helpers
+
+async function unitNumbersOf(db: Db, companyId: string, unitIds: string[]): Promise<(id: string) => string> {
+  if (!unitIds.length) return (id) => id;
+  const rows = await db.unit.findMany({ where: { id: { in: unitIds }, companyId }, select: { id: true, unitNumber: true } });
+  const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
+  return (id) => numbers.get(id) ?? id;
+}
+
+/** The Building's open period, or the core refusal (NOT_ATTACHED / ALREADY_DETACHED). */
+async function openRowOf(db: Db, companyId: string, buildingId: string): Promise<AssocBuildingAttachment> {
+  const periods = await listAssocBuildingAttachmentPeriods(db, companyId, buildingId);
+  const open = openPeriod(periods);
+  if (open) return open;
+  throw new BuildingRoleRuleError(
+    periods.length ? "ALREADY_DETACHED" : "NOT_ATTACHED",
+    periods.length ? "This building's period in Association Management has already ended." : "This building is not in Association Management.",
+  );
+}
+
+async function assertLivePersons(db: Db, companyId: string, personIds: string[]) {
+  const ids = [...new Set(personIds)];
+  if (!ids.length) return;
+  const rows = await db.person.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true } });
+  const found = new Set(rows.map((p) => p.id));
+  const missing = ids.filter((id) => !found.has(id));
+  if (missing.length) throw new BuildingAttachmentError("COMMITTEE_PERSON_NOT_FOUND", "A committee member must be a Person of your company.", 400, { personIds: missing });
+}
+
+async function assertBylawsDocument(db: Db, companyId: string, documentId: string | null | undefined) {
+  if (!documentId) return;
+  const doc = await db.document.findFirst({ where: { id: documentId, companyId, isDeleted: false }, select: { id: true } });
+  if (!doc) throw new BuildingAttachmentError("BYLAWS_DOCUMENT_NOT_FOUND", "The bylaws document was not found in your company.", 400, { documentId });
+}
+
+function assertTerm(from: Date, to: Date | null, what: string) {
+  if (to && to.getTime() < from.getTime()) throw new BuildingAttachmentError("END_BEFORE_START", `${what} cannot end before it begins.`, 400);
+}
+
+function assertQuorum(q: number | null | undefined) {
+  if (q != null && (!Number.isInteger(q) || q < 1 || q > 10_000)) throw new BuildingAttachmentError("INVALID_QUORUM", "The quorum must be between 0.01% and 100%.", 400);
+}
+
+export type SharedPartInput = { kind: AssocSharedPartKind; name: string; note?: string | null; effectiveFrom?: Date; effectiveTo?: Date | null };
+export type CommitteeInput = { personId: string; office: AssocCommitteeOffice; effectiveFrom?: Date; effectiveTo?: Date | null };
+
+async function writeSharedParts(db: Db, a: { companyId: string; buildingId: string; attachment: AssocBuildingAttachment; byUserId?: string | null }, items: SharedPartInput[]) {
+  for (const it of items) {
+    const name = it.name?.trim();
+    if (!name) throw new BuildingAttachmentError("SHARED_PART_NAME_REQUIRED", "A shared part needs a name.", 400);
+    const from = day(it.effectiveFrom ?? a.attachment.effectiveFrom);
+    const to = dayOrNull(it.effectiveTo);
+    assertTerm(from, to, `The shared part ${name}`);
+    await db.assocSharedPart.create({
+      data: {
+        companyId: a.companyId,
+        attachmentId: a.attachment.id,
+        associationId: a.attachment.associationId,
+        buildingId: a.buildingId,
+        kind: it.kind,
+        name,
+        note: it.note?.trim() || null,
+        effectiveFrom: from,
+        effectiveTo: to,
+        attachedById: a.byUserId ?? null,
+        detachedById: null,
+      },
+    });
+  }
+}
+
+async function writeCommittee(db: Db, a: { companyId: string; attachment: AssocBuildingAttachment; byUserId?: string | null }, items: CommitteeInput[]) {
+  for (const it of items) {
+    const from = day(it.effectiveFrom ?? a.attachment.effectiveFrom);
+    const to = dayOrNull(it.effectiveTo);
+    assertTerm(from, to, "A term of office");
+    await db.assocCommitteeMember.create({
+      data: {
+        companyId: a.companyId,
+        attachmentId: a.attachment.id,
+        associationId: a.attachment.associationId,
+        personId: it.personId,
+        office: it.office,
+        effectiveFrom: from,
+        effectiveTo: to,
+        attachedById: a.byUserId ?? null,
+        detachedById: null,
+      },
+    });
+  }
+}
+
+// ------------------------------------------------------------------ attach (the tick)
+
+export type AttachAssocBuilding = {
+  companyId: string;
+  buildingId: string;
+  effectiveFrom: Date;
+  /** An existing Association, or: */
+  associationId?: string | null;
+  /** ... a new one (name defaults to the Building's name; its Property is the Building's). */
+  association?: { name?: string; periodApportionment?: PeriodApportionment };
+  foundedOn?: Date | null;
+  bylawsDatedOn?: Date | null;
+  bylawsDocumentId?: string | null;
+  votingRule: AssocVotingRule;
+  quorumBasisPoints?: number | null;
+  sharedParts?: SharedPartInput[];
+  committee?: CommitteeInput[];
+  /** The complete quota schedule: every Unit named must be a live Unit of THIS Building. */
+  quotas: QuotaInput[];
+  byUserId?: string | null;
+};
+
+/**
+ * The tick: one transaction (the caller's). Creates the Association when none is given, opens the period
+ * row, writes the shared parts and the committee, and attaches the Units named in `quotas` through
+ * `changeMembership`. Refuses, before writing anything: `ALREADY_ATTACHED`, `BUILDING_HAS_NO_UNITS`,
+ * `UNIT_NOT_IN_BUILDING`, `COMMITTEE_PERSON_NOT_FOUND`, `ASSOCIATION_HAS_OTHER_UNITS`; and, from
+ * `changeMembership`, a quota schedule that does not cover the Units or sum to 100%.
+ */
+export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, deps: BuildingAttachmentDeps = {}) {
+  const { companyId, buildingId } = input;
+  await assertAssocWritable(companyId, deps);
+  const building = await assertBuilding(db, companyId, buildingId);
+  const from = day(input.effectiveFrom);
+  if (input.associationId && input.association) throw new BuildingAttachmentError("ASSOCIATION_AND_NEW_GIVEN", "Name an existing Association or describe a new one, not both.", 400);
+  assertQuorum(input.quorumBasisPoints);
+  assertMayAttach(KIND, await listAssocBuildingAttachmentPeriods(db, companyId, buildingId), from);
+
+  // THE RULE: every Unit the Association would claim is a live Unit of this Building.
+  const quotaUnitIds = [...new Set(input.quotas.map((q) => q.unitId))];
+  const inBuilding = await unitsOfBuilding(db, companyId, buildingId);
+  if (!quotaUnitIds.length) {
+    throw new BuildingAttachmentError(
+      "BUILDING_HAS_NO_UNITS",
+      inBuilding.length ? "Name at least one Unit of the Building with its quota." : "This Building has no Units yet. Add its Units first.",
+      409,
+      { buildingUnitCount: inBuilding.length },
+    );
+  }
+  const allowed = new Set(inBuilding.map((u) => u.id));
+  const foreign = quotaUnitIds.filter((id) => !allowed.has(id));
+  if (foreign.length) {
+    const label = await unitNumbersOf(db, companyId, foreign);
+    throw new BuildingAttachmentError(
+      "UNIT_NOT_IN_BUILDING",
+      `Unit(s) ${foreign.map(label).join(", ")} are not in ${building.name}. An Association can only take Units of the Building it is attached to.`,
+      409,
+      { units: foreign.map((id) => ({ unitId: id, unitNumber: label(id) })) },
+    );
+  }
+  const committee = input.committee ?? [];
+  await assertLivePersons(db, companyId, committee.map((c) => c.personId));
+  await assertBylawsDocument(db, companyId, input.bylawsDocumentId);
+
+  let associationId: string;
+  let toAttach: string[] | null = null; // null: createAssociation attaches the Units itself
+  if (input.associationId) {
+    const a = await db.association.findFirst({ where: { id: input.associationId, companyId, isDeleted: false }, select: { id: true } });
+    if (!a) throw new BuildingAttachmentError("ASSOCIATION_NOT_FOUND", "Association not found", 404);
+    associationId = a.id;
+    const open = await db.assocUnit.findMany({ where: { companyId, associationId, ...OPEN }, select: { unitId: true } });
+    const elsewhere = open.map((r) => r.unitId).filter((id) => !allowed.has(id));
+    if (elsewhere.length) {
+      const label = await unitNumbersOf(db, companyId, elsewhere);
+      throw new BuildingAttachmentError(
+        "ASSOCIATION_HAS_OTHER_UNITS",
+        `This Association already holds Unit(s) ${elsewhere.map(label).join(", ")} outside ${building.name}, so it cannot be attached to this Building here.`,
+        409,
+        { units: elsewhere.map((id) => ({ unitId: id, unitNumber: label(id) })) },
+      );
+    }
+    const already = new Set(open.map((r) => r.unitId));
+    toAttach = quotaUnitIds.filter((id) => !already.has(id));
+  } else {
+    const created = await createAssociation(db, {
+      companyId,
+      name: input.association?.name?.trim() || building.name,
+      propertyId: building.propertyId,
+      periodApportionment: input.association?.periodApportionment,
+      effectiveFrom: from,
+      quotas: input.quotas,
+      byUserId: input.byUserId,
+    });
+    associationId = created.id;
+  }
+
+  const attachment = await openAssocBuildingAttachment(db, {
+    companyId,
+    buildingId,
+    associationId,
+    effectiveFrom: from,
+    foundedOn: dayOrNull(input.foundedOn),
+    bylawsDatedOn: dayOrNull(input.bylawsDatedOn),
+    bylawsDocumentId: input.bylawsDocumentId,
+    votingRule: input.votingRule,
+    quorumBasisPoints: input.quorumBasisPoints,
+    byUserId: input.byUserId,
+  });
+  await writeSharedParts(db, { companyId, buildingId, attachment, byUserId: input.byUserId }, input.sharedParts ?? []);
+  await writeCommittee(db, { companyId, attachment, byUserId: input.byUserId }, committee);
+  if (toAttach) await changeMembership(db, { companyId, associationId, effectiveFrom: from, attach: toAttach, quotas: input.quotas, byUserId: input.byUserId });
+  return { attachmentId: attachment.id, associationId, createdAssociation: !input.associationId };
+}
+
+// ------------------------------------------------------------------ update, shared parts, committee
+
+export type UpdateAssocBuildingAttachment = {
+  companyId: string;
+  buildingId: string;
+  foundedOn?: Date | null;
+  bylawsDatedOn?: Date | null;
+  bylawsDocumentId?: string | null;
+  votingRule?: AssocVotingRule;
+  quorumBasisPoints?: number | null;
+};
+
+/** Amends the descriptive facts of the OPEN period (never its Building, Association or dates). */
+export async function updateAssocBuildingAttachment(db: Db, input: UpdateAssocBuildingAttachment, deps: BuildingAttachmentDeps = {}) {
+  await assertAssocWritable(input.companyId, deps);
+  await assertBuilding(db, input.companyId, input.buildingId);
+  const open = await openRowOf(db, input.companyId, input.buildingId);
+  const patch: Prisma.AssocBuildingAttachmentUncheckedUpdateInput = {};
+  if (input.foundedOn !== undefined) patch.foundedOn = dayOrNull(input.foundedOn);
+  if (input.bylawsDatedOn !== undefined) patch.bylawsDatedOn = dayOrNull(input.bylawsDatedOn);
+  if (input.bylawsDocumentId !== undefined) {
+    await assertBylawsDocument(db, input.companyId, input.bylawsDocumentId);
+    patch.bylawsDocumentId = input.bylawsDocumentId;
+  }
+  if (input.votingRule !== undefined) patch.votingRule = input.votingRule;
+  if (input.quorumBasisPoints !== undefined) {
+    assertQuorum(input.quorumBasisPoints);
+    patch.quorumBasisPoints = input.quorumBasisPoints;
+  }
+  if (!Object.keys(patch).length) return open;
+  return db.assocBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
+}
+
+type EndInput = { id: string; effectiveTo: Date };
+
+/** Adds shared parts to, and ends shared parts of, the OPEN period. Rows are ended by date, never edited or deleted. */
+export async function changeSharedParts(
+  db: Db,
+  input: { companyId: string; buildingId: string; add?: SharedPartInput[]; end?: EndInput[]; byUserId?: string | null },
+  deps: BuildingAttachmentDeps = {},
+) {
+  const { companyId, buildingId } = input;
+  await assertAssocWritable(companyId, deps);
+  await assertBuilding(db, companyId, buildingId);
+  const attachment = await openRowOf(db, companyId, buildingId);
+  const ends = input.end ?? [];
+  const ids = ends.map((e) => e.id);
+  if (new Set(ids).size !== ids.length) throw new BuildingAttachmentError("DUPLICATE_ROW", "A shared part is named twice.", 400);
+  const rows = ids.length ? await db.assocSharedPart.findMany({ where: { id: { in: ids }, companyId, attachmentId: attachment.id } }) : [];
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const missing = ids.filter((id) => !byId.has(id));
+  if (missing.length) throw new BuildingAttachmentError("SHARED_PART_NOT_FOUND", "A shared part to end was not found on this Building's attachment.", 404, { ids: missing });
+  const done = rows.filter((r) => r.effectiveTo != null);
+  if (done.length) throw new BuildingAttachmentError("SHARED_PART_ALREADY_ENDED", "A shared part is already ended.", 409, { ids: done.map((r) => r.id) });
+  for (const e of ends) assertTerm(byId.get(e.id)!.effectiveFrom, day(e.effectiveTo), `The shared part ${byId.get(e.id)!.name}`);
+  await writeSharedParts(db, { companyId, buildingId, attachment, byUserId: input.byUserId }, input.add ?? []);
+  for (const e of ends) {
+    await db.assocSharedPart.update({ where: { id: e.id }, data: { effectiveTo: day(e.effectiveTo), detachedById: input.byUserId ?? null } });
+  }
+  return attachment;
+}
+
+/** Adds committee terms to, and ends committee terms of, the OPEN period. */
+export async function changeCommittee(
+  db: Db,
+  input: { companyId: string; buildingId: string; add?: CommitteeInput[]; end?: EndInput[]; byUserId?: string | null },
+  deps: BuildingAttachmentDeps = {},
+) {
+  const { companyId, buildingId } = input;
+  await assertAssocWritable(companyId, deps);
+  await assertBuilding(db, companyId, buildingId);
+  const attachment = await openRowOf(db, companyId, buildingId);
+  const add = input.add ?? [];
+  await assertLivePersons(db, companyId, add.map((c) => c.personId));
+  const ends = input.end ?? [];
+  const ids = ends.map((e) => e.id);
+  if (new Set(ids).size !== ids.length) throw new BuildingAttachmentError("DUPLICATE_ROW", "A committee term is named twice.", 400);
+  const rows = ids.length ? await db.assocCommitteeMember.findMany({ where: { id: { in: ids }, companyId, attachmentId: attachment.id } }) : [];
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const missing = ids.filter((id) => !byId.has(id));
+  if (missing.length) throw new BuildingAttachmentError("COMMITTEE_MEMBER_NOT_FOUND", "A committee term to end was not found on this Building's attachment.", 404, { ids: missing });
+  const done = rows.filter((r) => r.effectiveTo != null);
+  if (done.length) throw new BuildingAttachmentError("COMMITTEE_MEMBER_ALREADY_ENDED", "A committee term is already ended.", 409, { ids: done.map((r) => r.id) });
+  for (const e of ends) assertTerm(byId.get(e.id)!.effectiveFrom, day(e.effectiveTo), "A term of office");
+  await writeCommittee(db, { companyId, attachment, byUserId: input.byUserId }, add);
+  for (const e of ends) {
+    await db.assocCommitteeMember.update({ where: { id: e.id }, data: { effectiveTo: day(e.effectiveTo), detachedById: input.byUserId ?? null } });
+  }
+  return attachment;
+}
+
+// ------------------------------------------------------------------ end
+
+/**
+ * Ends the Building's period. Refused (`BUILDING_HAS_OPEN_LEVIES`, 409, with `details`) while the
+ * Association has an unpaid Levy for a Unit of this Building, a levy run still ISSUING, or a latest
+ * reconciliation that does not match; and (`ASSOCIATION_HAS_OTHER_UNITS`) while it holds Units elsewhere,
+ * whose quota schedule this call could not write. Otherwise detaches the Building's Units through
+ * `changeMembership` and closes the period and its open children. Nothing is deleted.
+ */
+export async function endAssocBuilding(db: Db, input: { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null }, deps: BuildingAttachmentDeps = {}) {
+  const { companyId, buildingId } = input;
+  await assertAssocWritable(companyId, deps);
+  const building = await assertBuilding(db, companyId, buildingId);
+  const to = day(input.effectiveTo);
+  const open = assertMayDetach(KIND, await listAssocBuildingAttachmentPeriods(db, companyId, buildingId), to);
+  const associationId = open.associationId;
+
+  const buildingUnits = await db.unit.findMany({ where: { companyId, buildingId }, select: { id: true, unitNumber: true } });
+  const inBuilding = new Map(buildingUnits.map((u) => [u.id, u.unitNumber]));
+
+  // Money first: nothing about a Building's Levies is ended under it.
+  const balances = await ownerLevyBalances(db, { companyId, associationId });
+  const unpaid = balances.filter((b) => b.remainingMinor > 0 && inBuilding.has(b.levy.unitId));
+  const running = await db.levyRun.findMany({ where: { companyId, associationId, status: "ISSUING" }, select: { id: true, periodStart: true } });
+  const latest = await db.assocReconciliation.findFirst({
+    where: { companyId, associationId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true, status: true, periodEnd: true },
+  });
+  const unmatched = latest && latest.status !== "MATCHED" ? latest : null;
+  if (unpaid.length || running.length || unmatched) {
+    const why: string[] = [];
+    if (unpaid.length) why.push(`${unpaid.length} unpaid levy(ies) on Units of ${building.name}`);
+    if (running.length) why.push(`${running.length} levy run(s) still being issued`);
+    if (unmatched) why.push("the latest reconciliation does not match");
+    throw new BuildingAttachmentError("BUILDING_HAS_OPEN_LEVIES", `${building.name} cannot leave the Association yet: ${why.join("; ")}.`, 409, {
+      unpaidLevies: unpaid.map((b) => ({
+        levyId: b.levy.id,
+        levyNumber: b.levy.levyNumber,
+        unitId: b.levy.unitId,
+        unitNumber: inBuilding.get(b.levy.unitId) ?? null,
+        remainingMinor: b.remainingMinor,
+      })),
+      levyRunsInProgress: running.map((r) => ({ id: r.id, periodStart: iso(r.periodStart) })),
+      reconciliation: unmatched ? { id: unmatched.id, status: unmatched.status, periodEnd: iso(unmatched.periodEnd) } : null,
+    });
+  }
+
+  const attached = await db.assocUnit.findMany({ where: { companyId, associationId, ...OPEN }, select: { unitId: true } });
+  const mine = attached.map((r) => r.unitId).filter((id) => inBuilding.has(id));
+  const elsewhere = attached.map((r) => r.unitId).filter((id) => !inBuilding.has(id));
+  if (elsewhere.length) {
+    const label = await unitNumbersOf(db, companyId, elsewhere);
+    throw new BuildingAttachmentError("ASSOCIATION_HAS_OTHER_UNITS", `The Association also holds Unit(s) ${elsewhere.map(label).join(", ")} outside ${building.name}. Move those first.`, 409, {
+      units: elsewhere.map((id) => ({ unitId: id, unitNumber: label(id) })),
+    });
+  }
+  if (mine.length) await changeMembership(db, { companyId, associationId, effectiveFrom: to, detach: mine, quotas: [], closing: true, byUserId: input.byUserId });
+
+  for (const p of await db.assocSharedPart.findMany({ where: { companyId, attachmentId: open.id, ...OPEN } })) {
+    await db.assocSharedPart.update({ where: { id: p.id }, data: { effectiveTo: p.effectiveFrom.getTime() > to.getTime() ? p.effectiveFrom : to, detachedById: input.byUserId ?? null } });
+  }
+  for (const m of await db.assocCommitteeMember.findMany({ where: { companyId, attachmentId: open.id, ...OPEN } })) {
+    await db.assocCommitteeMember.update({ where: { id: m.id }, data: { effectiveTo: m.effectiveFrom.getTime() > to.getTime() ? m.effectiveFrom : to, detachedById: input.byUserId ?? null } });
+  }
+  const closed = await closeAssocBuildingAttachment(db, { companyId, buildingId, effectiveTo: to, byUserId: input.byUserId });
+  return { attachmentId: closed.id, associationId, detachedUnitIds: mine };
+}
+
+// ------------------------------------------------------------------ reads
+
+export type AssocBuildingPeriod = {
+  id: string;
+  buildingId: string;
+  associationId: string;
+  associationName: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  foundedOn: string | null;
+  bylawsDatedOn: string | null;
+  bylawsDocumentId: string | null;
+  votingRule: AssocVotingRule;
+  quorumBasisPoints: number | null;
+  /** This Building's Units attached to the Association at any time in the period. */
+  unitCount: number;
+  sharedParts: { id: string; kind: AssocSharedPartKind; name: string; note: string | null; effectiveFrom: string; effectiveTo: string | null }[];
+  committee: { id: string; personId: string; name: string | null; office: AssocCommitteeOffice; effectiveFrom: string; effectiveTo: string | null }[];
+};
+
+const byStart = <T extends { effectiveFrom: Date; id: string }>(a: T, b: T) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime() || a.id.localeCompare(b.id);
+
+async function shapePeriods(db: Db, companyId: string, rows: AssocBuildingAttachment[]): Promise<AssocBuildingPeriod[]> {
+  if (!rows.length) return [];
+  const attachmentIds = rows.map((r) => r.id);
+  const associationIds = [...new Set(rows.map((r) => r.associationId))];
+  const buildingIds = [...new Set(rows.map((r) => r.buildingId))];
+  const associations = await db.association.findMany({ where: { id: { in: associationIds }, companyId }, select: { id: true, name: true } });
+  const parts = await db.assocSharedPart.findMany({ where: { companyId, attachmentId: { in: attachmentIds } } });
+  const members = await db.assocCommitteeMember.findMany({ where: { companyId, attachmentId: { in: attachmentIds } } });
+  const persons = members.length
+    ? await db.person.findMany({ where: { id: { in: [...new Set(members.map((m) => m.personId))] }, companyId }, select: { id: true, name: true } })
+    : [];
+  const units = await db.unit.findMany({ where: { companyId, buildingId: { in: buildingIds } }, select: { id: true, buildingId: true } });
+  const roles = units.length
+    ? await db.assocUnit.findMany({
+        where: { companyId, associationId: { in: associationIds }, unitId: { in: units.map((u) => u.id) } },
+        select: { associationId: true, unitId: true, effectiveFrom: true, effectiveTo: true },
+      })
+    : [];
+  const nameOf = new Map(associations.map((a) => [a.id, a.name]));
+  const personName = new Map(persons.map((p) => [p.id, p.name ?? null]));
+  const buildingOfUnit = new Map(units.map((u) => [u.id, u.buildingId]));
+
+  return [...rows].sort(byStart).map((r) => {
+    const from = r.effectiveFrom.getTime();
+    const to = r.effectiveTo ? r.effectiveTo.getTime() : Infinity;
+    const counted = new Set(
+      roles
+        .filter((x) => x.associationId === r.associationId && buildingOfUnit.get(x.unitId) === r.buildingId)
+        .filter((x) => x.effectiveFrom.getTime() < to && (x.effectiveTo == null || x.effectiveTo.getTime() > from))
+        .map((x) => x.unitId),
+    );
+    return {
+      id: r.id,
+      buildingId: r.buildingId,
+      associationId: r.associationId,
+      associationName: nameOf.get(r.associationId) ?? null,
+      effectiveFrom: r.effectiveFrom.toISOString(),
+      effectiveTo: iso(r.effectiveTo),
+      foundedOn: iso(r.foundedOn),
+      bylawsDatedOn: iso(r.bylawsDatedOn),
+      bylawsDocumentId: r.bylawsDocumentId ?? null,
+      votingRule: r.votingRule,
+      quorumBasisPoints: r.quorumBasisPoints ?? null,
+      unitCount: counted.size,
+      sharedParts: parts
+        .filter((p) => p.attachmentId === r.id)
+        .sort(byStart)
+        .map((p) => ({ id: p.id, kind: p.kind, name: p.name, note: p.note ?? null, effectiveFrom: p.effectiveFrom.toISOString(), effectiveTo: iso(p.effectiveTo) })),
+      committee: members
+        .filter((m) => m.attachmentId === r.id)
+        .sort(byStart)
+        .map((m) => ({
+          id: m.id,
+          personId: m.personId,
+          name: personName.get(m.personId) ?? null,
+          office: m.office,
+          effectiveFrom: m.effectiveFrom.toISOString(),
+          effectiveTo: iso(m.effectiveTo),
+        })),
+    };
+  });
+}
+
+/** Every period of the Building in any Association, oldest first, in the contract's shape (3.2). The building page imports this by name. */
+export async function readAssocBuildingPeriods(db: Db, companyId: string, buildingId: string): Promise<AssocBuildingPeriod[]> {
+  await assertBuilding(db, companyId, buildingId);
+  return shapePeriods(db, companyId, await listAssocBuildingAttachmentPeriods(db, companyId, buildingId));
+}
+
+/** Every period of one Association, across its Buildings, oldest first (the association page, item 7). */
+export async function readAssocBuildingPeriodsOfAssociation(db: Db, companyId: string, associationId: string): Promise<AssocBuildingPeriod[]> {
+  const a = await db.association.findFirst({ where: { id: associationId, companyId, isDeleted: false }, select: { id: true } });
+  if (!a) throw new BuildingAttachmentError("ASSOCIATION_NOT_FOUND", "Association not found", 404);
+  const rows = await db.assocBuildingAttachment.findMany({ where: { companyId, associationId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
+  return shapePeriods(db, companyId, rows);
+}
+
+export { BuildingNotFoundError, BuildingRoleRuleError };
