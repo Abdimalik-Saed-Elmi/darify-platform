@@ -6163,7 +6163,7 @@
        },
        {
         "id": "id0032",
-        "name": "Utility Income",
+        "name": "Service Income",
         "code": "4300",
         "kind": "REVENUE",
         "systemKey": "UTILITY_INCOME",
@@ -6291,7 +6291,7 @@
        },
        {
         "id": "id0039",
-        "name": "Utility Purchases",
+        "name": "Service Purchases",
         "code": "5400",
         "kind": "EXPENSE",
         "systemKey": "UTILITY_PURCHASES",
@@ -6600,7 +6600,7 @@
     },
     {
      "id": "id0032",
-     "name": "Utility Income",
+     "name": "Service Income",
      "code": "4300",
      "kind": "REVENUE",
      "cashAndBankAccountId": null,
@@ -6656,7 +6656,7 @@
     },
     {
      "id": "id0039",
-     "name": "Utility Purchases",
+     "name": "Service Purchases",
      "code": "5400",
      "kind": "EXPENSE",
      "cashAndBankAccountId": null,

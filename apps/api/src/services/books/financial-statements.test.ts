@@ -158,7 +158,7 @@ describe("buildProfitAndLoss", () => {
       ["Rent Income", 500],
       ["Service Fee Income", 70],
       ["Owner Service Charge Income", 40],
-      ["Utility Income", 90],
+      ["Service Income", 90],
       ["Shop Sales", 25],
     ]);
     expect(pnl.revenue.total).toBe(725);
@@ -167,7 +167,7 @@ describe("buildProfitAndLoss", () => {
     expect(pnl.expenses.rows.map((r) => [r.name, r.amount])).toEqual([
       ["Plumbing", 100],
       ["Salaries", 50],
-      ["Utility Purchases", 60],
+      ["Service Purchases", 60],
       ["Stock Losses", 4],
     ]);
     expect(pnl.netProfit.amount).toBe(496);
