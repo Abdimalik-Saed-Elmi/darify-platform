@@ -8709,5 +8709,53 @@
     ]
    }
   }
+ },
+ "GET /pm/buildings/:buildingId/attachments": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "periods": []
+   }
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveFrom": [
+     "Invalid input: expected string, received undefined"
+    ],
+    "unitIds": [
+     "Invalid input: expected array, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/units": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveFrom": [
+     "Invalid input: expected string, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/end": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveTo": [
+     "Invalid input: expected string, received undefined"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
  }
 }

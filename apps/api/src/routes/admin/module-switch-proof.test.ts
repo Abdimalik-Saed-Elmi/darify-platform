@@ -203,6 +203,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/assoc/LevyPayment.Routes.ts",
       "src/routes/admin/association/Association.Routes.ts",
       "src/routes/admin/association/AssociationStatement.Routes.ts",
+      "src/routes/admin/building/BuildingBusinesses.Routes.ts",
       "src/routes/admin/sales/Deal.Routes.ts",
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
