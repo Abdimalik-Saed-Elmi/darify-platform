@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Brief 16 PA: the service now also holds the bulk actions, whose reads of PM's own records import
+// services that import the global client. Every call here passes its own client.
+vi.mock("@/lib/prisma", () => ({ default: {} }));
+
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { closePmBuildingAttachment, listPmBuildingAttachmentPeriods, openPmBuildingAttachment } from "./building-attachment.service";
 
