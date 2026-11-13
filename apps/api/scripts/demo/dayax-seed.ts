@@ -43,6 +43,8 @@ async function main(): Promise<void> {
     // A fresh seed starts the click-through from its first step.
     fs.writeFileSync(stateFile, JSON.stringify({ seededAt: new Date().toISOString(), companyId: refs.companyId, buyers }, null, 2) + "\n", "utf8");
     console.log(`  saved ${stateFile}`);
+    // Browser sessions kept by the click-through belong to the database that was just wiped.
+    for (const f of fs.readdirSync(DEMO_DIR)) if (/^dayax-session-.*\.json$/.test(f)) fs.rmSync(path.join(DEMO_DIR, f), { force: true });
   } finally {
     await prisma.$disconnect();
   }

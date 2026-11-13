@@ -755,13 +755,144 @@ step(19, "leases", "November: a lease on each of the four flats, $400 a month fr
   }
 });
 
+async function novemberInvoices() {
+  const out = {};
+  for (const f of PM_FLATS) {
+    const r = await api(ADMIN, "GET", `/admin/financial/invoices?limit=20&search=${encodeURIComponent(TENANTS[f.unit])}`);
+    const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
+    if (arr.length) out[f.unit] = arr;
+  }
+  return out;
+}
+
+step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,600), and the tenants pay", async (page) => {
+  let inv = await novemberInvoices();
+  if (Object.keys(inv).length < PM_FLATS.length) {
+    await go(page, `${A}/financial/invoices/auto-generate`, "Auto-Generate Invoices");
+    await page.waitForSelector("button[aria-label='Bill rent for unit UNIT 7']", { timeout: 60000 });
+    await sleep(1500);
+    note(`the screen's period: ${lines(await bodyText(page), /Nov 2026|November 2026|Invoice month/, 3).join(" | ")}`);
+    for (const f of PM_FLATS) {
+      const box = await page.$(`button[aria-label='Bill rent for unit ${f.unit}']`);
+      if (!box) {
+        defect(`Auto-Generate Invoices does not list ${f.unit}`);
+        continue;
+      }
+      await box.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      if ((await box.evaluate((e) => e.getAttribute("aria-checked"))) !== "true") await box.click();
+      await sleep(150);
+    }
+    await shot(page, "20a-rent-run-four-flats");
+    await clickText(page, "Generate 4 invoices", { tags: "button", exact: false });
+    const said = await page.evaluate(() => [...document.querySelectorAll("[role=alertdialog], [role=dialog]")].pop()?.innerText.replace(/\s+/g, " ").trim() || "");
+    note(`confirm: "${said.slice(0, 220)}"`);
+    await confirmIn(page, "Generate invoices");
+    await sayToasts(page, 40000);
+    await sleep(3000);
+    note(`result: ${lines(await bodyText(page), /invoice|Invoice/, 4).join(" | ").slice(0, 300)}`);
+    inv = await novemberInvoices();
+  }
+  if (Object.keys(inv).length < PM_FLATS.length) throw new Error(`only ${Object.keys(inv).length} of the four rent invoices exist`);
+  for (const f of PM_FLATS) {
+    const i = inv[f.unit][0];
+    if (/PAID/i.test(i.status) && !/UNPAID|PARTIAL/i.test(i.status)) continue;
+    await go(page, `${A}/financial/invoices/${i.id}`);
+    await sleep(3000);
+    if (f.unit === "UNIT 9") {
+      note(`UNIT 9's invoice page: ${lines(await bodyText(page), /\$400|Rent|Total|Balance|Nov/, 8).join(" | ")}`);
+      await shot(page, "20b-rent-invoice-unit-9");
+    }
+    await go(page, `${A}/financial/payments/record?invoiceId=${i.id}`, "Record Payment");
+    await sleep(2500);
+    const amount = await page.$("input[placeholder='0.00']");
+    const have = await amount.evaluate((e) => e.value);
+    if (!have || Number(have) !== 400) await fill(page, amount, "400");
+    for (const ph of ["Select method", "Select Cash & Bank Account"]) {
+      const trig = await findByText(page, ph, { tags: "button[role=combobox]", exact: false });
+      if (trig) {
+        await trig.evaluate((e) => e.scrollIntoView({ block: "center" }));
+        await trig.click();
+        await page.waitForSelector("[cmdk-item], [role=option]", { timeout: 10000 });
+        await sleep(500);
+        await (await page.$("[cmdk-item], [role=option]")).click();
+        await sleep(400);
+      }
+    }
+    if (f.unit === "UNIT 9") await shot(page, "20c-record-rent-payment-unit-9");
+    await clickText(page, "Record Payment", { tags: "button" });
+    await confirmIn(page, "Yes, record payment");
+    const t = await waitToast(page, 30000);
+    await sleep(2000);
+    note(`${f.unit}: ${TENANTS[f.unit]} pays $400.00: ${t.join(" || ") || "no message"}`);
+    if (!t.length || t.some((x) => /^Error|fail/i.test(x))) defect(`${f.unit}: the rent payment was not recorded: ${t.join(" || ") || "no message"}`);
+  }
+});
+
+step(21, "owner-ledger", "November: the owner statements: Sukaan owes Faarax $720 (and Zahra $720)", async (page) => {
+  S().proof = S().proof || {};
+  for (const buyer of ["faarax", "zahra"]) {
+    const id = await ownerIdOf(buyer);
+    await go(page, `${A}/owners/${id}`, BUYER_NAME[buyer]);
+    await sleep(2500);
+    const overview = await bodyText(page);
+    const tabs = await page.evaluate(() => [...document.querySelectorAll("[role=tab]")].map((t) => t.innerText.replace(/\s+/g, " ").trim()));
+    await clickText(page, "Ledger", { tags: "[role=tab]", exact: false });
+    await sleep(3500);
+    const text = await bodyText(page);
+    const rows = lines(text, /\$|Balance|balance|Management|Rent|rent|No ledger/, 24);
+    note(`${BUYER_NAME[buyer]}: tabs ${tabs.join(", ")}. Overview: ${lines(overview, /Balance|balance|owed|Owed|payable|Payable|\$7|\$8/, 8).join(" | ")}`);
+    note(`${BUYER_NAME[buyer]}'s Owner ledger: ${rows.join(" | ")}`);
+    S().proof[`${buyer}Ledger`] = rows.join(" | ");
+    if (buyer === "faarax") await shot(page, "21a-faarax-owner-ledger");
+    if (!/720\.00/.test(text) && !/720\.00/.test(overview)) defect(`${BUYER_NAME[buyer]}'s owner page does not show $720.00 owed to the owner; the ledger shows: ${rows.slice(0, 10).join(" | ") || "nothing"}`);
+  }
+});
+
+step(28, "the-proof", "THE PROOF: the same person, building and month: Faarax owes the association $333 and is owed $720 by Sukaan", async (page) => {
+  await go(page, `${A}/associations/statements${Q()}`, "Statements");
+  await sleep(2500);
+  const trig = await findByText(page, "owner", { tags: "button[role=combobox]", exact: false });
+  if (trig) {
+    try {
+      await chooseSearchable(page, trig, BUYER_NAME.faarax, BUYER_NAME.faarax);
+    } catch {
+      await trig.click().catch(() => {});
+      await clickText(page, BUYER_NAME.faarax, { tags: "[role=option]", exact: false }).catch(() => {});
+    }
+  }
+  await sleep(4000);
+  const st = await bodyText(page);
+  note(`association Owner Statement for Faarax: ${lines(st, /Faarax|\$|Balance|balance|Levy|levy/, 16).join(" | ")}`);
+  await shot(page, "28a-faarax-association-statement");
+  await go(page, `${A}/associations/arrears${Q()}`, "Arrears");
+  await sleep(4000);
+  const arrears = lines(await bodyText(page), /Faarax/, 2).join(" | ");
+  const tr = await page.evaluate(() => [...document.querySelectorAll("tr")].filter((r) => /Faarax/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim()));
+  note(`Arrears row: ${tr.join(" || ") || arrears}`);
+  const others = await page.evaluate(() => [...document.querySelectorAll("tr")].filter((r) => /Hodan Cumar|Cali Nuur|Zahra Maxamed/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim()));
+  if (others.length) defect(`the arrears screen also lists the three owners who paid, because their payments could not be recorded (step 24): ${others.join(" || ")}`);
+  await shot(page, "28b-arrears");
+  const id = await ownerIdOf("faarax");
+  await go(page, `${A}/owners/${id}`, BUYER_NAME.faarax);
+  await sleep(2000);
+  await clickText(page, "Ledger", { tags: "[role=tab]", exact: false });
+  await sleep(3500);
+  const led = await bodyText(page);
+  note(`Owner ledger (Property Management): ${lines(led, /\$|Balance/, 14).join(" | ")}`);
+  await shot(page, "28c-faarax-owner-ledger");
+  S().proof = { ...(S().proof || {}), arrearsRow: tr.join(" || "), ownerLedger: lines(led, /\$|Balance/, 14).join(" | ") };
+  if (!tr.some((r) => /333\.00/.test(r))) defect(`the arrears screen does not show $333.00 against Faarax Yuusuf: ${tr.join(" || ")}`);
+  if (!/720\.00/.test(led)) defect("Faarax's owner ledger does not show $720.00 owed to him");
+  if (/333\.00/.test(led)) defect("the association's $333.00 appears on the Property Management owner ledger: the two books are mixed");
+});
+
 // =================================================================== NOVEMBER 2026: the association
-const Q = () => `?association=${S().associationId}`;
+const Q =() => `?association=${S().associationId}`;
 
 step(22, "budget", "November: the association's budget ($24,000 a year = $2,000 a month)", async (page) => {
   await go(page, `${A}/associations/budgets${Q()}`, "Budgets");
   await sleep(2500);
-  await clickText(page, "New Budget", { tags: "button", exact: false });
+  await clickText(page, "Add Budget", { tags: "button" });
   await page.waitForSelector(D, { visible: true });
   const labels = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] label")].map((l) => l.innerText.replace(/\s+/g, " ").trim()));
   note(`New Budget asks for: ${labels.join(", ")}. It takes a first month, a number of months and ONE total for them; a levy run then levies the whole budget period in one go (levy-run.service.ts), so "$24,000 for twelve months from June" would be one $24,000 levy, not $2,000 a month. The story's month is entered as November 2026, 1 month, $2,000.`);
@@ -803,8 +934,36 @@ step(23, "levy-run", "November: the levy run: $2,000 apportioned by quota", asyn
   await shot(page, "23b-levies-list");
 });
 
+const ASSOC_ACCOUNT = "Dayax Apartments Association, Premier Bank";
+
 step(24, "levy-payments", "November: Hodan, Cali and Zahra pay their levies; Faarax does not", async (page) => {
   const pay = { hodan: "625.20", cali: "625.20", zahra: "416.60" };
+  // An association made by the tick has no Cash & Bank Account of its own, and a levy payment may go nowhere else.
+  const view = await api(ADMIN, "GET", `/admin/associations/${S().associationId}`);
+  if (!view.data?.moneyAccountId) {
+    await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
+    await sleep(2000);
+    note(`Record Payment shows: "Receive into (Cash & Bank): The association's own Cash & Bank Account. A levy payment always goes into the association's own account."`);
+    defect(`no levy payment can be recorded for an association made by the Association tick: "This association has no Cash & Bank Account to receive levies". The tick creates the association without one, and no screen (the tick, Associations > New, Edit association) has a field for it; only the API's PATCH /admin/associations/:id takes moneyAccountId.`);
+    await go(page, `${A}/financial/accounts`, "Cash & Bank");
+    await sleep(2000);
+    await clickText(page, "Add Cash & Bank Account", { tags: "button" });
+    await page.waitForSelector(D, { visible: true });
+    const inputs = await page.$$(`${D} input`);
+    await fill(page, inputs[0], ASSOC_ACCOUNT);
+    await fill(page, inputs[1], "DAYAX-ASSOC");
+    await shot(page, "24b-association-bank-account");
+    await clickText(page, "Create", { within: D });
+    const t = await sayToasts(page, 20000);
+    await sleep(1500);
+    const acc = await api(ADMIN, "GET", "/admin/financial/accounts?includeInactive=true");
+    const arr = Array.isArray(acc.data) ? acc.data : Object.values(acc.data || {}).find(Array.isArray) || [];
+    const mine = arr.find((a) => a.name === ASSOC_ACCOUNT);
+    if (!mine) throw new Error(`the association's Cash & Bank Account was not created: ${t.join(" || ")}`);
+    const p = await api(ADMIN, "PATCH", `/admin/associations/${S().associationId}`, { moneyAccountId: mine.id });
+    if (!p.ok) throw new Error(`the API refused to give the association its account: ${p.status} ${p.error}`);
+    workaround(`a Cash & Bank Account "${ASSOC_ACCOUNT}" was created by clicking (Money & Books > Cash & Bank > Add) and made the association's own over the API (PATCH /admin/associations/:id { moneyAccountId }), which no screen can do`);
+  }
   for (const [who, amount] of Object.entries(pay)) {
     await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
     await sleep(2500);
@@ -944,6 +1103,10 @@ step(16, "management-fee", "September: the mandate from Zahra and Faarax: a 10% 
       await sleep(600);
       if (!(await page.$("#fee-name-0"))) await clickText(page, "Add fee", { within: D });
       await fill(page, "#fee-name-0", "Management");
+      // A new fee starts as a fixed amount: the kind is chosen, or "10" would mean ten dollars.
+      await chooseSelect(page, await inDialog(page, "Amount type", 0, COMBO), "Percentage of rent");
+      const kindLabel = await page.$eval("label[for='fee-value-0']", (l) => l.innerText.trim());
+      if (!/Percent/.test(kindLabel)) throw new Error(`the fee kind did not change to a percentage (the value's label reads "${kindLabel}")`);
       await fill(page, "#fee-value-0", "10");
       if (f.unit === "UNIT 9") await shot(page, "16a-fee-settings-unit-9");
       await clickText(page, "Save fees", { within: D });

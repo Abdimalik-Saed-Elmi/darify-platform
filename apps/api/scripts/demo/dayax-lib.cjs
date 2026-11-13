@@ -53,8 +53,24 @@ async function signIn(browser, email) {
   const page = await ctx.newPage();
   await page.setViewport({ width: 1440, height: 1000 });
   page.setDefaultTimeout(30000);
+  // The API allows ten sign-ins in fifteen minutes, so a session is kept between runs, as a browser keeps one.
+  const jar = path.join(path.dirname(STATE_FILE), `dayax-session-${email.replace(/[^a-z0-9]+/gi, "-")}.json`);
+  const keep = async () => {
+    try {
+      fs.writeFileSync(jar, JSON.stringify(await page.cookies(WEB)));
+    } catch {}
+  };
+  try {
+    const saved = JSON.parse(fs.readFileSync(jar, "utf8"));
+    if (saved.length) {
+      await page.setCookie(...saved);
+      await page.goto(`${WEB}/dashboard`, { waitUntil: "domcontentloaded" });
+      await sleep(3000);
+      if (await page.evaluate(() => location.pathname.startsWith("/dashboard"))) return page;
+    }
+  } catch {}
   let last = null;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       await page.goto(`${WEB}/auth/sign-in`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector("input[type=email], input[name=email]", { timeout: 60000 });
@@ -64,6 +80,7 @@ async function signIn(browser, email) {
       await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 40000 }).catch(() => {}), page.click("button[type=submit]")]);
       await page.waitForFunction(() => location.pathname.startsWith("/dashboard"), { timeout: 40000 });
       await sleep(1500);
+      await keep();
       return page;
     } catch (e) {
       last = e;
