@@ -31,12 +31,14 @@ import hormuudWebhookRoutes from "./routes/public/hormuudWebhook.routes";
 import waafipayWebhookRoutes from "./routes/public/waafipayWebhook.routes";
 import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebhook.routes";
 import { registerBooksModulePorts } from "./routes/books-module-ports";
-import { installProcessFaultHandlers } from "./lib/process-fault";
+import { flushProcessFaults, installProcessFaultHandlers } from "./lib/process-fault";
 
 // The process-wide catch (Brief 19). The policy is src/lib/process-fault.ts and nowhere else:
 // an unhandled rejection is logged in full, alerted, and the process keeps serving; an uncaught
 // exception is logged, alerted, and the process exits for the supervisor (pm2) to start it again.
-// Installed here only, before anything else runs. Scripts and tests do not load this file.
+// Installed here only. The modules imported above have already been evaluated by the time this
+// line runs; a rejection is only reported after the current tick, so none is missed. Scripts and
+// tests do not load this file.
 let httpServer: http.Server | undefined;
 installProcessFaultHandlers({
   stopAccepting: () => {
@@ -373,6 +375,8 @@ process.on("SIGTERM", async () => {
   // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
   // itself, so the exit is in a finally: a shutdown that was asked for always happens.
   try {
+    // What the catch counted in its last window is logged and alerted before the exit (bounded).
+    await flushProcessFaults();
     await prisma.$disconnect();
     logger.success("Database disconnected");
   } catch (error) {
@@ -387,6 +391,8 @@ process.on("SIGINT", async () => {
   // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
   // itself, so the exit is in a finally: a shutdown that was asked for always happens.
   try {
+    // What the catch counted in its last window is logged and alerted before the exit (bounded).
+    await flushProcessFaults();
     await prisma.$disconnect();
     logger.success("Database disconnected");
   } catch (error) {
