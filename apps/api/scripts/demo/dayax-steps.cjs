@@ -88,6 +88,13 @@ step(1, "register-building", "January: register Dayax Apartments once, with phot
   note(`building page: ${/Businesses/.test(text) ? "has a Businesses section" : "NO Businesses section"}; ${/Real Estate/.test(text) ? "Real Estate row present" : "no Real Estate row"}`);
   const row = text.split("\n").filter((l) => /Real Estate|since|Since|Active|unit/.test(l)).slice(0, 12).join(" | ");
   note(`rows: ${row}`);
+  // The photographs must actually render: a stored address a browser cannot load is a defect.
+  await sleep(3000);
+  const photos = await page.evaluate(() => [...document.querySelectorAll("img")].filter((i) => !/Sukaan/.test(i.alt || "") && i.src).map((i) => ({ src: i.currentSrc || i.src, w: i.naturalWidth })));
+  note(`photographs on the building page: ${photos.map((i) => `${i.src.slice(0, 30)}... naturalWidth=${i.w}`).join(" | ") || "none"}`);
+  if (!photos.length) defect("the building page shows no photograph though a cover image and two gallery images were uploaded");
+  const broken = photos.filter((i) => !(i.w > 0));
+  if (broken.length) defect(`${broken.length} of ${photos.length} photographs on the building page do not render (naturalWidth 0): ${broken.map((i) => i.src.slice(0, 80)).join(" ; ")}`);
 });
 
 const D = "[role=dialog]";
@@ -1186,7 +1193,7 @@ step(13, "management-fee", "September: the mandate from Zahra and Faarax: a 10% 
 });
 
 // =================================================================== 13 NOVEMBER: what the owner's rulings added
-const PARTS = (process.env.DAYAX_PARTS || "a,b,c,d,e,f").split(",");
+const PARTS = (process.env.DAYAX_PARTS || "a,b,c,d,e,f,g,h").split(",");
 const part = (p) => PARTS.includes(p);
 /** Records every request the page makes (method, path), so a screen's calls can be named. */
 function watchNetwork(page) {
@@ -1208,6 +1215,8 @@ step(27, "rulings-13-november", "What the rulings of 13 November added: new pers
   if (part("d")) await part27d(page);
   if (part("e")) await part27e(page, ctx);
   if (part("f")) await part27f(page);
+  if (part("g")) await part27g(page);
+  if (part("h")) await part27h(page);
 });
 
 async function newPersonDialog(page, where, name, phone, nid) {
@@ -1595,6 +1604,106 @@ async function part27e(page, ctx) {
   note(`27e administrators Units register (searched "Dayax") lists ${regTotal} Dayax apartments on ${regFloors.length} floors; rows: ${regRows.join(" || ").slice(0, 500)}`);
   await shot(page, "27e-admin-units-register");
   if (regTotal !== 10) defect(`27e: the administrators Units register lists ${regTotal} of the ten Dayax apartments`);
+}
+
+/** Where a photograph's address points: data: (carries its own bytes), local:// (a file on the API machine), http(s) or a relative path. */
+const urlKind = (src) => (/^data:/.test(src) ? "data URL" : /^local:/.test(src) ? "local:// (cannot be loaded by a browser)" : /^file:/.test(src) ? "file://" : /^https?:\/\/[^/]*\/_next\/image/.test(src) ? "Next image URL" : /^https?:/.test(src) ? "http(s) URL" : "other");
+const buildingPhotos = async (page) => (await imagesOnPage(page)).filter((i) => !/Sukaan/.test(i.alt || ""));
+async function checkPhotos(page, label, route, waitFor) {
+  await go(page, route, waitFor);
+  await sleep(6000);
+  const imgs = await buildingPhotos(page);
+  const bad = imgs.filter((i) => !(i.w > 0));
+  note(`${label}: ${imgs.length} photographs: ${imgs.map((i) => `[${urlKind(i.src)}, naturalWidth=${i.w}, alt="${i.alt}", ${i.src.slice(0, 50)}...]`).join(" ")}`);
+  return { imgs, bad };
+}
+async function part27g(page) {
+  note("27g: after the photograph patch");
+  const f = fixtures();
+  await openEdit(page, "Basic Info");
+  await sleep(1500);
+  const cover = (await page.$$("input[type=file]"))[0];
+  if (!cover) return defect("27g: the Basic Info step has no file field");
+  await cover.uploadFile(f["dayax-front.png"]);
+  await sleep(1000);
+  await wizardStep(page, "Gallery");
+  await sleep(1500);
+  const removers = await page.$$("button[aria-label=Remove]");
+  note(`27g Gallery step: ${removers.length} Remove buttons on photographs already saved (the form offers Remove only on photographs just chosen, not on saved ones)`);
+  const gal = (await page.$$("input[type=file]"))[0];
+  if (!gal) return defect("27g: the Gallery step has no file field");
+  const lobby = demoPhoto("dayax-lobby-27g.png", [140, 100, 60]);
+  note(`27g a distinct lobby photograph for the gallery, ${lobby.bytes} bytes`);
+  await gal.uploadFile(f["dayax-front.png"], lobby.file);
+  await sleep(1500);
+  await shot(page, "27g-gallery-chosen");
+  await saveBuilding(page);
+  await sayToasts(page, 25000);
+  await sleep(6000);
+  const bldg = S().buildingId;
+  const pages = [
+    ["building page", `${A}/buildings/${bldg}`, BUILDING.name],
+    ["buildings list", `${A}/buildings`, null],
+    ["association page", `${A}/associations/${S().associationId}`, BUILDING.name],
+  ];
+  for (const [label, route, wait] of pages) {
+    const r = await checkPhotos(page, label, route, wait);
+    await shot(page, `27g-${label.replace(/ /g, "-")}`);
+    const fresh = r.imgs.filter((i) => !/^local:/.test(i.src));
+    if (!fresh.length) defect(`27g: the ${label} shows no photograph with a loadable address`);
+    if (fresh.some((i) => !(i.w > 0))) defect(`27g: the ${label} has a photograph that does not render: ${fresh.filter((i) => !(i.w > 0)).map((i) => i.src.slice(0, 80)).join(" ; ")}`);
+    const old = r.bad.filter((i) => /^local:/.test(i.src));
+    if (old.length) note(`27g ${label}: ${old.length} older photographs are still local:// and broken (saved before the patch, and the form has no Remove for saved photographs)`);
+  }
+}
+
+async function dialogProbe(page, which) {
+  const t = await page.evaluate(() => {
+    const d = document.querySelector("[role=dialog]");
+    return d ? { title: (d.querySelector("h2") || {}).innerText, fields: [...d.querySelectorAll("input")].map((i) => i.id).join(","), buttons: [...d.querySelectorAll("button")].map((b) => b.innerText.trim()).filter(Boolean).join("/") } : null;
+  });
+  note(`27h ${which}: dialog ${t ? `"${t.title}" fields ${t.fields} buttons ${t.buttons}` : "NOT OPENED"}`);
+  return t;
+}
+async function part27h(page) {
+  note("27h: New person from the building wizard's Businesses step");
+  await openEdit(page, "Businesses");
+  await sleep(4000);
+  // the association's committee is edited under "Change details" on its row
+  for (const label of ["Change details", "Change units"]) {
+    const n = await page.evaluate((l) => [...document.querySelectorAll("button")].filter((b) => b.innerText.trim() === l).length, label);
+    for (let i = 0; i < n; i++) {
+      const b = await findByText(page, label, { tags: "button", nth: i });
+      if (b) { await b.evaluate((e) => e.scrollIntoView({ block: "center" })); await b.click(); await sleep(800); }
+    }
+    note(`27h clicked ${n} "${label}" buttons`);
+  }
+  await sleep(1500);
+  const count = await page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => /New person/.test(b.innerText) && b.getBoundingClientRect().width > 0).length);
+  note(`27h "New person" buttons on the Businesses step: ${count}`);
+  const sig = [];
+  for (let n = 0; n < Math.min(count, 2); n++) {
+    const el = await findByText(page, "New person", { tags: "button", exact: false, nth: n });
+    await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await sleep(300);
+    await shot(page, `27h-businesses-step-before-${n}`);
+    await el.click();
+    await sleep(1200);
+    const t = await dialogProbe(page, `button ${n + 1}`);
+    await shot(page, `27h-dialog-${n}`);
+    if (t) sig.push(JSON.stringify([t.title, t.fields]));
+    else defect(`27h: "New person" button ${n + 1} on the Businesses step opened no dialog`);
+    const net = watchNetwork(page);
+    await page.keyboard.press("Escape");
+    await sleep(1000);
+    const writes = net.seen.filter((c) => !/^GET/.test(c));
+    net.stop();
+    note(`27h cancelled (Escape) without saving; writing calls made: ${writes.join(" ; ") || "none"}`);
+    if (writes.length) defect(`27h: cancelling the New person dialog made writing calls: ${writes.join(" ; ")}`);
+    if (await page.$("[role=dialog]")) defect("27h: the dialog did not close on cancel");
+  }
+  if (new Set(sig).size > 1) defect(`27h: the dialogs differ: ${sig.join(" vs ")}`);
+  else if (sig.length) note("27h the dialogs opened from the Businesses step have the same title and fields as the offer form's (New person; name, phone, country, national ID)");
 }
 
 async function part27f(page) {
