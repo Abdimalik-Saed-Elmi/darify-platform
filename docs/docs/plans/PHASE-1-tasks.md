@@ -273,3 +273,32 @@ They predate Phase 0, and they break ADR-020, ADR-019 and ADR-041(d).
 **What:** In sukaan-web, `npm run lint` calls `next lint`, which Next.js 16 removed, and the eslint config crashes when it is run directly. This is the case on the base branch, before any Brief 13 change. The web app therefore has no working lint.
 **Fix:** migrate to an `eslint.config.mjs` flat config built on `eslint-config-next`, point the `lint` script at `eslint .`, fix or baseline the findings, and make lint a gate again. Brief 13's sections used a substitute flat config (kept in `C:\dev\sukaan-wt\.b13-s2-scripts\`), which is a starting point.
 **Acceptance:** `npm run lint` exits 0 on the web line.
+
+## P1-R9-24. Expense categories behind a Property Management port (round 9 R9-24; owner's ruling of 13 November 2026, evening)
+
+**Ruling:** not built in Phase 0. "It closes 2 of 11 entries for a day and a half; the value is better spent elsewhere before real data arrives. Move it to Phase 1 WITH THE MEASURED NUMBER recorded, so nobody estimates it a third time."
+
+**The measured number: 9 engineer-hours, range 7 to 13** (measured on `65a58c3` by reading every site, `docs/briefs/b17/p21s7-report.md`). Do not estimate it again; re-measure only if the sites below have changed.
+
+**What:** default (a) of R9-24. Property Management keeps the expense category and its link to a Ledger Account; the books are told. It removes the books' last two allowlisted reaches into the category (2 of the 11 books-to-module code entries).
+
+**The sites (5 writes, 6 reads):** `accounting.service.ts` `createLedgerAccount` (two writes, one read), `updateLedgerAccount` (one write), `getChartOfAccounts` (one read); `books.service.ts` `linkExpenseCategory`, `ensureExpenseCategoriesLinked` (two writes, three reads) and `resolveRef`, the `category:` kind (one read: the posting step).
+
+**Why it is 9 hours and not 2, the three facts that decide the size:**
+1. Two of the four producers of a category line are stock (a Supplier Bill debits its category's account), and stock may not read Property Management. So the `category:` reference stays in the books and is resolved through a Property Management port, inside the posting transaction, for every Expense and every Supplier Bill.
+2. No "renamed" event exists. The books never rename a category. The real events are: created, linked, switched on, switched off.
+3. The chart of accounts ends by linking categories. Behind a port that throws when unregistered, every test that reaches the chart must register the module ports: 15 test files found by search, probably 25 to 40.
+
+**Money risk:** it is the line that picks the debit account of every Expense and every Supplier Bill. **Needs:** an independent ledger review; the golden master line for line.
+
+**Acceptance:** the two allowlist entries are gone (11 to 9); an Expense and a Supplier Bill debit the same account as before, proven by the golden master; tests for created, linked, switched on, switched off, and the posting.
+
+## P1-PHOTO-REMOVE. A saved gallery photograph cannot be removed (owner's ruling of 13 November 2026, evening: record as a defect, do not fix now)
+
+**The defect:** no screen and no API route can remove a saved gallery photograph of a building. The form offers "Remove" only on a photograph just chosen, before saving. Once saved, it stays.
+
+**How it was met:** in the demo, photographs saved before a fix were broken images and could not be taken off the building page. The whole demo was rebuilt from nothing to be rid of them.
+
+**Why it matters (the owner's words):** "The first client who uploads the wrong photograph will hit the same wall, and the answer cannot be 'rebuild the database'."
+
+**What it needs:** a remove control on each saved gallery photograph on the building form; an API route (or the existing building update accepting a list of photographs to drop) that removes the link and the stored file; the same for a unit's photographs and for replacing a cover photograph; a record of who removed what. The API response of the building stays as it is. **Size:** not measured.
