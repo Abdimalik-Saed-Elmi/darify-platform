@@ -303,6 +303,25 @@ describe("brief 17, MONEY: the Owner Service Charge is owed for a Unit in Proper
     expect(h.posted.flatMap((p) => p.amounts)).toEqual([RATE, RATE, RATE, RATE, RATE, RATE]);
   });
 
+  it("ledger review F10: an owner with one flat in and three out is invoiced for the one, at its unchanged amount, and only that is posted", async () => {
+    // Hodan buys flat 8 as well (it was Zahra's): flats 1 to 3 have no role, flat 8 has.
+    Object.assign(h.db.all("ownership").find((o) => o.unitId === flat(8))!, { ownerId: HODAN });
+    const preview = await previewOwnerInvoiceGeneration({ companyId: C, month: "2026-09", scope: null });
+    expect(preview.rows.find((r) => r.owner.id === HODAN)).toMatchObject({ unitCount: 1, unitsWithoutRate: 0, totalAmount: RATE, status: "READY" });
+
+    const out = await generateOwnerInvoices({ companyId: C, month: "2026-09", scope: null, createdById: null });
+    expect(out.skipped).toEqual([]);
+    expect(out.created.find((c) => c.ownerName === "Hodan Invented")).toMatchObject({ totalAmount: RATE });
+    const hodans = h.db.all("ownerInvoice").filter((i) => i.ownerId === HODAN);
+    expect(hodans).toMatchObject([{ periodKey: "2026-09", unitCount: 1, totalAmount: RATE, balance: RATE }]);
+    expect(h.db.all("ownerInvoiceLine").filter((l) => l.ownerInvoiceId === hodans[0].id)).toMatchObject([{ unitId: flat(8), unitLabel: "8", rate: RATE, amount: RATE }]);
+    // The books: one line for Hodan, flat 8, 25. Nothing for flats 1 to 3.
+    expect(h.posted.filter((p) => p.ownerId === HODAN)).toEqual([{ ownerId: HODAN, unitIds: [flat(8)], amounts: [RATE] }]);
+    expect(h.posted.flatMap((p) => p.unitIds)).not.toContain(flat(1));
+    // Zahra, left with flat 7 only, is billed for it at the same rate.
+    expect(h.posted.filter((p) => p.ownerId === ZAHRA)).toEqual([{ ownerId: ZAHRA, unitIds: [flat(7)], amounts: [RATE] }]);
+  });
+
   it("New Owner Invoice for Hodan prefills no line; for Zahra, her two flats", async () => {
     const hodan = await draftOwnerInvoice({ companyId: C, ownerId: HODAN, month: "2026-09", scope: null });
     expect(hodan).toMatchObject({ owner: { id: HODAN }, lines: [], unitsWithoutRate: 0 });
