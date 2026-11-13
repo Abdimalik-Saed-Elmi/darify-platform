@@ -227,6 +227,20 @@
         "app/dashboard/admin/unit-assignments/_components/BulkAssignToOwnerDialog.tsx",
         "components/ui/searchable-select.tsx"
       ]
+    },
+    {
+      "name": "The owner's rulings of 13 November 2026: New person, no single owner, the map pin, the statement pickers",
+      "rule": "Accepted shared change (the owner's rulings of 13 November 2026, docs/questions/b16/RULINGS-2026-11-13.md; landed by the orchestrator). None of these files is a Property Management screen. PersonSelect gains an optional allowNew prop that opens the New person dialog (a Person only), switched on in OfferForm, OpenAttachmentEditors and BusinessesStep. BuildingBusinessesTable and AssociationBuildingBlock say that an association building has no single owner (R10-A10). types.ts carries the optional map pin and the location read (R10-C5). The per-owner association statement gets pickers, and LevyArrearsPanel links to it pre-filled. Each file's reason is in docs/briefs/b17/web-report.md and docs/briefs/b16/p3w2-report.md.",
+      "paths": [
+        "app/dashboard/admin/associations/[id]/_components/LevyArrearsPanel.tsx",
+        "app/dashboard/admin/associations/_components/AssociationBuildingBlock.tsx",
+        "app/dashboard/admin/buildings/_components/BuildingBusinessesTable.tsx",
+        "app/dashboard/admin/buildings/_components/BusinessesStep.tsx",
+        "app/dashboard/admin/buildings/_components/OpenAttachmentEditors.tsx",
+        "app/dashboard/admin/buildings/_components/PersonSelect.tsx",
+        "app/dashboard/admin/buildings/_components/types.ts",
+        "app/dashboard/admin/reports/association-owner-statement/page.tsx"
+      ]
     }
   ],
   "exemptPrefixes": {
