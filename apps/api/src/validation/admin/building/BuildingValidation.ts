@@ -61,7 +61,7 @@ const optionalEmail = z
 // The building's map pin (R10-C5). A reading sets or replaces it, null clears it, absent changes
 // nothing. Both axes are required inside it; a numeric string is read as a number (a blank or null is not 0).
 const pinNumber = (min: number, max: number) =>
-  z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number({ invalid_type_error: "must be a number" }).finite().min(min).max(max));
+  z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number({ message: "must be a number" }).finite().min(min).max(max));
 export const buildingPinSchema = z
   .object({
     latitude: pinNumber(-90, 90),

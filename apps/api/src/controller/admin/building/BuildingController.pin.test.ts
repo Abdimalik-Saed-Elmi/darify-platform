@@ -47,6 +47,9 @@ async function register(body: Record<string, unknown> = {}) {
 beforeEach(() => {
   registerCompanyCountryReader(readCompanyCountry);
   h.db = new FakePrisma({ schema: true });
+  // The handlers refuse an id that is not 24 hex characters, so the fake hands out ObjectId-shaped ids.
+  let seq = 0;
+  h.db.nextId = () => (++seq).toString(16).padStart(24, "0");
   h.db.seed("company", { id: COMPANY, name: "Demo", country: "Somalia", currency: "USD", isActive: true, isDeleted: false });
   h.db.seed("company", { id: OTHER_COMPANY, name: "Other", country: "Somalia", currency: "USD", isActive: true, isDeleted: false });
 });
