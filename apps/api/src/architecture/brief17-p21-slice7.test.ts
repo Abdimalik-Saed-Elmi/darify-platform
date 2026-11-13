@@ -167,4 +167,25 @@ describe("R9-27: two report files are mapped by name; the rest of the folder is 
     expect(stock.failures).toEqual([expect.stringMatching(/stock-valuation\.service\.ts:1 \(stock\) uses the SaleProduct model \(shop\)/)]);
   });
 });
+
+describe("S6-F2 (ledger review of slice 6): BooksSettings.utilitySupplierVersion has one writer, the books", () => {
+  const VERSION_FILE = "src/services/books/supplier-utility-version.ts";
+  const REPOST = "src/services/financial/supplier-utility-repost.service.ts";
+  const files = readSourceFiles();
+  const WRITE = /booksSettings\s*\.\s*(update|updateMany|upsert|create|createMany)\s*\(/;
+
+  it("every production file that writes BooksSettings and names the field is the books' version file", () => {
+    const writers = files.filter((f) => WRITE.test(f.text) && /utilitySupplierVersion\s*:/.test(f.text)).map((f) => f.path);
+    expect(writers).toEqual([VERSION_FILE]);
+    expect(resolve(VERSION_FILE)).toBe("books");
+  });
+
+  it("pm's re-post writes nothing of BooksSettings: it asks the books whether it is due and asks them to stamp it", () => {
+    const repost = files.find((f) => f.path === REPOST)!;
+    expect(resolve(REPOST)).toBe("pm");
+    expect(WRITE.test(repost.text)).toBe(false);
+    expect(repost.text).toMatch(/supplierUtilityRepostDue\(settings\)/);
+    expect(repost.text).toMatch(/stampSupplierUtilityVersion\(db, settings\.id\)/);
+  });
+});
 // ----- end brief 17, P2-1 slice 7 -----
