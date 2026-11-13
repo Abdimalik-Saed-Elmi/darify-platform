@@ -33,11 +33,28 @@ const h = vi.hoisted(() => ({
   posted: [] as Array<{ ownerId: string; unitIds: string[]; amounts: number[] }>,
   /** Runs once, after the change has committed and before the closed days are read again (ledger review F3). */
   afterCommit: null as null | (() => void),
+  /** Runs once, between an Owner Invoice's checks before its transaction and the transaction itself (ledger re-check R1). */
+  betweenCheckAndTransaction: null as null | (() => Promise<unknown>),
 }));
 vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
+// An Owner Invoice makes sure of its Units' letting guards after its checks and before its
+// transaction: the one place a test can commit a start-date change between the two (ledger re-check
+// R1), as pm-unit-scope.b17.test.ts does for a Lease.
+vi.mock("@/areas/pm/reservation/unit-letting-guard", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/areas/pm/reservation/unit-letting-guard")>();
+  return {
+    ...real,
+    ensureUnitLettingGuard: async (...args: Parameters<typeof real.ensureUnitLettingGuard>) => {
+      await real.ensureUnitLettingGuard(...args);
+      const hook = h.betweenCheckAndTransaction;
+      h.betweenCheckAndTransaction = null;
+      await hook?.();
+    },
+  };
+});
 // The read after the commit is the one place a test can put a document that another writer committed
 // at the same moment: the fake's transaction would not see it, and neither does MongoDB's.
 vi.mock("@/areas/pm/building-attachment.service", async (importOriginal) => {
@@ -62,7 +79,7 @@ vi.mock("@/services/books/owner-postings.service", async (importOriginal) => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { readUnitHistory } from "@/areas/core/unit-history.service";
 import { rolesFromEvents } from "@/areas/core/unit-history-rules";
-import { generateOwnerInvoices, previewOwnerInvoiceGeneration } from "@/services/owner-invoice/owner-invoice.service";
+import { createOwnerInvoice, generateOwnerInvoices, previewOwnerInvoiceGeneration } from "@/services/owner-invoice/owner-invoice.service";
 import { changePmBuildingStartHandler } from "./building-attachment.controller";
 import { attachPmBuilding, changePmBuildingStart, changePmBuildingUnits, readPmBuildingPeriods, type ChangePmBuildingStart } from "./building-attachment.service";
 import { pmBuildingStartSchema } from "./building-attachment.validation";
@@ -105,6 +122,7 @@ function world() {
   h.db = fake;
   h.posted = [];
   h.afterCommit = null;
+  h.betweenCheckAndTransaction = null;
   fake.seed("company", { id: C, name: "Invented Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   fake.seed("booksSettings", { companyId: C, booksStartDate: D("2026-01-01"), chartVersion: 0, lastManualJournalNumber: 0 });
   fake.seed("account", { id: BANK, companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
@@ -821,6 +839,58 @@ describe("brief 19, ledger review F3: a charge raised at the same moment as a la
     expect(out.body.data).toMatchObject({ direction: "EARLIER", warnings: [] });
     expect(ran).toBe(false);
     expect(all("postingFailure")).toEqual([]);
+  });
+});
+
+describe("brief 19, ledger re-check R1: an Owner Invoice and a later start cannot both commit", () => {
+  const guards = () => sorted(all("unitLettingGuard").map((g) => `${g.id}:${g.version}`));
+  const NOT_OWED = "An owner is charged because a service was agreed, not because they own the unit. No invoice was created.";
+
+  it("the run: a start moved later between the run's scope read and its transaction makes the run skip that owner, with the rule's own words, and nothing is written or posted", async () => {
+    await tick("2026-11-01", 7, 8);
+    // The run has read flats 7 and 8 as in Property Management on 1 November. Before its transaction
+    // opens, the administrator's correction to 10 November commits.
+    h.betweenCheckAndTransaction = () => move("2026-11-10");
+
+    const out = await generateOwnerInvoices({ companyId: C, month: "2026-11", scope: null, createdById: null });
+    expect(startOf(period())).toBe(iso("2026-11-10"));
+    expect(out.created).toEqual([]);
+    expect(out.skipped).toEqual([
+      { ownerId: ZAHRA, ownerName: "Zahra Invented", reason: `Units 7 and 8 are not in Property Management for 2026-11, so no owner service charge is owed for them. ${NOT_OWED}` },
+    ]);
+    expect(all("ownerInvoice")).toEqual([]);
+    expect(all("ownerInvoiceLine")).toEqual([]);
+    expect(h.posted).toEqual([]);
+  });
+
+  it("the hand-made invoice has the same gap and the same answer: refused inside its transaction with the existing code and sentence", async () => {
+    await tick("2026-11-01", 7, 8);
+    h.betweenCheckAndTransaction = () => move("2026-11-10");
+    const r = await refusal(createOwnerInvoice({ companyId: C, ownerId: ZAHRA, month: "2026-11", lines: [{ unitId: flat(7), rate: RATE }], createdById: null, scope: null }));
+    expect(r).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", message: `Unit 7 is not in Property Management for 2026-11, so no owner service charge is owed for it. ${NOT_OWED}` });
+    expect(all("ownerInvoice")).toEqual([]);
+    expect(h.posted).toEqual([]);
+  });
+
+  it("the invoice claims the letting guard of each unit it bills in a building with a period, in its own transaction; committed first, it makes the later move refuse and name it", async () => {
+    await tick("2026-11-01", 7, 8, 9);
+    const out = await generateOwnerInvoices({ companyId: C, month: "2026-11", scope: null, createdById: null });
+    expect(out.created.map((c) => c.ownerName)).toEqual(["Faarax Invented", "Zahra Invented"]);
+    // One claim per unit billed, none for flat 10 (not billed).
+    expect(guards()).toEqual(sorted(flats(7, 8, 9).map((id) => `${id}:1`)));
+    const r = await refusal(move("2026-11-15"));
+    expect(r.code).toBe("START_MOVE_STRANDS_DOCUMENTS");
+    expect(r.details).toMatchObject({ count: 3 });
+  });
+
+  it("THE CONTROL: a building with no period is billed by ownership as before, and no guard is made or claimed", async () => {
+    // Dayax was never ticked: no period row and no role row anywhere, as every building was before.
+    const out = await generateOwnerInvoices({ companyId: C, month: "2026-11", scope: null, createdById: null });
+    expect(out.skipped).toEqual([]);
+    expect(out.created).toMatchObject([{ ownerName: "Faarax Invented", totalAmount: 2 * RATE }, { ownerName: "Zahra Invented", totalAmount: 2 * RATE }]);
+    expect(all("unitLettingGuard")).toEqual([]);
+    expect(all("pmBuildingAttachment")).toEqual([]);
+    expect(all("unitEvent")).toEqual([]);
   });
 });
 

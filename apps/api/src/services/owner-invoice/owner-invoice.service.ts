@@ -28,6 +28,8 @@ import {
 import { assertBooksOpenFor } from "@/services/books/books.service";
 import { ProRataNotSupportedError, unitsWithProRataMandate } from "@/areas/pm/mandate/mandate.service";
 import { namePmUnits, pmUnitsPhrase, unitIdsOutsidePm, UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "@/areas/pm/pm-unit-scope";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
+import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 import {
   postOwnerInvoiceIssued,
   postOwnerInvoicePaymentBooks,
@@ -464,15 +466,7 @@ export async function createOwnerInvoice(input: {
   // was not is REFUSED by name, never dropped in silence: the whole invoice is refused and nothing is
   // written. Checked here, in the service, so the run, a hand-made invoice and any job meet it alike.
   const outsidePm = await unitsOutsidePmOnFirstDay(input.companyId, period, input.lines.map((l) => l.unitId));
-  if (outsidePm.size) {
-    const who = pmUnitsPhrase(await namePmUnits(prisma, input.companyId, [...outsidePm]));
-    throw new OwnerInvoiceError(
-      `${who.subject} ${who.verb} not in Property Management for ${period.key}, so no owner service charge is owed for ${outsidePm.size === 1 ? "it" : "them"}. ` +
-        `An owner is charged because a service was agreed, not because they own the unit. No invoice was created.`,
-      409,
-      UNIT_NOT_IN_PROPERTY_MANAGEMENT,
-    );
-  }
+  if (outsidePm.size) await refuseUnitsOutsidePm(prisma, input.companyId, period, [...outsidePm]);
   const drafts = new Map(
     (await loadDraftLines(input.companyId, input.lines.map((l) => l.unitId))).map(
       (d) => [d.unitId, d],
@@ -503,9 +497,25 @@ export async function createOwnerInvoice(input: {
   const dueDate = input.dueDate ?? defaultDueDate(period);
   const invoiceDate = input.invoiceDate ?? new Date();
 
+  // Brief 19, ledger re-check R1: the Units of this invoice that stand in a Building with a Property
+  // Management period. Each one's letting guard is made sure of here, outside the transaction, and
+  // claimed inside it (below). An invoice with no such Unit takes exactly the path it took before.
+  const guarded = await unitsUnderPmPeriod(input.companyId, lines);
+  for (const unitId of guarded) await ensureUnitLettingGuard(prisma as unknown as Prisma.TransactionClient, input.companyId, unitId);
+  let conflicted = false;
+
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       return await prisma.$transaction(async (tx) => {
+        if (guarded.length) {
+          // The guard first, then the rule again on this transaction's own reads: a start-date change
+          // of the Building's period claims the same documents (building-attachment.service.ts), so
+          // the two cannot both commit. Whichever is second is retried on a fresh snapshot, where
+          // this check sees what the other committed and refuses exactly as the check above does.
+          for (const unitId of guarded) await claimUnitLetting(tx, input.companyId, unitId);
+          const nowOutside = await unitIdsOutsidePm(tx, input.companyId, null, period.start, [...new Set(lines.map((l) => l.unitId))]);
+          if (nowOutside.length) await refuseUnitsOutsidePm(tx, input.companyId, period, nowOutside);
+        }
         const invoiceNumber = await nextNumber(
           tx,
           "invoice",
@@ -555,10 +565,49 @@ export async function createOwnerInvoice(input: {
         );
       }
       if (isUniqueViolation(err, "invoiceNumber")) continue;
+      // Ledger re-check R1: only an invoice that claimed a guard can lose this conflict to a change of
+      // its Unit at the same moment. It is tried again; nothing of the lost attempt was written.
+      if (guarded.length && isRetryableWriteConflict(err)) {
+        conflicted = true;
+        continue;
+      }
       throw err;
     }
   }
+  if (conflicted) {
+    throw new OwnerInvoiceError(`A unit of ${owner.name} was being changed by someone else at the same moment. No invoice was created. Try again.`, 409, "CONCURRENT_CHANGE");
+  }
   throw new OwnerInvoiceError("Could not allocate an owner invoice number", 500);
+}
+
+/**
+ * The refusal of a line for a Unit that is not in Property Management on the period's first day
+ * (Brief 17), in one place so that the check before the transaction and the check inside it
+ * (Brief 19, ledger re-check R1) say the same words with the same code.
+ */
+async function refuseUnitsOutsidePm(db: unknown, companyId: string, period: MonthPeriod, outside: readonly string[]): Promise<never> {
+  const who = pmUnitsPhrase(await namePmUnits(db, companyId, [...outside]));
+  throw new OwnerInvoiceError(
+    `${who.subject} ${who.verb} not in Property Management for ${period.key}, so no owner service charge is owed for ${outside.length === 1 ? "it" : "them"}. ` +
+      `An owner is charged because a service was agreed, not because they own the unit. No invoice was created.`,
+    409,
+    UNIT_NOT_IN_PROPERTY_MANAGEMENT,
+  );
+}
+
+/**
+ * Brief 19, ledger re-check R1. Of an invoice's lines, the Units in a Building that has a Property
+ * Management period (begun, future or ended): the Units whose role a change of that period's start
+ * could move. ONE read, of the period rows of the lines' Buildings; none found (every Building
+ * before the tick existed) and nothing else is read or written.
+ */
+async function unitsUnderPmPeriod(companyId: string, lines: ReadonlyArray<{ unitId: string; buildingId?: string | null }>): Promise<string[]> {
+  const buildingIds = [...new Set(lines.flatMap((l) => (l.buildingId ? [l.buildingId] : [])))];
+  if (!buildingIds.length) return [];
+  const periods = await prisma.pmBuildingAttachment.findMany({ where: { companyId, buildingId: { in: buildingIds } }, select: { buildingId: true } });
+  if (!periods.length) return [];
+  const attached = new Set(periods.map((p) => p.buildingId));
+  return [...new Set(lines.filter((l) => l.buildingId && attached.has(l.buildingId)).map((l) => l.unitId))].sort();
 }
 
 // ------------------------------------------------------------------ generate

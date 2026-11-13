@@ -5,6 +5,7 @@ import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planSupplyUsageJournal } from "@/services/books/stock-posting-plans";
 import {
   assertOwnerChargeUnitInPm,
+  claimOwnerChargeUnit,
   findActiveUnitOwnerId,
   ownerChargeAllowedForUnit,
   OWNER_CHARGE_SUPPLY_USAGE_REFERENCE,
@@ -179,6 +180,9 @@ export async function recordSupplyUsage(
   // without the charge. A Building with no period charges the owner exactly as before. Ledger review
   // F4: judged on the day the stock was used (`usedAt`), not the day it is recorded.
   if (input.chargeToOwner && place.unitId && ownerId) {
+    // Brief 19 (ledger re-check R1): under the Unit's letting guard, so a start-date change of its
+    // Building's period cannot commit beside this charge. Nothing is claimed where there is no period.
+    await claimOwnerChargeUnit(tx, input.companyId, place.unitId);
     await assertOwnerChargeUnitInPm(tx, input.companyId, place.unitId, input.usedAt);
   }
 

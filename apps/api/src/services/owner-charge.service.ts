@@ -9,6 +9,7 @@ import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
 import { businessDay } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { assertUnitsInPm, unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
 import { businessDateOf } from "@/utils/business-timezone";
 
 /** referenceType on OWNER_CHARGE rows posted for an Expense. */
@@ -55,6 +56,30 @@ export function assertOwnerChargeUnitInPm(db: unknown, companyId: string, unitId
       `An owner is charged because a service was agreed, not because they own the unit. ` +
       `Record the cost without charging the owner. Nothing was changed.`,
   });
+}
+
+/**
+ * Brief 19, ledger re-check R1. Inside the transaction that posts a NEW Owner Charge, before the rule
+ * above is read: claim the Unit's letting guard, the document a start-date change of its Building's
+ * Property Management period also claims (building-attachment.service.ts). The charge and the change
+ * then cannot both commit: whichever is second meets a write conflict, is run again by its
+ * transaction runner on a fresh snapshot, and there the rule sees what the other committed (the
+ * charge is refused with the rule's own words, or the change names the charge).
+ *
+ * Only for a Unit in a Building that has a Property Management period. The first read is the
+ * Company's period rows: none (every Company before the tick existed) and nothing else is read and
+ * nothing at all is written. A Company that has periods, for a Unit whose Building has none: one
+ * more read (the Unit's Building), and still no write.
+ */
+export async function claimOwnerChargeUnit(tx: Prisma.TransactionClient, companyId: string, unitId: string): Promise<void> {
+  const periods = await tx.pmBuildingAttachment.findMany({ where: { companyId }, select: { buildingId: true } });
+  if (!periods.length) return;
+  const unit = await tx.unit.findFirst({ where: { id: unitId, companyId }, select: { buildingId: true } });
+  const buildingId = unit?.buildingId;
+  if (!buildingId || !periods.some((p) => p.buildingId === buildingId)) return;
+  // Made sure of here because this writer is handed its transaction; it is a read once the document exists.
+  await ensureUnitLettingGuard(tx, companyId, unitId);
+  await claimUnitLetting(tx, companyId, unitId);
 }
 
 /** Whether "Charge to owner" may be offered for the Unit on the day of the work (the same test as `assertOwnerChargeUnitInPm`, without the refusal). */
@@ -163,7 +188,9 @@ export async function syncExpenseOwnerCharge(
     // Brief 17: a NEW charge is owed only for a Unit in Property Management. Decided on the same
     // condition as the handover refusal below: a charge kept on its first Owner (an edit) is not
     // re-decided, and a charge being removed is never refused. Ledger review F4: on the Expense's
-    // own date, as the handover refusal is.
+    // own date, as the handover refusal is. Brief 19 (ledger re-check R1): under the Unit's letting
+    // guard, so a start-date change of its Building's period cannot commit beside this charge.
+    await claimOwnerChargeUnit(tx, companyId, repost.unitId);
     await assertOwnerChargeUnitInPm(tx, companyId, repost.unitId, expense.date ?? (await expenseWorkDate(tx, companyId, expenseId)));
     await assertChargeAfterHandover(tx, { companyId, expenseId, unitId: repost.unitId });
   }
