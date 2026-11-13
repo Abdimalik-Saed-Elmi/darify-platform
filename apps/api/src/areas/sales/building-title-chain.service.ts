@@ -8,10 +8,13 @@ import type { SalesRecordScope } from "@/areas/sales/record-scope";
 import {
   addTitleEvidence,
   addTitleLink,
+  companySelfOwner,
   createTitleChain,
+  isCompanySelfRef,
   type AddTitleEvidenceInput,
   type AddTitleLinkInput,
   type CreateTitleChainInput,
+  type OwnerRef,
   type PersonRef,
 } from "@/areas/sales/title/title-chain.service";
 
@@ -47,6 +50,15 @@ async function recordPersonOnce(db: Db, companyId: string, ref: PersonRef): Prom
   return { personId: await createPerson(db, { companyId, origin: "RECORDED", identity: ref.identity }) };
 }
 
+/**
+ * brief 16 P3-A: an owner may be the Company itself (`{ companySelf: true }`); its own Person is read,
+ * or recorded on first need, once for the whole building and then named by id like any other.
+ */
+async function recordOwnerOnce(db: Db, companyId: string, ref: OwnerRef): Promise<{ personId: string }> {
+  if (isCompanySelfRef(ref)) return { personId: (await companySelfOwner(db, companyId)).id };
+  return recordPersonOnce(db, companyId, ref);
+}
+
 async function liveUnits(db: Db, companyId: string, buildingId: string) {
   await assertBuilding(db, companyId, buildingId);
   const units = await unitsOfBuilding(db, companyId, buildingId);
@@ -67,7 +79,7 @@ export async function createTitleChainsForBuilding(
   const have = new Set((await db.titleChain.findMany({ where: { companyId, unitId: { in: units.map((u) => u.id) } }, select: { unitId: true } })).map((c) => c.unitId));
   const attribution: Attribution = { byUserId: args.byUserId, byPersonId: args.byPersonId, scope: args.scope };
   const links: BuildingChainLink[] = [];
-  for (const l of args.links) links.push({ ...l, owner: await recordPersonOnce(db, companyId, l.owner) });
+  for (const l of args.links) links.push({ ...l, owner: await recordOwnerOnce(db, companyId, l.owner) });
 
   const created: Array<{ unitId: string; chainId: string }> = [];
   const skipped: Array<{ unitId: string; reason: string }> = [];

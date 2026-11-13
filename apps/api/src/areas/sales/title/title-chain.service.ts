@@ -15,7 +15,7 @@
  * A chain, its links and its evidence are never deleted. Sales area: reads core and platform only.
  */
 import type { Prisma, TitleAcquisition, TitleDatePrecision, TitleEvidenceKind } from "@prisma/client";
-import { createPerson, type PersonIdentity } from "@/areas/core/person.service";
+import { createPerson, ensureCompanySelfPerson, type PersonIdentity } from "@/areas/core/person.service";
 import { createAddressTx } from "@/areas/core/address/address.service";
 import type { AddressValues } from "@/areas/core/address/address";
 import { findCompanyDocument } from "@/areas/core/document/document.service";
@@ -45,6 +45,34 @@ async function resolvePerson(db: Db, companyId: string, ref: PersonRef): Promise
   const id = await createPerson(db, { companyId, origin: "RECORDED", identity: ref.identity });
   return { id, name: ref.identity.name };
 }
+
+// ----- brief 16 P3-A: the Company itself as a title-chain owner -----
+/**
+ * A title-chain OWNER: a Person as above, or the Company itself (its own Person, isCompanySelf),
+ * given as `{ companySelf: true }` instead of a name and an identity number. Owners only: a witness,
+ * an elder or an official is always a PersonRef.
+ */
+export type OwnerRef = PersonRef | { companySelf: true };
+
+export const isCompanySelfRef = (ref: OwnerRef): ref is { companySelf: true } => "companySelf" in ref && ref.companySelf === true;
+
+/**
+ * The Company's own Person, recorded on first need through the core Person service, named after the
+ * Company (sales may read platform's Company; core may not, so the name is handed in). One per
+ * Company however often this is called (core: ensureCompanySelfPerson).
+ */
+export async function companySelfOwner(db: Db, companyId: string): Promise<{ id: string; name: string | null }> {
+  const company = await db.company.findFirst({ where: { id: companyId }, select: { name: true } });
+  if (!company) throw new NotFoundError("Company not found");
+  const id = await ensureCompanySelfPerson(db, { companyId, name: company.name });
+  const person = await db.person.findFirst({ where: { id, companyId }, select: { id: true, name: true } });
+  return { id, name: person?.name ?? company.name };
+}
+
+async function resolveOwner(db: Db, companyId: string, ref: OwnerRef): Promise<{ id: string; name: string | null }> {
+  return isCompanySelfRef(ref) ? companySelfOwner(db, companyId) : resolvePerson(db, companyId, ref);
+}
+// ----- end brief 16 P3-A -----
 
 async function loadChainOrThrow(db: Db, companyId: string, titleChainId: string, scope?: SalesRecordScope) {
   const chain = await db.titleChain.findFirst({ where: { id: titleChainId, companyId } });
@@ -233,7 +261,8 @@ export async function updateTitleChainLocation(db: Db, input: UpdateTitleChainLo
 export type AddTitleLinkInput = {
   companyId: string;
   titleChainId: string;
-  owner: PersonRef;
+  /** A Person, or (brief 16 P3-A) `{ companySelf: true }`: the Company itself. */
+  owner: OwnerRef;
   acquiredOn?: Date | null;
   acquiredOnPrecision?: TitleDatePrecision;
   relinquishedOn?: Date | null;
@@ -261,7 +290,7 @@ export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
   if (input.acquiredOn && input.relinquishedOn && input.relinquishedOn < input.acquiredOn) {
     throw new ValidationError("An owner cannot give up title before acquiring it");
   }
-  const owner = await resolvePerson(db, input.companyId, input.owner);
+  const owner = await resolveOwner(db, input.companyId, input.owner);
   const last = await db.titleLink.findFirst({ where: { titleChainId: chain.id }, orderBy: { sequence: "desc" }, select: { sequence: true } });
   const link = await db.titleLink.create({
     data: {
