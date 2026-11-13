@@ -345,6 +345,55 @@ describe("a storm cannot flood the log or the alert store", () => {
     expect(h.lines.filter((l) => l.includes("REPEATED 2 more time(s)"))).toHaveLength(1);
   });
 
+  it("a fault's own log line never waits for the alert store (ledger re-check N1): its window ended, the summary row never settles, the fault is logged at once", async () => {
+    const lines: string[] = [];
+    const alerts: string[] = [];
+    let nowMs = Date.parse("2026-11-13T10:00:00.000Z");
+    let hang = false;
+    const reporter = createProcessFaultReporter({
+      now: () => nowMs,
+      schedule: () => undefined,
+      log: (text) => lines.push(text),
+      // once `hang` is set, the alert store is down: a write never comes back
+      writeAlert: (alert) => {
+        alerts.push(alert.type);
+        return hang ? new Promise(() => undefined) : Promise.resolve();
+      },
+    });
+    await reporter.unhandledRejection(prismaFault(ID_A));
+    await reporter.unhandledRejection(prismaFault(ID_A));
+    expect(lines).toHaveLength(2);
+
+    // The window ends, the database goes down, and the same fault comes again for another record.
+    nowMs += 61_000;
+    hang = true;
+    void reporter.unhandledRejection(prismaFault(ID_B));
+
+    // Synchronously, before anything is awaited: the old window's count, then the new fault in full.
+    expect(lines).toHaveLength(4);
+    expect(lines[2]).toContain("REPEATED 1 more time(s)");
+    expect(lines[3].startsWith(`${TAG} UNHANDLED_REJECTION PrismaClientKnownRequestError (P2034): Invoice ${ID_B}`)).toBe(true);
+    expect(lines[3]).toContain("stack:");
+    // Both rows were attempted, neither was waited for.
+    expect(alerts).toEqual(["OCCURRENCE", "SUMMARY", "OCCURRENCE"]);
+
+    // And while those writes hang, the next one is still a logged repeat of the NEW window.
+    void reporter.unhandledRejection(prismaFault(ID_A));
+    expect(lines).toHaveLength(5);
+    expect(lines[4].startsWith(`${TAG} REPEAT 1 `)).toBe(true);
+    expect(lines[4]).toContain(ID_A);
+  });
+
+  it("the same holds when the limit of different faults is reached: the next fault is logged in full at once, with the store down", async () => {
+    const lines: string[] = [];
+    const reporter = createProcessFaultReporter({ schedule: () => undefined, log: (text) => lines.push(text), writeAlert: () => new Promise(() => undefined), maxDistinct: 1 });
+    void reporter.unhandledRejection(new Error("fault one"));
+    void reporter.unhandledRejection(new TypeError("fault two"));
+    expect(lines).toHaveLength(2);
+    expect(lines[1].startsWith(`${TAG} UNHANDLED_REJECTION TypeError: fault two`)).toBe(true);
+    expect(lines[1]).toContain("stack: TypeError: fault two");
+  });
+
   it("a fault that happened once leaves no summary", async () => {
     const { reporter, advance } = harness();
     await reporter.unhandledRejection(prismaFault(ID_A));
@@ -422,7 +471,11 @@ describe("credentials are the one thing not written (ledger review M3)", () => {
       expect(text).toContain("RCS_GATEWAY_DOWN");
       expect(text).toContain("Bad Gateway");
       // and it is said that something was dropped, not passed over in silence
-      expect(text).toContain("the request body and headers are dropped");
+      expect(text).toContain("the request headers are dropped; in the body every secret-named value is redacted");
+      // Ledger re-check N4: the money context of the failed call is kept: which payment, how much.
+      expect(text).toContain("REF-77");
+      expect(text).toContain("12.50");
+      expect(text).toContain("API_PURCHASE");
       expect(text).toContain("<dropped: the axios request object>");
       expect(text).toContain("<redacted>");
     }

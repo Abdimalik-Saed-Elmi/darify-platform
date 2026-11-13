@@ -114,9 +114,11 @@ export const NO_REQUEST_CONTEXT = "not discoverable: the codebase has no request
  *    `<redacted>`, at any depth. The name itself stays, so it is visible that something was there;
  *  - in any text (a message, a stack, a rendered value) `name: value` / `name=value` with such a
  *    name, and `Bearer <token>` / `Basic <token>`, lose the value the same way;
- *  - of an axios error, `config` keeps only `method`, `url`, `baseURL` and `timeout`; `response`
- *    keeps `status`, `statusText` and `data`; `config.data`, `config.headers`, the response
- *    headers and the whole `request` object are dropped, and the line says so.
+ *  - of an axios error, `config` keeps only `method`, `url`, `baseURL`, `timeout` and `data` (the
+ *    request body, parsed when it is JSON and redacted by name like everything else, so a failed
+ *    payment keeps its referenceId, amount and currency); `response` keeps `status`,
+ *    `statusText` and `data`; `config.headers`, the response headers and the whole `request`
+ *    object are dropped, and the line says so.
  *
  * The names, matched anywhere in a property name, any case, with `-` or `_` allowed between the
  * words: apiKey, apiUser(Id), merchantUid / merchantId, secret, password / passwd, passphrase,
@@ -195,6 +197,16 @@ const pick = (value: unknown, keys: readonly string[]): Record<string, unknown> 
   return out;
 };
 
+/** A request body as an object when it is JSON text, so that `redact` can see its property names. */
+const parsedBody = (data: unknown): unknown => {
+  if (typeof data !== "string") return data;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return data;
+  }
+};
+
 function describeLink(value: unknown): FaultLink {
   if (!isObject(value)) {
     return { name: value === null ? "null" : typeof value, message: render(value), stack: null, code: null, meta: null, extra: {} };
@@ -218,7 +230,8 @@ function describeLink(value: unknown): FaultLink {
   for (const key of Object.keys(value)) {
     if (KNOWN_KEYS.has(key)) continue;
     if (REDACTED_KEY_PATTERN.test(key)) extra[key] = REDACTED;
-    else if (isAxios && key === "config") extra[key] = `${render(pick(read(key), ["method", "url", "baseURL", "timeout"]))} (the request body and headers are dropped: they carry credentials)`;
+    // The body is kept, parsed and redacted by name (ledger re-check N4): for a failed payment its referenceId, amount and currency are what is needed.
+    else if (isAxios && key === "config") extra[key] = `${render({ ...pick(read(key), ["method", "url", "baseURL", "timeout"]), data: parsedBody(pick(read(key), ["data"]).data) })} (the request headers are dropped; in the body every secret-named value is redacted)`;
     else if (isAxios && key === "request") extra[key] = "<dropped: the axios request object>";
     else if (isAxios && key === "response") extra[key] = `${render(pick(read(key), ["status", "statusText", "data"]))} (the response headers are dropped)`;
     else extra[key] = render(read(key));
@@ -516,15 +529,12 @@ export function createProcessFaultReporter(options: ProcessFaultReporterOptions 
         log(formatRepeat(d, open.repeats));
         return;
       }
-      // A window that has ended is closed (its count logged and alerted) before a new one opens.
-      if (open || overflow || windows.size >= maxDistinct) await flush(false);
-      const reopened = windows.get(d.fingerprint);
-      if (reopened) {
-        // The same fault arrived again while the summaries were being written.
-        reopened.repeats++;
-        log(formatRepeat(d, reopened.repeats));
-        return;
-      }
+      // A window that has ended is closed before a new one opens. NOT awaited (ledger re-check N1):
+      // `flush` forgets the ended windows and logs their counts before its first await, so the
+      // state below is already right, and this fault's own log line must never wait for the alert
+      // store (a slow or dead database is the usual cause of a storm). `flush` never rejects; the
+      // catch is only so that this can never become an unhandled rejection of its own.
+      if (open || overflow || windows.size >= maxDistinct) void flush(false).catch(() => undefined);
 
       if (windows.size >= maxDistinct) {
         if (!overflow) overflowSince = at;
