@@ -550,14 +550,17 @@ async function assertOwnerToCharge(
   companyId: string,
   isOwnerChargeable: boolean,
   unitId: string | null,
+  /** The Expense's date: the day of the work (ledger review F4). */
+  workDate: Date,
 ) {
   if (!isOwnerChargeable) return;
   if (!unitId) throw httpError(400, "Select a unit to charge the owner");
   const ownerId = await findActiveUnitOwnerId(prisma, companyId, unitId);
   if (!ownerId) throw httpError(400, "This unit has no owner to charge");
-  // Brief 17: and the Unit must be in Property Management (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT). The
-  // service refuses it too (syncExpenseOwnerCharge); here it is refused before anything is written.
-  await assertOwnerChargeUnitInPm(prisma, companyId, unitId);
+  // Brief 17: and the Unit must be in Property Management on the Expense's date (409,
+  // UNIT_NOT_IN_PROPERTY_MANAGEMENT). The service refuses it too (syncExpenseOwnerCharge); here it is
+  // refused before anything is written.
+  await assertOwnerChargeUnitInPm(prisma, companyId, unitId, workDate);
 }
 
 /** The Supplier an Expense was bought from (optional): its id, null to clear, or a 400. */
@@ -690,7 +693,7 @@ export const createExpense = async (req: Request, res: Response) => {
     });
     resolvedBuildingId = links.buildingId ?? undefined;
     const chargeOwner = parseBool(isOwnerChargeable, false);
-    await assertOwnerToCharge(companyId, chargeOwner, links.unitId);
+    await assertOwnerToCharge(companyId, chargeOwner, links.unitId, spentOn);
     const resolvedSupplierId = await resolveExpenseSupplier(companyId, supplierId);
 
     if (req.managerScope) {
@@ -923,7 +926,7 @@ export const updateExpense = async (req: Request, res: Response) => {
       chargeOwner &&
       (!existing.isOwnerChargeable || links.unitId !== existing.unitId);
     if (chargeTargetChanged) {
-      await assertOwnerToCharge(companyId, chargeOwner, links.unitId);
+      await assertOwnerToCharge(companyId, chargeOwner, links.unitId, (data.expenseDate as Date | undefined) ?? existing.expenseDate ?? existing.createdAt);
     }
 
     if (existing.accountId && !nextAccountId && nextAmount > 0) {

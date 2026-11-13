@@ -1052,6 +1052,7 @@ export const previewInventoryUsage = async (req: Request, res: Response) => {
       maintenanceRequestId: optionalId(body.maintenanceRequestId),
       unitId: optionalId(body.unitId),
       allowedBuildingIds: allowedBuildingIdsOf(req),
+      usedAt: parseDate(body.usedAt), // Brief 17 ledger review F4: the day of the work, when the form has one
     });
     return res.status(200).json({ success: true, data });
   } catch (error) {

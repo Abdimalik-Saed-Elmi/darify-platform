@@ -16,18 +16,23 @@ import { withCashAndBankTransaction, type TransactionRunner } from "@/services/f
  */
 /**
  * Brief 17 (the owner's ruling of 13 November 2026): a Lease may begin only on a Unit that is in
- * Property Management. In a Building with a Property Management period, a Unit with no role in force
- * today (the Company's day) is refused by name, `UNIT_NOT_IN_PROPERTY_MANAGEMENT` (409). A Building
- * with no period lets exactly as before. In the service, so a job or an import is refused as a
- * request is; checked before the transaction and again inside it, as the active-Lease count is.
+ * Property Management. In a Building with a Property Management period, a Unit is refused by name,
+ * `UNIT_NOT_IN_PROPERTY_MANAGEMENT` (409), unless its role covers the Lease's OWN days (ledger review
+ * F3): in force on the Lease's first day and still in force on its last (an open-ended Lease needs an
+ * open role). Not today: a Lease typed in today may not run past its Unit's role, nor begin before
+ * it. A Building with no period lets exactly as before. In the service, so a job or an import is
+ * refused as a request is; checked before the transaction and again inside it, as the active-Lease
+ * count is.
  */
-function assertUnitMayBeLet(db: Prisma.TransactionClient, companyId: string, unitId: string): Promise<void> {
+function assertUnitMayBeLet(db: Prisma.TransactionClient, companyId: string, unitId: string, days: { from: PmDay; through: Date | null }): Promise<void> {
   return assertUnitsInPm(db, {
     companyId,
     unitIds: [unitId],
+    on: days.from,
+    through: days.through,
     sentence: (who) =>
-      `${who.subject} ${who.verb} not in Property Management, so a lease cannot begin on it. ` +
-      `Add the unit to Property Management on its building's page first. Nothing was changed.`,
+      `${who.subject} ${who.verb} not in Property Management for the days of this lease, so the lease cannot begin on it. ` +
+      `Add the unit to Property Management on its building's page for those days first. Nothing was changed.`,
   });
 }
 
@@ -65,7 +70,9 @@ import {
   syncUnitsOccupancy,
 } from "@/services/unit-occupancy.service";
 import { resolveLeaseOccupant } from "@/utils/occupancy";
-import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm, type PmDay } from "@/areas/pm/pm-unit-scope";
+import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import { businessDateOf } from "@/utils/business-timezone";
 
 export type LeaseCreateInput = z.infer<typeof leaseCreateSchema>;
 
@@ -196,7 +203,9 @@ export async function runCreateLeaseTransaction(input: {
   if (!unit) {
     throw new Error("Unit not found");
   }
-  await assertUnitMayBeLet(prisma, companyId, unitId); // Brief 17
+  // Brief 17, ledger review F3: judged on the Lease's own days, its first to its last (null: open-ended).
+  const leaseDays = { from: utcDayOf(data.startDate), through: leaseLastDay({ endDate: data.endDate ?? null }) };
+  await assertUnitMayBeLet(prisma, companyId, unitId, leaseDays);
 
   // A Unit is available for a new Lease exactly when it is vacant, i.e. has
   // no active Lease (Occupancy is derived — Unit.status is only a cache).
@@ -320,7 +329,7 @@ export async function runCreateLeaseTransaction(input: {
       throw new Error("Unit not found");
     }
 
-    await assertUnitMayBeLet(tx, companyId, unitId); // Brief 17: re-checked inside the transaction
+    await assertUnitMayBeLet(tx, companyId, unitId, leaseDays); // Brief 17: re-checked inside the transaction
 
     const activeInsideTx = await countActiveLeasesOnUnit(unitId, undefined, tx);
     if (activeInsideTx > 0) {
@@ -802,7 +811,16 @@ export async function changeLeaseUnit(input: {
     throw new Error("Unit not found");
   }
   // Brief 17: a Lease moved onto a Unit begins a letting on that Unit; the same refusal as a new Lease.
-  await assertUnitMayBeLet(prisma, companyId, newUnitId);
+  // Ledger review F3: judged from the later of today (the Company's day) and the Lease's first day,
+  // through the Lease's last day. The days already lived on the old Unit are not this Unit's.
+  const leaseStart = utcDayOf(lease.startDate);
+  await assertUnitMayBeLet(prisma, companyId, newUnitId, {
+    from: (timeZone) => {
+      const today = businessDateOf(new Date(), timeZone);
+      return today.getTime() > leaseStart.getTime() ? today : leaseStart;
+    },
+    through: leaseLastDay(lease),
+  });
   await ensureUnitLettingGuard(prisma, companyId, newUnitId); // brief 15 C (R10-R3 (a))
 
   return lettingTransaction(async (tx) => {

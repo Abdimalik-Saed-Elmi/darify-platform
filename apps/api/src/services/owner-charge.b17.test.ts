@@ -85,7 +85,7 @@ describe("brief 17 A1: an Expense is charged to the owner only for a Unit in Pro
     const out = await refusal(run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: null, after: expense("flat1", "dayax") })));
     expect(out).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
     expect(out.message).toBe(
-      "Unit 1 is not in Property Management, so its owner cannot be charged for this. An owner is charged because a service was agreed, not because they own the unit. Record the cost without charging the owner. Nothing was changed.",
+      "Unit 1 is not in Property Management on the date of this work, so its owner cannot be charged for it. An owner is charged because a service was agreed, not because they own the unit. Record the cost without charging the owner. Nothing was changed.",
     );
     expect(charges(db)).toEqual([]);
     expect(db.all("journalEntry")).toEqual([]);
@@ -116,16 +116,52 @@ describe("brief 17 A1: an Expense is charged to the owner only for a Unit in Pro
     expect(charges(db)).toContainEqual({ ownerId: "hodan", unitId: "flat1", amount: 120, isDeleted: false });
   });
 
-  it("a role that has ended refuses the charge; removing an existing charge is never refused", async () => {
+  it("a role that has ended refuses work dated after it; removing an existing charge is never refused", async () => {
     const { db, run } = await setup();
     const first = expense("flat7", "dayax");
     await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: null, after: first }));
     Object.assign(db.all("rentalUnit")[0], { effectiveTo: day("2026-11-10") });
-    expect(await refusal(assertOwnerChargeUnitInPm(db.direct, C, "flat7"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
-    expect(await ownerChargeAllowedForUnit(db.direct, C, "flat7")).toBe(false);
-    expect(await ownerChargeAllowedForUnit(db.direct, C, "w1")).toBe(true);
+    expect(await refusal(assertOwnerChargeUnitInPm(db.direct, C, "flat7", day("2026-11-12")))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+    expect(await ownerChargeAllowedForUnit(db.direct, C, "flat7", day("2026-11-12"))).toBe(false);
+    expect(await ownerChargeAllowedForUnit(db.direct, C, "flat7", day("2026-11-09"))).toBe(true);
+    expect(await ownerChargeAllowedForUnit(db.direct, C, "w1", day("2026-11-12"))).toBe(true);
     // Taking the charge off the Expense (settling what exists) still works.
     await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: first, after: { ...first, isOwnerChargeable: false } }));
     expect(charges(db)).toEqual([{ ownerId: "zahra", unitId: "flat7", amount: 120, isDeleted: true }]);
+  });
+
+  it("ledger review F4: the day of the WORK decides, not the day it is recorded", async () => {
+    const { db, run } = await setup();
+    // Hodan's flat 1 joins Property Management on 1 December; flat 7 leaves on 1 December. Recorded on 2 December.
+    db.seed("rentalUnit", { id: "role1", companyId: C, unitId: "flat1", effectiveFrom: day("2026-12-01"), effectiveTo: null });
+    Object.assign(db.all("rentalUnit").find((r) => r.id === "role7")!, { effectiveTo: day("2026-12-01") });
+    vi.setSystemTime(new Date("2026-12-02T09:00:00Z"));
+
+    // A repair on flat 1 done on 20 November, before any service was agreed: refused, although flat 1 is in today.
+    const before = await refusal(run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: null, after: expense("flat1", "dayax", { expenseDate: day("2026-11-20"), createdAt: day("2026-12-02") }) })));
+    expect(before).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+    expect(charges(db)).toEqual([]);
+    // The same repair done on 1 December is Hodan's to pay.
+    await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e2", before: null, after: expense("flat1", "dayax", { id: "e2", expenseDate: day("2026-12-01"), createdAt: day("2026-12-02") }) }));
+    expect(charges(db)).toEqual([{ ownerId: "hodan", unitId: "flat1", amount: 120, isDeleted: false }]);
+    // A repair on flat 7 done on 25 November, under Zahra's agreement, is charged though flat 7 has since left.
+    await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e3", before: null, after: expense("flat7", "dayax", { id: "e3", expenseDate: day("2026-11-25"), createdAt: day("2026-12-02") }) }));
+    expect(charges(db)).toContainEqual({ ownerId: "zahra", unitId: "flat7", amount: 120, isDeleted: false });
+    // And one done on 1 December, after it left, is refused.
+    const after = await refusal(run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e4", before: null, after: expense("flat7", "dayax", { id: "e4", expenseDate: day("2026-12-01"), createdAt: day("2026-12-02") }) })));
+    expect(after).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+  });
+
+  it("ledger review F10: editing the amount of an existing charge still works after the flat has left Property Management", async () => {
+    const { db, run } = await setup();
+    const first = expense("flat7", "dayax");
+    await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: null, after: first }));
+    // The role is ended as from before the work's date: a NEW charge would be refused, this one is kept on its owner.
+    Object.assign(db.all("rentalUnit")[0], { effectiveTo: day("2026-11-01") });
+    await run((tx) => syncExpenseMoney(tx, { companyId: C, expenseId: "e1", before: first, after: { ...first, amount: 150 } }));
+    expect(charges(db)).toEqual([
+      { ownerId: "zahra", unitId: "flat7", amount: 120, isDeleted: true },
+      { ownerId: "zahra", unitId: "flat7", amount: 150, isDeleted: false },
+    ]);
   });
 });

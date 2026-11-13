@@ -217,21 +217,22 @@ export async function createReservation(
   const accountId = input.moneyAccountId;
   const personId = await findPerson(db, companyId, input.personId);
   const today = await companyTodayFor(db, companyId, now);
+  const { holdFrom, holdUntil } = parseHoldDates({ holdFrom: input.holdFrom, holdUntil: input.holdUntil }, today);
   // Brief 17 (the owner's ruling of 13 November 2026): a reservation is the beginning of a letting, and
-  // it takes a holding deposit. A Unit that is not in Property Management (no role in force today, the
-  // Company's day, in a Building with a Property Management period) is refused by name before any money
-  // is taken (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT). A Building with no period reserves exactly as
-  // before. Refunding, forfeiting or converting an existing reservation settles money already held and
-  // is not refused.
+  // it takes a holding deposit. In a Building with a Property Management period, a Unit is refused by
+  // name before any money is taken (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT) unless its role covers the
+  // hold's OWN days, the move-in date to the hold-until date (ledger review F3), not today. A Building
+  // with no period reserves exactly as before. Refunding, forfeiting or converting an existing
+  // reservation settles money already held and is not refused.
   await assertUnitsInPm(db, {
     companyId,
     unitIds: [unit.id],
-    on: today,
+    on: holdFrom,
+    through: holdUntil,
     sentence: (who) =>
-      `${who.subject} ${who.verb} not in Property Management, so it cannot be reserved for a tenant. ` +
-      `Add the unit to Property Management on its building's page first. No deposit was taken.`,
+      `${who.subject} ${who.verb} not in Property Management for the days of this hold, so it cannot be reserved for a tenant. ` +
+      `Add the unit to Property Management on its building's page for those days first. No deposit was taken.`,
   });
-  const { holdFrom, holdUntil } = parseHoldDates({ holdFrom: input.holdFrom, holdUntil: input.holdUntil }, today);
   const depositMinor = positiveMinor(input.depositMinor, "The holding deposit");
   const at = transitionDate({ occurredAt: input.occurredAt, now });
   const currency = await companyCurrency(companyId, db);

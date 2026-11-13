@@ -176,9 +176,10 @@ export async function recordSupplyUsage(
   // Management charge, owed because a service was agreed and never because someone owns the Unit. In
   // a Building with a Property Management period, a Unit with no role in force is refused by name
   // (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT) before any stock is drawn; the usage can still be recorded
-  // without the charge. A Building with no period charges the owner exactly as before.
+  // without the charge. A Building with no period charges the owner exactly as before. Ledger review
+  // F4: judged on the day the stock was used (`usedAt`), not the day it is recorded.
   if (input.chargeToOwner && place.unitId && ownerId) {
-    await assertOwnerChargeUnitInPm(tx, input.companyId, place.unitId);
+    await assertOwnerChargeUnitInPm(tx, input.companyId, place.unitId, input.usedAt);
   }
 
   const ref: StockItemRef = { companyId: input.companyId, kind: "SUPPLY", itemId: item.id };
@@ -268,6 +269,8 @@ export async function previewSupplyUsage(
     maintenanceRequestId?: string | null;
     unitId?: string | null;
     allowedBuildingIds?: string[] | null;
+    /** When the stock was (or will be) used; now when omitted. Decides whether "Charge to Owner" is offered (ledger review F4). */
+    usedAt?: Date | null;
   },
 ): Promise<SupplyUsagePreview> {
   const place = await resolvePlace(db, input);
@@ -306,6 +309,6 @@ export async function previewSupplyUsage(
     canChargeToOwner:
       canChargeUsageToOwner({ unitId: place.unitId, ownerId }) &&
       !!place.unitId &&
-      (await ownerChargeAllowedForUnit(db, input.companyId, place.unitId)),
+      (await ownerChargeAllowedForUnit(db, input.companyId, place.unitId, input.usedAt ?? new Date())),
   };
 }
