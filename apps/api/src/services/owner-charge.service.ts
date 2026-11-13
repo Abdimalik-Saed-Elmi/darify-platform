@@ -8,6 +8,7 @@ import { decideOwnerChargeSync } from "@/services/owner-ledger-rules";
 import { dayOwnerAcrossHandover } from "@/areas/core/ownership-handover";
 import { businessDay } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
+import { assertUnitsInPm, unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
 
 /** referenceType on OWNER_CHARGE rows posted for an Expense. */
 export const OWNER_CHARGE_EXPENSE_REFERENCE = "EXPENSE";
@@ -27,6 +28,31 @@ export async function findActiveUnitOwnerId(
     select: { ownerId: true },
   });
   return ownership?.ownerId ?? null;
+}
+
+/**
+ * Brief 17 (the owner's ruling of 13 November 2026): "A charge is owed because a service was agreed,
+ * never because someone owns something." An Owner Charge (an Expense or a Supply usage charged to the
+ * Unit's owner) is a Property Management charge. In a Building with a Property Management period, a
+ * Unit with no role in force today (the Company's day) is REFUSED by name,
+ * `UNIT_NOT_IN_PROPERTY_MANAGEMENT` (409): the cost may still be recorded as the Company's own,
+ * without the owner charge. A Building with no period charges the owner exactly as before.
+ * What decides is the per-unit role, never the Management Mandate (every Ownership opens one, ADR-023).
+ */
+export function assertOwnerChargeUnitInPm(db: unknown, companyId: string, unitId: string): Promise<void> {
+  return assertUnitsInPm(db, {
+    companyId,
+    unitIds: [unitId],
+    sentence: (who) =>
+      `${who.subject} ${who.verb} not in Property Management, so its owner cannot be charged for this. ` +
+      `An owner is charged because a service was agreed, not because they own the unit. ` +
+      `Record the cost without charging the owner. Nothing was changed.`,
+  });
+}
+
+/** Whether "Charge to owner" may be offered for the Unit (the same test as `assertOwnerChargeUnitInPm`, without the refusal). */
+export async function ownerChargeAllowedForUnit(db: unknown, companyId: string, unitId: string): Promise<boolean> {
+  return (await unitIdsOutsidePm(db, companyId, null, undefined, [unitId])).length === 0;
 }
 
 /** Brief 9 B1: refuses an Owner Charge for an Expense dated before a handover of its Unit (see syncExpenseOwnerCharge). */
@@ -119,6 +145,10 @@ export async function syncExpenseOwnerCharge(
   // only then, so every other Unit keeps today's behaviour. A charge kept on its first Owner (an
   // edit, decideOwnerChargeSync) is not re-decided.
   if (repost && expense && repost.ownerId === activeOwnerId && !(existing && existing.ownerId === repost.ownerId && existing.unitId === repost.unitId)) {
+    // Brief 17: a NEW charge is owed only for a Unit in Property Management. Decided on the same
+    // condition as the handover refusal below: a charge kept on its first Owner (an edit) is not
+    // re-decided, and a charge being removed is never refused.
+    await assertOwnerChargeUnitInPm(tx, companyId, repost.unitId);
     await assertChargeAfterHandover(tx, { companyId, expenseId, unitId: repost.unitId });
   }
   if (repost && expense) {
