@@ -26,7 +26,11 @@ import type { Request, Response } from "express";
  * anything else.
  */
 
-const h = vi.hoisted(() => ({ db: null as unknown as import("@/test-support/fake-prisma").FakePrisma }));
+const h = vi.hoisted(() => ({
+  db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
+  /** Runs once, between an edit's checks before its transaction and the transaction itself. */
+  betweenCheckAndTransaction: null as null | (() => void),
+}));
 vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
@@ -39,9 +43,24 @@ vi.mock("@/services/utility/utility-charge.service", async (importOriginal) => (
   ...(await importOriginal<Record<string, unknown>>()),
   billWaitingChargesIfLeaseEnded: async () => undefined,
 }));
+// The Unit's letting guard is ensured at the end of an edit's checks before its transaction: the one
+// place a test can change the world between the two (ledger review F7, the inside re-check), as
+// src/areas/pm/pm-unit-scope.b17.test.ts does for a new Lease.
+vi.mock("@/areas/pm/reservation/unit-letting-guard", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/areas/pm/reservation/unit-letting-guard")>();
+  return {
+    ...real,
+    ensureUnitLettingGuard: async (...args: Parameters<typeof real.ensureUnitLettingGuard>) => {
+      await real.ensureUnitLettingGuard(...args);
+      const hook = h.betweenCheckAndTransaction;
+      h.betweenCheckAndTransaction = null;
+      hook?.();
+    },
+  };
+});
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { assertLeaseUpdateAllowed, leaseDaysAdded, runCreateLeaseTransaction, swapLeaseUnits } from "@/services/lease.service";
+import { assertLeaseUpdateAllowed, changeLeaseUnit, leaseDaysAdded, runCreateLeaseTransaction, swapLeaseUnits } from "@/services/lease.service";
 import { swapLeaseUnitsHandler, updateLease } from "@/controller/admin/lease/LeaseController";
 import { UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "./pm-unit-scope";
 
@@ -86,6 +105,7 @@ function seedLease(id: string, unitId: string, tenantId: string, startDate: stri
 function world() {
   const fake = new FakePrisma({ schema: true });
   h.db = fake;
+  h.betweenCheckAndTransaction = null;
   // Ids the fake hands out are ObjectId-shaped, clear of the ones seeded by name below.
   let seq = 0x900000;
   fake.nextId = () => (++seq).toString(16).padStart(24, "0");
@@ -120,6 +140,10 @@ function world() {
   seedLease(L_W1, W1, T_THIRD, "2026-01-01", "2026-12-31");
   return fake;
 }
+
+/** A rent schedule on the Lease: it went ACTIVE at some time and rent ran on it. */
+const ranOnce = (leaseId = L_FLAT7) =>
+  h.db.seed("rentSchedule", { companyId: C, leaseId, periodStartDate: D("2026-09-01"), periodEndDate: D("2026-09-30"), dueDate: D("2026-09-01"), expectedAmount: 400, paidAmount: 400, status: "PAID", isDeleted: false });
 
 /** The building as it was before any tick: no period row and no role row anywhere. */
 function neverTicked() {
@@ -278,14 +302,55 @@ describe("brief 18: an edit may not add days outside the Unit's role (the servic
     expect(out.message).toBe(EDIT_REFUSED("7"));
   });
 
-  it("a move-out date past the last role day is refused, and so is removing a move-out date that kept the lease inside", async () => {
+  it("a move-out date after the end date and past the last role day is refused; one before the end date adds no day rent runs on", async () => {
     leavingInJanuary();
     expect(await refusal(edit({ moveOutDate: D("2027-02-15") }))).toMatchObject(REFUSED);
-    // End date 31 August 2027, but the lease runs only to its move-out date, 15 December: inside the role.
-    Object.assign(leaseRow(), { endDate: D("2027-08-31"), moveOutDate: D("2026-12-15") });
-    expect(await refusal(edit({ moveOutDate: null }))).toMatchObject(REFUSED);
-    // Moved out earlier still: shortened, never refused.
+    // Rent runs to the end date (31 December) whatever the move-out date says: setting, moving or removing an earlier one adds nothing.
+    expect(await refusal(edit({ moveOutDate: D("2026-12-15") }))).toMatchObject(ALLOWED);
+    Object.assign(leaseRow(), { moveOutDate: D("2026-12-15") });
+    expect(await refusal(edit({ moveOutDate: null }))).toMatchObject(ALLOWED);
     expect(await refusal(edit({ moveOutDate: D("2026-11-30") }))).toMatchObject(ALLOWED);
+  });
+
+  it("ledger review F1: rent runs on the END date, so a move-out date does not keep a lease inside the role", async () => {
+    leavingInJanuary();
+    // One PUT: a move-out date of 31 December and the end date cleared. No rent path reads the move-out date; rent would run for ever.
+    const cleared = await refusal(edit({ moveOutDate: D("2026-12-31"), endDate: null }));
+    expect(cleared).toMatchObject(REFUSED);
+    expect(cleared.message).toBe(EDIT_REFUSED("7"));
+    // The same with the end date moved a year on.
+    expect(await refusal(edit({ moveOutDate: D("2026-12-31"), endDate: D("2027-12-31") }))).toMatchObject(REFUSED);
+    // The tenant gave notice (move-out 15 December, recorded), then stays: the end date is extended, or cleared, under the earlier move-out date.
+    Object.assign(leaseRow(), { moveOutDate: D("2026-12-15") });
+    expect(await refusal(edit({ endDate: D("2027-03-31") }))).toMatchObject(REFUSED);
+    expect(await refusal(edit({ endDate: null }))).toMatchObject(REFUSED);
+    // A lease with an end date of 31 August 2027 and a move-out date of 15 December is billed to August: it is
+    // already OUTSIDE the role. It keeps the days it has, is shortened freely, and is refused one more day.
+    Object.assign(leaseRow(), { endDate: D("2027-08-31") });
+    expect(await refusal(edit({ moveOutDate: null }))).toMatchObject(ALLOWED);
+    expect(await refusal(edit({ endDate: D("2026-12-31") }))).toMatchObject(ALLOWED);
+    expect(await refusal(edit({ endDate: D("2027-09-01") }))).toMatchObject(REFUSED);
+  });
+
+  it("ledger review F1: N1's own flat, one PUT with a move-out date and no end date, is refused", async () => {
+    Object.assign(role(10), { effectiveTo: D("2027-01-01") });
+    const made = await runCreateLeaseTransaction({ companyId: C, unitId: flat(10), data: { startDate: D("2026-12-01"), endDate: D("2026-12-31"), rentAmount: 550, tenants: [{ tenantId: T_AYAAN, role: "PRIMARY" }] } as never });
+    const out = await refusal(edit({ moveOutDate: D("2026-12-31"), endDate: null }, made.id));
+    expect(out).toMatchObject(REFUSED);
+    expect(out.message).toBe(EDIT_REFUSED("10"));
+    expect(await refusal(edit({ moveOutDate: D("2026-12-31"), endDate: D("2027-12-31") }, made.id))).toMatchObject(REFUSED);
+  });
+
+  it("ledger review F1: a lease with a move-out date and no end date is not moved onto a flat whose role ends at the move-out date", async () => {
+    // Sahra's lease is open-ended with a move-out date of 31 December: rent runs until someone ends it.
+    Object.assign(leaseRow(), { endDate: null, moveOutDate: D("2026-12-31") });
+    Object.assign(role(8), { effectiveTo: D("2027-01-01") });
+    const out = await refusal(changeLeaseUnit({ companyId: C, leaseId: L_FLAT7, newUnitId: flat(8) }));
+    expect(out).toMatchObject(REFUSED);
+    expect(out.message).toContain("Unit 8 is not in Property Management");
+    expect(leaseRow()).toMatchObject({ unitId: flat(7) });
+    // Onto a flat whose role is open it moves.
+    expect(await changeLeaseUnit({ companyId: C, leaseId: L_FLAT7, newUnitId: flat(9) })).toMatchObject({ unitId: flat(9) });
   });
 
   it("moving the start before the first role day is refused; to the first role day is allowed", async () => {
@@ -400,7 +465,9 @@ describe("brief 18: a Lease that already lies outside the role stays editable, a
 
 describe("brief 18: an ended Lease brought back holds its days anew", () => {
   it("is refused when its flat has no role for the days it would run from today, and allowed when it has", async () => {
-    // Sahra's lease was terminated; flat 7 was then taken out from 1 December (nothing stopped it: the flat was not let).
+    // Sahra's lease ran (it has a rent schedule) and was terminated; flat 7 was then taken out from 1 December
+    // (nothing stopped it: the flat was not let).
+    ranOnce();
     Object.assign(leaseRow(), { status: "TERMINATED" });
     Object.assign(role(7), { effectiveTo: D("2026-12-01") });
     const back = await refusal(edit({ status: "ACTIVE" }));
@@ -415,6 +482,29 @@ describe("brief 18: an ended Lease brought back holds its days anew", () => {
     // Left ended, it is never judged.
     Object.assign(role(7), { effectiveTo: D("2026-11-01") });
     expect(await refusal(edit({ endDate: D("2028-01-01") }))).toMatchObject(ALLOWED);
+  });
+
+  it("ledger review F2: a lease that never ran is given schedules for its whole term when it goes ACTIVE, so it is judged from its first day", async () => {
+    // Flat 7's role began on 1 October, after the lease's first day (1 September) and before today.
+    Object.assign(role(7), { effectiveFrom: D("2026-10-01") });
+    // Cancelled while pending: no rent schedule. From today the role covers it; from 1 September it does not.
+    Object.assign(leaseRow(), { status: "CANCELLED" });
+    const back = await refusal(edit({ status: "ACTIVE" }));
+    expect(back).toMatchObject(REFUSED);
+    expect(back.message).toBe(EDIT_REFUSED("7"));
+    expect(await refusal(edit({ status: "PENDING" }))).toMatchObject(REFUSED);
+    // Brought back to begin on the role's first day: allowed.
+    expect(await refusal(edit({ status: "ACTIVE", startDate: D("2026-10-01") }))).toMatchObject(ALLOWED);
+    // A terminated or expired lease with no rent schedule never ran either.
+    Object.assign(leaseRow(), { status: "TERMINATED" });
+    expect(await refusal(edit({ status: "ACTIVE" }))).toMatchObject(REFUSED);
+    Object.assign(leaseRow(), { status: "EXPIRED" });
+    expect(await refusal(edit({ status: "ACTIVE" }))).toMatchObject(REFUSED);
+    // Once it has a schedule it ran: judged from today, and the role covers it. A CANCELLED one is still judged from its first day.
+    ranOnce();
+    expect(await refusal(edit({ status: "ACTIVE" }))).toMatchObject(ALLOWED);
+    Object.assign(leaseRow(), { status: "CANCELLED" });
+    expect(await refusal(edit({ status: "ACTIVE" }))).toMatchObject(REFUSED);
   });
 });
 
@@ -481,6 +571,28 @@ describe("brief 18: through the handlers (the administrator's and the manager's 
     expect(cleared.body.code).toBe(UNIT_NOT_IN_PROPERTY_MANAGEMENT);
     expect(iso(leaseRow().endDate)).toBe("2026-12-31");
     expect(leaseRow().notes ?? null).toBeNull();
+  });
+
+  it("ledger review F7: the re-check INSIDE the transaction refuses an extension whose flat left Property Management after the first check", async () => {
+    // Flat 7's role is open when the edit is checked before the transaction; it is ended (from 1 January) before the transaction begins.
+    Object.assign(leaseRow(), { endDate: D("2026-12-31") });
+    h.betweenCheckAndTransaction = () => Object.assign(role(7), { effectiveTo: D("2027-01-01") });
+    const out = await put({ endDate: "2027-03-31", notes: "Extended by phone" });
+    expect(h.betweenCheckAndTransaction).toBeNull(); // the hook ran: the first check had passed
+    expect(out.status).toBe(409);
+    expect(out.body).toEqual({ success: false, error: EDIT_REFUSED("7"), code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(iso(leaseRow().endDate)).toBe("2026-12-31");
+    expect(leaseRow().notes ?? null).toBeNull();
+  });
+
+  it("ledger review F1 through the handler: one PUT with a move-out date and the end date cleared answers 409", async () => {
+    Object.assign(role(7), { effectiveTo: D("2027-01-01") });
+    Object.assign(leaseRow(), { endDate: D("2026-12-31") });
+    const out = await put({ moveOutDate: "2026-12-31", endDate: null });
+    expect(out.status).toBe(409);
+    expect(out.body).toEqual({ success: false, error: EDIT_REFUSED("7"), code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(iso(leaseRow().endDate)).toBe("2026-12-31");
+    expect(leaseRow().moveOutDate ?? null).toBeNull();
   });
 
   it("a note on a lease already outside the role is saved, with the dates the form sends back", async () => {
