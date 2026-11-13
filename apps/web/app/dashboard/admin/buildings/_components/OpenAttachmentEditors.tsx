@@ -266,7 +266,7 @@ export function AssocEditor({ c, period }: { c: BusinessesController; period: As
             </li>
           ))}
           <li className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_9rem_9rem_auto]">
-            <PersonSelect value={person.id} onChange={(id, name) => setPerson({ id, name })} />
+            <PersonSelect allowNew value={person.id} onChange={(id, name) => setPerson({ id, name })} />
             <Select value={office} onValueChange={(v) => setOffice(v as Office)}>
               <SelectTrigger className={baseInput} aria-label="Office">
                 <SelectValue />

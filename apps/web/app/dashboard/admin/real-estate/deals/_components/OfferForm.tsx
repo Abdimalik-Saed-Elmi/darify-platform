@@ -142,6 +142,7 @@ export function OfferForm() {
                 Buyer <span className="text-red-500">*</span>
               </Label>
               <PersonSelect
+                allowNew
                 value={buyerPersonId}
                 onChange={(personId, name) => {
                   setBuyerPersonId(personId);
