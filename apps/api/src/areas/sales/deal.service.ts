@@ -35,7 +35,7 @@ import { logPostingFailure, POSTING_FAILURE_OPERATION, writePostingFailure, type
 import type { DoubleSaleHold as DoubleSaleHoldRecord } from "@prisma/client";
 import { assertNoDoubleSale, blockingHolds, DoubleSaleBlocked, type DoubleSaleMatchKind } from "./double-sale";
 // ----- brief 9 SA -----
-import { findPersonIdByLogin } from "@/areas/core/person.service";
+import { findPersonIdByLogin, isCompanySelfPerson } from "@/areas/core/person.service"; // isCompanySelfPerson: brief 16 P3-A
 import { recordSaleOnTitleChain } from "./title/title-chain.service";
 import { assertSalesRecordInScope, type SalesRecordScope } from "./record-scope";
 // ----- end brief 9 SA -----
@@ -142,13 +142,32 @@ async function findPerson(db: Db, companyId: string, personId: unknown, who: str
 }
 
 /**
- * The seller: named on the offer, or the one Person who owns the Unit now (core Ownership). Joint
- * owners, or an owner with no Person yet, must be named explicitly.
+ * brief 16 P3-A: the Company's own Person, when it is the current holder of the Unit's title (the
+ * last link of the Unit's chain, with no date of giving the title up); otherwise null. sales' own
+ * tables and core's Person only.
+ */
+async function companySelfTitleHolder(db: Db, companyId: string, unitId: string): Promise<string | null> {
+  const chain = await db.titleChain.findFirst({ where: { companyId, unitId }, select: { id: true } });
+  if (!chain) return null;
+  const last = await db.titleLink.findFirst({ where: { titleChainId: chain.id }, orderBy: { sequence: "desc" }, select: { ownerPersonId: true, relinquishedOn: true } });
+  if (!last || last.relinquishedOn) return null;
+  return (await isCompanySelfPerson(db, companyId, last.ownerPersonId)) ? last.ownerPersonId : null;
+}
+
+/**
+ * The seller: named on the offer; or (brief 16 P3-A) the Company's own Person when the Company holds
+ * the Unit's title; or the one Person who owns the Unit now (core Ownership). Joint owners, or an
+ * owner with no Person yet, must be named explicitly.
  */
 async function resolveSeller(db: Db, companyId: string, unitId: string, sellerPersonId: unknown): Promise<string> {
   if (sellerPersonId !== undefined && sellerPersonId !== null && sellerPersonId !== "") {
     return findPerson(db, companyId, sellerPersonId, "seller");
   }
+  // brief 16 P3-A: a Unit the Company itself holds the title of. The Company has no owner login and
+  // so no Ownership row; the seller is its own Person, read from the Unit's title chain (the same
+  // "current owner" the close checks the seller against: the last link, title not given up).
+  const companySelf = await companySelfTitleHolder(db, companyId, unitId);
+  if (companySelf) return companySelf;
   const owners = await db.ownership.findMany({
     where: { companyId, unitId, isActive: true, isDeleted: false },
     select: { personId: true },
