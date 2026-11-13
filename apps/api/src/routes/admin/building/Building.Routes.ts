@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
+import { readCompanyCountry } from "@/areas/platform/company-country";
 import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
 import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 import {
@@ -6,6 +8,7 @@ import {
   deleteBuilding,
   getAllBuildings,
   getBuildingById,
+  getBuildingLocation,
   getBuildingReport,
   toggleBuildingStatus,
   updateBuilding,
@@ -27,6 +30,11 @@ import {
   listMaintenanceRequests,
   updateMaintenanceRequest,
 } from "@/controller/admin/building/BuildingMaintenanceController";
+
+// ----- brief 17 -----
+// Core cannot read the Company, so its country (the building pin's default, R10-C3) is handed in here.
+registerCompanyCountryReader(readCompanyCountry);
+// ----- end brief 17 -----
 
 function buildCoreRoutes(
   useBranchId: boolean,
@@ -61,6 +69,8 @@ function buildCoreRoutes(
     uploadBuildingGallery,
   );
   router.get(`/${id}/report`, getBuildingReport);
+  // brief 17: the map pin read (R10-C5); the canonical and manager routers only, not the legacy /branches alias.
+  if (!useBranchId) router.get(`/${id}/location`, getBuildingLocation);
   router.patch(`/${id}/toggle-status`, toggleBuildingStatus);
   router.get(`/${id}`, getBuildingById);
   router.put(`/${id}`, updateBuilding);

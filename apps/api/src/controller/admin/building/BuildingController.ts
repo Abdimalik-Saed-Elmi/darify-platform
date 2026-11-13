@@ -30,6 +30,18 @@ import {
 } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/address/address.service";
+// ----- brief 17 -----
+import { BuildingNotFoundError } from "@/areas/core/building-role.service";
+import {
+  applyBuildingPin,
+  readBuildingLocation,
+  setAddressPin,
+  validateBuildingPin,
+  PinInvalidError,
+  PinOutOfCountryError,
+  type BuildingPinInput,
+} from "@/areas/core/address/building-pin.service";
+// ----- end brief 17 -----
 import {
   BUILDING_ADDRESS_ID_OMIT,
   rebuildBuildingAddressFields,
@@ -166,6 +178,18 @@ function buildingDataFromBody(body: ReturnType<typeof buildingCreateSchema.parse
     isHeadOffice: body.isHeadOffice ?? false,
   };
 }
+
+// ----- brief 17 -----
+const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+/** A refused pin as the 400 it is (the words and the code); null when the error is not a pin refusal. */
+function pinRefusal(e: unknown, res: Response) {
+  if (e instanceof PinOutOfCountryError || e instanceof PinInvalidError) {
+    return res.status(400).json({ success: false, error: e.message, code: e.code });
+  }
+  return null;
+}
+// ----- end brief 17 -----
 
 interface Request extends ExpressRequest {
   user?: {
@@ -436,6 +460,19 @@ export const createBuilding = async (req: Request, res: Response) => {
       }
     }
 
+    // ----- brief 17 -----
+    // A refused pin is refused before anything is saved.
+    if (body.pin) {
+      try {
+        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country);
+      } catch (e) {
+        const refused = pinRefusal(e, res);
+        if (refused) return refused;
+        throw e;
+      }
+    }
+    // ----- end brief 17 -----
+
     const emailClean =
       body.email === undefined || body.email === ""
         ? null
@@ -503,6 +540,8 @@ export const createBuilding = async (req: Request, res: Response) => {
     const { building, propertyId } = await prisma.$transaction(async (tx) => {
       const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
       const addressId = await createBuildingAddressTx(tx, { companyId, ...buildingData });
+      // brief 17: the pin goes on the Address, in the same transaction.
+      if (body.pin) await setAddressPin(tx, companyId, addressId, body.pin as BuildingPinInput);
       const building = await tx.building.create({
         data: {
           ...buildingData,
@@ -630,6 +669,20 @@ export const updateBuilding = async (req: Request, res: Response) => {
       }
     }
 
+    // ----- brief 17 -----
+    // A refused pin is refused before anything is saved. The country it is checked against is the one
+    // the building will have after this call.
+    if (body.pin) {
+      try {
+        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country !== undefined ? body.country : existing.country);
+      } catch (e) {
+        const refused = pinRefusal(e, res);
+        if (refused) return refused;
+        throw e;
+      }
+    }
+    // ----- end brief 17 -----
+
     const emailPatch =
       body.email !== undefined
         ? body.email === "" || body.email === undefined
@@ -711,6 +764,11 @@ export const updateBuilding = async (req: Request, res: Response) => {
     // (ADR-029), and the response reads it back through the ADR-018 shim.
     await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
     await rebuildBuildingAddressFields(prisma, [updated]);
+    // brief 17: a pin in the body sets, replaces (a reading) or clears (null) the pin on the Address; absent changes nothing.
+    const pinChange =
+      body.pin !== undefined
+        ? await applyBuildingPin(prisma, { companyId, buildingId, pin: body.pin as BuildingPinInput | null, scope: req.managerScope })
+        : null;
 
     await createAuditLog({
       action: "UPDATE",
@@ -728,6 +786,7 @@ export const updateBuilding = async (req: Request, res: Response) => {
       companyId,
       metadata: {
         updatedFields: Object.keys(req.body),
+        ...(pinChange ? { pin: pinChange } : {}),
       },
     });
 
@@ -744,6 +803,38 @@ export const updateBuilding = async (req: Request, res: Response) => {
     });
   }
 };
+
+// ----- brief 17 -----
+/**
+ * GET /buildings/:buildingId/location: the building's country, its map pin and the Company's default
+ * country (R10-C5, C3). A new read: no existing response changes. Company is the token's; a manager
+ * is limited to their buildings (here and again in the service).
+ */
+export const getBuildingLocation = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const buildingId = resolveBuildingId(req);
+    if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) {
+      return res.status(404).json({ success: false, error: "Building not found", code: "BUILDING_NOT_FOUND" });
+    }
+    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+
+    const data = await readBuildingLocation(prisma, { companyId, buildingId, scope: req.managerScope });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error instanceof BuildingNotFoundError) {
+      return res.status(404).json({ success: false, error: error.message, code: "BUILDING_NOT_FOUND" });
+    }
+    if (error instanceof Error && error.name === "BuildingAccessDeniedError") {
+      return res.status(403).json({ success: false, error: error.message, code: "BUILDING_ACCESS_DENIED" });
+    }
+    logger.error("Error reading building location:", error);
+    return res.status(500).json({ success: false, error: "Failed to read the building's location", code: "INTERNAL_ERROR" });
+  }
+};
+// ----- end brief 17 -----
 
 export const deleteBuilding = async (req: Request, res: Response) => {
   try {

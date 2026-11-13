@@ -57,6 +57,22 @@ const optionalEmail = z
   })
   .pipe(z.union([z.string().email(), z.undefined()]));
 
+// ----- brief 17 -----
+// The building's map pin (R10-C5). A reading sets or replaces it, null clears it, absent changes
+// nothing. Both axes are required inside it; a numeric string is read as a number (a blank or null is not 0).
+const pinNumber = (min: number, max: number) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number({ invalid_type_error: "must be a number" }).finite().min(min).max(max));
+export const buildingPinSchema = z
+  .object({
+    latitude: pinNumber(-90, 90),
+    longitude: pinNumber(-180, 180),
+    accuracyM: z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number().finite().min(0).max(100000).nullable().optional()),
+    decimals: z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number().int().min(0).max(8).nullable().optional()),
+  })
+  .nullable()
+  .optional();
+// ----- end brief 17 -----
+
 export const buildingCreateSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   code: optionalTrimmed,
@@ -82,6 +98,7 @@ export const buildingCreateSchema = z.object({
   notes: optionalTrimmed,
   amenities: z.array(z.string().trim().min(1)).optional(),
   isHeadOffice: z.boolean().optional(),
+  pin: buildingPinSchema,
   autoGenerate: z
     .object({
       enabled: z.boolean().optional(),
@@ -147,6 +164,7 @@ export const buildingUpdateSchema = z
     imageUrl: optionalTrimmed,
     isActive: z.boolean().optional(),
     isHeadOffice: z.boolean().optional(),
+    pin: buildingPinSchema,
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field is required",

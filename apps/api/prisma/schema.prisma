@@ -710,6 +710,15 @@ model Address {
   state      String?
   postalCode String?
   country    String?
+  // ----- brief 17 -----
+  /// The map pin (WGS84 decimal degrees), set from the building registration wizard; hidden from whole-row reads (FROZEN_RESPONSE_OMIT), read by name.
+  latitude            Float?
+  longitude           Float?
+  /// The reading's own stated accuracy, in metres, when known.
+  coordinateAccuracyM Float?
+  /// The decimal places the pin was recorded to, kept at entry (as TitleChain.coordinateDecimals).
+  coordinateDecimals  Int?
+  // ----- end brief 17 -----
   /// Carries the source Building's deleted flag (ADR-030).
   isDeleted  Boolean  @default(false)
   createdAt  DateTime @default(now())
