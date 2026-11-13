@@ -273,6 +273,23 @@ export const deleteAccount = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Cash & Bank Account not found" });
     }
 
+    // ----- brief 16 P3-B (ledger review F1) -----
+    // An association's account is never deleted. Deleted, it can take no posting at all: a mistaken levy
+    // payment in it could not be cancelled, no later levy could be run or paid, and the association's money
+    // would sit on a record nothing can reach. `bookRef` is hidden from whole-row reads, so it is read by name.
+    const book = await prisma.account.findFirst({
+      where: { id: existing.id, companyId },
+      select: { bookRef: true },
+    });
+    if (book?.bookRef) {
+      return res.status(400).json({
+        success: false,
+        error: `${existing.name} is an association's account; it cannot be deleted`,
+        code: "ASSOCIATION_ACCOUNT_NOT_DELETABLE",
+      });
+    }
+    // ----- end brief 16 P3-B -----
+
     await prisma.account.update({
       where: { id: existing.id },
       data: { isDeleted: true, isActive: false },

@@ -400,6 +400,9 @@ describe("brief 16 P3-B: which Cash & Bank Account an association may take as it
   it("the line itself: only an Opening Balance of exactly 0 moves no money", () => {
     expect(isEmptyOpeningLine({ amount: 0, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(true);
     expect(isEmptyOpeningLine({ amount: 0.01, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(false);
+    // Ledger review F6: exactly 0, not "rounds to 0 cents".
+    expect(isEmptyOpeningLine({ amount: 0.004, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(false);
+    expect(isEmptyOpeningLine({ amount: -0.004, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(false);
     expect(isEmptyOpeningLine({ amount: 0, referenceType: CASH_AND_BANK_REFERENCE.PAYMENT })).toBe(false);
     expect(isEmptyOpeningLine({ amount: 0, referenceType: null })).toBe(false);
     expect(isEmptyOpeningLine({ amount: 0 })).toBe(false);
@@ -480,6 +483,18 @@ describe("brief 16 P3-B: which Cash & Bank Account an association may take as it
     await openOnTheScreen(ctx, "drifted", 0);
     accountRow(ctx, "drifted").balance = 40; // the row says 40; its only line says 0
     await expect(take(ctx, "drifted")).rejects.toThrow(HOLDS);
+  });
+
+  it("ledger review F6: 0.004 is not nothing, as an Opening Balance line or as a balance", async () => {
+    const ctx = setup();
+    // Older or raw rows (the screen rounds to cents, so it cannot write these): under a cent of Company money.
+    ctx.db.seed("account", { id: "sliver", companyId: C, name: "Sliver", balance: 0, isDeleted: false, isActive: true });
+    ctx.db.seed("accountTransaction", { companyId: C, accountId: "sliver", amount: 0.004, type: "CREDIT", balanceAfter: 0.004, referenceType: "OPENING_BALANCE", referenceId: "sliver" });
+    await expect(take(ctx, "sliver")).rejects.toThrow(HOLDS);
+    ctx.db.seed("account", { id: "sliver2", companyId: C, name: "Sliver balance", balance: 0.004, isDeleted: false, isActive: true });
+    await expect(take(ctx, "sliver2")).rejects.toThrow(HOLDS);
+    expect(accountRow(ctx, "sliver").bookRef ?? null).toBeNull();
+    expect(accountRow(ctx, "sliver2").bookRef ?? null).toBeNull();
   });
 
   it("an account another association has taken is refused by name, whatever it holds", async () => {
