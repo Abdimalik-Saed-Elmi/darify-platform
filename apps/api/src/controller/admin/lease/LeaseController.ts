@@ -695,6 +695,10 @@ export const updateLease = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error updating lease:", error);
+    // Brief 18: the edit would add days to the Lease outside its Unit's Property Management role (409, with the code).
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
     if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
       return res.status(400).json({ success: false, error: error.message });
@@ -865,6 +869,10 @@ export const swapLeaseUnitsHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error swapping lease units:", error);
+    // Brief 18: a Unit one of the Leases would land on is not in Property Management for that Lease's days (409).
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
     if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
