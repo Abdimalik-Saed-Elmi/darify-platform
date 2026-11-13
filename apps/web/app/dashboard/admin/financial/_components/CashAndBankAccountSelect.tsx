@@ -27,14 +27,20 @@ export function CashAndBankAccountSelect({
   onValueChange,
   disabled,
   className,
+  filter,
+  emptyText,
 }: {
   id?: string;
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
   className?: string;
+  /** Offer only some of the accounts (the association's own account: only one that has never held money). */
+  filter?: (account: AccountRow) => boolean;
+  emptyText?: string;
 }) {
-  const { data: accounts = [], isLoading } = useActiveCashAndBankAccounts();
+  const { data: all = [], isLoading } = useActiveCashAndBankAccounts();
+  const accounts = filter ? all.filter(filter) : all;
   return (
     <SearchableSelect
       id={id}
@@ -44,7 +50,7 @@ export function CashAndBankAccountSelect({
       className={className}
       placeholder={isLoading ? "Loading Cash & Bank…" : "Select Cash & Bank Account"}
       searchPlaceholder="Search Cash & Bank…"
-      emptyText="No Cash & Bank Accounts found."
+      emptyText={emptyText ?? "No Cash & Bank Accounts found."}
       options={accounts.map((a) => ({
         value: a.id,
         label: `${a.name} · ${formatMoney(a.balance)}`,

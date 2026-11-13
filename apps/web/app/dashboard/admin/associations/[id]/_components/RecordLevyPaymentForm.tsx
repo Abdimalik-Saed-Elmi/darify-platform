@@ -146,7 +146,17 @@ export function RecordLevyPaymentForm({ associationId }: { associationId: string
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Receive into (Cash &amp; Bank)</Label>
               <Input value="The association's own Cash & Bank Account" readOnly className="bg-slate-50" />
-              <p className="text-xs text-slate-500">A levy payment always goes into the association&apos;s own account.</p>
+              {association.data && !association.data.moneyAccountId ? (
+                <p className="text-xs text-amber-700">
+                  This association has no Cash &amp; Bank Account yet, so a payment cannot be recorded. Set one on the{" "}
+                  <Link href={levyHref.association(associationId)} className="font-medium underline">
+                    association&apos;s page
+                  </Link>
+                  : Edit, then Cash &amp; Bank Account.
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500">A levy payment always goes into the association&apos;s own account.</p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">

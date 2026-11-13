@@ -409,7 +409,7 @@ export function DealDetailView({ deal }: { deal: DealView }) {
                   label="Handover"
                   value={
                     handedOver
-                      ? `Handed over ${day(handedOver.transferDate)} into ${handedOver.to === "pm" ? "Property Management" : "an owners' association"}`
+                      ? `Handed over ${day(handedOver.transferDate)} ${handedOver.to === "pm" ? "into Property Management" : handedOver.to === "none" ? "to the buyer, in no business yet" : "into an owners' association"}`
                       : eClosed && !handover.isLoading
                         ? "Not handed over yet"
                         : undefined

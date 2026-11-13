@@ -3,7 +3,7 @@
 // Follows: app/dashboard/admin/owners/_components/BulkAssignUnitsDialog.tsx and leases/_components/SwapUnitsDialog.tsx (catalogue
 // row 33): a Dialog that hands a unit's ownership to the buyer. The request is POST /units/:unitId/handover. A refusal (future
 // date, buyer without an owner login, an association that needs quotas) is the API's own sentence in the standard red toast.
-// Not built: a new quota schedule for a unit new to an association, and joint buyers (the API accepts both; no precedent here).
+// Brief 16: a third choice, to "none" (the buyer becomes the owner; the API answers attached: null). Not built: a new quota schedule for a unit new to an association, and joint buyers (the API accepts both; no precedent here).
 // Brief 15 B: the one exception is BUYER_HAS_NO_OWNER_LOGIN, the refusal that is the point of the screen: an inline red block
 // with the API sentence and "Give the buyer an owner login" (GiveOwnerLoginDialog.tsx), which hands over again once given.
 
@@ -42,7 +42,7 @@ function HandoverBody({
   buyerName: string;
 }) {
   const queryClient = useQueryClient();
-  const [to, setTo] = useState<"pm" | "assoc">("pm");
+  const [to, setTo] = useState<"pm" | "assoc" | "none">("pm");
   const [associationId, setAssociationId] = useState("");
   const [transferDate, setTransferDate] = useState(todayLocal());
   const [noOwnerLogin, setNoOwnerLogin] = useState<NoOwnerLogin | null>(null);
@@ -101,7 +101,7 @@ function HandoverBody({
           <DialogDescription asChild>
             <div className="text-sm text-muted-foreground">
               The sale is closed. Handing over ends the seller&apos;s ownership and starts {buyerName || "the buyer"}&apos;s on the transfer date,
-              ends the sales role and starts the role in the line you choose, in one step. Nothing is deleted.
+              ends the sales role and starts the role in the line you choose (or none), in one step. Nothing is deleted.
             </div>
           </DialogDescription>
         </DialogHeader>
@@ -110,16 +110,23 @@ function HandoverBody({
             <Label>
               Hand over into <span className="text-red-500">*</span>
             </Label>
-            <Select value={to} onValueChange={(v) => setTo(v as "pm" | "assoc")}>
+            <Select value={to} onValueChange={(v) => setTo(v as "pm" | "assoc" | "none")}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pm">Property Management</SelectItem>
                 <SelectItem value="assoc">An owners&apos; association</SelectItem>
+                <SelectItem value="none">No business yet (the buyer simply becomes the owner)</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          {to === "none" ? (
+            <p className="text-xs text-slate-500">
+              The buyer becomes the owner on the transfer date and the unit joins no business yet. A later Property Management or Association
+              tick on the building takes it like any other unit.
+            </p>
+          ) : null}
           {to === "assoc" ? (
             <div className="space-y-1.5">
               <Label>
