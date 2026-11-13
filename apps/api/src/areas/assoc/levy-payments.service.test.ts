@@ -187,6 +187,18 @@ describe("levy payments: applied oldest due first, posted like a rent payment", 
     expect((await ctx.pay(100)).payment.receiptNumber).toBe(`LRC-${year}-00001`);
   });
 
+  it("brief 16 P3-A (ledger review F3): the Company's own Person cannot pay a levy; nothing is written and no receipt number is used", async () => {
+    const ctx = await setup();
+    ctx.db.seed("person", { id: "self", companyId: C, name: "Hodan Residences Ltd", isCompanySelf: true, isDeleted: false });
+    const err = await ctx.pay(100, { personId: "self" }).catch((e) => e);
+    expect(err).toMatchObject({ name: "LevyPaymentError", message: "The company itself cannot pay a levy", status: 400, code: "PAYER_IS_COMPANY" });
+    expect(ctx.db.all("levyPayment")).toHaveLength(0);
+    expect(ctx.db.all("accountTransaction")).toHaveLength(0);
+    expect(bankBalance(ctx)).toBe(0);
+    // An ordinary owner still pays, with the first receipt number.
+    expect((await ctx.pay(100)).payment.receiptNumber).toBe(`LRC-${year}-00001`);
+  });
+
   it("a gateway overpayment is recorded (the money is taken): the excess is Owner Credit, a liability, with the WAAFI_OVERPAYMENT row", async () => {
     const ctx = await setup();
     const input = { companyId: C, associationId: ASSOC, personId: OWNER, amountMinor: 35000, paidAt: day("2026-03-20"), gatewayReference: "WP-REF-1" };

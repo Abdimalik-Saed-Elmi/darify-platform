@@ -170,9 +170,13 @@ export async function recordLevyPayment(tx: Db, input: RecordLevyPaymentInput): 
   const association = await tx.association.findFirst({ where: { id: associationId, companyId, isDeleted: false } });
   if (!association) throw new LevyPaymentError("Association not found", 404);
   // brief 9 AS, layer 4 (record scope): the payer is a Person of this Company.
-  if (!(await tx.person.findFirst({ where: { id: personId, companyId }, select: { id: true } }))) {
+  const payer = await tx.person.findFirst({ where: { id: personId, companyId }, select: { id: true, isCompanySelf: true } });
+  if (!payer) {
     throw recordNotInScope(); // the Owner is not a Person of this Company
   }
+  // brief 16 P3-A (ledger review F3): the Company's own Person owns no Unit and is levied nothing, so
+  // it pays no levy. Refused before anything is written.
+  if (payer.isCompanySelf === true) throw new LevyPaymentError("The company itself cannot pay a levy", 400, "PAYER_IS_COMPANY");
 
   const gatewayReference = input.gatewayReference?.trim() || null;
   if (gatewayReference) {

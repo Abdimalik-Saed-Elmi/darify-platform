@@ -38,8 +38,10 @@ let seq = 0;
 const db = () => h.db.asGlobalClient as unknown as Db;
 const sales = () => h.db.asGlobalClient as unknown as SalesDb;
 
+/** A Person under an ObjectId, as the database gives one: the offer's lookups refuse any other id shape. */
 async function person(name: string, extra: Record<string, unknown> = {}) {
-  return (await db().person.create({ data: { companyId: C, origin: "RECORDED", name, ...extra }, select: { id: true } })).id;
+  seq++;
+  return (await db().person.create({ data: { id: hex(0x4000 + seq), companyId: C, origin: "RECORDED", name, ...extra }, select: { id: true } })).id;
 }
 
 /** A flat of the one building with its chain: the prior owner (sold on 10 Jan 2026), then `holder`. */
@@ -94,11 +96,40 @@ describe("an offer on a flat the Company holds the title of (brief 16 P3-A)", ()
     expect(await offer(f.listingId, hodan, self)).toMatchObject({ sellerPersonId: self });
   });
 
-  it("the title holder decides even when a stand-in owner is on record for the flat", async () => {
+  it("ledger review F2: a flat with an owner on record keeps the owner rule, even when the chain says the Company; the close then says the seller is not the title holder", async () => {
     const f = await flat("UNIT 1", prior, self);
     const standIn = await person("Hamar Homes (owner record)");
     h.db.seed("ownership", { companyId: C, unitId: f.unitId, ownerId: hex(0x0f1), personId: standIn, isActive: true, isDeleted: false, startDate: D("2026-01-10") });
-    expect(await offer(f.listingId, hodan)).toMatchObject({ sellerPersonId: self });
+    const deal = await offer(f.listingId, hodan);
+    expect(deal).toMatchObject({ sellerPersonId: standIn });
+    expect(await kindsOf(deal.id)).toEqual(["SELLER_NOT_TITLE_HOLDER"]);
+  });
+
+  it("ledger review F2, the reviewer's scenario: Faarax owns the flat (active Ownership, chain 'Faarax, from 2019'); a 'company itself' link is appended; the offer still names Faarax, and the close is held", async () => {
+    const faarax = await person("Faarax Yuusuf", { nationalId: "SO55550004" });
+    seq++;
+    const unitId = hex(0x1000 + seq);
+    const listingId = hex(0x2000 + seq);
+    h.db.seed("unit", { id: unitId, companyId: C, unitNumber: "UNIT 7", floorNumber: 4, buildingId: BUILDING, isDeleted: false });
+    h.db.seed("listing", { id: listingId, companyId: C, salesInventoryItemId: hex(0x3000 + seq), unitId, askingPriceMinor: 5_500_000, state: "LISTED" });
+    h.db.seed("ownership", { companyId: C, unitId, ownerId: hex(0x0f7), personId: faarax, isActive: true, isDeleted: false, startDate: D("2019-03-01") });
+    const chain = await createTitleChain(db(), { companyId: C, unitId, plotNumber: "HW-0907", byUserId: STAFF });
+    await addTitleLink(db(), { companyId: C, titleChainId: chain.id, owner: { personId: faarax }, acquiredOn: D("2019-03-01"), byUserId: STAFF });
+    // The takeover attempt: a sales user appends the Company itself; nothing says Faarax gave title up.
+    await addTitleLink(db(), { companyId: C, titleChainId: chain.id, owner: { companySelf: true }, acquiredOn: D("2026-01-10"), byUserId: STAFF });
+
+    const deal = await offer(listingId, hodan);
+    expect(deal.sellerPersonId).toBe(faarax);
+    expect(deal.sellerPersonId).not.toBe(self);
+    expect(await kindsOf(deal.id)).toEqual(["SELLER_NOT_TITLE_HOLDER"]);
+  });
+
+  it("ledger review F3: the Company itself cannot be the buyer, and no deal is written", async () => {
+    const owner = await person("Faarax Yuusuf", { nationalId: "SO55550004" });
+    const f = await flat("UNIT 1", prior, owner);
+    h.db.seed("ownership", { companyId: C, unitId: f.unitId, ownerId: hex(0x0f2), personId: owner, isActive: true, isDeleted: false, startDate: D("2026-01-10") });
+    await expect(offer(f.listingId, self)).rejects.toThrow("The company itself cannot be the buyer");
+    expect(h.db.all("deal")).toHaveLength(0);
   });
 
   it("is still refused when the title holder is an ORDINARY Person of the same name and the flat has no owner on record (what the screens made before)", async () => {

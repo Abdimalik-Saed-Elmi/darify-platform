@@ -156,10 +156,13 @@ async function openRowOf(db: Db, companyId: string, buildingId: string): Promise
 async function assertLivePersons(db: Db, companyId: string, personIds: string[]) {
   const ids = [...new Set(personIds)];
   if (!ids.length) return;
-  const rows = await db.person.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true } });
+  const rows = await db.person.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true, isCompanySelf: true } });
   const found = new Set(rows.map((p) => p.id));
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length) throw new BuildingAttachmentError("COMMITTEE_PERSON_NOT_FOUND", "A committee member must be a Person of your company.", 400, { personIds: missing });
+  // brief 16 P3-A (ledger review F3): the Company's own Person sits on no committee.
+  const company = rows.filter((p) => p.isCompanySelf === true).map((p) => p.id);
+  if (company.length) throw new BuildingAttachmentError("COMMITTEE_PERSON_IS_COMPANY", "The company itself cannot be a committee member.", 400, { personIds: company });
 }
 
 async function assertBylawsDocument(db: Db, companyId: string, documentId: string | null | undefined) {

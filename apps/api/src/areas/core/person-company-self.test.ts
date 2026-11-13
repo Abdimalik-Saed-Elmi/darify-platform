@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { companySelfPersonId, ensureCompanySelfPerson, isCompanySelfPerson } from "./person.service";
+import { CompanySelfPersonDeleted, companySelfPersonId, ensureCompanySelfPerson, isCompanySelfPerson } from "./person.service";
 import { searchPersons } from "./person-directory.service";
 
 /**
@@ -85,6 +85,19 @@ describe("ensureCompanySelfPerson (brief 16 P3-A)", () => {
     const broken = { person: { findFirst: async () => null, create: async () => Promise.reject(new Error("connection lost")) } } as unknown as Db;
     await expect(ensureCompanySelfPerson(broken, { companyId: C, name: "Hamar Homes" })).rejects.toThrow("connection lost");
     await expect(ensureCompanySelfPerson(db, { companyId: C, name: "   " })).rejects.toThrow(/no name/);
+  });
+
+  it("ledger review F8: when the Company's own Person has been deleted, the answer is a plain 409 with a code, never a raw duplicate key, and no second Person is made", async () => {
+    const { fake, db } = setup();
+    const id = await ensureCompanySelfPerson(db, { companyId: C, name: "Hamar Homes" });
+    fake.all("person").find((p) => p.id === id)!.isDeleted = true;
+    const err = await ensureCompanySelfPerson(db, { companyId: C, name: "Hamar Homes" }).catch((e) => e);
+    expect(err).toBeInstanceOf(CompanySelfPersonDeleted);
+    expect(err).toMatchObject({ code: "COMPANY_PERSON_DELETED", statusCode: 409 });
+    expect(err.message).toBe("The company's own record has been deleted, so the company cannot be named here. Contact support to restore it.");
+    expect(fake.all("person")).toHaveLength(1);
+    // Another Company is not affected.
+    expect(await ensureCompanySelfPerson(db, { companyId: OTHER, name: "Kaah Estates" })).toBe(companySelfPersonId(OTHER));
   });
 
   it("stays out of the Persons list, as before", async () => {
