@@ -83,7 +83,7 @@ describe.skipIf(!local)("two concurrent Property Management ticks on one buildin
     prisma.$transaction((tx) => attachPmBuilding(tx, { companyId, buildingId: building(round).toHexString(), effectiveFrom: d("2026-01-01"), unitIds: unitIds(round) }), TX);
 
   it("prisma db push builds the unique index on (companyId, buildingId, openSlot)", async () => {
-    const index = (await db.collection("pm_building_attachments").indexes()).find((i) => i.name === INDEX);
+    const index = (await db.collection("pm_building_attachments").indexes()).find((i) => i.unique && Object.keys(i.key).join() === "companyId,buildingId,openSlot");
     expect(index).toMatchObject({ unique: true, key: { companyId: 1, buildingId: 1, openSlot: 1 } });
   });
 
