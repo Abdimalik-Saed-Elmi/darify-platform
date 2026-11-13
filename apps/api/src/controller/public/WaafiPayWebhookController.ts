@@ -230,10 +230,15 @@ export const waafiPayCallbackWebhook = async (req: Request, res: Response) => {
 
     // R9-25: with no handler registered the callback is refused here, inside this try, so it is
     // answered 500 with the error logged and the provider delivers again. An approval is never
-    // acknowledged and dropped. (handleLegacyCallback is returned, not awaited, as before: what
-    // it throws leaves this function as it always did.)
+    // acknowledged and dropped.
     assertPaymentRailKindsHandled();
-    return handleLegacyCallback(req, res, settings);
+    // Brief 18 (ledger review P21S7-F2): awaited, so that what handleLegacyCallback throws (a
+    // database error while the row is read or the approval is recorded) is caught below, logged and
+    // answered 500, and the provider delivers again. Returned without `await` it left this function
+    // as a rejected promise that Express 4 drops: no answer was sent, and the unhandled rejection
+    // stops the process. The approval is still stored on the row before finalize runs and the
+    // WAAFI_APPROVED_NOT_RECORDED row is still written, so reconcile and poll retry it as before.
+    return await handleLegacyCallback(req, res, settings);
   } catch (error) {
     logger.error("waafiPayCallbackWebhook", error);
     return res.status(500).send("error");
