@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
-import { paymentRailHandler, paymentRailKindOf } from "@/services/books/ports/payment-rail-port";
+import { assertPaymentRailKindsHandled, paymentRailHandler, paymentRailKindOf } from "@/services/books/ports/payment-rail-port";
 import type { WaafiPayResponse } from "@/services/waafipay.service";
 import {
   decryptWebhookSigningSecret,
@@ -104,8 +104,7 @@ async function handleLegacyCallback(
   }
 
   // R9-25: the module whose document this transaction pays for, by the transaction's kind. Resolved
-  // before anything is written: with no handler registered this throws, the caller answers 500 and
-  // the provider delivers again. An approval is never acknowledged and dropped.
+  // before anything is written (the caller has already refused to serve with a kind unhandled).
   const rail = paymentRailHandler(paymentRailKindOf(tx));
 
   const waafiResponse = extractWaafiResponse(req.body, flat);
@@ -229,6 +228,11 @@ export const waafiPayCallbackWebhook = async (req: Request, res: Response) => {
       method: req.method,
     });
 
+    // R9-25: with no handler registered the callback is refused here, inside this try, so it is
+    // answered 500 with the error logged and the provider delivers again. An approval is never
+    // acknowledged and dropped. (handleLegacyCallback is returned, not awaited, as before: what
+    // it throws leaves this function as it always did.)
+    assertPaymentRailKindsHandled();
     return handleLegacyCallback(req, res, settings);
   } catch (error) {
     logger.error("waafiPayCallbackWebhook", error);
