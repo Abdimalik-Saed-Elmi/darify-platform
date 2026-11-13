@@ -84,6 +84,7 @@ const step = (n, name, title, fn) => STEPS.push({ n, name, title, fn });
 
 module.exports = { step, STEPS, note, defect, workaround, fixtures, BUILDING, FLATS, BUYER_NAME, BUYER_LOGIN, DATES, ADMIN, SECOND_ADMIN, MANAGER, A, L };
 require("./dayax-steps.cjs");
+STEPS.sort((a, b) => a.n - b.n);
 
 async function main() {
   const args = process.argv.slice(2);

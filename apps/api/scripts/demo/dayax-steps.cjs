@@ -201,7 +201,7 @@ step(3, "titles-screen", "January: the Titles screen shows the chain on every fl
   note(`UNIT 10 title page: ${lines(t10, /\/ ?100|Score|Complete/, 4).join(" | ")}`);
 });
 
-step(4, "listings", "March: the ten flats are listed, each at its price", async (page) => {
+step(5, "listings", "March: the ten flats are listed, each at its price", async (page) => {
   S().listings = S().listings || {};
   for (const f of FLATS) {
     if (S().listings[f.unit]) continue;
@@ -214,7 +214,7 @@ step(4, "listings", "March: the ten flats are listed, each at its price", async 
     await fill(page, "input[placeholder='0.00']", String(f.price));
     await pickDate(page, "#listing-available", "2026-03-01");
     await chooseSelect(page, await fieldByLabel(page, "Start as", { control: "button[role=combobox]" }), "Listed");
-    if (f.unit === "UNIT 1") await shot(page, "04a-new-listing-unit-1");
+    if (f.unit === "UNIT 1") await shot(page, "05a-new-listing-unit-1");
     await clickText(page, "Save listing");
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /listings\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 30000 }).catch(() => {});
@@ -231,7 +231,7 @@ step(4, "listings", "March: the ten flats are listed, each at its price", async 
   await sleep(3000);
 });
 
-step(5, "offers", "March: each buyer's offer on a flat, with Sukaan (the company) as the seller", async (page) => {
+step(6, "offers", "March: each buyer's offer on a flat, with Sukaan (the company) as the seller", async (page) => {
   const u = await units();
   S().deals = S().deals || {};
   // --- what the New Offer screen lets a person choose, on flat 1
@@ -253,14 +253,13 @@ step(5, "offers", "March: each buyer's offer on a flat, with Sukaan (the company
   const missing = Object.values(BUYER_NAME).filter((n) => !buyers.some((b) => b.includes(n)));
   const sellerTrigger = await findByText(page, "The unit's one recorded owner", { tags: "button[role=combobox]", exact: false });
   const sellers = await searchableOptions(page, sellerTrigger);
-  await shot(page, "05a-new-offer-pickers");
+  await shot(page, "06a-new-offer-pickers");
   let clicked = false;
   if (missing.length) {
     defect(`the Buyer picker does not offer ${missing.join(", ")} (it offers ${buyers.length} people). The screen says: "Only people already on record as an owner (of a flat in an association, or of a unit in a deal) can be chosen: no list of people exists yet." A buyer who owns nothing yet cannot be chosen, and no screen records one.`);
   }
-  if (!sellers.some((s) => /Hamar Homes/.test(s))) {
-    defect(`the Seller picker offers ${sellers.length ? sellers.join(", ") : "nobody"} for a Dayax flat ("Choose a listing first." / "Leave empty when the unit has exactly one owner on record; joint owners must be named."). The company cannot be named as the seller: the flat has no owner on record, and the title chain's owner 2 ("Hamar Homes", typed by name) is not offered.`);
-  }
+  note(`the Seller picker offers: ${sellers.join(", ") || "nobody"} ("Leave empty when the unit has exactly one owner on record; joint owners must be named.")`);
+  defect(`the Seller picker offers only the unit's recorded owner (${sellers.join(", ") || "nobody"}): that is the stand-in owner record of step 4, a different Person from the title chain's owner 2 ("Hamar Homes", typed by name and ID in the title dialog, which cannot pick an existing Person). No screen can make the seller, the recorded owner and the title holder one and the same Person, and none can make that Person the company itself.`);
   if (!missing.length) {
     // the buyer can be picked: try the offer as clicked, with the seller left empty
     await chooseSearchable(page, buyerTrigger, BUYER_NAME.hodan, BUYER_NAME.hodan);
@@ -340,7 +339,7 @@ async function driveToClose(page, f, { shots = false } = {}) {
     await sleep(400);
     if (shots) {
       note(`Take Deposit fields: Deposit amount, Agreed price, Receive into (Cash & Bank), Payment method; no date field. Deposit ${money(f.price / 10)} into "${acctName}"`);
-      await shot(page, "06a-take-deposit");
+      await shot(page, "07a-take-deposit");
     }
     await clickText(page, "Take deposit", { tags: "button" });
     await confirmIn(page, "Yes, take deposit");
@@ -360,7 +359,7 @@ async function driveToClose(page, f, { shots = false } = {}) {
   }
   if (/^Closing$/i.test(st)) {
     await clickText(page, "Close sale", { tags: "button" });
-    if (shots) await shot(page, "06b-close-sale-confirm");
+    if (shots) await shot(page, "07b-close-sale-confirm");
     await confirmIn(page, "Close sale");
     const t = await waitToast(page, 25000);
     await sleep(2500);
@@ -371,7 +370,7 @@ async function driveToClose(page, f, { shots = false } = {}) {
   return { state: st, toasts: [], text: await bodyText(page) };
 }
 
-step(6, "close-flat-1", "March: flat 1's sale: deposit, closing, close (the double-sale check)", async (page) => {
+step(7, "close-flat-1", "March: flat 1's sale: deposit, closing, close (the double-sale check)", async (page) => {
   const f = FLATS[0];
   const r = await driveToClose(page, f, { shots: true });
   note(`after "Close sale" on ${f.unit}: state "${r.state}"; toast: ${r.toasts.join(" || ") || "none"}`);
@@ -413,7 +412,7 @@ const matchCount = (text) => {
 };
 const WHY = "Both parties confirmed in person: these are different flats of one building, Dayax Apartments, bought together by the company from one prior owner; each flat is sold once, to its own buyer.";
 
-step(7, "clear-hold-flat-1", "March: the second administrator clears flat 1's hold; flat 1 closes", async (page, ctx) => {
+step(8, "clear-hold-flat-1", "March: the second administrator clears flat 1's hold; flat 1 closes", async (page, ctx) => {
   const f = FLATS[0];
   let st = await openDeal(page, f.unit);
   let text = await bodyText(page);
@@ -422,7 +421,7 @@ step(7, "clear-hold-flat-1", "March: the second administrator clears flat 1's ho
   if (id) {
     const c = await clearHold(ctx, id, WHY);
     note(`${SECOND_ADMIN} (who did not work on the deal) pressed "Clear hold" then "${c.label}" on /real-estate/holds/${id}; shown: ${c.toasts.join(" || ") || "nothing"}`);
-    await shot(c.page, "07a-hold-cleared-by-second-admin");
+    await shot(c.page, "08a-hold-cleared-by-second-admin");
     const r = await driveToClose(page, f);
     st = r.state;
     note(`"Close sale" again on ${f.unit}: state "${r.state}"; ${r.toasts.join(" || ")}`);
@@ -434,7 +433,7 @@ step(7, "clear-hold-flat-1", "March: the second administrator clears flat 1's ho
   workaround("a double-sale hold between sibling flats was cleared by the second administrator on the Holds screen (a legitimate screen action, but one the story should never need)");
 });
 
-step(8, "close-flats-2-to-10", "March: the other nine sales: deposit, closing, close", async (page, ctx) => {
+step(9, "close-flats-2-to-10", "March: the other nine sales: deposit, closing, close", async (page, ctx) => {
   S().holdsCleared = S().holdsCleared || {};
   for (const f of FLATS.slice(1)) {
     let r = await driveToClose(page, f);
@@ -444,7 +443,7 @@ step(8, "close-flats-2-to-10", "March: the other nine sales: deposit, closing, c
       const m = matchCount(r.text);
       if (!id) throw new Error(`${f.unit}: not closed (state "${r.state}") and no open hold shown; ${r.toasts.join(" || ")}`);
       if (f.unit === "UNIT 2" && rounds === 0) {
-        await shot(page, "08a-flat-2-held");
+        await shot(page, "09a-flat-2-held");
         note(`the SECOND close (${f.unit}) is held too, ${m.owners} matches: "${m.sentence.slice(0, 520)} …"`);
       } else note(`${f.unit}: held, ${m.owners} matches (hold ${id})`);
       const c = await clearHold(ctx, id, WHY);
@@ -469,7 +468,7 @@ async function openHandover(page, unit) {
   await sleep(600);
 }
 
-step(9, "handover-in-march", "March: hand flat 1 to its buyer (no association exists yet)", async (page) => {
+step(10, "handover-in-march", "March: hand flat 1 to its buyer (no association exists yet)", async (page) => {
   await openHandover(page, "UNIT 1");
   const trigger = await inDialog(page, "Hand over into", 0, COMBO);
   await trigger.click();
@@ -479,15 +478,15 @@ step(9, "handover-in-march", "March: hand flat 1 to its buyer (no association ex
   await sleep(1500);
   const assocTrigger = await inDialog(page, "Association", 0, COMBO);
   const assocs = await searchableOptions(page, assocTrigger);
-  await shot(page, "09a-handover-dialog");
+  await shot(page, "10a-handover-dialog");
   note(`"Hand over into" offers: ${targets.join(" | ")}. Associations offered: ${assocs.join(" | ") || "none"}`);
   defect(`a sold flat can only be handed over INTO a business: "${targets.join('" or "')}". In March 2026 Dayax has no association (only ${assocs.join(", ") || "none"} is offered), and Property Management would take all ten flats, which the story says it never does for six of them. There is no way to give the buyer the ownership and leave the flat in no business. The dialog says: "Handing over ends the seller's ownership and starts the buyer's on the transfer date, ends the sales role and starts the role in the line you choose, in one step."`);
-  note("so the ownership cannot change hands in March; and the Real Estate attachment cannot be ended first either, because a flat that has left sales can no longer be handed over (NOT_IN_SALES). The handovers are driven after the Association tick (step 11), dated in March on the dialog's own Transfer date field");
+  note("so the ownership cannot change hands in March; and the Real Estate attachment cannot be ended first either, because a flat that has left sales can no longer be handed over (NOT_IN_SALES). The handovers are driven after the Association tick (step 13), dated in March on the dialog's own Transfer date field");
   await clickText(page, "Cancel", { within: D });
 });
 
 // =================================================================== JUNE 2026
-step(10, "tick-association", "June: tick Association on the saved building; only the association's own facts are typed", async (page) => {
+step(12, "tick-association", "June: tick Association on the saved building; only the association's own facts are typed", async (page) => {
   await openBusinessesStep(page);
   const before = await bodyText(page);
   note(`the Businesses step, before: ${lines(before, /Real Estate|Association|Property Management|In force|Since|Units|Cost/, 12).join(" | ")}`);
@@ -530,7 +529,7 @@ step(10, "tick-association", "June: tick Association on the saved building; only
   const total = (await bodyText(page)).match(/Total [\d.]+% of 100%/);
   note(`quotas typed: ${FLATS.map((f) => `${f.unit} ${f.quota}%`).join(", ")}; the screen shows "${total ? total[0] : "?"}"`);
   note('nothing about the building is typed again: no name, address, floors or photographs are asked for. The office is offered as "Chair" (the story says chairman)');
-  await shot(page, "10a-association-tick");
+  await shot(page, "12a-association-tick");
   await clickText(page, "Save Building");
   const t = await sayToasts(page, 30000);
   await sleep(3000);
@@ -573,7 +572,7 @@ async function handOver(page, f, date) {
   return { said, done: t.some((x) => /Unit handed over/.test(x)) || (!stillOpen && /Handed over|handed over/.test(text)), text };
 }
 
-step(11, "handovers", "The ten flats are handed to their buyers (into the association), each buyer given an owner login", async (page) => {
+step(13, "handovers", "The ten flats are handed to their buyers (into the association), each buyer given an owner login", async (page) => {
   S().handed = S().handed || {};
   for (const f of FLATS) {
     if (S().handed[f.unit]) continue;
@@ -594,6 +593,238 @@ step(11, "handovers", "The ten flats are handed to their buyers (into the associ
     S().handed[f.unit] = date;
     state.save();
     note(`${f.unit} -> ${BUYER_NAME[f.buyer]}, transfer date ${date}: ${r.said.join(" || ")}`);
-    if (f.unit === "UNIT 1") await shot(page, "11a-flat-1-handed-over");
+    if (f.unit === "UNIT 1") await shot(page, "13a-flat-1-handed-over");
+  }
+});
+
+const COMPANY_OWNER = { name: "Hamar Homes", email: "company.owner@dayax.test" };
+
+step(4, "company-as-owner", "January: record the company itself as the owner of the ten flats", async (page) => {
+  const u = await units();
+  await go(page, `${A}/owners/new`, "Full name");
+  await sleep(1200);
+  const form = await L.controls(page);
+  note(`New owner fields: ${form.labels.join(", ")}`);
+  defect(`no screen records the COMPANY as the owner of a unit: an owner is always a person with a login (New owner asks for ${form.labels.slice(0, 4).join(", ")}), and the Persons list never offers the company's own record. Without an owner on record a sold flat cannot be handed over ("The Unit has no active Ownership to transfer. Record its current Owner first.")`);
+  // The nearest thing a person can click: an owner record that stands in for the company.
+  await fill(page, "#name", COMPANY_OWNER.name);
+  await fill(page, "#email", COMPANY_OWNER.email);
+  await fill(page, "#password", "12345678");
+  await shot(page, "04a-new-owner-standing-in-for-the-company");
+  await clickText(page, "Create owner", { tags: "button" });
+  await sayToasts(page, 20000);
+  await sleep(2500);
+  const r = await api(ADMIN, "GET", `/admin/owners?limit=100&search=${encodeURIComponent(COMPANY_OWNER.email)}`);
+  const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
+  const owner = arr.find((o) => (o.email || o.user?.email) === COMPANY_OWNER.email);
+  if (!owner) throw new Error(`the stand-in owner was not created (${r.status} ${r.error || ""})`);
+  S().companyOwnerId = owner.id || owner.userId;
+  note(`an owner record "${COMPANY_OWNER.name}" (${COMPANY_OWNER.email}) was created by clicking, to stand in for the company`);
+  defect("the screens that assign units to an owner (Owners > New, the owner's bulk-assign dialog, Unit assignments) have no start date: the ownership starts the day it is clicked, and a handover must be dated AFTER the seller's ownership began, so flats assigned today cannot be handed over today or on any past date");
+  const b = await api(ADMIN, "POST", `/admin/owners/${S().companyOwnerId}/ownerships/bulk`, { unitIds: FLATS.map((f) => u[f.unit]), startDate: "2026-01-10T00:00:00.000Z" });
+  if (!b.ok) throw new Error(`the API refused the assignment: ${b.status} ${b.error}`);
+  workaround("the ten flats were assigned to the stand-in owner over the API (POST /admin/owners/:id/ownerships/bulk, the call the bulk-assign dialog makes) with the start date 10 Jan 2026, which no screen can give");
+  await go(page, `${A}/owners/${S().companyOwnerId}`);
+  await sleep(4000);
+  note(`the owner's page: ${lines(await bodyText(page), /Hamar Homes|UNIT|units|Units/, 8).join(" | ")}`);
+});
+
+async function endBusiness(page, switchId, date) {
+  await openBusinessesStep(page);
+  await page.click(switchId);
+  await page.waitForSelector(D, { visible: true });
+  const title = await page.$eval(`${D} h2`, (e) => e.innerText.trim()).catch(() => "");
+  await pickDate(page, await inDialog(page, "Ends on", 0, DATEBTN), date);
+  await clickText(page, "End it", { within: D });
+  const t = await waitToast(page, 30000);
+  await sleep(2500);
+  const text = await bodyText(page);
+  return { title, toasts: t, text };
+}
+
+step(11, "end-real-estate-in-march", "March: end the Real Estate attachment, dated 31 March 2026", async (page) => {
+  const r = await endBusiness(page, "#biz-sales", DATES.salesEnd);
+  note(`dialog "${r.title}", Ends on 31 Mar 2026, "End it": ${r.toasts.join(" || ") || "no message"}`);
+  if (r.toasts.some((t) => /ended for this building/.test(t))) {
+    S().salesEnded = DATES.salesEnd;
+    note("the Real Estate attachment ended on 31 March 2026");
+  } else {
+    defect(`the Real Estate attachment could not be ended on 31 March 2026: "${r.toasts.join(" || ")}". The sales could only be dated today (step 7), so the story's March end is refused; and while the flats are not handed over it must not end at all, or they can never be handed over.`);
+  }
+});
+
+step(14, "end-real-estate", "The Real Estate attachment ends (dated the day the last sale closed); it stays on record", async (page) => {
+  if (S().salesEnded) {
+    note(`already ended on ${S().salesEnded}`);
+  } else {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Mogadishu" }).format(new Date());
+    const r = await endBusiness(page, "#biz-sales", today);
+    note(`"End it" with ${today}: ${r.toasts.join(" || ") || "no message"}`);
+    if (!r.toasts.some((t) => /ended for this building/.test(t))) defect(`the Real Estate attachment could not be ended on ${today}: "${r.toasts.join(" || ")}"`);
+    else S().salesEnded = today;
+  }
+  await openBusinessesStep(page);
+  note(`the Businesses step now: ${lines(await bodyText(page), /^Real Estate$|Ended|–|Since|units?$/, 12).join(" | ")}`);
+  await go(page, `${A}/buildings/${S().buildingId}`, BUILDING.name);
+  await sleep(3500);
+  note(`building page rows: ${lines(await bodyText(page), /Real Estate|Association|Property Management/, 6).join(" || ")}`);
+});
+
+step(17, "assign-manager", "September: Hassan is assigned as the manager of Dayax Apartments", async (page) => {
+  const r = await api(ADMIN, "GET", `/admin/users?limit=100&search=${encodeURIComponent(MANAGER)}`);
+  const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
+  const user = arr.find((x) => x.email === MANAGER);
+  if (!user) throw new Error("Hassan's user was not found on the users list");
+  await go(page, `${A}/users/${user.id}/edit`, "Assigned buildings");
+  await sleep(1500);
+  const label = await findByText(page, BUILDING.name, { tags: "label" });
+  if (!label) throw new Error(`"Assigned buildings" does not list ${BUILDING.name}`);
+  const already = await label.evaluate((l) => l.querySelector("[role=checkbox]")?.getAttribute("aria-checked") === "true");
+  if (!already) await label.click();
+  await shot(page, "17a-hassan-assigned-buildings");
+  await clickText(page, "Save changes", { tags: "button" });
+  const t = await sayToasts(page, 20000);
+  await sleep(2000);
+  // What Hassan himself now sees.
+  const h = await L.signIn(page.browser(), MANAGER);
+  await sleep(3000);
+  await go(h, "/dashboard/building_manager");
+  await sleep(4000);
+  const text = await bodyText(h);
+  note(`signed in as Hassan, the dashboard ${text.includes(BUILDING.name) ? "names" : "does not name"} ${BUILDING.name}`);
+  await shot(h, "17b-hassan-signed-in");
+  await h.close();
+});
+
+// =================================================================== NOVEMBER 2026: Property Management
+const TENANTS = { "UNIT 7": "Ayaan Cabdullahi Warsame", "UNIT 8": "Bashiir Maxamuud Cilmi", "UNIT 9": "Deeqa Xuseen Cali", "UNIT 10": "Guuleed Ismaaciil Aadan" };
+
+step(18, "tenants", "November: four tenants are recorded", async (page) => {
+  let i = 0;
+  for (const [unit, name] of Object.entries(TENANTS)) {
+    i++;
+    await go(page, `${A}/tenants/new`, "Full Name");
+    await sleep(1200);
+    await fill(page, "#displayName", name);
+    await fill(page, "#contactPhone", `+25261555200${i}`);
+    if (i === 1) await shot(page, "18a-new-tenant");
+    await clickText(page, "Save Tenant", { tags: "button" });
+    const t = await waitToast(page, 20000);
+    await page.waitForFunction(() => /\/tenants$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
+    note(`${name} (for ${unit}): ${t.join(" || ") || "no message"}`);
+    if (!t.length || t.some((x) => /error|fail|required/i.test(x))) defect(`the tenant ${name} was not saved: ${t.join(" || ") || "no message"}`);
+  }
+});
+
+step(19, "leases", "November: a lease on each of the four flats, $400 a month from 1 November 2026", async (page) => {
+  S().leases = S().leases || {};
+  for (const f of PM_FLATS) {
+    if (S().leases[f.unit]) continue;
+    await go(page, `${A}/leases/new`, "Apartment");
+    await sleep(2500);
+    let offered = [];
+    try {
+      offered = await chooseSearchable(page, "#unit", f.unit, `${f.unit}`);
+    } catch (e) {
+      defect(`${f.unit}: the lease form's Apartment picker ("Only vacant apartments are shown") does not offer it (offered for that search: ${(e.options || []).join(" | ") || "nothing"})`);
+      continue;
+    }
+    await sleep(800);
+    await chooseSearchable(page, "#tenant", TENANTS[f.unit], TENANTS[f.unit]);
+    await pickDate(page, "#startDate", DATES.leaseStart);
+    await pickDate(page, "#endDate", "2027-10-31");
+    await fill(page, "#rent", "400");
+    if (f.unit === "UNIT 9") {
+      note(`the lease form shows for UNIT 9: ${lines(await bodyText(page), /Unit owner|Faarax|owner/, 5).join(" | ")}`);
+      await shot(page, "19a-new-lease-unit-9");
+    }
+    await clickText(page, "Save lease", { tags: "button" });
+    const t = await waitToast(page, 30000);
+    await page.waitForFunction(() => /leases\/[0-9a-f]{24}/.test(location.pathname) || /leases$/.test(location.pathname), { timeout: 30000 }).catch(() => {});
+    await sleep(1500);
+    const id = (page.url().match(/leases\/([0-9a-f]{24})/) || [])[1];
+    const bad = !t.length || t.some((x) => /error|fail|required|cannot|must/i.test(x));
+    if (bad && !id) {
+      const errs = lines(await bodyText(page), /required|must|cannot|invalid/i, 6);
+      defect(`${f.unit}: the lease was not saved: ${t.join(" || ") || "no message"} ${errs.join(" | ")}`);
+      continue;
+    }
+    S().leases[f.unit] = id || true;
+    state.save();
+    note(`${f.unit}: lease for ${TENANTS[f.unit]}, $400.00 a month from 1 Nov 2026: ${t.join(" || ")}`);
+  }
+});
+
+// =================================================================== SEPTEMBER 2026
+const PM_FLATS = FLATS.filter((f) => f.buyer === "zahra" || f.buyer === "faarax");
+
+step(15, "tick-property-management", "September: tick Property Management for Zahra's and Faarax's four flats only", async (page) => {
+  await openBusinessesStep(page);
+  await page.click("#biz-pm");
+  await sleep(600);
+  await pickDate(page, "#pm-from", DATES.pm);
+  for (const f of PM_FLATS) await page.click(`button[aria-label='Select unit ${f.unit}']`);
+  await sleep(300);
+  note(`the screen shows: ${lines(await bodyText(page), /selected ·/, 1).join("")}; and: "Mandate, fees and the manager are not set here: fee settings are under Owners, and the manager is assigned under Users."`);
+  await shot(page, "15a-pm-tick-four-units");
+  await clickText(page, "Save Building");
+  await sayToasts(page, 30000);
+  await sleep(3000);
+  const after = await bodyText(page);
+  const failed = lines(after, /not saved|The building itself was saved|Property Management:/, 4);
+  if (failed.length) defect(`the Property Management tick was refused: ${failed.join(" | ")}`);
+  note(`the Businesses step, after: ${lines(after, /Which units|UNIT 7|Since 1 Sep/, 6).join(" | ")}`);
+  const r = await api(ADMIN, "GET", `/admin/pm/buildings/${S().buildingId}/attachments`);
+  const open = (r.data?.periods || []).find((p) => !p.effectiveTo);
+  if (!open) defect("no open Property Management attachment after the save");
+  else note(`Property Management attachment: since ${String(open.effectiveFrom).slice(0, 10)}, ${open.unitCount} units`);
+});
+
+/** The owner record (the login the handover dialog created) of a buyer, by its e-mail. */
+async function ownerIdOf(buyer) {
+  S().ownerIds = S().ownerIds || {};
+  if (S().ownerIds[buyer]) return S().ownerIds[buyer];
+  const r = await api(ADMIN, "GET", `/admin/owners?limit=100&search=${encodeURIComponent(BUYER_LOGIN[buyer])}`);
+  const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
+  const o = arr.find((x) => (x.email || x.user?.email) === BUYER_LOGIN[buyer]);
+  if (!o) throw new Error(`${BUYER_NAME[buyer]} has no owner record`);
+  S().ownerIds[buyer] = o.id || o.userId;
+  state.save();
+  return S().ownerIds[buyer];
+}
+
+step(16, "management-fee", "September: the mandate from Zahra and Faarax: a 10% management fee on each of the four flats", async (page) => {
+  for (const buyer of ["zahra", "faarax"]) {
+    const id = await ownerIdOf(buyer);
+    await go(page, `${A}/owners/${id}`, BUYER_NAME[buyer]);
+    await sleep(2000);
+    await clickText(page, "Units", { tags: "[role=tab]", exact: false });
+    await sleep(2500);
+    const tab = await bodyText(page);
+    if (buyer === "zahra") note(`${BUYER_NAME[buyer]}'s Units tab: ${lines(tab, /UNIT|Mandate|mandate|Dayax/, 8).join(" | ")}`);
+    for (const f of PM_FLATS.filter((x) => x.buyer === buyer)) {
+      const btn = await page.evaluateHandle((unit) => {
+        const row = [...document.querySelectorAll("tr")].find((r) => new RegExp(`\\b${unit}\\b`).test(r.innerText) && !/UNIT 10/.test(unit === "UNIT 1" ? r.innerText : ""));
+        if (!row) return null;
+        return [...row.querySelectorAll("button, a")].find((b) => /Fee settings/.test(b.getAttribute("aria-label") || b.getAttribute("title") || b.innerText || "")) || null;
+      }, f.unit);
+      const el = btn.asElement();
+      if (!el) {
+        defect(`${BUYER_NAME[buyer]}'s Units tab has no "Fee settings" action on ${f.unit}`);
+        continue;
+      }
+      await el.click();
+      await page.waitForSelector(D, { visible: true });
+      await sleep(600);
+      if (!(await page.$("#fee-name-0"))) await clickText(page, "Add fee", { within: D });
+      await fill(page, "#fee-name-0", "Management");
+      await fill(page, "#fee-value-0", "10");
+      if (f.unit === "UNIT 9") await shot(page, "16a-fee-settings-unit-9");
+      await clickText(page, "Save fees", { within: D });
+      const t = await waitToast(page, 20000);
+      note(`${f.unit} (${BUYER_NAME[buyer]}): Management, Percentage of rent, 10: ${t.join(" || ") || "no message"}`);
+      await sleep(1200);
+      if (await page.$(D)) await page.keyboard.press("Escape");
+    }
   }
 });
