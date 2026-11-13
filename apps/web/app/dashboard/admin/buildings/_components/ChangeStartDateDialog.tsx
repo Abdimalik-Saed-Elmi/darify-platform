@@ -48,7 +48,8 @@ export function ChangeStartDateDialog({
       setWarnings([]);
       setDocuments([]);
     }
-  }, [open, current]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens, not when the refresh changes the current start
+  }, [open]);
 
   const change = useMutation({
     mutationFn: () => postAttachment("pm", buildingId, { effectiveFrom: from, reason: reason.trim() }, "attachment/start"),
