@@ -53,6 +53,11 @@ export async function markSupplierUtilitiesStale(db: Prisma.TransactionClient, c
  * Returns false when the row no longer holds `readVersion`: a Supplier or buying rate changed while
  * the re-post ran (or another run stamped first). Nothing is written then; the re-post stays due and
  * the next sync runs it again, which re-posts only the entries that differ.
+ *
+ * Call it with a transaction client (ledger review R4). The condition and the write below are one
+ * Prisma call, but the MongoDB connector may send them as two commands (find the matching ids, then
+ * update those ids), which on the plain client leaves a gap for a stale mark. In a transaction a
+ * mark that lands in that gap is a write conflict, and the retried stamp refuses.
  */
 export async function stampSupplierUtilityVersion(db: Prisma.TransactionClient, settingsId: string, readVersion: number): Promise<boolean> {
   const stamped = await db.booksSettings.updateMany({

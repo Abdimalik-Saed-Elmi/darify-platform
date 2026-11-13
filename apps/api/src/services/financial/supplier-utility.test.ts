@@ -318,6 +318,48 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
     expect(await version(ctx)).toBe(1);
   });
 
+  // Ledger review R4. The stamp's check and its write may be two commands on MongoDB, so the stamp runs
+  // in the re-post's transaction runner. Here the mark commits while the stamp's transaction is open
+  // (after its conditional write, before its commit). The fake aborts the later writer with a write
+  // conflict, as MongoDB does; the runner runs the stamp again and it refuses. The concurrent change is
+  // made in its own transaction because that is how the fake sees a competing write; on MongoDB the
+  // controller's plain `$inc` conflicts with the open transaction in the same way.
+  it("R4: the change lands while the stamp itself is being written: a write conflict, the stamp is run again and refused", async () => {
+    const ctx = await setup();
+    await postedTheOldWayThenStale(ctx);
+
+    let calls = 0;
+    let stampAttempts = 0;
+    const run = async <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> => {
+      calls += 1;
+      // One Invoice, so the re-post's second call of the runner is the stamp.
+      if (calls !== 2) return ctx.run(work);
+      return ctx.run(async (tx) => {
+        stampAttempts += 1;
+        const out = await work(tx);
+        if (stampAttempts === 1) {
+          await ctx.run(async (other) => {
+            await other.utilityCompany.update({ where: { id: "power" }, data: { buyingRate: 0.2 } });
+            await markSupplierUtilitiesStale(other, C);
+          });
+        }
+        return out;
+      });
+    };
+
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(calls).toBe(2);
+    // The first attempt's write of 1 never committed; the second attempt found the number changed.
+    expect(stampAttempts).toBe(2);
+    expect(await version(ctx)).toBe(-1);
+    expect(supplierUtilityRepostDue(await settingsRow(ctx))).toBe(true);
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
+
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
+    expect(await version(ctx)).toBe(1);
+  });
+
   it("with no change in between, the re-post stamps the settings done exactly as before", async () => {
     const ctx = await setup();
     await postedTheOldWayThenStale(ctx);
