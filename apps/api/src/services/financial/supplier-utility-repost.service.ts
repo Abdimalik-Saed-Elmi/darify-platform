@@ -110,10 +110,16 @@ export async function repostSupplierUtilities(
     // while the Invoices were walked marks the settings stale again; stamping over that mark would
     // leave the Invoices already walked on the old share for good. Refused, the re-post stays due and
     // the next sync runs it again (only the entries that differ are re-posted).
-    const stamped = await stampSupplierUtilityVersion(db, settings.id, settings.utilitySupplierVersion);
+    //
+    // Ledger review R4: the stamp runs in a transaction (the same runner as the Invoices above), not
+    // on the plain client. Prisma's MongoDB connector may run a conditional updateMany as two steps
+    // (find the ids that match, then update those ids), so on the plain client a stale mark landing
+    // between the two would still be stamped over. Inside a transaction that mark is a write
+    // conflict: the runner runs the stamp again, it reads the new number, and refuses.
+    const stamped = await run((tx) => stampSupplierUtilityVersion(tx, settings.id, settings.utilitySupplierVersion));
     if (!stamped) {
       logger.info(
-        `Supplier utility re-post for ${companyId}: a Utility Provider's Supplier or buying rate changed while it ran; not marked done, it runs again on the next sync`,
+        `Supplier utility re-post for ${companyId}: a Utility Provider's Supplier or buying rate changed while it ran, or another run stamped first; not marked done by this run, it runs again on the next sync if still due`,
       );
     }
   }

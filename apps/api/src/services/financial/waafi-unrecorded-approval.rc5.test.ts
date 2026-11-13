@@ -217,6 +217,8 @@ describe("RC5 (N2): the signed webhook's or legacy callback's finalize throws af
     expect(out.status).toBe(500);
     expect(payments()).toHaveLength(0);
     expect(unrecorded().map((r) => [r.sourceId, r.errorName])).toEqual([["REF1", "FINALIZE_FAILED"]]);
+    // Ledger review R2: the 500 came from the injected fault, as the old `rejects.toThrow` showed.
+    expect(String(unrecorded()[0].errorMessage)).toContain("injected books posting fault");
     expect(txRow().status).toBe("PROCESSING");
     expect((txRow().rawResponse as { params: { state: string } }).params.state).toBe("APPROVED");
 

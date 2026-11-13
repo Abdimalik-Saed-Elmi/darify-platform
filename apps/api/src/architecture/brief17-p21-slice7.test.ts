@@ -186,7 +186,8 @@ describe("S6-F2 (ledger review of slice 6): BooksSettings.utilitySupplierVersion
     expect(WRITE.test(repost.text)).toBe(false);
     expect(repost.text).toMatch(/supplierUtilityRepostDue\(settings\)/);
     // Brief 18 (P21S7-F3): the stamp also carries the version the re-post read, and the books write it only while it still stands.
-    expect(repost.text).toMatch(/stampSupplierUtilityVersion\(db, settings\.id, settings\.utilitySupplierVersion\)/);
+    // Ledger review R4 of that fix: the stamp runs in the re-post's transaction runner, so a stale mark landing mid-stamp is a write conflict.
+    expect(repost.text).toMatch(/run\(\(tx\) => stampSupplierUtilityVersion\(tx, settings\.id, settings\.utilitySupplierVersion\)\)/);
   });
 });
 // ----- end brief 17, P2-1 slice 7 -----
