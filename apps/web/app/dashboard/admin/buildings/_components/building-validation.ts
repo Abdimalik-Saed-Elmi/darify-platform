@@ -6,6 +6,7 @@ import {
   totalUnitsFromPerFloor,
 } from "@/lib/unit-numbering";
 
+import { coordinateError } from "@/app/dashboard/admin/real-estate/titles/_components/CoordinateFields";
 import type { BuildingFormData } from "./types";
 
 export type BuildingStepId =
@@ -19,7 +20,7 @@ export type BuildingStepId =
 
 export const STEP_FIELD_KEYS: Record<BuildingStepId, string[]> = {
   basic: ["name", "imageFile"],
-  location: ["location"],
+  location: ["location", "pin"],
   details: ["managerEmail", "totalUnits", "floors"],
   amenities: [],
   gallery: [],
@@ -40,6 +41,7 @@ export const STEP_ORDER: BuildingStepId[] = [
 export const FIELD_LABELS: Record<string, string> = {
   name: "Building name",
   location: "Location",
+  pin: "Map pin",
   managerEmail: "Manager email",
   totalUnits: "Total units",
   floors: "Number of floors",
@@ -72,6 +74,21 @@ export function collectBuildingFormErrors(
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.managerEmail)
   ) {
     errors.managerEmail = "Enter a valid manager email";
+  }
+
+  // The map pin is optional; a pin that is given needs both axes as plain numbers in range, and an accuracy of 0 or more.
+  const lat = form.pinLatitude.trim();
+  const lng = form.pinLongitude.trim();
+  if (lat || lng) {
+    const pinError =
+      lat && lng
+        ? coordinateError(lat, 90, "Latitude") ??
+          coordinateError(lng, 180, "Longitude") ??
+          (form.pinAccuracy.trim() && !(Number.isFinite(Number(form.pinAccuracy)) && Number(form.pinAccuracy) >= 0)
+            ? "Accuracy must be a number of metres, 0 or more"
+            : null)
+        : "Give both the latitude and the longitude, or clear the pin";
+    if (pinError) errors.pin = pinError;
   }
 
   const floors = parseInt(form.floors, 10);

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useRouter } from "@/lib/portal-nav";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "@/lib/portal-link";
 import {
@@ -46,7 +46,11 @@ import {
   syncUnitsPerFloorToTotal,
 } from "@/lib/unit-numbering";
 
-import { BUILDING_AMENITIES, COUNTRIES } from "./constants";
+import { CountrySelect } from "@/components/ui/country-phone-field";
+import { MapPicker } from "@/components/ui/map-picker";
+import { DEFAULT_COUNTRY_NAME } from "@/lib/countries";
+
+import { BUILDING_AMENITIES } from "./constants";
 import { BusinessesStep } from "./BusinessesStep";
 import { useBusinessesStep } from "./businesses-state";
 import {
@@ -64,6 +68,7 @@ import {
   type BuildingDocument,
   type BuildingFormData,
   type BuildingKind,
+  type BuildingLocation,
   buildingToFormData,
   formToApiPayload,
   INITIAL_BUILDING_FORM,
@@ -182,6 +187,37 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
       isExisting: true,
     })),
   );
+
+  // On an existing building the pin and the Company's default country come from the new read (R10-C5); the building GET carries
+  // neither. A failed read leaves the pin empty and untouched, so a save then sends no `pin` and changes nothing.
+  const locationQuery = useQuery({
+    queryKey: ["building-location", savedBuildingId],
+    queryFn: async () => {
+      const res = await apiFetch<BuildingLocation>(`/api/v1/admin/buildings/${savedBuildingId}/location`);
+      if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Failed to load the map pin");
+      return res.data;
+    },
+    enabled: mode === "edit" && !!savedBuildingId,
+    retry: false,
+  });
+  const locationApplied = useRef(false);
+  useEffect(() => {
+    const loc = locationQuery.data;
+    if (!loc || locationApplied.current) return;
+    locationApplied.current = true;
+    setForm((prev) => ({
+      ...prev,
+      country: prev.country || loc.country || loc.defaultCountry,
+      // Anything the person typed before the read arrived wins.
+      ...(prev.pinTouched || !loc.pin
+        ? {}
+        : {
+            pinLatitude: String(loc.pin.latitude),
+            pinLongitude: String(loc.pin.longitude),
+            pinAccuracy: loc.pin.accuracyM != null ? String(loc.pin.accuracyM) : "",
+          }),
+    }));
+  }, [locationQuery.data]);
 
   const stepIndex = STEPS.findIndex((s) => s.id === activeStep);
   const isCreate = mode === "create";
@@ -409,6 +445,8 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
         return { building: response.data, redirectAfter };
       }
 
+      // A cleared pin on a building not yet saved is "no pin": send nothing.
+      if (body.pin === null) delete body.pin;
       const response = await apiFetch<Building>(
         "/api/v1/admin/buildings",
         { method: "POST", body: JSON.stringify(body) },
@@ -918,22 +956,58 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
                     </Field>
 
                     <Field label="Country" htmlFor="country">
-                      <Select
-                        value={form.country || undefined}
-                        onValueChange={(v) => setField("country", v)}
-                      >
-                        <SelectTrigger id="country" className={baseInput}>
-                          <SelectValue placeholder="Select Country" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {COUNTRIES.map((c) => (
-                            <SelectItem key={c} value={c}>
-                              {c}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <CountrySelect
+                        id="country"
+                        value={form.country}
+                        onChange={(v) => setField("country", v)}
+                        className={baseInput}
+                      />
                     </Field>
+
+                    <div className="md:col-span-2">
+                      <Field
+                        label="Map pin"
+                        htmlFor="pin"
+                        error={errors.pin}
+                        hint="Optional. The pin is kept apart from the address text."
+                      >
+                        <div id="pin" className="space-y-3">
+                          <MapPicker
+                            country={form.country || DEFAULT_COUNTRY_NAME}
+                            value={{ latitude: form.pinLatitude, longitude: form.pinLongitude, accuracy: form.pinAccuracy }}
+                            onChange={(next) => {
+                              setForm((prev) => ({
+                                ...prev,
+                                pinLatitude: next.latitude,
+                                pinLongitude: next.longitude,
+                                pinAccuracy: next.accuracy,
+                                pinTouched: true,
+                              }));
+                              if (errors.pin) {
+                                setErrors((prev) => {
+                                  const rest = { ...prev };
+                                  delete rest.pin;
+                                  return rest;
+                                });
+                              }
+                            }}
+                          />
+                          {form.pinLatitude.trim() || form.pinLongitude.trim() || form.pinAccuracy.trim() ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="border-slate-200"
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, pinLatitude: "", pinLongitude: "", pinAccuracy: "", pinTouched: true }))
+                              }
+                            >
+                              Clear pin
+                            </Button>
+                          ) : null}
+                        </div>
+                      </Field>
+                    </div>
                   </div>
                 </div>
               )}
