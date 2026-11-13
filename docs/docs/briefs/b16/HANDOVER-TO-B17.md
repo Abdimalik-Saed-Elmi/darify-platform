@@ -2,6 +2,10 @@
 
 Rewritten Friday 13 November 2026, evening, after the owner's rulings of that day were carried out. The earlier version of this file (morning) is in the git history at `fab4a63`.
 
+## Read first: the evening rulings of 13 November
+
+After this file was written the owner ruled on what was left, and it was carried out the same evening: `docs/questions/b16/RULINGS-2026-11-13-EVENING.md`. Where that file and this one differ, that file is right. In short: sukaan-api `phase-0/boundaries` is now `6c32d15` (lease edits checked against the unit's role; the two payment-rail faults fixed; unit photographs). R9-24 is `P1-R9-24` in the Phase 1 list with its measured 9 hours. Items 1, 2, 4 and 5 of "Not done" below are closed. Open for the owner: a "change start date" action for a saved Property Management period (half a door today). The click script keeps browser sessions in `.demo/dayax-session-*.json` of the demo worktree; after an API restart delete them, or every step stops at the sign-in page.
+
 ## State in one paragraph
 
 A building is registered once and works in all three businesses, and the Dayax Apartments story now carries its own dates. It was clicked end to end in its own demo company, Dayax Holdings, whose books start 1 January 2026: 26 steps, all passing after one stale script step was rewritten. The sales are dated March and the building page reads "Real Estate Jan 2026 – Mar 2026". The manager sees his four flats, not ten. The owner's rulings are recorded word for word in `docs/questions/b16/RULINGS-2026-11-13.md`; what they left open is in `docs/questions/b16/AFTER-THE-RULINGS.md`.
