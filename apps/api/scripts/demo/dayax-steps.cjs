@@ -724,16 +724,16 @@ step(19, "leases", "November: a lease on each of the four flats, $400 a month fr
     await sleep(2500);
     let offered = [];
     try {
-      offered = await chooseSearchable(page, "#unit", f.unit, `${f.unit}`);
+      offered = await chooseSearchable(page, "button#unit", f.unit, `${f.unit}`);
     } catch (e) {
       defect(`${f.unit}: the lease form's Apartment picker ("Only vacant apartments are shown") does not offer it (offered for that search: ${(e.options || []).join(" | ") || "nothing"})`);
       continue;
     }
     await sleep(800);
-    await chooseSearchable(page, "#tenant", TENANTS[f.unit], TENANTS[f.unit]);
-    await pickDate(page, "#startDate", DATES.leaseStart);
-    await pickDate(page, "#endDate", "2027-10-31");
-    await fill(page, "#rent", "400");
+    await chooseSearchable(page, "button#tenant", TENANTS[f.unit], TENANTS[f.unit]);
+    await pickDate(page, "button#startDate", DATES.leaseStart);
+    await pickDate(page, "button#endDate", "2027-10-31");
+    await fill(page, "input#rent", "400");
     if (f.unit === "UNIT 9") {
       note(`the lease form shows for UNIT 9: ${lines(await bodyText(page), /Unit owner|Faarax|owner/, 5).join(" | ")}`);
       await shot(page, "19a-new-lease-unit-9");
@@ -753,6 +753,132 @@ step(19, "leases", "November: a lease on each of the four flats, $400 a month fr
     state.save();
     note(`${f.unit}: lease for ${TENANTS[f.unit]}, $400.00 a month from 1 Nov 2026: ${t.join(" || ")}`);
   }
+});
+
+// =================================================================== NOVEMBER 2026: the association
+const Q = () => `?association=${S().associationId}`;
+
+step(22, "budget", "November: the association's budget ($24,000 a year = $2,000 a month)", async (page) => {
+  await go(page, `${A}/associations/budgets${Q()}`, "Budgets");
+  await sleep(2500);
+  await clickText(page, "New Budget", { tags: "button", exact: false });
+  await page.waitForSelector(D, { visible: true });
+  const labels = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] label")].map((l) => l.innerText.replace(/\s+/g, " ").trim()));
+  note(`New Budget asks for: ${labels.join(", ")}. It takes a first month, a number of months and ONE total for them; a levy run then levies the whole budget period in one go (levy-run.service.ts), so "$24,000 for twelve months from June" would be one $24,000 levy, not $2,000 a month. The story's month is entered as November 2026, 1 month, $2,000.`);
+  const month = await page.evaluateHandle(() => [...document.querySelectorAll("[role=dialog] button")].find((b) => b.getAttribute("aria-haspopup") === "dialog"));
+  await month.asElement().click();
+  await sleep(500);
+  await clickText(page, "Nov", { tags: "[data-radix-popper-content-wrapper] button" });
+  await sleep(400);
+  const nums = await page.$$(`${D} input[type=number]`);
+  await fill(page, nums[0], "1");
+  await fill(page, nums[1], "2000");
+  await shot(page, "22a-new-budget");
+  await clickText(page, "Save", { within: D });
+  const t = await sayToasts(page, 20000);
+  await sleep(2000);
+  const text = await bodyText(page);
+  note(`Budgets list: ${lines(text, /2026|\$2,000/, 4).join(" | ")}`);
+  if (!/\$2,000\.00/.test(text)) defect(`the budget was not saved: ${t.join(" || ") || "no message"}`);
+});
+
+step(23, "levy-run", "November: the levy run: $2,000 apportioned by quota", async (page) => {
+  await go(page, `${A}/associations/levy-runs${Q()}&month=2026-11`, "Run levies");
+  await sleep(4000);
+  const before = await bodyText(page);
+  note(`before the run: ${lines(before, /UNIT 9|UNIT 10|Faarax|Total|cannot|No unit|owner/, 10).join(" | ")}`);
+  await shot(page, "23a-levy-run-preview");
+  await clickText(page, "Run levies", { tags: "button" });
+  await confirmIn(page, "Run levies");
+  const t = await sayToasts(page, 40000);
+  await sleep(3500);
+  const text = await bodyText(page);
+  note(`after the run: ${lines(text, /UNIT 9|UNIT 10|Faarax|levies|Levies|issued|Issued|Total/, 14).join(" | ")}`);
+  await go(page, `${A}/associations/${S().associationId}/levies`);
+  await sleep(4000);
+  const levies = await bodyText(page);
+  const faarax = lines(levies, /Faarax/, 6);
+  note(`Levies list, Faarax's rows: ${faarax.join(" | ")}`);
+  for (const amt of ["166.40", "166.60"]) if (!levies.includes(amt)) defect(`the levies list does not show $${amt} for one of Faarax's flats`);
+  await shot(page, "23b-levies-list");
+});
+
+step(24, "levy-payments", "November: Hodan, Cali and Zahra pay their levies; Faarax does not", async (page) => {
+  const pay = { hodan: "625.20", cali: "625.20", zahra: "416.60" };
+  for (const [who, amount] of Object.entries(pay)) {
+    await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
+    await sleep(2500);
+    const owner = await findByText(page, "Select owner", { tags: "button[role=combobox]", exact: false });
+    await chooseSearchable(page, owner, BUYER_NAME[who], BUYER_NAME[who]);
+    await sleep(800);
+    if (who === "hodan") note(`the form shows for Hodan: ${lines(await bodyText(page), /owes|Outstanding|outstanding|\$625|balance|Balance/, 5).join(" | ")}`);
+    await fill(page, "input[placeholder='0.00']", amount);
+    for (const ph of ["Select payment method", "Select Cash & Bank Account"]) {
+      const trig = await findByText(page, ph, { tags: "button[role=combobox]", exact: false });
+      if (trig) {
+        await trig.click();
+        await page.waitForSelector("[role=option], [cmdk-item]", { visible: true });
+        await (await page.$("[role=option], [cmdk-item]")).click();
+        await sleep(400);
+      }
+    }
+    if (who === "hodan") await shot(page, "24a-record-levy-payment");
+    await clickText(page, "Record Payment", { tags: "button" });
+    await confirmIn(page, "Yes, record payment");
+    const t = await waitToast(page, 25000);
+    await sleep(2000);
+    note(`${BUYER_NAME[who]} pays $${amount}: ${t.join(" || ") || "no message"}`);
+    if (!t.length || t.some((x) => /^Error|fail/i.test(x))) defect(`${BUYER_NAME[who]}'s levy payment was not recorded: ${t.join(" || ") || "no message"}`);
+  }
+});
+
+step(25, "arrears", "November: the arrears screen: Faarax owes the association $333.00", async (page) => {
+  await go(page, `${A}/associations/arrears${Q()}`, "Arrears");
+  await sleep(4500);
+  const text = await bodyText(page);
+  const rows = lines(text, /Faarax|Hodan|Cali|Zahra|Total|total/, 12);
+  note(`Arrears screen: ${rows.join(" || ")}`);
+  S().proof = S().proof || {};
+  S().proof.arrears = lines(text, /Faarax/, 3).join(" || ");
+  if (!/Faarax/.test(text) || !/333\.00/.test(text)) defect(`the arrears screen does not show Faarax Yuusuf owing $333.00; it shows: ${rows.join(" || ") || "nothing"}`);
+  for (const other of ["Hodan Cumar", "Cali Nuur", "Zahra Maxamed"]) if (text.includes(other)) note(`${other} is also listed on the arrears screen`);
+});
+
+// =================================================================== THE END STATE
+step(26, "building-page", "The building page: three businesses, one building", async (page) => {
+  await go(page, `${A}/buildings/${S().buildingId}`, BUILDING.name);
+  await sleep(4500);
+  const text = await bodyText(page);
+  const rows = lines(text, /^(Real Estate|Association|Association Management|Property Management|Dayax Apartments)\t/, 6);
+  note(`Businesses section rows: ${rows.join(" || ")}`);
+  S().proof = S().proof || {};
+  S().proof.building = rows;
+  const want = [
+    [/Real Estate.*Jan 2026\s*[–-]\s*Mar 2026.*\$400,?(000|k).*\$520,?(000|k).*Ended/i, "Real Estate  Jan 2026 – Mar 2026  $400k → $520k  ENDED"],
+    [/since Jun 2026.*10 units.*Active/i, "Association  since Jun 2026  10 units  ACTIVE"],
+    [/Property Management.*since Sep 2026.*4 units.*Active/i, "Property Management  since Sep 2026  4 units  ACTIVE"],
+  ];
+  for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}"; it reads: ${rows.join(" || ")}`);
+});
+
+step(27, "association-page", "The association page: the building at the top, ownership in plain words, committee and bylaws", async (page) => {
+  await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
+  await sleep(5000);
+  const text = await bodyText(page);
+  note(`association page: ${lines(text, /Hodan Road|Hamar Weyne|Floors|floors|Lift|Guard house|belong|jointly|title chain|TITLE CHAIN|Chair|Treasurer|Secretary|Bylaws|bylaws|Quorum|quorum|Voting|voting|Plots|100/, 30).join(" | ")}`);
+  const need = [
+    [/Hodan Road/, "the building's address"],
+    [/Lift/, "the shared parts"],
+    [/jointly/i, "the sentence that the shared parts belong to all owners jointly"],
+    [/title chain/i, "the sentence that the original owner belongs in the title chain"],
+    [/Cali Nuur/, "the chairman"],
+    [/Treasurer/, "the treasurer"],
+    [/Secretary/, "the secretary"],
+    [/14 Jun 2026/, "the bylaws date"],
+    [/60/, "the quorum"],
+    [/Faarax Yuusuf/, "the unit owners by name"],
+  ];
+  for (const [re, what] of need) if (!re.test(text)) defect(`the association page does not show ${what}`);
 });
 
 // =================================================================== SEPTEMBER 2026

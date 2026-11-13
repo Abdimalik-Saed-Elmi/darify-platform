@@ -188,18 +188,35 @@ async function chooseSelect(page, trigger, optionText) {
   await sleep(250);
 }
 
+/** The picker's search box, after the click on its trigger; a click that landed under a sticky bar is repeated on the element itself. */
+async function openedPicker(page, el) {
+  try {
+    await page.waitForSelector("[cmdk-input]", { timeout: 4000 });
+  } catch {
+    await el.evaluate((e) => e.click());
+    await page.waitForSelector("[cmdk-input]", { timeout: 10000 });
+  }
+  await sleep(300);
+}
+
 /** A SearchableSelect (popover + cmdk): click the trigger, type, click the first option containing the text. */
 async function chooseSearchable(page, trigger, search, optionText) {
   const el = typeof trigger === "string" ? await page.waitForSelector(trigger, { visible: true }) : trigger;
   await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
   await el.click();
-  await page.waitForSelector("[cmdk-input]", { visible: true, timeout: 10000 });
+  await openedPicker(page, el);
   if (search) await page.type("[cmdk-input]", search, { delay: 10 });
   await sleep(500);
-  const options = await page.evaluate(() => [...document.querySelectorAll("[cmdk-item]")].map((o) => o.innerText.replace(/\s+/g, " ").trim()));
   const want = optionText ?? search;
-  let idx = options.findIndex((o) => o === want);
-  if (idx < 0) idx = options.findIndex((o) => o.includes(want));
+  let options = [];
+  let idx = -1;
+  // A picker that is still loading offers nothing yet: give it a few seconds before saying it has no such option.
+  for (let i = 0; i < 16 && idx < 0; i++) {
+    options = await page.evaluate(() => [...document.querySelectorAll("[cmdk-item]")].map((o) => o.innerText.replace(/\s+/g, " ").trim()));
+    idx = options.findIndex((o) => o === want);
+    if (idx < 0) idx = options.findIndex((o) => o.includes(want));
+    if (idx < 0) await sleep(500);
+  }
   if (idx < 0) {
     await page.keyboard.press("Escape");
     const err = new Error(`the picker offers no "${want}"`);
@@ -217,7 +234,7 @@ async function searchableOptions(page, trigger) {
   const el = typeof trigger === "string" ? await page.waitForSelector(trigger, { visible: true }) : trigger;
   await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
   await el.click();
-  await page.waitForSelector("[cmdk-input]", { visible: true, timeout: 10000 });
+  await openedPicker(page, el);
   await sleep(600);
   const options = await page.evaluate(() => [...document.querySelectorAll("[cmdk-item]")].map((o) => o.innerText.replace(/\s+/g, " ").trim()));
   await page.keyboard.press("Escape");
