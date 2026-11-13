@@ -125,7 +125,7 @@ export function userName(users: { id: string; name?: string | null; firstName?: 
   return u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "";
 }
 
-type PersonName = { personId: string; name: string };
+type PersonName = { personId: string; name: string; /** Owns the unit now (history row active, not ended); set by useUnitOwners only. */ current?: boolean };
 
 /** Every association owner by Person id: the only Person names an endpoint gives away from a unit (R9-2). */
 export function useAssociationOwners() {
@@ -158,9 +158,9 @@ export function useUnitOwners(unitIds: string[]) {
       const out: PersonName[] = [];
       await Promise.all(
         key.map(async (id) => {
-          const r = await apiFetch<{ ownerships?: { personId: string | null; name: string | null }[] }>(dealPaths.unitHistory(id));
+          const r = await apiFetch<{ ownerships?: { personId: string | null; name: string | null; isActive?: boolean; endDate?: string | null }[] }>(dealPaths.unitHistory(id));
           if (!r.success) return;
-          for (const o of r.data?.ownerships ?? []) if (o.personId && o.name) out.push({ personId: o.personId, name: o.name });
+          for (const o of r.data?.ownerships ?? []) if (o.personId && o.name) out.push({ personId: o.personId, name: o.name, current: o.isActive !== false && !o.endDate });
         }),
       );
       return out;
