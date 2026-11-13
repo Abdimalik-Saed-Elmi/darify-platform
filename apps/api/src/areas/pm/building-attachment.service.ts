@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, type BuildingUnit, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
+import { recordBuildingPeriodCorrection } from "@/areas/core/unit-history.service";
 import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, toUtcDayKey } from "@/areas/core/building-roles";
 import { UnitRoleRuleError } from "@/areas/core/unit-roles";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -78,6 +79,8 @@ export type PmBuildingAttachmentRefusal =
   // Brief 19: the start-date correction.
   | "START_DATE_UNCHANGED"
   | "START_MOVE_STRANDS_DOCUMENTS"
+  | "START_MOVE_CLOSES_ENDED_ROLE"
+  | "START_CHANGE_CANNOT_BE_RECORDED"
   | "REASON_REQUIRED";
 
 /** A refusal of this file's own (409). The core rules refuse with `BuildingRoleRuleError` / `UnitRoleRuleError`. */
@@ -384,7 +387,7 @@ export type StandingDocument = { kind: StandingDocumentKind; id: string; number:
 const STANDING_ORDER: readonly StandingDocumentKind[] = ["OWNER_INVOICE", "RENT_INVOICE", "LEASE", "RESERVATION", "OWNER_CHARGED_EXPENSE", "OWNER_CHARGED_SUPPLY_USAGE", "OWNER_CHARGE", "RENT_SCHEDULE"];
 
 type RoleRow = { id: string; unitId: string; effectiveFrom: Date; effectiveTo?: Date | null };
-/** The days a later start closes for one Unit: from its role's old first day up to the day before the new start (half-open). */
+/** A stretch of days a later start would put before the period, for one Unit (half-open): a moving role's old first day up to the new start, or the whole of a role that had already ended. */
 type ClosedDays = { from: Date; to: Date };
 
 const endOf = (d: Date | null | undefined) => (d == null ? Number.POSITIVE_INFINITY : d.getTime());
@@ -403,9 +406,10 @@ const dayOf = (d: Date) => d.toISOString().slice(0, 10);
  *   - LATER: every role that began on or after the old start and BEFORE the new one (the ones ticked
  *     with the Building, and the ones added later that the new start would pass) and that still runs
  *     on the new start. Each moves to the new start. A role that began on or after the new start
- *     keeps its date. A role that had already ended on or before the new start is left exactly as it
- *     is recorded: the Unit was in Property Management on those days, they are not closed, and
- *     nothing raised on them is stranded.
+ *     keeps its date. A role of this period that had already ended on or before the new start
+ *     (`endedBefore`) is never re-dated, shortened or deleted; it is JUDGED with the others
+ *     (ledger review F1): what stands on its days is named, and while it exists the later start
+ *     is refused.
  *   - a role that began BEFORE the old start (a sale handover's, older than the tick) never moves.
  */
 async function planPmBuildingStartChange(db: Db, args: ChangePmBuildingStart) {
@@ -452,6 +456,21 @@ async function planPmBuildingStartChange(db: Db, args: ChangePmBuildingStart) {
     return began >= from.getTime() && began < to.getTime() && endOf(r.effectiveTo) > to.getTime();
   });
 
+  // Ledger review F1: the roles of this period (begun on or after its old start) that hold a day
+  // before a LATER start and had already ended by it. They do not move; they are judged.
+  const endedBefore = earlier ? [] : rows.filter((r) => holdsDays(r) && r.effectiveFrom.getTime() >= from.getTime() && r.effectiveFrom.getTime() < to.getTime() && endOf(r.effectiveTo) <= to.getTime());
+
+  // Ledger review F2: where the period's own correction is recorded, in every case. The Units of the
+  // period: every live Unit holding a role with a day on or after the earlier of the two starts.
+  // A period none of whose Units still holds such a role is recorded on every live Unit of the
+  // Building. A Building with no live Unit at all has no history to write in: refused, not unrecorded.
+  const horizon = Math.min(from.getTime(), to.getTime());
+  const inPeriod = new Set(rows.filter((r) => holdsDays(r) && endOf(r.effectiveTo) > horizon).map((r) => r.unitId));
+  const recordOn = inPeriod.size ? units.filter((u) => inPeriod.has(u.id)) : units;
+  if (!recordOn.length) {
+    throw new PmBuildingAttachmentError("START_CHANGE_CANNOT_BE_RECORDED", "This building has no unit, so the correction could not be recorded in any unit's history. Nothing was changed.");
+  }
+
   if (earlier) {
     // A role moved earlier may not run back into an earlier role of its own Unit (the per-unit rule's
     // code), named by Unit, before anything is written: one clash refuses the whole change.
@@ -466,7 +485,7 @@ async function planPmBuildingStartChange(db: Db, args: ChangePmBuildingStart) {
       );
     }
   }
-  return { attachment, from, to, earlier, reason, units, rows, moving };
+  return { attachment, from, to, earlier, reason, units, rows, moving, endedBefore, recordOn };
 }
 
 /**
@@ -487,19 +506,19 @@ async function planPmBuildingStartChange(db: Db, args: ChangePmBuildingStart) {
  * CONVERTED Reservation and a paid Invoice DO count: they happened on those days.
  * Reads only.
  */
-async function documentsOnClosedDays(db: Db, companyId: string, units: readonly BuildingUnit[], closing: ReadonlyMap<string, ClosedDays>): Promise<StandingDocument[]> {
+async function documentsOnClosedDays(db: Db, companyId: string, units: readonly BuildingUnit[], closing: ReadonlyMap<string, readonly ClosedDays[]>): Promise<StandingDocument[]> {
   const ids = [...closing.keys()];
   if (!ids.length) return [];
   const numberOf = new Map(units.map((u) => [u.id, u.unitNumber]));
   const out: StandingDocument[] = [];
   /** The first closed day a document running from `first` to `last` (inclusive; null: for ever) stands on, if any. */
   const firstClosedDay = (unitId: string | null | undefined, first: Date, last: Date | null): Date | null => {
-    const closed = unitId ? closing.get(unitId) : undefined;
-    if (!closed) return null;
+    const stretches = unitId ? closing.get(unitId) : undefined;
+    if (!stretches) return null;
     const a = toUtcDayKey(first).getTime();
     const b = last ? toUtcDayKey(last).getTime() : Number.POSITIVE_INFINITY;
-    if (a >= closed.to.getTime() || b < closed.from.getTime()) return null;
-    return new Date(Math.max(a, closed.from.getTime()));
+    const days = stretches.filter((c) => a < c.to.getTime() && b >= c.from.getTime()).map((c) => Math.max(a, c.from.getTime()));
+    return days.length ? new Date(Math.min(...days)) : null;
   };
   const add = (kind: StandingDocumentKind, id: string, number: string | null, unitId: string, on: Date, label: (unit: string) => string) => {
     const unitNumber = numberOf.get(unitId) ?? "";
@@ -614,8 +633,11 @@ async function documentsOnClosedDays(db: Db, companyId: string, units: readonly 
 export async function preparePmBuildingStartChange(db: Db, args: ChangePmBuildingStart): Promise<void> {
   const plan = await planPmBuildingStartChange(db, args);
   if (plan.earlier) return;
-  for (const unitId of new Set(plan.moving.map((r) => r.unitId))) await ensureUnitLettingGuard(db, args.companyId, unitId);
+  for (const unitId of new Set([...plan.moving, ...plan.endedBefore].map((r) => r.unitId))) await ensureUnitLettingGuard(db, args.companyId, unitId);
 }
+
+/** One Unit's days that a LATER start closed: what the handler reads again after the commit (ledger review F3). */
+export type PmStartClosedDays = { unitId: string; from: Date; to: Date };
 
 /**
  * Change the START of the Building's OPEN period in Property Management, with a reason (the owner's
@@ -626,27 +648,41 @@ export async function preparePmBuildingStartChange(db: Db, args: ChangePmBuildin
  *     an earlier closed period of the Building, or an earlier role of one of the Units that move
  *     (`ATTACH_INSIDE_PAST_PERIOD`). No ownership test is added: the charge run already requires
  *     that the owner held the Unit on the day it bills.
- *   - LATER closes days: refused, naming them, while anything already raised stands on the closed
- *     days of a Unit (`START_MOVE_STRANDS_DOCUMENTS`, `documentsOnClosedDays`). With nothing on them
- *     it is allowed.
+ *   - LATER closes days: refused, naming them, while anything already raised stands on the days it
+ *     would put before the period (`START_MOVE_STRANDS_DOCUMENTS`, `documentsOnClosedDays`). EVERY
+ *     role of this period with a day before the new start is judged (ledger review F1): the ones
+ *     that move, and the ones that had already ended. A role that had already ended is never
+ *     deleted, shortened or re-dated; while one exists the later start is refused, by Unit
+ *     (`START_MOVE_CLOSES_ENDED_ROLE`), even with nothing standing on it. With neither it is allowed.
  *   - the same date is refused (`START_DATE_UNCHANGED`); only an open period is corrected.
  *
- * What is written, in the caller's transaction: the period row's start (the first write), then each
- * role that moves, through `correctRentalUnitStart`, which appends a CORRECTION Unit Event with who,
- * from, to and the reason. Nothing is deleted or re-created; no Mandate, Lease, fee setting, staff
- * assignment or money row is written; Real Estate and Association are not read.
+ * What is written, in the caller's transaction: the period row's start (the first write); a
+ * CORRECTION Unit Event of the PERIOD on every Unit of the period, moved or not (ledger review F2:
+ * the append-only record of who, the old start, the new start and the reason, in every case); then
+ * each role that moves, through `correctRentalUnitStart`, which appends the role's own CORRECTION.
+ * Nothing is deleted or re-created; no Mandate, Lease, fee setting, staff assignment or money row is
+ * written; Real Estate and Association are not read.
  *
  * Guarded as the neighbouring writes are: the period row and each role row are written, so a
  * concurrent end, unit removal or second correction conflicts on the same document; for a LATER
  * start each Unit whose days close has its letting guard claimed BEFORE the documents are read, so a
- * Lease or a Reservation written for it at the same moment conflicts with this transaction.
+ * Lease or a Reservation written for it at the same moment conflicts with this transaction. An Owner
+ * Invoice or an Owner Charge raised at the same moment claims no guard: the caller reads the closed
+ * days again after the commit (`documentsStrandedByPmStartChange`, ledger review F3).
  */
 export async function changePmBuildingStart(db: Db, args: ChangePmBuildingStart) {
   const { companyId, actor } = args;
-  const { attachment, from, to, earlier, reason, units, rows, moving } = await planPmBuildingStartChange(db, args);
+  const { attachment, from, to, earlier, reason, units, rows, moving, endedBefore, recordOn } = await planPmBuildingStartChange(db, args);
+  const numberOf = new Map(units.map((u) => [u.id, u.unitNumber]));
 
+  // The days this change closes, Unit by Unit: what the handler reads again after the commit.
+  const closed: PmStartClosedDays[] = earlier ? [] : moving.map((r) => ({ unitId: r.unitId, from: r.effectiveFrom, to }));
   if (!earlier) {
-    const closing = new Map<string, ClosedDays>(moving.map((r) => [r.unitId, { from: r.effectiveFrom, to }]));
+    const closing = new Map<string, ClosedDays[]>();
+    const close = (unitId: string, days: ClosedDays) => closing.set(unitId, [...(closing.get(unitId) ?? []), days]);
+    for (const r of moving) close(r.unitId, { from: r.effectiveFrom, to });
+    // Ledger review F1: a role of this period that had already ended has days before the new start too.
+    for (const r of endedBefore) close(r.unitId, { from: r.effectiveFrom, to: r.effectiveTo as Date });
     for (const unitId of closing.keys()) {
       await ensureUnitLettingGuard(db, companyId, unitId);
       await claimUnitLetting(db, companyId, unitId);
@@ -657,17 +693,59 @@ export async function changePmBuildingStart(db: Db, args: ChangePmBuildingStart)
       const more = standing.length - named.length;
       const one = standing.length === 1;
       const latestAllowed = new Date(Math.min(...standing.map((d) => Date.parse(d.firstDay))));
+      // Ledger review F9: a start on the old date is no later start at all, and not every document can be withdrawn.
+      const remedy =
+        latestAllowed.getTime() > from.getTime()
+          ? `Cancel or reverse ${one ? "it" : "them"} first where that is possible, or choose a start date on or before ${dayOf(latestAllowed)}.`
+          : `No later start date is possible unless ${one ? "it is" : "they are"} cancelled or reversed.`;
       throw new PmBuildingAttachmentError(
         "START_MOVE_STRANDS_DOCUMENTS",
         `The start date cannot be moved later, to ${dayOf(to)}: ${one ? "a document already stands" : `${standing.length} documents already stand`} on days before it that would no longer be in Property Management: ` +
-          `${listed(more > 0 ? [...named, `${more} more`] : named)}. Cancel or reverse ${one ? "it" : "them"} first, or choose a start date on or before ${dayOf(latestAllowed)}. Nothing was changed.`,
+          `${listed(more > 0 ? [...named, `${more} more`] : named)}. ${remedy} Nothing was changed.`,
         { effectiveFrom: from.toISOString(), requested: to.toISOString(), latestAllowed: latestAllowed.toISOString(), count: standing.length, documents: standing.slice(0, STANDING_LISTED) },
+      );
+    }
+    if (endedBefore.length) {
+      // Ledger review F1 (b): nothing stands on them, but the Unit WAS in Property Management on days
+      // the new start would put before the period. An ended role is never deleted or re-dated to make
+      // room, so the move is refused, by Unit, until the owner rules otherwise.
+      const ended = units.flatMap((u) => endedBefore.filter((r) => r.unitId === u.id));
+      const names = ended.map((r) => `Unit ${numberOf.get(r.unitId) ?? ""} (in from ${dayOf(r.effectiveFrom)}, out on ${dayOf(r.effectiveTo as Date)})`);
+      const latestAllowed = new Date(Math.min(...ended.map((r) => r.effectiveFrom.getTime())));
+      throw new PmBuildingAttachmentError(
+        "START_MOVE_CLOSES_ENDED_ROLE",
+        `The start date cannot be moved later, to ${dayOf(to)}: ${listed(names)} ${names.length === 1 ? "was" : "were"} in Property Management on days before it. ` +
+          `A unit's ended time in Property Management is never deleted or shortened to make room. ` +
+          `${latestAllowed.getTime() > from.getTime() ? `Choose a start date on or before ${dayOf(latestAllowed)}.` : "No later start date is possible for this period."} Nothing was changed.`,
+        {
+          effectiveFrom: from.toISOString(),
+          requested: to.toISOString(),
+          latestAllowed: latestAllowed.toISOString(),
+          units: ended.map((r) => ({ unitId: r.unitId, unitNumber: numberOf.get(r.unitId) ?? null, effectiveFrom: r.effectiveFrom.toISOString(), effectiveTo: (r.effectiveTo as Date).toISOString() })),
+        },
       );
     }
   }
 
   // The period row first: a concurrent end or correction of it conflicts here, before any Unit is written.
   const updated = await db.pmBuildingAttachment.update({ where: { id: attachment.id }, data: { effectiveFrom: to } });
+  // Ledger review F2: the period's own correction, on every Unit of the period, whether its role moves or not.
+  const movingUnits = new Set(moving.map((r) => r.unitId));
+  for (const unit of recordOn) {
+    await recordBuildingPeriodCorrection(db, {
+      companyId,
+      unitId: unit.id,
+      kind: "PM_BUILDING_ATTACHMENT",
+      attachmentId: attachment.id,
+      previousEffectiveFrom: from,
+      effectiveFrom: to,
+      reason,
+      unitRoleMoved: movingUnits.has(unit.id),
+      byUserId: actor.userId,
+      byUserName: actor.name ?? null,
+      now: args.now,
+    });
+  }
   const moved: string[] = [];
   for (const unit of units) {
     for (const row of moving.filter((r) => r.unitId === unit.id)) {
@@ -695,5 +773,22 @@ export async function changePmBuildingStart(db: Db, args: ChangePmBuildingStart)
     reason,
     moved,
     kept: units.filter((u) => stayed.has(u.id) && !moved.includes(u.id)).map((u) => u.id),
+    /** The Units whose history holds the period's correction. */
+    recordedOn: recordOn.map((u) => u.id),
+    closed,
   };
+}
+
+/**
+ * Ledger review F3. An Owner Invoice, an owner-charged Expense or a Supply usage raised at the same
+ * moment as a LATER start claims nothing this change writes, so it can commit beside it and stand on
+ * a day that is now before the period. After the commit the caller reads the closed days again with
+ * the same check; whatever is found is for an alarm, not a refusal: the change is already made.
+ * Reads only.
+ */
+export async function documentsStrandedByPmStartChange(db: Db, args: { companyId: string; buildingId: string; closed: readonly PmStartClosedDays[] }): Promise<StandingDocument[]> {
+  if (!args.closed.length) return [];
+  const closing = new Map<string, ClosedDays[]>();
+  for (const c of args.closed) closing.set(c.unitId, [...(closing.get(c.unitId) ?? []), { from: c.from, to: c.to }]);
+  return documentsOnClosedDays(db, args.companyId, await unitsOfBuilding(db, args.companyId, args.buildingId), closing);
 }

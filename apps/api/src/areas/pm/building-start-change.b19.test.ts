@@ -13,10 +13,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *
  * Dayax: flats 7 to 10. Zahra owns 7 and 8, Faarax 9 and 10; every flat carries a rate. Each test
  * makes its own tick through the real service. FakePrisma with the schema, the real services and the
- * real handler; only the global client is the fake, the audit row is captured instead of written,
- * and the books posting of an issued owner invoice is recorded instead of posted (who is billed is
- * what is under test, not the chart), as in pm-unit-scope.b17.test.ts. Every name and number is
- * invented.
+ * real handler; only the global client is the fake, and the books posting of an issued owner invoice
+ * is recorded instead of posted (who is billed is what is under test, not the chart), as in
+ * pm-unit-scope.b17.test.ts. The audit row and the alarm row are really written, to the fake. Every
+ * name and number is invented.
+ *
+ * After the ledger review (startdate-ledger-review.md): F1, a role of the period that had already
+ * ended before a later start is judged too; F2, the period's own correction is recorded on its Units
+ * and the audit row is written inside the transaction; F3, the closed days are read again after the
+ * commit and a document found there raises the Company's alarm.
  *
  * NOTE: the fake returns the whole row whatever `select` says, so rows are compared with
  * `toMatchObject`; ids are 24 hex characters because some lookups refuse anything else. Unit
@@ -26,18 +31,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
   posted: [] as Array<{ ownerId: string; unitIds: string[]; amounts: number[] }>,
-  audits: [] as Array<Record<string, unknown>>,
+  /** Runs once, after the change has committed and before the closed days are read again (ledger review F3). */
+  afterCommit: null as null | (() => void),
 }));
 vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
-vi.mock("@/controller/global/audit/AuditLogController", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  createAuditLog: async (data: Record<string, unknown>) => {
-    h.audits.push(data);
-  },
-}));
+// The read after the commit is the one place a test can put a document that another writer committed
+// at the same moment: the fake's transaction would not see it, and neither does MongoDB's.
+vi.mock("@/areas/pm/building-attachment.service", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/areas/pm/building-attachment.service")>();
+  return {
+    ...real,
+    documentsStrandedByPmStartChange: async (...args: Parameters<typeof real.documentsStrandedByPmStartChange>) => {
+      const hook = h.afterCommit;
+      h.afterCommit = null;
+      hook?.();
+      return real.documentsStrandedByPmStartChange(...args);
+    },
+  };
+});
 vi.mock("@/services/books/owner-postings.service", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   postOwnerInvoiceIssued: async (_tx: unknown, input: { invoice: { ownerId: string }; lines: Array<{ amount: number; unitId?: string | null }> }) => {
@@ -52,6 +66,7 @@ import { generateOwnerInvoices, previewOwnerInvoiceGeneration } from "@/services
 import { changePmBuildingStartHandler } from "./building-attachment.controller";
 import { attachPmBuilding, changePmBuildingStart, changePmBuildingUnits, readPmBuildingPeriods, type ChangePmBuildingStart } from "./building-attachment.service";
 import { pmBuildingStartSchema } from "./building-attachment.validation";
+import { attachRentalUnit } from "./rental-unit.service";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");
 const C = hex(0xc0);
@@ -76,7 +91,10 @@ const period = () => all("pmBuildingAttachment").find((p) => p.effectiveTo == nu
 /** The open role of a flat. */
 const role = (n: number) => all("rentalUnit").find((r) => r.unitId === flat(n) && r.effectiveTo == null)!;
 const startOf = (row: Record<string, unknown>) => (row.effectiveFrom as Date).toISOString();
-const corrections = () => all("unitEvent").filter((e) => e.type === "CORRECTION");
+/** The CORRECTION of a unit's own role (it moved), and the CORRECTION of the building's period (on every unit of the period). */
+const corrections = () => all("unitEvent").filter((e) => e.type === "CORRECTION" && e.sourceKind === "PM_RENTAL_UNIT");
+const periodCorrections = () => all("unitEvent").filter((e) => e.type === "CORRECTION" && e.sourceKind === "PM_BUILDING_ATTACHMENT");
+const takeOut = (on: string, n: number) => h.db.runner.$transaction((tx) => changePmBuildingUnits(tx, { companyId: C, buildingId: DAYAX, effectiveFrom: D(on), detach: [flat(n)], byUserId: AHMED }));
 /** The three tables the change writes: a refusal leaves them exactly as they were. */
 const written = () => JSON.stringify([all("pmBuildingAttachment"), all("rentalUnit"), all("unitEvent")]);
 
@@ -86,7 +104,7 @@ function world() {
   fake.nextId = () => (++seq).toString(16).padStart(24, "0");
   h.db = fake;
   h.posted = [];
-  h.audits = [];
+  h.afterCommit = null;
   fake.seed("company", { id: C, name: "Invented Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   fake.seed("booksSettings", { companyId: C, booksStartDate: D("2026-01-01"), chartVersion: 0, lastManualJournalNumber: 0 });
   fake.seed("account", { id: BANK, companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
@@ -271,7 +289,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(r.message).toBe(
       `The start date cannot be moved later, to 2026-11-15: 3 documents already stand on days before it that would no longer be in Property Management: ` +
         `Owner Invoice ${numberOf(ZAHRA)} (Unit 7, 2026-11), Owner Invoice ${numberOf(ZAHRA)} (Unit 8, 2026-11) and Owner Invoice ${numberOf(FAARAX)} (Unit 9, 2026-11). ` +
-        `Cancel or reverse them first, or choose a start date on or before 2026-11-01. Nothing was changed.`,
+        `No later start date is possible unless they are cancelled or reversed. Nothing was changed.`,
     );
     expect(r.details).toMatchObject({
       effectiveFrom: iso("2026-11-01"),
@@ -314,7 +332,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(r.code).toBe("START_MOVE_STRANDS_DOCUMENTS");
     expect(r.message).toBe(
       "The start date cannot be moved later, to 2026-11-15: a document already stands on days before it that would no longer be in Property Management: " +
-        "invoice INV-26-000001 (Unit 7). Cancel or reverse it first, or choose a start date on or before 2026-11-01. Nothing was changed.",
+        "invoice INV-26-000001 (Unit 7). No later start date is possible unless it is cancelled or reversed. Nothing was changed.",
     );
     expect(r.details).toMatchObject({ count: 1, documents: [{ kind: "RENT_INVOICE", number: "INV-26-000001", unitNumber: "7" }] });
   });
@@ -330,7 +348,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(r.code).toBe("START_MOVE_STRANDS_DOCUMENTS");
     expect(r.message).toBe(
       "The start date cannot be moved later, to 2026-11-10: a document already stands on days before it that would no longer be in Property Management: " +
-        "the lease on Unit 7 from 2026-11-05. Cancel or reverse it first, or choose a start date on or before 2026-11-05. Nothing was changed.",
+        "the lease on Unit 7 from 2026-11-05. Cancel or reverse it first where that is possible, or choose a start date on or before 2026-11-05. Nothing was changed.",
     );
     expect(r.details).toMatchObject({ count: 1, latestAllowed: iso("2026-11-05"), documents: [{ kind: "LEASE", unitId: flat(7), firstDay: iso("2026-11-05") }] });
     expect(written()).toBe(before);
@@ -373,7 +391,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(r.message).toBe(
       "The start date cannot be moved later, to 2026-11-20: 6 documents already stand on days before it that would no longer be in Property Management: " +
         'invoice INV-26-000001 (Unit 7), lease LC-0042 (Unit 7, from 2026-11-05), the reservation on Unit 9 from 2026-11-06 to 2026-11-08, the owner-charged expense "Plumbing" of 2026-11-03 (Unit 7), ' +
-        "the supply usage charged to the owner on 2026-11-04 (Unit 8) and 1 more. Cancel or reverse them first, or choose a start date on or before 2026-11-03. Nothing was changed.",
+        "the supply usage charged to the owner on 2026-11-04 (Unit 8) and 1 more. Cancel or reverse them first where that is possible, or choose a start date on or before 2026-11-03. Nothing was changed.",
     );
     expect((r.details!.documents as Array<{ kind: string; label: string }>).map((d) => d.kind)).toEqual(["RENT_INVOICE", "LEASE", "RESERVATION", "OWNER_CHARGED_EXPENSE", "OWNER_CHARGED_SUPPLY_USAGE", "RENT_SCHEDULE"]);
     expect((r.details!.documents as Array<{ kind: string; label: string }>)[5].label).toBe("the rent schedule for 2026-11-05 to 2026-12-04 (Unit 7)");
@@ -407,15 +425,74 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(all("rentalUnit")).toHaveLength(3);
   });
 
-  it("a role that had already ended before the new start is left exactly as it was recorded", async () => {
+  it("ledger review F1: an invoice raised on a role that had already ended before the new start is named, and the move is refused", async () => {
+    // Flats 8 and 9 are ticked on 1 November; flat 8 is taken out on the 6th. November is then billed:
+    // flat 8 held its role on 1 November, so its owner is invoiced, under the same mistyped tick.
+    await tick("2026-11-01", 8, 9);
+    await takeOut("2026-11-06", 8);
+    await generateOwnerInvoices({ companyId: C, month: "2026-11", scope: null, createdById: null });
+    const zahras = all("ownerInvoice").find((i) => i.ownerId === ZAHRA)!;
+    expect(all("ownerInvoiceLine").filter((l) => l.ownerInvoiceId === zahras.id).map((l) => l.unitId)).toEqual([flat(8)]);
+    // Only flat 8's invoice is left standing: the refusal below is about the ended role alone.
+    Object.assign(all("ownerInvoice").find((i) => i.ownerId === FAARAX)!, { status: "CANCELLED" });
+    const before = written();
+
+    const r = await refusal(move("2026-11-10"));
+    expect(r.code).toBe("START_MOVE_STRANDS_DOCUMENTS");
+    expect(r.message).toBe(
+      "The start date cannot be moved later, to 2026-11-10: a document already stands on days before it that would no longer be in Property Management: " +
+        `Owner Invoice ${zahras.invoiceNumber} (Unit 8, 2026-11). No later start date is possible unless it is cancelled or reversed. Nothing was changed.`,
+    );
+    expect(r.details).toMatchObject({ count: 1, documents: [{ kind: "OWNER_INVOICE", number: zahras.invoiceNumber, unitId: flat(8), unitNumber: "8", firstDay: iso("2026-11-01") }] });
+    expect(written()).toBe(before);
+  });
+
+  it("ledger review F1: with nothing standing on it, an ended role of the period still refuses the later start, by unit, and is not touched", async () => {
     await tick("2026-11-01", 7, 8);
-    await h.db.runner.$transaction((tx) => changePmBuildingUnits(tx, { companyId: C, buildingId: DAYAX, effectiveFrom: D("2026-11-06"), detach: [flat(8)], byUserId: AHMED }));
-    // Flat 8 was billed for its days in Property Management; those days are not closed by the move.
-    const result = await move("2026-11-10");
-    expect(result.moved).toEqual([flat(7)]);
-    const ended = all("rentalUnit").find((r) => r.unitId === flat(8))!;
+    await takeOut("2026-11-06", 8);
+    const before = written();
+
+    const r = await refusal(move("2026-11-10"));
+    expect(r).toMatchObject({
+      code: "START_MOVE_CLOSES_ENDED_ROLE",
+      status: 409,
+      message:
+        "The start date cannot be moved later, to 2026-11-10: Unit 8 (in from 2026-11-01, out on 2026-11-06) was in Property Management on days before it. " +
+        "A unit's ended time in Property Management is never deleted or shortened to make room. No later start date is possible for this period. Nothing was changed.",
+    });
+    expect(r.details).toMatchObject({
+      effectiveFrom: iso("2026-11-01"),
+      requested: iso("2026-11-10"),
+      latestAllowed: iso("2026-11-01"),
+      units: [{ unitId: flat(8), unitNumber: "8", effectiveFrom: iso("2026-11-01"), effectiveTo: iso("2026-11-06") }],
+    });
+    expect(written()).toBe(before);
+    const ended = all("rentalUnit").find((x) => x.unitId === flat(8))!;
     expect(startOf(ended)).toBe(iso("2026-11-01"));
     expect((ended.effectiveTo as Date).toISOString()).toBe(iso("2026-11-06"));
+    // Through the handler: the same answer, with the code, and no audit row.
+    const out = await call({ effectiveFrom: "2026-11-10", reason: REASON });
+    expect(out.status).toBe(409);
+    expect(out.body).toMatchObject({ success: false, code: "START_MOVE_CLOSES_ENDED_ROLE", details: { units: [{ unitNumber: "8" }] } });
+    expect(all("auditLog")).toEqual([]);
+  });
+
+  it("ledger review F1: an ended role of a unit added later says the latest start that is possible, and that start is accepted", async () => {
+    await tick("2026-11-01", 7, 8);
+    await addLater("2026-11-12", 10);
+    await takeOut("2026-11-15", 10);
+
+    const r = await refusal(move("2026-11-20"));
+    expect(r.code).toBe("START_MOVE_CLOSES_ENDED_ROLE");
+    expect(r.message).toBe(
+      "The start date cannot be moved later, to 2026-11-20: Unit 10 (in from 2026-11-12, out on 2026-11-15) was in Property Management on days before it. " +
+        "A unit's ended time in Property Management is never deleted or shortened to make room. Choose a start date on or before 2026-11-12. Nothing was changed.",
+    );
+    // 12 November puts no day of flat 10's ended role before the period.
+    expect(await move("2026-11-12")).toMatchObject({ direction: "LATER", moved: flats(7, 8) });
+    const ended = all("rentalUnit").find((x) => x.unitId === flat(10))!;
+    expect(startOf(ended)).toBe(iso("2026-11-12"));
+    expect((ended.effectiveTo as Date).toISOString()).toBe(iso("2026-11-15"));
   });
 });
 
@@ -468,7 +545,7 @@ describe("brief 19: what is refused whatever the direction", () => {
 });
 
 describe("brief 19: the record says who, from what, to what and why, and is marked as a correction", () => {
-  it("through the handler: a CORRECTION Unit Event per unit moved, the original entries untouched, and an audit row marked CORRECTION", async () => {
+  it("through the handler: a CORRECTION per unit moved, the period's own CORRECTION on every unit of the period, the original entries untouched, and an audit row marked CORRECTION written in the transaction", async () => {
     await tick("2026-12-01", 7, 8, 9);
     await addLater("2026-12-10", 10);
     const originals = JSON.stringify(all("unitEvent"));
@@ -477,7 +554,9 @@ describe("brief 19: the record says who, from what, to what and why, and is mark
     const out = await call({ effectiveFrom: "2026-11-01", reason: `  ${REASON}  ` });
     expect(out.status).toBe(200);
     expect(out.body.success).toBe(true);
-    expect(out.body.data).toMatchObject({ correction: true, direction: "EARLIER", reason: REASON, moved: flats(7, 8, 9), kept: [flat(10)] });
+    expect(out.body.data).toMatchObject({ correction: true, direction: "EARLIER", reason: REASON, moved: flats(7, 8, 9), kept: [flat(10)], warnings: [] });
+    expect(sorted(out.body.data!.recordedOn as string[])).toEqual(sorted(flats(7, 8, 9, 10)));
+    expect(out.body.data).not.toHaveProperty("closed");
     expect((out.body.data!.previousEffectiveFrom as Date).toISOString()).toBe(iso("2026-12-01"));
     expect((out.body.data!.effectiveFrom as Date).toISOString()).toBe(iso("2026-11-01"));
     expect((out.body.data!.attachment as { id: string }).id).toBe(attachmentId);
@@ -502,13 +581,31 @@ describe("brief 19: the record says who, from what, to what and why, and is mark
       context: { buildingAttachmentId: attachmentId, correction: true },
     });
 
+    // Ledger review F2: the period's own correction, on every unit of the period, moved or not.
+    expect(sorted(periodCorrections().map((e) => e.unitId as string))).toEqual(sorted(flats(7, 8, 9, 10)));
+    for (const e of periodCorrections()) expect(e).toMatchObject({ type: "CORRECTION", origin: "RECORDED", module: "pm", sourceKind: "PM_BUILDING_ATTACHMENT", sourceRef: attachmentId, companyId: C });
+    expect(periodCorrections().find((e) => e.unitId === flat(7))!.summary).toEqual({
+      text: `Correction: this building's period in Property Management starts on 2026-11-01, not on 2026-12-01. This unit's own start moved with it. Reason: ${REASON}`,
+      names: [],
+      facts: {
+        type: "CORRECTION",
+        buildingRole: "PM_BUILDING_ATTACHMENT",
+        correction: { of: "BUILDING_PERIOD", field: "effectiveFrom", from: iso("2026-12-01"), to: iso("2026-11-01"), reason: REASON, unitRoleMoved: true, byUserId: AHMED, byUserName: "Ahmed" },
+      },
+    });
+    expect(periodCorrections().find((e) => e.unitId === flat(10))!.summary).toMatchObject({
+      text: `Correction: this building's period in Property Management starts on 2026-11-01, not on 2026-12-01. This unit's own dates are unchanged. Reason: ${REASON}`,
+      facts: { correction: { unitRoleMoved: false } },
+    });
+
     // The audit row: a distinct action, the old start, and who, from, to and why.
-    expect(h.audits).toHaveLength(1);
-    expect(h.audits[0]).toMatchObject({
+    expect(all("auditLog")).toHaveLength(1);
+    expect(all("auditLog")[0]).toMatchObject({
       action: "CORRECTION",
       entityType: "PM_BUILDING_ATTACHMENT",
       entityId: attachmentId,
       oldData: { effectiveFrom: iso("2026-12-01") },
+      newData: { correction: true, direction: "EARLIER", previousEffectiveFrom: iso("2026-12-01"), effectiveFrom: iso("2026-11-01"), reason: REASON },
       metadata: { correction: true, field: "effectiveFrom", from: iso("2026-12-01"), to: iso("2026-11-01"), reason: REASON, direction: "EARLIER", movedUnitIds: flats(7, 8, 9) },
       description: `Correction: the start of the building's period in Property Management changed from 2026-12-01 to 2026-11-01 (3 units moved with it). Reason: ${REASON}`,
       userId: AHMED,
@@ -532,8 +629,15 @@ describe("brief 19: the record says who, from what, to what and why, and is mark
     const history = await readUnitHistory(h.db.direct, { companyId: C, unitId: flat(7) });
     expect(Object.keys(history).sort()).toEqual(Object.keys(historyBefore).sort());
     expect(history.roles).toEqual([{ ...historyBefore.roles[0], effectiveFrom: iso("2026-11-01") }]);
-    expect(history.events).toHaveLength(historyBefore.events.length + 1);
-    expect(history.events.slice(0, -1)).toEqual(historyBefore.events);
+    // Two entries are appended: the period's correction, then the role's own. Only the role's is read as a role date.
+    expect(history.events).toHaveLength(historyBefore.events.length + 2);
+    expect(history.events.slice(0, -2)).toEqual(historyBefore.events);
+    expect(history.events[history.events.length - 2]).toMatchObject({
+      type: "CORRECTION",
+      module: "pm",
+      sourceKind: "PM_BUILDING_ATTACHMENT",
+      text: `Correction: this building's period in Property Management starts on 2026-11-01, not on 2026-12-01. This unit's own start moved with it. Reason: ${REASON}`,
+    });
     const last = history.events[history.events.length - 1];
     expect(Object.keys(last).sort()).toEqual(Object.keys(historyBefore.events[0]).sort());
     expect(last).toMatchObject({ type: "CORRECTION", module: "pm", sourceKind: "PM_RENTAL_UNIT", text: `Correction: attached as rental unit from 2026-11-01, not from 2026-12-01. Reason: ${REASON}` });
@@ -548,6 +652,59 @@ describe("brief 19: the record says who, from what, to what and why, and is mark
     expect(rolesFromEvents([attached, detached, corrected])).toEqual([{ roleKind: "PM_RENTAL_UNIT", module: "pm", ref: "r1", effectiveFrom: iso("2026-11-01"), effectiveTo: iso("2026-12-20") }]);
     // A lease's or an ownership's CORRECTION is not a role and is ignored, as before.
     expect(rolesFromEvents([event("CORRECTION", "LEASE", { type: "CORRECTION", state: null })])).toEqual([]);
+    // Nor is the building period's correction a date of the unit's role (ledger review F2).
+    const ofPeriod = event("CORRECTION", "PM_BUILDING_ATTACHMENT", { type: "CORRECTION", buildingRole: "PM_BUILDING_ATTACHMENT", correction: { from: iso("2026-12-01"), to: iso("2026-11-01") } });
+    expect(rolesFromEvents([attached, ofPeriod])).toEqual([{ roleKind: "PM_RENTAL_UNIT", module: "pm", ref: "r1", effectiveFrom: iso("2026-12-01"), effectiveTo: null }]);
+  });
+
+  it("ledger review F2: when no role moves, the period's old start is still recorded, in the transaction, on the unit of the period", async () => {
+    // Flat 9 came into Property Management on its own on 5 October. The building is ticked from
+    // 1 December naming only flat 9, which is already in: the tick makes no role.
+    await h.db.runner.$transaction((tx) => attachRentalUnit(tx, { companyId: C, unitId: flat(9), effectiveFrom: D("2026-10-05") }));
+    await tick("2026-12-01", 9);
+    const rolesBefore = (await readUnitHistory(h.db.direct, { companyId: C, unitId: flat(9) })).roles;
+    const attachmentId = period().id as string;
+
+    const result = await move("2026-11-01");
+    expect(result).toMatchObject({ direction: "EARLIER", moved: [], kept: [flat(9)], recordedOn: [flat(9)] });
+    expect(startOf(period())).toBe(iso("2026-11-01"));
+    expect(corrections()).toEqual([]);
+    expect(periodCorrections()).toHaveLength(1);
+    expect(periodCorrections()[0]).toMatchObject({ unitId: flat(9), type: "CORRECTION", sourceKind: "PM_BUILDING_ATTACHMENT", sourceRef: attachmentId });
+    expect(periodCorrections()[0].summary).toMatchObject({
+      text: `Correction: this building's period in Property Management starts on 2026-11-01, not on 2026-12-01. This unit's own dates are unchanged. Reason: ${REASON}`,
+      facts: { correction: { of: "BUILDING_PERIOD", from: iso("2026-12-01"), to: iso("2026-11-01"), reason: REASON, unitRoleMoved: false, byUserId: AHMED, byUserName: "Ahmed" } },
+    });
+    // The unit's own role is exactly as it was, in the table and in its history.
+    expect(startOf(role(9))).toBe(iso("2026-10-05"));
+    expect((await readUnitHistory(h.db.direct, { companyId: C, unitId: flat(9) })).roles).toEqual(rolesBefore);
+  });
+
+  it("ledger review F2: a period none of whose units still holds a role is recorded on every unit of the building", async () => {
+    await tick("2026-12-01", 7);
+    await takeOut("2026-12-01", 7); // in and out on one date: the role holds no day
+    const result = await move("2026-11-01");
+    expect(result.moved).toEqual([]);
+    expect(sorted(result.recordedOn)).toEqual(sorted(flats(7, 8, 9, 10)));
+    expect(sorted(periodCorrections().map((e) => e.unitId as string))).toEqual(sorted(flats(7, 8, 9, 10)));
+  });
+
+  it("ledger review F2: the audit row is written in the transaction, so if it cannot be written the change is not made", async () => {
+    await tick("2026-12-01", 7, 8);
+    const before = written();
+    h.db.failOn.add("auditLog");
+    const failed = await call({ effectiveFrom: "2026-11-01", reason: REASON });
+    expect(failed).toEqual({ status: 500, body: { success: false, error: "Failed to change the start date of the building's period in Property Management", code: "INTERNAL_ERROR" } });
+    // Nothing was committed: not the period, not a role, not a Unit Event.
+    expect(written()).toBe(before);
+    expect(startOf(period())).toBe(iso("2026-12-01"));
+
+    // So a retry is a real retry, not "already starts on that date".
+    h.db.failOn.delete("auditLog");
+    const retried = await call({ effectiveFrom: "2026-11-01", reason: REASON });
+    expect(retried.status).toBe(200);
+    expect(startOf(period())).toBe(iso("2026-11-01"));
+    expect(all("auditLog")).toHaveLength(1);
   });
 });
 
@@ -558,7 +715,7 @@ describe("brief 19: through the handler", () => {
     const out = await call({ effectiveFrom: "2026-11-01", reason: REASON }, { manager: true });
     expect(out).toEqual({ status: 403, body: { success: false, error: "Only the company's administrator can change the start date of a period in Property Management.", code: "NOT_COMPANY_ADMIN" } });
     expect(written()).toBe(before);
-    expect(h.audits).toEqual([]);
+    expect(all("auditLog")).toEqual([]);
   });
 
   it("a body with no reason, or a date that is not a day, answers 400 with the field's sentence", async () => {
@@ -582,11 +739,11 @@ describe("brief 19: through the handler", () => {
       code: "START_MOVE_STRANDS_DOCUMENTS",
       error:
         "The start date cannot be moved later, to 2026-11-10: a document already stands on days before it that would no longer be in Property Management: " +
-        "the lease on Unit 7 from 2026-11-05. Cancel or reverse it first, or choose a start date on or before 2026-11-05. Nothing was changed.",
+        "the lease on Unit 7 from 2026-11-05. Cancel or reverse it first where that is possible, or choose a start date on or before 2026-11-05. Nothing was changed.",
       details: { count: 1, documents: [{ kind: "LEASE", unitNumber: "7" }] },
     });
     expect(written()).toBe(before);
-    expect(h.audits).toEqual([]);
+    expect(all("auditLog")).toEqual([]);
   });
 
   it("a building that is not this company's, or an id that is not an id, is not found", async () => {
@@ -598,10 +755,72 @@ describe("brief 19: through the handler", () => {
     await tick("2026-11-01", 7, 8);
     const out = await call({ effectiveFrom: "2026-11-10", reason: REASON });
     expect(out.status).toBe(200);
-    expect(out.body.data).toMatchObject({ direction: "LATER", moved: flats(7, 8), kept: [] });
+    expect(out.body.data).toMatchObject({ direction: "LATER", moved: flats(7, 8), kept: [], warnings: [] });
     expect(startOf(period())).toBe(iso("2026-11-10"));
-    expect(h.audits).toMatchObject([{ action: "CORRECTION", metadata: { correction: true, direction: "LATER", from: iso("2026-11-01"), to: iso("2026-11-10") } }]);
+    expect(all("auditLog")).toMatchObject([{ action: "CORRECTION", metadata: { correction: true, direction: "LATER", from: iso("2026-11-01"), to: iso("2026-11-10") } }]);
+    // Nothing was raised at the same moment: no alarm.
+    expect(all("postingFailure")).toEqual([]);
     expect(sorted(all("unitLettingGuard").map((g) => `${g.id}:${g.version}`))).toEqual(sorted(flats(7, 8).map((id) => `${id}:1`)));
+  });
+});
+
+describe("brief 19, ledger review F3: a charge raised at the same moment as a later start", () => {
+  it("is found by the read after the commit: the Company's alarm is raised naming it, the answer carries a warning, and the change stands", async () => {
+    await tick("2026-11-01", 7, 8);
+    const EXPENSE = hex(0xe07);
+    // Another writer commits an Expense charged to flat 7's owner, dated 3 November, while the change
+    // is being made: the change's own check cannot see it, and nothing the two write is shared.
+    h.afterCommit = () => {
+      fake().seed("expense", { id: EXPENSE, companyId: C, title: "Plumbing", amount: 40, expenseDate: D("2026-11-03"), buildingId: DAYAX, unitId: flat(7), isOwnerChargeable: true });
+      fake().seed("ownerLedgerTransaction", { companyId: C, ownerId: ZAHRA, unitId: flat(7), type: "OWNER_CHARGE", amount: 40, runningBalance: -40, referenceType: "EXPENSE", referenceId: EXPENSE, isDeleted: false });
+    };
+
+    const out = await call({ effectiveFrom: "2026-11-10", reason: REASON });
+    const message =
+      "The start date was changed, but a document was raised at the same moment on days that are no longer in Property Management: " +
+      'the owner-charged expense "Plumbing" of 2026-11-03 (Unit 7). Cancel or reverse it.';
+    expect(out.status).toBe(200);
+    expect(out.body.success).toBe(true);
+    expect(out.body.data).toMatchObject({
+      direction: "LATER",
+      moved: flats(7, 8),
+      warnings: [{ code: "DOCUMENTS_STRANDED", message, count: 1, documents: [{ kind: "OWNER_CHARGED_EXPENSE", unitId: flat(7), unitNumber: "7", firstDay: iso("2026-11-03") }] }],
+    });
+    // The change stands, with its record.
+    expect(startOf(period())).toBe(iso("2026-11-10"));
+    expect(all("auditLog")).toHaveLength(1);
+    // The durable alarm, in the Company's alarm table.
+    expect(all("postingFailure")).toMatchObject([
+      { companyId: C, operation: "PM_START_CHANGE_STRANDED_DOCUMENTS", sourceType: "PM_BUILDING_ATTACHMENT", sourceId: period().id, errorName: "DOCUMENTS_STRANDED", errorMessage: message },
+    ]);
+  });
+
+  it("if the read after the commit fails, the answer is still 200, with a warning and an alarm that say so", async () => {
+    await tick("2026-11-01", 7);
+    h.afterCommit = () => {
+      throw new Error("the database went away");
+    };
+    const out = await call({ effectiveFrom: "2026-11-10", reason: REASON });
+    expect(out.status).toBe(200);
+    expect(out.body.data).toMatchObject({
+      direction: "LATER",
+      warnings: [{ code: "STRANDING_RECHECK_FAILED", message: "The start date was changed, but the days it closed could not be read again for documents raised at the same moment. Check those days by hand." }],
+    });
+    expect(startOf(period())).toBe(iso("2026-11-10"));
+    expect(all("postingFailure")).toMatchObject([{ operation: "PM_START_CHANGE_STRANDED_DOCUMENTS", errorName: "RECHECK_FAILED", sourceId: period().id }]);
+  });
+
+  it("an earlier start closes no day: nothing is read again and no alarm is raised", async () => {
+    await tick("2026-12-01", 7);
+    let ran = false;
+    h.afterCommit = () => {
+      ran = true;
+    };
+    const out = await call({ effectiveFrom: "2026-11-01", reason: REASON });
+    expect(out.status).toBe(200);
+    expect(out.body.data).toMatchObject({ direction: "EARLIER", warnings: [] });
+    expect(ran).toBe(false);
+    expect(all("postingFailure")).toEqual([]);
   });
 });
 

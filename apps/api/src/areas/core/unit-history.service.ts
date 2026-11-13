@@ -11,6 +11,7 @@ import {
   rolesFromEvents,
   viewFromFold,
 } from "@/areas/core/unit-history-rules";
+import { BUILDING_ROLE_KINDS, type BuildingRoleKind } from "@/areas/core/building-roles";
 import { UNIT_ROLE_KINDS, type UnitRoleKind } from "@/areas/core/unit-roles";
 
 /**
@@ -330,6 +331,75 @@ export async function recordUnitRoleCorrection(
           },
         },
         ...(args.context ? { context: args.context } : {}),
+      } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+}
+
+/**
+ * Brief 19, ledger review F2: the START of a BUILDING's period in a business was put right. There is
+ * no building event stream (building-roles.ts), so the permanent record of the correction is written
+ * on the Units of the period, one event each, in the same transaction as the period row: who, the old
+ * start, the new start and the reason, marked as a CORRECTION. It is written whether or not the
+ * Unit's own role moved (`unitRoleMoved` says which), so the period's old start is never held by the
+ * soft-deletable audit log alone.
+ *
+ * `sourceKind` is the BUILDING attachment kind and `sourceRef` the period row's id, both opaque. It
+ * is not a role kind and the facts carry no `effectiveFrom`, so `rolesFromEvents` never reads it as
+ * the start of the Unit's role, and the step 7 Ownership/Lease fold never reads it at all.
+ */
+export async function recordBuildingPeriodCorrection(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    kind: BuildingRoleKind;
+    attachmentId: string;
+    previousEffectiveFrom: Date;
+    effectiveFrom: Date;
+    reason: string;
+    /** Whether this Unit's own role was re-dated with the period (its own CORRECTION says to what). */
+    unitRoleMoved: boolean;
+    byUserId?: string | null;
+    byUserName?: string | null;
+    authorisedByPersonId?: string | null;
+    now?: Date;
+  },
+): Promise<{ id: string }> {
+  const { label, module } = BUILDING_ROLE_KINDS[args.kind];
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  return db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type: "CORRECTION",
+      origin: "RECORDED",
+      occurredOn: args.now ?? new Date(),
+      module,
+      sourceKind: args.kind,
+      sourceRef: args.attachmentId,
+      personIds: [],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: {
+        text:
+          `Correction: this building's period in ${label} starts on ${day(args.effectiveFrom)}, not on ${day(args.previousEffectiveFrom)}. ` +
+          `${args.unitRoleMoved ? "This unit's own start moved with it." : "This unit's own dates are unchanged."} Reason: ${args.reason}`,
+        names: [],
+        facts: {
+          type: "CORRECTION",
+          buildingRole: args.kind,
+          correction: {
+            of: "BUILDING_PERIOD",
+            field: "effectiveFrom",
+            from: args.previousEffectiveFrom.toISOString(),
+            to: args.effectiveFrom.toISOString(),
+            reason: args.reason,
+            unitRoleMoved: args.unitRoleMoved,
+            byUserId: args.byUserId ?? null,
+            byUserName: args.byUserName ?? null,
+          },
+        },
       } as Prisma.InputJsonValue,
     },
     select: { id: true },
