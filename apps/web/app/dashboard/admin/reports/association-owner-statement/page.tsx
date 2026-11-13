@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
-import { Input } from "@/components/ui/input";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Label } from "@/components/ui/label";
 import { DownloadAssocOwnerStatementPdfButton } from "@/components/pdf-html";
 import {
@@ -12,6 +13,7 @@ import {
   minorToMajor,
   type AssocOwnerStatement,
 } from "@/lib/association-statements";
+import { useAssociation, useAssociations } from "../../associations/_components/association-api";
 import { ReportLayout } from "../_components/ReportLayout";
 import { ReportHeader } from "../_components/ReportHeader";
 import { ReportFilters } from "../_components/ReportFilters";
@@ -20,13 +22,34 @@ import { formatMoney } from "../_components/types";
 
 /**
  * Association owner statement (brief 8 section E), on the Tenant Statement
- * report's layout and filters. Association and owner are entered by id until
- * section B's association screens exist to pick them from.
+ * report's layout and filters. The association is picked from the company's
+ * associations and the owner from that association's current owners
+ * (GET /associations/:id, units[].owners[]). `?association=<id>&owner=<personId>`
+ * opens the page pre-filled and already run.
  */
 export default function AssociationOwnerStatementPage() {
+  return (
+    <Suspense fallback={null}>
+      <AssociationOwnerStatement />
+    </Suspense>
+  );
+}
+
+function AssociationOwnerStatement() {
+  const search = useSearchParams();
+  const initial = { associationId: search.get("association") ?? "", personId: search.get("owner") ?? "" };
   const dates = useDateRangeFilters();
-  const [draft, setDraft] = useState({ associationId: "", personId: "" });
-  const [ids, setIds] = useState({ associationId: "", personId: "" });
+  const [draft, setDraft] = useState(initial);
+  const [ids, setIds] = useState(initial);
+  const { data: associations = [], isLoading: loadingAssociations } = useAssociations();
+  const { data: association, isLoading: loadingOwners } = useAssociation(draft.associationId);
+  const owners = useMemo(() => {
+    const byPerson = new Map<string, string>();
+    for (const u of association?.units ?? []) {
+      for (const o of u.owners) if (o.personId) byPerson.set(o.personId, o.name ?? "Unnamed owner");
+    }
+    return [...byPerson.entries()].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+  }, [association]);
   const ready = !!ids.associationId && !!ids.personId;
 
   const { data, isLoading, error, isFetching } = useQuery({
@@ -53,12 +76,29 @@ export default function AssociationOwnerStatementPage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="assoc-id">Association id</Label>
-          <Input id="assoc-id" value={draft.associationId} onChange={(e) => setDraft({ ...draft, associationId: e.target.value.trim() })} />
+          <Label htmlFor="assoc-id">Association</Label>
+          <SearchableSelect
+            id="assoc-id"
+            value={draft.associationId}
+            onValueChange={(v) => setDraft({ associationId: v, personId: "" })}
+            placeholder={loadingAssociations ? "Loading associations…" : "Select association"}
+            searchPlaceholder="Search associations…"
+            emptyText="No associations found."
+            options={associations.map((a) => ({ value: a.id, label: a.name }))}
+          />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="person-id">Owner (Person) id</Label>
-          <Input id="person-id" value={draft.personId} onChange={(e) => setDraft({ ...draft, personId: e.target.value.trim() })} />
+          <Label htmlFor="person-id">Owner</Label>
+          <SearchableSelect
+            id="person-id"
+            value={draft.personId}
+            onValueChange={(v) => setDraft({ ...draft, personId: v })}
+            disabled={!draft.associationId}
+            placeholder={!draft.associationId ? "Choose an association first" : loadingOwners ? "Loading owners…" : "Select owner"}
+            searchPlaceholder="Search owners…"
+            emptyText="No owners found."
+            options={owners}
+          />
         </div>
       </div>
 
@@ -75,7 +115,7 @@ export default function AssociationOwnerStatementPage() {
       />
 
       {!ready ? (
-        <p className="text-sm text-slate-500">Enter an association and an owner, then click Filter.</p>
+        <p className="text-sm text-slate-500">Select an association and an owner, then click Filter.</p>
       ) : isLoading ? (
         <p className="text-sm text-slate-500">Loading statement…</p>
       ) : error ? (

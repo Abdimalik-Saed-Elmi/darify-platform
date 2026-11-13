@@ -149,7 +149,7 @@ export function LevyArrearsPanel({ associationId }: { associationId: string }) {
                   <tr key={r.personId} className={tr}>
                     <td className={cn(td, "min-w-[220px]")}>
                       <Link
-                        href={levyHref.ownerStatementReport}
+                        href={`${levyHref.ownerStatementReport}?association=${encodeURIComponent(associationId)}&owner=${encodeURIComponent(r.personId)}`}
                         title="Open the association owner statement"
                         className="group inline-flex items-center gap-1 font-medium text-slate-900 hover:text-primary"
                       >
