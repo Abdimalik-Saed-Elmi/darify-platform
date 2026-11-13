@@ -105,7 +105,17 @@ export async function repostSupplierUtilities(
   }
 
   if (!failed) {
-    await stampSupplierUtilityVersion(db, settings.id);
+    // Brief 18 (ledger review P21S7-F3): stamped only if the settings still hold the version read at
+    // the top, before anything else was read. A Utility Provider's Supplier or buying rate changed
+    // while the Invoices were walked marks the settings stale again; stamping over that mark would
+    // leave the Invoices already walked on the old share for good. Refused, the re-post stays due and
+    // the next sync runs it again (only the entries that differ are re-posted).
+    const stamped = await stampSupplierUtilityVersion(db, settings.id, settings.utilitySupplierVersion);
+    if (!stamped) {
+      logger.info(
+        `Supplier utility re-post for ${companyId}: a Utility Provider's Supplier or buying rate changed while it ran; not marked done, it runs again on the next sync`,
+      );
+    }
   }
   return { invoices, payments, failed };
 }
