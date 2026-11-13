@@ -104,7 +104,9 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
     const flats: string[] = [];
     for (let n = 1; n <= 10; n++) flats.push(fake.seed("unit", { companyId: C, buildingId: building.id, unitNumber: String(n), floorNumber: 1, isDeleted: false }).id as string);
     const out = await fake.runner.$transaction((tx) => attachPmBuilding(tx, { companyId: C, buildingId: building.id as string, effectiveFrom: d("2026-08-10"), unitIds: flats.slice(6) }));
-    expect(out).toMatchObject({ attached: flats.slice(6), alreadyAttached: [], unitCount: 4 });
+    // The service answers in unit-number order ("10" sorts before "7"), so the four are compared as a set.
+    expect(out).toMatchObject({ alreadyAttached: [], unitCount: 4 });
+    expect([...out.attached].sort()).toEqual(flats.slice(6).sort());
     expect(fake.all("rentalUnit")).toHaveLength(4);
   });
 
