@@ -36,6 +36,7 @@ export function ChangeStartDateDialog({
   const [from, setFrom] = useState("");
   const [reason, setReason] = useState("");
   const [refusal, setRefusal] = useState<string | null>(null);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [documents, setDocuments] = useState<StrandedDocument[]>([]);
   const current = currentStart.slice(0, 10);
 
@@ -44,17 +45,27 @@ export function ChangeStartDateDialog({
       setFrom(current);
       setReason("");
       setRefusal(null);
+      setWarnings([]);
       setDocuments([]);
     }
   }, [open, current]);
 
   const change = useMutation({
     mutationFn: () => postAttachment("pm", buildingId, { effectiveFrom: from, reason: reason.trim() }, "attachment/start"),
-    onSuccess: async () => {
+    onSuccess: async (res) => {
       setRefusal(null);
       setDocuments([]);
-      onOpenChange(false);
-      adminToast({ title: "Start date changed for this building" });
+      // The change was made. A warning (a document raised at the same moment on closed days) keeps the dialog open until it is read.
+      const found = ((res as { data?: { warnings?: { message?: string }[] } }).data?.warnings ?? [])
+        .map((w) => w.message ?? "")
+        .filter(Boolean);
+      if (found.length > 0) {
+        setWarnings(found);
+        adminToast({ title: "Start date changed, but it needs your attention", description: found.join(" "), variant: "destructive" });
+      } else {
+        onOpenChange(false);
+        adminToast({ title: "Start date changed for this building" });
+      }
       await onChanged();
     },
     onError: (e) => {
@@ -74,10 +85,13 @@ export function ChangeStartDateDialog({
           <DialogDescription asChild>
             <div className="text-sm text-muted-foreground">
               An earlier date opens those days for billing; a later date is refused while invoices, leases or charges stand on the days it
-              would close.
+              would close, or while a unit was in Property Management on those days and has since been taken out.
             </div>
           </DialogDescription>
         </DialogHeader>
+        {warnings.map((w, i) => (
+          <FeedbackBlock key={i} message={w} />
+        ))}
         {refusal && <FeedbackBlock message={refusal} />}
         {documents.length > 0 && (
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
@@ -86,6 +100,8 @@ export function ChangeStartDateDialog({
             ))}
           </ul>
         )}
+        {warnings.length === 0 && (
+          <>
         <Field label="New start date" htmlFor="pm-new-start">
           <DateInput id="pm-new-start" value={from} onChange={(e) => setFrom(e.target.value)} required />
         </Field>
@@ -99,19 +115,23 @@ export function ChangeStartDateDialog({
             className="border-slate-200 bg-white focus-visible:ring-slate-900/10"
           />
         </Field>
+          </>
+        )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Keep
+            {warnings.length > 0 ? "Close" : "Keep"}
           </Button>
-          <Button
-            type="button"
-            className="bg-slate-900 hover:bg-slate-800"
-            disabled={!from || from === current || !reason.trim() || change.isPending}
-            onClick={() => change.mutate()}
-          >
-            {change.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Change start date
-          </Button>
+          {warnings.length === 0 && (
+            <Button
+              type="button"
+              className="bg-slate-900 hover:bg-slate-800"
+              disabled={!from || from === current || !reason.trim() || change.isPending}
+              onClick={() => change.mutate()}
+            >
+              {change.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Change start date
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
