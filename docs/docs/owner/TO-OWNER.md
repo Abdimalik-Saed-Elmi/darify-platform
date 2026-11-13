@@ -1,62 +1,66 @@
 # To the owner
 
-Friday 13 November 2026, night. Written while your two rulings of tonight (change start date; process-wide catch) are being built. Neither has landed. This page is replaced when they do.
+Saturday 14 November 2026, 01:40. Your two rulings of last night are built, reviewed, landed and clicked. Detail: `docs/questions/b16/RULINGS-2026-11-13-NIGHT.md`.
 
 ## 1. Landed
 
-- sukaan-api `phase-0/boundaries` `6c32d15`: lease edits checked against the unit's role; the missing await; the supplier re-post guard; unit photographs.
-- sukaan-web `phase-0/screens` `f012f5a`: unchanged tonight; no web change was needed.
-- Demo branch `spike/b15-demo-seed` `0a6718e` (never lands). Demo running on the landed code: http://localhost:3215. Steps 23 to 27 clicked after the restart: pass.
-- Gates on `6c32d15`: tsc clean; unit 2221 passed, 0 failed; business-day 81/81; live database 194/194; golden master 28/31, the three declared files line for line as before.
-- Recorded: R9-24 in the Phase 1 list with its measured 9 hours; the photograph defect as DEF-1.
-- NOT landed (the run stopped at the usage limit, 13 November, late night). Both are built, compile clean and pass their tests on `spike/b19-int` (sukaan-api, local, tip `d1d4acd`); neither has passed its ledger re-check, the full gates, or been clicked:
-  - Process-wide catch (`spike/b19-catch` `a2d5221`): first review found nothing High and three Medium, all answered; the re-check was running when the run stopped.
-  - Change start date (`spike/b19-startdate` `de098e9`; web `spike/b19-startdate-web` `e02618b`): first review found one High and two Medium; the builder was fixing them when the run stopped. Do not land `de098e9` as it is.
-- To finish: merge the start-date fix, re-check both, run unit, live database and golden master, land, update the demo, click the dialog. Reports: `docs/briefs/b17/catch-*.md`, `startdate-*.md`.
+- sukaan-api `phase-0/boundaries` `5340557`: change start date; the process-wide catch.
+- sukaan-web `phase-0/screens` `980bfa1`: the "Change start date" dialog, beside "Change units".
+- Demo branch `spike/b15-demo-seed` (never lands). Demo running on the landed code, same data: http://localhost:3215.
+- Gates on `5340557`: tsc clean; unit 2310 passed, 0 failed; business-day 81/81; live database 194/194; golden master 28/31, the three declared files line for line as before. Web: tsc clean, build ok, guard ok.
+- Ledger reviews: start date, three rounds (one High, three Medium found and fixed), final verdict LAND. Catch, three rounds (four Medium found and fixed), final verdict LAND.
+- Clicked on the demo: the dialog opens with 1 Sep 2026; a move to 1 December was refused and named four invoices, a lease "and 7 more"; nothing changed. Through the API: no reason, refused; earlier to 1 August, accepted; back to 1 September, accepted. Story steps 23 to 26 clicked again: pass.
 
 ## 2. Decisions waiting
 
-**A. Should a rent schedule made by hand be refused on a flat that is not in Property Management?**
+**A. A flat was ticked with the building and later taken out. Should a later start date still be possible for that building?**
+- **Keep today's safe rule: refuse, and name the flat (recommended).** Or allow it when nothing was billed on that flat, by shortening its recorded time.
+- Cost of allowing: not measured. It rewrites recorded history, which the design avoids.
+- If left: such a building's start can be moved earlier but never later. No screen offers a way round.
+
+**B. Should the alarms the system raises be shown on a screen?**
+- **Yes: one list for platform staff, one for each company's administrator (recommended).** Or leave them in the log and the database.
+- Cost: not measured.
+- If left: a process fault, a posting failure or a stranded-document alarm is written and logged, but reaches nobody unless someone looks. The catch you asked for alerts into a store with no reader for company alarms.
+
+**C. Should a rent schedule made by hand be refused on a flat that is not in Property Management?**
 - **Refuse it, as a lease is refused (recommended).** Or leave it.
 - Cost: not measured.
-- If left: staff can still bill rent by hand on a flat the company does not manage. It takes a deliberate act, and no such schedule exists in the demo.
+- If left: staff can bill rent by hand on a flat the company does not manage. It takes a deliberate act.
 
-**B. Should two server processes be stopped from re-posting one company's supplier bills at the same moment?**
-- **Yes, when the live system runs more than one process (recommended).** Or leave it.
-- Cost: 3 to 4 hours, estimated by reading, not measured. It adds a field to the database and needs a ledger review.
-- If left: on one process nothing breaks. On several, a supplier balance can be left wrong with no alarm, rarely.
+**D. Should two server processes be stopped from re-posting one company's supplier bills at the same moment?**
+- **Yes, if the live system runs more than one process (recommended).** Or leave it.
+- Cost: 3 to 4 hours, estimated by reading, not measured. Adds a database field; needs a ledger review.
+- If left: on one process nothing breaks. On several, a supplier balance can rarely be left wrong with no alarm.
 
-**C. Should owning a flat stop opening a management mandate by itself?**
+**E. Should owning a flat stop opening a management mandate by itself?**
 - **Decide at Phase 1 (recommended).** Or change it now.
 - Cost: not measured. It changes a recorded design decision.
-- If left: Hodan's and Cali's six flats carry an open mandate and no role. Nothing reads the mandate for money today.
+- If left: six flats carry an open mandate and no role. Nothing reads the mandate for money.
 
-**E. When a start date is moved later past a flat that was already taken out, and nothing was billed on it, what happens to that flat's short history?**
-- **Refuse the move and name the flat (recommended; being built as the safe default).** Or shorten or drop that history.
-- Cost: not measured.
-- If left: the safe default stands; a correction of that rare kind needs a developer.
-
-**D. Should a new building's country start as the company's country, not always Somalia?**
+**F. Should a new building's country start as the company's country, not always Somalia?**
 - **Yes (recommended).** Or leave it.
 - Cost: not measured; small.
-- If left: a company outside Somalia picks its country by hand on each new building.
+- If left: a company outside Somalia picks its country by hand each time.
 
 ## 3. Found, not fixed
 
 | Finding | Severity | In anyone's path today |
 |---|---|---|
 | A saved gallery photograph cannot be removed (DEF-1) | Medium | Yes: the first wrong upload |
+| Five places leave a request hanging with no answer when an error escapes (two access checks, three WhatsApp paths). Not money. About 1 hour, not measured | Medium | Yes, rarely |
+| The scheduled jobs log a failure but raise no alarm. They are switched off today; fix before switching on | Medium | No |
+| The process-wide catch cannot name the company or the route: no request context exists. About half a day, not measured | Low | No |
+| Secrets under names not on the redaction list would reach the alert row if a new integration's call escaped. None can today | Low | No |
+| The corrected start date is recorded on each flat's history and in the audit log, but the period row itself carries no mark. Needs a database field | Low | No |
+| Real Estate and Association periods have the same "no correction of a saved start" gap | Low | No |
+| An expense edit that moves its date onto days outside the role is not re-judged | Low | No |
 | A lease made before the rule and still pending can be made active without the role check | Low | No |
-| A role removal and a lease edit in the same instant can both succeed | Low | No |
-| Owner invoices already raised for flats outside Property Management are still chased by the reminder | Low | No: none in the demo |
-| The chart of accounts is created with the same unguarded pattern (it guards a name, not money) | Low | No |
-| A supplier save and its "re-post due" mark are two separate writes | Low | No |
 | Company logo and document links do not load where no file store is set up | Low | No: never on the real system |
-| Guided onboarding of a new company: decided, not built | n/a | Yes, when the first company signs up |
-| Comparison baseline: only 83 of 349 pages checked for stability; 11 pages unfillable | Low | No |
-| Features Guide v5 does not show New person, the pin, or the manager's four flats; seven refusal pictures are old | Low | Yes: it is the client's document |
-| Raw record ids appear in double-sale refusal sentences | Low | Yes, rarely |
-| Left in the demo by tonight's clicks: two test persons, a pin on Dayax, a note on one lease | n/a | Only in the demo |
+| Guided onboarding of a new company: decided, not built | n/a | Yes, at the first sign-up |
+| Comparison baseline not re-captured after the new button; 83 of 349 pages checked for stability | Low | No |
+| Features Guide v5 lacks New person, the pin, the manager's four flats, Change start date | Low | Yes: the client's document |
+| Left in the demo by the clicks: two test persons, a pin, a note on one lease, four correction entries on the Dayax flats' histories | n/a | Only in the demo |
 
 ## 4. What only the owner can supply
 
@@ -64,4 +68,4 @@ Friday 13 November 2026, night. Written while your two rulings of tonight (chang
 - The real plan limits: units and buildings per plan.
 - A corrected logo file (the current one reads "SUKAAN PRORPERTY L.L.C").
 - Which of three things caused the five-unit failure on the live site: older code, a plan set to 5 units, or the sixth building.
-- Whether the live system runs one server process or several (decision B depends on it).
+- How the live server runs the API: one process or several, and whether the process manager restarts it on exit and rotates its log. The catch exits on one kind of fault and relies on the restart.
