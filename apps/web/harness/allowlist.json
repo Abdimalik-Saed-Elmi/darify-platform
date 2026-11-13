@@ -211,6 +211,22 @@
         "app/dashboard/admin/notifications/page.tsx",
         "app/dashboard/building_manager/notifications/send-sms/page.tsx"
       ]
+    },
+    {
+      "name": "Brief 16 phase 3: the fields the Dayax walkthrough found missing",
+      "rule": "Accepted shared change (the owner's Brief 16, item 8: what cannot be driven by clicking is a defect; landed by the orchestrator). Sale screens gain a date (OfferForm, ReserveDepositForm, deal-types); a title owner can be ticked as the company itself (AddOwnerDialog, TitleEvidenceUpload, title-types); the association gets a Cash & Bank account field (EditAssociationDialog). Three files are shared with Property Management screens and change only by an OPTIONAL prop or field that existing callers do not pass: components/ui/searchable-select.tsx (onSearchChange), CashAndBankAccountSelect.tsx (filter, emptyText), and BulkAssignToOwnerDialog.tsx (an ownership start date, default today, as the API already took). Each file's reason is in docs/briefs/b16/p3w-report.md.",
+      "paths": [
+        "app/dashboard/admin/associations/_components/EditAssociationDialog.tsx",
+        "app/dashboard/admin/financial/_components/CashAndBankAccountSelect.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/OfferForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/ReserveDepositForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/deal-types.ts",
+        "app/dashboard/admin/real-estate/titles/_components/AddOwnerDialog.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/TitleEvidenceUpload.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/title-types.ts",
+        "app/dashboard/admin/unit-assignments/_components/BulkAssignToOwnerDialog.tsx",
+        "components/ui/searchable-select.tsx"
+      ]
     }
   ],
   "exemptPrefixes": {
