@@ -1,6 +1,6 @@
 /**
  * Brief 19 (ledger review M4): every detached promise in `src` that `detached-promises.ts` can see,
- * as it stood when the process-wide catch was added (41 sites in 32 entries).
+ * as it stood when the process-wide catch was added (42 sites in 32 entries).
  *
  * **The list may only shrink.** A site that is not on it fails the build; an entry whose sites are
  * gone, or fewer than its count, fails as stale. To add one, read `src/lib/process-fault.ts` first:
@@ -8,7 +8,8 @@
  * without its own catch.
  *
  * `basis` starts with MONEY for a site that writes money, and says what brings it to a known
- * state. There is exactly one.
+ * state. There are two: one that runs (the background books catch-up) and one that does not
+ * (the hourly cron tick, whose scheduler is not started; ledger re-check N6).
  */
 import type { KnownDetachedPromise } from "./detached-promises";
 
@@ -55,14 +56,14 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
   { file: "src/lib/token-blacklist.ts", kind: "CHAIN", what: "this.cleanupExpiredTokens", count: 1, basis: "not money: the hourly clean-up timer; .catch on the call" },
 
   // ----- the scheduler (not started: src/index.ts leaves startAutomationScheduler commented out) -----
-  { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule", count: 1, basis: "money-adjacent, NOT RUNNING: the hourly tick runs auto-invoice; each job in its own try/catch, logged with no alarm row (catch-report F3: fix before the scheduler is switched on)" },
+  { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule", count: 1, basis: "MONEY, NOT RUNNING: the hourly tick runs auto-invoice, which creates Invoices; each job in its own try/catch, but a failed job is only logged, with NO alarm row (catch-report F3: that must be fixed before startAutomationScheduler is switched on in src/index.ts)" },
   { file: "src/services/jobs/scheduler.ts", kind: "CALLBACK", what: "cron.schedule * * * * *", count: 1, basis: "not money, NOT RUNNING: the demo message poll; whole body in try/catch/finally" },
 
   // ----- the entry point and the catch itself -----
   { file: "src/index.ts", kind: "FLOATING", what: "startServer", count: 1, basis: "not money: start-up; whole body in try/catch, then exit 1" },
   { file: "src/index.ts", kind: "CALLBACK", what: "process.on SIGTERM", count: 1, basis: "not money: shutdown; try/catch/finally, the exit is in the finally" },
   { file: "src/index.ts", kind: "CALLBACK", what: "process.on SIGINT", count: 1, basis: "not money: shutdown; try/catch/finally, the exit is in the finally" },
-  { file: "src/lib/process-fault.ts", kind: "VOID", what: "flush", count: 1, basis: CATCH_ITSELF },
+  { file: "src/lib/process-fault.ts", kind: "VOID", what: "flush", count: 2, basis: CATCH_ITSELF },
   { file: "src/lib/process-fault.ts", kind: "VOID", what: "reporter.unhandledRejection", count: 1, basis: CATCH_ITSELF },
   { file: "src/lib/process-fault.ts", kind: "VOID", what: "reporter.uncaughtException", count: 2, basis: CATCH_ITSELF },
   { file: "src/lib/process-fault.ts", kind: "CHAIN", what: "reporter.flush", count: 1, basis: CATCH_ITSELF },
