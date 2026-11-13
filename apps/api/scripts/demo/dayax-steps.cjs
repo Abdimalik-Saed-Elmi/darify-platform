@@ -863,26 +863,47 @@ step(18, "owner-ledger", "November: the owner statements: Sukaan owes Faarax $72
 });
 
 step(25, "the-proof", "THE PROOF: the same person, building and month: Faarax owes the association $333 and is owed $720 by Sukaan", async (page) => {
-  // 1. The association's side: arrears, and Faarax's own statement.
+  // 1. The association's side, the way a person reaches it: the arrears row's own link.
   await go(page, `${A}/associations/arrears${Q()}`, "Arrears");
   await sleep(4000);
   const rows = await arrearsRows(page);
   note(`Arrears rows: ${rows.join(" || ") || "none"}`);
   await shot(page, "25a-arrears");
+  const link = await findByText(page, "Faarax Yuusuf", { tags: "tbody a", exact: false });
+  if (!link) throw new Error("the arrears screen has no link on Faarax Yuusuf's name");
+  await link.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await link.click();
+  await page.waitForFunction(() => location.pathname.includes("association-owner-statement"), { timeout: 30000 });
+  note(`the arrears link opened ${await page.evaluate(() => location.pathname + location.search)}`);
+  await waitForText(page, "Closing balance", 40000).catch(() => {});
+  await sleep(3000);
+  const viaLink = await bodyText(page);
+  const linkLines = lines(viaLink, /Faarax|Dayax|Opening balance|Closing balance|Arrears|Credit held|\$|UNIT|Levy|levy|Select/, 30);
+  note(`via the arrears link, Faarax's association statement: ${linkLines.join(" | ")}`);
+  await shot(page, "25b-statement-from-arrears-link");
+  const checkStatement = (txt, how) => {
+    if (!/Faarax Yuusuf/.test(txt) || !/333\.00/.test(txt)) defect(`${how}: the statement does not show Faarax Yuusuf with $333.00: ${lines(txt, /Faarax|\$|Select/, 12).join(" | ")}`);
+    if (!/166\.40/.test(txt) || !/166\.60/.test(txt)) defect(`${how}: the statement does not show the two levies $166.40 and $166.60`);
+    if (/720\.00|Rent income/.test(txt)) defect(`${how}: rent ($720.00) appears on the association's statement: the two books are mixed`);
+  };
+  checkStatement(viaLink, "from the arrears link");
+  // 2. Separately: the Reports screen, the association and the owner picked by name.
   await go(page, `${A}/reports/association-owner-statement`, "Association Owner Statement");
-  await sleep(1500);
-  note('the per-owner statement is under Reports > Association Owner Statement; it asks for "Association id" and "Owner (Person) id" typed as ids');
-  defect('the association owner statement cannot be reached by name: the screen asks for an "Association id" and an "Owner (Person) id" to be typed (24-character ids), which no screen shows to the user; it has no association or owner picker and no link from the arrears row or the owners list carries them');
-  await fill(page, "#assoc-id", S().associationId);
-  await fill(page, "#person-id", S().buyers.faarax.personId);
+  await sleep(2500);
+  await chooseSearchable(page, "#assoc-id", "Dayax", "Dayax");
+  await sleep(2500);
+  const ownerChoices = await searchableOptions(page, "#person-id");
+  note(`the owner picker offers: ${ownerChoices.join(" | ")}`);
+  await chooseSearchable(page, "#person-id", "Faarax", "Faarax Yuusuf");
   await clickText(page, "Filter", { tags: "button", exact: false });
-  await sleep(4000);
-  const st = await bodyText(page);
-  const stLines = lines(st, /Faarax|Dayax|Opening balance|Closing balance|Arrears|Credit held|\$|UNIT|Levy|levy/, 30);
-  note(`Faarax's association statement: ${stLines.join(" | ")}`);
-  await shot(page, "25b-faarax-association-statement");
-  if (!/Faarax Yuusuf/.test(st) || !/333\.00/.test(st)) defect(`Faarax's association statement does not show $333.00: ${stLines.slice(0, 12).join(" | ")}`);
-  // 2. Property Management's side: his owner ledger.
+  await waitForText(page, "Closing balance", 40000).catch(() => {});
+  await sleep(3000);
+  const picked = await bodyText(page);
+  const stLines = lines(picked, /Faarax|Dayax|Opening balance|Closing balance|Arrears|Credit held|\$|UNIT|Levy|levy/, 30);
+  note(`picked by name, Faarax's association statement: ${stLines.join(" | ")}`);
+  await shot(page, "25c-statement-picked-by-name");
+  checkStatement(picked, "picked by name");
+  // 3. Property Management's side: his owner ledger.
   const id = await ownerIdOf("faarax");
   await go(page, `${A}/owners/${id}`, BUYER_NAME.faarax);
   await sleep(2000);
@@ -891,13 +912,12 @@ step(25, "the-proof", "THE PROOF: the same person, building and month: Faarax ow
   const led = await bodyText(page);
   const ledLines = lines(led, /\$|Balance/, 14);
   note(`Owner ledger (Property Management): ${ledLines.join(" | ")}`);
-  await shot(page, "25c-faarax-owner-ledger");
+  await shot(page, "25d-faarax-owner-ledger");
   S().proof = { ...(S().proof || {}), arrearsRows: rows.join(" || "), associationStatement: stLines.join(" | "), ownerLedger: ledLines.join(" | ") };
   if (!rows.some((r) => /Faarax Yuusuf/.test(r) && /333\.00/.test(r))) defect(`the arrears screen does not show $333.00 against Faarax Yuusuf: ${rows.join(" || ")}`);
   if (rows.some((r) => /Hodan Cumar|Cali Nuur|Zahra Maxamed/.test(r))) defect("the arrears screen lists owners other than Faarax");
   if (!/720\.00/.test(led)) defect("Faarax's owner ledger does not show $720.00 owed to him");
   if (/333\.00/.test(led)) defect("the association's $333.00 appears on the Property Management owner ledger: the two books are mixed");
-  if (/720\.00|Rent income/.test(st)) defect("rent appears on the association's statement: the two books are mixed");
 });
 
 step(26, "hassan", "What Hassan, the manager, sees: Dayax and its four managed flats, and nothing of the other six", async (page, ctx) => {
@@ -1164,3 +1184,443 @@ step(13, "management-fee", "September: the mandate from Zahra and Faarax: a 10% 
     }
   }
 });
+
+// =================================================================== 13 NOVEMBER: what the owner's rulings added
+const PARTS = (process.env.DAYAX_PARTS || "a,b,c,d,e,f").split(",");
+const part = (p) => PARTS.includes(p);
+/** Records every request the page makes (method, path), so a screen's calls can be named. */
+function watchNetwork(page) {
+  const seen = [];
+  const on = (req) => {
+    const u = req.url();
+    if (/\/api\/v1\//.test(u) && req.method() !== "OPTIONS") seen.push(`${req.method()} ${u.replace(/^https?:\/\/[^/]+/, "").split("?")[0]}`);
+  };
+  page.on("request", on);
+  return { seen, stop: () => page.off("request", on) };
+}
+const bodyHas = async (page, re) => re.test(await bodyText(page));
+
+step(27, "rulings-13-november", "What the rulings of 13 November added: new person, no single owner, map pin, photographs, the manager's reach, the title page", async (page, ctx) => {
+  _c27.browser = ctx.browser;
+  if (part("a")) await part27a(page);
+  if (part("b")) await part27b(page);
+  if (part("c")) await part27c(page);
+  if (part("d")) await part27d(page);
+  if (part("e")) await part27e(page, ctx);
+  if (part("f")) await part27f(page);
+});
+
+async function newPersonDialog(page, where, name, phone, nid) {
+  const net = watchNetwork(page);
+  await clickText(page, "New person", { tags: "button, a", exact: false });
+  await waitForText(page, "Name", 10000);
+  await sleep(500);
+  await fill(page, "#new-person-name", name);
+  await fill(page, "#new-person-phone", phone);
+  await fill(page, "#new-person-national-id", nid);
+  await shot(page, `27a-new-person-dialog-${where}`);
+  net.seen.length = 0;
+  await clickText(page, "Save", { tags: "[role=dialog] button", exact: true });
+  await sleep(4000);
+  const calls = [...new Set(net.seen)];
+  net.stop();
+  return calls;
+}
+
+async function part27a(page) {
+  note("27a: New person, from the offer form's buyer picker");
+  await go(page, `${A}/real-estate/deals/new`, "Buyer");
+  await sleep(3000);
+  const calls = await newPersonDialog(page, "offer-form", "Maryan Xasan", "615 700 321", "SO-MX-13111");
+  note(`27a calls made on Save: ${calls.join(" ; ")}`);
+  const only = calls.filter((c) => c.startsWith("POST") || c.startsWith("PUT") || c.startsWith("PATCH") || c.startsWith("DELETE"));
+  note(`27a writing calls: ${only.join(" ; ") || "none"}`);
+  if (only.length !== 1 || !/POST \/api\/v1\/admin\/persons$/.test(only[0])) defect(`27a: the New person dialog made writing calls other than POST /api/v1/admin/persons: ${only.join(" ; ")}`);
+  const dlgText = await page.evaluate(() => (document.querySelector("[role=dialog]") || {}).innerText || "");
+  note(`27a dialog after save: ${dlgText ? dlgText.replace(/\s+/g, " ").slice(0, 300) : "closed"}`);
+  const picker = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll("label")].find((l) => /^Buyer/.test(l.innerText.trim()));
+    const root = labels ? labels.parentElement : document.body;
+    return root.innerText.replace(/\s+/g, " ").slice(0, 200);
+  });
+  note(`27a buyer picker now reads: ${picker}`);
+  if (!/Maryan Xasan/.test(picker)) defect(`27a: after saving, the buyer picker does not show Maryan Xasan; it reads: ${picker}`);
+  await shot(page, "27a-buyer-picker-selected");
+  // not an owner, a tenant or a user
+  for (const [what, route, search] of [["owners", "owners"], ["tenants", "tenants"], ["users", "users"]].map((x) => [x[0], x[1]])) {
+    await go(page, `${A}/${route}`);
+    await sleep(3500);
+    const inp = await page.$("input[placeholder*='Search'], input[type=search]");
+    if (inp) {
+      await fill(page, inp, "Maryan");
+      await sleep(3000);
+    }
+    const t = await bodyText(page);
+    const found = /Maryan Xasan/.test(t);
+    note(`27a ${what} screen (searched "Maryan"): ${found ? "SHOWS Maryan Xasan" : "does not show her"}${inp ? "" : " (no search box; whole list read)"}`);
+    if (!inp) note(`27a ${what} screen has no search box`);
+    await shot(page, `27a-${what}-no-maryan`);
+    if (found) defect(`27a: Maryan Xasan appears on the ${what} screen`);
+  }
+  // duplicate
+  await go(page, `${A}/real-estate/deals/new`, "Buyer");
+  await sleep(3000);
+  const net = watchNetwork(page);
+  await newPersonDialog(page, "duplicate", "Maryan Xasan Duplicate", "615 700 321", "SO-MX-13111-B");
+  net.stop();
+  await sleep(1500);
+  const dup = await page.evaluate(() => (document.querySelector("[role=dialog]") || {}).innerText || "");
+  note(`27a duplicate warning words: ${dup.replace(/\s+/g, " ")}`);
+  await shot(page, "27a-duplicate-warning");
+  if (!/already|someone/i.test(dup)) defect(`27a: recording a second person with the same phone gave no duplicate warning; the dialog says: ${dup.replace(/\s+/g, " ")}`);
+  await page.keyboard.press("Escape");
+  // The committee picker on the association and the building wizard's Businesses step share PersonSelect with allowNew.
+  await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
+  await sleep(3000);
+  note(`27a association page has a "New person" control without editing: ${await bodyHas(page, /New person/)} (committee dialogs open it)`);
+}
+async function part27b(page) {
+  note("27b: no single owner");
+  const SENT = /has no single owner/;
+  await go(page, `${A}/buildings/${S().buildingId}`, BUILDING.name);
+  await sleep(4500);
+  const t = await bodyText(page);
+  const s1 = lines(t, SENT, 3);
+  note(`27b Dayax building page sentence: ${s1.join(" | ") || "NOT SHOWN"}`);
+  await shot(page, "27b-dayax-building-page");
+  if (!s1.length) defect("27b: the Dayax building page does not show the no-single-owner sentence");
+  await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
+  await sleep(5000);
+  const t2 = await bodyText(page);
+  const s2 = lines(t2, SENT, 3);
+  note(`27b association's building block sentence: ${s2.join(" | ") || "NOT SHOWN"}`);
+  await shot(page, "27b-association-building-block");
+  if (!s2.length) defect("27b: the association's building block does not show the no-single-owner sentence");
+  // a building with no association, in the first company
+  const first = await ctx27("ahmed@gmail.com");
+  await go(first, `${A}/buildings`);
+  await sleep(4500);
+  const hrefs = await first.evaluate(() => [...new Set([...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => /\/buildings\/[0-9a-f]{24}$/.test(h)))]);
+  note(`27b first company buildings found: ${hrefs.length}`);
+  for (const h of hrefs.slice(0, 2)) {
+    await go(first, h);
+    await sleep(4500);
+    const t3 = await bodyText(first);
+    const title = (await first.evaluate(() => (document.querySelector("h1") || {}).innerText || "")).trim();
+    const has3 = SENT.test(t3);
+    note(`27b first-company building "${title}" (${h}) shows the no-single-owner row: ${has3}; Association row present: ${/Association/.test(t3)}`);
+    await shot(first, `27b-first-company-building-${h.split("/").pop().slice(-6)}`);
+    if (has3 && !/Association/.test(t3)) defect(`27b: a building with no association (${title}) shows the no-single-owner sentence`);
+  }
+}
+const _c27 = {};
+async function ctx27(email) {
+  if (!_c27[email]) _c27[email] = await L.signIn(_c27.browser, email);
+  return _c27[email];
+}
+/** Records the JSON bodies of the building GETs on the page, so the pin's source can be named. */
+function watchBuildingReads(page, id) {
+  const reads = [];
+  const on = async (res) => {
+    const u = res.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+    if (res.request().method() !== "GET") return;
+    if (u === `/api/v1/admin/buildings/${id}` || u === `/api/v1/admin/buildings/${id}/location`) {
+      let body = "";
+      try { body = await res.text(); } catch {}
+      reads.push({ url: u, status: res.status(), body });
+    }
+  };
+  page.on("response", on);
+  return { reads, stop: () => page.off("response", on) };
+}
+const fieldIn = (page, aria) => page.waitForSelector(`input[aria-label='${aria}']`, { visible: true, timeout: 15000 });
+async function openEdit(page, stepTitle) {
+  await go(page, `${A}/buildings/${S().buildingId}/edit`, "Edit building");
+  await sleep(5000);
+  if (stepTitle) await wizardStep(page, stepTitle);
+}
+async function saveBuilding(page) {
+  await clickText(page, "Save Building", { tags: "button", exact: false });
+}
+
+async function part27c(page) {
+  note("27c: the map pin");
+  const id = S().buildingId;
+  const w = watchBuildingReads(page, id);
+  await openEdit(page, "Location");
+  await sleep(2500);
+  const country = await page.evaluate(() => (document.querySelector("#country") || {}).innerText);
+  note(`27c country field reads: ${country}`);
+  const hint = await page.evaluate(() => (document.querySelector("[data-testid=map-picker-hint]") || {}).innerText);
+  const tiles = await page.evaluate(() => ({ imgs: document.querySelectorAll(".leaflet-tile").length, loaded: [...document.querySelectorAll(".leaflet-tile")].filter((i) => i.complete && i.naturalWidth > 0).length, canvas: !!document.querySelector(".leaflet-container") }));
+  note(`27c map: container present ${tiles.canvas}, tiles ${tiles.loaded} loaded of ${tiles.imgs}; hint reads: "${hint}"`);
+  await shot(page, "27c-location-step-before");
+  const before = await Promise.all([fieldIn(page, "Latitude"), fieldIn(page, "Longitude")]).then((els) => Promise.all(els.map((e) => e.evaluate((x) => x.value))));
+  note(`27c pin fields before typing: lat "${before[0]}", lon "${before[1]}"`);
+  // type coordinates in Somalia
+  await fill(page, await fieldIn(page, "Latitude"), "2.0371");
+  await fill(page, await fieldIn(page, "Longitude"), "45.3438");
+  await sleep(800);
+  await saveBuilding(page);
+  const t1 = await sayToasts(page, 15000);
+  await sleep(3000);
+  await shot(page, "27c-pin-saved");
+  if (!t1.some((x) => /saved|updated|success/i.test(x))) note(`27c save toast not recognised as success: ${t1.join(" || ")}`);
+  // reopen
+  w.reads.length = 0;
+  await openEdit(page, "Location");
+  await sleep(3500);
+  const after = await Promise.all([fieldIn(page, "Latitude"), fieldIn(page, "Longitude")]).then((els) => Promise.all(els.map((e) => e.evaluate((x) => x.value))));
+  note(`27c reopened edit form reads the pin: lat "${after[0]}", lon "${after[1]}"`);
+  await shot(page, "27c-pin-read-back");
+  if (!/^2\.0371/.test(after[0]) || !/^45\.3438/.test(after[1])) defect(`27c: the reopened edit form does not read back the pin 2.0371, 45.3438; it shows "${after[0]}", "${after[1]}"`);
+  const locRead = w.reads.find((r) => r.url.endsWith("/location"));
+  const plain = w.reads.find((r) => !r.url.endsWith("/location"));
+  note(`27c network: GET .../location seen ${locRead ? `yes (status ${locRead.status}): ${locRead.body.slice(0, 260)}` : "NO"}`);
+  note(`27c network: ordinary building GET seen ${plain ? `yes (status ${plain.status})` : "NO"}; carries a pin/latitude: ${plain ? /latitude|longitude|"pin"/i.test(plain.body) : "n/a"}`);
+  if (!locRead) defect("27c: the edit form did not read the pin from GET /api/v1/admin/buildings/:id/location");
+  if (plain && /latitude|longitude|"pin"/i.test(plain.body)) defect(`27c: the ordinary building GET carries the pin: ${plain.body.slice(0, 200)}`);
+  w.stop();
+  // outside Somalia
+  await fill(page, await fieldIn(page, "Latitude"), "51.5");
+  await fill(page, await fieldIn(page, "Longitude"), "-0.12");
+  await sleep(500);
+  await saveBuilding(page);
+  const t2 = await sayToasts(page, 12000);
+  await sleep(2500);
+  const inline = await bodyText(page);
+  note(`27c outside-Somalia refusal words: toasts [${t2.join(" || ")}]; page: ${lines(inline, /Somalia|outside|within|pin|coordinates|range/i, 6).join(" | ")}`);
+  await shot(page, "27c-pin-outside-somalia");
+  if (!t2.length && !/outside|within|Somalia/i.test(inline.replace(/Somalia \(\+252\)/g, ""))) defect("27c: a pin at 51.5, -0.12 was neither refused nor explained");
+  // leave the demo with the Somalia pin
+  await openEdit(page, "Location");
+  await sleep(3000);
+  const kept = await Promise.all([fieldIn(page, "Latitude"), fieldIn(page, "Longitude")]).then((els) => Promise.all(els.map((e) => e.evaluate((x) => x.value))));
+  note(`27c after the refusal, a fresh edit form reads: lat "${kept[0]}", lon "${kept[1]}" (the refused pin must not have been kept)`);
+  if (/^51\.5/.test(kept[0])) defect("27c: the pin outside Somalia was saved");
+}
+/** A real 200x200 colour PNG of about 120 KB, made here (random pixels do not compress). */
+function demoPhoto(name, shade) {
+  const zlib = require("zlib");
+  const fs = require("fs");
+  const path = require("path");
+  const crc = (buf) => {
+    let c, crcv = 0xffffffff;
+    for (let n = 0; n < buf.length; n++) {
+      c = (crcv ^ buf[n]) & 0xff;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcv = (crcv >>> 8) ^ c;
+    }
+    return (crcv ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const W = 200, H = 200;
+  const raw = Buffer.alloc((W * 3 + 1) * H);
+  for (let y = 0; y < H; y++) {
+    raw[y * (W * 3 + 1)] = 0;
+    for (let x = 0; x < W; x++) {
+      const o = y * (W * 3 + 1) + 1 + x * 3;
+      raw[o] = (Math.random() * 90 + shade[0]) & 255;
+      raw[o + 1] = (Math.random() * 90 + shade[1]) & 255;
+      raw[o + 2] = (Math.random() * 90 + shade[2]) & 255;
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0);
+  ihdr.writeUInt32BE(H, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 1 })), chunk("IEND", Buffer.alloc(0))]);
+  const dir = path.join(require("os").tmpdir(), "dayax-fixtures");
+  fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, name);
+  fs.writeFileSync(f, png);
+  return { file: f, bytes: png.length };
+}
+const imagesOnPage = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("img")].map((i) => ({ src: i.currentSrc || i.src, w: i.naturalWidth, complete: i.complete, alt: i.alt })).filter((i) => i.src),
+  );
+async function part27d(page) {
+  note("27d: photographs");
+  const id = S().buildingId;
+  const viewBuilding = async (label) => {
+    await go(page, `${A}/buildings/${id}`, BUILDING.name);
+    await sleep(6000);
+    const imgs = await imagesOnPage(page);
+    note(`27d ${label}: ${imgs.length} images on the building page: ${imgs.map((i) => `[${i.src.slice(0, 140)} naturalWidth=${i.w} alt="${i.alt}"]`).join(" ")}`);
+    return imgs;
+  };
+  const before = await viewBuilding("before the upload (the photographs step 1 uploaded)");
+  await shot(page, "27d-building-page-photos-step1");
+  const photos = before.filter((i) => !/logo|avatar/i.test(i.alt || ""));
+  const unrendered = photos.filter((i) => !(i.w > 0));
+  if (!photos.length) defect("27d: the building page shows no photograph at all, though step 1 uploaded a cover image and a gallery");
+  else if (unrendered.length) defect(`27d: ${unrendered.length} of ${photos.length} images on the building page do not render (naturalWidth 0): ${unrendered.map((i) => i.src.slice(0, 120)).join(" ; ")}`);
+  const ph = demoPhoto("dayax-cover-27d.png", [60, 90, 140]);
+  note(`27d made a test photograph, ${ph.bytes} bytes (${Math.round(ph.bytes / 1024)} KB), PNG 200x200`);
+  await openEdit(page, "Basic Info");
+  await sleep(1500);
+  const fileInputs = await page.$$("input[type=file]");
+  note(`27d file fields on Basic Info: ${fileInputs.length}`);
+  if (!fileInputs.length) {
+    defect("27d: the Basic Info step has no file field for the cover photograph");
+  } else {
+    const net = watchNetwork(page);
+    await fileInputs[0].uploadFile(ph.file);
+    await sleep(1500);
+    await shot(page, "27d-edit-form-cover-chosen");
+    await saveBuilding(page);
+    await sayToasts(page, 20000);
+    await sleep(5000);
+    note(`27d calls while saving: ${[...new Set(net.seen)].filter((c) => !/^GET/.test(c)).join(" ; ")}`);
+    net.stop();
+    const after = await viewBuilding("after the upload");
+    await shot(page, "27d-building-page-after-upload");
+    const rendered = after.filter((i) => i.w > 0);
+    if (!rendered.length) defect("27d: after the upload no image on the building page renders (naturalWidth 0)");
+    const cover = after.find((i) => i.w === 200);
+    note(`27d the uploaded 200x200 photograph ${cover ? `renders at ${cover.src}` : "was NOT found among the rendered images"}`);
+    if (!cover) defect("27d: the uploaded cover photograph (200x200) does not render on the building page");
+  }
+  const assoc = await api(ADMIN, "GET", `/admin/associations/${S().associationId}`);
+  const hasPhoto = /imageUrl|photo|cover/i.test(JSON.stringify(assoc.data || {}));
+  note(`27d association record has a photograph field: ${hasPhoto}`);
+  await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
+  await sleep(5000);
+  const aimgs = await imagesOnPage(page);
+  note(`27d association page images: ${aimgs.map((i) => `[${i.src.slice(0, 120)} w=${i.w}]`).join(" ") || "none"}`);
+  await shot(page, "27d-association-page-photos");
+}
+
+async function part27e(page, ctx) {
+  note("27e: the manager's reach");
+  const h = await ctx.page(MANAGER);
+  const M = "/dashboard/building_manager";
+  // the manager's dashboard
+  await go(h, M);
+  await sleep(5000);
+  const dash = await bodyText(h);
+  const dl = lines(dash, /Unit|unit|Apartment|Building|Dayax|^\d+$/, 20);
+  note(`27e manager dashboard: ${dl.join(" | ")}`);
+  await shot(h, "27e-hassan-dashboard");
+  const dm = dash.match(/(?:Total\s+)?(?:Units|Apartments)[^\d]{0,40}(\d+)/i) || dash.match(/(\d+)\s*(?:units|apartments)/i);
+  note(`27e dashboard unit count read as: ${dm ? dm[1] : "not found in the text"}`);
+  if (!dm || dm[1] !== "4") defect(`27e: the manager's dashboard does not read 4 units; it reads: ${dm ? dm[0] : dl.join(" | ")}`);
+  // his Units screen
+  await go(h, `${M}/units`);
+  await sleep(5000);
+  const u = await bodyText(h);
+
+  const rowsU = await h.evaluate(() => [...document.querySelectorAll("tbody tr")].map((r) => r.innerText.replace(/\s+/g, " ").trim().slice(0, 110)));
+  const floorsM = rowsU.map((r) => (r.match(/Floor (\d+) .*?(\d+) apartments? (\d+) vacant (\d+) occupied/) || []).slice(1).map(Number)).filter((x) => x.length === 4);
+  note(`27e manager Units screen groups by floor; rows: ${rowsU.join(" || ") || lines(u, /UNIT|Floor|Dayax/, 14).join(" | ")}`);
+  await shot(h, "27e-hassan-units");
+  const totalM = floorsM.reduce((n, f) => n + f[1], 0);
+  if (totalM !== 4 || floorsM.some((f) => f[0] < 4)) defect(`27e: the manager Units screen should show Dayax floors 4 and 5 (flats 7 to 10) only; it shows floors ${floorsM.map((f) => f[0]).join(", ")} with ${totalM} apartments`);
+
+
+  // his Owners screen
+  await go(h, `${M}/owners`);
+  await sleep(5000);
+  const o = await bodyText(h);
+  const seen = Object.values(BUYER_NAME).filter((n) => o.includes(n));
+  note(`27e manager Owners screen names: ${seen.join(", ") || "none of the four buyers"}`);
+  await shot(h, "27e-hassan-owners");
+  if (seen.length !== 2 || !seen.includes("Zahra Maxamed") || !seen.includes("Faarax Yuusuf")) defect(`27e: the manager's Owners screen should name Zahra and Faarax only; it names: ${seen.join(", ")}`);
+  // the administrator: the lease form's unit picker
+  await go(page, `${A}/leases/new`, "Create new lease");
+  await sleep(4000);
+  await page.click("#unit");
+  await sleep(2500);
+  const opts = await page.evaluate(() => [...document.querySelectorAll("[role=option], [cmdk-item]")].map((o) => o.innerText.replace(/\s+/g, " ").trim()));
+  await shot(page, "27e-lease-form-unit-picker");
+  await page.keyboard.press("Escape");
+  const dayaxOpts = opts.filter((x) => /Dayax/.test(x));
+  note(`27e lease form picker panel says: ${await page.evaluate(() => (document.querySelector("[cmdk-empty], [cmdk-list]") || {}).innerText || "")}`.replace(/s+/g, " "));
+  note(`27e lease form unit picker offers ${opts.length} apartments, ${dayaxOpts.length} of Dayax: ${dayaxOpts.join(" | ") || "none"}`);
+  note(`27e (all options: ${opts.join(" | ")})`);
+
+
+
+
+  const bad = dayaxOpts.filter((x) => /UNIT (1|2|3|4|5|6)\b(?!\d)/.test(x));
+  if (bad.length) defect(`27e: the lease form's unit picker offers flats 1 to 6 of Dayax: ${bad.join(" | ")}`);
+  // Owner Invoices generate / preview for November
+  await go(page, `${A}/financial/owner-invoices/generate`, "Generate Owner Invoices");
+  await sleep(5000);
+  const gi = await bodyText(page);
+  const names = ["Hodan Cumar", "Cali Nuur", "Zahra Maxamed", "Faarax Yuusuf"].filter((n) => gi.includes(n));
+  note(`27e Owner Invoices preview, November 2026, owners with a row: ${names.join(", ") || "none"}; ${lines(gi, /owner invoices for|skipped|ready to invoice|Preview/, 5).join(" | ")}`);
+  await shot(page, "27e-owner-invoices-preview");
+  if (names.includes("Hodan Cumar") || names.includes("Cali Nuur")) defect(`27e: the November owner invoice preview has a row for ${names.filter((n) => /Hodan|Cali/.test(n)).join(" and ")}`);
+  // occupancy report
+  await go(page, `${A}/reports/occupancy-vacancy`, "Occupancy & Vacancy");
+  await sleep(5000);
+  const ov = await bodyText(page);
+  note(`27e occupancy & vacancy report: ${lines(ov, /rented|owner-occupied|Showing|Dayax/, 8).join(" | ")}`);
+  await shot(page, "27e-occupancy-vacancy");
+  if (!/4 rented/.test(ov) || !/of 4\b/.test(ov)) defect(`27e: the occupancy & vacancy report does not count Dayax as 4 of 4: ${lines(ov, /rented|Showing/, 4).join(" | ")}`);
+  await go(page, `${A}/reports/occupancy`, "Occupancy rate by building");
+  await sleep(6000);
+  const bar = await page.$(".recharts-bar-rectangle, .recharts-rectangle");
+  let tip = "";
+  if (bar) {
+    await bar.hover();
+    await sleep(800);
+    tip = await page.evaluate(() => (document.querySelector(".recharts-tooltip-wrapper") || {}).innerText || "");
+  }
+  const oc = await bodyText(page);
+  note(`27e occupancy report: ${lines(oc, /OCCUPANCY RATE|^\d+(\.\d+)?%|OCCUPIED|VACANT|Dayax/i, 10).join(" | ")}; Dayax bar tooltip: ${tip.replace(/\s+/g, " ") || "none"}`);
+  await shot(page, "27e-occupancy-report");
+  // the administrator's Units register
+  await go(page, `${A}/units`);
+  await sleep(5000);
+  const inp = await page.$("input[placeholder*='Search']");
+  if (inp) {
+    await fill(page, inp, "Dayax");
+    await sleep(3500);
+  }
+  const ut = await bodyText(page);
+  const regRows = await page.evaluate(() => [...document.querySelectorAll("tbody tr")].map((r) => r.innerText.replace(/\s+/g, " ").trim().slice(0, 100)));
+  const regFloors = regRows.map((r) => (r.match(/Floor (\d+) .*?(\d+) apartments? (\d+) vacant (\d+) occupied/) || []).slice(1).map(Number)).filter((x) => x.length === 4);
+  const regTotal = regFloors.reduce((n, f) => n + f[1], 0);
+  note(`27e administrators Units register (searched "Dayax") lists ${regTotal} Dayax apartments on ${regFloors.length} floors; rows: ${regRows.join(" || ").slice(0, 500)}`);
+  await shot(page, "27e-admin-units-register");
+  if (regTotal !== 10) defect(`27e: the administrators Units register lists ${regTotal} of the ten Dayax apartments`);
+}
+
+async function part27f(page) {
+  note("27f: the title page of a Dayax flat");
+  await go(page, `${A}/real-estate/titles`, "UNIT 1");
+  await sleep(3000);
+  await clickText(page, "UNIT 1", { tags: "a, tr, [role=row], button", exact: false });
+  await waitForText(page, "Completeness", 40000);
+  await sleep(3000);
+  const t = await bodyText(page);
+  const score = (await page.evaluate(() => (document.querySelector("[data-testid=completeness-score]") || {}).innerText || "")).trim();
+  note(`27f title page ${lines(t, /Dayax Apartments · UNIT/, 1).join("")}: completeness score ${score}; ${lines(t, /items? missing|of 12 checks met/, 3).join(" | ")}`);
+  const missing = await page.evaluate(() => [...document.querySelectorAll("li p.text-rose-700")].map((p) => p.innerText.replace(/\s+/g, " ").trim()));
+  note(`27f the missing list: ${missing.join(" || ")}`);
+  const idLine = lines(t, /national ID or passport number/, 2);
+  const idRow = await page.evaluate(() => {
+    const li = [...document.querySelectorAll("li")].find((x) => /national ID or passport/.test(x.innerText));
+    return li ? li.innerText.replace(/\s+/g, " ").trim() : "";
+  });
+  note(`27f the identity check row: ${idRow}`);
+  await shot(page, "27f-title-page");
+  const idMissing = missing.filter((m) => /identity number|national ID|passport|ID number/i.test(m));
+  note(`27f missing items that speak of an identity number: ${idMissing.join(" || ") || "none"}`);
+  if (idMissing.some((m) => /Dayax Holdings/.test(m))) defect(`27f: the missing list asks for an identity number of Dayax Holdings: ${idMissing.join(" || ")}`);
+  if (!score) defect("27f: the title page shows no completeness score");
+  void idLine;
+}
+
+
