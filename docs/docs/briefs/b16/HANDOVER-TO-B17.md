@@ -20,7 +20,8 @@ A building is registered once and works in all three businesses, and the Dayax A
 - Web http://localhost:3215, API 4215, mongod 27215. The run-slot directory `/c/dev/sukaan-wt/.b13-run-slot` is held by it.
 - Logins and the rebuild commands are in `docs/DEMO.md`, section "The Dayax Apartments story". Administrator of Dayax Holdings: `ahmed@dayaxholdings.test`. The first company, Hamar Homes (`ahmed@gmail.com`), is unchanged and no longer holds a Dayax building.
 - Stop: `bash /c/dev/sukaan-wt/.b14-owner-demo/stop.sh`. Start again on the same data: `bash scripts/demo/dayax.sh resume` in `C:\dev\sukaan-wt\b14-hweb-api` (the command does not return by itself; the demo is up when the ports answer).
-- Left in the demo by the click checks: two persons named Maryan Xasan, and a map pin on Dayax Apartments.
+- The demo was rebuilt from nothing after the last fix and the 26 steps clicked again on the landed code (screenshots in `docs/demo/dayax/run5/`). Step 27 (New person, the pin, the manager's reach) was clicked on the previous build (`docs/briefs/b17/click-report.md`) and not re-run, so this demo holds no test person and no pin.
+- No screen can remove a saved gallery photograph of a building (Remove appears only on a photograph just chosen), and no API route deletes one.
 
 ## Built in this run (the rulings)
 
