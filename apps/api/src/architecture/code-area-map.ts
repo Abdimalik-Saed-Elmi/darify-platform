@@ -82,6 +82,14 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("platform", "src/lib/private-acl-plan.ts"),
   // ----- end brief 9 AC -----
 
+  // ----- brief 17 P2-1 slice 7 (R9-27 (a), the owner's ruling of 13 November) -----
+  // Two files in the otherwise unmapped src/services/report/** are books and stock code in
+  // substance, so each has its own line (contract paragraph 1). The rest of the folder stays on
+  // the shrink-only unmapped list until P1-T1 maps reports whole.
+  ...r("books", "src/services/report/accounting-reports.service.ts"),
+  ...r("stock", "src/services/report/stock-valuation.service.ts"),
+  // ----- end brief 17 P2-1 slice 7 -----
+
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
   // ----- brief 8 section C ----- the assoc admin controllers (A2)

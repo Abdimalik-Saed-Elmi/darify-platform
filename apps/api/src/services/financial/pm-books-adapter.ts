@@ -208,6 +208,12 @@ export const pmSubledger: PmSubledger = {
       ]),
     );
   },
+  // The Expenses report's category names (was the books' own read of ExpenseCategory, R9-27 (a)): the same
+  // where, the same two fields, the rows in the order the database returns them.
+  async expenseCategoryNames(db, companyId) {
+    const rows = await db.expenseCategory.findMany({ where: { companyId, isDeleted: false }, select: { name: true, ledgerAccountId: true } });
+    return rows.map((c) => ({ name: c.name, ledgerAccountId: c.ledgerAccountId ?? null }));
+  },
   async supplierUtilityCollections(db, companyId, before) {
     const out = new Map<string, { uncollected: number; collected: number }>();
     const row = (id: string) => {

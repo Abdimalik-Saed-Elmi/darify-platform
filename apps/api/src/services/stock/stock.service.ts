@@ -142,6 +142,76 @@ export async function stockItemNames(
     : db.saleProduct.findMany({ where: { companyId, id: { in: itemIds } }, select: { id: true, name: true } });
 }
 
+/**
+ * The ids of the items of one kind that still hold stock and were never opened (items from before
+ * Stock Batches). Was the Stock valuation report's own read (R9-27): the report file is stock code
+ * now, and the read of a Shop Product stays in this file with the others.
+ */
+export async function unopenedStockItemIds(
+  db: Prisma.TransactionClient,
+  companyId: string,
+  kind: StockItemKind,
+): Promise<string[]> {
+  // An unset field is not "null" in MongoDB: match both.
+  const where = {
+    companyId,
+    isDeleted: false,
+    quantityOnHand: { gt: 0 },
+    OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }],
+  };
+  const rows =
+    kind === "SUPPLY"
+      ? await db.inventoryItem.findMany({ where, select: { id: true } })
+      : await db.saleProduct.findMany({ where, select: { id: true } });
+  return rows.map((r) => r.id);
+}
+
+/**
+ * Name, unit and category of stocked items of one kind, by id, for the Stock valuation report.
+ * Deleted items included: their stock is still stock. Was the report's own read (R9-27).
+ */
+export async function stockItemLabels(
+  db: Prisma.TransactionClient,
+  companyId: string,
+  kind: StockItemKind,
+  itemIds: string[],
+): Promise<{ id: string; name: string; unitName: string | null; categoryName: string | null }[]> {
+  if (!itemIds.length) return [];
+  if (kind === "SUPPLY") {
+    const supplies = await db.inventoryItem.findMany({
+      where: { companyId, id: { in: itemIds } },
+      select: {
+        id: true,
+        name: true,
+        baseUnit: { select: { name: true } },
+        category: { select: { name: true } },
+      },
+    });
+    return supplies.map((s) => ({
+      id: s.id,
+      name: s.name,
+      unitName: s.baseUnit?.name ?? null,
+      categoryName: s.category?.name ?? null,
+    }));
+  }
+  const products = await db.saleProduct.findMany({
+    where: { companyId, id: { in: itemIds } },
+    select: {
+      id: true,
+      name: true,
+      unitOfMeasure: true,
+      baseUnit: { select: { name: true } },
+      category: { select: { name: true } },
+    },
+  });
+  return products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    unitName: p.baseUnit?.name ?? p.unitOfMeasure ?? null,
+    categoryName: p.category?.name ?? null,
+  }));
+}
+
 const batchWhere = (ref: StockItemRef) => ({
   companyId: ref.companyId,
   itemKind: ref.kind,

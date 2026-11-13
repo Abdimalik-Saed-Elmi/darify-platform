@@ -25,7 +25,7 @@ import {
   getProfitAndLossReport,
   getTrialBalanceReport,
 } from "@/services/report/accounting-reports.service";
-import { openLegacyStockItems } from "@/services/report/stock-valuation.service";
+import { stockSubledger } from "@/services/books/ports/subledger-port";
 import { businessDayKey, zonedTimeToUtc } from "@/utils/business-timezone";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
@@ -209,7 +209,7 @@ export const postReverseManualJournal = handle("reverse the Manual Journal", asy
 /** GET /accounting/opening-balances — the pre-fill (draft) or the confirmed entry. */
 export const getOpeningBalancesHandler = handle("load the Opening Balances", async (_req, companyId) => {
   await prepareOpeningBalances(prisma as unknown as Prisma.TransactionClient, companyId);
-  await openLegacyStockItems(companyId);
+  await stockSubledger().openLegacyItems(companyId);
   return { data: await getOpeningBalances(prisma as unknown as Prisma.TransactionClient, companyId) };
 });
 
@@ -217,7 +217,7 @@ export const getOpeningBalancesHandler = handle("load the Opening Balances", asy
 export const postConfirmOpeningBalances = handle("confirm the Opening Balances", async (req, companyId) => {
   const db = prisma as unknown as Prisma.TransactionClient;
   await prepareOpeningBalances(db, companyId);
-  await openLegacyStockItems(companyId);
+  await stockSubledger().openLegacyItems(companyId);
   const start = await getBooksStartDate(db, companyId);
   if (!start) throw new JournalRuleError("Set the Books Start Date before the Opening Balances");
   // Worked out outside the transaction (many reads); the transaction re-checks "once" and posts.
@@ -319,6 +319,6 @@ export const getTrialBalance = handle("load the Account balances", async (req, c
 
 /** GET /accounting/reports/health-check — today's books against their records. */
 export const getHealthCheck = handle("run the books health check", async (_req, companyId) => {
-  await openLegacyStockItems(companyId);
+  await stockSubledger().openLegacyItems(companyId);
   return { data: await getBooksHealthCheck(prisma as unknown as Prisma.TransactionClient, companyId) };
 });

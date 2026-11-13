@@ -68,6 +68,15 @@ export type StockSubledger = {
   supplierNames(db: Db, companyId: string, supplierIds: string[]): Promise<Map<string, string>>;
   /** Supplier name and phone by id, for the accounting screens' party labels. */
   supplierContacts(db: Db, supplierIds: string[]): Promise<Map<string, { name: string; phone: string | null }>>;
+  /**
+   * Open the items from before Stock Batches that were never touched: the stock area writes
+   * each one's opening batch (and its Journal Entry), one transaction per item on the app's
+   * own client, so every reader of stock value counts them (R9-27 (a); was the books' import
+   * of `openLegacyStockItems`). The books call it where they called that: before the Opening
+   * Balances are shown or confirmed, and before the health check. Those are GET requests that
+   * write; removing that is a named Phase 1 item (ADR-034 class), not this port's.
+   */
+  openLegacyItems(companyId: string, kinds?: StockKindForBooks[]): Promise<void>;
 };
 
 /** What the shop area tells the books. */
@@ -213,6 +222,14 @@ export type PmSubledger = {
    * `before`: Payments before it, Invoices dated before it.
    */
   supplierUtilityCollections(db: Db, companyId: string, before?: Date): Promise<Map<string, SupplierUtilityCollectionForBooks>>;
+  /**
+   * The Company's Expense Categories that are not deleted, each with the Ledger Account it is
+   * linked to (null when not linked yet), in the order pm lists them. For the names shown beside
+   * an expense Ledger Account on the Expenses report (R9-27 (a): the one books -> pm read that
+   * mapping `accounting-reports.service.ts` to books surfaced). A read only: the link itself, and
+   * which account an Expense posts to, are R9-24's and are not touched by this method.
+   */
+  expenseCategoryNames(db: Db, companyId: string): Promise<{ name: string; ledgerAccountId: string | null }[]>;
 };
 
 type Registry = { stock?: StockSubledger; shop?: ShopSubledger; hr?: HrSubledger; utility?: UtilitySubledger; pm?: PmSubledger };

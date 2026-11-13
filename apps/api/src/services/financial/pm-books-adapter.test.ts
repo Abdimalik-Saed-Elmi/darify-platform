@@ -7,6 +7,7 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { emptyCharges as emptyHeads, sumCharges, totalOfCharges } from "@/services/books/charge-heads";
 import { pmSubledger } from "@/services/books/ports/subledger-port";
 import { unpaidInvoicesTotal } from "@/services/books/books-subledgers.service";
+import { getExpensesBreakdownReport } from "@/services/report/accounting-reports.service";
 import { allocatePaymentsChronologically, emptyCharges, invoiceChargeAmounts, storedPaymentCharges, type ChargeAmounts } from "./charges";
 
 /**
@@ -106,5 +107,43 @@ describe("E9b: the books sum balances cent by cent", () => {
       db.seed("invoice", { id, companyId: C, invoiceNumber: id, invoiceDate: day("2026-10-01"), rentAmount: 1, totalAmount: 1, balance: 0.015, periodStartDate: day("2026-10-01") });
     }
     expect(await unpaidInvoicesTotal(db.direct, C)).toBe(0.06);
+  });
+});
+
+describe("R9-27 (Brief 17): the Expenses report's category names come from pm through the port", () => {
+  const seedCategories = (db: FakePrisma) => {
+    db.seed("expenseCategory", { id: "k1", companyId: C, name: "Repairs", ledgerAccountId: "la-repairs", isDeleted: false, isActive: true });
+    db.seed("expenseCategory", { id: "k2", companyId: C, name: "Plumbing", ledgerAccountId: "la-repairs", isDeleted: false, isActive: true });
+    db.seed("expenseCategory", { id: "k3", companyId: C, name: "Not linked yet", ledgerAccountId: null, isDeleted: false, isActive: true });
+    db.seed("expenseCategory", { id: "k4", companyId: C, name: "Deleted", ledgerAccountId: "la-office", isDeleted: true, isActive: false });
+    db.seed("expenseCategory", { id: "k5", companyId: "c2", name: "Another Company's", ledgerAccountId: "la-repairs", isDeleted: false, isActive: true });
+  };
+
+  it("expenseCategoryNames: the Company's categories that are not deleted, each with its Ledger Account or null; nothing is written", async () => {
+    const db = setup();
+    seedCategories(db);
+    const before = JSON.stringify(db.all("expenseCategory"));
+    const rows = await pmSubledger().expenseCategoryNames(db.direct, C);
+    expect(rows).toEqual([
+      { name: "Repairs", ledgerAccountId: "la-repairs" },
+      { name: "Plumbing", ledgerAccountId: "la-repairs" },
+      { name: "Not linked yet", ledgerAccountId: null },
+    ]);
+    expect(JSON.stringify(db.all("expenseCategory"))).toBe(before);
+  });
+
+  it("the Expenses report names an expense Ledger Account by its categories, sorted, as it did when the books read them", async () => {
+    const db = setup();
+    seedCategories(db);
+    db.seed("ledgerAccount", { id: "la-repairs", companyId: C, kind: "EXPENSE", name: "Repairs & Maintenance", code: "5100", systemKey: "REPAIRS_MAINTENANCE", cashAndBankAccountId: null });
+    db.seed("journalEntry", { id: "je1", companyId: C, reversedAt: null, reversalOfId: null, sourceType: "EXPENSE" });
+    db.seed("journalLine", { id: "jl1", companyId: C, journalEntryId: "je1", ledgerAccountId: "la-repairs", buildingId: null, debit: 75, credit: 0, date: day("2026-10-10") });
+    const report = await getExpensesBreakdownReport(db.direct, C, { from: day("2026-10-01"), to: day("2026-10-31") });
+    // Both linked names, in name order, on the one account that has expense lines; never another Company's.
+    expect(report.total).toBe(75);
+    expect(report.byCategory).toEqual([expect.objectContaining({ ledgerAccountId: "la-repairs", name: "Repairs & Maintenance", categoryNames: ["Plumbing", "Repairs"], amount: 75 })]);
+    const text = JSON.stringify(report);
+    expect(text).not.toContain("Another Company's");
+    expect(text).not.toContain("Not linked yet");
   });
 });

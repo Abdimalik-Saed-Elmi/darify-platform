@@ -22,6 +22,7 @@ import {
   type StatementAccount,
 } from "@/services/books/financial-statements";
 import { accountBalance, toCents, type LedgerAccountKind } from "@/services/books/journal-rules";
+import { pmSubledger } from "@/services/books/ports/subledger-port";
 import { findActiveOpeningEntry } from "@/services/books/opening-catch-up.service";
 import { getZonedParts, zonedTimeToUtc } from "@/utils/business-timezone";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -145,7 +146,8 @@ export async function getExpensesBreakdownReport(
   const kept = lines.filter((l) => !cancelled.has(l.journalEntryId));
 
   const [categories, buildings] = await Promise.all([
-    db.expenseCategory.findMany({ where: { companyId, isDeleted: false }, select: { name: true, ledgerAccountId: true } }),
+    // R9-27 (a): this file is books code, so pm reads its own Expense Categories and hands the names over.
+    pmSubledger().expenseCategoryNames(db, companyId),
     db.building.findMany({ where: { companyId }, select: { id: true, name: true } }),
   ]);
   const categoryNames = new Map<string, string[]>();
