@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { toCents } from "@/services/books/journal-rules";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { findAssociationAccounts } from "@/services/books/association-accounts";
-import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rules";
+import { CASH_AND_BANK_REFERENCE, isEmptyOpeningLine } from "@/services/financial/cash-and-bank-rules";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
 import { overAppliedAsOf, ownerRegisterAsOf, paymentCountsAt } from "./owner-balances";
 import { reconcile, type ReconciliationResult } from "./reconciliation-rules";
@@ -35,7 +35,12 @@ type Client = Pick<PrismaClient, "$transaction"> & Prisma.TransactionClient;
 
 export type AssocReconciliationRun = { row: AssocReconciliation; result: ReconciliationResult };
 
-/** Cash & Bank movements a levy document writes (E-2). Any other on the association's Accounts is FOREIGN_CASH. */
+/**
+ * Cash & Bank movements a levy document writes (E-2). Any other on the association's Accounts is FOREIGN_CASH,
+ * but for one row that is not a movement (brief 16 P3-B): the Opening Balance line of 0 that creating the
+ * account wrote (`isEmptyOpeningLine`). It adds nothing to the CASH sum, and an Opening Balance of one cent is
+ * still foreign.
+ */
 const LEVY_CASH_REFERENCES: string[] = [CASH_AND_BANK_REFERENCE.LEVY_PAYMENT, CASH_AND_BANK_REFERENCE.LEVY_PAYMENT_CANCEL];
 
 /**
@@ -154,7 +159,7 @@ export async function reconciliationSides(
       })
     : [];
   const cashRecordMinor = cash.reduce((s, t) => s + (t.type === "CREDIT" ? 1 : -1) * toCents(t.amount), 0);
-  const foreignCashCount = cash.filter((t) => !LEVY_CASH_REFERENCES.includes(t.referenceType ?? "")).length;
+  const foreignCashCount = cash.filter((t) => !LEVY_CASH_REFERENCES.includes(t.referenceType ?? "") && !isEmptyOpeningLine(t)).length;
   const overApplied = overAppliedAsOf(levies, payments, allocations, periodEnd);
 
   return {

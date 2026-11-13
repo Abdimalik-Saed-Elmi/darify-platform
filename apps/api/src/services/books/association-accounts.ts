@@ -40,6 +40,7 @@ import type { Prisma } from "@prisma/client";
 import { createLedgerAccount } from "./books.service";
 import { cashAndBankLedgerSeed, type LedgerAccountSeed } from "./chart-of-accounts";
 import { JournalRuleError, type LedgerAccountKind } from "./journal-rules";
+import { isEmptyOpeningLine } from "@/services/financial/cash-and-bank-rules";
 
 type Db = Prisma.TransactionClient;
 
@@ -109,12 +110,13 @@ export type AssociationAccounts = {
  * Account is created there, or moved there if the chart seeded one in the
  * Company's Book that has never posted. Refuses an account that already holds
  * Company money or belongs to another association: never a silent fallback to
- * the Company's Book.
+ * the Company's Book. Once the account is in the Book (`Account.bookRef`),
+ * `postCashAndBank` lets nothing but that association's levy money into it.
  */
 async function ensureAssociationBank(db: Db, companyId: string, bookRef: string, moneyAccountId: string): Promise<string> {
   const account = await db.account.findFirst({
     where: { id: moneyAccountId, companyId, isDeleted: false },
-    select: { id: true, bookRef: true },
+    select: { id: true, bookRef: true, balance: true },
   });
   if (!account) throw new JournalRuleError("The association's Cash & Bank Account was not found");
   if (account.bookRef && account.bookRef !== bookRef) {
@@ -124,17 +126,34 @@ async function ensureAssociationBank(db: Db, companyId: string, bookRef: string,
     where: { companyId, cashAndBankAccountId: moneyAccountId },
     select: { id: true, bookRef: true },
   });
-  if (ledger && ledger.bookRef !== bookRef) {
-    if (ledger.bookRef) throw new JournalRuleError("This Cash & Bank Account's Ledger Account is in another Book");
+  if (ledger && ledger.bookRef && ledger.bookRef !== bookRef) {
+    throw new JournalRuleError("This Cash & Bank Account's Ledger Account is in another Book");
+  }
+  // ----- brief 16 P3-B -----
+  // An account not yet in this Book comes in only if it has never moved any money. Asked whether or
+  // not the chart has given it a Ledger Account yet (before, an account with none was not asked).
+  // "Never moved money" is: no Journal Line; a balance of nothing; and no Cash & Bank movement other
+  // than the Opening Balance line of 0 that creating an account always writes (`isEmptyOpeningLine`).
+  // Before, that line alone refused every account made on the Cash & Bank screen, so no association
+  // could be given an account at all (Brief 16 defect 4).
+  const alreadyInBook = ledger ? ledger.bookRef === bookRef : account.bookRef === bookRef;
+  if (!alreadyInBook) {
     const [lines, movements] = await Promise.all([
-      db.journalLine.count({ where: { companyId, ledgerAccountId: ledger.id } }),
-      db.accountTransaction.count({ where: { companyId, accountId: moneyAccountId } }),
+      ledger ? db.journalLine.count({ where: { companyId, ledgerAccountId: ledger.id } }) : 0,
+      db.accountTransaction.findMany({
+        where: { companyId, accountId: moneyAccountId },
+        select: { amount: true, referenceType: true },
+      }),
     ]);
-    if (lines > 0 || movements > 0) {
+    const balanceMinor = Math.round((account.balance || 0) * 100);
+    if (lines > 0 || balanceMinor !== 0 || movements.some((m) => !isEmptyOpeningLine(m))) {
       throw new JournalRuleError(
         "This Cash & Bank Account already holds Company money; an association banks into an account of its own",
       );
     }
+  }
+  // ----- end brief 16 P3-B -----
+  if (ledger && !ledger.bookRef) {
     ledger = await db.ledgerAccount.update({ where: { id: ledger.id }, data: { bookRef }, select: { id: true, bookRef: true } });
   }
   if (!ledger) {

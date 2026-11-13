@@ -9,7 +9,9 @@ vi.mock("@/lib/prisma", () => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { ensureChartOfAccounts, postJournalEntry } from "@/services/books/books.service";
 import { ensureAssociationAccounts } from "@/services/books/association-accounts";
-import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { postCashAndBank, postOpeningBalance, withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { postCashAndBankOpening } from "@/services/books/event-postings.service";
+import { amendAssociationDetails } from "./association.service";
 import { createAssocBudget, listLevies, runLevyRun } from "./levy-run.service";
 import { correctLevyPaymentNow, recordLevyPaymentNow } from "./levy-payments.service";
 import * as recon from "./reconciliation.service";
@@ -233,6 +235,73 @@ describe("A2 E-5: a change of the association's bank Account", () => {
     expect(out.result).toMatchObject({ status: "MATCHED", bankMinor: 20_000 });
   });
 });
+
+// ----- brief 16 P3-B -----
+describe("brief 16 P3-B: an association banks into an account made on the Cash & Bank screen", () => {
+  /** As AccountController.createAccount opens an account: the row, postOpeningBalance, postCashAndBankOpening, in one transaction. */
+  async function openOnTheScreen(id: string, openingBalance: number) {
+    db.seed("account", { id, companyId: C, name: `Account ${id}`, balance: 0, isDeleted: false, isActive: true });
+    await run(async (tx) => {
+      const opened = await postOpeningBalance(tx, { companyId: C, accountId: id, openingBalance, openingDate: day("2026-01-15"), now: T("2026-11-07T00:00:00Z") });
+      await postCashAndBankOpening(tx, { companyId: C, accountId: id, accountName: `Account ${id}`, amount: opened.balance, openingDate: day("2026-01-15") });
+    });
+  }
+  const account = (id: string) => db.all("account").find((a) => a.id === id)!;
+
+  it("THE DEFECT, end to end: opened at 0, given to the association, a levy payment recorded into it, and the reconciliation MATCHES", async () => {
+    await openOnTheScreen("screen", 0);
+    await run((tx) => amendAssociationDetails(tx, C, A, { moneyAccountId: "screen" }));
+    // It is the association's from the moment it is given, not from the first levy payment.
+    expect(account("screen").bookRef).toBe(`assoc:${A}`);
+
+    const p = await pay("pA", 20_000, "2026-02-10");
+    expect(p.payment).toMatchObject({ accountId: "screen", amountMinor: 20_000, appliedMinor: 20_000, status: "PAID" });
+    expect(account("screen").balance).toBe(200);
+    expect(db.all("accountTransaction").filter((t) => t.accountId === "screen").map((t) => [t.referenceType, t.amount])).toEqual([
+      ["OPENING_BALANCE", 0],
+      ["LEVY_PAYMENT", 200],
+    ]);
+
+    const out = await reconcileAt("2026-03-31");
+    expect(out.result.failed).toEqual([]);
+    expect(out.result).toMatchObject({ status: "MATCHED", bankMinor: 20_000, fundMinor: 40_000, arrearsMinor: 20_000 });
+    expect(out.result.independent).toMatchObject({ foreignCashCount: 0, cashRecordMinor: 20_000, booksBankNowMinor: 20_000 });
+  });
+
+  it("the Opening Balance line of 0 is not foreign cash; nothing else is excused by it", async () => {
+    await pay("pA", 20_000, "2026-02-10");
+    db.seed("accountTransaction", { companyId: C, accountId: "bank", amount: 0, type: "CREDIT", balanceAfter: 0, referenceType: "OPENING_BALANCE", referenceId: "bank" });
+    const clean = await reconcileAt("2026-03-31");
+    expect(clean.result.failed).toEqual([]);
+    expect(clean.result.status).toBe("MATCHED");
+    // One cent of Opening Balance in the association's account is Company money in it: both alarms.
+    db.seed("accountTransaction", { companyId: C, accountId: "bank", amount: 0.01, type: "CREDIT", balanceAfter: 200.01, referenceType: "OPENING_BALANCE", referenceId: "bank" });
+    const cent = await reconcileAt("2026-03-31");
+    expect(cent.result.status).toBe("MISMATCH");
+    expect(cent.result.failed).toEqual(expect.arrayContaining(["CASH", "FOREIGN_CASH"]));
+    expect(cent.result.independent).toMatchObject({ foreignCashCount: 1 });
+  });
+
+  it("an account holding Company money is refused when it is given, and the association keeps the account it had", async () => {
+    await openOnTheScreen("company", 500);
+    await expect(run((tx) => amendAssociationDetails(tx, C, A, { moneyAccountId: "company" }))).rejects.toThrow(/already holds Company money/);
+    expect(db.all("association").find((a) => a.id === A)!.moneyAccountId).toBe("bank");
+    expect(account("company").bookRef ?? null).toBeNull();
+    // And the levy payment still goes where it went before.
+    const p = await pay("pA", 20_000, "2026-02-10");
+    expect(p.payment.accountId).toBe("bank");
+  });
+
+  it("after it is given, a rent receipt into it is refused (the window between the choice and the first levy payment is closed)", async () => {
+    await openOnTheScreen("screen", 0);
+    await run((tx) => amendAssociationDetails(tx, C, A, { moneyAccountId: "screen" }));
+    await expect(
+      run((tx) => postCashAndBank(tx, { companyId: C, entries: [{ accountId: "screen", amount: 750, type: "CREDIT" }], referenceType: "PAYMENT", referenceId: "rent-1" })),
+    ).rejects.toThrow(/is an association's account; it takes only that association's levy payments/);
+    expect(account("screen").balance).toBe(0);
+  });
+});
+// ----- end brief 16 P3-B -----
 
 describe("A2 E-9: the reconciliation reads only", () => {
   it("creates no Ledger Account, and moves no bank into the Book", async () => {
