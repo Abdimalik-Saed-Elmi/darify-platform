@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import type { PersonKind, PersonOrigin, Prisma } from "@prisma/client";
-import { ValidationError } from "@/utils/errors";
+import { ConflictError, ValidationError } from "@/utils/errors";
 
 /**
  * Core Person service (Phase 0 step 5; ADR-003, ADR-022, ADR-026).
@@ -142,13 +142,35 @@ export function companySelfPersonId(companyId: string): string {
   return createHash("sha256").update(`core.person:company-self:${companyId}`).digest("hex").slice(0, 24);
 }
 
-/** The live Person that is the Company itself, the oldest first so every caller reads the same one. */
+/**
+ * The live Person that is the Company itself. Ordered by id only so that every caller reads the SAME
+ * row if old data ever holds two; the order says nothing about age (the fixed id above is a hash, not
+ * a time-stamped ObjectId).
+ */
 async function readCompanySelfPerson(db: Db, companyId: string): Promise<string | null> {
   const row = await db.person.findFirst({ where: { companyId, isCompanySelf: true, isDeleted: false }, orderBy: { id: "asc" }, select: { id: true } });
   return row?.id ?? null;
 }
 
 const isDuplicateKey = (err: unknown): boolean => !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
+
+/**
+ * Ledger review F8: the Company's own Person exists but is marked deleted. A second one is never made
+ * (it would meet the same fixed id), and it is not silently restored: somebody deleted it. Answered in
+ * plain words (409) rather than as a raw duplicate key.
+ */
+export class CompanySelfPersonDeleted extends ConflictError {
+  readonly code = "COMPANY_PERSON_DELETED";
+  constructor() {
+    super("The company's own record has been deleted, so the company cannot be named here. Contact support to restore it.");
+    this.name = "CompanySelfPersonDeleted";
+  }
+}
+
+async function assertCompanySelfNotDeleted(db: Db, companyId: string): Promise<void> {
+  const gone = await db.person.findFirst({ where: { id: companySelfPersonId(companyId), companyId, isDeleted: true }, select: { id: true } });
+  if (gone) throw new CompanySelfPersonDeleted();
+}
 
 /**
  * The Company's own Person (isCompanySelf, an ORGANISATION), recorded the first time it is needed:
@@ -168,6 +190,7 @@ const isDuplicateKey = (err: unknown): boolean => !!err && typeof err === "objec
 export async function ensureCompanySelfPerson(db: Db, input: { companyId: string; name: string }): Promise<string> {
   const existing = await readCompanySelfPerson(db, input.companyId);
   if (existing) return existing;
+  await assertCompanySelfNotDeleted(db, input.companyId);
   const name = input.name?.trim();
   if (!name) throw new ValidationError("The company has no name, so its own record cannot be made");
   try {
@@ -189,6 +212,7 @@ export async function ensureCompanySelfPerson(db: Db, input: { companyId: string
     if (!isDuplicateKey(err)) throw err;
     const winner = await readCompanySelfPerson(db, input.companyId);
     if (winner) return winner;
+    await assertCompanySelfNotDeleted(db, input.companyId);
     throw err;
   }
 }

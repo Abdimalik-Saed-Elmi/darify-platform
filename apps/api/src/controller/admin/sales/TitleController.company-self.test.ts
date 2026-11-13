@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({ db: null as unknown as FakePrisma }));
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }) }));
 
 import * as C from "./TitleController";
+import { addTitleLink } from "@/areas/sales/title/title-chain.service";
 
 const COMPANY = "0000000000000000000000c0";
 const USER = "000000000000000000000a5e";
@@ -70,6 +71,46 @@ describe("the per-unit add-owner call takes the Company itself (brief 16 P3-A)",
     // The same through the chain's own read.
     const byId = await call(C.getChain, { chainId });
     expect(byId.json.data.links[1].owner).toMatchObject({ isCompanySelf: true });
+  });
+
+  it("ledger review F4: the Unit's history says, as a stored fact, that the owner is the Company itself; a typed owner's event carries no such flag", async () => {
+    const { chainId } = await unitWithChain("UNIT 1");
+    const typed = await call(C.addLink, { chainId }, { owner: { identity: { name: "Maxamed Cabdi Jaamac" } }, acquiredOn: "2015-05-04", relinquishedOn: "2026-01-10" });
+    const own = await call(C.addLink, { chainId }, { owner: { companySelf: true }, acquiredOn: "2026-01-10" });
+    const factsOf = (linkId: string) => (h.db.all("unitEvent").find((e) => e.sourceKind === "TITLE_LINK" && e.sourceRef === linkId)!.summary as { facts: Record<string, unknown> }).facts;
+    expect(factsOf(own.json.data.id)).toMatchObject({ kind: "LINK_RECORDED", sequence: 2, ownerIsCompanySelf: true });
+    expect(factsOf(typed.json.data.id)).toMatchObject({ kind: "LINK_RECORDED", sequence: 1 });
+    expect("ownerIsCompanySelf" in factsOf(typed.json.data.id)).toBe(false);
+    // Named by its Person id instead of the flag, it is flagged the same way.
+    const b = await unitWithChain("UNIT 2");
+    const byId = await call(C.addLink, { chainId: b.chainId }, { owner: { personId: own.json.data.ownerPersonId }, acquiredOn: "2026-01-10" });
+    expect(byId.status).toBe(201);
+    expect(factsOf(byId.json.data.id)).toMatchObject({ ownerIsCompanySelf: true });
+  });
+
+  it("ledger review F4: in the service, only a caller scoped to the whole Company (its administrator) may name the Company itself; a Building-scoped caller is refused and nothing is written", async () => {
+    const b = h.db.seed("building", { companyId: COMPANY, name: "Dayax Apartments", isDeleted: false }).id as string;
+    const { chainId } = await unitWithChain("UNIT 1", b);
+    const scoped = { companyId: COMPANY, buildingIds: [b] };
+    const tryIt = (owner: Parameters<typeof addTitleLink>[1]["owner"], scope: typeof scoped | { companyId: string; buildingIds: null }) =>
+      h.db.runner.$transaction((tx) => addTitleLink(tx, { companyId: COMPANY, titleChainId: chainId, owner, acquiredOn: new Date("2026-01-10T00:00:00.000Z"), byUserId: USER, scope }));
+    const err = await tryIt({ companySelf: true }, scoped).catch((e) => e);
+    expect(err).toMatchObject({ code: "NOT_COMPANY_ADMIN", statusCode: 403, message: "Only the company's administrator can record the company itself as an owner." });
+    expect(h.db.all("titleLink")).toHaveLength(0);
+    // The same caller may still record an ordinary owner on a chain in their scope.
+    expect(await tryIt({ identity: { name: "Cali Nuur" } }, scoped)).toMatchObject({ sequence: 1 });
+    // And the administrator's scope may name the Company.
+    expect(await tryIt({ companySelf: true }, { companyId: COMPANY, buildingIds: null })).toMatchObject({ sequence: 2 });
+  });
+
+  it("ledger review F8: a deleted company Person answers 409 COMPANY_PERSON_DELETED over HTTP, not a 500", async () => {
+    const { chainId } = await unitWithChain("UNIT 1");
+    await call(C.addLink, { chainId }, { owner: { companySelf: true }, acquiredOn: "2026-01-10" });
+    companySelf()[0].isDeleted = true;
+    const out = await call(C.addLink, { chainId }, { owner: { companySelf: true }, acquiredOn: "2026-02-10" });
+    expect(out.status).toBe(409);
+    expect(out.json).toMatchObject({ success: false, code: "COMPANY_PERSON_DELETED" });
+    expect(h.db.all("titleLink")).toHaveLength(1);
   });
 
   it("is the SAME Person on every chain: a second unit records no second one", async () => {

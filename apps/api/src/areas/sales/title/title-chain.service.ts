@@ -15,7 +15,7 @@
  * A chain, its links and its evidence are never deleted. Sales area: reads core and platform only.
  */
 import type { Prisma, TitleAcquisition, TitleDatePrecision, TitleEvidenceKind } from "@prisma/client";
-import { createPerson, ensureCompanySelfPerson, type PersonIdentity } from "@/areas/core/person.service";
+import { createPerson, ensureCompanySelfPerson, isCompanySelfPerson, type PersonIdentity } from "@/areas/core/person.service";
 import { createAddressTx } from "@/areas/core/address/address.service";
 import type { AddressValues } from "@/areas/core/address/address";
 import { findCompanyDocument } from "@/areas/core/document/document.service";
@@ -23,7 +23,7 @@ import { findCompanyDocument } from "@/areas/core/document/document.service";
 import { signDocumentUrls } from "@/areas/core/document/document.service";
 // ----- end brief 9 AC -----
 import { appendUnitEvent } from "@/areas/core/unit-history.service";
-import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/utils/errors";
 import { scoreTitleChain, type ChainForScore, type CompletenessResult } from "./title-completeness";
 import { assertSalesRecordInScope, type SalesRecordScope } from "../record-scope";
 import { countryBox, MAX_COORDINATE_DECIMALS, typedDecimals, validCoordinates, withinCountry } from "./title-match-rules";
@@ -69,8 +69,25 @@ export async function companySelfOwner(db: Db, companyId: string): Promise<{ id:
   return { id, name: person?.name ?? company.name };
 }
 
-async function resolveOwner(db: Db, companyId: string, ref: OwnerRef): Promise<{ id: string; name: string | null }> {
-  return isCompanySelfRef(ref) ? companySelfOwner(db, companyId) : resolvePerson(db, companyId, ref);
+/** The owner of a link, and whether it is the Company itself (however it was given: by the flag, or by its Person id). */
+async function resolveOwner(db: Db, companyId: string, ref: OwnerRef): Promise<{ id: string; name: string | null; isCompanySelf: boolean }> {
+  if (isCompanySelfRef(ref)) return { ...(await companySelfOwner(db, companyId)), isCompanySelf: true };
+  const person = await resolvePerson(db, companyId, ref);
+  return { ...person, isCompanySelf: "personId" in ref ? await isCompanySelfPerson(db, companyId, person.id) : false };
+}
+
+/**
+ * Ledger review F4: naming the Company itself as a title holder is what lets a Unit with no Owner on
+ * record be sold, so it is the Company administrator's alone. The routes are already ADMIN-only
+ * (src/routes/admin/index.ts); this is the same rule in the service, read from the caller's record
+ * scope (record-scope.ts: the whole Company is an administrator's scope, a Building list is not).
+ */
+export class CompanySelfOwnerNotAllowed extends ForbiddenError {
+  readonly code = "NOT_COMPANY_ADMIN";
+  constructor() {
+    super("Only the company's administrator can record the company itself as an owner.");
+    this.name = "CompanySelfOwnerNotAllowed";
+  }
 }
 // ----- end brief 16 P3-A -----
 
@@ -291,6 +308,7 @@ export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
     throw new ValidationError("An owner cannot give up title before acquiring it");
   }
   const owner = await resolveOwner(db, input.companyId, input.owner);
+  if (owner.isCompanySelf && input.scope && input.scope.buildingIds !== null) throw new CompanySelfOwnerNotAllowed();
   const last = await db.titleLink.findFirst({ where: { titleChainId: chain.id }, orderBy: { sequence: "desc" }, select: { sequence: true } });
   const link = await db.titleLink.create({
     data: {
@@ -320,7 +338,15 @@ export async function addTitleLink(db: Db, input: AddTitleLinkInput) {
     text: `Title evidence: ${owner.name ?? "an owner"} held title from ${day(link.acquiredOn)}${link.relinquishedOn ? ` to ${day(link.relinquishedOn)}` : ""}`,
     facts: input.saleDealId
       ? { kind: "LINK_RECORDED_BY_SALE", sequence: link.sequence, acquiredOn: link.acquiredOn, relinquishedOn: link.relinquishedOn, acquiredBy: link.acquiredBy, dealId: input.saleDealId }
-      : { kind: "LINK_RECORDED", sequence: link.sequence, acquiredOn: link.acquiredOn, relinquishedOn: link.relinquishedOn, acquiredBy: link.acquiredBy },
+      : {
+          kind: "LINK_RECORDED",
+          sequence: link.sequence,
+          acquiredOn: link.acquiredOn,
+          relinquishedOn: link.relinquishedOn,
+          acquiredBy: link.acquiredBy,
+          // Ledger review F4: the history says, in a stored fact, that this owner is the Company itself.
+          ...(owner.isCompanySelf ? { ownerIsCompanySelf: true } : {}),
+        },
   });
   return link;
 }
