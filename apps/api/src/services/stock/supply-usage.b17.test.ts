@@ -79,7 +79,7 @@ describe("brief 17 A2: a Supply usage is charged to the owner only for a Unit in
     const out = await refusal(ctx.run((tx) => recordSupplyUsage(tx, { ...base, quantity: 3, unitId: "flat1", chargeToOwner: true })));
     expect(out).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
     expect(out.message).toBe(
-      "Unit 1 is not in Property Management, so its owner cannot be charged for this. An owner is charged because a service was agreed, not because they own the unit. Record the cost without charging the owner. Nothing was changed.",
+      "Unit 1 is not in Property Management on the date of this work, so its owner cannot be charged for it. An owner is charged because a service was agreed, not because they own the unit. Record the cost without charging the owner. Nothing was changed.",
     );
     expect(ctx.db.all("ownerLedgerTransaction")).toEqual([]);
     expect(ctx.db.all("inventoryUsage")).toEqual([]);
@@ -118,12 +118,32 @@ describe("brief 17 A2: a Supply usage is charged to the owner only for a Unit in
   it("the form's preview offers the box only where the service would accept it", async () => {
     const ctx = setup();
     await stocked(ctx);
-    const preview = (unitId: string) => previewSupplyUsage(ctx.db.direct, { companyId: C, itemId: "s1", quantity: 1, unitId });
+    const preview = (unitId: string, at?: Date) => previewSupplyUsage(ctx.db.direct, { companyId: C, itemId: "s1", quantity: 1, unitId, usedAt: at });
     expect(await preview("flat1")).toMatchObject({ unitId: "flat1", owner: { id: "hodan" }, canChargeToOwner: false });
     expect(await preview("flat7")).toMatchObject({ unitId: "flat7", owner: { id: "zahra" }, canChargeToOwner: true });
     expect(await preview("w1")).toMatchObject({ unitId: "w1", owner: { id: "maryan" }, canChargeToOwner: true });
     // A role ended three days ago: no longer offered.
     Object.assign(ctx.db.all("rentalUnit")[0], { effectiveTo: new Date("2026-11-10T00:00:00Z") });
     expect(await preview("flat7")).toMatchObject({ canChargeToOwner: false });
+    // Ledger review F4: for stock used on 5 November, while the role was in force, the box is offered.
+    expect(await preview("flat7", new Date("2026-11-05T09:00:00Z"))).toMatchObject({ canChargeToOwner: true });
+  });
+
+  it("ledger review F4: the day the stock was USED decides, not the day it is recorded", async () => {
+    const ctx = setup();
+    await stocked(ctx);
+    // Flat 1 joins Property Management on 12 November; flat 7 leaves on 12 November. Today is the 13th.
+    ctx.db.seed("rentalUnit", { id: "role1", companyId: C, unitId: "flat1", effectiveFrom: new Date("2026-11-12T00:00:00Z"), effectiveTo: null });
+    Object.assign(ctx.db.all("rentalUnit").find((r) => r.id === "role7")!, { effectiveTo: new Date("2026-11-12T00:00:00Z") });
+    const on = (d: string) => new Date(`${d}T09:00:00Z`);
+
+    // Stock used on flat 1 on the 11th, before any service was agreed: refused, although flat 1 is in today.
+    expect(await refusal(ctx.run((tx) => recordSupplyUsage(tx, { ...base, usedAt: on("2026-11-11"), quantity: 1, unitId: "flat1", chargeToOwner: true })))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+    // Used on the 12th: Hodan's to pay.
+    expect((await ctx.run((tx) => recordSupplyUsage(tx, { ...base, usedAt: on("2026-11-12"), quantity: 1, unitId: "flat1", chargeToOwner: true }))).ownerCharge).toMatchObject({ ownerId: "hodan", amount: 2 });
+    // Used on flat 7 on the 11th, under Zahra's agreement: charged though flat 7 has since left.
+    expect((await ctx.run((tx) => recordSupplyUsage(tx, { ...base, usedAt: on("2026-11-11"), quantity: 1, unitId: "flat7", chargeToOwner: true }))).ownerCharge).toMatchObject({ ownerId: "zahra", amount: 2 });
+    // Used on flat 7 on the 12th, after it left: refused.
+    expect(await refusal(ctx.run((tx) => recordSupplyUsage(tx, { ...base, usedAt: on("2026-11-12"), quantity: 1, unitId: "flat7", chargeToOwner: true })))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
   });
 });
