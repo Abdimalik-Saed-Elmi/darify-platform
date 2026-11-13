@@ -113,24 +113,29 @@ step(2, "title-chain", "January: the title documents and the title chain, entere
   await fill(page, await inDialog(page, "Latitude"), "2.0371");
   await fill(page, await inDialog(page, "Longitude"), "45.3438");
   await fill(page, await inDialog(page, "Accuracy (metres, optional)"), "5");
-  // Owner 1: the prior owner. Owner 2: the company itself, which the dialog can only take as a typed name and ID number.
+  // Owner 1: the prior owner, typed. Owner 2: ticked "The company itself".
   const owners = [
     { name: "Maxamed Cabdi Jaamac", nationalId: "DX-0001", acquiredOn: "2015-05-04", relinquishedOn: "2026-01-10", by: "Allocation" },
-    { name: "Hamar Homes", nationalId: "REG-HH-2020", acquiredOn: "2026-01-10", relinquishedOn: null, by: "Purchase" },
+    { company: true, acquiredOn: "2026-01-10", relinquishedOn: null, by: "Purchase" },
   ];
   for (let i = 0; i < owners.length; i++) {
     const o = owners[i];
     await clickText(page, "Add an owner");
     await sleep(300);
-    await fill(page, await inDialog(page, "Name", i), o.name);
-    await fill(page, await inDialog(page, "National ID", i), o.nationalId);
+    if (o.company) {
+      await clickText(page, "The company itself", { tags: "label", within: D, nth: i });
+      await sleep(400);
+      const still = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] label")].filter((l) => l.innerText.trim() === "Name").length);
+      note(`owner ${i + 1} ticked "The company itself": the Name and National ID fields ${still === i ? "are hidden for it" : "are STILL shown for it"}`);
+      if (still !== i) defect(`ticking "The company itself" on owner ${i + 1} did not hide its Name and National ID`);
+    } else {
+      await fill(page, await inDialog(page, "Name", i), o.name);
+      await fill(page, await inDialog(page, "National ID", i), o.nationalId);
+    }
     await pickDate(page, await inDialog(page, "Acquired on", i, DATEBTN), o.acquiredOn);
     if (o.relinquishedOn) await pickDate(page, await inDialog(page, "Relinquished on", i, DATEBTN), o.relinquishedOn);
     await chooseSelect(page, await inDialog(page, "Acquired by", i, COMBO), o.by);
   }
-  const ownerControls = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] label")].map((l) => l.innerText.trim()).filter((v, i, a) => a.indexOf(v) === i));
-  note(`the dialog's fields: ${ownerControls.join(", ")}`);
-  note("an owner is a typed Name and National ID only: there is no picker that names the Company itself (or any existing Person) as an owner");
   const input = await page.$(`${D} input[type=file]`);
   await input.uploadFile(f["sale-deed-dayax.pdf"], f["witness-1.pdf"], f["witness-2.pdf"], f["district-approval.pdf"], f["tax-receipt.pdf"]);
   await sleep(800);
@@ -189,8 +194,9 @@ step(3, "titles-screen", "January: the Titles screen shows the chain on every fl
   await go(page, `${A}/real-estate/titles/${u["UNIT 1"]}`);
   await sleep(4000);
   const text = await bodyText(page);
-  note(`UNIT 1 title page: ${lines(text, /Maxamed Cabdi|Hamar Homes|\/ ?100|Score|score|Complete|complete|Sale deed|Witness|Municipal|Tax receipt|HW-0412|urrent owner/, 24).join(" | ")}`);
+  note(`UNIT 1 title page: ${lines(text, /Maxamed Cabdi|Hamar Homes|company itself|\/ ?100|Score|score|Complete|complete|Sale deed|Witness|Municipal|Tax receipt|HW-0412|urrent owner/, 24).join(" | ")}`);
   if (!/Hamar Homes/.test(text)) defect("the unit's title page does not show the chain entered on the building");
+  if (!/The company itself/i.test(text)) defect('the unit\'s title page does not mark the current owner as "The company itself"');
   for (const k of ["Sale deed", "Witness", "Municipal approval", "Tax receipt"]) if (!text.includes(k)) defect(`the unit's title page shows no "${k}" evidence`);
   await shot(page, "03a-title-unit-1");
   await go(page, `${A}/real-estate/titles/${u["UNIT 10"]}`);
@@ -201,7 +207,7 @@ step(3, "titles-screen", "January: the Titles screen shows the chain on every fl
   note(`UNIT 10 title page: ${lines(t10, /\/ ?100|Score|Complete/, 4).join(" | ")}`);
 });
 
-step(5, "listings", "March: the ten flats are listed, each at its price", async (page) => {
+step(4, "listings", "March: the ten flats are listed, each at its price", async (page) => {
   S().listings = S().listings || {};
   for (const f of FLATS) {
     if (S().listings[f.unit]) continue;
@@ -214,7 +220,7 @@ step(5, "listings", "March: the ten flats are listed, each at its price", async 
     await fill(page, "input[placeholder='0.00']", String(f.price));
     await pickDate(page, "#listing-available", "2026-03-01");
     await chooseSelect(page, await fieldByLabel(page, "Start as", { control: "button[role=combobox]" }), "Listed");
-    if (f.unit === "UNIT 1") await shot(page, "05a-new-listing-unit-1");
+    if (f.unit === "UNIT 1") await shot(page, "04a-new-listing-unit-1");
     await clickText(page, "Save listing");
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /listings\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 30000 }).catch(() => {});
@@ -231,69 +237,72 @@ step(5, "listings", "March: the ten flats are listed, each at its price", async 
   await sleep(3000);
 });
 
-step(6, "offers", "March: each buyer's offer on a flat, with Sukaan (the company) as the seller", async (page) => {
-  const u = await units();
+const SALE = { offer: "2026-03-02", deposit: "2026-03-05" };
+const closingDay = (f) => {
+  const i = FLATS.indexOf(f);
+  return i < 4 ? "2026-03-16" : i < 7 ? "2026-03-17" : "2026-03-18";
+};
+const shownDate = (ymd) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`;
+};
+
+step(5, "offers", "March: each buyer's offer on a flat, dated 2 March 2026; the company itself is the seller", async (page) => {
   S().deals = S().deals || {};
-  // --- what the New Offer screen lets a person choose, on flat 1
-  await go(page, `${A}/real-estate/deals/new`, "New Offer");
-  await sleep(2500);
-  const form = await L.controls(page);
-  note(`New Offer fields: ${form.labels.join(", ")} (no date field: an offer is dated the day it is typed)`);
-  const listingTrigger = await findByText(page, "Select listed unit", { tags: "button[role=combobox]", exact: false });
-  let listingOptions = [];
-  try {
-    listingOptions = await chooseSearchable(page, listingTrigger, "", `UNIT 1 ·`);
-  } catch (e) {
-    listingOptions = e.options || [];
-  }
-  note(`Listing picker offers (first 12): ${listingOptions.slice(0, 12).join(" | ")}`);
-  await sleep(1500);
-  const buyerTrigger = await findByText(page, "Select buyer", { tags: "button[role=combobox]", exact: false });
-  const buyers = await searchableOptions(page, buyerTrigger);
-  const missing = Object.values(BUYER_NAME).filter((n) => !buyers.some((b) => b.includes(n)));
-  const sellerTrigger = await findByText(page, "The unit's one recorded owner", { tags: "button[role=combobox]", exact: false });
-  const sellers = await searchableOptions(page, sellerTrigger);
-  await shot(page, "06a-new-offer-pickers");
-  let clicked = false;
-  if (missing.length) {
-    defect(`the Buyer picker does not offer ${missing.join(", ")} (it offers ${buyers.length} people). The screen says: "Only people already on record as an owner (of a flat in an association, or of a unit in a deal) can be chosen: no list of people exists yet." A buyer who owns nothing yet cannot be chosen, and no screen records one.`);
-  }
-  note(`the Seller picker offers: ${sellers.join(", ") || "nobody"} ("Leave empty when the unit has exactly one owner on record; joint owners must be named.")`);
-  defect(`the Seller picker offers only the unit's recorded owner (${sellers.join(", ") || "nobody"}): that is the stand-in owner record of step 4, a different Person from the title chain's owner 2 ("Hamar Homes", typed by name and ID in the title dialog, which cannot pick an existing Person). No screen can make the seller, the recorded owner and the title holder one and the same Person, and none can make that Person the company itself.`);
-  if (!missing.length) {
-    // the buyer can be picked: try the offer as clicked, with the seller left empty
-    await chooseSearchable(page, buyerTrigger, BUYER_NAME.hodan, BUYER_NAME.hodan);
-    await fill(page, "input[placeholder='0.00']", String(FLATS[0].price));
-    await clickText(page, "Record offer");
-    await clickText(page, "Yes, record offer");
-    const t = await sayToasts(page, 20000);
-    await page.waitForFunction(() => /deals\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 15000 }).catch(() => {});
-    const id = (page.url().match(/deals\/([0-9a-f]{24})/) || [])[1];
-    if (id) {
-      S().deals["UNIT 1"] = id;
-      clicked = true;
-    } else defect(`the offer was refused: ${t.join(" || ")}`);
-  }
-  // --- the workaround, so that the sale can still be attempted: the same call the screen makes, with the two people it cannot name
-  const chain = await api(ADMIN, "GET", `/admin/sales/title/units/${u["UNIT 1"]}/chain`);
-  const links = chain.data?.links || [];
-  const current = links[links.length - 1];
-  S().sellerPersonId = current?.ownerPersonId;
-  note(`the title chain's current owner is "${current?.owner?.name}" (owner ${current?.sequence}, isCompanySelf=${current?.owner?.isCompanySelf}); that Person is named as the seller`);
   for (const f of FLATS) {
     if (S().deals[f.unit]) continue;
-    const r = await api(ADMIN, "POST", "/admin/sales/deals", { listingId: S().listings[f.unit], buyerPersonId: S().buyers[f.buyer].personId, sellerPersonId: S().sellerPersonId, offerPriceMinor: f.price * 100 });
-    if (!r.ok) {
-      defect(`${f.unit}: even the API refused the offer: ${r.status} ${r.error}`);
+    const first = f.unit === "UNIT 1";
+    await go(page, `${A}/real-estate/deals/new`, "New Offer");
+    await sleep(2500);
+    if (first) note(`New Offer fields: ${(await L.controls(page)).labels.join(", ")}`);
+    const listingTrigger = await findByText(page, "Select listed unit", { tags: "button[role=combobox]", exact: false });
+    await chooseSearchable(page, listingTrigger, `${BUILDING.name} · ${f.unit} `, `${BUILDING.name} · ${f.unit} ·`);
+    await sleep(2500);
+    // The Seller: read only, the company itself.
+    const seller = await page.evaluate(() => {
+      const i = [...document.querySelectorAll("input[readonly]")].find((x) => /company itself/i.test(x.value));
+      return i ? { value: i.value, hint: (i.parentElement?.innerText || i.parentElement?.parentElement?.innerText || "").replace(/\s+/g, " ").trim() } : null;
+    });
+    if (first) {
+      if (seller) note(`Seller shows, read only: "${seller.value}"; and: "${lines(await bodyText(page), /company holds the title/, 1).join("")}"`);
+      else {
+        const picker = await findByText(page, "The unit's one recorded owner", { tags: "button[role=combobox]", exact: false });
+        const offered = picker ? await searchableOptions(page, picker) : [];
+        defect(`the Seller field does not show the company on a flat whose title holder is the company: it ${picker ? `is still a picker offering ${offered.join(", ") || "nobody"}` : "is missing"}`);
+      }
+    } else if (!seller) defect(`${f.unit}: the Seller field does not show the company`);
+    const buyerTrigger = await findByText(page, "Select person…", { tags: "button[role=combobox]", exact: false });
+    if (!buyerTrigger) throw new Error('the Buyer picker ("Select person…") is not on the form');
+    if (first) {
+      const initial = await searchableOptions(page, buyerTrigger);
+      const inFirst = Object.values(BUYER_NAME).filter((n) => initial.includes(n));
+      note(`Buyer picker, before typing: ${initial.length} people listed; of the four buyers ${inFirst.length ? inFirst.join(", ") : "none"} ${inFirst.length ? "are" : "is"} among them`);
+      S().buyerBeyondList = inFirst.length < 4;
+    }
+    await chooseSearchable(page, buyerTrigger, BUYER_NAME[f.buyer], BUYER_NAME[f.buyer]);
+    if (first && S().buyerBeyondList) note(`typing "${BUYER_NAME[f.buyer]}" found the buyer although the unsearched list did not show every buyer: the search reaches Persons beyond the first list`);
+    await fill(page, "input[placeholder='0.00']", String(f.price));
+    await pickDate(page, await dateByLabel(page, "Offer date"), SALE.offer);
+    if (first) await shot(page, "05a-new-offer");
+    await clickText(page, "Record offer", { tags: "button" });
+    if (first) note(`confirm: "${(await page.evaluate(() => [...document.querySelectorAll("[role=alertdialog]")].pop()?.innerText.replace(/\s+/g, " ").trim() || "")).slice(0, 260)}"`);
+    await confirmIn(page, "Yes, record offer");
+    const t = await waitToast(page, 20000);
+    await page.waitForFunction(() => /deals\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
+    const id = (page.url().match(/deals\/([0-9a-f]{24})/) || [])[1];
+    if (!id) {
+      defect(`${f.unit}: the offer was refused: ${t.join(" || ") || "no message"}`);
       continue;
     }
-    S().deals[f.unit] = r.data.id;
+    S().deals[f.unit] = id;
     state.save();
+    note(`${f.unit}: ${BUYER_NAME[f.buyer]} offers ${money(f.price)}: ${t.join(" || ")}`);
+    if (first) {
+      await sleep(3000);
+      note(`the deal page of UNIT 1: ${lines(await bodyText(page), /Buyer .*Seller|Offered on|2026/, 6).join(" | ")}`);
+      await shot(page, "05b-deal-page-after-offer");
+    }
   }
-  workaround(`the ten offers were recorded over the API (POST /admin/sales/deals) naming the buyer's Person and the title chain's current owner as the seller${clicked ? "; flat 1's was clicked" : ""}`);
-  await go(page, `${A}/real-estate/deals/${S().deals["UNIT 1"]}`);
-  await sleep(4000);
-  note(`the deal page of UNIT 1: ${lines(await bodyText(page), /Buyer|Seller|Offer|Hodan|Hamar Homes/, 8).join(" | ")}`);
 });
 
 const DLG = "[role=alertdialog], [role=dialog]";
@@ -322,7 +331,20 @@ async function openDeal(page, unit) {
   return dealState(page);
 }
 
-/** Take deposit, Start closing, Close sale: all clicked. Returns what the screen said after the close. */
+/** The date inside a confirm dialog (Start closing, Close sale): opened, a day picked, and read back from the button. */
+async function dialogDate(page, ymd, what) {
+  await page.waitForSelector("[role=alertdialog]", { visible: true, timeout: 10000 });
+  await sleep(400);
+  const btn = await page.$("[role=alertdialog] button[aria-haspopup=dialog]");
+  if (!btn) throw new Error(`the "${what}" dialog has no date field`);
+  const label = await page.evaluate(() => [...document.querySelectorAll("[role=alertdialog] label")].map((l) => l.innerText.trim()).join(", "));
+  await pickDate(page, btn, ymd);
+  const shown = await btn.evaluate((b) => b.innerText.replace(/\s+/g, " ").trim());
+  if (shown !== shownDate(ymd)) throw new Error(`the date in the "${what}" dialog reads "${shown}" after picking ${shownDate(ymd)}`);
+  return { label, shown };
+}
+
+/** Take deposit, Start closing, Close sale: all clicked, each with its own March date. Returns what the screen said after the close. */
 async function driveToClose(page, f, { shots = false } = {}) {
   let st = await openDeal(page, f.unit);
   if (/^Offer$/i.test(st)) {
@@ -333,33 +355,45 @@ async function driveToClose(page, f, { shots = false } = {}) {
     const acct = await findByText(page, "Select Cash & Bank Account", { tags: "button[role=combobox]", exact: false });
     await acct.click();
     await page.waitForSelector("[role=option], [cmdk-item]", { visible: true });
+    await sleep(400);
     const first = await page.$("[role=option], [cmdk-item]");
     const acctName = await first.evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
     await first.click();
     await sleep(400);
+    await pickDate(page, await dateByLabel(page, "Deposit date"), SALE.deposit);
     if (shots) {
-      note(`Take Deposit fields: Deposit amount, Agreed price, Receive into (Cash & Bank), Payment method; no date field. Deposit ${money(f.price / 10)} into "${acctName}"`);
-      await shot(page, "07a-take-deposit");
+      note(`Take Deposit: ${money(f.price / 10)} into "${acctName}", Deposit date ${shownDate(SALE.deposit)}`);
+      await shot(page, "06a-take-deposit");
     }
     await clickText(page, "Take deposit", { tags: "button" });
     await confirmIn(page, "Yes, take deposit");
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /deals\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
     await sleep(1500);
+    if (shots) note(`the deposit dated ${shownDate(SALE.deposit)} (the Books Start Date is 1 Aug 2026) answered: ${t.join(" || ") || "no message"}`);
     st = await openDeal(page, f.unit);
-    if (!/Reserv/i.test(st)) throw new Error(`${f.unit}: the deposit was not taken (state "${st}"); shown: ${t.join(" || ")}`);
+    if (!/Reserv/i.test(st)) return { state: st, toasts: t, text: await bodyText(page), depositRefused: true };
   }
   if (/Reserv/i.test(st)) {
     await clickText(page, "Start closing", { tags: "button" });
+    const d = await dialogDate(page, closingDay(f), "Start closing");
+    if (shots) {
+      note(`the Start closing dialog has a date ("${d.label}"): its calendar opened inside the dialog and it then read "${d.shown}"`);
+      await shot(page, "06b-start-closing-dialog-date");
+    }
     await confirmIn(page, "Start closing");
-    await waitToast(page, 15000);
+    const t = await waitToast(page, 15000);
     await sleep(1500);
     st = await openDeal(page, f.unit);
-    if (!/Closing/i.test(st)) throw new Error(`${f.unit}: closing did not start (state "${st}")`);
+    if (!/Closing/i.test(st)) throw new Error(`${f.unit}: closing did not start (state "${st}"): ${t.join(" || ")}`);
   }
   if (/^Closing$/i.test(st)) {
     await clickText(page, "Close sale", { tags: "button" });
-    if (shots) await shot(page, "07b-close-sale-confirm");
+    const d = await dialogDate(page, closingDay(f), "Close sale");
+    if (shots) {
+      note(`the Close sale dialog has a date ("${d.label}"): it read "${d.shown}" after picking`);
+      await shot(page, "06c-close-sale-dialog-date");
+    }
     await confirmIn(page, "Close sale");
     const t = await waitToast(page, 25000);
     await sleep(2500);
@@ -369,20 +403,6 @@ async function driveToClose(page, f, { shots = false } = {}) {
   }
   return { state: st, toasts: [], text: await bodyText(page) };
 }
-
-step(7, "close-flat-1", "March: flat 1's sale: deposit, closing, close (the double-sale check)", async (page) => {
-  const f = FLATS[0];
-  const r = await driveToClose(page, f, { shots: true });
-  note(`after "Close sale" on ${f.unit}: state "${r.state}"; toast: ${r.toasts.join(" || ") || "none"}`);
-  const hold = lines(r.text, /hold|Hold|double sale|same|Same|owner|title/, 30);
-  note(`on the deal page: ${hold.join(" | ")}`);
-  note("no date field on Take deposit, Start closing or Close sale: the sale is dated today (13 Nov 2026), not March 2026");
-  defect("the deal screens (New Offer, Take Deposit, Start closing, Close sale) have no date field, so the March 2026 sale can only be recorded as of today; the API takes `occurredAt` but no screen sends it");
-  if (!/^Closed$/i.test(r.state)) {
-    const m = (r.text.match(/Sale refused: possible double sale[^\n]*/) || [""])[0];
-    defect(`flat 1's sale did not close: it stays "${r.state}" behind a double-sale hold with ${(m.match(/is an owner on both chains/g) || []).length} matches, one for each sibling flat: "${m.slice(0, 420)} …"`);
-  }
-});
 
 /** The second administrator, who never worked on the deal, clears the open hold on the hold's own screen. */
 async function clearHold(ctx, holdId, why) {
@@ -406,59 +426,50 @@ async function clearHold(ctx, holdId, why) {
   return { label, toasts: t, page: y };
 }
 const openHoldId = (text) => (text.match(/hold ([0-9a-f]{24}) \(open\)/) || [])[1];
-const matchCount = (text) => {
-  const m = (text.match(/Sale refused: possible double sale[^\n]*/) || [""])[0];
-  return { owners: (m.match(/is an owner on both chains/g) || []).length, sentence: m };
-};
+const holdSentence = (text) => (text.match(/Sale refused: possible double sale[^\n]*/) || [""])[0];
 const WHY = "Both parties confirmed in person: these are different flats of one building, Dayax Apartments, bought together by the company from one prior owner; each flat is sold once, to its own buyer.";
 
-step(8, "clear-hold-flat-1", "March: the second administrator clears flat 1's hold; flat 1 closes", async (page, ctx) => {
+step(6, "close-flat-1", "March: flat 1's sale: deposit 5 March, closing and close 16 March (no hold expected)", async (page, ctx) => {
   const f = FLATS[0];
-  let st = await openDeal(page, f.unit);
-  let text = await bodyText(page);
-  let id = openHoldId(text);
-  if (!id && !/^Closed$/i.test(st)) throw new Error(`no open hold is shown on ${f.unit}'s deal (state "${st}")`);
-  if (id) {
-    const c = await clearHold(ctx, id, WHY);
-    note(`${SECOND_ADMIN} (who did not work on the deal) pressed "Clear hold" then "${c.label}" on /real-estate/holds/${id}; shown: ${c.toasts.join(" || ") || "nothing"}`);
-    await shot(c.page, "08a-hold-cleared-by-second-admin");
-    const r = await driveToClose(page, f);
-    st = r.state;
-    note(`"Close sale" again on ${f.unit}: state "${r.state}"; ${r.toasts.join(" || ")}`);
-    if (!/^Closed$/i.test(st)) {
-      const again = matchCount(r.text);
-      defect(`after the clearance flat 1 still did not close: "${again.sentence.slice(0, 300)}"`);
+  let r = await driveToClose(page, f, { shots: true });
+  if (r.depositRefused) {
+    S().marchDepositRefused = r.toasts.join(" || ");
+    throw new Error(`the deposit dated ${shownDate(SALE.deposit)} was refused: "${r.toasts.join(" || ")}"`);
+  }
+  note(`after "Close sale" on ${f.unit}: state "${r.state}"; ${r.toasts.join(" || ") || "no message"}`);
+  if (!/^Closed$/i.test(r.state)) {
+    const id = openHoldId(r.text);
+    const sentence = holdSentence(r.text);
+    defect(`flat 1's sale was HELD although the company itself is the seller and title holder: "${sentence.slice(0, 900)}"`);
+    await shot(page, "06d-flat-1-held");
+    if (id) {
+      const c = await clearHold(ctx, id, WHY);
+      note(`the first hold was cleared by ${SECOND_ADMIN} on the Holds screen (${c.toasts.join(" || ")}); no later hold is cleared`);
+      r = await driveToClose(page, f);
+      note(`"Close sale" again: state "${r.state}"; ${r.toasts.join(" || ")}`);
     }
   }
-  workaround("a double-sale hold between sibling flats was cleared by the second administrator on the Holds screen (a legitimate screen action, but one the story should never need)");
+  await sleep(1500);
+  const text = await bodyText(page);
+  note(`the deal page now: ${lines(text, /Offered on|Deposit|Closing started|Sale closed|Mar 2026|Seller/, 10).join(" | ")}`);
 });
 
-step(9, "close-flats-2-to-10", "March: the other nine sales: deposit, closing, close", async (page, ctx) => {
-  S().holdsCleared = S().holdsCleared || {};
+step(7, "close-flats-2-to-10", "March: the other nine sales: deposit 5 March, closed 16 to 18 March (no hold expected)", async (page) => {
+  let held = 0;
   for (const f of FLATS.slice(1)) {
-    let r = await driveToClose(page, f);
-    let rounds = 0;
-    while (!/^Closed$/i.test(r.state) && rounds < 3) {
-      const id = openHoldId(r.text);
-      const m = matchCount(r.text);
-      if (!id) throw new Error(`${f.unit}: not closed (state "${r.state}") and no open hold shown; ${r.toasts.join(" || ")}`);
-      if (f.unit === "UNIT 2" && rounds === 0) {
-        await shot(page, "09a-flat-2-held");
-        note(`the SECOND close (${f.unit}) is held too, ${m.owners} matches: "${m.sentence.slice(0, 520)} …"`);
-      } else note(`${f.unit}: held, ${m.owners} matches (hold ${id})`);
-      const c = await clearHold(ctx, id, WHY);
-      S().holdsCleared[f.unit] = (S().holdsCleared[f.unit] || 0) + 1;
-      state.save();
-      r = await driveToClose(page, f);
-      rounds++;
+    const r = await driveToClose(page, f);
+    if (/^Closed$/i.test(r.state)) {
+      note(`${f.unit}: Closed, dated ${shownDate(closingDay(f))}, with no hold (${r.toasts.join(" || ")})`);
+      continue;
     }
-    if (!/^Closed$/i.test(r.state)) defect(`${f.unit} did not close after ${rounds} clearances: state "${r.state}"`);
-    else note(`${f.unit}: Closed${rounds ? ` after ${rounds} clearance(s) by the second administrator` : " with no hold"}`);
+    held++;
+    const sentence = holdSentence(r.text);
+    if (held === 1) await shot(page, "07a-held");
+    defect(`${f.unit} did not close (state "${r.state}"): ${sentence ? `"${sentence.slice(0, 700)}"` : r.toasts.join(" || ") || "no message"}`);
   }
-  const total = Object.values(S().holdsCleared).reduce((a, b) => a + b, 0);
-  if (total) defect(`${total} of the nine later sales were each held as a possible double sale against their sibling flats and needed the second administrator to clear a hold before they closed (${Object.entries(S().holdsCleared).map(([k, v]) => `${k}: ${v}`).join(", ")})`);
   await go(page, `${A}/real-estate/deals`, "Deals");
   await sleep(3000);
+  note(`Deals list: ${lines(await bodyText(page), /UNIT (1|10)\b/, 4).join(" | ")}`);
 });
 
 async function openHandover(page, unit) {
@@ -468,25 +479,8 @@ async function openHandover(page, unit) {
   await sleep(600);
 }
 
-step(10, "handover-in-march", "March: hand flat 1 to its buyer (no association exists yet)", async (page) => {
-  await openHandover(page, "UNIT 1");
-  const trigger = await inDialog(page, "Hand over into", 0, COMBO);
-  await trigger.click();
-  await page.waitForSelector("[role=option]", { visible: true });
-  const targets = await page.evaluate(() => [...document.querySelectorAll("[role=option]")].map((o) => o.innerText.trim()));
-  await clickText(page, "An owners' association", { tags: "[role=option]" });
-  await sleep(1500);
-  const assocTrigger = await inDialog(page, "Association", 0, COMBO);
-  const assocs = await searchableOptions(page, assocTrigger);
-  await shot(page, "10a-handover-dialog");
-  note(`"Hand over into" offers: ${targets.join(" | ")}. Associations offered: ${assocs.join(" | ") || "none"}`);
-  defect(`a sold flat can only be handed over INTO a business: "${targets.join('" or "')}". In March 2026 Dayax has no association (only ${assocs.join(", ") || "none"} is offered), and Property Management would take all ten flats, which the story says it never does for six of them. There is no way to give the buyer the ownership and leave the flat in no business. The dialog says: "Handing over ends the seller's ownership and starts the buyer's on the transfer date, ends the sales role and starts the role in the line you choose, in one step."`);
-  note("so the ownership cannot change hands in March; and the Real Estate attachment cannot be ended first either, because a flat that has left sales can no longer be handed over (NOT_IN_SALES). The handovers are driven after the Association tick (step 13), dated in March on the dialog's own Transfer date field");
-  await clickText(page, "Cancel", { within: D });
-});
-
 // =================================================================== JUNE 2026
-step(12, "tick-association", "June: tick Association on the saved building; only the association's own facts are typed", async (page) => {
+step(10, "tick-association", "June: tick Association on the saved building; only the association's own facts are typed", async (page) => {
   await openBusinessesStep(page);
   const before = await bodyText(page);
   note(`the Businesses step, before: ${lines(before, /Real Estate|Association|Property Management|In force|Since|Units|Cost/, 12).join(" | ")}`);
@@ -529,7 +523,7 @@ step(12, "tick-association", "June: tick Association on the saved building; only
   const total = (await bodyText(page)).match(/Total [\d.]+% of 100%/);
   note(`quotas typed: ${FLATS.map((f) => `${f.unit} ${f.quota}%`).join(", ")}; the screen shows "${total ? total[0] : "?"}"`);
   note('nothing about the building is typed again: no name, address, floors or photographs are asked for. The office is offered as "Chair" (the story says chairman)');
-  await shot(page, "12a-association-tick");
+  await shot(page, "10a-association-tick");
   await clickText(page, "Save Building");
   const t = await sayToasts(page, 30000);
   await sleep(3000);
@@ -545,11 +539,17 @@ step(12, "tick-association", "June: tick Association on the saved building; only
   note(`the association created is "${open.associationName}" (the building's name), ${open.unitCount} units`);
 });
 
+const NO_BUSINESS = "No business yet (the buyer simply becomes the owner)";
+
 async function handOver(page, f, date) {
   await openHandover(page, f.unit);
-  await chooseSelect(page, await inDialog(page, "Hand over into", 0, COMBO), "An owners' association");
-  await sleep(1200);
-  await chooseSearchable(page, await inDialog(page, "Association", 0, COMBO), "", S().associationName);
+  const trigger = await inDialog(page, "Hand over into", 0, COMBO);
+  await trigger.click();
+  await page.waitForSelector("[role=option]", { visible: true });
+  const targets = await page.evaluate(() => [...document.querySelectorAll("[role=option]")].map((o) => o.innerText.trim()));
+  await clickText(page, NO_BUSINESS, { tags: "[role=option]" });
+  await sleep(500);
+  const hint = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] p")].map((p) => p.innerText.replace(/\s+/g, " ").trim()).filter((t) => /no business|joins no|business yet/i.test(t)).join(" "));
   await pickDate(page, await inDialog(page, "Transfer date", 0, DATEBTN), date);
   await confirmIn(page, "Hand over unit");
   await sleep(2500);
@@ -568,65 +568,34 @@ async function handOver(page, f, date) {
   said = said.concat(t);
   await sleep(2000);
   const stillOpen = await page.$(D);
-  const text = await bodyText(page);
-  return { said, done: t.some((x) => /Unit handed over/.test(x)) || (!stillOpen && /Handed over|handed over/.test(text)), text };
+  return { said, targets, hint, done: t.some((x) => /Unit handed over/.test(x)) || !stillOpen };
 }
 
-step(13, "handovers", "The ten flats are handed to their buyers (into the association), each buyer given an owner login", async (page) => {
+step(8, "handovers", "March: each flat is handed to its buyer, into no business yet, transfer date 20 March 2026; each buyer given an owner login", async (page) => {
   S().handed = S().handed || {};
   for (const f of FLATS) {
     if (S().handed[f.unit]) continue;
-    let r = await handOver(page, f, DATES.sold);
-    let date = DATES.sold;
+    const first = f.unit === "UNIT 1";
+    const r = await handOver(page, f, DATES.sold);
+    if (first) note(`"Hand over into" offers: ${r.targets.join(" | ")}. With "${NO_BUSINESS}" the dialog says: "${r.hint}"`);
     if (!r.done) {
-      note(`${f.unit}: with the transfer date ${DATES.sold}: ${r.said.join(" || ") || "no message"}`);
-      if (await page.$(D)) await page.keyboard.press("Escape");
-      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Mogadishu" }).format(new Date());
-      r = await handOver(page, f, today);
-      date = today;
-    }
-    if (!r.done) {
-      defect(`${f.unit} could not be handed over: ${r.said.join(" || ") || "no message"}`);
+      defect(`${f.unit} could not be handed over to ${BUYER_NAME[f.buyer]}: ${r.said.join(" || ") || "no message"}`);
       if (await page.$(D)) await page.keyboard.press("Escape");
       continue;
     }
-    S().handed[f.unit] = date;
+    S().handed[f.unit] = DATES.sold;
     state.save();
-    note(`${f.unit} -> ${BUYER_NAME[f.buyer]}, transfer date ${date}: ${r.said.join(" || ")}`);
-    if (f.unit === "UNIT 1") await shot(page, "13a-flat-1-handed-over");
+    note(`${f.unit} -> ${BUYER_NAME[f.buyer]}, transfer date ${shownDate(DATES.sold)}: ${r.said.join(" || ")}`);
+    if (first) {
+      await sleep(2500);
+      await openDeal(page, f.unit);
+      await sleep(1500);
+      const row = lines(await bodyText(page), /Handed over|Handover/, 4).join(" | ");
+      note(`the deal page's handover row reads: ${row}`);
+      if (!/to the buyer, in no business yet/.test(row)) defect(`the deal page's handover row does not read "to the buyer, in no business yet": ${row || "no row"}`);
+      await shot(page, "08a-flat-1-handed-over");
+    }
   }
-});
-
-const COMPANY_OWNER = { name: "Hamar Homes", email: "company.owner@dayax.test" };
-
-step(4, "company-as-owner", "January: record the company itself as the owner of the ten flats", async (page) => {
-  const u = await units();
-  await go(page, `${A}/owners/new`, "Full name");
-  await sleep(1200);
-  const form = await L.controls(page);
-  note(`New owner fields: ${form.labels.join(", ")}`);
-  defect(`no screen records the COMPANY as the owner of a unit: an owner is always a person with a login (New owner asks for ${form.labels.slice(0, 4).join(", ")}), and the Persons list never offers the company's own record. Without an owner on record a sold flat cannot be handed over ("The Unit has no active Ownership to transfer. Record its current Owner first.")`);
-  // The nearest thing a person can click: an owner record that stands in for the company.
-  await fill(page, "#name", COMPANY_OWNER.name);
-  await fill(page, "#email", COMPANY_OWNER.email);
-  await fill(page, "#password", "12345678");
-  await shot(page, "04a-new-owner-standing-in-for-the-company");
-  await clickText(page, "Create owner", { tags: "button" });
-  await sayToasts(page, 20000);
-  await sleep(2500);
-  const r = await api(ADMIN, "GET", `/admin/owners?limit=100&search=${encodeURIComponent(COMPANY_OWNER.email)}`);
-  const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
-  const owner = arr.find((o) => (o.email || o.user?.email) === COMPANY_OWNER.email);
-  if (!owner) throw new Error(`the stand-in owner was not created (${r.status} ${r.error || ""})`);
-  S().companyOwnerId = owner.id || owner.userId;
-  note(`an owner record "${COMPANY_OWNER.name}" (${COMPANY_OWNER.email}) was created by clicking, to stand in for the company`);
-  defect("the screens that assign units to an owner (Owners > New, the owner's bulk-assign dialog, Unit assignments) have no start date: the ownership starts the day it is clicked, and a handover must be dated AFTER the seller's ownership began, so flats assigned today cannot be handed over today or on any past date");
-  const b = await api(ADMIN, "POST", `/admin/owners/${S().companyOwnerId}/ownerships/bulk`, { unitIds: FLATS.map((f) => u[f.unit]), startDate: "2026-01-10T00:00:00.000Z" });
-  if (!b.ok) throw new Error(`the API refused the assignment: ${b.status} ${b.error}`);
-  workaround("the ten flats were assigned to the stand-in owner over the API (POST /admin/owners/:id/ownerships/bulk, the call the bulk-assign dialog makes) with the start date 10 Jan 2026, which no screen can give");
-  await go(page, `${A}/owners/${S().companyOwnerId}`);
-  await sleep(4000);
-  note(`the owner's page: ${lines(await bodyText(page), /Hamar Homes|UNIT|units|Units/, 8).join(" | ")}`);
 });
 
 async function endBusiness(page, switchId, date) {
@@ -642,35 +611,87 @@ async function endBusiness(page, switchId, date) {
   return { title, toasts: t, text };
 }
 
-step(11, "end-real-estate-in-march", "March: end the Real Estate attachment, dated 31 March 2026", async (page) => {
-  const r = await endBusiness(page, "#biz-sales", DATES.salesEnd);
-  note(`dialog "${r.title}", Ends on 31 Mar 2026, "End it": ${r.toasts.join(" || ") || "no message"}`);
-  if (r.toasts.some((t) => /ended for this building/.test(t))) {
+step(9, "end-real-estate", "March: the Real Estate attachment ends, dated 31 March 2026; it stays on record", async (page) => {
+  if (!S().salesEnded) {
+    const r = await endBusiness(page, "#biz-sales", DATES.salesEnd);
+    note(`dialog "${r.title}", Ends on 31 Mar 2026, "End it": ${r.toasts.join(" || ") || "no message"}`);
+    if (!r.toasts.some((t) => /ended for this building/.test(t))) {
+      defect(`the Real Estate attachment could not be ended on 31 March 2026: "${r.toasts.join(" || ")}"`);
+      return;
+    }
     S().salesEnded = DATES.salesEnd;
-    note("the Real Estate attachment ended on 31 March 2026");
-  } else {
-    defect(`the Real Estate attachment could not be ended on 31 March 2026: "${r.toasts.join(" || ")}". The sales could only be dated today (step 7), so the story's March end is refused; and while the flats are not handed over it must not end at all, or they can never be handed over.`);
-  }
-});
-
-step(14, "end-real-estate", "The Real Estate attachment ends (dated the day the last sale closed); it stays on record", async (page) => {
-  if (S().salesEnded) {
-    note(`already ended on ${S().salesEnded}`);
-  } else {
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Mogadishu" }).format(new Date());
-    const r = await endBusiness(page, "#biz-sales", today);
-    note(`"End it" with ${today}: ${r.toasts.join(" || ") || "no message"}`);
-    if (!r.toasts.some((t) => /ended for this building/.test(t))) defect(`the Real Estate attachment could not be ended on ${today}: "${r.toasts.join(" || ")}"`);
-    else S().salesEnded = today;
   }
   await openBusinessesStep(page);
   note(`the Businesses step now: ${lines(await bodyText(page), /^Real Estate$|Ended|–|Since|units?$/, 12).join(" | ")}`);
   await go(page, `${A}/buildings/${S().buildingId}`, BUILDING.name);
   await sleep(3500);
-  note(`building page rows: ${lines(await bodyText(page), /Real Estate|Association|Property Management/, 6).join(" || ")}`);
+  const rows = lines(await bodyText(page), /^(Real Estate|Association Management|Property Management)\t/, 6);
+  note(`building page rows: ${rows.join(" || ")}`);
+  if (!rows.some((r) => /Jan 2026\s*[–-]\s*Mar 2026.*\$400,000\.00.*\$520,000\.00.*Ended/.test(r))) defect(`the building page's Real Estate row does not read Jan 2026 – Mar 2026, $400,000.00 → $520,000.00, Ended: ${rows.join(" || ")}`);
 });
 
-step(17, "assign-manager", "September: Hassan is assigned as the manager of Dayax Apartments", async (page) => {
+const ASSOC_ACCOUNT = "Dayax Apartments Association, Premier Bank";
+
+step(11, "association-account", "June: the association gets a Cash & Bank account of its own (created empty, then chosen on Edit association)", async (page) => {
+  // What the levy-payment form says while the association has no account.
+  await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
+  await sleep(3000);
+  const hint = lines(await bodyText(page), /no Cash & Bank Account yet|association's own/, 3).join(" | ");
+  note(`Record Payment, before an account is set: "${hint}"`);
+  if (!/has no Cash & Bank Account yet/.test(hint)) defect(`the levy-payment form does not warn that the association has no Cash & Bank Account yet; it shows: "${hint || "nothing"}"`);
+  await shot(page, "11a-levy-payment-form-no-account-hint");
+  // An empty account, on the Cash & Bank screen.
+  await go(page, `${A}/financial/accounts`, "Cash & Bank");
+  await sleep(2000);
+  if (!(await has(page, ASSOC_ACCOUNT))) {
+    await clickText(page, "Add Cash & Bank Account", { tags: "button" });
+    await page.waitForSelector(D, { visible: true });
+    const inputs = await page.$$(`${D} input`);
+    await fill(page, inputs[0], ASSOC_ACCOUNT);
+    await fill(page, inputs[1], "DAYAX-ASSOC");
+    const opening = lines(await page.$eval(D, (d) => d.innerText), /Opening|opening/, 3).join(" | ");
+    note(`Add Cash & Bank Account: name, code; opening balance left as the dialog has it (${opening})`);
+    await shot(page, "11b-association-bank-account");
+    await clickText(page, "Create", { within: D });
+    await sayToasts(page, 20000);
+    await sleep(1500);
+  }
+  // Edit association: choose it.
+  await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
+  await sleep(3000);
+  await clickText(page, "Edit association", { tags: "button, a" });
+  await page.waitForSelector(D, { visible: true });
+  await sleep(1200);
+  const dialogText = await page.$eval(D, (d) => d.innerText.replace(/\s+/g, " ").trim());
+  note(`Edit association shows: "${dialogText.slice(0, 420)}"`);
+  const pick = await page.$(`${D} button[role=combobox]`);
+  const combos = await page.$$(`${D} button[role=combobox]`);
+  let chosen = false;
+  for (const c of combos) {
+    const label = await c.evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
+    if (!/Cash & Bank|account/i.test(label)) continue;
+    await c.click();
+    await page.waitForSelector("[role=option], [cmdk-item]", { timeout: 10000 });
+    await sleep(600);
+    const options = await page.evaluate(() => [...document.querySelectorAll("[role=option], [cmdk-item]")].map((o) => o.innerText.replace(/\s+/g, " ").trim()));
+    note(`the account picker offers: ${options.join(" | ") || "nothing"}`);
+    await clickText(page, ASSOC_ACCOUNT, { tags: "[role=option], [cmdk-item]", exact: false });
+    chosen = true;
+    break;
+  }
+  if (!chosen) throw new Error(`Edit association has no Cash & Bank Account picker (${pick ? "another picker is there" : "no picker at all"})`);
+  await sleep(500);
+  await shot(page, "11c-edit-association-account");
+  await clickText(page, "Save", { within: D });
+  const t = await sayToasts(page, 20000);
+  await sleep(2500);
+  if (t.some((x) => /already holds Company money|Error|fail/i.test(x))) defect(`the association could not be given the account: ${t.join(" || ")}`);
+  await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
+  await sleep(3000);
+  note(`Record Payment, after: "${lines(await bodyText(page), /no Cash & Bank Account yet|association's own/, 3).join(" | ")}"`);
+});
+
+step(14, "assign-manager", "September: Hassan is assigned as the manager of Dayax Apartments", async (page) => {
   const r = await api(ADMIN, "GET", `/admin/users?limit=100&search=${encodeURIComponent(MANAGER)}`);
   const arr = Array.isArray(r.data) ? r.data : Object.values(r.data || {}).find(Array.isArray) || [];
   const user = arr.find((x) => x.email === MANAGER);
@@ -681,25 +702,17 @@ step(17, "assign-manager", "September: Hassan is assigned as the manager of Daya
   if (!label) throw new Error(`"Assigned buildings" does not list ${BUILDING.name}`);
   const already = await label.evaluate((l) => l.querySelector("[role=checkbox]")?.getAttribute("aria-checked") === "true");
   if (!already) await label.click();
-  await shot(page, "17a-hassan-assigned-buildings");
+  await shot(page, "14a-hassan-assigned-buildings");
   await clickText(page, "Save changes", { tags: "button" });
   const t = await sayToasts(page, 20000);
   await sleep(2000);
-  // What Hassan himself now sees.
-  const h = await L.signIn(page.browser(), MANAGER);
-  await sleep(3000);
-  await go(h, "/dashboard/building_manager");
-  await sleep(4000);
-  const text = await bodyText(h);
-  note(`signed in as Hassan, the dashboard ${text.includes(BUILDING.name) ? "names" : "does not name"} ${BUILDING.name}`);
-  await shot(h, "17b-hassan-signed-in");
-  await h.close();
+  if (!t.some((x) => /updated/i.test(x))) defect(`Hassan's assignment was not saved: ${t.join(" || ") || "no message"}`);
 });
 
 // =================================================================== NOVEMBER 2026: Property Management
 const TENANTS = { "UNIT 7": "Ayaan Cabdullahi Warsame", "UNIT 8": "Bashiir Maxamuud Cilmi", "UNIT 9": "Deeqa Xuseen Cali", "UNIT 10": "Guuleed Ismaaciil Aadan" };
 
-step(18, "tenants", "November: four tenants are recorded", async (page) => {
+step(15, "tenants", "November: four tenants are recorded", async (page) => {
   let i = 0;
   for (const [unit, name] of Object.entries(TENANTS)) {
     i++;
@@ -707,7 +720,7 @@ step(18, "tenants", "November: four tenants are recorded", async (page) => {
     await sleep(1200);
     await fill(page, "#displayName", name);
     await fill(page, "#contactPhone", `+25261555200${i}`);
-    if (i === 1) await shot(page, "18a-new-tenant");
+    if (i === 1) await shot(page, "15a-new-tenant");
     await clickText(page, "Save Tenant", { tags: "button" });
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /\/tenants$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
@@ -716,7 +729,7 @@ step(18, "tenants", "November: four tenants are recorded", async (page) => {
   }
 });
 
-step(19, "leases", "November: a lease on each of the four flats, $400 a month from 1 November 2026", async (page) => {
+step(16, "leases", "November: a lease on each of the four flats, $400 a month from 1 November 2026", async (page) => {
   S().leases = S().leases || {};
   for (const f of PM_FLATS) {
     if (S().leases[f.unit]) continue;
@@ -736,7 +749,7 @@ step(19, "leases", "November: a lease on each of the four flats, $400 a month fr
     await fill(page, "input#rent", "400");
     if (f.unit === "UNIT 9") {
       note(`the lease form shows for UNIT 9: ${lines(await bodyText(page), /Unit owner|Faarax|owner/, 5).join(" | ")}`);
-      await shot(page, "19a-new-lease-unit-9");
+      await shot(page, "16a-new-lease-unit-9");
     }
     await clickText(page, "Save lease", { tags: "button" });
     const t = await waitToast(page, 30000);
@@ -765,7 +778,7 @@ async function novemberInvoices() {
   return out;
 }
 
-step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,600), and the tenants pay", async (page) => {
+step(17, "rent-run", "November: the rent run on the four flats ($400 each = $1,600), and the tenants pay", async (page) => {
   let inv = await novemberInvoices();
   if (Object.keys(inv).length < PM_FLATS.length) {
     await go(page, `${A}/financial/invoices/auto-generate`, "Auto-Generate Invoices");
@@ -782,7 +795,7 @@ step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,6
       if ((await box.evaluate((e) => e.getAttribute("aria-checked"))) !== "true") await box.click();
       await sleep(150);
     }
-    await shot(page, "20a-rent-run-four-flats");
+    await shot(page, "17a-rent-run-four-flats");
     await clickText(page, "Generate 4 invoices", { tags: "button", exact: false });
     const said = await page.evaluate(() => [...document.querySelectorAll("[role=alertdialog], [role=dialog]")].pop()?.innerText.replace(/\s+/g, " ").trim() || "");
     note(`confirm: "${said.slice(0, 220)}"`);
@@ -800,7 +813,7 @@ step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,6
     await sleep(3000);
     if (f.unit === "UNIT 9") {
       note(`UNIT 9's invoice page: ${lines(await bodyText(page), /\$400|Rent|Total|Balance|Nov/, 8).join(" | ")}`);
-      await shot(page, "20b-rent-invoice-unit-9");
+      await shot(page, "17b-rent-invoice-unit-9");
     }
     await go(page, `${A}/financial/payments/record?invoiceId=${i.id}`, "Record Payment");
     await sleep(2500);
@@ -818,7 +831,7 @@ step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,6
         await sleep(400);
       }
     }
-    if (f.unit === "UNIT 9") await shot(page, "20c-record-rent-payment-unit-9");
+    if (f.unit === "UNIT 9") await shot(page, "17c-record-rent-payment-unit-9");
     await clickText(page, "Record Payment", { tags: "button" });
     await confirmIn(page, "Yes, record payment");
     const t = await waitToast(page, 30000);
@@ -828,7 +841,7 @@ step(20, "rent-run", "November: the rent run on the four flats ($400 each = $1,6
   }
 });
 
-step(21, "owner-ledger", "November: the owner statements: Sukaan owes Faarax $720 (and Zahra $720)", async (page) => {
+step(18, "owner-ledger", "November: the owner statements: Sukaan owes Faarax $720 (and Zahra $720)", async (page) => {
   S().proof = S().proof || {};
   for (const buyer of ["faarax", "zahra"]) {
     const id = await ownerIdOf(buyer);
@@ -843,53 +856,98 @@ step(21, "owner-ledger", "November: the owner statements: Sukaan owes Faarax $72
     note(`${BUYER_NAME[buyer]}: tabs ${tabs.join(", ")}. Overview: ${lines(overview, /Balance|balance|owed|Owed|payable|Payable|\$7|\$8/, 8).join(" | ")}`);
     note(`${BUYER_NAME[buyer]}'s Owner ledger: ${rows.join(" | ")}`);
     S().proof[`${buyer}Ledger`] = rows.join(" | ");
-    if (buyer === "faarax") await shot(page, "21a-faarax-owner-ledger");
+    if (buyer === "faarax") await shot(page, "18a-faarax-owner-ledger");
     if (!/720\.00/.test(text) && !/720\.00/.test(overview)) defect(`${BUYER_NAME[buyer]}'s owner page does not show $720.00 owed to the owner; the ledger shows: ${rows.slice(0, 10).join(" | ") || "nothing"}`);
   }
 });
 
-step(28, "the-proof", "THE PROOF: the same person, building and month: Faarax owes the association $333 and is owed $720 by Sukaan", async (page) => {
-  await go(page, `${A}/associations/statements${Q()}`, "Statements");
-  await sleep(2500);
-  const trig = await findByText(page, "owner", { tags: "button[role=combobox]", exact: false });
-  if (trig) {
-    try {
-      await chooseSearchable(page, trig, BUYER_NAME.faarax, BUYER_NAME.faarax);
-    } catch {
-      await trig.click().catch(() => {});
-      await clickText(page, BUYER_NAME.faarax, { tags: "[role=option]", exact: false }).catch(() => {});
-    }
-  }
-  await sleep(4000);
-  const st = await bodyText(page);
-  note(`association Owner Statement for Faarax: ${lines(st, /Faarax|\$|Balance|balance|Levy|levy/, 16).join(" | ")}`);
-  await shot(page, "28a-faarax-association-statement");
+step(25, "the-proof", "THE PROOF: the same person, building and month: Faarax owes the association $333 and is owed $720 by Sukaan", async (page) => {
+  // 1. The association's side: arrears, and Faarax's own statement.
   await go(page, `${A}/associations/arrears${Q()}`, "Arrears");
   await sleep(4000);
-  const arrears = lines(await bodyText(page), /Faarax/, 2).join(" | ");
-  const tr = await page.evaluate(() => [...document.querySelectorAll("tr")].filter((r) => /Faarax/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim()));
-  note(`Arrears row: ${tr.join(" || ") || arrears}`);
-  const others = await page.evaluate(() => [...document.querySelectorAll("tr")].filter((r) => /Hodan Cumar|Cali Nuur|Zahra Maxamed/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim()));
-  if (others.length) defect(`the arrears screen also lists the three owners who paid, because their payments could not be recorded (step 24): ${others.join(" || ")}`);
-  await shot(page, "28b-arrears");
+  const rows = await arrearsRows(page);
+  note(`Arrears rows: ${rows.join(" || ") || "none"}`);
+  await shot(page, "25a-arrears");
+  await go(page, `${A}/reports/association-owner-statement`, "Association Owner Statement");
+  await sleep(1500);
+  note('the per-owner statement is under Reports > Association Owner Statement; it asks for "Association id" and "Owner (Person) id" typed as ids');
+  defect('the association owner statement cannot be reached by name: the screen asks for an "Association id" and an "Owner (Person) id" to be typed (24-character ids), which no screen shows to the user; it has no association or owner picker and no link from the arrears row or the owners list carries them');
+  await fill(page, "#assoc-id", S().associationId);
+  await fill(page, "#person-id", S().buyers.faarax.personId);
+  await clickText(page, "Filter", { tags: "button", exact: false });
+  await sleep(4000);
+  const st = await bodyText(page);
+  const stLines = lines(st, /Faarax|Dayax|Opening balance|Closing balance|Arrears|Credit held|\$|UNIT|Levy|levy/, 30);
+  note(`Faarax's association statement: ${stLines.join(" | ")}`);
+  await shot(page, "25b-faarax-association-statement");
+  if (!/Faarax Yuusuf/.test(st) || !/333\.00/.test(st)) defect(`Faarax's association statement does not show $333.00: ${stLines.slice(0, 12).join(" | ")}`);
+  // 2. Property Management's side: his owner ledger.
   const id = await ownerIdOf("faarax");
   await go(page, `${A}/owners/${id}`, BUYER_NAME.faarax);
   await sleep(2000);
   await clickText(page, "Ledger", { tags: "[role=tab]", exact: false });
   await sleep(3500);
   const led = await bodyText(page);
-  note(`Owner ledger (Property Management): ${lines(led, /\$|Balance/, 14).join(" | ")}`);
-  await shot(page, "28c-faarax-owner-ledger");
-  S().proof = { ...(S().proof || {}), arrearsRow: tr.join(" || "), ownerLedger: lines(led, /\$|Balance/, 14).join(" | ") };
-  if (!tr.some((r) => /333\.00/.test(r))) defect(`the arrears screen does not show $333.00 against Faarax Yuusuf: ${tr.join(" || ")}`);
+  const ledLines = lines(led, /\$|Balance/, 14);
+  note(`Owner ledger (Property Management): ${ledLines.join(" | ")}`);
+  await shot(page, "25c-faarax-owner-ledger");
+  S().proof = { ...(S().proof || {}), arrearsRows: rows.join(" || "), associationStatement: stLines.join(" | "), ownerLedger: ledLines.join(" | ") };
+  if (!rows.some((r) => /Faarax Yuusuf/.test(r) && /333\.00/.test(r))) defect(`the arrears screen does not show $333.00 against Faarax Yuusuf: ${rows.join(" || ")}`);
+  if (rows.some((r) => /Hodan Cumar|Cali Nuur|Zahra Maxamed/.test(r))) defect("the arrears screen lists owners other than Faarax");
   if (!/720\.00/.test(led)) defect("Faarax's owner ledger does not show $720.00 owed to him");
   if (/333\.00/.test(led)) defect("the association's $333.00 appears on the Property Management owner ledger: the two books are mixed");
+  if (/720\.00|Rent income/.test(st)) defect("rent appears on the association's statement: the two books are mixed");
+});
+
+step(26, "hassan", "What Hassan, the manager, sees: Dayax and its four managed flats, and nothing of the other six", async (page, ctx) => {
+  const h = await ctx.page(MANAGER);
+  const M = "/dashboard/building_manager";
+  await go(h, M);
+  await sleep(4000);
+  note(`manager dashboard: ${lines(await bodyText(h), /Dayax|Units|units|Buildings|buildings|Tenants/, 10).join(" | ")}`);
+  await go(h, `${M}/buildings`);
+  await sleep(4000);
+  const b = await bodyText(h);
+  note(`his Buildings screen ${b.includes(BUILDING.name) ? "lists" : "does NOT list"} ${BUILDING.name}: ${lines(b, /Dayax|Bakara|Waberi|Heights|Plaza|Residence/, 8).join(" | ")}`);
+  if (!b.includes(BUILDING.name)) defect(`signed in as Hassan, the manager's Buildings screen does not list ${BUILDING.name}`);
+  await shot(h, "26a-hassan-buildings");
+  await go(h, `${M}/units`);
+  await sleep(4500);
+  // Search the units list for the building, as he would.
+  const search = await h.$("input[placeholder*='Search'], input[type=search]");
+  if (search) {
+    await fill(h, search, "Dayax");
+    await sleep(3000);
+  }
+  const u = await bodyText(h);
+  const seen = FLATS.map((f) => f.unit).filter((n) => new RegExp(`\\b${n}\\b(?!\\d)`).test(u) && /Dayax/.test(u));
+  const rowsU = await h.evaluate(() => [...document.querySelectorAll("tbody tr")].filter((r) => /Dayax/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim().slice(0, 90)));
+  note(`his Units screen (searched "Dayax") shows ${rowsU.length} Dayax rows: ${rowsU.join(" || ") || lines(u, /Dayax|UNIT/, 12).join(" | ")}`);
+  await shot(h, "26b-hassan-units");
+  const managed = PM_FLATS.map((f) => f.unit);
+  const dayaxUnits = FLATS.map((f) => f.unit).filter((n) => rowsU.some((r) => new RegExp(`\\b${n}\\b(?!\\d)`).test(r)));
+  const missing = managed.filter((n) => !dayaxUnits.includes(n));
+  const extra = dayaxUnits.filter((n) => !managed.includes(n));
+  if (missing.length) defect(`Hassan's Units screen does not show the managed flats ${missing.join(", ")} of ${BUILDING.name}`);
+  if (extra.length) defect(`Hassan's Units screen shows flats of ${BUILDING.name} that are NOT in Property Management: ${extra.join(", ")} (owned by Hodan Cumar and Cali Nuur, never handed to Sukaan to let)`);
+  await go(h, `${M}/leases`);
+  await sleep(4500);
+  const l = await bodyText(h);
+  note(`his Leases screen: ${Object.values(TENANTS).filter((t) => l.includes(t)).length} of the four Dayax tenants are listed`);
+  await go(h, `${M}/owners`);
+  await sleep(4500);
+  const o = await bodyText(h);
+  const ownersSeen = Object.values(BUYER_NAME).filter((n) => o.includes(n));
+  note(`his Owners screen names: ${ownersSeen.join(", ") || "none of the four buyers"}`);
+  if (ownersSeen.some((n) => /Hodan|Cali/.test(n))) defect(`Hassan's Owners screen names ${ownersSeen.filter((n) => /Hodan|Cali/.test(n)).join(" and ")}, who gave Sukaan no mandate`);
+  await shot(h, "26c-hassan-owners");
+  void seen;
 });
 
 // =================================================================== NOVEMBER 2026: the association
 const Q =() => `?association=${S().associationId}`;
 
-step(22, "budget", "November: the association's budget ($24,000 a year = $2,000 a month)", async (page) => {
+step(19, "budget", "November: the association's budget ($24,000 a year = $2,000 a month)", async (page) => {
   await go(page, `${A}/associations/budgets${Q()}`, "Budgets");
   await sleep(2500);
   await clickText(page, "Add Budget", { tags: "button" });
@@ -904,7 +962,7 @@ step(22, "budget", "November: the association's budget ($24,000 a year = $2,000 
   const nums = await page.$$(`${D} input[type=number]`);
   await fill(page, nums[0], "1");
   await fill(page, nums[1], "2000");
-  await shot(page, "22a-new-budget");
+  await shot(page, "19a-new-budget");
   await clickText(page, "Save", { within: D });
   const t = await sayToasts(page, 20000);
   await sleep(2000);
@@ -913,12 +971,12 @@ step(22, "budget", "November: the association's budget ($24,000 a year = $2,000 
   if (!/\$2,000\.00/.test(text)) defect(`the budget was not saved: ${t.join(" || ") || "no message"}`);
 });
 
-step(23, "levy-run", "November: the levy run: $2,000 apportioned by quota", async (page) => {
+step(20, "levy-run", "November: the levy run: $2,000 apportioned by quota", async (page) => {
   await go(page, `${A}/associations/levy-runs${Q()}&month=2026-11`, "Run levies");
   await sleep(4000);
   const before = await bodyText(page);
   note(`before the run: ${lines(before, /UNIT 9|UNIT 10|Faarax|Total|cannot|No unit|owner/, 10).join(" | ")}`);
-  await shot(page, "23a-levy-run-preview");
+  await shot(page, "20a-levy-run-preview");
   await clickText(page, "Run levies", { tags: "button" });
   await confirmIn(page, "Run levies");
   const t = await sayToasts(page, 40000);
@@ -931,80 +989,59 @@ step(23, "levy-run", "November: the levy run: $2,000 apportioned by quota", asyn
   const faarax = lines(levies, /Faarax/, 6);
   note(`Levies list, Faarax's rows: ${faarax.join(" | ")}`);
   for (const amt of ["166.40", "166.60"]) if (!levies.includes(amt)) defect(`the levies list does not show $${amt} for one of Faarax's flats`);
-  await shot(page, "23b-levies-list");
+  await shot(page, "20b-levies-list");
 });
 
-const ASSOC_ACCOUNT = "Dayax Apartments Association, Premier Bank";
-
-step(24, "levy-payments", "November: Hodan, Cali and Zahra pay their levies; Faarax does not", async (page) => {
+step(21, "levy-payments", "November: Hodan, Cali and Zahra pay their levies; Faarax does not", async (page) => {
   const pay = { hodan: "625.20", cali: "625.20", zahra: "416.60" };
-  // An association made by the tick has no Cash & Bank Account of its own, and a levy payment may go nowhere else.
-  const view = await api(ADMIN, "GET", `/admin/associations/${S().associationId}`);
-  if (!view.data?.moneyAccountId) {
-    await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
-    await sleep(2000);
-    note(`Record Payment shows: "Receive into (Cash & Bank): The association's own Cash & Bank Account. A levy payment always goes into the association's own account."`);
-    defect(`no levy payment can be recorded for an association made by the Association tick: "This association has no Cash & Bank Account to receive levies". The tick creates the association without one, and no screen (the tick, Associations > New, Edit association) has a field for it; only the API's PATCH /admin/associations/:id takes moneyAccountId.`);
-    await go(page, `${A}/financial/accounts`, "Cash & Bank");
-    await sleep(2000);
-    await clickText(page, "Add Cash & Bank Account", { tags: "button" });
-    await page.waitForSelector(D, { visible: true });
-    const inputs = await page.$$(`${D} input`);
-    await fill(page, inputs[0], ASSOC_ACCOUNT);
-    await fill(page, inputs[1], "DAYAX-ASSOC");
-    await shot(page, "24b-association-bank-account");
-    await clickText(page, "Create", { within: D });
-    const t = await sayToasts(page, 20000);
-    await sleep(1500);
-    const acc = await api(ADMIN, "GET", "/admin/financial/accounts?includeInactive=true");
-    const arr = Array.isArray(acc.data) ? acc.data : Object.values(acc.data || {}).find(Array.isArray) || [];
-    const mine = arr.find((a) => a.name === ASSOC_ACCOUNT);
-    if (!mine) throw new Error(`the association's Cash & Bank Account was not created: ${t.join(" || ")}`);
-    const p = await api(ADMIN, "PATCH", `/admin/associations/${S().associationId}`, { moneyAccountId: mine.id });
-    if (!p.ok) throw new Error(`the API refused to give the association its account: ${p.status} ${p.error}`);
-    workaround(`a Cash & Bank Account "${ASSOC_ACCOUNT}" was created by clicking (Money & Books > Cash & Bank > Add) and made the association's own over the API (PATCH /admin/associations/:id { moneyAccountId }), which no screen can do`);
-  }
+  S().levyPaid = S().levyPaid || {};
   for (const [who, amount] of Object.entries(pay)) {
+    if (S().levyPaid[who]) continue;
     await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
     await sleep(2500);
     const owner = await findByText(page, "Select owner", { tags: "button[role=combobox]", exact: false });
     await chooseSearchable(page, owner, BUYER_NAME[who], BUYER_NAME[who]);
     await sleep(800);
-    if (who === "hodan") note(`the form shows for Hodan: ${lines(await bodyText(page), /owes|Outstanding|outstanding|\$625|balance|Balance/, 5).join(" | ")}`);
+    if (who === "hodan") note(`the form shows: ${lines(await bodyText(page), /Receive into|association's own|\$625/, 5).join(" | ")}`);
     await fill(page, "input[placeholder='0.00']", amount);
-    for (const ph of ["Select payment method", "Select Cash & Bank Account"]) {
-      const trig = await findByText(page, ph, { tags: "button[role=combobox]", exact: false });
-      if (trig) {
-        await trig.click();
-        await page.waitForSelector("[role=option], [cmdk-item]", { visible: true });
-        await (await page.$("[role=option], [cmdk-item]")).click();
-        await sleep(400);
-      }
+    const trig = await findByText(page, "Select payment method", { tags: "button[role=combobox]", exact: false });
+    if (trig) {
+      await trig.click();
+      await page.waitForSelector("[role=option], [cmdk-item]", { visible: true });
+      await sleep(400);
+      await (await page.$("[role=option], [cmdk-item]")).click();
+      await sleep(400);
     }
-    if (who === "hodan") await shot(page, "24a-record-levy-payment");
+    if (who === "hodan") await shot(page, "21a-record-levy-payment");
     await clickText(page, "Record Payment", { tags: "button" });
     await confirmIn(page, "Yes, record payment");
     const t = await waitToast(page, 25000);
     await sleep(2000);
     note(`${BUYER_NAME[who]} pays $${amount}: ${t.join(" || ") || "no message"}`);
     if (!t.length || t.some((x) => /^Error|fail/i.test(x))) defect(`${BUYER_NAME[who]}'s levy payment was not recorded: ${t.join(" || ") || "no message"}`);
+    else {
+      S().levyPaid[who] = amount;
+      state.save();
+    }
   }
 });
 
-step(25, "arrears", "November: the arrears screen: Faarax owes the association $333.00", async (page) => {
+const arrearsRows = (page) => page.evaluate(() => [...document.querySelectorAll("tbody tr")].map((r) => r.innerText.replace(/\s+/g, " ").trim()).filter(Boolean));
+
+step(22, "arrears", "November: the arrears screen lists Faarax alone, owing the association $333.00", async (page) => {
   await go(page, `${A}/associations/arrears${Q()}`, "Arrears");
   await sleep(4500);
-  const text = await bodyText(page);
-  const rows = lines(text, /Faarax|Hodan|Cali|Zahra|Total|total/, 12);
-  note(`Arrears screen: ${rows.join(" || ")}`);
-  S().proof = S().proof || {};
-  S().proof.arrears = lines(text, /Faarax/, 3).join(" || ");
-  if (!/Faarax/.test(text) || !/333\.00/.test(text)) defect(`the arrears screen does not show Faarax Yuusuf owing $333.00; it shows: ${rows.join(" || ") || "nothing"}`);
-  for (const other of ["Hodan Cumar", "Cali Nuur", "Zahra Maxamed"]) if (text.includes(other)) note(`${other} is also listed on the arrears screen`);
+  const rows = await arrearsRows(page);
+  note(`Arrears screen rows: ${rows.join(" || ") || "none"}`);
+  note(`totals: ${lines(await bodyText(page), /Total|owners?$/, 4).join(" | ")}`);
+  S().proof = { ...(S().proof || {}), arrears: rows.join(" || ") };
+  if (!rows.some((r) => /Faarax Yuusuf/.test(r) && /\$333\.00/.test(r))) defect(`the arrears screen does not show Faarax Yuusuf owing $333.00; it shows: ${rows.join(" || ") || "nothing"}`);
+  const others = rows.filter((r) => /Hodan Cumar|Cali Nuur|Zahra Maxamed/.test(r));
+  if (others.length) defect(`the arrears screen also lists owners who paid: ${others.join(" || ")}`);
 });
 
 // =================================================================== THE END STATE
-step(26, "building-page", "The building page: three businesses, one building", async (page) => {
+step(23, "building-page", "The building page: three businesses, one building", async (page) => {
   await go(page, `${A}/buildings/${S().buildingId}`, BUILDING.name);
   await sleep(4500);
   const text = await bodyText(page);
@@ -1020,7 +1057,7 @@ step(26, "building-page", "The building page: three businesses, one building", a
   for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}"; it reads: ${rows.join(" || ")}`);
 });
 
-step(27, "association-page", "The association page: the building at the top, ownership in plain words, committee and bylaws", async (page) => {
+step(24, "association-page", "The association page: the building at the top, ownership in plain words, committee and bylaws", async (page) => {
   await go(page, `${A}/associations/${S().associationId}`, BUILDING.name);
   await sleep(5000);
   const text = await bodyText(page);
@@ -1043,7 +1080,7 @@ step(27, "association-page", "The association page: the building at the top, own
 // =================================================================== SEPTEMBER 2026
 const PM_FLATS = FLATS.filter((f) => f.buyer === "zahra" || f.buyer === "faarax");
 
-step(15, "tick-property-management", "September: tick Property Management for Zahra's and Faarax's four flats only", async (page) => {
+step(12, "tick-property-management", "September: tick Property Management for Zahra's and Faarax's four flats only", async (page) => {
   await openBusinessesStep(page);
   await page.click("#biz-pm");
   await sleep(600);
@@ -1051,7 +1088,7 @@ step(15, "tick-property-management", "September: tick Property Management for Za
   for (const f of PM_FLATS) await page.click(`button[aria-label='Select unit ${f.unit}']`);
   await sleep(300);
   note(`the screen shows: ${lines(await bodyText(page), /selected ·/, 1).join("")}; and: "Mandate, fees and the manager are not set here: fee settings are under Owners, and the manager is assigned under Users."`);
-  await shot(page, "15a-pm-tick-four-units");
+  await shot(page, "12a-pm-tick-four-units");
   await clickText(page, "Save Building");
   await sayToasts(page, 30000);
   await sleep(3000);
@@ -1078,7 +1115,7 @@ async function ownerIdOf(buyer) {
   return S().ownerIds[buyer];
 }
 
-step(16, "management-fee", "September: the mandate from Zahra and Faarax: a 10% management fee on each of the four flats", async (page) => {
+step(13, "management-fee", "September: the mandate from Zahra and Faarax: a 10% management fee on each of the four flats", async (page) => {
   for (const buyer of ["zahra", "faarax"]) {
     const id = await ownerIdOf(buyer);
     await go(page, `${A}/owners/${id}`, BUYER_NAME[buyer]);
@@ -1108,7 +1145,7 @@ step(16, "management-fee", "September: the mandate from Zahra and Faarax: a 10% 
       const kindLabel = await page.$eval("label[for='fee-value-0']", (l) => l.innerText.trim());
       if (!/Percent/.test(kindLabel)) throw new Error(`the fee kind did not change to a percentage (the value's label reads "${kindLabel}")`);
       await fill(page, "#fee-value-0", "10");
-      if (f.unit === "UNIT 9") await shot(page, "16a-fee-settings-unit-9");
+      if (f.unit === "UNIT 9") await shot(page, "13a-fee-settings-unit-9");
       await clickText(page, "Save fees", { within: D });
       const t = await waitToast(page, 20000);
       note(`${f.unit} (${BUYER_NAME[buyer]}): Management, Percentage of rent, 10: ${t.join(" || ") || "no message"}`);
