@@ -26,6 +26,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
   posted: [] as Array<{ ownerId: string; unitIds: string[]; amounts: number[] }>,
+  /** Runs once, between a Lease's checks before its transaction and the transaction itself. */
+  betweenCheckAndTransaction: null as null | (() => void),
 }));
 vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
@@ -38,10 +40,25 @@ vi.mock("@/services/books/owner-postings.service", async (importOriginal) => ({
   },
 }));
 
+// The Unit's letting guard is ensured after the Lease's outside checks and before its transaction: the
+// one place a test can change the world between the two (ledger review F10, the inside re-check).
+vi.mock("@/areas/pm/reservation/unit-letting-guard", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/areas/pm/reservation/unit-letting-guard")>();
+  return {
+    ...real,
+    ensureUnitLettingGuard: async (...args: Parameters<typeof real.ensureUnitLettingGuard>) => {
+      await real.ensureUnitLettingGuard(...args);
+      const hook = h.betweenCheckAndTransaction;
+      h.betweenCheckAndTransaction = null;
+      hook?.();
+    },
+  };
+});
+
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { changeLeaseUnit, runCreateLeaseTransaction } from "@/services/lease.service";
 import { createOwnerInvoice, draftOwnerInvoice, generateOwnerInvoices, OwnerInvoiceError, previewOwnerInvoiceGeneration } from "@/services/owner-invoice/owner-invoice.service";
-import { createReservation, type PmDb } from "./reservation/reservation.service";
+import { createReservation, forfeitReservation, refundReservation, type PmDb } from "./reservation/reservation.service";
 import { assertUnitsInPm, pmScopeToday, unitIdsOutsidePm, UnitNotInPropertyManagementError, UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "./pm-unit-scope";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");
@@ -80,6 +97,7 @@ function world() {
   const fake = new FakePrisma({ schema: true });
   h.db = fake;
   h.posted = [];
+  h.betweenCheckAndTransaction = null;
   fake.seed("company", { id: C, name: "Invented Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   fake.seed("booksSettings", { companyId: C, booksStartDate: D("2026-01-01"), chartVersion: 0, lastManualJournalNumber: 0 });
   fake.seed("account", { id: BANK, companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
@@ -386,15 +404,16 @@ describe("brief 17, MONEY: the Owner Service Charge is owed for a Unit in Proper
 });
 
 describe("brief 17: a letting begins only on a Unit in Property Management", () => {
-  const lease = (unitId: string) =>
-    runCreateLeaseTransaction({ companyId: C, unitId, data: { startDate: D("2026-12-01"), endDate: D("2027-11-30"), rentAmount: 550, tenants: [{ tenantId: T_AYAAN, role: "PRIMARY" }] } as never });
-  const reserve = (unitId: string) =>
-    createReservation({ companyId: C, byUserId: null, now: NOW, unitId, personId: P_AYAAN, holdFrom: "2026-11-13", holdUntil: "2026-11-30", depositMinor: 50_000, moneyAccountId: BANK }, h.db.asGlobalClient as unknown as PmDb);
+  const lease = (unitId: string, startDate = "2026-12-01", endDate: string | null = "2027-11-30") =>
+    runCreateLeaseTransaction({ companyId: C, unitId, data: { startDate: D(startDate), endDate: endDate ? D(endDate) : null, rentAmount: 550, tenants: [{ tenantId: T_AYAAN, role: "PRIMARY" }] } as never });
+  const reserve = (unitId: string, holdUntil = "2026-11-30") =>
+    createReservation({ companyId: C, byUserId: null, now: NOW, unitId, personId: P_AYAAN, holdFrom: "2026-11-13", holdUntil, depositMinor: 50_000, moneyAccountId: BANK }, h.db.asGlobalClient as unknown as PmDb);
+  const pmDb = () => h.db.asGlobalClient as unknown as PmDb;
 
   it("a lease on one of the six is refused by name; nothing is written", async () => {
     const out = await refusal(lease(flat(1)));
     expect(out).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
-    expect(out.message).toBe("Unit 1 is not in Property Management, so a lease cannot begin on it. Add the unit to Property Management on its building's page first. Nothing was changed.");
+    expect(out.message).toBe("Unit 1 is not in Property Management for the days of this lease, so the lease cannot begin on it. Add the unit to Property Management on its building's page for those days first. Nothing was changed.");
     await expect(lease(flat(6))).rejects.toBeInstanceOf(UnitNotInPropertyManagementError);
     expect(h.db.all("lease").map((l) => l.id)).toEqual([L_FLAT7]);
     expect(h.db.all("unitLettingGuard")).toEqual([]);
@@ -428,6 +447,70 @@ describe("brief 17: a letting begins only on a Unit in Property Management", () 
     expect(h.db.all("reservation")).toEqual([]);
   });
 
+  it("ledger review F3: a lease is judged on its own days, not on today; it may not run past its flat's role", async () => {
+    // Flat 10 leaves Property Management on 1 January 2027. Its role is in force today.
+    Object.assign(role(10), { effectiveTo: D("2027-01-01") });
+    // A lease that begins after the role has ended, one that runs past it, and an open-ended one: refused.
+    expect(await refusal(lease(flat(10), "2027-02-01", "2027-12-31"))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(await refusal(lease(flat(10), "2026-12-01", "2027-11-30"))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(await refusal(lease(flat(10), "2026-12-01", "2027-01-01"))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(await refusal(lease(flat(10), "2026-12-01", null))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(h.db.all("lease").map((l) => l.id)).toEqual([L_FLAT7]);
+    // A lease whose last day is the role's last day (31 December) is made.
+    expect(await lease(flat(10), "2026-12-01", "2026-12-31")).toMatchObject({ unitId: flat(10), status: "PENDING" });
+  });
+
+  it("ledger review F3: a lease back-dated to before its flat's role began is refused; an open-ended lease on an open role is made", async () => {
+    expect(await refusal(lease(flat(10), "2026-07-01", "2027-06-30"))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(await lease(flat(10), "2026-08-10", null)).toMatchObject({ unitId: flat(10), status: "PENDING" });
+  });
+
+  it("ledger review F1 with F3: in a building ticked for the future, a lease from the role's first day is made and one before it is refused", async () => {
+    Object.assign(attachment(), { effectiveFrom: D("2026-12-01") });
+    for (let n = 7; n <= 10; n++) Object.assign(role(n), { effectiveFrom: D("2026-12-01") });
+    expect(await refusal(lease(flat(10), "2026-11-20", "2027-11-19"))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+    expect(await lease(flat(10), "2026-12-01", "2027-11-30")).toMatchObject({ unitId: flat(10), status: "PENDING" });
+  });
+
+  it("ledger review F10: the re-check inside the transaction refuses a lease whose flat left Property Management after the first check", async () => {
+    h.betweenCheckAndTransaction = () => Object.assign(role(10), { effectiveTo: D("2026-11-01") });
+    const out = await refusal(lease(flat(10)));
+    expect(out).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(h.db.all("lease").map((l) => l.id)).toEqual([L_FLAT7]);
+  });
+
+  it("ledger review F3: a lease is not moved onto a flat whose role ends before the lease does; the days before today are not asked about", async () => {
+    // The lease on flat 7 runs 1 September 2026 to 31 August 2027.
+    Object.assign(role(8), { effectiveTo: D("2027-01-01") });
+    expect(await refusal(changeLeaseUnit({ companyId: C, leaseId: L_FLAT7, newUnitId: flat(8) }))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    // Flat 9's role began on 1 October, after the lease's first day but before today: judged from today, it moves.
+    Object.assign(role(9), { effectiveFrom: D("2026-10-01") });
+    expect(await changeLeaseUnit({ companyId: C, leaseId: L_FLAT7, newUnitId: flat(9) })).toMatchObject({ unitId: flat(9) });
+  });
+
+  it("ledger review F3: a reservation is judged on its hold days; it may not run past the flat's role", async () => {
+    // Flat 10 leaves Property Management on 20 November. A hold from today to the 30th runs past it; to the 19th does not.
+    Object.assign(role(10), { effectiveTo: D("2026-11-20") });
+    expect(await refusal(reserve(flat(10)))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(h.db.all("reservation")).toEqual([]);
+    expect(await reserve(flat(10), "2026-11-19")).toMatchObject({ unitId: flat(10), state: "HELD" });
+  });
+
+  it("ledger review F10: a reservation already held on a flat that has since left Property Management is still refunded", async () => {
+    const held = await reserve(flat(10));
+    Object.assign(role(10), { effectiveTo: D("2026-11-13") });
+    const refunded = await refundReservation({ companyId: C, byUserId: null, reservationId: held.id, now: NOW, occurredAt: NOW }, pmDb());
+    expect(refunded).toMatchObject({ state: "REFUNDED", depositOutcome: "REFUNDED" });
+    expect(h.db.all("account").find((a) => a.id === BANK)).toMatchObject({ balance: 1000 });
+  });
+
+  it("ledger review F10: and is still forfeited", async () => {
+    const held = await reserve(flat(10));
+    Object.assign(role(10), { effectiveTo: D("2026-11-13") });
+    const forfeited = await forfeitReservation({ companyId: C, byUserId: null, reservationId: held.id, now: NOW, occurredAt: NOW }, pmDb());
+    expect(forfeited).toMatchObject({ state: "FORFEITED", depositOutcome: "FORFEITED" });
+  });
+
   it("a lease moved onto one of the six is refused, and the lease stays where it was", async () => {
     const out = await refusal(changeLeaseUnit({ companyId: C, leaseId: L_FLAT7, newUnitId: flat(2) }));
     expect(out).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
@@ -440,7 +523,7 @@ describe("brief 17: a letting begins only on a Unit in Property Management", () 
   it("a reservation on one of the six is refused before any deposit is taken", async () => {
     const out = await refusal(reserve(flat(3)));
     expect(out).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
-    expect(out.message).toBe("Unit 3 is not in Property Management, so it cannot be reserved for a tenant. Add the unit to Property Management on its building's page first. No deposit was taken.");
+    expect(out.message).toBe("Unit 3 is not in Property Management for the days of this hold, so it cannot be reserved for a tenant. Add the unit to Property Management on its building's page for those days first. No deposit was taken.");
     expect(h.db.all("reservation")).toEqual([]);
     expect(h.db.all("reservationEvent")).toEqual([]);
     expect(h.db.all("account").find((a) => a.id === BANK)).toMatchObject({ balance: 1000 });

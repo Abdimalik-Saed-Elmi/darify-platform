@@ -33,8 +33,17 @@ import { businessDateOf } from "@/utils/business-timezone";
  * Mogadishu, not from 03:00. The zone is read only after step 2 finds an attachment. The charge run
  * passes the first day of the period it bills (itself a UTC-midnight label), never today.
  *
+ * A span of days (ledger review F3). A letting is judged on the days it runs, not on the day it is
+ * typed in: with `through` given, a role must be in force on `on` AND still in force on `through`
+ * (the last day, inclusive); `through: null` is open-ended and needs an open role. `on` may also be
+ * a function of the Company's zone (ledger review F4: the day of the work), so the zone is still
+ * read only after a period is found.
+ *
  * Reads only. No Mandate, Lease, Ownership or fee setting is read or written here.
  */
+
+/** A UTC-midnight day label, or how to make one from the Company's zone (read only once a period is found). */
+export type PmDay = Date | ((timeZone: string) => Date);
 
 type Row = { buildingId: string; effectiveFrom: Date; effectiveTo?: Date | null };
 type RoleRow = { unitId: string; effectiveFrom: Date; effectiveTo?: Date | null };
@@ -48,8 +57,14 @@ export type PmUnitScopeDb = {
 
 export const UNIT_NOT_IN_PROPERTY_MANAGEMENT = "UNIT_NOT_IN_PROPERTY_MANAGEMENT";
 
-const inForceOn = (p: { effectiveFrom: Date; effectiveTo?: Date | null }, on: Date) =>
-  p.effectiveFrom.getTime() <= on.getTime() && (p.effectiveTo == null || p.effectiveTo.getTime() > on.getTime());
+/** In force on `on`, and, when a span is asked about, through its last day (`null`: for ever, so the role must be open). */
+const inForceOn = (p: { effectiveFrom: Date; effectiveTo?: Date | null }, on: Date, through?: Date | null) => {
+  if (p.effectiveFrom.getTime() > on.getTime()) return false;
+  if (p.effectiveTo == null) return true;
+  if (through === null) return false;
+  const last = through && through.getTime() > on.getTime() ? through : on;
+  return p.effectiveTo.getTime() > last.getTime();
+};
 
 /** Today as the Company's date label (UTC midnight of the Company's calendar date; Brief 15 A). */
 export async function pmScopeToday(db: unknown, companyId: string, now: Date = new Date()): Promise<Date> {
@@ -61,15 +76,17 @@ export async function pmScopeToday(db: unknown, companyId: string, now: Date = n
  * hold no Property Management role in force on `on`. `[]` when no Building asked about has a period.
  *
  * @param buildingIds the Buildings asked about; null = every Building of the Company.
- * @param on a UTC-midnight day label; omitted = today in the Company's zone.
+ * @param on a UTC-midnight day label (or a function of the Company's zone giving one); omitted = today in the Company's zone.
  * @param onlyUnitIds narrows the answer to these Units (a single-Unit check reads one Unit, not a Building).
+ * @param through the last day of a span beginning on `on` (inclusive); null = open-ended; omitted = the one day.
  */
 export async function unitIdsOutsidePm(
   db: unknown,
   companyId: string,
   buildingIds: readonly string[] | null,
-  on?: Date,
+  on?: PmDay,
   onlyUnitIds?: readonly string[],
+  through?: Date | null,
 ): Promise<string[]> {
   if (buildingIds && !buildingIds.length) return [];
   if (onlyUnitIds && !onlyUnitIds.length) return [];
@@ -82,7 +99,7 @@ export async function unitIdsOutsidePm(
   // The control: no attachment, no clause, no further read.
   if (!periods.length) return [];
 
-  const day = on ?? (await pmScopeToday(db, companyId));
+  const day = typeof on === "function" ? on(await companyTimeZone(db, companyId)) : (on ?? (await pmScopeToday(db, companyId)));
   // Ledger review F1: any period row, begun or not, makes the roles decide on every day.
   const attached = [...new Set(periods.map((p) => p.buildingId))];
 
@@ -96,7 +113,7 @@ export async function unitIdsOutsidePm(
     where: { companyId, unitId: { in: units.map((u) => u.id) } },
     select: { unitId: true, effectiveFrom: true, effectiveTo: true },
   })) as RoleRow[];
-  const inPm = new Set(roles.filter((r) => inForceOn(r, day)).map((r) => r.unitId));
+  const inPm = new Set(roles.filter((r) => inForceOn(r, day, through)).map((r) => r.unitId));
   return units.filter((u) => !inPm.has(u.id)).map((u) => u.id);
 }
 
@@ -136,11 +153,11 @@ export function pmUnitsPhrase(units: ReadonlyArray<{ unitNumber: string | null }
  */
 export async function assertUnitsInPm(
   db: unknown,
-  args: { companyId: string; unitIds: readonly string[]; on?: Date; sentence: (who: { subject: string; verb: string }) => string },
+  args: { companyId: string; unitIds: readonly string[]; on?: PmDay; through?: Date | null; sentence: (who: { subject: string; verb: string }) => string },
 ): Promise<void> {
   const ids = [...new Set(args.unitIds)];
   if (!ids.length) return;
-  const outside = await unitIdsOutsidePm(db, args.companyId, null, args.on, ids);
+  const outside = await unitIdsOutsidePm(db, args.companyId, null, args.on, ids, args.through);
   if (!outside.length) return;
   const units = await namePmUnits(db, args.companyId, outside);
   throw new UnitNotInPropertyManagementError(args.sentence(pmUnitsPhrase(units)), { units });
