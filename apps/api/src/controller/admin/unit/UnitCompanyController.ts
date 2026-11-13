@@ -27,6 +27,7 @@ import { bulkAssignUnitTypeSchema } from "@/validation/admin/unit-type/UnitTypeV
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { unitAttributesFromType } from "@/utils/unit-type-attrs";
 import { uploadFile } from "@/lib/digitalocean-spaces";
+import { browserUrlForUploadedImage } from "@/utils/uploaded-image-url";
 // ----- brief 9 AC -----
 import { signDocumentUrls } from "@/areas/core/document/document.service";
 // ----- end brief 9 AC -----
@@ -495,6 +496,8 @@ export const uploadUnitImage = async (req: Request, res: Response) => {
       });
     }
 
+    // With no object store the stored link is fallback://, which no browser can load (brief 17).
+    const coverUrl = browserUrlForUploadedImage(uploadResult.document.fileUrl, file);
     const actorId = req.user?.id;
     if (actorId) {
       await prisma.document.create({
@@ -503,7 +506,7 @@ export const uploadUnitImage = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Main image for unit ${unit.unitNumber}`,
           type: "UNIT_COVER",
-          url: uploadResult.document.fileUrl,
+          url: coverUrl,
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",
@@ -518,12 +521,12 @@ export const uploadUnitImage = async (req: Request, res: Response) => {
 
     await prisma.unit.update({
       where: { id: unitId },
-      data: { imageUrl: uploadResult.document.fileUrl },
+      data: { imageUrl: coverUrl },
     });
 
     return res.status(200).json({
       success: true,
-      url: uploadResult.document.fileUrl,
+      url: coverUrl,
       message: "Unit image uploaded successfully",
     });
   } catch (error) {
@@ -605,7 +608,7 @@ export const uploadUnitGallery = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Gallery image for unit ${unit.unitNumber}`,
           type: "UNIT_GALLERY",
-          url: uploadResult.document.fileUrl,
+          url: browserUrlForUploadedImage(uploadResult.document.fileUrl, file),
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",
