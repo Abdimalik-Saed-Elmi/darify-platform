@@ -70,3 +70,15 @@
 - **Profit & Loss:** stays as it is. "Owner Service Charges" and "Service profit" read differently; no wording is needed.
 - **Bank Deposits:** the button "Record Transfer" becomes "Record Deposit".
 - **U3:** accounts 4300 keep their names until after the presentation (see EXISTING-DEFECTS U3).
+
+## The rulings of Friday 13 November 2026 (the owner, word for word in `docs/questions/b16/RULINGS-2026-11-13.md`)
+- **The thirteen milestone questions (A10, A11, A13, A14, A15, A16, C1, C3, C5, E2, E5, F16, F18):** the default on all thirteen. Two with a word added:
+  - **A10:** correct, and not an omission. An association building has no single owner, and the screen says so; it does not leave a blank where an owner would be.
+  - **C5, the map pin:** yes, a new read is added. Existing responses stay unchanged.
+- **R9-25, R9-26, R9-27:** the default (a) on each.
+- **R9-24:** the default (a): Property Management keeps the expense category and its link; the books notify it. Estimate first; build only if under a day.
+- **"In Property Management"** means the per-unit Property Management role, only in buildings that have a Property Management period: for the manager's lists, the Owner Service Charge run and the lease form. "A charge is owed because a service was agreed, never because someone owns something."
+- **The company's own sale deposits in "Owed to Sellers":** left as they are until the trading profit-and-loss; recorded as a named gap; must appear on no owner statement or payable report as money owed to a third party.
+- **A "New person" form:** yes; it creates a Person only, never an owner, a tenant or a user.
+- **A yearly association budget levied by month:** not now; a named item.
+- **March dates in the demo:** a demo company whose books start 1 January 2026.
