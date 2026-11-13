@@ -9,12 +9,14 @@ import {
   attachPmBuilding,
   changePmBuildingStart,
   changePmBuildingUnits,
+  documentsStrandedByPmStartChange,
   endPmBuilding,
   PmBuildingAttachmentError,
   PmBuildingAttachmentForbiddenError,
   preparePmBuildingStartChange,
   readPmBuildingPeriods,
 } from "@/areas/pm/building-attachment.service";
+import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
 
 /**
@@ -143,9 +145,18 @@ const isWriteConflict = (e: unknown): boolean => {
  * POST /pm/buildings/:buildingId/attachment/start (Brief 19; the owner's ruling of 13 November 2026,
  * "CHANGE START DATE"): put right the start of the Building's open period, with a reason. The rules
  * are the service's (`changePmBuildingStart`): earlier is allowed, later is refused while anything
- * already raised stands on the days it would close, naming it. The audit row is marked as a
- * CORRECTION (its action), with the old start in `oldData` and who, from, to and why in `metadata`;
- * the Unit Events are written by the service inside the transaction.
+ * already raised stands on the days it would close, naming it.
+ *
+ * The record (ledger review F2). The Unit Events are written by the service inside the transaction.
+ * The audit row is written INSIDE the same transaction too, not after it as on the older routes of
+ * this file: marked as a CORRECTION (its action), with the old start in `oldData` and who, from, to
+ * and why in `metadata`. If it cannot be written the change is not made, so a committed change never
+ * answers 500 for want of its audit row.
+ *
+ * After the commit (ledger review F3), for a LATER start, the closed days are read once more. A
+ * document raised at the same moment by a writer that shares no guard with this change is reported
+ * through the Company's alarm (`PostingFailure`, never throws) and as a `warnings` entry in the
+ * answer. The change stands: it is already committed.
  */
 export const changePmBuildingStartHandler = async (req: Request, res: Response) => {
   try {
@@ -165,24 +176,49 @@ export const changePmBuildingStartHandler = async (req: Request, res: Response) 
     };
     // Outside the transaction: the refusals that need no document read, and the Units' letting guards.
     await preparePmBuildingStartChange(prisma, input);
-    const result = await prisma.$transaction((tx) => changePmBuildingStart(tx, input), TX);
-    const from = result.previousEffectiveFrom.toISOString();
-    const to = result.effectiveFrom.toISOString();
-    await createAuditLog({
-      action: "CORRECTION",
-      entityType: "PM_BUILDING_ATTACHMENT",
-      entityId: result.attachment.id,
-      oldData: { effectiveFrom: from },
-      newData: result,
-      description: `Correction: the start of the building's period in Property Management changed from ${from.slice(0, 10)} to ${to.slice(0, 10)} (${result.moved.length} unit${result.moved.length === 1 ? "" : "s"} moved with it). Reason: ${result.reason}`,
-      metadata: { correction: true, field: "effectiveFrom", from, to, reason: result.reason, direction: result.direction, movedUnitIds: result.moved },
-      userId: u.id,
-      userEmail: u.email,
-      userRole: u.role,
-      userName: u.name,
-      companyId,
-    });
-    return res.status(200).json({ success: true, data: result });
+    const { closed, ...data } = await prisma.$transaction(async (tx) => {
+      const result = await changePmBuildingStart(tx, input);
+      const from = result.previousEffectiveFrom.toISOString();
+      const to = result.effectiveFrom.toISOString();
+      await tx.auditLog.create({
+        data: {
+          action: "CORRECTION",
+          entityType: "PM_BUILDING_ATTACHMENT",
+          entityId: result.attachment.id,
+          oldData: { effectiveFrom: from },
+          newData: JSON.parse(JSON.stringify({ ...result, closed: undefined })),
+          description: `Correction: the start of the building's period in Property Management changed from ${from.slice(0, 10)} to ${to.slice(0, 10)} (${result.moved.length} unit${result.moved.length === 1 ? "" : "s"} moved with it). Reason: ${result.reason}`,
+          metadata: { correction: true, field: "effectiveFrom", from, to, reason: result.reason, direction: result.direction, movedUnitIds: result.moved, recordedOnUnitIds: result.recordedOn },
+          userId: u.id,
+          userEmail: u.email,
+          userRole: u.role,
+          userName: u.name,
+          companyId,
+        },
+      });
+      return result;
+    }, TX);
+
+    // Ledger review F3: the change is committed. Read the closed days once more; nothing below may fail the answer.
+    const warnings: Array<{ code: string; message: string; count?: number; documents?: unknown[] }> = [];
+    if (closed.length) {
+      const alarm = { companyId, operation: POSTING_FAILURE_OPERATION.PM_START_CHANGE_STRANDED_DOCUMENTS, sourceType: "PM_BUILDING_ATTACHMENT", sourceId: data.attachment.id };
+      try {
+        const stranded = await documentsStrandedByPmStartChange(prisma, { companyId, buildingId, closed });
+        if (stranded.length) {
+          const message =
+            `The start date was changed, but ${stranded.length === 1 ? "a document was" : `${stranded.length} documents were`} raised at the same moment on days that are no longer in Property Management: ` +
+            `${stranded.slice(0, 5).map((d) => d.label).join(", ")}${stranded.length > 5 ? ` and ${stranded.length - 5} more` : ""}. Cancel or reverse ${stranded.length === 1 ? "it" : "them"}.`;
+          await raisePostingFailure({ ...alarm, error: Object.assign(new Error(message), { name: "DOCUMENTS_STRANDED" }) });
+          warnings.push({ code: "DOCUMENTS_STRANDED", message, count: stranded.length, documents: stranded.slice(0, 50) });
+        }
+      } catch (recheckError) {
+        const message = "The start date was changed, but the days it closed could not be read again for documents raised at the same moment. Check those days by hand.";
+        await raisePostingFailure({ ...alarm, error: Object.assign(new Error(`${message} (${recheckError instanceof Error ? recheckError.message : String(recheckError)})`), { name: "RECHECK_FAILED" }) });
+        warnings.push({ code: "STRANDING_RECHECK_FAILED", message });
+      }
+    }
+    return res.status(200).json({ success: true, data: { ...data, warnings } });
   } catch (e) {
     if (e instanceof PmBuildingAttachmentForbiddenError) return res.status(e.statusCode).json({ success: false, error: e.message, code: e.code });
     if (isWriteConflict(e)) {

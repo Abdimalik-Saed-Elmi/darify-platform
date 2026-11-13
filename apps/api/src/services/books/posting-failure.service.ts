@@ -92,6 +92,18 @@ export const POSTING_FAILURE_OPERATION = {
    */
   SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED: "SALES_DEPOSIT_SHORTFALL_ACKNOWLEDGED",
   // ----- end brief 11 S11 -----
+  // ----- brief 19 (ledger review F3) -----
+  /**
+   * The start of a Building's Property Management period was moved LATER, and after the change had
+   * committed a document was found standing on a day it closed: an Owner Invoice, an owner-charged
+   * Expense or a Supply usage raised at the same moment (those writers claim nothing the change
+   * writes). The document is now for a day outside Property Management and must be cancelled or
+   * reversed by staff. errorName DOCUMENTS_STRANDED (the message names them), or RECHECK_FAILED when
+   * the read after the commit could not be made; sourceType PM_BUILDING_ATTACHMENT; sourceId is the
+   * period row.
+   */
+  PM_START_CHANGE_STRANDED_DOCUMENTS: "PM_START_CHANGE_STRANDED_DOCUMENTS",
+  // ----- end brief 19 -----
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 
