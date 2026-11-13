@@ -152,10 +152,11 @@ const signed = (referenceId = "REF1") => ({
   payload: { event: "authorization", merchant_uid: "M", payment: { status: "APPROVED", reference_id: referenceId, transaction_id: "WP-1", amount: 100, currency: "USD" } } as never,
   rawPayload: { amount: 100 } as never,
 });
-function legacyCallback(body: object) {
-  const { res } = capture();
+async function legacyCallback(body: object) {
+  const { out, res } = capture();
   const req = { method: "POST", query: { token: "legacy-token" }, body, headers: { "user-agent": "legacy" } };
-  return waafiPayCallbackWebhook(req as unknown as Request, res);
+  await waafiPayCallbackWebhook(req as unknown as Request, res);
+  return out;
 }
 
 describe("RC5 (N2): the synchronous pay call's finalize throws after the provider approved", () => {
@@ -202,12 +203,29 @@ describe("RC5 (N2): the signed webhook's or legacy callback's finalize throws af
     expect(unrecorded().map((r) => [r.sourceId, r.errorName])).toEqual([["REF1", "FINALIZE_FAILED"]]);
   });
 
-  it("legacy callback on an in-flight row: a WAAFI_APPROVED_NOT_RECORDED row is written", async () => {
+  // Brief 18 (ledger review P21S7-F2). This test used to pin `rejects.toThrow("injected books posting
+  // fault")`: the controller returned handleLegacyCallback without awaiting it, so the fault left the
+  // handler as a rejected promise, which under Express is an unhandled rejection and no answer at all.
+  // The handler now awaits it: the fault is caught by the handler's own catch and answered 500 (the
+  // provider delivers again). What RC5 is about is unchanged and still asserted: nothing recorded, the
+  // WAAFI_APPROVED_NOT_RECORDED row written, the approval stored on a row still in flight, and the
+  // retry (reconcile) records it once the fault clears.
+  it("legacy callback on an in-flight row: answered 500, a WAAFI_APPROVED_NOT_RECORDED row is written, and reconcile records it once the fault clears", async () => {
     seedTx(awaiting("REF1"), { responseMsg: "RCS_SUCCESS" });
     h.fault = true;
-    await expect(legacyCallback(approved("REF1"))).rejects.toThrow("injected books posting fault");
+    const out = await legacyCallback(approved("REF1"));
+    expect(out.status).toBe(500);
     expect(payments()).toHaveLength(0);
     expect(unrecorded().map((r) => [r.sourceId, r.errorName])).toEqual([["REF1", "FINALIZE_FAILED"]]);
+    // Ledger review R2: the 500 came from the injected fault, as the old `rejects.toThrow` showed.
+    expect(String(unrecorded()[0].errorMessage)).toContain("injected books posting fault");
+    expect(txRow().status).toBe("PROCESSING");
+    expect((txRow().rawResponse as { params: { state: string } }).params.state).toBe("APPROVED");
+
+    h.fault = false;
+    await reconcileInFlightWaafiTransactions(INV);
+    expect(txRow().status).toBe("COMPLETED");
+    expect(payments()).toHaveLength(1);
   });
 
   it("control: a declined signed webhook (5310, ended as CANCELLED) raises no alarm", async () => {

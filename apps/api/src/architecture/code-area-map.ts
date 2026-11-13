@@ -53,6 +53,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/generateUniqueId.ts",
     "src/utils/pdf-attachment.ts",
     "src/utils/cache-bust-url.ts",
+    "src/utils/uploaded-image-url.ts", // brief 17: fallback:// photograph to a data URL, no import
   ),
   // Dead code that Brief 8 section A deletes; mapped only so no file under src/lib or src/utils is unchecked.
   ...r("platform", "src/utils/pdfGenerator.ts"),

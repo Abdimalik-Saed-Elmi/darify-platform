@@ -24,16 +24,92 @@ import { withCashAndBankTransaction, type TransactionRunner } from "@/services/f
  * refused as a request is; checked before the transaction and again inside it, as the active-Lease
  * count is.
  */
-function assertUnitMayBeLet(db: Prisma.TransactionClient, companyId: string, unitId: string, days: { from: PmDay; through: Date | null }): Promise<void> {
+function assertUnitMayBeLet(
+  db: Prisma.TransactionClient,
+  companyId: string,
+  unitId: string,
+  days: { from: PmDay; through: Date | null },
+  what: "NEW_LETTING" | "DAYS_ADDED_BY_EDIT" = "NEW_LETTING",
+): Promise<void> {
   return assertUnitsInPm(db, {
     companyId,
     unitIds: [unitId],
     on: days.from,
     through: days.through,
     sentence: (who) =>
-      `${who.subject} ${who.verb} not in Property Management for the days of this lease, so the lease cannot begin on it. ` +
-      `Add the unit to Property Management on its building's page for those days first. Nothing was changed.`,
+      what === "DAYS_ADDED_BY_EDIT"
+        ? // Brief 18: the same rule and code, said of an edit (the days it adds, not the whole Lease).
+          `${who.subject} ${who.verb} not in Property Management for the days this change would add to the lease, so the lease cannot be changed to run on them. ` +
+          `Add the unit to Property Management on its building's page for those days first. Nothing was changed.`
+        : `${who.subject} ${who.verb} not in Property Management for the days of this lease, so the lease cannot begin on it. ` +
+          `Add the unit to Property Management on its building's page for those days first. Nothing was changed.`,
   });
+}
+
+const LEASE_DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Brief 18 (the owner's ruling: "EDITING A LEASE'S DATES — refuse it when it would put the lease
+ * outside the unit's role"). The stretches of days an edit ADDS to a Lease: the days of the Lease as
+ * it would be (`after`) that are not days of the Lease as it stands (`before`). Both are first day to
+ * last day, inclusive, as UTC-midnight labels; a null last day is open-ended. Pure.
+ *   - a start moved earlier adds the days from the new first day to the day before the old one;
+ *   - a last day moved later (or cleared) adds the days from the day after the old last day on;
+ *   - a Lease moved wholly off its old days adds all of its new days;
+ *   - a Lease shortened, or left as it is, adds nothing: `[]`.
+ */
+export function leaseDaysAdded(
+  before: { from: Date; last: Date | null },
+  after: { from: Date; last: Date | null },
+): Array<{ from: Date; through: Date | null }> {
+  const added: Array<{ from: Date; through: Date | null }> = [];
+  if (after.from.getTime() < before.from.getTime()) {
+    const dayBeforeOldStart = before.from.getTime() - LEASE_DAY_MS;
+    added.push({ from: after.from, through: after.last && after.last.getTime() < dayBeforeOldStart ? after.last : new Date(dayBeforeOldStart) });
+  }
+  if (before.last && (after.last === null || after.last.getTime() > before.last.getTime())) {
+    const dayAfterOldLast = before.last.getTime() + LEASE_DAY_MS;
+    added.push({ from: after.from.getTime() > dayAfterOldLast ? after.from : new Date(dayAfterOldLast), through: after.last });
+  }
+  return added;
+}
+
+/**
+ * Brief 18, ledger review F1: the last day RENT runs on a Lease, which is what the Property
+ * Management role is judged against on an edit, a move and a swap. Every rent path reads `endDate`
+ * only and never `moveOutDate` (the rent run selects on `endDate`, auto-invoice.service.ts; the
+ * schedules end at `endDate`, or two years on when it is null, rent-schedule.service.ts; the expiry
+ * job fires on `endDate`, lease-auto-expire.job.ts). So:
+ *   - no end date: open-ended (null), WHATEVER the move-out date says; rent runs until someone ends it;
+ *   - otherwise the later of the end date and the move-out date. Taking the later is the cautious
+ *     reading while billing ignores the move-out date: a move-out date after the end date is judged
+ *     although rent stops at the end date (too strict there, on purpose; review F6).
+ * This is NOT `leaseLastDay` (`moveOutDate ?? endDate`), which is the reservation hold's reading of
+ * the days a tenant is in the Unit and is left as it is.
+ */
+function leaseBilledLastDay(lease: { endDate?: Date | null; moveOutDate?: Date | null }): Date | null {
+  if (!lease.endDate) return null;
+  const end = utcDayOf(lease.endDate);
+  if (!lease.moveOutDate) return end;
+  const out = utcDayOf(lease.moveOutDate);
+  return out.getTime() > end.getTime() ? out : end;
+}
+
+/**
+ * The days a Lease would run on a Unit it lands on today (a move, a swap, an ended Lease brought
+ * back): from the later of today (the Company's day) and the Lease's first day, through the last day
+ * rent runs on it (`leaseBilledLastDay`). The days already lived are not asked about (Brief 17,
+ * ledger review F3).
+ */
+function leaseDaysFromToday(lease: { startDate: Date; endDate?: Date | null; moveOutDate?: Date | null }, now?: Date): { from: PmDay; through: Date | null } {
+  const leaseStart = utcDayOf(lease.startDate);
+  return {
+    from: (timeZone) => {
+      const today = businessDateOf(now ?? new Date(), timeZone);
+      return today.getTime() > leaseStart.getTime() ? today : leaseStart;
+    },
+    through: leaseBilledLastDay(lease),
+  };
 }
 
 function lettingTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
@@ -695,6 +771,65 @@ async function leasePersonIdsOf(db: DbClient, companyId: string, leaseId: string
 const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
 
 /**
+ * Brief 18 (the owner's ruling of 13 November 2026, closing ledger re-check N1): "EDITING A LEASE'S
+ * DATES — refuse it when it would put the lease outside the unit's role. ... A rule with a hole where
+ * someone would naturally walk through is not a rule."
+ *
+ * THE RULE. An edit is refused only when it ADDS days to the Lease that lie outside its Unit's
+ * Property Management role. Every stretch of days the edit adds is judged exactly as the days of a
+ * new Lease are (`assertUnitMayBeLet`: the one predicate, the same code `UNIT_NOT_IN_PROPERTY_MANAGEMENT`,
+ * 409): a role must be in force on the stretch's first day and still in force on its last, and an
+ * open-ended stretch needs an open role.
+ *   - The days a Lease holds are the days RENT runs on it (ledger review F1): its first day to
+ *     `leaseBilledLastDay` (for ever when it has no end date, whatever its move-out date; otherwise
+ *     the later of the end date and the move-out date), while it is PENDING or ACTIVE, the two
+ *     statuses Property Management counts as a letting when a Unit is ticked in or taken out. A
+ *     TERMINATED, CANCELLED or EXPIRED Lease holds no days.
+ *   - Days are added by: a start moved earlier; a last day moved later or cleared (the end date
+ *     moved later or cleared, with or without a move-out date; a move-out date set after the end
+ *     date); and an ended Lease brought back to PENDING or ACTIVE. One that ran is judged from the
+ *     later of today (the Company's day) and its first day, as a Lease moved onto a Unit is; one
+ *     that never ran (CANCELLED, or with no rent schedule) from its first day (ledger review F2).
+ *   - Known to be too strict in two corners (ledger review F6), on purpose: a stretch that crosses
+ *     from one role row onto another that abuts it is refused when no single row covers both its
+ *     ends; and a move-out date after the end date is judged although rent stops at the end date.
+ *   - NEVER refused: a Lease left ended or being ended by this edit; a Lease shortened at either end;
+ *     an edit whose dates are the dates the Lease already has (a form that sends every field), or
+ *     that names no date at all (rent, notes, parties, PENDING to ACTIVE). So a Lease that already
+ *     lies outside the role (let before the rule, or its Unit's role later removed) is refused only
+ *     for the days an edit would ADD outside the role, never for the days it already has.
+ *   - A Building with no Property Management period: the predicate answers after its one empty read,
+ *     and only when the edit adds days at all.
+ */
+async function assertLeaseEditStaysInPm(
+  db: DbClient,
+  input: {
+    companyId: string;
+    lease: { id: string; unitId: string; startDate: Date; endDate: Date | null; moveOutDate?: Date | null; status: string };
+    after: { status: string; startDate: Date; endDate: Date | null; moveOutDate: Date | null };
+    now?: Date;
+  },
+): Promise<void> {
+  const { companyId, lease, after } = input;
+  if (ENDED_LEASE_STATUSES.has(after.status)) return; // ended, or being ended: never refused
+  let added: Array<{ from: PmDay; through: Date | null }>;
+  if (ENDED_LEASE_STATUSES.has(lease.status)) {
+    // An ended Lease held no days: the days it would run are all added. Ledger review F2: a Lease that
+    // never ran (CANCELLED, or with no rent schedule) is given schedules for its WHOLE term when it
+    // goes ACTIVE (`applyLeaseStatusSideEffects`), so it is judged from its first day, as a new Lease
+    // is. Only a Lease that did run is judged from today: the days it lived are not asked about.
+    const neverRan = lease.status === LeaseStatus.CANCELLED || (await db.rentSchedule.count({ where: { leaseId: lease.id, isDeleted: false } })) === 0;
+    added = [neverRan ? { from: utcDayOf(after.startDate), through: leaseBilledLastDay(after) } : leaseDaysFromToday(after, input.now)];
+  } else {
+    added = leaseDaysAdded(
+      { from: utcDayOf(lease.startDate), last: leaseBilledLastDay(lease) },
+      { from: utcDayOf(after.startDate), last: leaseBilledLastDay(after) },
+    );
+  }
+  for (const days of added) await assertUnitMayBeLet(db, companyId, lease.unitId, days, "DAYS_ADDED_BY_EDIT");
+}
+
+/**
  * What an update of an existing Lease must satisfy (brief 14 D; ledger review F1; brief 15 C), in the
  * service so that every writer meets it. Called by the controller before, and again inside, its
  * transaction (`inTransaction: true`).
@@ -709,6 +844,8 @@ const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatu
  *   writer too: the reserving Person removed from their own Lease would leave another person's Lease on
  *   the held days. It is checked with the new parties.
  * - R10-R3 (a): when the hold applies, the Unit's letting guard is written inside the transaction.
+ * - Brief 18: the days the edit ADDS to the Lease must lie inside its Unit's Property Management role
+ *   (`assertLeaseEditStaysInPm`, above), outside and again inside the transaction.
  */
 export async function assertLeaseUpdateAllowed(
   db: DbClient,
@@ -726,6 +863,8 @@ export async function assertLeaseUpdateAllowed(
   const startDate = body.startDate ?? lease.startDate;
   const endDate = body.endDate !== undefined ? body.endDate : lease.endDate;
   const moveOutDate = body.moveOutDate !== undefined ? body.moveOutDate : (lease.moveOutDate ?? null);
+  // Brief 18: first, as the Property Management refusal is first for a new Lease.
+  await assertLeaseEditStaysInPm(db, { companyId, lease, after: { status, startDate, endDate, moveOutDate }, now: input.now });
   if ((body.startDate !== undefined || body.endDate !== undefined) && !ENDED_LEASE_STATUSES.has(status)) {
     await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate, occupantType }, db);
   }
@@ -813,14 +952,7 @@ export async function changeLeaseUnit(input: {
   // Brief 17: a Lease moved onto a Unit begins a letting on that Unit; the same refusal as a new Lease.
   // Ledger review F3: judged from the later of today (the Company's day) and the Lease's first day,
   // through the Lease's last day. The days already lived on the old Unit are not this Unit's.
-  const leaseStart = utcDayOf(lease.startDate);
-  await assertUnitMayBeLet(prisma, companyId, newUnitId, {
-    from: (timeZone) => {
-      const today = businessDateOf(new Date(), timeZone);
-      return today.getTime() > leaseStart.getTime() ? today : leaseStart;
-    },
-    through: leaseLastDay(lease),
-  });
+  await assertUnitMayBeLet(prisma, companyId, newUnitId, leaseDaysFromToday(lease));
   await ensureUnitLettingGuard(prisma, companyId, newUnitId); // brief 15 C (R10-R3 (a))
 
   return lettingTransaction(async (tx) => {
@@ -892,6 +1024,11 @@ export async function swapLeaseUnits(input: {
 
   const unitIdA = leaseA.unitId;
   const unitIdB = leaseB.unitId;
+  // Brief 18: each Lease begins a letting on the other's Unit, so each is judged as a Lease moved onto
+  // a Unit is (`changeLeaseUnit`): the same refusal, from the later of today and its first day through
+  // its last. Checked here and again inside the transaction.
+  await assertUnitMayBeLet(prisma, companyId, unitIdB, leaseDaysFromToday(leaseA));
+  await assertUnitMayBeLet(prisma, companyId, unitIdA, leaseDaysFromToday(leaseB));
   // brief 15 C (R10-R3 (a)): each Lease lands on the other's Unit, so both Units' guards are written.
   await ensureUnitLettingGuard(prisma, companyId, unitIdA);
   await ensureUnitLettingGuard(prisma, companyId, unitIdB);
@@ -927,6 +1064,9 @@ export async function swapLeaseUnits(input: {
     if (a.unitId !== unitIdA || b.unitId !== unitIdB) {
       throw new Error("Lease units changed; refresh and try again");
     }
+    // Brief 18: the Property Management role of each Unit, re-checked inside the transaction.
+    await assertUnitMayBeLet(tx, companyId, unitIdB, leaseDaysFromToday(leaseA));
+    await assertUnitMayBeLet(tx, companyId, unitIdA, leaseDaysFromToday(leaseB));
     // brief 14 D (R10-D2): each Lease lands on the other's Unit; a live hold for someone else on either refuses the swap.
     await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdB, startDate: leaseA.startDate, lastDay: leaseLastDay(leaseA), personIds: await leasePersonIdsOf(tx, companyId, leaseIdA) });
     await assertUnitNotHeldForOthers(tx, { companyId, unitId: unitIdA, startDate: leaseB.startDate, lastDay: leaseLastDay(leaseB), personIds: await leasePersonIdsOf(tx, companyId, leaseIdB) });
