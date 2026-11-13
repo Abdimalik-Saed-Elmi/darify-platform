@@ -97,3 +97,55 @@ describe("completeness score", () => {
     expect(scoreTitleChain(b)).toEqual(scoreTitleChain(full()));
   });
 });
+
+// ----- brief 17 (owner's ruling): the company has no national ID and never will -----
+describe("the Company itself as an owner is never marked down for a missing identity number", () => {
+  const COMPANY_NAME = "Hamar Homes";
+  const noId = { id: "p-co", nationalId: null, passportNumber: null };
+
+  /** The full chain with the current owner (the seller) replaced by `owner`. */
+  function withCurrentOwner(owner: NonNullable<ChainForScore["links"][number]["owner"]>, extra: Partial<ChainForScore["links"][number]> = {}): ChainForScore {
+    const c = full();
+    c.links[1] = { ...c.links[1], ownerName: COMPANY_NAME, owner, ...extra };
+    return c;
+  }
+  const identified = (r: ReturnType<typeof scoreTitleChain>) => r.checks.find((x) => x.key === "OWNERS_IDENTIFIED")!;
+
+  it("a chain owned by the Company (its Person marked isCompanySelf) scores what it would with an owner who has an ID", () => {
+    const withId = scoreTitleChain(withCurrentOwner({ id: "p-human", ...id("9") }));
+    const company = scoreTitleChain(withCurrentOwner({ ...noId, isCompanySelf: true }));
+    expect(withId.score).toBe(100);
+    expect(company.score).toBe(withId.score);
+    expect(company.grade).toBe(withId.grade);
+    expect(identified(company)).toMatchObject({ met: true, earned: 10, missing: null });
+    expect(company.missing.join(" ")).not.toContain(COMPANY_NAME);
+    expect(company.missing.join(" ")).not.toContain("No identity number");
+  });
+
+  it("the link's own companySelf mark is enough too, with or without the Person's flag", () => {
+    expect(scoreTitleChain(withCurrentOwner(noId, { companySelf: true })).score).toBe(100);
+    expect(scoreTitleChain(withCurrentOwner({ ...noId, isCompanySelf: false }, { companySelf: true })).score).toBe(100);
+  });
+
+  it("a human owner with no identity number is still marked down, and named", () => {
+    const human = scoreTitleChain(withCurrentOwner({ ...noId, isCompanySelf: false }));
+    expect(human.score).toBe(90);
+    expect(identified(human)).toMatchObject({ met: false, earned: 0, missing: `No identity number for: ${COMPANY_NAME}.` });
+    // No flag at all (a chain read before the flag existed) is a human owner.
+    expect(scoreTitleChain(withCurrentOwner(noId)).score).toBe(90);
+    expect(scoreTitleChain(withCurrentOwner(noId, { companySelf: false })).score).toBe(90);
+  });
+
+  it("with the Company and a human with no ID on one chain, only the human is named", () => {
+    const c = full();
+    c.links[0] = { ...c.links[0], ownerName: "First Invented", owner: { id: "p-1", nationalId: null, isCompanySelf: false } };
+    c.links[1] = { ...c.links[1], ownerName: COMPANY_NAME, owner: { ...noId, isCompanySelf: true } };
+    expect(identified(scoreTitleChain(c)).missing).toBe("No identity number for: First Invented.");
+  });
+
+  it("the Company is not asked for a number even when it is the only owner", () => {
+    const c: ChainForScore = { links: [{ id: "l1", sequence: 1, ownerName: COMPANY_NAME, owner: { ...noId, isCompanySelf: true }, acquiredOn: d("2026-01-10"), relinquishedOn: null }], evidence: [] };
+    expect(identified(scoreTitleChain(c)).met).toBe(true);
+  });
+});
+// ----- end brief 17 -----

@@ -78,7 +78,13 @@ export type ChainForScore = {
     id: string;
     sequence: number;
     ownerName?: string | null;
-    owner: { id?: string | null; nationalId?: string | null; passportNumber?: string | null } | null;
+    owner: { id?: string | null; nationalId?: string | null; passportNumber?: string | null; isCompanySelf?: boolean | null } | null;
+    /**
+     * brief 17 (owner's ruling): this owner is the Company itself (its own Person, isCompanySelf). The
+     * Company has no national ID and never will, so it is never marked down for it. Either this mark
+     * or the owner Person's own `isCompanySelf` is enough.
+     */
+    companySelf?: boolean | null;
     acquiredOn: Date | null;
     relinquishedOn: Date | null;
   }>;
@@ -185,10 +191,13 @@ export function scoreTitleChain(chain: ChainForScore | null): CompletenessResult
     links.length < 2 ? "Fewer than two owners, so continuity cannot be shown." : undated.length ? "Undated owners, so continuity cannot be shown." : breaks.length ? `The chain breaks between ${breaks.join("; ")}.` : null,
   );
 
-  const unidentified = links.filter((l) => !l.owner || identityKeys(l.owner).length === 0);
+  // brief 17 (owner's ruling): "no identity number" is never counted against the Company itself, and
+  // the missing list never names it. A human owner with no number is still marked down.
+  const isCompanySelf = (l: (typeof links)[number]) => l.companySelf === true || l.owner?.isCompanySelf === true;
+  const unidentified = links.filter((l) => !isCompanySelf(l) && (!l.owner || identityKeys(l.owner).length === 0));
   add(
     "OWNERS_IDENTIFIED",
-    "Every owner has a national ID or passport number on their Person record.",
+    "Every owner has a national ID or passport number on their Person record (the Company itself, which has none, is not asked for one).",
     !links.length ? "No owners, so no identities." : unidentified.length ? `No identity number for: ${unidentified.map(name).join(", ")}.` : null,
   );
 
