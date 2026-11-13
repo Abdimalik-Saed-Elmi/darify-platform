@@ -57,8 +57,10 @@ export function OfferForm() {
   const unitOwners = useUnitOwners(listing ? [listing.unitId] : []);
   const unitChain = useUnitChain(listing?.unitId ?? "");
   const lastLink = [...(unitChain.data?.chain?.links ?? [])].sort((a, b) => a.sequence - b.sequence).pop();
-  /** The company itself holds the title: it is the seller, and there is nothing to pick. */
-  const companySeller = lastLink?.owner?.isCompanySelf && !lastLink.relinquishedOn ? lastLink.owner : null;
+  /** The company itself holds the title and the unit has no owner on record (the API's rule): it is the seller, and there is nothing to pick. */
+  const hasRecordedOwner = (unitOwners.data ?? []).some((o) => o.current);
+  const companySeller =
+    unitOwners.isSuccess && !hasRecordedOwner && lastLink?.owner?.isCompanySelf && !lastLink.relinquishedOn ? lastLink.owner : null;
 
   const sellers = useMemo(() => {
     const m = new Map<string, string>();
