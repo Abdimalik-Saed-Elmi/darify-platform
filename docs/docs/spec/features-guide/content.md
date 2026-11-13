@@ -1,4 +1,4 @@
-# Sukaan Features Guide, version 4: the words
+# Sukaan Features Guide, version 5: the words
 #
 # HOW TO EDIT THIS FILE (no technical knowledge needed)
 #   * Lines that start with "#" followed by a space at the very top are notes and are ignored.
@@ -31,12 +31,12 @@ Sukaan is a complete, cloud-based system for property companies. It replaces spr
 - **Property management**: buildings, apartments, tenants and leases, monthly billing, payments with numbered receipts, owners, staff and reports.
 - **Association management**: each owner's share, the budget, the levy, payments and receipts, arrears, and proof that the money adds up.
 - **Real estate**: listings, offers and deposits, the title evidence chain, the double-sale check, the closing, and the handover into management.
-- **One record for every unit**: a unit keeps its identity across all three businesses, so what it was, who owned it and what happened to it can be read in one place.
+- **One building, one record per unit**: a building is registered once and joins each business on its own dates; every unit keeps its whole story in one place.
 
 ### The monthly cycle, handled for you
 - Set up your property: buildings, floors and apartments.
 - Register tenants and sign them to a lease. The rent schedule is created automatically.
-- Bill rent, deposits and utilities on one invoice, generated automatically each month.
+- Bill rent, deposits and service charges on one invoice, generated automatically each month.
 - Remind tenants by SMS, WhatsApp and email, by hand or automatically before and after the due date.
 - Collect payments by cash, EVC Plus, eDahab, bank or online through WaafiPay, with a numbered receipt for every payment.
 - Issue each association owner's levy, record what they pay and reconcile it with the bank.
@@ -47,8 +47,8 @@ Sukaan is a complete, cloud-based system for property companies. It replaces spr
 | Company administrator | The full system: property, tenants, finance, staff and payroll, associations, real estate, operations, reports and settings. |
 | Building manager | The same tools, limited to the buildings they are assigned to. |
 | Property owner | Their own units, their statement and their maintenance requests. |
-| Tenant | Their lease, invoices, payments, utility bills and maintenance requests. |
-| Utility provider | A separate portal to bill water, electricity or waste for the units they serve. |
+| Tenant | Their lease, invoices, payments, service bills and maintenance requests. |
+| Service provider | A separate portal to bill water, electricity or waste for the units they serve. |
 | Sukaan platform staff | Switch the association and real estate businesses on or off for each company. |
 
 callout blue: Every company is separate | Each company's data, users, branding and integrations are private to that company.
@@ -62,8 +62,8 @@ callout blue: Every company is separate | Each company's data, users, branding a
 shot: dashboard
 caption: The Sukaan dashboard
 intro: The moment you sign in, the dashboard shows how your property business is doing today. No spreadsheets, no phone calls to the office.
-- **Occupancy at a glance**: total apartments, how many are occupied, how many are vacant, and your occupancy rate.
-- **Money in and out**: total collected, rent, security deposits, utilities, outstanding balances, expenses and net income.
+- **Occupancy at a glance**: total units, how many are occupied, how many are vacant, and your occupancy rate.
+- **Money in and out**: total collected, rent, security deposits, services, outstanding balances, expenses and net income.
 - **Filter by period and building**: switch between all time, this month, this year or a custom range, for one building or all of them.
 - **One-click shortcuts**: add a tenant, record a payment, create a lease, add a unit or log a maintenance request straight from the home screen.
 - **Latest activity**: recent maintenance requests and expenses, so nothing slips through the cracks.
@@ -81,7 +81,7 @@ intro: Every property you manage lives in Sukaan, whether it is a large apartmen
 callout blue: Built for growing companies | Add as many buildings as your plan allows, and manage them all from one account.
 
 [feature]
-## Register a New Building — Six Simple Steps
+## Register a New Building — Seven Simple Steps
 shot: building-new
 caption: The Register New Building form
 intro: Adding a property takes a few minutes. A step-by-step form with a progress bar walks you through everything, and you can save at any step.
@@ -91,6 +91,7 @@ intro: Adding a property takes a few minutes. A step-by-step form with a progres
 - **4. Amenities**: tick features such as elevator, covered parking, generator, water storage, 24/7 security, gym or swimming pool.
 - **5. Gallery**: extra photos of the building.
 - **6. Quick setup**: generate the building's apartments automatically, floor by floor.
+- **7. Businesses**: tick which businesses the building is in (Real Estate, Association Management, Property Management). It has its own page further on in this guide.
 - Mark one building as your **head office** if needed.
 callout green: From empty to ready in minutes | With Quick setup, a new building and all of its apartments are ready to lease as soon as you save.
 
@@ -151,7 +152,7 @@ intro: A lease connects a tenant to an apartment. Sukaan uses it to plan rent au
 - **Automatic rent schedule**: generated for the full term of the lease.
 - **Clear status**: track every lease as Active, Expired or Terminated.
 - **Renew, terminate or archive**: and every past lease keeps its own history.
-- **Owner-occupied units**: supported, where the owner lives in the unit and only pays utilities.
+- **Owner-occupied units**: supported, where the owner lives in the unit and only pays for services.
 - **Expiry reminders**: automatic reminders before a lease expires, so renewals are never missed.
 callout green: Never miss a renewal | Sukaan tells you and the tenant in advance when a lease is about to end.
 
@@ -173,13 +174,13 @@ callout blue: No mistakes, no double bookings | An apartment that already has an
 ## Invoices — Automatic, Accurate Billing
 shot: invoices
 caption: The invoices screen with the financial breakdown
-intro: Invoices bill tenants for rent, security deposits and utilities (water, electricity and waste) together on one clear bill.
+intro: Invoices bill tenants for rent, security deposits and services (water, electricity and waste) together on one clear bill.
 - **Auto-Generate Invoices**: creates the month's invoices for all tenants in one click, or on a schedule you choose.
-- **Financial breakdown**: shows what was billed, paid and outstanding for rent, deposits and each utility.
+- **Financial breakdown**: shows what was billed, paid and outstanding for rent, deposits and each service.
 - **Filter and spot**: filter by billing month, status, due date or building, and spot overdue invoices instantly.
 - **Clear status**: every invoice is Unpaid, Partially paid, Paid or Overdue.
 - **Act from the list**: send reminders, record payments or download a PDF right from the invoice list.
-callout blue: Utilities on the same bill | Meter readings for water and electricity become charges on the tenant's invoice automatically.
+callout blue: Services on the same bill | Meter readings for water and electricity become charges on the tenant's invoice automatically.
 
 [feature]
 ## Invoice View — Every Detail of a Bill
@@ -220,11 +221,11 @@ callout blue: Manual or automatic | Send a reminder yourself whenever you need t
 ## Payments and Receipts — Every Dollar Accounted For
 shot: payments
 caption: Payments with receipt numbers, methods and owner accounts
-intro: Record tenant payments in seconds. Sukaan issues a numbered receipt and splits each payment correctly between deposit, rent and utilities.
+intro: Record tenant payments in seconds. Sukaan issues a numbered receipt and splits each payment correctly between deposit, rent and services.
 - **Record Payment**: against an invoice, or use Bulk Record Payment to enter many payments at once.
 - **Any method**: cash, EVC Plus, eDahab, bank transfer and more.
 - **A receipt for every payment**: each one gets a receipt number and can be sent to the tenant.
-- **Summary cards**: total collected, rent, deposits and utilities collected.
+- **Summary cards**: total collected, rent, deposits and services collected.
 - **Partial payments**: the invoice stays partially paid until it is settled.
 - **Owner's share**: each payment shows the owner's net share, so owner statements are always right.
 callout blue: Owners get paid correctly | Only the rent share counts as owner income. Sukaan deducts your service fee and tracks each owner's balance automatically.
@@ -601,7 +602,7 @@ callout blue: Nothing closes by accident | The rules are the same for every deal
 shot: handover
 caption: The Hand over unit dialog on a closed sale (Plot 19)
 intro: Once a unit is sold, the new owner may want it managed. One step hands it over, and nothing is typed twice.
-- **Hand over the unit**: on a closed sale, press Hand over unit, choose Property Management (or an association) and the transfer date. The dialog explains that it moves the seller's ownership to the buyer, in one step, and that nothing is deleted.
+- **Hand over the unit**: on a closed sale, press Hand over unit, choose Property Management, an owners' association or No business yet, and the transfer date. The dialog explains that it moves the seller's ownership to the buyer, in one step, and that nothing is deleted.
 - **The owner is carried across**: the buyer is recorded as the owner of the unit in the new business.
 - **The sale is closed off**: the deal records that the unit was handed over, and when.
 - **Seen in your buildings**: the unit now appears among your managed units, ready for a lease.
@@ -622,6 +623,100 @@ intro: A unit never loses its identity. This is Plot 14: bought by a company cli
 - **It never changes**: events are added, never edited or deleted. A mistake is corrected by a new line that says so.
 - **It reads correctly always**: even if one business line is later switched off, its part of the story stays in the history.
 callout green: The single best way to see what Sukaan is | Most systems manage a unit or sell it. Sukaan follows one unit through renting, owning in an association, and selling, and nothing is lost on the way.
+
+# ---------------------------------------------------------------------------------------------
+# ONE BUILDING, THREE BUSINESSES (added in version 5: the Dayax Apartments story, all from the running demo)
+# ---------------------------------------------------------------------------------------------
+
+[feature]
+## Register a Building Once — The Businesses Step
+shot: building-new-businesses
+caption: The last step of the Register new building wizard: Businesses
+intro: A building is registered one time, with its address, floors and photographs. The last step then asks which businesses it is in, so nothing about the building is ever typed a second time.
+- **Tick each business**: the step says "Tick each business this building is in. A tick starts a dated attachment; clearing it ends one. Nothing is deleted." Each business has its own switch: Real Estate ("Sell the units of this building"), Association Management and Property Management ("Manage and let the units of this building").
+- **Dated, never deleted**: a business is attached from a day and, later, ended on a day. The attachment stays on record.
+- **A business your company has not bought is locked, not hidden**: its row carries a lock and says "This needs the Real Estate module." (or the Association Management module), so you can see what exists and ask for it.
+- **Some ticks wait for the building to be saved**: Association Management shows "Available once the building is saved and has units." The title chain button says "Available once the building is saved."
+- **Fees and the manager stay where they were**: "Mandate, fees and the manager are not set here: fee settings are under Owners, and the manager is assigned under Users."
+callout green: One building, three businesses | The building is a single record. Real Estate, an owners' association and Property Management each take it, and leave it, on their own dates.
+
+[feature]
+## The Building Page — Where This Building Has Been
+shot: building-businesses
+caption: Dayax Apartments: its Businesses section, one row for each business, in date order
+intro: Open a building and the Businesses section tells its whole story in three rows. This is Dayax Apartments, ten flats registered once.
+- **Real Estate, ended**: "Jan 2026 – Aug 2026", 10 units, "$400,000.00 to $520,000.00" (what the company paid and what the flats sold for), marked Ended.
+- **Association Management, active**: "since Jun 2026", 10 units, named "Dayax Apartments".
+- **Property Management, active**: "since Sep 2026", 4 units: only the four flats whose owners asked for management.
+- **Ended is a status, not a deletion**: the Real Estate row stays on the page after the flats were sold.
+callout blue: Not every flat is in every business | The association covers all ten flats, Property Management only four of them, and the page shows each count.
+
+[feature]
+## The Association Page — The Building at the Top
+shot: association-dayax
+caption: The association's page: the building's own details at the top, then its shared parts
+intro: An association does not retype its building. The page opens with the building as it was registered (its name, address, floors and photographs), and the association's own facts come below it.
+- **The building at the top**: name, address, photographs, units and floors, read from the building record.
+- **Shared parts, said plainly**: "The shared parts belong to the association, which means all the owners jointly." Lift, Stairs, Roof, Water pump, Generator and Guard house are listed as ticks.
+- **Quotas complete**: a green badge on the heading says the shares add up, and the apportionment, "Whole period", sits beside it.
+- **One click to the owners**: the Owners and Edit association buttons are on the same card.
+callout green: Only the association's own facts are typed | Nothing about the building is asked for again when it joins an association.
+
+[feature]
+## Who Owns What — Said in Plain Words
+shot: association-roster
+caption: The unit roster and the association's details
+intro: Under the building, the page lists every unit, who owns it today and the share it carries, with two plain sentences that stop a reader going wrong.
+- **Each unit and its owner**: "Each unit belongs to its own owner, named here." Every row shows the unit, its floor, the owner, the date they became owner and the unit's share.
+- **The seller is not an owner any more**: "An original owner who has sold the units is in the title chain, not listed here as a current owner."
+- **The shares make a whole**: a total line reads "Adds up to 100%".
+- **The association's details**: bylaws dated, founded, voting rule (By quota) and quorum (60.0%).
+- **The committee**: further down, who holds office and from when: here Cali Nuur as Chair, Zahra Maxamed as Treasurer and Hodan Cumar as Secretary, each "in office" from 14 Jun 2026.
+callout blue: Owners come from the ownership records | The people listed were made owners by the sale and the handover, so the association's roster is never typed in twice.
+
+[feature]
+## One Title Chain for the Whole Building
+shot: title-chain-dayax
+caption: The chain of owners for one flat: a prior owner, then "The company itself", then the buyer
+intro: The papers behind a building are entered one time, for the building, and every flat carries them. The company that bought the building is an owner in the chain like any other.
+- **Entered once**: the title chain is recorded on the building and Sukaan reports how many flats now have it ("10 units now have this chain").
+- **"The company itself" as an owner**: the company is named as the owner for its own period, 10 Jan 2026 to 03 Aug 2026, and its name and national ID are not asked for.
+- **Then each buyer**: Hodan Cumar is shown from 03 Aug 2026 as the "Current owner", acquired by Purchase.
+- **The score says what is missing**: the flat reads "Partly evidenced" and names each missing paper in words, so the company knows what to collect.
+callout green: The company can sell what it owns | Because the company is in the chain as an owner, selling its flats needs no workaround.
+
+[feature]
+## Hand Over Into No Business Yet
+shot: handover-nobusiness
+caption: The Hand over unit dialog with its choices open (Plot 19)
+intro: When a flat is sold, the buyer simply becomes its owner. They do not have to join a business on that day.
+- **Three choices**: "Hand over into" offers Property Management, An owners' association and "No business yet (the buyer simply becomes the owner)".
+- **In one step, with nothing deleted**: the dialog says the handover ends the seller's ownership and starts the buyer's on the transfer date, and starts the role in the line you choose (or none).
+- **Join later**: a flat handed over into no business can be taken in later by a Property Management or Association tick on its building, like any other flat.
+- **The deal remembers**: its page reads "Handed over Aug 10, 2026 to the buyer, in no business yet".
+- **A note on the dates**: in this demonstration the Dayax sales are dated August 2026, not March, because the demo company's books start on 1 August 2026 and no money may be dated before that.
+callout blue: A sale is not a commitment to manage | The buyer decides whether to let the flat, share it with an association, or just own it.
+
+[feature]
+## The Proof, Part 1 — What He Owes the Association
+shot: arrears-dayax
+caption: The association's arrears: one owner, $333.00
+intro: Faarax Yuusuf owns two flats in Dayax Apartments. The association's arrears screen shows what he owes it for November, and nobody else.
+- **One owner, one amount**: "Faarax Yuusuf, 2 open levies, oldest due 05 Nov 2026", $333.00 owed, "Total, 1 owner".
+- **Aged**: the bar puts the whole $333.00 under "1-30 days", and the row says "8 days" overdue.
+- **Only levies are here**: the screen is the association's ledger. Rent and management fees do not appear on it.
+callout blue: His share of the shared costs | $333.00 is his two flats' share of the association's November budget. Hodan Cumar, Cali Nuur and Zahra Maxamed paid theirs.
+
+[feature]
+## The Proof, Part 2 — What the Company Owes Him
+shot: owner-ledger-faarax
+caption: Faarax Yuusuf's owner ledger: $720.00 owed to him by the company
+intro: The same person also let his two flats through the company. His owner ledger, a different book, shows what the company holds for him.
+- **$720.00 to his credit**: the ledger balance on the page, built from two rents of $400.00 (Rent payments RCP-2026-00092 and RCP-2026-00093), each less a $40.00 management fee.
+- **A separate book**: this ledger carries rent and fees. The $333.00 levy does not appear on it.
+- **Never mixed**: the same person owes the association $333.00 and is owed $720.00 by the company, and neither figure changes the other.
+- **A note on what is not built**: a trading profit and loss for real estate (what the company made on buying and selling the flats) is not in the product yet.
+callout green: One person, two accounts, no confusion | Owing in one business and being owed in another is shown in two places, each correct on its own.
 
 [feature]
 ## The Module Switch — How a Company Gets Each Business
@@ -648,20 +743,21 @@ callout blue: Built for growing companies | Start with property management, and 
 # Additional Modules
 Sukaan also includes the following modules, available to every company on the platform:
 | Module | What it gives you |
-| Utilities | Meter readings, utility charges, and a portal for external water, electricity and waste providers. |
-| Inventory | Track supplies, stock levels and low-stock alerts, and link supplies used to maintenance jobs. |
+| Services | Meter readings, service bills, and a portal for water, electricity and waste providers. |
+| Inventory | Supplies, stock levels and low-stock alerts, linked to maintenance jobs. |
 | Shop (POS) | Sell products to tenants, on credit or paid, with a separate shop account per tenant. |
-| Unit types and assignment | Define unit types (studio, 2-bedroom, shop) and see which tenant and owner is on each unit. |
-| Email templates | Design your own invoice, receipt and notice emails, with the tenant's details filled in automatically. |
+| Unit types and assignment | Unit types (studio, 2-bedroom, shop) and who is on each unit. |
+| Email templates | Your own invoice, receipt and notice emails, filled in automatically. |
 | Recycle bin | Deleted invoices and payments go to a recycle bin first, so mistakes can be undone. |
 | Users and security | User roles, two-factor sign-in, password reset by code, and audit logs. |
 
 Working in Sukaan, with no screen in this guide yet:
 | Coming | What it will give you |
-| Changing an association's membership | Adding a flat to an association, or removing one, with a new schedule of shares. It works, but has no screen yet. |
+| Changing an association's membership | Adding or removing a flat, with a new schedule of shares. Works, no screen yet. |
 | Association owner portal | Association owners signing in to see their own levies, receipts and statements. Planned. |
 | Deal papers | Attaching the signed offer and agreement to a deal. Planned. |
-| Handover with new shares or joint buyers | Handing a sold unit into an association with a fresh share schedule, or to more than one buyer. It works, but has no screen yet. |
+| Handover with new shares or joint buyers | Handing a sold unit into an association with fresh shares, or to joint buyers. Works, no screen yet. |
+| Real-estate profit and loss | Profit on buying and selling units. Not built yet. |
 | A register of title chains | One list of every plot's chain with its score and current holder. Planned. |
 callout green: Ready to see it live? | Contact us for a live demonstration of Sukaan using your own buildings, associations and plots.
 logo

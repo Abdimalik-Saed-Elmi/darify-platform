@@ -1,11 +1,11 @@
-# The Features Guide, version 4
+# The Features Guide, version 5
 
 Regenerate the PDF (the demo screens must have been captured into `shots/` first):
 
     node docs/spec/features-guide/build.mjs
 
 That reads `content.md` (the words; a non-engineer can edit it) and `shots/` (real screenshots from the demo),
-and writes `docs/spec/Sukaan-Features-Guide-v4.pdf`. A feature with no screenshot fails the build and is listed.
+and writes `docs/spec/Sukaan-Features-Guide-v5.pdf`. A feature with no screenshot fails the build and is listed.
 
 Capture the screenshots first, from the sukaan-web project (branch `spike/b13-demo-click`), against a running demo:
 

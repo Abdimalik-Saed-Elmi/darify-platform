@@ -12,7 +12,7 @@
  * Options (flags or environment):
  *   --content <file>   env GUIDE_CONTENT   default ./content.md
  *   --shots <dir>      env GUIDE_SHOTS     default ./shots
- *   --out <file>       env GUIDE_OUT       default ../Sukaan-Features-Guide-v4.pdf
+ *   --out <file>       env GUIDE_OUT       default ../Sukaan-Features-Guide-v5.pdf
  *   --check            read and validate only (no browser): lists the features and their shots
  * Puppeteer is resolved from the web project's node_modules (the one the PDF templates already use):
  *   env SUKAAN_PUPPETEER_FROM = path to that project's package.json
@@ -32,7 +32,7 @@ const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? ar
 const CHECK = args.includes("--check");
 const CONTENT = path.resolve(flag("content") || process.env.GUIDE_CONTENT || path.join(here, "content.md"));
 const SHOTS = path.resolve(flag("shots") || process.env.GUIDE_SHOTS || path.join(here, "shots"));
-const OUT = path.resolve(flag("out") || process.env.GUIDE_OUT || path.join(here, "..", "Sukaan-Features-Guide-v4.pdf"));
+const OUT = path.resolve(flag("out") || process.env.GUIDE_OUT || path.join(here, "..", "Sukaan-Features-Guide-v5.pdf"));
 const ASSETS = path.join(here, "assets");
 const PUPPETEER_FROM = process.env.SUKAAN_PUPPETEER_FROM || "C:\\dev\\sukaan-wt\\b12-web\\package.json";
 

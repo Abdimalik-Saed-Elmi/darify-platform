@@ -1,4 +1,4 @@
-# v4 feature list: the screen behind each page
+# v5 feature list: the screen behind each page
 
 Logins: `admin` = ahmed@gmail.com, `admin2` = yusuf.admin@hamarhomes.test, `platform` = platform.staff@sukaan.test (password 12345678).
 Routes are under `/dashboard/admin` unless noted. "Branch" is the sukaan-web section branch that built the screen (all merged onto the integrated `phase-0/screens`). Shot names are the file names in `shots/`.
@@ -68,3 +68,18 @@ Evidence: the s2, s3 and s4 reports each list a route and component for these ro
 
 ## Additional Modules (no feature page, one honest line each; see content.md)
 Membership change (works, no screen), association owner portal (planned), deal papers (planned), handover with a new share schedule or joint buyers (works, no screen), a register of title chains (planned), plus v3's seven.
+
+## One building, three businesses (added in v5; the Dayax Apartments story, run in the demo on 13 November 2026)
+Ids come from the demo's `dayax-state.json`; routes are under `/dashboard/admin`. The sidebar in every v5 shot is the restructured menu (Register, Letting, Rent & charges, Owners, Money & Books, Shop & Stock, Communication, System); "utility" is now "service" and the dashboard tile reads "Total Units".
+| # | Shot | Route | State needed |
+|---|---|---|---|
+| 45 | building-new-businesses | `/buildings/new`, step 7 "Businesses" (nothing saved) | |
+| 46 | building-businesses | `/buildings/{dayax}` | Businesses section, three rows |
+| 47 | association-dayax | `/associations/{dayax}` | top of the page |
+| 48 | association-roster | `/associations/{dayax}`, scrolled to "Each unit belongs to its own owner" | |
+| 49 | title-chain-dayax | `/real-estate/titles/{UNIT 1}`, scrolled to Chain of owners | "The company itself" |
+| 50 | handover-nobusiness | `/real-estate/deals`, Plot 19, Hand over unit, the "Hand over into" list open (nothing saved) | |
+| 51 | arrears-dayax | `/associations/arrears?association={dayax}` | Faarax Yuusuf $333.00 |
+| 52 | owner-ledger-faarax | `/owners/{Faarax}`, tab Ledger | $720.00 |
+
+Seven flow shots (f1-04a, f2-03, f3-02, f4-03, f5-05, f6-09, f6-29) need writes to the demo (a payment, a cancellation, a refused save, a hold decision, a deposit correction). They were not re-taken on 13 November: the v4 images are kept with the sidebar cropped away (left 250 px removed, nothing else changed). Re-take them with `demo:click` on a fresh demo when writes are allowed.
