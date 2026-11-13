@@ -212,11 +212,14 @@ describe("brief 17: the one predicate, which Units are outside Property Manageme
     expect(sorted(await unitIdsOutsidePm(db(), C, [DAYAX], D("2026-10-15")))).toEqual(flats(1, 2, 3, 4, 5, 6));
   });
 
-  it("a period dated in the future changes nothing until its first day", async () => {
+  it("ledger review F1: a period dated in the future already governs; before its first day no Unit of the building is in", async () => {
     Object.assign(attachment(), { effectiveFrom: D("2026-12-01") });
     for (let n = 7; n <= 10; n++) Object.assign(role(n), { effectiveFrom: D("2026-12-01") });
-    expect(await unitIdsOutsidePm(db(), C, [DAYAX], TODAY)).toEqual([]);
+    expect(sorted(await unitIdsOutsidePm(db(), C, [DAYAX], TODAY))).toEqual(flats(1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
+    expect(sorted(await unitIdsOutsidePm(db(), C, [DAYAX], D("2026-11-30")))).toEqual(flats(1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
     expect(sorted(await unitIdsOutsidePm(db(), C, [DAYAX], D("2026-12-01")))).toEqual(flats(1, 2, 3, 4, 5, 6));
+    // The control beside it is still untouched.
+    expect(await unitIdsOutsidePm(db(), C, [WABERI], TODAY)).toEqual([]);
   });
 
   it("another Company's period or role never counts, and a deleted Unit is not listed", async () => {
@@ -362,11 +365,23 @@ describe("brief 17, MONEY: the Owner Service Charge is owed for a Unit in Proper
     expect(inv).toMatchObject({ unitCount: 1, totalAmount: 30 });
   });
 
-  it("a period that begins before the building's own first day in Property Management is billed by ownership, as before", async () => {
-    // Hodan has owned flat 1 since January in this variant; Dayax joined Property Management on 10 August.
-    Object.assign(h.db.all("ownership").find((o) => o.unitId === flat(1))!, { startDate: D("2026-01-01") });
-    expect((await rowsOf("2026-07")).find((r) => r.owner.id === HODAN)).toMatchObject({ unitCount: 1, totalAmount: 25 });
-    expect((await rowsOf("2026-09")).map((r) => r.owner.id)).not.toContain(HODAN);
+  it("ledger review F2: a period before the building's first day in Property Management bills nobody in that building", async () => {
+    // Every Dayax owner has owned since January in this variant; Dayax joined Property Management on 10 August.
+    for (const o of h.db.all("ownership")) if (o.unitId !== W1 && o.unitId !== W2) Object.assign(o, { startDate: D("2026-01-01") });
+    // July and August (first day 1 August, before the 10th): no role was in force, so no Dayax row. Waberi is billed.
+    expect((await rowsOf("2026-07")).map((r) => r.owner.id)).toEqual([MARYAN]);
+    expect((await rowsOf("2026-08")).map((r) => r.owner.id)).toEqual([MARYAN]);
+    // From the first period that begins inside the roles, the four are billed and the six are not.
+    expect((await rowsOf("2026-09")).map((r) => r.owner.id)).toEqual([FAARAX, MARYAN, ZAHRA]);
+    const refused = await refusal(createOwnerInvoice({ companyId: C, ownerId: ZAHRA, month: "2026-07", scope: null, lines: [{ unitId: flat(7), rate: RATE }] }));
+    expect(refused).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+  });
+
+  it("ledger review F1: a building ticked for the future bills nobody before its first day, and only the roles from it", async () => {
+    Object.assign(attachment(), { effectiveFrom: D("2026-12-01") });
+    for (let n = 7; n <= 10; n++) Object.assign(role(n), { effectiveFrom: D("2026-12-01") });
+    expect((await rowsOf("2026-11")).map((r) => r.owner.id)).toEqual([MARYAN]);
+    expect((await rowsOf("2026-12")).map((r) => r.owner.id)).toEqual([FAARAX, MARYAN, ZAHRA]);
   });
 });
 
@@ -402,6 +417,15 @@ describe("brief 17: a letting begins only on a Unit in Property Management", () 
     for (let n = 7; n <= 9; n++) Object.assign(role(n), { effectiveTo: D("2026-11-01") });
     Object.assign(attachment(), { effectiveTo: D("2026-11-01"), openSlot: ATTACHMENT });
     expect(await refusal(lease(flat(9)))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT });
+  });
+
+  it("ledger review F1: in a building ticked for the future, a lease or a reservation on one of the six is refused today", async () => {
+    Object.assign(attachment(), { effectiveFrom: D("2026-12-01") });
+    for (let n = 7; n <= 10; n++) Object.assign(role(n), { effectiveFrom: D("2026-12-01") });
+    expect(await refusal(lease(flat(1)))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(await refusal(reserve(flat(3)))).toMatchObject({ code: UNIT_NOT_IN_PROPERTY_MANAGEMENT, status: 409 });
+    expect(h.db.all("lease").map((l) => l.id)).toEqual([L_FLAT7]);
+    expect(h.db.all("reservation")).toEqual([]);
   });
 
   it("a lease moved onto one of the six is refused, and the lease stays where it was", async () => {

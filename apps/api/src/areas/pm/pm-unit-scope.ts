@@ -17,9 +17,11 @@ import { businessDateOf } from "@/utils/business-timezone";
  *   2. THE CONTROL: if there is none, the answer is `[]` and nothing else is read. A Building that was
  *      never ticked into Property Management behaves exactly as it did before this file existed
  *      (ruling D2: no existing Building has a row).
- *   3. A Building counts once a period of it has BEGUN on the day asked about (`effectiveFrom <= on`),
- *      open or ended. A period dated in the future changes nothing until its first day. A period that
- *      has ended leaves the Building "attached": its Units' roles were ended with it, so none is in.
+ *   3. A Building with ANY period row counts on EVERY day: a period that has begun, one dated in the
+ *      future, or one that has ended (ledger review F1). The tick is the record of which Units were
+ *      agreed, and it is honoured from the moment it is made, not from its first day: before a
+ *      period's first day no role is in force yet, so no Unit of the Building is in; after it has
+ *      ended its Units' roles were ended with it, so none is in.
  *   4. In those Buildings a live Unit is IN when it holds a `RentalUnit` role in force on that day
  *      (`effectiveFrom <= on`, and `effectiveTo` null, unset or after `on`: half-open, compared in
  *      code because MongoDB's null and unset differ, as building-attachment.service.ts does). Every
@@ -55,8 +57,8 @@ export async function pmScopeToday(db: unknown, companyId: string, now: Date = n
 }
 
 /**
- * The live Units, in Buildings with a Property Management period begun on `on`, that hold no
- * Property Management role in force on `on`. `[]` when no Building asked about has such a period.
+ * The live Units, in Buildings that have a Property Management period (begun, future or ended), that
+ * hold no Property Management role in force on `on`. `[]` when no Building asked about has a period.
  *
  * @param buildingIds the Buildings asked about; null = every Building of the Company.
  * @param on a UTC-midnight day label; omitted = today in the Company's zone.
@@ -81,8 +83,8 @@ export async function unitIdsOutsidePm(
   if (!periods.length) return [];
 
   const day = on ?? (await pmScopeToday(db, companyId));
-  const attached = [...new Set(periods.filter((p) => p.effectiveFrom.getTime() <= day.getTime()).map((p) => p.buildingId))];
-  if (!attached.length) return [];
+  // Ledger review F1: any period row, begun or not, makes the roles decide on every day.
+  const attached = [...new Set(periods.map((p) => p.buildingId))];
 
   const units = (await client.unit.findMany({
     where: { companyId, buildingId: { in: attached }, isDeleted: false, ...(onlyUnitIds ? { id: { in: [...onlyUnitIds] } } : {}) },
