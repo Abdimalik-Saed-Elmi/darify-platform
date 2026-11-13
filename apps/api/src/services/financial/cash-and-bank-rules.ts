@@ -84,12 +84,12 @@ export type CashAndBankReference =
  * The first statement line of an account opened at nothing: the Opening Balance row of amount 0 that
  * creating a Cash & Bank Account always writes (AccountController.createAccount). It records that the
  * account began empty; it moves no money. Exactly that and nothing else: any other reference, or an
- * Opening Balance of even one cent, is money. One definition, used by the rule that lets an association
+ * Opening Balance of any amount at all (0.004 is not 0: ledger review F6), is money. One definition, used by the rule that lets an association
  * take an account as its own (books: association-accounts.ts) and by the control that checks the
  * association's cash afterwards (assoc: reconciliation.service.ts), so the two cannot disagree.
  */
 export function isEmptyOpeningLine(row: { amount: number; referenceType?: string | null }): boolean {
-  return row.referenceType === CASH_AND_BANK_REFERENCE.OPENING_BALANCE && Math.round(row.amount * 100) === 0;
+  return row.referenceType === CASH_AND_BANK_REFERENCE.OPENING_BALANCE && row.amount === 0;
 }
 // ----- end brief 16 P3-B -----
 

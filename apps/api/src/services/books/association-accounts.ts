@@ -145,8 +145,9 @@ async function ensureAssociationBank(db: Db, companyId: string, bookRef: string,
         select: { amount: true, referenceType: true },
       }),
     ]);
-    const balanceMinor = Math.round((account.balance || 0) * 100);
-    if (lines > 0 || balanceMinor !== 0 || movements.some((m) => !isEmptyOpeningLine(m))) {
+    // Exactly 0, not "rounds to 0 cents" (ledger review F6): 0.004 of Company money is Company money.
+    const balance = account.balance || 0;
+    if (lines > 0 || balance !== 0 || movements.some((m) => !isEmptyOpeningLine(m))) {
       throw new JournalRuleError(
         "This Cash & Bank Account already holds Company money; an association banks into an account of its own",
       );
@@ -159,6 +160,9 @@ async function ensureAssociationBank(db: Db, companyId: string, bookRef: string,
   if (!ledger) {
     ledger = await createLedgerAccount(db, companyId, { ...cashAndBankLedgerSeed(companyId, moneyAccountId), bookRef });
   }
+  // Ledger review F5: this write of the Account document, made whenever the account is taken, is what makes two
+  // requests at once safe. Every Cash & Bank writer increments the same document, so a take racing a receipt (or
+  // another take) ends in a write conflict and one of them is aborted. Never make it conditional on anything else.
   if (!account.bookRef) await db.account.update({ where: { id: account.id }, data: { bookRef } });
   return ledger.id;
 }
