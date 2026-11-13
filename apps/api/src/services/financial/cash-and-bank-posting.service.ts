@@ -148,9 +148,18 @@ export async function postOpeningBalance(
 ): Promise<{ transactionId: string; balance: number }> {
   const account = await tx.account.findFirst({
     where: { id: input.accountId, companyId: input.companyId, isDeleted: false },
-    select: { id: true, balance: true, openingDate: true },
+    select: { id: true, name: true, balance: true, openingDate: true, bookRef: true },
   });
   if (!account) throw accountNotFound();
+  // ----- brief 16 P3-B -----
+  // The one writer of a balance that is not `postCashAndBank`, so the one place its refusal above did
+  // not reach. An Opening Balance is the Company's own opening money (its journal credits the Company's
+  // Opening Balances account); set on an association's account dated before the Books Start Date it
+  // wrote the money with no Journal Entry at all, so nothing refused it.
+  if (account.bookRef) {
+    throw new CashAndBankRuleError(`${account.name} is an association's account; it takes only that association's levy payments`);
+  }
+  // ----- end brief 16 P3-B -----
 
   const sums = await tx.accountTransaction.groupBy({
     by: ["type"],

@@ -4,7 +4,9 @@ import type { Prisma } from "@prisma/client";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { postCashAndBank, postOpeningBalance, withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { CASH_AND_BANK_REFERENCE, isEmptyOpeningLine } from "@/services/financial/cash-and-bank-rules";
+import { postCashAndBankOpening } from "./event-postings.service";
 import { postJournalEntry, reverseJournalEntryById } from "./books.service";
 import { planLevyJournal } from "./levy-posting-plans";
 import { planLevyPaymentJournal } from "@/areas/assoc/levy-posting-plans";
@@ -368,3 +370,151 @@ describe("N-1: every association line carries a Fund of its own Book (the review
   });
 });
 // ----- end brief 9 AS (re-check A1 N-1) -----
+
+// ----- brief 16 P3-B -----
+/**
+ * Brief 16 defect 4: no association could be given a Cash & Bank Account, so no levy payment could be
+ * recorded. Creating an account on the Cash & Bank screen always writes an Opening Balance line, even
+ * of 0, and the rule below counted that line as Company money.
+ *
+ * The accounts here are opened exactly as AccountController.createAccount opens them: the row, then
+ * `postOpeningBalance`, then `postCashAndBankOpening`, in one transaction.
+ */
+describe("brief 16 P3-B: which Cash & Bank Account an association may take as its own", () => {
+  const BOOK = `assoc:${A}`;
+  const HOLDS = /already holds Company money; an association banks into an account of its own/;
+  const NOW = day("2026-11-07");
+
+  async function openOnTheScreen(ctx: ReturnType<typeof setup>, id: string, openingBalance: number, openingDate = day("2026-03-01")) {
+    ctx.db.seed("account", { id, companyId: C, name: `Account ${id}`, balance: 0, isDeleted: false, isActive: true });
+    await ctx.run(async (tx) => {
+      const opened = await postOpeningBalance(tx, { companyId: C, accountId: id, openingBalance, openingDate, now: NOW });
+      await postCashAndBankOpening(tx, { companyId: C, accountId: id, accountName: `Account ${id}`, amount: opened.balance, openingDate });
+    });
+  }
+  const take = (ctx: ReturnType<typeof setup>, moneyAccountId: string, associationId = A) =>
+    ctx.run((tx) => ensureAssociationAccounts(tx, { companyId: C, associationId, moneyAccountId }));
+  const accountRow = (ctx: ReturnType<typeof setup>, id: string) => ctx.db.all("account").find((a) => a.id === id)!;
+  const ledgersOf = (ctx: ReturnType<typeof setup>, id: string) => ctx.db.all("ledgerAccount").filter((l) => l.cashAndBankAccountId === id);
+
+  it("the line itself: only an Opening Balance of exactly 0 moves no money", () => {
+    expect(isEmptyOpeningLine({ amount: 0, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(true);
+    expect(isEmptyOpeningLine({ amount: 0.01, referenceType: CASH_AND_BANK_REFERENCE.OPENING_BALANCE })).toBe(false);
+    expect(isEmptyOpeningLine({ amount: 0, referenceType: CASH_AND_BANK_REFERENCE.PAYMENT })).toBe(false);
+    expect(isEmptyOpeningLine({ amount: 0, referenceType: null })).toBe(false);
+    expect(isEmptyOpeningLine({ amount: 0 })).toBe(false);
+  });
+
+  it("THE DEFECT: an account made on the Cash & Bank screen with Opening Balance 0 is taken into the association's Book", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "fresh", 0);
+    // What the screen left behind: one Opening Balance line of 0, a Ledger Account in the Company's Book, no Journal Entry.
+    expect(ctx.db.all("accountTransaction").filter((t) => t.accountId === "fresh")).toMatchObject([{ amount: 0, referenceType: "OPENING_BALANCE" }]);
+    expect(ledgersOf(ctx, "fresh")).toHaveLength(1);
+    expect(ledgersOf(ctx, "fresh")[0].bookRef ?? null).toBeNull();
+    expect(ctx.db.all("journalEntry")).toHaveLength(0);
+
+    const accounts = await take(ctx, "fresh");
+
+    expect(accounts.moneyAccountId).toBe("fresh");
+    expect(accountRow(ctx, "fresh").bookRef).toBe(BOOK);
+    // The same Ledger Account, moved: never a second one for the same Cash & Bank Account.
+    expect(ledgersOf(ctx, "fresh")).toHaveLength(1);
+    expect(ledgersOf(ctx, "fresh")[0]).toMatchObject({ id: accounts.bankAccountId, bookRef: BOOK });
+    // And asking again changes nothing (every levy posting asks).
+    const again = await take(ctx, "fresh");
+    expect(again.bankAccountId).toBe(accounts.bankAccountId);
+    expect(ledgersOf(ctx, "fresh")).toHaveLength(1);
+  });
+
+  it("an Opening Balance of one cent is Company money: refused, and the account stays the Company's", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "cent", 0.01);
+    await expect(take(ctx, "cent")).rejects.toThrow(HOLDS);
+    expect(accountRow(ctx, "cent").bookRef ?? null).toBeNull();
+    expect(ledgersOf(ctx, "cent")[0].bookRef ?? null).toBeNull();
+  });
+
+  it("an Opening Balance dated before the Books Start Date (no Journal Entry at all) is still Company money", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "early", 250, day("2025-06-01"));
+    expect(ctx.db.all("journalLine")).toHaveLength(0); // nothing journalled: only the Cash & Bank record knows
+    await expect(take(ctx, "early")).rejects.toThrow(HOLDS);
+    expect(accountRow(ctx, "early").bookRef ?? null).toBeNull();
+  });
+
+  it("opened at 0 and then used by the Company, even back to a balance of 0: refused", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "used", 0);
+    // A receipt in and its deletion out, as the Cash & Bank record holds them, dated before the Books Start Date
+    // or not: the record of the movement is what refuses, whether or not a Journal Entry was written.
+    ctx.db.seed("accountTransaction", { companyId: C, accountId: "used", amount: 75, type: "CREDIT", balanceAfter: 75, referenceType: "PAYMENT", referenceId: "rent-1" });
+    ctx.db.seed("accountTransaction", { companyId: C, accountId: "used", amount: 75, type: "DEBIT", balanceAfter: 0, referenceType: "PAYMENT_DELETE", referenceId: "rent-1" });
+    expect(accountRow(ctx, "used").balance).toBe(0);
+    await expect(take(ctx, "used")).rejects.toThrow(HOLDS);
+    expect(accountRow(ctx, "used").bookRef ?? null).toBeNull();
+  });
+
+  it("a movement of 0 that is not the Opening Balance line is not excused", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "odd", 0);
+    ctx.db.seed("accountTransaction", { companyId: C, accountId: "odd", amount: 0, type: "CREDIT", balanceAfter: 0, referenceType: "PAYMENT", referenceId: "rent-0" });
+    await expect(take(ctx, "odd")).rejects.toThrow(HOLDS);
+  });
+
+  it("tightened: an account with Company money but no Ledger Account yet is refused too (it was let in before)", async () => {
+    const ctx = setup();
+    // An account from before the books: rent recorded in Cash & Bank, and the chart has never given it a Ledger Account.
+    ctx.db.seed("account", { id: "legacy", companyId: C, name: "Old till", balance: 750, isDeleted: false, isActive: true });
+    ctx.db.seed("accountTransaction", { companyId: C, accountId: "legacy", amount: 750, type: "CREDIT", balanceAfter: 750, referenceType: "PAYMENT", referenceId: "rent-9" });
+    expect(ledgersOf(ctx, "legacy")).toHaveLength(0);
+    await expect(take(ctx, "legacy")).rejects.toThrow(HOLDS);
+    expect(accountRow(ctx, "legacy").bookRef ?? null).toBeNull();
+    expect(ledgersOf(ctx, "legacy")).toHaveLength(0); // and no Ledger Account was made for it in the association's Book
+  });
+
+  it("tightened: a balance that no movement explains is money all the same", async () => {
+    const ctx = setup();
+    ctx.db.seed("account", { id: "unexplained", companyId: C, name: "Balance only", balance: 40, isDeleted: false, isActive: true });
+    await expect(take(ctx, "unexplained")).rejects.toThrow(HOLDS);
+    await openOnTheScreen(ctx, "drifted", 0);
+    accountRow(ctx, "drifted").balance = 40; // the row says 40; its only line says 0
+    await expect(take(ctx, "drifted")).rejects.toThrow(HOLDS);
+  });
+
+  it("an account another association has taken is refused by name, whatever it holds", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "fresh", 0);
+    await take(ctx, "fresh");
+    await expect(take(ctx, "fresh", "assoc2")).rejects.toThrow(/already belongs to another association's Book/);
+    expect(accountRow(ctx, "fresh").bookRef).toBe(BOOK);
+  });
+
+  it("once it is the association's, Company money cannot be put into it: not a receipt, an expense or a transfer, and not an Opening Balance", async () => {
+    const ctx = setup();
+    await openOnTheScreen(ctx, "fresh", 0);
+    await take(ctx, "fresh");
+    const ONLY_LEVIES = /is an association's account; it takes only that association's levy payments/;
+    for (const [referenceType, type] of [
+      [CASH_AND_BANK_REFERENCE.PAYMENT, "CREDIT"],
+      [CASH_AND_BANK_REFERENCE.EXPENSE, "DEBIT"],
+      [CASH_AND_BANK_REFERENCE.TRANSFER, "CREDIT"],
+    ] as const) {
+      await expect(
+        ctx.run((tx) => postCashAndBank(tx, { companyId: C, entries: [{ accountId: "fresh", amount: 10, type }], referenceType, referenceId: "x1" })),
+      ).rejects.toThrow(ONLY_LEVIES);
+    }
+    expect(accountRow(ctx, "fresh").balance).toBe(0);
+    // The Opening Balance does not go through postCashAndBank. An account made outside the screen has none set
+    // yet, so the "already set" rule does not stop it; dated before the Books Start Date nothing is journalled,
+    // so the books' two-Books refusal never runs either. Before this fix it wrote 500.00 into the association's account.
+    ctx.db.seed("account", { id: "raw", companyId: C, name: "Raw bank", balance: 0, isDeleted: false, isActive: true });
+    await take(ctx, "raw", "assoc2");
+    await expect(
+      ctx.run((tx) => postOpeningBalance(tx, { companyId: C, accountId: "raw", openingBalance: 500, openingDate: day("2025-06-01"), now: NOW })),
+    ).rejects.toThrow(ONLY_LEVIES);
+    expect(accountRow(ctx, "raw").balance).toBe(0);
+    expect(ctx.db.all("accountTransaction").filter((t) => t.accountId === "raw")).toHaveLength(0);
+  });
+});
+// ----- end brief 16 P3-B -----
