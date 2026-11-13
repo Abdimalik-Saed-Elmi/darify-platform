@@ -1,4 +1,6 @@
+import { createHash } from "crypto";
 import type { PersonKind, PersonOrigin, Prisma } from "@prisma/client";
+import { ValidationError } from "@/utils/errors";
 
 /**
  * Core Person service (Phase 0 step 5; ADR-003, ADR-022, ADR-026).
@@ -125,6 +127,79 @@ export async function findCompanySelfPersonId(db: Db, companyId: string): Promis
   const row = await db.person.findFirst({ where: { companyId, isCompanySelf: true }, select: { id: true } });
   return row?.id ?? null;
 }
+
+// ----- brief 16 P3-A: the Company's own Person -----
+/**
+ * The id the Company's own Person is CREATED with: a fixed function of the Company's id, shaped as an
+ * ObjectId. This is what makes "one per Company" a database guarantee with no new index and no schema
+ * change: every collection already has a unique index on `_id`, so two requests that both find no
+ * Person and both insert meet on the same `_id`, and the second insert is refused. It is not the
+ * Company's own id (a Person and a Company never share an id), and it is never used to FIND the
+ * Person: an older one written by the backfill (origin BACKFILL_COMPANY) has an ordinary id and is
+ * found by its flag.
+ */
+export function companySelfPersonId(companyId: string): string {
+  return createHash("sha256").update(`core.person:company-self:${companyId}`).digest("hex").slice(0, 24);
+}
+
+/** The live Person that is the Company itself, the oldest first so every caller reads the same one. */
+async function readCompanySelfPerson(db: Db, companyId: string): Promise<string | null> {
+  const row = await db.person.findFirst({ where: { companyId, isCompanySelf: true, isDeleted: false }, orderBy: { id: "asc" }, select: { id: true } });
+  return row?.id ?? null;
+}
+
+const isDuplicateKey = (err: unknown): boolean => !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
+
+/**
+ * The Company's own Person (isCompanySelf, an ORGANISATION), recorded the first time it is needed:
+ * the Company as a title-chain owner and as the seller of the Units it owns (Brief 16, the Dayax
+ * story). Returns its id. Core does not read platform's Company, so the caller hands the name in; it
+ * is used only when the Person is created, and an existing Person is never renamed from here.
+ *
+ * Safe when called twice at once: see `companySelfPersonId`. The loser of the race reads the winner's
+ * row. Inside a transaction MongoDB may answer the second insert with a write conflict instead of a
+ * duplicate key; that aborts the caller's transaction and nothing is written twice. Callers that hold
+ * a transaction therefore call this once BEFORE opening it (the HTTP controllers do), so that inside
+ * it this is a read.
+ *
+ * It stays out of the Persons list (person-directory.service.ts `pickable`) and cannot be given an
+ * owner login (owner-login.service.ts PERSON_IS_COMPANY).
+ */
+export async function ensureCompanySelfPerson(db: Db, input: { companyId: string; name: string }): Promise<string> {
+  const existing = await readCompanySelfPerson(db, input.companyId);
+  if (existing) return existing;
+  const name = input.name?.trim();
+  if (!name) throw new ValidationError("The company has no name, so its own record cannot be made");
+  try {
+    const created = await db.person.create({
+      data: {
+        id: companySelfPersonId(input.companyId),
+        companyId: input.companyId,
+        kind: "ORGANISATION",
+        origin: "RECORDED",
+        isCompanySelf: true,
+        name,
+        emailNeedsReview: false,
+        isDeleted: false,
+      },
+      select: { id: true },
+    });
+    return created.id;
+  } catch (err) {
+    if (!isDuplicateKey(err)) throw err;
+    const winner = await readCompanySelfPerson(db, input.companyId);
+    if (winner) return winner;
+    throw err;
+  }
+}
+
+/** Is this the id of the Company's own live Person? False for any other Person, or another Company's. */
+export async function isCompanySelfPerson(db: Db, companyId: string, personId: string | null | undefined): Promise<boolean> {
+  if (!personId) return false;
+  const row = await db.person.findFirst({ where: { id: personId, companyId, isCompanySelf: true, isDeleted: false }, select: { id: true } });
+  return !!row;
+}
+// ----- end brief 16 P3-A -----
 
 /**
  * The Person of an owner login (role PROPERTY_OWNER), created if it does not exist yet.
