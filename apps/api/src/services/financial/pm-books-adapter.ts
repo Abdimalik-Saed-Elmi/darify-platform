@@ -41,6 +41,7 @@ import {
   type ChargeAmounts,
 } from "./charges";
 import { expenseDateOf } from "./expense-money.service";
+import { registerPmPaymentRail } from "./waafi-payment-rail";
 
 /**
  * What the pm area tells the books (P2-1 slice 5): the Owner Ledger balances,
@@ -558,6 +559,8 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
 /** Plug the pm area into the books' ports. Idempotent. */
 export function registerPmBooksPorts(): void {
   registerPmSubledger(pmSubledger);
+  // R9-25: the books' payment rail hands a rent Invoice's WaafiPay events to pm.
+  registerPmPaymentRail();
   registerSourceDescriber({
     area: "pm",
     types: [

@@ -2,11 +2,7 @@ import { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
-import {
-  finalizeWaafiApprovalOrAlarm,
-  handleWaafiPayHppWebhook,
-  WaafiPayInvoiceError,
-} from "@/services/financial/waafi-invoice-payment.service";
+import { paymentRailHandler, paymentRailKindOf } from "@/services/books/ports/payment-rail-port";
 import type { WaafiPayResponse } from "@/services/waafipay.service";
 import {
   decryptWebhookSigningSecret,
@@ -107,6 +103,11 @@ async function handleLegacyCallback(
     return res.status(200).send("OK");
   }
 
+  // R9-25: the module whose document this transaction pays for, by the transaction's kind. Resolved
+  // before anything is written: with no handler registered this throws, the caller answers 500 and
+  // the provider delivers again. An approval is never acknowledged and dropped.
+  const rail = paymentRailHandler(paymentRailKindOf(tx));
+
   const waafiResponse = extractWaafiResponse(req.body, flat);
 
   await prisma.waafiPayTransaction.update({
@@ -120,9 +121,9 @@ async function handleLegacyCallback(
 
   try {
     // RC5 (N2): an approval whose finalize throws leaves the WAAFI_APPROVED_NOT_RECORDED row.
-    await finalizeWaafiApprovalOrAlarm(tx, waafiResponse, "the legacy callback");
+    await rail.finalizeApproval(tx, waafiResponse, "the legacy callback");
   } catch (error) {
-    if (error instanceof WaafiPayInvoiceError && error.code !== "NOT_FOUND") {
+    if (rail.isExpectedRefusal(error)) {
       logger.warn("WaafiPay legacy webhook finalize", {
         referenceId,
         error: error.message,
@@ -198,7 +199,11 @@ export const waafiPayCallbackWebhook = async (req: Request, res: Response) => {
         userAgent,
       });
 
-      await handleWaafiPayHppWebhook({
+      // R9-25: handed to the module by the transaction's kind. The handler finds its own
+      // transaction and document (a refund may be reported by the provider's own transaction id),
+      // and keeps the amount check and the ended-transaction rule where they were. With no
+      // handler registered this throws before the event is recorded as processed: 500, re-delivered.
+      await paymentRailHandler(paymentRailKindOf()).handleSignedEvent({
         companyId: settings.companyId,
         payload: body,
         rawPayload: body as unknown as Prisma.InputJsonValue,
