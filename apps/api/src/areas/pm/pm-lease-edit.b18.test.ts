@@ -330,7 +330,10 @@ describe("brief 18: an edit may not add days outside the Unit's role (the servic
     expect(await refusal(edit({ endDate: null }, made.id))).toMatchObject(REFUSED);
     // Going ACTIVE with the dates it has, and ending a day early, are not refused.
     expect(await refusal(edit({ status: "ACTIVE" }, made.id))).toMatchObject(ALLOWED);
-    expect(await refusal(edit({ endDate: D("2026-12-30") }, made.id))).toMatchObject(ALLOWED);
+    // Ending a day early is never refused by THIS rule. (A 30-day lease is under the company's minimum term, which is an older rule with its own refusal.)
+    const shortened = await refusal(edit({ endDate: D("2026-12-30") }, made.id));
+    expect(shortened).not.toMatchObject(REFUSED);
+    expect(shortened.code).toBe("LeaseMinimumError");
   });
 
   it("in a building ticked for the future, a start moved before the role's first day is refused", async () => {
