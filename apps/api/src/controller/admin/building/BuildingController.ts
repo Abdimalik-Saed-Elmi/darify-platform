@@ -64,7 +64,7 @@ import {
 const DATA_URL_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const DATA_URL_MAX_BYTES = 2 * 1024 * 1024;
 export function browserUrlForUploadedImage(fileUrl: string, file: Pick<Express.Multer.File, "mimetype" | "buffer">): string {
-  if (!fileUrl.startsWith("fallback://")) return fileUrl;
+  if (!fileUrl.startsWith("fallback://") && !fileUrl.startsWith("local://")) return fileUrl; // demo branch only: the demo's local driver answers local://, which no browser can load either
   const type = (file.mimetype ?? "").toLowerCase();
   if (!DATA_URL_IMAGE_TYPES.has(type)) return fileUrl;
   if (!file.buffer || file.buffer.length === 0 || file.buffer.length > DATA_URL_MAX_BYTES) return fileUrl;
