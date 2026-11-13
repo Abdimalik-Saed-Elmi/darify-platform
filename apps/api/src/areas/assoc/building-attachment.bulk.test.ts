@@ -185,6 +185,21 @@ describe("the tick (attach)", () => {
     for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
   });
 
+  it("brief 16 P3-A (ledger review F3): the Company's own Person cannot be a committee member, at the tick or added later", async () => {
+    const self = db.seed("person", { companyId: C, name: "Hodan Residences Ltd", kind: "ORGANISATION", isCompanySelf: true, isDeleted: false }).id as string;
+    expect(await rejects(tick({ committee: [{ personId: self, office: "TREASURER" }] }))).toMatchObject({
+      code: "COMMITTEE_PERSON_IS_COMPANY",
+      status: 400,
+      message: "The company itself cannot be a committee member.",
+      details: { personIds: [self] },
+    });
+    for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
+    await tick();
+    const before = snapshot();
+    expect(await rejects(tx((t) => changeCommittee(t, { companyId: C, buildingId: building, add: [{ personId: self, office: "MEMBER" }] }, on)))).toMatchObject({ code: "COMMITTEE_PERSON_IS_COMPANY" });
+    expect(snapshot()).toBe(before);
+  });
+
   it("a Building holds one open attachment: a second tick is ALREADY_ATTACHED and nothing is written", async () => {
     await tick();
     const before = snapshot();
