@@ -137,7 +137,7 @@
 <path d="M8 14h.01">
 </path>
 </svg>
-<span class="text-sm">My Unit</span>
+<span class="text-sm">My Units</span>
 </a>
 </div>
 <div>
@@ -243,7 +243,7 @@
 <path d="M8 14h.01">
 </path>
 </svg>
-<span class="text-sm">My Unit</span>
+<span class="text-sm">My Units</span>
 </a>
 </div>
 <div>
@@ -362,6 +362,56 @@
 <div class="px-6" data-slot="card-content">
 <p class="text-3xl font-black text-slate-900">0</p>
 <p class="text-xs text-slate-500">Maintenance you can see</p>
+</div>
+</div>
+</div>
+<div class="bg-gradient-to-br from-white to-blue-50/30 text-card-foreground flex flex-col gap-6 rounded-xl border border-blue-200/50 py-6 shadow-lg shadow-blue-500/10" data-slot="card">
+<div class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6" data-slot="card-header">
+<div class="font-semibold text-lg" data-slot="card-title">Rent receivables</div>
+<div class="text-muted-foreground text-sm" data-slot="card-description">YTD collected rent on your units, outstanding lease balances, and overdue schedules company-wide in your ownership scope.</div>
+</div>
+<div class="px-6 space-y-4" data-slot="card-content">
+<div class="grid gap-3 sm:grid-cols-3">
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Rent YTD</p>
+<p class="text-xl font-black text-slate-900">$0.00</p>
+</div>
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Outstanding</p>
+<p class="text-xl font-black text-slate-900">$0.00</p>
+</div>
+<div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+<p class="text-xs font-semibold uppercase text-slate-500">Overdue rows</p>
+<p class="text-xl font-black text-slate-900">11</p>
+</div>
+</div>
+<div class="max-h-[360px] overflow-auto rounded-xl border border-slate-100">
+<div class="relative w-full overflow-auto">
+<table class="w-full caption-bottom text-sm">
+<thead class="[&amp;_tr]:border-b">
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Unit</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Building</th>
+<th class="h-9 px-3 align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 text-right">YTD rent</th>
+<th class="h-9 px-3 align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 text-right">Outstanding</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0">Last payment</th>
+<th class="h-9 px-3 text-left align-middle text-xs font-medium text-blue-700 [&amp;:has([role=checkbox])]:pr-0 w-[80px]">Unit</th>
+</tr>
+</thead>
+<tbody class="[&amp;_tr:last-child]:border-0">
+<tr class="border-b border-blue-200/50 transition-colors hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-sky-50/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-100 data-[state=selected]:to-sky-100">
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 font-medium">Plot 14</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-sm text-slate-600">Jazeera Beach Plots</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-right text-sm tabular-nums">$0.00</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0 text-xs text-slate-500">—</td>
+<td class="px-3 py-2 align-middle [&amp;:has([role=checkbox])]:pr-0">
+<a class="text-primary text-sm font-medium hover:underline" href="/dashboard/property_owner/my-unit/OID_1">Open</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 </div>
@@ -543,37 +593,37 @@
 <g class="recharts-cartesian-axis-tick-labels recharts-xAxis-tick-labels">
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="48" y="220">
-<tspan dy="0.71em" x="48">11/04</tspan>
+<tspan dy="0.71em" x="48">11/07</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="147.83333333333331" y="220">
-<tspan dy="0.71em" x="147.83333333333331">11/05</tspan>
+<tspan dy="0.71em" x="147.83333333333331">11/08</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="247.66666666666666" y="220">
-<tspan dy="0.71em" x="247.66666666666666">11/06</tspan>
+<tspan dy="0.71em" x="247.66666666666666">11/09</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="347.5" y="220">
-<tspan dy="0.71em" x="347.5">11/07</tspan>
+<tspan dy="0.71em" x="347.5">11/10</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="447.3333333333333" y="220">
-<tspan dy="0.71em" x="447.3333333333333">11/08</tspan>
+<tspan dy="0.71em" x="447.3333333333333">11/11</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="547.1666666666666" y="220">
-<tspan dy="0.71em" x="547.1666666666666">11/09</tspan>
+<tspan dy="0.71em" x="547.1666666666666">11/12</tspan>
 </text>
 </g>
 <g class="recharts-layer recharts-cartesian-axis-tick-label">
 <text class="recharts-text recharts-cartesian-axis-tick-value" fill="#71717a" font-size="11" height="30" orientation="bottom" stroke="none" text-anchor="middle" width="599" x="643.5" y="220">
-<tspan dy="0.71em" x="643.5">11/10</tspan>
+<tspan dy="0.71em" x="643.5">11/13</tspan>
 </text>
 </g>
 </g>

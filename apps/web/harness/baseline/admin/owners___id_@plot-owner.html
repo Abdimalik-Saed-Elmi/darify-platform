@@ -115,7 +115,7 @@
 </div>
 <div class="mb-2">
 <div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Management</p>
+<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Property Management</p>
 </div>
 <div class="space-y-0.5 px-2">
 <div>
@@ -146,7 +146,7 @@
 <path d="M8 14h.01">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Property</span>
+<span class="text-left truncate text-sm">Register</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -154,8 +154,8 @@
 </svg>
 </button>
 <div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
-<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/buildings">Buildings</a>
-<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/units">Apartments</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/buildings">Properties</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/units">Units</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/unit-types">Unit Types</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/owners">Owners</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/unit-assignments">Unit Assignment</a>
@@ -176,13 +176,19 @@
 <circle cx="9" cy="7" r="4">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">Tenants</span>
+<span class="text-left truncate text-sm">Letting</span>
 </div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/tenants">Tenants</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/leases">Leases</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/leases/archived">Archived Leases</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/maintenance">Maintenance</a>
+</div>
 </div>
 </div>
 <div>
@@ -195,26 +201,71 @@
 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Financial</span>
+<span class="text-left truncate text-sm">Rent &amp; charges</span>
 </div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/invoices">Invoices</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/payments">Payments</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/utility-charges">Service Bills</a>
+</div>
 </div>
 </div>
 <div>
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-book-open shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M12 7v14">
-</path>
-<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z">
+<svg aria-hidden="true" class="lucide lucide-credit-card shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<rect height="14" rx="2" width="20" x="2" y="5">
+</rect>
+<line x1="2" x2="22" y1="10" y2="10">
+</line>
+</svg>
+<span class="text-left truncate text-sm">Owners</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Accounting</span>
+</button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/owner-invoices">Owner Invoices</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/owner-payments">Owner Payments</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<masked data-module="assoc">
+</masked>
+<masked data-module="sales">
+</masked>
+<div data-nav-section="Money &amp; Books">
+<div class="mx-4 my-3 border-b border-white/10">
+</div>
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-landmark shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 18v-7">
+</path>
+<path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z">
+</path>
+<path d="M14 18v-7">
+</path>
+<path d="M18 18v-7">
+</path>
+<path d="M3 22h18">
+</path>
+<path d="M6 18v-7">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Money &amp; Books</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -223,7 +274,76 @@
 </button>
 </div>
 </div>
+</div>
+<div data-nav-section="Reports">
+<div class="px-2">
 <div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-chart-column shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 3v16a2 2 0 0 0 2 2h16">
+</path>
+<path d="M18 17V9">
+</path>
+<path d="M13 17V5">
+</path>
+<path d="M8 17v-3">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Reports</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Services">
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-zap shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Services</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Shop &amp; Stock">
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-shopping-cart shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<circle cx="8" cy="21" r="1">
+</circle>
+<circle cx="19" cy="21" r="1">
+</circle>
+<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Shop &amp; Stock</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Staff">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
@@ -251,7 +371,7 @@
 <circle cx="9" cy="7" r="4">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">HRM</span>
+<span class="text-left truncate text-sm">Staff</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -260,55 +380,17 @@
 </button>
 </div>
 </div>
-<div>
+</div>
+<div data-nav-section="Communication">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-wrench shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z">
+<svg aria-hidden="true" class="lucide lucide-message-square shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Operations</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-zap shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Utilities</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-chart-column shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M3 3v16a2 2 0 0 0 2 2h16">
-</path>
-<path d="M18 17V9">
-</path>
-<path d="M13 17V5">
-</path>
-<path d="M8 17v-3">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Reports</span>
+<span class="text-left truncate text-sm">Communication</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -318,87 +400,8 @@
 </div>
 </div>
 </div>
-</div>
-<div class="mb-2">
-<div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Inventory &amp; Sales</p>
-</div>
-<div class="space-y-0.5 px-2">
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-package shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z">
-</path>
-<path d="M12 22V12">
-</path>
-<polyline points="3.29 7 12 12 20.71 7">
-</polyline>
-<path d="m7.5 4.27 9 5.15">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Inventory</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-shopping-cart shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<circle cx="8" cy="21" r="1">
-</circle>
-<circle cx="19" cy="21" r="1">
-</circle>
-<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Sales</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-</div>
-</div>
-<masked data-module="assoc">
-</masked>
-<masked data-module="sales">
-</masked>
-<masked data-module="module-access">
-</masked>
-<div class="mb-2">
-<div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">System</p>
-</div>
-<div class="space-y-0.5 px-2">
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-shield shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Admin</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
+<div data-nav-section="System">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
@@ -408,14 +411,13 @@
 <circle cx="12" cy="12" r="3">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">Settings</span>
+<span class="text-left truncate text-sm">System</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
-</div>
 </div>
 </div>
 </div>
@@ -478,7 +480,7 @@
 </div>
 <div class="mb-2">
 <div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Management</p>
+<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Property Management</p>
 </div>
 <div class="space-y-0.5 px-2">
 <div>
@@ -509,7 +511,7 @@
 <path d="M8 14h.01">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Property</span>
+<span class="text-left truncate text-sm">Register</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -517,8 +519,8 @@
 </svg>
 </button>
 <div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
-<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/buildings">Buildings</a>
-<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/units">Apartments</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/buildings">Properties</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/units">Units</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/unit-types">Unit Types</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/owners">Owners</a>
 <a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/unit-assignments">Unit Assignment</a>
@@ -539,13 +541,19 @@
 <circle cx="9" cy="7" r="4">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">Tenants</span>
+<span class="text-left truncate text-sm">Letting</span>
 </div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/tenants">Tenants</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/leases">Leases</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/leases/archived">Archived Leases</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/maintenance">Maintenance</a>
+</div>
 </div>
 </div>
 <div>
@@ -558,26 +566,71 @@
 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Financial</span>
+<span class="text-left truncate text-sm">Rent &amp; charges</span>
 </div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/invoices">Invoices</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/payments">Payments</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/utility-charges">Service Bills</a>
+</div>
 </div>
 </div>
 <div>
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-book-open shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M12 7v14">
-</path>
-<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z">
+<svg aria-hidden="true" class="lucide lucide-credit-card shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<rect height="14" rx="2" width="20" x="2" y="5">
+</rect>
+<line x1="2" x2="22" y1="10" y2="10">
+</line>
+</svg>
+<span class="text-left truncate text-sm">Owners</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70 rotate-90" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Accounting</span>
+</button>
+<div class="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/owner-invoices">Owner Invoices</a>
+<a class="flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm text-white/55 hover:bg-white/[0.06] hover:text-white/90" href="/dashboard/admin/financial/owner-payments">Owner Payments</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<masked data-module="assoc">
+</masked>
+<masked data-module="sales">
+</masked>
+<div data-nav-section="Money &amp; Books">
+<div class="mx-4 my-3 border-b border-white/10">
+</div>
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-landmark shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 18v-7">
+</path>
+<path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z">
+</path>
+<path d="M14 18v-7">
+</path>
+<path d="M18 18v-7">
+</path>
+<path d="M3 22h18">
+</path>
+<path d="M6 18v-7">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Money &amp; Books</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -586,7 +639,76 @@
 </button>
 </div>
 </div>
+</div>
+<div data-nav-section="Reports">
+<div class="px-2">
 <div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-chart-column shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 3v16a2 2 0 0 0 2 2h16">
+</path>
+<path d="M18 17V9">
+</path>
+<path d="M13 17V5">
+</path>
+<path d="M8 17v-3">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Reports</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Services">
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-zap shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Services</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Shop &amp; Stock">
+<div class="px-2">
+<div>
+<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
+<div class="flex items-center min-w-0 gap-3">
+<svg aria-hidden="true" class="lucide lucide-shopping-cart shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<circle cx="8" cy="21" r="1">
+</circle>
+<circle cx="19" cy="21" r="1">
+</circle>
+<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12">
+</path>
+</svg>
+<span class="text-left truncate text-sm">Shop &amp; Stock</span>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div data-nav-section="Staff">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
@@ -614,7 +736,7 @@
 <circle cx="9" cy="7" r="4">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">HRM</span>
+<span class="text-left truncate text-sm">Staff</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -623,55 +745,17 @@
 </button>
 </div>
 </div>
-<div>
+</div>
+<div data-nav-section="Communication">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-wrench shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z">
+<svg aria-hidden="true" class="lucide lucide-message-square shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z">
 </path>
 </svg>
-<span class="text-left truncate text-sm">Operations</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-zap shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Utilities</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-chart-column shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M3 3v16a2 2 0 0 0 2 2h16">
-</path>
-<path d="M18 17V9">
-</path>
-<path d="M13 17V5">
-</path>
-<path d="M8 17v-3">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Reports</span>
+<span class="text-left truncate text-sm">Communication</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
@@ -681,87 +765,8 @@
 </div>
 </div>
 </div>
-</div>
-<div class="mb-2">
-<div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">Inventory &amp; Sales</p>
-</div>
-<div class="space-y-0.5 px-2">
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-package shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z">
-</path>
-<path d="M12 22V12">
-</path>
-<polyline points="3.29 7 12 12 20.71 7">
-</polyline>
-<path d="m7.5 4.27 9 5.15">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Inventory</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-shopping-cart shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<circle cx="8" cy="21" r="1">
-</circle>
-<circle cx="19" cy="21" r="1">
-</circle>
-<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Sales</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-</div>
-</div>
-<masked data-module="assoc">
-</masked>
-<masked data-module="sales">
-</masked>
-<masked data-module="module-access">
-</masked>
-<div class="mb-2">
-<div class="px-4 pt-5 pb-2">
-<p class="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]" style="border-bottom-color: rgba(14, 116, 144, 0.19);">System</p>
-</div>
-<div class="space-y-0.5 px-2">
-<div>
-<div>
-<button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
-<div class="flex items-center min-w-0 gap-3">
-<svg aria-hidden="true" class="lucide lucide-shield shrink-0 transition-colors text-white/60 group-hover:text-white" fill="none" height="18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
-<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
-</path>
-</svg>
-<span class="text-left truncate text-sm">Admin</span>
-</div>
-<svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
-<path d="m9 18 6-6-6-6">
-</path>
-</svg>
-</button>
-</div>
-</div>
-<div>
+<div data-nav-section="System">
+<div class="px-2">
 <div>
 <button class="group w-full relative flex items-center font-medium rounded-lg transition-all duration-200 justify-between px-4 py-2.5 my-0.5 mx-2 text-white/75 hover:bg-white/10 hover:text-white" type="button">
 <div class="flex items-center min-w-0 gap-3">
@@ -771,14 +776,13 @@
 <circle cx="12" cy="12" r="3">
 </circle>
 </svg>
-<span class="text-left truncate text-sm">Settings</span>
+<span class="text-left truncate text-sm">System</span>
 </div>
 <svg aria-hidden="true" class="lucide lucide-chevron-right shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70" fill="none" height="14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
 <path d="m9 18 6-6-6-6">
 </path>
 </svg>
 </button>
-</div>
 </div>
 </div>
 </div>
@@ -811,8 +815,289 @@
 </div>
 </div>
 <main class="sidebar-main-content min-h-screen w-full min-w-0 max-w-full bg-[#f4f7f9] px-4 py-5 transition-all duration-300 print:bg-white print:p-0 print:pt-0 md:px-8 md:py-8 md:pl-[calc(var(--sidebar-width,15.625rem)+1.5rem)]" style="padding-top: calc(var(--banner-height, 0px) + 76px);">
-<main class="min-h-screen bg-slate-50 p-4 sm:p-8">
-<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Failed to fetch owner summary</div>
+<main class="min-h-screen bg-slate-50 pb-16">
+<div class="border-b border-slate-200 bg-white">
+<div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center">
+<div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+<a aria-label="Back to owners" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" href="/dashboard/admin/owners">
+<svg aria-hidden="true" class="lucide lucide-arrow-left h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m12 19-7-7 7-7">
+</path>
+<path d="M19 12H5">
+</path>
+</svg>
+</a>
+<div class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-base font-semibold text-white sm:flex">FC</div>
+<div class="min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="truncate text-xl font-bold tracking-tight text-slate-900">Faadumo Cabdi Xasan</h1>
+<span class="inline-flex min-w-[4.25rem] justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 ring-1 ring-emerald-600/15">Active</span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+<span class="inline-flex items-center gap-1.5">
+<svg aria-hidden="true" class="lucide lucide-phone h-3.5 w-3.5 text-slate-400" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384">
+</path>
+</svg>+252616666886</span>
+<span class="inline-flex min-w-0 items-center gap-1.5">
+<svg aria-hidden="true" class="lucide lucide-mail h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7">
+</path>
+<rect height="16" rx="2" width="20" x="2" y="4">
+</rect>
+</svg>
+<span class="truncate">faadumo.buyer@hamarhomes.test</span>
+</span>
+<span class="font-mono text-xs text-slate-400" title="OID_1">ID EA49B497</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+<button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 h-9 px-4 py-2 has-[&gt;svg]:px-3 bg-slate-900 text-white hover:bg-slate-800" data-slot="button" type="button">
+<svg aria-hidden="true" class="lucide lucide-user-plus mr-1.5 h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+<line x1="19" x2="19" y1="8" y2="14">
+</line>
+<line x1="22" x2="16" y1="11" y2="11">
+</line>
+</svg>Assign units</button>
+<a class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground hover:border-primary/55 dark:bg-input/30 dark:border-primary/40 dark:hover:bg-primary/10 h-9 px-4 py-2 has-[&gt;svg]:px-3 border-slate-200" data-slot="button" href="/dashboard/admin/owners/OID_1/edit">
+<svg aria-hidden="true" class="lucide lucide-pencil mr-1.5 h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z">
+</path>
+<path d="m15 5 4 4">
+</path>
+</svg>Edit</a>
+<button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground hover:border-primary/55 dark:bg-input/30 dark:border-primary/40 dark:hover:bg-primary/10 h-9 px-4 py-2 has-[&gt;svg]:px-3 border-slate-200" data-slot="button" type="button">
+<svg aria-hidden="true" class="lucide lucide-arrow-down-to-line mr-1.5 h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 17V3">
+</path>
+<path d="m6 11 6 6 6-6">
+</path>
+<path d="M19 21H5">
+</path>
+</svg>Owner top-up</button>
+<button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*='size-'])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground hover:border-primary/55 dark:bg-input/30 dark:border-primary/40 dark:hover:bg-primary/10 h-9 px-4 py-2 has-[&gt;svg]:px-3 border-slate-200" data-slot="button" type="button">
+<svg aria-hidden="true" class="lucide lucide-arrow-up-from-line mr-1.5 h-4 w-4" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m18 9-6-6-6 6">
+</path>
+<path d="M12 3v14">
+</path>
+<path d="M5 21h14">
+</path>
+</svg>Owner payout</button>
+</div>
+</div>
+</div>
+<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+<div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
+<div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r opacity-80 transition-opacity group-hover:opacity-100 from-slate-200 via-slate-300 to-slate-200">
+</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<p class="text-xs font-medium uppercase tracking-wider text-slate-500">Units owned</p>
+<p class="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">1</p>
+<p class="mt-1 truncate text-xs text-slate-500">1 building</p>
+</div>
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm bg-slate-100 [&amp;_svg]:text-slate-600">
+<svg aria-hidden="true" class="lucide lucide-house h-5 w-5" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8">
+</path>
+<path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+<div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
+<div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r opacity-80 transition-opacity group-hover:opacity-100 from-blue-400 via-blue-500 to-emerald-400">
+</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<p class="text-xs font-medium uppercase tracking-wider text-slate-500">Occupied / Vacant</p>
+<p class="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">0 / 1</p>
+<p class="mt-1 truncate text-xs text-slate-500">0 rented · 0 owner-occ.</p>
+</div>
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm bg-blue-50 [&amp;_svg]:text-blue-600">
+<svg aria-hidden="true" class="lucide lucide-users h-5 w-5" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<path d="M16 3.128a4 4 0 0 1 0 7.744">
+</path>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+</svg>
+</div>
+</div>
+</div>
+<div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
+<div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r opacity-80 transition-opacity group-hover:opacity-100 from-emerald-400 via-emerald-500 to-teal-400">
+</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<p class="text-xs font-medium uppercase tracking-wider text-slate-500">Ledger balance</p>
+<p class="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">$0.00</p>
+<p class="mt-1 truncate text-xs text-slate-500">Owner Ledger</p>
+</div>
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm bg-emerald-50 [&amp;_svg]:text-emerald-600">
+<svg aria-hidden="true" class="lucide lucide-wallet h-5 w-5" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1">
+</path>
+<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4">
+</path>
+</svg>
+</div>
+</div>
+</div>
+<div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
+<div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r opacity-80 transition-opacity group-hover:opacity-100 from-amber-400 via-orange-500 to-red-400">
+</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<p class="text-xs font-medium uppercase tracking-wider text-slate-500">Service charge due</p>
+<p class="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">$0.00</p>
+<p class="mt-1 truncate text-xs text-slate-500">0 unpaid · $0.00/mo</p>
+</div>
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm bg-amber-50 [&amp;_svg]:text-amber-700">
+<svg aria-hidden="true" class="lucide lucide-receipt h-5 w-5" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z">
+</path>
+<path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8">
+</path>
+<path d="M12 17.5v-11">
+</path>
+</svg>
+</div>
+</div>
+</div>
+<div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
+<div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r opacity-80 transition-opacity group-hover:opacity-100 from-emerald-400 via-teal-500 to-cyan-400">
+</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<p class="text-xs font-medium uppercase tracking-wider text-slate-500">Paid this year</p>
+<p class="mt-1.5 text-2xl font-bold tabular-nums text-slate-900">$0.00</p>
+<p class="mt-1 truncate text-xs text-slate-500">Owner invoice payments</p>
+</div>
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm bg-emerald-50 [&amp;_svg]:text-emerald-600">
+<svg aria-hidden="true" class="lucide lucide-circle-dollar-sign h-5 w-5" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8">
+</path>
+<path d="M12 18V6">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-4" data-orientation="horizontal" data-slot="tabs" dir="ltr">
+<div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+<div aria-orientation="horizontal" class="text-muted-foreground inline-flex items-center justify-center rounded-lg p-[3px] h-10 w-max border border-slate-200 bg-white shadow-sm" data-orientation="horizontal" data-slot="tabs-list" role="tablist" style="outline: none;" tabindex="0">
+<button aria-controls="radix-«RID»-content-overview" aria-selected="true" class="inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 group px-3" data-orientation="horizontal" data-radix-collection-item="" data-slot="tabs-trigger" data-state="active" id="radix-«RID»-trigger-overview" role="tab" tabindex="-1" type="button">Overview</button>
+<button aria-controls="radix-«RID»-content-units" aria-selected="false" class="inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 group px-3" data-orientation="horizontal" data-radix-collection-item="" data-slot="tabs-trigger" data-state="inactive" id="radix-«RID»-trigger-units" role="tab" tabindex="-1" type="button">Units<span class="ml-1 rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600 group-data-[state=active]:bg-white/20">1</span>
+</button>
+<button aria-controls="radix-«RID»-content-invoices" aria-selected="false" class="inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 group px-3" data-orientation="horizontal" data-radix-collection-item="" data-slot="tabs-trigger" data-state="inactive" id="radix-«RID»-trigger-invoices" role="tab" tabindex="-1" type="button">Owner invoices</button>
+<button aria-controls="radix-«RID»-content-payments" aria-selected="false" class="inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 group px-3" data-orientation="horizontal" data-radix-collection-item="" data-slot="tabs-trigger" data-state="inactive" id="radix-«RID»-trigger-payments" role="tab" tabindex="-1" type="button">Payments</button>
+<button aria-controls="radix-«RID»-content-ledger" aria-selected="false" class="inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 group px-3" data-orientation="horizontal" data-radix-collection-item="" data-slot="tabs-trigger" data-state="inactive" id="radix-«RID»-trigger-ledger" role="tab" tabindex="-1" type="button">Ledger</button>
+</div>
+</div>
+<div aria-labelledby="radix-«RID»-trigger-overview" class="flex-1 outline-none" data-orientation="horizontal" data-slot="tabs-content" data-state="active" id="radix-«RID»-content-overview" role="tabpanel" style="" tabindex="0">
+<div class="space-y-4">
+<div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+<div class="flex flex-wrap gap-x-4 gap-y-2">
+<span class="inline-flex items-center gap-1.5 text-xs text-slate-600">
+<span class="h-2 w-2 rounded-full bg-slate-500">
+</span>Rented<span class="font-semibold tabular-nums text-slate-900">0</span>
+</span>
+<span class="inline-flex items-center gap-1.5 text-xs text-slate-600">
+<span class="h-2 w-2 rounded-full bg-teal-500">
+</span>Owner-occupied<span class="font-semibold tabular-nums text-slate-900">0</span>
+</span>
+<span class="inline-flex items-center gap-1.5 text-xs text-slate-600">
+<span class="h-2 w-2 rounded-full bg-amber-400">
+</span>Vacant<span class="font-semibold tabular-nums text-slate-900">1</span>
+</span>
+</div>
+<p class="text-xs text-slate-500">Monthly owner service charge: <span class="font-semibold tabular-nums text-slate-900">$0.00</span>
+<span class="text-amber-600"> · 1 unit without a rate</span>
+</p>
+</div>
+<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+<button class="group flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-all hover:border-slate-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400" type="button">
+<div class="flex items-start justify-between gap-3">
+<div class="flex min-w-0 items-center gap-2.5">
+<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100">
+<svg aria-hidden="true" class="lucide lucide-building2 lucide-building-2 h-4 w-4 text-slate-600" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z">
+</path>
+<path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2">
+</path>
+<path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2">
+</path>
+<path d="M10 6h4">
+</path>
+<path d="M10 10h4">
+</path>
+<path d="M10 14h4">
+</path>
+<path d="M10 18h4">
+</path>
+</svg>
+</div>
+<div class="min-w-0">
+<p class="truncate text-sm font-semibold text-slate-900">Jazeera Beach Plots</p>
+<p class="text-xs text-slate-500">1 unit</p>
+</div>
+</div>
+<svg aria-hidden="true" class="lucide lucide-chevron-right h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-slate-500" fill="none" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="m9 18 6-6-6-6">
+</path>
+</svg>
+</div>
+<div class="flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="bg-slate-500" style="width: 0%;">
+</div>
+<div class="bg-teal-500" style="width: 0%;">
+</div>
+<div class="bg-amber-400" style="width: 100%;">
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="rounded-lg bg-slate-50 px-2 py-1.5">
+<p class="text-base font-bold tabular-nums text-slate-900">0</p>
+<p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">Rented</p>
+</div>
+<div class="rounded-lg bg-slate-50 px-2 py-1.5">
+<p class="text-base font-bold tabular-nums text-slate-900">0</p>
+<p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">Owner-occ.</p>
+</div>
+<div class="rounded-lg bg-slate-50 px-2 py-1.5">
+<p class="text-base font-bold tabular-nums text-slate-900">1</p>
+<p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">Vacant</p>
+</div>
+</div>
+</button>
+</div>
+</div>
+</div>
+<div aria-labelledby="radix-«RID»-trigger-units" class="flex-1 outline-none" data-orientation="horizontal" data-slot="tabs-content" data-state="inactive" hidden="" id="radix-«RID»-content-units" role="tabpanel" tabindex="0">
+</div>
+<div aria-labelledby="radix-«RID»-trigger-invoices" class="flex-1 outline-none" data-orientation="horizontal" data-slot="tabs-content" data-state="inactive" hidden="" id="radix-«RID»-content-invoices" role="tabpanel" tabindex="0">
+</div>
+<div aria-labelledby="radix-«RID»-trigger-payments" class="flex-1 outline-none" data-orientation="horizontal" data-slot="tabs-content" data-state="inactive" hidden="" id="radix-«RID»-content-payments" role="tabpanel" tabindex="0">
+</div>
+<div aria-labelledby="radix-«RID»-trigger-ledger" class="flex-1 outline-none" data-orientation="horizontal" data-slot="tabs-content" data-state="inactive" hidden="" id="radix-«RID»-content-ledger" role="tabpanel" tabindex="0">
+</div>
+</div>
+</div>
 </main>
 </main>
 </div>
