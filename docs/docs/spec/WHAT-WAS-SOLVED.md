@@ -2,6 +2,16 @@
 
 Done = built, tested, in the system. Other tags say what is not.
 
+## One building, three businesses (Brief 16)
+- **Need:** register a building once and use it in Real Estate, an owners' association and Property Management. **Now:** Done. The building form has a last step, "Businesses", with a tick per business. A tick starts a dated period; clearing it ends the period, which stays on record. Nothing about the building is typed twice. A business the company has not bought shows locked.
+- **Need:** one history of the building, not three tabs. **Now:** Done. The building page lists each business with its period, units and status. For Dayax Apartments: Real Estate, ended, $400,000 → $520,000; Association, 10 units, active; Property Management, 4 units, active.
+- **Need:** the company itself as owner and seller, not agent. **Now:** Done for the title and the sale: a title owner can be ticked "the company itself", and its flats are sold with no stand-in owner. Not done: the company's profit on the sale (next round), so the buyer's deposit shows as owed to the seller, which is the company itself.
+- **Need:** a buyer becomes the owner before any association or management exists. **Now:** Done: hand-over has a "No business yet" choice.
+- **Need:** the association owns the shared parts; each owner owns a unit. **Now:** Done. The association page shows the building, the shared parts, the committee, the bylaws and quorum, and says in plain words who owns what.
+- **Need:** an association banks its own money. **Now:** Done. An empty Cash & Bank account can be given to the association; it then takes levy money only, and cannot be deleted. Not done: paying money out of it.
+- **Need:** one person can owe the association and be owed by the company, never mixed. **Now:** Done and shown: Faarax owes the association $333.00 and is owed $720.00 by the company, on separate screens and separate books.
+- **Not done, your decision needed:** a screen to record a new person (buyers are seeded); a yearly budget levied monthly (a budget is one total, levied at once); March-dated sales in the demo (its books start 1 August 2026, so the sales are dated August); the building manager sees all ten flats, not his four (fix in progress); no map pin on the building; whole-building sale and a building-level owner.
+
 ## Owners and buildings
 - **Need:** one owner per building, not one record per floor. **Now:** Agreed, not built yet. Design written.
 - **Need:** record whether the company owns a building or manages it for someone. **Now:** Agreed, not built yet. Same design.
@@ -16,8 +26,8 @@ Done = built, tested, in the system. Other tags say what is not.
 - **Need:** realistic plan limits. **Now:** Waiting for real numbers.
 
 ## Reservations and leases
-- **Need:** hold a unit with a holding deposit. **Now:** Built and reviewed, NOT in tonight's demo. Its last check showed it changes how the test records are labelled, which could not be proven harmless before morning. That is next.
-- **Need:** minimum lease length as a company setting. **Now:** Built with the reservations; not in tonight's demo. That is next.
+- **Need:** hold a unit with a holding deposit. **Now:** Done. The labelling change in the test records was proven to be a renaming only, and the reservations are in the system.
+- **Need:** minimum lease length as a company setting. **Now:** Done, with the reservations.
 - **Need:** daily letting. **Now:** Agreed, not built yet. Next phase.
 
 ## Dates and money
@@ -27,10 +37,12 @@ Done = built, tested, in the system. Other tags say what is not.
 ## Reports, messages and screens
 - **Need:** working occupancy and meter-reading reports. **Now:** Done, including plots without buildings.
 - **Need:** the manager's SMS page works. **Now:** Done.
-- **Need:** plain refusal messages. **Now:** Done.
+- **Need:** plain refusal messages. **Now:** Done, including four more this round.
+- **Need:** a login deletion never deletes the person. **Now:** Done. Deleting an owner's or tenant's login leaves the person and their money records.
+- **Need:** list pages for Stock In and Usage. **Now:** Not built: no endpoint lists them. Your decision.
 - **Need:** the predecessor's name gone from e-mails. **Now:** Done. The old contact details are removed; the footers show "[phone to be supplied]" and similar until you give the real ones.
 - **Need:** read-only users see no unusable buttons. **Now:** Done.
-- **Need:** a clearer menu. **Now:** Done: three equal lines, grouped sections, "Service Bills", "Bank Deposits", "Record Deposit". One label left: the dashboard tile still says "Total Apartments".
+- **Need:** a clearer menu. **Now:** Done: three equal lines, grouped sections, "Service Bills", "Bank Deposits", "Record Deposit". The dashboard tile now says "Total Units".
 - **Need:** each company's own SMS, WhatsApp, e-mail and payment credentials. **Now:** Agreed, not built yet. Safe-storage design written.
 
 ## What only you can supply
@@ -39,5 +51,5 @@ Done = built, tested, in the system. Other tags say what is not.
 - A corrected logo file (the current one reads "SUKAAN PRORPERTY L.L.C").
 - Which of three things caused the five-unit failure on the live site: older code, a plan set to 5 units, or the sixth building.
 
-## The demo this morning
-http://localhost:3215. Every login's password is 12345678. Admin: ahmed@gmail.com. Second admin: yusuf.admin@hamarhomes.test. Manager: hassan.manager@hamarhomes.test. Owner: abdirahman.owner@hamarhomes.test. Tenant: hodan.tenant@hamarhomes.test. Buyer: sucaad.buyer@hamarhomes.test. Service provider: warsan.water@hamarhomes.test. Platform: platform.staff@sukaan.test.
+## The demo
+http://localhost:3215. It holds the finished Dayax Apartments story. The four buyers sign in as faarax.yuusuf@dayax.test and likewise. Every login's password is 12345678. Admin: ahmed@gmail.com. Second admin: yusuf.admin@hamarhomes.test. Manager: hassan.manager@hamarhomes.test. Owner: abdirahman.owner@hamarhomes.test. Tenant: hodan.tenant@hamarhomes.test. Buyer: sucaad.buyer@hamarhomes.test. Service provider: warsan.water@hamarhomes.test. Platform: platform.staff@sukaan.test.
