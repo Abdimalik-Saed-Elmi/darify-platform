@@ -1,7 +1,7 @@
 "use client";
 
 // Follows: app/dashboard/admin/financial/payments/_components/RecordPaymentForm.tsx (catalogue row 24): money into a Cash & Bank
-// Account, a payment method, a date-less section card in FinancialFormShell, "Are you sure?" confirm, toast. Save is POST.
+// Account, a payment method, a dated section card (DateInput as RecordPaymentForm "Payment date", sent as `occurredAt`) in FinancialFormShell, "Are you sure?" confirm, toast. Save is POST.
 // Reserving takes the deposit and moves the deal from Offer to Reservation; the API holds it for the buyer, never as income.
 
 import { useState } from "react";
@@ -23,15 +23,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { todayLocal } from "@/lib/local-day";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
 import { CashAndBankAccountSelect } from "@/app/dashboard/admin/financial/_components/CashAndBankAccountSelect";
 import { PaymentMethodSelect } from "@/app/dashboard/admin/financial/_components/PaymentMethodSelect";
 import { dealPaths, unitLabel, useDeal, useUnitLabels } from "./deal-api";
-import { dealHref, dealKeys, moneyMinor, toCents } from "./deal-types";
+import { dealHref, dealKeys, dealOccurredAt, moneyMinor, toCents } from "./deal-types";
 
 export function ReserveDepositForm({ dealId }: { dealId: string }) {
   const router = useRouter();
@@ -43,6 +45,7 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
   const [agreed, setAgreed] = useState("");
   const [accountId, setAccountId] = useState("");
   const [paymentMethodId, setPaymentMethodId] = useState("");
+  const [receivedOn, setReceivedOn] = useState(todayLocal());
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const depositCents = toCents(deposit);
@@ -52,6 +55,7 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
     mutationFn: async () => {
       if (!depositCents) throw new Error("Valid deposit is required");
       if (!accountId) throw new Error("Cash & Bank Account is required");
+      if (!receivedOn) throw new Error("Deposit date is required");
       const res = await apiFetch(dealPaths.reserve(dealId), {
         method: "POST",
         body: JSON.stringify({
@@ -59,6 +63,7 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
           moneyAccountId: accountId,
           paymentMethodId: paymentMethodId || undefined,
           agreedPriceMinor: agreedCents || undefined,
+          occurredAt: dealOccurredAt(receivedOn),
         }),
       });
       if (!res.success) throw new Error(formatApiError(res.error));
@@ -148,6 +153,13 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
               <Label className="text-sm font-medium text-slate-700">Payment method</Label>
               <PaymentMethodSelect value={paymentMethodId} onValueChange={setPaymentMethodId} />
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">
+                Deposit date <span className="text-red-500">*</span>
+              </Label>
+              <DateInput value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} max={todayLocal()} />
+              <p className="text-xs text-slate-500">The day the deposit was received. Not before the offer, not in the future.</p>
+            </div>
           </div>
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-6">
             <Button variant="outline" asChild>
@@ -155,7 +167,7 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
             </Button>
             <Button
               className="bg-emerald-600 shadow-sm hover:bg-emerald-700"
-              disabled={!depositCents || !accountId || reserveMutation.isPending}
+              disabled={!depositCents || !accountId || !receivedOn || reserveMutation.isPending}
               onClick={() => setConfirmOpen(true)}
             >
               {reserveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
@@ -176,6 +188,10 @@ export function ReserveDepositForm({ dealId }: { dealId: string }) {
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-slate-500">Deposit</span>
                     <span className="font-semibold tabular-nums text-slate-900">{moneyMinor(depositCents)}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
+                    <span className="text-slate-500">Deposit date</span>
+                    <span className="font-medium text-slate-900">{receivedOn}</span>
                   </div>
                 </div>
               </div>

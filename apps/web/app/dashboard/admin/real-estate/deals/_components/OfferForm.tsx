@@ -2,8 +2,9 @@
 
 // Follows: app/dashboard/admin/financial/payments/_components/RecordPaymentForm.tsx and the section-card form of
 // financial/expenses/_components/ExpenseForm.tsx (catalogue rows 22 and 24): a section card in FinancialFormShell, "Are you
-// sure?" confirm, toast, then the new record. Save is POST. The buyer is picked from the only endpoints that return a
-// personId with a name (association owners, a unit's owners); no persons endpoint exists (R9-2).
+// sure?" confirm, toast, then the new record. Save is POST. The buyer is any recorded Person (GET /admin/persons through the
+// building wizard's PersonSelect, searched by typing); the seller is a unit's owner on record. The offer's date is a DateInput
+// (RecordPaymentForm.tsx "Payment date"), sent as `occurredAt`.
 
 import { useMemo, useState } from "react";
 import Link from "@/lib/portal-link";
@@ -24,26 +25,28 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { todayLocal } from "@/lib/local-day";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
-import { dealPaths, unitLabel, useAssociationOwners, useDeals, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
-import { dealHref, dealKeys, moneyMinor, toCents, type DealRow } from "./deal-types";
+import { PersonSelect } from "@/app/dashboard/admin/buildings/_components/PersonSelect";
+import { dealPaths, unitLabel, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
+import { dealHref, dealKeys, dealOccurredAt, moneyMinor, toCents, type DealRow } from "./deal-types";
 
 export function OfferForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const listings = useOpenListings();
   const units = useUnitLabels((listings.data ?? []).map((l) => l.unitId));
-  const assocOwners = useAssociationOwners();
-  const deals = useDeals();
-  const dealOwners = useUnitOwners((deals.data ?? []).map((d) => d.unitId));
 
   const [listingId, setListingId] = useState("");
   const [buyerPersonId, setBuyerPersonId] = useState("");
+  const [buyerName, setBuyerName] = useState("");
+  const [offeredOn, setOfferedOn] = useState(todayLocal());
   const [sellerPersonId, setSellerPersonId] = useState("");
   const [price, setPrice] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,11 +54,6 @@ export function OfferForm() {
   const listing = listings.data?.find((l) => l.id === listingId);
   const unitOwners = useUnitOwners(listing ? [listing.unitId] : []);
 
-  const people = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const p of [...(assocOwners.data ?? []), ...(dealOwners.data ?? []), ...(unitOwners.data ?? [])]) m.set(p.personId, p.name);
-    return [...m].map(([personId, name]) => ({ personId, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [assocOwners.data, dealOwners.data, unitOwners.data]);
   const sellers = useMemo(() => {
     const m = new Map<string, string>();
     for (const p of unitOwners.data ?? []) m.set(p.personId, p.name);
@@ -63,13 +61,13 @@ export function OfferForm() {
   }, [unitOwners.data]);
 
   const cents = toCents(price);
-  const buyerName = people.find((p) => p.personId === buyerPersonId)?.name;
 
   const offerMutation = useMutation({
     mutationFn: async () => {
       if (!listingId) throw new Error("Listing is required");
       if (!buyerPersonId) throw new Error("Buyer is required");
       if (!cents) throw new Error("Valid offer price is required");
+      if (!offeredOn) throw new Error("Offer date is required");
       const res = await apiFetch<DealRow>(dealPaths.deals, {
         method: "POST",
         body: JSON.stringify({
@@ -77,6 +75,7 @@ export function OfferForm() {
           buyerPersonId,
           sellerPersonId: sellerPersonId || undefined,
           offerPriceMinor: cents,
+          occurredAt: dealOccurredAt(offeredOn),
         }),
       });
       if (!res.success) throw new Error(formatApiError(res.error));
@@ -134,15 +133,14 @@ export function OfferForm() {
               <Label className="text-sm font-medium text-slate-700">
                 Buyer <span className="text-red-500">*</span>
               </Label>
-              <SearchableSelect
+              <PersonSelect
                 value={buyerPersonId}
-                onValueChange={setBuyerPersonId}
-                placeholder={assocOwners.isLoading ? "Loading people…" : "Select buyer"}
-                searchPlaceholder="Search people…"
-                emptyText="No people found."
-                options={people.map((p) => ({ value: p.personId, label: p.name }))}
+                onChange={(personId, name) => {
+                  setBuyerPersonId(personId);
+                  setBuyerName(name);
+                }}
               />
-              <p className="text-xs text-slate-500">Only people already on record as an owner (of a flat in an association, or of a unit in a deal) can be chosen: no list of people exists yet.</p>
+              <p className="text-xs text-slate-500">Any person on record can be chosen. Search by name, phone or ID number.</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Offer price <span className="text-red-500">*</span></Label>
@@ -161,7 +159,7 @@ export function OfferForm() {
               </div>
               {listing ? <p className="text-xs text-slate-500">Asking {listing.askingPrice}</p> : null}
             </div>
-            <div className="space-y-1.5 md:col-span-2">
+            <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Seller</Label>
               <SearchableSelect
                 value={sellerPersonId}
@@ -173,6 +171,13 @@ export function OfferForm() {
               />
               <p className="text-xs text-slate-500">Leave empty when the unit has exactly one owner on record; joint owners must be named.</p>
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">
+                Offer date <span className="text-red-500">*</span>
+              </Label>
+              <DateInput value={offeredOn} onChange={(e) => setOfferedOn(e.target.value)} max={todayLocal()} />
+              <p className="text-xs text-slate-500">The day the offer was made. Not in the future.</p>
+            </div>
           </div>
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-6">
             <Button variant="outline" asChild>
@@ -180,7 +185,7 @@ export function OfferForm() {
             </Button>
             <Button
               className="bg-slate-900 shadow-sm hover:bg-slate-800"
-              disabled={!listingId || !buyerPersonId || !cents || offerMutation.isPending}
+              disabled={!listingId || !buyerPersonId || !cents || !offeredOn || offerMutation.isPending}
               onClick={() => setConfirmOpen(true)}
             >
               {offerMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
@@ -204,7 +209,11 @@ export function OfferForm() {
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
                     <span className="text-slate-500">Buyer</span>
-                    <span className="font-medium text-slate-900">{buyerName ?? "—"}</span>
+                    <span className="font-medium text-slate-900">{buyerName || "—"}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
+                    <span className="text-slate-500">Offer date</span>
+                    <span className="font-medium text-slate-900">{offeredOn}</span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-200 pt-2">
                     <span className="text-slate-500">Offer price</span>

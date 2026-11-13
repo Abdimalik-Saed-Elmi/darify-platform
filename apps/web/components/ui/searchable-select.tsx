@@ -36,6 +36,8 @@ type Props = {
   emptyText?: string;
   className?: string;
   disabled?: boolean;
+  /** When given, the list is the caller's own answer to what was typed (a server search): the typed text is reported here and the list is not filtered again. */
+  onSearchChange?: (query: string) => void;
 };
 
 export function SearchableSelect({
@@ -48,6 +50,7 @@ export function SearchableSelect({
   emptyText = "No results found.",
   className,
   disabled,
+  onSearchChange,
 }: Props) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
@@ -78,8 +81,8 @@ export function SearchableSelect({
         className="w-(--radix-popover-trigger-width) border-slate-200 bg-white p-0 text-slate-900 shadow-md"
         align="start"
       >
-        <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+        <Command shouldFilter={onSearchChange ? false : undefined}>
+          <CommandInput placeholder={searchPlaceholder} onValueChange={onSearchChange} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
             <CommandGroup>

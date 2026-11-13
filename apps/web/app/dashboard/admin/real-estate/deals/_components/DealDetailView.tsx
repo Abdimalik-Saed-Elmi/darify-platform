@@ -33,9 +33,11 @@ import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
+import { DateInput } from "@/components/ui/date-input";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { todayLocal } from "@/lib/local-day";
 import { cn } from "@/lib/utils";
 import { StatCard } from "@/app/dashboard/admin/financial/_components/StatCard";
 import {
@@ -49,6 +51,7 @@ import { dealPaths, unitLabel, useCompanyUserNames, useDealParties, useDeals, us
 import {
   dealHref,
   dealKeys,
+  dealOccurredAt,
   dealStatus,
   eventLabel,
   moneyMinor,
@@ -165,6 +168,7 @@ export function DealDetailView({ deal }: { deal: DealView }) {
   const [correctOpen, setCorrectOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
   const [refundAccountId, setRefundAccountId] = useState("");
+  const [moveOn, setMoveOn] = useState(todayLocal());
   const [closeRefusal, setCloseRefusal] = useState<string | null>(null);
 
   const unitText = unitLabel(units.data?.[deal.unitId]) || dealParties.data?.[deal.id]?.unitNumber || "";
@@ -290,13 +294,13 @@ export function DealDetailView({ deal }: { deal: DealView }) {
               </Button>
             )}
             {deal.state === "RESERVATION" && (
-              <Button size="sm" onClick={() => setConfirm("closing")}>
+              <Button size="sm" onClick={() => { setMoveOn(todayLocal()); setConfirm("closing"); }}>
                 <KeyRound className="mr-1.5 h-4 w-4" />
                 Start closing
               </Button>
             )}
             {deal.state === "CLOSING" && (
-              <Button size="sm" className="bg-emerald-600 shadow-sm hover:bg-emerald-700" onClick={() => setConfirm("close")}>
+              <Button size="sm" className="bg-emerald-600 shadow-sm hover:bg-emerald-700" onClick={() => { setMoveOn(todayLocal()); setConfirm("close"); }}>
                 <CheckCircle2 className="mr-1.5 h-4 w-4" />
                 Close sale
               </Button>
@@ -476,12 +480,18 @@ export function DealDetailView({ deal }: { deal: DealView }) {
         open={confirm === "closing"}
         onOpenChange={(o) => !o && setConfirm(null)}
         title="Start closing?"
-        description={<p>The deal moves from reservation to closing. No money moves.</p>}
+        description={
+          <>
+            <p>The deal moves from reservation to closing. No money moves.</p>
+            <MoveDate label="Closing started on" value={moveOn} onChange={setMoveOn} />
+          </>
+        }
         confirmLabel="Start closing"
+        confirmDisabled={!moveOn}
         loading={move.isPending}
         loadingLabel="Starting…"
         preventAutoClose
-        onConfirm={() => move.mutate({ kind: "closing", path: dealPaths.startClosing(deal.id) })}
+        onConfirm={() => move.mutate({ kind: "closing", path: dealPaths.startClosing(deal.id), body: { occurredAt: dealOccurredAt(moveOn) } })}
       />
       <ConfirmActionDialog
         open={confirm === "close"}
@@ -490,14 +500,16 @@ export function DealDetailView({ deal }: { deal: DealView }) {
         description={
           <>
             <p>The title is checked for a possible double sale. If it passes, the deposit of {heldText} is applied to the price and the buyer becomes the unit&apos;s title holder.</p>
+            <MoveDate label="Sale closed on" value={moveOn} onChange={setMoveOn} />
             <p className="text-xs text-slate-500">After closing, hand the unit over to give the buyer the ownership.</p>
           </>
         }
         confirmLabel="Close sale"
+        confirmDisabled={!moveOn}
         loading={move.isPending}
         loadingLabel="Closing…"
         preventAutoClose
-        onConfirm={() => move.mutate({ kind: "close", path: dealPaths.close(deal.id) })}
+        onConfirm={() => move.mutate({ kind: "close", path: dealPaths.close(deal.id), body: { occurredAt: dealOccurredAt(moveOn) } })}
       />
       <ConfirmActionDialog
         open={confirm === "withdraw"}
@@ -567,6 +579,17 @@ export function DealDetailView({ deal }: { deal: DealView }) {
         unitText={unitText}
         buyerName={buyer}
       />
+    </div>
+  );
+}
+
+/** The date of a deal move: the day it happened (a DateInput as RecordPaymentForm "Payment date"; the API's `occurredAt`), in the shape of RefundFrom below. */
+function MoveDate({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1.5 pt-1">
+      <span className="text-sm font-medium text-slate-700">{label}</span>
+      <DateInput value={value} onChange={(e) => onChange(e.target.value)} max={todayLocal()} />
+      <p className="text-xs text-slate-500">Not before the deal&apos;s previous step, not in the future.</p>
     </div>
   );
 }

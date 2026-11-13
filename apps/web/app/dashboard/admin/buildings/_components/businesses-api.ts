@@ -60,9 +60,9 @@ export const postTitleChainEvidence = (buildingId: string, body: Record<string, 
 
 export type PersonOption = { id: string; name: string; phone?: string | null; email?: string | null };
 
-/** GET /admin/persons?limit=50 (the Company's Persons; the picker filters what it shows by typing). */
-export async function fetchPersons(): Promise<PersonOption[]> {
-  const res = await apiFetch<PersonOption[]>(`${ADMIN}/persons?limit=50`);
+/** GET /admin/persons?limit=50&q= (the Company's Persons; q matches name, phone, ID or passport number, email; at most 50 come back, so the picker asks again as the user types). */
+export async function fetchPersons(q = ""): Promise<PersonOption[]> {
+  const res = await apiFetch<PersonOption[]>(`${ADMIN}/persons?limit=50${q.trim() ? `&q=${enc(q.trim())}` : ""}`);
   if (!res.success) throw new Error(formatApiError(res.error) || "Failed to load persons");
   return res.data ?? [];
 }

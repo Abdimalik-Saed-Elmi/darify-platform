@@ -3,6 +3,7 @@
 
 import { formatMoney } from "@/lib/money";
 import { minorToMajor } from "@/lib/association-statements";
+import { todayLocal } from "@/lib/local-day";
 
 export type DealState =
   | "LISTED"
@@ -115,6 +116,13 @@ export const toCents = (v: string) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
 };
+
+/**
+ * A deal move's date field as the API's `occurredAt`. Today is sent as nothing, so the API dates it "now": a day sent as 00:00 UTC
+ * would fall before the deal's own earlier move made today (the API refuses a move dated before the previous one). Any other day
+ * is sent as that UTC day.
+ */
+export const dealOccurredAt = (ymd: string): string | undefined => (!ymd || ymd === todayLocal() ? undefined : `${ymd}T00:00:00.000Z`);
 
 export const DEALS_HREF = "/dashboard/admin/real-estate/deals";
 export const dealHref = {
