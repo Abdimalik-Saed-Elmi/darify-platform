@@ -53,6 +53,8 @@ async function signIn(browser, email) {
   const page = await ctx.newPage();
   await page.setViewport({ width: 1440, height: 1000 });
   page.setDefaultTimeout(30000);
+  // A form left with unsaved changes asks "Leave site?": a person says yes and moves on.
+  page.on("dialog", (d) => d.accept().catch(() => {}));
   // The API allows ten sign-ins in fifteen minutes, so a session is kept between runs, as a browser keeps one.
   const jar = path.join(path.dirname(STATE_FILE), `dayax-session-${email.replace(/[^a-z0-9]+/gi, "-")}.json`);
   const keep = async () => {
