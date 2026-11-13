@@ -1,5 +1,5 @@
 /** The steps of the Dayax Apartments click-through, one function per step (see dayax-click.cjs). */
-const { step, note, defect, workaround, fixtures, BUILDING, FLATS, BUYER_NAME, BUYER_LOGIN, DATES, ADMIN, SECOND_ADMIN, MANAGER, A, L } = require("./dayax-click.cjs");
+const { step, note, defect, workaround, fixtures, BUILDING, FLATS, BUYER_NAME, BUYER_LOGIN, DATES, COMPANY_NAME, ADMIN, SECOND_ADMIN, MANAGER, A, L } = require("./dayax-click.cjs");
 const { sleep, state, go, clickText, fill, fillLabel, chooseSelect, chooseSearchable, searchableOptions, pickDate, dateByLabel, waitToast, toasts, shot, bodyText, has, api, waitForText, fieldByLabel, findByText } = L;
 
 const S = () => state.data;
@@ -194,15 +194,15 @@ step(3, "titles-screen", "January: the Titles screen shows the chain on every fl
   await go(page, `${A}/real-estate/titles/${u["UNIT 1"]}`);
   await sleep(4000);
   const text = await bodyText(page);
-  note(`UNIT 1 title page: ${lines(text, /Maxamed Cabdi|Hamar Homes|company itself|\/ ?100|Score|score|Complete|complete|Sale deed|Witness|Municipal|Tax receipt|HW-0412|urrent owner/, 24).join(" | ")}`);
-  if (!/Hamar Homes/.test(text)) defect("the unit's title page does not show the chain entered on the building");
+  note(`UNIT 1 title page: ${lines(text, /Maxamed Cabdi|Dayax Holdings|company itself|\/ ?100|Score|score|Complete|complete|Sale deed|Witness|Municipal|Tax receipt|HW-0412|urrent owner/, 24).join(" | ")}`);
+  if (!text.includes(COMPANY_NAME)) defect("the unit's title page does not show the chain entered on the building");
   if (!/The company itself/i.test(text)) defect('the unit\'s title page does not mark the current owner as "The company itself"');
   for (const k of ["Sale deed", "Witness", "Municipal approval", "Tax receipt"]) if (!text.includes(k)) defect(`the unit's title page shows no "${k}" evidence`);
   await shot(page, "03a-title-unit-1");
   await go(page, `${A}/real-estate/titles/${u["UNIT 10"]}`);
   await sleep(4000);
   const t10 = await bodyText(page);
-  if (!/Hamar Homes/.test(t10)) defect("UNIT 10's title page does not show the chain entered on the building");
+  if (!t10.includes(COMPANY_NAME)) defect("UNIT 10's title page does not show the chain entered on the building");
   for (const k of ["Sale deed", "Witness", "Municipal approval", "Tax receipt"]) if (!t10.includes(k)) defect(`UNIT 10's title page shows no "${k}" evidence (the paper was uploaded once for the building)`);
   note(`UNIT 10 title page: ${lines(t10, /\/ ?100|Score|Complete/, 4).join(" | ")}`);
 });
@@ -237,12 +237,12 @@ step(4, "listings", "March: the ten flats are listed, each at its price", async 
   await sleep(3000);
 });
 
-// The story sells in March 2026. The demo company's Books Start Date is 1 August 2026 and a deposit dated before it is refused
-// (step 6 tries it and records the answer), and a sale cannot go without a deposit; so the money dates are the first days the books allow.
-const SALE = { offer: "2026-03-02", storyDeposit: "2026-03-05", deposit: "2026-08-01" };
+// The story sells in March 2026, in the company whose books start on 1 January 2026, so every date is the story's own: offers 2 March,
+// every deposit 5 March, the closings 10 to 12 March (a flat's closing is started and its sale closed on the same day), the handovers 20 March.
+const SALE = { offer: "2026-03-02", deposit: "2026-03-05" };
 const closingDay = (f) => {
   const i = FLATS.indexOf(f);
-  return i < 4 ? "2026-08-03" : i < 7 ? "2026-08-04" : "2026-08-05";
+  return i < 4 ? "2026-03-10" : i < 7 ? "2026-03-11" : "2026-03-12";
 };
 const shownDate = (ymd) => {
   const [y, m, d] = ymd.split("-").map(Number);
@@ -372,7 +372,7 @@ async function driveToClose(page, f, { shots = false, depositDate = SALE.deposit
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /deals\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
     await sleep(1500);
-    if (shots) note(`the deposit dated ${shownDate(depositDate)} (the Books Start Date is 1 Aug 2026) answered: ${t.join(" || ") || "no message"}`);
+    if (shots) note(`the deposit dated ${shownDate(depositDate)} (the Books Start Date is 1 Jan 2026) answered: ${t.join(" || ") || "no message"}`);
     st = await openDeal(page, f.unit);
     if (!/Reserv/i.test(st)) return { state: st, toasts: t, text: await bodyText(page), depositRefused: true };
   }
@@ -431,17 +431,11 @@ const openHoldId = (text) => (text.match(/hold ([0-9a-f]{24}) \(open\)/) || [])[
 const holdSentence = (text) => (text.match(/Sale refused: possible double sale[^\n]*/) || [""])[0];
 const WHY = "Both parties confirmed in person: these are different flats of one building, Dayax Apartments, bought together by the company from one prior owner; each flat is sold once, to its own buyer.";
 
-step(6, "close-flat-1", "Flat 1's sale: the March deposit is tried first; then deposit, closing and close (no hold expected)", async (page, ctx) => {
+step(6, "close-flat-1", "Flat 1's sale: the deposit dated 5 March, then the closing and the close (no hold expected)", async (page, ctx) => {
   const f = FLATS[0];
-  // First as the story has it: the deposit on 5 March 2026.
-  let r = S().marchDepositRefused ? { depositRefused: true, toasts: [S().marchDepositRefused] } : await driveToClose(page, f, { shots: true, depositDate: SALE.storyDeposit });
-  if (r.depositRefused) {
-    S().marchDepositRefused = r.toasts.join(" || ");
-    state.save();
-    defect(`the story's March sale cannot be recorded in the demo company: a deposit dated ${shownDate(SALE.storyDeposit)} answers "${S().marchDepositRefused}". A sale cannot go without a deposit (Start closing is offered only after one), and the demo's Books Start Date could not safely be moved to January: the seed dates the opening balances and the opening stock in the month before it (src/prisma/demo-company.ts:298, :489, :519), starts the subscription there (:264), and scripts/demo/seed-three-lines.ts:187-189, :247 derive the Waberi Heights association's months and start from it. So the deposits are dated ${shownDate(SALE.deposit)}, the first day the books allow, the closings 3 to 5 Aug 2026, the handovers 10 Aug 2026 and the end of Real Estate 31 Aug 2026.`);
-    r = await driveToClose(page, f, { shots: true });
-    if (r.depositRefused) throw new Error(`the deposit dated ${shownDate(SALE.deposit)} was refused too: "${r.toasts.join(" || ")}"`);
-  }
+  // As the story has it: the deposit on 5 March 2026, the closing on 10 March.
+  let r = await driveToClose(page, f, { shots: true });
+  if (r.depositRefused) throw new Error(`the deposit dated ${shownDate(SALE.deposit)} was refused: "${r.toasts.join(" || ")}"`);
   note(`after "Close sale" on ${f.unit}: state "${r.state}"; ${r.toasts.join(" || ") || "no message"}`);
   if (!/^Closed$/i.test(r.state)) {
     const id = openHoldId(r.text);
@@ -633,7 +627,7 @@ step(9, "end-real-estate", "The Real Estate attachment ends, dated the end of th
   await sleep(3500);
   const rows = lines(await bodyText(page), /^(Real Estate|Association Management|Property Management)\t/, 6);
   note(`building page rows: ${rows.join(" || ")}`);
-  if (!rows.some((r) => /Jan 2026\s*[–-]\s*Aug 2026.*\$400,000\.00.*\$520,000\.00.*Ended/.test(r))) defect(`the building page's Real Estate row does not read Jan 2026 – Aug 2026, $400,000.00 → $520,000.00, Ended: ${rows.join(" || ")}`);
+  if (!rows.some((r) => /Jan 2026\s*[–-]\s*Mar 2026.*\$400,000\.00.*\$520,000\.00.*Ended/.test(r))) defect(`the building page's Real Estate row does not read Jan 2026 – Mar 2026, $400,000.00 → $520,000.00, Ended: ${rows.join(" || ")}`);
 });
 
 const ASSOC_ACCOUNT = "Dayax Apartments Association, Premier Bank";
@@ -1070,7 +1064,7 @@ step(23, "building-page", "The building page: three businesses, one building", a
     [/since Jun 2026.*10 units.*Active/i, "Association  since Jun 2026  10 units  ACTIVE"],
     [/Property Management.*since Sep 2026.*4 units.*Active/i, "Property Management  since Sep 2026  4 units  ACTIVE"],
   ];
-  for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}" as the story has it; it reads: ${rows.join(" || ")}${/Mar 2026/.test(label) ? ". The cause is step 6: in the demo company no money can be dated before the Books Start Date of 1 Aug 2026, so the sales and the end of Real Estate are in August" : ""}`);
+  for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}" as the story has it; it reads: ${rows.join(" || ")}`);
 });
 
 step(24, "association-page", "The association page: the building at the top, ownership in plain words, committee and bylaws", async (page) => {

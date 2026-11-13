@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # The Dayax Apartments acceptance walkthrough (Brief 16), from a fresh demo:
 #
-#   bash scripts/demo/dayax.sh all            reset the demo, seed the four buyers, click the whole story (about 40 minutes)
-#   bash scripts/demo/dayax.sh up             only: reset + start the demo (the owner demo's run.sh) and seed the four buyers
+#   bash scripts/demo/dayax.sh all            reset the demo, seed the Dayax Holdings company (books from 1 Jan 2026) and the four buyers, click the whole story (about 40 minutes)
+#   bash scripts/demo/dayax.sh up             only: reset + start the demo (the owner demo's run.sh) and seed Dayax Holdings and the four buyers
 #   bash scripts/demo/dayax.sh click [--from N] [--to M]    only: the click-through, or some of its steps
 #   bash scripts/demo/dayax.sh resume         start the API and the web app again on the data already there (no reset, no rebuild)
 #   bash scripts/demo/dayax.sh stop           stop the demo and free the run slot
 #
 # On the 8 GB build machine every command must finish inside ten minutes, so run `up`, then `click --from 1 --to 8`,
 # `click --from 9 --to 16`, `click --from 17` as separate commands rather than `all`.
+# The story is clicked in its own company, Dayax Holdings (logins @dayaxholdings.test); the first company, Hamar Homes, is not touched.
 # Ports: mongod 27215, API 4215, web 3215 (the owner demo's). Screenshots go to DAYAX_SHOTS (default docs/demo/dayax).
 set -uo pipefail
 API="$(cd "$(dirname "$0")/../.." && pwd)"

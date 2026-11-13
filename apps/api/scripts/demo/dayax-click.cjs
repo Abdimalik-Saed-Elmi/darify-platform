@@ -18,9 +18,12 @@ const path = require("path");
 const L = require("./dayax-lib.cjs");
 const { sleep, state, go, clickText, fill, fillLabel, chooseSelect, chooseSearchable, searchableOptions, pickDate, dateByLabel, waitToast, toasts, shot, bodyText, has, api, waitForText, fieldByLabel, findByText } = L;
 
-const ADMIN = "ahmed@gmail.com";
-const SECOND_ADMIN = "yusuf.admin@hamarhomes.test";
-const MANAGER = "hassan.manager@hamarhomes.test";
+// The story lives in its own company, "Dayax Holdings", whose books start on 1 January 2026 (dayax-seed.ts). Every login of it
+// ends @dayaxholdings.test, so none can meet a login of the first demo company (Hamar Homes, @hamarhomes.test / ahmed@gmail.com).
+const COMPANY_NAME = "Dayax Holdings";
+const ADMIN = "ahmed@dayaxholdings.test";
+const SECOND_ADMIN = "yusuf.admin@dayaxholdings.test";
+const MANAGER = "hassan.manager@dayaxholdings.test";
 const A = "/dashboard/admin";
 
 // ------------------------------------------------------------------ the story's numbers
@@ -39,8 +42,10 @@ const FLATS = [
   { unit: "UNIT 10", buyer: "faarax", price: 45000, quota: "8.33" },
 ];
 const BUYER_NAME = { hodan: "Hodan Cumar", cali: "Cali Nuur", zahra: "Zahra Maxamed", faarax: "Faarax Yuusuf" };
-const BUYER_LOGIN = { hodan: "hodan.cumar@dayax.test", cali: "cali.nuur@dayax.test", zahra: "zahra.maxamed@dayax.test", faarax: "faarax.yuusuf@dayax.test" };
-const DATES = { registered: "2026-01-15", sold: "2026-08-10", salesEnd: "2026-08-31", association: "2026-06-14", pm: "2026-09-01", leaseStart: "2026-11-01", november: "2026-11-01" };
+// Created by the handover dialog (step 8), as before: first name.last name@dayaxholdings.test.
+const BUYER_LOGIN = { hodan: "hodan.cumar@dayaxholdings.test", cali: "cali.nuur@dayaxholdings.test", zahra: "zahra.maxamed@dayaxholdings.test", faarax: "faarax.yuusuf@dayaxholdings.test" };
+// The story's own months: registered January, the sale and the handovers in March (the Real Estate business ends 31 March), the association in June.
+const DATES = { registered: "2026-01-15", sold: "2026-03-20", salesEnd: "2026-03-31", association: "2026-06-14", pm: "2026-09-01", leaseStart: "2026-11-01", november: "2026-11-01" };
 
 // ------------------------------------------------------------------ run bookkeeping
 const results = [];
@@ -82,7 +87,7 @@ function fixtures() {
 const STEPS = [];
 const step = (n, name, title, fn) => STEPS.push({ n, name, title, fn });
 
-module.exports = { step, STEPS, note, defect, workaround, fixtures, BUILDING, FLATS, BUYER_NAME, BUYER_LOGIN, DATES, ADMIN, SECOND_ADMIN, MANAGER, A, L };
+module.exports = { step, STEPS, note, defect, workaround, fixtures, BUILDING, FLATS, BUYER_NAME, BUYER_LOGIN, DATES, COMPANY_NAME, ADMIN, SECOND_ADMIN, MANAGER, A, L };
 require("./dayax-steps.cjs");
 STEPS.sort((a, b) => a.n - b.n);
 
