@@ -95,7 +95,7 @@ const IDS = {
 };
 /** Brief 8's and brief 9's switched routes, and the new layer-2 API: not PM, and changed on purpose. */
 // Brief 15 A: the Company time zone list (R10-R10(a)) is a new platform read, not PM.
-const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/];
+const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/, /^\/buildings\/:buildingId\/location$/];
 
 function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });

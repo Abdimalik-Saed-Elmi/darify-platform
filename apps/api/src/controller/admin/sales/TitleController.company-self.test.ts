@@ -208,3 +208,25 @@ describe("the building-level title chain takes the Company itself (brief 16 P3-A
     expect(persons()).toHaveLength(0);
   });
 });
+
+// ----- brief 17 (owner's ruling): the score does not mark the Company down for a missing identity number -----
+describe("the title score and the Company itself (brief 17)", () => {
+  it("through the read: the Company as the current owner is not named as having no identity number, and a human with none still is", async () => {
+    const own = await unitWithChain("UNIT 1");
+    await call(C.addLink, { chainId: own.chainId }, { owner: { identity: { name: "Maxamed Cabdi Jaamac", nationalId: "SO11112222" } }, acquiredOn: "2015-05-04", relinquishedOn: "2026-01-10" });
+    await call(C.addLink, { chainId: own.chainId }, { owner: { companySelf: true }, acquiredOn: "2026-01-10" });
+    const company = (await call(C.getChainForUnit, { unitId: own.unitId })).json.data.completeness;
+    expect(company.checks.find((c: { key: string }) => c.key === "OWNERS_IDENTIFIED")).toMatchObject({ met: true, earned: 10 });
+    expect(company.missing.join(" ")).not.toContain("No identity number");
+    expect(company.missing.join(" ")).not.toContain("Hamar Homes: ");
+
+    // The same chain with a human who has no number: marked down, and named.
+    const human = await unitWithChain("UNIT 2");
+    await call(C.addLink, { chainId: human.chainId }, { owner: { identity: { name: "Maxamed Cabdi Jaamac", nationalId: "SO11112222" } }, acquiredOn: "2015-05-04", relinquishedOn: "2026-01-10" });
+    await call(C.addLink, { chainId: human.chainId }, { owner: { identity: { name: "Hodan Warsame" } }, acquiredOn: "2026-01-10" });
+    const marked = (await call(C.getChainForUnit, { unitId: human.unitId })).json.data.completeness;
+    expect(marked.missing).toContain("No identity number for: Hodan Warsame.");
+    expect(company.score - marked.score).toBe(10);
+  });
+});
+// ----- end brief 17 -----

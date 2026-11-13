@@ -4,7 +4,9 @@ import { assertBooksOpenFor, type JournalSource } from "@/services/books/books.s
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planSupplyUsageJournal } from "@/services/books/stock-posting-plans";
 import {
+  assertOwnerChargeUnitInPm,
   findActiveUnitOwnerId,
+  ownerChargeAllowedForUnit,
   OWNER_CHARGE_SUPPLY_USAGE_REFERENCE,
 } from "@/services/owner-charge.service";
 import { post, repostAtEventDate, type Posting } from "./stock-postings.service";
@@ -170,6 +172,15 @@ export async function recordSupplyUsage(
   const ownerId = place.unitId
     ? await findActiveUnitOwnerId(tx, input.companyId, place.unitId)
     : null;
+  // Brief 17 (ledger read A2; the owner's ruling of 13 November 2026): "Charge to Owner" is a Property
+  // Management charge, owed because a service was agreed and never because someone owns the Unit. In
+  // a Building with a Property Management period, a Unit with no role in force is refused by name
+  // (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT) before any stock is drawn; the usage can still be recorded
+  // without the charge. A Building with no period charges the owner exactly as before. Ledger review
+  // F4: judged on the day the stock was used (`usedAt`), not the day it is recorded.
+  if (input.chargeToOwner && place.unitId && ownerId) {
+    await assertOwnerChargeUnitInPm(tx, input.companyId, place.unitId, input.usedAt);
+  }
 
   const ref: StockItemRef = { companyId: input.companyId, kind: "SUPPLY", itemId: item.id };
   const usageId = newStockRecordId();
@@ -258,6 +269,8 @@ export async function previewSupplyUsage(
     maintenanceRequestId?: string | null;
     unitId?: string | null;
     allowedBuildingIds?: string[] | null;
+    /** When the stock was (or will be) used; now when omitted. Decides whether "Charge to Owner" is offered (ledger review F4). */
+    usedAt?: Date | null;
   },
 ): Promise<SupplyUsagePreview> {
   const place = await resolvePlace(db, input);
@@ -291,6 +304,11 @@ export async function previewSupplyUsage(
     error,
     unitId: place.unitId,
     owner: owner ? { id: owner.id, name: owner.name } : null,
-    canChargeToOwner: canChargeUsageToOwner({ unitId: place.unitId, ownerId }),
+    // Brief 17 (A2): offered only for a Unit with an Owner that is in Property Management, so the
+    // form never shows a box the service would refuse.
+    canChargeToOwner:
+      canChargeUsageToOwner({ unitId: place.unitId, ownerId }) &&
+      !!place.unitId &&
+      (await ownerChargeAllowedForUnit(db, input.companyId, place.unitId, input.usedAt ?? new Date())),
   };
 }

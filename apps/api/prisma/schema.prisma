@@ -710,6 +710,15 @@ model Address {
   state      String?
   postalCode String?
   country    String?
+  // ----- brief 17 -----
+  /// The map pin (WGS84 decimal degrees), set from the building registration wizard; hidden from whole-row reads (FROZEN_RESPONSE_OMIT), read by name.
+  latitude            Float?
+  longitude           Float?
+  /// The reading's own stated accuracy, in metres, when known.
+  coordinateAccuracyM Float?
+  /// The decimal places the pin was recorded to, kept at entry (as TitleChain.coordinateDecimals).
+  coordinateDecimals  Int?
+  // ----- end brief 17 -----
   /// Carries the source Building's deleted flag (ADR-030).
   isDeleted  Boolean  @default(false)
   createdAt  DateTime @default(now())
@@ -1530,7 +1539,6 @@ model Tenant {
   invoices             Invoice[]
   payments             FinancialPayment[]
   invoiceReminders     InvoiceReminder[]
-  waafiPayTransactions WaafiPayTransaction[]
   utilityCustomers     UtilityCustomer[]     @relation("UtilityCustomerTenants")
   utilityBills         UtilityBill[]         @relation("UtilityBillTenants")
   posSales             PosSale[]
@@ -2032,7 +2040,6 @@ model Invoice {
   payments             FinancialPayment[]
   reminders            InvoiceReminder[]
   utilityCharges       UtilityCharge[]
-  waafiPayTransactions WaafiPayTransaction[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId])
@@ -2978,10 +2985,11 @@ model WaafiPayTransaction {
 
   companyId          String  @db.ObjectId
   company            Company @relation(fields: [companyId], references: [id])
+  /// The rent Invoice this transaction pays, its Tenant and the Payment recorded for it: pm's records,
+  /// held by the books' payment rail as opaque ids with no declared relation (ADR-009, ADR-041(g);
+  /// R9-26 (a)). pm reads its own Invoice by this id; the books never follow it.
   invoiceId          String  @db.ObjectId
-  invoice            Invoice @relation(fields: [invoiceId], references: [id])
   tenantId           String  @db.ObjectId
-  tenant             Tenant  @relation(fields: [tenantId], references: [id])
   financialPaymentId String? @db.ObjectId
   initiatedByUserId  String? @db.ObjectId
 

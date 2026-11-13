@@ -9,6 +9,7 @@ import {
 } from "@/utils/occupancy";
 import type { ReportScope } from "./types";
 import { readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
 
 export type OccupancyVacancyRow = {
   id: string;
@@ -38,10 +39,15 @@ export type OccupancyVacancyResult = {
 export async function getOccupancyVacancyReport(
   scope: ReportScope,
 ): Promise<OccupancyVacancyResult> {
+  // Brief 17 (the owner's ruling of 13 November 2026): a vacancy is a Unit in Property Management
+  // with no tenant. In a Building with a Property Management period, a Unit with no role in force
+  // today is not listed and not counted. No such Building in scope: no clause, the query sent before.
+  const outsidePm = await unitIdsOutsidePm(prisma, scope.companyId, scope.buildingIds?.length ? scope.buildingIds : null);
   const unitWhere = {
     companyId: scope.companyId,
     isDeleted: false,
     ...(scope.buildingIds?.length ? { buildingId: { in: scope.buildingIds } } : {}),
+    ...(outsidePm.length ? { id: { notIn: outsidePm } } : {}),
   };
 
   const units = await prisma.unit.findMany({

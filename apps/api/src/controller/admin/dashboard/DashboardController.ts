@@ -15,6 +15,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { getDashboardCommunicationSnapshot } from "@/services/sms/sms-analytics.service";
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -94,6 +95,13 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
       isDeleted: false,
       ...(buildingId ? { buildingId } : {}),
     };
+    // Brief 17 (the owner's ruling of 13 November 2026): vacancy and occupancy are Property Management
+    // facts. In a Building with a Property Management period, a Unit with no role in force is neither
+    // vacant nor part of the Building's occupancy (Dayax: four of four let, not four of ten). The total
+    // `counts.units` is the register and stays whole. No such Building: `occupancyUnitWhere` is
+    // `unitBaseWhere` itself and every query is the one sent before.
+    const outsidePm = await unitIdsOutsidePm(prisma, companyId, buildingId ? [buildingId] : null);
+    const occupancyUnitBaseWhere = outsidePm.length ? { ...unitBaseWhere, id: { notIn: outsidePm } } : unitBaseWhere;
     const baseMaintenanceWhere = {
       companyId,
       isDeleted: false,
@@ -233,7 +241,7 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
       leasesPending,
       recentPayments,
     ] = await Promise.all([
-      countUnitsByOccupancy(unitBaseWhere),
+      countUnitsByOccupancy(occupancyUnitBaseWhere),
       prisma.maintenanceRequest.groupBy({
         by: ["buildingId"],
         where: baseMaintenanceWhere,
@@ -241,14 +249,14 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
       }),
       prisma.unit.groupBy({
         by: ["buildingId"],
-        where: unitBaseWhere,
+        where: occupancyUnitBaseWhere,
         _count: { _all: true },
       }),
       prisma.unit.groupBy({
         by: ["buildingId"],
         where: {
           AND: [
-            unitBaseWhere,
+            occupancyUnitBaseWhere,
             occupancyUnitWhere("OCCUPIED") as Prisma.UnitWhereInput,
           ],
         },

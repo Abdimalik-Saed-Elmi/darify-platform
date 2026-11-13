@@ -10,6 +10,7 @@ import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planSupplierBillJournal, planSupplierPaymentJournal } from "@/services/books/utility-posting-plans";
 import { adjustmentPosting, batchPosting, registerDrawRepost } from "./stock-postings.service";
 import { stockItemNames } from "./stock.service";
+import { openLegacyStockItems } from "@/services/report/stock-valuation.service";
 import { buildStockValuation } from "./stock-valuation-rules";
 import { repostSupplyUsagesAfterBatchCost, usagePosting } from "./supply-usage.service";
 
@@ -127,6 +128,8 @@ export const stockSubledger: StockSubledger = {
     const rows = await db.supplier.findMany({ where: { id: { in: supplierIds } }, select: { id: true, name: true, phone: true } });
     return new Map(rows.map((s) => [s.id, { name: s.name, phone: s.phone ?? null }]));
   },
+  // R9-27 (a): the opening of legacy stock items is the stock area's write; the books ask for it here.
+  openLegacyItems: (companyId, kinds) => openLegacyStockItems(companyId, kinds),
 };
 
 // -------------------------------------------------------------- catch-up

@@ -9,6 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
+import { managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -85,6 +86,12 @@ export const listOwners = async (req: Request, res: Response) => {
       }
     }
 
+    // Brief 17: a manager's Owners list leaves out an owner whose only Units are outside Property
+    // Management in the manager's own Buildings (no role in force, in a Building with a Property
+    // Management period). An owner with no Unit yet, or with any Unit elsewhere, stays, as before.
+    // Empty for an administrator and for Buildings never ticked: the `where` is then today's.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+
     const where: Prisma.UserWhereInput = {
       companyId,
       role: UserRole.PROPERTY_OWNER,
@@ -94,9 +101,22 @@ export const listOwners = async (req: Request, res: Response) => {
             ownerships: {
               some: {
                 isDeleted: false,
+                ...(outsidePm.length ? { unitId: { notIn: outsidePm } } : {}),
                 unit: { buildingId, isDeleted: false },
               },
             },
+          }
+        : {}),
+      ...(outsidePm.length
+        ? {
+            AND: [
+              {
+                OR: [
+                  { ownerships: { none: { isDeleted: false } } },
+                  { ownerships: { some: { isDeleted: false, unitId: { notIn: outsidePm } } } },
+                ],
+              },
+            ],
           }
         : {}),
       ...(search

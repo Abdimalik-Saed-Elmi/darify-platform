@@ -44,6 +44,11 @@ export const FROZEN_RESPONSE_OMIT = {
   // Payments are returned whole by many handlers; the readers that need the flag ask for it.
   financialPayment: { fromHoldingDeposit: true },
   // ----- end brief 15 C -----
+  // ----- brief 17 -----
+  // The Building's map pin on its Address (R10-C5): the title chain returns Address rows whole, and
+  // no existing response gains a field. The pin reader asks for these by name.
+  address: { latitude: true, longitude: true, coordinateAccuracyM: true, coordinateDecimals: true },
+  // ----- end brief 17 -----
 } satisfies Prisma.GlobalOmitConfig;
 
 /**

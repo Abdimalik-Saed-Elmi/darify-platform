@@ -27,6 +27,10 @@ vi.mock("@/services/waafipay-webhook.service", async (importOriginal) => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { waafiPayCallbackWebhook } from "@/controller/public/WaafiPayWebhookController";
 import { finalizeWaafiPayTransaction, handleWaafiPayHppWebhook } from "./waafi-invoice-payment.service";
+import { registerPmPaymentRail } from "./waafi-payment-rail";
+
+// The books' webhook controller reaches pm through the payment-rail port (P2-1 slice 7, R9-25): plug pm's handler in, as the app's registration does.
+registerPmPaymentRail();
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";

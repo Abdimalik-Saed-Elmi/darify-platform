@@ -93,7 +93,7 @@ export async function syncExpenseMoney(
     companyId,
     expenseId: input.expenseId,
     expense: after
-      ? { title: after.title, amount: after.amount, unitId: after.unitId, isOwnerChargeable: after.isOwnerChargeable }
+      ? { title: after.title, amount: after.amount, unitId: after.unitId, isOwnerChargeable: after.isOwnerChargeable, date: expenseDateOf(after) }
       : null,
     recordedById: input.recordedById,
   });

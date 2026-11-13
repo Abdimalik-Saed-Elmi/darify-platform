@@ -931,6 +931,12 @@ function stockErrorResponse(res: Response, error: unknown): Response | null {
       .status(403)
       .json({ success: false, error: error.message, code: "BUILDING_ACCESS_DENIED" });
   }
+  // Brief 17 (A2): "Charge to Owner" on a Unit that is not in Property Management (pm's refusal,
+  // raised through the Owner Charge service; read by its code so stock imports nothing new from pm).
+  const refused = error as { code?: unknown; statusCode?: unknown; message?: string } | null;
+  if (refused && refused.code === "UNIT_NOT_IN_PROPERTY_MANAGEMENT" && refused.statusCode === 409) {
+    return res.status(409).json({ success: false, error: refused.message, code: refused.code });
+  }
   const message = stockRuleMessage(error);
   return message ? res.status(400).json({ success: false, error: message }) : null;
 }
@@ -1046,6 +1052,7 @@ export const previewInventoryUsage = async (req: Request, res: Response) => {
       maintenanceRequestId: optionalId(body.maintenanceRequestId),
       unitId: optionalId(body.unitId),
       allowedBuildingIds: allowedBuildingIdsOf(req),
+      usedAt: parseDate(body.usedAt), // Brief 17 ledger review F4: the day of the work, when the form has one
     });
     return res.status(200).json({ success: true, data });
   } catch (error) {

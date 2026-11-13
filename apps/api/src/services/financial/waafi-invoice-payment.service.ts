@@ -804,6 +804,12 @@ export async function refundWaafiPayPayment(input: {
   };
 }
 
+/**
+ * R9-26 (a): the rail row holds its Invoice as an opaque id, so the four lookups below no longer
+ * load `invoice { id, balance }` with the row. Nothing read it: the one caller (the refund branch
+ * of handleWaafiPayHppWebhook) uses the row's `financialPaymentId` and `referenceId` only, and the
+ * refund itself reads the Invoice through the Payment (reverseFinancialPaymentForRefund).
+ */
 async function resolveWaafiRefundTarget(input: {
   companyId: string;
   referenceId?: string;
@@ -813,9 +819,6 @@ async function resolveWaafiRefundTarget(input: {
   if (input.referenceId) {
     const byReference = await prisma.waafiPayTransaction.findUnique({
       where: { referenceId: input.referenceId },
-      include: {
-        invoice: { select: { id: true, balance: true } },
-      },
     });
     if (byReference && byReference.companyId === input.companyId) {
       return byReference;
@@ -831,9 +834,6 @@ async function resolveWaafiRefundTarget(input: {
     if (byGateway?.gatewayReference) {
       const linked = await prisma.waafiPayTransaction.findUnique({
         where: { referenceId: byGateway.gatewayReference },
-        include: {
-          invoice: { select: { id: true, balance: true } },
-        },
       });
       if (linked && linked.companyId === input.companyId) {
         return linked;
@@ -850,9 +850,6 @@ async function resolveWaafiRefundTarget(input: {
       },
       take: 50,
       orderBy: { completedAt: "desc" },
-      include: {
-        invoice: { select: { id: true, balance: true } },
-      },
     });
 
     for (const tx of candidates) {
@@ -870,9 +867,6 @@ async function resolveWaafiRefundTarget(input: {
         financialPaymentId: { not: null },
       },
       orderBy: { completedAt: "desc" },
-      include: {
-        invoice: { select: { id: true, balance: true } },
-      },
     });
     if (byAmount) return byAmount;
   }
@@ -954,16 +948,19 @@ export async function finalizeWaafiPayTransaction(
   status: WaafiPayTransactionStatus;
   alreadyCompleted: boolean;
 }> {
-  const tx = await prisma.waafiPayTransaction.findUnique({
+  const row = await prisma.waafiPayTransaction.findUnique({
     where: { referenceId },
-    include: {
-      invoice: true,
-    },
   });
 
-  if (!tx) {
+  if (!row) {
     throw new WaafiPayInvoiceError("Payment transaction not found", "NOT_FOUND", 404);
   }
+
+  // R9-26 (a): the rail row holds its Invoice as an opaque id (ADR-041(g)); pm reads its own
+  // Invoice by that id, here, where the row's `include: { invoice: true }` read it before: the
+  // whole Invoice, at the same moment as the row. A row whose Invoice is gone carries null and is
+  // refused below as INVOICE_NOT_FOUND.
+  const tx = { ...row, invoice: await prisma.invoice.findUnique({ where: { id: row.invoiceId } }) };
 
   if (tx.status === WaafiPayTransactionStatus.COMPLETED && tx.financialPaymentId) {
     return {
@@ -1578,22 +1575,34 @@ export async function getWaafiPayTransactionStatus(referenceId: string) {
   return tx ? presentWaafiTransactionForClient(tx) : null;
 }
 
-async function readWaafiPayTransactionStatus(referenceId: string) {
+/**
+ * R9-26 (a): a rail transaction with the six Invoice fields the status endpoints return under
+ * `invoice`. The row holds its Invoice as an opaque id (ADR-041(g)), so pm reads its own Invoice by
+ * that id instead of through a relation on the books' row. Same keys and values as the
+ * `include: { invoice: { select } }` it replaces (ADR-018); `invoice` is null only for a row whose
+ * Invoice no longer exists.
+ */
+async function readWaafiTransactionWithInvoice(referenceId: string) {
   const tx = await prisma.waafiPayTransaction.findUnique({
     where: { referenceId },
-    include: {
-      invoice: {
-        select: {
-          id: true,
-          invoiceNumber: true,
-          balance: true,
-          status: true,
-          totalAmount: true,
-          paidAmount: true,
-        },
-      },
+  });
+  if (!tx) return null;
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: tx.invoiceId },
+    select: {
+      id: true,
+      invoiceNumber: true,
+      balance: true,
+      status: true,
+      totalAmount: true,
+      paidAmount: true,
     },
   });
+  return { ...tx, invoice };
+}
+
+async function readWaafiPayTransactionStatus(referenceId: string) {
+  const tx = await readWaafiTransactionWithInvoice(referenceId);
 
   if (!tx) return null;
 
@@ -1608,21 +1617,7 @@ async function readWaafiPayTransactionStatus(referenceId: string) {
 
     if (approval) {
       const finalized = await finalizeWaafiPayTransaction(referenceId, approval);
-      return prisma.waafiPayTransaction.findUnique({
-        where: { referenceId },
-        include: {
-          invoice: {
-            select: {
-              id: true,
-              invoiceNumber: true,
-              balance: true,
-              status: true,
-              totalAmount: true,
-              paidAmount: true,
-            },
-          },
-        },
-      }).then((updated) => ({
+      return readWaafiTransactionWithInvoice(referenceId).then((updated) => ({
         ...updated!,
         financialPaymentId: finalized.financialPaymentId ?? updated!.financialPaymentId,
       }));
@@ -1635,21 +1630,7 @@ async function readWaafiPayTransactionStatus(referenceId: string) {
         raw?.responseMsg ?? tx.responseMsg,
         raw,
       );
-      return prisma.waafiPayTransaction.findUnique({
-        where: { referenceId },
-        include: {
-          invoice: {
-            select: {
-              id: true,
-              invoiceNumber: true,
-              balance: true,
-              status: true,
-              totalAmount: true,
-              paidAmount: true,
-            },
-          },
-        },
-      }).then((updated) => ({
+      return readWaafiTransactionWithInvoice(referenceId).then((updated) => ({
         ...updated!,
         status: terminalStatus,
       }));
@@ -1662,21 +1643,7 @@ async function readWaafiPayTransactionStatus(referenceId: string) {
         "Payment timed out — no response received within 5 minutes",
         raw,
       );
-      return prisma.waafiPayTransaction.findUnique({
-        where: { referenceId },
-        include: {
-          invoice: {
-            select: {
-              id: true,
-              invoiceNumber: true,
-              balance: true,
-              status: true,
-              totalAmount: true,
-              paidAmount: true,
-            },
-          },
-        },
-      }).then((updated) => ({
+      return readWaafiTransactionWithInvoice(referenceId).then((updated) => ({
         ...updated!,
         status: terminalStatus,
       }));

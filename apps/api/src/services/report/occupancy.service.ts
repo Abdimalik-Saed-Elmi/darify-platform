@@ -5,6 +5,20 @@ import prisma from "@/lib/prisma";
 import { enumerateMonths } from "@/utils/date-buckets";
 import type { DateRange, ReportScope } from "./types";
 import { NO_PLACE } from "@/utils/unit-place";
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+
+/**
+ * Brief 17 (the owner's ruling of 13 November 2026): occupancy is a Property Management fact. In a
+ * Building with a Property Management period, a Unit with no role in force today is not counted, as
+ * a unit or as a vacancy. Company and Building scopes only (the administrator's and the manager's
+ * report); a scope that names its own Units (`unitIds`) is read as given. Empty when no Building in
+ * scope has a period: the report's queries are then the ones sent before.
+ */
+async function outsidePmClause(scope: ReportScope): Promise<Prisma.UnitWhereInput> {
+  if (scope.unitIds?.length) return {};
+  const outside = await unitIdsOutsidePm(prisma, scope.companyId, scope.buildingIds?.length ? scope.buildingIds : null);
+  return outside.length ? { id: { notIn: outside } } : {};
+}
 
 export type OccupancySnapshotRow = {
   /** null for the Units of one Property that have no Building (ADR-028); buildingName is then the Property's name. */
@@ -36,6 +50,7 @@ export async function getOccupancySnapshot(
     ...(scope.buildingIds?.length && !scope.unitIds?.length
       ? { buildingId: { in: scope.buildingIds } }
       : {}),
+    ...(await outsidePmClause(scope)), // Brief 17
   };
 
   // Occupancy is derived from active Leases, never from Unit.status.
@@ -187,6 +202,7 @@ export async function getOccupancyTrend(
     ...(scope.buildingIds?.length && !scope.unitIds?.length
       ? { buildingId: { in: scope.buildingIds } }
       : {}),
+    ...(await outsidePmClause(scope)), // Brief 17: the Units in Property Management today
   };
 
   const totalUnits = await prisma.unit.count({ where: unitFilter });

@@ -15,7 +15,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import {
   buildingCreateSchema,
@@ -30,6 +30,18 @@ import {
 } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/address/address.service";
+// ----- brief 17 -----
+import { BuildingNotFoundError } from "@/areas/core/building-role.service";
+import {
+  applyBuildingPin,
+  readBuildingLocation,
+  setAddressPin,
+  validateBuildingPin,
+  PinInvalidError,
+  PinOutOfCountryError,
+  type BuildingPinInput,
+} from "@/areas/core/address/building-pin.service";
+// ----- end brief 17 -----
 import {
   BUILDING_ADDRESS_ID_OMIT,
   rebuildBuildingAddressFields,
@@ -39,6 +51,26 @@ import {
   totalUnitsFromPerFloor,
   type UnitNumberingScheme,
 } from "@/utils/unit-numbering";
+
+// ----- brief 17 (owner's ruling: uploaded building photographs render as broken images) -----
+/**
+ * The URL a browser can load for an uploaded building photograph. With DigitalOcean Spaces configured
+ * (every real deployment) uploadFile returns the object's https URL and this changes nothing. With it
+ * NOT configured (a demo or a developer's machine: no DO_SPACES_ACCESS_KEY_ID), uploadFile keeps no
+ * bytes and returns `fallback://<id>-<file name>`, which no browser can load: every photograph showed
+ * as a broken image. For a small web image the file's own bytes are then kept as a data URL instead,
+ * so the photograph renders where there is no object store. Anything else keeps the URL it had.
+ */
+const DATA_URL_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+const DATA_URL_MAX_BYTES = 2 * 1024 * 1024;
+export function browserUrlForUploadedImage(fileUrl: string, file: Pick<Express.Multer.File, "mimetype" | "buffer">): string {
+  if (!fileUrl.startsWith("fallback://")) return fileUrl;
+  const type = (file.mimetype ?? "").toLowerCase();
+  if (!DATA_URL_IMAGE_TYPES.has(type)) return fileUrl;
+  if (!file.buffer || file.buffer.length === 0 || file.buffer.length > DATA_URL_MAX_BYTES) return fileUrl;
+  return `data:${type};base64,${file.buffer.toString("base64")}`;
+}
+// ----- end brief 17 -----
 
 function getUploadedFiles(req: Request): Express.Multer.File[] {
   const rawFiles = req.files as
@@ -167,6 +199,18 @@ function buildingDataFromBody(body: ReturnType<typeof buildingCreateSchema.parse
   };
 }
 
+// ----- brief 17 -----
+const OBJECT_ID = /^[a-f0-9]{24}$/i;
+
+/** A refused pin as the 400 it is (the words and the code); null when the error is not a pin refusal. */
+function pinRefusal(e: unknown, res: Response) {
+  if (e instanceof PinOutOfCountryError || e instanceof PinInvalidError) {
+    return res.status(400).json({ success: false, error: e.message, code: e.code });
+  }
+  return null;
+}
+// ----- end brief 17 -----
+
 interface Request extends ExpressRequest {
   user?: {
     id: string;
@@ -224,6 +268,10 @@ export const getAllBuildings = async (req: Request, res: Response) => {
     if (req.managerScope?.buildingIds?.length) {
       where.id = { in: req.managerScope.buildingIds };
     }
+    // Brief 17: a manager's unit and owner counts are of the Units in Property Management. Empty for an
+    // administrator and for Buildings with no Property Management period: the queries are then today's.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const buildings = await prisma.building.findMany({
       where,
@@ -244,7 +292,7 @@ export const getAllBuildings = async (req: Request, res: Response) => {
           },
         },
         units: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...inPmOnly },
           select: { id: true },
         },
       },
@@ -268,6 +316,7 @@ export const getAllBuildings = async (req: Request, res: Response) => {
               some: {
                 isDeleted: false,
                 isActive: true,
+                ...(outsidePm.length ? { unitId: { notIn: outsidePm } } : {}),
                 unit: { buildingId: b.id, isDeleted: false },
               },
             },
@@ -309,6 +358,9 @@ export const getBuildingById = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "ID required" });
     }
     if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+    // Brief 17: for a manager, the Building's Units are the ones in Property Management (see getAllBuildings).
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const building = await prisma.building.findFirst({
       where: {
@@ -335,7 +387,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
             },
           },
         },
-        units: { where: { isDeleted: false }, select: { id: true } },
+        units: { where: { isDeleted: false, ...inPmOnly }, select: { id: true } },
         documents: {
           where: { isDeleted: false },
           select: {
@@ -436,6 +488,19 @@ export const createBuilding = async (req: Request, res: Response) => {
       }
     }
 
+    // ----- brief 17 -----
+    // A refused pin is refused before anything is saved.
+    if (body.pin) {
+      try {
+        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country);
+      } catch (e) {
+        const refused = pinRefusal(e, res);
+        if (refused) return refused;
+        throw e;
+      }
+    }
+    // ----- end brief 17 -----
+
     const emailClean =
       body.email === undefined || body.email === ""
         ? null
@@ -503,6 +568,8 @@ export const createBuilding = async (req: Request, res: Response) => {
     const { building, propertyId } = await prisma.$transaction(async (tx) => {
       const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
       const addressId = await createBuildingAddressTx(tx, { companyId, ...buildingData });
+      // brief 17: the pin goes on the Address, in the same transaction.
+      if (body.pin) await setAddressPin(tx, companyId, addressId, body.pin as BuildingPinInput);
       const building = await tx.building.create({
         data: {
           ...buildingData,
@@ -630,6 +697,20 @@ export const updateBuilding = async (req: Request, res: Response) => {
       }
     }
 
+    // ----- brief 17 -----
+    // A refused pin is refused before anything is saved. The country it is checked against is the one
+    // the building will have after this call.
+    if (body.pin) {
+      try {
+        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country !== undefined ? body.country : existing.country);
+      } catch (e) {
+        const refused = pinRefusal(e, res);
+        if (refused) return refused;
+        throw e;
+      }
+    }
+    // ----- end brief 17 -----
+
     const emailPatch =
       body.email !== undefined
         ? body.email === "" || body.email === undefined
@@ -711,6 +792,11 @@ export const updateBuilding = async (req: Request, res: Response) => {
     // (ADR-029), and the response reads it back through the ADR-018 shim.
     await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
     await rebuildBuildingAddressFields(prisma, [updated]);
+    // brief 17: a pin in the body sets, replaces (a reading) or clears (null) the pin on the Address; absent changes nothing.
+    const pinChange =
+      body.pin !== undefined
+        ? await applyBuildingPin(prisma, { companyId, buildingId, pin: body.pin as BuildingPinInput | null, scope: req.managerScope })
+        : null;
 
     await createAuditLog({
       action: "UPDATE",
@@ -728,6 +814,7 @@ export const updateBuilding = async (req: Request, res: Response) => {
       companyId,
       metadata: {
         updatedFields: Object.keys(req.body),
+        ...(pinChange ? { pin: pinChange } : {}),
       },
     });
 
@@ -744,6 +831,38 @@ export const updateBuilding = async (req: Request, res: Response) => {
     });
   }
 };
+
+// ----- brief 17 -----
+/**
+ * GET /buildings/:buildingId/location: the building's country, its map pin and the Company's default
+ * country (R10-C5, C3). A new read: no existing response changes. Company is the token's; a manager
+ * is limited to their buildings (here and again in the service).
+ */
+export const getBuildingLocation = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const buildingId = resolveBuildingId(req);
+    if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) {
+      return res.status(404).json({ success: false, error: "Building not found", code: "BUILDING_NOT_FOUND" });
+    }
+    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+
+    const data = await readBuildingLocation(prisma, { companyId, buildingId, scope: req.managerScope });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error instanceof BuildingNotFoundError) {
+      return res.status(404).json({ success: false, error: error.message, code: "BUILDING_NOT_FOUND" });
+    }
+    if (error instanceof Error && error.name === "BuildingAccessDeniedError") {
+      return res.status(403).json({ success: false, error: error.message, code: "BUILDING_ACCESS_DENIED" });
+    }
+    logger.error("Error reading building location:", error);
+    return res.status(500).json({ success: false, error: "Failed to read the building's location", code: "INTERNAL_ERROR" });
+  }
+};
+// ----- end brief 17 -----
 
 export const deleteBuilding = async (req: Request, res: Response) => {
   try {
@@ -911,6 +1030,10 @@ export const getBuildingReport = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "ID required" });
     }
     if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+    // Brief 17: for a manager, total units and occupancy are of the Units in Property Management
+    // (four of four let, not four of ten). The administrator's building report is unchanged.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const label = resourceLabel(req);
 
@@ -936,7 +1059,7 @@ export const getBuildingReport = async (req: Request, res: Response) => {
             },
           },
         },
-        units: { where: { isDeleted: false }, select: { id: true } },
+        units: { where: { isDeleted: false, ...inPmOnly }, select: { id: true } },
       },
     });
 
@@ -956,7 +1079,7 @@ export const getBuildingReport = async (req: Request, res: Response) => {
       leasesActive,
       financials,
     ] = await Promise.all([
-      countUnitsByOccupancy({ buildingId, companyId, isDeleted: false }),
+      countUnitsByOccupancy({ buildingId, companyId, isDeleted: false, ...inPmOnly }),
       prisma.maintenanceRequest.count({
         where: {
           buildingId,
@@ -1115,6 +1238,7 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
       });
     }
 
+    const coverUrl = browserUrlForUploadedImage(uploadResult.document.fileUrl, file);
     const actorId = req.user?.id;
     if (actorId) {
       await prisma.document.create({
@@ -1123,7 +1247,7 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Cover image for ${building.name}`,
           type: "BUILDING_COVER",
-          url: uploadResult.document.fileUrl,
+          url: coverUrl,
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",
@@ -1137,12 +1261,12 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
 
     await prisma.building.update({
       where: { id: buildingId },
-      data: { imageUrl: uploadResult.document.fileUrl },
+      data: { imageUrl: coverUrl },
     });
 
     return res.status(200).json({
       success: true,
-      url: uploadResult.document.fileUrl,
+      url: coverUrl,
       message: "Building image uploaded successfully",
     });
   } catch (error) {
@@ -1224,7 +1348,7 @@ export const uploadBuildingGallery = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Gallery image for ${building.name}`,
           type: "BUILDING_GALLERY",
-          url: uploadResult.document.fileUrl,
+          url: browserUrlForUploadedImage(uploadResult.document.fileUrl, file),
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",

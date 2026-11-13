@@ -5,11 +5,13 @@ import prisma from "@/lib/prisma";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
 
 /**
  * Manager scope: company + one or more buildings from StaffAssignment.
+ * `unitIdsOutsidePm` is the request's own memo of `managerUnitIdsOutsidePm` (Brief 17), never set by a caller.
  */
-export type ManagerScope = { companyId: string; buildingIds: string[] };
+export type ManagerScope = { companyId: string; buildingIds: string[]; unitIdsOutsidePm?: string[] };
 
 declare global {
   namespace Express {
@@ -84,6 +86,32 @@ export async function requireManagerScope(
   if (!scope) return;
   req.managerScope = scope;
   next();
+}
+
+/**
+ * Brief 17 (the owner's ruling of 13 November 2026): the Units of the manager's Buildings that are
+ * NOT in Property Management today (areas/pm/pm-unit-scope.ts). A building manager is Property
+ * Management staff, so his lists leave them out. `[]` for an administrator (no manager scope), and
+ * `[]` when none of the manager's Buildings has a Property Management period: the caller then adds
+ * no clause and its query is the one it sent before. Read once per request.
+ */
+export async function managerUnitIdsOutsidePm(req: Request): Promise<string[]> {
+  const scope = req.managerScope;
+  if (!scope) return [];
+  if (!scope.unitIdsOutsidePm) {
+    scope.unitIdsOutsidePm = await unitIdsOutsidePm(prisma, scope.companyId, scope.buildingIds);
+  }
+  return scope.unitIdsOutsidePm;
+}
+
+/**
+ * Brief 17: the Units a NEW LEASE may not be offered on, for the lease form's unit pickers. A manager:
+ * his Buildings' Units outside Property Management. An administrator: the Company's (his Units
+ * register stays whole; only the lease picker, a Property Management screen, leaves them out).
+ */
+export async function leaseUnitIdsOutsidePm(req: Request, companyId: string): Promise<string[]> {
+  if (req.managerScope) return managerUnitIdsOutsidePm(req);
+  return unitIdsOutsidePm(prisma, companyId, null);
 }
 
 export function denyIfManagerBuildingDenied(

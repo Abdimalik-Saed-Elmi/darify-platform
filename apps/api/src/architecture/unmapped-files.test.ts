@@ -36,8 +36,9 @@ describe("brief 9 GU: every checked file maps to an area, is a composition root,
   });
 
   // 60 on 9fad621; 54 since the Brief 12 integration, where the kernel split's mapping of six src/utils files made their entries stale (the list only shrinks).
-  it("lists exactly the 54 files still unmapped (60 on 9fad621) outside the composition roots, each with a basis", () => {
-    expect(KNOWN_UNMAPPED_FILES).toHaveLength(54);
+  // 52 since Brief 17 (R9-27 (a)): accounting-reports.service.ts is mapped to books and stock-valuation.service.ts to stock.
+  it("lists exactly the 52 files still unmapped (60 on 9fad621) outside the composition roots, each with a basis", () => {
+    expect(KNOWN_UNMAPPED_FILES).toHaveLength(52);
     expect(KNOWN_UNMAPPED_FILES.filter((k) => !k.basis.trim())).toEqual([]);
   });
 });

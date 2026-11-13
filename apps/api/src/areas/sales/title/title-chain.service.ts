@@ -558,7 +558,7 @@ export function chainForScore(view: TitleChainView | null): ChainForScore | null
     plotNumber: view.chain.plotNumber,
     parcelNumber: view.chain.parcelNumber,
     addressId: view.chain.addressId,
-    links: view.links.map((l) => ({ id: l.id, sequence: l.sequence, ownerName: l.owner?.name ?? null, owner: l.owner, acquiredOn: l.acquiredOn, relinquishedOn: l.relinquishedOn })),
+    links: view.links.map((l) => ({ id: l.id, sequence: l.sequence, ownerName: l.owner?.name ?? null, owner: l.owner, companySelf: l.owner?.isCompanySelf === true, acquiredOn: l.acquiredOn, relinquishedOn: l.relinquishedOn })),
     evidence: view.evidence.map((e) => ({
       kind: e.kind,
       linkId: e.titleLinkId,
