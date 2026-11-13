@@ -14,10 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import {
   bulkAssignSummary,
   bulkAssignUnitsToOwner,
@@ -43,6 +45,7 @@ export function BulkAssignToOwnerDialog({
 }: Props) {
   const queryClient = useQueryClient();
   const [ownerId, setOwnerId] = useState("");
+  const [startDate, setStartDate] = useState(todayLocal());
   const [conflicts, setConflicts] = useState<BulkAssignConflict[] | null>(
     null,
   );
@@ -50,6 +53,7 @@ export function BulkAssignToOwnerDialog({
   useEffect(() => {
     if (!open) return;
     setOwnerId("");
+    setStartDate(todayLocal());
     setConflicts(null);
   }, [open]);
 
@@ -85,6 +89,7 @@ export function BulkAssignToOwnerDialog({
     mutationFn: (confirmReassign: boolean) =>
       bulkAssignUnitsToOwner(ownerId, {
         unitIds: units.map((u) => u.id),
+        startDate: dayToApiInstant(startDate),
         confirmReassign,
       }),
     onSuccess: (outcome) => {
@@ -136,6 +141,19 @@ export function BulkAssignToOwnerDialog({
               />
             </div>
 
+            <div className="space-y-1.5">
+              <Label>Ownership start date</Label>
+              <DateInput
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                max={todayLocal()}
+              />
+              <p className="text-xs text-slate-500">
+                The day the owner took the units. Not in the future. A handover
+                of a unit later cannot be dated before it.
+              </p>
+            </div>
+
             {ownerId && ownedByOther > 0 && (
               <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 {ownedByOther} selected unit{ownedByOther === 1 ? " has" : "s have"}{" "}
@@ -155,7 +173,7 @@ export function BulkAssignToOwnerDialog({
             <Button
               type="button"
               className="bg-slate-900 text-white hover:bg-slate-800"
-              disabled={!ownerId || units.length === 0 || assignMutation.isPending}
+              disabled={!ownerId || !startDate || units.length === 0 || assignMutation.isPending}
               onClick={() => assignMutation.mutate(false)}
             >
               {assignMutation.isPending && (

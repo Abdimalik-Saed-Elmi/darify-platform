@@ -20,6 +20,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { DateInput } from "@/components/ui/date-input";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import Link from "@/lib/portal-link";
 import type { BuildingOption } from "../_components/types";
@@ -33,6 +35,8 @@ type FormState = {
   /** Only used to filter units when assigning a unit at creation time */
   assignmentBuildingId: string;
   unitId: string;
+  /** The day the ownership starts ("YYYY-MM-DD"), used only when a unit is assigned now */
+  startDate: string;
 };
 
 const initialForm: FormState = {
@@ -42,6 +46,7 @@ const initialForm: FormState = {
   phone: "",
   assignmentBuildingId: "",
   unitId: "_none",
+  startDate: todayLocal(),
 };
 
 export default function NewOwnerPage() {
@@ -111,6 +116,9 @@ export default function NewOwnerPage() {
       ) {
         next.assignmentBuildingId = "Select a building to pick a unit";
       }
+      if (form.unitId && form.unitId !== "_none" && !form.startDate) {
+        next.startDate = "Start date is required";
+      }
       setErrors(next);
       if (Object.keys(next).length) throw new Error("Validation failed");
 
@@ -122,7 +130,7 @@ export default function NewOwnerPage() {
           email: form.email.trim(),
           password: form.password,
           ...(phoneClean ? { phone: phoneClean } : {}),
-          startDate: new Date().toISOString(),
+          startDate: dayToApiInstant(form.startDate),
           isActive: true,
         };
         const response = await apiFetch(
@@ -319,9 +327,28 @@ export default function NewOwnerPage() {
                 />
                 <p className="text-xs text-slate-500">
                   If you pick a unit, we create the owner and first ownership in
-                  one step (today&apos;s date as start).
+                  one step, starting on the date below.
                 </p>
               </div>
+              {form.unitId && form.unitId !== "_none" ? (
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>Ownership start date</Label>
+                  <DateInput
+                    value={form.startDate}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, startDate: e.target.value }))
+                    }
+                    max={todayLocal()}
+                  />
+                  {errors.startDate && (
+                    <p className="text-xs text-red-600">{errors.startDate}</p>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    The day this owner took the unit. Not in the future. A
+                    handover of the unit later cannot be dated before it.
+                  </p>
+                </div>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">

@@ -14,10 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import {
   OccupancyStatusPair,
   OccupancyTypeSelect,
@@ -40,6 +42,7 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
   const [unitId, setUnitId] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [occupancyType, setOccupancyType] = useState<OccupancyType>("VACANT");
+  const [startDate, setStartDate] = useState(todayLocal());
 
   const { data: owners = [] } = useQuery({
     queryKey: ["owners", "unit-assignment-dialog"],
@@ -75,6 +78,7 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    setStartDate(todayLocal());
     if (mode === "edit" && editing) {
       setUnitId(editing.id);
       setOwnerId(editing.assignment?.ownerId ?? "");
@@ -131,11 +135,16 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
     [units],
   );
 
+  /** A start date matters only when this save starts an ownership: a new assignment, or a different owner. */
+  const startsOwnership = mode === "create" || ownerId !== (editing?.assignment?.ownerId ?? "");
+
   const assignMutation = useMutation({
     mutationFn: async (clear?: boolean) => {
       const targetUnitId = mode === "edit" ? editing?.id : unitId;
       if (!targetUnitId) throw new Error("No unit selected");
-      const body = clear ? { clear: true } : { ownerId, occupancyType };
+      const body = clear
+        ? { clear: true }
+        : { ownerId, occupancyType, ...(startsOwnership ? { startDate: dayToApiInstant(startDate) } : {}) };
       const res = await apiFetch(
         `/api/v1/admin/units/${targetUnitId}/assignment`,
         { method: "PUT", body: JSON.stringify(body) },
@@ -217,6 +226,16 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
             />
           </div>
 
+          {startsOwnership && ownerId ? (
+            <div className="space-y-1.5">
+              <Label>Ownership start date</Label>
+              <DateInput value={startDate} onChange={(e) => setStartDate(e.target.value)} max={todayLocal()} />
+              <p className="text-xs text-slate-500">
+                The day the owner took the unit. Not in the future. A handover of the unit later cannot be dated before it.
+              </p>
+            </div>
+          ) : null}
+
           <div className="space-y-1.5">
             <Label>Occupancy</Label>
             <OccupancyTypeSelect
@@ -247,6 +266,7 @@ export function AssignDialog({ open, onOpenChange, editing, mode }: Props) {
             className="bg-slate-900 text-white hover:bg-slate-800"
             disabled={
               !ownerId ||
+              (startsOwnership && !startDate) ||
               (mode === "create" && !unitId) ||
               assignMutation.isPending
             }

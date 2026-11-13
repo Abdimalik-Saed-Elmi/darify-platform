@@ -27,10 +27,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
+import { todayLocal, dayToApiInstant } from "@/lib/local-day";
 import { cn } from "@/lib/utils";
 import {
   bulkAssignSummary,
@@ -98,6 +100,7 @@ export function BulkAssignUnitsDialog({
   const [buildingId, setBuildingId] = useState("");
   const [floor, setFloor] = useState("_all");
   const [search, setSearch] = useState("");
+  const [startDate, setStartDate] = useState(todayLocal());
   const [selected, setSelected] = useState<Set<string>>(new Set());
   /** Units owned by another Owner that the user confirmed to take over. */
   const [reassignIds, setReassignIds] = useState<Set<string>>(new Set());
@@ -111,6 +114,7 @@ export function BulkAssignUnitsDialog({
     setBuildingId("");
     setFloor("_all");
     setSearch("");
+    setStartDate(todayLocal());
     setSelected(new Set());
     setReassignIds(new Set());
     setConfirmUnit(null);
@@ -197,6 +201,7 @@ export function BulkAssignUnitsDialog({
     mutationFn: (confirmReassign: boolean) =>
       bulkAssignUnitsToOwner(ownerId, {
         unitIds: Array.from(selected),
+        startDate: dayToApiInstant(startDate),
         confirmReassign,
       }),
     onSuccess: (outcome) => {
@@ -281,6 +286,19 @@ export function BulkAssignUnitsDialog({
                 disabled={!buildingId}
               />
             </div>
+          </div>
+
+          <div className="space-y-1.5 sm:max-w-xs">
+            <Label>Ownership start date</Label>
+            <DateInput
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              max={todayLocal()}
+            />
+            <p className="text-xs text-slate-500">
+              The day the owner took the units. Not in the future. A handover
+              of a unit later cannot be dated before it.
+            </p>
           </div>
 
           <div className="overflow-hidden rounded-lg border border-slate-200">
@@ -405,7 +423,7 @@ export function BulkAssignUnitsDialog({
             <Button
               type="button"
               className="bg-slate-900 text-white hover:bg-slate-800"
-              disabled={selectedCount === 0 || assignMutation.isPending}
+              disabled={selectedCount === 0 || !startDate || assignMutation.isPending}
               onClick={() => assignMutation.mutate(confirmedReassign)}
             >
               {assignMutation.isPending && (
