@@ -237,10 +237,12 @@ step(4, "listings", "March: the ten flats are listed, each at its price", async 
   await sleep(3000);
 });
 
-const SALE = { offer: "2026-03-02", deposit: "2026-03-05" };
+// The story sells in March 2026. The demo company's Books Start Date is 1 August 2026 and a deposit dated before it is refused
+// (step 6 tries it and records the answer), and a sale cannot go without a deposit; so the money dates are the first days the books allow.
+const SALE = { offer: "2026-03-02", storyDeposit: "2026-03-05", deposit: "2026-08-01" };
 const closingDay = (f) => {
   const i = FLATS.indexOf(f);
-  return i < 4 ? "2026-03-16" : i < 7 ? "2026-03-17" : "2026-03-18";
+  return i < 4 ? "2026-08-03" : i < 7 ? "2026-08-04" : "2026-08-05";
 };
 const shownDate = (ymd) => {
   const [y, m, d] = ymd.split("-").map(Number);
@@ -345,7 +347,7 @@ async function dialogDate(page, ymd, what) {
 }
 
 /** Take deposit, Start closing, Close sale: all clicked, each with its own March date. Returns what the screen said after the close. */
-async function driveToClose(page, f, { shots = false } = {}) {
+async function driveToClose(page, f, { shots = false, depositDate = SALE.deposit } = {}) {
   let st = await openDeal(page, f.unit);
   if (/^Offer$/i.test(st)) {
     await clickText(page, "Take deposit", { tags: "a, button" });
@@ -360,9 +362,9 @@ async function driveToClose(page, f, { shots = false } = {}) {
     const acctName = await first.evaluate((e) => e.innerText.replace(/\s+/g, " ").trim());
     await first.click();
     await sleep(400);
-    await pickDate(page, await dateByLabel(page, "Deposit date"), SALE.deposit);
+    await pickDate(page, await dateByLabel(page, "Deposit date"), depositDate);
     if (shots) {
-      note(`Take Deposit: ${money(f.price / 10)} into "${acctName}", Deposit date ${shownDate(SALE.deposit)}`);
+      note(`Take Deposit: ${money(f.price / 10)} into "${acctName}", Deposit date ${shownDate(depositDate)}`);
       await shot(page, "06a-take-deposit");
     }
     await clickText(page, "Take deposit", { tags: "button" });
@@ -370,7 +372,7 @@ async function driveToClose(page, f, { shots = false } = {}) {
     const t = await waitToast(page, 20000);
     await page.waitForFunction(() => /deals\/[0-9a-f]{24}$/.test(location.pathname), { timeout: 20000 }).catch(() => {});
     await sleep(1500);
-    if (shots) note(`the deposit dated ${shownDate(SALE.deposit)} (the Books Start Date is 1 Aug 2026) answered: ${t.join(" || ") || "no message"}`);
+    if (shots) note(`the deposit dated ${shownDate(depositDate)} (the Books Start Date is 1 Aug 2026) answered: ${t.join(" || ") || "no message"}`);
     st = await openDeal(page, f.unit);
     if (!/Reserv/i.test(st)) return { state: st, toasts: t, text: await bodyText(page), depositRefused: true };
   }
@@ -429,12 +431,16 @@ const openHoldId = (text) => (text.match(/hold ([0-9a-f]{24}) \(open\)/) || [])[
 const holdSentence = (text) => (text.match(/Sale refused: possible double sale[^\n]*/) || [""])[0];
 const WHY = "Both parties confirmed in person: these are different flats of one building, Dayax Apartments, bought together by the company from one prior owner; each flat is sold once, to its own buyer.";
 
-step(6, "close-flat-1", "March: flat 1's sale: deposit 5 March, closing and close 16 March (no hold expected)", async (page, ctx) => {
+step(6, "close-flat-1", "Flat 1's sale: the March deposit is tried first; then deposit, closing and close (no hold expected)", async (page, ctx) => {
   const f = FLATS[0];
-  let r = await driveToClose(page, f, { shots: true });
+  // First as the story has it: the deposit on 5 March 2026.
+  let r = S().marchDepositRefused ? { depositRefused: true, toasts: [S().marchDepositRefused] } : await driveToClose(page, f, { shots: true, depositDate: SALE.storyDeposit });
   if (r.depositRefused) {
     S().marchDepositRefused = r.toasts.join(" || ");
-    throw new Error(`the deposit dated ${shownDate(SALE.deposit)} was refused: "${r.toasts.join(" || ")}"`);
+    state.save();
+    defect(`the story's March sale cannot be recorded in the demo company: a deposit dated ${shownDate(SALE.storyDeposit)} answers "${S().marchDepositRefused}". A sale cannot go without a deposit (Start closing is offered only after one), and the demo's Books Start Date could not safely be moved to January: the seed dates the opening balances and the opening stock in the month before it (src/prisma/demo-company.ts:298, :489, :519), starts the subscription there (:264), and scripts/demo/seed-three-lines.ts:187-189, :247 derive the Waberi Heights association's months and start from it. So the deposits are dated ${shownDate(SALE.deposit)}, the first day the books allow, the closings 3 to 5 Aug 2026, the handovers 10 Aug 2026 and the end of Real Estate 31 Aug 2026.`);
+    r = await driveToClose(page, f, { shots: true });
+    if (r.depositRefused) throw new Error(`the deposit dated ${shownDate(SALE.deposit)} was refused too: "${r.toasts.join(" || ")}"`);
   }
   note(`after "Close sale" on ${f.unit}: state "${r.state}"; ${r.toasts.join(" || ") || "no message"}`);
   if (!/^Closed$/i.test(r.state)) {
@@ -454,7 +460,7 @@ step(6, "close-flat-1", "March: flat 1's sale: deposit 5 March, closing and clos
   note(`the deal page now: ${lines(text, /Offered on|Deposit|Closing started|Sale closed|Mar 2026|Seller/, 10).join(" | ")}`);
 });
 
-step(7, "close-flats-2-to-10", "March: the other nine sales: deposit 5 March, closed 16 to 18 March (no hold expected)", async (page) => {
+step(7, "close-flats-2-to-10", "The other nine sales: deposit, closing, close, each dated (no hold expected)", async (page) => {
   let held = 0;
   for (const f of FLATS.slice(1)) {
     const r = await driveToClose(page, f);
@@ -571,7 +577,7 @@ async function handOver(page, f, date) {
   return { said, targets, hint, done: t.some((x) => /Unit handed over/.test(x)) || !stillOpen };
 }
 
-step(8, "handovers", "March: each flat is handed to its buyer, into no business yet, transfer date 20 March 2026; each buyer given an owner login", async (page) => {
+step(8, "handovers", "Each flat is handed to its buyer, into no business yet, on its transfer date; each buyer given an owner login", async (page) => {
   S().handed = S().handed || {};
   for (const f of FLATS) {
     if (S().handed[f.unit]) continue;
@@ -611,12 +617,12 @@ async function endBusiness(page, switchId, date) {
   return { title, toasts: t, text };
 }
 
-step(9, "end-real-estate", "March: the Real Estate attachment ends, dated 31 March 2026; it stays on record", async (page) => {
+step(9, "end-real-estate", "The Real Estate attachment ends, dated the end of the month of the sales; it stays on record", async (page) => {
   if (!S().salesEnded) {
     const r = await endBusiness(page, "#biz-sales", DATES.salesEnd);
-    note(`dialog "${r.title}", Ends on 31 Mar 2026, "End it": ${r.toasts.join(" || ") || "no message"}`);
+    note(`dialog "${r.title}", Ends on ${shownDate(DATES.salesEnd)}, "End it": ${r.toasts.join(" || ") || "no message"}`);
     if (!r.toasts.some((t) => /ended for this building/.test(t))) {
-      defect(`the Real Estate attachment could not be ended on 31 March 2026: "${r.toasts.join(" || ")}"`);
+      defect(`the Real Estate attachment could not be ended on ${shownDate(DATES.salesEnd)}: "${r.toasts.join(" || ")}"`);
       return;
     }
     S().salesEnded = DATES.salesEnd;
@@ -627,12 +633,13 @@ step(9, "end-real-estate", "March: the Real Estate attachment ends, dated 31 Mar
   await sleep(3500);
   const rows = lines(await bodyText(page), /^(Real Estate|Association Management|Property Management)\t/, 6);
   note(`building page rows: ${rows.join(" || ")}`);
-  if (!rows.some((r) => /Jan 2026\s*[–-]\s*Mar 2026.*\$400,000\.00.*\$520,000\.00.*Ended/.test(r))) defect(`the building page's Real Estate row does not read Jan 2026 – Mar 2026, $400,000.00 → $520,000.00, Ended: ${rows.join(" || ")}`);
+  if (!rows.some((r) => /Jan 2026\s*[–-]\s*Aug 2026.*\$400,000\.00.*\$520,000\.00.*Ended/.test(r))) defect(`the building page's Real Estate row does not read Jan 2026 – Aug 2026, $400,000.00 → $520,000.00, Ended: ${rows.join(" || ")}`);
 });
 
 const ASSOC_ACCOUNT = "Dayax Apartments Association, Premier Bank";
 
 step(11, "association-account", "June: the association gets a Cash & Bank account of its own (created empty, then chosen on Edit association)", async (page) => {
+  if (!S().associationId) throw new Error("there is no association yet (the Association tick did not go through)");
   // What the levy-payment form says while the association has no account.
   await go(page, `${A}/associations/${S().associationId}/levy-payments/record`, "Record Payment");
   await sleep(3000);
@@ -924,12 +931,21 @@ step(26, "hassan", "What Hassan, the manager, sees: Dayax and its four managed f
   const rowsU = await h.evaluate(() => [...document.querySelectorAll("tbody tr")].filter((r) => /Dayax/.test(r.innerText)).map((r) => r.innerText.replace(/\s+/g, " ").trim().slice(0, 90)));
   note(`his Units screen (searched "Dayax") shows ${rowsU.length} Dayax rows: ${rowsU.join(" || ") || lines(u, /Dayax|UNIT/, 12).join(" | ")}`);
   await shot(h, "26b-hassan-units");
-  const managed = PM_FLATS.map((f) => f.unit);
-  const dayaxUnits = FLATS.map((f) => f.unit).filter((n) => rowsU.some((r) => new RegExp(`\\b${n}\\b(?!\\d)`).test(r)));
-  const missing = managed.filter((n) => !dayaxUnits.includes(n));
-  const extra = dayaxUnits.filter((n) => !managed.includes(n));
-  if (missing.length) defect(`Hassan's Units screen does not show the managed flats ${missing.join(", ")} of ${BUILDING.name}`);
-  if (extra.length) defect(`Hassan's Units screen shows flats of ${BUILDING.name} that are NOT in Property Management: ${extra.join(", ")} (owned by Hodan Cumar and Cali Nuur, never handed to Sukaan to let)`);
+  // The screen groups the building's apartments by floor (two flats a floor: floors 1 to 3 are Hodan's and Cali's, 4 and 5 are in Property Management).
+  const floors = rowsU.map((r) => (r.match(/Floor (\d+).*?(\d+) apartments? (\d+) vacant (\d+) occupied/) || []).slice(1).map(Number)).filter((x) => x.length === 4);
+  const total = floors.reduce((n, f) => n + f[1], 0);
+  const notManaged = floors.filter((f) => f[0] <= 3).reduce((n, f) => n + f[1], 0);
+  if (floors.length) {
+    if (total < 4) defect(`Hassan's Units screen shows only ${total} apartments of ${BUILDING.name}; four are in Property Management`);
+    if (notManaged > 0) defect(`Hassan's Units screen shows all ${total} apartments of ${BUILDING.name}, floor by floor, including the ${notManaged} on floors 1 to 3 that are NOT in Property Management (Hodan's and Cali's, shown as "vacant"): ${rowsU.join(" || ")}`);
+  } else {
+    const managed = PM_FLATS.map((f) => f.unit);
+    const dayaxUnits = FLATS.map((f) => f.unit).filter((n) => rowsU.some((r) => new RegExp(`\\b${n}\\b(?!\\d)`).test(r)));
+    const missing = managed.filter((n) => !dayaxUnits.includes(n));
+    const extra = dayaxUnits.filter((n) => !managed.includes(n));
+    if (missing.length) defect(`Hassan's Units screen does not show the managed flats ${missing.join(", ")} of ${BUILDING.name}`);
+    if (extra.length) defect(`Hassan's Units screen shows flats of ${BUILDING.name} that are NOT in Property Management: ${extra.join(", ")}`);
+  }
   await go(h, `${M}/leases`);
   await sleep(4500);
   const l = await bodyText(h);
@@ -1054,7 +1070,7 @@ step(23, "building-page", "The building page: three businesses, one building", a
     [/since Jun 2026.*10 units.*Active/i, "Association  since Jun 2026  10 units  ACTIVE"],
     [/Property Management.*since Sep 2026.*4 units.*Active/i, "Property Management  since Sep 2026  4 units  ACTIVE"],
   ];
-  for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}"; it reads: ${rows.join(" || ")}`);
+  for (const [re, label] of want) if (!rows.some((r) => re.test(r))) defect(`the building page does not read "${label}" as the story has it; it reads: ${rows.join(" || ")}${/Mar 2026/.test(label) ? ". The cause is step 6: in the demo company no money can be dated before the Books Start Date of 1 Aug 2026, so the sales and the end of Real Estate are in August" : ""}`);
 });
 
 step(24, "association-page", "The association page: the building at the top, ownership in plain words, committee and bylaws", async (page) => {

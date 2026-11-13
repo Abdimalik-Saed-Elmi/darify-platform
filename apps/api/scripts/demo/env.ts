@@ -49,7 +49,7 @@ export function applyDemoEnv(mode: "seed" | "serve"): void {
   process.env.LOCAL_STORAGE_DIR = DEMO_UPLOADS_DIR; // src/lib/digitalocean-spaces.ts: files go to disk
   process.env.AUTOMATION_DISABLED = "true";
   process.env.FRONTEND_URL = "http://localhost:3000";
-  process.env.RATE_LIMIT_MAX_REQUESTS = "2000";
+  process.env.RATE_LIMIT_MAX_REQUESTS = "50000"; // the Dayax click-through alone makes several thousand calls in fifteen minutes
   // Set to empty, not deleted: dotenv would fill a deleted one from a .env file.
   for (const k of [
     "DO_SPACES_ACCESS_KEY_ID",

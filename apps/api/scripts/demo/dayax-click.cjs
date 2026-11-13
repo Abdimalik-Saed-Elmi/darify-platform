@@ -40,7 +40,7 @@ const FLATS = [
 ];
 const BUYER_NAME = { hodan: "Hodan Cumar", cali: "Cali Nuur", zahra: "Zahra Maxamed", faarax: "Faarax Yuusuf" };
 const BUYER_LOGIN = { hodan: "hodan.cumar@dayax.test", cali: "cali.nuur@dayax.test", zahra: "zahra.maxamed@dayax.test", faarax: "faarax.yuusuf@dayax.test" };
-const DATES = { registered: "2026-01-15", sold: "2026-03-20", salesEnd: "2026-03-31", association: "2026-06-14", pm: "2026-09-01", leaseStart: "2026-11-01", november: "2026-11-01" };
+const DATES = { registered: "2026-01-15", sold: "2026-08-10", salesEnd: "2026-08-31", association: "2026-06-14", pm: "2026-09-01", leaseStart: "2026-11-01", november: "2026-11-01" };
 
 // ------------------------------------------------------------------ run bookkeeping
 const results = [];
