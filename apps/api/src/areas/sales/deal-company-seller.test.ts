@@ -124,6 +124,29 @@ describe("an offer on a flat the Company holds the title of (brief 16 P3-A)", ()
     expect(await kindsOf(deal.id)).toEqual(["SELLER_NOT_TITLE_HOLDER"]);
   });
 
+  it("ledger review F11: NAMING the Company itself as the seller of a flat that has an owner on record is refused at the offer, in plain words, and no deal is written", async () => {
+    const faarax = await person("Faarax Yuusuf", { nationalId: "SO55550004" });
+    // Both shapes: the chain ends in the Company (the takeover attempt), and the chain ends in Faarax.
+    const taken = await flat("UNIT 7", faarax, self);
+    const plain = await flat("UNIT 8", prior, faarax);
+    for (const f of [taken, plain]) {
+      h.db.seed("ownership", { companyId: C, unitId: f.unitId, ownerId: hex(0x0f7), personId: faarax, isActive: true, isDeleted: false, startDate: D("2019-03-01") });
+      await expect(offer(f.listingId, hodan, self)).rejects.toThrow(
+        "The company itself cannot be the seller: this unit has an owner on record. Name that owner as the seller, or correct the owner on record first.",
+      );
+    }
+    expect(h.db.all("deal")).toHaveLength(0);
+    expect(h.db.all("dealEvent")).toHaveLength(0);
+    // Naming the recorded owner is unchanged, and so is naming the Company on a flat with NO owner on record.
+    expect(await offer(plain.listingId, hodan, faarax)).toMatchObject({ sellerPersonId: faarax });
+    const own = await flat("UNIT 9", prior, self);
+    expect(await offer(own.listingId, hodan, self)).toMatchObject({ sellerPersonId: self });
+    // An ended Ownership (not active) is not "an owner on record".
+    const sold = await flat("UNIT 10", prior, self);
+    h.db.seed("ownership", { companyId: C, unitId: sold.unitId, ownerId: hex(0x0f7), personId: faarax, isActive: false, isDeleted: false, startDate: D("2019-03-01"), endDate: D("2025-12-31") });
+    expect(await offer(sold.listingId, cali, self)).toMatchObject({ sellerPersonId: self });
+  });
+
   it("ledger review F3: the Company itself cannot be the buyer, and no deal is written", async () => {
     const owner = await person("Faarax Yuusuf", { nationalId: "SO55550004" });
     const f = await flat("UNIT 1", prior, owner);
