@@ -1,10 +1,15 @@
 import type { Prisma } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, type BuildingUnit, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
-import { assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, toUtcDayKey } from "@/areas/core/building-roles";
-import { attachRentalUnit, detachRentalUnit } from "@/areas/pm/rental-unit.service";
+import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, toUtcDayKey } from "@/areas/core/building-roles";
+import { UnitRoleRuleError } from "@/areas/core/unit-roles";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { PM_START_CHANGE_REASON_MAX } from "@/areas/pm/building-attachment.validation";
+import { attachRentalUnit, correctRentalUnitStart, detachRentalUnit } from "@/areas/pm/rental-unit.service";
+import { claimUnitLetting, ensureUnitLettingGuard } from "@/areas/pm/reservation/unit-letting-guard";
 import { MONEY_EPSILON, ownerChangeBlockers } from "@/areas/pm/unit-handover";
-import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
+import { findActiveUnitOwnerId, OWNER_CHARGE_EXPENSE_REFERENCE, OWNER_CHARGE_SUPPLY_USAGE_REFERENCE } from "@/services/owner-charge.service";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
+import { businessDateOf } from "@/utils/business-timezone";
 
 /**
  * pm's building attachment (Brief 16 item 4; BRIEF-16-contracts.md section 2, ruling D1).
@@ -16,7 +21,8 @@ import { getOwnerBalance } from "@/services/owner-ledger.service";
  *   - the table access for the PERIOD ROW (`openPmBuildingAttachment`, `closePmBuildingAttachment`,
  *     `listPmBuildingAttachmentPeriods`);
  *   - the bulk actions of contract 3.3 on top of it (`attachPmBuilding`, `changePmBuildingUnits`,
- *     `endPmBuilding`, `readPmBuildingPeriods`). Which Units are in Property Management is ALWAYS
+ *     `endPmBuilding`, `readPmBuildingPeriods`, and Brief 19's `changePmBuildingStart`, the one
+ *     write that moves a period's start, as a recorded correction). Which Units are in Property Management is ALWAYS
  *     the per-unit role table (`RentalUnit`, rental-unit.service.ts): the bulk actions attach and
  *     detach Units only through the existing `attachRentalUnit` / `detachRentalUnit`, which write
  *     the Unit Events;
@@ -63,7 +69,16 @@ export async function closePmBuildingAttachment(db: Db, args: ClosePmBuildingAtt
 // The bulk actions (BRIEF-16-contracts.md section 3.3). Every one takes the caller's transaction.
 // ---------------------------------------------------------------------------------------------
 
-export type PmBuildingAttachmentRefusal = "UNIT_NOT_IN_BUILDING" | "BUILDING_HAS_OPEN_LETTINGS" | "UNIT_HAS_OPEN_LETTINGS" | "CHANGE_BEFORE_ATTACHMENT" | "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT";
+export type PmBuildingAttachmentRefusal =
+  | "UNIT_NOT_IN_BUILDING"
+  | "BUILDING_HAS_OPEN_LETTINGS"
+  | "UNIT_HAS_OPEN_LETTINGS"
+  | "CHANGE_BEFORE_ATTACHMENT"
+  | "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT"
+  // Brief 19: the start-date correction.
+  | "START_DATE_UNCHANGED"
+  | "START_MOVE_STRANDS_DOCUMENTS"
+  | "REASON_REQUIRED";
 
 /** A refusal of this file's own (409). The core rules refuse with `BuildingRoleRuleError` / `UnitRoleRuleError`. */
 export class PmBuildingAttachmentError extends Error {
@@ -336,4 +351,349 @@ export async function readPmBuildingPeriods(db: Db, companyId: string, buildingI
     const unitIds = units.filter((u) => overlapping.has(u.id)).map((u) => u.id);
     return { id: p.id, effectiveFrom: p.effectiveFrom.toISOString(), effectiveTo: p.effectiveTo ? p.effectiveTo.toISOString() : null, unitCount: unitIds.length, unitIds };
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Brief 19: change the START of the open period (the owner's ruling of 13 November 2026).
+// ---------------------------------------------------------------------------------------------
+
+/** How many standing documents a refusal names in its sentence, and how many it lists in `details`. */
+const STANDING_NAMED = 5;
+const STANDING_LISTED = 50;
+
+/** The caller may not correct a start: not this Company's administrator (403). */
+export class PmBuildingAttachmentForbiddenError extends Error {
+  readonly statusCode = 403;
+  readonly code = "NOT_COMPANY_ADMIN";
+  constructor(message: string) {
+    super(message);
+    this.name = "PmBuildingAttachmentForbiddenError";
+  }
+}
+
+/** Who is asking. The route is ADMIN-only; the service checks again (a job or an import bypasses the route). */
+export type PmBuildingStartActor = { userId: string; role: string; companyId?: string | null; name?: string | null };
+
+export type ChangePmBuildingStart = { companyId: string; buildingId: string; effectiveFrom: Date; reason: string; actor: PmBuildingStartActor; now?: Date };
+
+export type StandingDocumentKind = "OWNER_INVOICE" | "RENT_INVOICE" | "LEASE" | "RESERVATION" | "OWNER_CHARGED_EXPENSE" | "OWNER_CHARGED_SUPPLY_USAGE" | "OWNER_CHARGE" | "RENT_SCHEDULE";
+
+/** Something already raised on a day that a later start would close: named in the refusal. */
+export type StandingDocument = { kind: StandingDocumentKind; id: string; number: string | null; unitId: string; unitNumber: string; firstDay: string; label: string };
+
+const STANDING_ORDER: readonly StandingDocumentKind[] = ["OWNER_INVOICE", "RENT_INVOICE", "LEASE", "RESERVATION", "OWNER_CHARGED_EXPENSE", "OWNER_CHARGED_SUPPLY_USAGE", "OWNER_CHARGE", "RENT_SCHEDULE"];
+
+type RoleRow = { id: string; unitId: string; effectiveFrom: Date; effectiveTo?: Date | null };
+/** The days a later start closes for one Unit: from its role's old first day up to the day before the new start (half-open). */
+type ClosedDays = { from: Date; to: Date };
+
+const endOf = (d: Date | null | undefined) => (d == null ? Number.POSITIVE_INFINITY : d.getTime());
+/** A row begun and ended on one date holds no day: it is never moved and overlaps nothing. */
+const holdsDays = (r: { effectiveFrom: Date; effectiveTo?: Date | null }) => endOf(r.effectiveTo) > r.effectiveFrom.getTime();
+const dayOf = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Everything the change needs to know, and every refusal that needs no document read. Reads only,
+ * so it runs before the transaction (the guard documents are made from it) and again inside it.
+ *
+ * WHICH ROLES MOVE (the owner: "the units ticked with the building"; a Unit added later keeps its
+ * own date):
+ *   - EARLIER: every role of the Building's live Units that began ON the period's old start, open or
+ *     since ended. A role that began on any other day is not touched.
+ *   - LATER: every role that began on or after the old start and BEFORE the new one (the ones ticked
+ *     with the Building, and the ones added later that the new start would pass) and that still runs
+ *     on the new start. Each moves to the new start. A role that began on or after the new start
+ *     keeps its date. A role that had already ended on or before the new start is left exactly as it
+ *     is recorded: the Unit was in Property Management on those days, they are not closed, and
+ *     nothing raised on them is stranded.
+ *   - a role that began BEFORE the old start (a sale handover's, older than the tick) never moves.
+ */
+async function planPmBuildingStartChange(db: Db, args: ChangePmBuildingStart) {
+  const { companyId, buildingId, actor } = args;
+  if (!actor || actor.role !== "ADMIN" || !actor.companyId || actor.companyId !== companyId) {
+    throw new PmBuildingAttachmentForbiddenError("Only the company's administrator can change the start date of a period in Property Management.");
+  }
+  const reason = typeof args.reason === "string" ? args.reason.trim() : "";
+  if (!reason || reason.length > PM_START_CHANGE_REASON_MAX) {
+    throw new PmBuildingAttachmentError("REASON_REQUIRED", `Give the reason for changing the start date (at most ${PM_START_CHANGE_REASON_MAX} characters).`);
+  }
+  await assertBuilding(db, companyId, buildingId);
+  const to = toUtcDayKey(args.effectiveFrom);
+  const periods = await listPmBuildingAttachmentPeriods(db, companyId, buildingId);
+  const attachment = periods.find(isOpen);
+  if (!attachment) {
+    throw periods.length
+      ? new BuildingRoleRuleError("ALREADY_DETACHED", "This building's period in Property Management has already ended.")
+      : new BuildingRoleRuleError("NOT_ATTACHED", "This building is not in Property Management.");
+  }
+  const from = attachment.effectiveFrom;
+  if (to.getTime() === from.getTime()) {
+    throw new PmBuildingAttachmentError("START_DATE_UNCHANGED", `This building's period in Property Management already starts on ${dayOf(from)}. Nothing was changed.`, {
+      attachmentId: attachment.id,
+      effectiveFrom: from.toISOString(),
+    });
+  }
+  const earlier = to.getTime() < from.getTime();
+  // EARLIER may not run back into a closed period of this Building: the core rule and its own words.
+  if (earlier) assertMayAttach("PM_BUILDING_ATTACHMENT", periods.filter((p) => !isOpen(p)), to);
+
+  const units = await unitsOfBuilding(db, companyId, buildingId);
+  const rows: RoleRow[] = units.length
+    ? await db.rentalUnit.findMany({
+        where: { companyId, unitId: { in: units.map((u) => u.id) } },
+        select: { id: true, unitId: true, effectiveFrom: true, effectiveTo: true },
+        orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }],
+      })
+    : [];
+  const moving = rows.filter((r) => {
+    if (!holdsDays(r)) return false;
+    const began = r.effectiveFrom.getTime();
+    if (earlier) return began === from.getTime();
+    return began >= from.getTime() && began < to.getTime() && endOf(r.effectiveTo) > to.getTime();
+  });
+
+  if (earlier) {
+    // A role moved earlier may not run back into an earlier role of its own Unit (the per-unit rule's
+    // code), named by Unit, before anything is written: one clash refuses the whole change.
+    const clashing = new Set(
+      moving.filter((r) => rows.some((o) => o.id !== r.id && o.unitId === r.unitId && holdsDays(o) && to.getTime() < endOf(o.effectiveTo) && o.effectiveFrom.getTime() < endOf(r.effectiveTo))).map((r) => r.unitId),
+    );
+    if (clashing.size) {
+      const numbers = units.filter((u) => clashing.has(u.id)).map((u) => u.unitNumber);
+      throw new UnitRoleRuleError(
+        "ATTACH_INSIDE_PAST_PERIOD",
+        `${numbers.length === 1 ? "Unit" : "Units"} ${listed(numbers)} ${numbers.length === 1 ? "was" : "were"} in Property Management until a later date. Choose a date on or after that period ended. Nothing was changed.`,
+      );
+    }
+  }
+  return { attachment, from, to, earlier, reason, units, rows, moving };
+}
+
+/**
+ * What already stands on the days a LATER start would close, Unit by Unit. These are the documents
+ * the Property Management rule gates (pm-unit-scope.ts; Brief 17 and Brief 18), each judged on the
+ * day or days the rule judges it on:
+ *   - an Owner Invoice (Owner Service Charge) line for the Unit: the first day of its period;
+ *   - a rent Invoice of the Unit (rent, deposit or utility-only): its period, first to last day;
+ *   - a Lease on the Unit: its first day to the last day rent runs on it (for ever with no end date);
+ *   - a Reservation of the Unit: its held days;
+ *   - an Owner Charge on the Unit's Owner Ledger, for an Expense or a Supply usage: the day of the
+ *     work, as the Company's business day (the Expense's date, the usage's `usedAt`);
+ *   - a Rent Schedule of such a Lease: its period.
+ * What does NOT count, because it was withdrawn and stands on nothing: a CANCELLED Owner Invoice or
+ * Invoice, a deleted Invoice, a CANCELLED or deleted Lease (and its schedules), a deleted Rent
+ * Schedule, a REFUNDED Reservation (the deposit went back), an Owner Charge reversed on the ledger or
+ * whose Expense was cancelled. A Lease that ran and is now TERMINATED or EXPIRED, a FORFEITED or
+ * CONVERTED Reservation and a paid Invoice DO count: they happened on those days.
+ * Reads only.
+ */
+async function documentsOnClosedDays(db: Db, companyId: string, units: readonly BuildingUnit[], closing: ReadonlyMap<string, ClosedDays>): Promise<StandingDocument[]> {
+  const ids = [...closing.keys()];
+  if (!ids.length) return [];
+  const numberOf = new Map(units.map((u) => [u.id, u.unitNumber]));
+  const out: StandingDocument[] = [];
+  /** The first closed day a document running from `first` to `last` (inclusive; null: for ever) stands on, if any. */
+  const firstClosedDay = (unitId: string | null | undefined, first: Date, last: Date | null): Date | null => {
+    const closed = unitId ? closing.get(unitId) : undefined;
+    if (!closed) return null;
+    const a = toUtcDayKey(first).getTime();
+    const b = last ? toUtcDayKey(last).getTime() : Number.POSITIVE_INFINITY;
+    if (a >= closed.to.getTime() || b < closed.from.getTime()) return null;
+    return new Date(Math.max(a, closed.from.getTime()));
+  };
+  const add = (kind: StandingDocumentKind, id: string, number: string | null, unitId: string, on: Date, label: (unit: string) => string) => {
+    const unitNumber = numberOf.get(unitId) ?? "";
+    out.push({ kind, id, number, unitId, unitNumber, firstDay: on.toISOString(), label: label(unitNumber) });
+  };
+
+  // Owner Invoices (the Owner Service Charge): a line is owed for the first day of its period.
+  const lines = await db.ownerInvoiceLine.findMany({ where: { companyId, unitId: { in: ids } }, select: { id: true, unitId: true, periodStart: true, ownerInvoiceId: true } });
+  const billed = lines.flatMap((l) => {
+    const on = firstClosedDay(l.unitId, l.periodStart, l.periodStart);
+    return on ? [{ line: l, on }] : [];
+  });
+  if (billed.length) {
+    const ownerInvoices = await db.ownerInvoice.findMany({ where: { companyId, id: { in: [...new Set(billed.map((b) => b.line.ownerInvoiceId))] } }, select: { id: true, invoiceNumber: true, status: true } });
+    const live = new Map(ownerInvoices.filter((i) => i.status !== "CANCELLED").map((i) => [i.id, i.invoiceNumber]));
+    for (const { line, on } of billed) {
+      const number = live.get(line.ownerInvoiceId);
+      if (number) add("OWNER_INVOICE", line.ownerInvoiceId, number, line.unitId, on, (unit) => `Owner Invoice ${number} (Unit ${unit}, ${toUtcDayKey(line.periodStart).toISOString().slice(0, 7)})`);
+    }
+  }
+
+  // Rent Invoices of the Unit.
+  const invoices = await db.invoice.findMany({ where: { companyId, unitId: { in: ids }, isDeleted: false }, select: { id: true, unitId: true, invoiceNumber: true, status: true, periodStartDate: true, periodEndDate: true } });
+  for (const i of invoices) {
+    if (i.status === "CANCELLED") continue;
+    const on = firstClosedDay(i.unitId, i.periodStartDate, i.periodEndDate);
+    if (on) add("RENT_INVOICE", i.id, i.invoiceNumber, i.unitId, on, (unit) => `invoice ${i.invoiceNumber} (Unit ${unit})`);
+  }
+
+  // Leases on the Unit, and (below) their Rent Schedules.
+  const leases = (
+    await db.lease.findMany({
+      where: { companyId, unitId: { in: ids }, isDeleted: false },
+      select: { id: true, unitId: true, contractNumber: true, startDate: true, endDate: true, moveOutDate: true, terminatedAt: true, status: true },
+    })
+  ).filter((l) => l.status !== "CANCELLED");
+  for (const l of leases) {
+    // The last day rent runs (lease.service `leaseBilledLastDay`): for ever with no end date, unless
+    // the Lease is over and says when it ended.
+    const over = l.status === "TERMINATED" || l.status === "EXPIRED";
+    const ended = l.moveOutDate ?? l.terminatedAt ?? null;
+    const last = l.endDate ? (l.moveOutDate && l.moveOutDate.getTime() > l.endDate.getTime() ? l.moveOutDate : l.endDate) : over ? ended : null;
+    const on = firstClosedDay(l.unitId, l.startDate, last);
+    if (on) {
+      const began = dayOf(toUtcDayKey(l.startDate));
+      add("LEASE", l.id, l.contractNumber ?? null, l.unitId, on, (unit) => (l.contractNumber ? `lease ${l.contractNumber} (Unit ${unit}, from ${began})` : `the lease on Unit ${unit} from ${began}`));
+    }
+  }
+
+  // Reservations of the Unit: held, or settled by a forfeit or a conversion. A refund undid the hold.
+  const reservations = await db.reservation.findMany({ where: { companyId, unitId: { in: ids }, state: { in: ["HELD", "CONVERTED", "FORFEITED"] } }, select: { id: true, unitId: true, holdFrom: true, holdUntil: true } });
+  for (const r of reservations) {
+    const on = firstClosedDay(r.unitId, r.holdFrom, r.holdUntil);
+    if (on) add("RESERVATION", r.id, null, r.unitId, on, (unit) => `the reservation on Unit ${unit} from ${dayOf(toUtcDayKey(r.holdFrom))} to ${dayOf(toUtcDayKey(r.holdUntil))}`);
+  }
+
+  // Owner Charges on the Owner Ledger: an Expense or a Supply usage charged to the Unit's owner.
+  const charges = await db.ownerLedgerTransaction.findMany({
+    where: { companyId, type: "OWNER_CHARGE", unitId: { in: ids }, isDeleted: false },
+    select: { id: true, unitId: true, referenceType: true, referenceId: true, createdAt: true },
+  });
+  if (charges.length) {
+    const timeZone = await companyTimeZone(db, companyId);
+    const refs = (type: string) => [...new Set(charges.filter((c) => c.referenceType === type && c.referenceId).map((c) => c.referenceId as string))];
+    const expenseIds = refs(OWNER_CHARGE_EXPENSE_REFERENCE);
+    const usageIds = refs(OWNER_CHARGE_SUPPLY_USAGE_REFERENCE);
+    const expenses = expenseIds.length ? await db.expense.findMany({ where: { companyId, id: { in: expenseIds } }, select: { id: true, title: true, expenseDate: true, createdAt: true, cancelledAt: true } }) : [];
+    const usages = usageIds.length ? await db.inventoryUsage.findMany({ where: { companyId, id: { in: usageIds } }, select: { id: true, usedAt: true } }) : [];
+    const seen = new Set<string>();
+    for (const c of charges) {
+      const unitId = c.unitId;
+      if (!unitId) continue;
+      const expense = c.referenceType === OWNER_CHARGE_EXPENSE_REFERENCE ? expenses.find((e) => e.id === c.referenceId) : undefined;
+      const usage = c.referenceType === OWNER_CHARGE_SUPPLY_USAGE_REFERENCE ? usages.find((u) => u.id === c.referenceId) : undefined;
+      if (expense?.cancelledAt) continue;
+      // One Expense or usage may hold several ledger rows (an adjustment): it is named once per Unit.
+      const key = `${unitId}:${expense ? `e:${expense.id}` : usage ? `u:${usage.id}` : `c:${c.id}`}`;
+      if (seen.has(key)) continue;
+      const worked = businessDateOf(expense ? (expense.expenseDate ?? expense.createdAt) : usage ? usage.usedAt : c.createdAt, timeZone);
+      const on = firstClosedDay(unitId, worked, worked);
+      if (!on) continue;
+      seen.add(key);
+      if (expense) add("OWNER_CHARGED_EXPENSE", expense.id, null, unitId, on, (unit) => `the owner-charged expense "${expense.title}" of ${dayOf(worked)} (Unit ${unit})`);
+      else if (usage) add("OWNER_CHARGED_SUPPLY_USAGE", usage.id, null, unitId, on, (unit) => `the supply usage charged to the owner on ${dayOf(worked)} (Unit ${unit})`);
+      else add("OWNER_CHARGE", c.id, null, unitId, on, (unit) => `an owner charge of ${dayOf(worked)} (Unit ${unit})`);
+    }
+  }
+
+  // Rent Schedules of those Leases (one made by hand for a closed day is found here too).
+  if (leases.length) {
+    const unitOfLease = new Map(leases.map((l) => [l.id, l.unitId]));
+    const schedules = await db.rentSchedule.findMany({ where: { companyId, leaseId: { in: leases.map((l) => l.id) }, isDeleted: false }, select: { id: true, leaseId: true, periodStartDate: true, periodEndDate: true } });
+    for (const s of schedules) {
+      const unitId = unitOfLease.get(s.leaseId);
+      const on = firstClosedDay(unitId, s.periodStartDate, s.periodEndDate);
+      if (on && unitId) add("RENT_SCHEDULE", s.id, null, unitId, on, (unit) => `the rent schedule for ${dayOf(toUtcDayKey(s.periodStartDate))} to ${dayOf(toUtcDayKey(s.periodEndDate))} (Unit ${unit})`);
+    }
+  }
+
+  const unitOrder = new Map(units.map((u, i) => [u.id, i]));
+  return out.sort(
+    (a, b) => STANDING_ORDER.indexOf(a.kind) - STANDING_ORDER.indexOf(b.kind) || (unitOrder.get(a.unitId) ?? 0) - (unitOrder.get(b.unitId) ?? 0) || a.firstDay.localeCompare(b.firstDay) || a.id.localeCompare(b.id),
+  );
+}
+
+/**
+ * Before the transaction (as a Lease's writers do, unit-letting-guard.ts): the same checks, so a
+ * refusal that needs no document read is answered without opening one, and, for a LATER start, the
+ * letting-guard document of every Unit whose days would close is made sure of, so that inside the
+ * transaction the claim is an update of an existing document. Writes nothing else.
+ */
+export async function preparePmBuildingStartChange(db: Db, args: ChangePmBuildingStart): Promise<void> {
+  const plan = await planPmBuildingStartChange(db, args);
+  if (plan.earlier) return;
+  for (const unitId of new Set(plan.moving.map((r) => r.unitId))) await ensureUnitLettingGuard(db, args.companyId, unitId);
+}
+
+/**
+ * Change the START of the Building's OPEN period in Property Management, with a reason (the owner's
+ * ruling of 13 November 2026: "A mistyped start with no correction forces people into deleting and
+ * recreating, which loses the history the whole design exists to keep").
+ *
+ *   - EARLIER opens days and invalidates nothing: allowed. Refused only where it would run back into
+ *     an earlier closed period of the Building, or an earlier role of one of the Units that move
+ *     (`ATTACH_INSIDE_PAST_PERIOD`). No ownership test is added: the charge run already requires
+ *     that the owner held the Unit on the day it bills.
+ *   - LATER closes days: refused, naming them, while anything already raised stands on the closed
+ *     days of a Unit (`START_MOVE_STRANDS_DOCUMENTS`, `documentsOnClosedDays`). With nothing on them
+ *     it is allowed.
+ *   - the same date is refused (`START_DATE_UNCHANGED`); only an open period is corrected.
+ *
+ * What is written, in the caller's transaction: the period row's start (the first write), then each
+ * role that moves, through `correctRentalUnitStart`, which appends a CORRECTION Unit Event with who,
+ * from, to and the reason. Nothing is deleted or re-created; no Mandate, Lease, fee setting, staff
+ * assignment or money row is written; Real Estate and Association are not read.
+ *
+ * Guarded as the neighbouring writes are: the period row and each role row are written, so a
+ * concurrent end, unit removal or second correction conflicts on the same document; for a LATER
+ * start each Unit whose days close has its letting guard claimed BEFORE the documents are read, so a
+ * Lease or a Reservation written for it at the same moment conflicts with this transaction.
+ */
+export async function changePmBuildingStart(db: Db, args: ChangePmBuildingStart) {
+  const { companyId, actor } = args;
+  const { attachment, from, to, earlier, reason, units, rows, moving } = await planPmBuildingStartChange(db, args);
+
+  if (!earlier) {
+    const closing = new Map<string, ClosedDays>(moving.map((r) => [r.unitId, { from: r.effectiveFrom, to }]));
+    for (const unitId of closing.keys()) {
+      await ensureUnitLettingGuard(db, companyId, unitId);
+      await claimUnitLetting(db, companyId, unitId);
+    }
+    const standing = await documentsOnClosedDays(db, companyId, units, closing);
+    if (standing.length) {
+      const named = standing.slice(0, STANDING_NAMED).map((d) => d.label);
+      const more = standing.length - named.length;
+      const one = standing.length === 1;
+      const latestAllowed = new Date(Math.min(...standing.map((d) => Date.parse(d.firstDay))));
+      throw new PmBuildingAttachmentError(
+        "START_MOVE_STRANDS_DOCUMENTS",
+        `The start date cannot be moved later, to ${dayOf(to)}: ${one ? "a document already stands" : `${standing.length} documents already stand`} on days before it that would no longer be in Property Management: ` +
+          `${listed(more > 0 ? [...named, `${more} more`] : named)}. Cancel or reverse ${one ? "it" : "them"} first, or choose a start date on or before ${dayOf(latestAllowed)}. Nothing was changed.`,
+        { effectiveFrom: from.toISOString(), requested: to.toISOString(), latestAllowed: latestAllowed.toISOString(), count: standing.length, documents: standing.slice(0, STANDING_LISTED) },
+      );
+    }
+  }
+
+  // The period row first: a concurrent end or correction of it conflicts here, before any Unit is written.
+  const updated = await db.pmBuildingAttachment.update({ where: { id: attachment.id }, data: { effectiveFrom: to } });
+  const moved: string[] = [];
+  for (const unit of units) {
+    for (const row of moving.filter((r) => r.unitId === unit.id)) {
+      await correctRentalUnitStart(db, {
+        companyId,
+        unitId: unit.id,
+        roleId: row.id,
+        effectiveFrom: to,
+        reason,
+        byUserId: actor.userId,
+        byUserName: actor.name ?? null,
+        context: { buildingAttachmentId: attachment.id, correction: true },
+        now: args.now,
+      });
+      if (!moved.includes(unit.id)) moved.push(unit.id);
+    }
+  }
+  const stayed = new Set(rows.filter((r) => isOpen(r) && !moving.some((m) => m.id === r.id)).map((r) => r.unitId));
+  return {
+    attachment: updated,
+    correction: true as const,
+    direction: earlier ? ("EARLIER" as const) : ("LATER" as const),
+    previousEffectiveFrom: from,
+    effectiveFrom: to,
+    reason,
+    moved,
+    kept: units.filter((u) => stayed.has(u.id) && !moved.includes(u.id)).map((u) => u.id),
+  };
 }

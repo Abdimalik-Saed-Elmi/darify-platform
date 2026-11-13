@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
  * Brief 16 item 4: pm's building attachment service is the only writer of `PmBuildingAttachment`
  * (`pm_building_attachments`), so the rules it goes through cannot be bypassed:
  *   - one open period per Building, no overlap with a closed one (core building-roles.ts);
- *   - no row is ever deleted, and a row's Building and start date are never edited.
+ *   - no row is ever deleted, and a row's Building and Company are never edited;
+ *   - a row's start date is edited by ONE write only: Brief 19's recorded correction
+ *     (`changePmBuildingStart`; the owner's ruling of 13 November 2026, "CHANGE START DATE").
  * The same scan as the Association single-writer test (src/areas/assoc/assoc-single-writer.test.ts).
  * The table has no declared relation (ADR-020), so there is no nested write to look for.
  */
@@ -50,14 +52,19 @@ describe("PmBuildingAttachment has one writer (Brief 16 item 4)", () => {
     expect(offenders).toEqual([]);
   }, 120_000);
 
-  it("the service writes it, never deletes, and never edits a row's Building, Company or start date", () => {
+  it("the service writes it, never deletes, never edits a row's Building or Company, and edits its start date in one place only", () => {
     const src = text(ONLY_WRITER);
     expect(/\.pmBuildingAttachment\s*\.\s*create\s*\(/.test(src)).toBe(true);
     expect(DELETES.filter(([, re]) => re.test(src)).map(([w]) => w)).toEqual([]);
     // Every update written inline: its data never names the row's identity or its start.
     const updates = [...src.matchAll(/pmBuildingAttachment\s*\.\s*(update|updateMany|upsert)\s*\(\{[^]*?data: (\{[^;]*?\})\s*\}\)/g)];
     expect(updates.length).toBeGreaterThanOrEqual(1);
-    for (const u of updates) expect(u[2]).not.toMatch(/\b(buildingId|companyId|effectiveFrom)\b/);
+    for (const u of updates) expect(u[2]).not.toMatch(/\b(buildingId|companyId)\b/);
+    // Brief 19: the start date is written by exactly one update, the correction, and by nothing else
+    // with it: that write sets the start and only the start.
+    const startEdits = updates.filter((u) => /\beffectiveFrom\b/.test(u[2]));
+    expect(startEdits.map((u) => [u[1], u[2]])).toEqual([["update", "{ effectiveFrom: to }"]]);
+    expect(src).toMatch(/export async function changePmBuildingStart\(/);
     // The close is the detach core's detachBuildingRole calls: effectiveTo and who.
     expect(updates.some((u) => u[1] === "update" && /^\{ effectiveTo, openSlot: id, /.test(u[2]))).toBe(true);
     // Ledger review F1: the open row takes the slot, and only the close gives it up (to the row id).
