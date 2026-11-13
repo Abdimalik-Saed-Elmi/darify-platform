@@ -1,7 +1,9 @@
 import type { Prisma, SalesCapacity, SalesSellMode } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, detachBuildingRole, unitsOfBuilding, type BuildingUnit } from "@/areas/core/building-role.service";
-import { assertMayDetach, BuildingRoleRuleError, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
 import { UnitRoleRuleError } from "@/areas/core/unit-role.service";
+import { companyTimeZone } from "@/areas/platform/company-time-zone";
+import { businessDateOf } from "@/utils/business-timezone";
 import { AppError } from "@/utils/errors";
 import { isCleared } from "@/areas/sales/double-sale";
 import { TERMINAL_DEAL_STATES } from "@/areas/sales/deal-rules";
@@ -32,6 +34,10 @@ import { OPEN_LISTING_STATES } from "@/areas/sales/listing-rules";
  * (one open period per Building, no overlap, UTC day keys) are the core building-attachment
  * service's, shared with pm and assoc. No Unit Event is written for the period itself; the per-unit
  * functions write the Units' own. Callers pass a transaction.
+ *
+ * One open period per Building is also held by the database (ledger review F1): `openSlot` under a
+ * unique index (core building-roles.ts, `OPEN_SLOT`). The period row is the FIRST write of the tick,
+ * so a tick the index refuses has put no Unit into inventory.
  */
 
 type Db = Prisma.TransactionClient;
@@ -46,7 +52,7 @@ export type OpenSalesBuildingAttachment = {
   costMinor?: number | null;
   /** Integer minor units of `currency` (ADR-010). */
   askingPriceMinor?: number | null;
-  /** ISO code. The caller supplies the Company's currency when the request names none. */
+  /** ISO code: the Company's currency (ADR-010), supplied by the caller from the Company, never from a request body. */
   currency: string;
   offerTerms?: string | null;
   description?: string | null;
@@ -69,6 +75,7 @@ export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildin
           buildingId: args.buildingId,
           effectiveFrom,
           effectiveTo: null,
+          openSlot: OPEN_SLOT,
           sellMode: args.sellMode,
           capacity: args.capacity,
           costMinor: args.costMinor ?? null,
@@ -87,7 +94,8 @@ export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildin
 export async function closeSalesBuildingAttachment(db: Db, args: CloseSalesBuildingAttachment) {
   return detachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "SALES_BUILDING_ATTACHMENT", effectiveTo: args.effectiveTo }, {
     periods: () => listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
-    close: (id, effectiveTo) => db.salesBuildingAttachment.update({ where: { id }, data: { effectiveTo, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
+    // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
+    close: (id, effectiveTo) => db.salesBuildingAttachment.update({ where: { id }, data: { effectiveTo, openSlot: id, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
   });
 }
 
@@ -96,7 +104,7 @@ export async function closeSalesBuildingAttachment(db: Db, args: CloseSalesBuild
 /** A refusal with a stable code (409). `details` names what blocked it. */
 export class SalesBuildingRuleError extends AppError {
   constructor(
-    readonly code: "UNIT_NOT_IN_BUILDING" | "BUILDING_HAS_NO_UNITS" | "BUILDING_HAS_OPEN_SALES",
+    readonly code: "UNIT_NOT_IN_BUILDING" | "BUILDING_HAS_NO_UNITS" | "BUILDING_HAS_OPEN_SALES" | "END_BEFORE_LAST_CLOSING",
     message: string,
     readonly details?: unknown,
   ) {
@@ -158,9 +166,15 @@ export async function attachSalesBuilding(db: Db, args: AttachSalesBuilding) {
   return { attachment, attachedUnitIds, alreadyInSalesUnitIds };
 }
 
-export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "currency" | "offerTerms" | "description" | "viewingArrangements">>;
+/** What may be amended on the open period. Not `currency`: it is the Company's, set once on the tick (ledger review F3). */
+export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "offerTerms" | "description" | "viewingArrangements">>;
 
-/** The open period's descriptive fields. Its Building and dates never change here. */
+/**
+ * The open period's descriptive fields. Its Building, dates and currency never change here. The row
+ * is amended in place, so the row as it was is returned beside it (`before`): the caller audits the
+ * change with that before-image, which is the only history a changed cost or asking price has
+ * (ledger review F3).
+ */
 export async function updateSalesBuildingAttachment(db: Db, args: { companyId: string; buildingId: string; fields: SalesBuildingPatch }) {
   await assertBuilding(db, args.companyId, args.buildingId);
   const open = openPeriod(await listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId));
@@ -171,11 +185,34 @@ export async function updateSalesBuildingAttachment(db: Db, args: { companyId: s
   if (f.capacity !== undefined) patch.capacity = f.capacity;
   if (f.costMinor !== undefined) patch.costMinor = f.costMinor;
   if (f.askingPriceMinor !== undefined) patch.askingPriceMinor = f.askingPriceMinor;
-  if (f.currency !== undefined) patch.currency = f.currency;
   if (f.offerTerms !== undefined) patch.offerTerms = f.offerTerms;
   if (f.description !== undefined) patch.description = f.description;
   if (f.viewingArrangements !== undefined) patch.viewingArrangements = f.viewingArrangements;
-  return db.salesBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
+  const attachment = await db.salesBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
+  return { before: open, attachment };
+}
+
+const dayText = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Every Unit that is or was in the Building, soft-deleted ones included (ledger review F2): a flat
+ * deleted after it was sold was still sold, and its sale stays in the Building's history.
+ */
+const everyUnitOfBuilding = (db: Db, companyId: string, buildingId: string) => db.unit.findMany({ where: { companyId, buildingId }, select: { id: true, unitNumber: true } });
+
+/**
+ * The CLOSED Deals on the Units, each with the business DAY it closed on (ledger review F2).
+ * `Deal.stateChangedAt` is an INSTANT (`transitionDate`: the date given, or now); for a CLOSED deal it
+ * is the closing. The periods are day keys, so the instant is first taken to its calendar day in the
+ * Company's time zone, by the one resolver every area uses (Brief 15 A: `companyTimeZone` and
+ * `businessDateOf`). The day is a date label, UTC midnight, the same form as `effectiveFrom`.
+ */
+async function closingsOnUnits(db: Db, companyId: string, unitIds: string[]) {
+  if (!unitIds.length) return [];
+  const deals = await db.deal.findMany({ where: { companyId, unitId: { in: unitIds }, state: "CLOSED" }, select: { id: true, unitId: true, agreedPriceMinor: true, stateChangedAt: true } });
+  if (!deals.length) return [];
+  const zone = await companyTimeZone(db, companyId);
+  return deals.map((deal) => ({ id: deal.id, unitId: deal.unitId, agreedPriceMinor: deal.agreedPriceMinor ?? 0, closedOn: businessDateOf(deal.stateChangedAt, zone) }));
 }
 
 /** The Units with open business, each with its reasons: an open listing, a deal not finished, a hold not resolved. */
@@ -197,14 +234,31 @@ const REASON_WORDS: Record<string, string> = { OPEN_LISTING: "open listing", UNF
 /**
  * Takes the Building out of sales from `effectiveTo`. Refused (`BUILDING_HAS_OPEN_SALES`, `details`
  * naming the Units) while any Unit of the Building has a Listing in an open state, a Deal not in a
- * finished state, or a double-sale hold not resolved and cleared. Otherwise every Unit's still-open
- * inventory item is detached through `detachInventoryItem` and the period is closed.
+ * finished state, or a double-sale hold not resolved and cleared. Refused (`END_BEFORE_LAST_CLOSING`,
+ * ledger review F2) when `effectiveTo` is before the day a sale in the period closed: the period
+ * would otherwise end before a sale it made, and that sale would fall out of what the period sold.
+ * The closing day itself is accepted (the end day is inclusive for a closing: close the last flat
+ * today, end the period today). Otherwise every Unit's still-open inventory item is detached through
+ * `detachInventoryItem` and the period is closed.
  */
 export async function endSalesBuilding(db: Db, args: { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null; authorisedByPersonId?: string | null }) {
   const { companyId, buildingId } = args;
   await assertBuilding(db, companyId, buildingId);
   // The period rules first: a Building not in sales, or an end before the start, is refused as core does.
-  assertMayDetach("SALES_BUILDING_ATTACHMENT", await listSalesBuildingAttachmentPeriods(db, companyId, buildingId), toUtcDayKey(args.effectiveTo));
+  const to = toUtcDayKey(args.effectiveTo);
+  const open = assertMayDetach("SALES_BUILDING_ATTACHMENT", await listSalesBuildingAttachmentPeriods(db, companyId, buildingId), to);
+  // Ledger review F2: no end before a sale the period made. Deleted flats are read too.
+  const everyUnit = await everyUnitOfBuilding(db, companyId, buildingId);
+  const inPeriod = (await closingsOnUnits(db, companyId, everyUnit.map((u) => u.id))).filter((c) => c.closedOn.getTime() >= open.effectiveFrom.getTime());
+  const last = inPeriod.reduce<(typeof inPeriod)[number] | null>((latest, c) => (latest && latest.closedOn.getTime() >= c.closedOn.getTime() ? latest : c), null);
+  if (last && to.getTime() < last.closedOn.getTime()) {
+    const unitNumber = everyUnit.find((u) => u.id === last.unitId)?.unitNumber ?? null;
+    throw new SalesBuildingRuleError(
+      "END_BEFORE_LAST_CLOSING",
+      `A sale in this building closed on ${dayText(last.closedOn)}${unitNumber ? ` (unit ${unitNumber})` : ""}. The building's sales period cannot end before that date: choose ${dayText(last.closedOn)} or later.`,
+      { lastClosingOn: dayText(last.closedOn), unitId: last.unitId, unitNumber, effectiveTo: dayText(to) },
+    );
+  }
   const units = await unitsOfBuilding(db, companyId, buildingId);
   const blocked = await unitsWithOpenSales(db, companyId, units);
   if (blocked.length) {
@@ -234,9 +288,9 @@ export type SalesBuildingPeriodView = {
   offerTerms: string | null;
   description: string | null;
   viewingArrangements: string | null;
-  /** Units of the Building with an inventory item overlapping the period. */
+  /** Units of the Building (deleted ones included) with an inventory item overlapping the period, or sold in it. */
   unitCount: number;
-  /** CLOSED deals on those Units whose closing falls in the period. */
+  /** CLOSED deals on the Building's Units whose closing DAY falls in the period, its end day included. */
   soldCount: number;
   /** The sum of their agreed prices: the price sold, never stored. */
   soldTotalMinor: number;
@@ -245,22 +299,32 @@ export type SalesBuildingPeriodView = {
 const time = (d: Date | null | undefined) => (d ? d.getTime() : Number.POSITIVE_INFINITY);
 
 /**
- * Every period of the Building in sales, oldest first, with its counts. A Unit is counted in a period
- * when one of its inventory items overlaps it (half-open [from, to)); a CLOSED Deal is counted in the
- * period holding its closing date (`stateChangedAt`, the business date of the last transition, which
- * for a closed deal is the closing) when its Unit is one of those Units.
+ * Every period of the Building in sales, oldest first, with its counts (ledger review F2).
+ *
+ * A CLOSED Deal on a Unit of the Building is counted in the period holding its closing DAY: the
+ * business day, in the Company's time zone, of `stateChangedAt` (an instant, which for a closed deal
+ * is the closing). The period's end day is INCLUSIVE for a closing: a flat closed on the day the
+ * period ends is in it. When one period ends and the next begins on the same day, a closing on that
+ * day is counted once, in the period that ended (the periods are read oldest first and a deal is
+ * never counted twice).
+ *
+ * The Units are every Unit that is or was in the Building, soft-deleted ones included: a flat deleted
+ * after its sale was still sold. A Unit is counted in a period when one of its inventory items
+ * overlaps it (half-open [from, to)), or when it was sold in it.
  */
 export async function readSalesBuildingPeriods(db: Db, companyId: string, buildingId: string): Promise<SalesBuildingPeriodView[]> {
   const periods = await listSalesBuildingAttachmentPeriods(db, companyId, buildingId);
   if (!periods.length) return [];
-  const unitIds = (await unitsOfBuilding(db, companyId, buildingId)).map((u) => u.id);
+  const unitIds = (await everyUnitOfBuilding(db, companyId, buildingId)).map((u) => u.id);
   const items = unitIds.length ? await db.salesInventoryItem.findMany({ where: { companyId, unitId: { in: unitIds } } }) : [];
-  const deals = unitIds.length ? await db.deal.findMany({ where: { companyId, unitId: { in: unitIds }, state: "CLOSED" }, select: { unitId: true, agreedPriceMinor: true, stateChangedAt: true } }) : [];
+  const closings = await closingsOnUnits(db, companyId, unitIds);
+  const counted = new Set<string>();
   return periods.map((p) => {
     const from = p.effectiveFrom.getTime();
     const to = time(p.effectiveTo);
-    const inPeriod = new Set(items.filter((i) => i.effectiveFrom.getTime() < to && time(i.effectiveTo) > from).map((i) => i.unitId));
-    const sold = deals.filter((d) => inPeriod.has(d.unitId) && d.stateChangedAt.getTime() >= from && d.stateChangedAt.getTime() < to);
+    const sold = closings.filter((c) => !counted.has(c.id) && c.closedOn.getTime() >= from && c.closedOn.getTime() <= to);
+    for (const c of sold) counted.add(c.id);
+    const inPeriod = new Set([...items.filter((i) => i.effectiveFrom.getTime() < to && time(i.effectiveTo) > from).map((i) => i.unitId), ...sold.map((c) => c.unitId)]);
     return {
       id: p.id,
       effectiveFrom: p.effectiveFrom.toISOString(),
@@ -275,7 +339,7 @@ export async function readSalesBuildingPeriods(db: Db, companyId: string, buildi
       viewingArrangements: p.viewingArrangements ?? null,
       unitCount: inPeriod.size,
       soldCount: sold.length,
-      soldTotalMinor: sold.reduce((sum, d) => sum + (d.agreedPriceMinor ?? 0), 0),
+      soldTotalMinor: sold.reduce((sum, c) => sum + c.agreedPriceMinor, 0),
     };
   });
 }

@@ -1,6 +1,7 @@
 import type { AssocBuildingAttachment, AssocCommitteeOffice, AssocSharedPartKind, AssocVotingRule, PeriodApportionment, Prisma } from "@prisma/client";
+import { ObjectId } from "mongodb";
 import { assertBuilding, attachBuildingRole, BuildingNotFoundError, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
-import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
 import { changeMembership, createAssociation } from "@/areas/assoc/association.service";
 import { ownerLevyBalances } from "@/areas/assoc/levy-payments.service";
 import type { QuotaInput } from "@/areas/assoc/quota-rules";
@@ -22,7 +23,10 @@ import { AppError } from "@/utils/errors";
  *   - shared parts and committee members are written by the functions the bulk action adds here.
  *
  * One Association at a time per Building: the periods the core rules see are every row of the
- * Building, in ANY Association, as `changeMembership` does for a Unit.
+ * Building, in ANY Association, as `changeMembership` does for a Unit. The database holds it too
+ * (ledger review F1): `openSlot` under a unique index on (companyId, buildingId, openSlot), with no
+ * associationId in it (core building-roles.ts, `OPEN_SLOT`). The period row is the FIRST write of the
+ * tick, before the Association and the memberships, so a tick the index refuses has created neither.
  *
  * Rows are never deleted: ending sets `effectiveTo` once, and attaching again is a new row. The rules
  * (one open period per Building, no overlap, UTC day keys) are the core building-attachment
@@ -108,6 +112,7 @@ export async function openAssocBuildingAttachment(db: Db, args: OpenAssocBuildin
           buildingId: args.buildingId,
           effectiveFrom,
           effectiveTo: null,
+          openSlot: OPEN_SLOT,
           foundedOn: args.foundedOn ?? null,
           bylawsDatedOn: args.bylawsDatedOn ?? null,
           bylawsDocumentId: args.bylawsDocumentId ?? null,
@@ -123,7 +128,8 @@ export async function openAssocBuildingAttachment(db: Db, args: OpenAssocBuildin
 export async function closeAssocBuildingAttachment(db: Db, args: CloseAssocBuildingAttachment) {
   return detachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "ASSOC_BUILDING_ATTACHMENT", effectiveTo: args.effectiveTo }, {
     periods: () => listAssocBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
-    close: (id, effectiveTo) => db.assocBuildingAttachment.update({ where: { id }, data: { effectiveTo, detachedById: args.byUserId ?? null } }),
+    // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
+    close: (id, effectiveTo) => db.assocBuildingAttachment.update({ where: { id }, data: { effectiveTo, openSlot: id, detachedById: args.byUserId ?? null } }),
   });
 }
 
@@ -242,8 +248,9 @@ export type AttachAssocBuilding = {
 };
 
 /**
- * The tick: one transaction (the caller's). Creates the Association when none is given, opens the period
- * row, writes the shared parts and the committee, and attaches the Units named in `quotas` through
+ * The tick: one transaction (the caller's). Opens the period row FIRST (ledger review F1: the index on
+ * the open slot of the Building refuses a second tick there), creates the Association when none is
+ * given, writes the shared parts and the committee, and attaches the Units named in `quotas` through
  * `changeMembership`. Refuses, before writing anything: `ALREADY_ATTACHED`, `BUILDING_HAS_NO_UNITS`,
  * `UNIT_NOT_IN_BUILDING`, `COMMITTEE_PERSON_NOT_FOUND`, `ASSOCIATION_HAS_OTHER_UNITS`; and, from
  * `changeMembership`, a quota schedule that does not cover the Units or sum to 100%.
@@ -283,6 +290,7 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
   await assertLivePersons(db, companyId, committee.map((c) => c.personId));
   await assertBylawsDocument(db, companyId, input.bylawsDocumentId);
 
+  // An existing Association is checked, or the id of a new one is chosen, before anything is written.
   let associationId: string;
   let toAttach: string[] | null = null; // null: createAssociation attaches the Units itself
   if (input.associationId) {
@@ -303,18 +311,13 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
     const already = new Set(open.map((r) => r.unitId));
     toAttach = quotaUnitIds.filter((id) => !already.has(id));
   } else {
-    const created = await createAssociation(db, {
-      companyId,
-      name: input.association?.name?.trim() || building.name,
-      propertyId: building.propertyId,
-      periodApportionment: input.association?.periodApportionment,
-      effectiveFrom: from,
-      quotas: input.quotas,
-      byUserId: input.byUserId,
-    });
-    associationId = created.id;
+    // The id of the new Association, chosen here so the period row can name it and be written first.
+    associationId = new ObjectId().toHexString();
   }
 
+  // THE FIRST WRITE (ledger review F1): the period row, under the unique index on the open slot of
+  // the Building. Two ticks at once both pass the reads above; the index refuses the second one HERE
+  // (`ALREADY_ATTACHED`), before it has created an Association or attached a Unit.
   const attachment = await openAssocBuildingAttachment(db, {
     companyId,
     buildingId,
@@ -327,6 +330,18 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
     quorumBasisPoints: input.quorumBasisPoints,
     byUserId: input.byUserId,
   });
+  if (!input.associationId) {
+    await createAssociation(db, {
+      id: associationId,
+      companyId,
+      name: input.association?.name?.trim() || building.name,
+      propertyId: building.propertyId,
+      periodApportionment: input.association?.periodApportionment,
+      effectiveFrom: from,
+      quotas: input.quotas,
+      byUserId: input.byUserId,
+    });
+  }
   await writeSharedParts(db, { companyId, buildingId, attachment, byUserId: input.byUserId }, input.sharedParts ?? []);
   await writeCommittee(db, { companyId, attachment, byUserId: input.byUserId }, committee);
   if (toAttach) await changeMembership(db, { companyId, associationId, effectiveFrom: from, attach: toAttach, quotas: input.quotas, byUserId: input.byUserId });

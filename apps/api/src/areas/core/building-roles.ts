@@ -48,6 +48,40 @@ export class BuildingRoleRuleError extends Error {
 
 const t = (d: Date) => d.getTime();
 
+/** The refusal of a second open period: thrown by the rule, and by core when the index refuses the insert. */
+export function alreadyAttached(kind: BuildingRoleKind): BuildingRoleRuleError {
+  return new BuildingRoleRuleError("ALREADY_ATTACHED", `This building is already in ${BUILDING_ROLE_KINDS[kind].label}. End that period first.`);
+}
+
+/**
+ * The database guard for "one open attachment per Building per business" (Brief 16 ledger review
+ * F1). Each attachment table has a field `openSlot` that exists only for a unique index on
+ * (companyId, buildingId, openSlot): an open row holds this constant, and a closed row holds its own
+ * id (set in the write that sets `effectiveTo`), so one open row and any number of closed ones fit.
+ * The rule above is a read then a write: two ticks at once both pass the read. The index refuses the
+ * second insert, and its transaction rolls back with everything it wrote.
+ */
+export const OPEN_SLOT = "OPEN";
+
+/**
+ * True when a failed insert of an open row was refused by that index: Prisma's P2002 naming the
+ * `openSlot` unique, the driver's E11000 naming it, or MongoDB's write conflict (Prisma P2034), which
+ * is how MongoDB answers an insert that meets a key another transaction has written and not yet
+ * committed. The insert of a new period row can conflict with nothing else: the table has no other
+ * unique. Pure; the same tests as `isRetryableWriteConflict` (cash-and-bank-rules.ts), which core
+ * may not import.
+ */
+export function isOpenSlotConflict(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { code?: unknown; message?: unknown; meta?: { target?: unknown } };
+  const message = typeof e.message === "string" ? e.message : "";
+  if (e.code === "P2034" || /write conflict|WriteConflict|TransientTransactionError/i.test(message)) return true;
+  const raw = e.meta?.target;
+  const target = Array.isArray(raw) ? raw.join("_") : typeof raw === "string" ? raw : "";
+  const namesSlot = /openSlot/.test(target) || /openSlot/.test(message);
+  return namesSlot && (e.code === "P2002" || /E11000|Unique constraint/i.test(message));
+}
+
 /** Effective dates are calendar days: the UTC midnight of the day given (as assoc's `toUtcDay`). */
 export function toUtcDayKey(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -60,7 +94,7 @@ export function toUtcDayKey(date: Date): Date {
  */
 export function assertMayAttach(kind: BuildingRoleKind, periods: readonly RolePeriod[], from: Date): void {
   const label = BUILDING_ROLE_KINDS[kind].label;
-  if (openPeriod(periods)) throw new BuildingRoleRuleError("ALREADY_ATTACHED", `This building is already in ${label}. End that period first.`);
+  if (openPeriod(periods)) throw alreadyAttached(kind);
   // A new open period [from, ∞) overlaps every closed period that ends after `from`.
   const clash = periods.find((p) => p.effectiveTo != null && t(from) < t(p.effectiveTo));
   if (clash) throw new BuildingRoleRuleError("ATTACH_INSIDE_PAST_PERIOD", `This building was in ${label} until a later date. Choose a date on or after that period ended.`);

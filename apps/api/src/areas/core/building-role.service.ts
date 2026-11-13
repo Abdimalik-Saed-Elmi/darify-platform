@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { assertMayAttach, assertMayDetach, type BuildingRoleKind, BuildingRoleRuleError, type RolePeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { alreadyAttached, assertMayAttach, assertMayDetach, type BuildingRoleKind, BuildingRoleRuleError, isOpenSlotConflict, type RolePeriod, toUtcDayKey } from "@/areas/core/building-roles";
 
 /**
  * Core half of attaching and detaching a building attachment (Brief 16 item 4; building-roles.ts).
@@ -14,6 +14,10 @@ import { assertMayAttach, assertMayDetach, type BuildingRoleKind, BuildingRoleRu
  * Building get theirs from the per-unit attach the Module's bulk action calls. There is no building
  * event stream.
  *
+ * One open period per Building per business is also held by the database (ledger review F1): the
+ * module's row carries `openSlot` under a unique index, and an insert the index refuses is answered
+ * here with the rule's own `ALREADY_ATTACHED`.
+ *
  * The transaction is always the caller's. Dates are stored as UTC-midnight day keys: the day is taken
  * here, so the three Modules cannot differ.
  */
@@ -23,9 +27,13 @@ type Db = Prisma.TransactionClient;
 export type BuildingRoleTable<T extends RolePeriod> = {
   /** Every row of this business on this Building, closed ones included. */
   periods: () => Promise<T[]>;
-  /** Insert the new open row. `effectiveFrom` is already a UTC-midnight day key. */
+  /**
+   * Insert the new open row, with `openSlot: OPEN_SLOT` (building-roles.ts). `effectiveFrom` is
+   * already a UTC-midnight day key. It must be the transaction's FIRST write: when the index refuses
+   * it, nothing else has been written.
+   */
   create: (effectiveFrom: Date) => Promise<T>;
-  /** Close the row. `effectiveTo` is already a UTC-midnight day key. */
+  /** Close the row: `effectiveTo` (already a UTC-midnight day key) and `openSlot: id`, in ONE write. */
   close: (id: string, effectiveTo: Date) => Promise<T>;
 };
 
@@ -63,7 +71,15 @@ export async function attachBuildingRole<T extends RolePeriod>(
   await assertBuilding(db, args.companyId, args.buildingId);
   const from = toUtcDayKey(args.effectiveFrom);
   assertMayAttach(args.kind, await table.periods(), from);
-  return table.create(from);
+  try {
+    return await table.create(from);
+  } catch (error) {
+    // Ledger review F1: another tick's open row got there between the read above and this insert. The
+    // unique index on (companyId, buildingId, openSlot) refused it: the same refusal as the rule's.
+    // The caller's transaction is finished by this failure and rolls back whatever it wrote.
+    if (isOpenSlotConflict(error)) throw alreadyAttached(args.kind);
+    throw error;
+  }
 }
 
 export async function detachBuildingRole<T extends RolePeriod>(

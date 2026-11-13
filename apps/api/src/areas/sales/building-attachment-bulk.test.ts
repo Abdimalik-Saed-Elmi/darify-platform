@@ -111,7 +111,9 @@ describe("updateSalesBuildingAttachment: the descriptive fields of the open peri
   it("changes only what is given; the building and the dates stay", async () => {
     const env = setup();
     const { attachment } = await attach(env, { description: "Ten flats" });
-    const row = await env.run((tx) => updateSalesBuildingAttachment(tx, { companyId: C, buildingId: env.buildingId, fields: { askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT" } }));
+    const { before, attachment: row } = await env.run((tx) => updateSalesBuildingAttachment(tx, { companyId: C, buildingId: env.buildingId, fields: { askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT" } }));
+    // Ledger review F3: the row as it was comes back beside it, for the audit's before-image.
+    expect(before).toMatchObject({ id: attachment.id, askingPriceMinor: null, offerTerms: null, capacity: "PRINCIPAL", costMinor: 500_000_00 });
     expect(row).toMatchObject({ id: attachment.id, buildingId: env.buildingId, askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT", description: "Ten flats", costMinor: 500_000_00 });
     expect(day(row.effectiveFrom)).toBe("2026-01-01");
   });
