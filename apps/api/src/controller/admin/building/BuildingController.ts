@@ -52,6 +52,26 @@ import {
   type UnitNumberingScheme,
 } from "@/utils/unit-numbering";
 
+// ----- brief 17 (owner's ruling: uploaded building photographs render as broken images) -----
+/**
+ * The URL a browser can load for an uploaded building photograph. With DigitalOcean Spaces configured
+ * (every real deployment) uploadFile returns the object's https URL and this changes nothing. With it
+ * NOT configured (a demo or a developer's machine: no DO_SPACES_ACCESS_KEY_ID), uploadFile keeps no
+ * bytes and returns `fallback://<id>-<file name>`, which no browser can load: every photograph showed
+ * as a broken image. For a small web image the file's own bytes are then kept as a data URL instead,
+ * so the photograph renders where there is no object store. Anything else keeps the URL it had.
+ */
+const DATA_URL_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+const DATA_URL_MAX_BYTES = 2 * 1024 * 1024;
+export function browserUrlForUploadedImage(fileUrl: string, file: Pick<Express.Multer.File, "mimetype" | "buffer">): string {
+  if (!fileUrl.startsWith("fallback://")) return fileUrl;
+  const type = (file.mimetype ?? "").toLowerCase();
+  if (!DATA_URL_IMAGE_TYPES.has(type)) return fileUrl;
+  if (!file.buffer || file.buffer.length === 0 || file.buffer.length > DATA_URL_MAX_BYTES) return fileUrl;
+  return `data:${type};base64,${file.buffer.toString("base64")}`;
+}
+// ----- end brief 17 -----
+
 function getUploadedFiles(req: Request): Express.Multer.File[] {
   const rawFiles = req.files as
     | Express.Multer.File[]
@@ -1206,6 +1226,7 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
       });
     }
 
+    const coverUrl = browserUrlForUploadedImage(uploadResult.document.fileUrl, file);
     const actorId = req.user?.id;
     if (actorId) {
       await prisma.document.create({
@@ -1214,7 +1235,7 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Cover image for ${building.name}`,
           type: "BUILDING_COVER",
-          url: uploadResult.document.fileUrl,
+          url: coverUrl,
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",
@@ -1228,12 +1249,12 @@ export const uploadBuildingImage = async (req: Request, res: Response) => {
 
     await prisma.building.update({
       where: { id: buildingId },
-      data: { imageUrl: uploadResult.document.fileUrl },
+      data: { imageUrl: coverUrl },
     });
 
     return res.status(200).json({
       success: true,
-      url: uploadResult.document.fileUrl,
+      url: coverUrl,
       message: "Building image uploaded successfully",
     });
   } catch (error) {
@@ -1315,7 +1336,7 @@ export const uploadBuildingGallery = async (req: Request, res: Response) => {
           fileName: file.originalname,
           description: `Gallery image for ${building.name}`,
           type: "BUILDING_GALLERY",
-          url: uploadResult.document.fileUrl,
+          url: browserUrlForUploadedImage(uploadResult.document.fileUrl, file),
           fileSize: file.size,
           fileType: file.mimetype,
           status: "APPROVED",
