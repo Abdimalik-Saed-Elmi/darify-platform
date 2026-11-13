@@ -31,6 +31,20 @@ import hormuudWebhookRoutes from "./routes/public/hormuudWebhook.routes";
 import waafipayWebhookRoutes from "./routes/public/waafipayWebhook.routes";
 import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebhook.routes";
 import { registerBooksModulePorts } from "./routes/books-module-ports";
+import { flushProcessFaults, installProcessFaultHandlers } from "./lib/process-fault";
+
+// The process-wide catch (Brief 19). The policy is src/lib/process-fault.ts and nowhere else:
+// an unhandled rejection is logged in full, alerted, and the process keeps serving; an uncaught
+// exception is logged, alerted, and the process exits for the supervisor (pm2) to start it again.
+// Installed here only. The modules imported above have already been evaluated by the time this
+// line runs; a rejection is only reported after the current tick, so none is missed. Scripts and
+// tests do not load this file.
+let httpServer: http.Server | undefined;
+installProcessFaultHandlers({
+  stopAccepting: () => {
+    httpServer?.close();
+  },
+});
 
 // Load and validate environment variables
 validateEnvironmentVariables();
@@ -315,6 +329,7 @@ async function startServer() {
     logger.success("Database connected successfully");
 
     const server = http.createServer(app);
+    httpServer = server;
     const io = new SocketIOServer(server, {
       cors: {
         origin: whitelist as string[],
@@ -357,16 +372,34 @@ async function startServer() {
 // Graceful shutdown
 process.on("SIGTERM", async () => {
   logger.warn("SIGTERM received, shutting down gracefully");
-  await prisma.$disconnect();
-  logger.success("Database disconnected");
-  process.exit(0);
+  // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
+  // itself, so the exit is in a finally: a shutdown that was asked for always happens.
+  try {
+    // What the catch counted in its last window is logged and alerted before the exit (bounded).
+    await flushProcessFaults();
+    await prisma.$disconnect();
+    logger.success("Database disconnected");
+  } catch (error) {
+    logger.error("Database disconnect failed during shutdown:", error);
+  } finally {
+    process.exit(0);
+  }
 });
 
 process.on("SIGINT", async () => {
   logger.warn("SIGINT received, shutting down gracefully");
-  await prisma.$disconnect();
-  logger.success("Database disconnected");
-  process.exit(0);
+  // Brief 19: with the process-wide catch a failed disconnect no longer ends the process by
+  // itself, so the exit is in a finally: a shutdown that was asked for always happens.
+  try {
+    // What the catch counted in its last window is logged and alerted before the exit (bounded).
+    await flushProcessFaults();
+    await prisma.$disconnect();
+    logger.success("Database disconnected");
+  } catch (error) {
+    logger.error("Database disconnect failed during shutdown:", error);
+  } finally {
+    process.exit(0);
+  }
 });
 
 startServer();

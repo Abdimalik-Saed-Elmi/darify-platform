@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { attachPmBuildingHandler, changePmBuildingUnitsHandler, endPmBuildingHandler, listPmBuildingAttachments } from "@/areas/pm/building-attachment.controller";
+import { attachPmBuildingHandler, changePmBuildingStartHandler, changePmBuildingUnitsHandler, endPmBuildingHandler, listPmBuildingAttachments } from "@/areas/pm/building-attachment.controller";
 
 /**
  * /admin/pm/buildings/:buildingId (Brief 16 item 4; BRIEF-16-contracts.md section 3.3): the dated
@@ -13,5 +13,7 @@ router.get("/attachments", listPmBuildingAttachments);
 router.post("/attachment", attachPmBuildingHandler);
 router.post("/attachment/units", changePmBuildingUnitsHandler);
 router.post("/attachment/end", endPmBuildingHandler);
+// Brief 19: puts right the start of the open period, as a recorded correction. Nothing is deleted.
+router.post("/attachment/start", changePmBuildingStartHandler);
 
 export default router;

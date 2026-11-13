@@ -8757,5 +8757,20 @@
    },
    "code": "VALIDATION_FAILED"
   }
+ },
+ "POST /pm/buildings/:buildingId/attachment/start": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "effectiveFrom": [
+     "Invalid input: expected string, received undefined"
+    ],
+    "reason": [
+     "Give the reason for changing the start date"
+    ]
+   },
+   "code": "VALIDATION_FAILED"
+  }
  }
 }

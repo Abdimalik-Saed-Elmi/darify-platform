@@ -54,6 +54,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/pdf-attachment.ts",
     "src/utils/cache-bust-url.ts",
     "src/utils/uploaded-image-url.ts", // brief 17: fallback:// photograph to a data URL, no import
+    "src/lib/process-fault.ts", // brief 19: the process-wide catch; imports the logger and the audit writer only
   ),
   // Dead code that Brief 8 section A deletes; mapped only so no file under src/lib or src/utils is unchecked.
   ...r("platform", "src/utils/pdfGenerator.ts"),

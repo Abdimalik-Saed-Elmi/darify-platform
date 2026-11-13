@@ -11,6 +11,7 @@ import {
   rolesFromEvents,
   viewFromFold,
 } from "@/areas/core/unit-history-rules";
+import { BUILDING_ROLE_KINDS, type BuildingRoleKind } from "@/areas/core/building-roles";
 import { UNIT_ROLE_KINDS, type UnitRoleKind } from "@/areas/core/unit-roles";
 
 /**
@@ -255,6 +256,150 @@ export async function recordUnitRoleChange(
         names: [],
         facts: { type, role: args.kind, effectiveFrom: args.effectiveFrom.toISOString(), effectiveTo: args.effectiveTo ? args.effectiveTo.toISOString() : null },
         ...(args.context ? { context: args.context } : {}),
+      } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+}
+
+/**
+ * Brief 19 (the owner's ruling of 13 November 2026): "Record who changed it, from what, to what, and
+ * the reason — and mark the row as a correction, so a reader can tell a back-dating from an original
+ * entry." A Module put right the START of a role period it had recorded wrongly. Written by the
+ * Module's own role service, through this one core writer, in the same transaction as the role row.
+ *
+ * The event is a CORRECTION (ADR-012: "an error is fixed by a later Correction event"), never a second
+ * ROLE_ATTACHED: the original entry stays as it was written and this one says it was wrong. It sits
+ * in the role's own stream (`sourceKind` the role kind, `sourceRef` the role row's id), so the step 7
+ * Ownership/Lease fold never reads it, and `rolesFromEvents` reads its `facts.effectiveFrom` as the
+ * period's start. `facts.correction` holds what was changed, from what, to what, why and by whom
+ * (the User's id and name as opaque values: ADR-012, no link). `occurredOn` is the day the correction
+ * was MADE, as every CORRECTION is dated; the corrected start is in the facts.
+ */
+export async function recordUnitRoleCorrection(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    kind: UnitRoleKind;
+    roleId: string;
+    /** The start as it was recorded before the correction. */
+    previousEffectiveFrom: Date;
+    /** The period as it stands after the correction. */
+    effectiveFrom: Date;
+    effectiveTo: Date | null;
+    reason: string;
+    byUserId?: string | null;
+    byUserName?: string | null;
+    /** ADR-044: the Person who authorised it, when known. */
+    authorisedByPersonId?: string | null;
+    /** Stored as summary.context (the building period the correction belongs to). */
+    context?: Record<string, unknown>;
+    /** The instant the correction is dated on (the frozen "now" in a test). */
+    now?: Date;
+  },
+): Promise<{ id: string }> {
+  const { label, module } = UNIT_ROLE_KINDS[args.kind];
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  return db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type: "CORRECTION",
+      origin: "RECORDED",
+      occurredOn: args.now ?? new Date(),
+      module,
+      sourceKind: args.kind,
+      sourceRef: args.roleId,
+      personIds: [],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: {
+        text: `Correction: attached as ${label} from ${day(args.effectiveFrom)}, not from ${day(args.previousEffectiveFrom)}. Reason: ${args.reason}`,
+        names: [],
+        facts: {
+          type: "CORRECTION",
+          role: args.kind,
+          effectiveFrom: args.effectiveFrom.toISOString(),
+          effectiveTo: args.effectiveTo ? args.effectiveTo.toISOString() : null,
+          correction: {
+            field: "effectiveFrom",
+            from: args.previousEffectiveFrom.toISOString(),
+            to: args.effectiveFrom.toISOString(),
+            reason: args.reason,
+            byUserId: args.byUserId ?? null,
+            byUserName: args.byUserName ?? null,
+          },
+        },
+        ...(args.context ? { context: args.context } : {}),
+      } as Prisma.InputJsonValue,
+    },
+    select: { id: true },
+  });
+}
+
+/**
+ * Brief 19, ledger review F2: the START of a BUILDING's period in a business was put right. There is
+ * no building event stream (building-roles.ts), so the permanent record of the correction is written
+ * on the Units of the period, one event each, in the same transaction as the period row: who, the old
+ * start, the new start and the reason, marked as a CORRECTION. It is written whether or not the
+ * Unit's own role moved (`unitRoleMoved` says which), so the period's old start is never held by the
+ * soft-deletable audit log alone.
+ *
+ * `sourceKind` is the BUILDING attachment kind and `sourceRef` the period row's id, both opaque. It
+ * is not a role kind and the facts carry no `effectiveFrom`, so `rolesFromEvents` never reads it as
+ * the start of the Unit's role, and the step 7 Ownership/Lease fold never reads it at all.
+ */
+export async function recordBuildingPeriodCorrection(
+  db: Db,
+  args: {
+    companyId: string;
+    unitId: string;
+    kind: BuildingRoleKind;
+    attachmentId: string;
+    previousEffectiveFrom: Date;
+    effectiveFrom: Date;
+    reason: string;
+    /** Whether this Unit's own role was re-dated with the period (its own CORRECTION says to what). */
+    unitRoleMoved: boolean;
+    byUserId?: string | null;
+    byUserName?: string | null;
+    authorisedByPersonId?: string | null;
+    now?: Date;
+  },
+): Promise<{ id: string }> {
+  const { label, module } = BUILDING_ROLE_KINDS[args.kind];
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  return db.unitEvent.create({
+    data: {
+      companyId: args.companyId,
+      unitId: args.unitId,
+      type: "CORRECTION",
+      origin: "RECORDED",
+      occurredOn: args.now ?? new Date(),
+      module,
+      sourceKind: args.kind,
+      sourceRef: args.attachmentId,
+      personIds: [],
+      ...(args.authorisedByPersonId ? { authorisedByPersonId: args.authorisedByPersonId } : {}),
+      summary: {
+        text:
+          `Correction: this building's period in ${label} starts on ${day(args.effectiveFrom)}, not on ${day(args.previousEffectiveFrom)}. ` +
+          `${args.unitRoleMoved ? "This unit's own start moved with it." : "This unit's own dates are unchanged."} Reason: ${args.reason}`,
+        names: [],
+        facts: {
+          type: "CORRECTION",
+          buildingRole: args.kind,
+          correction: {
+            of: "BUILDING_PERIOD",
+            field: "effectiveFrom",
+            from: args.previousEffectiveFrom.toISOString(),
+            to: args.effectiveFrom.toISOString(),
+            reason: args.reason,
+            unitRoleMoved: args.unitRoleMoved,
+            byUserId: args.byUserId ?? null,
+            byUserName: args.byUserName ?? null,
+          },
+        },
       } as Prisma.InputJsonValue,
     },
     select: { id: true },

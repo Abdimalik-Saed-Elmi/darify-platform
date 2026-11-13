@@ -245,15 +245,33 @@ export function neededTypes(units: Array<{ unitId: string; rows: UnitHistoryView
  * that each Module writes through recordUnitRoleChange (section F's writer). Each event carries the
  * period as it stood (facts: { role, effectiveFrom, effectiveTo }), so a period is its latest event.
  * The step 7 Ownership/Lease fold above is not involved: role events are their own stream.
+ *
+ * Brief 19: a CORRECTION on a role kind (recordUnitRoleCorrection: a start typed wrongly and put
+ * right) moves the period's start to the corrected date and leaves its end as it stood. The shape
+ * answered is the same.
  */
 export type RolePeriodView = { roleKind: string; module: string; ref: string; effectiveFrom: string; effectiveTo: string | null };
 
 export function rolesFromEvents(events: ReadonlyArray<{ type: string; sourceKind: string; sourceRef: string; summary: unknown }>): RolePeriodView[] {
   const byRef = new Map<string, RolePeriodView>();
   for (const e of events) {
-    if (e.type !== "ROLE_ATTACHED" && e.type !== "ROLE_DETACHED") continue;
+    const isRoleCorrection = e.type === "CORRECTION" && e.sourceKind in UNIT_ROLE_KINDS;
+    if (e.type !== "ROLE_ATTACHED" && e.type !== "ROLE_DETACHED" && !isRoleCorrection) continue;
     const f = (e.summary as { facts?: { effectiveFrom?: string; effectiveTo?: string | null } }).facts ?? {};
     if (!f.effectiveFrom) continue;
+    if (isRoleCorrection) {
+      // The corrected start; the end is whatever the period's own events have said so far.
+      const key = `${e.sourceKind}:${e.sourceRef}`;
+      const current = byRef.get(key);
+      byRef.set(key, {
+        roleKind: e.sourceKind,
+        module: (UNIT_ROLE_KINDS as Record<string, { module: string }>)[e.sourceKind]?.module ?? "unknown",
+        ref: e.sourceRef,
+        effectiveFrom: f.effectiveFrom,
+        effectiveTo: current ? current.effectiveTo : (f.effectiveTo ?? null),
+      });
+      continue;
+    }
     byRef.set(`${e.sourceKind}:${e.sourceRef}`, {
       roleKind: e.sourceKind,
       module: (UNIT_ROLE_KINDS as Record<string, { module: string }>)[e.sourceKind]?.module ?? "unknown",
