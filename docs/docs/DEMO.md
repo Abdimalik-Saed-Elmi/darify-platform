@@ -43,6 +43,30 @@ Sign in at http://localhost:3000. **The password for every login is `12345678`.*
 | A building manager | `hassan.manager@hamarhomes.test` | Manager screens for two buildings. |
 | A buyer (guide data only) | `sucaad.buyer@hamarhomes.test` | The buyer of Plot 19, the sale that is closed but not yet handed over. Added by the guide data; not in the plain reset. |
 
+## The Dayax Apartments story (its own company, books from 1 January 2026)
+
+The acceptance story of Brief 16 is told in a second demo company, **Dayax Holdings**, whose Books Start Date is 1 January 2026, so every step carries its own date: the building and its title in January, the ten sales in March (offers 2 March, deposits 5 March, closings 10 to 12 March, Real Estate ended 31 March), the association on 14 June, Property Management from 1 September, the rent and levy runs in November. The first company, Hamar Homes, is not touched by it.
+
+Same password as every other login.
+
+| Role | Login |
+|---|---|
+| Administrator of Dayax Holdings | `ahmed@dayaxholdings.test` |
+| Second administrator | `yusuf.admin@dayaxholdings.test` |
+| Hassan, the building manager | `hassan.manager@dayaxholdings.test` |
+| The four buyers (owner logins made at hand-over) | `hodan.cumar@`, `cali.nuur@`, `zahra.maxamed@`, `faarax.yuusuf@` (all `dayaxholdings.test`) |
+
+To build it from nothing, in the API project on branch `spike/b15-demo-seed` (each command finishes inside ten minutes on an 8 GB machine):
+
+    bash scripts/demo/dayax.sh up
+    bash scripts/demo/dayax.sh click --from 1 --to 6
+    bash scripts/demo/dayax.sh click --from 7 --to 7
+    bash scripts/demo/dayax.sh click --from 8 --to 11
+    bash scripts/demo/dayax.sh click --from 12 --to 18
+    bash scripts/demo/dayax.sh click --from 19
+
+`bash scripts/demo/dayax.sh stop` stops it. If `up` is interrupted during the web build, build the web by hand (`npx next build` in the web project with the demo's settings), then `bash scripts/demo/dayax.sh resume` and run `scripts/demo/dayax-seed.ts` once.
+
 ## One command for the integrated screens (sukaan-web `phase-0/screens`, with the guide data)
 
 Run in the API project (`sukaan-api`, branch `spike/b13-guide-seed-2`, which is `spike/b12-demo` with the guide data), once after each reset.
