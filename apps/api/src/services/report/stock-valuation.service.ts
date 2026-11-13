@@ -1,7 +1,9 @@
-import type { StockItemKind } from "@prisma/client";
+import type { Prisma, StockItemKind } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import {
   ensureStockOpened,
+  stockItemLabels,
+  unopenedStockItemIds,
   withStockTransaction,
 } from "@/services/stock/stock.service";
 import {
@@ -29,6 +31,12 @@ export async function getStockValuationReport(input: {
 /**
  * Open the items from before Stock Batches that were never touched (writes
  * their opening batch), so every reader of stock value counts them.
+ *
+ * R9-27 (a): this file is stock code (code-area-map.ts), so the write is the
+ * stock area's. The books reach it through the stock port
+ * (`stockSubledger().openLegacyItems`, stock-books-adapter.ts), never by import.
+ * It is still run by GET requests (the Opening Balances, the health check, this
+ * report): a named Phase 1 item (ADR-034 class), not changed here.
  */
 export async function openLegacyStockItems(
   companyId: string,
@@ -37,23 +45,14 @@ export async function openLegacyStockItems(
   // Items from before Stock Batches have no batch until first touched: open them
   // (a Shop Product at its stored unit cost, otherwise cost missing) so their
   // stock is not left out.
-  // An unset field is not "null" in MongoDB: match both.
-  const unopenedWhere = {
-    companyId,
-    isDeleted: false,
-    quantityOnHand: { gt: 0 },
-    OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }],
-  };
+  // The two reads (Supplies, then Shop Products) are in stock.service.ts, in the same order.
+  const db = prisma as unknown as Prisma.TransactionClient;
   const unopened: { kind: StockItemKind; id: string }[] = [
     ...(kinds.includes("SUPPLY")
-      ? (await prisma.inventoryItem.findMany({ where: unopenedWhere, select: { id: true } })).map(
-          (i) => ({ kind: "SUPPLY" as const, id: i.id }),
-        )
+      ? (await unopenedStockItemIds(db, companyId, "SUPPLY")).map((id) => ({ kind: "SUPPLY" as const, id }))
       : []),
     ...(kinds.includes("SHOP_PRODUCT")
-      ? (await prisma.saleProduct.findMany({ where: unopenedWhere, select: { id: true } })).map(
-          (i) => ({ kind: "SHOP_PRODUCT" as const, id: i.id }),
-        )
+      ? (await unopenedStockItemIds(db, companyId, "SHOP_PRODUCT")).map((id) => ({ kind: "SHOP_PRODUCT" as const, id }))
       : []),
   ];
   for (const item of unopened) {
@@ -109,47 +108,16 @@ async function readStockValuation(
   ];
   const supplyIds = idsOf("SUPPLY");
   const productIds = idsOf("SHOP_PRODUCT");
+  // The item reads (Supplies and Shop Products) are in stock.service.ts (R9-27): same fields, same order.
+  const itemsDb = prisma as unknown as Prisma.TransactionClient;
   const [supplies, products] = await Promise.all([
-    supplyIds.length
-      ? prisma.inventoryItem.findMany({
-          where: { companyId, id: { in: supplyIds } },
-          select: {
-            id: true,
-            name: true,
-            baseUnit: { select: { name: true } },
-            category: { select: { name: true } },
-          },
-        })
-      : [],
-    productIds.length
-      ? prisma.saleProduct.findMany({
-          where: { companyId, id: { in: productIds } },
-          select: {
-            id: true,
-            name: true,
-            unitOfMeasure: true,
-            baseUnit: { select: { name: true } },
-            category: { select: { name: true } },
-          },
-        })
-      : [],
+    stockItemLabels(itemsDb, companyId, "SUPPLY", supplyIds),
+    stockItemLabels(itemsDb, companyId, "SHOP_PRODUCT", productIds),
   ]);
 
   const items: ValuationItem[] = [
-    ...supplies.map((s) => ({
-      kind: "SUPPLY" as const,
-      id: s.id,
-      name: s.name,
-      unitName: s.baseUnit?.name ?? null,
-      categoryName: s.category?.name ?? null,
-    })),
-    ...products.map((p) => ({
-      kind: "SHOP_PRODUCT" as const,
-      id: p.id,
-      name: p.name,
-      unitName: p.baseUnit?.name ?? p.unitOfMeasure ?? null,
-      categoryName: p.category?.name ?? null,
-    })),
+    ...supplies.map((s) => ({ kind: "SUPPLY" as const, id: s.id, name: s.name, unitName: s.unitName, categoryName: s.categoryName })),
+    ...products.map((p) => ({ kind: "SHOP_PRODUCT" as const, id: p.id, name: p.name, unitName: p.unitName, categoryName: p.categoryName })),
   ];
 
   return buildStockValuation({

@@ -1539,7 +1539,6 @@ model Tenant {
   invoices             Invoice[]
   payments             FinancialPayment[]
   invoiceReminders     InvoiceReminder[]
-  waafiPayTransactions WaafiPayTransaction[]
   utilityCustomers     UtilityCustomer[]     @relation("UtilityCustomerTenants")
   utilityBills         UtilityBill[]         @relation("UtilityBillTenants")
   posSales             PosSale[]
@@ -2041,7 +2040,6 @@ model Invoice {
   payments             FinancialPayment[]
   reminders            InvoiceReminder[]
   utilityCharges       UtilityCharge[]
-  waafiPayTransactions WaafiPayTransaction[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId])
@@ -2987,10 +2985,11 @@ model WaafiPayTransaction {
 
   companyId          String  @db.ObjectId
   company            Company @relation(fields: [companyId], references: [id])
+  /// The rent Invoice this transaction pays, its Tenant and the Payment recorded for it: pm's records,
+  /// held by the books' payment rail as opaque ids with no declared relation (ADR-009, ADR-041(g);
+  /// R9-26 (a)). pm reads its own Invoice by this id; the books never follow it.
   invoiceId          String  @db.ObjectId
-  invoice            Invoice @relation(fields: [invoiceId], references: [id])
   tenantId           String  @db.ObjectId
-  tenant             Tenant  @relation(fields: [tenantId], references: [id])
   financialPaymentId String? @db.ObjectId
   initiatedByUserId  String? @db.ObjectId
 

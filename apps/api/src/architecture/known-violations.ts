@@ -35,11 +35,6 @@ export const KNOWN_SCHEMA_VIOLATIONS: readonly AllowlistEntry[] = [
   { key: "Document.tenant -> Tenant", reason: "stored, core -> pm: becomes a Person link in step 10 (ADR-014)", basis: "ADR-014: removed in step 10" },
   { key: "Document.lease -> Lease", reason: "stored, core -> pm: moves to pm attachment rows in step 10 (ADR-014)", basis: "ADR-014: removed in step 10" },
 
-  // books depends on no module (ADR-009)
-  { key: "WaafiPayTransaction.invoice -> Invoice", reason: "stored, books -> pm: payment-rail row points at the rent Invoice; ADR-009 wants an opaque source reference", basis: "ADR-009; ADR-041(h) inversion (books stops depending on module Source Documents) before Phase 2; no Phase 0 step" },
-  { key: "WaafiPayTransaction.tenant -> Tenant", reason: "stored, books -> pm: payment-rail row points at the Tenant; ADR-009", basis: "ADR-009; ADR-041(h) inversion before Phase 2; no Phase 0 step" },
-  { key: "WaafiPayTransaction.financialPaymentId -> FinancialPayment", reason: "implied, books -> pm: payment-rail row points at the pm Payment; ADR-009", basis: "ADR-009; ADR-041(h) inversion before Phase 2; no Phase 0 step" },
-
   // existing lines referencing pm (ADR-011)
   { key: "UtilityCustomer.tenant -> Tenant", reason: "stored, utility -> pm: ADR-011 known violation", basis: "ADR-011: line -> Module not decided (restrictive reading); no step scheduled" },
   { key: "UtilityBill.tenant -> Tenant", reason: "stored, utility -> pm: ADR-011 known violation", basis: "ADR-011: line -> Module not decided (restrictive reading); no step scheduled" },

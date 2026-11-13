@@ -41,6 +41,7 @@ import {
   type ChargeAmounts,
 } from "./charges";
 import { expenseDateOf } from "./expense-money.service";
+import { registerPmPaymentRail } from "./waafi-payment-rail";
 
 /**
  * What the pm area tells the books (P2-1 slice 5): the Owner Ledger balances,
@@ -207,6 +208,12 @@ export const pmSubledger: PmSubledger = {
         },
       ]),
     );
+  },
+  // The Expenses report's category names (was the books' own read of ExpenseCategory, R9-27 (a)): the same
+  // where, the same two fields, the rows in the order the database returns them.
+  async expenseCategoryNames(db, companyId) {
+    const rows = await db.expenseCategory.findMany({ where: { companyId, isDeleted: false }, select: { name: true, ledgerAccountId: true } });
+    return rows.map((c) => ({ name: c.name, ledgerAccountId: c.ledgerAccountId ?? null }));
   },
   async supplierUtilityCollections(db, companyId, before) {
     const out = new Map<string, { uncollected: number; collected: number }>();
@@ -552,6 +559,8 @@ async function describePmSources(db: Db, refs: SourceRef[]): Promise<Map<string,
 /** Plug the pm area into the books' ports. Idempotent. */
 export function registerPmBooksPorts(): void {
   registerPmSubledger(pmSubledger);
+  // R9-25: the books' payment rail hands a rent Invoice's WaafiPay events to pm.
+  registerPmPaymentRail();
   registerSourceDescriber({
     area: "pm",
     types: [

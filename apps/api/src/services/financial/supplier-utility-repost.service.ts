@@ -16,7 +16,7 @@ import { planInvoiceJournal, planPaymentJournal } from "@/services/books/rent-po
 import { holdingDepositAccountFor, holdingDepositPaymentIds, invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE, paymentMemo } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import type { SupplierShare } from "@/services/books/supplier-utility-rules";
-import { UTILITY_SUPPLIER_VERSION } from "@/services/books/supplier-utility-version";
+import { stampSupplierUtilityVersion, supplierUtilityRepostDue } from "@/services/books/supplier-utility-version";
 
 /**
  * Re-post Invoices (and their Payments) that carry a Supplier's utility share
@@ -41,7 +41,9 @@ export async function repostSupplierUtilities(
   const { db } = options;
   const run: Run = options.run ?? ((work) => withCashAndBankTransaction(work));
   const settings = await db.booksSettings.findFirst({ where: { companyId } });
-  if (!settings?.booksStartDate || (settings.utilitySupplierVersion ?? 0) >= UTILITY_SUPPLIER_VERSION) {
+  // S6-F2: the books say whether the re-post is due (the same test as before: a Books Start Date, and a
+  // version below the current one) and the books stamp it below; pm writes nothing of BooksSettings.
+  if (!settings || !supplierUtilityRepostDue(settings)) {
     return { invoices: 0, payments: 0, failed: 0 };
   }
 
@@ -103,7 +105,7 @@ export async function repostSupplierUtilities(
   }
 
   if (!failed) {
-    await db.booksSettings.update({ where: { id: settings.id }, data: { utilitySupplierVersion: UTILITY_SUPPLIER_VERSION } });
+    await stampSupplierUtilityVersion(db, settings.id);
   }
   return { invoices, payments, failed };
 }
