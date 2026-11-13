@@ -37,4 +37,24 @@ export const OPAQUE_REFERENCE_FIELDS: readonly OpaqueReferenceField[] = [
       "ARCH-REVIEW-J-F J-1; ADR-019: the audit log records who acted as an opaque id, so the kernel audit writer needs no platform read. It replaces the blanket opaque-model skip, which exempted every id-named AuditLog field (kernel split, KERNEL-SPLIT-design.md §4). companyId is the tenancy key and needs no line.",
   },
   // ----- end brief 9 GU -----
+  // ----- brief 17, P2-1 slice 7 (R9-26 (a), the owner's ruling of 13 November) -----
+  // The books' payment-rail row names the module records it pays for. The two declared relations
+  // (invoice, tenant) and their back-relations on Invoice and Tenant are dropped; the three ids stay,
+  // as opaque values. They replace the three books -> pm entries of known-violations.ts.
+  {
+    field: "WaafiPayTransaction.invoiceId",
+    rationale:
+      "ADR-009, ADR-041(g): the payment rail is the books'; the rent Invoice a transaction pays is pm's Source Document, named by id like JournalLine.sourceId. No books code follows it: pm starts the transaction, and pm reads its own Invoice by this id when the provider answers (waafi-invoice-payment.service.ts).",
+  },
+  {
+    field: "WaafiPayTransaction.tenantId",
+    rationale:
+      "ADR-009, ADR-041(g): the Tenant a rail transaction was started for is pm's record, kept on the rail row as an opaque id. pm copies it onto the Payment it records and checks it on the Tenant portal's status call; the books never read a Tenant through it.",
+  },
+  {
+    field: "WaafiPayTransaction.financialPaymentId",
+    rationale:
+      "ADR-009, ADR-041(g): the Payment pm recorded for a completed rail transaction, written by pm in the Payment's own transaction and read back by pm (refunds, the at-most-one-payment rule). An opaque id to the books, like JournalLine.sourceId.",
+  },
+  // ----- end brief 17, P2-1 slice 7 -----
 ];
