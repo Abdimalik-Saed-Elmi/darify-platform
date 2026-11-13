@@ -1733,3 +1733,36 @@ async function part27f(page) {
 }
 
 
+
+// Step 28 (rulings of the night of 13 November): the "Change start date" dialog of a saved Property Management period.
+step(28, "change-start-date", "Change start date: a later date is refused and names what stands in the way; nothing is changed", async (page) => {
+  await openEdit(page, "Businesses");
+  await sleep(4000);
+  const n = await page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.innerText.trim() === "Change start date").length);
+  note(`28 "Change start date" buttons on the Businesses step: ${n}`);
+  if (n !== 1) defect(`28: expected one "Change start date" button (Property Management only), found ${n}`);
+  const b = await findByText(page, "Change start date", { tags: "button" });
+  if (!b) return;
+  await b.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await shot(page, "28-businesses-step");
+  await b.click();
+  await sleep(1500);
+  const dlg = await page.evaluate(() => { const d = document.querySelector("[role=dialog]"); return d ? d.innerText.replace(/\s+/g, " ") : ""; });
+  note(`28 dialog reads: ${dlg.slice(0, 500)}`);
+  const cur = await page.evaluate(() => (document.querySelector("#pm-new-start") || {}).innerText);
+  note(`28 date field pre-filled with: ${cur}`);
+  await shot(page, "28-dialog-open");
+  await pickDate(page, "#pm-new-start", "2026-12-01");
+  await sleep(500);
+  await fill(page, "#pm-new-start-reason", "Trial: a later start, to see the refusal");
+  await sleep(500);
+  await clickText(page, "Change start date", { tags: "[role=dialog] button", exact: true });
+  await sleep(5000);
+  const after = await page.evaluate(() => { const d = document.querySelector("[role=dialog]"); return d ? d.innerText.replace(/\s+/g, " ") : "DIALOG CLOSED"; });
+  note(`28 after a later date: ${after.slice(0, 900)}`);
+  await shot(page, "28-later-refused");
+  if (!/cannot be moved later/.test(after)) defect("28: the later date was not refused in the dialog");
+  if (!/INV-/.test(after)) defect("28: the refusal does not name an invoice");
+  await page.keyboard.press("Escape");
+  await sleep(800);
+});
