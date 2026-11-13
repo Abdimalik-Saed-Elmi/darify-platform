@@ -136,8 +136,10 @@ async function dealTransaction<T>(work: (tx: Db) => Promise<T>, options: { clien
 
 async function findPerson(db: Db, companyId: string, personId: unknown, who: string): Promise<string> {
   if (typeof personId !== "string" || !/^[0-9a-f]{24}$/i.test(personId)) throw new DealRuleError(`Choose the ${who}`);
-  const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true } });
+  const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true, isCompanySelf: true } });
   if (!person) throw new DealRuleError(`The ${who} was not found`);
+  // brief 16 P3-A (ledger review F3): the Company's own Person may be a seller, never a buyer.
+  if (who === "buyer" && person.isCompanySelf === true) throw new DealRuleError("The company itself cannot be the buyer");
   return person.id;
 }
 
@@ -156,7 +158,7 @@ async function companySelfTitleHolder(db: Db, companyId: string, unitId: string)
 
 /**
  * The seller: named on the offer; or (brief 16 P3-A) the Company's own Person when the Company holds
- * the Unit's title; or the one Person who owns the Unit now (core Ownership). Joint owners, or an
+ * the Unit's title AND the Unit has no Owner on record; or the one Person who owns the Unit now (core Ownership). Joint owners, or an
  * owner with no Person yet, must be named explicitly.
  */
 async function resolveSeller(db: Db, companyId: string, unitId: string, sellerPersonId: unknown): Promise<string> {
@@ -166,12 +168,17 @@ async function resolveSeller(db: Db, companyId: string, unitId: string, sellerPe
   // brief 16 P3-A: a Unit the Company itself holds the title of. The Company has no owner login and
   // so no Ownership row; the seller is its own Person, read from the Unit's title chain (the same
   // "current owner" the close checks the seller against: the last link, title not given up).
-  const companySelf = await companySelfTitleHolder(db, companyId, unitId);
-  if (companySelf) return companySelf;
   const owners = await db.ownership.findMany({
     where: { companyId, unitId, isActive: true, isDeleted: false },
     select: { personId: true },
   });
+  // Ledger review F2: ONLY when the Unit has no Owner on record. A Unit with a recorded Owner keeps
+  // the owner rule below, so a chain that says "the Company" against an Ownership that says someone
+  // else shows up at the close as SELLER_NOT_TITLE_HOLDER, instead of silently selling their Unit.
+  if (!owners.length) {
+    const companySelf = await companySelfTitleHolder(db, companyId, unitId);
+    if (companySelf) return companySelf;
+  }
   const persons = [...new Set(owners.map((o) => o.personId).filter((p): p is string => !!p))];
   if (persons.length !== 1 || owners.length !== persons.length) {
     throw new DealRuleError("Name the seller: the unit does not have exactly one owner on record");

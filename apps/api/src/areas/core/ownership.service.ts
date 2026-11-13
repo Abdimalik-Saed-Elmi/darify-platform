@@ -217,6 +217,15 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
       });
     }
   }
+  // Brief 16 P3-A (ledger review F2): the Company itself cannot be the seller of a Unit that has an
+  // Owner on record. Ending that Owner's Ownership by a sale they were no party to is refused.
+  if (active.length && (await isCompanySelfPerson(db, input.companyId, input.sellerPersonId))) {
+    refuse(
+      "SELLER_NOT_RECORDED_OWNER",
+      "This unit has an owner on record, and the sale names the company itself as the seller. The company cannot sell a unit that someone else owns. Correct the owner on record or the title chain first.",
+      { sellerPersonId: input.sellerPersonId, recordedOwners: active.map((o) => o.personId) },
+    );
+  }
   const late = active.filter((o) => o.startDate.getTime() >= input.transferDate.getTime());
   if (late.length) {
     refuse("TRANSFER_BEFORE_SELLER", "The transfer date must be after the seller's Ownership began.", { sellerStart: late[0].startDate.toISOString() });

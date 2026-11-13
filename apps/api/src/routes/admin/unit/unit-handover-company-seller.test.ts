@@ -170,6 +170,25 @@ describe("the Company itself is the seller and the flat has no Ownership row (br
   });
 });
 
+describe("the Company cannot sell a flat that has an owner on record (ledger review F2)", () => {
+  it("Faarax owns the flat (active Ownership); a closed deal names the Company itself as the seller: refused for every target, and his Ownership is untouched", async () => {
+    const faarax = person("Faarax Yuusuf", { userId: hex(0x0a07) });
+    env.fake.seed("ownership", { companyId: C, unitId: UNIT, ownerId: hex(0x0a07), personId: faarax, ownerShare: 10_000, isActive: true, isDeleted: false, startDate: day("2019-03-01") });
+    await closedSale(env.self);
+    for (const to of ["none", "pm"] as const) {
+      const out = await refusal(handover({ to }));
+      expect(out.code).toBe("SELLER_NOT_RECORDED_OWNER");
+      expect(out.message).toBe("This unit has an owner on record, and the sale names the company itself as the seller. The company cannot sell a unit that someone else owns. Correct the owner on record or the title chain first.");
+      expect(out.details).toMatchObject({ sellerPersonId: env.self, recordedOwners: [faarax] });
+    }
+    expect(ownerships()).toHaveLength(1);
+    expect(ownerships()[0]).toMatchObject({ personId: faarax, isActive: true });
+    expect(ownerships()[0].endDate ?? null).toBeNull();
+    // Nothing was written: the flat is still in sales.
+    expect((await listInventoryItemPeriods(env.fake.direct as Tx, C, UNIT))[0].effectiveTo ?? null).toBeNull();
+  });
+});
+
 describe("every other seller keeps the refusal (brief 16 P3-A, A4)", () => {
   it("an ordinary Person as the seller and no Ownership row: NO_RECORDED_SELLER, whatever the target, and nothing is written", async () => {
     await closedSale(person("Hamar Homes"));
@@ -219,7 +238,13 @@ describe("the target \"none\" for an ordinary sale (brief 16 P3-A, A5)", () => {
     env.fake.seed("ownership", { companyId: C, unitId: UNIT, ownerId: hex(0x0a02), personId: seller, ownerShare: 10_000, isActive: true, isDeleted: false, startDate: day("2026-01-10") });
     await closedSale(seller);
     expect(await refusal(handover({ transferDate: day("2026-11-14") }))).toMatchObject({ code: "FUTURE_TRANSFER" });
-    expect(await refusal(handover({ transferDate: day("2026-01-10") }))).toMatchObject({ code: "TRANSFER_BEFORE_SELLER" });
+    // The same order as for pm and assoc: the sales role is ended first (it began on 15 January), then
+    // the Ownership changes. A date before the flat came into sales is refused by the role's own rule.
+    expect(await refusal(handover({ transferDate: day("2026-01-10") }))).toMatchObject({ code: "DETACH_BEFORE_ATTACH" });
+    // A date on which the flat was in sales but the seller's Ownership had not yet begun.
+    env.fake.all("ownership")[0].startDate = day("2026-02-01");
+    expect(await refusal(handover({ transferDate: day("2026-02-01") }))).toMatchObject({ code: "TRANSFER_BEFORE_SELLER" });
+    env.fake.all("ownership")[0].startDate = day("2026-01-10");
     env.fake.all("deal")[0].state = "CLOSING";
     expect(await refusal(handover())).toMatchObject({ code: "SALE_NOT_CLOSED" });
     env.fake.all("deal")[0].state = "CLOSED";
