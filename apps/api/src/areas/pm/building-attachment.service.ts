@@ -63,7 +63,7 @@ export async function closePmBuildingAttachment(db: Db, args: ClosePmBuildingAtt
 // The bulk actions (BRIEF-16-contracts.md section 3.3). Every one takes the caller's transaction.
 // ---------------------------------------------------------------------------------------------
 
-export type PmBuildingAttachmentRefusal = "UNIT_NOT_IN_BUILDING" | "BUILDING_HAS_OPEN_LETTINGS" | "UNIT_HAS_OPEN_LETTINGS" | "CHANGE_BEFORE_ATTACHMENT";
+export type PmBuildingAttachmentRefusal = "UNIT_NOT_IN_BUILDING" | "BUILDING_HAS_OPEN_LETTINGS" | "UNIT_HAS_OPEN_LETTINGS" | "CHANGE_BEFORE_ATTACHMENT" | "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT";
 
 /** A refusal of this file's own (409). The core rules refuse with `BuildingRoleRuleError` / `UnitRoleRuleError`. */
 export class PmBuildingAttachmentError extends Error {
@@ -160,6 +160,37 @@ export async function openLettingsOfUnits(db: Db, args: { companyId: string; uni
   return out;
 }
 
+export type LettingLeftOutReason = "ACTIVE_OR_PENDING_LEASE" | "HELD_RESERVATION";
+export type UnitLettingLeftOut = { unitId: string; unitNumber: string; reasons: LettingLeftOutReason[] };
+
+const LEFT_OUT_WORDS: Record<LettingLeftOutReason, string> = {
+  ACTIVE_OR_PENDING_LEASE: "an active or pending lease",
+  HELD_RESERVATION: "a held reservation",
+};
+
+/**
+ * Brief 17, ledger review F5. Since Brief 17 a Unit with no role in a Building that has a Property
+ * Management period is outside Property Management: not billed the Owner Service Charge, not on the
+ * manager's lists, not in the occupancy reports. A Unit that is LET (an ACTIVE or PENDING Lease) or
+ * RESERVED (a Reservation still HELD: its holding deposit is still with the Company) must therefore
+ * never be left without a role: its rent and Service Fee would go on while everything else stopped.
+ * Which of the given Units carry such a letting; reads only.
+ */
+export async function lettingsOnUnits(db: Db, companyId: string, units: readonly BuildingUnit[]): Promise<UnitLettingLeftOut[]> {
+  if (!units.length) return [];
+  const ids = units.map((u) => u.id);
+  const leases = await db.lease.findMany({ where: { companyId, unitId: { in: ids }, isDeleted: false, status: { in: ["ACTIVE", "PENDING"] } }, select: { unitId: true } });
+  const held = await db.reservation.findMany({ where: { companyId, unitId: { in: ids }, state: "HELD" }, select: { unitId: true } });
+  const leased = new Set(leases.map((l) => l.unitId));
+  const reserved = new Set(held.map((r) => r.unitId));
+  return units.flatMap((u) => {
+    const reasons: LettingLeftOutReason[] = [...(leased.has(u.id) ? ["ACTIVE_OR_PENDING_LEASE" as const] : []), ...(reserved.has(u.id) ? ["HELD_RESERVATION" as const] : [])];
+    return reasons.length ? [{ unitId: u.id, unitNumber: u.unitNumber, reasons }] : [];
+  });
+}
+
+const leftOutSentence = (found: readonly UnitLettingLeftOut[]) => found.map((u) => `Unit ${u.unitNumber} has ${listed(u.reasons.map((r) => LEFT_OUT_WORDS[r]))}`).join("; ");
+
 const lettingsSentence = (open: readonly UnitOpenLettings[]) => open.map((u) => `Unit ${u.unitNumber} has ${listed(u.reasons.map((r) => REASON_WORDS[r]))}`).join("; ");
 
 export type AttachPmBuilding = { companyId: string; buildingId: string; effectiveFrom: Date; unitIds: readonly string[]; byUserId?: string | null };
@@ -177,6 +208,20 @@ export async function attachPmBuilding(db: Db, args: AttachPmBuilding) {
   const from = toUtcDayKey(args.effectiveFrom);
   const units = await unitsNamedInBuilding(db, companyId, buildingId, args.unitIds);
   const already = await unitsWithOpenRentalUnit(db, companyId, units);
+  // Brief 17, ledger review F5: the tick may not leave a let or reserved Unit out. A Unit of the
+  // Building that is not named and holds no role of its own (a sale handover's) would be outside
+  // Property Management from this moment. Refused by name, before the first write.
+  const named = new Set(units.map((u) => u.id));
+  const notNamed = (await unitsOfBuilding(db, companyId, buildingId)).filter((u) => !named.has(u.id));
+  const keptByOwnRole = await unitsWithOpenRentalUnit(db, companyId, notNamed);
+  const leftOutLet = await lettingsOnUnits(db, companyId, notNamed.filter((u) => !keptByOwnRole.has(u.id)));
+  if (leftOutLet.length) {
+    throw new PmBuildingAttachmentError(
+      "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT",
+      `${leftOutSentence(leftOutLet)}. A unit that is let or reserved cannot be left out of Property Management: include ${leftOutLet.length === 1 ? "it" : "them"}, or end the letting first. Nothing was changed.`,
+      { units: leftOutLet },
+    );
+  }
   const attachment = await openPmBuildingAttachment(db, { companyId, buildingId, effectiveFrom: from, byUserId: args.byUserId });
   const attached: string[] = [];
   for (const unit of units) {
@@ -217,6 +262,16 @@ export async function changePmBuildingUnits(db: Db, args: ChangePmBuildingUnits)
   const open = await openLettingsOfUnits(db, { companyId, units: toDetach, on });
   if (open.length) {
     throw new PmBuildingAttachmentError("UNIT_HAS_OPEN_LETTINGS", `${lettingsSentence(open)}. Settle that before taking ${open.length === 1 ? "the unit" : "these units"} out of Property Management. Nothing was changed.`, { units: open });
+  }
+  // Brief 17, ledger review F5: nor may a later edit take out a Unit whose reservation is still held
+  // (a Lease is already refused above).
+  const heldOut = (await lettingsOnUnits(db, companyId, toDetach)).filter((u) => u.reasons.includes("HELD_RESERVATION"));
+  if (heldOut.length) {
+    throw new PmBuildingAttachmentError(
+      "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT",
+      `${leftOutSentence(heldOut)}. A unit that is let or reserved cannot be taken out of Property Management: refund, forfeit or convert the reservation first. Nothing was changed.`,
+      { units: heldOut },
+    );
   }
   const already = await unitsWithOpenRentalUnit(db, companyId, toAttach);
   const detached: string[] = [];
