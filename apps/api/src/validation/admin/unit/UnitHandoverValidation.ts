@@ -4,7 +4,8 @@ import { z } from "zod";
 export const unitHandoverSchema = z.object({
   /** The closed sale (a Deal id). */
   saleRef: z.string().trim().min(1, "The closed sale is required"),
-  to: z.enum(["pm", "assoc"]),
+  /** "none" (brief 16 P3-A): the buyer becomes the Owner and the Unit enters no other business. */
+  to: z.enum(["pm", "assoc", "none"]),
   associationId: z.string().trim().min(1).optional(),
   /** assoc, for a Unit new to the Association: its whole new Participation Quota schedule (section B). */
   quotas: z.array(z.object({ unitId: z.string().trim().min(1), basisPoints: z.number().int() })).optional(),

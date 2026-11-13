@@ -24,6 +24,12 @@ import type { UnitRoleKind } from "@/areas/core/unit-roles";
  *   6. the target role ATTACHES (a new RentalUnit / AssocUnit from the transfer date), or CONTINUES
  *      when the Unit already holds it (a let Unit that was also for sale; a flat already in the
  *      association).
+ * Brief 16 P3-A adds two things, both for the Company selling Units it owns itself:
+ *   - the target may be NONE (`to: "none"`): steps 2 (the target's check) and 6 are left out, so the
+ *     sales role ends, the buyer's Ownership begins, and the Unit enters no other business. A later
+ *     Association or Property Management tick takes it as any Unit with an Owner and no role;
+ *   - the seller may be the Company's own Person with no Ownership on record: step 4 then ends
+ *     nothing and only opens the buyer's (ownership.service.ts decides, on core's own Person).
  * unit_id never changes and no row is deleted: roles and Ownerships are ended by date. Each step is a
  * Unit Event (ADR-012), labelled with the Module that wrote it, and each carries the same
  * `context.handover` so the one history read can show them as one handover.
@@ -32,11 +38,14 @@ import type { UnitRoleKind } from "@/areas/core/unit-roles";
 type Db = Prisma.TransactionClient;
 
 export type HandoverModule = "pm" | "assoc";
+/** Where a handover may go: a Module, or (brief 16 P3-A) "none", no business at all. */
+export const HANDOVER_TO_NONE = "none";
+export type HandoverDestination = HandoverModule | typeof HANDOVER_TO_NONE;
 export type RoleModule = "pm" | "assoc" | "sales";
 
 /** Written into every Unit Event of one handover (summary.context), so they read as one. */
 export type HandoverContext = {
-  handover: { saleRef: string; from: "sales"; to: HandoverModule; transferDate: string };
+  handover: { saleRef: string; from: "sales"; to: HandoverDestination; transferDate: string };
   /** Brief 9 B1 (round 6 R6-LR-I-1): what was disclosed to both parties about a running tenancy. */
   disclosure?: HandoverDisclosure;
 };
@@ -84,7 +93,10 @@ export interface HandoverSource {
    * The closed sale of this Unit and its buyer. Refuses (HandoverRefused) unless the sale exists in
    * this Company, is for this Unit, is closed, and the Unit still holds an open sales role.
    */
-  closedSale(db: Db, args: { companyId: string; unitId: string; saleRef: string }): Promise<{ buyerPersonId: string }>;
+  closedSale(
+    db: Db,
+    args: { companyId: string; unitId: string; saleRef: string },
+  ): Promise<{ buyerPersonId: string; /** brief 16 P3-A: the sale's seller, when it names one. */ sellerPersonId?: string | null }>;
   /** Ends the open sales role on the Unit on `on` (effectiveTo), and records it as a Unit Event. */
   detach(db: Db, args: { companyId: string; unitId: string; on: Date; context: HandoverContext }): Promise<RoleChange>;
 }
@@ -146,7 +158,8 @@ export type HandoverInput = {
   unitId: string;
   /** The closed sale (a Deal id), opaque to core. */
   saleRef: string;
-  to: HandoverModule;
+  /** A Module, or "none" (brief 16 P3-A): the buyer becomes the Owner and the Unit enters no other business. */
+  to: HandoverDestination;
   target?: HandoverTargetRef;
   /** The day the buyer's Ownership starts and every role change takes effect. */
   transferDate: Date;
@@ -169,11 +182,12 @@ export type HandoverInput = {
 export type HandoverResult = {
   unitId: string;
   saleRef: string;
-  to: HandoverModule;
+  to: HandoverDestination;
   transferDate: string;
   detached: RoleChange;
   ownership: OwnershipTransferResult;
-  attached: RoleChange;
+  /** The target's role; null when the Unit was handed over into no business (`to: "none"`). */
+  attached: RoleChange | null;
   listeners: Record<string, Record<string, unknown>>;
   /** Brief 9 B1 (R6-LR-I-1): the tenancy disclosure made to both parties, as recorded on the Unit Events. */
   disclosure: HandoverDisclosure;
@@ -186,8 +200,9 @@ const DAY = 86_400_000;
 const startOfUtcDay = (d: Date) => new Date(Math.floor(d.getTime() / DAY) * DAY);
 
 export async function handOverUnit(db: Db, ports: HandoverPorts, input: HandoverInput): Promise<HandoverResult> {
-  const target = ports.targets[input.to];
-  if (!target) throw new HandoverRefused("UNKNOWN_TARGET", `A Unit can be handed over to pm or assoc, not "${input.to}".`);
+  // Brief 16 P3-A: "none" has no target port; every step that asks the target is left out below.
+  const target = input.to === HANDOVER_TO_NONE ? null : ports.targets[input.to];
+  if (target === undefined) throw new HandoverRefused("UNKNOWN_TARGET", `A Unit can be handed over to pm, to assoc or to none, not "${input.to}".`);
   const transferDate = startOfUtcDay(input.transferDate);
   const now = input.now ?? new Date();
   // Opening the buyer's Ownership makes it the active one at once, so collections from now on credit
@@ -218,7 +233,7 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   if (!buyers.some((b) => b.personId === sale.buyerPersonId)) {
     throw new HandoverRefused("BUYER_NOT_ON_SALE", "The sale's buyer must be among the new Owners.", { buyerPersonId: sale.buyerPersonId });
   }
-  if (buyers.length > 1 && !target.acceptsJointOwnership) {
+  if (buyers.length > 1 && target && !target.acceptsJointOwnership) {
     throw new HandoverRefused(
       "JOINT_OWNERSHIP_NOT_IN_PM",
       "Property Management deals with one Representative Owner per Unit and joint ownership is not switched on (ADR-004). Hand the Unit over to one buyer.",
@@ -227,7 +242,7 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
   }
 
   const ref = input.target ?? {};
-  await target.check(db, { companyId: input.companyId, unitId: input.unitId, target: ref, on: transferDate });
+  if (target) await target.check(db, { companyId: input.companyId, unitId: input.unitId, target: ref, on: transferDate });
   // Brief 9 B1 (R6-LR-I-1): read before anything changes, so the sellers are the Owners being replaced.
   const sellers = await db.ownership.findMany({
     where: { companyId: input.companyId, unitId: input.unitId, isDeleted: false, isActive: true },
@@ -239,6 +254,9 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
     tenancy: { subjectToTenancy: tenancy.subjectToTenancy, depositHeld: tenancy.depositHeld, leaseEndsOn: tenancy.leaseEndsOn },
     disclosedTo: { sellers: sellers.map((s) => s.personId).filter((p): p is string => !!p), buyers: buyers.map((b) => b.personId) },
   };
+  // Brief 16 P3-A: with no Owner on record the seller is the sale's own (the Company itself, or the
+  // Ownership service refuses below); the disclosure names that seller rather than nobody.
+  if (!sellers.length && sale.sellerPersonId) disclosure.disclosedTo.sellers = [sale.sellerPersonId];
   const context: HandoverContext = {
     handover: { saleRef: input.saleRef, from: "sales", to: input.to, transferDate: transferDate.toISOString() },
     disclosure,
@@ -255,10 +273,11 @@ export async function handOverUnit(db: Db, ports: HandoverPorts, input: Handover
     residualShareHolder: input.residualShareHolder ?? null,
     authorisedByPersonId: input.authorisedByPersonId ?? null,
     context,
+    sellerPersonId: sale.sellerPersonId ?? null,
   });
   const listeners: Record<string, Record<string, unknown>> = {};
   for (const l of ports.listeners) listeners[l.module] = await l.afterOwnershipChange(db, { ...facts, transfer: ownership });
-  const attached = await target.attach(db, { companyId: input.companyId, unitId: input.unitId, target: ref, on: transferDate, context });
+  const attached = target ? await target.attach(db, { companyId: input.companyId, unitId: input.unitId, target: ref, on: transferDate, context }) : null;
 
   return {
     unitId: input.unitId,

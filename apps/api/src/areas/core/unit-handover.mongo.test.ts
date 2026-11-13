@@ -3,7 +3,7 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import { BSON, MongoClient, type Db as MongoDb } from "mongodb";
 import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
 import { openOwnership } from "@/areas/core/ownership.service";
-import { ensureOwnerPerson, createPerson } from "@/areas/core/person.service";
+import { ensureOwnerPerson, createPerson, ensureCompanySelfPerson } from "@/areas/core/person.service";
 import { handOverUnit, HandoverRefused, type HandoverInput } from "@/areas/core/unit-handover";
 import { readUnitHistory } from "@/areas/core/unit-history.service";
 import { ownersForPeriod } from "@/areas/core/ownership-period";
@@ -883,6 +883,60 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     const r = await repostSupplierUtilities(x.C, { db: db as unknown as Tx, run: (work) => db.$transaction(work, LONG) });
     expect(r).toEqual({ invoices: 1, payments: 0, failed: 0 });
     expect(await invoiceEntryOwners(x.C, late.id)).toEqual([x.seller.userId]);
+  });
+
+  // ----- brief 16 P3-A: the Company sells a flat it owns itself (the Dayax story's March) -----
+  it("the Company itself is the seller, the flat has no Ownership row, and the target is none: the buyer owns it; later the Association and Property Management each take it", async () => {
+    const C = await company();
+    const self = await ensureCompanySelfPerson(db as unknown as Tx, { companyId: C, name: "Handover Co" });
+    const buyer = await ownerLogin(C, "Hodan");
+    const U = await unit(C);
+    await list(C, U, "2025-01-15");
+    const deal = (await db.deal.create({ data: { ...dealData(C, U, buyer.personId, "CLOSED"), sellerPersonId: self }, select: { id: true } })).id;
+    expect(await db.ownership.count({ where: { unitId: U } })).toBe(0);
+
+    const before = await snapshot();
+    const r = await handover({ companyId: C, unitId: U, saleRef: deal, to: "none", transferDate: day("2025-03-20") });
+    const after = await snapshot();
+    expectNothingDeleted(before, after);
+
+    expect(r).toMatchObject({ to: "none", attached: null, detached: { module: "sales", outcome: "DETACHED" } });
+    expect(r.ownership.ended).toEqual([]);
+    expect(r.ownership.began).toMatchObject([{ personId: buyer.personId, ownerId: buyer.userId, ownerShare: 10000 }]);
+    expect(r.disclosure.disclosedTo).toEqual({ sellers: [self], buyers: [buyer.personId] });
+    // pm's listener ran with nothing to end, and the flat is in no other business.
+    expect(r.listeners.pm).toMatchObject({ mandateImplemented: false });
+    expect(await db.ownership.findMany({ where: { unitId: U }, select: { personId: true, ownerId: true, isActive: true, startDate: true, endDate: true } })).toEqual([
+      { personId: buyer.personId, ownerId: buyer.userId, isActive: true, startDate: day("2025-03-20"), endDate: null },
+    ]);
+    expect((await db.salesInventoryItem.findMany({ where: { unitId: U } })).map((i) => i.effectiveTo?.toISOString())).toEqual(["2025-03-20T00:00:00.000Z"]);
+    expect(await db.rentalUnit.count({ where: { unitId: U } })).toBe(0);
+    expect(await db.assocUnit.count({ where: { unitId: U } })).toBe(0);
+    // The history reads as one handover, to no business.
+    const history = await readUnitHistory(db as unknown as Tx, { companyId: C, unitId: U });
+    expect(history.events.filter((e) => e.handover).every((e) => e.handover?.to === "none")).toBe(true);
+    expect(history.events.some((e) => e.handover)).toBe(true);
+
+    // June: the Association takes the flat through its own writer. September: Property Management does.
+    const assoc = await db.association.create({ data: { companyId: C, name: "Dayax Owners" }, select: { id: true } });
+    await db.$transaction((tx) => changeMembership(tx, { companyId: C, associationId: assoc.id, effectiveFrom: day("2025-06-14"), attach: [U], quotas: [{ unitId: U, basisPoints: 10000 }] }));
+    expect(await db.assocUnit.count({ where: { unitId: U, associationId: assoc.id } })).toBe(1);
+    await db.$transaction((tx) => attachRentalUnit(tx, { companyId: C, unitId: U, effectiveFrom: day("2025-07-01") }));
+    expect(await db.rentalUnit.count({ where: { unitId: U } })).toBe(1);
+    // The buyer is still the one Owner.
+    expect(await db.ownership.count({ where: { unitId: U, isActive: true, personId: buyer.personId } })).toBe(1);
+  });
+
+  it("an ordinary Person as the seller with no Ownership row is still refused, and nothing is written (brief 16 P3-A)", async () => {
+    const C = await company();
+    const typed = await createPerson(db as unknown as Tx, { companyId: C, origin: "RECORDED", identity: { name: "Handover Co" } });
+    const buyer = await ownerLogin(C, "Hodan");
+    const U = await unit(C);
+    await list(C, U, "2025-01-15");
+    const deal = (await db.deal.create({ data: { ...dealData(C, U, buyer.personId, "CLOSED"), sellerPersonId: typed }, select: { id: true } })).id;
+    const before = await snapshot();
+    await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "none", transferDate: day("2025-03-20") })).rejects.toMatchObject({ code: "NO_RECORDED_SELLER" });
+    expect(await snapshot()).toEqual(before);
   });
 
 });

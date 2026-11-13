@@ -1,5 +1,5 @@
 import type { OccupancyType, Prisma } from "@prisma/client";
-import { ensureOwnerPerson } from "@/areas/core/person.service";
+import { ensureOwnerPerson, isCompanySelfPerson } from "@/areas/core/person.service";
 import { syncOwnershipHistory } from "@/areas/core/unit-history.service";
 import { notifyOwnershipObservers } from "@/areas/core/ownership-observers";
 import { ConflictError } from "@/utils/errors";
@@ -138,6 +138,13 @@ export type OwnershipTransferInput = {
   authorisedByPersonId?: string | null;
   /** Stored on the Unit Events this writes (summary.context). */
   context?: Record<string, unknown>;
+  /**
+   * Brief 16 P3-A: the seller's Person, as the sale names it. Read for ONE thing: a Unit with no
+   * active Ownership may still change hands when the seller is the Company's own Person (checked
+   * here, against core's Person, never taken on the caller's word). The Company has no owner login,
+   * so it never has an Ownership row; there is then nothing to end on the seller's side.
+   */
+  sellerPersonId?: string | null;
 };
 
 export type OwnershipRow = { ownershipId: string; personId: string | null; ownerId: string; ownerShare: number };
@@ -189,7 +196,27 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
     select: { id: true, personId: true, ownerId: true, ownerShare: true, startDate: true },
     orderBy: { id: "asc" },
   });
-  if (!active.length) refuse("NO_RECORDED_SELLER", "The Unit has no active Ownership to transfer. Record its current Owner first.");
+  // Brief 16 P3-A: no Ownership to end is allowed only when the Company itself is the seller.
+  if (!active.length && !(await isCompanySelfPerson(db, input.companyId, input.sellerPersonId))) {
+    refuse("NO_RECORDED_SELLER", "The Unit has no active Ownership to transfer. Record its current Owner first.");
+  }
+  if (!active.length) {
+    // The Company is the seller and the Unit has no Owner on record now. An EARLIER Owner's period
+    // (ended, never deleted) must still lie wholly before the transfer date, as the seller's own
+    // period would: two Ownerships may not cover one day.
+    const earlier = await db.ownership.findMany({
+      where: { unitId: input.unitId, companyId: input.companyId, isDeleted: false },
+      select: { id: true, startDate: true, endDate: true },
+    });
+    const reaches = earlier.find((o) => o.startDate.getTime() >= input.transferDate.getTime() || !o.endDate || o.endDate.getTime() > input.transferDate.getTime());
+    if (reaches) {
+      refuse("TRANSFER_INSIDE_EARLIER_OWNERSHIP", "An earlier owner's time on this unit reaches past the transfer date. Choose a transfer date on or after the day that ownership ended.", {
+        ownershipId: reaches.id,
+        earlierStart: reaches.startDate.toISOString(),
+        earlierEnd: reaches.endDate ? reaches.endDate.toISOString() : null,
+      });
+    }
+  }
   const late = active.filter((o) => o.startDate.getTime() >= input.transferDate.getTime());
   if (late.length) {
     refuse("TRANSFER_BEFORE_SELLER", "The transfer date must be after the seller's Ownership began.", { sellerStart: late[0].startDate.toISOString() });
@@ -214,7 +241,9 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
     if (!u || u.isDeleted || u.role !== "PROPERTY_OWNER" || u.companyId !== input.companyId) {
       refuse(
         "BUYER_HAS_NO_OWNER_LOGIN",
-        "Temporary gate (R6-I-2): the buyer has no owner login. An Ownership still links to a User (Ownership.ownerId), so create the buyer's owner login before completing the handover.",
+        // Brief 16 P3-A: plain words for the office (the code and details are unchanged; the web's
+        // "Give the buyer an owner login" button is keyed on the code).
+        "The buyer has no owner login yet. A unit can only belong to someone who has one.",
         { personId: b.personId, login: u ? { role: u.role, isDeleted: u.isDeleted } : null, temporaryGate: "R6-I-2" },
       );
     }

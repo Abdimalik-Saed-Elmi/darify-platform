@@ -19,7 +19,7 @@ export const salesHandoverSource: HandoverSource = {
 
   async closedSale(db: Db, { companyId, unitId, saleRef }) {
     const deal = OBJECT_ID.test(saleRef)
-      ? await db.deal.findFirst({ where: { id: saleRef, companyId }, select: { unitId: true, buyerPersonId: true, state: true } })
+      ? await db.deal.findFirst({ where: { id: saleRef, companyId }, select: { unitId: true, buyerPersonId: true, sellerPersonId: true, state: true } })
       : null;
     if (!deal) throw new HandoverRefused("SALE_NOT_FOUND", "No sale with that reference in this company.", { saleRef });
     if (deal.unitId !== unitId) throw new HandoverRefused("SALE_FOR_ANOTHER_UNIT", "That sale is for a different Unit.", { saleRef, saleUnitId: deal.unitId });
@@ -29,7 +29,8 @@ export const salesHandoverSource: HandoverSource = {
     if (!(await activeInventoryItem(db, companyId, unitId))) {
       throw new HandoverRefused("NOT_IN_SALES", "The Unit holds no open sales role: it has already been handed over, or was never taken into sales.");
     }
-    return { buyerPersonId: deal.buyerPersonId };
+    // brief 16 P3-A: the seller too, so core can let the Company itself sell a Unit with no Ownership row.
+    return { buyerPersonId: deal.buyerPersonId, sellerPersonId: deal.sellerPersonId ?? null };
   },
 
   async detach(db: Db, { companyId, unitId, on, context }) {
