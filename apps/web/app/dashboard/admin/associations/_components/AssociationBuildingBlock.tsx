@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { DocumentPreviewDialog } from "@/app/dashboard/global/(pages)/companies/_components/DocumentPreviewDialog";
 import { cn } from "@/lib/utils";
 import { buildMediaGallery } from "@/app/dashboard/admin/buildings/_components/building-media";
+import { NO_SINGLE_OWNER } from "@/app/dashboard/admin/buildings/_components/BuildingBusinessesTable";
 import { BUILDING_KIND_LABELS, type BuildingDetail } from "@/app/dashboard/admin/buildings/_components/types";
 import { SHARED_PART_LABELS, type AssociationBuildingPeriod } from "./association-building-api";
 
@@ -254,6 +255,7 @@ export function AssociationBuildingBlock({
               <DetailRow label="Year renovated" value={building.yearRenovated} />
               <DetailRow label="Building phone" value={building.phone} />
               <DetailRow label="Building email" value={building.email} />
+              <DetailRow label="Owner" value={NO_SINGLE_OWNER} />
             </dl>
           </Section>
         </div>
