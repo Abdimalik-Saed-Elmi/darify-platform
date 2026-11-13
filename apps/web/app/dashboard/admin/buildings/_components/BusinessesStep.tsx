@@ -43,6 +43,7 @@ import {
   type SharedPartKind,
   type VotingRule,
 } from "./businesses-types";
+import { ChangeStartDateDialog } from "./ChangeStartDateDialog";
 import { EndAttachmentDialog } from "./EndAttachmentDialog";
 import { AssocEditor, PmUnitsEditor, SalesEditor } from "./OpenAttachmentEditors";
 import { FeedbackBlock, Field, baseInput } from "./businesses-parts";
@@ -142,6 +143,7 @@ function EndedList({ rows }: { rows: { id: string; effectiveFrom: string; effect
 export function BusinessesStep({ controller: c, buildingName }: { controller: BusinessesController; buildingName: string }) {
   const { format } = useMoney();
   const [titleOpen, setTitleOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
   const [endFor, setEndFor] = useState<BusinessKey | null>(null);
   const [editing, setEditing] = useState<Partial<Record<BusinessKey, boolean>>>({});
   const [refusal, setRefusal] = useState<Partial<Record<BusinessKey, string>>>({});
@@ -204,7 +206,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
 
   const changeButton = (business: BusinessKey) =>
     isEdit && !rowState(business).readOnly ? (
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
@@ -214,6 +216,11 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
         >
           {editing[business] ? "Close" : business === "pm" ? "Change units" : "Change details"}
         </Button>
+        {business === "pm" && (
+          <Button type="button" variant="outline" size="sm" className="border-slate-200" onClick={() => setStartOpen(true)}>
+            Change start date
+          </Button>
+        )}
       </div>
     ) : null;
 
@@ -757,6 +764,16 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
 
       {exists && (
         <TitleChainDialog open={titleOpen} onOpenChange={setTitleOpen} buildingId={c.buildingId as string} />
+      )}
+
+      {exists && pmOpen && (
+        <ChangeStartDateDialog
+          open={startOpen}
+          onOpenChange={setStartOpen}
+          buildingId={c.buildingId as string}
+          currentStart={pmOpen.effectiveFrom}
+          onChanged={() => c.refresh("pm")}
+        />
       )}
 
       <EndAttachmentDialog
