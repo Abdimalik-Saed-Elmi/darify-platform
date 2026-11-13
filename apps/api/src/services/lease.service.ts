@@ -75,9 +75,31 @@ export function leaseDaysAdded(
 }
 
 /**
+ * Brief 18, ledger review F1: the last day RENT runs on a Lease, which is what the Property
+ * Management role is judged against on an edit, a move and a swap. Every rent path reads `endDate`
+ * only and never `moveOutDate` (the rent run selects on `endDate`, auto-invoice.service.ts; the
+ * schedules end at `endDate`, or two years on when it is null, rent-schedule.service.ts; the expiry
+ * job fires on `endDate`, lease-auto-expire.job.ts). So:
+ *   - no end date: open-ended (null), WHATEVER the move-out date says; rent runs until someone ends it;
+ *   - otherwise the later of the end date and the move-out date. Taking the later is the cautious
+ *     reading while billing ignores the move-out date: a move-out date after the end date is judged
+ *     although rent stops at the end date (too strict there, on purpose; review F6).
+ * This is NOT `leaseLastDay` (`moveOutDate ?? endDate`), which is the reservation hold's reading of
+ * the days a tenant is in the Unit and is left as it is.
+ */
+function leaseBilledLastDay(lease: { endDate?: Date | null; moveOutDate?: Date | null }): Date | null {
+  if (!lease.endDate) return null;
+  const end = utcDayOf(lease.endDate);
+  if (!lease.moveOutDate) return end;
+  const out = utcDayOf(lease.moveOutDate);
+  return out.getTime() > end.getTime() ? out : end;
+}
+
+/**
  * The days a Lease would run on a Unit it lands on today (a move, a swap, an ended Lease brought
- * back): from the later of today (the Company's day) and the Lease's first day, through its last day.
- * The days already lived are not asked about (Brief 17, ledger review F3).
+ * back): from the later of today (the Company's day) and the Lease's first day, through the last day
+ * rent runs on it (`leaseBilledLastDay`). The days already lived are not asked about (Brief 17,
+ * ledger review F3).
  */
 function leaseDaysFromToday(lease: { startDate: Date; endDate?: Date | null; moveOutDate?: Date | null }, now?: Date): { from: PmDay; through: Date | null } {
   const leaseStart = utcDayOf(lease.startDate);
@@ -86,7 +108,7 @@ function leaseDaysFromToday(lease: { startDate: Date; endDate?: Date | null; mov
       const today = businessDateOf(now ?? new Date(), timeZone);
       return today.getTime() > leaseStart.getTime() ? today : leaseStart;
     },
-    through: leaseLastDay(lease),
+    through: leaseBilledLastDay(lease),
   };
 }
 
@@ -758,13 +780,19 @@ const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatu
  * new Lease are (`assertUnitMayBeLet`: the one predicate, the same code `UNIT_NOT_IN_PROPERTY_MANAGEMENT`,
  * 409): a role must be in force on the stretch's first day and still in force on its last, and an
  * open-ended stretch needs an open role.
- *   - The days a Lease holds are its first day to `moveOutDate ?? endDate` (null: for ever) while it
- *     is PENDING or ACTIVE, the two statuses Property Management counts as a letting when a Unit is
- *     ticked in or taken out. A TERMINATED, CANCELLED or EXPIRED Lease holds no days.
- *   - Days are added by: a start moved earlier; a last day moved later or cleared (the end date, or
- *     the move-out date, or a move-out date removed from before the end date); and an ended Lease
- *     brought back to PENDING or ACTIVE, which is judged from the later of today (the Company's day)
- *     and its first day through its last, as a Lease moved onto a Unit is.
+ *   - The days a Lease holds are the days RENT runs on it (ledger review F1): its first day to
+ *     `leaseBilledLastDay` (for ever when it has no end date, whatever its move-out date; otherwise
+ *     the later of the end date and the move-out date), while it is PENDING or ACTIVE, the two
+ *     statuses Property Management counts as a letting when a Unit is ticked in or taken out. A
+ *     TERMINATED, CANCELLED or EXPIRED Lease holds no days.
+ *   - Days are added by: a start moved earlier; a last day moved later or cleared (the end date
+ *     moved later or cleared, with or without a move-out date; a move-out date set after the end
+ *     date); and an ended Lease brought back to PENDING or ACTIVE. One that ran is judged from the
+ *     later of today (the Company's day) and its first day, as a Lease moved onto a Unit is; one
+ *     that never ran (CANCELLED, or with no rent schedule) from its first day (ledger review F2).
+ *   - Known to be too strict in two corners (ledger review F6), on purpose: a stretch that crosses
+ *     from one role row onto another that abuts it is refused when no single row covers both its
+ *     ends; and a move-out date after the end date is judged although rent stops at the end date.
  *   - NEVER refused: a Lease left ended or being ended by this edit; a Lease shortened at either end;
  *     an edit whose dates are the dates the Lease already has (a form that sends every field), or
  *     that names no date at all (rent, notes, parties, PENDING to ACTIVE). So a Lease that already
@@ -777,19 +805,27 @@ async function assertLeaseEditStaysInPm(
   db: DbClient,
   input: {
     companyId: string;
-    lease: { unitId: string; startDate: Date; endDate: Date | null; moveOutDate?: Date | null; status: string };
+    lease: { id: string; unitId: string; startDate: Date; endDate: Date | null; moveOutDate?: Date | null; status: string };
     after: { status: string; startDate: Date; endDate: Date | null; moveOutDate: Date | null };
     now?: Date;
   },
 ): Promise<void> {
   const { companyId, lease, after } = input;
   if (ENDED_LEASE_STATUSES.has(after.status)) return; // ended, or being ended: never refused
-  const added: Array<{ from: PmDay; through: Date | null }> = ENDED_LEASE_STATUSES.has(lease.status)
-    ? [leaseDaysFromToday(after, input.now)] // an ended Lease held no days: every day it would run from today is added
-    : leaseDaysAdded(
-        { from: utcDayOf(lease.startDate), last: leaseLastDay(lease) },
-        { from: utcDayOf(after.startDate), last: leaseLastDay(after) },
-      );
+  let added: Array<{ from: PmDay; through: Date | null }>;
+  if (ENDED_LEASE_STATUSES.has(lease.status)) {
+    // An ended Lease held no days: the days it would run are all added. Ledger review F2: a Lease that
+    // never ran (CANCELLED, or with no rent schedule) is given schedules for its WHOLE term when it
+    // goes ACTIVE (`applyLeaseStatusSideEffects`), so it is judged from its first day, as a new Lease
+    // is. Only a Lease that did run is judged from today: the days it lived are not asked about.
+    const neverRan = lease.status === LeaseStatus.CANCELLED || (await db.rentSchedule.count({ where: { leaseId: lease.id, isDeleted: false } })) === 0;
+    added = [neverRan ? { from: utcDayOf(after.startDate), through: leaseBilledLastDay(after) } : leaseDaysFromToday(after, input.now)];
+  } else {
+    added = leaseDaysAdded(
+      { from: utcDayOf(lease.startDate), last: leaseBilledLastDay(lease) },
+      { from: utcDayOf(after.startDate), last: leaseBilledLastDay(after) },
+    );
+  }
   for (const days of added) await assertUnitMayBeLet(db, companyId, lease.unitId, days, "DAYS_ADDED_BY_EDIT");
 }
 
