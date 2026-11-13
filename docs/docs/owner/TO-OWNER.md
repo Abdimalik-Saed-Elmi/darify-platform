@@ -9,7 +9,10 @@ Friday 13 November 2026, night. Written while your two rulings of tonight (chang
 - Demo branch `spike/b15-demo-seed` `0a6718e` (never lands). Demo running on the landed code: http://localhost:3215. Steps 23 to 27 clicked after the restart: pass.
 - Gates on `6c32d15`: tsc clean; unit 2221 passed, 0 failed; business-day 81/81; live database 194/194; golden master 28/31, the three declared files line for line as before.
 - Recorded: R9-24 in the Phase 1 list with its measured 9 hours; the photograph defect as DEF-1.
-- In progress, not landed: change start date; process-wide catch.
+- NOT landed (the run stopped at the usage limit, 13 November, late night). Both are built, compile clean and pass their tests on `spike/b19-int` (sukaan-api, local, tip `d1d4acd`); neither has passed its ledger re-check, the full gates, or been clicked:
+  - Process-wide catch (`spike/b19-catch` `a2d5221`): first review found nothing High and three Medium, all answered; the re-check was running when the run stopped.
+  - Change start date (`spike/b19-startdate` `de098e9`; web `spike/b19-startdate-web` `e02618b`): first review found one High and two Medium; the builder was fixing them when the run stopped. Do not land `de098e9` as it is.
+- To finish: merge the start-date fix, re-check both, run unit, live database and golden master, land, update the demo, click the dialog. Reports: `docs/briefs/b17/catch-*.md`, `startdate-*.md`.
 
 ## 2. Decisions waiting
 
@@ -27,6 +30,11 @@ Friday 13 November 2026, night. Written while your two rulings of tonight (chang
 - **Decide at Phase 1 (recommended).** Or change it now.
 - Cost: not measured. It changes a recorded design decision.
 - If left: Hodan's and Cali's six flats carry an open mandate and no role. Nothing reads the mandate for money today.
+
+**E. When a start date is moved later past a flat that was already taken out, and nothing was billed on it, what happens to that flat's short history?**
+- **Refuse the move and name the flat (recommended; being built as the safe default).** Or shorten or drop that history.
+- Cost: not measured.
+- If left: the safe default stands; a correction of that rare kind needs a developer.
 
 **D. Should a new building's country start as the company's country, not always Somalia?**
 - **Yes (recommended).** Or leave it.
