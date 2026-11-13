@@ -42,3 +42,20 @@ export const pmBuildingUnitsSchema = z
 
 /** POST /pm/buildings/:buildingId/attachment/end */
 export const pmBuildingEndSchema = z.object({ effectiveTo: day("The end date") });
+
+/** The longest reason kept with a start-date correction (Brief 19). */
+export const PM_START_CHANGE_REASON_MAX = 500;
+
+/**
+ * POST /pm/buildings/:buildingId/attachment/start (Brief 19): the new start of the open period, and
+ * why. The date is named as on the other routes of the group. The reason is trimmed and may not be
+ * empty: it is kept with the correction for ever.
+ */
+export const pmBuildingStartSchema = z.object({
+  effectiveFrom: day("The new start date"),
+  reason: z
+    .string({ error: "Give the reason for changing the start date" })
+    .trim()
+    .min(1, "Give the reason for changing the start date")
+    .max(PM_START_CHANGE_REASON_MAX, `The reason must be ${PM_START_CHANGE_REASON_MAX} characters or fewer`),
+});

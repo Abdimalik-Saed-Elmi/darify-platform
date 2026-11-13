@@ -5,8 +5,17 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { BuildingNotFoundError, BuildingRoleRuleError } from "@/areas/core/building-role.service";
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
-import { attachPmBuilding, changePmBuildingUnits, endPmBuilding, PmBuildingAttachmentError, readPmBuildingPeriods } from "@/areas/pm/building-attachment.service";
-import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
+import {
+  attachPmBuilding,
+  changePmBuildingStart,
+  changePmBuildingUnits,
+  endPmBuilding,
+  PmBuildingAttachmentError,
+  PmBuildingAttachmentForbiddenError,
+  preparePmBuildingStartChange,
+  readPmBuildingPeriods,
+} from "@/areas/pm/building-attachment.service";
+import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
 
 /**
  * HTTP handlers of Property Management's building attachment (Brief 16 item 4;
@@ -120,5 +129,65 @@ export const endPmBuildingHandler = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data: result });
   } catch (e) {
     return fail(res, e, "end the building's period in Property Management");
+  }
+};
+
+/** A write conflict with another transaction (Prisma P2034, MongoDB's WriteConflict), or the letting guard's own. */
+const isWriteConflict = (e: unknown): boolean => {
+  if (!e || typeof e !== "object") return false;
+  const err = e as { code?: unknown; message?: unknown };
+  return err.code === "P2034" || (typeof err.message === "string" && /write conflict|WriteConflict|TransientTransactionError/i.test(err.message));
+};
+
+/**
+ * POST /pm/buildings/:buildingId/attachment/start (Brief 19; the owner's ruling of 13 November 2026,
+ * "CHANGE START DATE"): put right the start of the Building's open period, with a reason. The rules
+ * are the service's (`changePmBuildingStart`): earlier is allowed, later is refused while anything
+ * already raised stands on the days it would close, naming it. The audit row is marked as a
+ * CORRECTION (its action), with the old start in `oldData` and who, from, to and why in `metadata`;
+ * the Unit Events are written by the service inside the transaction.
+ */
+export const changePmBuildingStartHandler = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const buildingId = buildingIdOrRespond(req, res);
+    if (!buildingId) return;
+    const parsed = pmBuildingStartSchema.safeParse(req.body ?? {});
+    if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
+    const u = who(req);
+    const input = {
+      companyId,
+      buildingId,
+      effectiveFrom: parsed.data.effectiveFrom,
+      reason: parsed.data.reason,
+      actor: { userId: u.id ?? "", role: u.role ?? "", companyId, name: u.name ?? null },
+    };
+    // Outside the transaction: the refusals that need no document read, and the Units' letting guards.
+    await preparePmBuildingStartChange(prisma, input);
+    const result = await prisma.$transaction((tx) => changePmBuildingStart(tx, input), TX);
+    const from = result.previousEffectiveFrom.toISOString();
+    const to = result.effectiveFrom.toISOString();
+    await createAuditLog({
+      action: "CORRECTION",
+      entityType: "PM_BUILDING_ATTACHMENT",
+      entityId: result.attachment.id,
+      oldData: { effectiveFrom: from },
+      newData: result,
+      description: `Correction: the start of the building's period in Property Management changed from ${from.slice(0, 10)} to ${to.slice(0, 10)} (${result.moved.length} unit${result.moved.length === 1 ? "" : "s"} moved with it). Reason: ${result.reason}`,
+      metadata: { correction: true, field: "effectiveFrom", from, to, reason: result.reason, direction: result.direction, movedUnitIds: result.moved },
+      userId: u.id,
+      userEmail: u.email,
+      userRole: u.role,
+      userName: u.name,
+      companyId,
+    });
+    return res.status(200).json({ success: true, data: result });
+  } catch (e) {
+    if (e instanceof PmBuildingAttachmentForbiddenError) return res.status(e.statusCode).json({ success: false, error: e.message, code: e.code });
+    if (isWriteConflict(e)) {
+      return res.status(409).json({ success: false, error: "Someone else changed this building or one of its units at the same moment. Nothing was changed. Reload and try again.", code: "CONCURRENT_CHANGE" });
+    }
+    return fail(res, e, "change the start date of the building's period in Property Management");
   }
 };
