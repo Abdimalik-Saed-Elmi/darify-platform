@@ -6,9 +6,12 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { businessKeys, fetchPersons, type PersonOption } from "./businesses-api";
+import { NewPersonDialog } from "./NewPersonDialog";
 
 /** Wait until typing stops before asking the server again. */
 function useDebounced<T>(value: T, ms = 300): T {
@@ -20,8 +23,20 @@ function useDebounced<T>(value: T, ms = 300): T {
   return debounced;
 }
 
-export function PersonSelect({ value, onChange, disabled }: { value: string; onChange: (personId: string, name: string) => void; disabled?: boolean }) {
+export function PersonSelect({
+  value,
+  onChange,
+  disabled,
+  allowNew,
+}: {
+  value: string;
+  onChange: (personId: string, name: string) => void;
+  disabled?: boolean;
+  /** Shows a "New person" action beside the picker (a Person only, NewPersonDialog); the new person is selected on save. */
+  allowNew?: boolean;
+}) {
   const [typed, setTyped] = useState("");
+  const [newOpen, setNewOpen] = useState(false);
   const [picked, setPicked] = useState<PersonOption | null>(null);
   const q = useDebounced(typed);
   const { data: persons = [], isLoading, isFetching } = useQuery({
@@ -31,7 +46,7 @@ export function PersonSelect({ value, onChange, disabled }: { value: string; onC
   });
   // The chosen person stays in the list (and keeps its name on the button) when a later search no longer returns it.
   const shown = picked && picked.id === value && !persons.some((p) => p.id === value) ? [picked, ...persons] : persons;
-  return (
+  const select = (
     <SearchableSelect
       value={value}
       disabled={disabled}
@@ -46,5 +61,23 @@ export function PersonSelect({ value, onChange, disabled }: { value: string; onC
       emptyText={isFetching ? "Searching…" : "No persons found."}
       options={shown.map((p) => ({ value: p.id, label: p.name, keywords: [p.phone, p.email].filter(Boolean).join(" ") }))}
     />
+  );
+  if (!allowNew) return select;
+  return (
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">{select}</div>
+      <Button type="button" variant="outline" size="sm" className="shrink-0 border-slate-200" disabled={disabled} onClick={() => setNewOpen(true)}>
+        <Plus className="mr-1.5 h-3.5 w-3.5" />
+        New person
+      </Button>
+      <NewPersonDialog
+        open={newOpen}
+        onOpenChange={setNewOpen}
+        onCreated={(p) => {
+          setPicked(p);
+          onChange(p.id, p.name);
+        }}
+      />
+    </div>
   );
 }

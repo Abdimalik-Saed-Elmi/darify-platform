@@ -36,7 +36,9 @@ import {
 import { useBuildingBusinesses } from "./building-businesses-api";
 import {
   BuildingBusinessesTable,
+  NO_SINGLE_OWNER,
   buildBusinessRows,
+  hasActiveAssociation,
 } from "./BuildingBusinessesTable";
 import { BUILDING_KIND_LABELS, type BuildingDetail } from "./types";
 
@@ -519,6 +521,12 @@ export function BuildingDetailView({ building }: Props) {
               />
               <DetailRow label="Building phone" value={building.phone} />
               <DetailRow label="Building email" value={building.email} />
+              <DetailRow
+                label="Owner"
+                value={
+                  hasActiveAssociation(businessRows) ? NO_SINGLE_OWNER : null
+                }
+              />
             </dl>
           </Section>
 

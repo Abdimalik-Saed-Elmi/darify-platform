@@ -104,6 +104,15 @@ export function buildBusinessRows(data: BuildingBusinessesResponse | undefined):
   return [...dated, ...locked];
 }
 
+/** R10-A10: an association building has no single owner; the screen says so rather than leave an owner slot blank. */
+export const NO_SINGLE_OWNER =
+  "This building has no single owner: its flats are owned separately and the association runs the shared parts.";
+
+/** True when the building has an association attachment in force (read from the rows the building page already loads). */
+export function hasActiveAssociation(rows: BusinessRow[]): boolean {
+  return rows.some((r) => r.key.startsWith("assoc-") && r.status === "ACTIVE");
+}
+
 /** formatOwnerInvoiceDate reads the ISO (UTC) day: "01 Oct 2026" becomes "Oct 2026". */
 function monthYear(value: string): string {
   return formatOwnerInvoiceDate(value).slice(3);

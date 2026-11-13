@@ -512,6 +512,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                       {a.committee.map((m) => (
                         <div key={m.key} className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 p-3 md:grid-cols-[1fr_9rem_9rem_9rem_auto]">
                           <PersonSelect
+                            allowNew
                             value={m.personId}
                             onChange={(personId, name) =>
                               c.patchAssoc({ committee: a.committee.map((x) => (x.key === m.key ? { ...x, personId, name } : x)) })

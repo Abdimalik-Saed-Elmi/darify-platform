@@ -8,6 +8,7 @@ import {
   parsePerFloorCounts,
 } from "@/lib/unit-numbering";
 
+import { typedDecimals } from "@/app/dashboard/admin/real-estate/titles/_components/CoordinateFields";
 import { BUILDING_AMENITIES } from "./constants";
 
 export type BuildingKind = "RESIDENTIAL" | "COMMERCIAL" | "MIXED_USE";
@@ -133,6 +134,11 @@ export type BuildingFormData = {
   defaultFloor: string;
   defaultSizeSqft: string;
   defaultMonthlyRent: string;
+  /** The optional map pin, held as typed text (R10-C5). Sent only once the person has touched it (pinTouched). */
+  pinLatitude: string;
+  pinLongitude: string;
+  pinAccuracy: string;
+  pinTouched: boolean;
 };
 
 export const INITIAL_BUILDING_FORM: BuildingFormData = {
@@ -171,6 +177,10 @@ export const INITIAL_BUILDING_FORM: BuildingFormData = {
   defaultFloor: "1",
   defaultSizeSqft: "",
   defaultMonthlyRent: "",
+  pinLatitude: "",
+  pinLongitude: "",
+  pinAccuracy: "",
+  pinTouched: false,
 };
 
 const BUILDING_AMENITY_SET = new Set<string>(BUILDING_AMENITIES);
@@ -190,7 +200,8 @@ export function buildingToFormData(building: Building): BuildingFormData {
     city: building.city ?? "",
     state: building.state ?? "",
     postalCode: building.postalCode ?? "",
-    country: building.country ?? "Somalia",
+    // Empty when the building has none: the wizard then fills the Company's default country from GET /buildings/:id/location.
+    country: building.country ?? "",
     floors: building.floors != null ? String(building.floors) : "",
     totalUnits:
       building.totalUnits != null ? String(building.totalUnits) : "",
@@ -219,8 +230,20 @@ export function buildingToFormData(building: Building): BuildingFormData {
     defaultFloor: "1",
     defaultSizeSqft: "",
     defaultMonthlyRent: "",
+    // The building GET does not carry the pin; the wizard fills it from GET /buildings/:id/location.
+    pinLatitude: "",
+    pinLongitude: "",
+    pinAccuracy: "",
+    pinTouched: false,
   };
 }
+
+/** GET /admin/buildings/:id/location (the pin contract, R10-C5). */
+export type BuildingLocation = {
+  country: string | null;
+  pin: { latitude: number; longitude: number; accuracyM: number | null } | null;
+  defaultCountry: string;
+};
 
 export function mergeAmenities(form: BuildingFormData): string[] {
   const extras = form.extraAmenities
@@ -269,6 +292,21 @@ export function formToApiPayload(
   }
   if (form.parkingSpaces.trim()) {
     body.parkingSpaces = parseInt(form.parkingSpaces, 10);
+  }
+
+  // The pin is sent only when the person placed, typed or cleared it; absent means "change nothing" (pin contract, section 4).
+  if (form.pinTouched) {
+    if (form.pinLatitude.trim() && form.pinLongitude.trim()) {
+      const accuracy = form.pinAccuracy.trim();
+      body.pin = {
+        latitude: Number(form.pinLatitude),
+        longitude: Number(form.pinLongitude),
+        ...(accuracy ? { accuracyM: Number(accuracy) } : {}),
+        decimals: typedDecimals(form.pinLatitude, form.pinLongitude),
+      };
+    } else if (!form.pinLatitude.trim() && !form.pinLongitude.trim()) {
+      body.pin = null;
+    }
   }
 
   if (options?.includeAutoGenerate && form.autoGenerateEnabled) {
