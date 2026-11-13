@@ -39,6 +39,8 @@ export type PersonView = {
   nationalId: string | null;
   passportNumber: string | null;
   phone: string | null;
+  /** True for the Company's own Person: the company itself as a title owner (Brief 16). */
+  isCompanySelf?: boolean;
 };
 
 export type TitleDocument = {

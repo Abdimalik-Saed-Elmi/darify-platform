@@ -194,7 +194,7 @@ export function TitleEvidenceUpload({ unitId, chainId, links }: { unitId: string
                           {links.map((l) => (
                             <SelectItem key={l.id} value={l.id}>
                               To owner {l.sequence}
-                              {l.owner?.name ? `: ${l.owner.name}` : ""}
+                              {l.owner?.name ? `: ${l.owner.name}${l.owner.isCompanySelf ? " (the company itself)" : ""}` : ""}
                             </SelectItem>
                           ))}
                         </SelectContent>

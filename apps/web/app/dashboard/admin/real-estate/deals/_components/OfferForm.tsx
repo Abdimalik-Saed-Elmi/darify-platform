@@ -4,7 +4,8 @@
 // financial/expenses/_components/ExpenseForm.tsx (catalogue rows 22 and 24): a section card in FinancialFormShell, "Are you
 // sure?" confirm, toast, then the new record. Save is POST. The buyer is any recorded Person (GET /admin/persons through the
 // building wizard's PersonSelect, searched by typing); the seller is a unit's owner on record. The offer's date is a DateInput
-// (RecordPaymentForm.tsx "Payment date"), sent as `occurredAt`.
+// (RecordPaymentForm.tsx "Payment date"), sent as `occurredAt`. Brief 16: when the unit's title chain ends in the company itself
+// (last link, isCompanySelf, not relinquished) the seller is that company: shown read-only and no sellerPersonId is sent.
 
 import { useMemo, useState } from "react";
 import Link from "@/lib/portal-link";
@@ -34,6 +35,7 @@ import { formatApiError } from "@/lib/format-api-error";
 import { todayLocal } from "@/lib/local-day";
 import { FinancialFormShell } from "@/app/dashboard/admin/financial/_components/FinancialFormShell";
 import { PersonSelect } from "@/app/dashboard/admin/buildings/_components/PersonSelect";
+import { useUnitChain } from "@/app/dashboard/admin/real-estate/titles/_components/title-api";
 import { dealPaths, unitLabel, useOpenListings, useUnitLabels, useUnitOwners } from "./deal-api";
 import { dealHref, dealKeys, dealOccurredAt, moneyMinor, toCents, type DealRow } from "./deal-types";
 
@@ -53,6 +55,10 @@ export function OfferForm() {
 
   const listing = listings.data?.find((l) => l.id === listingId);
   const unitOwners = useUnitOwners(listing ? [listing.unitId] : []);
+  const unitChain = useUnitChain(listing?.unitId ?? "");
+  const lastLink = [...(unitChain.data?.chain?.links ?? [])].sort((a, b) => a.sequence - b.sequence).pop();
+  /** The company itself holds the title: it is the seller, and there is nothing to pick. */
+  const companySeller = lastLink?.owner?.isCompanySelf && !lastLink.relinquishedOn ? lastLink.owner : null;
 
   const sellers = useMemo(() => {
     const m = new Map<string, string>();
@@ -73,7 +79,7 @@ export function OfferForm() {
         body: JSON.stringify({
           listingId,
           buyerPersonId,
-          sellerPersonId: sellerPersonId || undefined,
+          sellerPersonId: companySeller ? undefined : sellerPersonId || undefined,
           offerPriceMinor: cents,
           occurredAt: dealOccurredAt(offeredOn),
         }),
@@ -161,15 +167,24 @@ export function OfferForm() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Seller</Label>
-              <SearchableSelect
-                value={sellerPersonId}
-                onValueChange={setSellerPersonId}
-                placeholder="The unit's one recorded owner"
-                searchPlaceholder="Search owners…"
-                emptyText="Choose a listing first."
-                options={sellers.map((p) => ({ value: p.personId, label: p.name }))}
-              />
-              <p className="text-xs text-slate-500">Leave empty when the unit has exactly one owner on record; joint owners must be named.</p>
+              {companySeller ? (
+                <>
+                  <Input value={`${companySeller.name ?? "The company"} (the company itself)`} readOnly className="bg-slate-50" />
+                  <p className="text-xs text-slate-500">The company holds the title of this unit, so it is the seller. There is nothing to pick.</p>
+                </>
+              ) : (
+                <>
+                  <SearchableSelect
+                    value={sellerPersonId}
+                    onValueChange={setSellerPersonId}
+                    placeholder="The unit's one recorded owner"
+                    searchPlaceholder="Search owners…"
+                    emptyText="Choose a listing first."
+                    options={sellers.map((p) => ({ value: p.personId, label: p.name }))}
+                  />
+                  <p className="text-xs text-slate-500">Leave empty when the unit has exactly one owner on record; joint owners must be named.</p>
+                </>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">

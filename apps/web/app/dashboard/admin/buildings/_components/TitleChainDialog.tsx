@@ -3,8 +3,8 @@
 // Copied locally because those forms are not exported and post to one unit; here the same fields post ONCE to POST /sales/buildings/:id/title-chain,
 // which writes them to each unit's own chain (D3). CoordinateFields, coordinateError, typedDecimals, EVIDENCE_KINDS, ACQUIRED_BY and titlePaths are
 // imported unchanged. Evidence: each file is uploaded once on the first created chain (the existing multipart path), then attached to the building's
-// other chains by its documentId. The fields are exactly those the unit title screens offer: an owner is a Person given by identity (the existing
-// screens cannot pick the Company as an owner, so neither can this).
+// other chains by its documentId. The fields are exactly those the unit title screens offer: an owner is a Person given by identity, or, Brief 16,
+// ticked "The company itself" (the tick row of BusinessesStep.tsx shared parts, :493) and sent as owner: { companySelf: true } with no name or ID.
 "use client";
 
 import { useRef, useState } from "react";
@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Paperclip, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,7 +35,7 @@ import { postTitleChain, postTitleChainEvidence } from "./businesses-api";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
 
-type OwnerDraft = { key: string; name: string; nationalId: string; acquiredOn: string; relinquishedOn: string; acquiredBy: string; note: string };
+type OwnerDraft = { key: string; company: boolean; name: string; nationalId: string; acquiredOn: string; relinquishedOn: string; acquiredBy: string; note: string };
 type FileDraft = { key: string; file: File; kind: EvidenceKind; sequence: string; issuedOn: string; witnessName: string; reference: string; issuer: string };
 
 const newKey = () => `k-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -66,7 +67,7 @@ function Form({ buildingId, onClose }: { buildingId: string; onClose: () => void
   const hasLng = coords.longitude.trim() !== "";
   const coordInvalid =
     !!coordinateError(coords.latitude, 90, "Latitude") || !!coordinateError(coords.longitude, 180, "Longitude") || hasLat !== hasLng;
-  const ownerInvalid = owners.some((o) => !o.name.trim());
+  const ownerInvalid = owners.some((o) => !o.company && !o.name.trim());
 
   const patchOwner = (key: string, p: Partial<OwnerDraft>) => setOwners((all) => all.map((o) => (o.key === key ? { ...o, ...p } : o)));
   const patchFile = (key: string, p: Partial<FileDraft>) => setFiles((all) => all.map((f) => (f.key === key ? { ...f, ...p } : f)));
@@ -95,7 +96,7 @@ function Form({ buildingId, onClose }: { buildingId: string; onClose: () => void
           parcelNumber: parcelNumber.trim() || null,
           plotDescription: description.trim() || null,
           links: owners.map((o) => ({
-            owner: { identity: { name: o.name.trim(), nationalId: o.nationalId.trim() || null } },
+            owner: o.company ? { companySelf: true } : { identity: { name: o.name.trim(), nationalId: o.nationalId.trim() || null } },
             acquiredOn: o.acquiredOn || null,
             relinquishedOn: o.relinquishedOn || null,
             acquiredBy: o.acquiredBy,
@@ -213,15 +214,23 @@ function Form({ buildingId, onClose }: { buildingId: string; onClose: () => void
                   </Button>
                 )}
               </div>
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5">
+                <Checkbox checked={o.company} disabled={locked} onCheckedChange={(v) => patchOwner(o.key, { company: !!v })} />
+                <span className="text-sm text-slate-700">The company itself</span>
+              </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label>Name</Label>
-                  <Input value={o.name} disabled={locked} onChange={(e) => patchOwner(o.key, { name: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>National ID</Label>
-                  <Input value={o.nationalId} disabled={locked} onChange={(e) => patchOwner(o.key, { nationalId: e.target.value })} />
-                </div>
+                {!o.company && (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label>Name</Label>
+                      <Input value={o.name} disabled={locked} onChange={(e) => patchOwner(o.key, { name: e.target.value })} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>National ID</Label>
+                      <Input value={o.nationalId} disabled={locked} onChange={(e) => patchOwner(o.key, { nationalId: e.target.value })} />
+                    </div>
+                  </>
+                )}
                 <div className="space-y-1.5">
                   <Label>Acquired on</Label>
                   <DateInput value={o.acquiredOn} disabled={locked} onChange={(e) => patchOwner(o.key, { acquiredOn: e.target.value })} />
@@ -259,7 +268,7 @@ function Form({ buildingId, onClose }: { buildingId: string; onClose: () => void
               size="sm"
               className="border-slate-200"
               onClick={() =>
-                setOwners((all) => [...all, { key: newKey(), name: "", nationalId: "", acquiredOn: "", relinquishedOn: "", acquiredBy: "PURCHASE", note: "" }])
+                setOwners((all) => [...all, { key: newKey(), company: false, name: "", nationalId: "", acquiredOn: "", relinquishedOn: "", acquiredBy: "PURCHASE", note: "" }])
               }
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
@@ -307,7 +316,7 @@ function Form({ buildingId, onClose }: { buildingId: string; onClose: () => void
                       {owners.map((o, i) => (
                         <SelectItem key={o.key} value={String(i + 1)}>
                           To owner {i + 1}
-                          {o.name.trim() ? `: ${o.name.trim()}` : ""}
+                          {o.company ? ": the company itself" : o.name.trim() ? `: ${o.name.trim()}` : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>

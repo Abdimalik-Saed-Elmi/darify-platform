@@ -142,7 +142,7 @@ export function TitleDetailView({ unitId, unitLabel, view }: { unitId: string; u
   const linkLabel = (linkId: string | null) => {
     if (!linkId) return "The plot as a whole";
     const l = links.find((x) => x.id === linkId);
-    return l ? `Transfer to owner ${l.sequence}${l.owner?.name ? `: ${l.owner.name}` : ""}` : "—";
+    return l ? `Transfer to owner ${l.sequence}${l.owner?.name ? `: ${l.owner.name}${l.owner.isCompanySelf ? " (the company itself)" : ""}` : ""}` : "—";
   };
   const hasReading = chain.latitude != null && chain.longitude != null;
   const coarse = hasReading && (chain.coordinateDecimals ?? 0) < 4;
@@ -243,7 +243,8 @@ export function TitleDetailView({ unitId, unitLabel, view }: { unitId: string; u
                         <td className="px-3 py-2 tabular-nums text-slate-500">{l.sequence}</td>
                         <td className="px-3 py-2">
                           <p className="font-medium text-slate-900">{l.owner?.name ?? "—"}</p>
-                          {(l.owner?.nationalId || l.owner?.passportNumber) && (
+                          {l.owner?.isCompanySelf && <p className="text-xs text-slate-500">The company itself</p>}
+                          {!l.owner?.isCompanySelf && (l.owner?.nationalId || l.owner?.passportNumber) && (
                             <p className="font-mono text-xs text-slate-500">{l.owner.nationalId ?? l.owner.passportNumber}</p>
                           )}
                         </td>
