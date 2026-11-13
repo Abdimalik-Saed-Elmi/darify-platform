@@ -43,3 +43,27 @@ Not fixed, for you to rule on:
 3. **An owner recorded after the company's offer was opened** is caught only at hand-over, after the close has moved the deposit.
 4. **An association's account** can still be renamed or deactivated; money cannot leave it at all until the posting for that exists (ADR-045); two simultaneous requests giving the same account leave one with an unclear error.
 5. **A company-owned flat shows as unowned** on the owner screens until it is handed over, and bears no levy between owners.
+
+## Added after the second walkthrough: the story now clicks in order; two things remain
+
+The second drive clicked all 26 steps in the story's order with no API call, no stand-in owner and no double-sale hold. 22 pass. The arrears screen lists Faarax alone at $333.00; his owner ledger reads $720.00. Report: `docs/briefs/b16/dayax-report-2.md`.
+
+**1. March sales cannot be recorded in the demo company.** The 5 March deposit was refused: "The deposit is dated before the Books Start Date (2026-08-01)." The seed's opening balances, opening stock, subscription and the Waberi association's months all hang on that date, so I did not move it. The sales are dated August, and the building page reads "Real Estate Jan 2026 – Aug 2026". To show March you would need a demo company whose books start on or before 1 January 2026. Say if you want one seeded.
+
+**2. The building manager sees all ten flats. Not fixed, because the diagnosis found a money question that is yours.** The builder stopped, as instructed, and built nothing.
+
+- The Owner Service Charge run bills by ownership alone. It reads no Property Management role. Hodan and Cali, whose six flats are not in Property Management, are rows in that run from September. In the demo they read "missing rates", so nothing is billed today; they would be billed as soon as a rate is set.
+- Nothing refuses a lease on one of the six flats, and the lease picker offers them as vacant.
+- The administrator's dashboard, occupancy and vacancy reports count the six as vacant rentable units (Dayax reads 4 of 10 occupied).
+- Two records disagree about the six: each has an open Management Mandate (one is opened with every ownership) and no Property Management role.
+
+Decisions needed, with my recommendation:
+
+| # | Question | Recommendation |
+|---|---|---|
+| a | What means "in Property Management": the per-unit role, or the mandate? | The per-unit role, in buildings that have a Property Management period. Buildings with no period behave as today. |
+| b | Should the Owner Service Charge run leave out units with no role in such a building? | Yes. Money code: needs a ledger review. |
+| c | Should a lease be refused on such a unit? | Yes. |
+| d | Should the manager's unit and owner lists, and the administrator's vacancy and occupancy counts, follow the role? | Yes for the manager. For the administrator, yes on Property Management reports only. |
+
+With those four answers the fix is small (about 60 lines for the lists, two more call sites for the money) and is designed in `docs/briefs/b16/p3m-report.md`.
