@@ -14,6 +14,23 @@ import { withCashAndBankTransaction, type TransactionRunner } from "@/services/f
  * fresh snapshot, where its own in-transaction re-checks see what the other committed and refuse with
  * the rule's message. Nothing else about the transaction changes.
  */
+/**
+ * Brief 17 (the owner's ruling of 13 November 2026): a Lease may begin only on a Unit that is in
+ * Property Management. In a Building with a Property Management period, a Unit with no role in force
+ * today (the Company's day) is refused by name, `UNIT_NOT_IN_PROPERTY_MANAGEMENT` (409). A Building
+ * with no period lets exactly as before. In the service, so a job or an import is refused as a
+ * request is; checked before the transaction and again inside it, as the active-Lease count is.
+ */
+function assertUnitMayBeLet(db: Prisma.TransactionClient, companyId: string, unitId: string): Promise<void> {
+  return assertUnitsInPm(db, {
+    companyId,
+    unitIds: [unitId],
+    sentence: (who) =>
+      `${who.subject} ${who.verb} not in Property Management, so a lease cannot begin on it. ` +
+      `Add the unit to Property Management on its building's page first. Nothing was changed.`,
+  });
+}
+
 function lettingTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   return withCashAndBankTransaction(work, { client: prisma as unknown as TransactionRunner });
 }
@@ -48,6 +65,7 @@ import {
   syncUnitsOccupancy,
 } from "@/services/unit-occupancy.service";
 import { resolveLeaseOccupant } from "@/utils/occupancy";
+import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
 
 export type LeaseCreateInput = z.infer<typeof leaseCreateSchema>;
 
@@ -178,6 +196,7 @@ export async function runCreateLeaseTransaction(input: {
   if (!unit) {
     throw new Error("Unit not found");
   }
+  await assertUnitMayBeLet(prisma, companyId, unitId); // Brief 17
 
   // A Unit is available for a new Lease exactly when it is vacant, i.e. has
   // no active Lease (Occupancy is derived — Unit.status is only a cache).
@@ -300,6 +319,8 @@ export async function runCreateLeaseTransaction(input: {
     if (!u) {
       throw new Error("Unit not found");
     }
+
+    await assertUnitMayBeLet(tx, companyId, unitId); // Brief 17: re-checked inside the transaction
 
     const activeInsideTx = await countActiveLeasesOnUnit(unitId, undefined, tx);
     if (activeInsideTx > 0) {
@@ -780,6 +801,8 @@ export async function changeLeaseUnit(input: {
   if (!newUnit) {
     throw new Error("Unit not found");
   }
+  // Brief 17: a Lease moved onto a Unit begins a letting on that Unit; the same refusal as a new Lease.
+  await assertUnitMayBeLet(prisma, companyId, newUnitId);
   await ensureUnitLettingGuard(prisma, companyId, newUnitId); // brief 15 C (R10-R3 (a))
 
   return lettingTransaction(async (tx) => {

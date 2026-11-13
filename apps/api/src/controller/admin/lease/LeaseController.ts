@@ -57,6 +57,7 @@ import {
   swapLeaseUnits,
 } from "@/services/lease.service";
 import { getOutstandingBreakdownForLease } from "@/services/report/outstanding.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { syncUnpaidScheduleAmountsFromLease } from "@/services/rent-schedule.service";
 import { tenantWithUserSelect } from "@/utils/tenant-payload";
 
@@ -403,6 +404,10 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error creating lease:", error);
+    // Brief 17: the Unit is not in Property Management; refused by name, with its code (409).
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     // brief 14 D: the Company's minimum term and a Unit held by a Reservation are rules the user broke (400).
     if (error instanceof LeaseMinimumError || error instanceof ReservationRuleError) {
       return res.status(400).json({ success: false, error: error.message });
@@ -773,6 +778,10 @@ export const changeLeaseUnitHandler = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     logger.error("Error changing lease unit:", error);
+    // Brief 17: the Unit the Lease would move onto is not in Property Management (409).
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message }); // brief 14 D
     if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
     const msg =
