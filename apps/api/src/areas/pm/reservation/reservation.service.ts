@@ -211,24 +211,26 @@ export async function createReservation(
   const unit = await db.unit.findFirst({ where: { id: input.unitId, companyId, isDeleted: false }, select: { id: true, buildingId: true } });
   if (!unit) throw new NotFoundError("Unit not found");
   if (input.scope) await assertPmRecordInScope(db, input.scope, { unitId: unit.id, what: `unit ${unit.id}` });
-  // Brief 17 (the owner's ruling of 13 November 2026): a reservation is the beginning of a letting, and
-  // it takes a holding deposit. A Unit that is not in Property Management (no role in force today, in a
-  // Building with a Property Management period) is refused by name before any money is taken (409,
-  // UNIT_NOT_IN_PROPERTY_MANAGEMENT). A Building with no period reserves exactly as before. Refunding,
-  // forfeiting or converting an existing reservation settles money already held and is not refused.
-  await assertUnitsInPm(db, {
-    companyId,
-    unitIds: [unit.id],
-    sentence: (who) =>
-      `${who.subject} ${who.verb} not in Property Management, so it cannot be reserved for a tenant. ` +
-      `Add the unit to Property Management on its building's page first. No deposit was taken.`,
-  });
   if (typeof input.moneyAccountId !== "string" || !input.moneyAccountId) {
     throw new ReservationRuleError("Choose the Cash & Bank Account the holding deposit is paid into");
   }
   const accountId = input.moneyAccountId;
   const personId = await findPerson(db, companyId, input.personId);
   const today = await companyTodayFor(db, companyId, now);
+  // Brief 17 (the owner's ruling of 13 November 2026): a reservation is the beginning of a letting, and
+  // it takes a holding deposit. A Unit that is not in Property Management (no role in force today, the
+  // Company's day, in a Building with a Property Management period) is refused by name before any money
+  // is taken (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT). A Building with no period reserves exactly as
+  // before. Refunding, forfeiting or converting an existing reservation settles money already held and
+  // is not refused.
+  await assertUnitsInPm(db, {
+    companyId,
+    unitIds: [unit.id],
+    on: today,
+    sentence: (who) =>
+      `${who.subject} ${who.verb} not in Property Management, so it cannot be reserved for a tenant. ` +
+      `Add the unit to Property Management on its building's page first. No deposit was taken.`,
+  });
   const { holdFrom, holdUntil } = parseHoldDates({ holdFrom: input.holdFrom, holdUntil: input.holdUntil }, today);
   const depositMinor = positiveMinor(input.depositMinor, "The holding deposit");
   const at = transitionDate({ occurredAt: input.occurredAt, now });
