@@ -161,9 +161,19 @@ async function companySelfTitleHolder(db: Db, companyId: string, unitId: string)
  * the Unit's title AND the Unit has no Owner on record; or the one Person who owns the Unit now (core Ownership). Joint owners, or an
  * owner with no Person yet, must be named explicitly.
  */
+const COMPANY_SELLER_ON_OWNED_UNIT = "The company itself cannot be the seller: this unit has an owner on record. Name that owner as the seller, or correct the owner on record first.";
+
 async function resolveSeller(db: Db, companyId: string, unitId: string, sellerPersonId: unknown): Promise<string> {
   if (sellerPersonId !== undefined && sellerPersonId !== null && sellerPersonId !== "") {
-    return findPerson(db, companyId, sellerPersonId, "seller");
+    const named = await findPerson(db, companyId, sellerPersonId, "seller");
+    // Ledger review F11: the Company itself, NAMED as the seller of a Unit that has an Owner on record,
+    // is refused here, at the offer. Otherwise the close would pass (the deposit applied, the buyer
+    // written onto the chain) and only the handover would refuse (SELLER_NOT_RECORDED_OWNER).
+    if (await isCompanySelfPerson(db, companyId, named)) {
+      const recorded = await db.ownership.count({ where: { companyId, unitId, isActive: true, isDeleted: false } });
+      if (recorded) throw new DealRuleError(COMPANY_SELLER_ON_OWNED_UNIT);
+    }
+    return named;
   }
   // brief 16 P3-A: a Unit the Company itself holds the title of. The Company has no owner login and
   // so no Ownership row; the seller is its own Person, read from the Unit's title chain (the same
