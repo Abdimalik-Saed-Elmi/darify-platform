@@ -18,6 +18,7 @@ import {
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { IllegalReservationTransition, ReservationRuleError } from "@/areas/pm/reservation/reservation-rules";
 import { pmRecordScope } from "@/areas/pm/record-scope";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal";
 
 /**
@@ -39,6 +40,8 @@ function respondError(res: Response, error: unknown, what: string) {
   if (error instanceof IllegalReservationTransition || error instanceof ReservationStateChanged) {
     return res.status(409).json({ success: false, error: error.message });
   }
+  // Brief 17: the Unit is not in Property Management; refused by name, with its code (409).
+  if (error instanceof UnitNotInPropertyManagementError) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
   if (error instanceof ReservationRuleError) return res.status(400).json({ success: false, error: error.message });
   // brief 15 C: the rent books' own refusals on the conversion's Payment (overpaid charge, books not open).
   if (error instanceof JournalRuleError) return res.status(400).json({ success: false, error: error.message });

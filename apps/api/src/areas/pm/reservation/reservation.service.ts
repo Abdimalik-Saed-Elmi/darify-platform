@@ -46,6 +46,7 @@ import { assertBooksOpenFor, postJournalEntry } from "@/services/books/books.ser
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { ensureForfeitedHoldingDepositAccount, ensureHoldingDepositAccount } from "@/services/books/holding-deposit-accounts";
 import { assertPmRecordInScope, type PmRecordScope } from "../record-scope";
+import { assertUnitsInPm } from "../pm-unit-scope";
 import {
   assertTransition,
   companyToday,
@@ -216,6 +217,20 @@ export async function createReservation(
   const accountId = input.moneyAccountId;
   const personId = await findPerson(db, companyId, input.personId);
   const today = await companyTodayFor(db, companyId, now);
+  // Brief 17 (the owner's ruling of 13 November 2026): a reservation is the beginning of a letting, and
+  // it takes a holding deposit. A Unit that is not in Property Management (no role in force today, the
+  // Company's day, in a Building with a Property Management period) is refused by name before any money
+  // is taken (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT). A Building with no period reserves exactly as
+  // before. Refunding, forfeiting or converting an existing reservation settles money already held and
+  // is not refused.
+  await assertUnitsInPm(db, {
+    companyId,
+    unitIds: [unit.id],
+    on: today,
+    sentence: (who) =>
+      `${who.subject} ${who.verb} not in Property Management, so it cannot be reserved for a tenant. ` +
+      `Add the unit to Property Management on its building's page first. No deposit was taken.`,
+  });
   const { holdFrom, holdUntil } = parseHoldDates({ holdFrom: input.holdFrom, holdUntil: input.holdUntil }, today);
   const depositMinor = positiveMinor(input.depositMinor, "The holding deposit");
   const at = transitionDate({ occurredAt: input.occurredAt, now });

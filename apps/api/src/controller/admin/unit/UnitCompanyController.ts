@@ -19,6 +19,8 @@ import {
   applyManagerBuildingId,
   denyIfManagerBuildingDenied,
   denyIfManagerUnitDenied,
+  leaseUnitIdsOutsidePm,
+  managerUnitIdsOutsidePm,
 } from "@/utils/manager-scope";
 import { companyUnitListQuerySchema } from "@/validation/admin/unit/UnitCompanyValidation";
 import { bulkAssignUnitTypeSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
@@ -176,6 +178,12 @@ export const listCompanyUnits = async (req: Request, res: Response) => {
         : {}),
     };
     if (!applyManagerBuildingId(req, res, where, buildingId)) return;
+    // Brief 17: in a Building with a Property Management period, a Unit with no role in force is not
+    // in Property Management. A manager's list leaves it out; the lease form's picker leaves it out for
+    // everyone. The administrator's Units register stays whole. No such Building: no clause.
+    const outsidePm = (forLeaseAssignment ? await leaseUnitIdsOutsidePm(req, companyId) : await managerUnitIdsOutsidePm(req))
+      .filter((id) => id !== includeUnitId);
+    if (outsidePm.length) where.id = { notIn: outsidePm };
 
     const units = await prisma.unit.findMany({
       where,

@@ -13,7 +13,8 @@ import {
 } from "@/utils/manager-scope";
 import type { AuthRequest } from "@/types/authTypes";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
-import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
+import { assertOwnerChargeUnitInPm, findActiveUnitOwnerId } from "@/services/owner-charge.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { deleteExpensePermanently } from "@/services/financial/expense-delete.service";
 import {
   ensureExpenseCategoriesLinked,
@@ -554,6 +555,9 @@ async function assertOwnerToCharge(
   if (!unitId) throw httpError(400, "Select a unit to charge the owner");
   const ownerId = await findActiveUnitOwnerId(prisma, companyId, unitId);
   if (!ownerId) throw httpError(400, "This unit has no owner to charge");
+  // Brief 17: and the Unit must be in Property Management (409, UNIT_NOT_IN_PROPERTY_MANAGEMENT). The
+  // service refuses it too (syncExpenseOwnerCharge); here it is refused before anything is written.
+  await assertOwnerChargeUnitInPm(prisma, companyId, unitId);
 }
 
 /** The Supplier an Expense was bought from (optional): its id, null to clear, or a 400. */
@@ -568,7 +572,9 @@ async function resolveExpenseSupplier(companyId: string, supplierId: unknown): P
 const respondHttpError = (res: Response, error: unknown): boolean => {
   const status = (error as HttpError)?.statusCode;
   if (status && status >= 400 && status < 500) {
-    res.status(status).json({ success: false, error: (error as Error).message });
+    // Brief 17: the Property Management refusal carries its code; every other answer is as it was.
+    const code = error instanceof UnitNotInPropertyManagementError ? { code: error.code } : {};
+    res.status(status).json({ success: false, error: (error as Error).message, ...code });
     return true;
   }
   return false;

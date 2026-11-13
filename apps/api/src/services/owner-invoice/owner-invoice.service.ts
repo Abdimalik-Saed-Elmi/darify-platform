@@ -27,6 +27,7 @@ import {
 } from "@/services/financial/cash-and-bank-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
 import { ProRataNotSupportedError, unitsWithProRataMandate } from "@/areas/pm/mandate/mandate.service";
+import { namePmUnits, pmUnitsPhrase, unitIdsOutsidePm, UNIT_NOT_IN_PROPERTY_MANAGEMENT } from "@/areas/pm/pm-unit-scope";
 import {
   postOwnerInvoiceIssued,
   postOwnerInvoicePaymentBooks,
@@ -227,11 +228,14 @@ function sortDraftLines(lines: DraftLine[]): DraftLine[] {
 }
 
 /**
- * Units each Owner held on the period's first day, for `ownerIds` (or every
+ * Units each Owner OWNED on the period's first day, for `ownerIds` (or every
  * Owner when omitted). Ownerships are loaded per Unit so a Unit that moved
  * between Owners is billed only to the one holding it on that day.
+ *
+ * Ownership alone: this is the title test, not what is billed. What is billed is
+ * `unitsHeldOnFirstDay` below, which also asks whether the service was agreed.
  */
-async function unitsHeldOnFirstDay(
+async function unitsOwnedOnFirstDay(
   companyId: string,
   period: MonthPeriod,
   ownerIds?: string[],
@@ -275,6 +279,42 @@ async function unitsHeldOnFirstDay(
     for (const id of [...byOwner.keys()]) {
       if (!ownerIds.includes(id)) byOwner.delete(id);
     }
+  }
+  return byOwner;
+}
+
+/**
+ * Brief 17 (the owner's ruling of 13 November 2026): "A charge is owed because a service was
+ * agreed, never because someone owns something."
+ *
+ * The Units, of those given, that are NOT in Property Management on the period's first day: in a
+ * Building with a Property Management period begun by that day, a Unit with no role in force on it
+ * (areas/pm/pm-unit-scope.ts). The day is the PERIOD's first day, the same day the ownership test
+ * uses, never today: a past or future period is judged on its own first day. A Building with no
+ * Property Management period contributes nothing, so it bills by ownership exactly as before.
+ */
+async function unitsOutsidePmOnFirstDay(companyId: string, period: MonthPeriod, unitIds: string[]): Promise<Set<string>> {
+  if (!unitIds.length) return new Set();
+  return new Set(await unitIdsOutsidePm(prisma, companyId, null, period.start, [...new Set(unitIds)]));
+}
+
+/**
+ * What the Owner Service Charge bills: the Units each Owner owned on the period's first day
+ * (`unitsOwnedOnFirstDay`) that were in Property Management on that day. An Owner left with no Unit
+ * has no entry, so the run has no row for them and the draft no line.
+ */
+async function unitsHeldOnFirstDay(
+  companyId: string,
+  period: MonthPeriod,
+  ownerIds?: string[],
+): Promise<Map<string, string[]>> {
+  const byOwner = await unitsOwnedOnFirstDay(companyId, period, ownerIds);
+  const outside = await unitsOutsidePmOnFirstDay(companyId, period, [...byOwner.values()].flat());
+  if (!outside.size) return byOwner;
+  for (const [ownerId, unitIds] of [...byOwner]) {
+    const inPm = unitIds.filter((id) => !outside.has(id));
+    if (inPm.length) byOwner.set(ownerId, inPm);
+    else byOwner.delete(ownerId);
   }
   return byOwner;
 }
@@ -412,12 +452,25 @@ export async function createOwnerInvoice(input: {
 
   // Lines may only bill Units this Owner held on the period's first day.
   const held = new Set(
-    (await unitsHeldOnFirstDay(input.companyId, period, [owner.id])).get(owner.id) ?? [],
+    (await unitsOwnedOnFirstDay(input.companyId, period, [owner.id])).get(owner.id) ?? [],
   );
   const notHeld = input.lines.filter((l) => !held.has(l.unitId));
   if (notHeld.length) {
     throw new OwnerInvoiceError(
       `${notHeld.length} unit(s) were not owned by ${owner.name} on ${period.key}-01`,
+    );
+  }
+  // Brief 17: and only Units that were in Property Management on that day. A line naming a Unit that
+  // was not is REFUSED by name, never dropped in silence: the whole invoice is refused and nothing is
+  // written. Checked here, in the service, so the run, a hand-made invoice and any job meet it alike.
+  const outsidePm = await unitsOutsidePmOnFirstDay(input.companyId, period, input.lines.map((l) => l.unitId));
+  if (outsidePm.size) {
+    const who = pmUnitsPhrase(await namePmUnits(prisma, input.companyId, [...outsidePm]));
+    throw new OwnerInvoiceError(
+      `${who.subject} ${who.verb} not in Property Management for ${period.key}, so no owner service charge is owed for ${outsidePm.size === 1 ? "it" : "them"}. ` +
+        `An owner is charged because a service was agreed, not because they own the unit. No invoice was created.`,
+      409,
+      UNIT_NOT_IN_PROPERTY_MANAGEMENT,
     );
   }
   const drafts = new Map(

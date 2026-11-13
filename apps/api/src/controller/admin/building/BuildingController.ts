@@ -15,7 +15,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import {
   buildingCreateSchema,
@@ -268,6 +268,10 @@ export const getAllBuildings = async (req: Request, res: Response) => {
     if (req.managerScope?.buildingIds?.length) {
       where.id = { in: req.managerScope.buildingIds };
     }
+    // Brief 17: a manager's unit and owner counts are of the Units in Property Management. Empty for an
+    // administrator and for Buildings with no Property Management period: the queries are then today's.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const buildings = await prisma.building.findMany({
       where,
@@ -288,7 +292,7 @@ export const getAllBuildings = async (req: Request, res: Response) => {
           },
         },
         units: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...inPmOnly },
           select: { id: true },
         },
       },
@@ -312,6 +316,7 @@ export const getAllBuildings = async (req: Request, res: Response) => {
               some: {
                 isDeleted: false,
                 isActive: true,
+                ...(outsidePm.length ? { unitId: { notIn: outsidePm } } : {}),
                 unit: { buildingId: b.id, isDeleted: false },
               },
             },
@@ -353,6 +358,9 @@ export const getBuildingById = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "ID required" });
     }
     if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+    // Brief 17: for a manager, the Building's Units are the ones in Property Management (see getAllBuildings).
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const building = await prisma.building.findFirst({
       where: {
@@ -379,7 +387,7 @@ export const getBuildingById = async (req: Request, res: Response) => {
             },
           },
         },
-        units: { where: { isDeleted: false }, select: { id: true } },
+        units: { where: { isDeleted: false, ...inPmOnly }, select: { id: true } },
         documents: {
           where: { isDeleted: false },
           select: {
@@ -1022,6 +1030,10 @@ export const getBuildingReport = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "ID required" });
     }
     if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
+    // Brief 17: for a manager, total units and occupancy are of the Units in Property Management
+    // (four of four let, not four of ten). The administrator's building report is unchanged.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const label = resourceLabel(req);
 
@@ -1047,7 +1059,7 @@ export const getBuildingReport = async (req: Request, res: Response) => {
             },
           },
         },
-        units: { where: { isDeleted: false }, select: { id: true } },
+        units: { where: { isDeleted: false, ...inPmOnly }, select: { id: true } },
       },
     });
 
@@ -1067,7 +1079,7 @@ export const getBuildingReport = async (req: Request, res: Response) => {
       leasesActive,
       financials,
     ] = await Promise.all([
-      countUnitsByOccupancy({ buildingId, companyId, isDeleted: false }),
+      countUnitsByOccupancy({ buildingId, companyId, isDeleted: false, ...inPmOnly }),
       prisma.maintenanceRequest.count({
         where: {
           buildingId,

@@ -13,7 +13,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany, resolveBuildingId } from "@/utils/building-access";
-import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, leaseUnitIdsOutsidePm, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import {
   bulkUnitCreateSchema,
@@ -331,6 +331,12 @@ export const listUnits = async (req: Request, res: Response) => {
           }
         : {}),
     };
+    // Brief 17: a Unit with no Property Management role in force, in a Building that has a Property
+    // Management period, is left out of a manager's list and of the lease form's picker (for everyone).
+    // The administrator's list of the Building's Units stays whole. No such Building: no clause.
+    const outsidePm = (forLeaseAssignment ? await leaseUnitIdsOutsidePm(req, companyId) : await managerUnitIdsOutsidePm(req))
+      .filter((id) => id !== includeUnitId);
+    if (outsidePm.length) where.id = { notIn: outsidePm };
 
     const units = await prisma.unit.findMany({
       where,

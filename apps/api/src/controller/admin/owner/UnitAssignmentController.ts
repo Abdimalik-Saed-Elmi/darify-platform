@@ -11,7 +11,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied, managerBuildingIdFilter } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
   getActiveOwnershipForUnit,
@@ -76,19 +76,26 @@ function mapFeeSettings(
   };
 }
 
+/**
+ * `outsidePm` (Brief 17): a manager's Units outside Property Management, left out of every total.
+ * Empty (an administrator, or no Building with a Property Management period) adds no clause.
+ */
 async function assignmentMeta(
   companyId: string,
   buildingId?: string | { in: string[] },
+  outsidePm: string[] = [],
 ) {
   const unitScope: Prisma.UnitWhereInput = {
     companyId,
     isDeleted: false,
     ...(buildingId !== undefined ? { buildingId } : {}),
+    ...(outsidePm.length ? { id: { notIn: outsidePm } } : {}),
   };
   const ownershipScope: Prisma.OwnershipWhereInput = {
     companyId,
     isDeleted: false,
     isActive: true,
+    ...(outsidePm.length ? { unitId: { notIn: outsidePm } } : {}),
     ...(buildingId !== undefined
       ? { unit: { buildingId, isDeleted: false } }
       : {}),
@@ -158,12 +165,17 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
           ? "assigned"
           : "all";
 
-    const meta = await assignmentMeta(companyId, buildingScope);
+    // Brief 17: a manager's list of Units and their owners is of the Units in Property Management.
+    const outsidePm = await managerUnitIdsOutsidePm(req);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
+
+    const meta = await assignmentMeta(companyId, buildingScope, outsidePm);
 
     if (mode === "assigned") {
       const unitBase: Prisma.UnitWhereInput = {
         isDeleted: false,
         ...(buildingScope !== undefined ? { buildingId: buildingScope } : {}),
+        ...inPmOnly,
       };
 
       const where: Prisma.OwnershipWhereInput = {
@@ -346,6 +358,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       companyId,
       isDeleted: false,
       ...(buildingScope !== undefined ? { buildingId: buildingScope } : {}),
+      ...inPmOnly,
       ...(search
         ? {
             OR: [

@@ -21,6 +21,7 @@ import {
   getManagerScopeOrRespond,
   narrowManagerBuildingIds,
 } from "@/utils/manager-scope";
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
 import { getDashboardCommunicationSnapshot } from "@/services/sms/sms-analytics.service";
 import {
   companyUnitListQuerySchema,
@@ -132,6 +133,11 @@ export const getManagerDashboard = async (req: AuthRequest, res: Response) => {
 
     const { companyId } = scope;
     const mWhere = baseMaintenanceWhere(companyId, activeIds);
+    // Brief 17: the unit tiles count the Units in Property Management. In a Building with a Property
+    // Management period a Unit with no role in force is neither a unit of the manager's nor a vacancy.
+    // No such Building: no clause, and both counts are the queries they were.
+    const outsidePm = await unitIdsOutsidePm(prisma, companyId, activeIds);
+    const inPmOnly = outsidePm.length ? { id: { notIn: outsidePm } } : {};
 
     const trendStart = new Date();
     trendStart.setDate(trendStart.getDate() - (TREND_DAYS - 1));
@@ -174,6 +180,7 @@ export const getManagerDashboard = async (req: AuthRequest, res: Response) => {
           buildingId:
             activeIds.length === 1 ? activeIds[0] : { in: activeIds },
           isDeleted: false,
+          ...inPmOnly,
         },
       }),
       prisma.maintenanceRequest.count({ where: mWhere }),
@@ -228,6 +235,7 @@ export const getManagerDashboard = async (req: AuthRequest, res: Response) => {
         buildingId:
           activeIds.length === 1 ? activeIds[0] : { in: activeIds },
         isDeleted: false,
+        ...inPmOnly,
       }),
       prisma.tenant.count({
         where: {
