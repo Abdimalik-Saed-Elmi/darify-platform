@@ -131,8 +131,10 @@ async function reservationTransaction<T>(work: (tx: Db) => Promise<T>, options: 
 
 async function findPerson(db: Db, companyId: string, personId: unknown): Promise<string> {
   if (typeof personId !== "string" || !OBJECT_ID.test(personId)) throw new ReservationRuleError("Choose the prospective tenant");
-  const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true } });
+  const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true, isCompanySelf: true } });
   if (!person) throw new ReservationRuleError("The prospective tenant was not found");
+  // brief 16 P3-A (ledger review F3): the Company's own Person is never a tenant.
+  if (person.isCompanySelf === true) throw new ReservationRuleError("The company itself cannot be the prospective tenant");
   return person.id;
 }
 

@@ -275,6 +275,8 @@ describe("list and amend", () => {
   it("lists the Company's Associations with unit count and quota sum, and amends details without touching quotas", async () => {
     await tx((t) => createAssociation(t, { companyId: C, name: "Beta", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[0], basisPoints: 10_000 }] }));
     const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Alpha", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[1], basisPoints: 7000 }, { unitId: units[2], basisPoints: 3000 }] }));
+    // Brief 16 P3-B: the money account is checked when it is given, so it has to be an account of this Company (it was not, before).
+    db.seed("account", { id: "dddddddddddddddddddddddd", companyId: C, name: "Alpha Court bank", balance: 0, isDeleted: false, isActive: true });
     await tx((t) => amendAssociationDetails(t, C, id, { name: "Alpha Court", moneyAccountId: "dddddddddddddddddddddddd" }));
     const list = await listAssociations(db.direct, C, d("2026-02-01"));
     expect(list.map((a) => [a.name, a.unitCount, a.quotaSum, a.periodApportionment])).toEqual([
@@ -286,3 +288,105 @@ describe("list and amend", () => {
     await expect(readAssociation(db.direct, OTHER, id, d("2026-02-01"))).rejects.toThrow(/not found/);
   });
 });
+
+// ----- brief 16 P3-B -----
+/**
+ * Brief 16 defect 4. The Association's Cash & Bank Account (`moneyAccountId`) was stored unchecked, and
+ * the books rule ran only at the first levy posting. Now it is checked, and the account taken into the
+ * Association's Book, in the transaction that gives it; a refusal is a 400 (ValidationError) with the
+ * rule's own words, and nothing is saved.
+ */
+describe("brief 16 P3-B: giving an Association its Cash & Bank Account", () => {
+  const BANK = "dddddddddddddddddddddd01";
+  const USED = "dddddddddddddddddddddd02";
+  const ELSEWHERE = "dddddddddddddddddddddd03";
+  const account = (id: string) => db.all("account").find((a) => a.id === id)!;
+  const stored = (id: string) => db.all("association").find((a) => a.id === id)!.moneyAccountId ?? null;
+  const newAssociation = async (name: string, unit: number) =>
+    (await tx((t) => createAssociation(t, { companyId: C, name, effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[unit], basisPoints: 10_000 }] }))).id;
+
+  beforeEach(() => {
+    // Made on the Cash & Bank screen with Opening Balance 0: the account row and its one line of 0.
+    db.seed("account", { id: BANK, companyId: C, name: "Owners bank", balance: 0, openingBalance: 0, openingDate: d("2026-01-01"), isDeleted: false, isActive: true });
+    db.seed("accountTransaction", { companyId: C, accountId: BANK, amount: 0, type: "CREDIT", balanceAfter: 0, description: "Opening Balance", referenceType: "OPENING_BALANCE", referenceId: BANK });
+    // The Company's own bank, with rent in it.
+    db.seed("account", { id: USED, companyId: C, name: "Company bank", balance: 750, isDeleted: false, isActive: true });
+    db.seed("accountTransaction", { companyId: C, accountId: USED, amount: 750, type: "CREDIT", balanceAfter: 750, referenceType: "PAYMENT", referenceId: "eeeeeeeeeeeeeeeeeeeeeeee" });
+    // Another Company's empty account.
+    db.seed("account", { id: ELSEWHERE, companyId: OTHER, name: "Not ours", balance: 0, isDeleted: false, isActive: true });
+  });
+
+  it("an empty account is taken into the Association's Book in the same transaction", async () => {
+    const id = await newAssociation("Alpha", 0);
+    await tx((t) => amendAssociationDetails(t, C, id, { moneyAccountId: BANK }));
+    expect(stored(id)).toBe(BANK);
+    expect(account(BANK).bookRef).toBe(`assoc:${id}`);
+    expect(db.all("ledgerAccount").filter((l) => l.cashAndBankAccountId === BANK)).toMatchObject([{ companyId: C, bookRef: `assoc:${id}` }]);
+    // Giving the same account again is not an error and changes nothing.
+    await tx((t) => amendAssociationDetails(t, C, id, { moneyAccountId: BANK }));
+    expect(db.all("ledgerAccount").filter((l) => l.cashAndBankAccountId === BANK)).toHaveLength(1);
+  });
+
+  it("an account that holds Company money is refused with the rule's words (400), and nothing is saved", async () => {
+    const id = await newAssociation("Alpha", 0);
+    const refused = tx((t) => amendAssociationDetails(t, C, id, { name: "Renamed", moneyAccountId: USED }));
+    await expect(refused).rejects.toMatchObject({
+      statusCode: 400,
+      message: "This Cash & Bank Account already holds Company money; an association banks into an account of its own",
+    });
+    expect(stored(id)).toBeNull();
+    expect(db.all("association").find((a) => a.id === id)!.name).toBe("Alpha"); // the whole change is rolled back
+    expect(account(USED).bookRef ?? null).toBeNull();
+    expect(db.all("ledgerAccount").filter((l) => l.cashAndBankAccountId === USED)).toHaveLength(0);
+  });
+
+  it("an unknown account, and another Company's account, are refused (400): the id is no longer stored unchecked", async () => {
+    const id = await newAssociation("Alpha", 0);
+    for (const moneyAccountId of ["ffffffffffffffffffffffff", ELSEWHERE]) {
+      await expect(tx((t) => amendAssociationDetails(t, C, id, { moneyAccountId }))).rejects.toMatchObject({
+        statusCode: 400,
+        message: "The association's Cash & Bank Account was not found",
+      });
+    }
+    expect(stored(id)).toBeNull();
+    expect(account(ELSEWHERE).bookRef ?? null).toBeNull();
+  });
+
+  it("an account another Association has taken is refused, and stays with the first", async () => {
+    const first = await newAssociation("Alpha", 0);
+    const second = await newAssociation("Beta", 1);
+    await tx((t) => amendAssociationDetails(t, C, first, { moneyAccountId: BANK }));
+    await expect(tx((t) => amendAssociationDetails(t, C, second, { moneyAccountId: BANK }))).rejects.toMatchObject({
+      statusCode: 400,
+      message: "This Cash & Bank Account already belongs to another association's Book",
+    });
+    expect(stored(second)).toBeNull();
+    expect(account(BANK).bookRef).toBe(`assoc:${first}`);
+  });
+
+  it("clearing the field is still allowed, and the account stays the Association's (it never goes back to the Company)", async () => {
+    const id = await newAssociation("Alpha", 0);
+    await tx((t) => amendAssociationDetails(t, C, id, { moneyAccountId: BANK }));
+    await tx((t) => amendAssociationDetails(t, C, id, { moneyAccountId: null }));
+    expect(stored(id)).toBeNull();
+    expect(account(BANK).bookRef).toBe(`assoc:${id}`);
+  });
+
+  it("an amendment that does not name the account touches no account and makes no Ledger Account", async () => {
+    const id = await newAssociation("Alpha", 0);
+    await tx((t) => amendAssociationDetails(t, C, id, { name: "Alpha Court" }));
+    expect(db.all("ledgerAccount")).toHaveLength(0);
+    expect(account(BANK).bookRef ?? null).toBeNull();
+  });
+
+  it("createAssociation with a money account applies the same rule: taken when empty, refused whole when not", async () => {
+    const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Gamma", moneyAccountId: BANK, effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[2], basisPoints: 10_000 }] }));
+    expect(account(BANK).bookRef).toBe(`assoc:${id}`);
+    await expect(
+      tx((t) => createAssociation(t, { companyId: C, name: "Delta", moneyAccountId: USED, effectiveFrom: d("2026-01-01"), quotas: [{ unitId: units[3], basisPoints: 10_000 }] })),
+    ).rejects.toMatchObject({ statusCode: 400, message: expect.stringMatching(/already holds Company money/) });
+    expect(db.all("association").map((a) => a.name)).toEqual(["Gamma"]);
+    expect(account(USED).bookRef ?? null).toBeNull();
+  });
+});
+// ----- end brief 16 P3-B -----

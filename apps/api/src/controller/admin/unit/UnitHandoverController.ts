@@ -57,7 +57,10 @@ export function makeUnitHandoverHandler(ports: HandoverPorts) {
         entityType: "UNIT",
         entityId: unitId,
         newData: result,
-        description: `Handed over unit ${unitId} from sales to ${body.to} on ${result.transferDate.slice(0, 10)}`,
+        description:
+          body.to === "none"
+            ? `Handed over unit ${unitId} from sales to its buyer, into no other business, on ${result.transferDate.slice(0, 10)}`
+            : `Handed over unit ${unitId} from sales to ${body.to} on ${result.transferDate.slice(0, 10)}`,
         ipAddress: req.ip,
         userAgent: req.get("User-Agent"),
         userId: req.user?.id,

@@ -48,8 +48,20 @@ export const titleChainCreateSchema = z.object({
 
 export const titleChainUpdateSchema = titleChainCreateSchema;
 
+// brief 16 P3-A: a title-chain OWNER may be the Company itself, given as { companySelf: true } INSTEAD
+// of a Person id or a name and identity number. A body that sends `companySelf: true` together with
+// a Person id or an identity matches none of the three and is refused (400), rather than read as one
+// of them; `companySelf: false` beside a Person is the ordinary owner. Owners only: an evidence row's
+// `person` stays a personRefSchema.
+const notCompanySelf = { companySelf: z.literal(false).optional() };
+export const ownerRefSchema = z.union([
+  z.object({ companySelf: z.literal(true) }).strict(),
+  z.object({ personId: z.string().trim().min(1), ...notCompanySelf }),
+  z.object({ identity, ...notCompanySelf }),
+]);
+
 export const titleLinkCreateSchema = z.object({
-  owner: personRefSchema,
+  owner: ownerRefSchema,
   acquiredOn: z.coerce.date().optional().nullable(),
   acquiredOnPrecision: precision,
   relinquishedOn: z.coerce.date().optional().nullable(),

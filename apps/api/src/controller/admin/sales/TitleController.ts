@@ -20,7 +20,9 @@ import { assertCompanyDocumentPrivate, DOCUMENT_PRIVATE, DocumentNotPrivate } fr
 import {
   addTitleEvidence,
   addTitleLink,
+  companySelfOwner,
   createTitleChain,
+  isCompanySelfRef,
   loadTitleChainView,
   titleChainCompleteness,
   updateTitleChainLocation,
@@ -159,6 +161,10 @@ export const addLink = async (req: Request, res: Response) => {
     const parsed = titleLinkCreateSchema.safeParse(body(req));
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const who = await actor(req);
+    // brief 16 P3-A: the Company's own Person is recorded on first need BEFORE the transaction, so two
+    // requests at once meet on a plain duplicate key (and the loser reads the winner's row) rather
+    // than on a write conflict that would fail one of them. Inside the transaction it is then a read.
+    if (isCompanySelfRef(parsed.data.owner)) await companySelfOwner(db, companyId);
     const link = await prisma.$transaction((tx) =>
       addTitleLink(tx as unknown as Db, { companyId, titleChainId: req.params.chainId, ...parsed.data, byUserId: who.userId, byPersonId: who.personId, scope: salesRecordScope(req.user, companyId) }),
     );
@@ -377,6 +383,8 @@ export const createBuildingTitleChains = async (req: Request, res: Response) => 
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const { links, ...chain } = parsed.data;
     const who = await actor(req);
+    // brief 16 P3-A: as in addLink, the Company's own Person is recorded before the transaction.
+    if ((links ?? []).some((l) => isCompanySelfRef(l.owner))) await companySelfOwner(db, companyId);
     const data = await prisma.$transaction(
       (tx) =>
         createTitleChainsForBuilding(tx as unknown as Db, {

@@ -3,6 +3,8 @@ import { ownersForPeriod, ownershipsHeldOn, type OwnershipPeriod, type PeriodOwn
 import { inForceOn, quotaScheduleFailures, quotaSumOn, type QuotaInput } from "@/areas/assoc/quota-rules";
 import { attachUnitRole, detachUnitRole, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { JournalRuleError } from "@/services/books/journal-rules";
+import { associationAccounts } from "./association-books";
 
 /**
  * Association Management: the Association, its role table on core Unit, and its Participation
@@ -23,6 +25,8 @@ import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
  * edited otherwise. Changes only move forward: a schedule may not start before the one in force.
  *
  * Reads only core (Unit, Ownership, Person) and platform (errors). Callers pass a transaction.
+ * Brief 16 P3-B: one call into books, through this area's own `association-books.ts`, when the
+ * Association is given its Cash & Bank Account (`takeBankIntoBook` below).
  *
  * Attach and detach go through core's shared role rules (section F: src/areas/core/unit-role.service.ts,
  * kind ASSOC_UNIT): one open period per Unit across every Association, no overlap with a closed one,
@@ -97,6 +101,30 @@ async function unitLabelsFor(db: Db, unitIds: string[]): Promise<(unitId: string
   return (id) => numbers.get(id) ?? id;
 }
 
+// ----- brief 16 P3-B -----
+/**
+ * The Association has just been given a Cash & Bank Account (`moneyAccountId`): check it and take it
+ * into the Association's Book now, in the caller's transaction, by the same books rule the first levy
+ * posting used to apply (`ensureAssociationBank`, through `associationAccounts`).
+ *
+ * Before, the field was stored unchecked and the rule ran only at the first levy run or payment. So a
+ * wrong account was accepted here and refused later, somewhere else; and a right one stayed in the
+ * Company's Book, open to a rent receipt or an expense, until the first levy posted. Now a refusal
+ * rolls the whole change back (the Association keeps the account it had), and an accepted account is
+ * the Association's from this moment: `postCashAndBank` lets only its levy money in.
+ *
+ * books' refusal is a rule the administrator broke, so it is answered as one (400), with its words.
+ */
+async function takeBankIntoBook(db: Db, companyId: string, associationId: string): Promise<void> {
+  try {
+    await associationAccounts(db, { companyId, associationId });
+  } catch (error) {
+    if (error instanceof JournalRuleError) throw new ValidationError(error.message);
+    throw error;
+  }
+}
+// ----- end brief 16 P3-B -----
+
 /**
  * Creates an Association with its first Units and quota schedule, effective from one day.
  * `id` (Brief 16 ledger review F1) is given only by the building tick, which must write its period
@@ -124,6 +152,7 @@ export async function createAssociation(
     },
     select: { id: true },
   });
+  if (input.moneyAccountId) await takeBankIntoBook(db, input.companyId, created.id); // brief 16 P3-B
   await changeMembership(db, {
     companyId: input.companyId,
     associationId: created.id,
@@ -157,6 +186,7 @@ export async function amendAssociationDetails(db: Db, companyId: string, associa
   }
   if (!Object.keys(data).length) return;
   await db.association.update({ where: { id: associationId }, data, select: { id: true } });
+  if (change.moneyAccountId) await takeBankIntoBook(db, companyId, associationId); // brief 16 P3-B
 }
 
 /**

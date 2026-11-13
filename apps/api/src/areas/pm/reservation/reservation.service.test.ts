@@ -214,6 +214,10 @@ describe("what a reservation refuses", () => {
     const ctx = setup();
     await expect(reserve(ctx, { personId: "nobody" })).rejects.toThrow("Choose the prospective tenant");
     await expect(reserve(ctx, { personId: "d0000000000000000000000f" })).rejects.toThrow("was not found");
+    // brief 16 P3-A (ledger review F3): the Company's own Person is never a prospective tenant.
+    ctx.fake.seed("person", { id: "d000000000000000000000c0", companyId: C, name: "Hamar Homes", kind: "ORGANISATION", origin: "RECORDED", isCompanySelf: true, isDeleted: false });
+    await expect(reserve(ctx, { personId: "d000000000000000000000c0" })).rejects.toThrow("The company itself cannot be the prospective tenant");
+    expect(ctx.fake.all("reservation")).toHaveLength(0);
     await expect(reserve(ctx, { holdUntil: undefined })).rejects.toThrow("Give the date the unit is held until");
     await expect(reserve(ctx, { holdUntil: "2026-11-06" })).rejects.toThrow("cannot be before today");
     await expect(reserve(ctx, { holdFrom: undefined })).rejects.toThrow("Give the move-in date");

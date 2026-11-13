@@ -116,6 +116,43 @@ describe("Association API", () => {
     expect((await api("PATCH", `/${created.body.data.id}`, {})).status).toBe(400);
   });
 
+  // ----- brief 16 P3-B ----- the one field the web adds: PATCH { moneyAccountId } (docs/briefs/b16/p3b-contract.md)
+  it("PATCH { moneyAccountId }: an empty account is taken (200); one holding Company money is refused (400) with the reason, and nothing is saved", async () => {
+    const EMPTY = "665f0000000000000000d001";
+    const USED = "665f0000000000000000d002";
+    // Made on the Cash & Bank screen with Opening Balance 0: the row and its one line of 0.
+    h.db.seed("account", { id: EMPTY, companyId: C, name: "Owners bank", balance: 0, openingBalance: 0, openingDate: new Date("2026-01-01T00:00:00Z"), isDeleted: false, isActive: true });
+    h.db.seed("accountTransaction", { companyId: C, accountId: EMPTY, amount: 0, type: "CREDIT", balanceAfter: 0, description: "Opening Balance", referenceType: "OPENING_BALANCE", referenceId: EMPTY });
+    h.db.seed("account", { id: USED, companyId: C, name: "Company bank", balance: 750, isDeleted: false, isActive: true });
+    h.db.seed("accountTransaction", { companyId: C, accountId: USED, amount: 750, type: "CREDIT", balanceAfter: 750, referenceType: "PAYMENT", referenceId: "665f0000000000000000e001" });
+    const created = await api("POST", "/", { name: "Hodan Towers", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] });
+    const id = created.body.data.id as string;
+    const audits = () => h.db.all("auditLog").length;
+    const auditsBefore = audits();
+
+    const refused = await api("PATCH", `/${id}`, { moneyAccountId: USED });
+    expect(refused.status).toBe(400);
+    expect(refused.body).toMatchObject({ success: false, error: "This Cash & Bank Account already holds Company money; an association banks into an account of its own" });
+    expect((await api("GET", `/${id}`)).body.data.moneyAccountId ?? null).toBeNull();
+    expect(h.db.all("account").find((a) => a.id === USED)!.bookRef ?? null).toBeNull();
+
+    const unknown = await api("PATCH", `/${id}`, { moneyAccountId: "665f0000000000000000dfff" });
+    expect(unknown.status).toBe(400);
+    expect(unknown.body).toMatchObject({ success: false, error: "The association's Cash & Bank Account was not found" });
+    expect(audits()).toBe(auditsBefore); // a refused change is not audited as made
+
+    const malformed = await api("PATCH", `/${id}`, { moneyAccountId: "not-an-id" });
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.error.fieldErrors.moneyAccountId).toEqual(["Money account must be a valid id"]);
+
+    const taken = await api("PATCH", `/${id}`, { moneyAccountId: EMPTY });
+    expect(taken.status).toBe(200);
+    expect(taken.body.data).toMatchObject({ id, moneyAccountId: EMPTY });
+    expect(h.db.all("account").find((a) => a.id === EMPTY)!.bookRef).toBe(`assoc:${id}`);
+    expect(audits()).toBe(auditsBefore + 1);
+  });
+  // ----- end brief 16 P3-B -----
+
   it("is scoped to the caller's Company: another Company sees nothing and gets 404", async () => {
     const created = await api("POST", "/", { name: "Mine", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 10_000 }] });
     asCompany = OTHER;
