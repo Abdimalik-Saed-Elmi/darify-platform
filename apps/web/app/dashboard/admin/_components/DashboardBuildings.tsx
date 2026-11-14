@@ -228,7 +228,17 @@ function EmptyArt({ uid }: ArtProps) {
     );
 }
 
+// The drawing is chosen by a hash of the building id (sum of char codes, modulo the variant count), so it
+// is stable: the same building gets the same picture on every render, screen and filter, whatever the
+// order or length of the list. None of these drawings is a claim about the real building; the
+// "No photo yet" chip is what carries the meaning.
 const ART_VARIANTS = ["block", "villa", "empty"] as const;
+
+function artVariantFor(buildingId: string) {
+    let sum = 0;
+    for (let i = 0; i < buildingId.length; i++) sum += buildingId.charCodeAt(i);
+    return ART_VARIANTS[sum % ART_VARIANTS.length];
+}
 
 function CameraIcon({ struck }: { struck: boolean }) {
     return (
@@ -244,17 +254,15 @@ function CameraIcon({ struck }: { struck: boolean }) {
 function BuildingCard({
     row,
     profile,
-    index,
 }: {
     row: BuildingOverviewRow;
     profile?: BuildingProfile;
-    index: number;
 }) {
     const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
     const [photoFailed, setPhotoFailed] = useState(false);
     // One boolean decides the panel, the chip and nothing else, so the two states cannot both show.
     const hasPhoto = Boolean(profile?.imageUrl) && !photoFailed;
-    const variant = ART_VARIANTS[index % ART_VARIANTS.length];
+    const variant = artVariantFor(row.id);
 
     const place = [profile?.streetAddress ?? profile?.address, profile?.city].filter(Boolean).join(", ") || profile?.location;
     const floors = profile?.floors ? `${profile.floors} ${profile.floors === 1 ? "floor" : "floors"}` : null;
@@ -378,8 +386,8 @@ export function DashboardBuildings({
                 </div>
             ) : overview.length > 0 ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {overview.map((row, i) => (
-                        <BuildingCard key={row.id} row={row} profile={profileById.get(row.id)} index={i} />
+                    {overview.map((row) => (
+                        <BuildingCard key={row.id} row={row} profile={profileById.get(row.id)} />
                     ))}
                 </div>
             ) : (
