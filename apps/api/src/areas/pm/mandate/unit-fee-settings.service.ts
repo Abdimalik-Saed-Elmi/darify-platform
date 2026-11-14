@@ -33,17 +33,22 @@ export type UnitFeeTerms = {
   additionalFees: Prisma.InputJsonValue;
 };
 
-type NamedFee = { name: string; type: string; value: number };
-const namedFeesOf = (json: unknown): NamedFee[] =>
-  (Array.isArray(json) ? json : []).flatMap((f) => {
+/** Named fees folded by name, values summed (one OTHER_FEE is posted per entry, so two of a name charge their sum); a name whose entries differ in kind is "MIXED". */
+const namedFeesOf = (json: unknown): Map<string, { type: string; value: number }> => {
+  const folded = new Map<string, { type: string; value: number }>();
+  for (const f of Array.isArray(json) ? json : []) {
     const x = f as { name?: unknown; type?: unknown; value?: unknown } | null;
-    return x && typeof x.name === "string" && Number(x.value) > 0 ? [{ name: x.name, type: String(x.type), value: Number(x.value) }] : [];
-  });
+    if (!x || typeof x.name !== "string" || !(Number(x.value) > 0)) continue;
+    const seen = folded.get(x.name);
+    folded.set(x.name, { type: seen && seen.type !== String(x.type) ? "MIXED" : String(x.type), value: (seen?.value ?? 0) + Number(x.value) });
+  }
+  return folded;
+};
 
 /**
  * Whether a fee write CREATES or RAISES a charge (ledger review F5). Read per charge, not on a total,
  * because a percentage and a fixed amount cannot be added: the Service Fee is one charge and each named
- * fee (by its name) is another. A charge is raised when the new terms hold it and the stored terms did
+ * fee is another, by its name, with the values of entries sharing a name summed on both sides (the ledger posts one fee per entry). A charge is raised when the new terms hold it and the stored terms did
  * not (no row, no such name, or a value of 0), when its value is larger, or when its kind changed
  * (percentage to fixed or back: cannot be shown to be lower, so it counts as raising). A write that
  * only lowers charges, removes them or sets them to 0 raises nothing, and is the way to stop a fee on
@@ -56,8 +61,8 @@ export function feeWriteRaisesCharge(
   const service = Number(next.serviceFeeValue);
   if (service > 0 && (!stored || stored.serviceFeeType !== next.serviceFeeType || service > Number(stored.serviceFeeValue))) return true;
   const before = namedFeesOf(stored?.additionalFees);
-  return namedFeesOf(next.additionalFees).some((fee) => {
-    const old = before.find((o) => o.name === fee.name);
+  return [...namedFeesOf(next.additionalFees)].some(([name, fee]) => {
+    const old = before.get(name);
     return !old || old.type !== fee.type || fee.value > old.value;
   });
 }

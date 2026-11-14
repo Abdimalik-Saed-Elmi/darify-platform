@@ -4,6 +4,7 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { feeWriteRaisesCharge, saveUnitFeeSettings } from "./unit-fee-settings.service";
+import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
 
 /**
  * Brief 20, ruling G: setting or changing a fee on a Unit outside Property Management is refused with
@@ -151,5 +152,47 @@ describe("brief 20 G: the fee-settings write and the Property Management role", 
   it("feeWriteRaisesCharge: no row and a positive fee raises; an equal write raises nothing", () => {
     expect(feeWriteRaisesCharge(null, TERMS)).toBe(true);
     expect(feeWriteRaisesCharge({ serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] }, TERMS)).toBe(false);
+  });
+
+  // Ledger re-check N2: one OTHER_FEE is posted per entry, so entries sharing a name charge their sum.
+  it("feeWriteRaisesCharge sums entries of one name: doubling a fee raises it, and two of forty replacing one of fifty raises it", () => {
+    const stored = (fees: unknown[]) => ({ serviceFeeType: "PERCENTAGE", serviceFeeValue: 0, additionalFees: fees });
+    const fee = (value: number) => ({ name: "Cleaning", type: "FIXED", value });
+    const terms = (fees: unknown[]) => ({ ...TERMS, serviceFeeValue: 0, additionalFees: fees as never });
+    expect(feeWriteRaisesCharge(stored([fee(50)]), terms([fee(50), fee(50)]))).toBe(true);
+    expect(feeWriteRaisesCharge(stored([fee(50)]), terms([fee(40), fee(40)]))).toBe(true);
+    expect(feeWriteRaisesCharge(stored([fee(50)]), terms([fee(30), fee(20)]))).toBe(false);
+    expect(feeWriteRaisesCharge(stored([fee(50), fee(50)]), terms([fee(60)]))).toBe(false);
+    expect(feeWriteRaisesCharge(stored([fee(50), fee(50)]), terms([fee(101)]))).toBe(true);
+  });
+
+  it("refuses, on a unit outside the role, a write that doubles a named fee", async () => {
+    const db = world();
+    db.seed("unitFeeSettings", { id: "fee1", companyId: C, unitId: "flat1", mandateId: "m-flat1", serviceFeeType: "PERCENTAGE", serviceFeeValue: 0, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 50 }] });
+    const doubled = { ...TERMS, serviceFeeValue: 0, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 50 }, { name: "Cleaning", type: "FIXED", value: 50 }] };
+    expect(await refusal(save(db, "flat1", doubled))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+  });
+
+  it("refuses two fees of one name in the request itself, in plain words", () => {
+    const dup = { additionalFees: [{ name: "Cleaning", type: "FIXED", value: 40 }, { name: "Cleaning", type: "FIXED", value: 40 }] };
+    const out = unitFeeSettingsUpsertSchema.safeParse(dup);
+    expect(out.success).toBe(false);
+    expect(out.error?.issues[0].message).toBe('"Cleaning" is listed more than once. Give each fee its own name, or add the amounts into one fee.');
+    expect(unitFeeSettingsUpsertSchema.safeParse({ additionalFees: [{ name: "Cleaning", type: "FIXED", value: 40 }, { name: "Security", type: "FIXED", value: 40 }] }).success).toBe(true);
+  });
+
+  // Ledger re-check F6: the day the guard judges is today in the Company's zone.
+  it("judges today in the Company's zone: a role beginning today (local) is in, one beginning later is not, one that has ended is not", async () => {
+    const db = world();
+    for (const [id, from, to] of [["flat9", "2026-11-13", null], ["flat10", "2026-12-01", null], ["flat8", "2026-08-10", "2026-10-01"]] as const) {
+      db.seed("unit", { id, companyId: C, buildingId: "dayax", unitNumber: id, isDeleted: false });
+      db.seed("managementMandate", { id: `m-${id}`, companyId: C, unitId: id, isActive: true, isDeleted: false });
+      db.seed("rentalUnit", { id: `role-${id}`, companyId: C, unitId: id, effectiveFrom: day(from), effectiveTo: to ? day(to) : null });
+    }
+    // 22:00Z on 12 November is 01:00 on 13 November in Mogadishu: a role dated 13 November is in force; the UTC day would refuse it.
+    vi.setSystemTime(new Date("2026-11-12T22:00:00Z"));
+    expect((await refusal(save(db, "flat9"))).code).toBe("OK");
+    expect((await refusal(save(db, "flat10"))).code).toBe("UNIT_NOT_IN_PROPERTY_MANAGEMENT");
+    expect((await refusal(save(db, "flat8"))).code).toBe("UNIT_NOT_IN_PROPERTY_MANAGEMENT");
   });
 });
