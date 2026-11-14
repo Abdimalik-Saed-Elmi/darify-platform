@@ -148,54 +148,111 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Sukaan type scale (docs/ui/tokens.css) — Tailwind's own steps re-pointed so
+     every existing text-xs/sm/base/... renders at the kit size. Line-heights are
+     left at Tailwind's per-step ratios. text-3xl and above are not touched. */
+  --text-xs: var(--fs-caption);
+  --text-sm: var(--fs-body);
+  --text-base: var(--fs-section);
+  --text-lg: var(--fs-title);
+  --text-xl: var(--fs-money);
+  --text-2xl: var(--fs-stat);
 }
 
 :root {
   --radius: 0.625rem;
 
-  /* Logo-aligned brand (hex — overridden at runtime by --company-* where needed) */
-  --brand-accent: #f97316;
-  --brand-accent-strong: #ea580c;
-  --brand-accent-muted: #fb923c;
-  --brand-surface: #0a0a0a;
-  --brand-surface-elevated: #171717;
-  --brand-muted-on-dark: #a1a1aa;
-  --brand-chart-grid: #e4e4e7;
+  /* ===== Sukaan design kit — docs/ui/tokens.css, lifted wholesale ===== */
+  /* brand — both sampled from the logo */
+  --navy: #00467a;
+  --navy-deep: #06304f;
+  --navy-ink: #0b2740;
+  --gold: #ea9e18;
+  /* v2 additions (DESIGN-SPEC "Tokens"; values from dashboard-mockup.html :root) */
+  --navy-lift: #0a5a96;
+  --gold-soft: #f6c669;
+  /* text */
+  --ink: #1b2733;
+  --ink-2: #44586b;
+  --ink-3: #7b8ea0;
+  /* surfaces and lines */
+  --bg: #f6f8fa;
+  --card: #ffffff;
+  --line: #e4eaf0;
+  --line-soft: #edf1f5;
+  /* meaning */
+  --good: #2c8a4b;
+  --good-bg: #e8f3ec;
+  --warn: #b4740a;
+  --warn-bg: #fdf4e3;
+  --bad: #c0392b;
+  /* type scale */
+  --fs-label: 10px;
+  --fs-caption: 11px;
+  --fs-body: 13px;
+  --fs-card: 13.5px;
+  --fs-section: 14px;
+  --fs-title: 15.5px;
+  --fs-clock: 21px;
+  --fs-money: 22px;
+  --fs-stat: 25px;
+  /* spacing */
+  --gap: 12px;
+  --pad-card: 12px 14px;
+  --pad-page: 16px 18px;
+  /* shape (card radius stays on --radius = 10px, the v2 value) */
+  --r-card: 8px;
+  --r-ctrl: 6px;
+  --r-nav: 5px;
+  --bw: 1px;
+  /* layout */
+  --sidebar-w: 216px;
+  --topbar-h: 46px;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.004 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.004 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.004 285);
-  /* Orange accent (≈ orange-500 / orange-600) */
-  --primary: oklch(0.62 0.19 43);
+  /* ===== Brand family, re-pointed from orange to navy and gold (kit values only).
+     useCompanyTheme.ts still overrides --brand-accent* at runtime per company. ===== */
+  --brand-accent: var(--gold);
+  --brand-accent-strong: var(--warn);
+  --brand-accent-muted: var(--gold-soft);
+  --brand-surface: var(--navy-ink);
+  --brand-surface-elevated: var(--navy-deep);
+  --brand-muted-on-dark: var(--ink-3);
+  --brand-chart-grid: var(--line);
+
+  /* ===== shadcn roles, fed from the kit ===== */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--navy);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.965 0.008 43);
-  --secondary-foreground: oklch(0.25 0.02 43);
-  --muted: oklch(0.965 0.002 286);
-  --muted-foreground: oklch(0.492 0.015 286);
-  --accent: oklch(0.965 0.015 43);
-  --accent-foreground: oklch(0.25 0.06 43);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.004 286);
-  --input: oklch(0.91 0.004 286);
-  --ring: oklch(0.62 0.19 43);
-  /* Charts: orange highlight + neutral zinc series */
-  --chart-1: oklch(0.62 0.19 43);
+  --secondary: var(--line-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--line-soft);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--line-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--bad);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--navy);
+  /* Charts: navy highlight; 2..5 are not in the kit and stay neutral zinc */
+  --chart-1: var(--navy);
   --chart-2: oklch(0.45 0.02 286);
   --chart-3: oklch(0.56 0.02 286);
   --chart-4: oklch(0.68 0.015 286);
   --chart-5: oklch(0.38 0.02 286);
-  /* Dark sidebar primitives (shadcn Sidebar + aligned chrome) */
-  --sidebar: oklch(0.145 0.008 285);
+  /* Sidebar primitives (shadcn Sidebar + aligned chrome) */
+  --sidebar: var(--navy-deep);
   --sidebar-foreground: oklch(0.93 0.004 286);
-  --sidebar-primary: oklch(0.62 0.19 43);
+  --sidebar-primary: var(--navy-lift);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.012 285);
+  --sidebar-accent: var(--navy);
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.62 0.19 43);
+  --sidebar-ring: var(--navy-lift);
 }
 
 .dark {
@@ -230,6 +287,11 @@
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.68 0.19 43);
+}
+
+/* Kit rule: every figure tabular, so money columns line up (docs/ui/tokens.css) */
+.num, .stat-value, .money-value, .clock-time, td.amount {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
