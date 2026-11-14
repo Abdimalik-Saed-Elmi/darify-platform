@@ -8,7 +8,7 @@ const Navbar = async () => {
     const session = await auth();
 
     return (
-        <div className="flex h-full items-center justify-between px-4 md:px-6 bg-[var(--navy-deep)]">
+        <div className="flex h-full items-center justify-between px-4 md:px-[18px] bg-[var(--card)] border-b border-[var(--line)]">
             <div className="flex items-center gap-4">
                 <NavbarLeft />
                 <div className="hidden sm:block">
@@ -16,6 +16,7 @@ const Navbar = async () => {
                 </div>
             </div>
 
+            {/* Between the breadcrumb and the company chip: empty space (docs/ui/TOPBAR-AND-DARK.md). */}
             <NavbarActions user={session?.user ?? {}} />
         </div>
     )

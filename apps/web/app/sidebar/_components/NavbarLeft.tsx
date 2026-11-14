@@ -11,12 +11,12 @@ export function NavbarLeft() {
       <button
         onClick={toggleSidebar}
         type="button"
-        className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10 text-white transition-colors hover:bg-white/15"
+        className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-2)] transition-colors hover:bg-[var(--bg)]"
         aria-label="Toggle sidebar"
       >
         <Menu size={18} />
       </button>
-      <span className="text-sm font-medium text-white">Home</span>
+      <span className="text-sm font-bold text-[var(--ink)]">Home</span>
     </div>
   )
 }

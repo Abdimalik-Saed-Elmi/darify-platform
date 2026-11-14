@@ -67,15 +67,21 @@ const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; varian
                         <DropdownMenuTrigger asChild>
                             <button
                                 type="button"
-                                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                                className="flex items-center gap-[7px] rounded-[20px] border border-[var(--line)] py-[3px] pr-[9px] pl-[3px] text-left transition-colors hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy)]/30"
                             >
-                                <Avatar className="h-8 w-8 border border-white/20">
+                                <Avatar className="h-[26px] w-[26px]">
                                     <AvatarImage src={user?.image!} />
-                                    <AvatarFallback className="bg-white/15 text-white text-xs font-semibold">
+                                    <AvatarFallback className="bg-[linear-gradient(145deg,#F2AE33,#DE8E09)] text-[11px] font-extrabold text-[#3A2600]">
                                         {getInitials(user?.name)}
                                     </AvatarFallback>
                                 </Avatar>
-                                <span className="text-sm font-medium capitalize">{roleLabel}</span>
+                                <span className="hidden min-w-0 sm:block">
+                                    <span className="block max-w-[120px] truncate text-[11.5px] leading-[1.15] font-[650] text-[var(--ink-2)]">
+                                        {displayName(user.name)}
+                                    </span>
+                                    <span className="block text-[9px] capitalize text-[var(--ink-3)]">{roleLabel}</span>
+                                </span>
+                                <ChevronDown className="h-[11px] w-[11px] flex-none text-[var(--ink-3)]" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
@@ -110,14 +116,6 @@ const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; varian
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <button
-                        type="button"
-                        onClick={() => setShowSignOutDialog(true)}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-                        aria-label="Sign out"
-                    >
-                        <LogOut size={16} />
-                    </button>
                 </div>
 
                 <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>

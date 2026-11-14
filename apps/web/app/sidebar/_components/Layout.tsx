@@ -14,7 +14,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
 
                 {/* constant */}
                 <div
-                    className='sidebar-navbar fixed z-50 h-[60px] w-full bg-[var(--navy-deep)] pl-4 transition-all duration-300 print:hidden md:pl-[var(--sidebar-width,13.5rem)]'
+                    className='sidebar-navbar fixed z-50 h-[60px] w-full bg-[var(--card)] pl-4 transition-all duration-300 print:hidden md:pl-[var(--sidebar-width,13.5rem)]'
                     style={{ top: 'var(--banner-height, 0px)' }}
                 >
                     <Navbar />
