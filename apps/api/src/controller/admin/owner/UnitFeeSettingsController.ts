@@ -9,7 +9,10 @@ import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
 import { resolveOccupancyTypeForUnit } from "@/services/ownership-occupancy.service";
 import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
-import { ensureOpenMandate, feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
+import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
+import { saveUnitFeeSettings } from "@/areas/pm/mandate/unit-fee-settings.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { feeSettingsResponseShim } from "@/areas/pm/mandate/fee-settings-response-shim";
 
 interface Request extends ExpressRequest {
@@ -99,32 +102,15 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
     }
 
     const body = parsed.data;
-    // Phase 0 step 8: the terms belong to the Unit's open Mandate (opened here if the Unit has none yet).
-    const mandate = await ensureOpenMandate(prisma, unitId, companyId);
-    const existing = await prisma.unitFeeSettings.findFirst({
-      where: { unitId, companyId, mandateId: mandate.id, isDeleted: false },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    });
-
-    const settings = existing
-      ? await prisma.unitFeeSettings.update({
-          where: { id: existing.id },
-          data: {
-            serviceFeeType: body.serviceFeeType,
-            serviceFeeValue: body.serviceFeeValue,
-            additionalFees: body.additionalFees,
-          },
-        })
-      : await prisma.unitFeeSettings.create({
-          data: {
-            companyId,
-            unitId,
-            mandateId: mandate.id,
-            serviceFeeType: body.serviceFeeType,
-            serviceFeeValue: body.serviceFeeValue,
-            additionalFees: body.additionalFees,
-          },
-        });
+    // Brief 20 (ruling G): refused when the Unit is outside Property Management; the check and the write
+    // share one transaction, after the Unit's letting guard is claimed (saveUnitFeeSettings).
+    const { existing, settings } = await withCashAndBankTransaction((tx) =>
+      saveUnitFeeSettings(tx, {
+        companyId,
+        unitId,
+        terms: { serviceFeeType: body.serviceFeeType, serviceFeeValue: body.serviceFeeValue, additionalFees: body.additionalFees },
+      }),
+    );
 
     await createAuditLog({
       action: existing ? "UPDATE" : "CREATE",
@@ -149,6 +135,10 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
       message: "Fee settings saved",
     });
   } catch (error) {
+    // Brief 20: the Unit is not in Property Management; refused by name, with its code (409), as a lease is.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error saving unit fee settings:", error);
     return res.status(500).json({
       success: false,

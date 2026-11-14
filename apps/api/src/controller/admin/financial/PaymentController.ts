@@ -58,6 +58,8 @@ import {
   PaymentDeleteError,
 } from "@/services/financial/payment-delete.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
+import { guardRentPaymentUnit } from "@/services/rent-payment-unit.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { format, startOfDay } from "date-fns";
 import { invoiceDueDate, normalizeInvoiceDueDay } from "@/services/financial/invoice-dates";
@@ -524,8 +526,16 @@ export const createPayment = async (req: Request, res: Response) => {
       });
     }
 
+    // Brief 20 (ruling G): rent typed in against a Unit that no Invoice speaks for credits that Unit's
+    // owner and takes its Service Fee, so the Unit must be in Property Management on the day the money
+    // was paid (paidAt). A Unit typed in that is not the Invoice's own counts as typed in too. Rent on
+    // the Invoice's own Unit is not judged here. Checked inside the transaction below.
+    const handEnteredRentUnitId =
+      body.unitId && allocation.RENT > 0 && (!invoice || body.unitId !== invoice.unitId) ? body.unitId : null;
+
     // The Payment and the money landing in its Cash & Bank Account save together.
     const created = await withCashAndBankTransaction(async (tx) => {
+      if (handEnteredRentUnitId) await guardRentPaymentUnit(tx, { companyId, unitId: handEnteredRentUnitId, paidAt: body.paidAt });
       // M2: a counter number, taken in this transaction (a refused Payment uses none).
       // RC1: a typed number held by any receipt of the Company, before T or after, is refused.
       const receiptNumber = await resolveReceiptNumber(companyId, typedReceiptNumber, tx);
@@ -594,6 +604,10 @@ export const createPayment = async (req: Request, res: Response) => {
       message: "Payment recorded",
     });
   } catch (error) {
+    // Brief 20: the Unit is not in Property Management on the day paid; refused by name, with its code (409), as a lease is.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     const ruleError = cashAndBankRuleMessage(error);
     if (ruleError) return res.status(400).json({ success: false, error: ruleError });
     if (isReceiptNumberTaken(error)) {
