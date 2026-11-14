@@ -20,8 +20,6 @@ import {
   BarChart3,
   Plus,
   ExternalLink,
-  LineChart,
-  PieChart,
   FolderOpen,
   ArrowUpRight,
   ArrowDownRight,
@@ -42,8 +40,6 @@ import {
 } from "@/components/ui/select";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import PieChartComponent from "@/app/dashboard/global/_components/PieChartComponent";
-import AreaChartComponent from "@/app/dashboard/global/_components/AreaChartComponent";
 import { formatMoney } from "../reports/_components/types";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -52,6 +48,7 @@ import { DateInput } from "@/components/ui/date-input";
 import { DashboardHero } from "./DashboardHero";
 import { DashboardStatCard } from "./DashboardStatCard";
 import { DashboardMoneyCard } from "./DashboardMoneyCard";
+import { CollectedChart, UnitsDonut } from "./DashboardCharts";
 import {
     DashboardBuildings,
     type BuildingOverviewRow,
@@ -123,6 +120,11 @@ type Props = {
     buildingsOverview?: BuildingOverviewRow[];
     /** Address, cover photo and active flag per building, from the buildings read the page already makes. */
     buildingProfiles?: BuildingProfile[];
+    /**
+     * Unused since the donut moved to counts (occupied, vacant, the rest). Kept optional because the
+     * building manager dashboard shares this view and still passes it.
+     */
+    occupancyPieData?: Array<{ name: string; value: number; color: string }>;
     periodLabel: string;
     onApplyFilter: () => void;
     onResetFilter: () => void;
@@ -146,7 +148,6 @@ type Props = {
     totalExpenses: number;
     netIncome: number;
     incomeChartData: Array<{ name: string; value: number }>;
-    occupancyPieData: Array<{ name: string; value: number; color: string }>;
     pendingMaintenance: Array<{
         id: string;
         title: string;
@@ -284,7 +285,7 @@ export function AdminDashboardView({
     onFiltersChange,
     buildings,
     buildingsLoading,
-    buildingsOverview = [],
+    buildingsOverview,
     buildingProfiles = [],
     periodLabel,
     onApplyFilter,
@@ -303,7 +304,6 @@ export function AdminDashboardView({
     totalExpenses,
     netIncome,
     incomeChartData,
-    occupancyPieData,
     pendingMaintenance,
     recentExpenses,
     statusLabel,
@@ -592,11 +592,31 @@ export function AdminDashboardView({
                         loading={financialsLoading}
                     />
             </section>
-            <DashboardBuildings
-                overview={buildingsOverview}
-                profiles={buildingProfiles}
-                loading={statsLoading || Boolean(buildingsLoading)}
-            />
+            {/* Only pages that supply buildingsOverview show the cards (the building manager dashboard shares this view). */}
+            {buildingsOverview !== undefined ? (
+                <DashboardBuildings
+                    overview={buildingsOverview}
+                    profiles={buildingProfiles}
+                    loading={statsLoading || Boolean(buildingsLoading)}
+                />
+            ) : null}
+
+            {/* The two charts sit below the buildings: the buildings are what the eye lands on. */}
+            <section className="grid grid-cols-1 gap-3 xl:grid-cols-[1.85fr_1fr]">
+                <CollectedChart
+                    data={incomeChartData}
+                    periodLabel={periodLabel}
+                    loading={financialsLoading}
+                    formatValue={formatMoney}
+                />
+                <UnitsDonut
+                    totalUnits={totalUnits}
+                    occupiedUnits={occupiedUnits}
+                    vacantUnits={vacantUnits}
+                    occupancyRate={occupancyRate}
+                    loading={statsLoading}
+                />
+            </section>
 
             <section
                 className={cn(
@@ -733,71 +753,6 @@ export function AdminDashboardView({
                     </Button>
                     ) : null}
                 </div>
-            </section>
-
-            {/* Charts */}
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                <article className="xl:col-span-2 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                    <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
-                        <LineChart className="h-5 w-5 text-blue-600" />
-                        <div>
-                            <h3 className="text-base font-semibold text-slate-900">
-                                Income Overview
-                            </h3>
-                            <p className="text-xs text-slate-500">
-                                Monthly trend · {periodLabel}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="p-4 sm:p-5">
-                        {financialsLoading ? (
-                            <Skeleton className="h-[240px] w-full rounded-lg sm:h-[280px]" />
-                        ) : incomeChartData.length > 0 ? (
-                            <AreaChartComponent
-                                data={incomeChartData}
-                                height={240}
-                                gradientId="adminIncomeGradient"
-                                tooltipLabel="Income"
-                                valueFormatter={(v) => formatMoney(v)}
-                            />
-                        ) : (
-                            <div className="flex h-[240px] flex-col items-center justify-center text-sm text-slate-500 sm:h-[280px]">
-                                <FolderOpen className="h-10 w-10 text-slate-300 mb-2" />
-                                No income data for this period
-                            </div>
-                        )}
-                    </div>
-                </article>
-
-                <article className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                    <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
-                        <PieChart className="h-5 w-5 text-emerald-600" />
-                        <div>
-                            <h3 className="text-base font-semibold text-slate-900">
-                                Occupancy Status
-                            </h3>
-                            <p className="text-xs text-slate-500">Unit distribution</p>
-                        </div>
-                    </div>
-                    <div className="p-4 sm:p-5">
-                        {statsLoading ? (
-                            <Skeleton className="h-[240px] w-full rounded-lg sm:h-[280px]" />
-                        ) : occupancyPieData.some((d) => d.value > 0) ? (
-                            <PieChartComponent
-                                variant="donut"
-                                data={occupancyPieData}
-                                height={240}
-                                hideSliceLabels
-                                valueFormatter={(v) => `${v} units`}
-                            />
-                        ) : (
-                            <div className="flex h-[240px] flex-col items-center justify-center text-sm text-slate-500 sm:h-[280px]">
-                                <FolderOpen className="h-10 w-10 text-slate-300 mb-2" />
-                                No units registered yet
-                            </div>
-                        )}
-                    </div>
-                </article>
             </section>
 
             {/* Tables */}

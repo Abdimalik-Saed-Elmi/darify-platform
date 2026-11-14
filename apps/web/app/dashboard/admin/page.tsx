@@ -365,20 +365,6 @@ export default function AdminDashboardPage() {
   const pendingRent = dashboardFinancials?.outstanding ?? 0;
   const netIncome = totalIncome - periodSpend;
 
-  const ownerOccupiedUnits = data?.unitsByOccupancy?.ownerOccupied ?? 0;
-  const occupancyPieData = useMemo(
-    () => [
-      {
-        name: "Rented",
-        value: Math.max(occupiedUnits - ownerOccupiedUnits, 0),
-        color: "#10b981",
-      },
-      { name: "Owner-occupied", value: ownerOccupiedUnits, color: "#8b5cf6" },
-      { name: "Vacant", value: vacantUnits, color: "#f59e0b" },
-    ],
-    [occupiedUnits, ownerOccupiedUnits, vacantUnits],
-  );
-
   const userName = session?.user?.name || "Admin";
 
   const handleFiltersChange = (patch: Partial<DashboardFilterState>) => {
@@ -424,7 +410,7 @@ export default function AdminDashboardPage() {
       onFiltersChange={handleFiltersChange}
       buildings={buildings}
       buildingsLoading={buildingsLoading}
-      buildingsOverview={data?.buildingsOverview}
+      buildingsOverview={data?.buildingsOverview ?? []}
       buildingProfiles={buildings}
       periodLabel={periodLabel}
       onApplyFilter={handleApplyFilter}
@@ -443,7 +429,6 @@ export default function AdminDashboardPage() {
       totalExpenses={periodSpend}
       netIncome={netIncome}
       incomeChartData={incomeChartData}
-      occupancyPieData={occupancyPieData}
       pendingMaintenance={data?.unresolvedMaintenance.slice(0, 6) ?? []}
       recentExpenses={recentExpenses}
       statusLabel={(s) => STATUS_LABELS[s]}
