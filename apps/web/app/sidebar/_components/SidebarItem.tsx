@@ -61,7 +61,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon: Icon, label, href }) =>
                     </TooltipTrigger>
                     <TooltipContent
                         side="right"
-                        className="border border-white/10 bg-[#1a2234] text-white"
+                        className="border border-white/10 bg-[var(--navy-ink)] text-white"
                     >
                         {label}
                     </TooltipContent>

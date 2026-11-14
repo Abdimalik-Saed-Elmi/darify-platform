@@ -108,7 +108,7 @@ const SidebarUserAvatar = ({
                             </TooltipTrigger>
                             <TooltipContent
                                 side="right"
-                                className="border border-white/10 bg-[#1a2234] text-white"
+                                className="border border-white/10 bg-[var(--navy-ink)] text-white"
                             >
                                 <p className="font-medium">{displayName(user.name)}</p>
                                 <p className="text-xs text-white/60">{roleLabel(user.role)}</p>
