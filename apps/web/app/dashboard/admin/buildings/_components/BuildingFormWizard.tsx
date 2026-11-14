@@ -219,6 +219,28 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
     }));
   }, [locationQuery.data]);
 
+  // A NEW building's country starts from the Company's (owner's ruling of 14 November), else Somalia as before. A failed or slow read
+  // leaves "Somalia"; a country the person has already chosen is never replaced.
+  const countryTouched = useRef(false);
+  const defaultsQuery = useQuery({
+    queryKey: ["building-location-defaults"],
+    queryFn: async () => {
+      const res = await apiFetch<{ defaultCountry: string }>("/api/v1/admin/buildings/location-defaults");
+      if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Failed to load the default country");
+      return res.data;
+    },
+    enabled: mode === "create",
+    retry: false,
+  });
+  const defaultsApplied = useRef(false);
+  useEffect(() => {
+    const country = defaultsQuery.data?.defaultCountry;
+    if (!country || defaultsApplied.current) return;
+    defaultsApplied.current = true;
+    if (countryTouched.current) return;
+    setForm((prev) => ({ ...prev, country }));
+  }, [defaultsQuery.data]);
+
   const stepIndex = STEPS.findIndex((s) => s.id === activeStep);
   const isCreate = mode === "create";
   const hasExistingUnits = (building?.units?.length ?? 0) > 0;
@@ -959,7 +981,10 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
                       <CountrySelect
                         id="country"
                         value={form.country}
-                        onChange={(v) => setField("country", v)}
+                        onChange={(v) => {
+                          countryTouched.current = true;
+                          setField("country", v);
+                        }}
                         className={baseInput}
                       />
                     </Field>
