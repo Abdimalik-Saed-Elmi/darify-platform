@@ -125,6 +125,8 @@ describe("brief 20 G: a hand-made rent invoice and the Property Management role"
     expect(updated.periodStartDate?.toISOString()).toBe("2026-11-01T00:00:00.000Z");
     expect(updated.periodEndDate?.toISOString()).toBe("2026-11-30T00:00:00.000Z");
     expect(invoiceUpdateSchema.safeParse({ periodStartDate: "2026-02-30" }).success).toBe(false);
+    // Date.UTC maps years 0 to 99 into the 1900s; that must not pass as a real date.
+    expect(invoiceUpdateSchema.safeParse({ periodStartDate: "0099-01-01" }).success).toBe(false);
     expect(invoiceUpdateSchema.parse({ notes: "x" }).periodStartDate).toBeUndefined();
   });
 });

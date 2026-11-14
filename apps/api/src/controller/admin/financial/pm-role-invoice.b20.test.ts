@@ -122,4 +122,23 @@ describe("brief 20 G: PUT /invoices/:id", () => {
     const out = await call(updateInvoice as never, { notes: "Called the tenant" }, { invoiceId: INV });
     notRoleRefused(out);
   });
+
+  // Ledger re-check F6: the unit arm and the period arm of the edit's trigger.
+  it("refuses moving a rent invoice to a unit outside the role: 409 with the code, invoice unchanged", async () => {
+    h.db.seed("invoice", invoice(INV, "in7"));
+    const out = await call(updateInvoice as never, { unitId: "out1" }, { invoiceId: INV });
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect(h.db.all("invoice").find((i) => i.id === INV)!.unitId).toBe("in7");
+  });
+
+  it("refuses moving a rent invoice's last day past the unit's role, though the unit holds the role for its first days", async () => {
+    // Unit 1's role runs from 10 August to 30 November (1 December exclusive); the invoice is 1 to 30 November.
+    h.db.seed("rentalUnit", { id: "role1", companyId: C, unitId: "out1", effectiveFrom: day("2026-08-10"), effectiveTo: day("2026-12-01") });
+    h.db.seed("invoice", invoice(INV, "out1"));
+    const out = await call(updateInvoice as never, { periodEndDate: "2026-12-15" }, { invoiceId: INV });
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect((h.db.all("invoice").find((i) => i.id === INV)!.periodEndDate as Date).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+  });
 });

@@ -17,6 +17,8 @@ import { businessDateOf } from "@/utils/business-timezone";
  * business day: the same day recordPaymentInBooks dates the books entry by), never today: a payment
  * recorded late for an earlier month is judged on the day it was paid.
  *
+ * POST /payments cannot reach this today: its schema requires an invoice (ADR 0001, paymentCreateSchema.invoiceId), and a typed unit that is not the invoice's own is refused first ("Unit does not match invoice"). The guard stays for a future import or no-invoice route.
+ *
  * Rent on an Invoice is not judged here: the Invoice came from a lease that began while the Unit was
  * in Property Management (a lease is refused otherwise), and its rent is not refused while it runs.
  */

@@ -53,7 +53,7 @@ const invoiceCalendarDay = z.preprocess((value) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(value.trim());
     if (m) {
       const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-      return day.getUTCMonth() === Number(m[2]) - 1 && day.getUTCDate() === Number(m[3]) ? day : new Date(Number.NaN);
+      return day.getUTCFullYear() === Number(m[1]) && day.getUTCMonth() === Number(m[2]) - 1 && day.getUTCDate() === Number(m[3]) ? day : new Date(Number.NaN);
     }
   }
   const at = value instanceof Date || typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(Number.NaN);

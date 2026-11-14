@@ -915,7 +915,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
     const rentPlacementChanged =
       (nextRentAmount ?? 0) > 0 &&
       (nextUnitId !== existing.unitId ||
-        (nextRentAmount ?? 0) > (existing.rentAmount ?? 0) ||
+        (nextRentAmount ?? 0) > invoiceChargeAmounts(existing).RENT ||
         nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
         nextPeriodEnd.getTime() !== existing.periodEndDate.getTime());
 

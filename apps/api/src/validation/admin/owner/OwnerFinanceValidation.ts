@@ -74,7 +74,20 @@ export const unitFeeSettingsUpsertSchema = z.object({
     .optional()
     .default("PERCENTAGE"),
   serviceFeeValue: z.coerce.number().min(0).optional().default(0),
-  additionalFees: z.array(additionalFeeSchema).max(50).optional().default([]),
+  additionalFees: z
+    .array(additionalFeeSchema)
+    .max(50)
+    .superRefine((fees, ctx) => {
+      const seen = new Set<string>();
+      fees.forEach((fee, i) => {
+        if (seen.has(fee.name)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${fee.name}" is listed more than once. Give each fee its own name, or add the amounts into one fee.`, path: [i, "name"] });
+        }
+        seen.add(fee.name);
+      });
+    })
+    .optional()
+    .default([]),
 });
 
 /** Owner money moves through a Cash & Bank Account: a Top-up lands in it, a Payout leaves it. */
