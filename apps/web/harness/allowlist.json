@@ -9,6 +9,22 @@
     {
       "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
       "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else"
+    },
+    {
+      "path": "app/globals.css",
+      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md"
+    },
+    {
+      "path": "components/ui/sidebar.tsx",
+      "rule": "Interface mandate phase 1: SIDEBAR_WIDTH from 16rem to 13.5rem (216px), the width the owner set. The mobile and icon widths are unchanged. Nothing else in the component changed"
+    },
+    {
+      "path": "app/sidebar/_components/Layout.tsx",
+      "rule": "Interface mandate phase 1: the LIVE sidebar's --sidebar-width from 15.625rem (250px, the owner's \"248\") to 216px. Every role layout imports this file, not the shadcn component the kit names, so changing only that component would have moved no page; recorded for the owner in TO-OWNER.md"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarLayoutClient.tsx",
+      "rule": "Interface mandate phase 1: the same --sidebar-width change as app/sidebar/_components/Layout.tsx, which this client shell sets for the collapsed and expanded states"
     }
   ],
   "scriptsOnly": [
