@@ -1091,7 +1091,8 @@ async function main() {
 }
 
 // The rules are importable for offline checks (harness/normalise-check.mjs); main runs only as a script.
-export { normalise, todayStrings };
+// The walk is importable too (harness/density-sweep.mjs reuses the enumeration, sign-in and waiting): exports only, no behaviour change.
+export { normalise, todayStrings, ROLES, WEB_URL, API_URL, PORTALS_WITHOUT_LOGIN, enumerateRoutes, slugFor, resolveInstances, makeApiCtx, apiLogin, newRolePage, restoreSession, saveSession, signIn, sessionToken, waitReady, classify };
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
     console.error(err);
