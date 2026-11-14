@@ -1,23 +1,40 @@
 # To the owner
 
-Saturday 14 November 2026, 08:55. Your rulings of 08:23 are recorded word for word in `docs/questions/b16/RULINGS-2026-11-14-G-AND-H.md`. The two new sections you asked for are below, above the four.
+Saturday 14 November 2026, 11:30. Your rulings of 08:23 are recorded word for word in `docs/questions/b16/RULINGS-2026-11-14-G-AND-H.md`. The two new sections you asked for are below, above the four.
 
 ## Where we are
 
 - A building is registered once and works in all three businesses; "in Property Management" is a per-unit role with its own dates, and a saved start can now be corrected with a reason.
-- API `phase-0/boundaries` `5340557`; web `phase-0/screens` `980bfa1`. Nothing has landed today.
+- API `phase-0/boundaries` `5340557`; web `phase-0/screens` `980bfa1`. **Nothing has landed today.** Ruling G is built and waiting on the two gates that need the run slot.
 - The demo is up at http://localhost:3215 and clean: rebuilt from nothing at 06:01, 26 steps clicked, no test person, no pin, no stray history. It holds the run slot.
-- Open for you: one decision (I, below). Ruled and waiting on the run slot: G's build, H, and rulings A to D.
+- Open for you: two decisions (I and J, below), and whether to keep the two doors I closed beyond your ruling. Ruled and waiting: H, and rulings A to D.
 - **The gates that land API code need the run slot, which the demo holds. Nothing lands before the meeting.**
 
 ## What is next, in order
 
-1. **G's two checks** — being built now (the hand-entered rent payment and the fee-settings write check the role, with the lease's refusal sentence). About **5 engineer-hours, range 4 to 7**, counted site by site, not timed. Then the ledger review, then the gates and the landing when the run slot frees after the meeting.
+1. **Land G.** Built, reviewed and green on every gate that does not need the run slot. What is left is the live MongoDB suites and the golden master, **about 40 minutes**, the moment the demo gives the slot back. Then the web, if you want the fee button hidden rather than refused.
 2. **Decision I: the pinned architecture test.** About **12 hours, range 8 to 18**. It is the half of the one-gate answer that actually stops an eighth. Recommended, after the meeting.
 3. **H, the capture tool taught to click**, then the Features Guide regenerated: **2 to 3 hours**, as you ruled. After the meeting.
 4. **Rulings D, B, C, A**, stopped since this morning: D the two-process re-post race (**3 to 4 hours**), B the alarm screens (**not measured**), C the hand-made rent schedule (**not measured**), A the honest-door answer in the refusal (**not measured**).
 
 ## 1. Landed and done
+
+**Ruling G is built: four doors shut, not two.** You ruled two. Carrying it out found two more of the same fault, so the count is now eleven places, not seven.
+
+| Door | What could happen before | Judged on |
+|---|---|---|
+| 1. The hand-entered rent payment | rent recorded on a flat outside Property Management, and the Service Fee taken with it | the business day the money was paid |
+| 2. The fee-settings screen | a fee rate set on a flat the company does not manage | today |
+| 3. A hand-made tenant rent invoice | **(found, not ruled)** any flat, with no lease needed; the fee follows when the tenant pays | the invoice's own days |
+| 4. An edit of an existing invoice | **(found by the ledger review)** rent put onto a deposit-only invoice, or the invoice moved onto an unmanaged flat | the invoice's resulting days |
+
+Doors 3 and 4 are **each in their own commit**, so you can drop either and keep the two you ruled. My recommendation is to keep both: door 3 was the eighth place you predicted, and it was found because you asked for the confirmation, not by accident; door 4 was found by the review of door 3 and would have reopened it entirely.
+
+Also in the batch: a payment may no longer name a unit that is not its invoice's own (the bulk screen already refused that, the single one did not); the invoice period dates are now read as calendar days, so a date sent with a time zone can no longer shift the judged window by a day; and the fee screen refuses only a write that **creates or raises** a charge — a rate can always be lowered or cleared, which matters because an unmanaged flat that already carries a fee row keeps charging it until someone can zero it.
+
+**The ledger review found two High faults before any of it landed**, both in the first round and both now fixed: the invoice edit above, and a re-split that could raise rent onto a flat the first guard had skipped. Four Medium and the rest are in `docs/briefs/b17/ruling-g-ledger-review.md`.
+
+**Gates on the batch** (API `c5fd373`, not landed): tsc clean; the unit suite **2349 passed, 0 failed** (2310 before, plus 39 new tests); business-day zones 81/81. Two existing tests had to be put right, both mine and both recorded: the PM route recording, where 448 routes were compared and exactly one differed — the invoice route, same refusal, only two validation messages reworded — and a retry test that was already near its time limit. **Not yet run: the live MongoDB suites and the golden master, which need the run slot.** Nothing lands until they pass.
 
 **Your question answered: one gate is not possible, and the test is the half that matters.** Measured against the code at `5340557`, read-only, no run slot: `docs/briefs/b17/one-gate-measurement.md`. Two facts decide it.
 
@@ -38,14 +55,25 @@ Saturday 14 November 2026, 08:55. Your rulings of 08:23 are recorded word for wo
 A list of today's money writers is pinned in the build, each marked as gated, following a lease, not a Property Management charge, or a reversal. The build fails when a new writer appears, or an old one loses its guard. The pattern already exists twice in the code (the area map and the 42 detached promises), so this is the cheapest kind of work we do.
 - **Build it, after the meeting (recommended):** it is the only part of the answer that stops an eighth place being found by accident. It cannot prove the guard runs before the write, and it is blind to a write split across lines — the same blind spots the two existing checks have. 12 hours (8 to 18).
 - Or **fold the six existing checks onto one shape as well**: 35 hours in all (27 to 53), for consistency rather than safety. Not recommended before real data arrives.
-- Or **neither**: the seven doors are then shut, and the eighth is found the way the first seven were — by accident, or by you asking the right question on the right day.
+- Or **neither**: the doors now shut stay shut, and the next one is found the way all of these were — by accident, or by you asking the right question on the right day. Two were found today by asking.
+
+**J. The guards stop unmanaged FLATS. They do not stop unmanaged DAYS. Not measured.**
+Found by the ledger review, and it needs your word because the two halves of the system now disagree. If a flat is taken out of Property Management in the middle of a month, raising an invoice **by hand** for days after that is refused, while the **automatic** monthly run still bills them silently. Neither behaviour is obviously the wrong one.
+- **Leave it until Phase 1 (recommended):** it needs the automatic run and the hand screen to agree, which is a bigger question than a guard — it is the same "two records of one fact" problem as the mandate and the role. Nothing is wrong in anyone's books today. Cost: nothing now.
+- Or make the hand screen match the automatic run at once, by letting an invoice trust a running lease the way a payment trusts its invoice. Cost: not measured; by the shape of today's work, two to three hours with a review.
+- If left as it is: a manager who raises an invoice by hand after a mid-month change is refused and will not understand why, while the same rent goes out automatically the next month.
 
 ## 3. Found, not fixed
 
 | Finding | Severity | In anyone's path today |
 |---|---|---|
 | **DEF-1 family: the system can record but cannot un-record** — a gallery photograph, an entry in a unit's history, a recorded person. One name, three instances, more expected | Medium | Yes, at the first mistake in live data |
-| An eighth money path with no role check is to be expected until decision I is built | Medium | No, while the seven are shut |
+| Another money path with no role check is to be expected until decision I is built. Two were found today | Medium | No, while these are shut |
+| A flat already carrying a fee rate but no role keeps being charged the fee on its invoices. Shutting the doors stops new ones; it removes none. The demo's six flats carry none | Medium | No on the demo; yes on data where a rate was set before the role was |
+| A unit that has been deleted still passes the role check, so rent and a fee can be recorded on it | Low | No |
+| An invoice whose period ends before it starts is not refused by the API (our own screen refuses it) | Low | No |
+| A refusal tells someone to add the unit to Property Management "for that day", which cannot be done for a day before the attachment began | Low | Yes, as confusing wording |
+| The role guard adds about a fifth to the time of an invoice write that is being retried (2958 to 3511 ms on the slowest test, measured) | Low | No |
 | Five places leave a request hanging with no answer when an error escapes. Not money | Medium | Yes, rarely |
 | The scheduled jobs log a failure and raise no alarm. Switched off today; fix before switching on | Medium | No |
 | A hand-made rent schedule is not checked against the role (ruling C, not yet built) | Medium | No |
