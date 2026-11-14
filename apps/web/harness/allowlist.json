@@ -25,6 +25,22 @@
     {
       "path": "app/sidebar/_components/SidebarLayoutClient.tsx",
       "rule": "Interface mandate phase 1: the same --sidebar-width change as app/sidebar/_components/Layout.tsx, which this client shell sets for the collapsed and expanded states"
+    },
+    {
+      "path": "app/sidebar/_components/MainSidebar.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 5 (styling only, the grouping unchanged): the mockup's navy gradient and the wave layer. Also removes min-w-[250px], which at the owner's 216px spilled the sidebar about 34px over the main content; that is the phase-1 width finishing its job, and the mobile drawer is unaffected"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarItem.tsx",
+      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate phase 5: the user block reads through the sidebar gradient and the avatar fallback takes the mockup's gold. Presentation only"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Interface mandate phase 5: the SectionDivider's class strings only (9px uppercase label, denser padding). Checked against this file's other allowlist entry: adminRoutes, managerRoutes and tenantRoutes are byte-identical and no label changed"
     }
   ],
   "scriptsOnly": [
