@@ -302,3 +302,23 @@ They predate Phase 0, and they break ADR-020, ADR-019 and ADR-041(d).
 **Why it matters (the owner's words):** "The first client who uploads the wrong photograph will hit the same wall, and the answer cannot be 'rebuild the database'."
 
 **What it needs:** a remove control on each saved gallery photograph on the building form; an API route (or the existing building update accepting a list of photographs to drop) that removes the link and the stored file; the same for a unit's photographs and for replacing a cover photograph; a record of who removed what. The API response of the building stays as it is. **Size:** not measured.
+
+**It is one instance of a family.** The owner named the family on 14 November 2026: *the system can record, but it cannot un-record.* This task is DEF-1a; DEF-1b (an entry in a unit's history) and DEF-1c (a recorded person) are the same wall and are `P1-UNRECORD` below. See `docs/spec/WHAT-WAS-SOLVED.md`, DEF-1.
+
+## P1-UNRECORD. A mistake in live data cannot be taken out (owner's ruling of 14 November 2026: record as one family, do not fix now)
+
+**The defect, in the owner's words:** "The system can record, but it cannot un-record. A mistake entered into live data has no correction and no removal. Today the only cure was to rebuild the database."
+
+**The three known instances:** DEF-1a a saved gallery photograph (`P1-PHOTO-REMOVE` above); DEF-1b an entry in a unit's history — including the CORRECTION entries that a trial of "change start date" leaves behind — cannot be corrected or deleted; DEF-1c a recorded person cannot be deleted, by any route.
+
+**How it was met:** four trial entries and one test person on the demo could not be cleared. The demo was rebuilt from nothing: 25 minutes. On a client's data there is no rebuild.
+
+**What it needs:** a decision first, not code — for each kind of record, is the answer a correction (a new entry that supersedes, with who and why, as "change start date" now does), a soft removal that a reader can see was removed, or a hard delete restricted to platform staff. History and money records should get corrections, not deletions. Then one pattern applied to the three instances, and a rule that a new kind of record is not added until its un-recording is answered. **Size:** not measured.
+
+## P1-MANDATE-ROLE. Units carrying an open mandate and no Property Management role (owner's ruling E of 14 November 2026, corrected)
+
+**What is true**, measured on `5340557` (`docs/briefs/b17/mandate-money-read.md`), not assumed: every live unit gets an open mandate (ADR-023), so a unit can carry an open mandate while its building has no Property Management role for it — on the demo, six flats do. **And the Service Fee on rent is taken through the mandate:** `postOwnerRentCollection` (`src/services/owner-ledger.service.ts:185`) reaches the fee terms through `feeSettingsForUnit` (`src/areas/pm/mandate/mandate.service.ts:188-198`), which accepts a fee row only under the unit's open mandate. The mandate's own fields decide no amount — the rate lives on `UnitFeeSettings` — but whether the mandate exists decides whether the fee is taken at all.
+
+**The earlier wording was wrong.** The sentence "nothing reads the mandate for money" was the condition the owner attached to deferring this item; it did not survive the check. The two live gaps it hid were closed on 14 November 2026 (the hand-entered rent payment and the fee-settings write now check the unit's role).
+
+**What is left for Phase 1:** the mandate and the Property Management role are two records of the same fact and can disagree. Decide which is the truth and make the other follow it — either a unit outside the role carries no open mandate, or the mandate is kept and every money path asks the role (see the one-gate measurement, `docs/briefs/b17/one-gate-measurement.md`). Until then: no rent row and no fee row on a unit outside Property Management. **Size:** not measured.

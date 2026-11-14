@@ -57,7 +57,22 @@ Each was ruled on by the owner on 13 November 2026 (`docs/questions/b16/RULINGS-
 - **GAP-2. A yearly association budget, levied by month.** An association budget is annual in real life: Dayax's is $24,000 a year, $2,000 a month. Today a budget is one total for a run of months and a levy run levies the whole period at once, so a yearly budget would raise one $24,000 levy. A levy run that charges the whole year at once is unusable. **Why it is left:** it is money code (the levy run, the apportionment and its rounding, arrears by month) and was outside Brief 16. **Until then:** a budget is entered a month at a time; the demo enters November at $2,000, which is right for the story. **What it needs:** a budget year, a levy run that takes one month of it, the rounding rule for the twelve parts, and a ledger review.
 
 ## Known defects: recorded, not fixed
-- **DEF-1. A saved gallery photograph cannot be removed.** No screen and no API route removes a saved gallery photograph of a building; "Remove" appears only on a photograph just chosen. The first client who uploads the wrong photograph cannot take it down. Recorded by the owner's ruling of 13 November 2026 (evening); the task is `P1-PHOTO-REMOVE` in `docs/plans/PHASE-1-tasks.md`.
+
+### DEF-1. The system can record, but it cannot un-record
+
+A mistake entered into live data has no correction and no removal. One family, not one row per discovery. Named by the owner on 14 November 2026 (`docs/questions/b16/RULINGS-2026-11-14-G-AND-H.md`): "On a client's real data there is no rebuild, and the first typo in a unit's history is permanent."
+
+Known instances:
+
+| | What cannot be undone | Found |
+|---|---|---|
+| DEF-1a | A saved gallery photograph of a building. No screen and no API route removes one; "Remove" appears only on a photograph just chosen. | 13 November 2026, evening. Task `P1-PHOTO-REMOVE` in `docs/plans/PHASE-1-tasks.md`. |
+| DEF-1b | An entry in a unit's history. It cannot be corrected and it cannot be deleted — including the correction entries a trial of "change start date" leaves behind. | 14 November 2026, clearing the demo. |
+| DEF-1c | A recorded person. No API route deletes one. | 14 November 2026, clearing the demo. |
+
+A fourth is to be expected. The point of the family is that it should stop being discovered one row at a time: before a new kind of record is added, ask how a wrong one is taken out.
+
+On the demo the cure was to rebuild the database: 25 minutes. On a client's data there is no such cure. Not for fixing today, by the owner's ruling.
 
 ## What only you can supply
 - The e-mail footer phone, e-mail and postal address.
