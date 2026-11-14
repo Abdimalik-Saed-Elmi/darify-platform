@@ -49,6 +49,54 @@
     {
       "path": "app/dashboard/admin/page.tsx",
       "rule": "Interface mandate phase 4: passes the dashboard payload the new composition needs (buildingsOverview, the twelve-month collected series, the donut's three counts) from reads the page already made. No new request, no new endpoint, and the occupancy line is untouched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/owners/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/reports/rent-collection/page.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/inventory/_components/StockBatchesSection.tsx",
+      "rule": "Interface mandate phase 3: the stock-batch table was wider than its container at the new scale; its min-width drops from 1040px to 960px and its padding from px-5 to px-4. Its only consumer is ProductDetail.tsx (SupplyDetailPanel imports just SetBatchCostDialog from it, unchanged); the table keeps its own overflow-x-auto, so the phone layout still scrolls"
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/Column.tsx",
+      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed"
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/List.tsx",
+      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only"
+    },
+    {
+      "path": "components/ui/data-table-cells.tsx",
+      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected — that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
     }
   ],
   "scriptsOnly": [
