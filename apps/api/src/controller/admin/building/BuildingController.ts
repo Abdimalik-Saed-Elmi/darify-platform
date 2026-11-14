@@ -34,6 +34,7 @@ import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/addre
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
 import {
   applyBuildingPin,
+  companyDefaultCountry,
   readBuildingLocation,
   setAddressPin,
   validateBuildingPin,
@@ -847,6 +848,22 @@ export const getBuildingLocation = async (req: Request, res: Response) => {
     }
     logger.error("Error reading building location:", error);
     return res.status(500).json({ success: false, error: "Failed to read the building's location", code: "INTERNAL_ERROR" });
+  }
+};
+/**
+ * GET /buildings/location-defaults: the country a NEW building's Location step starts from (owner's
+ * ruling of 14 November): the Company's country, else Somalia. The same rule as `defaultCountry` of the
+ * location read (companyDefaultCountry). Company is the token's; nothing else is read.
+ */
+export const getBuildingLocationDefaults = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const defaultCountry = await companyDefaultCountry(companyId);
+    return res.status(200).json({ success: true, data: { defaultCountry } });
+  } catch (error) {
+    logger.error("Error reading building location defaults:", error);
+    return res.status(500).json({ success: false, error: "Failed to read the location defaults", code: "INTERNAL_ERROR" });
   }
 };
 // ----- end brief 17 -----

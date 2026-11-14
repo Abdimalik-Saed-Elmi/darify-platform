@@ -9,6 +9,7 @@ import {
   getAllBuildings,
   getBuildingById,
   getBuildingLocation,
+  getBuildingLocationDefaults,
   getBuildingReport,
   toggleBuildingStatus,
   updateBuilding,
@@ -68,6 +69,8 @@ function buildCoreRoutes(
     validateUploadedFileContent,
     uploadBuildingGallery,
   );
+  // A literal path goes before every `/:id` route, or `/:id` would take it. Create-only: the manager router has no create, so no default for one.
+  if (allowCreate && !useBranchId) router.get("/location-defaults", getBuildingLocationDefaults);
   router.get(`/${id}/report`, getBuildingReport);
   // brief 17: the map pin read (R10-C5); the canonical and manager routers only, not the legacy /branches alias.
   if (!useBranchId) router.get(`/${id}/location`, getBuildingLocation);

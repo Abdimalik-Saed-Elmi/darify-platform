@@ -163,3 +163,23 @@ describe("a building's map pin (R10-C5)", () => {
     expect((await call(C.getBuildingLocation, { buildingId: id })).status).toBe(404);
   });
 });
+
+describe("the default country for a new building (owner's ruling of 14 November)", () => {
+  it("is the Company's country when it has one, else Somalia, and never another Company's", async () => {
+    h.db.seed("company", { id: "0000000000000000000000c2", name: "Nairobi Co", country: "Kenya", currency: "USD", isActive: true, isDeleted: false });
+    h.db.seed("company", { id: "0000000000000000000000c3", name: "No Country Co", country: "", currency: "USD", isActive: true, isDeleted: false });
+    const as = (companyId: string) => call(C.getBuildingLocationDefaults, {}, {}, { user: { id: USER, role: "ADMIN", companyId } });
+    expect(await as("0000000000000000000000c2")).toEqual({ status: 200, json: { success: true, data: { defaultCountry: "Kenya" } } });
+    expect((await as("0000000000000000000000c3")).json.data).toEqual({ defaultCountry: "Somalia" });
+    // The demo Company is Somalia; the Kenyan Company's answer above did not come from it, and this one is not Kenya's.
+    expect((await as(COMPANY)).json.data).toEqual({ defaultCountry: "Somalia" });
+    expect((await as(OTHER_COMPANY)).json.data).toEqual({ defaultCountry: "Somalia" });
+  });
+
+  it("agrees with the location read's defaultCountry", async () => {
+    const id = (await register({ country: "Kenya" })).json.data.id as string;
+    const read = await call(C.getBuildingLocation, { buildingId: id });
+    const defaults = await call(C.getBuildingLocationDefaults, {});
+    expect(defaults.json.data.defaultCountry).toBe(read.json.data.defaultCountry);
+  });
+});
