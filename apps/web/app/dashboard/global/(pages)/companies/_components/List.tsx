@@ -1,6 +1,7 @@
 "use client";
 import React, { useMemo } from "react";
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS } from "@/components/ui/data-table-cells";
 import { PlusIcon, Building2, Users, Layers, CheckCircle2, XCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
@@ -228,6 +229,7 @@ export function CompanyList() {
                         filterColumn="isActive"
                         searchColumn="name"
                         filterOptions={filterOptions}
+                        tableClassName={COMPACT_TABLE_CLASS}
                     />
                 )}
             </div>

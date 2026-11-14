@@ -100,7 +100,7 @@ export const Columns: ColumnDef<Company>[] = [
       const initials = getCompanyInitials(company.name);
 
       return (
-        <div className="flex items-center space-x-3 min-w-[250px] max-w-[300px]">
+        <div className="flex items-center space-x-3 min-w-[230px] max-w-[300px]">
           <div className="relative flex-shrink-0">
             <Avatar className="h-10 w-10 ring-2 ring-white shadow-lg">
               <AvatarImage
@@ -149,7 +149,7 @@ export const Columns: ColumnDef<Company>[] = [
     cell: ({ row }) => {
       const email = row.getValue("email") as string;
       return (
-        <div className="flex items-center space-x-2 min-w-[180px] max-w-[220px]">
+        <div className="flex items-center space-x-2 min-w-[150px] max-w-[220px]">
           <div className="p-1 bg-blue-100 rounded-md flex-shrink-0">
             <Mail className="h-3 w-3 text-blue-600" />
           </div>
@@ -173,7 +173,7 @@ export const Columns: ColumnDef<Company>[] = [
     cell: ({ row }) => {
       const businessType = row.getValue("businessType") as string;
       return (
-        <div className="flex items-center space-x-2 min-w-[120px]">
+        <div className="flex items-center space-x-2 min-w-[104px]">
           <Badge
             variant="outline"
             className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 border-blue-200"
@@ -191,7 +191,7 @@ export const Columns: ColumnDef<Company>[] = [
       const users = (row.getValue("users") as any[]) || [];
       const userCount = users.length;
       return (
-        <div className="flex items-center space-x-2 min-w-[100px]">
+        <div className="flex items-center space-x-2 min-w-[64px]">
           <div className="p-1.5 rounded-lg bg-yellow-100">
             <Users className="h-3 w-3 text-yellow-600" />
           </div>
@@ -208,7 +208,7 @@ export const Columns: ColumnDef<Company>[] = [
       const branchCount =
         (company.branches?.length ?? company.buildings?.length ?? 0);
       return (
-        <div className="flex items-center space-x-2 min-w-[100px]">
+        <div className="flex items-center space-x-2 min-w-[64px]">
           <div className="p-1.5 rounded-lg bg-purple-100">
             <Building2 className="h-3 w-3 text-purple-600" />
           </div>
@@ -226,7 +226,7 @@ export const Columns: ColumnDef<Company>[] = [
         company.units?.length ??
         (company.buildings ?? []).reduce((s, b) => s + (b.units?.length ?? 0), 0);
       return (
-        <div className="flex items-center space-x-2 min-w-[100px]">
+        <div className="flex items-center space-x-2 min-w-[64px]">
           <div className="p-1.5 rounded-lg bg-emerald-100">
             <Layers className="h-3 w-3 text-emerald-600" />
           </div>
@@ -248,7 +248,7 @@ export const Columns: ColumnDef<Company>[] = [
     cell: ({ row }) => {
       const isActive = row.getValue("isActive") as boolean;
       return (
-        <div className="flex items-center space-x-2 min-w-[120px]">
+        <div className="flex items-center space-x-2 min-w-[104px]">
           <div className={`flex items-center space-x-2 px-2 py-1.5 rounded-full ${isActive
               ? 'bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200'
               : 'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200'

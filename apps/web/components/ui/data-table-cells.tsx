@@ -29,6 +29,22 @@ export const numericColMeta = {
   cellClassName: "w-[1%] whitespace-nowrap text-right",
 } as const;
 
+/**
+ * Opt-in `tableClassName` for wide money tables (never applied by DataTable
+ * itself): cells use 8px side padding instead of 12px, and truncated text
+ * wraps instead of cutting at an ellipsis so the table can use the width it
+ * has. Compact timestamp cells (`tabular-nums`) keep their single line.
+ */
+export const COMPACT_TABLE_CLASS =
+  "[&_th]:px-2 [&_td]:px-2 [&_td_.truncate:not(.tabular-nums)]:whitespace-normal [&_td_.truncate:not(.tabular-nums)]:break-words";
+
+/**
+ * Opt-in `tableClassName`: pins the last column (Actions) to the right edge of
+ * the scroll container so it stays reachable when the table still scrolls.
+ */
+export const STICKY_LAST_COLUMN_CLASS =
+  "[&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_th:last-child]:bg-slate-50 [&_td:last-child]:sticky [&_td:last-child]:right-0 [&_td:last-child]:bg-white [&_td:last-child]:shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.14)]";
+
 /** Stop row-level navigation when interacting with controls inside a cell. */
 export function stopRowClick(e: React.SyntheticEvent) {
   e.stopPropagation();

@@ -25,9 +25,11 @@ import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import {
   ActionIconBtn,
   ActionIconGroup,
+  COMPACT_TABLE_CLASS,
   dataTableActionsColumn,
   numericColMeta,
   shrinkColMeta,
+  STICKY_LAST_COLUMN_CLASS,
 } from "@/components/ui/data-table-cells";
 import { Button } from "@/components/ui/button";
 import { MonthPicker } from "@/components/ui/month-picker";
@@ -674,6 +676,7 @@ export function UtilityChargesList() {
             columns={columns}
             data={rows}
             variant="clean"
+            tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             hideToolbar
             dateFilter
             paginationResetKey={`${buildingId}|${month}|${allMonths}|${utility}|${status}`}

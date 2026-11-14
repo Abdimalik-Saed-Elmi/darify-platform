@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
@@ -198,6 +199,7 @@ export function TenantList() {
             filterOptions={filterOptions}
             filterTitle="Status"
             variant="clean"
+            tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             getRowHref={(row) => `/dashboard/admin/tenants/${row.id}`}
           />
         )}

@@ -73,18 +73,18 @@ export function StockBatchesSection({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1040px] text-left text-sm">
+          <table className="w-full min-w-[960px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/95 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-                <th className="h-9 px-5 py-2">Date</th>
-                <th className="h-9 px-5 py-2">Batch</th>
-                <th className="h-9 px-5 py-2">Supplier</th>
-                <th className="h-9 px-5 py-2">Expires</th>
-                <th className="h-9 px-5 py-2 text-right">Cost per unit</th>
-                <th className="h-9 px-5 py-2 text-right">Qty received</th>
-                <th className="h-9 px-5 py-2 text-right">Qty left</th>
-                <th className="h-9 px-5 py-2 text-right">Value</th>
-                <th className="h-9 px-5 py-2 text-right">
+                <th className="h-9 px-4 py-2">Date</th>
+                <th className="h-9 px-4 py-2">Batch</th>
+                <th className="h-9 px-4 py-2">Supplier</th>
+                <th className="h-9 px-4 py-2">Expires</th>
+                <th className="h-9 px-4 py-2 text-right">Cost per unit</th>
+                <th className="h-9 px-4 py-2 text-right">Qty received</th>
+                <th className="h-9 px-4 py-2 text-right">Qty left</th>
+                <th className="h-9 px-4 py-2 text-right">Value</th>
+                <th className="h-9 px-4 py-2 text-right">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
@@ -95,10 +95,10 @@ export function StockBatchesSection({
                   key={batch.id}
                   className={`hover:bg-slate-50/60 ${batch.quantityLeft <= 0 ? 'text-slate-400' : ''}`}
                 >
-                  <td className="whitespace-nowrap px-5 py-3 text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
                     {formatDate(batch.receivedAt)}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-4 py-3">
                     <span className="text-slate-700">
                       {batch.source === 'OPENING' ? 'Opening stock' : 'Stock In'}
                     </span>
@@ -106,8 +106,8 @@ export function StockBatchesSection({
                       <span className="ml-2 font-mono text-xs text-slate-500">{batch.reference}</span>
                     ) : null}
                   </td>
-                  <td className="px-5 py-3 text-slate-600">{batch.supplierName || '—'}</td>
-                  <td className="whitespace-nowrap px-5 py-3">
+                  <td className="px-4 py-3 text-slate-600">{batch.supplierName || '—'}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
                     {batch.expiresAt ? (
                       <span
                         className={
@@ -122,7 +122,7 @@ export function StockBatchesSection({
                       <span className="text-slate-400">—</span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right tabular-nums">
                     {batch.costMissing ? (
                       <span className="inline-flex items-center gap-2">
                         <Badge
@@ -147,16 +147,16 @@ export function StockBatchesSection({
                       })
                     )}
                   </td>
-                  <td className="px-5 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right tabular-nums">
                     {batch.quantityReceived}
                   </td>
-                  <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">
                     {batch.quantityLeft}
                   </td>
-                  <td className="px-5 py-3 text-right tabular-nums">
+                  <td className="px-4 py-3 text-right tabular-nums">
                     {batch.costMissing ? '—' : formatMoney(batch.quantityLeft * batch.costPerUnit)}
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-4 py-3 text-right">
                     {batch.quantityLeft > 0 ? (
                       <Button
                         type="button"

@@ -18,6 +18,7 @@ import {
 import { format } from "date-fns";
 
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -451,6 +452,7 @@ export function InvoiceList() {
             dateFilter
             data={filteredRows}
             variant="clean"
+            tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             hideToolbar
             paginationResetKey={debouncedSearch}
             getRowHref={(row) => `/dashboard/admin/financial/invoices/${row.id}`}

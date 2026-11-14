@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTablePaginationControls } from "@/components/ui/data-table-pagination";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { Input } from "@/components/ui/input";
@@ -303,6 +304,7 @@ export function ExpenseList() {
               dateFilter
               data={rows}
               variant="clean"
+              tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
               hideToolbar
               hidePagination
               externalPagination={{ pageIndex: page - 1, pageSize: PAGE_SIZE }}

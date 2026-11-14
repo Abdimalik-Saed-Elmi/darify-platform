@@ -13,6 +13,7 @@ import { sortByUnit } from "@/lib/unit-order";
 import { adminToast } from "@/lib/admin-toast";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { StatCard } from "@/app/dashboard/admin/financial/_components/StatCard";
 import { formatMoney } from "../_components/types";
@@ -344,6 +345,7 @@ export default function RentCollectionReportPage() {
                 columns={columns}
                 data={filteredRows}
                 variant="clean"
+                tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
                 hideToolbar
                 paginationResetKey={debouncedSearch}
                 emptyMessage="No collection records."

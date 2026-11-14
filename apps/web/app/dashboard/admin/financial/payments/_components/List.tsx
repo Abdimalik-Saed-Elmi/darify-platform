@@ -18,6 +18,7 @@ import {
 
 import { CancelWithReasonDialog } from "@/components/cancel-with-reason-dialog";
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
@@ -372,6 +373,7 @@ export function PaymentList() {
             data={filteredRows}
             hideToolbar
             variant="clean"
+            tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             paginationResetKey={debouncedSearch}
             getRowHref={(row) =>
               `/dashboard/admin/financial/payments/${row.id}`

@@ -18,6 +18,7 @@ import {
 import Link from "@/lib/portal-link";
 import { useRouter } from "@/lib/portal-nav";
 import { DataTable } from "@/components/ui/data-table";
+import { COMPACT_TABLE_CLASS, STICKY_LAST_COLUMN_CLASS } from "@/components/ui/data-table-cells";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -375,6 +376,7 @@ export function OwnerInvoiceList() {
             columns={columns}
             data={filteredRows}
             variant="clean"
+            tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             hideToolbar
             paginationResetKey={`${debouncedSearch}|${status}|${ownerId}|${tab}`}
             getRowId={(r) => r.id}
