@@ -72,7 +72,11 @@ function invoice(id: string, unitId: string, extra: object = {}) {
   };
 }
 
-const notRoleRefused = (out: { status: number; body: { code?: string } }) => expect(out.status === 409 && out.body.code === CODE).toBe(false);
+// Not a role refusal AND not a server error: a 500 must not pass for "the role let it through".
+const notRoleRefused = (out: { status: number; body: { code?: string } }) => {
+  expect(out.status).toBeLessThan(500);
+  expect(out.status === 409 && out.body.code === CODE).toBe(false);
+};
 
 beforeEach(() => {
   h.db = new FakePrisma({ schema: true });
@@ -82,7 +86,7 @@ beforeEach(() => {
   h.db.seed("paymentMethod", { id: PM, companyId: C, name: "Cash", isDeleted: false, isActive: true });
   h.db.seed("building", { id: "b1", companyId: C, name: "Dayax", isDeleted: false });
   for (const [id, unitNumber] of [["in7", "7"], ["out1", "1"]] as const) h.db.seed("unit", { id, companyId: C, buildingId: "b1", unitNumber, isDeleted: false });
-  h.db.seed("lease", { id: "l1", companyId: C, unitId: "out1", isDeleted: false, securityDeposit: 500 });
+  h.db.seed("lease", { id: "l1", companyId: C, unitId: "out1", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, rentAmount: 300, securityDeposit: 500 });
   h.db.seed("pmBuildingAttachment", { id: "att", companyId: C, buildingId: "b1", effectiveFrom: day("2026-08-10"), effectiveTo: null, openSlot: "OPEN" });
   h.db.seed("rentalUnit", { id: "role7", companyId: C, unitId: "in7", effectiveFrom: day("2026-08-10"), effectiveTo: null });
 });

@@ -49,6 +49,18 @@ export function assertRentInvoiceUnitInPm(db: unknown, companyId: string, unitId
  *     its end is not covered at all and is judged by the role, as before.
  * The role is read first and only a refusal is looked at again, so a building with no period, and an
  * invoice inside the role, are untouched. Reads only.
+ *
+ * Plainly: the state this lifts cannot arise through the supported routes today, so this is
+ * defensive, like the payment guard (rent-payment-unit.service.ts), and it does not fire daily. A
+ * role ends only in building-attachment.service.ts (endPmBuilding, changePmBuildingUnits), both
+ * gated by `openLettingsOfUnits`, which refuses while an ACTIVE or PENDING lease exists; nothing else
+ * writes `RentalUnit`; and a lease cannot be created or reactivated on a role-less unit. It stands
+ * for data that predates those gates, and for a future route that ends a role without them.
+ *
+ * The fail-closed catch in `guardRentInvoiceUnit`, and the unreadable-date returns below, have no
+ * cheap test: nothing seeds an unreadable lease date (`startDate` is non-null in the schema), and
+ * `FakePrisma.failOn` throws only from `create`, so a failing `lease.findFirst` cannot be made. They
+ * are small and read by eye; they are untested for that reason, not by accident.
  */
 async function leaseAlreadyAllowedCovers(
   tx: Prisma.TransactionClient,
