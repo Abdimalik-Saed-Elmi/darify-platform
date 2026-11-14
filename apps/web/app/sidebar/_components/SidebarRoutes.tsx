@@ -94,9 +94,9 @@ const SectionDivider = ({ title }: { title: string }) => {
     if (showCollapsed) return null;
 
     return (
-        <div className="px-4 pt-5 pb-2">
+        <div className="px-3 pt-3 pb-1">
             <p
-                className="text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 pb-2 border-b border-dashed border-white/[0.06]"
+                className="text-[9px] font-bold tracking-[0.17em] uppercase text-[#6B8CA8] pb-1.5 border-b border-dashed border-white/[0.06]"
                 style={{ borderBottomColor: `${primary}30` }}
             >
                 {title}

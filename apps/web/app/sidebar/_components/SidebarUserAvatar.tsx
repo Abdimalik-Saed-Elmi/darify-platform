@@ -69,7 +69,7 @@ const SidebarUserAvatar = ({
     const avatar = (
         <Avatar className="h-9 w-9 border border-white/15 shrink-0">
             <AvatarImage src={user?.image ?? undefined} />
-            <AvatarFallback className="bg-indigo-500/80 text-white text-xs font-semibold">
+            <AvatarFallback className="bg-[linear-gradient(145deg,#F2AE33,#DE8E09)] text-[#3A2600] text-xs font-extrabold">
                 {getInitials(user?.name)}
             </AvatarFallback>
         </Avatar>
@@ -93,7 +93,7 @@ const SidebarUserAvatar = ({
         <>
             <div
                 className={cn(
-                    "border-t border-white/10 bg-[#151c2c]",
+                    "border-t border-white/[0.09]",
                     isCollapsed ? "p-2" : "p-3"
                 )}
             >

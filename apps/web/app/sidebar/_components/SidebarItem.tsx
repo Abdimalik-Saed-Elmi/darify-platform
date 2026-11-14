@@ -33,21 +33,21 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon: Icon, label, href }) =>
                 "group relative flex items-center font-medium transition-all duration-200 rounded-lg",
                 showCollapsed
                     ? "justify-center h-10 w-10 mx-auto my-0.5"
-                    : "gap-3 px-4 py-2.5 mx-2 my-0.5",
+                    : "gap-[9px] px-[9px] py-[6.5px] mx-1 my-0.5",
                 isActive
-                    ? "bg-white text-[#1a2234] shadow-sm font-semibold"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                    ? "bg-[linear-gradient(90deg,#1570B8,#0E5B98)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] font-semibold"
+                    : "text-[#DCE8F2] hover:bg-white/10 hover:text-white"
             )}
         >
             <Icon
-                size={18}
+                size={15}
                 className={cn(
                     "shrink-0 transition-colors",
-                    isActive ? "text-[#1a2234]" : "text-white/60 group-hover:text-white"
+                    isActive ? "text-white" : "text-white/60 group-hover:text-white"
                 )}
             />
             {!showCollapsed && (
-                <span className="text-sm">{label}</span>
+                <span className="text-[12.5px] leading-tight">{label}</span>
             )}
         </Link>
     );

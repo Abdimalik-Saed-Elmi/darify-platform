@@ -124,18 +124,18 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
         "group w-full relative flex items-center font-medium rounded-lg transition-all duration-200",
         showCollapsed
           ? "justify-center h-10 w-10 my-0.5 mx-auto"
-          : "justify-between px-4 py-2.5 my-0.5 mx-2",
+          : "justify-between px-[9px] py-[6.5px] my-0.5 mx-1",
         isAnySubItemActive
-          ? "bg-white/10 text-white"
-          : "text-white/75 hover:bg-white/10 hover:text-white"
+          ? "bg-[linear-gradient(90deg,#1570B8,#0E5B98)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+          : "text-[#DCE8F2] hover:bg-white/10 hover:text-white"
       )}
     >
       <div className={cn(
         "flex items-center min-w-0",
-        showCollapsed ? "justify-center" : "gap-3"
+        showCollapsed ? "justify-center" : "gap-[9px]"
       )}>
         <Icon
-          size={18}
+          size={15}
           className={cn(
             "shrink-0 transition-colors",
             isAnySubItemActive ? "text-white" : "text-white/60 group-hover:text-white"
@@ -144,7 +144,7 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
         {!showCollapsed && (
           <span className={cn(
             "text-left truncate",
-            isCategory ? "text-xs font-semibold tracking-wider" : "text-sm"
+            isCategory ? "text-[11px] font-semibold tracking-wider" : "text-[12.5px] font-semibold"
           )}>
             {displayLabel}
           </span>
@@ -183,13 +183,13 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
       )}
 
       {isOpen && !showCollapsed && (
-        <div className="ml-4 mr-2 mt-0.5 mb-1 pl-3 border-l border-white/10">
+        <div className="ml-4 mr-1 mt-0.5 mb-1 pl-2 border-l border-white/10">
           {subItems.map((item) => {
             if (item.isLabel) {
               return (
                 <p
                   key={`label-${item.id}`}
-                  className="px-3 pt-3 pb-1 first:pt-1.5 text-[10px] font-bold tracking-[0.18em] uppercase text-zinc-500 select-none"
+                  className="px-2 pt-2.5 pb-1 first:pt-1.5 text-[9px] font-bold tracking-[0.17em] uppercase text-[#6B8CA8] select-none"
                 >
                   {item.label}
                 </p>
@@ -203,10 +203,10 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
                 href={`/${item.href}`}
                 onClick={closeMobileSidebar}
                 className={cn(
-                  "flex items-center px-3 py-2 my-0.5 rounded-md transition-all duration-200 text-sm",
+                  "flex items-center px-2 py-[4.5px] my-0.5 rounded-md transition-all duration-200 text-xs",
                   isActive
-                    ? "font-medium text-white bg-white/10"
-                    : "text-white/55 hover:bg-white/[0.06] hover:text-white/90"
+                    ? "font-semibold text-white bg-white/[0.07]"
+                    : "text-[#9DB6CB] hover:bg-white/[0.06] hover:text-white"
                 )}
               >
                 {item.label}

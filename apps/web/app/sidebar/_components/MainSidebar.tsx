@@ -3,6 +3,7 @@
 import React from 'react'
 import SidebarRoutes from './SidebarRoutes'
 import SidebarLogo from './SidebarLogo'
+import SidebarWaves from './SidebarWaves'
 import ClientUserAvatar from './ClientUserAvatar'
 import { useSidebarContext } from './SidebarContextProvider'
 import { cn } from '@/lib/utils'
@@ -18,17 +19,20 @@ const MainSidebar = ({ userRole }: MainSidebarProps) => {
   return (
     <div
       className={cn(
-        'h-full flex flex-col transition-all duration-300 relative',
-        'bg-[#1a2234]',
-        showCollapsed ? 'w-[72px]' : 'w-full min-w-[250px]',
+        'h-full flex flex-col transition-all duration-300 relative overflow-hidden',
+        'bg-[linear-gradient(185deg,#073A60_0%,var(--navy-deep)_55%,#052742_100%)]',
+        showCollapsed ? 'w-[72px]' : 'w-full',
       )}
     >
-      <SidebarLogo userRole={userRole} />
-      <div className="flex-1 overflow-y-auto overflow-x-hidden sidebar scroll-smooth">
+      <SidebarWaves />
+      <div className="relative z-[1]">
+        <SidebarLogo userRole={userRole} />
+      </div>
+      <div className="relative z-[1] flex-1 overflow-y-auto overflow-x-hidden sidebar scroll-smooth">
         <SidebarRoutes role={userRole} />
       </div>
 
-      <div className="mt-auto shrink-0">
+      <div className="relative z-[1] mt-auto shrink-0">
         <ClientUserAvatar />
       </div>
     </div>
