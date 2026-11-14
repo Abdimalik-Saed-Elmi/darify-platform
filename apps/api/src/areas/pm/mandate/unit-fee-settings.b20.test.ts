@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { saveUnitFeeSettings } from "./unit-fee-settings.service";
+import { feeWriteRaisesCharge, saveUnitFeeSettings } from "./unit-fee-settings.service";
 
 /**
  * Brief 20, ruling G: setting or changing a fee on a Unit outside Property Management is refused with
@@ -88,5 +88,68 @@ describe("brief 20 G: the fee-settings write and the Property Management role", 
     const db = world();
     expect((await refusal(save(db, "w1"))).code).toBe("OK");
     expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+
+  // Ledger review F5: a write that lowers or clears a charge on a unit outside the role is allowed.
+  describe("on a unit outside the role that already carries a fee row", () => {
+    const withRow = (value = 5, additionalFees: unknown[] = []) => {
+      const db = world();
+      db.seed("unitFeeSettings", { id: "fee1", companyId: C, unitId: "flat1", mandateId: "m-flat1", serviceFeeType: "PERCENTAGE", serviceFeeValue: value, additionalFees });
+      return db;
+    };
+    const fee1 = (db: FakePrisma) => db.all("unitFeeSettings").find((r) => r.id === "fee1")!;
+
+    it("allows lowering the service fee and clearing it to nothing", async () => {
+      const db = withRow(5);
+      expect((await refusal(save(db, "flat1", { ...TERMS, serviceFeeValue: 3 }))).code).toBe("OK");
+      expect(fee1(db).serviceFeeValue).toBe(3);
+      expect((await refusal(save(db, "flat1", { ...TERMS, serviceFeeValue: 0 }))).code).toBe("OK");
+      expect(fee1(db).serviceFeeValue).toBe(0);
+    });
+
+    it("refuses raising the service fee, changing its kind, or adding a named fee", async () => {
+      expect(await refusal(save(withRow(5), "flat1", { ...TERMS, serviceFeeValue: 8 }))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+      expect(await refusal(save(withRow(5), "flat1", { ...TERMS, serviceFeeType: "FIXED", serviceFeeValue: 5 }))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+      const added = { ...TERMS, serviceFeeValue: 5, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 20 }] };
+      expect(await refusal(save(withRow(5), "flat1", added))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+    });
+
+    it("reads named fees one by one: lowering one while keeping another is allowed, raising either is refused", async () => {
+      const stored = [{ name: "Cleaning", type: "FIXED", value: 20 }, { name: "Security", type: "FIXED", value: 10 }];
+      const db = withRow(5, stored);
+      const lowered = { ...TERMS, serviceFeeValue: 5, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 15 }, { name: "Security", type: "FIXED", value: 10 }] };
+      expect((await refusal(save(db, "flat1", lowered))).code).toBe("OK");
+      const raisedOne = { ...TERMS, serviceFeeValue: 1, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 15 }, { name: "Security", type: "FIXED", value: 11 }] };
+      expect(await refusal(save(db, "flat1", raisedOne))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+    });
+
+    it("leaves the row as it was when the write is refused", async () => {
+      const db = withRow(5);
+      await refusal(save(db, "flat1", { ...TERMS, serviceFeeValue: 8 }));
+      expect(fee1(db).serviceFeeValue).toBe(5);
+    });
+  });
+
+  it("allows a write that creates no charge on a unit with no row (all zero)", async () => {
+    const db = world();
+    expect((await refusal(save(db, "flat1", { ...TERMS, serviceFeeValue: 0 }))).code).toBe("OK");
+  });
+
+  it("rolls the letting-guard claim back when it refuses: nothing is left written", async () => {
+    const db = world();
+    expect((await refusal(save(db, "flat1"))).code).toBe("UNIT_NOT_IN_PROPERTY_MANAGEMENT");
+    expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+
+  it("names the unit as the lease's own refusal does when it has no number: 'This unit'", async () => {
+    const db = world();
+    db.seed("unit", { id: "flatX", companyId: C, buildingId: "dayax", unitNumber: null, isDeleted: false });
+    db.seed("managementMandate", { id: "m-flatX", companyId: C, unitId: "flatX", isActive: true, isDeleted: false });
+    expect((await refusal(save(db, "flatX"))).message).toMatch(/^This unit is not in Property Management, so a fee cannot be set on it/);
+  });
+
+  it("feeWriteRaisesCharge: no row and a positive fee raises; an equal write raises nothing", () => {
+    expect(feeWriteRaisesCharge(null, TERMS)).toBe(true);
+    expect(feeWriteRaisesCharge({ serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] }, TERMS)).toBe(false);
   });
 });

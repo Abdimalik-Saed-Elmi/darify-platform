@@ -1,13 +1,15 @@
 import type { Prisma } from "@prisma/client";
 import { assertUnitsInPm, type PmDay } from "@/areas/pm/pm-unit-scope";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
-import { ensureOpenMandate } from "./mandate.service";
+import { activeMandateForUnit, ensureOpenMandate } from "./mandate.service";
 
 /**
  * Brief 20, ruling G (the owner: "the fee-settings screen check[s] the role, the same way a lease
- * does, with the same refusal sentence"). Setting or changing the Service Fee, or any other fee, on a
- * Unit that is outside Property Management is refused by name, `UNIT_NOT_IN_PROPERTY_MANAGEMENT`
- * (409), in a Building that has a Property Management period. A Building with no period is untouched.
+ * does, with the same refusal sentence"). A write that CREATES or RAISES the Service Fee or any other fee
+ * (`feeWriteRaisesCharge`) on a Unit that is outside Property Management is refused by name,
+ * `UNIT_NOT_IN_PROPERTY_MANAGEMENT` (409), in a Building that has a Property Management period. A write
+ * that lowers or clears a charge is allowed (ledger review F5: a fee already on such a Unit keeps being
+ * taken on its invoices, and this is the one screen that can stop it). A Building with no period is untouched.
  *
  * The day is today in the Company's zone unless the caller gives one (the request carries no
  * effective date today). The check and the write are in the caller's transaction, after the Unit's
@@ -31,6 +33,35 @@ export type UnitFeeTerms = {
   additionalFees: Prisma.InputJsonValue;
 };
 
+type NamedFee = { name: string; type: string; value: number };
+const namedFeesOf = (json: unknown): NamedFee[] =>
+  (Array.isArray(json) ? json : []).flatMap((f) => {
+    const x = f as { name?: unknown; type?: unknown; value?: unknown } | null;
+    return x && typeof x.name === "string" && Number(x.value) > 0 ? [{ name: x.name, type: String(x.type), value: Number(x.value) }] : [];
+  });
+
+/**
+ * Whether a fee write CREATES or RAISES a charge (ledger review F5). Read per charge, not on a total,
+ * because a percentage and a fixed amount cannot be added: the Service Fee is one charge and each named
+ * fee (by its name) is another. A charge is raised when the new terms hold it and the stored terms did
+ * not (no row, no such name, or a value of 0), when its value is larger, or when its kind changed
+ * (percentage to fixed or back: cannot be shown to be lower, so it counts as raising). A write that
+ * only lowers charges, removes them or sets them to 0 raises nothing, and is the way to stop a fee on
+ * a Unit that is outside Property Management.
+ */
+export function feeWriteRaisesCharge(
+  stored: { serviceFeeType: string; serviceFeeValue: number; additionalFees: unknown } | null,
+  next: UnitFeeTerms,
+): boolean {
+  const service = Number(next.serviceFeeValue);
+  if (service > 0 && (!stored || stored.serviceFeeType !== next.serviceFeeType || service > Number(stored.serviceFeeValue))) return true;
+  const before = namedFeesOf(stored?.additionalFees);
+  return namedFeesOf(next.additionalFees).some((fee) => {
+    const old = before.find((o) => o.name === fee.name);
+    return !old || old.type !== fee.type || fee.value > old.value;
+  });
+}
+
 /** Saves the Unit's fee terms on its open Mandate (opened if the Unit has none yet). Runs inside the caller's transaction. */
 export async function saveUnitFeeSettings(
   tx: Prisma.TransactionClient,
@@ -38,14 +69,26 @@ export async function saveUnitFeeSettings(
 ) {
   const { companyId, unitId, terms } = args;
   await claimOwnerChargeUnit(tx, companyId, unitId);
-  await assertFeeSettingsUnitInPm(tx, companyId, unitId, args.on);
+
+  // What is stored, read without opening a Mandate: the refusal comes before any write.
+  const open = await activeMandateForUnit(tx, unitId, companyId);
+  const stored = open
+    ? await tx.unitFeeSettings.findFirst({
+        where: { unitId, companyId, mandateId: open.id, isDeleted: false },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      })
+    : null;
+  // Only a write that creates or raises a charge is judged; one that lowers or clears a charge is allowed (F5).
+  if (feeWriteRaisesCharge(stored, terms)) await assertFeeSettingsUnitInPm(tx, companyId, unitId, args.on);
 
   // Phase 0 step 8: the terms belong to the Unit's open Mandate (opened here if the Unit has none yet).
-  const mandate = await ensureOpenMandate(tx, unitId, companyId);
-  const existing = await tx.unitFeeSettings.findFirst({
-    where: { unitId, companyId, mandateId: mandate.id, isDeleted: false },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  });
+  const mandate = open ?? (await ensureOpenMandate(tx, unitId, companyId));
+  const existing =
+    stored ??
+    (await tx.unitFeeSettings.findFirst({
+      where: { unitId, companyId, mandateId: mandate.id, isDeleted: false },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    }));
   const settings = existing
     ? await tx.unitFeeSettings.update({
         where: { id: existing.id },

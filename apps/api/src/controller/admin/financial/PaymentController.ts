@@ -58,7 +58,7 @@ import {
   PaymentDeleteError,
 } from "@/services/financial/payment-delete.service";
 import { recordPaymentInBooks } from "@/services/financial/rent-postings.service";
-import { guardRentPaymentUnit } from "@/services/rent-payment-unit.service";
+import { guardRentPaymentUnit, handEnteredRentUnitId as handEnteredRentUnitIdOf } from "@/services/rent-payment-unit.service";
 import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { format, startOfDay } from "date-fns";
@@ -499,6 +499,12 @@ export const createPayment = async (req: Request, res: Response) => {
       }
     }
 
+    // Brief 20 (ledger review F2): a typed Unit that is not the Invoice's own is refused, as the bulk
+    // recording refuses it: rent on an Invoice goes to the Invoice's Unit and to no other.
+    if (invoice && body.unitId && body.unitId !== invoice.unitId) {
+      return res.status(400).json({ success: false, error: "Unit does not match invoice" });
+    }
+
     if (body.unitId && (await denyIfManagerUnitDenied(req, res, body.unitId))) {
       return;
     }
@@ -526,12 +532,10 @@ export const createPayment = async (req: Request, res: Response) => {
       });
     }
 
-    // Brief 20 (ruling G): rent typed in against a Unit that no Invoice speaks for credits that Unit's
-    // owner and takes its Service Fee, so the Unit must be in Property Management on the day the money
-    // was paid (paidAt). A Unit typed in that is not the Invoice's own counts as typed in too. Rent on
-    // the Invoice's own Unit is not judged here. Checked inside the transaction below.
-    const handEnteredRentUnitId =
-      body.unitId && allocation.RENT > 0 && (!invoice || body.unitId !== invoice.unitId) ? body.unitId : null;
+    // Brief 20 (ruling G): rent typed in against a Unit with no Invoice credits that Unit's owner and
+    // takes its Service Fee, so the Unit must be in Property Management on the day the money was paid
+    // (paidAt). Checked inside the transaction below.
+    const handEnteredRentUnitId = handEnteredRentUnitIdOf({ unitId: body.unitId, invoice });
 
     // The Payment and the money landing in its Cash & Bank Account save together.
     const created = await withCashAndBankTransaction(async (tx) => {

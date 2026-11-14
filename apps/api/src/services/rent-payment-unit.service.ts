@@ -32,6 +32,17 @@ export function assertRentPaymentUnitInPm(db: unknown, companyId: string, unitId
 }
 
 /**
+ * The Unit a rent Payment is judged on by its own date, or null when none is. Only a Payment typed in
+ * against a Unit with NO Invoice is judged here: it is the one rent that no letting speaks for. A
+ * Payment on an Invoice is on the Invoice's own Unit (a typed Unit that is not the Invoice's is refused
+ * by the caller, as the bulk recording refuses it), and that Invoice's rent was judged when it was
+ * raised (a lease, or the hand-made invoice's own days), not on the day it is paid.
+ */
+export function handEnteredRentUnitId(args: { unitId: string | null | undefined; invoice: unknown | null }): string | null {
+  return !args.invoice && args.unitId ? args.unitId : null;
+}
+
+/**
  * Inside the transaction that writes the Payment (Brief 19's rule): claim the Unit's letting guard,
  * then read the rule with `tx`. The guard is the document a start-date change of the Building's
  * Property Management period also claims, so the Payment and the change cannot both commit. Only a

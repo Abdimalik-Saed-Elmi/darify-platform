@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { guardRentPaymentUnit } from "./rent-payment-unit.service";
+import { guardRentPaymentUnit, handEnteredRentUnitId } from "./rent-payment-unit.service";
 
 /**
  * Brief 20, ruling G: a rent Payment typed in by hand against a Unit is judged on the day it was PAID
@@ -93,5 +93,39 @@ describe("brief 20 G: a hand-entered rent payment and the Property Management ro
     const db = world();
     await guard(db, "flat7", "2026-11-05T10:00:00Z");
     expect(db.all("unitLettingGuard").map((g) => `${g.id}:${g.version}`)).toEqual(["flat7:1"]);
+  });
+
+  // Ledger review F6: every date above is 10:00Z, where Mogadishu (UTC+3) and UTC are the same day.
+  // These are not, so a regression from the Company's business day to the UTC day fails here.
+  it("reads the Company's business day, not the UTC day: 01:00 local on 1 October is outside a role that ended that day", async () => {
+    const db = world();
+    // 22:00Z on 30 September is 01:00 on 1 October in Mogadishu: flat 8's role no longer holds. The UTC day, 30 September, would pass.
+    expect(await refusal(guard(db, "flat8", "2026-09-30T22:00:00Z"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+    // 20:59Z is still 30 September in Mogadishu (23:59): in the role.
+    expect((await refusal(guard(db, "flat8", "2026-09-30T20:59:00Z"))).code).toBe("OK");
+  });
+
+  it("reads the business day at the start too: 01:00 local on 10 August is inside a role that began that day", async () => {
+    const db = world();
+    // 22:00Z on 9 August is 01:00 on 10 August in Mogadishu: in. The UTC day, 9 August, would be refused.
+    expect((await refusal(guard(db, "flat7", "2026-08-09T22:00:00Z"))).code).toBe("OK");
+  });
+
+  it("rolls the letting-guard claim back when it refuses: nothing is left written", async () => {
+    const db = world();
+    expect((await refusal(guard(db, "flat1", "2026-11-05T10:00:00Z"))).code).toBe("UNIT_NOT_IN_PROPERTY_MANAGEMENT");
+    expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+
+  it("names the unit as the lease's own refusal does when it has no number: 'This unit'", async () => {
+    const db = world();
+    db.seed("unit", { id: "flatX", companyId: C, buildingId: "dayax", unitNumber: null, isDeleted: false });
+    expect((await refusal(guard(db, "flatX", "2026-11-05T10:00:00Z"))).message).toMatch(/^This unit is not in Property Management on the day this payment was made/);
+  });
+
+  it("judges by its own date only a payment typed in with a unit and NO invoice", () => {
+    expect(handEnteredRentUnitId({ unitId: "flat1", invoice: null })).toBe("flat1");
+    expect(handEnteredRentUnitId({ unitId: "flat1", invoice: { id: "inv1", unitId: "flat1" } })).toBeNull();
+    expect(handEnteredRentUnitId({ unitId: undefined, invoice: null })).toBeNull();
   });
 });
