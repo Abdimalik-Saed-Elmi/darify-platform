@@ -16,6 +16,13 @@ type Props = {
     dateShort: string;
 };
 
+/*
+ * Skyline colours. The rule: the silhouette must be darker than every point of the sky
+ * behind it; the windows are the detail, never the subject. (Before: back row #0B5894,
+ * front row #1270B4, sky end #0E66AB, windows #8FC6EE at .62 - the buildings vanished
+ * into the sky and only the windows showed.) The hero keeps its own gradient in both
+ * themes: it is a picture of a city, not a surface, so no dark-mode rule may reach it.
+ */
 function Skyline() {
     return (
         <svg
@@ -28,24 +35,24 @@ function Skyline() {
             <defs>
                 <linearGradient id="dashHeroSky" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#2E87CC" />
-                    <stop offset="1" stopColor="#0E66AB" />
+                    <stop offset="1" stopColor="#1A79BE" />
                 </linearGradient>
             </defs>
             <rect width="520" height="120" fill="url(#dashHeroSky)" />
-            <g fill="#0B5894" fillOpacity=".55">
+            <g fill="#05294A" fillOpacity=".55">
                 <rect x="14" y="52" width="48" height="68" rx="2" />
                 <rect x="72" y="34" width="38" height="86" rx="2" />
                 <rect x="300" y="44" width="42" height="76" rx="2" />
                 <rect x="470" y="60" width="40" height="60" rx="2" />
             </g>
-            <g fill="#1270B4">
+            <g fill="#063A63">
                 <rect x="120" y="26" width="62" height="94" rx="3" />
                 <rect x="192" y="48" width="44" height="72" rx="3" />
                 <rect x="246" y="14" width="46" height="106" rx="3" />
                 <rect x="352" y="38" width="56" height="82" rx="3" />
                 <rect x="418" y="58" width="42" height="62" rx="3" />
             </g>
-            <g fill="#8FC6EE" fillOpacity=".62">
+            <g fill="#9ED0F2" fillOpacity=".8">
                 <rect x="128" y="36" width="7" height="8" rx="1" />
                 <rect x="140" y="36" width="7" height="8" rx="1" />
                 <rect x="152" y="36" width="7" height="8" rx="1" />
