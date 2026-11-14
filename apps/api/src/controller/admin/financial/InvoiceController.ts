@@ -65,6 +65,8 @@ import {
   type PreparedUtilityCharge,
 } from "@/services/utility/utility-charge.service";
 import { addChargesToInvoice } from "@/services/utility/utility-charge-rules";
+import { guardRentInvoiceUnit } from "@/services/rent-invoice-unit.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import {
   parseRentPeriods,
   serializeRentPeriods,
@@ -487,6 +489,10 @@ export const createInvoice = async (req: Request, res: Response) => {
     // the bulk run. A concurrent charge for the same Unit, type and period meets the partial unique
     // index; that is answered as the overlap refusal (409) and nothing is written.
     const created = await withCashAndBankTransaction(async (tx) => {
+      // Brief 20: rent invoiced by hand is judged on the Invoice's own days; a deposit-only or utility-only Invoice carries no owner rent.
+      if (amounts.rentAmount > 0) {
+        await guardRentInvoiceUnit(tx, { companyId, unitId: body.unitId, periodStartDate: body.periodStartDate, periodEndDate: body.periodEndDate });
+      }
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       const invoice = await tx.invoice.create({
         data: {
@@ -543,6 +549,10 @@ export const createInvoice = async (req: Request, res: Response) => {
       message: "Invoice created",
     });
   } catch (error) {
+    // Brief 20: the Unit is not in Property Management for the Invoice's days; refused by name, with its code (409), as a lease is.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error creating invoice:", error);
     return res.status(500).json({ success: false, error: "Failed to create invoice" });
   }

@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Every call passes its own client, so the global one is never used (as rent-payment-unit.b20.test.ts).
+vi.mock("@/lib/prisma", () => ({ default: {} }));
+
+import { FakePrisma } from "@/test-support/fake-prisma";
+import { guardRentInvoiceUnit } from "./rent-invoice-unit.service";
+
+/**
+ * Brief 20, the third door of ruling G: a hand-made tenant rent Invoice is judged on its OWN days
+ * (periodStartDate to periodEndDate), with the lease's code and wording. Dayax has a Property
+ * Management period from 10 August 2026; flat 7 holds an open role; flat 8's role ended on 1 October
+ * 2026; flat 1 never had one; Waberi has no period. Every name and number is invented.
+ */
+
+const C = "c1";
+const day = (d: string) => new Date(`${d}T00:00:00Z`);
+
+function world() {
+  const db = new FakePrisma();
+  db.seed("company", { id: C, name: "Invented Homes", timezone: "Africa/Mogadishu" });
+  db.seed("building", { id: "dayax", companyId: C, name: "Dayax", isDeleted: false });
+  db.seed("building", { id: "waberi", companyId: C, name: "Waberi Heights", isDeleted: false });
+  for (const [id, buildingId, unitNumber] of [
+    ["flat1", "dayax", "1"],
+    ["flat7", "dayax", "7"],
+    ["flat8", "dayax", "8"],
+    ["w1", "waberi", "W1"],
+  ] as const) db.seed("unit", { id, companyId: C, buildingId, unitNumber, isDeleted: false });
+  db.seed("pmBuildingAttachment", { id: "att", companyId: C, buildingId: "dayax", effectiveFrom: day("2026-08-10"), effectiveTo: null, openSlot: "OPEN" });
+  db.seed("rentalUnit", { id: "role7", companyId: C, unitId: "flat7", effectiveFrom: day("2026-08-10"), effectiveTo: null });
+  db.seed("rentalUnit", { id: "role8", companyId: C, unitId: "flat8", effectiveFrom: day("2026-08-10"), effectiveTo: day("2026-10-01") });
+  return db;
+}
+
+const guard = (db: FakePrisma, unitId: string, from: string, to: string) =>
+  db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId, periodStartDate: day(from), periodEndDate: day(to) }));
+
+const refusal = async (p: Promise<unknown>) => {
+  try {
+    await p;
+  } catch (e) {
+    const err = e as { code?: string; statusCode?: number; message: string };
+    return { code: err.code, status: err.statusCode, message: err.message };
+  }
+  return { code: "OK", status: 200, message: "" };
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-13T09:00:00Z"));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("brief 20 G: a hand-made rent invoice and the Property Management role", () => {
+  it("refuses a unit outside Property Management, by name, with the lease's code and wording", async () => {
+    const db = world();
+    expect(await refusal(guard(db, "flat1", "2026-11-01", "2026-11-30"))).toEqual({
+      code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT",
+      status: 409,
+      message:
+        "Unit 1 is not in Property Management for the days of this invoice, so rent cannot be invoiced on it. Add the unit to Property Management on its building's page for those days first. Nothing was changed.",
+    });
+  });
+
+  it("accepts a unit inside Property Management for the invoice's days", async () => {
+    const db = world();
+    expect((await refusal(guard(db, "flat7", "2026-11-01", "2026-11-30"))).code).toBe("OK");
+  });
+
+  it("judges the invoice's days, not today: a period wholly inside the role's days is accepted although the unit is outside the role today", async () => {
+    const db = world();
+    // Flat 8's role ended on 1 October; today is 13 November.
+    expect((await refusal(guard(db, "flat8", "2026-09-01", "2026-09-30"))).code).toBe("OK");
+  });
+
+  it("refuses a period running past the role's end", async () => {
+    const db = world();
+    expect(await refusal(guard(db, "flat8", "2026-09-15", "2026-10-15"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+  });
+
+  it("refuses a period beginning before the role began, although the unit holds a role today", async () => {
+    const db = world();
+    expect(await refusal(guard(db, "flat7", "2026-07-15", "2026-08-14"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+  });
+
+  it("leaves a building that was never ticked in as it was, and writes nothing for it", async () => {
+    const db = world();
+    expect((await refusal(guard(db, "w1", "2026-11-01", "2026-11-30"))).code).toBe("OK");
+    expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+});
