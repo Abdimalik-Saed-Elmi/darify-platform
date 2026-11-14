@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { assertUnitsInPm, unitIdsOutsidePm, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
+import logger from "@/utils/logger";
 
 /**
  * Brief 20, the third door of ruling G: the hand-made tenant rent Invoice. Its rent is held for the
@@ -59,9 +60,14 @@ async function leaseAlreadyAllowedCovers(
   });
   if (!lease || lease.isArchived === true) return false;
   if (lease.status !== "ACTIVE" && lease.status !== "PENDING") return false;
-  const leaseFirst = utcDayOf(lease.startDate);
+  // A lease whose own days cannot be read lifts nothing: the exception has to be proven, not assumed.
+  const startMs = lease.startDate ? new Date(lease.startDate).getTime() : Number.NaN;
+  if (Number.isNaN(startMs)) return false;
+  const endMs = lease.endDate ? new Date(lease.endDate).getTime() : null;
+  if (endMs !== null && Number.isNaN(endMs)) return false;
+  const leaseFirst = utcDayOf(new Date(startMs));
   if (utcDayOf(args.periodStartDate).getTime() < leaseFirst.getTime()) return false;
-  if (lease.endDate && utcDayOf(args.periodEndDate).getTime() > utcDayOf(lease.endDate).getTime()) return false;
+  if (endMs !== null && utcDayOf(args.periodEndDate).getTime() > utcDayOf(new Date(endMs)).getTime()) return false;
   // It began while the unit was in the role.
   const outside = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
   return outside.length === 0;
@@ -81,7 +87,17 @@ export async function guardRentInvoiceUnit(
   try {
     await assertRentInvoiceUnitInPm(tx, args.companyId, args.unitId, { start: args.periodStartDate, end: args.periodEndDate });
   } catch (e) {
-    if (e instanceof UnitNotInPropertyManagementError && args.leaseId && (await leaseAlreadyAllowedCovers(tx, { ...args, leaseId: args.leaseId }))) return;
+    if (e instanceof UnitNotInPropertyManagementError && args.leaseId) {
+      // Reading the exception must never replace the refusal with something else: if the lease cannot be
+      // read, or its row is not what the schema promises, the unit stays refused and the fault is logged.
+      let alreadyAllowed = false;
+      try {
+        alreadyAllowed = await leaseAlreadyAllowedCovers(tx, { ...args, leaseId: args.leaseId });
+      } catch (lookupError) {
+        logger.error("[PM_ROLE] the running-lease exception could not be read; the refusal stands", lookupError);
+      }
+      if (alreadyAllowed) return;
+    }
     throw e;
   }
 }
