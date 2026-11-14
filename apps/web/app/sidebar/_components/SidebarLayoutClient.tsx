@@ -5,7 +5,7 @@ import { SidebarContextProvider, useSidebarContext } from './SidebarContextProvi
 
 function SidebarLayoutContent({ children }: { children: React.ReactNode }) {
   const { isCollapsed } = useSidebarContext()
-  const sidebarWidth = isCollapsed ? '4.5rem' : '15.625rem'
+  const sidebarWidth = isCollapsed ? '4.5rem' : '13.5rem'
 
   return (
     <div 
