@@ -384,17 +384,17 @@ export function AdminDashboardView({
             />
 
             {/* Filter + Quick actions */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm space-y-4 sm:rounded-xl">
+            <section className="flex flex-col gap-3 rounded-[10px] border border-[color:var(--line)] bg-white px-3 py-2.5 xl:flex-row xl:flex-wrap xl:items-end">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                     <div className="space-y-1.5">
-                        <Label className="text-xs font-medium text-slate-500">Period</Label>
+                        <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">Period</Label>
                         <Tabs
                             value={filters.periodMode}
                             onValueChange={(v) =>
                                 onFiltersChange({ periodMode: v as PeriodMode })
                             }
                         >
-                            <TabsList className="h-9 bg-slate-100">
+                            <TabsList className="h-9 rounded-lg bg-[#F2F5F8]">
                                 <TabsTrigger value="all" className="text-xs px-3">
                                     All time
                                 </TabsTrigger>
@@ -413,7 +413,7 @@ export function AdminDashboardView({
 
                     {filters.periodMode === "month" && (
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium text-slate-500">Month</Label>
+                            <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">Month</Label>
                             <MonthPicker
                                 aria-label="Month"
                                 value={filters.month}
@@ -425,7 +425,7 @@ export function AdminDashboardView({
 
                     {filters.periodMode === "year" && (
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-medium text-slate-500">Year</Label>
+                            <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">Year</Label>
                             <Select
                                 value={filters.year}
                                 onValueChange={(v) => onFiltersChange({ year: v })}
@@ -447,7 +447,7 @@ export function AdminDashboardView({
                     {filters.periodMode === "custom" && (
                         <>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium text-slate-500">
+                                <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">
                                     Start date
                                 </Label>
                                 <DateInput
@@ -459,7 +459,7 @@ export function AdminDashboardView({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium text-slate-500">
+                                <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">
                                     End date
                                 </Label>
                                 <DateInput
@@ -474,7 +474,7 @@ export function AdminDashboardView({
                     )}
 
                     <div className="space-y-1.5 w-full sm:w-auto sm:min-w-[200px]">
-                        <Label className="text-xs font-medium text-slate-500">Building</Label>
+                        <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">Building</Label>
                         <SearchableSelect
                             value={filters.buildingId || "all"}
                             onValueChange={(v) =>
@@ -498,7 +498,7 @@ export function AdminDashboardView({
                     <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
                         <Button
                             size="sm"
-                            className="h-10 w-full bg-blue-600 hover:bg-blue-700 sm:h-9 sm:w-auto"
+                            className="h-10 w-full bg-[var(--navy)] shadow-[0_1px_2px_rgba(0,70,122,0.28)] hover:bg-[var(--navy-lift)] sm:h-9 sm:w-auto"
                             onClick={onApplyFilter}
                         >
                             <Filter className="h-4 w-4 mr-1.5" />
@@ -506,8 +506,8 @@ export function AdminDashboardView({
                         </Button>
                         <Button
                             size="sm"
-                            variant="outline"
-                            className="h-10 w-full sm:h-9 sm:w-auto"
+                            variant="ghost"
+                            className="h-10 w-full text-[color:var(--ink-3)] sm:h-9 sm:w-auto"
                             onClick={onResetFilter}
                         >
                             <RotateCcw className="h-4 w-4 mr-1.5" />
@@ -516,14 +516,14 @@ export function AdminDashboardView({
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:flex sm:flex-wrap">
+                <div className="grid grid-cols-2 gap-2 border-t border-[color:var(--line-soft)] pt-3 sm:flex sm:flex-wrap xl:ml-auto xl:items-end xl:border-t-0 xl:border-l xl:pt-0 xl:pl-3">
                         {(links.quickActions ?? DEFAULT_QUICK_ACTIONS).map(({ href, label, Icon }) => (
                             <Link
                                 key={href}
                                 href={href}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-blue-200 hover:bg-white hover:text-blue-700 hover:shadow-sm sm:justify-start sm:rounded-lg sm:px-3.5 sm:py-2"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[color:var(--line)] bg-white px-3 py-2 text-[11.5px] font-semibold text-[color:var(--ink-2)] transition hover:border-[color:var(--navy)] hover:text-[color:var(--navy)] sm:justify-start sm:py-1.5"
                             >
-                                <Icon className="h-4 w-4 shrink-0 text-slate-500" />
+                                <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--ink-3)]" />
                                 <span className="truncate">{label}</span>
                             </Link>
                         ))}
