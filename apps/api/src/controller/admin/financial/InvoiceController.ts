@@ -491,7 +491,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     const created = await withCashAndBankTransaction(async (tx) => {
       // Brief 20: rent invoiced by hand is judged on the Invoice's own days; a deposit-only or utility-only Invoice carries no owner rent.
       if (amounts.rentAmount > 0) {
-        await guardRentInvoiceUnit(tx, { companyId, unitId: body.unitId, periodStartDate: body.periodStartDate, periodEndDate: body.periodEndDate });
+        await guardRentInvoiceUnit(tx, { companyId, unitId: body.unitId, periodStartDate: body.periodStartDate, periodEndDate: body.periodEndDate, leaseId: body.leaseId });
       }
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       const invoice = await tx.invoice.create({
@@ -921,7 +921,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
 
     const updated = await withCashAndBankTransaction(async (tx) => {
       if (rentPlacementChanged) {
-        await guardRentInvoiceUnit(tx, { companyId, unitId: nextUnitId, periodStartDate: nextPeriodStart, periodEndDate: nextPeriodEnd });
+        await guardRentInvoiceUnit(tx, { companyId, unitId: nextUnitId, periodStartDate: nextPeriodStart, periodEndDate: nextPeriodEnd, leaseId: nextLeaseId });
       }
       const row = await tx.invoice.update({
         where: { id: existing.id },

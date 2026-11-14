@@ -142,3 +142,72 @@ describe("brief 20 G: PUT /invoices/:id", () => {
     expect((h.db.all("invoice").find((i) => i.id === INV)!.periodEndDate as Date).toISOString()).toBe("2026-11-30T00:00:00.000Z");
   });
 });
+
+/**
+ * Ruling J, through the handlers: a hand-made invoice trusts a running lease. Unit "gone2" held a role
+ * from 10 August to 1 October 2026 (exclusive), so its November days are outside the role; "lg" is its
+ * ACTIVE lease, begun on 1 September, inside the role and still running. Cases marked "not refused"
+ * assert only that the role did not refuse (as above).
+ */
+describe("ruling J: POST and PUT /invoices against a running lease", () => {
+  beforeEach(() => {
+    h.db.seed("unit", { id: "gone2", companyId: C, buildingId: "b1", unitNumber: "2", isDeleted: false });
+    h.db.seed("rentalUnit", { id: "role2", companyId: C, unitId: "gone2", effectiveFrom: day("2026-08-10"), effectiveTo: day("2026-10-01") });
+    h.db.seed("lease", { id: "lg", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, securityDeposit: 500 });
+    h.db.seed("lease", { id: "lshort", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: day("2026-11-15"), securityDeposit: 500 });
+    h.db.seed("lease", { id: "llate", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-10-15"), endDate: null, securityDeposit: 500 });
+  });
+  const body = (unitId: string, extra: object = {}) => ({
+    tenantId: TEN, unitId, includeRent: true, rentAmount: 300, dueDate: "2026-11-05", periodStartDate: "2026-11-01", periodEndDate: "2026-11-30", ...extra,
+  });
+
+  it("creates rent for November on the running lease although the unit left the role in October (not refused)", async () => {
+    notRoleRefused(await call(createInvoice as never, body("gone2", { leaseId: "lg" })));
+  });
+
+  it("refuses the same invoice with no lease named: 409 with the code, nothing written", async () => {
+    const out = await call(createInvoice as never, body("gone2"));
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect(h.db.all("invoice")).toHaveLength(0);
+  });
+
+  it("refuses it on a lease that began after the role ended", async () => {
+    const out = await call(createInvoice as never, body("gone2", { leaseId: "llate" }));
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect(h.db.all("invoice")).toHaveLength(0);
+  });
+
+  it("refuses a period running past the lease's own end", async () => {
+    const out = await call(createInvoice as never, body("gone2", { leaseId: "lshort" }));
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect(h.db.all("invoice")).toHaveLength(0);
+  });
+
+  it("an edit that raises the rent on the running lease's invoice is not refused by the role (not refused)", async () => {
+    h.db.seed("invoice", invoice(INV, "gone2", { leaseId: "lg" }));
+    notRoleRefused(await call(updateInvoice as never, { rentAmount: 400, includeRent: true }, { invoiceId: INV }));
+  });
+
+  it("an edit that moves the period past a lease's end is refused: 409 with the code, invoice unchanged", async () => {
+    h.db.seed("invoice", invoice(INV, "gone2", { leaseId: "lshort", periodEndDate: day("2026-11-15") }));
+    const out = await call(updateInvoice as never, { periodEndDate: "2026-11-30" }, { invoiceId: INV });
+    expect(out.status).toBe(409);
+    expect(out.body.code).toBe(CODE);
+    expect((h.db.all("invoice").find((i) => i.id === INV)!.periodEndDate as Date).toISOString()).toBe("2026-11-15T00:00:00.000Z");
+  });
+
+  it("an edit cannot move an invoice onto an unmanaged flat by naming a lease: another unit's lease is refused, invoice unchanged", async () => {
+    // Naming the running lease of "gone2" while moving to "out1" (no role at all), or naming it on a unit it is not on.
+    h.db.seed("invoice", invoice(INV, "gone2", { leaseId: "lg" }));
+    const moved = await call(updateInvoice as never, { unitId: "out1" }, { invoiceId: INV });
+    expect(moved.status).toBe(400);
+    expect(moved.body.error).toBe("Lease not found");
+    const named = await call(updateInvoice as never, { unitId: "out1", leaseId: "lg" }, { invoiceId: INV });
+    expect(named.status).toBe(400);
+    const row = h.db.all("invoice").find((i) => i.id === INV)!;
+    expect(row.unitId).toBe("gone2");
+  });
+});
