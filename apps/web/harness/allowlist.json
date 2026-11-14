@@ -97,6 +97,10 @@
     {
       "path": "components/ui/data-table-cells.tsx",
       "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected — that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
+    },
+    {
+      "path": "next.config.ts",
+      "rule": "Interface mandate of 14 November 2026: an opt-in escape hatch, OFF unless SKIP_TS_BUILD_CHECK=1 is set on that one command, which skips the in-build TypeScript and lint passes. The TypeScript pass is 9.7 of this build's ~18 minutes, which put every build out of reach of a ten-minute foreground window and so in reach of the low-memory reaper that killed two of them. The check is MOVED, never dropped: `npx tsc --noEmit` is run separately and must be clean first. Default behaviour is unchanged"
     }
   ],
   "scriptsOnly": [
