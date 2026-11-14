@@ -41,6 +41,14 @@
     {
       "path": "app/sidebar/_components/SidebarRoutes.tsx",
       "rule": "Interface mandate phase 5: the SectionDivider's class strings only (9px uppercase label, denser padding). Checked against this file's other allowlist entry: adminRoutes, managerRoutes and tenantRoutes are byte-identical and no label changed"
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html — hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
+    },
+    {
+      "path": "app/dashboard/admin/page.tsx",
+      "rule": "Interface mandate phase 4: passes the dashboard payload the new composition needs (buildingsOverview, the twelve-month collected series, the donut's three counts) from reads the page already made. No new request, no new endpoint, and the occupancy line is untouched"
     }
   ],
   "scriptsOnly": [
