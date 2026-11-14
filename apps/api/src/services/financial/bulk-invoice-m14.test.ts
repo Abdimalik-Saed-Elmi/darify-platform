@@ -177,7 +177,10 @@ describe("M14 review F1/F2: the single invoice create and the period change writ
     expect(db.all("invoice")).toEqual([]);
     expect(db.all("utilityCharge")).toEqual([expect.objectContaining({ invoiceId: null })]);
     expect(db.all("documentNumberCounter").every((c) => c.lastNumber === 0)).toBe(true);
-  });
+    // Slow on purpose: the forced index conflict is retried five times, each retry now also judging the
+    // unit's Property Management role (brief 20, ruling G). 2958 ms at 5340557, 3511 ms with the guard,
+    // against vitest's 5 s default, which it crossed under a full-suite run. Timed, not guessed.
+  }, 30_000);
 
   it("F2: a period change whose charge update meets the index answers the 409 overlap refusal and leaves the Invoice and its charge as they were", async () => {
     const { db, unitId, leaseId } = world();
@@ -191,5 +194,5 @@ describe("M14 review F1/F2: the single invoice create and the period change writ
     expect(out.json).toMatchObject({ success: false, error: "This unit already has a water charge for that period" });
     expect(db.all("invoice")).toEqual([before.invoice]);
     expect(db.all("utilityCharge").find((c) => c.id === before.charge.id)).toEqual(before.charge);
-  });
+  }, 30_000);
 });

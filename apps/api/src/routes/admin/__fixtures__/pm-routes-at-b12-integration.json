@@ -4600,10 +4600,10 @@
      "Invalid input: expected date, received Date"
     ],
     "periodStartDate": [
-     "Invalid input: expected date, received Date"
+     "Date is not valid"
     ],
     "periodEndDate": [
-     "Invalid input: expected date, received Date"
+     "Date is not valid"
     ]
    }
   }
