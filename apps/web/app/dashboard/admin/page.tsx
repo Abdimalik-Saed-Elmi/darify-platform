@@ -8,6 +8,10 @@ import { useSession } from "next-auth/react";
 import { useCompanyBranding } from "@/hooks/useCompanyBranding";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
+import type {
+  BuildingOverviewRow,
+  BuildingProfile,
+} from "./_components/DashboardBuildings";
 import {
   AdminDashboardView,
   type DashboardFilterState,
@@ -36,6 +40,8 @@ type PropertyDashboardData = {
   unitsByStatus: Record<UnitStatusKey, number>;
   /** Derived from each Unit's active Lease. */
   unitsByOccupancy?: { rented: number; ownerOccupied: number; vacant: number };
+  /** Per-building unit and occupied counts (API: buildingsOverview). */
+  buildingsOverview?: BuildingOverviewRow[];
   unresolvedMaintenance: Array<{
     id: string;
     title: string;
@@ -71,7 +77,6 @@ type DashboardFinancials = {
   incomeLast12Months: Array<{ month: string; total: number }>;
 };
 
-type BuildingOption = { id: string; name: string };
 
 const STATUS_LABELS: Record<MaintenanceStatus, string> = {
   OPEN: "Open",
@@ -196,7 +201,7 @@ export default function AdminDashboardPage() {
   const { data: buildings = [], isLoading: buildingsLoading } = useQuery({
     queryKey: ["admin", "buildings", "dashboard"],
     queryFn: async () => {
-      const res = await apiFetch<BuildingOption[]>("/api/v1/admin/buildings");
+      const res = await apiFetch<BuildingProfile[]>("/api/v1/admin/buildings");
       if (!res.success || !res.data) {
         throw new Error(res.error || "Failed to load buildings");
       }
@@ -419,6 +424,8 @@ export default function AdminDashboardPage() {
       onFiltersChange={handleFiltersChange}
       buildings={buildings}
       buildingsLoading={buildingsLoading}
+      buildingsOverview={data?.buildingsOverview}
+      buildingProfiles={buildings}
       periodLabel={periodLabel}
       onApplyFilter={handleApplyFilter}
       onResetFilter={handleResetFilter}

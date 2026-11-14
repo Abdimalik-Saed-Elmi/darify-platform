@@ -52,6 +52,11 @@ import { DateInput } from "@/components/ui/date-input";
 import { DashboardHero } from "./DashboardHero";
 import { DashboardStatCard } from "./DashboardStatCard";
 import { DashboardMoneyCard } from "./DashboardMoneyCard";
+import {
+    DashboardBuildings,
+    type BuildingOverviewRow,
+    type BuildingProfile,
+} from "./DashboardBuildings";
 
 type MaintenanceStatus = "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -114,6 +119,10 @@ type Props = {
     onFiltersChange: (patch: Partial<DashboardFilterState>) => void;
     buildings: BuildingOption[];
     buildingsLoading?: boolean;
+    /** `buildingsOverview` from GET /api/v1/admin/dashboard: unit and occupied counts per building. */
+    buildingsOverview?: BuildingOverviewRow[];
+    /** Address, cover photo and active flag per building, from the buildings read the page already makes. */
+    buildingProfiles?: BuildingProfile[];
     periodLabel: string;
     onApplyFilter: () => void;
     onResetFilter: () => void;
@@ -275,6 +284,8 @@ export function AdminDashboardView({
     onFiltersChange,
     buildings,
     buildingsLoading,
+    buildingsOverview = [],
+    buildingProfiles = [],
     periodLabel,
     onApplyFilter,
     onResetFilter,
@@ -581,6 +592,12 @@ export function AdminDashboardView({
                         loading={financialsLoading}
                     />
             </section>
+            <DashboardBuildings
+                overview={buildingsOverview}
+                profiles={buildingProfiles}
+                loading={statsLoading || Boolean(buildingsLoading)}
+            />
+
             <section
                 className={cn(
                     "grid grid-cols-1 gap-4 sm:grid-cols-2",
