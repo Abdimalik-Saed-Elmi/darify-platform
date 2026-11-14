@@ -51,6 +51,7 @@ import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { DateInput } from "@/components/ui/date-input";
 import { DashboardHero } from "./DashboardHero";
 import { DashboardStatCard } from "./DashboardStatCard";
+import { DashboardMoneyCard } from "./DashboardMoneyCard";
 
 type MaintenanceStatus = "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -551,34 +552,33 @@ export function AdminDashboardView({
                     />
             </section>
 
-            {/* Financial overview: income on the first row, the rest on the second */}
-            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    <FinanceCard
-                        label="Total Collected"
+            {/* Money cards. Only Total collected has a real twelve-month series (incomeLast12Months),
+                so only it draws a sparkline; Rent and Deposit have no series and show none. */}
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <DashboardMoneyCard
+                        label="Total collected"
                         value={formatMoney(totalIncome)}
-                        sub={`All income in ${periodLabel}`}
+                        footer={`All income in ${periodLabel}`}
                         icon={ArrowUpRight}
-                        iconBg="bg-emerald-50"
-                        iconColor="text-emerald-600"
-                        valueLoading={financialsLoading}
+                        tone="good"
+                        loading={financialsLoading}
+                        series={incomeChartData.map((d) => d.value)}
                     />
-                    <FinanceCard
-                        label="Rent Collected"
+                    <DashboardMoneyCard
+                        label="Rent collected"
                         value={formatMoney(rentCollected)}
-                        sub={`Rent portion · ${periodLabel}`}
+                        footer={`Rent portion · ${periodLabel}`}
                         icon={TrendingUp}
-                        iconBg="bg-blue-50"
-                        iconColor="text-blue-600"
-                        valueLoading={financialsLoading}
+                        tone="navy"
+                        loading={financialsLoading}
                     />
-                    <FinanceCard
-                        label="Security Deposit"
+                    <DashboardMoneyCard
+                        label="Security deposit"
                         value={formatMoney(depositCollected)}
-                        sub={`Deposit portion · ${periodLabel}`}
+                        footer={`Deposit portion · ${periodLabel}`}
                         icon={Shield}
-                        iconBg="bg-violet-50"
-                        iconColor="text-violet-600"
-                        valueLoading={financialsLoading}
+                        tone="grey"
+                        loading={financialsLoading}
                     />
             </section>
             <section
