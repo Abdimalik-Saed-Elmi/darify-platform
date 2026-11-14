@@ -140,7 +140,7 @@ describe("brief 20 G: a hand-made rent invoice and the Property Management role"
  */
 describe("ruling J: an invoice raised against a lease the system already allowed", () => {
   const lease = (db: FakePrisma, extra: Record<string, unknown> = {}) =>
-    db.seed("lease", { id: "l8", companyId: C, unitId: "flat8", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, ...extra });
+    db.seed("lease", { id: "l8", companyId: C, unitId: "flat8", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, rentAmount: 300, ...extra });
   const guardL = (db: FakePrisma, unitId: string, from: string, to: string, leaseId: string | null | undefined) =>
     db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId, periodStartDate: day(from), periodEndDate: day(to), leaseId }));
   const REFUSED = { code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 };

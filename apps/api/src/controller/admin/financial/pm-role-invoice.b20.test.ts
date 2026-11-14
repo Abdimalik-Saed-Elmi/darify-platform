@@ -73,7 +73,11 @@ function invoice(id: string, unitId: string, extra: object = {}) {
   };
 }
 
-const notRoleRefused = (out: { status: number; body: { code?: string } }) => expect(out.status === 409 && out.body.code === CODE).toBe(false);
+// Not a role refusal AND not a server error: a 500 must not pass for "the role let it through".
+const notRoleRefused = (out: { status: number; body: { code?: string } }) => {
+  expect(out.status).toBeLessThan(500);
+  expect(out.status === 409 && out.body.code === CODE).toBe(false);
+};
 
 beforeEach(() => {
   h.db = new FakePrisma({ schema: true });
@@ -83,7 +87,8 @@ beforeEach(() => {
   h.db.seed("paymentMethod", { id: PM, companyId: C, name: "Cash", isDeleted: false, isActive: true });
   h.db.seed("building", { id: "b1", companyId: C, name: "Dayax", isDeleted: false });
   for (const [id, unitNumber] of [["in7", "7"], ["out1", "1"]] as const) h.db.seed("unit", { id, companyId: C, buildingId: "b1", unitNumber, isDeleted: false });
-  h.db.seed("lease", { id: "l1", companyId: C, unitId: "out1", isDeleted: false, securityDeposit: 500 });
+  // A complete lease row (the schema's required fields: startDate, rentAmount, status): a running lease on a unit that never held a role, which the exception must not honour.
+  h.db.seed("lease", { id: "l1", companyId: C, unitId: "out1", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, rentAmount: 300, securityDeposit: 500 });
   h.db.seed("pmBuildingAttachment", { id: "att", companyId: C, buildingId: "b1", effectiveFrom: day("2026-08-10"), effectiveTo: null, openSlot: "OPEN" });
   h.db.seed("rentalUnit", { id: "role7", companyId: C, unitId: "in7", effectiveFrom: day("2026-08-10"), effectiveTo: null });
 });
@@ -153,16 +158,21 @@ describe("ruling J: POST and PUT /invoices against a running lease", () => {
   beforeEach(() => {
     h.db.seed("unit", { id: "gone2", companyId: C, buildingId: "b1", unitNumber: "2", isDeleted: false });
     h.db.seed("rentalUnit", { id: "role2", companyId: C, unitId: "gone2", effectiveFrom: day("2026-08-10"), effectiveTo: day("2026-10-01") });
-    h.db.seed("lease", { id: "lg", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, securityDeposit: 500 });
-    h.db.seed("lease", { id: "lshort", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: day("2026-11-15"), securityDeposit: 500 });
-    h.db.seed("lease", { id: "llate", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-10-15"), endDate: null, securityDeposit: 500 });
+    h.db.seed("lease", { id: "lg", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, rentAmount: 300, securityDeposit: 500 });
+    h.db.seed("lease", { id: "lshort", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: day("2026-11-15"), rentAmount: 300, securityDeposit: 500 });
+    h.db.seed("lease", { id: "llate", companyId: C, unitId: "gone2", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-10-15"), endDate: null, rentAmount: 300, securityDeposit: 500 });
   });
   const body = (unitId: string, extra: object = {}) => ({
     tenantId: TEN, unitId, includeRent: true, rentAmount: 300, dueDate: "2026-11-05", periodStartDate: "2026-11-01", periodEndDate: "2026-11-30", ...extra,
   });
 
-  it("creates rent for November on the running lease although the unit left the role in October (not refused)", async () => {
-    notRoleRefused(await call(createInvoice as never, body("gone2", { leaseId: "lg" })));
+  it("creates rent for November on the running lease although the unit left the role in October: 201 and one invoice written", async () => {
+    const out = await call(createInvoice as never, body("gone2", { leaseId: "lg" }));
+    notRoleRefused(out);
+    expect(out.status).toBe(201);
+    const rows = h.db.all("invoice");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ unitId: "gone2", leaseId: "lg", rentAmount: 300 });
   });
 
   it("refuses the same invoice with no lease named: 409 with the code, nothing written", async () => {
@@ -186,9 +196,12 @@ describe("ruling J: POST and PUT /invoices against a running lease", () => {
     expect(h.db.all("invoice")).toHaveLength(0);
   });
 
-  it("an edit that raises the rent on the running lease's invoice is not refused by the role (not refused)", async () => {
+  it("an edit that raises the rent on the running lease's invoice is accepted: 200 and the new rent stored", async () => {
     h.db.seed("invoice", invoice(INV, "gone2", { leaseId: "lg" }));
-    notRoleRefused(await call(updateInvoice as never, { rentAmount: 400, includeRent: true }, { invoiceId: INV }));
+    const out = await call(updateInvoice as never, { rentAmount: 400, includeRent: true }, { invoiceId: INV });
+    notRoleRefused(out);
+    expect(out.status).toBe(200);
+    expect(h.db.all("invoice").find((i) => i.id === INV)!.rentAmount).toBe(400);
   });
 
   it("an edit that moves the period past a lease's end is refused: 409 with the code, invoice unchanged", async () => {

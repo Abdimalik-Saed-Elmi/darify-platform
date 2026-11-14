@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { assertUnitsInPm, unitIdsOutsidePm, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
+import logger from "@/utils/logger";
 
 /**
  * Brief 20, the third door of ruling G: the hand-made tenant rent Invoice. Its rent is held for the
@@ -48,6 +49,18 @@ export function assertRentInvoiceUnitInPm(db: unknown, companyId: string, unitId
  *     its end is not covered at all and is judged by the role, as before.
  * The role is read first and only a refusal is looked at again, so a building with no period, and an
  * invoice inside the role, are untouched. Reads only.
+ *
+ * Plainly: the state this lifts cannot arise through the supported routes today, so this is
+ * defensive, like the payment guard (rent-payment-unit.service.ts), and it does not fire daily. A
+ * role ends only in building-attachment.service.ts (endPmBuilding, changePmBuildingUnits), both
+ * gated by `openLettingsOfUnits`, which refuses while an ACTIVE or PENDING lease exists; nothing else
+ * writes `RentalUnit`; and a lease cannot be created or reactivated on a role-less unit. It stands
+ * for data that predates those gates, and for a future route that ends a role without them.
+ *
+ * The fail-closed catch in `guardRentInvoiceUnit`, and the unreadable-date returns below, have no
+ * cheap test: nothing seeds an unreadable lease date (`startDate` is non-null in the schema), and
+ * `FakePrisma.failOn` throws only from `create`, so a failing `lease.findFirst` cannot be made. They
+ * are small and read by eye; they are untested for that reason, not by accident.
  */
 async function leaseAlreadyAllowedCovers(
   tx: Prisma.TransactionClient,
@@ -59,9 +72,14 @@ async function leaseAlreadyAllowedCovers(
   });
   if (!lease || lease.isArchived === true) return false;
   if (lease.status !== "ACTIVE" && lease.status !== "PENDING") return false;
-  const leaseFirst = utcDayOf(lease.startDate);
+  // A lease whose own days cannot be read lifts nothing: the exception has to be proven, not assumed.
+  const startMs = lease.startDate ? new Date(lease.startDate).getTime() : Number.NaN;
+  if (Number.isNaN(startMs)) return false;
+  const endMs = lease.endDate ? new Date(lease.endDate).getTime() : null;
+  if (endMs !== null && Number.isNaN(endMs)) return false;
+  const leaseFirst = utcDayOf(new Date(startMs));
   if (utcDayOf(args.periodStartDate).getTime() < leaseFirst.getTime()) return false;
-  if (lease.endDate && utcDayOf(args.periodEndDate).getTime() > utcDayOf(lease.endDate).getTime()) return false;
+  if (endMs !== null && utcDayOf(args.periodEndDate).getTime() > utcDayOf(new Date(endMs)).getTime()) return false;
   // It began while the unit was in the role.
   const outside = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
   return outside.length === 0;
@@ -81,7 +99,17 @@ export async function guardRentInvoiceUnit(
   try {
     await assertRentInvoiceUnitInPm(tx, args.companyId, args.unitId, { start: args.periodStartDate, end: args.periodEndDate });
   } catch (e) {
-    if (e instanceof UnitNotInPropertyManagementError && args.leaseId && (await leaseAlreadyAllowedCovers(tx, { ...args, leaseId: args.leaseId }))) return;
+    if (e instanceof UnitNotInPropertyManagementError && args.leaseId) {
+      // Reading the exception must never replace the refusal with something else: if the lease cannot be
+      // read, or its row is not what the schema promises, the unit stays refused and the fault is logged.
+      let alreadyAllowed = false;
+      try {
+        alreadyAllowed = await leaseAlreadyAllowedCovers(tx, { ...args, leaseId: args.leaseId });
+      } catch (lookupError) {
+        logger.error("[PM_ROLE] the running-lease exception could not be read; the refusal stands", lookupError);
+      }
+      if (alreadyAllowed) return;
+    }
     throw e;
   }
 }
