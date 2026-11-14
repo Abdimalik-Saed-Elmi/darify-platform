@@ -101,6 +101,42 @@
     {
       "path": "next.config.ts",
       "rule": "Interface mandate of 14 November 2026: an opt-in escape hatch, OFF unless SKIP_TS_BUILD_CHECK=1 is set on that one command, which skips the in-build TypeScript and lint passes. The TypeScript pass is 9.7 of this build's ~18 minutes, which put every build out of reach of a ten-minute foreground window and so in reach of the low-memory reaper that killed two of them. The check is MOVED, never dropped: `npx tsc --noEmit` is run separately and must be clean first. Default behaviour is unchanged"
+    },
+    {
+      "path": "app/sidebar/_components/Navbar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. This file composes the four elements in the ruled order, with empty space after the breadcrumb and no presence stack (ruled out: it needs a websocket, a session register and a heartbeat, the metaphor is wrong for a ledger, and it would promise a capability the system does not have)"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarActions.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The right-hand group: chip, segments, hidden bell, profile"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarLeft.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The menu button and the Home label restyled for the bar's lighter surface, which the updated mockup sets to --card with a --line border"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarUserAvatar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The profile becomes the mockup's pill (avatar, name, role, chevron) and now shows at every width, because the sidebar footer no longer carries sign out. Sign Out keeps its own confirm dialog"
+    },
+    {
+      "path": "app/sidebar/_components/ClientUserAvatar.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10: DELETED. The profile belonged in two places (top right and the sidebar footer); the owner ruled it belongs in the top right only. Nothing else imported this file"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10: DELETED with the two-places profile fault. The sidebar footer becomes Help and shortcuts (SidebarHelp.tsx). Nothing else imported this file"
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 3: the skyline fix, exactly the four values supplied - back row #0B5894 to #05294A, front row #1270B4 to #063A63, sky gradient end #0E66AB to #1A79BE, windows #8FC6EE at .62 to #9ED0F2 at .8. The silhouettes were lighter than the sky at the gradient's right end, so only the lit windows showed and the skyline read as confetti. The rule is in a comment beside them: the silhouette must be darker than every point of the sky behind it"
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardMoneyCard.tsx",
+      "rule": "Interface mandate: the sparkline's empty bars read --spark-empty, one of the four surfaces the dark kit had to name because in light they are simply white. The light value is identical to the old hard-coded one"
+    },
+    {
+      "path": "app/layout.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 2 rule 1: the top bar's two segments are the only switch and light is the default on every machine. The prefers-color-scheme theme-color pair, and a colour scheme declared as dark light, handed native widgets to the OS instead; the scheme is now declared light and the theme module moves it with the switch. This file also carries the pre-paint theme script so a dark user gets no white flash"
     }
   ],
   "scriptsOnly": [
