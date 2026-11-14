@@ -279,3 +279,86 @@ I am relying on the reported gates (tsc clean, 2349 passed with the 39 new tests
 4. **Nothing in the demo seed refuses.** It writes no period rows and uses `createFeeSettingsUnderMandate`, so it should not; a run confirms it.
 
 If those four come back clean, nothing in this re-check changes the verdict. If 1 or 3 does not, it is Brief 19's arrangement that is in question, not this batch.
+
+---
+
+# Ruling J: review, Saturday 14 November 2026
+
+Read of `git diff eca8775~1..46cc234` in the same worktree, now at `46cc234`: `b099734` (ruling J), `d3f0a84` (a direct test for the unreachable payment guard), `46cc234` (two robustness fixes, the integrator's). Five files, 311 insertions. Nothing compiled, run, installed or served; no port, no MongoDB, no run slot; the API tree is unchanged apart from the checkout.
+
+The ruling: "let an invoice trust a running lease the way a payment trusts its invoice. Do not widen it beyond that."
+
+## Verdict
+
+**LAND.** The exception is built the narrow way the owner asked, and I could not find a way to use it to place rent on a flat the company does not manage. The structure is the reason it holds: the role is read first and **only a refusal** is looked at again, so every way the predicate answers "in" for a reason other than a role in force (no period rows, a building with no period, a unit that is not a live unit of a ticked building) is unreachable from inside the exception — the refusal itself proves none of them applies. The lease is re-read against the invoice's own unit and company inside the guard rather than trusted from the controller, and the period must lie wholly inside the lease. `d3f0a84` is the right answer to N1 and I would keep it exactly as written.
+
+One thing the owner should hear, which is not a code defect (**J1**): the state this exception lifts cannot arise through the supported routes, while the contradiction he is most likely seeing on screen is its mirror image, which ruling J deliberately does not touch.
+
+## 1. Can the exception put rent on a flat the company does not manage?
+
+No, on four independent counts, each of which I tried to break.
+
+- **The lease must be the invoice's own unit's.** `rent-invoice-unit.service.ts:58` queries `{ id, companyId, unitId: args.unitId, isDeleted: false }`. Naming another unit's perfectly good running lease lifts nothing, and so does another company's; both are tested. The guard does not rely on the controller having checked this, which is right — and the controller does check it anyway, on create at `InvoiceController.ts:370-382` (`unitId: body.unitId`) and on edit at `:869-882` (`unitId: nextUnitId`).
+- **The edit path cannot be used to carry a lease onto another flat.** Moving an invoice to `out1` fails at the controller's lease lookup with 400 "Lease not found", whether the old lease is left in place or named explicitly; the handler test pins both and asserts the invoice is unchanged. To lift a refusal on flat X you must have a qualifying lease *on flat X*, which is the ruling.
+- **A partly overlapping period lifts nothing.** `:69-70` requires `periodStart >= leaseFirst` and, when there is an end date, `periodEnd <= endDate`; otherwise the refusal stands whole. Not splitting the period is the right call for "narrowly": a manager who wants the covered part can invoice the covered part, and the uncovered part stays refused.
+- **"Began inside the role" cannot be satisfied by an absence.** Because the exception runs only after a refusal, the unit is already known to be live and in a ticked building, so `unitIdsOutsidePm(..., leaseFirst, [unitId])` returning empty can only mean a role row was in force on that day. That is the single most important property of this design and it is worth keeping in the file comment.
+
+The one place the exception is **wider than the automatic makers**, and it is informational rather than a defect (**J4, Low**): an open-ended lease (`endMs === null`) places no upper bound, so a hand-made invoice for a period years ahead is lifted, where `auto-invoice` bills the period containing today and the bulk run walks from the lease's start to the selected period. An in-role unit can already be invoiced that far ahead, so this creates no new class of document; I note it only because for an in-role unit a role with a future end date *would* have bounded it, and here nothing does.
+
+Two things still standing behind the exception, which I checked rather than assumed: the handover rules (`assertInvoiceRentGoesToLiveOwner`, `rent-postings.service.ts:118`) are untouched, so rent for a period before a sale is still refused at the money; and the duplicate-period refusal is untouched.
+
+## 2. Is "began while the unit held the role" read on the right day, the right way?
+
+Yes, both.
+
+- **The day.** `leaseFirst = utcDayOf(lease.startDate)` (`:68`), the same reading `lease.service.ts:283` uses when it judges a new lease's days. A lease date is a calendar day label, not an instant, so `utcDayOf` is correct here exactly as `businessDateOf` is correct for `paidAt`. The two conventions in this batch are now consistently applied by the kind of the input.
+- **The way.** A single day, with no `through`. That is the only reading that works: asking for the role across the lease's whole span would be the lease-creation test, which the lease already passed when it was written, and it would refuse precisely the case the ruling is about. Re-testing only the first day is the weaker half of the creation test, deliberately and correctly.
+- **`endDate` only, never `moveOutDate`:** right, and narrower than the alternative in the only direction it differs. `leaseBilledLastDay` (`lease.service.ts:90`) takes the *later* of the two on purpose, as a cautious reading for edits; taking `endDate` alone here matches what the rent run actually bills (`auto-invoice.service.ts:70` selects on `endDate`) and can only ever lift fewer days, never more.
+- **The builder's third claim — "a lease that began outside the role can exist, so the check is live" — is true, and I can name the route.** `attachPmBuilding` dates each unit's role from the tick (`building-attachment.service.ts:245`), and `changePmBuildingUnits` refuses a unit change dated before the building's period began, so a building ticked in after its leases were written has roles dated later than those leases for ever. That is not a hypothetical; it is the normal shape of a go-live. See J1.
+
+## 3. ACTIVE and PENDING
+
+**PENDING belongs.** It is not a judgement call between two defensible readings; two independent places in the codebase already hold that a PENDING lease is an agreed service on that unit:
+
+- `bulk-invoice-generate.service.ts:238` bills `status: { in: [ACTIVE, PENDING] }`, and its cursor walks from the lease's start collecting uninvoiced past periods as arrears, so the automatic maker will bill a PENDING lease for exactly the days in question. Matching it is the ruling ("the automatic run is honouring a rule we both accept").
+- `openLettingsOfUnits` and `lettingsOnUnits` (`building-attachment.service.ts:158, 200`) both count ACTIVE **and** PENDING as a letting, and both **refuse to take a unit out of Property Management** while one exists. The system already says, in the place where it matters most, that a PENDING lease is a service the company has agreed to.
+
+Excluding PENDING would have made the hand screen stricter than the bulk run and stricter than the detach guard, which is the asymmetry the ruling exists to remove. The residual is small and correctable: a PENDING lease that is later cancelled leaves invoices raised under the exception — but they are documents, cancelled and reversed like any other, and the bulk run would have raised the same ones. `auto-invoice` billing ACTIVE only is the odd one out of the three, and that difference predates this ruling.
+
+Two small notes, neither worth changing: the bulk run also requires an active PRIMARY tenant and `isArchived: false`, where the exception requires only the latter (the invoice carries its own `tenantId`, chosen by the user, so the tenant test has no bearing on the role); and `lease.isArchived === true` at `:61` reads a `Boolean @default(false)` column, so the `=== true` form is exact in production.
+
+## 4. Does anything change what the automatic run does?
+
+**No.** The diff touches `InvoiceController.ts` (two call sites), `rent-invoice-unit.service.ts` and three test files, and nothing else. Neither `auto-invoice.service.ts` nor `bulk-invoice-generate.service.ts` imports or calls `guardRentInvoiceUnit`, directly or transitively — they were never judged by the role and still are not. The exception is strictly a narrowing of a refusal that exists only on the hand path, so by construction it can only let through what the runs already produce.
+
+## 5. The tests — what would pass that should not
+
+The service-level set is thorough and the refusal cases are all pinned: no lease named, a lease that began after the role ended, one that began before the role did, a period past the lease's end (with the 15th/16th boundary), a period before the lease's start, each non-billable status, archived, deleted, another unit's, another company's, a lease that does not exist, a unit that never held a role, and "nothing changes inside the role or in a building with no period". I tried to find a case among them that passes for the wrong reason and did not.
+
+Three gaps, all Low:
+
+- **J2 — the two tests that prove the ruling assert almost nothing.** `pm-role-invoice.b20.test.ts` uses `notRoleRefused`, which is `expect(status === 409 && code === CODE).toBe(false)` — **a 500 passes it**. That is exactly the failure mode the integrator hit during this very integration. So "creates rent for November on the running lease (not refused)" and "an edit that raises the rent … (not refused)" would both pass if the handler had blown up, and neither asserts that an invoice was written or that the rent changed. The positive half of ruling J is therefore the least-tested thing in the batch. Fix: assert `201` and one invoice row, `200` and `rentAmount: 400`, and tighten `notRoleRefused` to also require `status < 500`. Three lines, and it retires a whole class of silent pass. The same weakness sits on the older "deposit-only invoice (not refused)" case.
+- **J3 — the integrator's own fix is untested, and its cause is still live one layer up.** Nothing seeds a lease with an unreadable `startDate` or `endDate`, so `:64-67` and the `try`/`catch` at `:96-98` are both unexercised; a refactor could reintroduce `utcDayOf(undefined)` and every test would stay green. More to the point, `Lease.startDate` is non-nullable in the schema, so the row that broke the three handler tests cannot exist in production — the real defect was in the fixtures, and the identical `.getTime()` pattern is still unprotected one layer up, at `InvoiceController.ts:915-918`, which reads `existing.periodStartDate.getTime()` and `existing.periodEndDate.getTime()`. There the database's non-null guarantee is the only protection, and `FakePrisma({schema: true})` does not fill required DateTimes, so the next handler test that seeds an invoice without period dates will produce a 500 that `notRoleRefused` happily accepts. I would not add a second defensive guard to the controller; I would complete the fixture helper and tighten the assertion.
+- A test that the lookup failure leaves the 409 standing would be worth having, but `FakePrisma.failOn` throws from `create` only, so there is no cheap way to make `lease.findFirst` fail. Worth saying in the file rather than leaving it looking untested by oversight.
+
+## The two robustness fixes (`46cc234`) — the right shape
+
+Yes, both. Failing closed is the only correct direction for a guard whose job is to refuse: a lease whose days cannot be read proves nothing, so it lifts nothing; and a failure while *reading* the exception leaves the original refusal standing, logged. The ordering is right too — the lift is attempted only inside the `catch`, so the normal path is untouched and the slow path cannot change a 409 into a 500. I would keep both.
+
+**On "can anything else here replace a refusal with a different answer":** two, both pre-existing and both Brief 19's rather than this batch's, now worth naming since the question has been asked.
+
+1. `claimOwnerChargeUnit` runs **before** the rule and can raise `UnitLettingConflict` (code `P2034`). The runner retries five times; if all five lose, it propagates, and neither controller's catch recognises it — the client gets a 500 where the honest answer is "the unit was being changed at the same moment, try again" (the error's own message says exactly that). One arm in each catch would fix it.
+2. `namePmUnits` runs **after** the decision to refuse, to put the unit's number in the sentence. It is a second read; if it fails, a correct 409 becomes a 500. Wrapping it so the refusal falls back to "This unit" would make the refusal unconditional, which is what a refusal should be.
+
+## J1 — what the owner should be told (Medium; a scope finding, not a defect)
+
+**The state ruling J lifts cannot be produced through the supported routes.** A role is ended in exactly two places — `changePmBuildingUnits` (`building-attachment.service.ts:297`) and `endPmBuilding` (`:333`) — and both run `openLettingsOfUnits` first (`:280`, `:327`), which refuses while the unit has an **ACTIVE or PENDING lease**, an unpaid invoice, or an owner balance not paid out. Nothing else writes `RentalUnit` (the handover listener only attaches or continues; no script backfills it). So "the role ended while a lease that began inside it is still running" cannot be reached by ticking, untickings, a handover, or a lease edit — a lease cannot be created or reactivated on a role-less unit either, because `assertUnitMayBeLet` refuses it.
+
+That does not make the work wasted: it is correct, it matches the automatic makers exactly, it costs one read on a path that has already refused, and it removes a real inconsistency from the code even if today only imported or pre-guard data could show it. But it should be recorded as defensive, like the payment guard in N1, and `d3f0a84`'s honesty about that is the right precedent — ruling J's exception deserves the same sentence in its own file comment.
+
+**And the contradiction the owner is most likely seeing is the mirror case, which J correctly does not touch.** A lease that began *before* its unit's role did — the normal shape after a building is ticked in mid-period, since roles are dated from the tick and a unit change cannot be back-dated before the building's period began — gets no lift: `unitIdsOutsidePm` on the lease's first day finds no role, so the refusal stands. The batch tests this as refused, which is faithful to "do not widen it beyond that". Meanwhile the bulk run walks from the lease's start and bills those same periods as arrears with no role check at all. So the owner's own sentence — "the automatic run is honouring a rule we both accept, and the hand screen is ignoring it" — applies word for word to a case that is reachable today and that ruling J leaves open. That is the still-open half of F4 from the first review. It is his call, not the builder's, and the builder was right not to take it.
+
+## What this depends on the un-run suites showing
+
+Unchanged from the re-check above, plus one: that no live lease row has a `startDate` the guard cannot read (the schema forbids it, so this is a check on the data, not the code), and that the golden master is untouched — ruling J can only turn a 409 into a success on the hand path, so no existing figure should move.
+
