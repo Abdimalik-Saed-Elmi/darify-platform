@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm, unitIdsOutsidePm, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 
@@ -30,13 +30,58 @@ export function assertRentInvoiceUnitInPm(db: unknown, companyId: string, unitId
 }
 
 /**
+ * Ruling J (the owner: "let an invoice trust a running lease the way a payment trusts its invoice").
+ * The automatic makers bill a lease that is still running after its unit's role has ended (the service
+ * was agreed when the lease began, so the fee is owed); a hand-made invoice does the same, and nothing
+ * more. An invoice raised against a lease the system already allowed is not refused for days after the
+ * unit left the role. "A lease the system already allowed" is, all of:
+ *   - the lease is the INVOICE'S OWN unit's and the Company's, not deleted, not archived, and ACTIVE or
+ *     PENDING: the statuses the bulk run bills (bulk-invoice-generate.service.ts) and the ones the
+ *     detach guards count as "let" (building-attachment.service.ts `lettingsOnUnits`);
+ *   - it BEGAN while the unit held the role (the unit was in on the lease's first day): a lease that
+ *     began outside the role was never agreed, and is refused as before. A lease cannot be written so
+ *     today (lease.service judges its days), but one can exist from before the building was ticked in,
+ *     or under a role dated after the lease began, so this is a live check and not only a guard on
+ *     future data;
+ *   - the lease's own days cover EVERY day of the invoice: from its first day, to its `endDate` (the day
+ *     the rent run bills to; open-ended when none). An invoice that begins before the lease or runs past
+ *     its end is not covered at all and is judged by the role, as before.
+ * The role is read first and only a refusal is looked at again, so a building with no period, and an
+ * invoice inside the role, are untouched. Reads only.
+ */
+async function leaseAlreadyAllowedCovers(
+  tx: Prisma.TransactionClient,
+  args: { companyId: string; unitId: string; leaseId: string; periodStartDate: Date; periodEndDate: Date },
+): Promise<boolean> {
+  const lease = await tx.lease.findFirst({
+    where: { id: args.leaseId, companyId: args.companyId, unitId: args.unitId, isDeleted: false },
+    select: { status: true, isArchived: true, startDate: true, endDate: true },
+  });
+  if (!lease || lease.isArchived === true) return false;
+  if (lease.status !== "ACTIVE" && lease.status !== "PENDING") return false;
+  const leaseFirst = utcDayOf(lease.startDate);
+  if (utcDayOf(args.periodStartDate).getTime() < leaseFirst.getTime()) return false;
+  if (lease.endDate && utcDayOf(args.periodEndDate).getTime() > utcDayOf(lease.endDate).getTime()) return false;
+  // It began while the unit was in the role.
+  const outside = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
+  return outside.length === 0;
+}
+
+/**
  * Inside the transaction that writes the Invoice (Brief 19's rule): claim the Unit's letting guard,
- * then read the rule with `tx`. Only a Unit in a Building with a period writes anything.
+ * then read the rule with `tx`. Only a Unit in a Building with a period writes anything. With `leaseId`
+ * (the Invoice's own lease), a refusal for days after the role ended is lifted when that lease was
+ * already allowed and covers the Invoice's days (ruling J, above).
  */
 export async function guardRentInvoiceUnit(
   tx: Prisma.TransactionClient,
-  args: { companyId: string; unitId: string; periodStartDate: Date; periodEndDate: Date },
+  args: { companyId: string; unitId: string; periodStartDate: Date; periodEndDate: Date; leaseId?: string | null },
 ): Promise<void> {
   await claimOwnerChargeUnit(tx, args.companyId, args.unitId);
-  await assertRentInvoiceUnitInPm(tx, args.companyId, args.unitId, { start: args.periodStartDate, end: args.periodEndDate });
+  try {
+    await assertRentInvoiceUnitInPm(tx, args.companyId, args.unitId, { start: args.periodStartDate, end: args.periodEndDate });
+  } catch (e) {
+    if (e instanceof UnitNotInPropertyManagementError && args.leaseId && (await leaseAlreadyAllowedCovers(tx, { ...args, leaseId: args.leaseId }))) return;
+    throw e;
+  }
 }

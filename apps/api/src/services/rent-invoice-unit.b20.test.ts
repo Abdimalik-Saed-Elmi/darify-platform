@@ -130,3 +130,100 @@ describe("brief 20 G: a hand-made rent invoice and the Property Management role"
     expect(invoiceUpdateSchema.parse({ notes: "x" }).periodStartDate).toBeUndefined();
   });
 });
+
+/**
+ * Ruling J: a hand-made invoice trusts a running lease the way a payment trusts its invoice. Flat 8's
+ * role ran from 10 August to 1 October 2026 (exclusive); today is 13 November. An invoice for November
+ * on flat 8 is refused by the role unless it is raised against a lease that began while the flat was
+ * in the role, is still ACTIVE or PENDING, belongs to this flat and this Company, and whose own days
+ * cover every day of the invoice. The automatic makers bill such a lease; the hand screen now does too.
+ */
+describe("ruling J: an invoice raised against a lease the system already allowed", () => {
+  const lease = (db: FakePrisma, extra: Record<string, unknown> = {}) =>
+    db.seed("lease", { id: "l8", companyId: C, unitId: "flat8", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-09-01"), endDate: null, ...extra });
+  const guardL = (db: FakePrisma, unitId: string, from: string, to: string, leaseId: string | null | undefined) =>
+    db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId, periodStartDate: day(from), periodEndDate: day(to), leaseId }));
+  const REFUSED = { code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 };
+
+  it("accepts days after the role ended on a running lease that began inside the role", async () => {
+    const db = world();
+    lease(db);
+    expect((await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8"))).code).toBe("OK");
+  });
+
+  it("refuses the same days with no lease named, or with the lease left out", async () => {
+    const db = world();
+    lease(db);
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", undefined))).toMatchObject(REFUSED);
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", null))).toMatchObject(REFUSED);
+  });
+
+  it("refuses the same days on a lease that began after the role ended", async () => {
+    const db = world();
+    lease(db, { startDate: day("2026-10-15") });
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+  });
+
+  it("refuses the same days on a lease that began before the role did (the role was not in force on its first day)", async () => {
+    const db = world();
+    lease(db, { startDate: day("2026-08-01") });
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+  });
+
+  it("refuses a period running past the lease's own end, and accepts one ending on its last day", async () => {
+    const db = world();
+    lease(db, { endDate: day("2026-11-15") });
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-16", "l8"))).toMatchObject(REFUSED);
+    expect((await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-15", "l8"))).code).toBe("OK");
+  });
+
+  it("refuses a period beginning before the lease did, though the lease began inside the role", async () => {
+    const db = world();
+    lease(db, { startDate: day("2026-09-10") });
+    expect(await refusal(guardL(db, "flat8", "2026-09-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+  });
+
+  it("trusts an ACTIVE or a PENDING lease only: an expired, terminated, renewed or cancelled one is refused", async () => {
+    for (const status of ["EXPIRED", "TERMINATED", "RENEWED", "CANCELLED"]) {
+      const db = world();
+      lease(db, { status });
+      expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8")), status).toMatchObject(REFUSED);
+    }
+    const db = world();
+    lease(db, { status: "PENDING" });
+    expect((await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l8"))).code).toBe("OK");
+  });
+
+  it("does not trust an archived or a deleted lease", async () => {
+    const archived = world();
+    lease(archived, { isArchived: true });
+    expect(await refusal(guardL(archived, "flat8", "2026-11-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+    const deleted = world();
+    lease(deleted, { isDeleted: true });
+    expect(await refusal(guardL(deleted, "flat8", "2026-11-01", "2026-11-30", "l8"))).toMatchObject(REFUSED);
+  });
+
+  it("does not trust another unit's lease, or another Company's, or one that does not exist", async () => {
+    const db = world();
+    // A perfectly good running lease, but of flat 7: it says nothing about flat 8.
+    lease(db, { id: "l7", unitId: "flat7", startDate: day("2026-09-01") });
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "l7"))).toMatchObject(REFUSED);
+    lease(db, { id: "lx", companyId: "c2" });
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "lx"))).toMatchObject(REFUSED);
+    expect(await refusal(guardL(db, "flat8", "2026-11-01", "2026-11-30", "nope"))).toMatchObject(REFUSED);
+  });
+
+  it("leaves a unit that never held a role refused, whatever lease is named", async () => {
+    const db = world();
+    lease(db, { id: "l1", unitId: "flat1", startDate: day("2026-09-01") });
+    expect(await refusal(guardL(db, "flat1", "2026-11-01", "2026-11-30", "l1"))).toMatchObject(REFUSED);
+  });
+
+  it("changes nothing for an invoice inside the role, or in a building with no period", async () => {
+    const db = world();
+    expect((await refusal(guardL(db, "flat7", "2026-11-01", "2026-11-30", "nope"))).code).toBe("OK");
+    expect((await refusal(guardL(db, "w1", "2026-11-01", "2026-11-30", "nope"))).code).toBe("OK");
+    expect(db.all("unitLettingGuard").map((g) => g.id)).toEqual(["flat7"]);
+  });
+});
