@@ -426,6 +426,7 @@ export default function AdminDashboardPage() {
       occupiedUnits={occupiedUnits}
       vacantUnits={vacantUnits}
       totalTenants={data?.counts.tenants ?? 0}
+      totalBuildings={data?.counts.buildings}
       occupancyRate={occupancyRate}
       totalIncome={totalIncome}
       rentCollected={rentCollected}

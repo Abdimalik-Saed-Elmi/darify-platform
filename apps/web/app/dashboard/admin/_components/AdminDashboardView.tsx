@@ -50,6 +50,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { DateInput } from "@/components/ui/date-input";
 import { DashboardHero } from "./DashboardHero";
+import { DashboardStatCard } from "./DashboardStatCard";
 
 type MaintenanceStatus = "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -119,6 +120,12 @@ type Props = {
     occupiedUnits: number;
     vacantUnits: number;
     totalTenants: number;
+    /** Registered buildings in scope (counts.buildings); the Total units context line. */
+    totalBuildings?: number;
+    /**
+     * The one occupancy percentage on the page (0 to 100). The Occupied stat card, its ring and the
+     * donut centre all read this prop; it is computed once in page.tsx.
+     */
     occupancyRate: number;
     totalIncome: number;
     rentCollected?: number;
@@ -170,52 +177,6 @@ function StatNumber({
         );
     }
     return <span className={className}>{children}</span>;
-}
-
-function ColorStatCard({
-    label,
-    value,
-    sub,
-    icon: Icon,
-    bg,
-    watermark,
-    valueLoading,
-}: {
-    label: string;
-    value: string | number;
-    sub: string;
-    icon: React.ElementType;
-    bg: string;
-    watermark: string;
-    valueLoading?: boolean;
-}) {
-    return (
-        <article
-            className={cn(
-                "relative overflow-hidden rounded-xl p-5 text-white shadow-md transition-transform hover:scale-[1.01]",
-                bg
-            )}
-        >
-            <Icon
-                className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-24 opacity-15"
-                strokeWidth={1.2}
-            />
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/85">
-                {label}
-            </p>
-            <div className="mt-2">
-                <StatNumber
-                    loading={valueLoading}
-                    className="text-3xl font-bold tabular-nums tracking-tight sm:text-4xl"
-                    skeletonClassName="bg-white/30"
-                >
-                    {value}
-                </StatNumber>
-            </div>
-            <p className="mt-1 text-xs text-white/80">{sub}</p>
-            <p className="sr-only">{watermark}</p>
-        </article>
-    );
 }
 
 function FinanceCard({
@@ -320,6 +281,7 @@ export function AdminDashboardView({
     occupiedUnits,
     vacantUnits,
     totalTenants,
+    totalBuildings,
     occupancyRate,
     totalIncome,
     rentCollected = totalIncome,
@@ -531,46 +493,61 @@ export function AdminDashboardView({
             </section>
 
             {/* Property stats */}
-            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <ColorStatCard
-                        label="Total Units"
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <DashboardStatCard
+                        label="Total units"
                         value={totalUnits}
-                        sub="All units"
+                        context={
+                            totalBuildings === undefined ? (
+                                "All units"
+                            ) : (
+                                <>
+                                    across{" "}
+                                    <b className="font-[650] text-[color:var(--ink-2)]">
+                                        {totalBuildings} {totalBuildings === 1 ? "building" : "buildings"}
+                                    </b>
+                                </>
+                            )
+                        }
                         icon={Building2}
-                        bg="bg-gradient-to-br from-blue-500 to-blue-600"
-                        watermark="buildings"
-                        valueLoading={statsLoading}
+                        tone="navy"
+                        loading={statsLoading}
                     />
-                    <ColorStatCard
-                        label="Occupied Units"
+                    <DashboardStatCard
+                        label="Occupied"
                         value={occupiedUnits}
-                        sub={
-                            statsLoading
-                                ? "Loading occupancy…"
-                                : `${occupancyRate.toFixed(0)}% occupancy rate`
+                        context={
+                            statsLoading ? (
+                                "Loading occupancy…"
+                            ) : (
+                                <>
+                                    <b className="font-[650] text-[color:var(--ink-2)]">
+                                        {occupancyRate.toFixed(0)}%
+                                    </b>{" "}
+                                    occupancy
+                                </>
+                            )
                         }
                         icon={Home}
-                        bg="bg-gradient-to-br from-emerald-500 to-green-600"
-                        watermark="occupied"
-                        valueLoading={statsLoading}
+                        tone="good"
+                        loading={statsLoading}
+                        ringPercent={occupancyRate}
                     />
-                    <ColorStatCard
-                        label="Vacant Units"
+                    <DashboardStatCard
+                        label="Vacant"
                         value={vacantUnits}
-                        sub="Available for rent"
+                        context={vacantUnits > 0 ? "available for rent" : "none available for rent"}
                         icon={DoorOpen}
-                        bg="bg-gradient-to-br from-amber-400 to-yellow-500"
-                        watermark="vacant"
-                        valueLoading={statsLoading}
+                        tone="grey"
+                        loading={statsLoading}
                     />
-                    <ColorStatCard
-                        label="Total Tenants"
+                    <DashboardStatCard
+                        label="Tenants"
                         value={totalTenants}
-                        sub="Active tenants"
+                        context="active tenants"
                         icon={Users}
-                        bg="bg-gradient-to-br from-violet-500 to-purple-600"
-                        watermark="tenants"
-                        valueLoading={statsLoading}
+                        tone="amber"
+                        loading={statsLoading}
                     />
             </section>
 
