@@ -5,7 +5,6 @@ import {
     type UtilityUsage,
 } from "@/components/utility/UtilityUsageSection";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Building2,
   Home,
@@ -50,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { DateInput } from "@/components/ui/date-input";
+import { DashboardHero } from "./DashboardHero";
 
 type MaintenanceStatus = "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
@@ -374,54 +374,14 @@ export function AdminDashboardView({
 
     return (
         <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-4 pb-8 sm:space-y-5">
-            {/* Header */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-sm sm:rounded-xl sm:px-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                        {companyLogo ? (
-                            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:h-14 sm:w-14 sm:rounded-lg">
-                                <Image
-                                    key={companyLogo}
-                                    src={companyLogo}
-                                    alt={companyName}
-                                    fill
-                                    className="object-cover"
-                                    sizes="56px"
-                                    unoptimized
-                                />
-                            </div>
-                        ) : (
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md sm:h-14 sm:w-14 sm:rounded-lg">
-                                <Building2 className="h-6 w-6 sm:h-7 sm:w-7" />
-                            </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                            <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
-                                {companyName}
-                            </h1>
-                            <p className="mt-0.5 text-sm text-slate-500">
-                                Welcome back,{" "}
-                                <span className="font-semibold text-slate-800">{firstName}</span>
-                            </p>
-                            <p className="text-xs text-slate-400 sm:hidden">Property dashboard</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 sm:block sm:shrink-0 sm:bg-transparent sm:p-0 sm:text-right">
-                        <div className="min-w-0 sm:hidden">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                Today
-                            </p>
-                            <p className="truncate text-xs text-slate-600">{dateShort}</p>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-2xl font-bold tabular-nums text-blue-600 tracking-tight sm:text-3xl">
-                                {timeStr}
-                            </p>
-                            <p className="mt-0.5 hidden text-sm text-slate-500 sm:block">{dateStr}</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <DashboardHero
+                companyName={companyName}
+                companyLogo={companyLogo}
+                firstName={firstName}
+                timeStr={timeStr}
+                dateStr={dateStr}
+                dateShort={dateShort}
+            />
 
             {/* Filter + Quick actions */}
             <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm space-y-4 sm:rounded-xl">
