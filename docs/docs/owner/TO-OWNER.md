@@ -1,63 +1,69 @@
 # To the owner
 
-Saturday 14 November 2026, 20:10. Written before a deliberate restart of Claude Code with the reaper disabled, which is the one instruction in your mandate a running session cannot carry out itself. Your mandate is recorded word for word in `docs/questions/b16/RULINGS-2026-11-14-INTERFACE.md`. **Everything is committed and pushed; the restart loses no work.** How to pick up: `docs/briefs/b21/RESUME-HERE.md`.
+Saturday 14 November 2026, 21:25. The interface run, end to end. Your mandate is recorded word for word in `docs/questions/b16/RULINGS-2026-11-14-INTERFACE.md`.
 
 ## 1. Where we are
 
-- **All five interface phases are written and committed** on `spike/b21-ui`: tokens, the 216px sidebar, the sweep tool, the sidebar styling, the dashboard in six pieces, and the table fixes. `tsc` clean; the guard is at its expected landing state.
-- **None of it has been seen on a screen.** The build was killed twice by the low-memory reaper and took `.next` with it, so nothing can be served until a build completes.
-- **The demo is down** and the run slot is held by this run. Phase 6 has not run.
-- Rulings G and J are still unlanded, waiting on decision L.
-- Four decisions are open: L, M, N, O.
+- **The whole interface is built and the demo is running on it** at http://localhost:3215, confirmed by signing in, not by reading a log. All 26 Dayax steps clicked and passing. Screenshots: `docs/demo/dayax/run6-new-ui/`.
+- All of it is on `spike/b21-ui`; **nothing is landed**. `tsc` clean, guard at its expected landing state (one protected path).
+- API `phase-0/boundaries` `5340557`, web `phase-0/screens` `980bfa1` — unchanged, because nothing landed.
+- Rulings G and J remain built, reviewed twice and unlanded, waiting on decision L.
+- **Not run: the comparison baseline re-capture.** It cannot run while the demo is up, and I chose the demo. Reason in `docs/briefs/b21/phase6-closeout.md`.
 
 ## 2. What is next, in order
 
-1. **Build, verify, re-measure the sidebar** — about 30 minutes once the reaper is off.
-2. **Phase 6: rebuild the demo, click the Dayax story, leave it running** — about 40 minutes. This is the thing a client sees and it is the priority after the build.
-3. **Land G and J** once you rule L — 40 minutes of gates already spent, the landing itself is minutes.
-4. **The comparison baseline re-capture** — about 40 minutes, declared droppable before phase 6, not after.
+1. **Your four decisions below** — L and P are the two that block work; M, N and O change code by a line each.
+2. **Land the interface** once you have looked at it: it is a presentation-only branch with every file's reason recorded. **Not measured**, likely an hour with the web gates.
+3. **Land G and J** once you rule L — minutes, the gates are already spent.
+4. **The baseline re-capture** — about 50 minutes with a rebuild, and it needs the demo down.
 
 ## 3. Landed and done
 
-**Nothing landed.** Built and committed tonight, all on `spike/b21-ui`:
+**Nothing landed.** Built tonight, all committed and pushed:
 
-- **Phase 1, tokens and the 216px sidebar.** 17 mapping rows needed judgement, each written down: `docs/briefs/b21/phase1-tokens.md`.
-- **Phase 2, the sweep: 254 pages recorded, 240 measured, 0 crashed, 14 not reached.** The measured list is `docs/briefs/b21/phase2-sweep.md`, the full collapsed set `phase2-sweep-full-list.md`.
-- **Phase 3**, 17 of the 23 clipped tables fixed, 6 print-preview tables left on purpose: `phase3-tables.md`.
-- **Phase 4**, the dashboard composition, buildings above charts: `phase4-dashboard.md`.
-- **Phase 5**, the sidebar styling, grouping untouched: `phase5-sidebar.md`.
-- **G and J's last gates ran:** live MongoDB 194 of 194; golden master 27 of 31. `gates-g-and-j.md`.
+| Phase | What | Where |
+|---|---|---|
+| 1 | Tokens lifted wholesale, Tailwind's type scale remapped so the new scale bites, sidebar 216px | `phase1-tokens.md` |
+| 2 | **The sweep: 254 pages recorded, 240 measured, 0 crashed, 0 page overflow at 1366** | `phase2-sweep.md` |
+| 3 | 17 of 23 clipped tables fixed, Actions pinned so it cannot be hidden; 6 paper previews left | `phase3-tables.md` |
+| 4 | The dashboard composition, buildings above charts | `phase4-dashboard.md` |
+| 5 | The sidebar styling, grouping untouched | `phase5-sidebar.md` |
+| 6 | The demo rebuilt, 26 steps clicked, left running | `phase6-closeout.md` |
+| extra | The chrome now follows the tokens: the navbar was slate while the sidebar was navy | commit `f8a6e34` |
 
-**The sentence you would be angry to learn later: the sweep's biggest finding was the sidebar itself, on every page** — its nav buttons 8px past their container and its shell 34px past its own, 2861 of 3108 findings. Phase 5 has already removed the 34px cause; the 8px is unverified because the build never completed. **Nothing in phases 3 to 5 has been looked at on a screen.**
+Cost: about six agent-hours on Sonnet, the orchestration on Opus, no Fable (no money code tonight).
 
-Two corrections I owe you, both caught by measuring rather than asserting: I first judged the sweep's 2900 overflow findings to be a Recharts artifact — Recharts is 32 of them, and the sidebar is the real cause. And the orphan cleanup I recommended before the sweep found **one** stray browser, not a fleet; it bought nothing.
+**The sentence you would be angry to learn later: the first card on the dashboard is a flat pink rectangle, and it is your demo data, not the design.** The seed stores each building photograph as a **1×1 pixel PNG**; stretched across the panel it is a block of colour, under a truthful "PHOTO" chip. A photo-less building shows the drawn illustration instead, which is what every building on the other seed shows. That is decision P.
+
+Two corrections I owe you. I judged the sweep's 2900 overflow findings to be a charting artifact — charts were 32 of them, and the real cause was the sidebar on every page. And the orphaned-browser cleanup I recommended found one process, not a fleet; it bought nothing.
 
 ## 4. Decisions waiting
 
-**L. The golden master's fourth differing file: two record ids, no money. Recommended: accept it as declared and land G and J.** Details and the alternative in `docs/briefs/b21/gates-g-and-j.md`.
+**L. The golden master's fourth differing file: two record ids, no money. Recommended: accept and land G and J.** `gates-g-and-j.md`.
 
-**M. Occupancy: 4 of 4, not 4 of 16 — and today's 25% is neither.** It divides a role-scoped numerator by a register denominator; the buildings overview already says 100%. Evidence in `docs/briefs/b21/occupancy-question.md`. **New tonight:** the donut's green arc is drawn from counts, so if you rule 4 of 4 the arc needs the same decision as the centre, or the chart contradicts its own middle. The figure is pinned to one value so your ruling changes one line.
+**M. Occupancy: 4 of 4, not 4 of 16 — today's 25% is neither.** `occupancy-question.md`. The stat card, the ring and the donut centre now read one value, so your ruling changes one line; the donut's green **arc** is drawn from counts and needs the same ruling, or the chart contradicts its own middle.
 
-**N. One token fails contrast, measured.** `--ink-3` `#7B8EA0` is the app's muted text at **3.38:1** on white, under the 4.5:1 body line; `--ink-2` is 7.36:1. Also measured: `--gold` on white is **2.23:1**, so gold may carry a chip or a rule but never text or a thin icon on white. **The sweep found no token too small** — 13px held everywhere it could measure.
+**N. One token fails contrast, measured.** `--ink-3` `#7B8EA0` is the app's muted text at **3.38:1** on white against the 4.5:1 body line; `--ink-2` is 7.36:1. `--gold` on white is **2.23:1**, so gold may carry a chip or a rule, never text on white. **No token is too small** — 13px held everywhere the sweep could measure.
+
+**P. The demo's photographs.** Seed no photograph so the illustration shows, as the spec says is the common case (45 minutes, reset and re-click) — or supply a real photograph, which the spec says only you can. Leaving it means a pink rectangle greets the client.
 
 **O. Light goes navy, dark stays orange.** The kit has no dark values and inventing them is what you forbade, so `.dark` is untouched.
 
-**Two smaller ones, new tonight:**
-- **The mockup's active-pill gradient `#1570B8` is not in `tokens.css`**, so it was not used; the pill takes the kit's lightest navy. The sidebar also carries eight mockup colours that have no token. Add them to the kit, or leave them as literals?
-- **A drawn villa may sit on a real apartment block.** Photo-less buildings get an illustration under a "No photo yet" chip, now chosen by a stable hash of the building id so it never changes. Should every photo-less building instead get the neutral empty-state drawing? One line either way.
+**Two small ones:** the mockup's active-pill `#1570B8` is not in `tokens.css`, so the pill uses the kit's lightest navy, and the sidebar carries eight mockup colours with no token — name them or leave them? And should every photo-less building get the neutral drawing rather than one of three?
 
 ## 5. Found, not fixed
 
 | Finding | Severity | In anyone's path today |
 |---|---|---|
-| **The build cannot complete while the reaper is on.** Two kills tonight; `.next` is empty | High | **Yes: nothing can be served until it is off** |
-| Five money tables still scroll after the fix, utility charges worst at about 400px. Actions is pinned so it cannot be hidden; the rest would need content changes | Medium | Yes, as sideways scrolling |
-| The pinned Actions cell is opaque white, so zebra striping and row hover do not show behind it | Low | Yes, visually |
-| Much of the chrome is hard-coded hex: the navbar `#1a2234`, the page background `#f4f7f9`. Tokens cannot reach them | Medium | Yes, on every page |
+| Five money tables still scroll after the fix, utility charges worst at about 400px; Actions is pinned so it cannot be hidden. The rest needs content changes | Medium | Yes, as sideways scrolling |
+| The pinned Actions cell is opaque white, so striping and row hover do not show behind it | Low | Yes, visually |
+| The sidebar's nav buttons still pass their container by 4px (was 8px, and the 34px shell spill is gone) | Low | No |
+| The navbar's user dropdown is still slate-styled white under a navy bar, and the PWA offline overlay uses grey utilities. No token matched them | Low | Yes, on the dropdown |
 | `useCompanyTheme.ts` can still override the brand per company at runtime | Medium | No, none set |
 | `--secondary`, `--muted` and `--accent` are one tint now, so three roles look identical | Low | Yes, as flatness |
 | shadcn inputs use `text-base`; at 14px iOS may zoom on focus again | Low | Only on a phone |
 | The manager dashboard renders the admin view, so it took the new composition without being designed | Low | Yes |
+| 105 clipped texts and 80 wrapping controls, most of them by design, need an eye on the screenshots | Low | Yes, mildly |
 | **DEF-1 family: the system can record but cannot un-record** | Medium | Yes, at the first mistake in live data |
 | A refusal can still reach the client as a server error in two pre-existing places (Brief 19's) | Medium | Rarely |
 | Another money path with no role check is expected until the pinned build check (I) is built | Medium | No |
@@ -70,13 +76,14 @@ Two corrections I owe you, both caught by measuring rather than asserting: I fir
 | An expense edit moving its date outside the role is not re-judged | Low | No |
 | Company logo and document links do not load where no file store is set up | Low | No |
 | Guided onboarding of a new company: decided, not built | n/a | Yes, at the first sign-up |
-| Features Guide v5 lacks four built features | Low | Yes if shown |
+| Features Guide v5 lacks four built features, and is now also a version behind the interface | Low | Yes if shown |
 
-Three import gates are on their own list, `docs/plans/FIRST-REAL-DATA-GATES.md`.
+Three import gates: `docs/plans/FIRST-REAL-DATA-GATES.md`.
 
 ## 6. What only the owner can supply
 
-- **The restart with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`.** It has now cost the run a 119-page sweep and two builds.
+- **The reaper.** Your `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` instruction could not be carried out by a running session, and it cost tonight a 119-page sweep and two builds. The way through was moving the TypeScript pass out of the build (it was 9.7 of 18 minutes) so the build fits a ten-minute foreground window the reaper cannot reach: **the build now takes 4 minutes**, and `SKIP_TS_BUILD_CHECK=1` is an opt-in flag with its reason recorded. The type check still runs, separately, before every build.
+- A photograph for the demo's buildings, or the word to seed none (decision P).
 - The e-mail footer phone, e-mail and postal address.
 - The real plan limits: units and buildings per plan.
 - A corrected logo file (every document still reads "SUKAAN PRORPERTY L.L.C").
