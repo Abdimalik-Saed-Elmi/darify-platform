@@ -187,6 +187,13 @@
   --warn: #b4740a;
   --warn-bg: #fdf4e3;
   --bad: #c0392b;
+  /* The four surfaces that are the word "white" (or a hard-coded tint) in light and
+     need a name so dark can move them (TOPBAR-AND-DARK.md section 2). The light values
+     are the mockup's own: .top #fff, .seg/.seg2 #F2F5F8, .btn #fff, .spark i #DFE9F2. */
+  --surface-top: #ffffff;
+  --surface-trough: #f2f5f8;
+  --surface-btn: #ffffff;
+  --spark-empty: #dfe9f2;
   /* type scale */
   --fs-label: 10px;
   --fs-caption: 11px;
@@ -255,39 +262,141 @@
   --sidebar-ring: var(--navy-lift);
 }
 
-.dark {
-  --background: oklch(0.145 0.008 285);
-  --foreground: oklch(0.93 0.004 286);
-  --card: oklch(0.18 0.008 285);
-  --card-foreground: oklch(0.93 0.004 286);
-  --popover: oklch(0.18 0.008 285);
-  --popover-foreground: oklch(0.93 0.004 286);
-  --primary: oklch(0.68 0.19 43);
-  --primary-foreground: oklch(0.145 0.008 285);
-  --secondary: oklch(0.24 0.012 285);
-  --secondary-foreground: oklch(0.93 0.004 286);
-  --muted: oklch(0.24 0.012 285);
-  --muted-foreground: oklch(0.68 0.02 286);
-  --accent: oklch(0.24 0.015 43);
-  --accent-foreground: oklch(0.93 0.004 286);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.68 0.19 43);
-  --chart-1: oklch(0.68 0.19 43);
+/* ===== Dark theme — docs/ui/tokens-dark.css, supplied by the owner 14 Nov 2026
+   (decision O). Lifted with his comments: they carry the measured contrast ratios.
+   Light is the default and the stored default; nothing here is reached by a
+   prefers-color-scheme query. The switch (lib/theme.ts) sets class `dark` on <body>
+   and data-theme="dark" on <html>; the owner's selector and Tailwind's `dark:`
+   variant (an ancestor .dark) both key off that.
+
+   The kit values come first, then the app's shadcn names re-pointed at them. The
+   re-pointing has to be repeated here: `--background: var(--bg)` in :root is resolved
+   at :root, so overriding --bg on body would not move it. Same rows, same choices as
+   the light mapping (docs/briefs/b21/phase1-tokens.md), dark values. ===== */
+
+body.dark,
+:root[data-theme="dark"] {
+  /* brand, lifted: #00467A on #142230 is 1.5:1 and unreadable.
+     #4A9EDC on #142230 is 6.3:1. The deep navy stays, as a surface only. */
+  --navy: #4a9edc;
+  --navy-deep: #0a1d2c;
+  --navy-ink: #07151f;
+  --navy-lift: #2e7cb8;
+
+  /* gold stays a chip, a rule and an accent — never text, in either theme */
+  --gold: #f0b544;
+  --gold-soft: #f7d08a;
+
+  /* ink: three steps, each measured on --card #142230
+     --ink   15.1:1   --ink-2   8.4:1   --ink-3   5.2:1  (the light theme's
+     --ink-3 failed at 3.38:1; the dark one does not, and the light one is
+     being darkened to match) */
+  --ink: #e9eff5;
+  --ink-2: #afc2d1;
+  --ink-3: #8aa0b2;
+
+  /* lines are lighter than the surface in dark, not darker */
+  --line: #243747;
+  --line-soft: #1c2b38;
+
+  /* two surfaces only, as in light: the page and the card */
+  --bg: #0c1721;
+  --card: #142230;
+
+  /* status: the light hues desaturated and lifted, their tints inverted */
+  --good: #5cc27e;
+  --good-bg: #15301f;
+  --warn: #e0a94a;
+  --warn-bg: #2e2314;
+  --bad: #e4705f;
+  --bad-bg: #30191a;
+
+  /* The four named surfaces (owner's .top, .seg/.seg2, .btn, .spark i) */
+  --surface-top: var(--card);
+  --surface-trough: #0e1b26;
+  --surface-btn: var(--card);
+  --spark-empty: #223445;
+
+  /* ----- app names, re-pointed exactly as :root does for light ----- */
+  --brand-accent: var(--gold);
+  --brand-accent-strong: var(--warn);
+  --brand-accent-muted: var(--gold-soft);
+  --brand-surface: var(--navy-ink);
+  --brand-surface-elevated: var(--navy-deep);
+  --brand-muted-on-dark: var(--ink-3);
+  --brand-chart-grid: var(--line);
+
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--navy);
+  /* Light keeps near-white on navy. White on the lifted #4A9EDC is about 2.9:1, so
+     dark takes the kit's own darkest navy instead. Reported as a judgement row. */
+  --primary-foreground: var(--navy-ink);
+  --secondary: var(--line-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--line-soft);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--line-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--bad);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--navy);
+  /* Charts: highlight from the kit; 2..5 are not in the kit and keep the neutral
+     zinc steps the old .dark block already had (lighter than light's, for a dark page) */
+  --chart-1: var(--navy);
   --chart-2: oklch(0.52 0.02 286);
   --chart-3: oklch(0.62 0.015 286);
   --chart-4: oklch(0.72 0.012 286);
   --chart-5: oklch(0.45 0.02 286);
-  --sidebar: oklch(0.12 0.008 285);
+  /* Sidebar: same roles as light. --sidebar-accent is the one divergence: light uses
+     --navy (a dark fill), but dark --navy is a text colour and near-white text on
+     #4A9EDC fails, so the hover fill is --line, the kit's lifted-surface step. */
+  --sidebar: var(--navy-deep);
   --sidebar-foreground: oklch(0.93 0.004 286);
-  --sidebar-primary: oklch(0.68 0.19 43);
-  --sidebar-primary-foreground: oklch(0.145 0.008 285);
-  --sidebar-accent: oklch(0.2 0.012 285);
+  --sidebar-primary: var(--navy-lift);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: var(--line);
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.68 0.19 43);
+  --sidebar-ring: var(--navy-lift);
 }
+
+/* Surfaces that are white by name in light and must follow the card in dark.
+   (Owner's mockup class names; the app's own elements read the --surface-* and
+   --spark-empty variables above. These rules match nothing in the app today.) */
+body.dark .top{background:var(--card);}
+body.dark .seg{background:#0E1B26;}
+body.dark .seg2{background:#0E1B26;}
+body.dark .seg2 span.on{background:#1C2E3E;color:var(--gold);box-shadow:none;}
+body.dark .btn{background:var(--card);}
+body.dark .spark i{background:#223445;}
+body.dark .chip.n{background:#15293A;}
+body.dark .chip.g{background:#15301F;}
+body.dark .chip.s{background:#1B2834;}
+body.dark .chip.d{background:#2E2314;}
+body.dark .sh .si{background:#15293A;}
+body.dark .bplan{background:#223445;}
+body.dark .co .cm{background:#15293A;}
+
+/* Photographs and illustrations are lit for a white page; on a dark page they
+   glare. Both are pulled back, never recoloured. */
+body.dark .bld .ph{filter:saturate(.85) brightness(.88);}
+body.dark .onimg{background:rgba(20,34,48,.94);border-color:rgba(255,255,255,.08);}
+body.dark .tag{background:rgba(20,34,48,.92);border-color:rgba(255,255,255,.08);
+  color:var(--ink-3);}
+
+/* The unfilled part of a ring or donut is a line in light and must not become
+   a hole in dark. */
+body.dark .donut circle:first-child{stroke:#1D2E3D;}
+body.dark .ring svg circle:first-child{stroke:#1D2E3D;}
+
+/* The hero keeps its own gradient in both themes. It is a photograph of a city,
+   not a surface, and inverting it would make the sky black at midday.
+   No rule above or below reaches it. */
 
 /* Kit rule: every figure tabular, so money columns line up (docs/ui/tokens.css) */
 .num, .stat-value, .money-value, .clock-time, td.amount {
@@ -486,9 +595,9 @@
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
-.dark * {
+body.dark *, :root[data-theme="dark"] * {
   scrollbar-color: rgb(71 85 105) transparent;
 }
-.dark *::-webkit-scrollbar-thumb {
+body.dark *::-webkit-scrollbar-thumb {
   background-color: rgb(71 85 105);
 }

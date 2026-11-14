@@ -6,6 +6,7 @@ import { ReactQueryProvider } from "@/components/providers/query-provider";
 import SessionProviderWrapper from "@/components/providers/SessionProviderWrapper";
 import { Toaster } from "react-hot-toast";
 import PWARegistration from "@/components/pwa-registration";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -95,7 +96,9 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning data-qb-installed="true">
       <body
         className={`${inter.variable} ${playfair.variable} font-sans antialiased`}
+        suppressHydrationWarning
       >
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <ReactQueryProvider>
           <SessionProviderWrapper>
             {children}
