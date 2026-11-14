@@ -21,7 +21,9 @@ vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
-vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
+// The handlers also recompute a schedule's status after a write; without it on the mock, the update path
+// answered 500 and every "not refused" case passed on a server error (ruling J review, J2).
+vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { createPayment } from "./PaymentController";

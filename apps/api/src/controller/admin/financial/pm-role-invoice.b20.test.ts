@@ -21,7 +21,9 @@ vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
-vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
+// The handlers also recompute a schedule's status after a write; without it on the mock, the update path
+// answered 500 and every "not refused" case passed on a server error (ruling J review, J2).
+vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { createInvoice, updateInvoice } from "./InvoiceController";
@@ -137,10 +139,12 @@ describe("brief 20 G: PUT /invoices/:id", () => {
     expect(h.db.all("invoice").find((i) => i.id === INV)!.unitId).toBe("in7");
   });
 
-  it("refuses moving a rent invoice's last day past the unit's role, though the unit holds the role for its first days", async () => {
-    // Unit 1's role runs from 10 August to 30 November (1 December exclusive); the invoice is 1 to 30 November.
+  it("refuses moving a rent invoice's last day past the unit's role, with no lease to lift it", async () => {
+    // Unit 1's role runs from 10 August to 30 November (1 December exclusive); the invoice is 1 to 30 November
+    // and carries no lease. With a lease that began inside the role, ruling J lifts this refusal instead, which
+    // the "ruling J" cases below pin; the role alone is what is judged here.
     h.db.seed("rentalUnit", { id: "role1", companyId: C, unitId: "out1", effectiveFrom: day("2026-08-10"), effectiveTo: day("2026-12-01") });
-    h.db.seed("invoice", invoice(INV, "out1"));
+    h.db.seed("invoice", invoice(INV, "out1", { leaseId: null }));
     const out = await call(updateInvoice as never, { periodEndDate: "2026-12-15" }, { invoiceId: INV });
     expect(out.status).toBe(409);
     expect(out.body.code).toBe(CODE);
