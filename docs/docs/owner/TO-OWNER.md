@@ -32,6 +32,8 @@ Doors 3 and 4 are **each in their own commit**, so you can drop either and keep 
 
 Also in the batch: a payment may no longer name a unit that is not its invoice's own (the bulk screen already refused that, the single one did not); the invoice period dates are now read as calendar days, so a date sent with a time zone can no longer shift the judged window by a day; and the fee screen refuses only a write that **creates or raises** a charge — a rate can always be lowered or cleared, which matters because an unmanaged flat that already carries a fee row keeps charging it until someone can zero it.
 
+**One thing changed shape as it was built, and you should know it.** Door 1, the hand-entered rent payment, is the one you named by hand — but closing it properly meant refusing, earlier and for everyone, a payment that names a flat which is not its own invoice's. That refusal is wider than the role rule and happens first, so in practice a payment on the wrong flat now answers **"Unit does not match invoice"** rather than the Property Management sentence. The role guard behind it stays, unreachable through today's screen and waiting for any future route that records money without an invoice. The flat is better defended than you asked, in different words. **After this batch the load-bearing defence for rent is the invoice guard, at creation and at edit** — doors 3 and 4, the two you did not rule.
+
 **The ledger review found two High faults before any of it landed**, both in the first round and both now fixed: the invoice edit above, and a re-split that could raise rent onto a flat the first guard had skipped. Four Medium and the rest are in `docs/briefs/b17/ruling-g-ledger-review.md`.
 
 **Gates on the batch** (API `c5fd373`, not landed): tsc clean; the unit suite **2349 passed, 0 failed** (2310 before, plus 39 new tests); business-day zones 81/81. Two existing tests had to be put right, both mine and both recorded: the PM route recording, where 448 routes were compared and exactly one differed — the invoice route, same refusal, only two validation messages reworded — and a retry test that was already near its time limit. **Not yet run: the live MongoDB suites and the golden master, which need the run slot.** Nothing lands until they pass.
@@ -73,7 +75,9 @@ Found by the ledger review, and it needs your word because the two halves of the
 | A unit that has been deleted still passes the role check, so rent and a fee can be recorded on it | Low | No |
 | An invoice whose period ends before it starts is not refused by the API (our own screen refuses it) | Low | No |
 | A refusal tells someone to add the unit to Property Management "for that day", which cannot be done for a day before the attachment began | Low | Yes, as confusing wording |
-| The role guard adds about a fifth to the time of an invoice write that is being retried (2958 to 3511 ms on the slowest test, measured) | Low | No |
+| The unit's letting-guard document is now written inside every rent-money transaction, and now also by the fee screen and by every hand-made rent invoice — busier than it was designed to be. **Not measured against a real database**; measure before go-live | Medium | No, until the live system is busy |
+| Payments recorded before today that already carry a unit that is not their invoice's own are not re-judged if their split is changed | Low | No |
+| Invoice periods already stored with a time on them, and the utility periods inside an invoice, are not read as calendar days | Low | No |
 | Five places leave a request hanging with no answer when an error escapes. Not money | Medium | Yes, rarely |
 | The scheduled jobs log a failure and raise no alarm. Switched off today; fix before switching on | Medium | No |
 | A hand-made rent schedule is not checked against the role (ruling C, not yet built) | Medium | No |

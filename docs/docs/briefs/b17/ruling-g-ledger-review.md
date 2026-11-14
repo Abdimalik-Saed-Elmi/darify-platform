@@ -198,3 +198,84 @@ The instruction is sound for a present-day refusal and over-promises for a past 
 - **F3's trigger is in the web client**, which is not in this worktree. Whether `periodStartDate`/`periodEndDate` arrive as `"YYYY-MM-DD"`, as UTC midnight, or as an offset-bearing ISO timestamp decides whether F3 fires in practice. Worth one look at the invoice form before deciding F3's priority.
 - **MongoDB's behaviour** for the insert-then-update of a letting guard document inside one transaction (F11) is reasoned from the file's own comments and the retry path, not observed.
 - I did not attempt to reproduce F1 or F2 against a database. Both are read from the code and from the schemas that admit the fields; each is a two-request sequence a manager can make from the existing screens.
+
+---
+
+# Re-check, Saturday 14 November 2026: the six fixes
+
+Read of `git diff 30eb20a..c5fd373` in the same worktree, now at `c5fd373`: `23a902f` (F2, F5, F10 and their tests), `9e583f0` (F1, F3 and their tests), `c5fd373` (the two existing tests re-pinned). Twelve files, 495 insertions. Again nothing compiled, run, installed or served; no port, no MongoDB, no run slot; the API tree is unchanged apart from the checkout.
+
+## Verdict on the re-check
+
+**LAND.** Five of the six are closed, the sixth (F6) is closed in substance with one small gap. The fixes did not open a money hole. Two things the owner should be told, neither of which should hold the land:
+
+- **N1 (report to the owner, not a defect).** The F2 fix makes the payment role guard **unreachable**. `paymentCreateSchema.invoiceId` is required — "Every Payment is recorded against an Invoice (ADR 0001)" (`validation/admin/financial/FinancialValidation.ts:252-253`) — so `invoice` is never null at `PaymentController.ts:538`, and the new trigger `!invoice && body.unitId` can never be true. The money outcome is strictly safer than the ruling asked (the mismatched unit is now refused always, not only when it is outside the role), but the first of the two doors the owner named by hand now answers 400 "Unit does not match invoice", never the role sentence he asked for. My own F2 recommendation led here, and I did not notice the schema when I wrote it; it is mine to own.
+- **N2 (Medium, new).** `feeWriteRaisesCharge` is defeated by duplicate fee names, which lets a write raise a charge while looking like a lowering.
+
+## F1 — closed
+
+`InvoiceController.ts:911-921` (the condition), `:923-925` (the call), `:983-986` (the 409 arm). The guard is the first statement in the existing transaction, on `nextUnitId` and the resulting period, and the `.catch()` at `:977` rethrows it to the arm. The test at `pm-role-invoice.b20.test.ts:112-118` shows the 409 and the invoice unchanged.
+
+I worked the narrowing for a way through and did not find one. `rentPlacementChanged` tests **resulting** values, not which fields were sent, so every route to a higher rent is caught: `rentAmount`, the `totalAmount` alias, `includeRent` flipped on, and a deposit-only invoice given rent all resolve through `resolveInvoiceAmounts` into `nextRentAmount` before the comparison. Moving either period date by any amount trips it; moving the unit trips it; adding back rent is impossible because `rentPeriods` is not in `invoiceUpdateSchema` and a multi-period invoice is refused outright at `:806-812`. What is deliberately not judged — a note, a due date, a tenant, Waafi, a rent reduction, an unchanged re-save — places nothing new, and `periodStartDate`/`periodEndDate` are non-nullable in the schema (`prisma/schema.prisma:2010-2011`), so the three `.getTime()` calls cannot throw.
+
+One small imprecision, Low: the comparison uses `existing.rentAmount ?? 0`, but `rentAmount` is `Float?` and `invoiceChargeAmounts` (`services/financial/charges.ts:80-83`) reads rent out of `totalAmount` on legacy rows where it is null. On such an invoice every structural edit — a `rentPeriod` change, say — counts as "raising" and is judged. It errs safe and only on a role-less unit. One-word fix if it ever bites: compare against `invoiceChargeAmounts(existing).RENT`.
+
+## F2 — closed, with N1 as its consequence
+
+`PaymentController.ts:502-506` refuses the mismatch with 400 and the bulk path's own words, before the manager check — correct placement, since the invoice's building was already access-checked at `:492` and nothing is done in that branch. I re-traced the whole rent-posting set: `recordPaymentInBooks` posts owner rent on `payment.unitId ?? invoice.unitId`, and after this change `payment.unitId` written by `createPayment` can only be null or the invoice's own unit; `createBulkPayments` already refused the mismatch; the Waafi, deposit-settlement and reservation writers all use `invoice.unitId`; no code anywhere writes `unitId` on an existing payment (the three `financialPayment.update`/`updateMany` sites write charge fields, deletion and refund status only). So `fixPaymentSplit` can no longer move rent onto a unit the create-time guard skipped. The old `allocation.RENT > 0` term is gone from the trigger, which is also safer: a zero-rent allocation can no longer skip it, and `amount` is `.positive()`, so there is no zero-payment edge.
+
+Two residues:
+
+- **Low.** A payment row written **before** this change that already carries a mismatched unit is still unjudged on re-split (`payment-split.service.ts:190` has no role check). Only `createPayment` could ever have produced one. If any exist, the alternative I offered still covers them: guard inside `fixPaymentSplit` on `payment.paidAt` when `unitId !== invoice.unitId` and `split.RENT > 0`. A count of such rows in the live data would settle whether it is worth doing.
+- **Incidentally closed: my F7.** A typed unit must now equal the invoice's unit, and the invoice is already scoped to the company, so a foreign or nonsense `body.unitId` can no longer reach the guard or the books.
+
+For N1 itself I recommend keeping the guard — it is correct, it is the rule stated once, and it will protect an import or a no-invoice route the day one is added — and adding one line to the header of `rent-payment-unit.service.ts` saying that POST /payments cannot reach it today because the schema requires an invoice, so no later reader mistakes it for the live defence. The builder's own test header already says this honestly (`pm-role-payment.b20.test.ts:11-14`); it belongs in the service and in the report to the owner, not only in a test comment. **The load-bearing defence for rent after this batch is the invoice guard, at create and now at edit.**
+
+## F3 — closed
+
+`invoiceCalendarDay` (`FinancialValidation.ts:44-62`) on both period fields, create and update. Reading the date **as written** in an offset string is the right choice and is safe in both directions I was asked about:
+
+- For the guard: the stored value is now always UTC midnight, so `utcDayOf` is the identity and the judged window can no longer shift.
+- For `rent-postings.service.ts:104,126`: UTC midnight reads as the same calendar date in every zone east of UTC, and `isSupportedCompanyTimeZone` forbids west-of-UTC companies. The handover rule and the Property Management rule now agree on the same stored field, which was the actual defect.
+- `.optional()` still short-circuits `undefined` on the update schema, as the test pins. An impossible date is refused.
+
+Three residues, all Low. First, the validity check tests the month and the day but not the year, unlike the codebase's own `dateLabelFromKey` (`utils/business-timezone.ts:113-119`): `Date.UTC` maps years 0-99 to 1900-1999, so `"0026-11-01"` is silently accepted as 1926. One `&&` closes it: `day.getUTCFullYear() === Number(m[1])`. Second, nothing normalises rows already stored, and `utilities[].periodStart`/`periodEnd` are still `z.coerce.date()` while a utility-only invoice stores their span as its own period (`InvoiceController.ts:452-459`); so a non-midnight period can still exist on an invoice, and `updateInvoice` would carry it into the guard through the `existing.*` fallback. The cheap, safe fix is `utcDayOf` on the two fallbacks in the guard call rather than changing the utility fields, whose stored values feed the partial unique index. Third, `dueDate` on the same response still carries zod's old phrasing while the two period fields now say "Date is not valid" — one response, two phrasings for the same kind of fault. Cosmetic.
+
+## F5 — closed in principle; **N2 (Medium)**: duplicate names defeat it
+
+`feeWriteRaisesCharge` (`areas/pm/mandate/unit-fee-settings.service.ts:52-63`) is read per charge, the comparison happens before `ensureOpenMandate` so a refusal still opens no Mandate, and the cases I asked for are right: lowering, clearing, setting 0 and an all-zero first write are allowed; a raise, a first positive fee and a kind change are refused. The kind rule is sound — a percentage and a fixed amount cannot be ordered, so treating the change as a raise is the only safe reading, and an operator who wants out can write 0, which is allowed. A soft-deleted stored row reads as `null`, so re-adding a fee counts as a raise: correct under ADR-040 H6.
+
+**N2.** `namedFeesOf` keeps a list and matches with `before.find(o => o.name === fee.name)`, so it compares each new fee against the **first** stored fee of that name and never counts how many there are. `additionalFeeSchema` allows 50 entries with no uniqueness on `name`, and `parseAdditionalFees` (`services/owner-ledger.service.ts:30-43`) posts one `OTHER_FEE` row per entry with no de-duplication. So, on a unit outside the role, stored `[Cleaning FIXED 50]` → write `[Cleaning FIXED 50, Cleaning FIXED 50]` raises nothing by this test and doubles what the owner is charged on every rent payment; `[Cleaning 50]` → `[Cleaning 40, Cleaning 40]` reads as a lowering and raises the charge by 30. That is exactly "a write that raises a charge while looking like a lowering". Smallest fix: fold both sides into a map keyed by name, summing the values, and compare per name — and, independently of this ruling, refuse duplicate names in `additionalFeeSchema`, since two fees of one name are a data fault that also reads as two identical lines on the Owner Ledger.
+
+One note, not a defect: an all-zero write on a role-less unit is allowed and therefore opens a Management Mandate through `ensureOpenMandate`. Every live unit has one anyway (ADR-023) and no money moves.
+
+## F10 — closed
+
+Nothing needed changing; `pmUnitsPhrase` was already the lease's own mechanism. All three refusals are now pinned by a test that seeds a unit with no number and asserts the sentence begins "This unit is not in Property Management…". That is the right resolution of the finding.
+
+## F6 — closed in substance, one gap
+
+Verified by reading, not by running:
+
+- **Business day vs UTC day:** `rent-payment-unit.b20.test.ts` now has 22:00Z on 30 September refused (01:00 on 1 October in Mogadishu, a role that ended that day), 20:59Z accepted, and 22:00Z on 9 August accepted against a role that began on the 10th. These genuinely fail if `businessDateOf` is swapped for `utcDayOf`, at both ends. Closed.
+- **The inclusive last day:** 30-30 September and 1-30 September accepted, 1 September-1 October and 1-1 October refused, against a role whose exclusive `effectiveTo` is 1 October. That pins the boundary to the day, which is what was missing. Closed.
+- **The rolled-back claim:** asserted on all three guards (`unitLettingGuard` empty after a refusal), which is what makes "Nothing was changed." a tested statement rather than a sentence. Closed.
+- **The handlers:** the two new files use the `receipt-number-typed.rc1.test.ts` harness and cover the 409, the code, the sentence, no invoice written, no guard row, the deposit-only pass-through, the PUT that adds rent, and the note edit that must not be refused. Closed.
+- **The gap, Low.** No test makes the **fee-settings** guard's day matter. `pmScopeToday` is still unpinned there, so a regression to `utcDayOf(new Date())` on that one guard would pass everything. Two lines: set the clock to 2026-08-09T22:00:00Z and assert flat 7, whose role begins on 10 August, is accepted. I would also like a handler case for a PUT that moves the **unit** and one that moves the **period**, since those are two of the three arms of `rentPlacementChanged` and only the rent arm is covered.
+
+## The two existing tests, and the 19%
+
+- **Re-pinning the two route messages: right.** The fixture moves exactly two strings out of 448 routes, same 400, same body shape, same field names; only zod's internal phrasing for an invalid date changed, and the new text is better English than "Invalid input: expected date, received Date". I read this as outside ADR-018's freeze, which is about the shape and meaning of a response, not about the wording zod emits for a malformed field. The evidence that nothing else moved is the characterisation itself.
+- **The 30 s timeout: right in kind, generous in size.** Raising a timeout with the measured numbers written into the file is more honest than trimming the test, and a forced five-retry conflict crossing a 5 s default under full-suite load is a harness fact. I would have set 15 s: still four times the measured 3.5 s, but a real tenfold regression would then fail instead of passing at 29 s. Not worth a round trip on its own.
+- **The 19% is not a performance finding.** In that test's world no `pmBuildingAttachment` is seeded, so the guard is **two reads and no writes** per attempt — ten extra in-memory reads across the five retries. Half a second for ten `findMany`s on a fake cannot be a per-query cost; it is `FakePrisma`'s per-transaction deep copy of every collection, or machine noise. It says nothing about MongoDB. The real question it gestures at is worth one line to the owner, separately: the guards add up to two reads and, in a ticked building, two writes to the unit's letting-guard document inside **every** rent-money transaction, and that document is now also written by the fee-settings screen and by every hand-made rent invoice, so it is a hotter contention point than Brief 19 designed it to be. Nobody has measured that against a database. Measure it before go-live; do not infer it from this number.
+
+## What my verdict depends on the un-run suites showing
+
+I am relying on the reported gates (tsc clean, 2349 passed with the 39 new tests, business-day zones 81/81) and I cannot verify them. Beyond that, the live MongoDB suites and the golden master must show:
+
+1. **The letting-guard claim really rolls back in MongoDB.** `FakePrisma` models a conflict with a version counter, not with MongoDB's rules, and `claimOwnerChargeUnit` performs the guard document's first insert *inside* the writer's transaction, against the instruction in `unit-letting-guard.ts:24`. Three refusal sentences now say "Nothing was changed." on the strength of that rollback.
+2. **No golden-master figure moves.** The period normalisation only touches newly written rows, so the baseline should be untouched; what I want to see confirmed is that no invoice response round-trips `periodStartDate`/`periodEndDate` differently (ADR-018) and that no fixture other than the two re-pinned strings shifts.
+3. **The retrying writers still commit once** under a real write conflict with the guard inside the retried transaction — one invoice, one receipt number, one guard row, no duplicates.
+4. **Nothing in the demo seed refuses.** It writes no period rows and uses `createFeeSettingsUnderMandate`, so it should not; a run confirms it.
+
+If those four come back clean, nothing in this re-check changes the verdict. If 1 or 3 does not, it is Brief 19's arrangement that is in question, not this batch.
