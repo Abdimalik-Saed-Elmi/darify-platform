@@ -1,17 +1,31 @@
 // Follows: docs/ui/TOPBAR-AND-DARK.md (section 2, "the switch is the top bar's two segments")
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = Theme;
 
 /**
- * PLACEHOLDER SEAM. The real theme module is written by another agent; the two top-bar
- * segments import only this hook. It holds the lit segment in local state and touches
- * nothing else (no class on the document, no storage). When the real module lands, replace
- * the body of this hook with a call to it: it must return the current mode and a setter.
+ * The two top-bar segments are the ONLY switch (TOPBAR-AND-DARK.md section 2, rule 1): no
+ * settings page, no system-preference detection. Light is the default and the stored default.
+ *
+ * `setTheme` is a plain function and re-renders nothing, so the lit segment is held here in
+ * state. It is initialised in an effect rather than during render, because the stored value
+ * is read from the browser and would differ from the server's render for a dark user.
  */
 export function useThemeMode(): [ThemeMode, (mode: ThemeMode) => void] {
   const [mode, setMode] = useState<ThemeMode>("light");
-  return [mode, setMode];
+
+  useEffect(() => {
+    setMode(getTheme());
+  }, []);
+
+  return [
+    mode,
+    (next: ThemeMode) => {
+      setTheme(next);
+      setMode(next);
+    },
+  ];
 }

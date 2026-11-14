@@ -25,6 +25,8 @@ export function setTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
   const dark = theme === "dark";
   document.body.classList.toggle("dark", dark);
+  // Native widgets (scrollbars, date pickers) follow the switch too, never the OS.
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
   if (dark) document.documentElement.setAttribute("data-theme", "dark");
   else document.documentElement.removeAttribute("data-theme");
   try {
@@ -38,4 +40,4 @@ export function setTheme(theme: Theme): void {
  * Runs as the first child of <body>, before anything is painted: body exists by
  * then, so both the class and the attribute are set synchronously.
  */
-export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.body.classList.add("dark");}}catch(e){}`;
+export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.body.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}`;

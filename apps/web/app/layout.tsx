@@ -80,11 +80,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: BRAND.themeColor },
-    { media: "(prefers-color-scheme: dark)", color: BRAND.backgroundColor },
-  ],
-  colorScheme: "dark light",
+  // TOPBAR-AND-DARK.md section 2, rule 1: the top bar's two segments are the only switch, and
+  // light is the default on every machine. A prefers-color-scheme pair here would hand native
+  // widgets (scrollbars, date pickers) to the OS instead, so the scheme is declared light and
+  // the theme module moves it with the switch.
+  themeColor: BRAND.themeColor,
+  colorScheme: "light",
 };
 
 export default async function RootLayout({
