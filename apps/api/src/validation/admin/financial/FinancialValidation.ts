@@ -41,6 +41,25 @@ const rentPeriodEnum = z.enum([
   "CUSTOM",
 ]);
 
+/**
+ * An Invoice's period dates are calendar days, stored as UTC midnight (brief 20, ledger review F3), as
+ * a lease's and a reservation's are. A "YYYY-MM-DD" string, or an ISO string that begins with one
+ * (with any time of day or offset), is the calendar date WRITTEN in it; any other date is the day it
+ * falls on in UTC. So a date sent with an offset or at local midnight cannot move the day the
+ * Property Management role is judged on, nor the day the books date the Owner by.
+ */
+const invoiceCalendarDay = z.preprocess((value) => {
+  if (typeof value === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(value.trim());
+    if (m) {
+      const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      return day.getUTCMonth() === Number(m[2]) - 1 && day.getUTCDate() === Number(m[3]) ? day : new Date(Number.NaN);
+    }
+  }
+  const at = value instanceof Date || typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(Number.NaN);
+  return Number.isNaN(at.getTime()) ? at : new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+}, z.date({ message: "Date is not valid" }));
+
 export const invoiceCreateSchema = z
   .object({
     tenantId: z.string().min(1),
@@ -54,8 +73,8 @@ export const invoiceCreateSchema = z
     includeSecurityDeposit: z.boolean().optional().default(false),
     rentPeriod: rentPeriodEnum.default("MONTHLY"),
     dueDate: z.coerce.date(),
-    periodStartDate: z.coerce.date(),
-    periodEndDate: z.coerce.date(),
+    periodStartDate: invoiceCalendarDay,
+    periodEndDate: invoiceCalendarDay,
     notes: z.string().optional(),
     allowWaafiPay: z.boolean().optional().default(true),
     /**
@@ -138,8 +157,8 @@ export const invoiceUpdateSchema = z
     includeSecurityDeposit: z.boolean().optional(),
     rentPeriod: rentPeriodEnum.optional(),
     dueDate: z.coerce.date().optional(),
-    periodStartDate: z.coerce.date().optional(),
-    periodEndDate: z.coerce.date().optional(),
+    periodStartDate: invoiceCalendarDay.optional(),
+    periodEndDate: invoiceCalendarDay.optional(),
     notes: z.string().nullable().optional(),
     allowWaafiPay: z.boolean().optional(),
     /** New Billing Period for Utility Charges already on this invoice, by type. */

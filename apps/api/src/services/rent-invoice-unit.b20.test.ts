@@ -5,6 +5,7 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { guardRentInvoiceUnit } from "./rent-invoice-unit.service";
+import { invoiceCreateSchema, invoiceUpdateSchema } from "@/validation/admin/financial/FinancialValidation";
 
 /**
  * Brief 20, the third door of ruling G: a hand-made tenant rent Invoice is judged on its OWN days
@@ -90,5 +91,40 @@ describe("brief 20 G: a hand-made rent invoice and the Property Management role"
     const db = world();
     expect((await refusal(guard(db, "w1", "2026-11-01", "2026-11-30"))).code).toBe("OK");
     expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+
+  // Ledger review F6.
+  it("pins the inclusive last day exactly: a period ending on the role's last day is accepted, one day more is refused", async () => {
+    const db = world();
+    // Flat 8's role ends on 1 October (exclusive), so 30 September is its last day in force.
+    expect((await refusal(guard(db, "flat8", "2026-09-30", "2026-09-30"))).code).toBe("OK");
+    expect((await refusal(guard(db, "flat8", "2026-09-01", "2026-09-30"))).code).toBe("OK");
+    expect(await refusal(guard(db, "flat8", "2026-09-01", "2026-10-01"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+    expect(await refusal(guard(db, "flat8", "2026-10-01", "2026-10-01"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+  });
+
+  it("rolls the letting-guard claim back when it refuses: nothing is left written", async () => {
+    const db = world();
+    expect((await refusal(guard(db, "flat1", "2026-11-01", "2026-11-30"))).code).toBe("UNIT_NOT_IN_PROPERTY_MANAGEMENT");
+    expect(db.all("unitLettingGuard")).toEqual([]);
+  });
+
+  it("names the unit as the lease's own refusal does when it has no number: 'This unit'", async () => {
+    const db = world();
+    db.seed("unit", { id: "flatX", companyId: C, buildingId: "dayax", unitNumber: null, isDeleted: false });
+    expect((await refusal(guard(db, "flatX", "2026-11-01", "2026-11-30"))).message).toMatch(/^This unit is not in Property Management for the days of this invoice/);
+  });
+
+  // Ledger review F3: the period dates are calendar days, whatever offset or time of day was sent.
+  it("reads an invoice's period dates as the calendar date written, on create and on update", () => {
+    const base = { tenantId: "t1", unitId: "u1", dueDate: "2026-11-05", includeRent: true, rentAmount: 100 };
+    const created = invoiceCreateSchema.parse({ ...base, periodStartDate: "2026-11-01T00:00:00+03:00", periodEndDate: "2026-11-30" });
+    expect(created.periodStartDate.toISOString()).toBe("2026-11-01T00:00:00.000Z");
+    expect(created.periodEndDate.toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    const updated = invoiceUpdateSchema.parse({ periodStartDate: "2026-11-01T00:00:00.000Z", periodEndDate: "2026-11-30T23:30:00-05:00" });
+    expect(updated.periodStartDate?.toISOString()).toBe("2026-11-01T00:00:00.000Z");
+    expect(updated.periodEndDate?.toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(invoiceUpdateSchema.safeParse({ periodStartDate: "2026-02-30" }).success).toBe(false);
+    expect(invoiceUpdateSchema.parse({ notes: "x" }).periodStartDate).toBeUndefined();
   });
 });
