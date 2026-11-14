@@ -548,7 +548,9 @@ async function main() {
           delete pages[k];
         }
       }
-      const record = (rn, slug, entry) => { pages[pageKey(rn, slug)] = { role: rn, slug, walkedAt: new Date().toISOString(), ...entry }; };
+      // Written after EVERY page, not once per role: a run that is cut off (the background reaper took
+      // the first admin walk, and a chunk timeout took the first manager walk) must still bank what it measured.
+      const record = (rn, slug, entry) => { pages[pageKey(rn, slug)] = { role: rn, slug, walkedAt: new Date().toISOString(), ...entry }; flush(); };
       try {
         await sweepRole(browser, roleName, role, mine, opts, record, log);
         signedIn += 1;
