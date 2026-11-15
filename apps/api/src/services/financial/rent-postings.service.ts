@@ -334,6 +334,10 @@ export async function recordPaymentInBooks(
           referenceId: payment.id,
           recordedById: input.recordedById,
           note: `Rent payment ${payment.receiptNumber}`,
+          // Ruling K: the days this rent is for, so the fee is taken only when the role covers
+          // them. No Invoice means a hand-entered payment, which ruling G has already judged on
+          // the day it was paid, so the fee stands as before.
+          feeDays: invoice ? { start: invoice.periodStartDate, end: invoice.periodEndDate } : null,
         })
       : null;
 

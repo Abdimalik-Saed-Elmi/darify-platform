@@ -195,6 +195,8 @@ export async function fixPaymentSplit(
       referenceId: payment.id,
       recordedById: input.userId,
       note: `Rent payment ${payment.receiptNumber} (split corrected)`,
+      // Ruling K: the corrected split is judged on the same days as the original collection.
+      feeDays: { start: invoice.periodStartDate, end: invoice.periodEndDate },
     });
   }
   const reposted = await repostInvoicePayments(tx, companyId, invoice, { reason: "Payment split corrected" });

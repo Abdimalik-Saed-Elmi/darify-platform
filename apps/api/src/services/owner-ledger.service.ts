@@ -5,6 +5,10 @@ import { OwnerLedgerType as OLT } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
+// Ruling K (15 November 2026): the fee follows the Property Management role, the rent follows the lease.
+import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
+import logger from "@/utils/logger";
 import { assembleStatement } from "@/utils/statement-lines";
 
 export type AdditionalFeeLine = {
@@ -144,6 +148,15 @@ export async function postOwnerRentCollection(
     referenceId: string;
     recordedById?: string | null;
     note?: string | null;
+    /**
+     * RULING K (the owner, 15 November 2026): "rent is genuinely owed, so allow it; **the Service
+     * Fee is not owed before the role, so refuse it**." The days this rent is for — an Invoice's
+     * own period. Given, the fee is taken only if the Unit was in Property Management for ALL of
+     * them; omitted (a hand-entered rent payment with no Invoice), the fee is taken as before,
+     * because ruling G already refuses that payment unless the Unit is in Property Management on
+     * the day it was paid.
+     */
+    feeDays?: { start: Date; end: Date } | null;
   },
 ): Promise<OwnerRentCollectionResult | null> {
   const rentAmount = Math.round(Math.abs(params.rentAmount) * 100) / 100;
@@ -183,10 +196,50 @@ export async function postOwnerRentCollection(
   // Ownership's Mandate), which is the live Unit fee row as before (known-bugs row 9: M6 and M10 are
   // reproduced, not fixed). A soft-deleted row charges nothing (ADR-040 H6).
   const feeSettings = await feeSettingsForUnit(tx, params.unitId, params.companyId);
-  const serviceFee = feeSettings
+  /**
+   * Ruling K's second half, and the only money it moves. The mandate may say 10%, and the Owner is
+   * still credited the rent in full — but a fee is the company's earning for MANAGING, and it did
+   * not manage the unit before its Property Management role began. So for an Invoice's days the
+   * fee is taken only when the role covers ALL of them.
+   *
+   * The straddle — a period that begins before the role and ends inside it — takes NO fee. That is
+   * the same all-or-nothing test every other guard here uses (a lease must be covered for all its
+   * days, an invoice for all of its own, a schedule row for all of its period), it errs the way the
+   * ruling points, and it invents no apportionment by days. If a straddling month should be split,
+   * that is a new rule and the owner's to make.
+   */
+  /**
+   * The days, only if they can be read. An Invoice whose period dates are missing or unreadable
+   * gives no evidence that this rent is for days before the role — and ruling K is about days
+   * before the role. So it is treated exactly as "no period given": the fee stands as it did
+   * before this ruling, and the fact is logged rather than guessed at silently.
+   *
+   * (It is also the bug ruling J's review caught, in the same shape: `utcDayOf(undefined)` threw,
+   * and a money path must not fall over because a fixture or an old row has no dates.)
+   */
+  const readableDays = (() => {
+    const from = params.feeDays?.start ? new Date(params.feeDays.start).getTime() : Number.NaN;
+    const to = params.feeDays?.end ? new Date(params.feeDays.end).getTime() : Number.NaN;
+    if (Number.isNaN(from) || Number.isNaN(to)) return null;
+    return { start: new Date(from), end: new Date(to) };
+  })();
+  if (params.feeDays && !readableDays) {
+    logger.info(
+      `[PM_ROLE] the period of ${params.referenceType} ${params.referenceId} could not be read, so the management fee on unit ${params.unitId} stands as before (ruling K judges days, and there are none to judge)`,
+    );
+  }
+  const feeOwed = readableDays
+    ? (await unitIdsOutsidePm(tx, params.companyId, null, utcDayOf(readableDays.start), [params.unitId], utcDayOf(readableDays.end))).length === 0
+    : true;
+  const serviceFee = feeSettings && feeOwed
     ? computeFeeAmount(rentAmount, feeSettings.serviceFeeType, feeSettings.serviceFeeValue)
     : 0;
-  const additional = feeSettings ? parseAdditionalFees(feeSettings.additionalFees) : [];
+  const additional = feeSettings && feeOwed ? parseAdditionalFees(feeSettings.additionalFees) : [];
+  if (feeSettings && !feeOwed) {
+    logger.info(
+      `[PM_ROLE] no management fee taken on unit ${params.unitId} for ${params.referenceType} ${params.referenceId}: the unit was not in Property Management for the whole period this rent is for (ruling K). The owner is credited the rent in full.`,
+    );
+  }
 
   const base = {
     companyId: params.companyId,
