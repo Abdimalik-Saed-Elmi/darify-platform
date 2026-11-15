@@ -175,7 +175,7 @@
   /* text */
   --ink: #1b2733;
   --ink-2: #44586b;
-  --ink-3: #7b8ea0;
+  --ink-3: #5e7386; /* owner 15 Nov: 4.92:1 on white, 4.62:1 on --bg (was #7b8ea0, 3.38:1 / 3.17:1) */
   /* surfaces and lines */
   --bg: #f6f8fa;
   --card: #ffffff;
@@ -187,6 +187,7 @@
   --warn: #b4740a;
   --warn-bg: #fdf4e3;
   --bad: #c0392b;
+  --bad-bg: #fbecea; /* owner 15 Nov: the tint --good-bg and --warn-bg already are */
   /* The four surfaces that are the word "white" (or a hard-coded tint) in light and
      need a name so dark can move them (TOPBAR-AND-DARK.md section 2). The light values
      are the mockup's own: .top #fff, .seg/.seg2 #F2F5F8, .btn #fff, .spark i #DFE9F2. */
@@ -224,7 +225,8 @@
   --brand-accent-muted: var(--gold-soft);
   --brand-surface: var(--navy-ink);
   --brand-surface-elevated: var(--navy-deep);
-  --brand-muted-on-dark: var(--ink-3);
+  /* literal, not --ink-3: light --ink-3 is now #5e7386 (2.8:1 on --navy-deep); this is the old kit value (4.0:1) */
+  --brand-muted-on-dark: #7b8ea0;
   --brand-chart-grid: var(--line);
 
   /* ===== shadcn roles, fed from the kit ===== */
@@ -235,22 +237,25 @@
   --popover-foreground: var(--ink);
   --primary: var(--navy);
   --primary-foreground: oklch(0.985 0 0);
+  /* Three roles, three kit steps (was one tint, --line-soft, for all): muted is the
+     quietest (a trough on a card), secondary the middle step (a resting fill), accent
+     the strongest (hover, focus, selection must read against both). Same order in dark. */
   --secondary: var(--line-soft);
   --secondary-foreground: var(--ink);
-  --muted: var(--line-soft);
+  --muted: var(--bg);
   --muted-foreground: var(--ink-3);
-  --accent: var(--line-soft);
+  --accent: var(--line);
   --accent-foreground: var(--ink);
   --destructive: var(--bad);
   --border: var(--line);
   --input: var(--line);
   --ring: var(--navy);
-  /* Charts: navy highlight; 2..5 are not in the kit and stay neutral zinc */
+  /* Charts (owner 15 Nov): navy, then --navy-lift, --gold, --good, --ink-3 as series */
   --chart-1: var(--navy);
-  --chart-2: oklch(0.45 0.02 286);
-  --chart-3: oklch(0.56 0.02 286);
-  --chart-4: oklch(0.68 0.015 286);
-  --chart-5: oklch(0.38 0.02 286);
+  --chart-2: #0a5a96;
+  --chart-3: #ea9e18;
+  --chart-4: #2c8a4b;
+  --chart-5: #5e7386;
   /* Sidebar primitives (shadcn Sidebar + aligned chrome) */
   --sidebar: var(--navy-deep);
   --sidebar-foreground: oklch(0.93 0.004 286);
@@ -337,21 +342,20 @@ body.dark,
   --primary-foreground: var(--navy-ink);
   --secondary: var(--line-soft);
   --secondary-foreground: var(--ink);
-  --muted: var(--line-soft);
+  --muted: var(--bg);
   --muted-foreground: var(--ink-3);
-  --accent: var(--line-soft);
+  --accent: var(--line);
   --accent-foreground: var(--ink);
   --destructive: var(--bad);
   --border: var(--line);
   --input: var(--line);
   --ring: var(--navy);
-  /* Charts: highlight from the kit; 2..5 are not in the kit and keep the neutral
-     zinc steps the old .dark block already had (lighter than light's, for a dark page) */
+  /* Charts (owner 15 Nov): the same four names at their dark values */
   --chart-1: var(--navy);
-  --chart-2: oklch(0.52 0.02 286);
-  --chart-3: oklch(0.62 0.015 286);
-  --chart-4: oklch(0.72 0.012 286);
-  --chart-5: oklch(0.45 0.02 286);
+  --chart-2: #2e7cb8;
+  --chart-3: #f0b544;
+  --chart-4: #5cc27e;
+  --chart-5: #8aa0b2;
   /* Sidebar: same roles as light. --sidebar-accent is the one divergence: light uses
      --navy (a dark fill), but dark --navy is a text colour and near-white text on
      #4A9EDC fails, so the hover fill is --line, the kit's lifted-surface step. */

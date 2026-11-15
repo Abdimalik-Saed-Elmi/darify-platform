@@ -41,9 +41,16 @@ export const COMPACT_TABLE_CLASS =
 /**
  * Opt-in `tableClassName`: pins the last column (Actions) to the right edge of
  * the scroll container so it stays reachable when the table still scrolls.
+ *
+ * The pinned cell must be opaque (scrolled cells slide under it) yet show the
+ * row's own background, which is translucent and varies (zebra, hover, selected,
+ * `getRowClassName`). So the cell inherits the row's colour (`bg-inherit`) and two
+ * pseudo-elements stack inside the cell's own stacking context (sticky makes one):
+ * `::before` an opaque `--card` underlay, `::after` the inherited row colour on top
+ * of it. Result: the row's colour over solid card, whatever the row's colour is.
  */
 export const STICKY_LAST_COLUMN_CLASS =
-  "[&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_th:last-child]:bg-slate-50 [&_td:last-child]:sticky [&_td:last-child]:right-0 [&_td:last-child]:bg-white [&_td:last-child]:shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.14)]";
+  "[&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-10 [&_th:last-child]:bg-slate-50 [&_td:last-child]:sticky [&_td:last-child]:right-0 [&_td:last-child]:bg-inherit [&_td:last-child]:shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.14)] [&_td:last-child]:before:absolute [&_td:last-child]:before:inset-0 [&_td:last-child]:before:-z-10 [&_td:last-child]:before:bg-card [&_td:last-child]:before:content-[''] [&_td:last-child]:after:absolute [&_td:last-child]:after:inset-0 [&_td:last-child]:after:-z-10 [&_td:last-child]:after:bg-inherit [&_td:last-child]:after:content-['']";
 
 /** Stop row-level navigation when interacting with controls inside a cell. */
 export function stopRowClick(e: React.SyntheticEvent) {
