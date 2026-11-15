@@ -186,7 +186,7 @@ describe("a Supplier's utility, like an Owner's rent", () => {
     await ctx.db.direct.utilityCompany.update({ where: { id: "power" }, data: { supplierId: "blue" } });
     await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { utilitySupplierVersion: 0 } });
     const out = await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run });
-    expect(out).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(out).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(await balance(ctx, "UTILITY_INCOME")).toBe(7);
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
     expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(0);
@@ -194,7 +194,7 @@ describe("a Supplier's utility, like an Owner's rent", () => {
     const reversals = ctx.db.all("journalEntry").filter((e) => e.reversalOfId);
     expect(reversals.map((e) => (e.date as Date).toISOString().slice(0, 10)).sort()).toEqual(["2026-09-02", "2026-09-03"]);
     // Once done, it does not run again.
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0, contended: 0 });
   });
 
   it("S6-F1: the books' background catch-up runs the re-post through the catch-up port's beforeCatchUp, stamps the version and re-posts the Invoice", async () => {
@@ -271,7 +271,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
 
     const first = await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run });
     expect(changed).toBe(true);
-    expect(first).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(first).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     // The first run posted the share as it was when it walked the Invoice: 33, which is now out of date.
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
     // The user's mark survives: the settings are NOT stamped done (before the fix this was 1, and nothing ran again).
@@ -280,7 +280,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
 
     // So the next sync runs the re-post again, and the books carry the new rate.
     const second = await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run });
-    expect(second).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(second).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
     expect(await balance(ctx, "UTILITY_INCOME")).toBe(20);
     expect(await balance(ctx, "UNCOLLECTED_SUPPLIER_UTILITY")).toBe(0);
@@ -288,7 +288,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
     expect(supplierUtilityRepostDue(await settingsRow(ctx))).toBe(false);
 
     // Done: a third run does nothing.
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0, contended: 0 });
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
   });
 
@@ -305,13 +305,13 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
       return ctx.run(work);
     };
 
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run })).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
     // The re-post cannot know whether it walked the Invoice before or after the change: it stays due.
     expect(supplierUtilityRepostDue(await settingsRow(ctx))).toBe(true);
 
     const entries = ctx.db.all("journalEntry").length;
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 0, payments: 0, failed: 0, contended: 0 });
     expect(ctx.db.all("journalEntry")).toHaveLength(entries);
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
     expect(await balance(ctx, "UTILITY_INCOME")).toBe(20);
@@ -347,7 +347,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
       });
     };
 
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run })).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(calls).toBe(2);
     // The first attempt's write of 1 never committed; the second attempt found the number changed.
     expect(stampAttempts).toBe(2);
@@ -355,7 +355,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
     expect(supplierUtilityRepostDue(await settingsRow(ctx))).toBe(true);
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
 
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(20);
     expect(await version(ctx)).toBe(1);
   });
@@ -363,7 +363,7 @@ describe("Brief 18 (P21S7-F3): a Supplier or buying rate changed while the re-po
   it("with no change in between, the re-post stamps the settings done exactly as before", async () => {
     const ctx = await setup();
     await postedTheOldWayThenStale(ctx);
-    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 1, payments: 1, failed: 0 });
+    expect(await repostSupplierUtilities(C, { db: ctx.db.asGlobalClient, run: ctx.run })).toEqual({ invoices: 1, payments: 1, failed: 0, contended: 0 });
     expect(await version(ctx)).toBe(1);
     expect(await balance(ctx, "OWED_TO_UTILITY_PROVIDERS")).toBe(33);
   });

@@ -187,7 +187,16 @@ describe("S6-F2 (ledger review of slice 6): BooksSettings.utilitySupplierVersion
     expect(repost.text).toMatch(/supplierUtilityRepostDue\(settings\)/);
     // Brief 18 (P21S7-F3): the stamp also carries the version the re-post read, and the books write it only while it still stands.
     // Ledger review R4 of that fix: the stamp runs in the re-post's transaction runner, so a stale mark landing mid-stamp is a write conflict.
-    expect(repost.text).toMatch(/run\(\(tx\) => stampSupplierUtilityVersion\(tx, settings\.id, settings\.utilitySupplierVersion\)\)/);
+    // The owner's ruling D (15 November 2026) put the Company's re-post claim in front of it, inside the same transaction,
+    // so the shape is now `run(async (tx) => { claim; return stamp; })`. Both guarantees are still asserted here: the stamp
+    // is inside the runner, it carries the version read at the top, and nothing of BooksSettings is written by pm.
+    // Ledger review F13: the first version of this pair used one loose pattern that spanned from
+    // the loop's claim to the stamp, so it passed with EITHER claim deleted. Each is now pinned
+    // where it stands: the stamp is inside the runner with the version read at the top, the claim
+    // is the statement before it, and the loop has its own claim as its first write.
+    expect(repost.text).toMatch(/await claimBooksRepost\(tx, companyId\);[\s\S]{0,120}?return stampSupplierUtilityVersion\(tx, settings\.id, settings\.utilitySupplierVersion\);/);
+    expect(repost.text).toMatch(/const done = await run\(async \(tx\) => \{[\s\S]{0,600}?await claimBooksRepost\(tx, companyId\);/);
+    expect(repost.text).toMatch(/return await run\(async \(tx\) => \{/);
   });
 });
 // ----- end brief 17, P2-1 slice 7 -----

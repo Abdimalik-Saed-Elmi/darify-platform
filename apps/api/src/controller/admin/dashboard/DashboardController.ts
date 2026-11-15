@@ -112,23 +112,39 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
       isDeleted: false,
       ...(buildingId ? { unit: { buildingId, isDeleted: false } } : {}),
     };
+    /**
+     * The owner's ruling of 15 November 2026, 11:10 s4: "'Tenants' says active tenants and counts
+     * every tenant when no building is chosen… Fix the label or fix the count — your call,
+     * whichever is true."
+     *
+     * The COUNT was fixed, not the label. The card stands beside Occupied and Vacant, where the
+     * number a reader wants is the tenants who are in a letting now; the building-filtered answer
+     * already meant exactly that, so the two disagreed with each other — the figure jumped when a
+     * building was chosen. The active-lease condition is now unconditional, and the building, when
+     * there is one, only narrows which lettings count.
+     */
     const tenantBaseWhere = {
       companyId,
       isDeleted: false,
-      ...(buildingId
-        ? {
-            leaseTenants: {
-              some: {
-                isDeleted: false,
-                lease: {
-                  isDeleted: false,
-                  status: LeaseStatus.ACTIVE,
-                  unit: { buildingId, isDeleted: false },
-                },
-              },
+      leaseTenants: {
+        some: {
+          isDeleted: false,
+          lease: {
+            isDeleted: false,
+            status: LeaseStatus.ACTIVE,
+            // The unit is narrowed exactly as Occupied and Vacant are (ledger review F14 of ruling
+            // D's batch): those two are counted over `occupancyUnitBaseWhere`, which drops units
+            // outside Property Management in a building that has a period. Without the same
+            // narrowing the card it stands beside would still disagree with it — a company with a
+            // letting on a non-managed unit would show more Tenants than Occupied units.
+            unit: {
+              isDeleted: false,
+              ...(buildingId ? { buildingId } : {}),
+              ...(outsidePm.length ? { id: { notIn: outsidePm } } : {}),
             },
-          }
-        : {}),
+          },
+        },
+      },
     };
 
     const trendStart = new Date();
