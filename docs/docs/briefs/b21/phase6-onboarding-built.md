@@ -15,6 +15,12 @@ person opens it, sets their own password, and nobody at Sukaan — including me 
 e-mail template that used to print the password now prints the sentence *"Set by you, from the link
 below"*, so **even a company whose template was saved before today stops leaking**.
 
+**And nobody types one either.** The registration form no longer asks for a password at all: the
+account is created with one generated in the browser, which is never shown, never sent and never
+used. Before this, platform staff typed the password **and could sign in as that administrator with
+it** until the invitation was accepted - which made "nobody here knows the password" untrue exactly
+while it mattered most. Now it is true from the first second.
+
 ### Why it is a record and not the OTP the system already had
 
 `src/services/otpService.ts` keeps its codes in a module-level array. They are lost when the process
@@ -84,12 +90,14 @@ right. **I did not build to the question; I wrote down why.**
 
 1. **Your one question** (section 5 of the measured page): staff-created companies, or a public
    sign-up.
-2. **If e-mail is not configured, nobody can onboard.** The invitation exists, and the platform
-   screen says the e-mail was not sent — but there is no way to hand the link over by phone. I would
-   have the invite route return the link **only when the e-mail could not be sent**, which is a
-   weaker posture than "the link only ever exists in an inbox" and far stronger than e-mailing a
-   password. **It is one small change and I have not made it**, because it is a judgement about who
-   may see a password-setting link.
+2. **It works without e-mail, and that was my judgement rather than your ruling.** I first left
+   this open, then built it, because without it a company whose platform has no e-mail configured
+   has an administrator who can **never sign in**. The rule: when the e-mail **was sent**, no link
+   is returned to anybody - it exists only in that inbox. When the e-mail **could not be sent**,
+   the response carries the link, the wizard stops instead of redirecting, and shows it with a copy
+   button. That is weaker than "the link only ever exists in an inbox" and far stronger than the
+   password we used to e-mail. **It is one line to reverse** (`UserInvitationController.ts`, where
+   the judgement is written out in full), and it is yours to reverse if you disagree.
 3. **The acceptance walk**, clicked end to end on a landed build: from an empty database, a company
    is created, a plan chosen, the administrator sets their own password, signs in, and adds a
    building and a unit. That is your sentence for this phase, and until it is clicked this phase is
