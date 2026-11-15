@@ -1,5 +1,5 @@
 {
-  "_about": "The user guide (docs/plans/USER-GUIDE.md), first delivery: one role - the building manager - and five screens. One landed build, one window size, one signed-in user. Run: npm run demo:click -- --manifest demo/manifest-user-guide-manager.json",
+  "_about": "The user guide (docs/plans/USER-GUIDE.md), first delivery: one role - the building manager - and five screens, in the order of the work. One landed build, one window size (1366x768), one signed-in user. Run: npm run demo:click -- --manifest demo/manifest-user-guide-manager.json",
   "out": "C:/dev/sukaan property/docs/spec/user-guide/shots/manager",
   "viewport": {
     "width": 1366,
@@ -14,51 +14,151 @@
       "name": "01-dashboard",
       "login": "manager",
       "steps": [
-        { "goto": "/dashboard/building_manager" },
-        { "waitText": "Outstanding" },
-        { "waitText": "Pending maintenance" },
-        { "sleep": 1500 },
-        { "shot": "01-dashboard" }
+        {
+          "goto": "/dashboard/building_manager"
+        },
+        {
+          "waitText": "Pending maintenance"
+        },
+        {
+          "waitText": "Welcome back"
+        },
+        {
+          "sleep": 2500
+        },
+        {
+          "shot": "01-dashboard"
+        }
       ]
     },
     {
       "name": "02-register-tenant",
       "login": "manager",
       "steps": [
-        { "goto": "/dashboard/building_manager/tenants/new" },
-        { "waitText": "Personal Details" },
-        { "sleep": 1200 },
-        { "shot": "02-register-tenant", "fullPage": true }
+        {
+          "goto": "/dashboard/building_manager/tenants/new"
+        },
+        {
+          "waitText": "Personal Details"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "02-register-tenant",
+          "fullPage": true
+        }
       ]
     },
     {
-      "name": "03-create-invoice",
+      "name": "03-invoices",
       "login": "manager",
       "steps": [
-        { "goto": "/dashboard/building_manager/financial/invoices/new" },
-        { "waitText": "Create Invoice" },
-        { "sleep": 1500 },
-        { "shot": "03-create-invoice", "fullPage": true }
+        {
+          "goto": "/dashboard/building_manager/financial/invoices?status=UNPAID"
+        },
+        {
+          "waitText": "Invoice"
+        },
+        {
+          "sleep": 2500
+        },
+        {
+          "shot": "03-invoices"
+        }
       ]
     },
     {
       "name": "04-record-payment",
       "login": "manager",
       "steps": [
-        { "goto": "/dashboard/building_manager/financial/payments/record" },
-        { "waitText": "Record" },
-        { "sleep": 1500 },
-        { "shot": "04-record-payment", "fullPage": true }
-      ]
-    },
-    {
-      "name": "05-cancel-invoice-dialog",
-      "login": "manager",
-      "steps": [
-        { "goto": "/dashboard/building_manager/financial/invoices" },
-        { "waitText": "Invoices" },
-        { "sleep": 1500 },
-        { "shot": "05a-invoices-list" }
+        {
+          "goto": "/dashboard/building_manager/financial/invoices?status=UNPAID"
+        },
+        {
+          "waitText": "Invoice"
+        },
+        {
+          "sleep": 2000
+        },
+        {
+          "shot": "04a-unpaid-invoices"
+        },
+        {
+          "click": {
+            "row": "UNPAID",
+            "nth": 0
+          }
+        },
+        {
+          "waitText": "Record Payment"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "shot": "04b-invoice-detail",
+          "fullPage": true
+        },
+        {
+          "click": "Record Payment"
+        },
+        {
+          "waitText": "Payment amount"
+        },
+        {
+          "sleep": 1500
+        },
+        {
+          "click": "Select method"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "sleep": 600
+        },
+        {
+          "click": "Select Cash & Bank Account"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "sleep": 800
+        },
+        {
+          "scrollTo": "Payment method"
+        },
+        {
+          "sleep": 600
+        },
+        {
+          "shot": "04-record-payment"
+        },
+        {
+          "click": "Record Payment"
+        },
+        {
+          "waitDialog": "Are you sure?"
+        },
+        {
+          "shot": "05-confirm-payment",
+          "dialog": true
+        },
+        {
+          "shot": "05a-confirm-payment-box",
+          "dialog": "only"
+        },
+        {
+          "press": "Escape"
+        }
       ]
     }
   ]
