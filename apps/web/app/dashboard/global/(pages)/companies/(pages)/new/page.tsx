@@ -103,7 +103,7 @@ const STEPS: { id: StepId; title: string; description: string }[] = [
 
 const REQUIRED_FIELDS: (keyof CompanyFormData)[] = [
     "businessType", "name", "email", "phone", "country", "city",
-    "currency", "timezone", "superAdminName", "superAdminEmail", "password",
+    "currency", "timezone", "superAdminName", "superAdminEmail",
 ];
 
 // ------------------------------------------------------------------
@@ -143,6 +143,18 @@ function Field({
     );
 }
 
+/**
+ * Phase 6: a password for an account nobody will ever sign in to with it. It satisfies the API's
+ * rules so the row is never a weak password waiting to be guessed, and it is thrown away the moment
+ * the request is sent - it is not stored, shown, copied or e-mailed.
+ */
+function unguessablePassword(): string {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    const body = btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, "");
+    return `Aa1!${body}`;
+}
+
 const baseInput =
     "h-10 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:border-slate-900";
 const inputError = "border-red-300 focus-visible:ring-red-200 focus-visible:border-red-500";
@@ -152,6 +164,8 @@ export default function NewCompanyPage() {
     const queryClient = useQueryClient();
 
     const [activeStep, setActiveStep] = useState<StepId>("company");
+    /** Phase 6: the invitation link, when no e-mail could carry it. */
+    const [handover, setHandover] = useState<{ link: string; expires: string } | null>(null);
 
     // Phase 6: the plans to choose from. A platform with no plan yet still onboards - the step says
     // so and the company starts with none, which is what happens today for every company.
@@ -373,9 +387,6 @@ export default function NewCompanyPage() {
             if (!formData.superAdminEmail) e.superAdminEmail = "Admin email is required";
             else if (!emailRegex.test(formData.superAdminEmail))
                 e.superAdminEmail = "Invalid email format";
-            if (!formData.password) e.password = "Password is required";
-            else if (formData.password.length < 8)
-                e.password = "Password must be at least 8 characters";
         }
 
         if (Object.keys(e).length > 0) {
@@ -442,7 +453,10 @@ export default function NewCompanyPage() {
                 secondaryColor: data.secondaryColor || undefined,
                 superAdminName: data.superAdminName,
                 superAdminEmail: data.superAdminEmail.toLowerCase(),
-                password: data.password,
+                // Phase 6: the API still wants a password, so the account is never without one, and
+                // this is the one it gets: generated here, never shown, never sent, never used. The
+                // administrator's own password is the one they set from the invitation.
+                password: unguessablePassword(),
             };
             const res = await apiFetch("/api/v1/global/company/setup", {
                 method: "POST",
@@ -454,7 +468,12 @@ export default function NewCompanyPage() {
                 (err as unknown as { errors?: unknown }).errors = res.errors;
                 throw err;
             }
-            return res.data as { company?: { id: string; name: string } };
+            return res.data as {
+                company?: { id: string; name: string };
+                // Phase 6: present only when no e-mail could be sent, so the link has to be handed
+                // over by whoever created the company.
+                invitation?: { emailed?: boolean; failed?: boolean; link?: string; expires?: string };
+            };
         },
         onSuccess: async (data, variables) => {
             queryClient.invalidateQueries({ queryKey: ["companies"] });
@@ -489,6 +508,18 @@ export default function NewCompanyPage() {
             toast.success("Company created successfully", {
                 description: data?.company?.name || "",
             });
+
+            // Phase 6: if the invitation could not be e-mailed, the page stops here and shows the
+            // link, because leaving quietly would mean the administrator can never sign in.
+            if (data?.invitation?.link) {
+                setHandover({ link: data.invitation.link, expires: data.invitation.expires ?? "" });
+                return;
+            }
+            if (data?.invitation?.failed) {
+                toast.warning("No invitation was created", {
+                    description: "Send one from the company's page so the administrator can set a password.",
+                });
+            }
             setTimeout(() => router.push("/dashboard/global/companies"), 800);
         },
         onError: (error: Error & { errors?: Record<string, { _errors?: string[] }> }) => {
@@ -561,6 +592,44 @@ export default function NewCompanyPage() {
                 </div>
             </div>
 
+            {handover ? (
+                <div className="mx-auto max-w-3xl px-6 py-10">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-6">
+                        <h2 className="text-base font-semibold text-slate-900">
+                            The company is created. Give this link to its administrator.
+                        </h2>
+                        <p className="mt-2 text-sm text-slate-700">
+                            No e-mail could be sent, so this is the only copy. It lets them set their own password and
+                            does nothing else, and it stops working {handover.expires || "in three days"}.
+                        </p>
+                        <div className="mt-4 flex items-center gap-2">
+                            <input
+                                readOnly
+                                value={handover.link}
+                                onFocus={(e) => e.currentTarget.select()}
+                                className={cn(baseInput, "flex-1 font-mono text-xs")}
+                            />
+                            <Button
+                                type="button"
+                                onClick={() => {
+                                    navigator.clipboard?.writeText(handover.link);
+                                    toast.success("Link copied");
+                                }}
+                            >
+                                Copy
+                            </Button>
+                        </div>
+                        <div className="mt-6 flex items-center gap-3">
+                            <Button type="button" onClick={() => router.push("/dashboard/global/companies")}>
+                                Done
+                            </Button>
+                            <p className="text-xs text-slate-500">
+                                If you lose it, send another from the company&apos;s page.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            ) : (
             <div className="mx-auto max-w-6xl px-6 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
                     {/* Left: Step navigation */}
@@ -1193,62 +1262,10 @@ export default function NewCompanyPage() {
                                             </div>
                                         </Field>
 
-                                        <div className="md:col-span-2">
-                                            <Field
-                                                label="Password"
-                                                htmlFor="password"
-                                                required
-                                                error={errors.password}
-                                                hint="Minimum 8 characters · use uppercase, numbers, and symbols"
-                                            >
-                                                <div className="relative">
-                                                    <Input
-                                                        id="password"
-                                                        name="password"
-                                                        type={showPassword ? "text" : "password"}
-                                                        value={formData.password}
-                                                        onChange={handleInputChange}
-                                                        placeholder="Enter a strong password"
-                                                        className={cn(baseInput, "pr-10", errors.password && inputError)}
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShowPassword(!showPassword)}
-                                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 transition-colors"
-                                                        aria-label={showPassword ? "Hide password" : "Show password"}
-                                                    >
-                                                        {showPassword ? (
-                                                            <EyeOff className="h-4 w-4" />
-                                                        ) : (
-                                                            <Eye className="h-4 w-4" />
-                                                        )}
-                                                    </button>
-                                                </div>
-
-                                                {passwordStrength > 0 && (
-                                                    <div className="mt-2 space-y-1">
-                                                        <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                                                            <div
-                                                                className={cn("h-full transition-all duration-300", passwordColor)}
-                                                                style={{ width: `${passwordStrength}%` }}
-                                                            />
-                                                        </div>
-                                                        <p className="text-xs text-slate-500">
-                                                            Strength:{" "}
-                                                            <span
-                                                                className={cn(
-                                                                    "font-medium",
-                                                                    passwordStrength < 40 && "text-red-600",
-                                                                    passwordStrength >= 40 && passwordStrength < 70 && "text-amber-600",
-                                                                    passwordStrength >= 70 && "text-emerald-600"
-                                                                )}
-                                                            >
-                                                                {passwordLabel}
-                                                            </span>
-                                                        </p>
-                                                    </div>
-                                                )}
-                                            </Field>
+                                        <div className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600">
+                                            There is no password to type. The account is created with one nobody is ever
+                                            told, and this person sets their own from the link they receive. If you need
+                                            to send that link again later, the company's page has a button for it.
                                         </div>
                                     </div>
                                 </div>
@@ -1375,6 +1392,7 @@ export default function NewCompanyPage() {
                     </div>
                 </div>
             </div>
+            )}
         </div>
     );
 }
