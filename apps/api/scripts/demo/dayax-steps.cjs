@@ -14,8 +14,7 @@ const sayToasts = async (page, timeout) => {
 };
 
 // =================================================================== JANUARY 2026
-step(1, "register-building", "January: register Dayax Apartments once, with photographs, and tick Real Estate", async (page) => {
-  const f = fixtures();
+step(1, "register-building", "January: register Dayax Apartments once, and tick Real Estate", async (page) => {
   await go(page, `${A}/buildings/new`, "Building Name");
   await fill(page, "#name", BUILDING.name);
   await fill(page, "#code", BUILDING.code);
@@ -28,8 +27,9 @@ step(1, "register-building", "January: register Dayax Apartments once, with phot
     return o;
   })();
   note(`Building Type offers: ${kinds.join(", ")} (no "apartment block"; Residential chosen)`);
-  const cover = await page.$("input[type=file]");
-  if (cover) await cover.uploadFile(f["dayax-front.png"]);
+  // Ruling of 15 November 2026: the demo seeds NO photograph. A building without one is the common
+  // case, and the drawn illustration is the product's answer to it; the one-pixel files this script
+  // used to write stretched into a block of colour under a truthful "PHOTO" chip.
   await wizardStep(page, "Location");
   await fill(page, "#location", BUILDING.location);
   await fill(page, "#streetAddress", "Hodan Road");
@@ -39,8 +39,8 @@ step(1, "register-building", "January: register Dayax Apartments once, with phot
   await fill(page, "#totalUnits", String(BUILDING.units));
   await wizardStep(page, "Gallery");
   const gallery = await page.$("input[type=file]");
-  if (gallery) await gallery.uploadFile(f["dayax-front.png"], f["dayax-lobby.png"]);
-  else defect("the Gallery step shows no file field for the photographs");
+  if (!gallery) defect("the Gallery step shows no file field at all");
+  note("Gallery left empty on purpose: the demo seeds no photograph (ruling of 15 November 2026)");
   await sleep(500);
   await wizardStep(page, "Auto");
   const autoOn = await page.$eval("#autoGen", (e) => e.getAttribute("aria-checked") === "true");
@@ -88,13 +88,13 @@ step(1, "register-building", "January: register Dayax Apartments once, with phot
   note(`building page: ${/Businesses/.test(text) ? "has a Businesses section" : "NO Businesses section"}; ${/Real Estate/.test(text) ? "Real Estate row present" : "no Real Estate row"}`);
   const row = text.split("\n").filter((l) => /Real Estate|since|Since|Active|unit/.test(l)).slice(0, 12).join(" | ");
   note(`rows: ${row}`);
-  // The photographs must actually render: a stored address a browser cannot load is a defect.
+  // No photograph is seeded, so the building must show the EMPTY STATE and never a broken image:
+  // a stored address a browser cannot load is still a defect, and so is a photo chip over nothing.
   await sleep(3000);
   const photos = await page.evaluate(() => [...document.querySelectorAll("img")].filter((i) => !/Sukaan/.test(i.alt || "") && i.src).map((i) => ({ src: i.currentSrc || i.src, w: i.naturalWidth })));
-  note(`photographs on the building page: ${photos.map((i) => `${i.src.slice(0, 30)}... naturalWidth=${i.w}`).join(" | ") || "none"}`);
-  if (!photos.length) defect("the building page shows no photograph though a cover image and two gallery images were uploaded");
+  note(`photographs on the building page: ${photos.map((i) => `${i.src.slice(0, 30)}... naturalWidth=${i.w}`).join(" | ") || "none (as seeded)"}`);
   const broken = photos.filter((i) => !(i.w > 0));
-  if (broken.length) defect(`${broken.length} of ${photos.length} photographs on the building page do not render (naturalWidth 0): ${broken.map((i) => i.src.slice(0, 80)).join(" ; ")}`);
+  if (broken.length) defect(`${broken.length} image(s) on the building page do not render (naturalWidth 0): ${broken.map((i) => i.src.slice(0, 80)).join(" ; ")}`);
 });
 
 const D = "[role=dialog]";

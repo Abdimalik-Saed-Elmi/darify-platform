@@ -69,30 +69,12 @@ function workaround(text) {
 function fixtures() {
   const dir = path.join(os.tmpdir(), "dayax-fixtures");
   fs.mkdirSync(dir, { recursive: true });
-  // A 1x1 PNG and a minimal PDF: invented papers, as the demo seed's are.
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  // A minimal PDF for the invented papers. NO image fixture is made: the demo seeds no building
+  // photograph (ruling of 15 November 2026), and the one-pixel PNGs this block used to build
+  // were what stretched into a block of colour on the dashboard card.
   const files = {};
-  // The lobby is a different image from the front (a 2x2 PNG), so the building page cannot fold the two into one.
-  const zlib = require("zlib");
-  const chunk = (type, data) => {
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(data.length);
-    const td = Buffer.concat([Buffer.from(type), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(zlib.crc32(td) >>> 0);
-    return Buffer.concat([len, td, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(2, 0);
-  ihdr.writeUInt32BE(2, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  const rows = Buffer.concat([0, 1].map(() => Buffer.from([0, 200, 120, 40, 40, 120, 200])));
-  const lobbyPng = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
-  for (const n of ["dayax-front.png", "dayax-lobby.png"]) {
-    files[n] = path.join(dir, n);
-    fs.writeFileSync(files[n], n === "dayax-lobby.png" ? lobbyPng : png);
-  }
+  // Ruling of 15 November 2026: "stop the seed writing one-pixel files at all. That is the defect;
+  // the pink block is its symptom." No building photograph is seeded, so no image fixture is written.
   for (const n of ["sale-deed-dayax.pdf", "witness-1.pdf", "witness-2.pdf", "district-approval.pdf", "tax-receipt.pdf"]) {
     files[n] = path.join(dir, n);
     fs.writeFileSync(files[n], `%PDF-1.4\n% Sukaan demo paper (invented): ${n}\n%%EOF\n`);
