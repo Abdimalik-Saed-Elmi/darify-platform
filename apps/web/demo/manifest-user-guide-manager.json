@@ -1,0 +1,65 @@
+{
+  "_about": "The user guide (docs/plans/USER-GUIDE.md), first delivery: one role - the building manager - and five screens. One landed build, one window size, one signed-in user. Run: npm run demo:click -- --manifest demo/manifest-user-guide-manager.json",
+  "out": "C:/dev/sukaan property/docs/spec/user-guide/shots/manager",
+  "viewport": {
+    "width": 1366,
+    "height": 768,
+    "deviceScaleFactor": 2
+  },
+  "logins": {
+    "manager": "hassan.manager@hamarhomes.test"
+  },
+  "scenes": [
+    {
+      "name": "01-dashboard",
+      "login": "manager",
+      "steps": [
+        { "goto": "/dashboard/building_manager" },
+        { "waitText": "Outstanding" },
+        { "waitText": "Pending maintenance" },
+        { "sleep": 1500 },
+        { "shot": "01-dashboard" }
+      ]
+    },
+    {
+      "name": "02-register-tenant",
+      "login": "manager",
+      "steps": [
+        { "goto": "/dashboard/building_manager/tenants/new" },
+        { "waitText": "Personal Details" },
+        { "sleep": 1200 },
+        { "shot": "02-register-tenant", "fullPage": true }
+      ]
+    },
+    {
+      "name": "03-create-invoice",
+      "login": "manager",
+      "steps": [
+        { "goto": "/dashboard/building_manager/financial/invoices/new" },
+        { "waitText": "Create Invoice" },
+        { "sleep": 1500 },
+        { "shot": "03-create-invoice", "fullPage": true }
+      ]
+    },
+    {
+      "name": "04-record-payment",
+      "login": "manager",
+      "steps": [
+        { "goto": "/dashboard/building_manager/financial/payments/record" },
+        { "waitText": "Record" },
+        { "sleep": 1500 },
+        { "shot": "04-record-payment", "fullPage": true }
+      ]
+    },
+    {
+      "name": "05-cancel-invoice-dialog",
+      "login": "manager",
+      "steps": [
+        { "goto": "/dashboard/building_manager/financial/invoices" },
+        { "waitText": "Invoices" },
+        { "sleep": 1500 },
+        { "shot": "05a-invoices-list" }
+      ]
+    }
+  ]
+}

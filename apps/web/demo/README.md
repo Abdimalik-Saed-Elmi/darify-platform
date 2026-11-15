@@ -12,7 +12,8 @@ Environment: `DEMO_WEB_URL` (default http://localhost:3000), `DEMO_REFS` (the de
 
 A manifest has `logins` (a name to an email), `shots` (one page each: `name`, `login`, `route`, optional `waitText` and `setup` steps) and `scenes`
 (`name`, `login`, `steps`). Steps: `goto`, `waitText`, `waitGone`, `click` ("text" or `{row: "text in a table row", nth}` (the nth button or link of that row) or `{text, nth, exact, within}` or `{css}`), `type`
-(`{nearLabel|placeholder|label|css, text}`), `press`, `sleep`, `scrollTo`, `scrollTop`, `hide` (css), `login` (switch user), `shot` (file name, optional `fullPage`).
+(`{nearLabel|placeholder|label|css, text}`), `press`, `sleep`, `scrollTo`, `scrollTop`, `hide` (css), `login` (switch user), `shot` (file name, optional `fullPage`, or `dialog: true` for the dialog over the dimmed page and `dialog: "only"` for the dialog box alone),
+`waitDialog` (true, or the text one of the open dialogs must contain).
 Anything in a string like `{refs.association.id}` is read from `DEMO_REFS`.
 
 A scene that fails keeps a picture of where it stopped in `<out>/_failed/` and the run exits 1.

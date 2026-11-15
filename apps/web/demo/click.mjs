@@ -241,6 +241,26 @@ async function runStep(state, step) {
     const el = await locate(page, fill(step.scrollTo));
     await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await sleep(250);
+  } else if (step.waitDialog !== undefined) {
+    // The owner's user-guide brief, 15 November 2026: "most of the forms that matter end in one".
+    // A Radix dialog is a portal on document.body, outside the page's own tree, so waiting for text
+    // on the page can pass before it is there. This waits for the dialog box itself.
+    await page.waitForFunction(
+      () => {
+        const open = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')]
+          .filter((e) => e.getBoundingClientRect().height > 40);
+        return open.length > 0;
+      },
+      { timeout: STEP_TIMEOUT },
+    ).catch(() => { throw new Error("no dialog opened"); });
+    if (typeof step.waitDialog === "string" && step.waitDialog) {
+      await page.waitForFunction(
+        (t) => [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some((e) => e.innerText.includes(t)),
+        { timeout: STEP_TIMEOUT },
+        step.waitDialog,
+      ).catch(() => { throw new Error(`a dialog opened, but none of them says "${step.waitDialog}"`); });
+    }
+    await sleep(650); // its open animation; a shot taken during it is half transparent
   } else if (step.scrollTop) {
     await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("main, [data-radix-scroll-area-viewport]").forEach((e) => (e.scrollTop = 0)); });
   } else if (step.hide !== undefined) {
@@ -252,7 +272,26 @@ async function runStep(state, step) {
     const name = fill(step.shot);
     const file = path.join(OUT, `${name}.png`);
     await settle(page, `shot ${name}`);
-    await page.screenshot({ path: file, type: "png", fullPage: !!step.fullPage });
+    if (step.dialog) {
+      // WHY A DIALOG IS ITS OWN CASE. It is `position: fixed` over an overlay that dims the page.
+      // A fullPage shot stretches the capture to the whole document while the dialog stays at the
+      // top of the viewport, so the picture is a sheet of grey with a box floating in the corner -
+      // which is what "the capture tool cannot photograph a dialog" meant.
+      //   dialog: true    the screen as the person sees it: the dialog over the dimmed page
+      //   dialog: "only"  the dialog box alone, cropped to itself, for a guide page that needs the
+      //                   fields big enough to read
+      const handle = await page.evaluateHandle(() => {
+        const open = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')]
+          .filter((e) => e.getBoundingClientRect().height > 40);
+        return open[open.length - 1] || null;
+      });
+      const el = handle.asElement();
+      if (!el) throw new Error(`shot ${name}: "dialog" was asked for, but no dialog is open`);
+      if (step.dialog === "only") await el.screenshot({ path: file, type: "png" });
+      else await page.screenshot({ path: file, type: "png", fullPage: false, captureBeyondViewport: false });
+    } else {
+      await page.screenshot({ path: file, type: "png", fullPage: !!step.fullPage });
+    }
     state.saved.push(name);
     console.log(`  saved ${path.relative(repo, file)}`);
   } else {
