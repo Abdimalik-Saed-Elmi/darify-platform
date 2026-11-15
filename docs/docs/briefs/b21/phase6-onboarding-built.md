@@ -67,6 +67,15 @@ first. The admin's dashboard now leads with a **Start here** card: *add your fir
 fetches, so there is no new request, it never shows for a manager, and **it disappears when both are
 done**: it is the state of the company, not a tour to dismiss.
 
+## 4a. One frozen response I did NOT change
+
+My first version of this put the invitation - whether it was e-mailed, and the link when it was
+not - into the company create's response. **A characterisation test caught it in a minute:** that
+response is frozen (ADR-018) and snapshotted, and the snapshot changed. So it is unchanged, and the
+screen asks a **new** route for a fresh invitation when `emails.credentialsSent` is false -
+`POST /global/user/invite/:id`, which has no frozen shape because it did not exist yesterday.
+The frozen-response rule did its job on me, exactly as the money-writer check did earlier today.
+
 ## 5. One thing I corrected rather than built
 
 R10-F16 listed *"no Entitlement row is written for a new company, contrary to ADR-027"* as a defect
