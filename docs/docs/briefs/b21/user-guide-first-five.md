@@ -32,6 +32,20 @@ by the deliverable rather than by a note.
 
 ### 2. The demo was rebuilt with data worth photographing
 
+The demo was reset and reseeded on the landed build before any capture. What the manager's own
+screens now show, and what is in the pictures:
+
+| | |
+|---|---|
+| His buildings | **Waberi Heights** and **Hodan Towers**, named in the band at the top |
+| Units | **30** units, **22** occupied (73%), **8** vacant, **22** tenants |
+| Money | **$40,387.80** collected all time — rent $26,597.00, deposits $9,810.00, services $3,980.80 |
+| What is owed | **Outstanding $2,598.30**, and three unpaid invoices, all three overdue |
+| Repairs | **Air conditioner not cooling** (In Progress) and **Kitchen tap dripping** (Open) |
+| Tenants | real names — Hodan Abdi Farah, Asha Ahmed Jama, Yusuf Omar Mohamud — not "Tenant 1" |
+
+**No $0.00 screen is in the guide, and no pink rectangle is in any capture.**
+
 ### 3. One landed build, one window size, one signed-in user
 
 Every capture is from the landed build, **1366×768** (the size you used yourself at 14:25), at
@@ -42,9 +56,33 @@ other run.
 
 1. **Dashboard** — where the day starts: Outstanding and Pending maintenance first, by your ruling.
 2. **Register Tenant** — the person.
-3. **Create Invoice** — what they owe.
+3. **Invoices** — where he finds what is owed.
 4. **Record Payment** — the money.
 5. **Are you sure?** — the confirmation dialog that actually moves it.
+
+**Screen 3 was going to be Create Invoice, and the guide would not let me write it.** See the next
+section: the screen opens for a manager and its tenant list is empty, so a manager cannot raise an
+invoice. It is at the back of the guide, in the "weli ma diyaarna" list, with no capture — which is
+your rule 1 working as intended.
+
+## What the guide found, by trying to write it
+
+**`GET /api/v1/manager/tenants` answers 500.** Every tenant list a manager opens — the Tenants
+screen itself, and the tenant picker inside Create Invoice — fails. On the screen it reads
+*"No tenants found."*; in the log it is:
+
+> `Executor error during aggregate command on namespace sukaan_demo.Tenant :: The argument to $size
+> must be an array, but was of type: missing`
+
+The cause is the same trap that bit the invitation work today: the manager's visibility filter asks
+for tenants with **no lease rows** (`leaseTenants: { none: … }`), and Prisma on MongoDB turns that
+into `$size` over a field that is **missing** on any tenant document that has never had a lease —
+which is **every tenant the moment they are registered**. So the screen that registers a tenant
+quietly makes the screen that lists them fail.
+
+I have not fixed it: it is an API change, it needs its own gate, and you asked for five screens and
+nothing else. **It is the first thing I would do next**, because a manager's day starts on that
+list.
 
 ## The by-product you asked for: where "cannot be undone" had to be written
 
@@ -93,3 +131,24 @@ The screens use **two different words for the same thing**: the invoice form ask
 the manager's own quick actions say **Apartments**. The guide must use what each screen says, so a
 reader meets both words for one thing. It is one label either way, and it is your call which of the
 two the system should say everywhere.
+
+## One more thing the walk found, while the demo was being rebuilt
+
+Phase 6's acceptance walk ran on this same build and got through the new onboarding wizard without
+anybody typing a password — and then stopped at the invitation link, because the link said
+**`http://localhost:3000`** while the demo's web runs on 3215. The link's host comes from the API's
+`FRONTEND_URL`. **If that is not set correctly in production, every invitation ever sent points at
+the wrong place** — and the person it was sent to can never set a password. It is one environment
+variable, and it belongs on the deployment list beside the credential rotation.
+
+## What is in the delivery
+
+| | |
+|---|---|
+| The guide | `docs/spec/Sukaan-User-Guide-Manager-v1.pdf` — 11 pages: cover, contents, the role, five screens, what he cannot do, what is not ready, the glossary |
+| Its words | `docs/spec/user-guide/manager/content.md` — plain text, anyone can edit it |
+| Its captures | `docs/spec/user-guide/shots/manager/` — one run, one build, 1366×768 at 2× |
+| The builder | `docs/spec/user-guide/build.mjs` — a screen with no capture, or missing one of your five parts, **fails the build** |
+| The capture manifest | `demo/manifest-user-guide-manager.json` in the capture tool's worktree |
+
+**Nothing else was built.**

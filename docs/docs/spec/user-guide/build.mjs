@@ -65,7 +65,7 @@ let current = null;
 let key = null;
 raw.split(/\r?\n/).forEach((line, i) => {
   const at = `${path.basename(CONTENT)}:${i + 1}`;
-  const m = line.match(/^\[(cover|about|screen|cannot|glossary)\]\s*$/);
+  const m = line.match(/^\[(cover|about|screen|cannot|later|glossary)\]\s*$/);
   if (m) {
     current = { kind: m[1], at, lines: {}, order: [] };
     blocks.push(current);
@@ -120,6 +120,7 @@ const dataUrl = (file) => `data:image/png;base64,${fs.readFileSync(file).toStrin
 const cover = blocks.find((b) => b.kind === "cover") || { lines: {} };
 const about = blocks.find((b) => b.kind === "about");
 const cannot = blocks.find((b) => b.kind === "cannot");
+const later = blocks.find((b) => b.kind === "later");
 const glossary = blocks.find((b) => b.kind === "glossary");
 
 const ASSETS = path.join(here, "..", "features-guide", "assets");
@@ -185,6 +186,16 @@ if (cannot) {
     <ul>${items}</ul></div>${footer(pages.length + 1)}</section>`);
 }
 
+if (later) {
+  // Brief rule 1: a screen that is not built, or not usable by this role, is NOT in the guide. It is
+  // here, at the back, with no capture.
+  const items = bullets(later, "body").map((b) => `<li>${rich(b)}</li>`).join("");
+  pages.push(`<section class="page" data-kind="later">${header("Weli ma diyaarna")}
+    <div class="content"><h1>${esc(later.heading || "Weli ma diyaarna")}</h1>
+    <p>${rich((later.lines.body || []).filter((l) => !l.trim().startsWith("- ")).join("\n").trim())}</p>
+    <ul>${items}</ul></div>${footer(pages.length + 1)}</section>`);
+}
+
 if (glossary) {
   const items = bullets(glossary, "body").map((b) => `<li>${rich(b)}</li>`).join("");
   pages.push(`<section class="page" data-kind="glossary">${header("Erayada")}
@@ -192,7 +203,7 @@ if (glossary) {
 }
 
 const template = fs.readFileSync(path.join(here, "template.html"), "utf8");
-const html = template.replace("<!--PAGES-->", pages.join("\n"));
+const html = template.replace("<!--@@PAGES@@-->", pages.join("\n"));
 const total = pages.length;
 
 console.log(`Role: ${roleName}. Content: ${path.relative(process.cwd(), CONTENT)}; ${screens.length} screens, ${total} pages.`);
@@ -222,7 +233,7 @@ try {
 
   const report = await page.evaluate(() => {
     const PT = 96 / 72;
-    const limit = 730 * PT;
+    const limit = 712 * PT; // the footer rule sits at 738pt; keep clear of it
     const out = { overflow: [], shrunk: [] };
     for (const pg of document.querySelectorAll(".page")) {
       const content = pg.querySelector(".content");
@@ -230,7 +241,7 @@ try {
       const top = pg.getBoundingClientRect().top;
       const bottom = () => content.getBoundingClientRect().bottom - top;
       if (bottom() > limit && pg.dataset.kind === "screen") {
-        for (let h = 300; h >= 150 && bottom() > limit; h -= 10) pg.style.setProperty("--shot-h", h + "pt");
+        for (let h = 240; h >= 140 && bottom() > limit; h -= 10) pg.style.setProperty("--shot-h", h + "pt");
         if (bottom() <= limit) out.shrunk.push(pg.dataset.name);
       }
       if (bottom() > limit) out.overflow.push(`${pg.dataset.name || pg.dataset.kind} (${Math.round(bottom() / PT - 730)}pt too long)`);
@@ -239,6 +250,12 @@ try {
   });
   if (report.overflow.length) fail(report.overflow.map((o) => `"${o}": its text does not fit on one page, and a screen is never split from its own explanation. Shorten it in content.md.`));
   if (report.shrunk.length) console.log(`Note: the capture was shortened on ${report.shrunk.length} page(s) to fit: ${report.shrunk.join("; ")}`);
+
+  // With SUKAAN_GUIDE_KEEP=1 the HTML is written back AFTER the fit pass, so a preview of it is the
+  // page that prints - not the page before the captures were shrunk to fit.
+  if (process.env.SUKAAN_GUIDE_KEEP) {
+    fs.writeFileSync(htmlFile, await page.content(), "utf8");
+  }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });

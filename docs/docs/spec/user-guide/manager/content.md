@@ -66,21 +66,21 @@ button: **Save Tenant** wuxuu abuuraa diiwaanka kiraystaha, kuguna celiyaa liisk
 undone: none
 
 [screen]
-## Create Invoice
-shot: 03-create-invoice
-purpose: Halkan ayaad ku sameysaa **Invoice** — warqad sheegaysa lacag kiraystaha laga leeyahay. Hal **Invoice** waxaa isku geli kara kiro, **Security deposit** iyo **Service charge**; saddex tallaabo ayaa shaashadda ku qoran: **Who**, **What to bill**, **Details**.
+## Invoices
+shot: 03-invoices
+purpose: Halkan ayaad ka aragtaa lacagta la sugayo: qaansheegad kasta oo dhismayaashaada ka timid, iyo midka weli lama bixin. Tani waa shaashadda aad ka bilowdo marka kirayste lacag keeno — qaansheegaddiisa halkan ka hel, ka dibna lacagta ku qor.
 fields:
-- **Tenant** — kiraystaha lagu weydiinayo. **Waa waajib.**
-- **Unit** — cutubka lacagtu ka timaadayso. **Waa waajib.** Nidaamku wuxuu kuu soo bandhigaa oo keliya cutubyada kiraystahaas heshiis ku leeyahay; haddii aad mid kale rabto, heshiiska marka hore eeg.
-- **What to bill** — dooro waxa aad dalbanayso: kiro, **Security deposit**, biyo, koronto ama qashin. Mid ama in ka badan, hal qaansheegad ayay wada gelayaan.
-- **Rent amount** — qiimaha kirada. **Waa waajib** marka kiro la dalbanayo. Nidaamku wuxuu ka soo qaataa **Lease**; waad beddeli kartaa haddii bishan wax ka duwan yahay.
-- **Rent period** — bisha ama muddada kiradu ka hadlayso. **Waa waajib.**
-- **Reading date** iyo **Current reading** — biyaha iyo korontada: maalinta mitirka la akhriyay iyo akhriska cusub. **Waa waajib** marka adeeggaas la dalbanayo; nidaamku wuxuu xisaabiyaa inta la isticmaalay iyo qiimaha.
-- **Period start** iyo **Period end** — muddada adeegga (sida qashinka) ka hadlayo.
-- **Due date** — maalinta uu lacagtu dhammaanayo. **Waa waajib.** Ka dib maalintaas, lacagtu waxay noqonaysaa **Arrears**.
-- **Notes** — wixii lagu xusayo; kiraystuhuna wuu arki karaa.
-button: **Create Invoice** wuxuu diiwaanka ku dhejiyaa lacag kiraystaha laga leeyahay. Shirkaddu hadda way leedahay lacagtaas: waxay ku darantaa **Outstanding**, waxayna u muuqataa kiraystaha. Lacag dhab ah ma dhaqaaqdo ilaa aad **Record Payment** samayso.
-undone: Qaansheegad la sameeyay lama tirtiri karo. Waxa keliya ee la samayn karaa waa **Cancel**: way sii muuqanaysaa, waxaana lagu calaamadinayaa in la joojiyay. **Oo nidaamku kuma weydiinayo sababta** — ma jirto meel sababta lagu qoro, sidaas darteed cidna ma ogaan doonto maxay u joogsatay. Hubi **Tenant**, **Unit**, **Rent amount** iyo **Due date** ka hor inta aanad riixin.
+- **TOTAL** — tirada qaansheegadaha ku jira shaandhaynta aad hadda dooratay.
+- **UNPAID** — intii weli lama bixin; hoosteeda waxaa ku qoran immisa ka mid ah ayaa waqtigii ka dhaaftay (**overdue**).
+- **PARTIALLY PAID** — kuwa qayb laga bixiyay.
+- **PAID** — kuwa dhammaantood la bixiyay.
+- **Financial Breakdown** — isku darka: **Rent**, **Security Deposit**, **Services** iyo **Total**, mid kasta oo leh **Billed** (la dalbaday), **Paid** (la bixiyay) iyo **Outstanding** (weli la leeyahay). Qaybta **Services** waxay kala saaraysaa **Water**, **Electricity** iyo **Waste**.
+- **Active** / **Cancelled** — labada tab: kuwa socda, iyo kuwa la joojiyay.
+- **Search tenant, unit, invoice #...** — magac, cutub ama lambar ku raadi.
+- **All months**, **Status**, **Due date**, **Building** — shaandhaynta. **Clear filters** ayaa dhammaantood tirtira.
+- Safka qaansheegad kasta — riix si aad u furto; halkaas ayaa **Record Payment** ka bilaabmaa.
+button: Shaashaddani waxba ma qorto. **Create Invoice** waxay furaysaa foom cusub (bogga dambe ee hagahan ka eeg: shaashad aan weli maamulaha u shaqaynayn). **Bulk Record Payment** iyo **Auto-Generate Invoices** waa shaqooyin kooxeed oo hagahan aan ku jirin.
+undone: none
 
 [screen]
 ## Record Payment
@@ -100,7 +100,7 @@ button: **Record Payment** ma qorto wax isla markiiba: wuxuu furayaa su'aal xaqi
 undone: none
 
 [screen]
-## Are you sure? (xaqiijinta lacagta)
+## Are you sure?
 shot: 05-confirm-payment
 purpose: Sanduuqan ayaa shaashadda ka soo muuqda marka aad **Record Payment** riixdo. Waa fursaddaada ugu dambeysa ee aad wax u saxdo: wuxuu kuu soo celinayaa **Amount**, **Method** iyo **Cash & Bank** si aad u hubiso.
 fields:
@@ -111,3 +111,39 @@ fields:
 - **Yes, record payment** — lacagtu way dhaqaaqaysaa.
 button: **Yes, record payment** wuxuu saddex shay isku mar sameeyaa: lacagta ayuu ku daraa **Cash & Bank** xisaabta aad dooratay, qaansheegadda ayuu ka dhimaa inta la bixiyay — haddii qayb la bixiyo waxay noqonaysaa **PARTIALLY_PAID**, haddii dhammaantiina **PAID**, **Receipt** lambar leh ayuuna sameeyaa oo aad kiraystaha siin karto. Haddii cutubku **Owner** leeyahay, qaybta milkiilaha iyo kharashka shirkadda isla markaas ayay kala baxayaan.
 undone: Lacagta la qoray si aamusnaan ah looma tirtiri karo: haddii ay khalad tahay, waxaa jira **Cancel** oo **sabab qoraal ah lagaa weydiinayo** — diiwaanku wuu sii jiraa, buugga xisaabtana waa laga celiyaa, labaduna way muuqanayaan weligood. Laakiin **Receipt**-ka aad kiraystaha siisay dib looma celin karo, joojintaasuna warbixinta way ka muuqanaysaa. Sidaas darteed **Payment amount**, **Payment date** iyo **Receive into (Cash & Bank)** si fiican u hubi inta aanad riixin.
+
+[cannot]
+## Waxa aadan samayn karin, iyo sababta
+body: Qaybtan waxay joojinaysaa in aad u malayso nidaamku inuu khaldan yahay marka uu wax kaa diido. Mid kasta oo hoos ku qoran waa go'aan la qaatay, ee ma aha cilad.
+- **Books**, **Chart of Accounts**, **Journal**, **Balance Sheet**, **Profit and Loss** — ma arki kartid. Waayo: xisaabta guud ee shirkadda waa shaqada maamulaha shirkadda (**Admin**). Adiga waxaa lagaa rabaa in lacagtu si sax ah u gasho; isaga ayaa buugga guud hubiya. Sidaas darteed "bisha xidhida" kuma jirto hagahan.
+- **Association Management** iyo **Real Estate** — ma arki kartid. Waayo: kuwaasi waa laba ganacsi oo kale oo shirkaddu leedahay, mana aha shaqada dhismaha la kiraynayo.
+- **Staff** iyo **Payroll** — ma arki kartid. Mushaharka iyo shaqaalaha waa qaybta maamulka sare.
+- **Dhismayaasha aan lagugu xilsaarin** — ma arki kartid. Liiskaagu wuxuu ka kooban yahay dhismayaashaada oo keliya; tirooyinka shaashaddaaduna sidoo kale.
+- **Cutubyada aan ku jirin Property Management** — lacag kuma qori kartid. Waayo: cutub shirkaddu maalintaas maamulin, lacagtiisu ma aha mid shirkaddu qaadanayso. Nidaamku wuu kaa diidayaa, sababtana wuu kuu sheegayaa.
+- **Tenant aan heshiis socda lahayn** — kiro kuma qori kartid. Marka hore samee **Lease**, ka dibna **Invoice**.
+
+[later]
+## Weli ma diyaarna
+body: Shaashadahan waa kuwo nidaamka ku jira, laakiin maamulaha dhismaha uma shaqeeyaan maanta. Sawir kuma jiro, hagahana kuma qoran sida wax la isticmaali karo. Marka la hagaajiyo, hagaha ayaa lagu dari doonaa.
+- **Create Invoice** — foomku wuu furmayaa, laakiin liiska kiraystayaashu wuu madhan yahay oo wuxuu leeyahay "No tenants found." Sababta: nidaamka ayaa qalad ka soo celiya marka maamulaha uu kiraystayaasha liis gelinayo. Illaa taas la hagaajiyo, qaansheegadda waxaa sameeya maamulaha shirkadda (**Admin**).
+- **Tenants** (liiska) — isla qaladkaas awgiis, liiska kiraystayaasha ma soo bixi karo maanta. Diiwaangelinta kirayste cusub way shaqaynaysaa (shaashadda 2).
+- **Bulk Record Payment** iyo **Auto-Generate Invoices** — waa shaqooyin kooxeed oo qaybta koowaad ee hagahan aan ku jirin.
+
+[glossary]
+## Erayada shaashadda ku qoran
+body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu batoonka ugu qoran yahay, macnihiisuna wuxuu ku xiga Af Soomaali.
+- **Tenant** — Kirayste.
+- **Owner / Landlord** — Milkiile.
+- **Unit** — Cutub kireysi: guri, qol ama dukaan la kireeyo.
+- **Lease** — Heshiis kiro: qandaraas muddo iyo qiime leh.
+- **Invoice** — Qaansheegad: warqad sheegaysa lacag la leeyahay.
+- **Receipt** — Rasiid: caddaynta lacag la qaatay.
+- **Security deposit** — Lacag dammaanad: la hayo, dib loo celiyo marka heshiisku dhammaado.
+- **Arrears** — Lacag dib u dhacday: waqtigeedii way dhaaftay oo weli lama bixin.
+- **Outstanding** — Lacag weli la leeyahay: wakhtigeedu weli ma dhaafin.
+- **Service charge** — Kharashka adeegga: korontada, biyaha, qashinka iyo kuwa la mid ah.
+- **Maintenance** — Dayactir.
+- **Occupancy** — Heerka buuxinta: immisa cutub oo la kireeyay.
+- **Vacant** — Madhan: cutub aan la kireyn.
+- **Expense** — Kharash: lacag shirkadu bixisay.
+- **Statement** — Warbixin xisaabeed: wax kasta oo dhacay muddo gudaheed.
