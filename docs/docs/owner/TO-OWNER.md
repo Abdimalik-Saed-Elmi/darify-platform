@@ -89,3 +89,55 @@ Three import gates: `docs/plans/FIRST-REAL-DATA-GATES.md`.
 - A corrected logo file (every document still reads "SUKAAN PRORPERTY L.L.C").
 - Which of three things caused the five-unit failure on the live site.
 - How the live server runs the API: one process or several, and whether the process manager restarts it and rotates its log.
+
+---
+
+## The removed-figures record — your condition, met before anything is removed
+
+Audited from the code on 15 November 2026 before a line was changed. Full inventory:
+`docs/briefs/b21/dashboard-figures-audit.md`. The page carries **37 figures**; 5 leave, 2 relocate,
+2 are restyled, and **28 are in none of your four rows**.
+
+**Every figure leaving the dashboard. None is reachable nowhere.**
+
+| Figure leaving | Where its value comes from | Where a user can still see it |
+|---|---|---|
+| Dark strip, Total Collected | `rentCollectedMTD` (dashboard financials) | **The same screen**: the money row's Total Collected, the identical prop |
+| Dark strip, Rent | `rentPortionCollected` | **The same screen**: the money row's Rent Collected, the identical prop |
+| Dark strip, Deposit | `depositPortionCollected` | **The same screen**: the money row's Security Deposit, the identical prop |
+| Dark strip, Expenses | `expensesInPeriod` | `/dashboard/admin/reports/expenses`, "Grand Total" — same table, same filter, **but it opens on the last 12 months, not All time**, so the user must set the range |
+| Total Expenses card | `expensesInPeriod` — the same prop as the strip's Expenses | The same report as above |
+
+So the five are four distinct values: the strip's Expenses and the Total Expenses card are one
+number shown twice. **Your reading was right** — Total Collected, Rent and Deposit each appear
+twice, and each pair reads the identical field. It is one figure repeated, not two sources that
+merely look alike, which is the better of the two faults.
+
+**Two notes on the expense figure, because "where can a user still see it" has a sharp edge here.**
+`/dashboard/admin/accounting/profit-and-loss` shows an "Expenses" that is a **different number**
+(books-based, including the cost of shop sales), and `/dashboard/admin/expense` totals **only the
+first 100 rows** with no period. The honest answer is the expenses report, with its range reset.
+
+**Total Expenses cannot leave the code**, only the screen: Net Income is computed as income minus
+`expensesInPeriod`. After the drop, the only trace of expenses on the dashboard is Net Income's own
+sub-line, "income minus expenses".
+
+**Outside your four rows — stopped at, kept, listed, as you asked:**
+
+- **Services Collected**, a card in the finance row, hidden when utility money is zero.
+- **Usage & collections**: up to three tiles carrying **15 values**, shown only when no building
+  filter is set. It is the largest thing on the page you did not rule on.
+- **The "Full Report" button**, which lives inside the strip you are removing. The Reports quick
+  action remains as the way to `/dashboard/admin/reports`.
+- **The Profitable / Review needed badge** on Net Income. Net Income is relocating into the money
+  row as a second line, and a badge is not a line — **does it travel with the figure or stop here?**
+- **The building manager dashboard renders this same view**, so removing the strip and Total
+  Expenses removes them there too, unless the change is made conditional. Backlog item 12 says to
+  design that; this is the first decision it needs.
+
+**Three faults the audit found while counting, recorded and not acted on:** "Tenants" says *active
+tenants* but counts every tenant when no building is chosen; Total units (the register) and a
+building card's Units (managed only) use different scopes, so the cards can sum to less than the
+stat card — which is your fault 2 in a second place; and the unit and tenant figures ignore the
+Period tabs entirely. Also: `/dashboard/admin/reports/outstanding` is reachable only by typing its
+URL — it is in neither the reports hub nor the sidebar.
