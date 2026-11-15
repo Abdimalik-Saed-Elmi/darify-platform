@@ -1,9 +1,20 @@
-# The business lines collapse, then the 14:10 typography — and the measurement
+# The sidebar: the collapse, the measurement, and the undoing of it
 
-Your 23:05 ruling and your 14:10 typography, in that order, then measured at 1366×768 on the
-company with all three business lines. Web commit `5a795e3`.
+Three notes in one evening, in order: your 23:05 collapse (built and measured), and your 23:40
+note undoing it. Web commits `5a795e3` then `0cb4680`.
 
-**It is still over. I am telling you rather than shaving.**
+> **Where it ended, 23:45.** The three business lines are labels again — always open, no chevron.
+> The hairline is `.04` and stays: at that weight it is still doing something. **No heading wraps,
+> and the tracking did not have to change**: all seven sit on one line at `.14em`. The wrap you saw
+> was the chevron I had added at 23:05 taking about 17px out of that line.
+> The one-screen rule is withdrawn, so there is no number to report against 768 any more.
+
+---
+
+## 0. What the 23:05 build measured, before you undid it
+
+Kept because it is the evidence behind your own reversal, and because the typography it measured is
+still in.
 
 ---
 
@@ -88,3 +99,45 @@ The page shows a **React hydration warning** (`#418`) on the admin dashboard —
 hero renders one second on the server and another in the browser. It is not from this change and it
 costs nothing visible, but it is the kind of thing that hides a real mismatch later. On the list,
 not fixed.
+
+---
+
+# 7. The 23:40 note, carried out
+
+**"Undo it."** The chevron, the second accordion and all its state are deleted. PROPERTY
+MANAGEMENT, ASSOCIATION MANAGEMENT and REAL ESTATE are labels again — always open, nothing to
+click — exactly as they were this morning. The **module-level accordion is untouched**: closed by
+default, one open at a time, the group holding the current page opening itself. That part was never
+in question and I did not touch it.
+
+**"The one-screen rule is withdrawn."** No measurement against 768 appears in this report's new
+sections, and none will. For the record only, since you may want the shape of it once: with
+everything open again the column is 1007px in 642px of room, and it scrolls.
+
+**"The hairline is too strong."** It is now `rgba(255,255,255,.04)`, six of them, none above the
+first heading. **Judged on screen at 1366×768, and kept**: at 3× magnification it reads as a clear
+block boundary; at ordinary size it is at the edge of what the eye registers — *felt rather than
+seen*, which is what you asked for. It is doing something, so I did not remove it. The capture is
+`docs/demo/dayax/run13-sidebar-2340/01-sidebar-hairline-04-1366x768.png`, and you can see it
+yourself on the running demo.
+
+**"No heading may wrap."** Measured in the browser, at the real 216px column with the real font:
+
+| Heading | Width at `.14em` | Lines |
+|---|---|---|
+| ASSOCIATION MANAGEMENT | **179px** | 1 |
+| PROPERTY MANAGEMENT | 158px | 1 |
+| SERVICES & SUPPLY | 125px | 1 |
+| REAL ESTATE | 82px | 1 |
+| OVERVIEW | 65px | 1 |
+| COMPANY | 61px | 1 |
+| FINANCE | 55px | 1 |
+
+The usable width inside the column is **192px** (216 less 12px of padding each side), so the longest
+heading has 13px to spare. **The tracking did not have to come down at all, and I did not touch
+it** — the wrap you saw was mine: the chevron I added at 23:05 sat on the same line and took about
+17px out of it. Removing the collapse removed the wrap.
+
+**"Nothing else."** Nothing else. One comment in the file was rewritten, because it still carried
+the 11:10 instruction to *drop* the padding and the rule that the 14:10 typography had just put
+back — a contradiction left in the code is a trap for whoever reads it next.
