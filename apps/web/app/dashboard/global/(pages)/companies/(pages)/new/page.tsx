@@ -470,9 +470,9 @@ export default function NewCompanyPage() {
             }
             return res.data as {
                 company?: { id: string; name: string };
-                // Phase 6: present only when no e-mail could be sent, so the link has to be handed
-                // over by whoever created the company.
-                invitation?: { emailed?: boolean; failed?: boolean; link?: string; expires?: string };
+                superAdmin?: { id: string };
+                /** Whether the invitation e-mail went out. The create's shape is frozen (ADR-018). */
+                emails?: { welcomeSent?: boolean; credentialsSent?: boolean };
             };
         },
         onSuccess: async (data, variables) => {
@@ -509,16 +509,25 @@ export default function NewCompanyPage() {
                 description: data?.company?.name || "",
             });
 
-            // Phase 6: if the invitation could not be e-mailed, the page stops here and shows the
-            // link, because leaving quietly would mean the administrator can never sign in.
-            if (data?.invitation?.link) {
-                setHandover({ link: data.invitation.link, expires: data.invitation.expires ?? "" });
-                return;
-            }
-            if (data?.invitation?.failed) {
-                toast.warning("No invitation was created", {
-                    description: "Send one from the company's page so the administrator can set a password.",
-                });
+            // Phase 6: the administrator gets in through an invitation. The create e-mails one; if
+            // that e-mail did not go out, this asks for a fresh one and stops on the link, because
+            // leaving quietly would mean the administrator can never sign in.
+            const adminId = data?.superAdmin?.id;
+            if (adminId && !data?.emails?.credentialsSent) {
+                const again = await apiFetch<{ link?: string; expiresAt?: string; emailSent?: boolean }>(
+                    `/api/v1/global/user/invite/${adminId}`,
+                    { method: "POST" },
+                );
+                const link = again.success ? again.data?.link : undefined;
+                if (link) {
+                    setHandover({ link, expires: again.data?.expiresAt ? `on ${again.data.expiresAt.slice(0, 10)}` : "" });
+                    return;
+                }
+                if (!again.success) {
+                    toast.warning("The company was created, but no invitation could be sent", {
+                        description: "Send one from the company's page so the administrator can set a password.",
+                    });
+                }
             }
             setTimeout(() => router.push("/dashboard/global/companies"), 800);
         },
