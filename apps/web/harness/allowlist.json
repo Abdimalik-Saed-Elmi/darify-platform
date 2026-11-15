@@ -120,11 +120,11 @@
     },
     {
       "path": "app/sidebar/_components/ClientUserAvatar.tsx",
-      "rule": "Interface mandate, the owner's note of 23:10: DELETED. The profile belonged in two places (top right and the sidebar footer); the owner ruled it belongs in the top right only. Nothing else imported this file"
+      "rule": "Interface mandate. The 23:10 ruling moved the profile to one place; the owner WITHDREW it at 05:20 on 15 November - 'the profile stays in both places... people expect to see who they are signed in as in both places, and an interface that argues with its users is not cleaner, only stranger'. This file renders the sidebar footer identity again, reading the same signed-in user as the top right through one hook (useSignedInUser), with no menu and no sign-out: the actions live in the top right only"
     },
     {
       "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
-      "rule": "Interface mandate, the owner's note of 23:10: DELETED with the two-places profile fault. The sidebar footer becomes Help and shortcuts (SidebarHelp.tsx). Nothing else imported this file"
+      "rule": "Interface mandate. Restored with the withdrawn one-place ruling (owner, 15 November 05:20). It is now a plain identity block - avatar, name, role - with no button, no menu and no sign-out dialog, reading the same user source as the top right"
     },
     {
       "path": "app/dashboard/admin/_components/DashboardHero.tsx",
@@ -137,6 +137,14 @@
     {
       "path": "app/layout.tsx",
       "rule": "Interface mandate, the owner's note of 23:10 section 2 rule 1: the top bar's two segments are the only switch and light is the default on every machine. The prefers-color-scheme theme-color pair, and a colour scheme declared as dark light, handed native widgets to the OS instead; the scheme is now declared light and the theme module moves it with the switch. This file also carries the pre-paint theme script so a dark user gets no white flash"
+    },
+    {
+      "path": "components/ui/input.tsx",
+      "rule": "Owner's backlog item 6 (15 November 05:20): shadcn inputs used text-base, which resolves to 14px in this app, and iOS zooms the page on focus below 16px. Now 16px on touch at every width, with the mouse sizes unchanged (14px below md, 13px at md and up) through a pointer-fine variant. No behaviour change"
+    },
+    {
+      "path": "components/ui/textarea.tsx",
+      "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
     }
   ],
   "scriptsOnly": [
