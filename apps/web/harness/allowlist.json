@@ -224,7 +224,7 @@
     },
     {
       "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
-      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in."
+      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance."
     },
     {
       "path": "app/sidebar/_components/SidebarDropdown.tsx",
@@ -305,6 +305,10 @@
     {
       "path": "app/dashboard/shadcn_components/app-sidebar.tsx",
       "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/InvoiceDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00 and 01:50: \"Both require a reason... it is a money path\". The cancel dialog asks why, will not confirm while it is empty, says the invoice stays on the record, and sends the reason to the API, which refuses without one."
     }
   ],
   "scriptsOnly": [

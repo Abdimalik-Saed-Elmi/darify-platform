@@ -25,6 +25,8 @@ import { useCompanyPdfContext } from "@/components/pdf-html/useCompanyPdfContext
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { HardDeleteConfirmDialog } from "@/components/hard-delete-confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
@@ -176,6 +178,7 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
   const [reminderOpen, setReminderOpen] = useState(false);
   const [waafiOpen, setWaafiOpen] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const { data: waafiAvailable } = useQuery({
@@ -191,14 +194,18 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
 
   const cancelMutation = useMutation({
     mutationFn: async () => {
+      // The owner, 16 November 2026: a cancelled invoice is money the company said it was owed and
+      // then said it was not, so it says why. The API refuses an empty reason; the dialog's confirm
+      // is disabled until there is one, so the refusal is a backstop and not the normal path.
       const res = await apiFetch(
         `/api/v1/admin/financial/invoices/${invoice.id}/cancel`,
-        { method: "POST" },
+        { method: "POST", body: JSON.stringify({ reason: cancelReason.trim() }) },
       );
       if (!res.success) throw new Error(formatApiError(res.error));
     },
     onSuccess: async () => {
       setCancelConfirmOpen(false);
+      setCancelReason("");
       adminToast({ title: "Invoice cancelled" });
       await invalidateFinancialInvoiceCaches(queryClient, {
         invoiceId: invoice.id,
@@ -730,15 +737,29 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
               <span className="font-semibold text-slate-900">
                 {invoice.invoiceNumber}
               </span>
-              . The invoice will no longer be payable.
+              . The invoice will no longer be payable, and it stays on the record as cancelled.
             </p>
-            <p className="text-xs text-slate-500">
-              This action cannot be undone.
-            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="cancel-reason" className="text-sm font-medium text-slate-700">
+                Why is it being cancelled? <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="cancel-reason"
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="e.g. Billed to the wrong tenant"
+                rows={2}
+                disabled={cancelMutation.isPending}
+              />
+              <p className="text-xs text-slate-500">
+                Kept with the entry that reverses it, so anyone who asks later can read it.
+              </p>
+            </div>
           </>
         }
         confirmLabel="Yes, cancel invoice"
         tone="destructive"
+        confirmDisabled={!cancelReason.trim()}
         loading={cancelMutation.isPending}
         loadingLabel="Cancelling…"
         preventAutoClose

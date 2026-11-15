@@ -144,6 +144,16 @@ function Field({
 }
 
 /**
+ * A plan's allowance, in words a person can read out to a client. The plans carry -1 for
+ * "unlimited" (and 0 reads the same way on a limit nobody set), and the owner's rule is that no
+ * screen ever prints a negative number as a limit.
+ */
+function allowance(value: number | null | undefined, noun: string): string {
+    if (value === null || value === undefined || value < 0) return `Unlimited ${noun}s`;
+    return `${value} ${noun}${value === 1 ? "" : "s"}`;
+}
+
+/**
  * Phase 6: a password for an account nobody will ever sign in to with it. It satisfies the API's
  * rules so the row is never a weak password waiting to be guessed, and it is thrown away the moment
  * the request is sent - it is not stored, shown, copied or e-mailed.
@@ -1192,9 +1202,17 @@ export default function NewCompanyPage() {
                                                                 <span className="text-xs font-medium text-slate-500"> / month</span>
                                                             </p>
                                                         </div>
+                                                        {/*
+                                                          * The owner, PLATFORM.md §3: "no screen ever prints a negative
+                                                          * number as a limit. Unlimited is the word 'Unlimited'." The
+                                                          * plans carry -1 for unlimited, and this card was printing it.
+                                                          * And §2: "Units are free, and they are never counted for
+                                                          * money… Buildings are the only thing that is counted" - so a
+                                                          * unit allowance is not a price line and is not shown.
+                                                          */}
                                                         <p className="mt-1.5 text-xs text-slate-500">
-                                                            Up to {plan.maxBuildings} building(s), {plan.maxUnits} unit(s),{" "}
-                                                            {plan.maxStaffUsers} staff login(s)
+                                                            {allowance(plan.maxBuildings, "building")} ·{" "}
+                                                            {allowance(plan.maxStaffUsers, "staff login")}
                                                             {plan.setupPrice ? ` · ${plan.setupPrice} to set up` : ""}
                                                         </p>
                                                         {chosen ? (
