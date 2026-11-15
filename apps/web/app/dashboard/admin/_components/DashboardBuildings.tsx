@@ -385,7 +385,18 @@ export function DashboardBuildings({
                     ))}
                 </div>
             ) : overview.length > 0 ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div
+                    className={cn(
+                        "grid grid-cols-1 gap-3",
+                        // Below three buildings a three-column grid leaves two thirds empty and reads as cards
+                        // that failed to load, so one or two buildings get wider columns.
+                        overview.length >= 3
+                            ? "sm:grid-cols-2 xl:grid-cols-3"
+                            : overview.length === 2
+                              ? "sm:grid-cols-2"
+                              : "max-w-[640px]",
+                    )}
+                >
                     {overview.map((row) => (
                         <BuildingCard key={row.id} row={row} profile={profileById.get(row.id)} />
                     ))}
