@@ -285,8 +285,9 @@ export function AdminDashboardView({
                 dateShort={dateShort}
             />
 
-            {/* Filter + Quick actions */}
-            <section className="flex flex-col gap-3 rounded-[10px] border border-[color:var(--line)] bg-white px-3 py-2.5 xl:flex-row xl:flex-wrap xl:items-end">
+            {/* Filter + Quick actions. Two rows on purpose at every width: filters, then the quick actions under a
+                hairline, so the bar never wraps by accident and leaves a gap. */}
+            <section className="flex flex-col gap-3 rounded-[10px] border border-[color:var(--line)] bg-white px-3 py-2.5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                     <div className="space-y-1.5">
                         <Label className="text-[10px] font-bold tracking-[0.12em] text-[color:var(--ink-3)] uppercase">Period</Label>
@@ -418,7 +419,7 @@ export function AdminDashboardView({
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 border-t border-[color:var(--line-soft)] pt-3 sm:flex sm:flex-wrap xl:ml-auto xl:items-end xl:border-t-0 xl:border-l xl:pt-0 xl:pl-3">
+                <div className="grid grid-cols-2 gap-2 border-t border-[color:var(--line-soft)] pt-3 sm:flex sm:flex-wrap">
                         {(links.quickActions ?? DEFAULT_QUICK_ACTIONS).map(({ href, label, Icon }) => (
                             <Link
                                 key={href}
