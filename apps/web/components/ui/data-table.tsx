@@ -102,6 +102,13 @@ interface DataTableProps<TData, TValue> {
    */
   dateFilter?: boolean
   /**
+   * The owner's ruling of 15 November 2026, 11:10, section 5: cut Created and Updated **on the
+   * five money tables only**, "not on the registers — a tenant or unit record genuinely wants to
+   * know when it was last touched". Pass false to drop the two COLUMNS while keeping the date
+   * range FILTER, which is a different thing and was not ruled on.
+   */
+  dateColumns?: boolean
+  /**
    * When this value changes (e.g. parent debounced search), reset to page 1.
    * Use for custom search that filters `data` outside the table toolbar.
    */
@@ -178,6 +185,7 @@ export function DataTable<TData, TValue>({
   getRowClassName,
   externalPagination,
   dateFilter = false,
+  dateColumns = true,
 }: DataTableProps<TData, TValue>) {
   const router = useRouter()
 
@@ -200,7 +208,7 @@ export function DataTable<TData, TValue>({
     [dataProp, dateFields.length, dateFilterValue],
   )
   const columns = React.useMemo(() => {
-    if (!dateFields.length) return columnsProp
+    if (!dateFields.length || !dateColumns) return columnsProp
     const idOf = (c: ColumnDef<TData, TValue>) =>
       c.id ?? ("accessorKey" in c ? String(c.accessorKey) : undefined)
     const next = [...columnsProp]
@@ -218,7 +226,7 @@ export function DataTable<TData, TValue>({
       else next.splice(before, 0, col)
     }
     return next
-  }, [columnsProp, dateFields])
+  }, [columnsProp, dateFields, dateColumns])
   const dateFilterNode = dateFields.length ? (
     <DataTableDateFilter
       value={dateFilterValue}

@@ -1,14 +1,8 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Calendar, CreditCard, Eye, User } from "lucide-react";
-import {
-  ActionIconBtn,
-  dataTableIndexColumn,
-  EntityContextCell,
-  numericColMeta,
-  StackedCell,
-} from "@/components/ui/data-table-cells";
+import { Calendar, User } from "lucide-react";
+import { dataTableIndexColumn, EntityContextCell, numericColMeta, StackedCell } from "@/components/ui/data-table-cells";
 import { formatMoney } from "@/app/dashboard/admin/financial/_components/types";
 import { InvoiceStatusDisplay } from "@/app/dashboard/admin/financial/_components/InvoiceStatusDisplay";
 import { isInvoiceOverdue } from "@/app/dashboard/admin/financial/_components/types";
@@ -151,19 +145,7 @@ export function getRentCollectionColumns(
       ),
       meta: numericColMeta,
     },
-    {
-      accessorKey: "securityDepositAmount",
-      header: "Deposit",
-      cell: ({ row }) =>
-        row.original.securityDepositAmount > 0 ? (
-          <span className="text-sm font-medium tabular-nums text-violet-700">
-            {formatMoney(row.original.securityDepositAmount)}
-          </span>
-        ) : (
-          <span className="text-sm text-slate-300">—</span>
-        ),
-      meta: numericColMeta,
-    },
+    // Owner, 15 November 2026, 11:10 s5: cut. The deposit is a different head from rent, and it reads as a dash on every row of this report.
     ...(options.showUtilities ? [utilitiesColumn] : []),
     {
       id: "paidUnpaid",
@@ -186,21 +168,7 @@ export function getRentCollectionColumns(
       ),
       meta: numericColMeta,
     },
-    {
-      accessorKey: "paymentMethod",
-      header: "Method",
-      cell: ({ row }) => (
-        <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
-          {row.original.paymentMethod !== "—" && (
-            <CreditCard className="size-3.5 text-slate-400" />
-          )}
-          {row.original.paymentMethod === "—"
-            ? "—"
-            : row.original.paymentMethod}
-        </span>
-      ),
-      meta: shrinkColMeta,
-    },
+    // Owner, 15 November 2026, 11:10 s5: cut. How rent was paid is a payments fact; a collection report answers how much came in.
     {
       accessorKey: "status",
       header: "Status",
@@ -235,32 +203,6 @@ export function getRentCollectionColumns(
       },
       meta: shrinkColMeta,
     },
-    {
-      id: "actions",
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => {
-        const r = row.original;
-        if (r.source !== "invoice") return null;
-        return (
-          <div className="flex items-center justify-end gap-1.5" data-no-row-click>
-            <ActionIconBtn
-              href={`/dashboard/admin/financial/invoices/${r.id}`}
-              label="View invoice"
-              icon={Eye}
-              className="bg-sky-500 hover:bg-sky-600"
-            />
-            {r.unpaidAmount > 0 && (
-              <ActionIconBtn
-                href={`/dashboard/admin/financial/payments/record?invoiceId=${r.id}`}
-                label="Record payment"
-                icon={CreditCard}
-                className="bg-emerald-500 hover:bg-emerald-600"
-              />
-            )}
-          </div>
-        );
-      },
-      meta: shrinkColMeta,
-    },
+    // Owner, 15 November 2026, 11:10 s5: cut. "A report is a read." The row still opens the invoice; what this cell also held is named in TO-OWNER.
   ];
 }

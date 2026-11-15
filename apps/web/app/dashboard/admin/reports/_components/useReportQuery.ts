@@ -61,12 +61,21 @@ export function useReportCategories() {
   });
 }
 
-export function useDateRangeFilters(defaultMonthsBack = 5) {
+/**
+ * `startAllTime` opens the report with NO range applied — every row — while the picker still holds
+ * the usual twelve-month default, so pressing Apply narrows it as before.
+ *
+ * The owner, 15 November 2026, 11:10 s4: the expenses report "is now the destination for a figure
+ * that left the dashboard, and the dashboard's figure was All time. A number must not change
+ * meaning because of where you arrived from." Only the caller that asks for it is affected; every
+ * other report keeps the twelve months.
+ */
+export function useDateRangeFilters(defaultMonthsBack = 5, startAllTime = false) {
   const defaults = defaultReportDateRange();
   const [draftFrom, setDraftFrom] = useState(defaults.from);
   const [draftTo, setDraftTo] = useState(defaults.to);
-  const [from, setFrom] = useState(defaults.from);
-  const [to, setTo] = useState(defaults.to);
+  const [from, setFrom] = useState(startAllTime ? "" : defaults.from);
+  const [to, setTo] = useState(startAllTime ? "" : defaults.to);
 
   const apply = useCallback(() => {
     setFrom(draftFrom);

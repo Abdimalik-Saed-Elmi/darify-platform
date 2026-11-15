@@ -520,8 +520,15 @@ export function AdminDashboardView({
                         tone="grey"
                         loading={financialsLoading}
                     />
-                    {/* Second line of the money row. Outstanding and Net Income moved here from the old
-                        finance row; Services Collected (unchanged, shown only when above zero) keeps them company. */}
+            </section>
+            {/* The second line of the money row. Outstanding and Net Income moved here from the old
+                finance row; Services Collected keeps them company when there is any.
+
+                The owner, 15 November 2026, 11:10 s4: "The blank third slot when Services Collected
+                is hidden: fix it. A money row with a hole in it looks like a figure failed to load."
+                So the second line is its own grid and takes the width it has cards for — three
+                across when the services figure is there, two across when it is not. */}
+            <section className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${utilityTotal > 0 ? "xl:grid-cols-3" : "xl:grid-cols-2"}`}>
                     <DashboardMoneyCard
                         label="Outstanding"
                         value={formatMoney(pendingRent)}

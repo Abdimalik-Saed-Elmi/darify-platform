@@ -53,7 +53,8 @@ const columns: ColumnDef<Row>[] = [
 export default function ExpensesReportPage() {
   const { data: buildings = [] } = useReportBuildings();
   const { data: categories = [] } = useReportCategories();
-  const dates = useDateRangeFilters();
+  // Owner, 15 November 2026: this report is where Total Expenses went, and that figure was All time.
+  const dates = useDateRangeFilters(5, true);
   const [draftBuildingId, setDraftBuildingId] = useState("_all");
   const [draftCategoryId, setDraftCategoryId] = useState("_all");
   const [buildingId, setBuildingId] = useState("");

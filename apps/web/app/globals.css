@@ -225,6 +225,12 @@
   --brand-accent-muted: var(--gold-soft);
   --brand-surface: var(--navy-ink);
   --brand-surface-elevated: var(--navy-deep);
+  /* The muted text of the navy sidebar (the owner, 15 November 2026, 11:10). One token cannot
+     serve a white card and a navy rail: light --ink-3 (#5e7386) measures 2.77:1 on the sidebar.
+     His measured value, with his ratios:
+       6.82:1 on --navy-deep   7.64:1 on --navy-ink   4.88:1 on --navy
+     NEVER on --navy-lift, where it is 3.61:1 — text on the active pill stays near-white. */
+  --ink-on-navy: #a8bac9;
   /* literal, not --ink-3: light --ink-3 is now #5e7386 (2.8:1 on --navy-deep); this is the old kit value (4.0:1) */
   --brand-muted-on-dark: #7b8ea0;
   --brand-chart-grid: var(--line);

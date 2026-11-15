@@ -386,22 +386,7 @@ export function UtilityChargesList() {
           ),
         meta: numericColMeta,
       },
-      {
-        id: "tariff",
-        accessorFn: (r) => r.ratePerUnit ?? 0,
-        header: "Tariff",
-        cell: ({ row }) =>
-          row.original.type === "WASTE" || row.original.ratePerUnit == null ? (
-            <span className="text-slate-300">—</span>
-          ) : (
-            <span className="tabular-nums text-slate-600">
-              {formatMoney(row.original.ratePerUnit, null, {
-                decimals: tariffDecimals(row.original.ratePerUnit),
-              })}
-            </span>
-          ),
-        meta: numericColMeta,
-      },
+      // Owner, 15 November 2026, 11:10 s5: the service-bill table was 390px wider than its container. Tariff is Amount / Consumption and is set on the provider; the reading date is the month the Period column already names, and is a dash for every flat service. Cut: "Tariff".
       {
         id: "amount",
         accessorFn: (r) => r.amount,
@@ -420,17 +405,7 @@ export function UtilityChargesList() {
         cell: ({ row }) => <BillingCell row={row.original} />,
         meta: { ...shrinkColMeta, disableRowClick: true },
       },
-      {
-        id: "readingDate",
-        accessorFn: (r) => r.readingDate ?? "",
-        header: "Reading date",
-        cell: ({ row }) => (
-          <span className="whitespace-nowrap text-slate-600">
-            {row.original.type === "WASTE" ? "—" : shortDate(row.original.readingDate)}
-          </span>
-        ),
-        meta: shrinkColMeta,
-      },
+      // Owner, 15 November 2026, 11:10 s5: the service-bill table was 390px wider than its container. Tariff is Amount / Consumption and is set on the provider; the reading date is the month the Period column already names, and is a dash for every flat service. Cut: "Reading date".
       dataTableActionsColumn<UtilityChargeRow>((r) =>
         r.invoiceId ? null : (
           <div className="inline-flex items-center gap-1.5">
@@ -679,6 +654,8 @@ export function UtilityChargesList() {
             tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}
             hideToolbar
             dateFilter
+            // Owner, 15 November 2026: Created and Updated are cut on the money tables; the date range filter stays.
+            dateColumns={false}
             paginationResetKey={`${buildingId}|${month}|${allMonths}|${utility}|${status}`}
             emptyMessage={`No service bills for ${scopeLabel} with these filters.`}
           />

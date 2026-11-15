@@ -302,6 +302,8 @@ export function ExpenseList() {
             <DataTable
               columns={columns}
               dateFilter
+              // Owner, 15 November 2026: Created and Updated are cut on the money tables; the date range filter stays.
+              dateColumns={false}
               data={rows}
               variant="clean"
               tableClassName={`${COMPACT_TABLE_CLASS} ${STICKY_LAST_COLUMN_CLASS}`}

@@ -40,7 +40,6 @@ import { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useSidebarContext } from './SidebarContextProvider'
-import { useCompanyTheme } from '@/hooks/useCompanyTheme'
 import { cn } from '@/lib/utils'
 import { useBulkBillContext } from '@/app/dashboard/admin/utilities/bulk-bills/_components/bulk-bill-api'
 import { useSession } from 'next-auth/react'
@@ -91,17 +90,23 @@ function sectionSubItems(section: SectionType): SidebarSubItem[] {
 // Professional section divider (dark sidebar)
 const SectionDivider = ({ title }: { title: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
-    const { primary } = useCompanyTheme()
     const showCollapsed = isCollapsed && !isMobileOpen
 
     if (showCollapsed) return null;
 
     return (
-        <div className="px-3 pt-3 pb-1">
-            <p
-                className="text-[9px] font-bold tracking-[0.17em] uppercase text-[#6B8CA8] pb-1.5 border-b border-dashed border-white/[0.06]"
-                style={{ borderBottomColor: `${primary}30` }}
-            >
+        <div className="px-3 pb-1">
+            {/*
+              * The owner's ruling of 15 November 2026, 11:10: "Slim the heading: drop its top padding
+              * and its rule, keep the letter-spacing and the muted colour." Seven headings at 38px left
+              * the list 33px over one screen; this shape is what buys the room back. Nothing else was
+              * slimmed to make the number — no smaller module rows, no tighter line height — because he
+              * ruled that out in the same breath.
+              *
+              * The colour is his supplied token, --ink-on-navy (#A8BAC9): 6.82:1 on --navy-deep,
+              * 7.64:1 on --navy-ink, 4.88:1 on --navy. Never on --navy-lift, where it is 3.61:1.
+              */}
+            <p className="text-[9px] font-bold tracking-[0.17em] uppercase text-[var(--ink-on-navy)]">
                 {title}
             </p>
         </div>
@@ -230,6 +235,51 @@ const adminRoutes: SectionType[] = [
         ],
     },
     {
+        title: "Reports",
+        dropdownIcon: BarChart3,
+        routes: [
+            {
+                id: 6,
+                icon: BarChart3,
+                label: "Property",
+                href: "dashboard/admin/reports/rent-collection",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 62, label: "Rent Collection", href: "dashboard/admin/reports/rent-collection" },
+                    { id: 64, label: "Occupancy & Vacancy", href: "dashboard/admin/reports/occupancy-vacancy" },
+                    { id: 66, label: "Tenant History", href: "dashboard/admin/reports/tenant-history" },
+                    { id: 67, label: "Tenant Statement", href: "dashboard/admin/reports/tenant-statement" },
+                    { id: 65, label: "Maintenance Costs", href: "dashboard/admin/reports/maintenance" },
+                    { id: 70, label: "Meter Readings", href: "dashboard/admin/reports/meter-readings" },
+                ],
+            },
+            {
+                id: 14,
+                icon: Wallet,
+                label: "Money",
+                href: "dashboard/admin/reports/account-statement",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 68, label: "Cash & Bank Statement", href: "dashboard/admin/reports/account-statement" },
+                    { id: 63, label: "Expenses", href: "dashboard/admin/reports/expenses" },
+                ],
+            },
+            {
+                id: 16,
+                icon: Store,
+                label: "Shop",
+                href: "dashboard/admin/reports/stock-valuation",
+                isShare: false,
+                isDropdown: true,
+                subItems: [
+                    { id: 79, label: "Stock Valuation", href: "dashboard/admin/reports/stock-valuation" },
+                ],
+            },
+        ],
+    },
+    {
         title: "Property Management",
         routes: [
             {
@@ -350,48 +400,11 @@ const adminRoutes: SectionType[] = [
         ],
     },
     {
-        title: "Reports",
-        dropdownIcon: BarChart3,
+        title: "Communication",
+        dropdownIcon: MessageSquare,
         routes: [
-            {
-                id: 6,
-                icon: BarChart3,
-                label: "Property",
-                href: "dashboard/admin/reports/rent-collection",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 62, label: "Rent Collection", href: "dashboard/admin/reports/rent-collection" },
-                    { id: 64, label: "Occupancy & Vacancy", href: "dashboard/admin/reports/occupancy-vacancy" },
-                    { id: 66, label: "Tenant History", href: "dashboard/admin/reports/tenant-history" },
-                    { id: 67, label: "Tenant Statement", href: "dashboard/admin/reports/tenant-statement" },
-                    { id: 65, label: "Maintenance Costs", href: "dashboard/admin/reports/maintenance" },
-                    { id: 70, label: "Meter Readings", href: "dashboard/admin/reports/meter-readings" },
-                ],
-            },
-            {
-                id: 14,
-                icon: Wallet,
-                label: "Money",
-                href: "dashboard/admin/reports/account-statement",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 68, label: "Cash & Bank Statement", href: "dashboard/admin/reports/account-statement" },
-                    { id: 63, label: "Expenses", href: "dashboard/admin/reports/expenses" },
-                ],
-            },
-            {
-                id: 16,
-                icon: Store,
-                label: "Shop",
-                href: "dashboard/admin/reports/stock-valuation",
-                isShare: false,
-                isDropdown: true,
-                subItems: [
-                    { id: 79, label: "Stock Valuation", href: "dashboard/admin/reports/stock-valuation" },
-                ],
-            },
+            { id: 52, icon: MessageSquare, label: "SMS", href: "dashboard/admin/notifications", isShare: false },
+            { id: 53, icon: Inbox, label: "Messages", href: "dashboard/admin/messages", isShare: false },
         ],
     },
     {
@@ -446,14 +459,6 @@ const adminRoutes: SectionType[] = [
             { id: 96, icon: HandCoins, label: "Advances", href: "dashboard/admin/hrm/advances", isShare: false },
             { id: 97, icon: Wallet, label: "Payrolls", href: "dashboard/admin/hrm/payrolls", isShare: false },
             { id: 98, icon: FileText, label: "Payslips", href: "dashboard/admin/hrm/payslips", isShare: false },
-        ],
-    },
-    {
-        title: "Communication",
-        dropdownIcon: MessageSquare,
-        routes: [
-            { id: 52, icon: MessageSquare, label: "SMS", href: "dashboard/admin/notifications", isShare: false },
-            { id: 53, icon: Inbox, label: "Messages", href: "dashboard/admin/messages", isShare: false },
         ],
     },
     {
@@ -967,30 +972,35 @@ function withModuleAccessRoute(sections: SectionType[], access: ModuleAccessData
 }
 
 /**
- * The owner's addition of 15 November 2026, 08:00, section A. The first four headings answer "which business?";
- * these answer "what kind of work?", which is the question the remaining modules were being asked without anyone
- * saying so.
+ * The sidebar's headings, final (the owner's ruling of 15 November 2026, 11:10, replacing his own
+ * 08:00 table once the measurement came back).
  *
- * Two of his rows depended on a fact he asked to be measured rather than guessed:
+ * Seven headings, every module under one, none orphaned: OVERVIEW, PROPERTY MANAGEMENT,
+ * ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY.
  *
- * - **Reports has its own heading**, by his own sentence: "if they span occupancy, maintenance and sales as well,
- *   Reports is not a finance module and gets its own heading, REPORTS". Its nine reports are six property, two money
- *   and one shop, plus service reports when in-house utilities are on. The fact decides it; nothing was invented.
- * - **Communication has its own heading as a holding state.** Its message log carries nine related-record types, six
- *   of them money documents (invoice, payment receipt, utility bill, utility unit statement, owner invoice, owner
- *   invoice payment), and staff is one of four SMS audiences and not the default — so by his sentence it is not Human
- *   Resources. He kept the choice between "under Finance" and "on its own", so the module did not move: in one column
- *   anything under a heading reads as belonging to it, and leaving it unlabelled below Staff would have asserted the
- *   one answer his rule rules out.
+ * TWO MODULES MOVED, and he moved them himself, knowing he was changing his own law that "which
+ * item sits under which group… is structure":
+ *
+ *  - **Reports is now beside Dashboard under OVERVIEW.** The measured fact — six of nine reports
+ *    are property, one is the shop — killed FINANCE for it, and then said what Reports is: the only
+ *    other module that looks at the whole business at once.
+ *  - **Communication is now beside Money & Books under FINANCE**, on the measured contents: six of
+ *    its ten related-record types are money documents, and its senders are the invoice-reminder
+ *    service, the receipt service and the lease-expiry job.
+ *
+ * COMPANY takes Staff and System, which retires a heading over a single module twice over.
  */
 const SECTION_HEADINGS: Record<string, string> = {
+    // Reports joins Dashboard: "the dashboard is that view live; Reports is that view in detail.
+    // They are the same job at two speeds." Written with the Overview section's own title, so the
+    // heading above Dashboard covers Reports too and is not drawn twice.
+    "Reports": "Overview",
     "Money & Books": "FINANCE",
-    "Reports": "REPORTS",
+    "Communication": "FINANCE",
     "Services": "SERVICES & SUPPLY",
     "Shop & Stock": "SERVICES & SUPPLY",
-    "Staff": "HUMAN RESOURCES",
-    "Communication": "COMMUNICATION",
-    "System": "ADMINISTRATION",
+    "Staff": "COMPANY",
+    "System": "COMPANY",
 }
 
 /**
@@ -1105,10 +1115,14 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                     // A heading is drawn only where it changes, so SERVICES & SUPPLY labels Services and Shop & Stock
                     // once between them. Where a heading is drawn it also does the separating, so the plain rule that
                     // used to open the modules is not drawn twice.
-                    const showHeading = !!section.heading && section.heading !== sections[index - 1]?.heading;
+                    // A plain section draws its own title as its heading (Overview, Property
+                    // Management, …), so a dropdown section carrying that same title sits under it
+                    // and draws nothing: that is how Reports joins Dashboard under OVERVIEW.
+                    const headingOf = (s?: SectionType) => (s ? s.heading ?? (s.dropdownIcon ? undefined : s.title) : undefined);
+                    const showHeading = !!section.heading && section.heading !== headingOf(sections[index - 1]);
                     return (
                         <div key={`section-${index}`} data-module={section.dataModule} data-nav-section={section.title} data-nav-heading={showHeading ? section.heading : undefined}>
-                            {index === firstDropdownSection && !showHeading && !showCollapsed && (
+                            {index === firstDropdownSection && !section.heading && !showCollapsed && (
                                 <div className="mx-4 my-3 border-b border-white/10" />
                             )}
                             {showHeading && <SectionDivider title={section.heading as string} />}

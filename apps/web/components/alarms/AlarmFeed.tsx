@@ -36,7 +36,8 @@ export type AlarmRow = {
 
 type AlarmPage = { rows: AlarmRow[]; nextBefore: string | null; unseen: number };
 
-const when = (iso: string) => {
+/** The one way an alarm's time is written, shared by the page and the bell's panel. */
+export const alarmTime = (iso: string) => {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
   return at.toLocaleString(undefined, {
@@ -53,7 +54,7 @@ export function AlarmFeed({ basePath, queryKey }: { basePath: string; queryKey: 
   const client = useQueryClient();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: [queryKey, before],
+    queryKey: [queryKey, "page", before],
     queryFn: async () => {
       const query = before ? `?before=${encodeURIComponent(before)}` : "";
       const result = await apiFetch<AlarmPage>(`${basePath}${query}`);
@@ -131,7 +132,7 @@ export function AlarmFeed({ basePath, queryKey }: { basePath: string; queryKey: 
                     <p className="mt-1 break-words text-[13px] text-[var(--ink-2)]">{row.detail}</p>
                   )}
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--ink-3)]">
-                    <span>{when(row.at)}</span>
+                    <span>{alarmTime(row.at)}</span>
                     <span>·</span>
                     <span>raised by {row.raisedBy}</span>
                     {row.about && (
@@ -146,7 +147,7 @@ export function AlarmFeed({ basePath, queryKey }: { basePath: string; queryKey: 
               <div className="shrink-0">
                 {row.seenAt ? (
                   <span className="inline-flex items-center gap-1.5 rounded-[20px] border border-[var(--line)] px-3 py-1 text-[12px] text-[var(--ink-3)]">
-                    <Check size={12} strokeWidth={2} /> Seen {when(row.seenAt)}
+                    <Check size={12} strokeWidth={2} /> Seen {alarmTime(row.seenAt)}
                   </span>
                 ) : (
                   <Button

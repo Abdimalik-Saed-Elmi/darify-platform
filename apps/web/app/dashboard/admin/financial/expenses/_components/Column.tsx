@@ -1,19 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import {
-  AlertTriangle,
-  Building2,
-  Calendar,
-  Edit,
-  Eye,
-  Receipt,
-  Ban,
-  Loader2,
-  Tag,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { Building2, Calendar, Edit, Eye, Receipt, Ban, Loader2, Tag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CancelWithReasonDialog } from "@/components/cancel-with-reason-dialog";
 import Link from "@/lib/portal-link";
@@ -23,13 +11,7 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateExpenseRelatedCaches } from "@/lib/admin-query-invalidation";
-import {
-  ActionIconBtn,
-  dataTableActionsColumn,
-  dataTableIndexColumn,
-  dataTableSelectColumn,
-  NaCell,
-} from "@/components/ui/data-table-cells";
+import { ActionIconBtn, dataTableActionsColumn, dataTableIndexColumn, dataTableSelectColumn } from "@/components/ui/data-table-cells";
 import {
   Dialog,
   DialogContent,
@@ -312,21 +294,7 @@ export const columns: ColumnDef<ExpenseRow>[] = [
       </span>
     ),
   },
-  {
-    id: "account",
-    accessorFn: (row) => row.account?.name ?? "",
-    header: "Cash & Bank Account",
-    cell: ({ row }) => {
-      const account = row.original.account;
-      if (!account) return <NaCell />;
-      return (
-        <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
-          <Wallet className="h-3.5 w-3.5 text-slate-400" />
-          {account.name}
-        </span>
-      );
-    },
-  },
+  // Owner, 15 November 2026, 11:10 s5: which account an expense was paid from is a books fact. It is on the expense itself and in the cash & bank statement; this list answers what was spent, on what. Cut: "Cash & Bank Account".
   {
     id: "building",
     accessorFn: (row) => row.building?.name ?? "",

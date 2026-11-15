@@ -148,7 +148,7 @@
     },
     {
       "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "The owner's addition of 15 November 2026, 08:00, section A: the seven unheaded modules get headings of the second kind. One named extension, SectionType.heading?: string, applied by a pure function (withSectionHeadings) after the flags exactly as withInHouseUtilityRoutes and withBusinessLines are, and rendered with the existing SectionDivider above the module whose heading differs from the one before it. adminRoutes, managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical: no label, href, order or grouping changed, and the headings are labels that cannot open, close or navigate. No RouteType field."
+      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate."
     },
     {
       "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
@@ -161,6 +161,54 @@
     {
       "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
       "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202…' — the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/Column.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list — a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} on this money table, which drops the injected Created and Updated COLUMNS while keeping the date range FILTER. One prop."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: the worst table of the five (390px over). dateColumns={false} drops Created and Updated; the Tariff column (= Amount / Consumption, and set on the provider) and the Reading date column (a dash for every flat service, and the month the Period column already names) are removed. No value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/reports/_components/useReportQuery.ts",
+      "rule": "Owner, 15 November 2026, 11:10 s4: useDateRangeFilters takes an optional startAllTime so ONE caller (the expenses report) can open with no range applied while its picker still holds the twelve-month default. Default behaviour for every other report is byte-identical."
+    },
+    {
+      "path": "app/dashboard/admin/reports/expenses/page.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time — 'a number must not change meaning because of where you arrived from'. One argument."
+    },
+    {
+      "path": "app/dashboard/admin/reports/rent-collection/_components/RentCollectionColumns.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut Method (a payments fact), Deposit (a different head, a dash on every row here) and the Actions column ('a report is a read'). Three column objects and their now-unused imports; what the Actions cell also held is reported to him rather than left silent."
+    },
+    {
+      "path": "components/ui/data-table.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: ADDS one optional prop, dateColumns (default true). When false the shared table does not inject the Created and Updated columns, while the date range filter it also owns is untouched. Default behaviour is unchanged for every one of the ~70 consumers; only the four tables that pass the prop are affected."
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for — three across with Services Collected, two across without it — so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
+    },
+    {
+      "path": "app/globals.css",
+      "rule": "Owner, 15 November 2026, 11:10 s1: adds --ink-on-navy (#a8bac9), the muted text token for the navy sidebar, with his three measured ratios in the comment and the rule that it is never used on --navy-lift. One new token; nothing existing changed."
+    },
+    {
+      "path": "components/alarms/AlarmFeed.tsx",
+      "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
     }
   ],
   "scriptsOnly": [
