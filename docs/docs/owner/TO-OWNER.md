@@ -16,7 +16,7 @@ Sunday 15 November 2026, 08:40. Your 05:20 mandate, carried out at 06:20, and yo
 1. **The sidebar's size.** The headings are in and the list is now **409px taller than the screen**, not 195. The arithmetic below says no collapsing can fix it; the number of top-level entries or the number of headings has to change, and both are structure.
 2. **Communication's heading** — one line from you, and the measured facts are in section 4.
 3. **Internet** — the chain is whole, the cost is counted, and the decision is yours.
-4. **Backlog 9 to 13**, which I am taking now, starting with the five money tables.
+4. **Backlog 9 is done** — the cut list is section 5, and nothing was cut. **10 is next: ruling B, the alarm screens**, then C, D, K and A in your order, stopping cleanly between them.
 5. **Land the interface**, then **land G and J** on decision L, open since Friday.
 
 ## 3. A — the headings, built
@@ -137,7 +137,38 @@ Because your own two sentences overrule it once the facts are in: **"No half cha
 
 The chain is whole for a flat service, so this is not a gap — it is a change of about 365 lines with a frozen-response decision inside it, in the money path, with G and J still waiting to land on a fixture question. **Say go and it gets built properly**, in this order: the enum value and the two fields with their ADR-018 entry; the three caps and five validation enums; the three "WASTE" gates rewritten to ask *is this service flat?* rather than *is this waste?* — which the provider data already answers; then every sum audited one at a time with the ledger reviewer; then the two fixtures re-recorded and the golden master re-run. I have counted the sites; I have **not** measured it in hours, and I will not guess at them.
 
-## 5. Decisions waiting
+## 5. The standing backlog, as I go
+
+**9. The five money tables that still scroll — the columns I would cut. Nothing was cut.**
+Full list with every measured width: `docs/briefs/b21/money-tables-columns.md`.
+
+**One cut fixes three of the five.** `Created` and `Updated` sit side by side on the money
+tables and measure 105px and 106px — **211px together**, which is more than the entire
+overflow on Payments (212) and on Invoices (197). On a payment they both read "2h ago".
+They come from one shared pair of helpers used on about seventeen list screens, so it is a
+system decision, not a per-table one: they earn their place on a **register** — when was
+this tenant or unit record last touched — and almost never on a **money document**, where
+the dates that matter are already columns: Received, Due, Period, Reading date.
+
+| Screen | Over | Columns I would cut | Saves |
+|---|---|---|---|
+| **Service bills** | **390px** | Created, Updated, **Reading date** (always "—" for a flat service; the Period already says the month), **Tariff** (= Amount ÷ Consumption, and it is set on the provider) | ~430px |
+| Rent collection report | 244px | **Method** (how it was paid is a payments fact), **Deposit** (a different head; "—" on every row today), **Actions** (a report is a read; the invoice number already links) | 265px |
+| Payments | 212px | Created, Updated | 211px |
+| Invoices | 197px | Created, Updated | 211px |
+| Expenses | 53px | **Cash & Bank Account** — a books fact, which belongs on the expense and in the cash & bank statement, not in a list asking "what did we spend, on what" | ~150px |
+| *(Owner invoices, 8px)* | — | **None.** Eight pixels is the sticky Actions column's own shadow. A column is not worth 8px | — |
+
+**What I would not cut anywhere:** *Tenant & unit*, the widest column on four of the five
+and the first thing anyone looks for; and *Status*, which carries states the money columns
+cannot imply — cancelled, draft, written off — and is what people filter on.
+
+**Found while measuring, not a column question:** the Actions cell on the invoices table
+contains a complete rendered invoice document — a 699px table of Description / Period /
+Amount, four of them on one page, presumably a print panel that is always built and hidden.
+It is why Actions is 150px there and 44px on a report. Worth someone's half hour.
+
+## 6. Decisions waiting
 
 - **The sidebar's size** — three costed ways out in section 3; the arithmetic says it cannot fit as it stands.
 - **Communication's heading** — Finance, or its own. One line.
@@ -147,7 +178,7 @@ The chain is whole for a flat service, so this is not a gap — it is a change o
 - **Services Collected**, which moved to the money row's second line rather than be left alone on an empty row. It is outside your four rows — say the word and it goes back out.
 - **Decision L**, the golden master's fourth differing file, still all that stands between rulings G and J and landing.
 
-## 6. Found, not fixed
+## 7. Found, not fixed
 
 | Finding | Severity | In anyone's path |
 |---|---|---|
@@ -170,7 +201,7 @@ The chain is whole for a flat service, so this is not a gap — it is a change o
 | Rulings B, C, D, K, A not built | Medium | B silently |
 | 7341 hard-coded light colours across 514 files: dark mode's switch stays hidden | Medium | No, while hidden |
 
-## 7. What only you can supply
+## 8. What only you can supply
 
 - The sidebar decision above — it is the one thing blocking a sidebar that fits.
 - A muted token for the navy sidebar, since `--ink-3` cannot serve both surfaces.
