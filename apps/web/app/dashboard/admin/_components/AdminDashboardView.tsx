@@ -19,10 +19,9 @@ import {
   Wrench,
   BarChart3,
   Plus,
-  ExternalLink,
   FolderOpen,
   ArrowUpRight,
-  ArrowDownRight,
+  ChevronRight,
   Shield,
   Zap,
 } from "lucide-react";
@@ -42,7 +41,6 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatMoney } from "../reports/_components/types";
 import { cn } from "@/lib/utils";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CurrencyIcon } from "@/components/ui/currency-icon";
 import { DateInput } from "@/components/ui/date-input";
 import { DashboardHero } from "./DashboardHero";
@@ -145,7 +143,8 @@ type Props = {
     /** Utility Charge portions of Payments collected in the period. */
     utilityCollected?: { water: number; electricity: number; waste: number };
     pendingRent: number;
-    totalExpenses: number;
+    /** Still supplied: netIncome is income minus this. No card shows it any more. */
+    totalExpenses?: number;
     netIncome: number;
     incomeChartData: Array<{ name: string; value: number }>;
     pendingMaintenance: Array<{
@@ -169,107 +168,33 @@ type Props = {
     financialsLoading?: boolean;
 };
 
-function StatNumber({
-    loading,
-    children,
-    className,
-    skeletonClassName,
-}: {
-    loading?: boolean;
-    children: React.ReactNode;
-    className?: string;
-    skeletonClassName?: string;
-}) {
-    if (loading) {
-        return (
-            <Skeleton
-                className={cn("h-8 w-24 rounded-md sm:h-9 sm:w-28", skeletonClassName)}
-            />
-        );
-    }
-    return <span className={className}>{children}</span>;
-}
+const LIST_CARD = "overflow-hidden rounded-[10px] border border-[color:var(--line)] bg-white";
 
-function FinanceCard({
-    label,
-    value,
-    sub,
-    icon: Icon,
-    iconBg,
-    iconColor,
-    badge,
-    badgeVariant = "success",
-    valueLoading,
-}: {
-    label: string;
-    value: string;
-    sub: string;
-    icon: React.ElementType;
-    iconBg: string;
-    iconColor: string;
-    badge?: string;
-    badgeVariant?: "success" | "warning" | "secondary";
-    valueLoading?: boolean;
-}) {
-    return (
-        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        {label}
-                    </p>
-                    <div className="mt-2">
-                        <StatNumber
-                            loading={valueLoading}
-                            className="text-2xl font-bold text-slate-900 tabular-nums sm:text-3xl"
-                        >
-                            {value}
-                        </StatNumber>
-                    </div>
-                    <p className="mt-1.5 text-xs text-slate-500">{sub}</p>
-                    {badge && !valueLoading && (
-                        <Badge variant={badgeVariant} className="mt-2">
-                            {badge}
-                        </Badge>
-                    )}
-                </div>
-                <div
-                    className={cn(
-                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-                        iconBg
-                    )}
-                >
-                    <Icon className={cn("h-5 w-5", iconColor)} />
-                </div>
-            </div>
-        </article>
-    );
-}
-
-function PanelHeader({
+function ListHeader({
     title,
     icon: Icon,
-    iconColor,
+    chip,
     href,
 }: {
     title: string;
     icon: React.ElementType;
-    iconColor: string;
+    chip: string;
     href?: string | null;
 }) {
     return (
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-            <div className="flex items-center gap-2.5">
-                <Icon className={cn("h-5 w-5", iconColor)} />
-                <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        <div className="flex items-center gap-[9px] border-b border-[color:var(--line-soft)] px-3.5 py-3">
+            <div className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", chip)}>
+                <Icon className="h-3.5 w-3.5" />
             </div>
+            <h3 className="text-[14.5px] leading-tight font-bold text-[color:var(--ink)]">{title}</h3>
             {href ? (
-            <Link
-                href={href}
-                className="shrink-0 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline sm:text-sm"
-            >
-                View all →
-            </Link>
+                <Link
+                    href={href}
+                    className="ml-auto flex shrink-0 items-center gap-[5px] text-xs font-[650] text-[color:var(--navy)] hover:underline"
+                >
+                    View all
+                    <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                </Link>
             ) : null}
         </div>
     );
@@ -301,7 +226,6 @@ export function AdminDashboardView({
     depositCollected = 0,
     utilityCollected,
     pendingRent,
-    totalExpenses,
     netIncome,
     incomeChartData,
     pendingMaintenance,
@@ -591,6 +515,41 @@ export function AdminDashboardView({
                         tone="grey"
                         loading={financialsLoading}
                     />
+                    {/* Second line of the money row. Outstanding and Net Income moved here from the old
+                        finance row; Services Collected (unchanged, shown only when above zero) keeps them company. */}
+                    <DashboardMoneyCard
+                        label="Outstanding"
+                        value={formatMoney(pendingRent)}
+                        footer={`Unpaid in ${periodLabel}`}
+                        icon={Clock3}
+                        tone="amber"
+                        loading={financialsLoading}
+                    />
+                    <DashboardMoneyCard
+                        label="Net income"
+                        value={formatMoney(netIncome)}
+                        footer={
+                            <>
+                                <span>{`${periodLabel}: income minus expenses`}</span>
+                                <Badge variant={isProfitable ? "success" : "warning"} className="ml-auto">
+                                    {isProfitable ? "Profitable" : "Review needed"}
+                                </Badge>
+                            </>
+                        }
+                        icon={CurrencyIcon}
+                        tone="good"
+                        loading={financialsLoading}
+                    />
+                    {utilityTotal > 0 && (
+                        <DashboardMoneyCard
+                            label="Services Collected"
+                            value={formatMoney(utilityTotal)}
+                            footer={utilityParts.join(" · ")}
+                            icon={Zap}
+                            tone="navy"
+                            loading={financialsLoading}
+                        />
+                    )}
             </section>
             {/* Only pages that supply buildingsOverview show the cards (the building manager dashboard shares this view). */}
             {buildingsOverview !== undefined ? (
@@ -618,300 +577,111 @@ export function AdminDashboardView({
                 />
             </section>
 
-            <section
-                className={cn(
-                    "grid grid-cols-1 gap-4 sm:grid-cols-2",
-                    utilityTotal > 0 ? "xl:grid-cols-4" : "xl:grid-cols-3",
-                )}
-            >
-                    {utilityTotal > 0 && (
-                        <FinanceCard
-                            label="Services Collected"
-                            value={formatMoney(utilityTotal)}
-                            sub={utilityParts.join(" · ")}
-                            icon={Zap}
-                            iconBg="bg-cyan-50"
-                            iconColor="text-cyan-600"
-                            valueLoading={financialsLoading}
-                        />
-                    )}
-                    <FinanceCard
-                        label="Outstanding"
-                        value={formatMoney(pendingRent)}
-                        sub={`Unpaid in ${periodLabel}`}
-                        icon={Clock3}
-                        iconBg="bg-amber-50"
-                        iconColor="text-amber-600"
-                        valueLoading={financialsLoading}
-                    />
-                    <FinanceCard
-                        label="Total Expenses"
-                        value={formatMoney(totalExpenses)}
-                        sub={`Expenses in ${periodLabel}`}
-                        icon={Receipt}
-                        iconBg="bg-sky-50"
-                        iconColor="text-sky-600"
-                        valueLoading={financialsLoading}
-                    />
-                    <FinanceCard
-                        label="Net Income"
-                        value={formatMoney(netIncome)}
-                        sub={`${periodLabel}: income minus expenses`}
-                        icon={CurrencyIcon}
-                        iconBg="bg-emerald-50"
-                        iconColor="text-emerald-700"
-                        badge={isProfitable ? "Profitable" : "Review needed"}
-                        badgeVariant={isProfitable ? "success" : "warning"}
-                        valueLoading={financialsLoading}
-                    />
-            </section>
-
             <UtilityUsageSection usage={utilityUsage} periodLabel={periodLabel} />
 
-            <section className="rounded-2xl bg-[#1e293b] px-4 py-4 shadow-lg sm:rounded-xl sm:px-5">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 flex-1">
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/20">
-                                <ArrowUpRight className="h-5 w-5 text-emerald-400" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Total Collected
-                                </p>
-                                <StatNumber
-                                    loading={financialsLoading}
-                                    skeletonClassName="bg-emerald-400/30"
-                                    className="text-xl font-bold text-emerald-400 tabular-nums"
-                                >
-                                    {formatMoney(totalIncome)}
-                                </StatNumber>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/20">
-                                <TrendingUp className="h-5 w-5 text-blue-400" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Rent
-                                </p>
-                                <StatNumber
-                                    loading={financialsLoading}
-                                    skeletonClassName="bg-blue-400/30"
-                                    className="text-xl font-bold text-blue-400 tabular-nums"
-                                >
-                                    {formatMoney(rentCollected)}
-                                </StatNumber>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/20">
-                                <Shield className="h-5 w-5 text-violet-400" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Deposit
-                                </p>
-                                <StatNumber
-                                    loading={financialsLoading}
-                                    skeletonClassName="bg-violet-400/30"
-                                    className="text-xl font-bold text-violet-400 tabular-nums"
-                                >
-                                    {formatMoney(depositCollected)}
-                                </StatNumber>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/20">
-                                <ArrowDownRight className="h-5 w-5 text-red-400" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Expenses
-                                </p>
-                                <StatNumber
-                                    loading={financialsLoading}
-                                    skeletonClassName="bg-red-400/30"
-                                    className="text-xl font-bold text-red-400 tabular-nums"
-                                >
-                                    -{formatMoney(totalExpenses)}
-                                </StatNumber>
-                            </div>
-                        </div>
-                    </div>
-                    {links.reports ? (
-                    <Button
-                        variant="outline"
-                        className="h-10 w-full shrink-0 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white sm:h-9 sm:w-auto"
-                        asChild
-                    >
-                        <Link href={links.reports}>
-                            <ExternalLink className="h-4 w-4 mr-2" />
-                            Full Report
-                        </Link>
-                    </Button>
-                    ) : null}
-                </div>
-            </section>
-
-            {/* Tables */}
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                <article className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                    <PanelHeader
-                        title="Pending Maintenance Requests"
+            {/* Pending maintenance and recent expenses, as cards in the v2 language, below the charts. */}
+            <section className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                <article className={LIST_CARD}>
+                    <ListHeader
+                        title="Pending maintenance"
                         icon={Wrench}
-                        iconColor="text-amber-600"
+                        chip="bg-[color:var(--warn-bg)] text-[#B4740A]"
                         href={links.maintenance}
                     />
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-100 bg-slate-50/80">
-                                    <th className="px-5 py-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Issue
-                                    </th>
-                                    <th className="px-5 py-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Unit
-                                    </th>
-                                    <th className="px-5 py-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Status
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {pendingMaintenance.length > 0 ? (
-                                    pendingMaintenance.map((row) => (
-                                        <tr
-                                            key={row.id}
-                                            className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors"
+                    {pendingMaintenance.length > 0 ? (
+                        <ul>
+                            {pendingMaintenance.map((row) => (
+                                <li
+                                    key={row.id}
+                                    className="flex items-center gap-3 border-b border-[color:var(--line-soft)] px-3.5 py-2.5 last:border-b-0"
+                                >
+                                    <div className="min-w-0 flex-1">
+                                        <Link
+                                            href={links.maintenanceItem(row.id)}
+                                            className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--navy)]"
                                         >
-                                            <td className="px-5 py-3">
-                                                <Link
-                                                    href={links.maintenanceItem(row.id)}
-                                                    className="font-medium text-slate-900 hover:text-blue-600"
-                                                >
-                                                    {row.title}
-                                                </Link>
-                                            </td>
-                                            <td className="px-5 py-3 text-slate-600">
-                                                {row.building?.name}
-                                                {row.unit?.unitNumber
-                                                    ? ` — Suite ${row.unit.unitNumber}`
-                                                    : ""}
-                                            </td>
-                                            <td className="px-5 py-3">
-                                                <Badge
-                                                    className={cn(
-                                                        "font-medium border-0",
-                                                        statusClass(row.status)
-                                                    )}
-                                                >
-                                                    {statusLabel(row.status)}
-                                                </Badge>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td
-                                            colSpan={3}
-                                            className="px-5 py-10 text-center text-slate-500"
-                                        >
-                                            No pending maintenance requests
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                            {row.title}
+                                        </Link>
+                                        <p className="truncate text-[11px] text-[color:var(--ink-3)]">
+                                            {row.building?.name}
+                                            {row.unit?.unitNumber ? ` — Suite ${row.unit.unitNumber}` : ""}
+                                        </p>
+                                    </div>
+                                    <Badge className={cn("shrink-0 border-0 font-medium", statusClass(row.status))}>
+                                        {statusLabel(row.status)}
+                                    </Badge>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="px-3.5 py-8 text-center text-sm text-slate-500">
+                            No pending maintenance requests
+                        </p>
+                    )}
                     {links.maintenanceNew ? (
-                    <div className="border-t border-slate-100 px-5 py-3">
-                        <Link
-                            href={links.maintenanceNew}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Log new request
-                        </Link>
-                    </div>
+                        <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
+                            <Link
+                                href={links.maintenanceNew}
+                                className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--navy)] hover:underline"
+                            >
+                                <Plus className="h-3.5 w-3.5" />
+                                Log new request
+                            </Link>
+                        </div>
                     ) : null}
                 </article>
 
-                <article className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                    <PanelHeader
-                        title="Recent Expenses"
+                <article className={LIST_CARD}>
+                    <ListHeader
+                        title="Recent expenses"
                         icon={Receipt}
-                        iconColor="text-blue-600"
+                        chip="bg-[#E9F1F8] text-[color:var(--navy)]"
                         href={links.expenses}
                     />
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-100 bg-slate-50/80">
-                                    <th className="px-5 py-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Description
-                                    </th>
-                                    <th className="px-5 py-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Date
-                                    </th>
-                                    <th className="px-5 py-2.5 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                        Amount
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentExpenses.length > 0 ? (
-                                    recentExpenses.map((row) => (
-                                        <tr
-                                            key={row.id}
-                                            className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors"
-                                        >
-                                            <td className="px-5 py-3">
-                                                {links.expenseItem ? (
-                                                <Link
-                                                    href={links.expenseItem(row.id)}
-                                                    className="font-medium text-slate-900 hover:text-blue-600 line-clamp-1"
-                                                >
-                                                    {row.title}
-                                                </Link>
-                                                ) : (
-                                                <span className="font-medium text-slate-900 line-clamp-1">
-                                                    {row.title}
-                                                </span>
-                                                )}
-                                            </td>
-                                            <td className="px-5 py-3 text-slate-600 whitespace-nowrap">
-                                                {formatDate(row.createdAt)}
-                                            </td>
-                                            <td className="px-5 py-3 text-right font-semibold text-slate-900 tabular-nums">
-                                                {formatMoney(row.amount)}
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={3} className="px-5 py-10">
-                                            <div className="flex flex-col items-center justify-center text-slate-500">
-                                                <FolderOpen className="h-10 w-10 text-slate-300 mb-2" />
-                                                <p className="text-sm">No data available</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                    {recentExpenses.length > 0 ? (
+                        <ul>
+                            {recentExpenses.map((row) => (
+                                <li
+                                    key={row.id}
+                                    className="flex items-center gap-3 border-b border-[color:var(--line-soft)] px-3.5 py-2.5 last:border-b-0"
+                                >
+                                    <div className="min-w-0 flex-1">
+                                        {links.expenseItem ? (
+                                            <Link
+                                                href={links.expenseItem(row.id)}
+                                                className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--navy)]"
+                                            >
+                                                {row.title}
+                                            </Link>
+                                        ) : (
+                                            <span className="block truncate text-[13px] font-semibold text-[color:var(--ink)]">
+                                                {row.title}
+                                            </span>
+                                        )}
+                                        <p className="text-[11px] text-[color:var(--ink-3)]">{formatDate(row.createdAt)}</p>
+                                    </div>
+                                    <span className="shrink-0 text-[13px] font-bold text-[color:var(--ink)] tabular-nums">
+                                        {formatMoney(row.amount)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center px-3.5 py-8 text-slate-500">
+                            <FolderOpen className="mb-2 h-10 w-10 text-slate-300" />
+                            <p className="text-sm">No data available</p>
+                        </div>
+                    )}
                     {links.expenseNew ? (
-                    <div className="border-t border-slate-100 px-5 py-3">
-                        <Link
-                            href={links.expenseNew}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Add Expense
-                        </Link>
-                    </div>
+                        <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
+                            <Link
+                                href={links.expenseNew}
+                                className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--navy)] hover:underline"
+                            >
+                                <Plus className="h-3.5 w-3.5" />
+                                Add Expense
+                            </Link>
+                        </div>
                     ) : null}
                 </article>
             </section>
