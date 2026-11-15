@@ -5,8 +5,9 @@
 // Left: money collected per month. The dashboard's only monthly series (incomeLast12Months) is collected
 // income, with no billed figure beside it, so this draws collected only and the word "billed" appears
 // nowhere, as the spec instructs.
-// Right: where the units stand, from counts the dashboard already holds. Its centre percentage is the
-// `occupancyRate` the page computes once, so it can never disagree with the Occupied stat card.
+// Right: where the units stand, from counts the dashboard already holds. The centre shows counts, not a
+// percentage (the Occupied stat card's percentage is over managed units, the donut is over all units), and
+// the green arc is drawn from the very numbers the centre and legend print: occupied over `sum`.
 import { FolderOpen } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -82,14 +83,11 @@ export function UnitsDonut({
     totalUnits,
     occupiedUnits,
     vacantUnits,
-    occupancyRate,
     loading,
 }: {
     totalUnits: number;
     occupiedUnits: number;
     vacantUnits: number;
-    /** The page's single occupancy value (0 to 100), shared with the Occupied stat card. */
-    occupancyRate: number;
     loading?: boolean;
 }) {
     // Units that are neither let nor available: owned but not in property management. A residual,
@@ -140,10 +138,10 @@ export function UnitsDonut({
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                             <b className="text-[28px] leading-none font-bold tracking-tight text-[color:var(--ink)] tabular-nums">
-                                {occupancyRate.toFixed(0)}%
+                                {occupiedUnits}
                             </b>
                             <span className="mt-[3px] text-[9.5px] font-bold tracking-[0.14em] text-[color:var(--ink-3)] uppercase">
-                                Occupied
+                                of {sum} units
                             </span>
                         </div>
                     </div>

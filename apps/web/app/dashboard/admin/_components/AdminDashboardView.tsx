@@ -133,10 +133,10 @@ type Props = {
     /** Registered buildings in scope (counts.buildings); the Total units context line. */
     totalBuildings?: number;
     /**
-     * The one occupancy percentage on the page (0 to 100). The Occupied stat card, its ring and the
-     * donut centre all read this prop; it is computed once in page.tsx.
+     * Superseded: the view now derives occupancy over managed units (occupied / (occupied + vacant)) from
+     * occupiedUnits and vacantUnits. Still passed by both pages; ignored.
      */
-    occupancyRate: number;
+    occupancyRate?: number;
     totalIncome: number;
     rentCollected?: number;
     depositCollected?: number;
@@ -269,6 +269,10 @@ export function AdminDashboardView({
     });
     const firstName = userName.split(/\s+/)[0] || "Admin";
     const isProfitable = netIncome >= 0;
+    // Occupancy is measured over the units the company manages (occupied plus available), the same set the
+    // building cards count, so a building card that reads 4 of 4 and this card cannot disagree.
+    const managedUnits = occupiedUnits + vacantUnits;
+    const managedOccupancyRate = managedUnits > 0 ? (occupiedUnits / managedUnits) * 100 : 0;
 
     return (
         <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-4 pb-8 sm:space-y-5">
@@ -458,16 +462,16 @@ export function AdminDashboardView({
                             ) : (
                                 <>
                                     <b className="font-[650] text-[color:var(--ink-2)]">
-                                        {occupancyRate.toFixed(0)}%
+                                        {managedOccupancyRate.toFixed(0)}%
                                     </b>{" "}
-                                    occupancy
+                                    of {managedUnits} managed
                                 </>
                             )
                         }
                         icon={Home}
                         tone="good"
                         loading={statsLoading}
-                        ringPercent={occupancyRate}
+                        ringPercent={managedOccupancyRate}
                     />
                     <DashboardStatCard
                         label="Vacant"
@@ -572,7 +576,6 @@ export function AdminDashboardView({
                     totalUnits={totalUnits}
                     occupiedUnits={occupiedUnits}
                     vacantUnits={vacantUnits}
-                    occupancyRate={occupancyRate}
                     loading={statsLoading}
                 />
             </section>
