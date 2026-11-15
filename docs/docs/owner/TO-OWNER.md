@@ -1,5 +1,16 @@
 # To the owner
 
+**23:45 — the 23:05 collapse is undone, as you said at 23:40.** The three business lines are labels
+again: always open, no chevron, nothing to click; the module accordion is untouched. The hairline is
+`.04` and **it stays** — judged on the running demo, it is felt rather than seen, which is what you
+asked for. **No heading wraps, and the tracking did not have to move**: all seven sit on one line at
+`.14em`, the longest (ASSOCIATION MANAGEMENT) 179px inside 192px of usable width. **The wrap was
+mine** — the chevron I added at 23:05 took about 17px out of that line. The one-screen rule is
+withdrawn, so there is no 768 number in this note. The account is in
+`docs/briefs/b21/sidebar-business-lines.md`.
+
+---
+
 **23:30 — the sidebar: your 23:05 collapse and your 14:10 typography are both in, and it is STILL
 OVER.** Measured at 1366x768 on the company with all three business lines, every module group
 closed: **739px against 642px of room — 97px over** while a business line is open; **0 over, it fits
