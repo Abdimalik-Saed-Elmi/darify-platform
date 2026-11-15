@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import SidebarItem from './SidebarItem'
 import SidebarDropdown, { hasActiveSubItem, type SidebarSubItem } from './SidebarDropdown'
-import { ChevronDown, LucideIcon } from 'lucide-react'
+import { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useSidebarContext } from './SidebarContextProvider'
@@ -88,20 +88,10 @@ function sectionSubItems(section: SectionType): SidebarSubItem[] {
 }
 
 // Professional section divider (dark sidebar)
-const SectionDivider = ({
-    title,
-    first = false,
-    collapsible = false,
-    open = true,
-    onToggle,
-}: {
+const SectionDivider = ({ title, first = false }: {
     title: string
     /** No hairline above the first heading (the owner, 14:10). */
     first?: boolean
-    /** A business line, where the company has more than one (the owner, 23:05). */
-    collapsible?: boolean
-    open?: boolean
-    onToggle?: (open: boolean) => void
 }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const showCollapsed = isCollapsed && !isMobileOpen
@@ -113,14 +103,16 @@ const SectionDivider = ({
      *
      *   "A heading belongs to what comes after it, so it must sit closer to the module below it
      *    than to the one above: 16px above, 4px below." — pt-4 pb-1, exactly.
-     *   "A hairline above each heading, the full width of the nav, rgba(255,255,255,.07). None
-     *    above the first heading." — the rule is drawn outside the heading's own padding, so it
-     *    runs edge to edge as he asked, and `first` turns it off.
+     *   "A hairline above each heading, the full width of the nav. None above the first heading."
+     *    — the rule is drawn outside the heading's own padding, so it runs edge to edge, and
+     *    `first` turns it off. At 23:40 he took it from .07 to **.04**: "it should be felt rather
+     *    than seen. The space was always the main instrument; the rule was only meant to help it."
+     *    Judged on the running demo at 1366x768 before it was kept; the note is in the report.
      *   "Heading: 10px, uppercase, tracking .14em, weight 600." — and the colour stays
      *    --ink-on-navy; it is the modules that brighten (--ink-on-navy-strong), not the heading.
      *
-     * This costs height — a hairline and 16px per heading — which is why it waited for the
-     * collapse. The measurement after both is in the report, not in an estimate here.
+     * It costs height, and at 23:40 he withdrew the one-screen rule that made that a problem:
+     * "Scrolling a sidebar is normal… Stop measuring the sidebar against 768."
      */
     const label = (
         <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-on-navy)]">
@@ -128,36 +120,16 @@ const SectionDivider = ({
         </span>
     )
 
-    if (collapsible) {
-        return (
-            <>
-                {!first && <div className="border-t border-white/[0.07]" />}
-                <button
-                    type="button"
-                    onClick={() => onToggle?.(!open)}
-                    aria-expanded={open}
-                    className="flex w-full items-center justify-between px-3 pt-4 pb-1 text-left hover:text-white/90"
-                >
-                    {label}
-                    <ChevronDown
-                        size={13}
-                        className={cn("shrink-0 text-[var(--ink-on-navy)] transition-transform duration-200", open ? "rotate-180" : "")}
-                    />
-                </button>
-            </>
-        )
-    }
-
     return (
         <>
-        {!first && <div className="border-t border-white/[0.07]" />}
+        {!first && <div className="border-t border-white/[0.04]" />}
         <div className="px-3 pt-4 pb-1">
             {/*
-              * The owner's ruling of 15 November 2026, 11:10: "Slim the heading: drop its top padding
-              * and its rule, keep the letter-spacing and the muted colour." Seven headings at 38px left
-              * the list 33px over one screen; this shape is what buys the room back. Nothing else was
-              * slimmed to make the number — no smaller module rows, no tighter line height — because he
-              * ruled that out in the same breath.
+              * The 11:10 ruling slimmed this heading — "drop its top padding and its rule" — to buy
+              * back 33px against the one-screen rule. The 14:10 typography above puts both back, and
+              * the 23:40 note withdrew the rule they were slimmed for. The history is kept here on
+              * purpose: the same padding has been removed and restored by the same person, and the
+              * reason it is here now is the one in the block above, not the one in this line.
               *
               * The colour is his supplied token, --ink-on-navy (#A8BAC9): 6.82:1 on --navy-deep,
               * 7.64:1 on --navy-ink, 4.88:1 on --navy. Never on --navy-lift, where it is 3.61:1.
@@ -1026,19 +998,18 @@ function withModuleAccessRoute(sections: SectionType[], access: ModuleAccessData
     )
 }
 
-/**
- * THE THREE BUSINESS LINES (the owner's ruling of 15 November 2026, 23:05).
+/*
+ * THE THREE BUSINESS LINES WERE COLLAPSIBLE FOR HALF AN HOUR, AND ARE NOT (the owner, 23:05 then
+ * 23:40). It was built, measured - 739px against 642px with one line open - and then undone by him,
+ * in his words: "I treated the three business lines as noise a user scrolls past. They are not
+ * noise - they are the system. A person opening this for the first time sees three businesses on
+ * one screen and understands in a second what they have bought." PROPERTY MANAGEMENT, ASSOCIATION
+ * MANAGEMENT and REAL ESTATE are labels: always open, no chevron, nothing to click.
  *
- * He reversed one of his own rules here, and said why: "headings are labels" still holds for
- * OVERVIEW, FINANCE, SERVICES & SUPPLY and COMPANY - "they are not businesses; they are always
- * there" - but a company with all three business lines "has three whole businesses in one column,
- * and nobody works in three businesses at once".
- *
- * So these three headings, and only these three, carry a chevron - and only where there is more
- * than one of them: "a company with one business line never sees this. The extra level appears only
- * where there is something to choose between."
+ * The same note withdrew the rule that made the height a problem at all: "Scrolling a sidebar is
+ * normal… Stop measuring the sidebar against 768." The module-level accordion below stays exactly
+ * as it was - that part was never in question.
  */
-const BUSINESS_LINES = new Set(["Property Management", "Association Management", "Real Estate"])
 
 /**
  * The sidebar's headings, final (the owner's ruling of 15 November 2026, 11:10, replacing his own
@@ -1131,24 +1102,6 @@ const SidebarRoutes = ({ role }: { role: string }) => {
     const clicked = choice && choice.route === routeKey ? choice : null
     const openKey = clicked ? clicked.key : showCollapsed ? null : activeKey
 
-    // The same accordion, one level up (the owner, 23:05): one business line open at a time, the one
-    // holding the current page opens itself, and the choice is tagged with the route so it lapses
-    // when the route changes - exactly as the module groups do. It is a SEPARATE piece of state on
-    // purpose: a module group opening inside a business line must not close the line around it.
-    const businessSections = sections.filter((section) => !section.dropdownIcon && BUSINESS_LINES.has(section.title))
-    const manyBusinessLines = businessSections.length > 1
-    const lineItems = (section: SectionType): SidebarSubItem[] =>
-        section.routes.flatMap((route) => (route.isDropdown ? route.subItems ?? [] : [{ label: route.label, href: route.href } as SidebarSubItem]))
-    const activeLine = businessSections.find((section) => hasActiveSubItem(lineItems(section), pathName, searchParams))?.title ?? null
-    const [lineChoice, setLineChoice] = useState<{ route: string; key: string | null } | null>(null)
-    const lineClicked = lineChoice && lineChoice.route === routeKey ? lineChoice : null
-    const openLine = lineClicked ? lineClicked.key : activeLine
-    const lineIsOpen = (title: string) => !manyBusinessLines || openLine === title
-    const lineProps = (title: string) => ({
-        collapsible: manyBusinessLines,
-        open: lineIsOpen(title),
-        onToggle: (open: boolean) => setLineChoice({ route: routeKey, key: open ? title : null }),
-    })
     const groupProps = (key: string) => ({
         open: openKey === key,
         onOpenChange: (open: boolean) => setChoice({ route: routeKey, key: open ? key : null }),
@@ -1233,24 +1186,14 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                     );
                 }
 
-                // In the collapsed rail there are no headings at all, so a business line cannot be
-                // opened or closed there: every module keeps its icon, as it does today.
-                const isBusinessLine = BUSINESS_LINES.has(section.title) && !showCollapsed
-                const open = isBusinessLine ? lineIsOpen(section.title) : true
                 return (
-                    <div key={`section-${index}`} className="mb-2" data-module={section.dataModule} data-nav-section={section.title} data-business-line={isBusinessLine ? (open ? "open" : "closed") : undefined}>
-                        <SectionDivider
-                            title={section.title}
-                            first={index === firstHeadingIndex}
-                            {...(isBusinessLine ? lineProps(section.title) : {})}
-                        />
-                        {open && (
-                            <div className="space-y-0.5 px-2">
-                                {section.routes.map((route) => (
-                                    <div key={route.id}>{renderRoute(route, route.isDropdown ? `${section.title}/${route.id}` : undefined)}</div>
-                                ))}
-                            </div>
-                        )}
+                    <div key={`section-${index}`} className="mb-2" data-module={section.dataModule} data-nav-section={section.title}>
+                        <SectionDivider title={section.title} first={index === firstHeadingIndex} />
+                        <div className="space-y-0.5 px-2">
+                            {section.routes.map((route) => (
+                                <div key={route.id}>{renderRoute(route, route.isDropdown ? `${section.title}/${route.id}` : undefined)}</div>
+                            ))}
+                        </div>
                     </div>
                 );
             })}
