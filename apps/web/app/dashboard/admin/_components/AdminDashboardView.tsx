@@ -24,6 +24,7 @@ import {
   ChevronRight,
   Shield,
   Zap,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -180,6 +181,86 @@ type Props = {
 };
 
 const LIST_CARD = "overflow-hidden rounded-[10px] border border-[color:var(--line)] bg-white";
+
+/**
+ * THE FIRST RUN (phase 6, the owner, 15 November 2026): *"Deployment is not 'the software is on a
+ * server'; it is 'a company can start using it'."*
+ *
+ * A company that has just been created has no building, no unit and nobody but its administrator.
+ * Every screen it opens is an empty table, and nothing on any of them says which empty table to fill
+ * first. This card does, and it disappears the moment the three are done - it is not a tour that has
+ * to be dismissed, it is the state of the company, read from the counts the dashboard already has.
+ */
+function FirstRunCard({ buildings, units }: { buildings: number; units: number }) {
+    const steps = [
+        {
+            done: buildings > 0,
+            title: "Add your first building",
+            why: "Everything else hangs off a building: units, tenants, rent and repairs.",
+            href: "/dashboard/admin/buildings/new",
+            action: "Add a building",
+        },
+        {
+            done: units > 0,
+            title: "Add your first unit",
+            why: "A unit is what a tenant rents and what an invoice is raised against.",
+            href: "/dashboard/admin/units/new",
+            action: "Add a unit",
+        },
+    ];
+    const nextStep = steps.find((s) => !s.done);
+    if (!nextStep) return null;
+    const doneCount = steps.filter((s) => s.done).length;
+
+    return (
+        <section className="overflow-hidden rounded-[10px] border border-[color:var(--gold)] bg-[#FFFDF7]">
+            <div className="flex items-center gap-[9px] border-b border-[color:var(--line-soft)] px-3.5 py-3">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--warn-bg)] text-[#B4740A]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                </div>
+                <h3 className="text-[14.5px] leading-tight font-bold text-[color:var(--ink)]">Start here</h3>
+                <span className="ml-auto text-xs font-[650] text-[color:var(--ink-3)]">
+                    {doneCount} of {steps.length} done
+                </span>
+            </div>
+            <ol className="divide-y divide-[color:var(--line-soft)]">
+                {steps.map((step) => (
+                    <li key={step.title} className="flex items-center gap-3 px-3.5 py-3">
+                        <span
+                            className={cn(
+                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold",
+                                step.done
+                                    ? "border-transparent bg-[color:var(--good)] text-white"
+                                    : "border-[color:var(--line)] bg-white text-[color:var(--ink-3)]",
+                            )}
+                        >
+                            {step.done ? "✓" : ""}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <p
+                                className={cn(
+                                    "truncate text-[13px] font-semibold",
+                                    step.done ? "text-[color:var(--ink-3)] line-through" : "text-[color:var(--ink)]",
+                                )}
+                            >
+                                {step.title}
+                            </p>
+                            {!step.done ? <p className="text-[11px] text-[color:var(--ink-3)]">{step.why}</p> : null}
+                        </div>
+                        {!step.done ? (
+                            <Link
+                                href={step.href}
+                                className="shrink-0 rounded-lg bg-[color:var(--navy)] px-2.5 py-1.5 text-xs font-[650] text-white hover:opacity-90"
+                            >
+                                {step.action}
+                            </Link>
+                        ) : null}
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+}
 
 function ListHeader({
     title,
@@ -502,6 +583,12 @@ export function AdminDashboardView({
                         ))}
                 </div>
             </section>
+
+            {/* Phase 6: the first run. Nothing is shown once the three are done, and never to a
+                manager - a manager cannot create a building or invite anybody. */}
+            {!isManager ? (
+                <FirstRunCard buildings={totalBuildings ?? 0} units={totalUnits} />
+            ) : null}
 
             {/* Backlog 12, approved by the owner on 15 November 2026: "A manager's day is units,
                 tenants, rent owed and repairs", so their dashboard leads with Outstanding and Pending

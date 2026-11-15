@@ -212,7 +212,7 @@
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
-      "rule": "Backlog 12, approved 15 November 2026: ADDS the manager variant. Behind variant === 'manager' only: Outstanding and Pending maintenance lead the page, the four collected figures become one row, Net income and its Profitable / Review-needed badge are dropped (a manager has no books to audit them against), and Recent expenses is not rendered. The admin's dashboard renders exactly the same markup in exactly the same order as before; the maintenance card is moved into a const so both orders use one piece of markup."
+      "rule": "Backlog 12, approved 15 November 2026: ADDS the manager variant. Behind variant === 'manager' only: Outstanding and Pending maintenance lead the page, the four collected figures become one row, Net income and its Profitable / Review-needed badge are dropped (a manager has no books to audit them against), and Recent expenses is not rendered. The admin's dashboard renders exactly the same markup in exactly the same order as before; the maintenance card is moved into a const so both orders use one piece of markup. ALSO phase 6 (the first run): the Start here card, two steps - a first building and a first unit - rendered only when one of them is missing and only on an admin's dashboard, from counts the page already fetches. A company past its first run sees exactly what it saw before."
     },
     {
       "path": "app/dashboard/admin/_components/DashboardHero.tsx",
