@@ -881,7 +881,9 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     });
     expect(await invoiceEntryOwners(x.C, late.id)).toBeNull();
     const r = await repostSupplierUtilities(x.C, { db: db as unknown as Tx, run: (work) => db.$transaction(work, LONG) });
-    expect(r).toEqual({ invoices: 1, payments: 0, failed: 0 });
+    // `contended` joined the summary with the owner's ruling D: invoices another run held the
+    // guard for, which are not failures and do not alarm.
+    expect(r).toEqual({ invoices: 1, payments: 0, failed: 0, contended: 0 });
     expect(await invoiceEntryOwners(x.C, late.id)).toEqual([x.seller.userId]);
   });
 

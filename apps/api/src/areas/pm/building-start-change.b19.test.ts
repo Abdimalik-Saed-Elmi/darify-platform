@@ -81,7 +81,7 @@ import { readUnitHistory } from "@/areas/core/unit-history.service";
 import { rolesFromEvents } from "@/areas/core/unit-history-rules";
 import { createOwnerInvoice, generateOwnerInvoices, previewOwnerInvoiceGeneration } from "@/services/owner-invoice/owner-invoice.service";
 import { changePmBuildingStartHandler } from "./building-attachment.controller";
-import { attachPmBuilding, changePmBuildingStart, changePmBuildingUnits, readPmBuildingPeriods, type ChangePmBuildingStart } from "./building-attachment.service";
+import { attachPmBuilding, changePmBuildingStart, changePmBuildingUnits, endPmBuilding, readPmBuildingPeriods, type ChangePmBuildingStart } from "./building-attachment.service";
 import { pmBuildingStartSchema } from "./building-attachment.validation";
 import { attachRentalUnit } from "./rental-unit.service";
 
@@ -476,7 +476,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
       status: 409,
       message:
         "The start date cannot be moved later, to 2026-11-10: Unit 8 (in from 2026-11-01, out on 2026-11-06) was in Property Management on days before it. " +
-        "A unit's ended time in Property Management is never deleted or shortened to make room. No later start date is possible for this period. Nothing was changed.",
+        "A unit's ended time in Property Management is never deleted or shortened to make room. No later start date is possible for this period. To start later instead, end this building's period and tick it again from the later date: that keeps the ended time on record and leaves an honest gap, rather than rewriting it. Every letting on the building must be settled before its period can end. Nothing was changed.",
     });
     expect(r.details).toMatchObject({
       effectiveFrom: iso("2026-11-01"),
@@ -504,7 +504,7 @@ describe("brief 19: moving the start LATER is refused while anything already rai
     expect(r.code).toBe("START_MOVE_CLOSES_ENDED_ROLE");
     expect(r.message).toBe(
       "The start date cannot be moved later, to 2026-11-20: Unit 10 (in from 2026-11-12, out on 2026-11-15) was in Property Management on days before it. " +
-        "A unit's ended time in Property Management is never deleted or shortened to make room. Choose a start date on or before 2026-11-12. Nothing was changed.",
+        "A unit's ended time in Property Management is never deleted or shortened to make room. Choose a start date on or before 2026-11-12. To start later instead, end this building's period and tick it again from the later date: that keeps the ended time on record and leaves an honest gap, rather than rewriting it. Every letting on the building must be settled before its period can end. Nothing was changed.",
     );
     // 12 November puts no day of flat 10's ended role before the period.
     expect(await move("2026-11-12")).toMatchObject({ direction: "LATER", moved: flats(7, 8) });
@@ -897,3 +897,57 @@ describe("brief 19, ledger re-check R1: an Owner Invoice and a later start canno
 function fake() {
   return h.db;
 }
+
+/**
+ * RULING A (the owner, 14 November 2026): "Keep the refusal and name the flat. Do not allow it by
+ * shortening the flat's recorded time… **One thing to find out and tell me: can the user end the
+ * building's period and tick again from the later date?** That leaves an honest gap rather than
+ * rewriting anything, and it would be the correct door. If it works, say so in the refusal
+ * sentence."
+ *
+ * This is the finding out. The door is walked here, step by step, through the real services.
+ */
+describe("ruling A: the door the refusal should name — end the period, then tick again later", () => {
+  it("walks it: ticked 1 Oct, flat 8 taken out 20 Oct, the start cannot move to 1 Nov — but ending and re-ticking works", async () => {
+    world();
+    await tick("2026-10-01", 7, 8);
+    await takeOut("2026-10-20", 8);
+
+    // 1. The refusal ruling A keeps.
+    const refused = await refusal(move("2026-11-01"));
+    expect(refused).toMatchObject({ code: "START_MOVE_CLOSES_ENDED_ROLE" });
+
+    // 2. End the building's period on the day the ended role's own time stops mattering.
+    const ended = await h.db.runner.$transaction((tx) =>
+      endPmBuilding(tx, { companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED }),
+    );
+    expect(ended).toBeTruthy();
+    expect(all("pmBuildingAttachment").every((p) => p.effectiveTo != null)).toBe(true);
+
+    // 3. Tick again from the later date. Nothing was deleted or shortened: the old period and the
+    //    old roles are still there, and the new period starts after them.
+    await tick("2026-11-01", 7, 8);
+    const periods = all("pmBuildingAttachment").map((p) => [startOf(p), p.effectiveTo ? (p.effectiveTo as Date).toISOString() : null]);
+    expect(periods).toHaveLength(2);
+    expect(periods[0][0]).toContain("2026-10-01");
+    expect(periods[0][1]).toContain("2026-10-20");
+    expect(periods[1][0]).toContain("2026-11-01");
+    expect(periods[1][1]).toBeNull();
+    // Flat 8's closed role from October is untouched, and it holds a new one from November.
+    const eights = all("rentalUnit").filter((r) => r.unitId === flat(8));
+    expect(eights).toHaveLength(2);
+    expect(eights.some((r) => r.effectiveTo != null)).toBe(true);
+    expect(eights.some((r) => r.effectiveTo == null)).toBe(true);
+  });
+
+  it("the door is shut while a letting is still open: ending is refused first, and that refusal says so", async () => {
+    world();
+    await tick("2026-10-01", 7, 8);
+    h.db.seed("lease", { id: "lease-open", companyId: C, unitId: flat(7), isDeleted: false, isArchived: false, status: "ACTIVE", startDate: D("2026-10-05"), endDate: null, rentAmount: 300, securityDeposit: 0 });
+
+    const refused = await refusal(
+      h.db.runner.$transaction((tx) => endPmBuilding(tx, { companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED })),
+    );
+    expect(refused.code).toBe("BUILDING_HAS_OPEN_LETTINGS");
+  });
+});

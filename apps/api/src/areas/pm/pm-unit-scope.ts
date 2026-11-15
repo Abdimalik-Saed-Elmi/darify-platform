@@ -117,6 +117,37 @@ export async function unitIdsOutsidePm(
   return units.filter((u) => !inPm.has(u.id)).map((u) => u.id);
 }
 
+/**
+ * RULING K (the owner, 15 November 2026): "the Service Fee is not owed **before the role**".
+ *
+ * The first day this Unit was ever in Property Management — the earliest start of any role it has
+ * held, begun or ended. `null` means the question does not arise:
+ *
+ *   - the Company has no Property Management period anywhere (THE CONTROL: nothing else is read,
+ *     and every caller behaves exactly as it did before this file existed);
+ *   - or the Unit has never held a role, which is not "before the role" — it is ruling G's case,
+ *     and ruling K did not touch it.
+ *
+ * Note what this is NOT: it is not "in force on a day". A role that has since ENDED still began,
+ * so days after it are not before it. That distinction is the whole of ruling K's second half: the
+ * fee is refused for days the company had not started managing, never for days after it stopped —
+ * those are ruling J's, where "the service was agreed when the lease began, so the fee is owed".
+ */
+export async function unitRoleBeganOn(db: unknown, companyId: string, unitId: string): Promise<Date | null> {
+  const client = db as PmUnitScopeDb;
+  const periods = (await client.pmBuildingAttachment.findMany({
+    where: { companyId },
+    select: { buildingId: true },
+  })) as Array<{ buildingId: string }>;
+  if (!periods.length) return null;
+  const roles = (await client.rentalUnit.findMany({
+    where: { companyId, unitId },
+    select: { unitId: true, effectiveFrom: true, effectiveTo: true },
+  })) as RoleRow[];
+  if (!roles.length) return null;
+  return new Date(Math.min(...roles.map((r) => r.effectiveFrom.getTime())));
+}
+
 /** A Unit named to a Property Management action that is not in Property Management (409). */
 export class UnitNotInPropertyManagementError extends Error {
   readonly statusCode = 409;

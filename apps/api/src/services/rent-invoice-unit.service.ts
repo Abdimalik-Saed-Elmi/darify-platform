@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm, unitIdsOutsidePm, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm, unitIdsOutsidePm, unitRoleBeganOn, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 import logger from "@/utils/logger";
@@ -77,12 +77,57 @@ async function leaseAlreadyAllowedCovers(
   if (Number.isNaN(startMs)) return false;
   const endMs = lease.endDate ? new Date(lease.endDate).getTime() : null;
   if (endMs !== null && Number.isNaN(endMs)) return false;
-  const leaseFirst = utcDayOf(new Date(startMs));
-  if (utcDayOf(args.periodStartDate).getTime() < leaseFirst.getTime()) return false;
+  if (utcDayOf(args.periodStartDate).getTime() < utcDayOf(new Date(startMs)).getTime()) return false;
   if (endMs !== null && utcDayOf(args.periodEndDate).getTime() > utcDayOf(new Date(endMs)).getTime()) return false;
-  // It began while the unit was in the role.
-  const outside = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
-  return outside.length === 0;
+  /**
+   * RULING K (the owner, 15 November 2026): "rent is genuinely owed, so allow it; the Service Fee
+   * is not owed before the role, so refuse it."
+   *
+   * THE CASE IT OPENS. A lease that began BEFORE its unit's Property Management role did — the
+   * normal shape when a building is ticked into Property Management in the middle of a letting,
+   * since roles are dated from the tick and cannot be back-dated before the building's period
+   * began. The hand screen refused those arrears while the automatic bulk run raised the very same
+   * ones with no role check at all: ruling J's complaint, pointing the other way.
+   *
+   * WHAT THE QUESTION BECAME, and why it is not simply dropped. Asking "was the unit in the role
+   * on the LEASE'S first day" refused the mirror case. Asking nothing at all would have gone far
+   * past the ruling, and the tests said so within a minute: it would have allowed rent on a unit
+   * that NEVER held a role (ruling G's whole point), and on a lease that began AFTER the role had
+   * ended (ruling J refuses that by name). Neither is rent the company may record.
+   *
+   * So ruling J's question STAYS and ruling K's is added beside it. Either lifts the refusal:
+   *   - J: the unit was in the role on the lease's first day     -> allowed, days after it ended too
+   *   - K: it was not, but the unit is in the role TODAY         -> allowed, the mirror case
+   * and the cases both refuse are the ones neither ruling opens:
+   *   - the unit never held a role                               -> refused (ruling G)
+   *   - the lease began after the role had ended                 -> refused (ruling J, by name)
+   *   - the days fall in a GAP between two periods               -> refused (nobody ruled on it)
+   *
+   * The first version of this change asked only K's question, and ruling J's own tests failed
+   * within a minute: a lease that began inside the role and outlived it would have been refused.
+   *
+   * This is only safe because of the other half of the same ruling: the Service Fee is NOT taken
+   * for days before the role (`postOwnerRentCollection`). Rent follows the lease, which is the
+   * tenant's obligation; the fee follows the role, which is the company's earning.
+   */
+  // RULING J, unchanged: the lease began while the unit WAS in the role. Days after the role ended
+  // are then the paperwork of a letting the system itself allowed, and they stay allowed.
+  const leaseFirst = utcDayOf(new Date(startMs));
+  const outsideWhenItBegan = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
+  if (outsideWhenItBegan.length === 0) return true;
+  // RULING K, the mirror of it: the arrears are for days BEFORE the unit's role ever began, and the
+  // unit is in Property Management TODAY. The company manages this unit now and is billing the
+  // arrears of the letting it manages.
+  //
+  // Both halves are needed. Without "before the role began" this also opened the GAP between two
+  // periods — a building ticked, untickled, and ticked again, with a lease begun in the gap and an
+  // invoice for the gap's days, which the owner ruled on nowhere and ruling G refuses in spirit.
+  // Its ledger review caught that; the day the role began is what shuts it.
+  const roleBeganOn = await unitRoleBeganOn(tx, args.companyId, args.unitId);
+  if (roleBeganOn === null) return false;
+  if (utcDayOf(args.periodStartDate).getTime() >= utcDayOf(roleBeganOn).getTime()) return false;
+  const outsideToday = await unitIdsOutsidePm(tx, args.companyId, null, undefined, [args.unitId]);
+  return outsideToday.length === 0;
 }
 
 /**

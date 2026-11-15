@@ -4,6 +4,7 @@ import { JournalRuleError } from "@/services/books/journal-rules";
 import { assertNotHoldingDepositTransfer, PAYMENT_OWNER_LEDGER_REFERENCE } from "@/services/financial/rent-postings.service";
 import { repostInvoicePayments } from "@/services/financial/supplier-utility-repost.service";
 import { postOwnerRentCollection, reverseOwnerRentCollection } from "@/services/owner-ledger.service";
+import { invoiceRentPeriods } from "@/services/financial/rent-periods";
 import { applyInOrder } from "@/utils/payment-application";
 
 import { assertResplitKeepsOwner } from "@/areas/pm/unit-handover";
@@ -195,6 +196,8 @@ export async function fixPaymentSplit(
       referenceId: payment.id,
       recordedById: input.userId,
       note: `Rent payment ${payment.receiptNumber} (split corrected)`,
+      // Ruling K: the corrected split is judged on the same rent periods as the original.
+      feePeriods: invoiceRentPeriods(invoice).map((p) => ({ start: p.periodStart, end: p.periodEnd, amount: p.amount })),
     });
   }
   const reposted = await repostInvoicePayments(tx, companyId, invoice, { reason: "Payment split corrected" });

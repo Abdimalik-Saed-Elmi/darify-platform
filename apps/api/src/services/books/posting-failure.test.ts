@@ -109,6 +109,13 @@ describe("M4: a swallowed books posting failure raises an alarm", () => {
       },
       utilityCompany: { findMany: async () => [{ id: "p1" }] },
       utilityCharge: { findMany: async () => [{ invoiceId: "invA" }, { invoiceId: "invB" }] },
+      // The owner's ruling D (15 November 2026): the re-post makes sure of the Company's re-post
+      // guard before it walks the Invoices, and claims it inside each transaction. Here the
+      // transaction itself throws, so only the outside-the-transaction read and insert are reached.
+      booksRepostGuard: {
+        findFirst: async () => null,
+        create: async () => ({ id: "c1", version: 0 }),
+      },
       postingFailure: {
         create: async ({ data }: { data: Record<string, unknown> }) => {
           h.created.push(data);

@@ -227,3 +227,71 @@ describe("ruling J: an invoice raised against a lease the system already allowed
     expect(db.all("unitLettingGuard").map((g) => g.id)).toEqual(["flat7"]);
   });
 });
+
+/**
+ * RULING K (the owner, 15 November 2026), the mirror of ruling J: "rent is genuinely owed, so allow
+ * it; the Service Fee is not owed before the role, so refuse it."
+ *
+ * The case: a lease that began BEFORE its unit's role did — the normal shape when a building is
+ * ticked into Property Management in the middle of a letting. Flat 7's role runs from 10 August
+ * 2026 and is open, so the unit is managed TODAY (the clock is 13 November). A lease from 1 July
+ * covers the arrears being billed. The fee half of this ruling is in `services/ruling-k.b21.test.ts`.
+ */
+describe("ruling K: arrears of a letting that began before the role, on a unit managed today", () => {
+  const earlyLease = (db: FakePrisma, unitId: string, extra: Record<string, unknown> = {}) =>
+    db.seed("lease", { id: "lk", companyId: C, unitId, isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-07-01"), endDate: null, rentAmount: 300, ...extra });
+  const guardL = (db: FakePrisma, unitId: string, from: string, to: string, leaseId: string | null | undefined) =>
+    db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId, periodStartDate: day(from), periodEndDate: day(to), leaseId }));
+  const REFUSED = { code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 };
+
+  it("allows July's arrears, before the role began, on the running lease", async () => {
+    const db = world();
+    earlyLease(db, "flat7");
+    expect((await refusal(guardL(db, "flat7", "2026-07-01", "2026-07-31", "lk"))).code).toBe("OK");
+  });
+
+  it("still refuses them with no lease named: the lease is what makes the rent owed", async () => {
+    const db = world();
+    earlyLease(db, "flat7");
+    expect(await refusal(guardL(db, "flat7", "2026-07-01", "2026-07-31", undefined))).toMatchObject(REFUSED);
+  });
+
+  it("refuses a unit that never held a role, however early its lease began (ruling G stands)", async () => {
+    const db = world();
+    earlyLease(db, "flat1");
+    expect(await refusal(guardL(db, "flat1", "2026-07-01", "2026-07-31", "lk"))).toMatchObject(REFUSED);
+  });
+
+  it("refuses a unit whose role has ENDED, however early its lease began (ruling J stands)", async () => {
+    const db = world();
+    // flat8's role ran 10 August to 1 October; today is 13 November, so it is not managed now, and
+    // the lease began before the role, so ruling J's own question does not lift it either.
+    earlyLease(db, "flat8");
+    expect(await refusal(guardL(db, "flat8", "2026-07-01", "2026-07-31", "lk"))).toMatchObject(REFUSED);
+  });
+
+  it("refuses days the lease itself does not cover", async () => {
+    const db = world();
+    earlyLease(db, "flat7", { endDate: day("2026-07-20") });
+    expect(await refusal(guardL(db, "flat7", "2026-07-01", "2026-07-31", "lk"))).toMatchObject(REFUSED);
+  });
+
+  it("trusts a running lease only: an archived or ended one lifts nothing", async () => {
+    const db = world();
+    earlyLease(db, "flat7", { status: "EXPIRED" });
+    expect(await refusal(guardL(db, "flat7", "2026-07-01", "2026-07-31", "lk"))).toMatchObject(REFUSED);
+  });
+  it("refuses the days of a GAP between two periods, on a lease begun in the gap (nobody ruled on it)", async () => {
+    const db = world();
+    // Ticked, untickled, ticked again: flat 8's role ran 10 Aug to 1 Oct, and a second role opens
+    // on 1 November. A lease begun in the gap, billed for the gap's days: ruling J does not lift
+    // it (the role was not in force when the lease began) and ruling K must not either — those are
+    // days the company deliberately was not managing. Caught by this ruling's ledger review.
+    db.seed("rentalUnit", { id: "role8b", companyId: C, unitId: "flat8", effectiveFrom: day("2026-11-01"), effectiveTo: null });
+    db.seed("lease", { id: "lgap", companyId: C, unitId: "flat8", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-10-15"), endDate: null, rentAmount: 300 });
+    const guardL = (from: string, to: string) =>
+      db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId: "flat8", periodStartDate: day(from), periodEndDate: day(to), leaseId: "lgap" }));
+
+    expect(await refusal(guardL("2026-10-15", "2026-10-31"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+  });
+});

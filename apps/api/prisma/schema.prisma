@@ -3864,6 +3864,26 @@ model PostingFailure {
   @@index([companyId, sourceType, sourceId])
 }
 
+/// Area: books. Ruling D (the owner, 14 November 2026): "Correctness must not depend on the
+/// deployment running one process. 'Today we run one' is true until the day someone scales it, and
+/// on that day nobody re-reads this decision."
+///
+/// One document per Company, its `_id` the Company's id, written by every transaction of the
+/// Supplier-utility re-post. Two processes re-posting the same Company therefore cannot both
+/// commit: the loser gets a MongoDB write conflict, its transaction runner runs it again on a
+/// fresh snapshot, and there it sees what the winner committed and posts nothing.
+///
+/// The same shape as `UnitLettingGuard` (pm): no dates, no business data, no balance. It is the
+/// database's own guarantee standing in for a lock, so there is no lease to expire and no stale
+/// holder to recover from when a process dies.
+model BooksRepostGuard {
+  /// The Company's id, used as this document's own id.
+  id      String @id @map("_id") @db.ObjectId
+  version Int    @default(0)
+
+  @@map("books_repost_guards")
+}
+
 /// Area: books. Ruling B (the owner, 14 November 2026): a human has seen this alarm — and nothing
 /// else. No assignment, no comment, no e-mail. One row per alarm, written once; marking a marked
 /// alarm again keeps the first mark, so the screen never argues about who saw it first.
