@@ -1,9 +1,9 @@
 "use client"
 import { cn } from '@/lib/utils';
-import { ChevronRight, LucideIcon } from 'lucide-react';
+import { ChevronDown, LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSidebarContext } from './SidebarContextProvider';
 
@@ -108,11 +108,39 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
   }, [showCollapsed, defaultOpen]);
 
   const toggleDropdown = () => {
-    if (!showCollapsed) {
-      if (isControlled) onOpenChange?.(!isOpen);
-      else setIsOpen(!isOpen);
-    }
+    if (isControlled) onOpenChange?.(!isOpen);
+    else if (!showCollapsed) setIsOpen(!isOpen);
   };
+
+  // Collapsed rail: the open group is a flyout beside the rail (position: fixed, so the rail's overflow cannot clip it).
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const flyoutRef = useRef<HTMLDivElement>(null);
+  const [flyTop, setFlyTop] = useState<{ left: number; top: number } | null>(null);
+  const flyoutOpen = showCollapsed && isControlled && isOpen;
+
+  useLayoutEffect(() => {
+    if (!flyoutOpen || !wrapRef.current) return;
+    const rect = wrapRef.current.getBoundingClientRect();
+    const height = flyoutRef.current?.offsetHeight ?? 0;
+    const top = Math.max(8, Math.min(rect.top, window.innerHeight - height - 8));
+    setFlyTop({ left: rect.right + 8, top });
+  }, [flyoutOpen]);
+
+  React.useEffect(() => {
+    if (!flyoutOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) onOpenChange?.(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onOpenChange?.(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [flyoutOpen, onOpenChange]);
 
   const displayLabel = isCategory ? label.toUpperCase() : label;
 
@@ -120,6 +148,8 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
     <button
       type="button"
       onClick={toggleDropdown}
+      aria-expanded={isOpen}
+      aria-haspopup={showCollapsed ? "true" : undefined}
       className={cn(
         "group w-full relative flex items-center font-medium rounded-lg transition-all duration-200",
         showCollapsed
@@ -151,39 +181,19 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
         )}
       </div>
       {!showCollapsed && (
-        <ChevronRight
+        <ChevronDown
           size={14}
           className={cn(
             "shrink-0 text-white/40 transition-transform duration-200 group-hover:text-white/70",
-            isOpen && "rotate-90"
+            isOpen && "rotate-180"
           )}
         />
       )}
     </button>
   );
 
-  return (
-    <div>
-      {showCollapsed ? (
-        <TooltipProvider>
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              {buttonContent}
-            </TooltipTrigger>
-            <TooltipContent
-              side="right"
-              className="border border-white/10 bg-[var(--navy-ink)] text-white"
-            >
-              {displayLabel}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      ) : (
-        buttonContent
-      )}
-
-      {isOpen && !showCollapsed && (
-        <div className="ml-4 mr-1 mt-0.5 mb-1 pl-2 border-l border-white/10">
+  const items = (
+    <>
           {subItems.map((item) => {
             if (item.isLabel) {
               return (
@@ -213,6 +223,43 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
               </Link>
             );
           })}
+    </>
+  );
+
+  return (
+    <div ref={wrapRef}>
+      {showCollapsed ? (
+        <TooltipProvider>
+          <Tooltip delayDuration={300} open={isOpen ? false : undefined}>
+            <TooltipTrigger asChild>
+              {buttonContent}
+            </TooltipTrigger>
+            <TooltipContent
+              side="right"
+              className="border border-white/10 bg-[var(--navy-ink)] text-white"
+            >
+              {displayLabel}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      ) : (
+        buttonContent
+      )}
+
+      {isOpen && !showCollapsed && (
+        <div className="ml-4 mr-1 mt-0.5 mb-1 pl-2 border-l border-white/10">
+          {items}
+        </div>
+      )}
+
+      {flyoutOpen && (
+        <div
+          ref={flyoutRef}
+          style={{ position: 'fixed', left: flyTop?.left ?? 80, top: flyTop?.top ?? 8, maxHeight: 'calc(100vh - 16px)' }}
+          className="z-50 w-56 overflow-y-auto rounded-lg border border-white/10 bg-[var(--navy-ink)] p-1.5 shadow-xl"
+        >
+          <p className="px-2 pt-1 pb-1 text-[9px] font-bold tracking-[0.17em] uppercase text-[#6B8CA8] select-none">{displayLabel}</p>
+          {items}
         </div>
       )}
     </div>

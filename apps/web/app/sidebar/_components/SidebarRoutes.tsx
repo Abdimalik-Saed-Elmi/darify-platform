@@ -37,7 +37,7 @@ import {
 import SidebarItem from './SidebarItem'
 import SidebarDropdown, { hasActiveSubItem, type SidebarSubItem } from './SidebarDropdown'
 import { LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useSidebarContext } from './SidebarContextProvider'
 import { useCompanyTheme } from '@/hooks/useCompanyTheme'
@@ -72,9 +72,6 @@ interface SectionType {
      */
     dropdownIcon?: LucideIcon;
 }
-
-/** The three business lines: their sub-groups start open on every page (the owner's design, Brief 14 nav2). */
-const BUSINESS_LINE_TITLES = new Set(["Property Management", "Association Management", "Real Estate"])
 
 /** A dropdown section's contents: plain entries as links, each sub-group as its label followed by its links. */
 function sectionSubItems(section: SectionType): SidebarSubItem[] {
@@ -989,19 +986,30 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = utilityRoutes;
     }
 
-    // One dropdown section open at a time; the one holding the current page opens by itself on every navigation.
+    // An accordion across every group header (the business lines' sub-groups and the seven dropdown sections): every
+    // group starts closed, opening one closes the rest, and the group holding the current page is open without a click.
+    // The open group is derived from the route, never stored: the only state is the user's last click, tagged with the
+    // route it was made on, so it lapses the moment the route changes. Collapsed rail: no group opens by itself; a click
+    // opens that group's flyout, one at a time.
     const pathName = usePathname()
     const searchParams = useSearchParams()
-    const activeDropdownSection =
-        sections.find((section) => section.dropdownIcon && hasActiveSubItem(sectionSubItems(section), pathName, searchParams))?.title ?? null
-    const [openSection, setOpenSection] = useState<string | null>(null)
-    const search = searchParams.toString()
-    useEffect(() => {
-        setOpenSection(activeDropdownSection)
-    }, [pathName, search, activeDropdownSection])
+    const routeKey = `${pathName}?${searchParams.toString()}`
+    const groups: { key: string; items: SidebarSubItem[] }[] = sections.flatMap((section) =>
+        section.dropdownIcon
+            ? [{ key: section.title, items: sectionSubItems(section) }]
+            : section.routes.filter((route) => route.isDropdown).map((route) => ({ key: `${section.title}/${route.id}`, items: route.subItems ?? [] })),
+    )
+    const activeKey = groups.find((group) => hasActiveSubItem(group.items, pathName, searchParams))?.key ?? null
+    const [choice, setChoice] = useState<{ route: string; key: string | null } | null>(null)
+    const clicked = choice && choice.route === routeKey ? choice : null
+    const openKey = clicked ? clicked.key : showCollapsed ? null : activeKey
+    const groupProps = (key: string) => ({
+        open: openKey === key,
+        onOpenChange: (open: boolean) => setChoice({ route: routeKey, key: open ? key : null }),
+    })
     const firstDropdownSection = sections.findIndex((section) => section.dropdownIcon)
 
-    const renderRoute = (route: RouteType, defaultOpen?: boolean) => (
+    const renderRoute = (route: RouteType, groupKey?: string) => (
         route.isDropdown ? (
             <SidebarDropdown
                 id={route.id}
@@ -1011,7 +1019,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 isShare={route.isShare}
                 isCategory={route.isCategory}
                 subItems={route.subItems || []}
-                defaultOpen={defaultOpen}
+                {...(groupKey ? groupProps(groupKey) : {})}
             />
         ) : (
             <SidebarItem
@@ -1035,7 +1043,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                         <div key={`section-${index}`}>
                             <div className={cn("space-y-0.5 px-2", isDashboardSection && "pt-2")}>
                                 {section.routes.map((route) => (
-                                    <div key={route.id}>{renderRoute(route)}</div>
+                                    <div key={route.id}>{renderRoute(route, route.isDropdown ? `${section.title}/${route.id}` : undefined)}</div>
                                 ))}
                             </div>
                             {isDashboardSection && !showCollapsed && (
@@ -1059,8 +1067,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                                     href=""
                                     isShare={false}
                                     subItems={sectionSubItems(section)}
-                                    open={openSection === section.title}
-                                    onOpenChange={(open) => setOpenSection(open ? section.title : null)}
+                                    {...groupProps(section.title)}
                                 />
                             </div>
                         </div>
@@ -1072,7 +1079,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                         <SectionDivider title={section.title} />
                         <div className="space-y-0.5 px-2">
                             {section.routes.map((route) => (
-                                <div key={route.id}>{renderRoute(route, BUSINESS_LINE_TITLES.has(section.title) || undefined)}</div>
+                                <div key={route.id}>{renderRoute(route, route.isDropdown ? `${section.title}/${route.id}` : undefined)}</div>
                             ))}
                         </div>
                     </div>
