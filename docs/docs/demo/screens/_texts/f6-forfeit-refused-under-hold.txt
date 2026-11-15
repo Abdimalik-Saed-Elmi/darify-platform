@@ -1,2 +1,0 @@
-Forfeit failed
-Sale refused: possible double sale, hold 6af3944bbbab116715ecd88a (upheld). Unit Plot 18 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales. Resolve the hold, with the parties, before closing.

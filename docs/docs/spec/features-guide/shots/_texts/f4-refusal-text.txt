@@ -1,2 +1,0 @@
-Error
-The asking price cannot change while the listing is UNDER_OFFER.

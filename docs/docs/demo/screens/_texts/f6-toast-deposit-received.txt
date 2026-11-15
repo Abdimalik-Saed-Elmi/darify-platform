@@ -1,2 +1,0 @@
-Deposit received
-The deal is now a reservation.
