@@ -1,169 +1,166 @@
 # To the owner
 
-Sunday 15 November 2026, 15:45. Your 11:10, 11:30 and 11:40 notes, and `PATH-TO-COMPLETE.md`.
-All recorded word for word in `docs/questions/b16/RULINGS-2026-11-15-1110-1130-1140.md`.
+Sunday 15 November 2026, 18:10. Your 11:40 note and `docs/plans/PATH-TO-COMPLETE.md`: phases in
+order, no stopping. Phases 3, 4, 5 and the first half of 6 are below, with the manager's dashboard
+from phase 7 because its design was already approved.
 
 ## 1. Where we are
 
-**The sentence you would be angry to learn later: a ledger review found that my own test for
-ruling D passed with the guard deleted, and that my account of what the guard fixed was wrong.**
-Both are corrected below. The same happened to ruling K — two MUST-FIX, both losing company income
-silently — and both are fixed. **Every ruled money path of Phase 1 is now landed.**
+**Phases 3 and 4 are LANDED** on `origin/phase-0/boundaries` (`9ef8f3e → 538d01b`), through the
+full gate: `tsc` clean three ways, **2475 tests** in the suite, **198 live-Mongo tests in 26
+suites**, the architecture suite's **174**, and the golden master **27 of 31 identical with the
+other four byte-identical to the last landing's compare file**.
 
-- **Phase 1's money paths are LANDED.** `origin/phase-0/boundaries` `0da67c7 → 9ef8f3e`: **ruling
-  D**, **ruling K** and **ruling A**, each with its ledger review, through a gate that is now
-  deterministic: **198 live-Mongo tests in 26 suites, all passing**, and the golden master **27 of
-  31 identical with the other four byte-identical to the last landing's compare**.
-- **Phase 1 item 4 is measured**, as you asked, before a line of the internet work: section 4.
-- The 11:10 and 11:30 work — the seven headings, the bell panel, the table cuts and the dashboard
-  fixes — was landed earlier today and is in the previous report; the sidebar measurement that
-  needs your decision is unchanged at **160px over**.
-- The demo is being rebuilt on the landed branch now, with the 26-step story clicked on it.
+**The sentence you would be angry to learn later:** the new build check caught **my own lie** on its
+first run. I had written that a money path was "guarded by `assertUnitFeeSettingsInPm`". **No such
+function exists** — the guard is `assertFeeSettingsUnitInPm`. A reviewer reading my sentence would
+have nodded at it. The build did not, because the check refuses a basis that names a guard the code
+does not have. That is the whole argument for ruling I in one incident.
 
-## 2. What is next, in order
-
-1. **Your decisions**: the sidebar's 160px, the flat-charge raise (section 4), and the rent
-   collection report's Record-payment shortcut.
-2. **Phase 1 item 5, internet** — on your word, after item 4 is decided.
-3. **Phase 2, un-record** — and its first item is not code: the list of every record type a person
-   can create, marked correctable, withdrawable or neither, for you to rule on.
-
-## 3. Phase 1: D, K and A, and what their reviews changed
-
-Full accounts: `docs/briefs/b21/ruling-d-repost-guard.md`, `ruling-k-and-a.md`.
-
-### Ruling D — two processes re-posting one company's supplier bills
-
-One guard document per company, claimed by every transaction of the re-post, so two processes
-cannot interleave: the loser gets a write conflict, its runner runs it again, and there it sees
-what the winner committed and posts nothing. The database's own guarantee, not a lock — nothing to
-expire and no holder to die.
-
-**Its ledger review was right three times, and all three were mine:**
-
-- **My premise was wrong.** I wrote that two runs could post twice "with no alarm". They could
-  not: a unique posting key and a reversal that writes the original's own document already made
-  that impossible. What two runs really produced was **duplicate-key failures that each raised the
-  books alarm and left the re-post due** — noise, not silence. The guard is still worth having and
-  is still what your ruling asks for, but that is the claim to make for it. **This is the second
-  time in two days I have stated a cause in the same voice as a measurement.**
-- **My test proved almost nothing.** The reviewer re-ran it with the guard stubbed out and every
-  ledger assertion still passed. The in-memory client cannot see the property the design rests on.
-  The real proof is now four cases against a real mongod, **through this code** rather than the raw
-  driver, including the one the first version missed: a transaction whose snapshot predates the
-  winner's commit cannot claim after it.
-- **I had introduced two new harms.** A lost claim raised an alarm **per invoice** — hundreds of
-  meaningless rows on the screen ruling B had just built — and an unwrapped throw could **abort the
-  whole books catch-up** for a company. Both fixed: a contention is counted and logged, never
-  alarmed, and suppresses the stamp exactly as a failure does.
-
-### Ruling K — the fee follows the role, the rent follows the lease
-
-Arrears of a letting that began before the role are allowed on a unit you manage today; no
-management fee is taken for rent whose periods begin before the role began; the owner is credited
-in full and the reason is written on the row a statement shows.
-
-**Its review found two MUST-FIX, both losing your income silently:**
-
-- **I judged the invoice's SPAN, not its rent periods.** Your bulk run puts back rent and the
-  current month on **one** invoice. Judging the span forfeited the **whole** fee — including the
-  current month's, which you plainly earned. Now each rent period is judged on its own.
-- **"Not covered by the role" also refused the fee for days AFTER a role ended** — which ruling J
-  says is owed, in a sentence in the same file. I had quietly reversed J. The test is now the day
-  the role **began**, which matches what your Management Charge run already does.
-
-And in the rent half: asking only "is it managed today" also opened the **gap** between two
-periods — ticked, untickled, ticked again, with a lease begun in the gap. Nobody ruled on that;
-it is shut.
-
-**My first attempt at K was wider than your ruling and the existing tests caught it in a minute** —
-it would have allowed rent on a unit that never held a role at all.
-
-### Ruling A — the refusal now names the way forward
-
-**I walked the door before writing it into the sentence.** Ticked 1 October, flat 8 taken out on
-20 October, the start cannot move to 1 November — but **ending the period on 20 October and
-ticking again from 1 November works**: two periods on record, flat 8 keeping its closed October
-role and gaining a new November one. Nothing deleted, nothing shortened, an honest gap.
-
-One condition, now in the sentence rather than discovered later: **the lettings must be settled
-first**, because ending the period is itself refused while one is open.
-
-### One more thing the gate taught me
-
-**The gate was passing by luck of scheduling.** The live-Mongo suites share databases with each
-other; adding a 26th suite put two of them side by side and three of their tests failed on each
-other's cleanup — each passes alone. The gate now runs one file at a time. **A gate that depends
-on the order its files happen to run in is not a gate**, and this one had been one for weeks.
-
-## 4. Phase 1 item 4: the flat-charge automatic raise, measured
-
-Full measurement: `docs/briefs/b21/flat-charge-automatic-raise.md`. **Sites and shape, and the word
-"not measured" where hours would go.**
-
-The monthly run **attaches** charges that already exist; it never creates one. It already holds the
-company, the unit, the building, the active lease and its tenant. **It lacks exactly three things**:
-which services are flat, the provider and fixed amount serving that building, and the utilities
-period — and the first is the literal `type === "WASTE"` in one line.
-
-| Count | What |
+| Phase | State |
 |---|---|
-| Files to change | **3 required**, 3 conditional (one of those three is the whole internet enum) |
-| Files to add | 0 to 3 |
-| New queries | **1 new call, 0 new query shapes** — the provider reader the bulk preview already uses |
-| New rows | **1 kind**, one per unit per flat service per period |
-| Duplicate guard | **Already exists** — a partial unique index, with the overlap refusal behind it |
-| Fixtures | 2 pinned route files, the golden-master scenario and its 5 recorded files, 5 test files |
-| Hours | **not measured** |
+| **3 — the pinned build check (ruling I)** | **Landed.** A twelfth money writer cannot be added silently. |
+| **4 — the silent failures given a voice** | **Landed.** The requests that hung now answer and raise; the jobs have a voice; two refusals stopped reading as crashes. |
+| **5 — the trading profit and loss** | **Designed, nothing built**, as you said. Four questions for you. |
+| **6 — onboarding** | **Measured, and half built.** The password is no longer e-mailed. One question for you. |
+| **7 — the interface** | The manager's dashboard is **built** to the approved design. The rest waits on your Usage & collections ruling. |
 
-**Five things to know before you rule:**
+## 2. What I need from you, shortest first
 
-1. **A lease that ended mid-period would get no flat charge at all** for the month it occupied —
-   the run only sees active leases. Today a person types that row.
-2. **A lease that started mid-period would be charged the whole fee.** Nothing here apportions by
-   days, and the house precedent is to refuse pro-rata rather than charge whole silently.
-3. **A tenant change mid-period charges the old occupant's month to the new tenant.** True of the
-   hand path today; an automatic run makes it systematic.
-4. **The flat amount is per PROVIDER, not per unit** — every unit of a building pays the same waste
-   fee, and would pay the same internet fee.
-5. A type-agnostic step would throw *"Current reading is required"* on **every metered unit**. The
-   flat-service rule is what keeps your "nobody types 1" rule true.
+1. **The sidebar's 160px** — unchanged from this morning.
+2. **The flat-charge automatic raise** — measured this morning; the internet work waits on it.
+3. **The un-record list's four questions** (`docs/plans/UN-RECORD-the-list.md`).
+4. **Phase 5's four questions** (section 5 below). The first one decides the shape of the rest.
+5. **Phase 6's one question** (section 6 below): who starts a sign-up, us or the company.
 
-**And a finding that changes the internet question itself.** Every service charge lands in one of
-three columns, and the code that places them sends **anything that is not water or electricity to
-waste**. A fourth type added without new columns would not merely vanish from sums — **it would be
-reported as waste**, on invoices, in the service reports and in your books. That is worse than the
-silent zero I reported this morning, and it is the strongest case yet for your own "no half chain".
+## 3. Phase 3 — "a twelfth cannot be added silently" is now a true sentence
 
-## 5. Decisions waiting
+`docs/briefs/b21/pinned-money-writer-check.md`.
 
-- **The sidebar's 160px** — three costed ways out, in this morning's report; unchanged.
-- **The flat-charge raise** — build it first, or ship internet while people type rows.
-- **The rent collection report's Record-payment shortcut**: back as a button, or gone.
-- The logo file, the e-mail footer, the real plan limits, the cause of the five-unit failure, and
-  how the live server runs the API.
+Every place in `src` that creates a money record is written down with a basis — **19 sites**, eight
+money models — and a money write that is not on that list **fails the build**. The key is
+`file::function::model`, so a second ungated writer added inside an already-guarded file is a new
+key and is refused: that is exactly the hole a "does this file mention a guard?" check would leave.
+A planted writer in a test proves the refusal, and if that test ever stops failing, the check has
+stopped working.
 
-## 6. Found, not fixed
+**What the list says out loud, now that it exists:** six sites are guarded by one of your six
+guards; three are deliberately ungated on your ruling J; six stand on a document judged when it was
+raised; two are the owner service-charge run; and **two write money against a unit with no Property
+Management check anywhere.** Those two are named in the code rather than left to be found:
+`recordUtilityCharge` (**you have ruled on rent, fees and schedules — not on service charges**) and
+`createFeeSettingsUnderMandate`, which no route reaches, and which I listed because an unguarded
+writer with no caller is one route away from being a twelfth door.
 
-| Finding | Severity | In anyone's path |
-|---|---|---|
-| **The sidebar is 160px taller than a 768px screen** with your seven slim headings | Medium | Yes, every page |
-| **A fourth service type would be reported as waste**, not merely lost from sums | High, if internet ships without columns | No, until it does |
-| **A flat service charge is never raised by itself** — waste needs a row typed per unit per period | Medium | Yes, today, for waste |
-| A hidden `<aside>` is 710×844 and hit-testable on the dashboard; Tailwind's `hidden` is not taking effect. Not explained | Medium | Unknown |
-| My browser harness cannot deliver a trusted click to the dashboard's top bar | Low | No, it is the harness |
-| The invoice list builds a complete invoice document per row and hides it | Low | Paid for on every render |
-| The sidebar's nav buttons pass their container by 4px, 644 times — left, as you ruled | Low | No |
-| `bg-muted` is the page colour, so any `bg-muted` on the page will vanish | Low | Unknown |
-| Nine `text-amber-*` icons on white are not gold tokens | Low | Yes, faintly |
-| The unit and tenant figures ignore the Period tabs | Low | Yes |
-| **DEF-1 family: the system can record but cannot un-record** — Phase 2 | Medium | Yes |
-| A refusal can still reach the client as a server error in two pre-existing places | Medium | Rarely |
-| The pinned build check (Phase 3) not built: a twelfth money path can still be added silently | Medium | Yes, silently |
-| 7341 hard-coded light colours: the switch stays hidden, and you have scheduled it out | Medium | No |
+## 4. Phase 4 — what was hanging, and what was mute
 
-## 7. What only you can supply
+`docs/briefs/b21/phase4-silent-failures.md`.
 
-- The three decisions in section 5.
-- The logo file, the e-mail footer details, the real plan limits, the cause of the five-unit
-  failure, and how the live server runs the API.
+**A correction to my own earlier note.** I told you "five places leave a request hanging". **Four**
+do. The fifth, `injectUtilityParentCompany`, is mounted on **no route at all** — it cannot hang
+anything today. I gave it the guard anyway (three lines) and said so in its comment.
+
+- **`requireManagerScope` was the serious one.** It is mounted router-wide, so a failed database
+  read answered **nothing on all 41 manager routes**: Express 4 does not follow a middleware's
+  promise and this codebase has no error middleware. The client waited for a proxy timeout.
+- **The three WhatsApp connect handlers** `await` inside their own `catch`. A second failure there
+  left the request unanswered. Now it raises the alarm and the handler still answers its own 400,
+  which carries the original error — the better of the two sentences.
+- **Every new catch raises the alarm itself**, because a fault we catch is a fault the process-wide
+  catch will never see. Catching without raising would have made the system *quieter*.
+- **The scheduled jobs.** The hourly tick logged a line and wrote nothing durable. Worse, a job that
+  **finishes and hands back errors** threw nothing at all — and `auto-generate-invoices`, which
+  creates invoices, is one of those. Both now raise: a platform-wide tick to the platform's alarm
+  (it has no single company), a company-scoped run to that company's. **I did not uncomment
+  `startAutomationScheduler()`**: switching automatic invoicing on against real data is yours, and
+  it is one of the first-real-data gates.
+- **Two refusals stopped reading as crashes.** Deleting a login that uploaded a document, and
+  deleting a company that still has records, both answered `500 "Failed to delete…"` — the status of
+  the Prisma error they replaced. They now answer **409**, naming what is in the way and how much of
+  it. Their live-Mongo tests moved with them in the same commit.
+
+## 5. Phase 5 — the trading profit and loss: it is worse than "no profit line"
+
+`docs/plans/PHASE-5-trading-profit-and-loss.md`. **Nothing built.**
+
+I expected to find that a sale's profit was posted to the wrong account. What I found is that
+**almost none of a sale reaches the books at all.** Every posting the sales side can make is in one
+file, and at the moment a sale **closes** — title written, buyer is the new owner — the books record
+one thing: *the deposit stopped being the buyer's and became the seller's.*
+
+- **The rest of the price is recorded nowhere.** Agreed at 120, deposit 25: the 95 still owed is not
+  a receivable, and when it arrives there is nothing for it to settle.
+- **There is no cost of anything.** No purchase price, no acquisition cost, no carrying amount
+  exists on a unit anywhere in the schema. The 100 you paid is not in the system.
+- **When the company is the seller, "Owed to Sellers" is money the company owes itself.** That is
+  your $52,000. It is not a bug in one place; it is the only treatment the sales side has.
+- **A commission is not recorded either.** The only "commission" in the codebase is five hard-coded
+  numbers in a settings stub with no model and no screen.
+
+The proposal is the shop's shape at property scale — Property Inventory, Property Sales, Cost of
+Property Sold, created on first use per company exactly as the two sales deposit accounts already
+are, so **no existing company's chart changes and the golden master does not move**. ~4.5 to 5 days.
+**The four questions:** when is the profit earned (at close, or as the buyer pays)? Where does a
+unit's cost come from, and who types the one number for the flats you already own? A let flat that
+is sold — trading, or a disposal? And the $52,000: restate it, or apply the new treatment only from
+your ruling onward (and is the commission in this phase or after it)?
+
+## 6. Phase 6 — onboarding: two of its four "defects" were real, one was not
+
+`docs/plans/PHASE-6-onboarding-measured.md`.
+
+**Real, and fixed today:**
+- **The administrator's password was e-mailed in plain text.** Platform staff typed it, and it went
+  out in an e-mail. **No password is ever e-mailed again.** The admin gets a link, sets their own,
+  and nobody here can see it. The invitation is a durable record — I could not use the system's own
+  OTP, because `otpService` keeps its codes **in memory**, so they do not survive a restart and an
+  invitation has to survive until somebody opens their e-mail tomorrow.
+- **An audit row claimed a building was created when none was.** The "default head-office building"
+  code is commented out; the row saying it was created was not. A record of something that never
+  happened is worse than a missing record. Gone.
+
+**Not real, and I did not build to it:** "no Entitlement row is written for a new company". Only two
+capabilities are switched — Association Management and Real Estate — and the entitlement service
+**refuses the capability `pm` by name** ("Property Management is not switched in Phase 0"). A new
+company with no rows reads as "none" for the two it has not bought, which is right.
+
+**Still to build:** the platform wizard as a sequence (three of its four steps call routes that
+already exist), and the acceptance walk clicked end to end. The company's own side is built: the
+page where an administrator sets their password, and a **Start here** card on their dashboard with
+the two things your sentence asks for that a new company still has to do itself — its first building
+and its first unit. It disappears when they are done.
+
+**The one question.** Everything above assumes what the code assumes: **we** create the company, and
+the company does everything after that without us typing for them. The alternative is a **public**
+sign-up — anyone on the internet creates a company and is in — which needs e-mail verification, a
+rate limit, a trial with an end, and a decision about whether a company may exist before it has
+paid. Two to three more days, and a door that cannot be half-opened. **Say which door and I build
+it; everything already built is the same under both.**
+
+## 7. Phase 7 — the manager's dashboard is built
+
+`docs/briefs/b21/manager-dashboard-built.md`. Built exactly to the design you approved, with one
+rule held: **the admin's dashboard renders the same markup in the same order as before.** Every
+difference is behind one variant.
+
+A manager now leads with **Outstanding** and **Pending maintenance** — the two things that need
+doing today — then units/occupied/vacant/tenants, then the four collected figures as one row. **Net
+income and its Profitable / Review-needed badge are gone** from their screen on your own reasoning:
+a manager has no books, no profit and loss and no balance sheet, so they cannot audit it. **Recent
+expenses is gone** because that page could only ever feed it an empty list. The band at the top
+names the buildings they manage, not the company.
+
+## 8. Found, not fixed
+
+1. **The DOM baseline is stale** (captured 13 November, before the 11:10 interface work and before
+   today's). The re-capture needs the demo stack and the run slot; it is on the deployment list.
+2. **The manager's building cards render nothing**, because the manager page supplies no building
+   overview. Giving them cards is a small read, and I did not do it: it would put figures on a
+   manager's screen that nobody has ruled are theirs.
+3. **One alarm per failed job per tick**, with no storm collapsing. Eight jobs on an hourly tick is
+   at most eight rows an hour; I judged that better than a quiet hour.
+4. **The alarms still cannot name the company, the user or the route** of the flow that failed:
+   there is no request context in the codebase. What can be named is named — the place, by the name
+   a person would use.
+5. **`recordUtilityCharge` writes money against a unit with no Property Management check**, and is
+   now pinned as such. It waits on a ruling about service charges.
