@@ -1,77 +1,178 @@
 # To the owner
 
-Sunday 15 November 2026, 06:20. Your note of 05:20, carried out. Recorded word for word in `docs/questions/b16/RULINGS-2026-11-15-0520.md`.
+Sunday 15 November 2026, 08:40. Your 05:20 mandate, carried out at 06:20, and your
+08:00 addition — A and B — carried out since. Both notes recorded word for word in
+`docs/questions/b16/RULINGS-2026-11-15-0520.md` and `RULINGS-2026-11-15-0800.md`.
 
 ## 1. Where we are
 
-- **The demo is up at http://localhost:3215 on everything below**, rebuilt from nothing, **all 26 Dayax steps clicked and passing**, confirmed by signing in. Captures at 1366: `docs/demo/dayax/run7-one-dashboard/`.
-- Sections 1 to 5 of your note are **done**. The standing backlog's items 1, 2, 4, 5, 6 and 8 are done with them. Nothing is landed; it is all on `spike/b21-ui`.
-- `tsc` clean. The guard is at its one expected violation, the protected allowlist. **Page overflow at 1366: zero**, on every page swept.
-- Four things need you: the sidebar's grouping, the Profitable badge, the manager dashboard, and Services Collected.
+- **The demo is up at http://localhost:3215 on the headings**, rebuilt and signed into. Captures at 1366: `docs/demo/dayax/run8-sidebar-headings/` (everything closed, one group open) and `run7-one-dashboard/`.
+- Your 05:20 sections 1 to 5 and backlog items 1, 2, 4, 5, 6 and 8 are **done**. Your 08:00 **A is built**; **B is reported and nothing was written**, for the reason in section 4.
+- `tsc` clean. The guard is at its one expected violation, the protected allowlist. Nothing is landed; it is all on `spike/b21-ui`.
+- Five things need you: the sidebar's size, Communication's heading, the Profitable badge, the manager dashboard, and Services Collected.
 
 ## 2. What is next, in order
 
-1. **The sidebar's grouping** — the accordion is built and it still does not fit. See the measurement below; it is structure, so it is yours.
-2. **Backlog 9 to 13**: list the columns I would cut from the five scrolling tables (not cut them), ruling B and then C, D, K, A, the 105 clipped texts, the manager dashboard's design, and then the fresh-eyes review you asked for in item 13.
-3. **Land the interface** when you have looked at it. **Not measured**; roughly an hour with the web gates.
-4. **Land G and J** on decision L, which is still open from Friday.
+1. **The sidebar's size.** The headings are in and the list is now **409px taller than the screen**, not 195. The arithmetic below says no collapsing can fix it; the number of top-level entries or the number of headings has to change, and both are structure.
+2. **Communication's heading** — one line from you, and the measured facts are in section 4.
+3. **Internet** — the chain is whole, the cost is counted, and the decision is yours.
+4. **Backlog 9 to 13**, which I am taking now, starting with the five money tables.
+5. **Land the interface**, then **land G and J** on decision L, open since Friday.
 
-## 3. Landed and done
+## 3. A — the headings, built
 
-**Nothing landed.** All on `spike/b21-ui`, one commit per item so any can be dropped.
+**The four headings are in, and so are two more that your own rules produced.** They are labels: a heading does not open, does not close, does not navigate, and disappears in the collapsed rail exactly as OVERVIEW and PROPERTY MANAGEMENT already do. A heading is drawn only where it changes, so SERVICES & SUPPLY labels Services and Shop & Stock once, between them.
 
-| Your section | What | Evidence |
+| Heading | Under it | Why |
 |---|---|---|
-| 1 | The sidebar accordion: every group closed, one open at a time, the current page's group opening itself from the route with nothing stored, headers that only toggle, an animated chevron over a list that does not animate, and a flyout in the collapsed rail | `sidebar-accordion.md` |
-| 2.1 | The profile is back in **both** places, one source (`useSignedInUser`) feeding both, actions in the top right only, "Help & shortcuts" dropped | same |
-| 2.2 | The dark switch stays hidden. I did not start the 7341 | — |
-| 3 | Your values applied: `--ink-3` `#5E7386`, `--bad-bg`, the four chart colours in both themes | `values-and-backlog.md` |
-| 4 | The two dashboards became one: the dark strip and Total Expenses gone, Outstanding and Net Income folded into the money row's second line, Pending maintenance and Recent expenses rebuilt as cards below the charts | `dashboard-one.md` |
-| 5 | All five faults: the pink rectangle, "Managed units", occupancy at 100% of 4 managed with the donut showing counts, the sparkline replaced below three months, and both layout faults | same |
-| 6 | Backlog 1, 2, 4, 5, 6, 8 | `values-and-backlog.md` |
+| **FINANCE** | Money & Books | Your table, minus Reports |
+| **REPORTS** | Reports | **Your own rule, applied to the measured fact** |
+| **SERVICES & SUPPLY** | Services, Shop & Stock | Your table, unchanged |
+| **HUMAN RESOURCES** | Staff | Your table, minus Communication |
+| **COMMUNICATION** | Communication | A holding state, not a decision — see below |
+| **ADMINISTRATION** | System | Your table, unchanged |
 
-**I re-measured your `--ink-3` rather than assume: 4.92:1 on white, 4.62:1 on the page.** Both reproduce exactly.
+Nothing moved. Not one label, href, order or grouping changed; only the labels above them. On the administrator's list only: on a manager's five modules the same map puts a heading over every single line, which is the noise your own note warns against. One line to extend it if you want it everywhere.
 
-**The pink rectangle is cured at the cause, not the symptom.** The demo seeded each photograph as a 1×1 PNG; the click script generated those files itself. The generator is gone, the building is seeded with no photograph, and step 1's check now guards the empty state instead of asserting a photograph renders. The card shows the drawn illustration under "No photo yet".
+### Fact 1 — what is inside Communication: **it is a tenant and owner channel, and most of what it sends is money**
 
-**The sentence you would be angry to learn later: your `--ink-3` fixes white surfaces and fails on navy.** On the sidebar it measures **2.77:1**, down from 4.03:1. It is latent, not live — the live sidebar uses your mockup's own literals and nothing there reads `text-muted-foreground` — but one token cannot serve both a white card and a navy rail. Even your mockup's own sidebar label colour is 3.85:1, large-text only. The sidebar needs its own muted token, and I did not invent one.
+Two screens: **SMS**, whose four audiences are *all tenants* (the default), *tenants in a building*, *property owners*, *staff*; and **Messages**, which sends email, SMS or WhatsApp to a tenant you pick.
 
-## 4. Decisions waiting
+The decisive evidence is what the log says each message was *about* — ten related-record types, and **six are money documents**:
 
-**The sidebar does not fit, and the grouping is why — your measurement, as you asked for it.**
-With every group closed, a **full company administrator** measures **1017px against 768px**: logo 77, nav padding 16, Dashboard 41, dividers 50, Property Management 194, Association Management 156, **Real Estate 181 (four plain links that never collapse)**, seven dropdown headers 250, footer 53. The other roles fit: an administrator with no optional business lines 681px, a manager 609px, owners and tenants less. **Each business line adds 155 to 181px**, and collapsing Real Estate to a header still leaves about 916px. The accordion is built and working; the grouping is what overflows, and that is structure.
+| Invoice | Payment receipt | Utility bill | Utility unit statement | Owner invoice | Owner invoice payment | Lease | Maintenance request | *(two legacy rent types)* |
+|---|---|---|---|---|---|---|---|---|
 
-**Three smaller ones, all from your own boundary:**
-- **The Profitable / Review needed badge** travelled with Net Income into the money row. A badge is not a second line — does it stay?
-- **The manager dashboard renders the same view**, so it lost the strip and Total Expenses too. Backlog 12 says design it; this is its first decision.
-- **Services Collected** sat in the old finance row, which no longer exists. It would have been left alone on the page, so it moved to the money row's second line, shown only above zero. It is outside your four rows — say the word and it goes back out.
+And the senders are the money services themselves: the invoice reminder service, the payment receipt service, the lease-expiry job, the maintenance-idle job. Staff is one audience of four on one of the two screens, and it is not the default.
 
-**Still open from Friday: decision L**, the golden master's fourth differing file (two record ids, no money), which is all that stands between rulings G and J and landing.
+**So by your own sentence it is not Human Resources.** You left two homes — under Finance beside the invoices it sends, or on its own — so I did not choose. It keeps its position and carries its own heading, because in a single column anything under a heading reads as belonging to it, and leaving it unlabelled below Staff would have asserted the one answer your rule rules out. Your one line moves it either way; "under Finance" also moves the module up beside Money & Books, which is a position change and so yours.
 
-## 5. Found, not fixed
+### Fact 2 — what is inside Reports: **it spans occupancy, maintenance and the shop**
+
+Nine entries in three groups: **Property** — Rent Collection, Occupancy & Vacancy, Tenant History, Tenant Statement, Maintenance Costs, Meter Readings. **Money** — Cash & Bank Statement, Expenses. **Shop** — Stock Valuation. Plus Service Profit when the company runs its own service provider.
+
+Six of the nine are property, one is the shop, two are money. Your sentence decides it without me: "if they span occupancy, maintenance and sales as well, Reports is not a finance module and gets its own heading, **REPORTS**, with itself under it." That is what was built. One line to undo if you read the list differently.
+
+### A better neighbour for System: there isn't one
+
+Communication was the only candidate, and the evidence above rules it out — a channel that sends invoices is not an administration screen. ADMINISTRATION stands alone or it goes; dropping it saves 38px and leaves System last in the list, where it already is.
+
+### The measurement — and the number that settles the grouping
+
+Measured in the browser at 1366×768 on the built app, signed in as a full company administrator with all three business lines, every group closed.
+
+| | Nav content | Whole sidebar | Against 768 |
+|---|---|---|---|
+| Before the headings | 837px | **963px** | 195px over |
+| With the headings | 1051px | **1177px** | **409px over** |
+
+**A correction to the figure I gave you at 06:20:** I reported 1017px. That was a sum of the parts; measured directly on the running build it is 963px. The conclusion is the one I gave you — it does not fit, and the grouping is why — but take 963, not 1017.
+
+**The arithmetic that says no amount of collapsing will save it.** At 768px the scrolling area between the logo and the footer is **626px**. A closed module line measures 32px, a heading 38px, Dashboard 41px. Eleven top-level modules, Dashboard, and ten headings — your four business ones plus these six — is `352 + 41 + 380 = **773px**`, **147px over**, and that is with every business line collapsed to a single line and every margin set to zero. **With ten headings the list cannot fit one screen, however it behaves.**
+
+Three ways out, all yours, with their numbers:
+
+- **Fewer top-level entries.** Each module removed from the top level saves 32px, each heading 38px.
+- **A shorter heading.** Without its top padding and its rule a heading is about 20px instead of 38. The same minimum becomes 593px and fits with 33px to spare — but only if the three business lines also collapse to one line each, which puts their pages three clicks deep.
+- **Fewer headings.** Six over seven modules is close to one each. FINANCE, SERVICES & SUPPLY and HUMAN RESOURCES each earn their line; REPORTS, COMMUNICATION and ADMINISTRATION hold one module apiece, which is the noise you said you were watching for.
+
+## 4. B — internet as a service: the chain is whole, and it is not one value
+
+### Waste management is **flat**, and a flat monthly service already exists end to end
+
+The pricing function has one branch for it: for WASTE it takes **no reading at all** — no previous reading, no current reading, no units, no rate — and the amount is the provider's fixed monthly fee, verbatim. The schema says it in its own words: *"WASTE only: flat fee per billing period (no meter readings)."* Every reading field on a charge is nullable. The monthly bulk run, the bill PDF and the supplier split all have the flat path already.
+
+**So your first branch holds: internet rides the road Waste rides.** Nothing has to be invented, and nobody has to type "1" as a reading.
+
+### The chain, link by link
+
+| # | Link | State |
+|---|---|---|
+| 1 | A service provider recorded, with a type | **Exists.** Provider record with a type, a metered rate *and* a flat monthly amount, assigned to buildings |
+| 2 | The service attached to a building, a unit or a tenant | **Exists — and the structure uses the building.** The provider is assigned to buildings (none listed = every building); the *charge* is per unit and per period; the tenant is derived from the unit's active lease, never stored as a subscription. **There is no per-unit or per-tenant service subscription record** — the staff member entering the charge is the attachment |
+| 3 | A monthly charge raised from that attachment | **Exists**, four ways: one charge, a bulk run over many units for one period, on invoice creation, and in the monthly bulk invoice run. **One caveat:** a flat charge is not raised by itself. The automatic invoice *attaches* charges already entered; it never creates them. Internet would need its row per unit per period like waste does today |
+| 4 | The charge reaching the tenant's invoice | **Exists.** It joins the period's rent invoice when nothing has been paid on it, otherwise it becomes a service-only invoice |
+| 5 | The payment, and the ledger entry | **Exists.** Per-head allocation on the payment, over-allocation refused inside the transaction, and the journal posts Service Income (4300). **One account carries every service type, so a fourth needs no new account** |
+
+**No link is missing.** Your stop condition is not triggered.
+
+### Whose bill: **the tenant, always — the structure has no other answer for a service**
+
+A charge refuses to exist without an active lease with a tenant ("Unit has no active lease with a tenant to bill"). Even an owner-occupier is billed as the lease's tenant, on a service-only invoice. And the books are explicit: service income is **always the company's, even on an owner's unit** — it never flows through the owner's ledger.
+
+There are two owner-side charges — the owner service charge and association levies — and **neither has a service-type dimension at all**: one is a rate per unit, the other an apportioned budget. So a building-wide internet charge billed to owners would be a new rule, which is what you said you would not have.
+
+### The service-type list is **an enum in code**
+
+`ELECTRICITY`, `WATER`, `WASTE`, fixed in the schema. The company can create and edit *providers* at runtime, but never a type. The codebase does have the per-company catalogue pattern elsewhere (unit types), so this was a choice, not an oversight.
+
+**And here is the sentence that matters more than the enum:** the three types are not three rows. **They are six money columns** — three amount fields on every invoice and three allocation fields on every payment — plus two meter-serial fields on every unit. That is why "one value added to a list" is not what adding Internet is.
+
+### The measured cost
+
+**(i) Adding the single value Internet, so it actually bills:**
+
+| | Count |
+|---|---|
+| API code lines mentioning the three types | **173, across 34 files** |
+| Web code lines | **192, across 41 files** |
+| Test files mentioning them | 40 |
+| Recorded route fixtures to re-record | 2, plus the golden-master scenario |
+| Caps that encode "there are exactly three" | **3** (`.max(3)` on three invoice endpoints) |
+| Gates written on the literal "WASTE" | **3** — including the one that silently drops the fixed monthly amount for any other type, so an internet provider could never be given a price |
+| New schema fields | 2 nullable (an invoice amount, a payment allocation) + 1 enum value |
+| New ledger accounts | **0** |
+| Data migration | **0** |
+
+**Two things in there are not line counts:**
+
+- **A decision you have to take: ADR-018, the frozen responses.** The two new money fields either change response shapes that are deliberately frozen, or they are omitted from them — in which case about thirty read sites must name the field explicitly or silently read nothing.
+- **The risk: only four sites fail to compile.** Every `water + electricity + waste` sum fails **silently**. Internet money would be recorded and then vanish from invoice totals, from the reports and from the ledger posting. That is the half chain you described, one layer deeper than the dropdown.
+
+**(ii) Making the list company-managed:** 365 call sites across 75 files; one new model with its CRUD and routes (the unit-type catalogue is the pattern to copy); a migration over two collections, one of them the high-volume charges; five validation enums becoming database lookups, which is a new failure mode on seven endpoints; and the six money columns becoming rows — which rewrites the books' input contract, consumed 21 times in one file alone and mirrored again in the web app.
+
+### Why nothing was written, although you said "add Internet now either way"
+
+Because your own two sentences overrule it once the facts are in: **"No half chain"**, and **"a half-built money path is worse than an unstarted one."** Adding the enum value alone produces exactly the failure you described, one layer deeper: the dropdown accepts Internet, a charge is recorded, and then it is absent from the invoice total, the reports and the ledger, because thirty-odd sums name three types by hand and none of them will fail to compile.
+
+The chain is whole for a flat service, so this is not a gap — it is a change of about 365 lines with a frozen-response decision inside it, in the money path, with G and J still waiting to land on a fixture question. **Say go and it gets built properly**, in this order: the enum value and the two fields with their ADR-018 entry; the three caps and five validation enums; the three "WASTE" gates rewritten to ask *is this service flat?* rather than *is this waste?* — which the provider data already answers; then every sum audited one at a time with the ledger reviewer; then the two fixtures re-recorded and the golden master re-run. I have counted the sites; I have **not** measured it in hours, and I will not guess at them.
+
+## 5. Decisions waiting
+
+- **The sidebar's size** — three costed ways out in section 3; the arithmetic says it cannot fit as it stands.
+- **Communication's heading** — Finance, or its own. One line.
+- **Internet** — go, or wait.
+- **The Profitable / Review needed badge**, which travelled with Net Income into the money row.
+- **The manager dashboard**, which renders the same view and so lost the strip and Total Expenses too.
+- **Services Collected**, which moved to the money row's second line rather than be left alone on an empty row. It is outside your four rows — say the word and it goes back out.
+- **Decision L**, the golden master's fourth differing file, still all that stands between rulings G and J and landing.
+
+## 6. Found, not fixed
 
 | Finding | Severity | In anyone's path |
 |---|---|---|
-| **The sidebar still overflows for a full administrator** (1017px against 768px) | Medium | Yes, every page |
-| **The sidebar's nav buttons pass their container by 4px**, 644 times across 46 pages — unchanged by the accordion | Low | No, invisible at 4px |
-| Your `--ink-3` measures 2.77:1 on the navy sidebar (latent, nothing renders it there yet) | Medium | No |
-| A single building card is capped at 640px and left-aligned: no longer "two cards failed to load", but the row is not filled | Low | Yes |
+| **The sidebar is 409px taller than a 768px screen**, and ten headings cannot fit under any collapsing | Medium | Yes, every page |
+| **A flat service charge is never raised by itself** — waste needs a row entered per unit per period, and internet would too | Medium | Yes, today, for waste |
+| **Adding a service type fails silently**, not loudly: four sites break the build, thirty sums do not | Medium | No, until a fourth type exists |
+| The sidebar's nav buttons pass their container by 4px, 644 times across 46 pages | Low | No, invisible at 4px |
+| Your `--ink-3` measures 2.77:1 on the navy sidebar (latent; nothing renders it there yet) | Medium | No |
+| A single building card is capped at 640px and left-aligned: the row is not filled | Low | Yes |
 | The money row's second line leaves a blank third slot when Services Collected is hidden | Low | Yes |
-| `bg-muted` is now the page colour, so any `bg-muted` placed on the page rather than on a card will vanish | Low | Unknown until looked at |
-| Nine `text-amber-*` icons on white are not gold tokens, so item 2 left them. `text-[var(--warn)]` would fix them | Low | Yes, faintly |
+| `bg-muted` is now the page colour, so any `bg-muted` on the page rather than on a card will vanish | Low | Unknown until looked at |
+| Nine `text-amber-*` icons on white are not gold tokens | Low | Yes, faintly |
 | "Tenants" says *active tenants* but counts every tenant when no building is chosen | Low | Yes |
 | The unit and tenant figures ignore the Period tabs | Low | Yes |
 | `/dashboard/admin/reports/outstanding` is reachable only by typing its URL | Low | No |
-| The expenses report opens on the last 12 months, not All time, so the dropped Total Expenses needs its range reset to match | Low | Yes, when someone looks for it |
+| The expenses report opens on the last 12 months, not All time | Low | Yes, when someone looks for it |
 | **DEF-1 family: the system can record but cannot un-record** | Medium | Yes |
-| A refusal can still reach the client as a server error in two pre-existing places (Brief 19's) | Medium | Rarely |
+| A refusal can still reach the client as a server error in two pre-existing places | Medium | Rarely |
 | The letting-guard document is written in every rent-money transaction; **not measured against a real database** | Medium | No |
 | Rulings B, C, D, K, A not built | Medium | B silently |
-| 7341 hard-coded light colours across 514 files: dark mode's switch stays hidden until they follow the tokens | Medium | No, while hidden |
+| 7341 hard-coded light colours across 514 files: dark mode's switch stays hidden | Medium | No, while hidden |
 
-## 6. What only the owner can supply
+## 7. What only you can supply
 
-- The sidebar grouping decision above — it is the one thing blocking a sidebar that fits.
+- The sidebar decision above — it is the one thing blocking a sidebar that fits.
 - A muted token for the navy sidebar, since `--ink-3` cannot serve both surfaces.
 - The corrected logo file, the e-mail footer details, the real plan limits, the cause of the five-unit failure, and how the live server runs the API.
 
@@ -90,8 +191,8 @@ Audited from the code before a line changed: `docs/briefs/b21/dashboard-figures-
 | Total Expenses card | `expensesInPeriod` — the same prop as the strip's | The same report |
 | The "Full Report" button | lived inside the strip | `/dashboard/admin/reports`, through the Reports quick action |
 
-**None is reachable nowhere.** The five are four distinct values: the strip's Expenses and the Total Expenses card were one number shown twice. Your reading was right — Total Collected, Rent and Deposit each appeared twice, and **each pair read the identical field**, which is the better of the two faults. **Total Expenses left the screen but not the code**: Net Income is still computed as income minus `expensesInPeriod`.
+**None is reachable nowhere.** The five are four distinct values: the strip's Expenses and the Total Expenses card were one number shown twice. Your reading was right — Total Collected, Rent and Deposit each appeared twice, and **each pair read the identical field**. **Total Expenses left the screen but not the code**: Net Income is still computed as income minus `expensesInPeriod`.
 
 Two warnings on that expense figure: `/dashboard/admin/accounting/profit-and-loss` shows a **different** number (books-based, including shop cost of sales), and `/dashboard/admin/expense` totals **only the first 100 rows**. The honest destination is the expenses report, with its range reset.
 
-**Outside your four rows — stopped at, kept, listed:** Services Collected (moved, see decision above), the whole **Usage & collections** section (three tiles, **fifteen values**, the largest thing you did not rule on), the stat row, the building cards, both charts, the hero and the control bar's controls.
+**Outside your four rows — stopped at, kept, listed:** Services Collected (moved, see above), the whole **Usage & collections** section (three tiles, **fifteen values**, the largest thing you did not rule on), the stat row, the building cards, both charts, the hero and the control bar's controls.
