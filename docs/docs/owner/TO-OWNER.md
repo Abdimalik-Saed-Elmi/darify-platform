@@ -17,7 +17,7 @@ Sunday 15 November 2026, 08:40. Your 05:20 mandate, carried out at 06:20, and yo
 1. **The sidebar's size.** The headings are in and the list is now **409px taller than the screen**, not 195. The arithmetic below says no collapsing can fix it; the number of top-level entries or the number of headings has to change, and both are structure.
 2. **Communication's heading** — one line from you, and the measured facts are in section 4.
 3. **Internet** — the chain is whole, the cost is counted, and the decision is yours.
-4. **Backlog 9 and 10 are done** — the cut list and ruling B are in section 5. **11 is next: the 105 clipped texts and 80 wrapping controls, sorted into by-design and defect**, then 12 and 13. Rulings C, D, K and A wait on the run slot the demo holds.
+4. **Backlog 9, 10, 11 and 12 are done** — all four are in section 5. **13 is next: the fresh-eyes review of these two runs.** Rulings C, D, K and A wait on the run slot the demo holds.
 5. **Land the interface**, then **land G and J** on decision L, open since Friday.
 
 ## 3. A — the headings, built
@@ -205,6 +205,46 @@ run slot — and the demo holds it, by your ruling that "the demo keeps the run 
 is over". B touches no money path and changes no existing model, but the gate is outstanding, so
 nothing is landed. One word from you and I run it.
 
+**11. The clipped texts and wrapping controls, sorted — and only the defects fixed.**
+The numbers had already moved before today: **28 clipped texts and 51 controls**, not 105 and 80;
+the tokens and the table work took the rest.
+
+| Pile | Count | What it is |
+|---|---|---|
+| **By design** | 20 | One invoice **PDF template, mounted invisibly in the invoices list**, measured on screen although it is laid out for A4. The clipping is not the fault — the fault is that four complete invoice documents are built into a list page, which is item 9's note |
+| **By design** | 1 | A deliberate one-line note on an expense row; the whole note is on the expense |
+| **By design** | 46 | **One control**, the profile chip in the top bar — avatar, name, role, three lines on purpose — counted once on each of 46 pages |
+| **By design** | 5 | The invoice form's charge tiles: buttons shaped as cards, with a status hint that is meant to wrap ("Choose a unit first", "No in-house provider for this building") |
+| **Defect** | **7** | **Fixed** — below |
+
+**The seven, all of them money or a word nobody could read:**
+
+- **Five stat-card sub-lines cut money mid-figure** — "Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40" lost its last figure, by up to 173px, on the invoice detail, the payments list and the service bills. One shared card, one class: it now wraps to three lines (measured — at two it was still 15px short) and carries the whole string for a hover.
+- **"Select Cash & Bank Account" was clipped by 48px**, so the only thing that placeholder had to say could not be read. Its own Label sits directly above it saying the same words, so the placeholder is now "Select account". Nothing was lost.
+- **"November 202…"** — the year clipped by 5px in the dense payment bar. Ten pixels came back from that one control's padding and gap.
+
+Re-measured after the fixes: **clipped texts 28 → 21, and every one that remains is in the two
+by-design piles.** Controls stay 51, all by design. Page overflow is still zero.
+
+**12. The manager's dashboard — what it should drop and keep. Design, not build.**
+Full reasoning: `docs/briefs/b21/manager-dashboard-design.md`.
+
+**The data is already theirs** — the manager's page reads manager endpoints the API scopes to the
+buildings they are assigned. It is the composition that was never designed.
+
+- **Drop: Net Income and the Profitable badge.** A manager has no books, no profit and loss and no
+  balance sheet. They cannot check that figure, cannot explain it, and will be asked about it.
+- **Drop the company hero**: it greets a manager with the company's name and logo, and a manager
+  works for buildings, not the company.
+- **Drop or feed "Recent expenses"**: the manager page passes it an **empty array**, so on their
+  screen that card can never fill. One line either way; it is in section 7 below.
+- **Keep** the stat row, Total Collected / Rent / Deposit, Outstanding, service charges collected,
+  the building cards, both charts, and Pending maintenance.
+- **The reorder matters more than the dropping.** Your dashboard leads with money because an owner
+  reads money first. A manager's day is units, tenants, rent owed and repairs: **Outstanding and
+  Pending maintenance belong at the top, together**, and maintenance is below both charts today.
+- The quick actions are right as they are: a manager can complete every one of them.
+
 ## 6. Decisions waiting
 
 - **The sidebar's size** — three costed ways out in section 3; the arithmetic says it cannot fit as it stands.
@@ -226,6 +266,7 @@ nothing is landed. One word from you and I run it.
 | Your `--ink-3` measures 2.77:1 on the navy sidebar (latent; nothing renders it there yet) | Medium | No |
 | A single building card is capped at 640px and left-aligned: the row is not filled | Low | Yes |
 | The money row's second line leaves a blank third slot when Services Collected is hidden | Low | Yes |
+| **The manager's "Recent expenses" card is fed an empty array**, so on their screen it can never fill | Low | Yes, for a manager |
 | `bg-muted` is now the page colour, so any `bg-muted` on the page rather than on a card will vanish | Low | Unknown until looked at |
 | Nine `text-amber-*` icons on white are not gold tokens | Low | Yes, faintly |
 | "Tenants" says *active tenants* but counts every tenant when no building is chosen | Low | Yes |
