@@ -1,5 +1,18 @@
 # To the owner
 
+**19:40 — your 18:40 note is answered: one role, five screens.**
+`docs/spec/Sukaan-User-Guide-Manager-v1.pdf` (11 pages), its words in
+`docs/spec/user-guide/manager/content.md`, the account of it in
+`docs/briefs/b21/user-guide-first-five.md`. Your three conditions were met first: the capture tool
+can now photograph a dialog (screen 5 is one, and it is the screen where money moves), the demo was
+rebuilt on the landed build with data worth photographing, and every capture is from that one build
+at 1366x768 as the one manager. **Screen 3 was going to be Create Invoice; the guide would not let
+me write it** - for a manager the tenant list answers 500, so that screen is at the back with no
+capture, which is your own rule. The terms I could not take from your nineteen are listed for your
+Somali, in a batch, at the end of that brief.
+
+---
+
 Sunday 15 November 2026, 18:10. Your 11:40 note and `docs/plans/PATH-TO-COMPLETE.md`: phases in
 order, no stopping. Phases 3, 4, 5 and the first half of 6 are below, with the manager's dashboard
 from phase 7 because its design was already approved.
