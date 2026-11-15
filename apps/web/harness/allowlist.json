@@ -309,6 +309,10 @@
     {
       "path": "app/dashboard/admin/financial/invoices/_components/InvoiceDetailView.tsx",
       "rule": "Owner, 16 November 2026, 01:00 and 01:50: \"Both require a reason... it is a money path\". The cancel dialog asks why, will not confirm while it is empty, says the invoice stays on the record, and sends the reason to the API, which refuses without one."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx",
+      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one."
     }
   ],
   "scriptsOnly": [

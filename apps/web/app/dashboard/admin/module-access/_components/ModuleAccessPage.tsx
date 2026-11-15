@@ -9,6 +9,8 @@ import { ChevronLeft, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
@@ -39,6 +41,16 @@ export function ModuleAccessPage() {
     setGranted(next);
   }, [data]);
 
+  /*
+   * A GRANT SAYS WHY (the owner, PLATFORM.md section 4): "a switch that turns off a third of
+   * someone's product and records 'no reason' is not an audit." The API now refuses a grant or a
+   * revoke without a reason, and one save can change several boxes, so the reason is asked once and
+   * covers every change in that save - which is also how a person thinks about it: they are doing
+   * one thing ("Faysal took over the Association books"), not five.
+   */
+  const [reasonOpen, setReasonOpen] = useState(false);
+  const [reason, setReason] = useState("");
+
   const toggle = (userId: string, capability: ModuleKey, checked: boolean) =>
     setGranted((prev) => ({ ...prev, [cell(userId, capability)]: checked }));
 
@@ -59,12 +71,14 @@ export function ModuleAccessPage() {
       for (const c of [...changes].sort((a, b) => Number(a.granted) - Number(b.granted))) {
         const res = await apiFetch(`${MODULE_ACCESS_PATH}/users/${c.userId}/${c.capability}`, {
           method: "PUT",
-          body: JSON.stringify({ granted: c.granted }),
+          body: JSON.stringify({ granted: c.granted, reason: reason.trim() }),
         });
         if (!res.success) throw new Error(formatApiError(res.error));
       }
     },
     onSuccess: () => {
+      setReasonOpen(false);
+      setReason("");
       adminToast({ title: "Module access updated" });
       void queryClient.invalidateQueries({ queryKey: MODULE_ACCESS_KEY });
     },
@@ -98,7 +112,7 @@ export function ModuleAccessPage() {
                 className="space-y-8"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  saveMutation.mutate();
+                  setReasonOpen(true);
                 }}
               >
                 {data.modules.map((m) => (
@@ -157,6 +171,44 @@ export function ModuleAccessPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmActionDialog
+        open={reasonOpen}
+        onOpenChange={(open) => {
+          setReasonOpen(open);
+          if (!open) setReason("");
+        }}
+        title="Why is this changing?"
+        description={
+          <>
+            <p>
+              {changes.length === 1
+                ? "One person's access to a module is changing."
+                : `${changes.length} changes to people's module access.`}{" "}
+              The reason is kept with the change, so anyone reading the audit later can see why.
+            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="grant-reason" className="text-sm font-medium text-slate-700">
+                Reason <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="grant-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Took over the Association books"
+                rows={2}
+                disabled={saveMutation.isPending}
+              />
+            </div>
+          </>
+        }
+        confirmLabel="Save changes"
+        confirmDisabled={!reason.trim()}
+        loading={saveMutation.isPending}
+        loadingLabel="Saving…"
+        preventAutoClose
+        onConfirm={() => saveMutation.mutate()}
+      />
     </main>
   );
 }
