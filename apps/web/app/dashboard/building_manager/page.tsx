@@ -307,6 +307,17 @@ export default function BuildingManagerDashboardPage() {
 
   const userName = session?.user?.name || "Manager";
 
+  /**
+   * Backlog 12: the hero names what they manage, not the company. One building is named; two are
+   * both named; more than two name the first and count the rest.
+   */
+  const managedHeading = useMemo(() => {
+    if (buildings.length === 0) return "Your buildings";
+    if (buildings.length === 1) return buildings[0].name;
+    if (buildings.length === 2) return `${buildings[0].name} and ${buildings[1].name}`;
+    return `${buildings[0].name} and ${buildings.length - 1} more`;
+  }, [buildings]);
+
   const handleFiltersChange = (patch: Partial<DashboardFilterState>) => {
     setDraftFilters((prev) => ({ ...prev, ...patch }));
   };
@@ -341,8 +352,11 @@ export default function BuildingManagerDashboardPage() {
 
   return (
     <AdminDashboardView
+      variant="manager"
+      heroHeading={managedHeading}
       companyName={companyName}
-      companyLogo={companyLogo}
+      // Backlog 12: the band names the buildings, so the company's logo does not belong on it.
+      companyLogo={null}
       userName={userName}
       now={now}
       filters={draftFilters}
@@ -367,7 +381,6 @@ export default function BuildingManagerDashboardPage() {
       incomeChartData={incomeChartData}
       occupancyPieData={occupancyPieData}
       pendingMaintenance={data?.unresolvedMaintenance.slice(0, 6) ?? []}
-      recentExpenses={[]}
       statusLabel={(s) => STATUS_LABELS[s]}
       statusClass={statusChipClass}
       formatDate={formatShortDate}

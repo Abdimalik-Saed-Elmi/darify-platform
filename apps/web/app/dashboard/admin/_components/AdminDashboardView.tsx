@@ -107,6 +107,16 @@ type Props = {
     /** Electricity KW, water m³ and waste collections with money collected. */
     utilityUsage?: UtilityUsage[];
     companyName: string;
+    /**
+     * Backlog 12, the design the owner approved on 15 November 2026. "manager" drops Net income and
+     * its Profitable / Review-needed badge (a manager has no books, no profit and loss and no
+     * balance sheet, so they cannot audit it), drops Recent expenses (the manager page can only ever
+     * feed it an empty list), and leads with the two things that need doing today - Outstanding and
+     * Pending maintenance - instead of the company's money row. The admin's dashboard is untouched.
+     */
+    variant?: "admin" | "manager";
+    /** The hero's heading when it is not the company: the buildings a manager manages. */
+    heroHeading?: string;
     companyLogo?: string | null;
     userName: string;
     now: Date;
@@ -154,7 +164,8 @@ type Props = {
         building: { name: string };
         unit: { unitNumber: string } | null;
     }>;
-    recentExpenses: Array<{
+    /** Optional since backlog 12: the manager's dashboard does not render this card at all. */
+    recentExpenses?: Array<{
         id: string;
         title: string;
         amount: number;
@@ -202,6 +213,8 @@ function ListHeader({
 
 export function AdminDashboardView({
     utilityUsage = [],
+    variant = "admin",
+    heroHeading,
     companyName,
     companyLogo,
     userName,
@@ -229,7 +242,7 @@ export function AdminDashboardView({
     netIncome,
     incomeChartData,
     pendingMaintenance,
-    recentExpenses,
+    recentExpenses = [],
     statusLabel,
     statusClass,
     formatDate,
@@ -273,11 +286,68 @@ export function AdminDashboardView({
     // building cards count, so a building card that reads 4 of 4 and this card cannot disagree.
     const managedUnits = occupiedUnits + vacantUnits;
     const managedOccupancyRate = managedUnits > 0 ? (occupiedUnits / managedUnits) * 100 : 0;
+    const isManager = variant === "manager";
+
+    // Backlog 12: the manager's dashboard shows this card at the TOP, beside Outstanding, and
+    // the admin's shows it below the charts. One piece of markup, rendered in one place or the
+    // other - never both.
+    const maintenanceCard = (
+            <article className={LIST_CARD}>
+                <ListHeader
+                    title="Pending maintenance"
+                    icon={Wrench}
+                    chip="bg-[color:var(--warn-bg)] text-[#B4740A]"
+                    href={links.maintenance}
+                />
+                {pendingMaintenance.length > 0 ? (
+                    <ul>
+                        {pendingMaintenance.map((row) => (
+                            <li
+                                key={row.id}
+                                className="flex items-center gap-3 border-b border-[color:var(--line-soft)] px-3.5 py-2.5 last:border-b-0"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <Link
+                                        href={links.maintenanceItem(row.id)}
+                                        className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--navy)]"
+                                    >
+                                        {row.title}
+                                    </Link>
+                                    <p className="truncate text-[11px] text-[color:var(--ink-3)]">
+                                        {row.building?.name}
+                                        {row.unit?.unitNumber ? ` — Suite ${row.unit.unitNumber}` : ""}
+                                    </p>
+                                </div>
+                                <Badge className={cn("shrink-0 border-0 font-medium", statusClass(row.status))}>
+                                    {statusLabel(row.status)}
+                                </Badge>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="px-3.5 py-8 text-center text-sm text-slate-500">
+                        No pending maintenance requests
+                    </p>
+                )}
+                {links.maintenanceNew ? (
+                    <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
+                        <Link
+                            href={links.maintenanceNew}
+                            className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--navy)] hover:underline"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            Log new request
+                        </Link>
+                    </div>
+                ) : null}
+            </article>
+    );
 
     return (
         <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-4 pb-8 sm:space-y-5">
             <DashboardHero
                 companyName={companyName}
+                heading={heroHeading}
                 companyLogo={companyLogo}
                 firstName={firstName}
                 timeStr={timeStr}
@@ -433,6 +503,24 @@ export function AdminDashboardView({
                 </div>
             </section>
 
+            {/* Backlog 12, approved by the owner on 15 November 2026: "A manager's day is units,
+                tenants, rent owed and repairs", so their dashboard leads with Outstanding and Pending
+                maintenance - "the two things that need doing today" - and the admin's order is
+                unchanged. Outstanding is NOT repeated in the money row below for a manager. */}
+            {isManager ? (
+                <section className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                    <DashboardMoneyCard
+                        label="Outstanding"
+                        value={formatMoney(pendingRent)}
+                        footer={`Unpaid in ${periodLabel}`}
+                        icon={Clock3}
+                        tone="amber"
+                        loading={financialsLoading}
+                    />
+                    {maintenanceCard}
+                </section>
+            ) : null}
+
             {/* Property stats */}
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <DashboardStatCard
@@ -494,7 +582,7 @@ export function AdminDashboardView({
 
             {/* Money cards. Only Total collected has a real twelve-month series (incomeLast12Months),
                 so only it draws a sparkline; Rent and Deposit have no series and show none. */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <section className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${isManager && utilityTotal > 0 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
                     <DashboardMoneyCard
                         label="Total collected"
                         value={formatMoney(totalIncome)}
@@ -520,6 +608,16 @@ export function AdminDashboardView({
                         tone="grey"
                         loading={financialsLoading}
                     />
+                    {isManager && utilityTotal > 0 ? (
+                        <DashboardMoneyCard
+                            label="Services Collected"
+                            value={formatMoney(utilityTotal)}
+                            footer={utilityParts.join(" · ")}
+                            icon={Zap}
+                            tone="navy"
+                            loading={financialsLoading}
+                        />
+                    ) : null}
             </section>
             {/* The second line of the money row. Outstanding and Net Income moved here from the old
                 finance row; Services Collected keeps them company when there is any.
@@ -528,6 +626,7 @@ export function AdminDashboardView({
                 is hidden: fix it. A money row with a hole in it looks like a figure failed to load."
                 So the second line is its own grid and takes the width it has cards for — three
                 across when the services figure is there, two across when it is not. */}
+            {isManager ? null : (
             <section className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${utilityTotal > 0 ? "xl:grid-cols-3" : "xl:grid-cols-2"}`}>
                     <DashboardMoneyCard
                         label="Outstanding"
@@ -563,6 +662,7 @@ export function AdminDashboardView({
                         />
                     )}
             </section>
+            )}
             {/* Only pages that supply buildingsOverview show the cards (the building manager dashboard shares this view). */}
             {buildingsOverview !== undefined ? (
                 <DashboardBuildings
@@ -590,57 +690,12 @@ export function AdminDashboardView({
 
             <UtilityUsageSection usage={utilityUsage} periodLabel={periodLabel} />
 
-            {/* Pending maintenance and recent expenses, as cards in the v2 language, below the charts. */}
+            {/* Pending maintenance and recent expenses, as cards in the v2 language, below the charts.
+                Not for a manager: their maintenance card is at the top of the page, and Recent
+                expenses is dropped (backlog 12) rather than left showing its empty state for ever. */}
+            {isManager ? null : (
             <section className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                <article className={LIST_CARD}>
-                    <ListHeader
-                        title="Pending maintenance"
-                        icon={Wrench}
-                        chip="bg-[color:var(--warn-bg)] text-[#B4740A]"
-                        href={links.maintenance}
-                    />
-                    {pendingMaintenance.length > 0 ? (
-                        <ul>
-                            {pendingMaintenance.map((row) => (
-                                <li
-                                    key={row.id}
-                                    className="flex items-center gap-3 border-b border-[color:var(--line-soft)] px-3.5 py-2.5 last:border-b-0"
-                                >
-                                    <div className="min-w-0 flex-1">
-                                        <Link
-                                            href={links.maintenanceItem(row.id)}
-                                            className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--navy)]"
-                                        >
-                                            {row.title}
-                                        </Link>
-                                        <p className="truncate text-[11px] text-[color:var(--ink-3)]">
-                                            {row.building?.name}
-                                            {row.unit?.unitNumber ? ` — Suite ${row.unit.unitNumber}` : ""}
-                                        </p>
-                                    </div>
-                                    <Badge className={cn("shrink-0 border-0 font-medium", statusClass(row.status))}>
-                                        {statusLabel(row.status)}
-                                    </Badge>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="px-3.5 py-8 text-center text-sm text-slate-500">
-                            No pending maintenance requests
-                        </p>
-                    )}
-                    {links.maintenanceNew ? (
-                        <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
-                            <Link
-                                href={links.maintenanceNew}
-                                className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--navy)] hover:underline"
-                            >
-                                <Plus className="h-3.5 w-3.5" />
-                                Log new request
-                            </Link>
-                        </div>
-                    ) : null}
-                </article>
+                {maintenanceCard}
 
                 <article className={LIST_CARD}>
                     <ListHeader
@@ -696,6 +751,7 @@ export function AdminDashboardView({
                     ) : null}
                 </article>
             </section>
+            )}
         </div>
     );
 }

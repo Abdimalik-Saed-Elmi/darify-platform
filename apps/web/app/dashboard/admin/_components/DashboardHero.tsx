@@ -8,6 +8,12 @@ import { Building2 } from "lucide-react";
 
 type Props = {
     companyName: string;
+    /**
+     * What the band names, when it is not the company. The building manager's dashboard names the
+     * buildings they manage: "A manager works for one or two buildings, not the company; the hero
+     * should name what they manage" (backlog 12, approved 15 November 2026).
+     */
+    heading?: string;
     companyLogo?: string | null;
     firstName: string;
     /** The live clock, "HH:MM:SS" as the page formats it today. */
@@ -114,6 +120,7 @@ function Skyline() {
 
 export function DashboardHero({
     companyName,
+    heading,
     companyLogo,
     firstName,
     timeStr,
@@ -152,7 +159,7 @@ export function DashboardHero({
                 )}
                 <div className="min-w-0">
                     <h1 className="truncate text-[19px] leading-tight font-bold tracking-tight text-white">
-                        {companyName}
+                        {heading || companyName}
                     </h1>
                     <p className="mt-px text-xs text-[#B9D4EA]">
                         Welcome back, <span className="font-semibold text-white">{firstName}</span>

@@ -207,6 +207,18 @@
       "rule": "Owner, 15 November 2026, 11:10 s1: adds --ink-on-navy (#a8bac9), the muted text token for the navy sidebar, with his three measured ratios in the comment and the rule that it is never used on --navy-lift. One new token; nothing existing changed."
     },
     {
+      "path": "app/dashboard/building_manager/page.tsx",
+      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed."
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Backlog 12, approved 15 November 2026: ADDS the manager variant. Behind variant === 'manager' only: Outstanding and Pending maintenance lead the page, the four collected figures become one row, Net income and its Profitable / Review-needed badge are dropped (a manager has no books to audit them against), and Recent expenses is not rendered. The admin's dashboard renders exactly the same markup in exactly the same order as before; the maintenance card is moved into a const so both orders use one piece of markup."
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
+      "rule": "Backlog 12, approved 15 November 2026: ADDS one optional prop, heading, which replaces the company's name in the band when a page passes one. The admin passes none, so the band is unchanged."
+    },
+    {
       "path": "components/alarms/AlarmFeed.tsx",
       "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
     }
