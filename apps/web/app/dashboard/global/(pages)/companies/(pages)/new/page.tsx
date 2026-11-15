@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -69,14 +69,35 @@ type CompanyFormData = {
     superAdminName: string;
     superAdminEmail: string;
     password: string;
+    /** Phase 6: the plan this company starts on. Empty means "decide later", which is allowed. */
+    planId: string;
 };
 
-type StepId = "company" | "documents" | "admin" | "review";
+/** What GET /api/v1/global/plans returns, of what this page needs. */
+type PlanRow = {
+    id: string;
+    name: string;
+    monthlyPrice: number;
+    setupPrice: number;
+    maxBuildings: number;
+    maxUnits: number;
+    maxStaffUsers: number;
+    isActive: boolean;
+};
 
+type StepId = "company" | "documents" | "plan" | "admin" | "review";
+
+/**
+ * Phase 6 (R10-F16, decided on its default): "a guided sequence: company, then plan, then
+ * entitlements, then integrations, then an invitation by which the admin sets their own password".
+ * The plan step is the one that was missing - a company was created with no plan at all, and
+ * somebody had to remember to assign one afterwards from a different screen.
+ */
 const STEPS: { id: StepId; title: string; description: string }[] = [
     { id: "company", title: "Company details", description: "Basic information & contact" },
     { id: "documents", title: "Branding & docs", description: "Logo and legal documents" },
-    { id: "admin", title: "Admin account", description: "Primary user credentials" },
+    { id: "plan", title: "Plan", description: "What they are entitled to" },
+    { id: "admin", title: "Administrator", description: "Who gets the invitation" },
     { id: "review", title: "Review & submit", description: "Verify before creating" },
 ];
 
@@ -131,6 +152,18 @@ export default function NewCompanyPage() {
     const queryClient = useQueryClient();
 
     const [activeStep, setActiveStep] = useState<StepId>("company");
+
+    // Phase 6: the plans to choose from. A platform with no plan yet still onboards - the step says
+    // so and the company starts with none, which is what happens today for every company.
+    const { data: plans = [], isLoading: plansLoading } = useQuery({
+        queryKey: ["global", "plans", "onboarding"],
+        queryFn: async () => {
+            const res = await apiFetch<{ plans?: PlanRow[] }>("/api/v1/global/plans");
+            if (!res.success || !res.data) return [] as PlanRow[];
+            return (res.data.plans ?? []).filter((p) => p.isActive);
+        },
+        staleTime: 5 * 60 * 1000,
+    });
     const [showPassword, setShowPassword] = useState(false);
     const [isGeneratingCode, setIsGeneratingCode] = useState(false);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -158,6 +191,7 @@ export default function NewCompanyPage() {
         superAdminName: "",
         superAdminEmail: "",
         password: "",
+        planId: "",
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -435,6 +469,20 @@ export default function NewCompanyPage() {
                 });
                 if (!r.success) {
                     toast.warning("Company created, but logo upload failed");
+                }
+            }
+
+            // Phase 6: the plan is assigned here, through the route that already does it, so a new
+            // company is never left with none because somebody forgot a second screen.
+            if (companyId && variables.planId) {
+                const assigned = await apiFetch(`/api/v1/global/companies/${companyId}/assign-plan`, {
+                    method: "POST",
+                    body: { planId: variables.planId } as unknown,
+                });
+                if (!assigned.success) {
+                    toast.warning("Company created, but the plan was not assigned", {
+                        description: typeof assigned.error === "string" ? assigned.error : "Assign it from Billing.",
+                    });
                 }
             }
 
@@ -1024,19 +1072,84 @@ export default function NewCompanyPage() {
                                 </div>
                             )}
 
+                            {/* ---------- Step: Plan (phase 6, R10-F16) ---------- */}
+                            {activeStep === "plan" && (
+                                <div className="p-6 md:p-8">
+                                    <SectionHeader
+                                        title="Plan"
+                                        description="What this company is entitled to. It can be changed later from Billing."
+                                    />
+
+                                    {plansLoading ? (
+                                        <p className="text-sm text-slate-500">Reading the plans…</p>
+                                    ) : plans.length === 0 ? (
+                                        <div className="rounded-lg border border-amber-100 bg-amber-50/50 p-3.5 flex items-start gap-2.5">
+                                            <Info className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+                                            <div className="text-xs text-amber-900 leading-relaxed">
+                                                There are no active plans to choose from. The company will be created
+                                                without one — which is what happened to every company before this step
+                                                existed — and a plan can be assigned from Billing afterwards.
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {plans.map((plan) => {
+                                                const chosen = formData.planId === plan.id;
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        key={plan.id}
+                                                        onClick={() => setFormData((p) => ({ ...p, planId: chosen ? "" : plan.id }))}
+                                                        className={cn(
+                                                            "text-left rounded-lg border p-4 transition-colors",
+                                                            chosen
+                                                                ? "border-slate-900 bg-slate-50"
+                                                                : "border-slate-200 bg-white hover:border-slate-300",
+                                                        )}
+                                                    >
+                                                        <div className="flex items-baseline justify-between gap-3">
+                                                            <p className="text-sm font-semibold text-slate-900">{plan.name}</p>
+                                                            <p className="text-sm font-bold text-slate-900 tabular-nums">
+                                                                {plan.monthlyPrice}
+                                                                <span className="text-xs font-medium text-slate-500"> / month</span>
+                                                            </p>
+                                                        </div>
+                                                        <p className="mt-1.5 text-xs text-slate-500">
+                                                            Up to {plan.maxBuildings} building(s), {plan.maxUnits} unit(s),{" "}
+                                                            {plan.maxStaffUsers} staff login(s)
+                                                            {plan.setupPrice ? ` · ${plan.setupPrice} to set up` : ""}
+                                                        </p>
+                                                        {chosen ? (
+                                                            <p className="mt-2 text-xs font-semibold text-slate-900">Chosen</p>
+                                                        ) : null}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
+                                    <p className="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+                                        <Info className="h-3.5 w-3.5" />
+                                        Choosing nothing is allowed: the company is created and the plan is assigned later.
+                                    </p>
+                                </div>
+                            )}
+
                             {/* ---------- Step: Admin ---------- */}
                             {activeStep === "admin" && (
                                 <div className="p-6 md:p-8">
                                     <SectionHeader
-                                        title="Super admin account"
-                                        description="This user will own the company workspace and can invite team members"
+                                        title="The administrator"
+                                        description="The one person who can sign in on day one. They set their own password."
                                     />
 
-                                    <div className="rounded-lg border border-amber-100 bg-amber-50/50 p-3.5 mb-6 flex items-start gap-2.5">
-                                        <Shield className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-                                        <div className="text-xs text-amber-900 leading-relaxed">
-                                            The credentials below grant full administrative access to the new company.
-                                            Share them securely after creation.
+                                    <div className="rounded-lg border border-emerald-100 bg-emerald-50/50 p-3.5 mb-6 flex items-start gap-2.5">
+                                        <Shield className="h-4 w-4 text-emerald-700 mt-0.5 shrink-0" />
+                                        <div className="text-xs text-emerald-900 leading-relaxed">
+                                            <strong>No password is e-mailed.</strong> When this company is created, this
+                                            person receives a link and sets their own password; nobody here ever sees it.
+                                            The password below exists only so the account is never without one — it is
+                                            not sent anywhere, and it is not how they get in.
                                         </div>
                                     </div>
 
@@ -1190,12 +1303,24 @@ export default function NewCompanyPage() {
                                         />
 
                                         <ReviewSection
-                                            title="Admin account"
+                                            title="Plan"
+                                            onEdit={() => setActiveStep("plan")}
+                                            items={[
+                                                [
+                                                    "Plan",
+                                                    plans.find((pl) => pl.id === formData.planId)?.name ||
+                                                    "None - assign one later from Billing",
+                                                ],
+                                            ]}
+                                        />
+
+                                        <ReviewSection
+                                            title="Administrator"
                                             onEdit={() => setActiveStep("admin")}
                                             items={[
                                                 ["Name", formData.superAdminName],
                                                 ["Email", formData.superAdminEmail],
-                                                ["Password", "••••••••"],
+                                                ["How they get in", "An invitation to set their own password"],
                                             ]}
                                         />
                                     </div>

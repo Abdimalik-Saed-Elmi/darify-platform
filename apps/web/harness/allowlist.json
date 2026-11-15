@@ -221,6 +221,10 @@
     {
       "path": "components/alarms/AlarmFeed.tsx",
       "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
+      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step."
     }
   ],
   "scriptsOnly": [
