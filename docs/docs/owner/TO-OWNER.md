@@ -1,5 +1,16 @@
 # To the owner
 
+**23:30 — the sidebar: your 23:05 collapse and your 14:10 typography are both in, and it is STILL
+OVER.** Measured at 1366x768 on the company with all three business lines, every module group
+closed: **739px against 642px of room — 97px over** while a business line is open; **0 over, it fits
+exactly**, when no line is open (the dashboard, and every money, services and company page). Before
+today it was 160 over. The collapse saves ~217px; your 14:10 typography costs ~154px, because seven
+headings at +22px each is most of what the collapse bought. **Seven headings are now 281px — 38% of
+the column.** I have not shaved anything: the levers, measured, are in
+`docs/briefs/b21/sidebar-business-lines.md`, and the one I would choose is listed there.
+
+---
+
 **19:40 — your 18:40 note is answered: one role, five screens.**
 `docs/spec/Sukaan-User-Guide-Manager-v1.pdf` (11 pages), its words in
 `docs/spec/user-guide/manager/content.md`, the account of it in
