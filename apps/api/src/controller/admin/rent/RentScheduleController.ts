@@ -10,6 +10,9 @@ import {
   withCoveringInvoices,
   recomputeScheduleStatus,
 } from "@/services/rent-schedule.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+// ----- the owner's ruling C (14 November 2026) -----
+import { guardRentScheduleUnit, rentSchedulePeriodMoved } from "@/services/rent-schedule-unit.service";
 import {
   rentScheduleCreateSchema,
   rentScheduleRegenerateSchema,
@@ -147,16 +150,27 @@ export const createScheduleForLease = async (req: Request, res: Response) => {
     if (denyIfManagerBuildingDenied(req, res, lease.unit.buildingId)) return;
 
     const body = parsed.data;
-    const created = await prisma.rentSchedule.create({
-      data: {
+    // Ruling C (the owner, 14 November 2026): a hand-made rent schedule row on a Unit outside
+    // Property Management is refused, by the same name and in the same words as a lease, judged on
+    // the days of its own period. Claimed and re-read inside the transaction that writes the row
+    // (Brief 19), so this row and a change to the Building's period cannot both commit blind.
+    const created = await prisma.$transaction(async (tx) => {
+      await guardRentScheduleUnit(tx, {
         companyId,
-        leaseId,
-        periodStartDate: body.periodStartDate,
-        periodEndDate: body.periodEndDate,
-        dueDate: body.dueDate,
-        expectedAmount: body.expectedAmount,
-        notes: body.notes,
-      },
+        unitId: lease.unit.id,
+        period: { start: body.periodStartDate, end: body.periodEndDate },
+      });
+      return tx.rentSchedule.create({
+        data: {
+          companyId,
+          leaseId,
+          periodStartDate: body.periodStartDate,
+          periodEndDate: body.periodEndDate,
+          dueDate: body.dueDate,
+          expectedAmount: body.expectedAmount,
+          notes: body.notes,
+        },
+      });
     });
 
     await recomputeScheduleStatus(created.id);
@@ -180,6 +194,10 @@ export const createScheduleForLease = async (req: Request, res: Response) => {
       message: "Schedule row created",
     });
   } catch (error) {
+    // Ruling C: the same refusal, by the same name, as a lease.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error creating schedule:", error);
     return res.status(500).json({
       success: false,
@@ -192,7 +210,8 @@ async function loadScheduleForCompany(scheduleId: string, companyId: string) {
   return prisma.rentSchedule.findFirst({
     where: { id: scheduleId, companyId, isDeleted: false },
     include: {
-      lease: { select: { id: true, status: true, paymentFrequency: true } },
+      // unitId: ruling C needs the Unit an edit would move this period onto.
+      lease: { select: { id: true, status: true, paymentFrequency: true, unitId: true } },
     },
   });
 }
@@ -243,7 +262,23 @@ export const updateRentSchedule = async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.rentSchedule.update({
+    // Ruling C, the lease-edit shape: an edit that MOVES the period is judged on the days it
+    // would move onto, exactly as a new row is. An edit that leaves the days alone is not judged —
+    // it cannot move the charge into days outside Property Management, and a status or a note is
+    // not a charge.
+    const moved = rentSchedulePeriodMoved(existing, body);
+    await prisma.$transaction(async (tx) => {
+      if (moved) {
+        await guardRentScheduleUnit(tx, {
+          companyId,
+          unitId: existing.lease.unitId,
+          period: {
+            start: body.periodStartDate ?? existing.periodStartDate,
+            end: body.periodEndDate ?? existing.periodEndDate,
+          },
+        });
+      }
+      await tx.rentSchedule.update({
       where: { id: scheduleId },
       data: {
         ...(body.periodStartDate !== undefined && {
@@ -259,6 +294,7 @@ export const updateRentSchedule = async (req: Request, res: Response) => {
         ...(body.status !== undefined && { status: body.status }),
         ...(body.notes !== undefined && { notes: body.notes }),
       },
+      });
     });
 
     await recomputeScheduleStatus(scheduleId);
@@ -283,6 +319,10 @@ export const updateRentSchedule = async (req: Request, res: Response) => {
       message: "Schedule updated",
     });
   } catch (error) {
+    // Ruling C: the same refusal, by the same name, as a lease.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error updating schedule:", error);
     return res.status(500).json({
       success: false,
