@@ -329,7 +329,7 @@ function BuildingCard({
                 ) : null}
                 <div className="mt-[11px] flex border-t border-[color:var(--line-soft)] pt-[11px]">
                     <div className="flex-1">
-                        <p className="text-[9.5px] font-bold tracking-[0.09em] text-[color:var(--ink-3)] uppercase">Units</p>
+                        <p className="text-[9.5px] font-bold tracking-[0.09em] text-[color:var(--ink-3)] uppercase">Managed units</p>
                         <p className="mt-0.5 text-sm font-bold text-[color:var(--ink)] tabular-nums">{row.unitCount}</p>
                     </div>
                     <div className="flex-1">
