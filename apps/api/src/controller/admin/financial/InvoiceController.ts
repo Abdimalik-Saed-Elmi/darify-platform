@@ -65,6 +65,8 @@ import {
   type PreparedUtilityCharge,
 } from "@/services/utility/utility-charge.service";
 import { addChargesToInvoice } from "@/services/utility/utility-charge-rules";
+import { guardRentInvoiceUnit } from "@/services/rent-invoice-unit.service";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import {
   parseRentPeriods,
   serializeRentPeriods,
@@ -487,6 +489,10 @@ export const createInvoice = async (req: Request, res: Response) => {
     // the bulk run. A concurrent charge for the same Unit, type and period meets the partial unique
     // index; that is answered as the overlap refusal (409) and nothing is written.
     const created = await withCashAndBankTransaction(async (tx) => {
+      // Brief 20: rent invoiced by hand is judged on the Invoice's own days; a deposit-only or utility-only Invoice carries no owner rent.
+      if (amounts.rentAmount > 0) {
+        await guardRentInvoiceUnit(tx, { companyId, unitId: body.unitId, periodStartDate: body.periodStartDate, periodEndDate: body.periodEndDate, leaseId: body.leaseId });
+      }
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       const invoice = await tx.invoice.create({
         data: {
@@ -543,6 +549,10 @@ export const createInvoice = async (req: Request, res: Response) => {
       message: "Invoice created",
     });
   } catch (error) {
+    // Brief 20: the Unit is not in Property Management for the Invoice's days; refused by name, with its code (409), as a lease is.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error creating invoice:", error);
     return res.status(500).json({ success: false, error: "Failed to create invoice" });
   }
@@ -898,7 +908,21 @@ export const updateInvoice = async (req: Request, res: Response) => {
     // M14 (review F2): the Invoice and its charges' new periods are one transaction. A concurrent
     // charge holding the new period meets the partial unique index; that is answered as the overlap
     // refusal (409) and the Invoice is left as it was.
+    // Brief 20 (ledger review F1): an edit that puts rent on a Unit or on days it was not on is judged
+    // as raising it is, on the Invoice's RESULTING Unit and days. Only when the Unit changes, the rent
+    // amount rises or a period date changes, and the resulting rent is above 0: a note, a due date or a tenant edit on
+    // an Invoice already issued is not refused.
+    const rentPlacementChanged =
+      (nextRentAmount ?? 0) > 0 &&
+      (nextUnitId !== existing.unitId ||
+        (nextRentAmount ?? 0) > invoiceChargeAmounts(existing).RENT ||
+        nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
+        nextPeriodEnd.getTime() !== existing.periodEndDate.getTime());
+
     const updated = await withCashAndBankTransaction(async (tx) => {
+      if (rentPlacementChanged) {
+        await guardRentInvoiceUnit(tx, { companyId, unitId: nextUnitId, periodStartDate: nextPeriodStart, periodEndDate: nextPeriodEnd, leaseId: nextLeaseId });
+      }
       const row = await tx.invoice.update({
         where: { id: existing.id },
         data: {
@@ -956,6 +980,10 @@ export const updateInvoice = async (req: Request, res: Response) => {
       message: "Invoice updated",
     });
   } catch (error) {
+    // Brief 20: the Unit is not in Property Management for the Invoice's days; refused by name, with its code (409), as a lease is.
+    if (error instanceof UnitNotInPropertyManagementError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
     logger.error("Error updating invoice:", error);
     return res.status(500).json({ success: false, error: "Failed to update invoice" });
   }

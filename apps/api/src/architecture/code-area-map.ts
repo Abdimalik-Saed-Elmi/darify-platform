@@ -124,6 +124,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/unit-occupancy.service.ts",
     "src/services/ownership-occupancy.service.ts",
     "src/services/owner-charge.service.ts",
+    "src/services/rent-payment-unit.service.ts",
+    "src/services/rent-invoice-unit.service.ts",
+    "src/services/rent-schedule-unit.service.ts", // the owner's ruling C
     "src/services/owner-ledger*.ts",
     "src/services/service-charge-rate*.ts",
     "src/services/maintenance-cost.ts",
