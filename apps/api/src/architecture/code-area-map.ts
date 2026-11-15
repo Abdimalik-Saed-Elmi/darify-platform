@@ -55,6 +55,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/cache-bust-url.ts",
     "src/utils/uploaded-image-url.ts", // brief 17: fallback:// photograph to a data URL, no import
     "src/lib/process-fault.ts", // brief 19: the process-wide catch; imports the logger and the audit writer only
+    "src/lib/request-fault.ts", // phase 4: the fault caught at the edge of a request; the logger, the audit writer and process-fault only
   ),
   // Dead code that Brief 8 section A deletes; mapped only so no file under src/lib or src/utils is unchecked.
   ...r("platform", "src/utils/pdfGenerator.ts"),
@@ -223,7 +224,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- brief 8 section B: Association Management's HTTP layer (its domain code is src/areas/assoc/**) -----
   ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
   // ----- end brief 8 section B -----
-  ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**"),
+  ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**",
+    "src/services/jobs/job-alarm.ts", // phase 4: a scheduled job's alarm; it writes the books' PostingFailure for a company-scoped run
+  ),
   // ----- the owner's ruling B (14 November 2026): the alarm screens -----
   // books, and not platform, because the Company's alarm store is PostingFailure, which is books.
   // The platform's list reads AuditLog PROCESS_FAULT rows, and every area may read the kernel.

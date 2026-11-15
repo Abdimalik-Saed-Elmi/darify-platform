@@ -581,8 +581,19 @@ export const deleteCompany = async (req: Request, res: Response) => {
       prisma.document.count(byCompany),
     ]);
     if (coreRows.some((n) => n > 0)) {
-      console.error("Error deleting company:", `company ${req.params.id} still has core rows (Building, UnitType, Unit, Ownership, Facility, Document: ${coreRows.join("/")}); the delete is refused`);
-      return res.status(500).json({ success: false, error: "Failed to delete company" });
+      // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." Same story as
+      // the login above: the 500 was the Prisma error's own status, kept under ADR-018. The refusal
+      // now names what is in the way. Pinned by company-delete.mongo.test.ts.
+      const labels = ["building", "unit type", "unit", "ownership", "facility", "document"];
+      const inTheWay = labels
+        .map((label, index) => ({ label, count: coreRows[index] ?? 0 }))
+        .filter((row) => row.count > 0);
+      return res.status(409).json({
+        success: false,
+        error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Remove them first.`,
+        code: "COMPANY_NOT_EMPTY",
+        details: { inTheWay },
+      });
     }
 
     await prisma.company.delete({ where: { id: req.params.id } });

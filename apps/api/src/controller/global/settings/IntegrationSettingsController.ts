@@ -30,6 +30,7 @@ import {
   sessionKeyFromScope,
 } from "@/services/integration/whatsapp-web.service";
 import { emailSettingsPutSchema, emailSettingsTestSchema } from "@/validation/admin/setting/EmailSettingsValidation";
+import { reportRequestFault } from "@/lib/request-fault";
 import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema } from "@/validation/admin/setting/SmsSettingsValidation";
 import {
   whatsAppSettingsSendTestSchema,
@@ -395,7 +396,13 @@ export const postPlatformWhatsAppWebConnect = async (_req: Request, res: Respons
       },
     });
   } catch (error) {
-    const recovered = await resolveWhatsAppConnectAfterError(platformScope);
+    // Phase 4: an await inside the catch. See the admin controller for the reasoning.
+    let recovered: Awaited<ReturnType<typeof resolveWhatsAppConnectAfterError>> | null = null;
+    try {
+      recovered = await resolveWhatsAppConnectAfterError(platformScope);
+    } catch (recoveryFault) {
+      await reportRequestFault("POST /global/settings/whatsapp/web/connect (recovery after a failed connect)", recoveryFault);
+    }
     if (recovered) {
       return res.status(200).json({
         success: true,

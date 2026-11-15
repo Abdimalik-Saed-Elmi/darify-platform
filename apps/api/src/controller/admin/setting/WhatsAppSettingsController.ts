@@ -17,6 +17,7 @@ import {
   sessionKeyFromScope,
 } from "@/services/integration/whatsapp-web.service";
 import { recordOutboundMessage } from "@/services/messaging/outbound-message-record";
+import { reportRequestFault } from "@/lib/request-fault";
 import {
   whatsAppSettingsSendTestSchema,
   whatsAppWebEnabledSchema,
@@ -122,7 +123,15 @@ export const postWhatsAppWebConnect = async (req: Request, res: Response) => {
   } catch (error) {
     const companyId = (req as { user?: { companyId?: string } }).user?.companyId;
     if (companyId) {
-      const recovered = await resolveWhatsAppConnectAfterError(companyScope(companyId));
+      // Phase 4: this await sits INSIDE the catch. If it rejects, nothing answers the request
+      // (Express 4 does not follow the promise). The alarm is raised and the handler falls through
+      // to its own 400, which carries the original error - the more useful sentence of the two.
+      let recovered: Awaited<ReturnType<typeof resolveWhatsAppConnectAfterError>> | null = null;
+      try {
+        recovered = await resolveWhatsAppConnectAfterError(companyScope(companyId));
+      } catch (recoveryFault) {
+        await reportRequestFault("POST /admin/settings/whatsapp/web/connect (recovery after a failed connect)", recoveryFault);
+      }
       if (recovered) {
         return res.status(200).json({
           success: true,

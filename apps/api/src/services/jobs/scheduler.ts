@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import logger from '@/utils/logger';
 import { JOB_NAMES } from '@/services/jobs/registry';
 import { executeJob } from '@/services/jobs/runner';
+import { raiseJobFailureAlarm, raiseJobSummaryAlarm } from '@/services/jobs/job-alarm';
 
 let started = false;
 
@@ -22,9 +23,11 @@ export function startAutomationScheduler() {
     logger.info(`Automation cron tick (${cronExpr}): running ${hourlyJobs.length} jobs`);
     for (const name of hourlyJobs) {
       try {
-        await executeJob(name);
+        // Phase 4: a run that finishes with errors threw nothing and left no durable trace before
+        // this. auto-generate-invoices is one of these jobs, and it creates invoices.
+        await raiseJobSummaryAlarm(await executeJob(name));
       } catch (e) {
-        logger.error(`Cron job ${name} failed`, e);
+        await raiseJobFailureAlarm(name, e);
       }
     }
   });
@@ -42,9 +45,9 @@ export function startAutomationScheduler() {
     }
     demoJobRunning = true;
     try {
-      await executeJob('scheduled-demo-messages');
+      await raiseJobSummaryAlarm(await executeJob('scheduled-demo-messages'));
     } catch (e) {
-      logger.error('Cron job scheduled-demo-messages failed', e);
+      await raiseJobFailureAlarm('scheduled-demo-messages', e);
     } finally {
       demoJobRunning = false;
     }

@@ -27,6 +27,7 @@ import {
   whatsAppWebEnabledSchema,
 } from "@/validation/admin/setting/WhatsAppSettingsValidation";
 import { z } from "zod";
+import { reportRequestFault } from "@/lib/request-fault";
 
 const utilityWhatsAppPutSchema = whatsAppWebEnabledSchema.extend({
   useCompanyDefaults: z.boolean().optional(),
@@ -217,9 +218,21 @@ export const postUtilityWhatsAppWebConnect = async (req: AuthRequest, res: Respo
         type: "utility" as const,
         utilityCompanyId: ctx.utilityCompanyId,
       };
-      const recovered = await resolveWhatsAppConnectAfterError(scope);
+      // Phase 4: an await inside the catch. See the admin controller for the reasoning.
+      let recovered: Awaited<ReturnType<typeof resolveWhatsAppConnectAfterError>> | null = null;
+      try {
+        recovered = await resolveWhatsAppConnectAfterError(scope);
+      } catch (recoveryFault) {
+        await reportRequestFault("POST /utility/settings/whatsapp/web/connect (recovery after a failed connect)", recoveryFault);
+      }
       if (recovered) {
-        const integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
+        // Phase 4: the second await inside the same catch.
+        let integrationCtx: Awaited<ReturnType<typeof getUtilityIntegrationContext>> | null = null;
+        try {
+          integrationCtx = await getUtilityIntegrationContext(ctx.utilityCompanyId);
+        } catch (recoveryFault) {
+          await reportRequestFault("POST /utility/settings/whatsapp/web/connect (reading the integration context after a failed connect)", recoveryFault);
+        }
         const meta = integrationCtx
           ? utilityIntegrationMeta(integrationCtx, true)
           : {};

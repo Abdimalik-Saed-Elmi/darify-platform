@@ -20,6 +20,8 @@ import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
  * It uses its own database (b11s5_company_delete_test), dropped before each case. The handler's Prisma
  * client (`@/lib/prisma`) is this file's client, as the other *.mongo.test.ts files do it.
  */
+// Phase 4 (the owner, 15 November 2026): the same change as the login's delete - the refusal is now
+// 409 COMPANY_NOT_EMPTY, naming each kind of record in the way and how many, instead of a 500.
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const DB = "b11s5_company_delete_test";
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
@@ -91,14 +93,15 @@ describe.skipIf(!local)("DELETE /global/company/delete/:id on a real mongod (b08
   };
 
   for (const model of Object.keys(children)) {
-    it(`refuses to delete a Company that has a ${model}, with the response the relation's Restrict gave (500, same body); nothing is deleted`, async () => {
+    it(`refuses to delete a Company that has a ${model}, as a refusal and not a crash (409, naming what is in the way; phase 4); nothing is deleted`, async () => {
       const company = await makeCompany(`Probe ${model}`);
       await children[model](company.id);
 
       const out = await call(deleteCompany, { id: company.id });
 
-      expect(out.status).toBe(500);
-      expect(out.body).toEqual({ success: false, error: "Failed to delete company" });
+      expect(out.status).toBe(409);
+      expect(out.body).toMatchObject({ success: false, code: "COMPANY_NOT_EMPTY" });
+      expect(String((out.body as { error: string }).error)).toContain("cannot be deleted");
       expect(await db.company.findUnique({ where: { id: company.id } })).not.toBeNull();
       expect(await countOf[model](company.id)).toBe(1);
       expect(await db.auditLog.count({ where: { entityType: "COMPANY", action: "DELETE" } })).toBe(0);
