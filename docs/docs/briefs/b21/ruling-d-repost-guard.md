@@ -7,6 +7,45 @@ are run as a set.
 > until the day someone scales it, and on that day nobody re-reads this decision. A supplier
 > balance that can be left wrong with no alarm is worth four hours whatever the topology is today."
 
+## The ledger review found my own account of this wrong, and two harms I had introduced
+
+The review the ruling requires was run before this was committed, and it is the reason the section
+below says what it says. **Three things it caught, all of them mine:**
+
+1. **My premise was wrong (F2).** I wrote that two runs could post twice "with no alarm". They
+   could not: `JournalEntry.postingKey` is unique, and a reversal updates the original entry's own
+   document, so a double post and a double reversal were both already impossible. What two runs
+   really produced was **duplicate-key failures that each raised the books alarm and left the
+   re-post due** — noise and waste, not silence. The guard turns that into a clean conflict the
+   runner retries. That is still worth having, and it is still what the ruling asks for, but the
+   claim to make for it is this one. This is the second time in two days I have stated a cause in
+   the same confident voice as a measurement; the file and this brief now say what is true.
+2. **My test proved almost nothing (F1, a MUST-FIX).** The reviewer re-ran my concurrency test
+   with the guard stubbed out: **every ledger assertion still passed.** The in-memory client
+   detects a conflict only at commit and conflicts on any overlapping write, so the property the
+   design rests on is invisible to it. The tests are rewritten below, and the file now says in its
+   header what it cannot prove and where that is proved instead.
+3. **I introduced two new harms.** A lost claim raised an M4 alarm **per invoice** — on a company
+   with 800 invoices and two processes, hundreds of alarm rows that mean nothing, on the very
+   screen ruling B had just built (F5). And an unwrapped throw from the claim or the stamp would
+   **abort the whole books catch-up** for that company — every waiting invoice, payment, expense
+   and owner payout left unposted because one small document could not be claimed (F6). Both are
+   fixed: a contention is counted and logged, never alarmed, and it suppresses the stamp exactly as
+   a failure does; and neither the guard's making nor the stamp can throw past the re-post.
+
+Also fixed from the same review: the counters were being added up inside the retried transaction
+body, so a rolled-back attempt was counted (F9); a missing guard document wore the retryable
+error's clothes although nothing in the retry loop re-creates it (F7); the maker was typed as a
+transaction client when it must never be given one (F8); the architecture rule passed with either
+claim deleted (F13); and the Tenants figure in the same batch still disagreed with Occupied and
+Vacant because those exclude units outside Property Management and it did not (F14).
+
+**What the review cleared explicitly:** the claim is in the right place (nothing that the posting
+decision reads escapes it); the per-invoice failure path is right (atomic, alarmed, stamp
+suppressed); Brief 18's lost-update fix is intact in both directions; nothing else writes the
+guard; and no non-negotiable is touched — no journal line altered, no fund mixed, no money field
+added, nothing deleted.
+
 ## What was unprotected, exactly
 
 The Supplier-utility re-post (`repostSupplierUtilities`) walks a Company's Invoices and, for each,
@@ -49,7 +88,10 @@ the runner treats it as a conflict to retry rather than a failure to alarm.
 
 ## Proved twice, because one proof was not enough
 
-**Against the in-memory client** (`supplier-utility-repost-guard.b21.test.ts`, 6 tests), in the
+**Against the in-memory client** (`supplier-utility-repost-guard.b21.test.ts`, 6 tests) — and its
+header now states plainly that it cannot see the fast-fail property, only that every transaction
+writes the guard, that a contended run does not alarm, and that the counters report committed work
+— in the
 world the existing supplier-utility suite uses — an Invoice of rent 300 plus 100 kWh at 0.40, paid
 in full, posted before the Provider had a Supplier, so the re-post has to move Blue Sky's 33:
 
@@ -63,15 +105,18 @@ in full, posted before the Provider had a Supplier, so the re-post has to move B
 - a claim with no guard document is a P2034 / 409, the retryable kind, not a silent skip;
 - one Company's guard is not another's.
 
-**Against a real mongod** (`repost-guard.mongo.test.ts`, 3 tests), because the design rests on a
-guarantee the fake only imitates:
+**Against a real mongod** (`repost-guard.mongo.test.ts`, 4 tests), rewritten after the review
+because the first version drove the raw driver and never called this code at all — it proved a
+MongoDB property, not that we obtain it. Every case now goes through `claimBooksRepost` inside
+`withCashAndBankTransaction`, which is how the re-post uses it:
 
-- two transactions claiming **one** Company's guard: one commits, the other is refused with a
-  WriteConflict, and exactly one claim lands;
-- two transactions claiming **two** Companies' guards both commit — one Company never blocks
-  another;
-- **the loser's whole transaction is lost, not just its claim** — the work it protects never
-  reaches the database, which is why the claim is written first.
+- two runs claiming **one** Company's guard: both end correct, and the bodies are entered more
+  times than there are runs — the conflict is real, surfaced through Prisma's `updateMany` and
+  recognised by `isRetryableWriteConflict`;
+- **a transaction whose snapshot predates the winner's commit cannot claim after it** — the case
+  the design's own sentence rests on, and the one the first version missed;
+- two Companies do not block each other: no conflict, no retry;
+- the work a lost claim protects moves once per **committed** run, not once per attempt.
 
 ## One pinned architecture rule had to change, and what it still guarantees
 
@@ -91,5 +136,8 @@ dropped: pm still writes nothing of `BooksSettings`.
 | The 6 in-memory tests | Pass |
 | The 3 real-mongod tests | Pass (run against a local mongod, in their own database, dropped after) |
 | `npx vitest run src/architecture` | 163 passed, with the pinned rule updated as above |
-| Full suite, live Mongo and the golden master | Run as a set before landing |
-| **Ledger review** | Required by the ruling; run on this change |
+| Full suite | **2420 passed**, 0 failed |
+| `node scripts/business-day-zones.js` | 81 passed |
+| PM route characterisation | 448 routes, unchanged |
+| Live Mongo and the golden master | Run as one set with K and A before landing |
+| **Ledger review** | Run, and its findings fixed — see the top of this brief |
