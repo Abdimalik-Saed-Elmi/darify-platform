@@ -36,7 +36,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon: Icon, label, href }) =>
                     : "gap-[9px] px-[9px] py-[6.5px] mx-1 my-0.5",
                 isActive
                     ? "bg-[linear-gradient(90deg,#1570B8,#0E5B98)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] font-semibold"
-                    : "text-[#DCE8F2] hover:bg-white/10 hover:text-white"
+                    : "text-[color:var(--ink-on-navy-strong)] hover:bg-white/10 hover:text-white"
             )}
         >
             <Icon
@@ -47,7 +47,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon: Icon, label, href }) =>
                 )}
             />
             {!showCollapsed && (
-                <span className="text-[12.5px] leading-tight">{label}</span>
+                <span className="text-[13px] leading-tight">{label}</span>
             )}
         </Link>
     );

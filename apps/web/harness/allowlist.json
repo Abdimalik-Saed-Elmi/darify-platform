@@ -4,7 +4,7 @@
   "allow": [
     {
       "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform-modules | module-access); no RouteType field"
+      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform-modules | module-access); no RouteType field ALSO the owner's 23:05 ruling: the three business headings (PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE) carry a chevron and collapse, as a second accordion one level up - one open at a time, the line holding the current page open from the route, and the whole level absent when the company has only one business line. OVERVIEW, FINANCE, SERVICES & SUPPLY and COMPANY stay labels, as he ruled. ALSO his 14:10 typography on every heading: a hairline above (none above the first), 16px above and 4px below, 10px/.14em/600."
     },
     {
       "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
@@ -12,7 +12,7 @@
     },
     {
       "path": "app/globals.css",
-      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md"
+      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md ALSO 14:10: adds --ink-on-navy-strong (#e9eff5), the near-white the module labels brighten to; measured 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy and 6.22:1 on --navy-lift."
     },
     {
       "path": "components/ui/sidebar.tsx",
@@ -32,7 +32,7 @@
     },
     {
       "path": "app/sidebar/_components/SidebarItem.tsx",
-      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before"
+      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before Owner, 15 November 2026, 14:10: the same two changes as SidebarDropdown - the label brightens to --ink-on-navy-strong and goes to 13px."
     },
     {
       "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
@@ -225,6 +225,10 @@
     {
       "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
       "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarDropdown.tsx",
+      "rule": "Owner, 15 November 2026, 14:10: the module label brightens from #DCE8F2 to --ink-on-navy-strong and goes to 13px, so a bright module reads against a muted heading. Nothing else in the row changed."
     }
   ],
   "scriptsOnly": [

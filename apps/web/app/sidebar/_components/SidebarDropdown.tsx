@@ -157,7 +157,7 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
           : "justify-between px-[9px] py-[6.5px] my-0.5 mx-1",
         isAnySubItemActive
           ? "bg-[linear-gradient(90deg,#1570B8,#0E5B98)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-          : "text-[#DCE8F2] hover:bg-white/10 hover:text-white"
+          : "text-[color:var(--ink-on-navy-strong)] hover:bg-white/10 hover:text-white"
       )}
     >
       <div className={cn(
@@ -174,7 +174,7 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
         {!showCollapsed && (
           <span className={cn(
             "text-left truncate",
-            isCategory ? "text-[11px] font-semibold tracking-wider" : "text-[12.5px] font-semibold"
+            isCategory ? "text-[11px] font-semibold tracking-wider" : "text-[13px] font-semibold"
           )}>
             {displayLabel}
           </span>

@@ -231,6 +231,12 @@
        6.82:1 on --navy-deep   7.64:1 on --navy-ink   4.88:1 on --navy
      NEVER on --navy-lift, where it is 3.61:1 — text on the active pill stays near-white. */
   --ink-on-navy: #a8bac9;
+  /* The owner, 15 November 2026, 14:10: "brighten the modules. Module labels go to --ink
+     (near-white). The heading stays muted at --ink-on-navy." The light theme's --ink is a dark ink
+     and would vanish on navy, so the sidebar carries the dark theme's ink value as a token of its
+     own. Measured: 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy, and - unlike
+     --ink-on-navy - it is still 6.22:1 on --navy-lift, so the active pill is safe too. */
+  --ink-on-navy-strong: #e9eff5;
   /* literal, not --ink-3: light --ink-3 is now #5e7386 (2.8:1 on --navy-deep); this is the old kit value (4.0:1) */
   --brand-muted-on-dark: #7b8ea0;
   --brand-chart-grid: var(--line);
