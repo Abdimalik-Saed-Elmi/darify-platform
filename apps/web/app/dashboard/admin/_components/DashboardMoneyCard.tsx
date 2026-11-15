@@ -1,7 +1,8 @@
 // Follows: app/dashboard/admin/_components/AdminDashboardView.tsx (catalogue row 4)
 // The money card of the v2 dashboard (docs/ui/DESIGN-SPEC.md, "Money cards"): icon chip beside the label,
 // 23px figure, a footer line, and an optional twelve-bar sparkline. The sparkline is drawn only when the
-// caller passes a real series; a card with no series simply has none.
+// caller passes a real series with at least three months of data; below that the card says how many months
+// it has instead, because one bar and eleven empty slots reads as a failure.
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { CHIP_TONE_CLASS, type ChipTone } from "./DashboardStatCard";
@@ -16,6 +17,10 @@ type Props = {
     /** Real per-month values, oldest first. Omit when no endpoint returns one for this figure. */
     series?: number[];
 };
+
+/** Below this many months that carry data, a bar chart reads as a failure, so it is not drawn. */
+const MIN_SPARK_MONTHS = 3;
+const MONTH_WORDS = ["no months", "one month", "two months"];
 
 function Sparkline({ series }: { series: number[] }) {
     const max = Math.max(...series, 0);
@@ -44,6 +49,8 @@ export function DashboardMoneyCard({
     loading,
     series,
 }: Props) {
+    // Months that actually carry money; the API pads the series to twelve with zeros.
+    const monthsWithData = series ? series.filter((v) => v > 0).length : 0;
     return (
         <article className="rounded-[10px] border border-[color:var(--line)] bg-white px-3.5 py-[13px]">
             <div className="flex items-center gap-[9px]">
@@ -69,7 +76,15 @@ export function DashboardMoneyCard({
                 )}
             </div>
             <p className="flex items-center gap-[7px] text-[11px] text-[color:var(--ink-3)]">{footer}</p>
-            {series && series.length > 1 && !loading ? <Sparkline series={series} /> : null}
+            {series && series.length > 1 && !loading ? (
+                monthsWithData >= MIN_SPARK_MONTHS ? (
+                    <Sparkline series={series} />
+                ) : (
+                    <p className="mt-2.5 text-[11px] font-semibold text-[color:var(--ink-3)]">
+                        {MONTH_WORDS[monthsWithData]} of data
+                    </p>
+                )
+            ) : null}
         </article>
     );
 }
