@@ -57,4 +57,7 @@ export const OPAQUE_REFERENCE_FIELDS: readonly OpaqueReferenceField[] = [
       "ADR-009, ADR-041(g): the Payment pm recorded for a completed rail transaction, written by pm in the Payment's own transaction and read back by pm (refunds, the at-most-one-payment rule). An opaque id to the books, like JournalLine.sourceId.",
   },
   // ----- end brief 17, P2-1 slice 7 -----
+  // The owner's ruling B (14 November 2026) adds AlarmSeen.seenById, and it needs NO line here:
+  // books may read platform (areas.ts), so the id of the User who marked an alarm seen is an
+  // ordinary implied link, not an exemption. The build says so itself if one is added.
 ];

@@ -95,7 +95,10 @@ const IDS = {
 };
 /** Brief 8's and brief 9's switched routes, and the new layer-2 API: not PM, and changed on purpose. */
 // Brief 15 A: the Company time zone list (R10-R10(a)) is a new platform read, not PM.
-const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/, /^\/buildings\/:buildingId\/location$/];
+// The owner's ruling B (14 November 2026): the alarm list and its seen-mark are books' — they read
+// the PostingFailure store and write AlarmSeen — and they touch no PM route, so the recorded 448
+// answers stay pinned exactly as they are rather than being re-recorded around two new entries.
+const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/, /^\/buildings\/:buildingId\/location$/, /^\/alarms(\/|$)/];
 
 function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
