@@ -85,6 +85,26 @@ and proposed writing a **PM** entitlement at creation. **The code refuses that b
 company with no rows reads as Current Use `none` for the two modules it has not bought, which is
 right. **I did not build to the question; I wrote down why.**
 
+## 5a. The live-Mongo gate earned its keep, and the fake lied again
+
+Every unit test of the invitation passed on the FakePrisma. The **live-Mongo** suite then refused
+the very first accept with "this invitation has already been used", and killed no stale link on a
+re-invitation. One cause for both:
+
+> `acceptedAt` is optional and is not written when the row is created, so in the document it is
+> **missing, not null** - and Prisma on MongoDB does not match a missing field with
+> `{ acceptedAt: null }`. The fake matched it; mongod did not.
+
+Fixed with the shape this codebase already uses for exactly this trap
+(`alarm-feed.service.ts` does it for `companyId`): `OR: [{ acceptedAt: null },
+{ acceptedAt: { isSet: false } }]`, named `STILL_OPEN` and commented where it sits.
+
+**This is the second time the fake has been kinder than the database** (the first was a missing
+`db.defaults` making an idempotency read find nothing, in Phase 1). The fake could be made to match
+Prisma's MongoDB semantics for `null`, which would turn this class of bug into a unit-test failure
+instead of a gate failure. **Not measured and not done here** - it would change what every existing
+fake-backed test means, and that is its own piece of work.
+
 ## 6. What was run
 
 | Gate | Result |
