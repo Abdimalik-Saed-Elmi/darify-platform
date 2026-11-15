@@ -37,6 +37,11 @@ export const PLATFORM_EMAIL_TEMPLATE_PLACEHOLDERS = [
   "email",
   "temporaryPassword",
   "password",
+  // Phase 6 (the owner, 15 November 2026): a password is never e-mailed again. A template that still
+  // prints {{temporaryPassword}} now prints the sentence that says so, and these two carry the
+  // invitation in its place.
+  "invitationLink",
+  "invitationExpires",
   "loginUrl",
   "year",
 ] as const;
@@ -63,6 +68,17 @@ export function getFrontendBaseUrl(): string {
 export function getPlatformLoginUrl(): string {
   return `${getFrontendBaseUrl()}/auth/sign-in`;
 }
+
+/** Where an invitation's token is accepted. The token is in the path, so this URL is the secret. */
+export function getInvitationUrl(token: string): string {
+  return `${getFrontendBaseUrl()}/auth/invitation/${token}`;
+}
+
+/**
+ * What a template that still prints {{temporaryPassword}} prints instead, now that no password is
+ * ever e-mailed (phase 6). It is a sentence, not a secret.
+ */
+export const PASSWORD_NOT_EMAILED = "Set by you, from the link below";
 
 /**
  * Preview / browser URLs (localhost works in the dashboard iframe).
@@ -371,6 +387,8 @@ export function buildPlatformEmailVars(
     email: "admin@horizon.example",
     temporaryPassword: "TempPass!234",
     password: "TempPass!234",
+    invitationLink: `${getFrontendBaseUrl()}/auth/invitation/0123456789abcdef`,
+    invitationExpires: "in 3 days",
     loginUrl,
     year,
     ...overrides,
@@ -409,7 +427,12 @@ export type CompanyOnboardingEmailInput = {
   companyLogo?: string | null;
   adminName: string;
   adminEmail: string;
-  password: string;
+  /** Phase 6: kept so no caller breaks, and NOT merged into either e-mail. */
+  password?: string;
+  /** Where the admin sets their own password. */
+  invitationLink?: string;
+  /** "on 2026-11-18", for the sentence that says when the link stops working. */
+  invitationExpires?: string;
   platformName?: string | null;
 };
 
@@ -440,6 +463,9 @@ function renderPlatformEmailForSend(
 /**
  * Send welcome + credentials emails via platform Resend.
  * Failures are logged and do not throw — company creation must not roll back.
+ *
+ * Phase 6 (the owner, 15 November 2026): `password` is no longer used. It is kept on the input so no
+ * caller breaks, and it is NOT merged into either e-mail; what the admin gets is `invitationLink`.
  */
 export async function sendCompanyOnboardingEmails(
   input: CompanyOnboardingEmailInput,
@@ -467,8 +493,12 @@ export async function sendCompanyOnboardingEmails(
       adminName: input.adminName,
       adminEmail: input.adminEmail,
       email: input.adminEmail,
-      temporaryPassword: input.password,
-      password: input.password,
+      // Phase 6: the password is NOT in this e-mail. Whatever the template asks for, it gets the
+      // sentence, and the invitation link is what the person actually uses.
+      temporaryPassword: PASSWORD_NOT_EMAILED,
+      password: PASSWORD_NOT_EMAILED,
+      invitationLink: input.invitationLink ?? getPlatformLoginUrl(),
+      invitationExpires: input.invitationExpires ?? "",
     });
 
     const to = input.adminEmail.trim();
@@ -515,6 +545,49 @@ export async function sendCompanyOnboardingEmails(
   }
 
   return result;
+}
+
+/**
+ * Phase 6: the invitation e-mail. It is the CREDENTIALS template - "here is how you get in" - with
+ * the invitation link where the password used to be, so there is one template and one meaning.
+ * Returns whether it was sent; a platform with no e-mail configured gets `false`, never a throw,
+ * because the invitation exists either way and the platform screen says so.
+ */
+export async function sendInvitationEmail(input: {
+  to: string;
+  adminName: string;
+  companyName: string;
+  token: string;
+  expiresAt: Date;
+}): Promise<boolean> {
+  try {
+    const config = await resolvePlatformResendConfig();
+    if (!config) {
+      logger.warn("Platform Resend not configured - the invitation was not e-mailed");
+      return false;
+    }
+    const template = await getActivePlatformEmailTemplate(PlatformEmailTemplateType.CREDENTIALS);
+    if (!template) {
+      logger.warn("No active CREDENTIALS template - the invitation was not e-mailed");
+      return false;
+    }
+    const vars = buildPlatformEmailVars({
+      companyName: input.companyName,
+      adminName: input.adminName,
+      adminEmail: input.to,
+      email: input.to,
+      temporaryPassword: PASSWORD_NOT_EMAILED,
+      password: PASSWORD_NOT_EMAILED,
+      invitationLink: getInvitationUrl(input.token),
+      invitationExpires: `on ${input.expiresAt.toISOString().slice(0, 10)}`,
+    });
+    const rendered = renderPlatformEmailForSend(template.subject, template.htmlBody, vars);
+    await sendResendMessage({ config, to: input.to.trim(), subject: rendered.subject, html: rendered.html, attachments: rendered.attachments });
+    return true;
+  } catch (error) {
+    logger.error("sendInvitationEmail failed", error);
+    return false;
+  }
 }
 
 /** Send a single template test via platform Resend (sample merge vars). */

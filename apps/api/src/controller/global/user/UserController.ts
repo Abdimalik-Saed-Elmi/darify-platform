@@ -327,10 +327,14 @@ export const deleteUser = async (req: Request, res: Response) => {
     // The refusal is kept explicitly, with the same status and body (ADR-018), deleted Documents included.
     const uploadedDocuments = await prisma.document.count({ where: { uploadedById: id } });
     if (uploadedDocuments > 0) {
-      console.error("Error deleting user:", `user ${id} uploaded ${uploadedDocuments} document(s); the delete is refused (Document.uploadedById)`);
-      return res.status(500).json({
+      // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." This was kept
+      // at 500 with the body of the Prisma error it replaced (ADR-018), so a deliberate refusal read
+      // as a server fault. It is now a refusal the person can act on. Pinned by user-delete.mongo.test.ts.
+      return res.status(409).json({
         success: false,
-        error: "Failed to delete user",
+        error: `This login cannot be deleted: ${uploadedDocuments} document(s) it uploaded still name it as the uploader. Those documents keep the name of who uploaded them, so the login stays until they are removed.`,
+        code: "USER_HAS_UPLOADED_DOCUMENTS",
+        details: { uploadedDocuments },
       });
     }
 

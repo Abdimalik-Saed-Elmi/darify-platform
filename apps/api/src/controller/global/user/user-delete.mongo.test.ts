@@ -18,6 +18,9 @@ import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
  * It uses its own database (b11s5_user_delete_test), dropped before each case. The handler's Prisma
  * client (`@/lib/prisma`) is this file's client, as the other *.mongo.test.ts files do it.
  */
+// Phase 4 (the owner, 15 November 2026): the refusal above answered 500 because the Prisma error it
+// replaced did (ADR-018). "A refusal is an answer, not a crash" - it is now 409 with a readable
+// sentence and a code, and this file moved with it.
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const DB = "b11s5_user_delete_test";
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
@@ -66,7 +69,7 @@ describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod (K-S2, 
 
   const makeUser = (email: string) => db.user.create({ data: { email, password: "x".repeat(60), name: "Uploader", role: "ADMIN" } });
 
-  it("refuses to delete a login that uploaded a Document, with the response the relation's Restrict gave (500, same body); nothing is deleted", async () => {
+  it("refuses to delete a login that uploaded a Document, as a refusal and not a crash (409, naming the count; phase 4); nothing is deleted", async () => {
     const uploader = await makeUser("uploader@example.test");
     const doc = await db.document.create({
       data: { name: "Licence", fileName: "licence.pdf", type: "LICENCE", url: "s3://test/licence.pdf", fileSize: 10, fileType: "application/pdf", uploadedById: uploader.id, companyId: "000000000000000000000c01", isDeleted: true },
@@ -74,8 +77,9 @@ describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod (K-S2, 
 
     const out = await call(deleteUser, { id: uploader.id });
 
-    expect(out.status).toBe(500);
-    expect(out.body).toEqual({ success: false, error: "Failed to delete user" });
+    expect(out.status).toBe(409);
+    expect(out.body).toMatchObject({ success: false, code: "USER_HAS_UPLOADED_DOCUMENTS", details: { uploadedDocuments: 1 } });
+    expect(String((out.body as { error: string }).error)).toContain("1 document(s)");
     expect(await db.user.findUnique({ where: { id: uploader.id } })).not.toBeNull();
     expect((await db.document.findUniqueOrThrow({ where: { id: doc.id } })).uploadedById).toBe(uploader.id);
     expect(await db.auditLog.count({ where: { entityType: "USER", action: "DELETE" } })).toBe(0);

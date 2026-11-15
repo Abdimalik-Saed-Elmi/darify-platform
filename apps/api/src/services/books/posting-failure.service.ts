@@ -104,6 +104,13 @@ export const POSTING_FAILURE_OPERATION = {
    */
   PM_START_CHANGE_STRANDED_DOCUMENTS: "PM_START_CHANGE_STRANDED_DOCUMENTS",
   // ----- end brief 19 -----
+  /**
+   * Phase 4 (the owner, 15 November 2026): a scheduled job failed, or finished and handed back
+   * errors, for a run that belongs to ONE company. sourceType SCHEDULED_JOB; sourceId is the job's
+   * name. A platform-wide run has no single company and raises the platform alarm instead
+   * (src/services/jobs/job-alarm.ts).
+   */
+  SCHEDULED_JOB: "SCHEDULED_JOB",
 } as const;
 export type PostingFailureOperation = (typeof POSTING_FAILURE_OPERATION)[keyof typeof POSTING_FAILURE_OPERATION];
 

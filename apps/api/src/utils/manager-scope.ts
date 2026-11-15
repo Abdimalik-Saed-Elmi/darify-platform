@@ -6,6 +6,7 @@ import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
 import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { answerRequestFault } from "@/lib/request-fault";
 
 /**
  * Manager scope: company + one or more buildings from StaffAssignment.
@@ -82,9 +83,22 @@ export async function requireManagerScope(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const scope = await getManagerScopeOrRespond(req, res);
+  // Phase 4 (the owner, 15 November 2026): "The request must end - with a refusal the client can
+  // read - and the escape must reach the alarm store." This middleware is mounted router-wide
+  // (routes/manager/Manager.Routes.ts), so a rejection here answered nothing on EVERY manager
+  // route: Express 4 does not follow this promise and there is no error middleware. Catching it
+  // also means the process-wide catch will never see it, so the alarm is raised here instead.
+  let scope: ManagerScope | null;
+  try {
+    scope = await getManagerScopeOrRespond(req, res);
+  } catch (fault) {
+    await answerRequestFault(res, "requireManagerScope", fault);
+    return;
+  }
   if (!scope) return;
   req.managerScope = scope;
+  // Outside the try on purpose: what the route itself throws is the route's to answer, and
+  // answering it here would send a second response.
   next();
 }
 

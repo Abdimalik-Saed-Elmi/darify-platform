@@ -7,15 +7,9 @@ import { AuthRequest } from "@/middlewares/auth";
 import { createOTP, validateOTP, markOTPAsUsed } from "@/services/otpService";
 import { sendOtpCode } from "@/services/otp-delivery.service";
 import { blacklistAllUserTokens } from "@/lib/token-blacklist";
-
-const newPasswordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters long")
-  .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-  .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-  .regex(/[0-9]/, "Password must contain at least one number")
-  .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character")
-  .max(100, "Password is too long");
+// Phase 6: the five password rules now live in one place, because the invitation applies the same
+// five and two copies of a security rule are two rules that drift.
+import { newPasswordSchema } from "@/lib/password-rules";
 
 const confirmSchema = z
   .object({

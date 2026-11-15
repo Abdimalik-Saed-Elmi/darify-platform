@@ -8,12 +8,12 @@ import { PlatformEmailTemplateType } from "@prisma/client";
  * v3 (Brief 15 E): the predecessor's footer contacts are replaced by visible placeholders until
  * the owner supplies Sukaan's phone, e-mail and postal address. Never invent them.
  */
-export const PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER = "sukaan-platform-email-v3";
+export const PLATFORM_EMAIL_TEMPLATE_VERSION_MARKER = "sukaan-platform-email-v4";
 
 export const PLATFORM_WELCOME_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- sukaan-platform-email-v3 -->
+<!-- sukaan-platform-email-v4 -->
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 </head>
@@ -114,7 +114,7 @@ Professional Property Management System
 export const PLATFORM_CREDENTIALS_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- sukaan-platform-email-v3 -->
+<!-- sukaan-platform-email-v4 -->
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 </head>
@@ -162,7 +162,7 @@ Below are your administrator sign-in credentials for <strong style="color:#0f172
 <td align="right" style="padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;">{{adminEmail}}</td>
 </tr>
 <tr>
-<td style="padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;">Temporary Password</td>
+<td style="padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#64748b;">Password</td>
 <td align="right" style="padding:12px 0;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#0d9488;">{{temporaryPassword}}</td>
 </tr>
 <tr>
@@ -177,13 +177,13 @@ Below are your administrator sign-in credentials for <strong style="color:#0f172
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0;">
 <tr>
 <td style="border-radius:8px;background:#0d9488;">
-<a href="{{loginUrl}}" style="display:inline-block;padding:13px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Sign in to Sukaan</a>
+<a href="{{invitationLink}}" style="display:inline-block;padding:13px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Set your password</a>
 </td>
 </tr>
 </table>
 
 <p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#64748b;">
-For your security, please change your temporary password after your first login.
+This link is for you alone and nobody here can see the password you choose. It stops working {{invitationExpires}}; if it has, ask for another.
 </p>
 <p style="margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a;">
 Do not forward this email. If you did not expect this account creation, please contact our support team immediately.

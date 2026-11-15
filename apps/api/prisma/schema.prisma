@@ -3908,6 +3908,34 @@ model AlarmSeen {
   @@map("books_alarm_seen")
 }
 
+/// Area: platform. Phase 6 (the owner, 15 November 2026; R10-F16 on its default): the invitation by
+/// which a new login sets ITS OWN password, so nobody from us ever knows it. Today platform staff
+/// type a password and it is e-mailed in plain text.
+///
+/// `tokenHash` is the SHA-256 of the token; the token itself is in the e-mail and nowhere else, so a
+/// reader of this collection cannot accept an invitation. One open invitation per login: issuing a
+/// new one expires the earlier ones, and nothing is ever deleted - an invitation that was sent is a
+/// record that somebody was invited. `userId` and `createdById` are opaque ids (ADR-019), not
+/// relations.
+model UserInvitation {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String    @db.ObjectId
+  /// The Company the login belongs to; null for a platform login.
+  companyId   String?   @db.ObjectId
+  /// The address it was sent to, lower-cased, as it was at the time.
+  email       String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  /// Stamped once, by the accept; a second accept changes no row and is refused.
+  acceptedAt  DateTime?
+  createdById String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, acceptedAt])
+  @@index([email])
+  @@map("platform_user_invitations")
+}
+
 /// One per Company: the Books Start Date and Chart of Accounts seeding state.
 model BooksSettings {
   id                      String    @id @default(auto()) @map("_id") @db.ObjectId

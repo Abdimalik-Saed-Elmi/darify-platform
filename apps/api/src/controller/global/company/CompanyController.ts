@@ -7,7 +7,9 @@ import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, t
 import { BuildingKind, UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
-import { sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
+import { getInvitationUrl, sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
+import { issueInvitation } from "@/areas/platform/onboarding/user-invitation.service";
+import logger from "@/utils/logger";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
 import {
@@ -311,6 +313,25 @@ export const createCompany = async (req: Request, res: Response) => {
 
     // Welcome + credentials emails via platform Resend (fail soft).
     const addressParts = [body.address, body.city, body.country].filter(Boolean);
+    // Phase 6 (R10-F16 on its default): the admin sets their own password from an invitation. The
+    // password typed on this form is never e-mailed, and this link is the only way in.
+    let invitationLink: string | undefined;
+    let invitationExpires: string | undefined;
+    try {
+      const invitation = await issueInvitation(prisma as never, {
+        userId: result.superAdmin.id,
+        companyId: result.company.id,
+        email: result.superAdmin.email,
+        createdById: req.user?.id ?? null,
+      });
+      invitationLink = getInvitationUrl(invitation.token);
+      invitationExpires = `on ${invitation.expiresAt.toISOString().slice(0, 10)}`;
+    } catch (invitationError) {
+      // The company and its login exist; only the invitation failed. It is re-issued from the
+      // platform screen (POST /global/user/invite/:id), so this is reported, not thrown.
+      logger.error("[INVITATION] could not be issued for a new company's admin", invitationError);
+    }
+
     const onboardingEmail = await sendCompanyOnboardingEmails({
       companyName: result.company.name,
       companyEmail: result.company.email,
@@ -319,7 +340,8 @@ export const createCompany = async (req: Request, res: Response) => {
       companyLogo: result.company.logo,
       adminName: body.superAdminName,
       adminEmail: body.superAdminEmail,
-      password: body.password,
+      invitationLink,
+      invitationExpires,
     });
 
     // Create audit logs for company and user creation
@@ -375,29 +397,16 @@ export const createCompany = async (req: Request, res: Response) => {
           isSuperAdmin: true,
         },
       }),
-      // Default building creation audit log
-      createAuditLog({
-        action: "CREATE",
-        entityType: "BUILDING",
-        // entityId: result.defaultBuilding.id,
-        // newData: result.defaultBuilding,
-        description: `Created default head-office building for company: ${result.company.name}`,
-        ipAddress: req.ip,
-        userAgent: req.get("User-Agent"),
-        userId: req.user?.id,
-        userName: req.user?.name,
-        userEmail: req.user?.email,
-        userRole: req.user?.role,
-        companyId: req.user?.companyId,
-        metadata: {
-          // buildingName: result.defaultBuilding.name,
-          // buildingIsHeadOffice: result.defaultBuilding.isHeadOffice,
-          createdForCompany: result.company.name,
-          createdForCompanyId: result.company.id,
-        },
-      }),
+      // Phase 6 (R10-F16): the audit row that said "Created default head-office building" is gone.
+      // No building was created - every field of it is commented out above - so the row was a record
+      // of something that never happened, which is worse than no row at all.
     ]);
 
+    // Phase 6: THIS RESPONSE IS NOT CHANGED, on purpose. It is a frozen response (ADR-018) and a
+    // characterisation test snapshots it. The invitation was issued and e-mailed above; when no
+    // e-mail could carry it, the screen asks for a fresh one through POST /global/user/invite/:id -
+    // a new route, with no frozen shape - and that is where the link is handed over. `emails`
+    // already says whether the credentials e-mail went out, which is all the screen needs to know.
     return res.status(201).json({
       success: true,
       data: {
@@ -581,8 +590,19 @@ export const deleteCompany = async (req: Request, res: Response) => {
       prisma.document.count(byCompany),
     ]);
     if (coreRows.some((n) => n > 0)) {
-      console.error("Error deleting company:", `company ${req.params.id} still has core rows (Building, UnitType, Unit, Ownership, Facility, Document: ${coreRows.join("/")}); the delete is refused`);
-      return res.status(500).json({ success: false, error: "Failed to delete company" });
+      // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." Same story as
+      // the login above: the 500 was the Prisma error's own status, kept under ADR-018. The refusal
+      // now names what is in the way. Pinned by company-delete.mongo.test.ts.
+      const labels = ["building", "unit type", "unit", "ownership", "facility", "document"];
+      const inTheWay = labels
+        .map((label, index) => ({ label, count: coreRows[index] ?? 0 }))
+        .filter((row) => row.count > 0);
+      return res.status(409).json({
+        success: false,
+        error: `This company cannot be deleted: it still has ${inTheWay.map((row) => `${row.count} ${row.label}(s)`).join(", ")}. Remove them first.`,
+        code: "COMPANY_NOT_EMPTY",
+        details: { inTheWay },
+      });
     }
 
     await prisma.company.delete({ where: { id: req.params.id } });
