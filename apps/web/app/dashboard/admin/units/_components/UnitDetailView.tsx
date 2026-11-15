@@ -260,7 +260,7 @@ export function UnitDetailView({ unit }: Props) {
           href="/dashboard/admin/units"
           className="transition-colors hover:text-slate-900"
         >
-          Apartments
+          Units
         </Link>
         <span className="mx-2 text-slate-300">/</span>
         <span className="font-medium text-slate-900">{unit.unitNumber}</span>
@@ -556,7 +556,7 @@ export function UnitDetailView({ unit }: Props) {
           </Section>
 
           <Section
-            title="Apartment details"
+            title="Unit details"
             description="Layout, type, and location"
             icon={Home}
             iconBg="bg-blue-50"

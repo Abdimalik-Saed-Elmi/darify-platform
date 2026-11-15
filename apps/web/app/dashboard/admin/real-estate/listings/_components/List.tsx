@@ -88,7 +88,7 @@ export function ListingList() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">Listings</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
-            Apartments and plots offered for sale — asking price, state, and whether a tenant is in possession.
+            Units and plots offered for sale — asking price, state, and whether a tenant is in possession.
           </p>
         </div>
 

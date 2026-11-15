@@ -79,7 +79,7 @@ const propertyCompanyNav: NavigationItem[] = [
     icon: Building,
     items: [
       { title: "Buildings", url: "/dashboard/admin/buildings" },
-      { title: "Units (Apartments)", url: "/dashboard/admin/units" },
+      { title: "Units (Units)", url: "/dashboard/admin/units" },
       { title: "Owners", url: "/dashboard/admin/owners" },
       { title: "Facilities", url: "/dashboard/admin/facilities" },
     ],

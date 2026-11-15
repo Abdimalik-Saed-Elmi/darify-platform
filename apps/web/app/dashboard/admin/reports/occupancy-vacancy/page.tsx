@@ -102,7 +102,7 @@ export default function OccupancyVacancyReportPage() {
         <>
           <section className="grid gap-4 sm:grid-cols-3">
             <ReportStatCard
-              label="Total Apartments"
+              label="Total Units"
               value={data.kpis.totalApartments}
               icon={Building2}
               iconClass="bg-slate-100 text-slate-700"

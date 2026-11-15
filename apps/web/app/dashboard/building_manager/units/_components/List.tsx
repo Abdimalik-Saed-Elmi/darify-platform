@@ -123,7 +123,7 @@ export function UnitList() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Apartments
+          Units
         </h1>
         <p className="mt-1 max-w-xl text-sm text-slate-500">
           Browse by building and floor — open a floor to see every apartment,
@@ -172,7 +172,7 @@ export function UnitList() {
             </div>
             <h2 className="text-sm font-medium text-slate-900">No floors yet</h2>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
-              Apartments in your assigned buildings will appear here grouped by
+              Units in your assigned buildings will appear here grouped by
               floor.
             </p>
           </div>

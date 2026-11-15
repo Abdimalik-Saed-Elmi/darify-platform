@@ -502,7 +502,7 @@ export function EditInvoiceForm({ invoice }: Props) {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-sm font-medium text-slate-700">
-                    Apartment <span className="text-red-500">*</span>
+                    Unit <span className="text-red-500">*</span>
                   </Label>
                   <SearchableSelect
                     value={unitId}

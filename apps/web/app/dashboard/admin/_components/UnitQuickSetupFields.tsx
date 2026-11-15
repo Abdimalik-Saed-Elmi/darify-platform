@@ -159,7 +159,7 @@ export function UnitQuickSetupFields({
         disabled && "pointer-events-none opacity-50",
       )}
     >
-      <p className="text-sm font-medium text-slate-800">Apartment Settings</p>
+      <p className="text-sm font-medium text-slate-800">Unit Settings</p>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Field label="Unit Prefix" htmlFor="unitPrefixOption">

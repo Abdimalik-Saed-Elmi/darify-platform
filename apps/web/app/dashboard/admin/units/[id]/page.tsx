@@ -43,7 +43,7 @@ export default function UnitDetailsPage() {
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
           <AlertCircle className="h-6 w-6 text-red-500" />
         </div>
-        <h2 className="text-lg font-semibold text-slate-900">Apartment not found</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Unit not found</h2>
         <p className="mt-1 max-w-sm text-sm text-slate-500">
           {error instanceof Error ? error.message : "This unit does not exist."}
         </p>

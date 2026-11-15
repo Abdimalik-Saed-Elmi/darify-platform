@@ -356,7 +356,7 @@ export function UnitTypeList() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete unit type?</AlertDialogTitle>
             <AlertDialogDescription>
-              Soft-delete <strong>{deleting?.name}</strong>. Apartments that
+              Soft-delete <strong>{deleting?.name}</strong>. Units that
               already use it keep their layout values; the type will no longer
               appear in selectors.
             </AlertDialogDescription>

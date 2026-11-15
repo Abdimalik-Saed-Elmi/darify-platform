@@ -482,7 +482,7 @@ export function UnitFormWizard(props: Props) {
     },
     onSuccess: async (result) => {
       adminToast({
-        title: isEdit ? "Apartment saved" : "Apartment created",
+        title: isEdit ? "Unit saved" : "Unit created",
         description: "Changes saved successfully.",
       });
       await invalidateUnitRelatedCaches(queryClient);
@@ -674,7 +674,7 @@ export function UnitFormWizard(props: Props) {
                   <Info className="h-3.5 w-3.5 text-blue-600" />
                 </div>
                 <p className="text-xs leading-relaxed text-slate-600">
-                  Use <strong>Save Apartment</strong> at any step to persist your
+                  Use <strong>Save Unit</strong> at any step to persist your
                   progress. Photos upload once the apartment record is saved.
                 </p>
               </div>
@@ -737,7 +737,7 @@ export function UnitFormWizard(props: Props) {
               {activeStep === "basic" && (
                 <div className="p-6 md:p-8">
                   <SectionHeader
-                    title="Apartment Details"
+                    title="Unit Details"
                     description="Building assignment, unit identity, and layout"
                   />
 
@@ -1109,7 +1109,7 @@ export function UnitFormWizard(props: Props) {
               {activeStep === "gallery" && (
                 <div className="p-6 md:p-8">
                   <SectionHeader
-                    title="Apartment Images"
+                    title="Unit Images"
                     description="Main photo and additional gallery images"
                   />
 
@@ -1236,7 +1236,7 @@ export function UnitFormWizard(props: Props) {
                     className="border-slate-200"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    {saveMutation.isPending ? "Saving..." : "Save Apartment"}
+                    {saveMutation.isPending ? "Saving..." : "Save Unit"}
                   </Button>
 
                   {stepIndex < STEPS.length - 1 ? (

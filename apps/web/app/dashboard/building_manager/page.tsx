@@ -150,7 +150,10 @@ const MANAGER_DASHBOARD_LINKS = {
     { href: "/dashboard/building_manager/tenants", label: "Tenants", Icon: Users },
     { href: "/dashboard/building_manager/financial/invoices?status=UNPAID", label: "Record Payment", Icon: CurrencyIcon },
     { href: "/dashboard/building_manager/leases", label: "Leases", Icon: FileText },
-    { href: "/dashboard/building_manager/units", label: "Apartments", Icon: Home },
+    // The owner, 16 November 2026, 01:00: "the system says Unit, everywhere… the thing is not
+    // always a flat. It is a shop, an office, a store, a floor." The record was already `unit`;
+    // this was the one screen that said otherwise.
+    { href: "/dashboard/building_manager/units", label: "Units", Icon: Home },
     { href: "/dashboard/building_manager/maintenance", label: "Maintenance", Icon: Wrench },
     { href: "/dashboard/building_manager/buildings", label: "Buildings", Icon: Building2 },
   ],

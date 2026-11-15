@@ -330,7 +330,7 @@ export function TerminationWizard({ leaseId }: Props) {
     onSuccess: async () => {
       adminToast({
         title: "Lease terminated",
-        description: "Apartment marked vacant and termination recorded.",
+        description: "Unit marked vacant and termination recorded.",
       });
       await invalidateLeaseRelatedCaches(queryClient);
       router.push("/dashboard/admin/leases?tab=TERMINATED");
@@ -1093,7 +1093,7 @@ export function TerminationWizard({ leaseId }: Props) {
                     <Home className="h-4 w-4 text-slate-500" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500">Apartment</p>
+                    <p className="text-xs text-slate-500">Unit</p>
                     <p className="font-medium text-slate-900">
                       {lease.unit.building.name} · {lease.unit.unitNumber}
                     </p>

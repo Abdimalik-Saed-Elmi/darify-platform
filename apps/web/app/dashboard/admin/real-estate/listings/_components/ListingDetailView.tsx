@@ -324,7 +324,7 @@ export function ListingDetailView({ listing }: { listing: ListingRow }) {
 
         <div className="space-y-6">
           <Section
-            title="Apartment"
+            title="Unit"
             icon={Home}
             iconBg="bg-violet-50"
             iconColor="text-violet-600"

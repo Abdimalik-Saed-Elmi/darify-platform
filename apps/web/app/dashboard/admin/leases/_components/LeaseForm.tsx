@@ -84,7 +84,7 @@ const SECTIONS: SectionDef[] = [
   {
     id: "property",
     title: "Property",
-    description: "Apartment and billing frequency",
+    description: "Unit and billing frequency",
     icon: Home,
   },
   {
@@ -718,7 +718,7 @@ export function LeaseForm(props: Props) {
           id="property"
           step={1}
           title="Property information"
-          description="Apartment and billing frequency"
+          description="Unit and billing frequency"
           icon={Home}
         >
           <div className="grid gap-5 md:grid-cols-2">
@@ -792,7 +792,7 @@ export function LeaseForm(props: Props) {
             <div className="md:col-span-2">
               {isEdit && lease ? (
                 <Field
-                  label="Apartment"
+                  label="Unit"
                   hint="Use Change apartment to move this lease to a vacant unit"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -817,7 +817,7 @@ export function LeaseForm(props: Props) {
                 </Field>
               ) : (
                 <Field
-                  label="Apartment"
+                  label="Unit"
                   htmlFor="unit"
                   required
                   hint="Only vacant apartments are shown"
@@ -827,7 +827,7 @@ export function LeaseForm(props: Props) {
                     value={unitId}
                     onValueChange={setUnitId}
                     options={unitOptions}
-                    placeholder="Select Apartment"
+                    placeholder="Select Unit"
                     searchPlaceholder="Search apartment or unit…"
                     emptyText="No apartments found."
                     className={cn(
@@ -1254,7 +1254,7 @@ export function LeaseForm(props: Props) {
               <p className="text-xs text-slate-500">
                 {isEdit
                   ? "Your changes are saved when you click Save changes."
-                  : "Apartment will be marked occupied once the lease is created."}
+                  : "Unit will be marked occupied once the lease is created."}
               </p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                 <Button

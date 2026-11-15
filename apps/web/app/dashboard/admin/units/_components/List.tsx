@@ -128,7 +128,7 @@ export function UnitList() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Apartments
+            Units
           </h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Browse by building and floor — open a floor to see every apartment,

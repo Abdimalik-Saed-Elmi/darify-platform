@@ -520,7 +520,7 @@ export function LeaseDetailView({ data }: Props) {
             </SectionCard>
 
             <SectionCard
-              title="Apartment"
+              title="Unit"
               icon={Home}
               action={
                 <div className="flex items-center gap-1">

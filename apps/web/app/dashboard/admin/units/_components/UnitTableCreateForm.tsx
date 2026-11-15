@@ -222,7 +222,7 @@ export function UnitTableCreateForm() {
         adminToast({
           title:
             data.created.length === 1
-              ? "Apartment created"
+              ? "Unit created"
               : `${data.created.length} apartments created`,
           description:
             data.skipped.length > 0

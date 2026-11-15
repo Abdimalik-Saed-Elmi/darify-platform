@@ -94,7 +94,7 @@ export function ChangeUnitDialog({ lease, open, onOpenChange }: Props) {
       setConfirmOpen(false);
       onOpenChange(false);
       adminToast({
-        title: "Apartment updated",
+        title: "Unit updated",
         description: selected
           ? `Lease moved to ${selected.building?.name ?? ""} · ${selected.unitNumber}`.trim()
           : "Lease unit was updated.",

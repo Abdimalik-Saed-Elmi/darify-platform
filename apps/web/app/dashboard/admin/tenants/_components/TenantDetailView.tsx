@@ -615,7 +615,7 @@ export function TenantDetailView({ tenant }: Props) {
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
-                    Assigned Apartments
+                    Assigned Units
                   </h2>
                   <p className="text-xs text-slate-500">
                     Rent, dates, and outstanding per lease

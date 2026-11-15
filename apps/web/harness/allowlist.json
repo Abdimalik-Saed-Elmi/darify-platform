@@ -8,7 +8,7 @@
     },
     {
       "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
-      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else"
+      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
     },
     {
       "path": "app/globals.css",
@@ -208,7 +208,7 @@
     },
     {
       "path": "app/dashboard/building_manager/page.tsx",
-      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed."
+      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed. ALSO the owner, 16 November 2026, 01:00: the quick action says Units, not Apartments - \"the thing is not always a flat. It is a shop, an office, a store, a floor.\""
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
@@ -229,6 +229,82 @@
     {
       "path": "app/sidebar/_components/SidebarDropdown.tsx",
       "rule": "Owner, 15 November 2026, 14:10: the module label brightens from #DCE8F2 to --ink-on-navy-strong and goes to 13px, so a bright module reads against a muted heading. Nothing else in the row changed."
+    },
+    {
+      "path": "app/dashboard/admin/_components/UnitQuickSetupFields.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/TerminationWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/TenantDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/unit-types/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/[id]/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/BulkUnitCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitTableCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/shadcn_components/app-sidebar.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
     }
   ],
   "scriptsOnly": [
