@@ -4,7 +4,7 @@ import React from 'react'
 import SidebarRoutes from './SidebarRoutes'
 import SidebarLogo from './SidebarLogo'
 import SidebarWaves from './SidebarWaves'
-import SidebarHelp from './SidebarHelp'
+import ClientUserAvatar from './ClientUserAvatar'
 import { useSidebarContext } from './SidebarContextProvider'
 import { cn } from '@/lib/utils'
 
@@ -33,7 +33,7 @@ const MainSidebar = ({ userRole }: MainSidebarProps) => {
       </div>
 
       <div className="relative z-[1] mt-auto shrink-0">
-        <SidebarHelp isCollapsed={showCollapsed} />
+        <ClientUserAvatar />
       </div>
     </div>
   )

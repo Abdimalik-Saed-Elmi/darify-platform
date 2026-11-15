@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { initialsOf, displayNameOf, roleLabelOf } from './useSignedInUser'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,32 +33,19 @@ export interface UserProps {
     role?: string;
 }
 
-const getInitials = (name: string | null | undefined): string => {
-    if (!name || typeof name !== "string" || name.trim().length === 0) return "U";
-    const nameParts = name.trim().split(/\s+/).filter(Boolean);
-    if (nameParts.length >= 2) {
-        return `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase();
-    }
-    return nameParts[0][0].toUpperCase();
-}
+const getInitials = initialsOf
 
 const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; variant?: "light" | "dark" }) => {
     const [showSignOutDialog, setShowSignOutDialog] = useState(false);
 
-    const displayName = (name: string | null | undefined): string => {
-        if (!name) return "User";
-        if (name.length > 20) {
-            return name.substring(0, 17) + "...";
-        }
-        return name;
-    };
+    const displayName = displayNameOf;
 
     const handleSignOut = () => {
         setShowSignOutDialog(false);
         signOut({ callbackUrl: "/auth/sign-in" });
     };
     
-    const roleLabel = user.role === "ADMIN" ? "Admin" : (user.role ? String(user.role).replace(/_/g, " ") : "User");
+    const roleLabel = roleLabelOf(user.role);
 
     if (variant === "dark") {
         return (
@@ -86,22 +74,22 @@ const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; varian
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             align="end"
-                            className="w-56 bg-white border border-slate-200 shadow-xl rounded-lg p-2"
+                            className="w-56 bg-[var(--card)] border border-[var(--line)] shadow-xl rounded-lg p-2"
                         >
                             <DropdownMenuLabel className="p-0">
                                 <div className="flex items-center gap-3 px-3 py-3">
                                     <Avatar className="h-10 w-10">
                                         <AvatarImage src={user?.image!} />
-                                        <AvatarFallback className="bg-slate-100 text-slate-700 font-semibold">
+                                        <AvatarFallback className="bg-[var(--bg)] text-[var(--ink-2)] font-semibold">
                                             {getInitials(user?.name)}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="flex flex-col min-w-0">
-                                        <span className="text-sm font-semibold text-slate-900 truncate">
+                                        <span className="text-sm font-semibold text-[var(--ink)] truncate">
                                             {displayName(user.name)}
                                         </span>
                                         {user.email && (
-                                            <span className="text-xs text-slate-500 truncate">{user.email}</span>
+                                            <span className="text-xs text-[var(--ink-3)] truncate">{user.email}</span>
                                         )}
                                     </div>
                                 </div>
