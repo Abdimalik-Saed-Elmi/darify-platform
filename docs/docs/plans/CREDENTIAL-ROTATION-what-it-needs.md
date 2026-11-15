@@ -1,5 +1,29 @@
 # Rotating the four leaked database credentials: what it needs
 
+> **16 November 2026, 01:10 — this is the ONE thing left on the deployment list.** In his words:
+> *"it closes a door that is open today, in minutes, and it does not wait on a server, a plan or a
+> date."* Everything else that was on that list is struck.
+>
+> **Tonight, in order, about 65 minutes of your time plus a 30-minute wait:**
+>
+> 1. **Step 3.4** — a root shell on the droplet, to learn whether the live API logs in as one of the
+>    leaked users. **Nothing else can start until this is known.**
+> 2. **Step 6** — in the Atlas web UI: the leaked users, your known-IP list written down *first*,
+>    then the access logs **before** rotation.
+> 3. **Step 10** — rotate, per cluster. DIFFERENT path: autogenerate and never use that user again.
+>    SHARED path (the live API is that user): make a **new** user, prove the app works on it, then
+>    kill the old password — the API is never left without a working credential.
+> 4. **Step 11** — thirty minutes after step 10, read the access logs **again**. This is the step
+>    that tells you whether anything you did not know about was using the credential.
+> 5. **The fourth cluster is not yours** — its owner has to be told. Nothing there can be rotated by
+>    us.
+>
+> **Re-checked today, 16 November 2026:** every repository we work in is still clear of a live
+> credential — the docs repo and the three worktrees, excluding `node_modules`, build output and
+> `copyData.js`. The only two matches left in the whole tree are the runbook's own invented test
+> strings (`SqPw7777`, `SLACK888`), which exist to prove the sweep works. **So a rotation done
+> tonight will not be undone by something already written down here.**
+
 The owner's note of 15 November 2026, 11:40: *"If that is one command, do it today; if it is not,
 tell me what it needs."* Answered 15 November, 11:50.
 

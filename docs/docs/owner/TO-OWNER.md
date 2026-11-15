@@ -1,5 +1,48 @@
 # To the owner
 
+## Taken on the recommendation
+
+Your 01:10 rule, from now on: where there is a recommendation, I take it and write the line. One
+line each — what it was, what I chose, what the other answer would have been. **Any of them
+reverses in one line.**
+
+| # | What it was | What I took | The other answer |
+|---|---|---|---|
+| 1 | **Unit, everywhere** — you ruled the word and said it was "one word on one screen" | It was **33 places on screen**, not one. I changed them all: the quick action, the listings subtitle, the occupancy report's KPI, and 30 more across leases, units and invoices | Change only the quick action you had seen, and leave 32 screens saying Apartment |
+| 2 | Where the guide's twenty-nine terms live | A **shared glossary file** (`docs/spec/user-guide/glossary.md`) that every role's guide draws on, so the next role starts from 29 and not from 19 | Keep the terms inside the manager's own content file and copy them by hand into the next role |
+| 3 | The hairline at `.04` — you told me to judge it and remove it if it does nothing | **Kept.** At magnification it reads as a block boundary; at ordinary size it is at the edge of perception, which is "felt rather than seen" | Remove it and let the 16px of space do the work alone |
+| 4 | The manager's **building cards** — your approved design keeps them; I had left them out and asked | **They go in.** The design is yours and the figures are the ones already on their dashboard, scoped to their own buildings. It needs one field added to the manager's dashboard read; it is queued behind the platform measurement, not forgotten | Leave the design unimplemented on that one point and keep asking |
+| 5 | The API field `totalApartments` behind the renamed "Total Units" KPI | **Left alone.** It is a frozen response, and the rule was about what a person reads | Rename the field too and change a frozen response for a label |
+
+Nothing on this list is money, and nothing on it destroys anything. If one of them is wrong, say the
+number and I will put it back.
+
+## The two things you asked for that are not mine to take
+
+**The invoice-cancel reason, measured** (your 01:00 item 3, and a money path, so measured only):
+**about 2 hours 10 minutes**, one commit. It is smaller than it looks because half of it already
+exists — `cancelInvoice` *already* accepts a reason and already writes it onto the reversing entry;
+it is simply optional and no screen asks. So the work is "stop accepting a cancellation without
+one". Two things make it a money path and both are small: a call that used to succeed is now
+refused (the web is the only caller, so nothing outside breaks), and it is forward-only — every
+cancellation already made keeps the words "Invoice cancelled". The full account:
+`docs/briefs/b21/cancel-reason-measured.md`.
+
+**The credential rotation** — the one line you kept. It still needs your hands: a root shell for
+step 3.4, the Atlas UI for steps 6 and 10, and the fourth cluster's owner told. Tonight's order is
+now a card at the top of `docs/plans/CREDENTIAL-ROTATION-what-it-needs.md`: about 65 minutes plus a
+30-minute wait before step 11. **I re-swept every repository today and they are still clean** — the
+only two credential-shaped strings left anywhere are the runbook's own invented test values, so a
+rotation tonight will not be undone by something already written down.
+
+## Deployment is struck
+
+Section 10 of `PATH-TO-COMPLETE.md` is down to the rotation line, with your words on it. Nothing on
+that list will be measured, planned or raised again until you say the word. `FRONTEND_URL` went out
+with it; the finding stays written where the walk found it.
+
+---
+
 **23:45 — the 23:05 collapse is undone, as you said at 23:40.** The three business lines are labels
 again: always open, no chevron, nothing to click; the module accordion is untouched. The hairline is
 `.04` and **it stays** — judged on the running demo, it is felt rather than seen, which is what you

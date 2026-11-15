@@ -34,7 +34,7 @@ fields:
 - **Outstanding** — lacagta **Invoice** laga soo saaray ee weli lama bixin. Tani waa tirada ugu horreysa ee aad subaxdii eegto.
 - **Pending maintenance** — codsiyada dayactir ee weli furan, kuwa ugu dambeeyay horay. Riix magaca si aad u aragto faahfaahinta.
 - **Total units** — tirada cutubyada dhismayaashaada (**Unit**).
-- **Occupied** — cutubyada hadda la kireeyay.
+- **Occupied** — degan: cutubyada hadda la kireeyay. (Ka soo horjeedka **Vacant**.)
 - **Vacant** — cutubyada **Vacant** ah, ee aan la kireysan.
 - **Tenants** — tirada kiraystayaasha leh heshiis socda.
 - **Total collected** — wadarta lacagta la qaatay muddada la doortay.
@@ -75,7 +75,7 @@ fields:
 - **PARTIALLY PAID** — kuwa qayb laga bixiyay.
 - **PAID** — kuwa dhammaantood la bixiyay.
 - **Financial Breakdown** — isku darka: **Rent**, **Security Deposit**, **Services** iyo **Total**, mid kasta oo leh **Billed** (la dalbaday), **Paid** (la bixiyay) iyo **Outstanding** (weli la leeyahay). Qaybta **Services** waxay kala saaraysaa **Water**, **Electricity** iyo **Waste**.
-- **Active** / **Cancelled** — labada tab: kuwa socda, iyo kuwa la joojiyay.
+- **Active** / **Cancelled** — labada tab: kuwa socda, iyo kuwa la baabi'iyay.
 - **Search tenant, unit, invoice #...** — magac, cutub ama lambar ku raadi.
 - **All months**, **Status**, **Due date**, **Building** — shaandhaynta. **Clear filters** ayaa dhammaantood tirtira.
 - Safka qaansheegad kasta — riix si aad u furto; halkaas ayaa **Record Payment** ka bilaabmaa.
@@ -89,10 +89,10 @@ purpose: Halkan ayaad ku qortaa lacagta kiraystuhu keenay. Tani waa shaqada ugu 
 fields:
 - **Payment amount** — inta la qaatay. **Waa waajib.** Waxay noqon kartaa lacagta oo dhan ama qayb ka mid ah; nidaamku wuxuu kuu soo buuxiyaa inta weli lagu leeyahay.
 - **Billed amount** — inta qaansheegaddu ahayd. Lama beddeli karo; waa si aad u barbar dhigto.
-- **Payment method** — sida lacagtu u timid: **Cash**, bangi ama mobile money (sida EVC Plus). **Waa waajib.**
-- **Receive into (Cash & Bank)** — xisaabta lacagtu gashay. **Waa waajib.** Tani waa meesha lacagtu ku kordhayso, ee ma aha oo keliya magac.
-- **Discount** iyo **Discount value** — haddii qayb laga dhimay. Ka tag marka aanay jirin.
-- **Payment month** — bisha lacagtan lagu xisaabtamayo. **Waa waajib.**
+- **Payment method** — habka lacag-bixinta: **Cash**, bangi ama mobile money (sida EVC Plus). **Waa waajib.**
+- **Receive into (Cash & Bank)** — lacagta iyo bangiga: xisaabta lacagtu gashay. **Waa waajib.** Tani waa meesha lacagtu ku kordhayso, ee ma aha oo keliya magac.
+- **Discount** iyo **Discount value** — qiimo-dhimis, haddii qayb laga dhimay. Ka tag marka aanay jirin.
+- **Payment month** — bisha lacag-bixinta ee lacagtan lagu xisaabtamayo. **Waa waajib.**
 - **Payment date** — maalinta dhabta ah ee lacagta la qaatay, ee ma aha maalinta aad qorayso. **Waa waajib.**
 - **Payment period** — muddada lacagtu ka hadlayso, sida "Jun 1 - Jun 30, 2026". Ikhtiyaari.
 - **Notes** — wixii lagu xusayo.
@@ -110,7 +110,7 @@ fields:
 - **Cancel** — wax ma dhacaan; waxaad ku noqonaysaa foomkii.
 - **Yes, record payment** — lacagtu way dhaqaaqaysaa.
 button: **Yes, record payment** wuxuu saddex shay isku mar sameeyaa: lacagta ayuu ku daraa **Cash & Bank** xisaabta aad dooratay, qaansheegadda ayuu ka dhimaa inta la bixiyay — haddii qayb la bixiyo waxay noqonaysaa **PARTIALLY_PAID**, haddii dhammaantiina **PAID**, **Receipt** lambar leh ayuuna sameeyaa oo aad kiraystaha siin karto. Haddii cutubku **Owner** leeyahay, qaybta milkiilaha iyo kharashka shirkadda isla markaas ayay kala baxayaan.
-undone: Lacagta la qoray si aamusnaan ah looma tirtiri karo: haddii ay khalad tahay, waxaa jira **Cancel** oo **sabab qoraal ah lagaa weydiinayo** — diiwaanku wuu sii jiraa, buugga xisaabtana waa laga celiyaa, labaduna way muuqanayaan weligood. Laakiin **Receipt**-ka aad kiraystaha siisay dib looma celin karo, joojintaasuna warbixinta way ka muuqanaysaa. Sidaas darteed **Payment amount**, **Payment date** iyo **Receive into (Cash & Bank)** si fiican u hubi inta aanad riixin.
+undone: Lacagta la qoray si aamusnaan ah looma tirtiri karo: haddii ay khalad tahay, waxaa jira **Cancel** — baabi'in — oo **sabab qoraal ah lagaa weydiinayo** — diiwaanku wuu sii jiraa, buugga xisaabtana waa laga celiyaa, labaduna way muuqanayaan weligood. Laakiin **Receipt**-ka aad kiraystaha siisay dib looma celin karo, baabi'intaasuna warbixinta way ka muuqanaysaa. Sidaas darteed **Payment amount**, **Payment date** iyo **Receive into (Cash & Bank)** si fiican u hubi inta aanad riixin.
 
 [cannot]
 ## Waxa aadan samayn karin, iyo sababta
@@ -131,19 +131,29 @@ body: Shaashadahan waa kuwo nidaamka ku jira, laakiin maamulaha dhismaha uma sha
 
 [glossary]
 ## Erayada shaashadda ku qoran
-body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu batoonka ugu qoran yahay, macnihiisuna wuxuu ku xiga Af Soomaali.
+body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu batoonka ugu qoran yahay, macnihiisuna wuxuu ku xiga Af Soomaali. Erayadan waa kuwa milkiiluhu dhigay, mana jiro mid la maleeyay.
 - **Tenant** — Kirayste.
 - **Owner / Landlord** — Milkiile.
 - **Unit** — Cutub kireysi: guri, qol ama dukaan la kireeyo.
 - **Lease** — Heshiis kiro: qandaraas muddo iyo qiime leh.
 - **Invoice** — Qaansheegad: warqad sheegaysa lacag la leeyahay.
 - **Receipt** — Rasiid: caddaynta lacag la qaatay.
+- **Payment** — Lacag-bixin: lacag la bixiyay oo la diiwaan geliyay.
+- **Payment method** — Habka lacag-bixinta: lacag gacan, bangi, ama mobile.
+- **Cash & Bank** — Lacagta iyo bangiga: xisaabta lacagtu gashay.
+- **Due date** — Taariikhda dhammaadka: maalinta ugu dambaysa ee lacagtu la rabo.
+- **Discount** — Qiimo-dhimis.
+- **Correction** — Saxitaan: sabab qoraal ah ayaa lagama maarmaan ah.
+- **Cancel** (qaansheegad) — Baabi'in: qaansheegaddu way joogsatay, lamana tirtirin.
 - **Security deposit** — Lacag dammaanad: la hayo, dib loo celiyo marka heshiisku dhammaado.
 - **Arrears** — Lacag dib u dhacday: waqtigeedii way dhaaftay oo weli lama bixin.
 - **Outstanding** — Lacag weli la leeyahay: wakhtigeedu weli ma dhaafin.
 - **Service charge** — Kharashka adeegga: korontada, biyaha, qashinka iyo kuwa la mid ah.
 - **Maintenance** — Dayactir.
-- **Occupancy** — Heerka buuxinta: immisa cutub oo la kireeyay.
+- **Occupied** — Degan: ka soo horjeedka **Vacant**, madhan.
 - **Vacant** — Madhan: cutub aan la kireyn.
-- **Expense** — Kharash: lacag shirkadu bixisay.
+- **Occupancy** — Heerka buuxinta: immisa cutub oo la kireeyay.
+- **Dashboard** — Bogga guud.
+- **Period / Payment month** — Muddada / bisha lacag-bixinta.
 - **Statement** — Warbixin xisaabeed: wax kasta oo dhacay muddo gudaheed.
+- **Expense** — Kharash: lacag shirkadu bixisay.

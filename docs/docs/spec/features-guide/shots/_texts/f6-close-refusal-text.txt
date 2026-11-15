@@ -1,0 +1,3 @@
+Sale refused: possible double sale, hold 6af3f240cfb6f3b1862185ab (open). Unit Plot 18 has no title evidence chain, so its coordinates, plot description and prior owners could not be checked against other sales. Resolve the hold, with the parties, before closing.
+
+The deal stays in closing. Resolve the hold with the parties, then close again.

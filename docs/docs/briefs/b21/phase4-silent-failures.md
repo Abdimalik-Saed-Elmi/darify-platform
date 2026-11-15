@@ -101,3 +101,68 @@ the same commit, so the pin moves deliberately rather than quietly.
 | The gate after it (suites + live Mongo + golden master) | **~35 minutes, measured** | the last four landings on this branch |
 
 No screen changes, no schema change, no money path touched.
+
+---
+
+# What was built
+
+Three new files, twelve files edited, no schema change, no screen change, and no money path
+touched. The API commit is on `spike/b19-int`.
+
+## The two new writers
+
+**`src/lib/request-fault.ts`** — the fault caught at the edge of a request. It logs one
+`[REQUEST_FAULT]` line, writes the **platform** alarm row (an `AuditLog` with action
+`PROCESS_FAULT` and **no** `companyId`, which is the store ruling B put on the platform screen),
+and then answers the request with one sentence that carries no internals. It never throws: if the
+row cannot be written, a second tagged line says `NOT RECORDED` and the request is still answered.
+
+The reason the alarm is raised *here* rather than left alone: **a fault we catch is a fault the
+process-wide catch will never see.** Catching it to answer the request would otherwise have made
+the system quieter, which is the opposite of this phase.
+
+**`src/services/jobs/job-alarm.ts`** — what a scheduled job raises. Two functions, because a job
+fails in two ways:
+
+- `raiseJobFailureAlarm` — the job **threw**.
+- `raiseJobSummaryAlarm` — the job **finished and handed back errors**. `JobRunSummary.errors` is a
+  list of strings; a run that could not process four companies returns four of them and throws
+  nothing. That is the one that would have stayed silent for ever, and `auto-generate-invoices` is
+  one of those jobs.
+
+Whose alarm it is: a run scoped to one company raises **that company's** `PostingFailure`
+(operation `SCHEDULED_JOB`, sourceId the job's name); the hourly tick runs across every company and
+has no company of its own, so it raises the **platform** alarm. No company is invented for a
+platform-wide run, and no company is shown another company's failure — ruling B's first rule.
+
+## The four hangs, closed
+
+| Where | What changed |
+|---|---|
+| `requireManagerScope` (41 manager routes) | the read is inside a `try`; a rejection answers and raises. `next()` stays **outside** the try, so what the route itself throws is still the route's to answer |
+| the three WhatsApp connect handlers (admin, platform, utility) | the `await` **inside the catch** is wrapped; its failure raises the alarm and the handler falls through to its own `400`, which carries the original error — the more useful sentence of the two |
+| `injectUtilityParentCompany` | the same guard, with its comment saying plainly that **no route mounts it today** |
+
+## The two refusals that read as crashes
+
+| Where | Before | After |
+|---|---|---|
+| deleting a login that uploaded a document | `500 "Failed to delete user"` | **409** `USER_HAS_UPLOADED_DOCUMENTS`, naming how many documents still name it |
+| deleting a company that still has records | `500 "Failed to delete company"` | **409** `COMPANY_NOT_EMPTY`, naming each kind and how many |
+
+Both were pinned at 500 by live-Mongo tests, because the 500 was the status of the Prisma error they
+replaced (ADR-018). Those two tests move with the code in the same commit, so the pin moved
+deliberately rather than quietly.
+
+## What I did not do, and why
+
+- **I did not uncomment `startAutomationScheduler()`** (`src/index.ts:364`). Switching it on starts
+  automatic invoicing on a timer against whatever data exists. That is your decision and one of the
+  first-real-data gates. The alarm is in place for when you make it.
+- **One alarm per failed job per tick, with no storm collapsing.** The process-wide catch collapses
+  repeats inside a 60-second window; this does not. With eight jobs on an hourly tick the worst case
+  is eight rows an hour, which I judged better than a quiet hour.
+- **No request context.** The alarm still cannot name the company, the user or the route of the flow
+  that failed, because the codebase has no `AsyncLocalStorage`. What it can name, it names: the
+  place, by the name a person would use (`requireManagerScope`,
+  `POST /admin/settings/whatsapp/web/connect`).

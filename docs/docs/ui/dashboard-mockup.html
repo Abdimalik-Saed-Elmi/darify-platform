@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sukaan Dashboard</title>
+<style>
+:root{
+  --navy:#00467A; --navy-deep:#06304F; --navy-ink:#0B2740; --navy-lift:#0A5A96;
+  --gold:#EA9E18; --gold-soft:#F6C669;
+  --ink:#1B2733; --ink-2:#44586B; --ink-3:#7B8EA0;
+  --line:#E4EAF0; --line-soft:#EDF1F5;
+  --bg:#F5F8FB; --card:#FFFFFF;
+  --good:#2C8A4B; --good-bg:#E9F4EC;
+  --warn:#B4740A; --warn-bg:#FDF4E3;
+  --bad:#C0392B;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:Inter,system-ui,-apple-system,sans-serif; font-size:13px; line-height:1.45;
+  color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased;
+  display:flex; min-height:100vh;
+}
+.num{font-variant-numeric:tabular-nums;}
+svg{display:block;}
+
+/* ================= SIDEBAR ================= */
+.side{
+  width:218px; flex:none; color:#BCD0E0; position:relative; overflow:hidden;
+  background:linear-gradient(185deg,#073A60 0%,#06304F 55%,#052742 100%);
+  display:flex; flex-direction:column;
+}
+.side .wave{position:absolute;left:0;right:0;bottom:62px;opacity:.5;pointer-events:none;}
+.brand{display:flex;align-items:center;gap:9px;padding:15px 16px 17px;}
+.brand img{height:27px;}
+.brand b{font-weight:800;font-size:13px;letter-spacing:.15em;color:#fff;}
+.navwrap{flex:1;padding:0 9px 12px;position:relative;z-index:1;}
+.sect{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:#6B8CA8;padding:12px 8px 5px;font-weight:700;}
+.grp{
+  display:flex;align-items:center;gap:9px;padding:6.5px 9px;border-radius:7px;
+  font-size:12.5px;font-weight:600;color:#DCE8F2;
+}
+.grp .cv{margin-left:auto;opacity:.5;font-size:9px;}
+.grp.on{
+  
+  background:linear-gradient(90deg,#1570B8,#0E5B98);
+  color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+}
+.grp.act{background:rgba(255,255,255,.1);color:#fff;}
+.item{display:block;padding:4.5px 9px 4.5px 31px;border-radius:6px;font-size:12px;color:#9DB6CB;text-decoration:none;}
+.item.on{color:#fff;font-weight:600;background:rgba(255,255,255,.07);}
+.me{
+  display:flex;align-items:center;gap:9px;padding:11px 14px;position:relative;z-index:1;
+  border-top:1px solid rgba(255,255,255,.09);
+}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#F2AE33,#DE8E09);
+  color:#3A2600;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;flex:none;}
+.me .n{font-size:12px;color:#fff;font-weight:600;line-height:1.25;}
+.me .r{font-size:10px;color:#7E9BB4;}
+.me .cv{margin-left:auto;color:#6B8CA8;font-size:9px;}
+
+
+/* ===== DARK ===== every value measured against its own surface, none invented by eye */
+body.dark{
+  --navy:#4A9EDC; --navy-deep:#0A1D2C; --navy-ink:#07151F; --navy-lift:#2E7CB8;
+  --gold:#F0B544; --gold-soft:#F7D08A;
+  --ink:#E9EFF5; --ink-2:#AFC2D1; --ink-3:#8AA0B2;
+  --line:#243747; --line-soft:#1C2B38;
+  --bg:#0C1721; --card:#142230;
+  --good:#5CC27E; --good-bg:#15301F;
+  --warn:#E0A94A; --warn-bg:#2E2314;
+  --bad:#E4705F;
+}
+body.dark .top{background:var(--card);}
+body.dark .seg{background:#0E1B26;}
+body.dark .btn{background:var(--card);}
+body.dark .spark i{background:#223445;}
+body.dark .chip.n{background:#15293A;} body.dark .chip.g{background:#15301F;}
+body.dark .chip.s{background:#1B2834;} body.dark .chip.d{background:#2E2314;}
+body.dark .sh .si{background:#15293A;}
+body.dark .bplan{background:#223445;}
+body.dark .bld .ph{filter:saturate(.85) brightness(.88);}
+body.dark .onimg{background:rgba(20,34,48,.94);border-color:rgba(255,255,255,.08);}
+body.dark .tag{background:rgba(20,34,48,.92);border-color:rgba(255,255,255,.08);color:var(--ink-3);}
+body.dark .donut circle:first-child{stroke:#1D2E3D;}
+body.dark .ring svg circle:first-child{stroke:#1D2E3D;}
+
+/* ---------- top bar ---------- */
+.co{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;
+  padding:4.5px 9px 4.5px 7px;font-size:12px;font-weight:650;color:var(--ink-2);}
+.co .cm{width:20px;height:20px;border-radius:5px;background:#E9F1F8;color:var(--navy);
+  display:flex;align-items:center;justify-content:center;flex:none;}
+body.dark .co .cm{background:#15293A;}
+.co .cv{color:var(--ink-3);font-size:9px;margin-left:2px;}
+.seg2{display:flex;background:#F2F5F8;border-radius:8px;padding:2.5px;gap:2px;}
+body.dark .seg2{background:#0E1B26;}
+.seg2 span{width:26px;height:21px;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);}
+.seg2 span.on{background:var(--card);color:var(--navy);box-shadow:0 1px 2px rgba(11,39,64,.14);}
+body.dark .seg2 span.on{background:#1C2E3E;color:var(--gold);box-shadow:none;}
+.bell{position:relative;}
+.bell .ct{position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;border-radius:9px;
+  background:var(--bad);color:#fff;font-size:8.5px;font-weight:800;display:flex;
+  align-items:center;justify-content:center;padding:0 3px;border:1.5px solid var(--card);}
+.pf{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;
+  padding:3px 9px 3px 3px;}
+.pf .nm2{font-size:11.5px;font-weight:650;color:var(--ink-2);line-height:1.15;}
+.pf .rl{font-size:9px;color:var(--ink-3);}
+.pf .cv{color:var(--ink-3);font-size:9px;}
+
+/* ================= MAIN ================= */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.top{height:50px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:0 18px;}
+.ic{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-2);position:relative;}
+.ic .dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;
+  background:var(--bad);border:1.5px solid #fff;}
+.crumb{font-size:14px;font-weight:700;color:var(--ink);}
+.sp{flex:1;}
+.who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.who .cv{color:var(--ink-3);font-size:9px;}
+
+.page{padding:14px 18px 26px;display:flex;flex-direction:column;gap:12px;}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;border-radius:var(--r);overflow:hidden;min-height:92px;
+  background:linear-gradient(100deg,#063862 0%,#0A5088 48%,#0E66AB 100%);
+  display:flex;align-items:center;padding:16px 20px;
+}
+.hero .sky{position:absolute;right:0;top:0;bottom:0;width:58%;opacity:.95;}
+.hero .veil{position:absolute;inset:0;
+  background:linear-gradient(90deg,#063862 0%,rgba(8,62,104,.96) 38%,rgba(12,86,142,.35) 72%,rgba(14,102,171,0) 100%);}
+.hero .gold{position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),#C9830B);}
+.hero .in{position:relative;z-index:2;display:flex;align-items:center;gap:14px;width:100%;}
+.hero .mk{width:40px;height:40px;border-radius:10px;flex:none;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;color:#fff;}
+.hero h1{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2;}
+.hero .sub{font-size:12px;color:#B9D4EA;margin-top:1px;}
+.clock{text-align:right;margin-left:auto;}
+.clock .t{font-size:24px;font-weight:650;color:#fff;letter-spacing:-.015em;line-height:1.1;}
+.clock .t .s{font-size:14px;font-weight:500;color:#9FC2DE;margin-left:1px;}
+.clock .d{font-size:11px;color:#A9C8E2;margin-top:2px;}
+
+/* ---------- CONTROL BAR ---------- */
+.bar{background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  padding:9px 12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700;}
+.seg{display:flex;background:#F2F5F8;border-radius:8px;padding:2.5px;gap:2px;}
+.seg span{padding:4px 11px;font-size:11.5px;color:var(--ink-2);border-radius:6px;font-weight:500;}
+.seg span.on{background:var(--navy);color:#fff;font-weight:650;box-shadow:0 1px 2px rgba(0,70,122,.25);}
+.sel{border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:11.5px;
+  color:var(--ink-2);display:flex;align-items:center;gap:20px;}
+.sel .cv{margin-left:auto;color:var(--ink-3);font-size:9px;}
+.btn{border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:11.5px;
+  font-weight:600;color:var(--ink-2);background:#fff;display:flex;align-items:center;gap:6px;}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff;
+  box-shadow:0 1px 2px rgba(0,70,122,.28);}
+.btn.gho{border-color:transparent;color:var(--ink-3);}
+.vr{width:1px;height:20px;background:var(--line);}
+
+/* ---------- STATS ---------- */
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:11px;}
+.chip{width:32px;height:32px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;}
+.chip.n{background:#E9F1F8;color:var(--navy);}
+.chip.g{background:var(--good-bg);color:var(--good);}
+.chip.s{background:#EFF2F5;color:#64798C;}
+.chip.d{background:var(--warn-bg);color:#B4740A;}
+.stat .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700;}
+.stat .v{font-size:26px;font-weight:700;color:var(--ink);line-height:1.12;margin:2px 0 1px;letter-spacing:-.02em;}
+.stat .c2{font-size:11px;color:var(--ink-3);}
+.stat .c2 b{color:var(--ink-2);font-weight:650;}
+.ring{margin-left:auto;flex:none;position:relative;width:46px;height:46px;}
+.ring .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--good);}
+
+/* ---------- MONEY ---------- */
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.money{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;}
+.money .hd{display:flex;align-items:center;gap:9px;}
+.money .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:700;}
+.money .v{font-size:23px;font-weight:700;color:var(--ink);line-height:1.2;margin:7px 0 3px;letter-spacing:-.02em;}
+.money .f{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-3);}
+.pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--good-bg);color:var(--good);}
+.pill.flat{background:#EFF2F5;color:#7B8EA0;}
+.spark{display:flex;align-items:flex-end;gap:3.5px;height:34px;margin-top:10px;}
+.spark i{flex:1;background:#DFE9F2;border-radius:2px 2px 1px 1px;min-height:3px;}
+.spark i.hi{background:var(--navy);}
+.spark.z i{background:#E8EDF2;}
+
+
+/* ---------- CHARTS ---------- */
+.row23{display:grid;grid-template-columns:1.85fr 1fr;gap:12px;}
+.chart{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;}
+.chd{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px;}
+.chd h3{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.25;}
+.chd .s{font-size:11px;color:var(--ink-3);margin-top:1px;}
+.chd .seg{margin-left:auto;}
+.chd .seg span{padding:3.5px 10px;font-size:11px;}
+.lg{display:flex;align-items:center;gap:14px;margin-top:2px;}
+.lg i{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-3);font-style:normal;font-weight:600;}
+.lg i em{width:9px;height:9px;border-radius:2.5px;display:block;}
+.bars{display:flex;align-items:flex-end;gap:11px;height:124px;margin-top:14px;}
+.bg{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;}
+.bstack{position:relative;width:100%;flex:1;display:flex;align-items:flex-end;}
+.bplan{position:absolute;left:0;right:0;bottom:0;background:#E4EBF3;border-radius:4px 4px 2px 2px;}
+.bact{position:relative;z-index:2;width:100%;background:var(--navy);border-radius:4px 4px 2px 2px;}
+
+.bl{font-size:9.5px;color:var(--ink-3);font-weight:650;letter-spacing:.04em;}
+.donut{position:relative;width:150px;height:150px;margin:14px auto 2px;}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.donut .mid b{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1;}
+.donut .mid span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-top:3px;}
+.keys{margin-top:10px;display:flex;flex-direction:column;gap:7px;}
+.key{display:flex;align-items:center;gap:8px;font-size:11.5px;}
+.key em{width:9px;height:9px;border-radius:2.5px;flex:none;}
+.key .t{color:var(--ink-2);font-weight:600;}
+.key .n{margin-left:auto;font-weight:700;color:var(--ink);}
+.note{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft);
+  font-size:10.5px;color:var(--ink-3);line-height:1.5;}
+
+/* ---------- SECTION HEAD ---------- */
+.sh{display:flex;align-items:center;gap:9px;margin-top:3px;}
+.sh .si{width:26px;height:26px;border-radius:8px;background:#E9F1F8;color:var(--navy);
+  display:flex;align-items:center;justify-content:center;flex:none;}
+.sh h2{font-size:15px;font-weight:700;color:var(--ink);}
+.sh .m{font-size:11.5px;color:var(--ink-3);}
+.sh .lk{margin-left:auto;font-size:12px;font-weight:650;color:var(--navy);display:flex;align-items:center;gap:5px;}
+
+/* ---------- BUILDING CARDS ---------- */
+.bld{background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  display:flex;flex-direction:column;position:relative;}
+.ph{height:152px;position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft);
+  border-radius:var(--r) var(--r) 0 0;}
+.ph svg.art{position:absolute;inset:0;width:100%;height:100%;}
+.tag{position:absolute;left:11px;bottom:11px;z-index:3;display:flex;align-items:center;gap:5px;
+  font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  background:rgba(255,255,255,.93);border:1px solid rgba(0,0,0,.06);
+  color:#5E7488;padding:3px 8px;border-radius:20px;
+  backdrop-filter:blur(3px);}
+.go{position:absolute;right:13px;top:136px;z-index:6;width:34px;height:34px;border-radius:50%;
+  background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,70,122,.3);border:2px solid #fff;}
+.bd{padding:16px 14px 13px;}
+.nm{font-size:14px;font-weight:700;color:var(--ink);line-height:1.25;display:flex;align-items:center;gap:7px;}
+.bdg{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--good-bg);color:var(--good);}
+.bdg.g{background:#F0F3F6;color:#7A8A99;}
+.ad{font-size:11px;color:var(--ink-3);margin-top:2px;display:flex;align-items:center;gap:5px;}
+.st{display:flex;margin-top:11px;padding-top:11px;border-top:1px solid var(--line-soft);}
+.st div{flex:1;}
+.st .sk{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+  font-weight:700;display:flex;align-items:center;gap:4px;}
+.st .sv{font-size:14px;font-weight:700;color:var(--ink);margin-top:2px;}
+.st .sv small{font-size:11px;font-weight:600;color:var(--ink-3);}
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="side">
+  <svg class="wave" viewBox="0 0 218 120" fill="none" preserveAspectRatio="none" height="120">
+    <path d="M0 62c38-26 70 10 108-8s72-30 110-12v78H0V62Z" fill="#0A4777" fill-opacity=".55"/>
+    <path d="M0 86c42-22 66 8 104-6s74-24 114-6v46H0V86Z" fill="#0C538B" fill-opacity=".45"/>
+  </svg>
+
+  <div class="brand"><img src="mark.png" alt=""><b>SUKAAN</b></div>
+
+  <div class="navwrap">
+    <div class="sect">Overview</div>
+    <div class="grp on">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.2 6.6 8 2.1l5.8 4.5V14H2.2V6.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.3 14v-4h3.4v4" stroke="currentColor" stroke-width="1.5"/></svg>
+      Dashboard
+    </div>
+
+    <div class="sect">Property Management</div>
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 6.2h11.2" stroke="currentColor" stroke-width="1.5"/></svg>Register<span class="cv">▾</span></div>
+    <div class="grp act" style="margin-left:0"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.6 13.6V6.3l5.4-3 5.4 3v7.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 13.6V9.8h3v3.8M1.6 13.6h12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Properties</div>
+    <a class="item" href="#">Units</a>
+    <a class="item" href="#">Unit Types</a>
+    <a class="item" href="#">Owners</a>
+    <a class="item" href="#">Unit Assignment</a>
+
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="6.2" cy="5.4" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M1.9 13.2c.7-2.4 2.2-3.6 4.3-3.6s3.6 1.2 4.3 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 5.2a2 2 0 1 1 .9 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Letting<span class="cv">▾</span></div>
+    <a class="item" href="#">Tenants</a>
+    <a class="item" href="#">Leases</a>
+    <a class="item" href="#">Maintenance</a>
+
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.6 4.4h10.8M2.6 8h10.8M2.6 11.6h6.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Rent &amp; charges<span class="cv">▾</span></div>
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M6.1 6.6h3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Owners<span class="cv">▾</span></div>
+
+    <div class="sect">Association</div>
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.6 13.6V6.3l5.4-3 5.4 3v7.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M1.6 13.6h12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Associations<span class="cv">▾</span></div>
+    <div class="grp"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2.4" y="3.4" width="11.2" height="9.2" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 6.9h5.2M5.4 9.5h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Levies<span class="cv">▾</span></div>
+  </div>
+
+  <div class="me">
+    <div class="av" style="width:22px;height:22px;font-size:10px;background:rgba(255,255,255,.12);color:#CFE0EE">?</div>
+    <div><div class="n" style="font-size:11.5px">Help &amp; shortcuts</div></div>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<div class="main">
+  <div class="top">
+    <div class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+    <div class="crumb">Dashboard</div>
+
+    <div class="sp"></div>
+
+    <!-- 1. which company's data you are looking at -->
+    <div class="co">
+      <span class="cm"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2.8 13.6V5.9l5.2-2.9 5.2 2.9v7.7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M1.8 13.6h12.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      Dayax Holdings <span class="cv">▾</span>
+    </div>
+
+    <!-- 2. light / dark -->
+    <div class="seg2">
+      <span class="on"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.6v1.6M8 12.8v1.6M14.4 8h-1.6M3.2 8H1.6M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1M12.5 12.5l-1.1-1.1M4.6 4.6 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M13.4 10.1A5.8 5.8 0 0 1 5.9 2.6a5.8 5.8 0 1 0 7.5 7.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+    </div>
+
+    <!-- 3. notifications: only ever as many as there are -->
+    <div class="ic bell"><span class="ct num">3</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.3a3.7 3.7 0 0 1 3.7 3.7v2.3l1 1.9H3.3l1-1.9V6A3.7 3.7 0 0 1 8 2.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12.3a1.6 1.6 0 0 0 3 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+
+    <!-- 4. who you are — and the ONLY place it appears -->
+    <div class="pf">
+      <div class="av" style="width:26px;height:26px;font-size:11px">A</div>
+      <div><div class="nm2">Ahmed</div><div class="rl">Administrator</div></div>
+      <span class="cv">▾</span>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- HERO -->
+    <div class="hero">
+      <svg class="sky" viewBox="0 0 520 120" fill="none" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4FA3DC"/><stop offset="1" stop-color="#1A79BE"/>
+          </linearGradient>
+        </defs>
+        <rect width="520" height="120" fill="url(#sg)"/>
+        <g fill="#05294A" fill-opacity=".55">
+          <rect x="14" y="52" width="48" height="68" rx="2"/><rect x="72" y="34" width="38" height="86" rx="2"/>
+          <rect x="300" y="44" width="42" height="76" rx="2"/><rect x="470" y="60" width="40" height="60" rx="2"/>
+        </g>
+        <g fill="#063A63">
+          <rect x="120" y="26" width="62" height="94" rx="3"/>
+          <rect x="192" y="48" width="44" height="72" rx="3"/>
+          <rect x="246" y="14" width="46" height="106" rx="3"/>
+          <rect x="352" y="38" width="56" height="82" rx="3"/>
+          <rect x="418" y="58" width="42" height="62" rx="3"/>
+        </g>
+        <g fill="#9ED0F2" fill-opacity=".8">
+          <rect x="128" y="36" width="7" height="8" rx="1"/><rect x="140" y="36" width="7" height="8" rx="1"/><rect x="152" y="36" width="7" height="8" rx="1"/><rect x="164" y="36" width="7" height="8" rx="1"/>
+          <rect x="128" y="52" width="7" height="8" rx="1"/><rect x="140" y="52" width="7" height="8" rx="1"/><rect x="152" y="52" width="7" height="8" rx="1"/><rect x="164" y="52" width="7" height="8" rx="1"/>
+          <rect x="128" y="68" width="7" height="8" rx="1"/><rect x="152" y="68" width="7" height="8" rx="1"/><rect x="164" y="68" width="7" height="8" rx="1"/>
+          <rect x="128" y="84" width="7" height="8" rx="1"/><rect x="140" y="84" width="7" height="8" rx="1"/><rect x="164" y="84" width="7" height="8" rx="1"/>
+          <rect x="254" y="24" width="7" height="8" rx="1"/><rect x="266" y="24" width="7" height="8" rx="1"/><rect x="278" y="24" width="7" height="8" rx="1"/>
+          <rect x="254" y="40" width="7" height="8" rx="1"/><rect x="266" y="40" width="7" height="8" rx="1"/><rect x="278" y="40" width="7" height="8" rx="1"/>
+          <rect x="254" y="56" width="7" height="8" rx="1"/><rect x="278" y="56" width="7" height="8" rx="1"/>
+          <rect x="254" y="72" width="7" height="8" rx="1"/><rect x="266" y="72" width="7" height="8" rx="1"/><rect x="278" y="72" width="7" height="8" rx="1"/>
+          <rect x="200" y="58" width="7" height="8" rx="1"/><rect x="212" y="58" width="7" height="8" rx="1"/><rect x="224" y="58" width="7" height="8" rx="1"/>
+          <rect x="200" y="74" width="7" height="8" rx="1"/><rect x="224" y="74" width="7" height="8" rx="1"/>
+          <rect x="360" y="48" width="7" height="8" rx="1"/><rect x="372" y="48" width="7" height="8" rx="1"/><rect x="384" y="48" width="7" height="8" rx="1"/><rect x="396" y="48" width="7" height="8" rx="1"/>
+          <rect x="360" y="64" width="7" height="8" rx="1"/><rect x="384" y="64" width="7" height="8" rx="1"/><rect x="396" y="64" width="7" height="8" rx="1"/>
+          <rect x="360" y="80" width="7" height="8" rx="1"/><rect x="372" y="80" width="7" height="8" rx="1"/><rect x="396" y="80" width="7" height="8" rx="1"/>
+          <rect x="426" y="68" width="7" height="8" rx="1"/><rect x="438" y="68" width="7" height="8" rx="1"/><rect x="450" y="68" width="7" height="8" rx="1"/>
+          <rect x="426" y="84" width="7" height="8" rx="1"/><rect x="450" y="84" width="7" height="8" rx="1"/>
+        </g>
+        <g fill="#EA9E18" fill-opacity=".85">
+          <rect x="140" y="68" width="7" height="8" rx="1"/><rect x="152" y="84" width="7" height="8" rx="1"/>
+          <rect x="266" y="56" width="7" height="8" rx="1"/><rect x="212" y="74" width="7" height="8" rx="1"/>
+          <rect x="372" y="64" width="7" height="8" rx="1"/><rect x="384" y="80" width="7" height="8" rx="1"/>
+          <rect x="438" y="84" width="7" height="8" rx="1"/>
+        </g>
+      </svg>
+      <div class="veil"></div><div class="gold"></div>
+      <div class="in">
+        <div class="mk"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2.6 13.6V6.3l5.4-3 5.4 3v7.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 13.6V9.8h3v3.8M1.6 13.6h12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div>
+          <h1>Dayax Holdings</h1>
+          <div class="sub">Welcome back, Ahmed</div>
+        </div>
+        <div class="clock">
+          <div class="t num">13:05<span class="s">:36</span></div>
+          <div class="d">Saturday, 14 November 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="bar">
+      <span class="lbl">Period</span>
+      <div class="seg"><span class="on">All time</span><span>Month</span><span>Year</span><span>Custom</span></div>
+      <span class="lbl" style="margin-left:3px">Building</span>
+      <div class="sel">All buildings <span class="cv">▾</span></div>
+      <div class="btn pri"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8.4 6.4 12 13 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Apply</div>
+      <div class="btn gho"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.2 2.6v2.9h-2.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset</div>
+      <div class="sp"></div>
+      <div class="vr"></div>
+      <div class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="3.6" width="12.4" height="8.8" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M1.8 6.6h12.4" stroke="currentColor" stroke-width="1.5"/></svg>Record Payment</div>
+      <div class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>New Lease</div>
+      <div class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="6.6" cy="5.6" r="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 13c.7-2.2 2.2-3.3 4.2-3.3 1 0 1.9.3 2.6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 9.4v3.4M10.3 11.1h3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Add Tenant</div>
+      <div class="btn">More <span style="font-size:9px;color:var(--ink-3)">▾</span></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="row4">
+      <div class="stat">
+        <div class="chip n"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.4 13.8V5.6l4.6-2.5 4.6 2.5v8.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.6 7.6h2v6.2M1.4 13.8h13.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5.4 7.4h3M5.4 9.8h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div><div class="k">Total units</div><div class="v num">16</div><div class="c2">across <b>3 buildings</b></div></div>
+      </div>
+      <div class="stat">
+        <div class="chip g"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.6 13.4V6.6L8 3l5.4 3.6v6.8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.2 13.4v-3.2h3.6v3.2" stroke="currentColor" stroke-width="1.5"/><path d="M1.6 13.4h12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div><div class="k">Occupied</div><div class="v num">4</div><div class="c2"><b>25%</b> occupancy</div></div>
+        <div class="ring">
+          <svg width="46" height="46" viewBox="0 0 46 46">
+            <circle cx="23" cy="23" r="18" fill="none" stroke="#E7EDF3" stroke-width="5"/>
+            <circle cx="23" cy="23" r="18" fill="none" stroke="#2C8A4B" stroke-width="5"
+              stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="84.8"
+              transform="rotate(-90 23 23)"/>
+          </svg>
+          <div class="pc num">25%</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="chip s"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.4" y="5.4" width="11.2" height="8.2" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 5.4V3.8a2.4 2.4 0 0 1 4.8 0v1.6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <div><div class="k">Vacant</div><div class="v num">0</div><div class="c2">none available for rent</div></div>
+      </div>
+      <div class="stat">
+        <div class="chip d"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.2" cy="5.6" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M1.9 13.4c.7-2.4 2.2-3.6 4.3-3.6s3.6 1.2 4.3 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 5.4a2 2 0 1 1 .9 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div><div class="k">Tenants</div><div class="v num">4</div><div class="c2">all leases active</div></div>
+      </div>
+    </div>
+
+    <!-- MONEY -->
+    <div class="row3">
+      <div class="money">
+        <div class="hd"><div class="chip g" style="width:28px;height:28px;border-radius:8px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.6v10.8M10.6 5.1c-.5-.8-1.5-1.2-2.6-1.2-1.5 0-2.7.8-2.7 2s1.2 1.8 2.7 2 2.8.7 2.8 2-1.3 2-2.8 2c-1.2 0-2.2-.5-2.7-1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="k">Total collected</span></div>
+        <div class="v num">$1,600.00</div>
+        <div class="f"><span class="pill">↑ 100%</span> vs last month</div>
+        <div class="spark"><i style="height:16%"></i><i style="height:24%"></i><i style="height:13%"></i><i style="height:36%"></i><i style="height:29%"></i><i style="height:50%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:46%"></i><i style="height:68%"></i><i style="height:56%"></i><i class="hi" style="height:92%"></i></div>
+      </div>
+      <div class="money">
+        <div class="hd"><div class="chip n" style="width:28px;height:28px;border-radius:8px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="3.4" width="11.6" height="10" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M2.2 6.4h11.6M5.6 2.2v2.2M10.4 2.2v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="k">Rent collected</span></div>
+        <div class="v num">$1,600.00</div>
+        <div class="f">100% of all income this period</div>
+        <div class="spark"><i style="height:16%"></i><i style="height:24%"></i><i style="height:13%"></i><i style="height:36%"></i><i style="height:29%"></i><i style="height:50%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:46%"></i><i style="height:68%"></i><i style="height:56%"></i><i class="hi" style="height:92%"></i></div>
+      </div>
+      <div class="money">
+        <div class="hd"><div class="chip s" style="width:28px;height:28px;border-radius:8px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.4 13 4.3v4c0 3-2.1 4.8-5 5.4-2.9-.6-5-2.4-5-5.4v-4L8 2.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div><span class="k">Security deposits held</span></div>
+        <div class="v num">$0.00</div>
+        <div class="f"><span class="pill flat">no change</span> nothing held</div>
+        <div class="spark z"><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i></div>
+      </div>
+    </div>
+
+
+    <!-- BUILDINGS -->
+    <div class="sh">
+      <div class="si"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.4 13.8V5.6l4.6-2.5 4.6 2.5v8.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.6 7.6h2v6.2M1.4 13.8h13.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h2>Buildings</h2><span class="m">3 registered</span>
+      <span class="lk">View all <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+
+    <div class="row3">
+
+      <!-- WITH a photograph -->
+      <div class="bld">
+        <div class="ph">
+          <svg class="art" viewBox="0 0 320 152" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FD2F2"/><stop offset=".55" stop-color="#CDE7F7"/><stop offset="1" stop-color="#F3E9D8"/>
+    </linearGradient>
+    <linearGradient id="fac1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6EDF3"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="152" fill="url(#sky1)"/>
+  <circle cx="246" cy="62" r="26" fill="#F7D79A" fill-opacity=".4"/>
+  <circle cx="246" cy="62" r="13" fill="#F2B63F"/>
+  <g fill="#A8C9E2" fill-opacity=".7">
+    <rect x="-6" y="72" width="54" height="68" rx="2"/>
+    <rect x="232" y="66" width="52" height="74" rx="2"/>
+    <rect x="286" y="84" width="40" height="56" rx="2"/>
+  </g>
+  <rect x="150" y="56" width="72" height="84" rx="2" fill="#D9E6EF"/>
+  <rect x="150" y="56" width="72" height="7" fill="#B9CEDE"/>
+  <g fill="#86B6DB">
+    <rect x="158" y="70" width="13" height="14" rx="1.5"/><rect x="176" y="70" width="13" height="14" rx="1.5"/><rect x="194" y="70" width="13" height="14" rx="1.5"/>
+    <rect x="158" y="92" width="13" height="14" rx="1.5"/><rect x="194" y="92" width="13" height="14" rx="1.5"/>
+    <rect x="158" y="114" width="13" height="14" rx="1.5"/><rect x="176" y="114" width="13" height="14" rx="1.5"/>
+  </g>
+  <rect x="176" y="92" width="13" height="14" rx="1.5" fill="#EFAE3A"/>
+  <rect x="52" y="40" width="96" height="100" rx="3" fill="url(#fac1)"/>
+  <rect x="52" y="40" width="96" height="9" rx="1" fill="#0E5B98"/>
+  <rect x="52" y="49" width="96" height="3" fill="#C9D8E4"/>
+  <g fill="#6FA8D4">
+    <rect x="61" y="60" width="15" height="16" rx="2"/><rect x="82" y="60" width="15" height="16" rx="2"/><rect x="103" y="60" width="15" height="16" rx="2"/><rect x="124" y="60" width="15" height="16" rx="2"/>
+    <rect x="61" y="84" width="15" height="16" rx="2"/><rect x="82" y="84" width="15" height="16" rx="2"/><rect x="124" y="84" width="15" height="16" rx="2"/>
+    <rect x="61" y="108" width="15" height="16" rx="2"/><rect x="103" y="108" width="15" height="16" rx="2"/><rect x="124" y="108" width="15" height="16" rx="2"/>
+    <rect x="61" y="132" width="15" height="16" rx="2"/><rect x="103" y="132" width="15" height="16" rx="2"/>
+  </g>
+  <g fill="#EFAE3A">
+    <rect x="103" y="84" width="15" height="16" rx="2"/><rect x="82" y="108" width="15" height="16" rx="2"/><rect x="82" y="132" width="15" height="16" rx="2"/>
+  </g>
+  <g fill="#B9CEDE" fill-opacity=".9">
+    <rect x="58" y="76" width="88" height="2.5" rx="1"/><rect x="58" y="100" width="88" height="2.5" rx="1"/><rect x="58" y="124" width="88" height="2.5" rx="1"/>
+  </g>
+  <rect x="124" y="118" width="15" height="22" rx="2" fill="#0E5B98" fill-opacity=".8"/>
+  <rect x="0" y="138" width="320" height="14" fill="#CBB99A"/>
+  <rect x="0" y="138" width="320" height="3" fill="#B9A88B"/>
+  <ellipse cx="100" cy="142" rx="54" ry="5" fill="#000" fill-opacity=".07"/>
+  <g>
+    <rect x="30" y="124" width="4" height="16" fill="#7E6B4F"/>
+    <circle cx="32" cy="118" r="13" fill="#6FA86E"/><circle cx="24" cy="124" r="9" fill="#5E9A5E"/><circle cx="41" cy="124" r="9" fill="#7FB87E"/>
+  </g>
+  <g>
+    <rect x="236" y="128" width="3" height="12" fill="#7E6B4F"/>
+    <circle cx="237" cy="124" r="9" fill="#6FA86E"/><circle cx="245" cy="129" r="7" fill="#7FB87E"/>
+  </g>
+</svg>
+          <span class="onimg ok">Active</span>
+          <span class="tag"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="4.4" width="12.4" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8.9" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 4.4 6.6 2.6h2.8l1 1.8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>1 photo</span>
+        </div>
+        <div class="go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M5.6 3.4 10.2 8l-4.6 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="bd">
+          <div class="nm">Dayax Apartments</div>
+          <div class="ad"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 14s4.8-4 4.8-7.4A4.8 4.8 0 0 0 3.2 6.6C3.2 10 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.5" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg>Hodan Road, Hamar Weyne · 5 floors</div>
+          <div class="st">
+            <div><div class="sk">Units</div><div class="sv num">10</div></div>
+            <div><div class="sk">Occupied</div><div class="sv num">4 <small>/ 10</small></div></div>
+            <div><div class="sk">This period</div><div class="sv num">$1,600</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NO photograph: the designed empty state -->
+      <div class="bld">
+        <div class="ph" style="background:linear-gradient(140deg,#EEF4F9 0%,#E0EAF3 100%)">
+          <svg class="art" viewBox="0 0 320 152" preserveAspectRatio="xMidYMax slice" style="opacity:.55">
+            <defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0v20" fill="none" stroke="#D6E2EC" stroke-width="1"/></pattern></defs>
+            <rect width="320" height="124" fill="url(#gr)"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2">
+            <svg width="46" height="46" viewBox="0 0 16 16" fill="none" stroke="#9CB5CB" stroke-width="1.05">
+              <path d="M2.6 13.8V5.8L8 3l5.4 2.8v8" stroke-linejoin="round"/>
+              <path d="M6.3 13.8v-3.6h3.4v3.6M1.5 13.8h13" stroke-linecap="round"/>
+              <path d="M4.9 6.9h1.5M9.6 6.9h1.5M4.9 9h1.5M9.6 9h1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="onimg sm">Sample</span>
+          <span class="tag"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="4.4" width="12.4" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 4.4 6.6 2.6h2.8l1 1.8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m3 3 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>No photo yet</span>
+        </div>
+        <div class="go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M5.6 3.4 10.2 8l-4.6 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="bd">
+          <div class="nm">Jazeera Block 4</div>
+          <div class="ad"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 14s4.8-4 4.8-7.4A4.8 4.8 0 0 0 3.2 6.6C3.2 10 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.5" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg>Jazeera Road · 2 floors</div>
+          <div class="st">
+            <div><div class="sk">Units</div><div class="sv num">4</div></div>
+            <div><div class="sk">Occupied</div><div class="sv num">0 <small>/ 4</small></div></div>
+            <div><div class="sk">This period</div><div class="sv num">$0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WITH a photograph -->
+      <div class="bld">
+        <div class="ph">
+          <svg class="art" viewBox="0 0 320 152" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FCDEF"/><stop offset=".6" stop-color="#C8E6F6"/><stop offset="1" stop-color="#F6EAD5"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="152" fill="url(#sky3)"/>
+  <circle cx="54" cy="56" r="24" fill="#F7D79A" fill-opacity=".4"/>
+  <circle cx="54" cy="56" r="13" fill="#F2B63F"/>
+  <g fill="#A8C9E2" fill-opacity=".55"><rect x="-8" y="86" width="46" height="54" rx="2"/><rect x="284" y="78" width="44" height="62" rx="2"/></g>
+  <rect x="96" y="86" width="128" height="54" rx="3" fill="#FBFCFD"/>
+  <path d="M88 86 160 60l72 26H88Z" fill="#C96A46"/>
+  <path d="M88 86 160 60l72 26H88Z" fill="#000" fill-opacity=".05"/>
+  <rect x="86" y="84" width="148" height="5" rx="2" fill="#B35C3C"/>
+  <g fill="#6FA8D4">
+    <rect x="108" y="98" width="20" height="18" rx="2"/><rect x="136" y="98" width="20" height="18" rx="2"/>
+    <rect x="192" y="98" width="20" height="18" rx="2"/>
+  </g>
+  <rect x="164" y="98" width="20" height="18" rx="2" fill="#EFAE3A"/>
+  <rect x="150" y="116" width="22" height="24" rx="2" fill="#0E5B98" fill-opacity=".8"/>
+  <g fill="#DCE6EE"><rect x="104" y="120" width="40" height="3" rx="1.5"/><rect x="188" y="120" width="34" height="3" rx="1.5"/></g>
+  <rect x="226" y="98" width="52" height="42" rx="3" fill="#E9EFF4"/>
+  <rect x="226" y="98" width="52" height="5" fill="#CBD9E4"/>
+  <g fill="#86B6DB"><rect x="234" y="110" width="14" height="14" rx="1.5"/><rect x="254" y="110" width="14" height="14" rx="1.5"/></g>
+  <rect x="0" y="138" width="320" height="14" fill="#E2CFA8"/>
+  <rect x="0" y="138" width="320" height="3" fill="#D0BC94"/>
+  <ellipse cx="160" cy="142" rx="74" ry="5" fill="#000" fill-opacity=".06"/>
+  <g>
+    <path d="M58 140V112" stroke="#8A7350" stroke-width="4" stroke-linecap="round"/>
+    <path d="M58 112c-10-7-20-6-25 1 9-2 16-1 21 3Z" fill="#5E9A5E"/>
+    <path d="M58 112c10-7 20-6 25 1-9-2-16-1-21 3Z" fill="#6FA86E"/>
+    <path d="M58 112c-5-11-2-20 6-24-2 9-3 16-1 22Z" fill="#7FB87E"/>
+    <path d="M58 112c7-9 16-11 23-6-8 1-15 4-19 9Z" fill="#5E9A5E"/>
+  </g>
+  <g><rect x="292" y="126" width="3" height="14" fill="#7E6B4F"/><circle cx="293" cy="122" r="10" fill="#6FA86E"/></g>
+</svg>
+          <span class="onimg sm">Sample</span>
+          <span class="tag"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="4.4" width="12.4" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8.9" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 4.4 6.6 2.6h2.8l1 1.8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>3 photos</span>
+        </div>
+        <div class="go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M5.6 3.4 10.2 8l-4.6 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="bd">
+          <div class="nm">Lido House</div>
+          <div class="ad"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 14s4.8-4 4.8-7.4A4.8 4.8 0 0 0 3.2 6.6C3.2 10 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.5" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg>Lido Beach Road · 1 floor</div>
+          <div class="st">
+            <div><div class="sk">Units</div><div class="sv num">2</div></div>
+            <div><div class="sk">Occupied</div><div class="sv num">0 <small>/ 2</small></div></div>
+            <div><div class="sk">This period</div><div class="sv num">$0</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row23">
+
+      <div class="chart">
+        <div class="chd">
+          <div>
+            <h3>Rent collected</h3>
+            <div class="s">Against what was billed, last twelve months</div>
+          </div>
+          <div class="seg"><span>Month</span><span class="on">Year</span><span>Custom</span></div>
+        </div>
+        <div class="lg">
+          <i><em style="background:var(--navy)"></em>Collected</i>
+          <i><em style="background:#E4EBF3"></em>Billed</i>
+        </div>
+        <div class="bars">
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:52%"></div>
+            <div class="bact" style="height:48%"></div>
+          </div>
+          <div class="bl">Dec</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:61%"></div>
+            <div class="bact" style="height:57%"></div>
+          </div>
+          <div class="bl">Jan</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:58%"></div>
+            <div class="bact" style="height:58%"></div>
+          </div>
+          <div class="bl">Feb</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:70%"></div>
+            <div class="bact" style="height:62%"></div>
+          </div>
+          <div class="bl">Mar</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:66%"></div>
+            <div class="bact" style="height:66%"></div>
+          </div>
+          <div class="bl">Apr</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:74%"></div>
+            <div class="bact" style="height:70%"></div>
+          </div>
+          <div class="bl">May</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:69%"></div>
+            <div class="bact" style="height:61%"></div>
+          </div>
+          <div class="bl">Jun</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:80%"></div>
+            <div class="bact" style="height:80%"></div>
+          </div>
+          <div class="bl">Jul</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:76%"></div>
+            <div class="bact" style="height:70%"></div>
+          </div>
+          <div class="bl">Aug</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:88%"></div>
+            <div class="bact" style="height:83%"></div>
+          </div>
+          <div class="bl">Sep</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:84%"></div>
+            <div class="bact" style="height:79%"></div>
+          </div>
+          <div class="bl">Oct</div>
+        </div>
+        <div class="bg">
+          <div class="bstack">
+            <div class="bplan" style="height:100%"></div>
+            <div class="bact" style="height:92%" style="background:var(--navy)"></div>
+          </div>
+          <div class="bl">Nov</div>
+        </div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <div class="chd">
+          <div>
+            <h3>Where the units stand</h3>
+            <div class="s">All 16 units in the company</div>
+          </div>
+        </div>
+        <div class="donut">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="52" fill="none" stroke="#EFF3F7" stroke-width="20"/>
+            <circle cx="75" cy="75" r="52" fill="none" stroke="#2C8A4B" stroke-width="20"
+              stroke-dasharray="81.7 245.0" stroke-dashoffset="0" transform="rotate(-90 75 75)" stroke-linecap="butt"/>
+            <circle cx="75" cy="75" r="52" fill="none" stroke="#CBD6E0" stroke-width="20"
+              stroke-dasharray="245.0 81.7" stroke-dashoffset="-81.7" transform="rotate(-90 75 75)" stroke-linecap="butt"/>
+          </svg>
+          <div class="mid"><b class="num">25%</b><span>Occupied</span></div>
+        </div>
+        <div class="keys">
+          <div class="key"><em style="background:#2C8A4B"></em><span class="t">Occupied</span><span class="n num">4</span></div>
+          <div class="key"><em style="background:#EA9E18"></em><span class="t">Vacant, available to let</span><span class="n num">0</span></div>
+          <div class="key"><em style="background:#CBD6E0"></em><span class="t">Not in property management</span><span class="n num">12</span></div>
+        </div>
+        <div class="note">The twelve are owned but not managed by the company, so they are
+        neither let nor available. Before this they were counted as vacant.</div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
+
+<style>
+.onimg{position:absolute;right:11px;top:11px;z-index:3;font-size:9.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;padding:3.5px 9px;border-radius:20px;
+  background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.05);
+  box-shadow:0 1px 3px rgba(11,39,64,.12);}
+.onimg.ok{color:#2C8A4B;} .onimg.sm{color:#7A8A99;}
+</style>

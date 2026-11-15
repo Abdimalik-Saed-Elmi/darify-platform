@@ -2,7 +2,7 @@
 
 Branch `spike/b13-s2` (web), commit `a589844`, pushed. Worktrees `C:\dev\sukaan-wt\b13-s2-web`, `b13-s2-api`. Scripts `C:\dev\sukaan-wt\.b13-s2-scripts\`.
 
-**Status: built and committed; evidence (tsc, build, screenshots, refusal) PENDING the run slot** (see Evidence).
+**Status: built, committed, tsc and build green, screens clicked through; refusal capture and harness pending.**
 
 ## Route paths chosen (sections 3 and 4 must match)
 Built by me:
@@ -47,6 +47,10 @@ Applied: R9-2 (owners come from `owners[]`, no ids shown), R9-7 (no property sho
 - Not built: membership change (attach, detach, new quota schedule) UI; `POST /associations/:id/membership` has no screen yet.
 
 ## Evidence
-- Name-status check: only `M app/sidebar/_components/SidebarRoutes.tsx`; everything else is new files. Green.
-- Lint (flat config workaround): clean on my files after fixing a set-state-in-effect finding; one pre-existing unused `Layers` warning in `SidebarRoutes.tsx`.
-- tsc, `next build`, click-through screenshots, refusal capture, harness: pending (waiting for the run slot).
+- Name-status: only `M app/sidebar/_components/SidebarRoutes.tsx`; all else new files. NUL scan clean. Green.
+- tsc: exit 0 (after clearing a stale truncated `.next/dev` types file). `next build`: exit 0 (earlier run, no code change since).
+- Lint: baseline script broken (Next 16 has no `next lint`; `eslint` crashes on the legacy config); flat-config workaround clean on my files, one pre-existing unused `Layers` warning.
+- Click-through as ahmed@gmail.com against my seeded API (ports 27201/4201/3201, `CORS_ORIGIN=http://localhost:3201` needed): list shows Waberi Heights Owners' Association, 12 units, 100.0% complete; menu section "Association" renders with `data-module="assoc"` (Associations, Levies, Statements); detail roster sums to 100.0% with an "Adds up to 100%" total row (7.0/8.5/9.5% per owner group); owners register shows 3 owners with per-unit quotas; create form and edit dialog render. Shots: `C:\dev\sukaan-wt\.b13-s2-scripts\shots..07-*.png`.
+- Refusal NOT captured: the script typed the name before hydration, so the form answered the web's own "Name is required"; the API's "Participation Quotas refused: ..." was not exercised. Needs one more slot run.
+- Harness (`harness:compare`): not yet on `phase-0/screens`; not run.
+- Everything stopped, ports 27201/4201/3201 closed, slot released.

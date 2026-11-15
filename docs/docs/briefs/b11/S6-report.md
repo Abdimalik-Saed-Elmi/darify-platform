@@ -255,7 +255,7 @@ Running total so far: three slices, 42 entries (39 percent of 107), covering wha
 
 ### Ledger review
 
-Requested from the ledger reviewer (Opus) on `5f865a0` after slice 2's review returns; report to `b11/S6-ledger-review-slice3.md`. _(recorded below when it returns)_
+**ACCEPTED** (`b11/S6-ledger-review-slice3.md`): "no behaviour change on any of the five money paths". On a clean extract: tsc, vitest 995/24, merge-tree clean; every moved block diffed mechanically against `f9c07e6` (identical apart from `add(` → `out.push(` and imports); `supplierId: { not: null }` vs the JS filter tested on MongoDB with an unset and a null field, equivalent; the catch-up order on shared instants reproduced on both trees (Expense, bulk bills, bulk payment, Supplier Bill, payroll line, advances); criterion 6 re-run with its own `db-prepare3.js` fixtures (payroll and advance edge cases, cancelled and boundary bulk bills, Supplier-less providers): reads identical, real catch-up identical at 320 entries; the 3 criterion-7 tests pass against the old `owner-postings.service.ts`. Low/Info findings: F1 the live Invoice and Payment postings now need the utility port registered (every entry point does; any new script must); F2 no test for the inactive-account refusal on Owner money, and one test title says "refused" where it exercises a rollback; F3 hr imports the whole `books-catch-up.service` for one helper, which should move to a small books module before pm needs it; F4 `outstandingSalaryAdvances` lost `async` (same outcome); F5 evidence again on the uncommitted tree (closed by the reviewer's clean runs; C2 applied in slice 4); F6 the equal-date order rests on the sequence constants, which slice 4 now enforces.
 
 ---
 
@@ -288,7 +288,7 @@ Requested from the ledger reviewer (Opus) on `5f865a0` after slice 2's review re
 
 ### Ledger review
 
-Slice 3's reviewer (resumed after the limit) was given `1f8f34e` for a short verdict after slice 3; if it has no capacity, the orchestrator schedules it. _(recorded below if it returns in this run)_
+**ACCEPTED** (same report, slice 4 section): clean-tree tsc, vitest 1003/24, `ports.test.ts` 8/8, read and catch-up comparisons identical to base; "nothing reachable in the registered app changes" (the five registrations have disjoint kinds and distinct sequences). S4-F1 (Low): the ordering test uses two made-up providers; add one case with the five real registrations and an inline Expense on one instant. S4-F2/F3 (Info): the test's own copy of the inline kinds list fails loudly when stale; the reviewer checked the `c6-s4-*` dumps for size only.
 
 ---
 
@@ -299,8 +299,8 @@ Slice 3's reviewer (resumed after the limit) was given `1f8f34e` for a short ver
 | 0 recount | `-0` at `9043585` | 107 | — | — | — | — | — | — | — | — |
 | 1 ports + stock + shop | `-1` `e3b710c` | 107 → 81 | −26 | 0 conflicts | 31/31 | 984 / 24 skipped | 4, 22, 3 | identical (health check, opening lines ×4, preview 376/15 kinds, catch-up 365) | n/a (no write moved) | ACCEPTED WITH CORRECTIONS (C1, C3, C4, C5 → slice 4; C2 applied) |
 | 2 event-postings | `-2` `f9c07e6` | 81 → 77 | −4 | 0 | 31/31 | 992 / 24 | 4, 22, 3 | identical (re-run) | 3 hr writes + path 3: 8 tests | ACCEPTED |
-| 3 hr + utility ports, owner money | `-3` `5f865a0` | 77 → 65 | −12 | 0 | 31/31 | 995 / 24 | 4, 22, 3 | identical (re-run) | path 2 (owner-postings half): 3 tests | in review (resumed after the API limit) |
-| 4 ledger corrections | `-4` `1f8f34e` | 65 | 0 | 0 | 31/31 (+ re-run on the commit) | 1003 / 24 | 4, 22, 3 | identical, now with all 17 kinds (387 pending; catch-up 373) | — | requested |
+| 3 hr + utility ports, owner money | `-3` `5f865a0` | 77 → 65 | −12 | 0 | 31/31 | 995 / 24 | 4, 22, 3 | identical (re-run) | path 2 (owner-postings half): 3 tests | ACCEPTED |
+| 4 ledger corrections | `-4` `1f8f34e` | 65 | 0 | 0 | 31/31 (+ re-run on the commit) | 1003 / 24 | 4, 22, 3 | identical, now with all 17 kinds (387 pending; catch-up 373) | — | ACCEPTED (S4-F1 Low: widen the ordering test to the five real registrations, for the next slice) |
 
 The 24 skipped vitest tests are, on every slice, exactly the three mongo-gated suites, which ran live and are reported per suite. Every count above is on `9043585`'s base; `9043585` has no suite behind `TITLE_TEST_URL` or `ASSOC_MONGO_TEST_URL`, which were set anyway.
 
@@ -317,6 +317,6 @@ End:
 3. Every slice: golden master 31/31, tsc clean, architecture 55/55, full vitest green, the three mongo suites live (4, 22, 3), merge-tree against `4c4008d` 0 conflicts, NUL scan clean.
 4. Criterion 6 proven per slice by identical dumps from the base tree and the slice tree on the same database, and by the real catch-up re-run entry for entry on an unposted copy (all 17 kinds once the ledger's fixtures are in).
 5. Criterion 7: the three hr writes, the Expense owner-charge path and the Owner Top-up/Payout path are now made by their modules in the posting's transaction, with 11 state-and-rollback tests; the pm writes in `rent-postings` and the ExpenseCategory sync stay for the last slices, as the contract orders.
-6. Ledger: slice 1 ACCEPTED WITH CORRECTIONS (all four corrections landed in slice 4), slice 2 ACCEPTED, slice 3 in review (resumed after the API limit), slice 4 handed to the same reviewer.
+6. Ledger: slice 1 ACCEPTED WITH CORRECTIONS (all four corrections landed in slice 4), slices 2, 3 and 4 ACCEPTED; every slice is ledger-reviewed and ready for the integration pass.
 7. Stopped at the slice 4 boundary; next is pm through the ports (27 entries, 2.5 to 4.5 days), then `rent-postings` with the supplier-utility trio, then `accounting.service` and the two controllers. P2-1 does not close this run, so assoc stays off the line (R6-0d).
 8. Wrong in the brief: criterion 7's path 2 grew under Tier 2 (three more call sites in `rent-postings`); criterion 6's "16 types" is 17 kinds and two were absent from the seed; the golden master cannot see catch-up ordering, only the entry-by-entry comparison can; the contract review's "slice 1 = 5 entries" was 26.
