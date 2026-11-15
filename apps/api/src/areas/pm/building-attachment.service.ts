@@ -716,7 +716,16 @@ export async function changePmBuildingStart(db: Db, args: ChangePmBuildingStart)
         "START_MOVE_CLOSES_ENDED_ROLE",
         `The start date cannot be moved later, to ${dayOf(to)}: ${listed(names)} ${names.length === 1 ? "was" : "were"} in Property Management on days before it. ` +
           `A unit's ended time in Property Management is never deleted or shortened to make room. ` +
-          `${latestAllowed.getTime() > from.getTime() ? `Choose a start date on or before ${dayOf(latestAllowed)}.` : "No later start date is possible for this period."} Nothing was changed.`,
+          `${latestAllowed.getTime() > from.getTime() ? `Choose a start date on or before ${dayOf(latestAllowed)}.` : "No later start date is possible for this period."} ` +
+          // The owner's ruling A (14 November 2026): "a refusal that names the way forward is worth
+          // three that only say no". The door was walked through the real services before it was
+          // named here (building-start-change.b19.test.ts, "ruling A"): ending the period and
+          // ticking again leaves both periods and both roles on record, with an honest gap between
+          // them, and rewrites nothing. Ending is itself refused while a letting is still open,
+          // which is why that condition is in the sentence rather than discovered afterwards.
+          `To start later instead, end this building's period and tick it again from the later date: ` +
+          `that keeps the ended time on record and leaves an honest gap, rather than rewriting it. ` +
+          `Every letting on the building must be settled before its period can end. Nothing was changed.`,
         {
           effectiveFrom: from.toISOString(),
           requested: to.toISOString(),

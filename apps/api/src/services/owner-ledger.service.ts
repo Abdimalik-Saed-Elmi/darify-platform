@@ -6,7 +6,8 @@ import prisma from "@/lib/prisma";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
 // Ruling K (15 November 2026): the fee follows the Property Management role, the rent follows the lease.
-import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { unitRoleBeganOn } from "@/areas/pm/pm-unit-scope";
+import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import logger from "@/utils/logger";
 import { assembleStatement } from "@/utils/statement-lines";
@@ -150,13 +151,18 @@ export async function postOwnerRentCollection(
     note?: string | null;
     /**
      * RULING K (the owner, 15 November 2026): "rent is genuinely owed, so allow it; **the Service
-     * Fee is not owed before the role, so refuse it**." The days this rent is for — an Invoice's
-     * own period. Given, the fee is taken only if the Unit was in Property Management for ALL of
-     * them; omitted (a hand-entered rent payment with no Invoice), the fee is taken as before,
-     * because ruling G already refuses that payment unless the Unit is in Property Management on
-     * the day it was paid.
+     * Fee is not owed before the role, so refuse it**."
+     *
+     * The Invoice's own RENT PERIODS, each with the rent it bills — not the invoice's span. Its
+     * first ledger review caught that: the bulk run puts back rent and the current month on ONE
+     * invoice, whose `periodStartDate`/`periodEndDate` is only their span, so judging the span
+     * forfeited the fee on the months the company plainly did manage. The fee is now taken on the
+     * share of the rent whose periods begin on or after the Unit's role began.
+     *
+     * Omitted (a hand-entered rent payment with no Invoice), the fee is taken as before: ruling G
+     * already refuses that payment unless the Unit is in Property Management on the day it was paid.
      */
-    feeDays?: { start: Date; end: Date } | null;
+    feePeriods?: ReadonlyArray<{ start: Date; end: Date; amount: number }> | null;
   },
 ): Promise<OwnerRentCollectionResult | null> {
   const rentAmount = Math.round(Math.abs(params.rentAmount) * 100) / 100;
@@ -209,37 +215,51 @@ export async function postOwnerRentCollection(
    * that is a new rule and the owner's to make.
    */
   /**
-   * The days, only if they can be read. An Invoice whose period dates are missing or unreadable
-   * gives no evidence that this rent is for days before the role — and ruling K is about days
-   * before the role. So it is treated exactly as "no period given": the fee stands as it did
-   * before this ruling, and the fact is logged rather than guessed at silently.
+   * Ruling K's second half, and the only money it moves.
    *
-   * (It is also the bug ruling J's review caught, in the same shape: `utcDayOf(undefined)` threw,
-   * and a money path must not fall over because a fixture or an old row has no dates.)
+   * The rule, in one sentence: **the fee is not owed for rent whose period begins before the Unit's
+   * Property Management role began.** Not "before the role" as in "not covered by it" — its second
+   * ledger review caught that too: judging every day would also have refused the fee for days AFTER
+   * a role ended, which ruling J says IS owed ("the service was agreed when the lease began"), and
+   * the owner ruled on no such thing.
+   *
+   * So each rent period is judged on its own first day against the day the role began, and the fee
+   * is taken on that share of the rent. With one period — almost every invoice — the share is all
+   * or nothing, which is the ruled case exactly. A period that straddles the role's first day
+   * counts as before it: the same all-or-nothing reading every guard here uses, erring the way the
+   * ruling points, with no apportionment by days invented. If a straddling month should be split,
+   * that is a new rule and the owner's to make.
+   *
+   * The questions this does NOT ask, deliberately: a Unit that never held a role keeps the old
+   * behaviour (that is ruling G's ground, not K's), and so does a Company with no Property
+   * Management period anywhere, and so does a period whose dates cannot be read — ruling K judges
+   * days, and there are none to judge.
    */
-  const readableDays = (() => {
-    const from = params.feeDays?.start ? new Date(params.feeDays.start).getTime() : Number.NaN;
-    const to = params.feeDays?.end ? new Date(params.feeDays.end).getTime() : Number.NaN;
-    if (Number.isNaN(from) || Number.isNaN(to)) return null;
-    return { start: new Date(from), end: new Date(to) };
-  })();
-  if (params.feeDays && !readableDays) {
+  // Ledger review F5 of this ruling: every other role read inside a money transaction claims the
+  // Unit's letting guard first, so a change to the building's Property Management period cannot
+  // interleave with the decision (Brief 19). A payment ON AN INVOICE reached this read with no
+  // claim anywhere in its transaction, which is the exact race the pattern exists for. Only a Unit
+  // in a Building with a period writes anything.
+  await claimOwnerChargeUnit(tx, params.companyId, params.unitId);
+  const roleBeganOn = await unitRoleBeganOn(tx, params.companyId, params.unitId);
+  const periods = (params.feePeriods ?? []).filter((p) => Number.isFinite(p.amount) && p.amount > 0);
+  const readable = periods.filter((p) => p.start && !Number.isNaN(new Date(p.start).getTime()));
+  const billed = readable.reduce((sum, p) => sum + p.amount, 0);
+  const managed =
+    roleBeganOn === null
+      ? billed
+      : readable.filter((p) => utcDayOf(new Date(p.start)).getTime() >= utcDayOf(roleBeganOn).getTime()).reduce((sum, p) => sum + p.amount, 0);
+  const feeShare = !params.feePeriods || readable.length !== periods.length || billed <= 0 ? 1 : managed / billed;
+  const feeBase = Math.round(rentAmount * feeShare * 100) / 100;
+  if (params.feePeriods && feeShare < 1) {
     logger.info(
-      `[PM_ROLE] the period of ${params.referenceType} ${params.referenceId} could not be read, so the management fee on unit ${params.unitId} stands as before (ruling K judges days, and there are none to judge)`,
+      `[PM_ROLE] management fee on unit ${params.unitId} for ${params.referenceType} ${params.referenceId}: taken on ${formatMoney(feeBase, await companyCurrency(params.companyId, tx))} of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.`,
     );
   }
-  const feeOwed = readableDays
-    ? (await unitIdsOutsidePm(tx, params.companyId, null, utcDayOf(readableDays.start), [params.unitId], utcDayOf(readableDays.end))).length === 0
-    : true;
-  const serviceFee = feeSettings && feeOwed
-    ? computeFeeAmount(rentAmount, feeSettings.serviceFeeType, feeSettings.serviceFeeValue)
+  const serviceFee = feeSettings && feeBase > 0
+    ? computeFeeAmount(feeBase, feeSettings.serviceFeeType, feeSettings.serviceFeeValue)
     : 0;
-  const additional = feeSettings && feeOwed ? parseAdditionalFees(feeSettings.additionalFees) : [];
-  if (feeSettings && !feeOwed) {
-    logger.info(
-      `[PM_ROLE] no management fee taken on unit ${params.unitId} for ${params.referenceType} ${params.referenceId}: the unit was not in Property Management for the whole period this rent is for (ruling K). The owner is credited the rent in full.`,
-    );
-  }
+  const additional = feeSettings && feeBase > 0 ? parseAdditionalFees(feeSettings.additionalFees) : [];
 
   const base = {
     companyId: params.companyId,
@@ -254,7 +274,12 @@ export async function postOwnerRentCollection(
       ...base,
       type: OLT.RENT_INCOME,
       amount: rentAmount,
-      note: params.note ?? `Rent credited to ${ownerName}'s account (${formatMoney(rentAmount, currency)})`,
+      // Ledger review F3: the reason is written where a dispute will look for it a year later —
+      // the row an owner statement shows — not only in a log line nobody keeps.
+      note:
+        feeShare < 1
+          ? `${params.note ?? `Rent credited to ${ownerName}'s account (${formatMoney(rentAmount, currency)})`} — no management fee on ${formatMoney(Math.round((rentAmount - feeBase) * 100) / 100, currency)} of this rent: those periods begin before the unit's Property Management role began`
+          : params.note ?? `Rent credited to ${ownerName}'s account (${formatMoney(rentAmount, currency)})`,
     },
     tx,
   );

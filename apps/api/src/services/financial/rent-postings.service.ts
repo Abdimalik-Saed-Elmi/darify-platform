@@ -11,6 +11,7 @@ import {
   type CashAndBankEntry,
 } from "@/services/financial/cash-and-bank-rules";
 import { invoiceChargeAmounts, overpaidCharges, type ChargeAmounts } from "@/services/financial/charges";
+import { invoiceRentPeriods } from "@/services/financial/rent-periods";
 import { recomputeInvoiceTotals } from "@/services/financial/invoice.service";
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import {
@@ -334,10 +335,10 @@ export async function recordPaymentInBooks(
           referenceId: payment.id,
           recordedById: input.recordedById,
           note: `Rent payment ${payment.receiptNumber}`,
-          // Ruling K: the days this rent is for, so the fee is taken only when the role covers
-          // them. No Invoice means a hand-entered payment, which ruling G has already judged on
-          // the day it was paid, so the fee stands as before.
-          feeDays: invoice ? { start: invoice.periodStartDate, end: invoice.periodEndDate } : null,
+          // Ruling K: the invoice's own RENT PERIODS, each with the rent it bills — not its span.
+          // The bulk run puts back rent and the current month on one invoice, and judging the span
+          // forfeited the fee on the months the company did manage (ledger review of ruling K).
+          feePeriods: invoice ? invoiceRentPeriods(invoice).map((p) => ({ start: p.periodStart, end: p.periodEnd, amount: p.amount })) : null,
         })
       : null;
 

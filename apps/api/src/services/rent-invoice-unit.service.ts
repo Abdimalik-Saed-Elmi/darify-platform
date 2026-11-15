@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { assertUnitsInPm, unitIdsOutsidePm, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
+import { assertUnitsInPm, unitIdsOutsidePm, unitRoleBeganOn, UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { claimOwnerChargeUnit } from "@/services/owner-charge.service";
 import logger from "@/utils/logger";
@@ -101,6 +101,7 @@ async function leaseAlreadyAllowedCovers(
    * and the cases both refuse are the ones neither ruling opens:
    *   - the unit never held a role                               -> refused (ruling G)
    *   - the lease began after the role had ended                 -> refused (ruling J, by name)
+   *   - the days fall in a GAP between two periods               -> refused (nobody ruled on it)
    *
    * The first version of this change asked only K's question, and ruling J's own tests failed
    * within a minute: a lease that began inside the role and outlived it would have been refused.
@@ -114,9 +115,17 @@ async function leaseAlreadyAllowedCovers(
   const leaseFirst = utcDayOf(new Date(startMs));
   const outsideWhenItBegan = await unitIdsOutsidePm(tx, args.companyId, null, leaseFirst, [args.unitId]);
   if (outsideWhenItBegan.length === 0) return true;
-  // RULING K, the mirror of it: the lease began BEFORE the role, and the unit is in Property
-  // Management TODAY. The company manages this unit now and is billing the arrears of the letting
-  // it manages. A unit that never held a role fails here, and so does one whose role has ended.
+  // RULING K, the mirror of it: the arrears are for days BEFORE the unit's role ever began, and the
+  // unit is in Property Management TODAY. The company manages this unit now and is billing the
+  // arrears of the letting it manages.
+  //
+  // Both halves are needed. Without "before the role began" this also opened the GAP between two
+  // periods — a building ticked, untickled, and ticked again, with a lease begun in the gap and an
+  // invoice for the gap's days, which the owner ruled on nowhere and ruling G refuses in spirit.
+  // Its ledger review caught that; the day the role began is what shuts it.
+  const roleBeganOn = await unitRoleBeganOn(tx, args.companyId, args.unitId);
+  if (roleBeganOn === null) return false;
+  if (utcDayOf(args.periodStartDate).getTime() >= utcDayOf(roleBeganOn).getTime()) return false;
   const outsideToday = await unitIdsOutsidePm(tx, args.companyId, null, undefined, [args.unitId]);
   return outsideToday.length === 0;
 }

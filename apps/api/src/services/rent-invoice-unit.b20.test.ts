@@ -281,4 +281,17 @@ describe("ruling K: arrears of a letting that began before the role, on a unit m
     earlyLease(db, "flat7", { status: "EXPIRED" });
     expect(await refusal(guardL(db, "flat7", "2026-07-01", "2026-07-31", "lk"))).toMatchObject(REFUSED);
   });
+  it("refuses the days of a GAP between two periods, on a lease begun in the gap (nobody ruled on it)", async () => {
+    const db = world();
+    // Ticked, untickled, ticked again: flat 8's role ran 10 Aug to 1 Oct, and a second role opens
+    // on 1 November. A lease begun in the gap, billed for the gap's days: ruling J does not lift
+    // it (the role was not in force when the lease began) and ruling K must not either — those are
+    // days the company deliberately was not managing. Caught by this ruling's ledger review.
+    db.seed("rentalUnit", { id: "role8b", companyId: C, unitId: "flat8", effectiveFrom: day("2026-11-01"), effectiveTo: null });
+    db.seed("lease", { id: "lgap", companyId: C, unitId: "flat8", isDeleted: false, isArchived: false, status: "ACTIVE", startDate: day("2026-10-15"), endDate: null, rentAmount: 300 });
+    const guardL = (from: string, to: string) =>
+      db.runner.$transaction((tx) => guardRentInvoiceUnit(tx, { companyId: C, unitId: "flat8", periodStartDate: day(from), periodEndDate: day(to), leaseId: "lgap" }));
+
+    expect(await refusal(guardL("2026-10-15", "2026-10-31"))).toMatchObject({ code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT", status: 409 });
+  });
 });
