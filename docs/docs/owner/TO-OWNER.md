@@ -15,6 +15,7 @@ reverses in one line.**
 | 5 | The API field `totalApartments` behind the renamed "Total Units" KPI | **Left alone.** It is a frozen response, and the rule was about what a person reads | Rename the field too and change a frozen response for a label |
 | 6 | The `-1` leak from `PLATFORM.md` §3 — and it was **my own**, in the plan card I wrote hours earlier | Fixed on the spot: **"5 buildings · Unlimited staff logins"**, with the unit allowance gone because you ruled units are never counted | Leave it for item 2 and let the next client read "-1 unit(s)" off a screen |
 | 7 | A person who types the URL of a **switched-off module's page** | **Their own dashboard, with nothing said.** Gone means gone | A 404 — which tells you something is there, the opposite of gone |
+| 8 | **Item 6's last 35 minutes** — the per-user grant's missing reason, which my own measurement called the only line on the list that is a fault in front of a client today | **Built, while the measurement's gate ran.** The API refuses a grant or a revoke without a reason, the audit row carries it, and the save asks once for a reason covering every box it changes | Leave it in the queue behind six items, and let the screen keep writing "no reason" for another week |
 
 Nothing on this list is money, and nothing on it destroys anything. If one of them is wrong, say the
 number and I will put it back.
@@ -57,7 +58,7 @@ because two are faults and one is work you can cross off:**
 | 3 | Overrides, with reason and date | **4h30** — half of it exists already | item 2 |
 | 4 | The wizard to four steps | **8h** | items 2 and 3, for its Plan step |
 | 5 | The platform dashboard | **7h30** | item 2 for one block, §1's invoice for the money block |
-| 6 | The grant's reason — all that is left of it | **35m** | nothing |
+| 6 | The grant's reason — all that is left of it | **35m — done, see line 8 above** | nothing |
 
 **Two numbers worth your eye.** `businessType` appears in **61 places** (19 API, 42 web) and **0**
 of them branch on its value — your "a field that changes nothing" is literally true, counted. And
