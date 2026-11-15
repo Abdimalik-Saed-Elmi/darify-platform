@@ -88,6 +88,8 @@ import personRoutes from "./person/Person.Routes";
 // ----- brief 16 PA -----
 import pmBuildingAttachmentRoutes from "./building/PmBuildingAttachment.Routes";
 import buildingBusinessesRoutes from "./building/BuildingBusinesses.Routes";
+// The owner's ruling B (14 November 2026): this Company's alarms, and marking one seen.
+import alarmRoutes from "./alarm/Alarm.Routes";
 // ----- end brief 16 PA -----
 
 
@@ -198,6 +200,8 @@ adminRoutes.use("/bulk-utility-bills", bulkUtilityBillRoutes);
 // Supplier accounts: Supplier Bills, payments and profiles (Owed to Suppliers)
 adminRoutes.use("/supplier-accounts", supplierAccountRoutes);
 adminRoutes.use("/audit-logs", auditRoutes);
+// ----- the owner's ruling B ----- the alarm store the books write and nobody read
+adminRoutes.use("/alarms", alarmRoutes);
 adminRoutes.use("/reports", reportRoutes);
 adminRoutes.use("/automation", automationRoutes);
 // Real Estate sales (brief 8 F), behind the sales module switch (Sales.Routes.ts)

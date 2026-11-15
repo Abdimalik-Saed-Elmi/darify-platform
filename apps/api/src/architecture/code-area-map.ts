@@ -221,6 +221,11 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("assoc", "src/controller/admin/association/**", "src/validation/admin/association/**"),
   // ----- end brief 8 section B -----
   ...r("books", "src/services/books/**", "src/controller/admin/accounting/**", "src/validation/waafipay/**"),
+  // ----- the owner's ruling B (14 November 2026): the alarm screens -----
+  // books, and not platform, because the Company's alarm store is PostingFailure, which is books.
+  // The platform's list reads AuditLog PROCESS_FAULT rows, and every area may read the kernel.
+  ...r("books", "src/services/alarms/**", "src/controller/admin/alarm/**", "src/controller/global/alarm/**"),
+  // ----- end ruling B -----
   ...r("billing", "src/controller/global/billing/**", "src/controller/global/subscription/**", "src/controller/global/system-fee/**", "src/validation/global/subscription/**"),
   ...r("utility",
     "src/services/utility/**",

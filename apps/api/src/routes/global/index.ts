@@ -28,6 +28,8 @@ import settingsRoutes from "./settingsRoutes";
 import integrationSettingsRoutes from "./integrationSettingsRoutes";
 import emailTemplatesRoutes from "./email-templates.Routes";
 import auditRoutes from "./auditRoutes";
+// The owner's ruling B (14 November 2026): the platform's process faults, and marking one seen.
+import platformAlarmRoutes from "./alarmRoutes";
 import notificationRoutes from "./notificationRoutes";
 import globalReportRoutes from "./report/Report.Routes";
 import plansRoutes from "./plansRoutes";
@@ -76,6 +78,8 @@ globalRoutes.use("/settings", settingsRoutes);
 globalRoutes.use("/settings/integrations", integrationSettingsRoutes);
 globalRoutes.use("/settings/email-templates", emailTemplatesRoutes);
 globalRoutes.use("/audit-logs", auditRoutes);
+// ----- the owner's ruling B -----
+globalRoutes.use("/alarms", platformAlarmRoutes);
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
 globalRoutes.use("/plans", plansRoutes);

@@ -3864,6 +3864,30 @@ model PostingFailure {
   @@index([companyId, sourceType, sourceId])
 }
 
+/// Area: books. Ruling B (the owner, 14 November 2026): a human has seen this alarm — and nothing
+/// else. No assignment, no comment, no e-mail. One row per alarm, written once; marking a marked
+/// alarm again keeps the first mark, so the screen never argues about who saw it first.
+///
+/// `alarmId` is an opaque id in another collection: a `PostingFailure` (a Company's alarm) when
+/// `source` is POSTING_FAILURE, an `AuditLog` PROCESS_FAULT row (the platform's) when it is
+/// PROCESS_FAULT. Deliberately not a relation: one field cannot point at two models, and neither
+/// store changes shape to be marked.
+model AlarmSeen {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// POSTING_FAILURE | PROCESS_FAULT.
+  source    String
+  alarmId   String   @db.ObjectId
+  /// The Company whose alarm it is; null for a platform alarm. Written from the session, never
+  /// from the request, so a mark cannot be filed under another Company.
+  companyId String?  @db.ObjectId
+  seenById  String   @db.ObjectId
+  seenAt    DateTime @default(now())
+
+  @@unique([source, alarmId])
+  @@index([companyId, seenAt])
+  @@map("books_alarm_seen")
+}
+
 /// One per Company: the Books Start Date and Chart of Accounts seeding state.
 model BooksSettings {
   id                      String    @id @default(auto()) @map("_id") @db.ObjectId

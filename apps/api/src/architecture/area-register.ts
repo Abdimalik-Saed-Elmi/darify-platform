@@ -121,6 +121,12 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("CompanyWaafiPaySettings", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "company_waafipay_settings" }),
   e("WaafiPayTransaction", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_transactions" }),
   e("PostingFailure", "books", "Tier 2 M4: append-only alarm rows for failed books postings (TIER-2-deltas.md)"),
+  e(
+    "AlarmSeen",
+    "books",
+    "the owner's ruling B (14 November 2026): the seen-mark on an alarm row. books, because the Company's alarm it marks is a PostingFailure, which is books; the platform's PROCESS_FAULT row it also marks is an AuditLog, and the kernel is readable from every area. alarmId is opaque — one field, two stores — and is declared in opaque-references.ts",
+    { collection: "books_alarm_seen" },
+  ),
   e("DocumentNumberCounter", "books", "Tier 2 M2/M3: per-Company document sequences; module-neutral so any Module may number its Source Documents (brief 8)"),
   e("WaafiPayWebhookEvent", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_webhook_events" }),
 
