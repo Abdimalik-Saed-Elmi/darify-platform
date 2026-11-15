@@ -71,6 +71,12 @@ interface SectionType {
      * thin divider; its sub-groups become small grey labels inside it. One such section is open at a time.
      */
     dropdownIcon?: LucideIcon;
+    /**
+     * The owner's addition of 15 November 2026, 08:00, section A: the label drawn above this module. A heading is a
+     * label and nothing else — it never opens, closes or navigates — and it is drawn only where it changes, so one
+     * heading can cover two neighbouring modules without repeating itself.
+     */
+    heading?: string;
 }
 
 /** A dropdown section's contents: plain entries as links, each sub-group as its label followed by its links. */
@@ -960,6 +966,47 @@ function withModuleAccessRoute(sections: SectionType[], access: ModuleAccessData
     )
 }
 
+/**
+ * The owner's addition of 15 November 2026, 08:00, section A. The first four headings answer "which business?";
+ * these answer "what kind of work?", which is the question the remaining modules were being asked without anyone
+ * saying so.
+ *
+ * Two of his rows depended on a fact he asked to be measured rather than guessed:
+ *
+ * - **Reports has its own heading**, by his own sentence: "if they span occupancy, maintenance and sales as well,
+ *   Reports is not a finance module and gets its own heading, REPORTS". Its nine reports are six property, two money
+ *   and one shop, plus service reports when in-house utilities are on. The fact decides it; nothing was invented.
+ * - **Communication has its own heading as a holding state.** Its message log carries nine related-record types, six
+ *   of them money documents (invoice, payment receipt, utility bill, utility unit statement, owner invoice, owner
+ *   invoice payment), and staff is one of four SMS audiences and not the default — so by his sentence it is not Human
+ *   Resources. He kept the choice between "under Finance" and "on its own", so the module did not move: in one column
+ *   anything under a heading reads as belonging to it, and leaving it unlabelled below Staff would have asserted the
+ *   one answer his rule rules out.
+ */
+const SECTION_HEADINGS: Record<string, string> = {
+    "Money & Books": "FINANCE",
+    "Reports": "REPORTS",
+    "Services": "SERVICES & SUPPLY",
+    "Shop & Stock": "SERVICES & SUPPLY",
+    "Staff": "HUMAN RESOURCES",
+    "Communication": "COMMUNICATION",
+    "System": "ADMINISTRATION",
+}
+
+/**
+ * The administrator's list only. The smaller role lists carry a handful of these modules each, so the same map would
+ * put one heading over every single line — "a heading with one item under it is usually noise", in his own words, and
+ * five of them over a manager's five modules is the noise, not the cure. Reported to him as a decision to reverse in
+ * one line if he wants the headings everywhere.
+ */
+function withSectionHeadings(sections: SectionType[]): SectionType[] {
+    return sections.map((section) =>
+        section.dropdownIcon && SECTION_HEADINGS[section.title]
+            ? { ...section, heading: SECTION_HEADINGS[section.title] }
+            : section,
+    )
+}
+
 const SidebarRoutes = ({ role }: { role: string }) => {
     const { isCollapsed, isMobileOpen } = useSidebarContext()
     const inHouseUtility = useBulkBillContext(role === "ADMIN")
@@ -976,6 +1023,7 @@ const SidebarRoutes = ({ role }: { role: string }) => {
         sections = inHouseUtility.data?.enabled ? withInHouseUtilityRoutes(adminRoutes) : adminRoutes;
         sections = withBusinessLines(sections, moduleAccess.data, sessionUserId);
         sections = withModuleAccessRoute(sections, moduleAccess.data);
+        sections = withSectionHeadings(sections);
     } else if (role === "PROPERTY_OWNER") {
         sections = propertyOwnerRoutes;
     } else if (role === "MANAGER") {
@@ -1054,11 +1102,16 @@ const SidebarRoutes = ({ role }: { role: string }) => {
                 }
 
                 if (section.dropdownIcon) {
+                    // A heading is drawn only where it changes, so SERVICES & SUPPLY labels Services and Shop & Stock
+                    // once between them. Where a heading is drawn it also does the separating, so the plain rule that
+                    // used to open the modules is not drawn twice.
+                    const showHeading = !!section.heading && section.heading !== sections[index - 1]?.heading;
                     return (
-                        <div key={`section-${index}`} data-module={section.dataModule} data-nav-section={section.title}>
-                            {index === firstDropdownSection && !showCollapsed && (
+                        <div key={`section-${index}`} data-module={section.dataModule} data-nav-section={section.title} data-nav-heading={showHeading ? section.heading : undefined}>
+                            {index === firstDropdownSection && !showHeading && !showCollapsed && (
                                 <div className="mx-4 my-3 border-b border-white/10" />
                             )}
+                            {showHeading && <SectionDivider title={section.heading as string} />}
                             <div className="px-2">
                                 <SidebarDropdown
                                     id={index}

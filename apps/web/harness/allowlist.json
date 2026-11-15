@@ -145,6 +145,10 @@
     {
       "path": "components/ui/textarea.tsx",
       "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "The owner's addition of 15 November 2026, 08:00, section A: the seven unheaded modules get headings of the second kind. One named extension, SectionType.heading?: string, applied by a pure function (withSectionHeadings) after the flags exactly as withInHouseUtilityRoutes and withBusinessLines are, and rendered with the existing SectionDivider above the module whose heading differs from the one before it. adminRoutes, managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical: no label, href, order or grouping changed, and the headings are labels that cannot open, close or navigate. No RouteType field."
     }
   ],
   "scriptsOnly": [
