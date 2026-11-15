@@ -154,7 +154,10 @@ export function ReportFilters({
             <SearchableSelect
               value={accountId || ""}
               onValueChange={onAccountChange}
-              placeholder="Select Cash & Bank Account"
+              // Backlog 11: the placeholder repeated the Label above it and was clipped by 48px
+              // in this column, so the one thing it had to say could not be read. The Label still
+              // says "Cash & Bank Account"; nothing is lost.
+              placeholder="Select account"
               searchPlaceholder="Search Cash & Bank…"
               emptyText="No Cash & Bank Accounts found."
               className="h-10"

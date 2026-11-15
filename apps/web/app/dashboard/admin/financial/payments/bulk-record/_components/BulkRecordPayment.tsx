@@ -748,7 +748,10 @@ export function BulkRecordPayment() {
                       }))
                     }
                     placeholder="Month"
-                    className="h-8 gap-1.5 border-white/15 bg-white/10 px-2 text-xs text-white hover:bg-white/15 hover:text-white [&_svg]:text-sky-300/80"
+                    // Backlog 11: "November 2026" was clipped by 5px here, so the year could not
+                    // be read. 6px comes back from this one control's own padding and gap; the
+                    // dense bar is unchanged otherwise.
+                    className="h-8 gap-0.5 border-white/15 bg-white/10 px-1 text-xs text-white hover:bg-white/15 hover:text-white [&_svg]:text-sky-300/80"
                   />
                 </div>
               </div>

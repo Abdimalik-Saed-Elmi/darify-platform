@@ -149,6 +149,18 @@
     {
       "path": "app/sidebar/_components/SidebarRoutes.tsx",
       "rule": "The owner's addition of 15 November 2026, 08:00, section A: the seven unheaded modules get headings of the second kind. One named extension, SectionType.heading?: string, applied by a pure function (withSectionHeadings) after the flags exactly as withInHouseUtilityRoutes and withBusinessLines are, and rendered with the existing SectionDivider above the module whose heading differs from the one before it. adminRoutes, managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical: no label, href, order or grouping changed, and the headings are labels that cannot open, close or navigate. No RouteType field."
+    },
+    {
+      "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
+      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) — e.g. 'Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
+    },
+    {
+      "path": "app/dashboard/admin/reports/_components/ReportFilters.tsx",
+      "rule": "Backlog 11: the Cash & Bank account select's PLACEHOLDER was clipped by 48px in its column, so the one thing it had to say could not be read. It repeated the Label directly above it, which is unchanged, so the placeholder is now 'Select account'. One string; no option, value, behaviour or layout changed."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
+      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202…' — the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
     }
   ],
   "scriptsOnly": [

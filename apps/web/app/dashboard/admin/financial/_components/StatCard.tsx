@@ -77,7 +77,14 @@ export function StatCard({
             {value}
           </p>
           {sub && (
-            <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>
+            // Backlog 11 (the owner, 15 November 2026): this line was `truncate`, and what it
+            // carries is money — "Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40"
+            // lost its last figure on three money pages. Two lines, then an ellipsis, so the card
+            // cannot grow without bound; the whole string is on the element for a hover. Three lines, not
+            // two: at two the longest line was still 15px short, measured, and this is money.
+            <p className="mt-1 line-clamp-3 break-words text-xs text-slate-500" title={sub}>
+              {sub}
+            </p>
           )}
         </div>
         <div
