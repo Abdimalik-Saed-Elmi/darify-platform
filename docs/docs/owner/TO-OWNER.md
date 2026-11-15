@@ -11,14 +11,15 @@ Sunday 15 November 2026, 08:40. Your 05:20 mandate, carried out at 06:20, and yo
 - `tsc` clean. The guard is at its one expected violation, the protected allowlist. Nothing is landed; it is all on `spike/b21-ui`.
 - Five things need you: the sidebar's size, Communication's heading, the Profitable badge, the manager dashboard, and Services Collected.
 - **Ruling B is built and clicked** — the alarm store nothing in the code read now has two screens, and the bell is on.
-- **Your standing backlog is finished**, 9 through 13. Nothing in it is waiting on me except C, D, K and A, which need the run slot.
+- **Your standing backlog is finished**, 9 through 13, and **ruling C is built and tested** after it. D, K and A are what remain.
+- **One decision unblocks four money paths at once:** G, J and C are finished and unlanded because the live Mongo and golden master need the run slot, and the demo holds it under your ruling. Say the word and I run it.
 
 ## 2. What is next, in order
 
 1. **The sidebar's size.** The headings are in and the list is now **409px taller than the screen**, not 195. The arithmetic below says no collapsing can fix it; the number of top-level entries or the number of headings has to change, and both are structure.
 2. **Communication's heading** — one line from you, and the measured facts are in section 4.
 3. **Internet** — the chain is whole, the cost is counted, and the decision is yours.
-4. **The standing backlog is finished — 9 through 13**, all in section 5. Rulings C, D, K and A are the only items left in it, and they wait on the live-Mongo run slot the demo holds under your own ruling.
+4. **The standing backlog is finished — 9 through 13**, all in section 5, and **ruling C is built** on top of it. **D, K and A are what is left**, and nothing in that order can LAND until the live-Mongo run slot is free, which is yours to say.
 5. **Land the interface**, then **land G and J** on decision L, open since Friday.
 
 ## 3. A — the headings, built
@@ -262,6 +263,36 @@ buildings they are assigned. It is the composition that was never designed.
 - **I chose an order that left everything unlandable.** Two runs of work, nothing landed, because
   the gate needs the run slot the demo holds under your own ruling. The ruling is right; the order
   was mine, and I saw the collision coming.
+
+**Ruling C — built after the backlog, because your order says C follows B.**
+`docs/briefs/b21/ruling-c-rent-schedule.md`.
+
+The door: `POST /leases/:leaseId/schedules` writes a rent schedule row by hand — a period, a due
+date, an amount — and nothing on it read the role. A letting a lease would refuse could be built
+one row at a time, which is the published workaround you named.
+
+It now refuses by the same code and in the lease's own sentence, **judged on the days of the row's
+own period**, never today: a row typed in November for August is judged on August. The edit is
+judged too, but **only when it moves the period** — a note or an amount moves no days. The claim
+is made inside the transaction that writes the row, so the row and a change to the building's
+period cannot both commit blind. A building with no period is not read at all.
+
+**21 tests**, at both levels, and the handler ones exist because your J review found three
+refusals arriving as 500s: one of them asserts the refusal is an answer and not a server error.
+Both files seed a **running lease on the unit with no role**, so "a lease is running, so let it
+through" cannot pass unnoticed.
+
+**One judgement I will not hide.** J let an invoice trust a running lease, "narrowly… do not widen
+it beyond that". I did **not** give that exception to a hand-made schedule row: C is about the row
+that invents a charge, J is about the document that bills one already owed. If you read it the
+other way it is one call to the same helper.
+
+**Not landed.** `tsc` clean, 2414 tests passed, the architecture green, the 448 PM routes
+unchanged, the zones 81/81 — and the live Mongo and golden master not run, because the demo holds
+the run slot under your own ruling.
+
+**D is not started.** You put it at 3 to 4 hours with the ledger review, and your rule is to stop
+cleanly between money paths rather than leave one half-built. This is that clean stop.
 
 ## 6. Decisions waiting
 
