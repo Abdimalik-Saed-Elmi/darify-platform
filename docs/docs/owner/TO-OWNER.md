@@ -10,13 +10,14 @@ Sunday 15 November 2026, 08:40. Your 05:20 mandate, carried out at 06:20, and yo
 - Your 05:20 sections 1 to 5 and backlog items 1, 2, 4, 5, 6 and 8 are **done**. Your 08:00 **A is built**; **B is reported and nothing was written**, for the reason in section 4.
 - `tsc` clean. The guard is at its one expected violation, the protected allowlist. Nothing is landed; it is all on `spike/b21-ui`.
 - Five things need you: the sidebar's size, Communication's heading, the Profitable badge, the manager dashboard, and Services Collected.
+- **Ruling B is built and clicked** — the alarm store nothing in the code read now has two screens, and the bell is on.
 
 ## 2. What is next, in order
 
 1. **The sidebar's size.** The headings are in and the list is now **409px taller than the screen**, not 195. The arithmetic below says no collapsing can fix it; the number of top-level entries or the number of headings has to change, and both are structure.
 2. **Communication's heading** — one line from you, and the measured facts are in section 4.
 3. **Internet** — the chain is whole, the cost is counted, and the decision is yours.
-4. **Backlog 9 is done** — the cut list is section 5, and nothing was cut. **10 is next: ruling B, the alarm screens**, then C, D, K and A in your order, stopping cleanly between them.
+4. **Backlog 9 and 10 are done** — the cut list and ruling B are in section 5. **11 is next: the 105 clipped texts and 80 wrapping controls, sorted into by-design and defect**, then 12 and 13. Rulings C, D, K and A wait on the run slot the demo holds.
 5. **Land the interface**, then **land G and J** on decision L, open since Friday.
 
 ## 3. A — the headings, built
@@ -167,6 +168,42 @@ cannot imply — cancelled, draft, written off — and is what people filter on.
 contains a complete rendered invoice document — a 699px table of Description / Period /
 Amount, four of them on one page, presumably a print panel that is always built and hidden.
 It is why Actions is 150px there and 44px on a report. Worth someone's half hour.
+
+**10. Ruling B — the alarm screens. Built, clicked, and not landed.**
+Full account: `docs/briefs/b21/ruling-b-alarm-screens.md`. Captures: `docs/demo/dayax/run9-alarms/`.
+
+**You were right about the premise, and it was worse than you put it.** The alarm store was not
+merely unread by people — **nothing in the code read it at all**: `PostingFailure`, written by the
+books' catch, the WaafiPay settlement, the levy run, the reconciliation and the Property Management
+start change, had no reader anywhere. Now it has two screens: one for a Company's administrator,
+one for platform staff. Newest first; what happened, when, and what raised it; one button to mark
+one as seen; **no assignment, no comment, no e-mail — and no delete, because an alarm store that
+can be emptied is one nobody can trust.**
+
+Your two hard rules are held at the database edge, not in a review: the Company comes from the
+session and there is no parameter to send another one; marking re-reads the alarm first, so an
+administrator sending another Company's alarm id gets the same "does not exist" as for an id that
+never was; and every piece of text goes through **your** redaction list on the way out, because the
+store holds messages written before that list existed. On screen it reads
+`apiKey=<redacted> merchantUid: <redacted> amount=640 currency=USD` — the secret gone, the context
+kept. Fifteen tests hold it, and they test what the service *asks the database for*, so a lost
+filter fails the build rather than the review.
+
+**The bell is on**, by your own rule that it ships with these screens: it links to the right screen
+for the signed-in role, carries the number nobody has marked seen, and renders nothing at all for
+the roles that have no alarm list.
+
+**Clicked, not logged:** signed in, the bell read "Alarms, 2 not yet seen"; clicking the bell
+opened the list; marking one turned it into "Seen 09:22" and the bell into "1 not yet seen"; after
+the second the badge was gone. **And one row on the platform screen is real** — while restarting the
+demo API I started a second copy on a port already in use, and the process-wide catch recorded the
+uncaught exception at 09:07. That screen is the first thing that has ever shown it to anybody. The
+other rows are demo rows I wrote in the writers' own shape so the screen could be clicked.
+
+**Why it is not landed:** every gate passes except the live Mongo and golden master, which need the
+run slot — and the demo holds it, by your ruling that "the demo keeps the run slot until the meeting
+is over". B touches no money path and changes no existing model, but the gate is outstanding, so
+nothing is landed. One word from you and I run it.
 
 ## 6. Decisions waiting
 
