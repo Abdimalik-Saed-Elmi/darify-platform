@@ -3,9 +3,18 @@
 Your plan, phase 7: *"**Usage & collections** — fifteen values, the largest thing on the dashboard I
 have never ruled on. Send me the capture; I rule; you build."*
 
-This is the reading of what each value **is today**, taken from the code on 15 November 2026, so
-your ruling is about the real thing and not about a screenshot's labels. The capture of the section
-itself goes with it (`docs/demo/…`, taken on the landed build). **Nothing here is built or changed.**
+**The capture** is `docs/demo/dayax/run11-hamar-usage/05-usage-and-collections.png`, taken on the
+landed build from Hamar Homes, All time. It reads:
+
+| Tile | The big number | Billed | Collected | Outstanding | Bar |
+|---|---|---|---|---|---|
+| Electricity | 14,084 kWh | $5,633.60 | $4,598.80 | $1,034.80 | 82% collected |
+| Water | 504 m³ | $756.00 | $631.50 | $124.50 | 84% collected |
+| Waste management | 60 collections | $300.00 | $245.00 | $55.00 | 82% collected |
+
+And this page is the reading of what each of those fifteen values **is**, taken from the code on
+15 November 2026, so your ruling is about the real thing and not about a screenshot's labels.
+**Nothing here is built or changed.**
 
 ## What is on the screen
 
@@ -39,6 +48,11 @@ that is *money we paid out* plus *money we took in*. The same word, two directio
 
 *My proposal: two lines, never one — "we owe" and "owed to us" — or one tile per provider. Yours to
 rule.*
+
+**In the capture above this does not show**, because that company's providers are of one kind: every
+figure there is money owed to it and money it took in. The tile becomes untrue the day a company has
+both an external supplier and its own meter of the same service — which is exactly what the internet
+work you are deciding would create.
 
 ### 2. The big number can count the same consumption twice
 
