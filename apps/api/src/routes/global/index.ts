@@ -22,6 +22,8 @@ import {
 import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
 import { COMPANY_TIME_ZONE_PORTS } from "@/routes/company-time-zone.ports";
 import { createUser, deleteUser, getAllUsers, getUserById, updateUser } from "@/controller/global/user/UserController";
+// Phase 6: invite a login to set its own password (and re-invite when one has gone stale).
+import { inviteUserToSetPassword } from "@/controller/global/user/UserInvitationController";
 // Import the route modules
 import dashboardRoutes from "./dashboardRoutes";
 import settingsRoutes from "./settingsRoutes";
@@ -70,6 +72,7 @@ globalRoutes.get("/user/get", getAllUsers); // Get all users
 globalRoutes.get("/user/get-by-id/:id", getUserById); // Get user by ID
 globalRoutes.put("/user/update/:id", updateUser); // Update user
 globalRoutes.delete("/user/delete/:id", deleteUser); // Delete user
+globalRoutes.post("/user/invite/:id", inviteUserToSetPassword); // Phase 6: invite them to set their own password
 
 
 // Mount sub-routes

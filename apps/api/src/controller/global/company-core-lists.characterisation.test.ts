@@ -33,12 +33,17 @@ vi.mock("@/lib/digitalocean-spaces", () => ({
     document: { fileUrl: `https://files.test/${file.fieldname}/${file.originalname}` },
   })),
 }));
+// Phase 6: the create now also asks this module where an invitation link lives. A mock that is
+// missing an export vitest ACTUALLY FAILS THE RUN on - the run that caught this had every test
+// passing and still exited 1.
 vi.mock("@/services/integration/platform-email-template.service", () => ({
   sendCompanyOnboardingEmails: vi.fn(async () => ({ welcomeSent: false, credentialsSent: false })),
+  getInvitationUrl: (token: string) => `https://web.test/auth/invitation/${token}`,
 }));
 vi.mock("bcryptjs", () => ({ default: { hash: vi.fn(async () => "hashed-password") } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { sendCompanyOnboardingEmails } from "@/services/integration/platform-email-template.service";
 import { getCompaniesBilling } from "./billing/MembershipController";
 import { createCompany, getAllCompanies, getCompanyBranches, getCompanyById, getCompanyReport } from "./company/CompanyController";
 import { getCompaniesReport, getPerformanceReport } from "./reports/ReportsController";
@@ -235,5 +240,28 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
     const stored = db.all("document").filter((d) => d.companyId === company?.id);
     expect(stored).toHaveLength(2);
     await expect(asFile({ response: r, stored: JSON.parse(JSON.stringify(stored)) })).toMatchFileSnapshot(snap("site2-setup"));
+  });
+
+  it("phase 6: creating a Company issues ONE invitation for its administrator, and the e-mail carries the link, not a password", async () => {
+    const r = await call(createCompany as Handler, {
+      body: {
+        businessType: "PROPERTY_MANAGEMENT", name: "Company D", code: "CD", email: "d@company.test", phone: "0612345679",
+        country: "Somalia", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu",
+        superAdminName: "Admin D", superAdminEmail: "admin@d.test", password: "password123",
+      },
+    });
+    expect(r.status).toBe(201);
+
+    const admin = db.all("user").find((u) => u.email === "admin@d.test");
+    const invitations = db.all("userInvitation").filter((i) => i.userId === admin?.id);
+    expect(invitations).toHaveLength(1);
+    // The token is never stored, and never in the response either.
+    expect(String(invitations[0]!.tokenHash)).toHaveLength(64);
+    expect(JSON.stringify(r.body)).not.toContain(String(invitations[0]!.tokenHash));
+
+    const emailed = (sendCompanyOnboardingEmails as unknown as { mock: { calls: Array<[Record<string, unknown>]> } }).mock.calls.at(-1)![0];
+    expect(String(emailed.invitationLink)).toContain("/auth/invitation/");
+    // The password typed on the form is NOT in the e-mail. This is the whole of phase 6's first item.
+    expect(JSON.stringify(emailed)).not.toContain("password123");
   });
 });

@@ -8,6 +8,8 @@ import {
   verifyOTP
 } from '../controller/auth/AuthController';
 import { authenticate, optionalAuth } from '../middlewares/auth';
+// Phase 6 (the owner, 15 November 2026): the invitation by which a new login sets its own password.
+import { acceptInvitationRequest, checkInvitation } from '../controller/auth/InvitationController';
 import rateLimit from 'express-rate-limit';
 import { getRedisClient, isRedisConnected } from '../lib/redis';
 import RedisStore from 'rate-limit-redis';
@@ -89,6 +91,11 @@ const profileLimiter = rateLimit({
 authRouter.post('/login', authLimiter, login);
 authRouter.post('/verify-otp', authLimiter, verifyOTP);
 authRouter.post('/logout', logout); // Logout can be called without auth for client cleanup
+
+// Phase 6: both are public - the person holding the link has no login yet - and both are behind the
+// same rate limit as sign-in, because a token in a URL is exactly what a guesser would hammer.
+authRouter.get('/invitation/:token', authLimiter, checkInvitation);
+authRouter.post('/invitation/:token/accept', authLimiter, acceptInvitationRequest);
 
 // Protected routes (authentication required)
 authRouter.get('/profile', authenticate, profileLimiter, getProfile);

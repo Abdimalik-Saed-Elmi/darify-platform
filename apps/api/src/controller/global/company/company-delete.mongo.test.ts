@@ -37,7 +37,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 // Not on the delete path; keeps the test's import graph off the object store and the mailer.
 vi.mock("@/lib/digitalocean-spaces", () => ({ uploadFile: async () => { throw new Error("not on the delete path"); }, DocumentType: {} }));
-vi.mock("@/services/integration/platform-email-template.service", () => ({ sendCompanyOnboardingEmails: async () => undefined }));
+vi.mock("@/services/integration/platform-email-template.service", () => ({ sendCompanyOnboardingEmails: async () => undefined, getInvitationUrl: (token: string) => `https://web.test/auth/invitation/${token}` }));
 
 type Res = { status: number; body: unknown };
 const call = async (handler: (req: any, res: any) => Promise<unknown>, params: Record<string, string>): Promise<Res> => {

@@ -21,7 +21,21 @@ export function isCheckedSource(rel: string): boolean {
   return rel.endsWith(".ts") && !rel.endsWith(".d.ts") && !rel.endsWith(".test.ts") && !rel.startsWith("src/test-support/") && !rel.startsWith("src/architecture/");
 }
 
+/**
+ * Read once per process: the repository does not change while the suite runs, and the checkers call
+ * this case after case (643 files each time).
+ *
+ * Measured, 15 November 2026, so nobody repeats the experiment: this is NOT why the suite is slow.
+ * With and without the cache it spends ~97 seconds in its tests - the cost is the scanning in the
+ * checkers, not the reading. What it did help with is the gate: with the cache and one file at a
+ * time, the suite stops exiting 1 on vitest's "Timeout calling onTaskUpdate" **on an idle machine**.
+ * It still times out when something heavy runs beside it, which is why the gate decides on the test
+ * counts as well (b16-static.sh).
+ */
+let cached: SourceFile[] | null = null;
+
 export function readSourceFiles(): SourceFile[] {
+  if (cached) return cached;
   const out: SourceFile[] = [];
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -34,5 +48,11 @@ export function readSourceFiles(): SourceFile[] {
     }
   };
   walk(path.join(REPO_ROOT, "src"));
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  cached = out.sort((a, b) => a.path.localeCompare(b.path));
+  return cached;
+}
+
+/** For a test that writes a file and wants the next read to see it. */
+export function forgetSourceFiles(): void {
+  cached = null;
 }

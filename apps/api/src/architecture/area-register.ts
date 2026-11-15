@@ -136,6 +136,13 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("DocumentNumberCounter", "books", "Tier 2 M2/M3: per-Company document sequences; module-neutral so any Module may number its Source Documents (brief 8)"),
   e("WaafiPayWebhookEvent", "books", "ADR-009 (payment rails: WaafiPay)", { collection: "waafipay_webhook_events" }),
 
+  e(
+    "UserInvitation",
+    "platform",
+    "phase 6 (the owner, 15 November 2026; R10-F16): the invitation by which a new login sets its own password, so a password is never e-mailed. platform, because it is about a login and a Company's onboarding, not about any Module's records. userId and createdById are opaque ids",
+    { collection: "platform_user_invitations" },
+  ),
+
   // ------------------------------------------------------------- billing
   e("SubscriptionPlan", "billing", "ADR-009 (billing = platform subscriptions); ADR-041(b) (the plan catalogue stays in billing)"),
   e("SubscriptionFeatureDefinition", "billing", "ADR-009; ADR-041(b) (plan catalogue)"),
