@@ -49,10 +49,10 @@ that is *money we paid out* plus *money we took in*. The same word, two directio
 *My proposal: two lines, never one — "we owe" and "owed to us" — or one tile per provider. Yours to
 rule.*
 
-**In the capture above this does not show**, because that company's providers are of one kind: every
-figure there is money owed to it and money it took in. The tile becomes untrue the day a company has
-both an external supplier and its own meter of the same service — which is exactly what the internet
-work you are deciding would create.
+**The capture above cannot tell you whether it is happening there**, and neither can I from the
+picture: one total is one total whichever way the money went. What is certain is that the tile
+becomes untrue the day a company has both an external supplier and its own meter of the same
+service — which is exactly what the internet work you are deciding would create.
 
 ### 2. The big number can count the same consumption twice
 
