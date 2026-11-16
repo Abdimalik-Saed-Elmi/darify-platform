@@ -21,6 +21,68 @@ reverses in one line.**
 Nothing on this list is money, and nothing on it destroys anything. If one of them is wrong, say the
 number and I will put it back.
 
+## The 35 hours: built, in your order
+
+| # | What | API | Web | Landed |
+|---|---|---|---|---|
+| 1 | Off means gone, with the cut-off deleted | `697ba14` | `a56279b` | **✅** |
+| 2 | Plans as data, with the Plans screen | `d1c49ad` | `51378dc` | **✅** |
+| 3 | Overrides, with reason and date | `fd4a05d` | `8efa3ba` | **✅** |
+| 4 | The platform dashboard | `941e020` | `8efa3ba` | **✅** |
+| 5 | The wizard to four steps | `91b1d9f` | `cbee164`, `51dd7d2`, `10114de` | gating |
+| 6 | The grant's reason | — | — | **✅** (earlier tonight) |
+
+**Nothing was stopped for a question.** Three things in it are worth a minute of your time, and two
+of them are me being caught rather than catching something.
+
+### The gate refused a landing, and it was right
+
+Item 4's first attempt failed: I ran the architecture suite, **then** added the dashboard's
+controller, **then** committed — so the suite I trusted had never seen the file. It mapped to no
+area, which means the code check would have skipped it silently for ever. Nothing was pushed. It is
+mapped now, and the landing script stops at the first failing gate instead of spending another 25
+minutes proving what it already knows.
+
+### `businessType` was in six frozen snapshots, and I had said it was in none
+
+I checked one characterisation file's field list and missed a second whose snapshots carry the whole
+company object. **The gate found it, not me.** The key was then removed from those six files
+**surgically** — only that key, each file re-parsed as JSON afterwards — so nothing else could enter
+a baseline under cover of it, and your words for the decision are in the test's header. ADR-018
+exists to make that change deliberate, not impossible.
+
+**And one place "every one of the 61" is not literally true:** the web session still *declares*
+`company.type`, now always empty. Narrowing it breaks next-auth's own type augmentation for reasons
+that have nothing to do with the field. The API sends nothing, no screen reads it, and the note is in
+the file. I would rather say that than round it up.
+
+### The architecture rules improved the work three times
+
+Billing may not read core, so **platform** answers for building counts; billing may not read books
+either, so the **books** plug their scheduled-job failures into a platform port and the dashboard
+asks platform. Each refusal was correct, and the third design is simpler than my first. One port
+throws rather than returning an empty list, because a mis-wired Health block and an empty one must
+never look the same.
+
+### Where I did not follow a section to the letter
+
+1. **`maxUnits` stays**, defaulted to −1, counted by nothing and shown nowhere — the key is pinned in
+   a frozen response. The same judgement as `totalApartments`, which you approved.
+2. **A `read_only` row reads as ON**, with its own reason word, because reading it as off would have
+   switched off every company anybody had put in the half-state the moment the code shipped — which
+   is the thing your 05:10 ruling forbids.
+3. **A building page lists no business line the company cannot open** — it used to answer it as a
+   locked entry, which is the same padlock one surface along.
+
+### Every verdict we have, audited as you asked
+
+**Five were wrong, and three of those could only ever be wrong in the passing direction.** The list,
+what replaced each one, and the two proofs each fix was given, are in
+`docs/briefs/b22/every-verdict-audited.md`. One helper now judges a vitest run from the **JSON
+reporter**; the business-day check is no longer hidden behind an `&&` that only ran when vitest
+exited 0; and the golden master's four expected differences are **data** the compare refuses to
+deviate from in either direction.
+
 ## Landed, and one thing about the gate you should know
 
 `df4494d` is on `phase-0/boundaries`: both reasons, forward-only. **tsc clean, architecture 174/174,
