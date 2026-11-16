@@ -45,6 +45,7 @@ import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { saleSentence, type PlanRow, type SaleOverride } from "./sale-sentence";
 
 type CompanyFormData = {
     country: string;
@@ -70,18 +71,6 @@ type CompanyFormData = {
     password: string;
     /** Phase 6: the plan this company starts on. Empty means "decide later", which is allowed. */
     planId: string;
-};
-
-/** What GET /api/v1/global/plans returns, of what this page needs. */
-type PlanRow = {
-    id: string;
-    name: string;
-    monthlyPrice: number;
-    setupPrice: number;
-    maxBuildings: number;
-    maxUnits: number;
-    maxStaffUsers: number;
-    isActive: boolean;
 };
 
 type StepId = "company" | "plan" | "admin" | "review";
@@ -191,12 +180,17 @@ export default function NewCompanyPage() {
     const { data: plans = [], isLoading: plansLoading } = useQuery({
         queryKey: ["global", "plans", "onboarding"],
         queryFn: async () => {
-            const res = await apiFetch<{ plans?: PlanRow[] }>("/api/v1/global/plans");
+            // Item 2: /plans/for-sale answers only the plans a NEW company may be put on - not
+            // retired, not deleted - so a retired plan cannot be sold here by accident.
+            const res = await apiFetch<PlanRow[]>("/api/v1/global/plans/for-sale");
             if (!res.success || !res.data) return [] as PlanRow[];
-            return (res.data.plans ?? []).filter((p) => p.isActive);
+            return res.data;
         },
         staleTime: 5 * 60 * 1000,
     });
+    /** What was agreed in the room, granted once the company exists (the owner, section 5). */
+    const [sale, setSale] = useState<SaleOverride>({ kind: "", amount: "", percent: "", buildings: "", reason: "" });
+    const [trialEndsOn, setTrialEndsOn] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [isGeneratingCode, setIsGeneratingCode] = useState(false);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -515,6 +509,25 @@ export default function NewCompanyPage() {
                 if (!assigned.success) {
                     toast.warning("Company created, but the plan was not assigned", {
                         description: typeof assigned.error === "string" ? assigned.error : "Assign it from Billing.",
+                    });
+                }
+            }
+
+            /*
+             * THE OVERRIDE AGREED AT THE POINT OF SALE (the owner, PLATFORM.md section 5), granted
+             * through item 3's own route so that its rules live in one place. If it fails the company
+             * still exists and the warning says exactly what to do, because silence here would mean a
+             * client believing they have a discount that was never recorded.
+             */
+            if (companyId && sale.kind && sale.reason.trim()) {
+                const body: Record<string, unknown> = { kind: sale.kind, reason: sale.reason.trim() };
+                if (sale.kind === "discount_amount") body.amount = Number(sale.amount || 0);
+                if (sale.kind === "discount_percent") body.percent = Number(sale.percent || 0);
+                if (sale.kind === "extra_buildings") body.buildings = Number(sale.buildings || 0);
+                const granted = await apiFetch(`/api/v1/global/selling/${companyId}/overrides`, { method: "POST", body: body as unknown });
+                if (!granted.success) {
+                    toast.warning("Company created, but what you agreed was not recorded", {
+                        description: "Grant it from the company's page, or the client will believe they have something we have no record of.",
                     });
                 }
             }
@@ -1041,6 +1054,11 @@ export default function NewCompanyPage() {
                                                             {allowance(plan.maxStaffUsers, "staff login")}
                                                             {plan.setupPrice ? ` · ${plan.setupPrice} to set up` : ""}
                                                         </p>
+                                                        {plan.pricePerExtraBuilding ? (
+                                                            <p className="mt-1 text-xs text-slate-500">
+                                                                Then {plan.pricePerExtraBuilding} a month for each building after that
+                                                            </p>
+                                                        ) : null}
                                                         {chosen ? (
                                                             <p className="mt-2 text-xs font-semibold text-slate-900">Chosen</p>
                                                         ) : null}
@@ -1050,6 +1068,71 @@ export default function NewCompanyPage() {
                                         </div>
                                     )}
 
+                                    {/*
+                                      * AN OVERRIDE AT THE POINT OF SALE (the owner, PLATFORM.md section 5).
+                                      * What was agreed in the room, with the reason written down. It is granted
+                                      * once the company exists, through item 3's own route, so there is one way
+                                      * an override is ever created.
+                                      */}
+                                    {formData.planId ? (
+                                        <div className="mt-6 rounded-lg border border-slate-200 p-4">
+                                            <h4 className="text-sm font-medium text-slate-900">Anything agreed on top of the plan?</h4>
+                                            <p className="mt-0.5 text-xs text-slate-500">
+                                                A discount or extra buildings, with the reason. It is recorded against this company and can
+                                                be revoked later; the plan itself is never edited.
+                                            </p>
+                                            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                <div className="space-y-1.5">
+                                                    <Label htmlFor="sale-kind" className="text-xs">What</Label>
+                                                    <select
+                                                        id="sale-kind"
+                                                        className={baseInput}
+                                                        value={sale.kind}
+                                                        onChange={(e) => setSale((v) => ({ ...v, kind: e.target.value as SaleOverride["kind"] }))}
+                                                    >
+                                                        <option value="">Nothing</option>
+                                                        <option value="discount_amount">Money off every month</option>
+                                                        <option value="discount_percent">Per cent off every month</option>
+                                                        <option value="extra_buildings">Extra buildings</option>
+                                                    </select>
+                                                </div>
+                                                {sale.kind === "discount_amount" ? (
+                                                    <div className="space-y-1.5">
+                                                        <Label htmlFor="sale-amount" className="text-xs">How much, per month</Label>
+                                                        <Input id="sale-amount" type="number" className={baseInput} value={sale.amount} onChange={(e) => setSale((v) => ({ ...v, amount: e.target.value }))} />
+                                                    </div>
+                                                ) : null}
+                                                {sale.kind === "discount_percent" ? (
+                                                    <div className="space-y-1.5">
+                                                        <Label htmlFor="sale-percent" className="text-xs">Per cent</Label>
+                                                        <Input id="sale-percent" type="number" className={baseInput} value={sale.percent} onChange={(e) => setSale((v) => ({ ...v, percent: e.target.value }))} />
+                                                    </div>
+                                                ) : null}
+                                                {sale.kind === "extra_buildings" ? (
+                                                    <div className="space-y-1.5">
+                                                        <Label htmlFor="sale-buildings" className="text-xs">How many buildings</Label>
+                                                        <Input id="sale-buildings" type="number" className={baseInput} value={sale.buildings} onChange={(e) => setSale((v) => ({ ...v, buildings: e.target.value }))} />
+                                                    </div>
+                                                ) : null}
+                                                {sale.kind ? (
+                                                    <div className="space-y-1.5 sm:col-span-2">
+                                                        <Label htmlFor="sale-reason" className="text-xs">
+                                                            Why <span className="text-red-500">*</span>
+                                                        </Label>
+                                                        <Input id="sale-reason" className={baseInput} placeholder="e.g. Signed three buildings at once" value={sale.reason} onChange={(e) => setSale((v) => ({ ...v, reason: e.target.value }))} />
+                                                    </div>
+                                                ) : null}
+                                                <div className="space-y-1.5 sm:col-span-2">
+                                                    <Label htmlFor="sale-trial" className="text-xs">Trial ends (optional)</Label>
+                                                    <Input id="sale-trial" type="date" className={baseInput} value={trialEndsOn} onChange={(e) => setTrialEndsOn(e.target.value)} />
+                                                    <p className="text-xs text-slate-500">
+                                                        Nothing is switched off on that date: it puts the company at the top of the platform
+                                                        dashboard and a person decides.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : null}
                                     <p className="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
                                         <Info className="h-3.5 w-3.5" />
                                         Choosing nothing is allowed: the company is created and the plan is assigned later.
@@ -1133,6 +1216,17 @@ export default function NewCompanyPage() {
                                     />
 
                                     <div className="space-y-5">
+                                        {/*
+                                          * The sentence that will be repeated to the client, from the system
+                                          * rather than from memory (the owner, PLATFORM.md section 5).
+                                          */}
+                                        <div className="rounded-lg border border-slate-900/10 bg-slate-50 p-4">
+                                            <h4 className="text-sm font-semibold text-slate-900">What they will pay, and what they get</h4>
+                                            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                                                {saleSentence(plans.find((pl) => pl.id === formData.planId), sale, trialEndsOn)}
+                                            </p>
+                                        </div>
+
                                         <ReviewSection
                                             title="Company"
                                             onEdit={() => setActiveStep("company")}
