@@ -121,11 +121,22 @@ writes, and I checked that rather than relaying it: **property-owner is 0 write 
 show; the guide cannot be printed until they exist.
 
 Writing it turned up **ten behaviours in that portal that are candidates for a fix rather than a
-sentence** — among them: a bulk save that fails part-way keeps the earlier rows and has no rollback;
-"Save & send" on an edited bill only saves; editing a metered bill recomputes it at *today's* rate,
-not the bill's own; a paid bill can be edited and cancelled with no reason asked; and "Record
-payment" moves no money at all. The guide states them plainly, which is the honest thing for a guide
-to do and the wrong place for them to be solved.
+sentence.** The guide states them plainly, which is the honest thing for a guide to do and the wrong
+place for them to be solved. **I verified the two that sounded worst, at the source:**
+
+- **"Save & send" never sends — anywhere.** `BillAutoDeliver.tsx` delivers a bill only when the URL
+  carries `?deliver=1`, and it is **the only file in the entire web app that mentions that flag.**
+  Nothing sets it — not the edit form, which pushes to the bill page without it, and not the create
+  flow. So the auto-deliver component is dead code and every "Save & send" in that portal saves and
+  stops. A button that says it sends and does not is the same family as the Delete button you had me
+  remove.
+- **"Record payment" moves no money and records none.** `markUtilityBillPaid` writes exactly
+  `{ status: PAID, paidAt: new Date() }`. No amount, no method, no account, no journal entry, no
+  partial payment. A service provider presses it and the system has no idea what was paid.
+
+The other eight are in the brief; among them a bulk save that fails part-way keeps the earlier rows
+with no rollback, editing a metered bill recomputes it at *today's* rate rather than the bill's own,
+and a paid bill can be edited and cancelled with no reason asked.
 
 ---
 
