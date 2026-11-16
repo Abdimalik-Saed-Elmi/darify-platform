@@ -19,8 +19,49 @@ basis, so the two numbers can be compared.
 
 ## The three counts he asked for
 
-| | |
-|---|---|
+| | 16 Nov, first audit | 17 Nov, 03:00 |
+|---|---|---|
+| **PROVED** — a planted failure exists, the runner the gate uses runs it | 11 of 27 | **26 of 26** |
+| **PARTLY** — proved for what it claims, blind spelling named | 1 | **0** |
+| **UNPROVED** | 15 | **0** |
+| **DELETED** — could only ever exit 0 | — | **7 scripts** |
+
+**Every gate in this system now ships with a planted failure, and every one of those failures runs in
+the runner the gate itself uses** — which is the rule's final form, and it was earned the hard way:
+the golden-master judge's seven-case proof was green in vitest for five and a half hours while the
+gate crashed under ts-node.
+
+**Seven proof scripts, 64 planted cases, run on every landing:**
+
+| proof | cases | what it holds |
+|---|---|---|
+| `prove-vitest-verdict.sh` | 17 | the only judge of a vitest run — including that an unhandled error the JSON cannot see still fails |
+| `prove-static-decision.sh` | 16 | the static gate's own verdict, over its nine steps; a step **never reported** fails rather than passes |
+| `prove-gates.sh` | 9 | the wrapper that replaced the seven that could not fail |
+| `prove-land.sh` | 8 | what a landing may push, and that it refuses when the tree moved |
+| `prove-diff-guard.sh` | 5 | the web guard protects itself, and a guard change declares itself |
+| `prove-golden-master-judge.sh` | 5 | the money outputs' judge, **driven through the gate's own ts-node** |
+| `prove-snapshot-freeze.sh` | 4 | a deleted frozen snapshot fails and is **not re-recorded** |
+
+Plus the in-suite planted failures: the money-writer register and its four blind spellings, control 1
+over association money, the PM write gate in both directions, the quota lower bound, the four tsc
+projects, and the characterisation that used to pass having compared nothing.
+
+### The nine, and what each turned out to be
+
+| row | what the audit said | what it was |
+|---|---|---|
+| 2 | the static gate's verdict assembly, "unproven, which is how the tsc hole lasted" | one shell `if` across nine hand-wired defaults. Now a pure function; a step never set is **NOT REPORTED** and fails |
+| 4 | the three tsc projects | **30 of 59 scripts were type-checked by nobody**, among them the hook the golden master runs and the backfill he is about to run on real data. A fourth project, and one file that cannot compile excluded by name |
+| 5 | the business-day zone pass | it **ran twice and checked one thing**: the process-zone pin overwrites `TZ` at import, so the Mogadishu pass repeats the UTC pass. The pin is right — it made the bug impossible and nobody re-aimed the gate |
+| 6 | the live Mongo suites could pass on nothing | `MIN_PASSED=205`, measured from two clean runs. Live on every landing since |
+| 17 | the register, PARTLY proved | four blind spellings closed — and the alias pattern **cried wolf on the WaafiPay path** before it was narrowed to receivers that can only be the client |
+| 23 | a coverage floor `mapped > unmapped` | passes at 333 against 331. Replaced with a real floor, plus a **ceiling on the composition-root exemption** — 106 files were exempt from every area rule |
+| 25 | the characterisation with `SW_CHAR_OUT` set | it **passed having compared nothing**. Recording is not verifying: it fails on purpose now |
+| 26 | the frozen snapshots | **measured, not reasoned about**: I deleted one and the gate said *8 passed, 0 failed* — and wrote the file back. `--update=false` does not close it; `CI=1` does |
+| 27 | the web diff guard | **exempt from itself**, and `"guard": "true"` passed its own check. Both closed, and it now has a reader |
+
+---|---|
 | **PROVED** — a planted failure exists, and the runner runs it | **16** |
 | **PARTLY** — proved for what it claims, with a named blind spelling | **1** |
 | **UNPROVED** — no planted failure | **9** |

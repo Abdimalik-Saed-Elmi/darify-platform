@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 02:50**
+Last updated: **17 November 2026, 03:00**
 
 ---
 
@@ -34,7 +34,7 @@ Last updated: **17 November 2026, 02:50**
 |---|---|---|---|
 | 4a | **The five exemption comments** (part of 4, no behaviour change) | **done** | each carries its own reason, verified by reading: four post ON the start date; `books-start-change` IS the start-date change, so a lock check would make the date unchangeable. At `3955699` |
 | 5 | **`/financial` route by route** | **done** | measured 62 routes / 35 writes; the cut divides them 9 core / 26 PM. Built at `3955699`. 26 characterisation answers changed, reviewed one at a time — **not one of the nine core writes moved**, so an association-only company can still bank its cash |
-| 6b | **The nine unproved gates** | **doing — 8 of 9 closed** | **row 26** frozen snapshots (I deleted one: 8 passed, and it wrote the file back; `--update=false` does not close it, `CI=1` does); **row 25** the characterisation that passed having compared nothing; **row 6** the Mongo floor, `MIN_PASSED=205` measured — already live in tonight's landing; **row 23** a coverage floor half the product could meet, plus a ceiling on the composition-root exemption; **row 27** the web guard that was exempt from itself. Each proved both ways. **Left: row 5 alone** (the business-day zone pass, which may be checking nothing because both passes run in UTC). Row 4 closed (30 of 59 scripts type-checked by nobody); row 17 closed (four blind spellings, and the alias pattern cried wolf on the WaafiPay path before it was narrowed); row 2 closed (the verdict is a pure function now, 16 cases, and a step never reported fails rather than passes) |
+| 6b | **The nine unproved gates** | **DONE — all nine closed** | **26 of 26 proved, 0 unproved, 0 partly, 7 deleted.** Seven proof scripts and 64 planted cases run on every landing. Counts and what each of the nine turned out to be: `docs/briefs/b23/gate-audit-finished.md` |
 | 7 | **The Admin guide to two-page screens**, then build until the builder is silent | **done** | verified by me, not taken on report: admin 24 pages exit 0, manager 16 pages exit 0 (it was 11). 8 of 10 admin screens split; two were only passing before by shrinking the capture below 200pt. At `c068015` |
 | 8 | **The next role's guide** | **done — captures outstanding** | the service provider's administrator (`UTILITY_ADMIN`), 11 screens, because it is the only remaining role with a writing job — I verified that: property-owner is **0 write / 11 read**, tenant 2/12, utility 20/17. `--check` names the 11 captures somebody must take; with placeholders it builds at 28 pages |
 | 9 | **The un-record build** | next | from the list he has already ruled on (`docs/briefs/b23/track-b-un-record-list.md`) |
