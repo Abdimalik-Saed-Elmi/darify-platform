@@ -47,7 +47,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 type CompanyFormData = {
-    businessType: "REAL_ESTATE" | "PROPERTY_MANAGEMENT" | "DEVELOPER";
     country: string;
     city: string;
     domain?: string;
@@ -85,7 +84,7 @@ type PlanRow = {
     isActive: boolean;
 };
 
-type StepId = "company" | "documents" | "plan" | "admin" | "review";
+type StepId = "company" | "plan" | "admin" | "review";
 
 /**
  * Phase 6 (R10-F16, decided on its default): "a guided sequence: company, then plan, then
@@ -93,16 +92,26 @@ type StepId = "company" | "documents" | "plan" | "admin" | "review";
  * The plan step is the one that was missing - a company was created with no plan at all, and
  * somebody had to remember to assign one afterwards from a different screen.
  */
+/**
+ * FOUR STEPS (the owner, PLATFORM.md section 5, 16 November 2026).
+ *
+ * "Branding & docs" was cut from registration: "A logo and legal documents are the company's own,
+ * and they will have them on their own screen on day one. Asking platform staff to collect them
+ * before the company exists is how a registration stalls waiting for a file somebody has to
+ * e-mail."
+ *
+ * And the Plan step "becomes the heart of the wizard": the plans as they exist in data, with the
+ * buildings included and the price per extra building, in words a person can read out to a client.
+ */
 const STEPS: { id: StepId; title: string; description: string }[] = [
-    { id: "company", title: "Company details", description: "Basic information & contact" },
-    { id: "documents", title: "Branding & docs", description: "Logo and legal documents" },
-    { id: "plan", title: "Plan", description: "What they are entitled to" },
+    { id: "company", title: "Company", description: "Who they are and how to reach them" },
+    { id: "plan", title: "Plan", description: "What they are sold" },
     { id: "admin", title: "Administrator", description: "Who gets the invitation" },
-    { id: "review", title: "Review & submit", description: "Verify before creating" },
+    { id: "review", title: "Review & submit", description: "What they will pay and what they get" },
 ];
 
 const REQUIRED_FIELDS: (keyof CompanyFormData)[] = [
-    "businessType", "name", "email", "phone", "country", "city",
+    "name", "email", "phone", "country", "city",
     "currency", "timezone", "superAdminName", "superAdminEmail",
 ];
 
@@ -193,7 +202,6 @@ export default function NewCompanyPage() {
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
     const [formData, setFormData] = useState<CompanyFormData>({
-        businessType: "PROPERTY_MANAGEMENT",
         country: "",
         city: "",
         domain: "",
@@ -342,12 +350,10 @@ export default function NewCompanyPage() {
         }
         setIsGeneratingCode(true);
         await new Promise((r) => setTimeout(r, 300));
-        const prefix =
-            formData.businessType === "REAL_ESTATE"
-                ? "RE"
-                : formData.businessType === "PROPERTY_MANAGEMENT"
-                    ? "PM"
-                    : "DV";
+        // The code used to begin with the business type's initials ("RE", "PM", "DV"). The field is
+        // gone - 61 places and nothing behind it (the owner, PLATFORM.md section 5) - so the code is
+        // the company's own initials, which is the part anybody actually reads.
+        const prefix = "C";
         const initials = formData.name
             .split(/\s+/)
             .filter(Boolean)
@@ -375,7 +381,6 @@ export default function NewCompanyPage() {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
         if (step === "company") {
-            if (!formData.businessType) e.businessType = "Business type is required";
             if (!formData.name) e.name = "Company name is required";
             if (!formData.email) e.email = "Company email is required";
             else if (!emailRegex.test(formData.email)) e.email = "Invalid email format";
@@ -445,7 +450,6 @@ export default function NewCompanyPage() {
     const createMutation = useMutation({
         mutationFn: async (data: CompanyFormData) => {
             const payload = {
-                businessType: data.businessType,
                 name: data.name,
                 code: data.code,
                 phone: data.phone,
@@ -723,29 +727,6 @@ export default function NewCompanyPage() {
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                         <Field
-                                            label="Business type"
-                                            htmlFor="businessType"
-                                            required
-                                            error={errors.businessType}
-                                        >
-                                            <Select
-                                                value={formData.businessType}
-                                                onValueChange={(v) =>
-                                                    setField("businessType", v as CompanyFormData["businessType"])
-                                                }
-                                            >
-                                                <SelectTrigger id="businessType" className={baseInput}>
-                                                    <SelectValue placeholder="Select type" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="REAL_ESTATE">Real estate</SelectItem>
-                                                    <SelectItem value="PROPERTY_MANAGEMENT">Property management</SelectItem>
-                                                    <SelectItem value="DEVELOPER">Developer</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </Field>
-
-                                        <Field
                                             label="Company name"
                                             htmlFor="name"
                                             required
@@ -1004,161 +985,6 @@ export default function NewCompanyPage() {
                             )}
 
                             {/* ---------- Step: Documents ---------- */}
-                            {activeStep === "documents" && (
-                                <div className="p-6 md:p-8">
-                                    <SectionHeader
-                                        title="Branding & documents"
-                                        description="Upload a logo and any supporting legal documents"
-                                    />
-
-                                    {/* Logo upload */}
-                                    <div className="rounded-lg border border-slate-200 p-5">
-                                        <div className="flex items-start gap-5">
-                                            <div className="shrink-0">
-                                                <div className="h-24 w-24 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
-                                                    {logoPreview ? (
-                                                        <div className="relative h-full w-full">
-                                                            <Image
-                                                                src={logoPreview}
-                                                                alt="Logo preview"
-                                                                fill
-                                                                style={{ objectFit: "contain" }}
-                                                                className="p-1"
-                                                            />
-                                                        </div>
-                                                    ) : (
-                                                        <ImageIcon className="h-7 w-7 text-slate-300" />
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <h3 className="text-sm font-medium text-slate-900">Company logo</h3>
-                                                <p className="text-xs text-slate-500 mt-0.5">
-                                                    Recommended size: 256×256px · PNG, JPG, or GIF up to 10MB
-                                                </p>
-                                                <div className="flex items-center gap-2 mt-3">
-                                                    <Label
-                                                        htmlFor="logo-upload"
-                                                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors"
-                                                    >
-                                                        <UploadCloud className="h-3.5 w-3.5" />
-                                                        {logoPreview ? "Replace logo" : "Upload logo"}
-                                                    </Label>
-                                                    {logoPreview && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setField("logoFile", null);
-                                                                setLogoPreview(null);
-                                                            }}
-                                                            className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors"
-                                                        >
-                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                            Remove
-                                                        </button>
-                                                    )}
-                                                    <Input
-                                                        id="logo-upload"
-                                                        type="file"
-                                                        accept=".jpg,.jpeg,.png,.gif"
-                                                        onChange={handleLogoChange}
-                                                        className="hidden"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Documents list */}
-                                    <div className="mt-8">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <h3 className="text-sm font-medium text-slate-900">Legal documents</h3>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={addDocument}
-                                                className="h-8 border-slate-200 text-slate-700 hover:bg-slate-50"
-                                            >
-                                                <Plus className="h-3.5 w-3.5 mr-1" />
-                                                Add document
-                                            </Button>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            {formData.documents.map((doc, idx) => (
-                                                <div
-                                                    key={doc.id}
-                                                    className="rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition-colors"
-                                                >
-                                                    <div className="flex items-start gap-3">
-                                                        <div className="mt-1 p-1.5 rounded-md bg-slate-100">
-                                                            <FileText className="h-4 w-4 text-slate-500" />
-                                                        </div>
-
-                                                        <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 min-w-0">
-                                                            <Input
-                                                                value={doc.name}
-                                                                onChange={(e) => updateDocumentName(doc.id, e.target.value)}
-                                                                placeholder={`Document ${idx + 1} name`}
-                                                                className={cn(baseInput, "h-9 text-sm")}
-                                                            />
-
-                                                            <div className="flex items-center gap-2">
-                                                                {doc.file ? (
-                                                                    <div className="flex items-center gap-2 rounded-md bg-emerald-50 border border-emerald-100 px-2.5 py-1.5 text-xs text-emerald-700 min-w-0">
-                                                                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                                                                        <span className="truncate max-w-[150px]">{doc.file.name}</span>
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => updateDocumentFile(doc.id, null)}
-                                                                            className="text-emerald-600 hover:text-red-600 shrink-0 transition-colors"
-                                                                            aria-label="Remove file"
-                                                                        >
-                                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                                        </button>
-                                                                    </div>
-                                                                ) : (
-                                                                    <Label
-                                                                        htmlFor={`doc-${doc.id}`}
-                                                                        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors"
-                                                                    >
-                                                                        <UploadCloud className="h-3.5 w-3.5" />
-                                                                        Upload file
-                                                                    </Label>
-                                                                )}
-                                                                <Input
-                                                                    id={`doc-${doc.id}`}
-                                                                    type="file"
-                                                                    accept=".pdf,image/*"
-                                                                    onChange={(e) => handleDocumentFileChange(e, doc.id)}
-                                                                    className="hidden"
-                                                                />
-
-                                                                {formData.documents.length > 1 && (
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => removeDocument(doc.id)}
-                                                                        className="p-1.5 text-slate-400 hover:text-red-600 rounded transition-colors"
-                                                                        aria-label="Remove document"
-                                                                    >
-                                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        <p className="text-xs text-slate-500 mt-3 flex items-center gap-1.5">
-                                            <Info className="h-3.5 w-3.5" />
-                                            Accepted formats: PDF, JPG, PNG, GIF. Maximum 10MB per file.
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
 
                             {/* ---------- Step: Plan (phase 6, R10-F16) ---------- */}
                             {activeStep === "plan" && (
@@ -1313,7 +1139,6 @@ export default function NewCompanyPage() {
                                             items={[
                                                 ["Name", formData.name],
                                                 ["Code", formData.code || "—"],
-                                                ["Business type", formData.businessType.replaceAll("_", " ")],
                                                 ["Email", formData.email],
                                                 ["Phone", formData.phone],
                                                 ["Country", formData.country],
@@ -1331,20 +1156,6 @@ export default function NewCompanyPage() {
                                             ]}
                                         />
 
-                                        <ReviewSection
-                                            title="Branding & documents"
-                                            onEdit={() => setActiveStep("documents")}
-                                            items={[
-                                                ["Logo", formData.logoFile?.name || "Not uploaded"],
-                                                [
-                                                    "Documents",
-                                                    formData.documents.filter((d) => d.file).length +
-                                                    " of " +
-                                                    formData.documents.length +
-                                                    " uploaded",
-                                                ],
-                                            ]}
-                                        />
 
                                         <ReviewSection
                                             title="Plan"

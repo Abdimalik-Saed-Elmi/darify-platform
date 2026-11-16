@@ -85,14 +85,6 @@ export function CompanyList() {
         const totalBuildings = companies.reduce((sum, c) => sum + countCompanyBuildings(c), 0);
         const totalUnits = companies.reduce((sum, c) => sum + countCompanyUnits(c), 0);
 
-        const byType = companies.reduce<Record<string, number>>((acc, c) => {
-            const key = c.businessType?.replace(/_/g, " ") || "Unknown";
-            acc[key] = (acc[key] || 0) + 1;
-            return acc;
-        }, {});
-
-        const topType = Object.entries(byType).sort((a, b) => b[1] - a[1])[0];
-
         const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
         const addedRecently = companies.filter(
             (c) => c.createdAt && new Date(c.createdAt).getTime() >= thirtyDaysAgo
@@ -105,7 +97,6 @@ export function CompanyList() {
             totalUsers,
             totalBuildings,
             totalUnits,
-            topType,
             addedRecently,
         };
     }, [companies]);
@@ -148,9 +139,7 @@ export function CompanyList() {
                         sub={
                             stats.addedRecently > 0
                                 ? `${stats.addedRecently} added in last 30 days`
-                                : stats.topType
-                                    ? `Most common: ${stats.topType[0]}`
-                                    : undefined
+                                : undefined
                         }
                         icon={Building2}
                     />

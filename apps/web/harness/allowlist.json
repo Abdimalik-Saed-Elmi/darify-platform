@@ -88,11 +88,11 @@
     },
     {
       "path": "app/dashboard/global/(pages)/companies/_components/Column.tsx",
-      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed"
+      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "app/dashboard/global/(pages)/companies/_components/List.tsx",
-      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only"
+      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "components/ui/data-table-cells.tsx",
@@ -224,7 +224,7 @@
     },
     {
       "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
-      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance."
+      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "app/sidebar/_components/SidebarDropdown.tsx",
@@ -404,7 +404,7 @@
     },
     {
       "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/page.tsx",
-      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "app/dashboard/global/(pages)/companies/_components/OverridesPanel.tsx",
@@ -417,6 +417,22 @@
     {
       "path": "lib/override-words.test.ts",
       "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+    },
+    {
+      "path": "app/api/auth/[...nextauth]/AuthOptions.ts",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/edit/page.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/reports/companies/page.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     }
   ],
   "scriptsOnly": [

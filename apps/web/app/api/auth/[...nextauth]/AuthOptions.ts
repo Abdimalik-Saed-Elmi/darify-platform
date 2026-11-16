@@ -387,7 +387,7 @@ export const authConfig: NextAuthConfig = {
             ? {
                 id: c.id,
                 companyName: c.companyName ?? c.name ?? "",
-                type: c.type ?? c.businessType ?? "",
+                type: c.type ?? "",
                 isActive: c.isActive,
                 logo: c.logoUrl ?? c.logo,
                 logoUrl: c.logoUrl ?? c.logo,

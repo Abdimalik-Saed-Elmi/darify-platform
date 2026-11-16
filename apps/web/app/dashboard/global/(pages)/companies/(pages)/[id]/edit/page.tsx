@@ -50,7 +50,6 @@ const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
 
 type Company = {
   id: string;
-  businessType: BusinessType;
   name: string;
   code: string | null;
   phone: string;
@@ -77,7 +76,6 @@ type CompanyAnalytics = {
 };
 
 type CompanyFormData = {
-  businessType: BusinessType;
   name: string;
   code: string;
   phone: string;
@@ -108,7 +106,6 @@ export default function EditCompanyPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState<CompanyFormData>({
-    businessType: "PROPERTY_MANAGEMENT",
     name: "",
     code: "",
     phone: "",
@@ -188,7 +185,6 @@ export default function EditCompanyPage() {
       const formDataObj = new FormData();
 
       // Add all company data as individual form fields
-      formDataObj.append("businessType", data.businessType);
       formDataObj.append("name", data.name);
       formDataObj.append("code", data.code);
       formDataObj.append("phone", data.phone);
@@ -312,14 +308,7 @@ export default function EditCompanyPage() {
   useEffect(() => {
     if (company) {
       const c = company as Company;
-      const bt = c.businessType;
-      const safeType: BusinessType =
-        bt === "REAL_ESTATE" || bt === "PROPERTY_MANAGEMENT" || bt === "DEVELOPER"
-          ? bt
-          : "PROPERTY_MANAGEMENT";
-
       setFormData({
-        businessType: safeType,
         name: c.name || "",
         code: c.code || "",
         phone: c.phone || "",
@@ -365,13 +354,6 @@ export default function EditCompanyPage() {
   };
 
   const handleSelectChange = (name: string, value: string | boolean | number) => {
-    if (
-      name === "businessType" &&
-      (!value || (typeof value === "string" && !value.trim()))
-    ) {
-      return;
-    }
-
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -579,32 +561,6 @@ export default function EditCompanyPage() {
                   {/* Company Details Tab */}
                   <TabsContent value="company" className="space-y-6 mt-4 animate-slide-up">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <Label htmlFor="businessType" className="flex items-center gap-2 text-blue-700 font-medium">
-                          <Building className="h-4 w-4 text-blue-500" /> Business type
-                        </Label>
-                        <Select
-                          value={formData.businessType}
-                          defaultValue={formData.businessType}
-                          onValueChange={(value) => {
-                            if (value && value.trim()) {
-                              handleSelectChange("businessType", value as BusinessType);
-                            }
-                          }}
-                          name="businessType"
-                        >
-                          <SelectTrigger id="businessType" className="w-full bg-white focus:ring-2 focus:ring-blue-200 transition-all">
-                            <SelectValue placeholder="Select business type" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-white border-blue-200">
-                            <SelectItem value="REAL_ESTATE" className="focus:bg-blue-100">{BUSINESS_TYPE_LABELS.REAL_ESTATE}</SelectItem>
-                            <SelectItem value="PROPERTY_MANAGEMENT" className="focus:bg-blue-100">{BUSINESS_TYPE_LABELS.PROPERTY_MANAGEMENT}</SelectItem>
-                            <SelectItem value="DEVELOPER" className="focus:bg-blue-100">{BUSINESS_TYPE_LABELS.DEVELOPER}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        {errors.businessType && <p className="text-red-500 text-xs mt-1">{errors.businessType}</p>}
-                      </div>
-
                       <div className="space-y-2">
                         <Label htmlFor="name" className="flex items-center gap-2 text-blue-700 font-medium">
                           <Building className="h-4 w-4 text-blue-500" /> Company Name *

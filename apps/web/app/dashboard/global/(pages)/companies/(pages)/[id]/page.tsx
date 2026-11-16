@@ -60,7 +60,6 @@ type Company = {
     id: string;
     name: string;
     code?: string | null;
-    businessType: string;
     email: string;
     phone: string;
     country: string;
@@ -360,7 +359,6 @@ export default function CompanyDetailsPage() {
                                 </span>
                             </p>
                             <p className="text-xs text-slate-400 mt-1">
-                                {formatBusinessType(company.businessType)}
                                 {company.code && ` · ${company.code}`}
                                 {" · "}
                                 {company.city}, {company.country}
@@ -582,7 +580,6 @@ export default function CompanyDetailsPage() {
                         <div className="p-5 space-y-0">
                             {[
                                 ["Status", company.isActive ? "Active" : "Inactive"],
-                                ["Business type", formatBusinessType(company.businessType)],
                                 ["Currency", company.currency],
                                 ["Timezone", company.timezone],
                                 ["Property owners", String(propertyOwnerCount)],

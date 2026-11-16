@@ -39,7 +39,6 @@ export type Company = {
   phone?: string;
   logo?: string;
   logoUrl?: string;
-  businessType?: string;
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -163,23 +162,6 @@ export const Columns: ColumnDef<Company>[] = [
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-        </div>
-      );
-    },
-  },
-  {
-    accessorKey: "businessType",
-    header: "Business Type",
-    cell: ({ row }) => {
-      const businessType = row.getValue("businessType") as string;
-      return (
-        <div className="flex items-center space-x-2 min-w-[104px]">
-          <Badge
-            variant="outline"
-            className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 border-blue-200"
-          >
-            {businessType || "—"}
-          </Badge>
         </div>
       );
     },

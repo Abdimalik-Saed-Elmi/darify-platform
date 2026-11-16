@@ -26,7 +26,6 @@ import {
 type CompanyProfile = {
   id: string;
   name: string;
-  businessType: string;
   phone: string;
   email: string;
   country: string;

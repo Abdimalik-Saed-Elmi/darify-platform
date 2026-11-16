@@ -28,7 +28,6 @@ type CompanyReport = {
   companies: Array<{
     id: string;
     name: string;
-    businessType?: string;
     isActive: boolean;
     metrics: {
       userCount: number;
@@ -77,7 +76,6 @@ type PerformanceReport = {
     company: {
       id: string;
       name: string;
-      businessType?: string;
       isActive: boolean;
     };
     metrics: {
@@ -106,7 +104,6 @@ type SystemReport = {
     companies: Array<{
       id: string;
       name: string;
-      businessType?: string;
       createdAt: string;
       isActive: boolean;
     }>;
@@ -238,7 +235,6 @@ export default function CompaniesReportPage() {
         <div className="flex items-center gap-2">
           <Building className="h-4 w-4 text-muted-foreground" />
           <span className="font-medium">{row.original.name}</span>
-          <Badge variant="outline">{row.original.businessType ?? "—"}</Badge>
         </div>
       ),
     },
@@ -636,7 +632,7 @@ export default function CompaniesReportPage() {
                               </div>
                               <div>
                                 <h4 className="font-medium">{company.company.name}</h4>
-                                <p className="text-sm text-muted-foreground">{company.company.businessType ?? "—"}</p>
+                                <p className="text-sm text-muted-foreground">{(company.metrics.activeBuildings ?? 0) + " buildings"}</p>
                               </div>
                             </div>
                             <div className="text-right">
