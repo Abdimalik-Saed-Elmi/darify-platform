@@ -1,238 +1,196 @@
-# To the owner — 16 November 2026, after the 20:30 note
+# To the owner — 17 November 2026, from the long run
 
-Seven rulings. Five built, one needed nothing, one put back to you in part. **Nothing landed**: the
-charge path's sixth verdict is still out, and it governs.
+Your four answers are taken, your queue is in `docs/owner/QUEUE.md` and kept true as it moved, and
+the charge path is in its second landing attempt. The first one refused, and the reason was mine.
 
 ---
 
 ## The one sentence, if you read nothing else
 
-**The seven hours you refused to let me cut paid for themselves in the first hour.** The 22 hours
-were costed against a prefix list I wrote by hand, and checked route by route against the
-architecture's own record of who owns what, **it called eight mounts Property Management's that are
-not**: `/buildings`, `/units`, `/unit-types`, `/facilities` and `/ownerships` are core models;
-`/owners` writes a platform record; `/utility-companies` and `/bulk-utility-bills` belong to the
-utility area.
+**Your rule grew a sharper edge tonight, and it caught me with it.** At 19:00 I told you the golden
+master's names-not-content hole was closed, with a seven-case proof. The proof was green all night.
+**The check was not running at all.**
 
-Your own ruling 1 is the reasoning, applied wider than the mount you were asked about. An
-association-only company has buildings, units, unit types, facilities and ownerships. **Gating their
-writes would have taken five screens from a company that paid for them** — the exact harm you said
-the review exists to catch, five times over, in the same change that was meant to prevent it.
+```
+require.resolve(".../expected-differences")  ->  expected-differences.json
+keys: note, files        typeof judgeExpectedDifferences: undefined
+```
 
----
+`from "./expected-differences"` resolved to the **JSON data file**, because Node tries `.json` before
+ts-node's `.ts` — and ts-node is what the gate runs. So from 19:00 until half past midnight every
+landing **crashed instead of judging the golden master.** It failed closed, so nothing wrong went
+out. But the thing I reported built was not running, and the proof could not tell me, **because
+vitest resolves `.ts` first and the gate never uses vitest.**
 
-## 1. `/branches` is core — taken, and it reached further than you asked
+Your words were "a planted failure counts only when the runner actually runs it". The next turn of
+that screw is: **the proof ran, in a resolver the gate never uses.** A proof is worth exactly what the
+runner that matters says. Every proof I wrote after that one now drives the real thing through the
+real runner, and the proof for this one, run with the fault put back, says FAIL and names the
+TypeError **while vitest reports 7 passed, 0 failed.**
 
-All 16 writes ungated, and it is now an assertion rather than a sentence: a test walks the real
-router and **fails if any core route carries the gate**. That direction is proved with planted cases,
-not just the obvious one.
-
-**Five routes where two of your rulings collide, and you should know which way I went.** Ruling 1
-says leave all 16 `/branches` writes ungated. Your 18:45 ruling says maintenance is Property
-Management, "because a maintenance request lives on a unit that is let to a tenant". Five of the "16"
-are `/branches/:branchId/maintenance-requests` writes — the 16 came off my own prefix census, which
-lumped them in with the branch.
-
-**I gated the 5 and left the 11**, because maintenance data is PM's data whichever path reaches it,
-and a second open door to it is the hole the gate exists to close. One line from you reverses it.
-
-## 2. The 22 hours — bought, built, and the review kept
-
-**The gate asks one layer, and the other three would have been an outage.** The mechanism I told you
-existed asks four: the deployment's release list, the entitlement, the user's module grant, the role.
-**Three of the four are unset for `pm` everywhere** — no deployment names it, no user holds a grant —
-so putting PM behind them would have refused every Property Management write for every company on
-the first request after the deploy. The same landmine the backfill was bought to defuse four hours
-earlier. So it asks the only layer that answers your question: has this company been sold Property
-Management? Reads pass untouched.
-
-**20 mounts gated. `/financial` is not, and it is the one piece still open:** its 35 writes mix PM's
-invoices and payments with the books' accounts, bank deposits and payment methods, so a mount-level
-gate would stop an association-only company **recording its own bank deposit**. It needs the gate
-inside that router, route by route. I did not guess at it.
-
-**The characterisation, reviewed one answer at a time as you insisted.** 448 routes swept, **49
-answers changed**: every one a write, every one now a layer-1 refusal, **not one GET moved by a
-byte**, nothing added or removed. Forty-nine and not 126, because 126 was counted over the list that
-called core mounts PM.
-
-**Three of the 49 were succeeding** for a company with no entitlement rows at all — deleting a lease,
-un-archiving a lease, and setting a unit's fee settings. Those are the only three where the gate
-changes an outcome rather than swapping one error for another.
-
-**And the tooling was lying.** The first walk reported the gate on 446 routes when it applies to 78.
-The route walker inherited any path-mounted middleware into every later route, ignoring its mount —
-blind since the day it was written, because nothing had ever been mounted that way on that router
-before. A test that over-reports a gate is worse than none: it would have shown fourteen phantom
-violations tonight and could bury a real one on another night.
-
-## 3. Control 1 — built, and §3.8.1 corrected rather than quietly replaced
-
-**Measured at four models, four create sites, two files — well under your day. Built on your word.**
-
-Two halves, because listing a site makes it visible and does not make it refused. The register now
-covers the association's money, and **`ASSOC_MONEY_WRITERS` is the control itself**: a create of a
-levy, an allocation, a payment or a run outside the association's two money-writing services fails
-the build by name, saying *this is other people's money*. Five planted failures, proved both ways.
-
-**The specification now records that it was wrong**, in a new §3.8.1.1, rather than being edited to
-look as though it never said it — because the fault was not the missing control. It was a
-specification that said a control existed, so for eleven days nobody looked.
-
-Controls 2 (51h) and 3 (28h) stay deferred, and the approval record's shape is written out in
-`docs/plans/ASSOCIATION-MONEY-CONTROLS.md` in enough detail to be **built** rather than invented the
-week a client asks: one named payee, a ceiling, stated dates, recorded by one person and confirmed by
-a different one, append-only, drawn down by every outflow, and never recycled by a refund.
-
-**The register caught me too.** My first basis named a real guard it had never been told about, and
-it refused the entry rather than believing it.
-
-## 4. The gate audit, finished — and your three numbers
-
-| | |
-|---|---|
-| **proved** (a planted failure exists *and the runner runs it*) | **16** |
-| **partly** (proved for what it claims, blind spelling named) | **1** |
-| **unproved** | **9** |
-| **deleted** | **7 scripts** |
-
-It was 11 proved of 27. It is **16 of 26**.
-
-**The seven are deleted.** Each ran two real gates and finished with an `echo`, so its exit code was
-the echo's — measured, not assumed. **Nothing called any of them**, in either repository, so the hole
-never cost a landing; they were run by hand, and a person reading "GATES DONE" after forty minutes
-could not tell whether the gates inside had passed. One honest wrapper replaces them, and it names
-the gate that said no.
-
-**Your reachability half caught two more things, and one of them was my own week's work.**
-
-- **The suite verdict could not see an unhandled error.** The real suite ends with `Errors 1 error`,
-  exits 1, and its JSON reporter says `success: true, numFailedTests: 0`. Vitest's own words:
-  *"this might cause false positive tests."* The JSON has **no error key at all**, so no careful
-  reading of it could ever have found this. My own script had documented the symptom since 15
-  November and drawn the wrong conclusion — it ignored the exit code entirely, to avoid one benign
-  kind of it, and so threw away the only signal that can see a real one. Now it reads the exit code,
-  names the benign kind by measurement, fails on anything else, and **says out loud what it is
-  excusing**.
-- **The proofs themselves were unreachable.** Three `prove-*.sh` scripts written between 19:00 and
-  22:30, and **nothing called any of them** — proofs that existed, were correct, and that no gate
-  ran. Exactly the hole your rule was written for, one level further out. They run inside the gate
-  now, a missing proof file fails it, and **34 planted cases run on every landing where none ran
-  before tonight.**
-
-## 5. The rename — held, as you ruled
-
-Nothing to do, which was the point. The card still says *"everything collected, less expenses — not
-profit"*. The rename travels with the arithmetic.
-
-## 6. The twelve posting paths — measured, and worse than "soft" suggested
-
-**First, the question that decides how bad the rest is: the one journal writer does NOT check the
-lock.** `writeEntry` asserts that an entry balances within its fund and that its Book matches its
-lines' Book, and nothing else. So **every missing front-door check is a real hole**, not a worse
-error message. Had it asserted, all of this would have been cosmetic.
-
-**Thirteen files, 26 posting sites, no check of their own. Seven are real holes, 14 sites.** One file
-is covered by its only caller, and five — 8 sites — are **exempt by design**: they are the paths that
-set or move the Books Start Date and post the opening entry at it, so a check inside them would be
-circular.
-
-The three I would close first, each reached straight from a controller with no check anywhere on the
-way, and each letting a person name the date:
-
-1. **payroll** — 4 sites, from the payroll and advance screens. A payroll, payslip or salary advance
-   dated before the books opened.
-2. **the manual journal** — 2 sites, from the accounting screen. The most direct door there is,
-   because a manual journal names its own date.
-3. **owner money** — 2 sites, from the owner's finance screen. A top-up or payout before the start
-   date.
-
-**And one shape worth more than the list:** for shop, stock and the supplier/utility re-post, the
-*service* checks and the **adapter beside it does not**. `pm-books-adapter.ts`,
-`shop-books-adapter.ts` and `stock-books-adapter.ts` each bypass a check the service in front of them
-makes. A guarded front door and an unguarded side door is the exact pattern the money-writer register
-exists to catch — and these are postings, which that register does not cover.
-
-**Also: the five exemptions are nowhere in writing.** I inferred them from the file names tonight.
-Whoever closes the others will either add a check that breaks the opening balances or skip them
-without knowing why, so each needs one comment saying it is exempt and why. That is the cheapest part
-of this and the easiest to forget.
-
-**15 hours, range 12–19**, one test covering all 14 sites from a table.
-
-**Why I did not just build it.** Every one of those 14 sites accepts a back-dated posting today and
-would start refusing it — a behaviour change on a money path, on which somebody's working practice
-may depend. By your own standing rule it belongs in the money queue with a reviewer, not shipped on
-my verdict tonight. And the demo seed should be checked first: if a seeded company has postings dated
-before its own Books Start Date, the fix makes the seed unloadable, and I would rather find that
-before building than during. Full measurement in
-`docs/briefs/b23/books-start-date-front-door-holes.md`.
-
-## 7. "Sadar" — seven changed, two put back to you
-
-Eighteen occurrences, not seventeen. **Seven are a journal entry and are now Gelin buug-xisaabeed.**
-Nine are a row on a screen, a line of an invoice or a line of the source file, and "sadar" is right
-for every one of them.
-
-**Two are a journal LINE** — one debit or credit inside an entry, in an account's history with a
-running balance after each. "Sadar" is correct for a line, the glossary has no term for a journal
-line, and your reasoning (*"one recorded movement of money"*) is about the entry and not the line
-inside it. Seven plus these two is nine, which is probably your nine — **but I did not change them to
-match your arithmetic.** Your call.
-
-**One caveat I am not hiding:** I made the seven edits with the glossary's term and standard definite
-forms. A native reader should proof-read those seven sentences.
-
-## 8. The glossary fits — and six pages you do not know about
-
-**Verified, not asserted.** The builder paginates in a real browser and fails on overflow, so it
-measures both ways: one column, the build fails with `glossary (115pt too long)`; two columns, the
-glossary is **absent from the overflow list**. All 54 terms, no term split across the columns.
-
-**And what that measurement turned up: the Admin guide has never passed its own builder.** Six of its
-ten screen pages overflow — Create Invoice by **185pt**, System Start by 69, Dashboard by 66,
-Balances brought forward by 37, Add user by 17, Chart of Accounts by 11 — and that is *after* the
-screenshot has been shrunk from 240pt to 140pt to try to fit. Its content was written tonight and has
-never been built. The Manager guide builds and prints at 11 pages.
-
-**Shortening six pages of published Somali is a decision about what to drop, so it is yours.** Add
-18pt to every figure above: the builder's own overflow message understates by that much, which is why
-one page is reported as "-7pt too long" while failing.
+With the judge loading, the golden master passes and says so in its own words: *"4 differ, every one
+recorded by name AND content."* The sha comparison ran for the first time since it was written. All
+four are the UTC+3 `booksStartDate`, with every balance, debit and credit identical.
 
 ---
 
-## 9. Where the money work stands
+## 1. Your four answers, all taken
+
+**The five `/branches` maintenance writes stay gated**, as you ruled and as built.
+
+**`/financial`, on your cut line.** 62 routes, 35 writes; the cut divides them **9 core / 26 PM**, and
+your three examples land exactly on the three core groups. **Under a day, so built on your word.** The
+characterisation re-recorded and reviewed one answer at a time: 26 changed, exactly the 26, every one
+a write, **and not one of the nine core writes moved** — an association-only company can still bank
+its own cash.
+
+Two judgements your examples did not reach, recorded in the router rather than left implicit: **owner
+invoices** bill an owner and not a tenant, so your sentence does not cover them by its letter — they
+are PM by its spirit and by the area register, and an association-only company has none to raise; and
+**the WaafiPay routes** are not a group, each hanging off an invoice or a payment and gated with it.
+
+**"Sadar" for a journal line stays, and the glossary has your new term** — Journal line → *Sadarka
+gelinta*. 55 terms.
+
+**The guides: nothing dropped, no capture below 200pt.** The floor found **eight** overflowing screens
+where the old message showed six — two were only passing because their captures had been pulled below
+200pt, so your ruling exposed them. Verified by me: admin **24 pages**, manager **16** (it was 11),
+both exit 0.
+
+---
+
+## 2. The charge path: FAIL, then PASS, then PASS — and the FAIL was worth the night
+
+**A typo could ask a client's phone for 12,060.** `extra_buildings: -6` — a plausible slip for 6 — was
+accepted with a 201, and a company holding three buildings was charged for four over its allowance:
+180 a month against a 100 plan. `-600` gave 12,060. I reproduced both before touching anything. It
+had been harmless until the charge path landed, because the routes read the plan's mirror price and
+ignored overrides. **Wiring overrides in is what turned a form defect into money.**
+
+The tell was in the schema: `amount` and `percent` both carried a minimum. `buildings` did not.
+
+**And the reviewer's own fix was not enough — a test I wrote for it went red.** It asked for the
+allowance to be clamped at zero; with five included and a stored `-6` the allowance clamps to 0 and a
+company holding three buildings is *still* charged for three. A negative grant is not a smaller
+allowance, it is not a grant. Clamped per row, so one junk row cannot cancel a real one either.
+
+**Two more.** The claim "what a company pays comes from the one calculation" was false whenever a
+promo code was in the request: a second arithmetic set the figure, and the promo was then applied
+*again* to the already-netted amount and stored as the row's discount — 25 charged, 12.50 off,
+**reconciling to a gross of 37.50 that never existed.** You ruled at 17:50 that promo codes are off
+until rebuilt as an Override; nobody had done it here. Both routes refuse one now and **say why**,
+because a staff member who sends a code must not tell the client it applied.
+
+And the renewal door production actually uses **had no test at all**. The whole protection was the
+literal string `intent: "renew"`. Flip that one word and every renewing company is re-priced to
+today's list — the finding that took three rounds — with all 25 cases still green.
+
+Thirteen new cases. Proved both ways six times over.
+
+---
+
+## 3. Five more gates closed, and one of them was lying out loud
+
+- **The frozen snapshots re-recorded themselves.** Not theoretical: I deleted one of the eight and
+  ran the gate as a landing does — **8 passed, 0 failed, and the file written back.** The gate
+  re-recorded its own baseline and reported success. `--update=false` does **not** close it; `CI=1`
+  does. Only a measurement tells you that.
+- **The characterisation passed having compared nothing** whenever one environment variable was set.
+  Recording is not verifying: it fails on purpose now.
+- **The Mongo floor is declared** — `MIN_PASSED=205`, measured from two clean runs. It is already
+  live: tonight's landing printed *"205 passed … at least 205 expected."*
+- **A coverage floor half the product could meet** (`mapped > unmapped` passes at 333 against 331),
+  replaced with a real floor — and a **ceiling on the composition-root exemption**, because marking a
+  file a composition root is how a file leaves every check at once, and there were 106 of them.
+- **The web guard was exempt from itself.** It could rewrite the file that judges it, and
+  `"guard": "true"` passed its own check. Both closed.
+
+**And one fault I caused while closing them, written into the script rather than quietly corrected.**
+Wiring the new judge proof in, I put it between the compare and `GM_OK=$?`, so `GM_OK` captured the
+exit code of a `tail` — always zero — and for a few minutes **the golden master's verdict could not
+fail.** That is precisely the fault of the seven wrappers I deleted an hour earlier, reintroduced by
+me, while installing a proof meant to catch it.
+
+---
+
+## 4. The next role's guide is written, and eleven captures are waiting
+
+The **service provider's administrator**, 11 screens. It is the only remaining role with a job that
+writes, and I checked that rather than relaying it: **property-owner is 0 write and 11 read**, tenant
+2 and 12, utility 20 and 17. The eleven captures someone must take are listed with what each must
+show; the guide cannot be printed until they exist.
+
+Writing it turned up **ten behaviours in that portal that are candidates for a fix rather than a
+sentence** — among them: a bulk save that fails part-way keeps the earlier rows and has no rollback;
+"Save & send" on an edited bill only saves; editing a metered bill recomputes it at *today's* rate,
+not the bill's own; a paid bill can be edited and cancelled with no reason asked; and "Record
+payment" moves no money at all. The guide states them plainly, which is the honest thing for a guide
+to do and the wrong place for them to be solved.
+
+---
+
+## 5. Phase 7, and two things in it that were not true
+
+Almost nothing in Phase 7 is both unbuilt and unblocked: four items are already built and still
+listed, several wait on a ruling from you, and the demo story needs a database. Two findings were
+worth the exercise on their own:
+
+- **The Admin guide described two things the screen does not have** — it called the card "Net profit"
+  with a Profitable / Review needed badge (the card is "Net income" and the badge is gone), and its
+  "what you cannot do" list said the invoice page *has* Delete buttons the system refuses, when they
+  had been removed. Both fixed. **A guide that lies to a customer beats a gate that is merely
+  unproved.**
+- **You have been waiting since 15 November for a capture that was already taken** —
+  `docs/demo/dayax/run11-hamar-usage/05-usage-and-collections.png`, committed that evening. And the
+  line I have repeated since, "the rest waits on your Usage & collections ruling", was not true:
+  nothing in 7.3 to 7.8 depended on it.
+
+---
+
+## 6. One thing I cannot do, and it needs you
+
+**Six docs commits cannot be pushed.** GitHub refuses them:
+
+```
+remote: error: GH007: Your push would publish a private email address.
+```
+
+The account's email-privacy setting was turned on after the 19:00 push went through. Everything is
+committed locally and nothing is lost. The two ways out are yours: turn the protection off at
+`github.com/settings/emails`, or tell me to switch the commit email to the
+`@users.noreply.github.com` form. **I have not rewritten the author on your commits without being
+asked.**
+
+---
+
+## 7. Where things stand
 
 | | |
 |---|---|
-| Charge path | committed at `76865e1`, **sixth verdict outstanding, not landed** |
-| Minor units in platform billing | next, behind it |
-| Deposits out of income | after that |
-| The rename to Net profit | with the arithmetic, as you ruled |
+| Charge path | three verdicts — FAIL, PASS, PASS. **Landing now**, second attempt |
+| Minor units in platform billing | next |
+| Deposits out of income, with the rename | after that |
+| The fourteen posting sites | measured at 15h; the seed is checked first |
+| The nine unproved gates | **5 closed**, 4 left (rows 2, 4, 5, 17) |
+| The guides | admin and manager build; the utility guide waits on captures |
 
-One money change at a time, reviewed by someone who did not write it. **2,606 passed, 175 skipped,
-none failing**, read from the JSON reporter against a declared floor; architecture 179; three tsc
-projects clean; static gate PASS with all 34 planted cases inside it.
-
-**Everything in this note was counted by me.** Four agents were started on the measurements and all
-four died on the same rate limit without writing a line, so there is nothing relayed here. One had
-got as far as a two-column glossary; I measured it both ways myself rather than trust it or throw it
-away.
+**2,619 passed, 175 skipped, none failing** against a declared floor; architecture 179; tsc clean in
+both repos.
 
 ---
 
 ### What I need from you
 
-1. **The five `/branches` maintenance writes** — I gated them (PM data) against your count of 16.
-   Keep, or leave all 16 open?
-2. **`/financial`** — 35 writes, PM's invoices mixed with the books' bank deposits. Gate it route by
-   route, or leave PM writable there for now?
-3. **`POST /tenants` answered 500 before tonight and now answers 403.** The gate hides a crash. Shall
-   I fix the 500 next, or does it wait behind the money queue?
-4. **"Sadar" in an account's history** (2 lines) — a journal *line*, where I think the word is right.
-   Change them anyway, or leave them?
-5. **The Admin guide's six overflowing pages** — which do I shorten, and by whose hand? Create
-   Invoice alone is 185pt, a sixth of a page.
-6. **The 14 Books Start Date holes** — into the money queue behind the charge path as I have assumed,
-   or do the three controller-reachable ones (payroll, manual journal, owner money) jump it? They are
-   a refusal being added, not an amount being changed, which is the argument for jumping.
+1. **The push**, above. Nothing else is blocked by it, but nothing reaches you until it is resolved.
+2. **Two masked crashes.** `POST /tenants` and `POST /financial/invoices/auto-generate` both answered
+   **500** before tonight and now answer 403, so the write gate **hides them**. Fix them next, or do
+   they wait behind the money queue?
+3. **Nothing in either repository runs the web diff guard.** Its exit code is consumed by nobody.
+   Wiring it in is a decision about what gates the web, and the guard legitimately fails whenever the
+   guard itself is improved — so it needs your line, not my guess.
+4. **Thirteen glossary terms are in `glossary.md` with no bullet on the Admin guide's page**, "Journal
+   line" among them. The guide's bullets carry a fuller gloss than the glossary's bare translation, so
+   adding them means **writing** Somali rather than copying it — and I have already said my Somali
+   needs a native proof-read. Your editorial call.
+5. **The service provider's role name is mine**: *Maamulaha Adeegga*, patterned on *Maamulaha
+   Dhismaha*. It is on the cover and in every footer of the new guide.
