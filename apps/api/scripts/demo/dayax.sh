@@ -5,7 +5,7 @@
 #   bash scripts/demo/dayax.sh up             only: reset + start the demo (the owner demo's run.sh) and seed Dayax Holdings and the four buyers
 #   bash scripts/demo/dayax.sh click [--from N] [--to M]    only: the click-through, or some of its steps
 #   bash scripts/demo/dayax.sh resume         start the API and the web app again on the data already there (no reset, no rebuild)
-#   bash scripts/demo/dayax.sh stop           stop the demo and free the run slot
+#   bash scripts/demo/dayax.sh stop           stop the demo (the web app, the API and mongod)
 #
 # On the 8 GB build machine every command must finish inside ten minutes, so run `up`, then `click --from 1 --to 8`,
 # `click --from 9 --to 16`, `click --from 17` as separate commands rather than `all`.
@@ -27,7 +27,14 @@ resume() {
   for p in 4215 3215; do
     if netstat -ano | grep LISTEN | grep -q ":$p "; then echo "port $p is already listening"; return 3; fi
   done
-  mkdir /c/dev/sukaan-wt/.b13-run-slot 2>/dev/null || { echo "the run slot is taken"; return 9; }
+  # 16 November 2026: the demo used to take the GATE's run slot and hold it for as long as it ran -
+  # which, for a demo the owner leaves up overnight, means no gate can ever run. It cost 75 minutes
+  # tonight: two gates sat silent on a lock that was the demo's, held on purpose, and looked exactly
+  # like gates that were running. The port check below is the guard that actually matters (a second
+  # demo cannot have 3215 and 4215), so the demo no longer touches the gate's slot. A gate beside an
+  # idle demo was measured twice tonight: 174/174, 2490 passed, 205/205 live Mongo, golden master
+  # unchanged. If the owner is clicking while a gate runs, the gate's verdict is computed from test
+  # counts, not from a timing-sensitive exit code.
   (cd "$WEB" && NEXT_PUBLIC_API_URL=http://localhost:4215 NEXT_PUBLIC_APP_URL=http://localhost:3215 AUTH_URL=http://localhost:3215 AUTH_TRUST_HOST=true \
     AUTH_SECRET=sukaan-demo-web-auth-key-for-one-machine-only SESSION_JWT_SECRET=sukaan-demo-web-session-key-for-one-machine-only NEXT_TELEMETRY_DISABLED=1 \
     nohup npx next start -p 3215 > "$RUN/web.log" 2>&1 &)
