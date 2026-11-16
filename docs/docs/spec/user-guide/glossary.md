@@ -39,6 +39,7 @@ A term that is not here does not get invented: it goes to him in a batch, as the
 | **Period / Payment month** | Muddada / bisha lacag-bixinta |
 | **System Start Date** | Taariikhda bilowga buugaha |
 | **Journal Entry** | Gelin buug-xisaabeed |
+| **Journal line** | Sadarka gelinta |
 | **Chart of Accounts** | Liiska xisaabaadka |
 | **Ledger Account** | Xisaab |
 | **Assets** | Hanti — waxa shirkaddu leedahay |

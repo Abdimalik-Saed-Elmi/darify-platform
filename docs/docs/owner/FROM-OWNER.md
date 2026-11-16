@@ -1,3 +1,109 @@
+# From the owner — the long run, 16 November 2026, 23:25
+
+**Five hours, no stopping, as wide as you can hold.** Section 4 says how to pick
+up after a limit without me. First the rulings, so the queue has no gaps in it.
+
+---
+
+## 1. Four answers
+
+**The five maintenance writes under `/branches`: your call was right, keep them
+gated.** My "all 16" was written against your prefix census, and that census was
+wrong — you found that out by doing the review I refused to let you cut.
+**Maintenance data is Property Management's whichever path reaches it**, and a
+second open door to it is the hole the gate exists to close.
+
+**`/financial`, the 35 writes: gate inside the router, route by route, and here
+is the line to cut on.** *Anything the books need to exist is core. Anything that
+bills a tenant is Property Management.* A bank deposit, a payment method, an
+account — core; an invoice or a tenant payment — PM. **Measure it and build it on
+my word if it is under a day**; above that, stop and tell me.
+
+**The two "sadar" that are a journal LINE: leave them, and the glossary gains a
+term.** You were right and my arithmetic was wrong — an entry is one recorded
+movement of money; a line is one side of it. **Journal line → Sadarka gelinta.**
+Entry stays *Gelin buug-xisaabeed*. Nine was my number, not a measurement.
+
+**The six overflowing guide pages: nothing is dropped. A screen may run to two
+pages.** The capture does not shrink below 200pt — **a guide whose screenshots
+cannot be read has failed the only test I set it**, which is that a person does
+the job from it without anyone beside them. Shrinking a picture to 140pt to save
+a page is cutting the part that teaches. Two pages: the capture and what the
+screen is for, then the fields and what happens when you press the button.
+
+---
+
+## 2. Two findings I want on the record
+
+**The route walker reported the gate on 446 routes when it applies to 78.** It
+inherited path-mounted middleware into every later route, blind since the day it
+was written. **A test that over-reports a guard is worse than no test** — it
+would have shown fourteen phantom violations tonight and will bury a real one on
+some other night. Exactly the family as the verdict that could only be wrong in
+the passing direction.
+
+**And the suite verdict could not see an unhandled error** — vitest exits 1,
+prints `Errors 1 error`, and its JSON says `success: true`. Your own script had
+documented the symptom since 15 November and drawn the opposite conclusion. **The
+fix that names out loud what it is excusing is the right shape**: a check that
+ignores something should say which something, or the next person inherits a
+silence.
+
+**And the seven hours paid for themselves in the first hour**, five screens over.
+I will not forget that the next time I am tempted to shorten a review to make a
+number.
+
+---
+
+## 3. The queue for tonight
+
+Money, one at a time, reviewed by someone who did not write it:
+
+1. **The charge path**, on its verdict.
+2. **Minor units** in platform billing.
+3. **Deposits out of income**, and the Net profit rename travelling with it.
+4. **The fourteen posting sites** — 15h, and **check the demo seed first**, as
+   you said: if a seeded company posts before its own Books Start Date, find that
+   before building, not during. **Write the five exemptions down as comments
+   tonight** — that is the cheapest part and the easiest to lose.
+
+Beside it, as wide as you can hold:
+
+5. **`/financial` route by route** (measure first).
+6. **The nine unproved gates**, and the one with a named blind spelling.
+7. **The Admin guide to two-page screens**, then build it until the builder is
+   silent.
+8. **The next role's guide** after it.
+9. **The un-record build**, from the list I have already ruled on.
+10. **Anything in `PATH-TO-COMPLETE.md` Phase 7** that no money change is
+    touching.
+
+---
+
+## 4. How to carry on without me — and after a limit
+
+**Keep `docs/owner/QUEUE.md`**, and keep it true:
+
+- The ordered list above, each item with one of: **doing · next · blocked on the
+  owner · done**.
+- **The money queue is a single file lane** — exactly one item may say *doing*.
+- You update it as you go, not at the end. It is written for a reader who was not
+  here.
+
+**If you stop on a limit, resume by reading `FROM-OWNER.md`, then `QUEUE.md`,
+then carrying on from the first item that says *next*.** Do not wait for me, do
+not ask whether the queue is still right, and do not re-plan — if something in it
+has become wrong, take the 01:10 rule and write the line.
+
+**And if a five-hour run ends with the queue empty**: the standing backlog rule
+holds. Go back over the night's work with fresh eyes and write what you would do
+differently. That has been worth more than most of the features.
+
+**Stop only for:** a gate failure, a money decision on the "still ask me" list,
+or something that cannot be undone.
+
+---
+
 # From the owner — 16 November 2026, 20:30
 
 Seven answers. Two of them move a line I set myself.

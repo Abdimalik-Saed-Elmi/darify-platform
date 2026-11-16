@@ -12,9 +12,13 @@
  *     the system);
  *   - every screen must carry all five parts in the brief's order, and the build says which one is
  *     missing (rule 4);
- *   - a page whose text does not fit is a failure, not a silent second page (rule 6: a screen is
- *     never split from its own explanation);
- *   - the printed page count must match the planned one, or the contents page would lie.
+ *   - a screen whose five parts do not fit on one page, with its capture at no less than 200pt, runs
+ *     to TWO pages and loses nothing (the owner's ruling, 16 November 2026, 23:25): page 1 is the
+ *     capture and what the screen is for, page 2 is the fields, the button and what cannot be undone.
+ *     The capture is never taken below 200pt and no text is cut to save a page. Which screens run to
+ *     two is decided by measuring the laid-out page in the browser, never by eye;
+ *   - a page that still does not fit after that is a failure, reported by its true overflow;
+ *   - the printed page count must match the planned one, or the page numbers would lie.
  *
  * Puppeteer is taken from the web project's node_modules, as the Features Guide builder does.
  */
@@ -127,14 +131,25 @@ const ASSETS = path.join(here, "..", "features-guide", "assets");
 const logoCover = path.join(ASSETS, "logo-cover.png");
 const logoMark = path.join(ASSETS, "logo-mark.png");
 
-const pages = [];
 const roleName = text(cover, "role") || ROLE;
 const header = (title) =>
   `<div class="hdr">${fs.existsSync(logoMark) ? `<img src="${dataUrl(logoMark)}" alt="">` : ""}<span>${esc(title)}</span></div>`;
 const footer = (n) => `<div class="ftr">${esc(roleName)} · ${esc(text(cover, "date") || "")} · ${n}</div>`;
 
-// cover
-pages.push(`<section class="page" data-kind="cover">
+/**
+ * Lays the whole guide out. `split` is the set of screens (by position, 0-based) that run to two
+ * pages. It is empty on the first pass; the browser's measurement decides who goes in it, and the
+ * guide is then laid out again, so every footer number after a split screen is the true one.
+ *
+ * A screen that runs to two pages is cut where the owner ruled (16 November 2026, 23:25):
+ *   page 1 - the heading, the capture, and what the screen is for;
+ *   page 2 - the fields, what the button does, and what cannot be undone.
+ */
+function layOut(split) {
+  const pages = [];
+
+  // cover
+  pages.push(`<section class="page" data-kind="cover">
   <div class="cover">
     ${fs.existsSync(logoCover) ? `<img class="mark" src="${dataUrl(logoCover)}" alt="Sukaan">` : ""}
     <h1>${esc(text(cover, "title") || "Hagaha isticmaalaha")}</h1>
@@ -144,72 +159,100 @@ pages.push(`<section class="page" data-kind="cover">
   </div>
 </section>`);
 
-// contents: the English name, and what the screen is for in Somali
-const toc = screens
-  .map((s, i) => `<li><span class="n">${i + 1}.</span> <strong>${esc(s.heading)}</strong> — ${rich(text(s, "purpose").split("\n")[0])}</li>`)
-  .join("");
-pages.push(`<section class="page" data-kind="contents">${header("Tusmada")}
+  // contents: the English name, and what the screen is for in Somali. It is numbered by screen, not
+  // by page, so a screen running to two pages does not change it.
+  const toc = screens
+    .map((s, i) => `<li><span class="n">${i + 1}.</span> <strong>${esc(s.heading)}</strong> — ${rich(text(s, "purpose").split("\n")[0])}</li>`)
+    .join("");
+  pages.push(`<section class="page" data-kind="contents">${header("Tusmada")}
   <div class="content"><h1>Tusmada</h1><ol class="toc">${toc}</ol></div>${footer(pages.length + 1)}</section>`);
 
-if (about) {
-  pages.push(`<section class="page" data-kind="about">${header(esc(about.heading || "Shaqadaada"))}
+  if (about) {
+    pages.push(`<section class="page" data-kind="about">${header(esc(about.heading || "Shaqadaada"))}
     <div class="content"><h1>${esc(about.heading || "Shaqadaada")}</h1><p>${rich(text(about, "body"))}</p></div>${footer(pages.length + 1)}</section>`);
-}
+  }
 
-screens.forEach((s, i) => {
-  const shot = path.join(SHOTS, `${text(s, "shot")}.png`);
-  const fieldList = bullets(s, "fields").map((f) => `<li>${rich(f)}</li>`).join("");
-  const undone = text(s, "undone");
-  const undoneBlock =
-    undone.toLowerCase() === "none"
-      ? `<div class="callout green"><div class="t">Wax aan dib loo celin karin ma jiro</div><div class="x">Shaashaddan wax kasta oo lagu sameeyo waa la saxi karaa ama dib loo celin karaa.</div></div>`
-      : `<div class="callout red"><div class="t">Waxa aan dib loo celin karin</div><div class="x">${rich(undone)}</div></div>`;
-  pages.push(`<section class="page" data-kind="screen" data-name="${esc(s.heading)}">${header(esc(s.heading))}
-    <div class="content">
-      <h1><span class="num">${i + 1}</span> ${esc(s.heading)}</h1>
-      <figure class="shot"><img src="${dataUrl(shot)}" alt="${esc(s.heading)}"><figcaption>${esc(s.heading)}</figcaption></figure>
+  screens.forEach((s, i) => {
+    const shot = path.join(SHOTS, `${text(s, "shot")}.png`);
+    const fieldList = bullets(s, "fields").map((f) => `<li>${rich(f)}</li>`).join("");
+    const undone = text(s, "undone");
+    const undoneBlock =
+      undone.toLowerCase() === "none"
+        ? `<div class="callout green"><div class="t">Wax aan dib loo celin karin ma jiro</div><div class="x">Shaashaddan wax kasta oo lagu sameeyo waa la saxi karaa ama dib loo celin karaa.</div></div>`
+        : `<div class="callout red"><div class="t">Waxa aan dib loo celin karin</div><div class="x">${rich(undone)}</div></div>`;
+    // parts 1 and 2 of the brief: the capture, and what the screen is for
+    const first = `<figure class="shot"><img src="${dataUrl(shot)}" alt="${esc(s.heading)}"><figcaption>${esc(s.heading)}</figcaption></figure>
       <h2>Shaashaddan maxay u tahay?</h2>
-      <p>${rich(text(s, "purpose"))}</p>
-      <h2>Meelaha la buuxiyo, siday u kala horreeyaan</h2>
+      <p>${rich(text(s, "purpose"))}</p>`;
+    // parts 3, 4 and 5: the fields, the button, and what cannot be undone
+    const second = `<h2>Meelaha la buuxiyo, siday u kala horreeyaan</h2>
       <ul class="fields">${fieldList}</ul>
       <h2>Marka aad batoonka riixdo</h2>
       <p>${rich(text(s, "button"))}</p>
-      ${undoneBlock}
-    </div>${footer(pages.length + 1)}</section>`);
-});
+      ${undoneBlock}`;
+    const open = (part) =>
+      `<section class="page" data-kind="screen" data-screen="${i}" data-part="${part}" data-name="${esc(s.heading)}">`;
+    const num = `<span class="num">${i + 1}</span>`;
 
-if (cannot) {
-  const items = bullets(cannot, "body").map((b) => `<li>${rich(b)}</li>`).join("");
-  pages.push(`<section class="page" data-kind="cannot">${header("Waxa aadan samayn karin")}
+    if (!split.has(i)) {
+      pages.push(`${open("whole")}${header(esc(s.heading))}
+    <div class="content">
+      <h1>${num} ${esc(s.heading)}</h1>
+      ${first}
+      ${second}
+    </div>${footer(pages.length + 1)}</section>`);
+      return;
+    }
+    // Two pages. Both carry the screen's number and name, and each says which of the two it is, so
+    // a reader who opens the guide at the second page knows whose fields these are.
+    pages.push(`${open("1 of 2")}${header(`${esc(s.heading)} · 1/2`)}
+    <div class="content">
+      <h1>${num} ${esc(s.heading)}</h1>
+      ${first}
+      <p><em>Meelaha la buuxiyo iyo waxa batoonku sameeyo waxay ku qoran yihiin bogga xiga.</em></p>
+    </div>${footer(pages.length + 1)}</section>`);
+    pages.push(`${open("2 of 2")}${header(`${esc(s.heading)} · 2/2`)}
+    <div class="content">
+      <h1>${num} ${esc(s.heading)} — sii socda (2/2)</h1>
+      ${second}
+    </div>${footer(pages.length + 1)}</section>`);
+  });
+
+  if (cannot) {
+    const items = bullets(cannot, "body").map((b) => `<li>${rich(b)}</li>`).join("");
+    pages.push(`<section class="page" data-kind="cannot">${header("Waxa aadan samayn karin")}
     <div class="content"><h1>${esc(cannot.heading || "Waxa aadan samayn karin, iyo sababta")}</h1>
     <p>${rich((cannot.lines.body || []).filter((l) => !l.trim().startsWith("- ")).join("\n").trim())}</p>
     <ul>${items}</ul></div>${footer(pages.length + 1)}</section>`);
-}
+  }
 
-if (later) {
-  // Brief rule 1: a screen that is not built, or not usable by this role, is NOT in the guide. It is
-  // here, at the back, with no capture.
-  const items = bullets(later, "body").map((b) => `<li>${rich(b)}</li>`).join("");
-  pages.push(`<section class="page" data-kind="later">${header("Weli ma diyaarna")}
+  if (later) {
+    // Brief rule 1: a screen that is not built, or not usable by this role, is NOT in the guide. It is
+    // here, at the back, with no capture.
+    const items = bullets(later, "body").map((b) => `<li>${rich(b)}</li>`).join("");
+    pages.push(`<section class="page" data-kind="later">${header("Weli ma diyaarna")}
     <div class="content"><h1>${esc(later.heading || "Weli ma diyaarna")}</h1>
     <p>${rich((later.lines.body || []).filter((l) => !l.trim().startsWith("- ")).join("\n").trim())}</p>
     <ul>${items}</ul></div>${footer(pages.length + 1)}</section>`);
-}
+  }
 
-if (glossary) {
-  const items = bullets(glossary, "body").map((b) => `<li>${rich(b)}</li>`).join("");
-  pages.push(`<section class="page" data-kind="glossary">${header("Erayada")}
+  if (glossary) {
+    const items = bullets(glossary, "body").map((b) => `<li>${rich(b)}</li>`).join("");
+    pages.push(`<section class="page" data-kind="glossary">${header("Erayada")}
     <div class="content"><h1>${esc(glossary.heading || "Erayada")}</h1><ul class="gloss">${items}</ul></div>${footer(pages.length + 1)}</section>`);
+  }
+
+  return pages;
 }
 
 const template = fs.readFileSync(path.join(here, "template.html"), "utf8");
-const html = template.replace("<!--@@PAGES@@-->", pages.join("\n"));
-const total = pages.length;
+const htmlOf = (pages) => template.replace("<!--@@PAGES@@-->", pages.join("\n"));
 
-console.log(`Role: ${roleName}. Content: ${path.relative(process.cwd(), CONTENT)}; ${screens.length} screens, ${total} pages.`);
+const unsplit = layOut(new Set());
+console.log(`Role: ${roleName}. Content: ${path.relative(process.cwd(), CONTENT)}; ${screens.length} screens, ${unsplit.length} pages at one page a screen.`);
 if (CHECK) {
   screens.forEach((s, i) => console.log(`  ${String(i + 1).padStart(2)}. ${text(s, "shot")}.png  ${s.heading}`));
-  console.log("Check passed: every screen has its capture and all five parts. (No PDF was printed: --check.)");
+  console.log("Check passed: every screen has its capture and all five parts. (No PDF was printed: --check. Whether a screen runs to two pages is only known when it is laid out, so the printed guide may be longer.)");
   process.exit(0);
 }
 
@@ -222,37 +265,82 @@ try {
 }
 const buildDir = fs.mkdtempSync(path.join(os.tmpdir(), "sukaan-user-guide-"));
 const htmlFile = path.join(buildDir, "guide.html");
-fs.writeFileSync(htmlFile, html, "utf8");
+
+const SHOT_MAX = 240; // the capture's height when there is room, in pt
+const SHOT_MIN = 200; // the owner's floor: below this a capture cannot be read, so it is never used
 
 const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files"] });
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 816, height: 1056 });
-  await page.goto(pathToFileURL(htmlFile).href, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForFunction(() => document.fonts.status === "loaded" && [...document.images].every((i) => i.complete), { timeout: 60000 });
 
-  const report = await page.evaluate(() => {
-    const PT = 96 / 72;
-    const limit = 712 * PT; // the footer rule sits at 738pt; keep clear of it
-    const out = { overflow: [], shrunk: [] };
-    for (const pg of document.querySelectorAll(".page")) {
-      const content = pg.querySelector(".content");
-      if (!content) continue;
-      const top = pg.getBoundingClientRect().top;
-      const bottom = () => content.getBoundingClientRect().bottom - top;
-      if (bottom() > limit && pg.dataset.kind === "screen") {
-        for (let h = 240; h >= 140 && bottom() > limit; h -= 10) pg.style.setProperty("--shot-h", h + "pt");
-        if (bottom() <= limit) out.shrunk.push(pg.dataset.name);
-      }
-      if (bottom() > limit) out.overflow.push(`${pg.dataset.name || pg.dataset.kind} (${Math.round(bottom() / PT - 730)}pt too long)`);
-    }
-    return out;
-  });
-  if (report.overflow.length) fail(report.overflow.map((o) => `"${o}": its text does not fit on one page, and a screen is never split from its own explanation. Shorten it in content.md.`));
-  if (report.shrunk.length) console.log(`Note: the capture was shortened on ${report.shrunk.length} page(s) to fit: ${report.shrunk.join("; ")}`);
+  /** Loads one layout and measures every page of it. Nothing is judged here; it only reports. */
+  const measure = async (pages) => {
+    fs.writeFileSync(htmlFile, htmlOf(pages), "utf8");
+    await page.goto(pathToFileURL(htmlFile).href, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.fonts.status === "loaded" && [...document.images].every((i) => i.complete), { timeout: 60000 });
+    return page.evaluate(
+      (SHOT_MAX, SHOT_MIN) => {
+        const PT = 96 / 72;
+        const LIMIT_PT = 712; // the footer rule sits at 738pt; keep clear of it
+        const limit = LIMIT_PT * PT;
+        const out = { overflow: [], shrunk: [] };
+        for (const pg of document.querySelectorAll(".page")) {
+          const content = pg.querySelector(".content");
+          if (!content) continue;
+          const top = pg.getBoundingClientRect().top;
+          const bottom = () => content.getBoundingClientRect().bottom - top;
+          const isScreen = pg.dataset.kind === "screen";
+          const who = { kind: pg.dataset.kind, name: pg.dataset.name || pg.dataset.kind, screen: isScreen ? Number(pg.dataset.screen) : null, part: pg.dataset.part || null };
+          if (bottom() > limit && isScreen && pg.querySelector("figure.shot")) {
+            // Give up capture height to fit, but never below the floor.
+            let used = SHOT_MAX;
+            for (let h = SHOT_MAX; h >= SHOT_MIN && bottom() > limit; h -= 10) {
+              pg.style.setProperty("--shot-h", h + "pt");
+              used = h;
+            }
+            if (bottom() <= limit) out.shrunk.push({ ...who, height: used });
+          }
+          // The true figure: how far the content runs past the limit it is judged against.
+          if (bottom() > limit) out.overflow.push({ ...who, over: Math.ceil((bottom() - limit) / PT), limit: LIMIT_PT });
+        }
+        return out;
+      },
+      SHOT_MAX,
+      SHOT_MIN,
+    );
+  };
+  const tooLong = (o) => `${o.over}pt past the ${o.limit}pt limit`;
+  const notScreen = (o) => `the "${o.name}" page is ${tooLong(o)}: its text does not fit on one page, and only a screen may run to two.`;
+
+  // Pass 1: one page a screen. A screen that does not fit with its capture at the floor runs to two.
+  let pages = unsplit;
+  let report = await measure(pages);
+  const other = report.overflow.filter((o) => o.kind !== "screen");
+  if (other.length) fail(other.map(notScreen));
+  const split = new Set(report.overflow.map((o) => o.screen));
+  if (split.size) {
+    console.log(`Run to two pages, because one page could not hold them with the capture at ${SHOT_MIN}pt (${split.size} of ${screens.length} screens):`);
+    for (const o of report.overflow) console.log(`  ${String(o.screen + 1).padStart(2)}. ${o.name} (on one page: ${tooLong(o)})`);
+    // Pass 2: the same guide with those screens on two pages, measured again from nothing.
+    pages = layOut(split);
+    report = await measure(pages);
+  }
+  if (report.overflow.length) {
+    fail(
+      report.overflow.map((o) =>
+        o.kind === "screen"
+          ? `"${o.name}", page ${o.part}, is ${tooLong(o)}: it does not fit${o.part === "whole" ? "" : " even on its own page of the two"}. Nothing was cut and the capture was not taken below ${SHOT_MIN}pt, so this needs a ruling, not a trim.`
+          : notScreen(o),
+      ),
+    );
+  }
+  if (report.shrunk.length)
+    console.log(`Note: the capture was shortened to fit, never below ${SHOT_MIN}pt, on ${report.shrunk.length} page(s): ${report.shrunk.map((s) => `${s.name} (${s.height}pt)`).join("; ")}`);
+  const total = pages.length;
 
   // With SUKAAN_GUIDE_KEEP=1 the HTML is written back AFTER the fit pass, so a preview of it is the
-  // page that prints - not the page before the captures were shrunk to fit.
+  // page that prints - not the page before the captures were shortened to fit.
   if (process.env.SUKAAN_GUIDE_KEEP) {
     fs.writeFileSync(htmlFile, await page.content(), "utf8");
   }
@@ -261,8 +349,8 @@ try {
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   fs.writeFileSync(OUT, pdf);
   const printed = (Buffer.from(pdf).toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
-  if (printed !== total) fail(`the PDF has ${printed} pages but ${total} were planned, so the contents would be wrong`);
-  console.log(`Printed ${path.relative(process.cwd(), OUT)}: ${printed} pages (${(pdf.length / 1048576).toFixed(1)} MB).`);
+  if (printed !== total) fail(`the PDF has ${printed} pages but ${total} were planned, so the page numbers would be wrong`);
+  console.log(`Printed ${path.relative(process.cwd(), OUT)}: ${printed} pages (${(pdf.length / 1048576).toFixed(1)} MB). ${screens.length} screens, ${split.size} of them on two pages.`);
 } finally {
   await browser.close();
   if (process.env.SUKAAN_GUIDE_KEEP) console.log(`Kept the laid-out HTML: ${htmlFile}`);
