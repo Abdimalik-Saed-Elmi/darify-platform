@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 01:25**
+Last updated: **17 November 2026, 01:40**
 
 ---
 
@@ -19,7 +19,7 @@ Last updated: **17 November 2026, 01:25**
 
 | # | item | status | where it stands |
 |---|---|---|---|
-| 1 | **The charge path**, on its verdict | **doing — landing, second attempt** | three verdicts: FAIL, PASS, PASS. **The first landing REFUSED** — the golden master gate failed, and the cause was mine: the judge I reported closed at 19:00 resolved to a JSON data file under ts-node and had been crashing instead of judging ever since, while its vitest proof stayed green. Fixed at `2e296b6`; the golden master now passes **and says so**. Landing again |
+| 1 | **The charge path**, on its verdict | **blocked on the owner — every gate PASSED** | three verdicts: FAIL, PASS, PASS. The first landing refused on a gate (the golden-master judge had been crashing since 19:00 — mine). Fixed. **The second landing passed every gate and decided `ALLOW 2e296b6`** — static PASS, mongo 205 at the declared floor, golden master PASS *and judging*. **Then the push itself failed**: `GH007: Your push would publish a private email address`. The code is gated and approved and cannot leave the machine. Nothing else in the lane can start behind it |
 | 2 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
 | 3 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
 | 4 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
@@ -60,7 +60,21 @@ Last updated: **17 November 2026, 01:25**
 
 ## Blocked on the owner
 
-Nothing blocking. Four things want a line from him when he reads, none of them stopping work: the
+**ONE THING, AND IT NOW HOLDS THE MONEY LANE.** Every gate passed and `land.sh` decided
+`ALLOW 2e296b6`, and then GitHub refused the push:
+
+```
+remote: error: GH007: Your push would publish a private email address.
+```
+
+The same setting blocks eleven docs commits. Two ways out, both his: turn the protection off at
+`github.com/settings/emails`, or tell me to switch the commit email to the
+`@users.noreply.github.com` form. **I have not rewritten the author on his commits unasked** — that
+changes his identity on every commit in the history I would touch.
+
+Everything is committed locally and nothing is lost. Work beside the lane continues.
+
+Four other things want a line from him when he reads, none of them stopping anything: Four things want a line from him when he reads, none of them stopping work: the
 second masked crash on the charge path (`POST /financial/invoices/auto-generate` answered 500 and now
 answers 403, like `POST /tenants`); two Somali strings the guide builder now writes itself; the
 Manager guide going from 11 to 16 pages under the 200pt floor; and the 13 glossary terms that are in
