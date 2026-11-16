@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 02:10**
+Last updated: **17 November 2026, 02:25**
 
 ---
 
@@ -19,11 +19,11 @@ Last updated: **17 November 2026, 02:10**
 
 | # | item | status | where it stands |
 |---|---|---|---|
-| 1 | **The charge path**, on its verdict | **blocked on the owner — every gate PASSED** | three verdicts: FAIL, PASS, PASS. The first landing refused on a gate (the golden-master judge had been crashing since 19:00 — mine). Fixed. **The second landing passed every gate and decided `ALLOW 2e296b6`** — static PASS, mongo 205 at the declared floor, golden master PASS *and judging*. **Then the push itself failed**: `GH007: Your push would publish a private email address`. The code is gated and approved and cannot leave the machine. Nothing else in the lane can start behind it |
-| 1a | **"Record payment" records nothing** — `markUtilityBillPaid` writes `{status: PAID, paidAt}` and no amount, method, account or entry | next, **high** | his ruling of 01:20: "a system that says money arrived when nothing was recorded is lying to the person who trusts it most." Above minor units |
-| 2 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
-| 3 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
-| 4 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
+| 1 | **The charge path** | **DONE — LANDED** | three verdicts: FAIL, PASS, PASS. `LANDED 34b451f on phase-0/boundaries, every gate green (02:21)`. The landing target moved from `8cc4784` to `34b451f` — eleven commits, every gate green: static PASS, mongo 205 at its declared floor, golden master PASS **and judging**, six proofs and the web diff guard inside the gate. Nothing unpushed |
+| 2 | **"Record payment" records nothing** — `markUtilityBillPaid` writes `{status: PAID, paidAt}` and no amount, method, account or entry | next, **high** | his ruling of 01:20: "a system that says money arrived when nothing was recorded is lying to the person who trusts it most." Above minor units |
+| 3 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
+| 4 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
+| 5 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
 | 6 | **The service provider's Outstanding over-counts arrears** | next | **his fix ruled: sum each period's own `usageCost`.** `usageCost` IS stored, so it works and no tenant's bill changes. There is **no uniqueness constraint at all** on (unit, period); one must be a PARTIAL unique index created raw (the `ONE_ACTIVE_MANDATE_INDEX` precedent), 3–5h, **and the existing duplicates must be counted first — that needs a live database.** Verified twice: A bill's total already contains the unit's earlier unpaid debt, and Outstanding sums those totals — so the same debt is counted once per unpaid period. **Triangular**: 3 unpaid periods reports 2×, 12 reports 6.5×. Measured in `docs/briefs/b23/outstanding-double-counts.md`. A money figure, so it waits for the lane and a reviewer — and it needs one of two decisions from him first |
 
 ---
