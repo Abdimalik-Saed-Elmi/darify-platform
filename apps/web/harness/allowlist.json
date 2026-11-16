@@ -3,212 +3,32 @@
   "baseRef": "origin/phase-0/screens",
   "allow": [
     {
-      "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform-modules | module-access); no RouteType field ALSO, at 23:40, the owner UNDID his own 23:05 collapse: the three business headings are labels again - always open, no chevron, nothing to click - and the second accordion and its state are deleted. The module-level accordion is untouched throughout. The hairline above each heading is .04, not .07: \"felt rather than seen\". ALSO his 14:10 typography on every heading: a hairline above (none above the first), 16px above and 4px below, 10px/.14em/600."
+      "path": "app/api/auth/[...nextauth]/AuthOptions.ts",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
     },
     {
-      "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
-      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+      "path": "app/auth/invitation/[token]/page.tsx",
+      "rule": "Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
     },
     {
-      "path": "app/globals.css",
-      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md ALSO 14:10: adds --ink-on-navy-strong (#e9eff5), the near-white the module labels brighten to; measured 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy and 6.22:1 on --navy-lift."
+      "path": "app/auth/sign-in/_components/AuthShell.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the sign-in card becomes a real --card surface with --ink text and --line borders so that it follows the dark theme, the photograph's veil reads the navy tokens instead of two hard-coded blues, and the orange accents become --gold; class strings only, the markup, the copy and the motion are unchanged. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
     },
     {
-      "path": "components/ui/sidebar.tsx",
-      "rule": "Interface mandate phase 1: SIDEBAR_WIDTH from 16rem to 13.5rem (216px), the width the owner set. The mobile and icon widths are unchanged. Nothing else in the component changed"
+      "path": "app/auth/sign-in/_components/auth-ui.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the alert, field, input and primary-button class strings the sign-in and invitation pages share move onto the tokens (status tints, --ink, --line, the primary role and the app's own focus ring); the input string now also carries its own width, border and padding because the invitation page puts it on a bare input. No prop, export or behaviour changed. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
     },
     {
-      "path": "app/sidebar/_components/Layout.tsx",
-      "rule": "Interface mandate phase 1: the LIVE sidebar's --sidebar-width from 15.625rem (250px, the owner's \"248\") to 216px. Every role layout imports this file, not the shadcn component the kit names, so changing only that component would have moved no page; recorded for the owner in TO-OWNER.md"
-    },
-    {
-      "path": "app/sidebar/_components/SidebarLayoutClient.tsx",
-      "rule": "Interface mandate phase 1: the same --sidebar-width change as app/sidebar/_components/Layout.tsx, which this client shell sets for the collapsed and expanded states"
-    },
-    {
-      "path": "app/sidebar/_components/MainSidebar.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 5 (styling only, the grouping unchanged): the mockup's navy gradient and the wave layer. Also removes min-w-[250px], which at the owner's 216px spilled the sidebar about 34px over the main content; that is the phase-1 width finishing its job, and the mobile drawer is unaffected"
-    },
-    {
-      "path": "app/sidebar/_components/SidebarItem.tsx",
-      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before Owner, 15 November 2026, 14:10: the same two changes as SidebarDropdown - the label brightens to --ink-on-navy-strong and goes to 13px."
-    },
-    {
-      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
-      "rule": "Interface mandate phase 5: the user block reads through the sidebar gradient and the avatar fallback takes the mockup's gold. Presentation only"
-    },
-    {
-      "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "Interface mandate phase 5: the SectionDivider's class strings only (9px uppercase label, denser padding). Checked against this file's other allowlist entry: adminRoutes, managerRoutes and tenantRoutes are byte-identical and no label changed"
+      "path": "app/auth/sign-in/page.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50, \"put the sign-in page onto the design tokens\"): class strings only - the orange, emerald, amber, red and white-alpha colours become the kit's tokens, the radii become the kit's, and the show-password button, the resend button and the forgot-password link gain the app's focus ring; no field, validation, submit, redirect or error text is touched. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens, class strings only. And both post-sign-in redirects, plus the prefetch, now go through safeCallbackUrl."
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html — hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
-    },
-    {
-      "path": "app/dashboard/admin/page.tsx",
-      "rule": "Interface mandate phase 4: passes the dashboard payload the new composition needs (buildingsOverview, the twelve-month collected series, the donut's three counts) from reads the page already made. No new request, no new endpoint, and the occupancy line is untouched"
-    },
-    {
-      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/owners/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/reports/rent-collection/page.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/tenants/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
-    },
-    {
-      "path": "app/dashboard/admin/inventory/_components/StockBatchesSection.tsx",
-      "rule": "Interface mandate phase 3: the stock-batch table was wider than its container at the new scale; its min-width drops from 1040px to 960px and its padding from px-5 to px-4. Its only consumer is ProductDetail.tsx (SupplyDetailPanel imports just SetBatchCostDialog from it, unchanged); the table keeps its own overflow-x-auto, so the phone layout still scrolls"
-    },
-    {
-      "path": "app/dashboard/global/(pages)/companies/_components/Column.tsx",
-      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
-    },
-    {
-      "path": "app/dashboard/global/(pages)/companies/_components/List.tsx",
-      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
-    },
-    {
-      "path": "components/ui/data-table-cells.tsx",
-      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected — that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
-    },
-    {
-      "path": "next.config.ts",
-      "rule": "Interface mandate of 14 November 2026: an opt-in escape hatch, OFF unless SKIP_TS_BUILD_CHECK=1 is set on that one command, which skips the in-build TypeScript and lint passes. The TypeScript pass is 9.7 of this build's ~18 minutes, which put every build out of reach of a ten-minute foreground window and so in reach of the low-memory reaper that killed two of them. The check is MOVED, never dropped: `npx tsc --noEmit` is run separately and must be clean first. Default behaviour is unchanged"
-    },
-    {
-      "path": "app/sidebar/_components/Navbar.tsx",
-      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. This file composes the four elements in the ruled order, with empty space after the breadcrumb and no presence stack (ruled out: it needs a websocket, a session register and a heartbeat, the metaphor is wrong for a ledger, and it would promise a capability the system does not have)"
-    },
-    {
-      "path": "app/sidebar/_components/NavbarActions.tsx",
-      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The right-hand group: chip, segments, hidden bell, profile"
-    },
-    {
-      "path": "app/sidebar/_components/NavbarLeft.tsx",
-      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The menu button and the Home label restyled for the bar's lighter surface, which the updated mockup sets to --card with a --line border"
-    },
-    {
-      "path": "app/sidebar/_components/NavbarUserAvatar.tsx",
-      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The profile becomes the mockup's pill (avatar, name, role, chevron) and now shows at every width, because the sidebar footer no longer carries sign out. Sign Out keeps its own confirm dialog"
-    },
-    {
-      "path": "app/sidebar/_components/ClientUserAvatar.tsx",
-      "rule": "Interface mandate. The 23:10 ruling moved the profile to one place; the owner WITHDREW it at 05:20 on 15 November - 'the profile stays in both places... people expect to see who they are signed in as in both places, and an interface that argues with its users is not cleaner, only stranger'. This file renders the sidebar footer identity again, reading the same signed-in user as the top right through one hook (useSignedInUser), with no menu and no sign-out: the actions live in the top right only"
-    },
-    {
-      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
-      "rule": "Interface mandate. Restored with the withdrawn one-place ruling (owner, 15 November 05:20). It is now a plain identity block - avatar, name, role - with no button, no menu and no sign-out dialog, reading the same user source as the top right"
-    },
-    {
-      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
-      "rule": "Interface mandate, the owner's note of 23:10 section 3: the skyline fix, exactly the four values supplied - back row #0B5894 to #05294A, front row #1270B4 to #063A63, sky gradient end #0E66AB to #1A79BE, windows #8FC6EE at .62 to #9ED0F2 at .8. The silhouettes were lighter than the sky at the gradient's right end, so only the lit windows showed and the skyline read as confetti. The rule is in a comment beside them: the silhouette must be darker than every point of the sky behind it"
-    },
-    {
-      "path": "app/dashboard/admin/_components/DashboardMoneyCard.tsx",
-      "rule": "Interface mandate: the sparkline's empty bars read --spark-empty, one of the four surfaces the dark kit had to name because in light they are simply white. The light value is identical to the old hard-coded one"
-    },
-    {
-      "path": "app/layout.tsx",
-      "rule": "Interface mandate, the owner's note of 23:10 section 2 rule 1: the top bar's two segments are the only switch and light is the default on every machine. The prefers-color-scheme theme-color pair, and a colour scheme declared as dark light, handed native widgets to the OS instead; the scheme is now declared light and the theme module moves it with the switch. This file also carries the pre-paint theme script so a dark user gets no white flash"
-    },
-    {
-      "path": "components/ui/input.tsx",
-      "rule": "Owner's backlog item 6 (15 November 05:20): shadcn inputs used text-base, which resolves to 14px in this app, and iOS zooms the page on focus below 16px. Now 16px on touch at every width, with the mouse sizes unchanged (14px below md, 13px at md and up) through a pointer-fine variant. No behaviour change"
-    },
-    {
-      "path": "components/ui/textarea.tsx",
-      "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
-    },
-    {
-      "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn. Item 2: a Selling section in the platform sidebar, holding the new Plans screen. Items 2, 3 and 4: the platform sidebar's Selling section holds Plans and the new business dashboard."
-    },
-    {
-      "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
-      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) — e.g. 'Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
-    },
-    {
-      "path": "app/dashboard/admin/reports/_components/ReportFilters.tsx",
-      "rule": "Backlog 11: the Cash & Bank account select's PLACEHOLDER was clipped by 48px in its column, so the one thing it had to say could not be read. It repeated the Label directly above it, which is unchanged, so the placeholder is now 'Select account'. One string; no option, value, behaviour or layout changed."
-    },
-    {
-      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
-      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202…' — the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
-    },
-    {
-      "path": "app/dashboard/admin/financial/expenses/_components/Column.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list — a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
-    },
-    {
-      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} on this money table, which drops the injected Created and Updated COLUMNS while keeping the date range FILTER. One prop."
-    },
-    {
-      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
-    },
-    {
-      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
-    },
-    {
-      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: the worst table of the five (390px over). dateColumns={false} drops Created and Updated; the Tariff column (= Amount / Consumption, and set on the provider) and the Reading date column (a dash for every flat service, and the month the Period column already names) are removed. No value, filter or sort changed."
-    },
-    {
-      "path": "app/dashboard/admin/reports/_components/useReportQuery.ts",
-      "rule": "Owner, 15 November 2026, 11:10 s4: useDateRangeFilters takes an optional startAllTime so ONE caller (the expenses report) can open with no range applied while its picker still holds the twelve-month default. Default behaviour for every other report is byte-identical."
-    },
-    {
-      "path": "app/dashboard/admin/reports/expenses/page.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time — 'a number must not change meaning because of where you arrived from'. One argument."
-    },
-    {
-      "path": "app/dashboard/admin/reports/rent-collection/_components/RentCollectionColumns.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: cut Method (a payments fact), Deposit (a different head, a dash on every row here) and the Actions column ('a report is a read'). Three column objects and their now-unused imports; what the Actions cell also held is reported to him rather than left silent."
-    },
-    {
-      "path": "components/ui/data-table.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: ADDS one optional prop, dateColumns (default true). When false the shared table does not inject the Created and Updated columns, while the date range filter it also owns is untouched. Default behaviour is unchanged for every one of the ~70 consumers; only the four tables that pass the prop are affected."
+      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html \u2014 hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for — three across with Services Collected, two across without it — so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
-    },
-    {
-      "path": "app/globals.css",
-      "rule": "Owner, 15 November 2026, 11:10 s1: adds --ink-on-navy (#a8bac9), the muted text token for the navy sidebar, with his three measured ratios in the comment and the rule that it is never used on --navy-lift. One new token; nothing existing changed."
-    },
-    {
-      "path": "app/dashboard/building_manager/page.tsx",
-      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed. ALSO the owner, 16 November 2026, 01:00: the quick action says Units, not Apartments - \"the thing is not always a flat. It is a shop, an office, a store, a floor.\""
+      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for \u2014 three across with Services Collected, two across without it \u2014 so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
@@ -216,103 +36,19 @@
     },
     {
       "path": "app/dashboard/admin/_components/DashboardHero.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 3: the skyline fix, exactly the four values supplied - back row #0B5894 to #05294A, front row #1270B4 to #063A63, sky gradient end #0E66AB to #1A79BE, windows #8FC6EE at .62 to #9ED0F2 at .8. The silhouettes were lighter than the sky at the gradient's right end, so only the lit windows showed and the skyline read as confetti. The rule is in a comment beside them: the silhouette must be darker than every point of the sky behind it"
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
       "rule": "Backlog 12, approved 15 November 2026: ADDS one optional prop, heading, which replaces the company's name in the band when a page passes one. The admin passes none, so the band is unchanged."
     },
     {
-      "path": "components/alarms/AlarmFeed.tsx",
-      "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
-    },
-    {
-      "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
-      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
-    },
-    {
-      "path": "app/sidebar/_components/SidebarDropdown.tsx",
-      "rule": "Owner, 15 November 2026, 14:10: the module label brightens from #DCE8F2 to --ink-on-navy-strong and goes to 13px, so a bright module reads against a muted heading. Nothing else in the row changed."
+      "path": "app/dashboard/admin/_components/DashboardMoneyCard.tsx",
+      "rule": "Interface mandate: the sparkline's empty bars read --spark-empty, one of the four surfaces the dark kit had to name because in light they are simply white. The light value is identical to the old hard-coded one"
     },
     {
       "path": "app/dashboard/admin/_components/UnitQuickSetupFields.tsx",
       "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/leases/_components/LeaseDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/leases/_components/LeaseForm.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/leases/_components/TerminationWizard.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/real-estate/listings/_components/List.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
-    },
-    {
-      "path": "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
-    },
-    {
-      "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/tenants/_components/TenantDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/unit-types/_components/List.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/units/[id]/page.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/units/_components/BulkUnitCreateForm.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/units/_components/List.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/units/_components/UnitTableCreateForm.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/building_manager/leases/_components/LeaseDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/building_manager/units/_components/List.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/shadcn_components/app-sidebar.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
-    },
-    {
-      "path": "app/dashboard/admin/financial/invoices/_components/InvoiceDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00 and 01:50: \"Both require a reason... it is a money path\". The cancel dialog asks why, will not confirm while it is empty, says the invoice stays on the record, and sends the reason to the API, which refuses without one."
-    },
-    {
-      "path": "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx",
-      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
       "path": "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
@@ -343,6 +79,10 @@
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
+      "path": "app/dashboard/admin/associations/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
       "path": "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx",
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
@@ -351,8 +91,104 @@
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
+      "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
+      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) \u2014 e.g. 'Rent $450.00 \u00b7 Water $13.50 \u00b7 Electricity $94.80 \u00b7 Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/Column.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list \u2014 a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} on this money table, which drops the injected Created and Updated COLUMNS while keeping the date range FILTER. One prop."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/Column.tsx",
+      "rule": "The invoice row's Delete action is removed (the owner, 16 November 2026, 18:45: remove the Delete permanently button the API always refuses - same rule as the bell, a control that cannot work is worse than no control). It was one of THREE doors to a 409 the API raises every time (item M9: an invoice is never hard-deleted, it is cancelled). onDelete is dropped from InvoiceActionsProps, InvoiceActions, getInvoiceColumns and the columns export; cancelling is untouched and asks why."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/InvoiceDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00 and 01:50: \"Both require a reason... it is a money path\". The cancel dialog asks why, will not confirm while it is empty, says the invoice stays on the record, and sends the reason to the API, which refuses without one."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} \u2014 Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} \u2014 Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
+      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202\u2026' \u2014 the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: the worst table of the five (390px over). dateColumns={false} drops Created and Updated; the Tariff column (= Amount / Consumption, and set on the provider) and the Reading date column (a dash for every flat service, and the month the Period column already names) are removed. No value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/inventory/_components/StockBatchesSection.tsx",
+      "rule": "Interface mandate phase 3: the stock-batch table was wider than its container at the new scale; its min-width drops from 1040px to 960px and its padding from px-5 to px-4. Its only consumer is ProductDetail.tsx (SupplyDetailPanel imports just SetBatchCostDialog from it, unchanged); the table keeps its own overflow-x-auto, so the phone layout still scrolls"
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/TerminationWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx",
+      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleGuard.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
       "path": "app/dashboard/admin/module-access/_components/module-access-api.ts",
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/owners/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/page.tsx",
+      "rule": "Interface mandate phase 4: passes the dashboard payload the new composition needs (buildingsOverview, the twelve-month collected series, the donut's three counts) from reads the page already made. No new request, no new endpoint, and the occupancy line is untouched"
     },
     {
       "path": "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx",
@@ -367,8 +203,20 @@
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
+      "path": "app/dashboard/admin/real-estate/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
       "path": "app/dashboard/admin/real-estate/listings/_components/Column.tsx",
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
       "path": "app/dashboard/admin/real-estate/titles/[id]/page.tsx",
@@ -379,32 +227,108 @@
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
-      "path": "app/dashboard/admin/associations/layout.tsx",
-      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+      "path": "app/dashboard/admin/reports/_components/ReportFilters.tsx",
+      "rule": "Backlog 11: the Cash & Bank account select's PLACEHOLDER was clipped by 48px in its column, so the one thing it had to say could not be read. It repeated the Label directly above it, which is unchanged, so the placeholder is now 'Select account'. One string; no option, value, behaviour or layout changed."
     },
     {
-      "path": "app/dashboard/admin/module-access/_components/ModuleGuard.tsx",
-      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+      "path": "app/dashboard/admin/reports/_components/useReportQuery.ts",
+      "rule": "Owner, 15 November 2026, 11:10 s4: useDateRangeFilters takes an optional startAllTime so ONE caller (the expenses report) can open with no range applied while its picker still holds the twelve-month default. Default behaviour for every other report is byte-identical."
     },
     {
-      "path": "app/dashboard/admin/real-estate/layout.tsx",
-      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+      "path": "app/dashboard/admin/reports/association-owner-statement/layout.tsx",
+      "rule": "The one place item 1's guard missed, found by a reviewer that had not written it: this report is association data living under Reports rather than Associations, so it sat outside the guard on the associations folder. The owner's ruling names reports explicitly - out of the sidebar, off the dashboard, out of search, out of reports."
     },
     {
-      "path": "lib/module-off-means-gone.test.ts",
-      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+      "path": "app/dashboard/admin/reports/expenses/page.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time \u2014 'a number must not change meaning because of where you arrived from'. One argument."
     },
     {
-      "path": "app/dashboard/global/(pages)/modules/_components/ModuleSwitchPage.tsx",
-      "rule": "Item 1's tail: switching a module OFF here used to save the status read_only, which the API now reads as ON - so off would have silently stopped working. Off is suspended, and the screen says what that means: the module leaves their sidebar and nothing of it is reachable."
+      "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
     },
     {
-      "path": "app/dashboard/global/(pages)/modules/_components/modules-api.ts",
-      "rule": "Two states in the type, and off writes suspended (the owner, PLATFORM.md section 4)."
+      "path": "app/dashboard/admin/reports/rent-collection/_components/RentCollectionColumns.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut Method (a payments fact), Deposit (a different head, a dash on every row here) and the Actions column ('a report is a read'). Three column objects and their now-unused imports; what the Actions cell also held is reported to him rather than left silent."
+    },
+    {
+      "path": "app/dashboard/admin/reports/rent-collection/page.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/TenantDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/unit-types/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/[id]/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/BulkUnitCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
+      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitTableCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/page.tsx",
+      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed. ALSO the owner, 16 November 2026, 01:00: the quick action says Units, not Apartments - \"the thing is not always a flat. It is a shop, an office, a store, a floor.\""
+    },
+    {
+      "path": "app/dashboard/building_manager/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/edit/page.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/page.tsx",
       "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
+      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/new/sale-sentence.ts",
+      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/Column.tsx",
+      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/List.tsx",
+      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
       "path": "app/dashboard/global/(pages)/companies/_components/OverridesPanel.tsx",
@@ -415,60 +339,128 @@
       "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
     },
     {
-      "path": "lib/override-words.test.ts",
-      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+      "path": "app/dashboard/global/(pages)/modules/_components/ModuleSwitchPage.tsx",
+      "rule": "Item 1's tail: switching a module OFF here used to save the status read_only, which the API now reads as ON - so off would have silently stopped working. Off is suspended, and the screen says what that means: the module leaves their sidebar and nothing of it is reachable."
     },
     {
-      "path": "app/api/auth/[...nextauth]/AuthOptions.ts",
-      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
-    },
-    {
-      "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
-      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
-    },
-    {
-      "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/edit/page.tsx",
-      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+      "path": "app/dashboard/global/(pages)/modules/_components/modules-api.ts",
+      "rule": "Two states in the type, and off writes suspended (the owner, PLATFORM.md section 4)."
     },
     {
       "path": "app/dashboard/global/(pages)/reports/companies/page.tsx",
       "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
     },
     {
-      "path": "app/dashboard/global/(pages)/companies/(pages)/new/sale-sentence.ts",
-      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+      "path": "app/dashboard/shadcn_components/app-sidebar.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
     },
     {
-      "path": "lib/sale-sentence.test.ts",
-      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+      "path": "app/globals.css",
+      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md ALSO 14:10: adds --ink-on-navy-strong (#e9eff5), the near-white the module labels brighten to; measured 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy and 6.22:1 on --navy-lift."
+    },
+    {
+      "path": "app/globals.css",
+      "rule": "Owner, 15 November 2026, 11:10 s1: adds --ink-on-navy (#a8bac9), the muted text token for the navy sidebar, with his three measured ratios in the comment and the rule that it is never used on --navy-lift. One new token; nothing existing changed."
+    },
+    {
+      "path": "app/layout.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 2 rule 1: the top bar's two segments are the only switch and light is the default on every machine. The prefers-color-scheme theme-color pair, and a colour scheme declared as dark light, handed native widgets to the OS instead; the scheme is now declared light and the theme module moves it with the switch. This file also carries the pre-paint theme script so a dark user gets no white flash"
+    },
+    {
+      "path": "app/sidebar/_components/ClientUserAvatar.tsx",
+      "rule": "Interface mandate. The 23:10 ruling moved the profile to one place; the owner WITHDREW it at 05:20 on 15 November - 'the profile stays in both places... people expect to see who they are signed in as in both places, and an interface that argues with its users is not cleaner, only stranger'. This file renders the sidebar footer identity again, reading the same signed-in user as the top right through one hook (useSignedInUser), with no menu and no sign-out: the actions live in the top right only"
+    },
+    {
+      "path": "app/sidebar/_components/Layout.tsx",
+      "rule": "Interface mandate phase 1: the LIVE sidebar's --sidebar-width from 15.625rem (250px, the owner's \"248\") to 216px. Every role layout imports this file, not the shadcn component the kit names, so changing only that component would have moved no page; recorded for the owner in TO-OWNER.md"
+    },
+    {
+      "path": "app/sidebar/_components/MainSidebar.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 5 (styling only, the grouping unchanged): the mockup's navy gradient and the wave layer. Also removes min-w-[250px], which at the owner's 216px spilled the sidebar about 34px over the main content; that is the phase-1 width finishing its job, and the mobile drawer is unaffected"
+    },
+    {
+      "path": "app/sidebar/_components/Navbar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. This file composes the four elements in the ruled order, with empty space after the breadcrumb and no presence stack (ruled out: it needs a websocket, a session register and a heartbeat, the metaphor is wrong for a ledger, and it would promise a capability the system does not have)"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarActions.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The right-hand group: chip, segments, hidden bell, profile"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarLeft.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The menu button and the Home label restyled for the bar's lighter surface, which the updated mockup sets to --card with a --line border"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarUserAvatar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The profile becomes the mockup's pill (avatar, name, role, chevron) and now shows at every width, because the sidebar footer no longer carries sign out. Sign Out keeps its own confirm dialog"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarDropdown.tsx",
+      "rule": "Owner, 15 November 2026, 14:10: the module label brightens from #DCE8F2 to --ink-on-navy-strong and goes to 13px, so a bright module reads against a muted heading. Nothing else in the row changed."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarItem.tsx",
+      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before Owner, 15 November 2026, 14:10: the same two changes as SidebarDropdown - the label brightens to --ink-on-navy-strong and goes to 13px."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarLayoutClient.tsx",
+      "rule": "Interface mandate phase 1: the same --sidebar-width change as app/sidebar/_components/Layout.tsx, which this client shell sets for the collapsed and expanded states"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform-modules | module-access); no RouteType field ALSO, at 23:40, the owner UNDID his own 23:05 collapse: the three business headings are labels again - always open, no chevron, nothing to click - and the second accordion and its state are deleted. The module-level accordion is untouched throughout. The hairline above each heading is .04, not .07: \"felt rather than seen\". ALSO his 14:10 typography on every heading: a hairline above (none above the first), 16px above and 4px below, 10px/.14em/600."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Interface mandate phase 5: the SectionDivider's class strings only (9px uppercase label, denser padding). Checked against this file's other allowlist entry: adminRoutes, managerRoutes and tenantRoutes are byte-identical and no label changed"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn. Item 2: a Selling section in the platform sidebar, holding the new Plans screen. Items 2, 3 and 4: the platform sidebar's Selling section holds Plans and the new business dashboard."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate phase 5: the user block reads through the sidebar gradient and the avatar fallback takes the mockup's gold. Presentation only"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate. Restored with the withdrawn one-place ruling (owner, 15 November 05:20). It is now a plain identity block - avatar, name, role - with no button, no menu and no sign-out dialog, reading the same user source as the top right"
     },
     {
       "path": "app/types/global.d.ts",
       "rule": "Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
     },
     {
-      "path": "app/dashboard/admin/reports/association-owner-statement/layout.tsx",
-      "rule": "The one place item 1's guard missed, found by a reviewer that had not written it: this report is association data living under Reports rather than Associations, so it sat outside the guard on the associations folder. The owner's ruling names reports explicitly - out of the sidebar, off the dashboard, out of search, out of reports."
+      "path": "components/alarms/AlarmFeed.tsx",
+      "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
     },
     {
-      "path": "app/auth/sign-in/page.tsx",
-      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50, \"put the sign-in page onto the design tokens\"): class strings only - the orange, emerald, amber, red and white-alpha colours become the kit's tokens, the radii become the kit's, and the show-password button, the resend button and the forgot-password link gain the app's focus ring; no field, validation, submit, redirect or error text is touched. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens, class strings only. And both post-sign-in redirects, plus the prefetch, now go through safeCallbackUrl."
+      "path": "components/ui/data-table-cells.tsx",
+      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected \u2014 that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
     },
     {
-      "path": "app/auth/sign-in/_components/AuthShell.tsx",
-      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the sign-in card becomes a real --card surface with --ink text and --line borders so that it follows the dark theme, the photograph's veil reads the navy tokens instead of two hard-coded blues, and the orange accents become --gold; class strings only, the markup, the copy and the motion are unchanged. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+      "path": "components/ui/data-table.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: ADDS one optional prop, dateColumns (default true). When false the shared table does not inject the Created and Updated columns, while the date range filter it also owns is untouched. Default behaviour is unchanged for every one of the ~70 consumers; only the four tables that pass the prop are affected."
     },
     {
-      "path": "app/auth/sign-in/_components/auth-ui.tsx",
-      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the alert, field, input and primary-button class strings the sign-in and invitation pages share move onto the tokens (status tints, --ink, --line, the primary role and the app's own focus ring); the input string now also carries its own width, border and padding because the invitation page puts it on a bare input. No prop, export or behaviour changed. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+      "path": "components/ui/input.tsx",
+      "rule": "Owner's backlog item 6 (15 November 05:20): shadcn inputs used text-base, which resolves to 14px in this app, and iOS zooms the page on focus below 16px. Now 16px on touch at every width, with the mouse sizes unchanged (14px below md, 13px at md and up) through a pointer-fine variant. No behaviour change"
     },
     {
-      "path": "app/auth/invitation/[token]/page.tsx",
-      "rule": "Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+      "path": "components/ui/sidebar.tsx",
+      "rule": "Interface mandate phase 1: SIDEBAR_WIDTH from 16rem to 13.5rem (216px), the width the owner set. The mobile and icon widths are unchanged. Nothing else in the component changed"
     },
     {
-      "path": "tsconfig.json",
-      "rule": "`.next` is excluded: a dev run generated .next/dev/types/routes.d.ts, which is invalid TypeScript, and the type check read it - so any dev server could break the gate. Found while the sign-in work was being verified."
+      "path": "components/ui/textarea.tsx",
+      "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
+    },
+    {
+      "path": "lib/module-off-means-gone.test.ts",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "lib/override-words.test.ts",
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
     },
     {
       "path": "lib/safe-callback-url.test.ts",
@@ -477,6 +469,18 @@
     {
       "path": "lib/safe-callback-url.ts",
       "rule": "THE OPEN REDIRECT ON SIGN-IN, found 16 November 2026 by the agent converting that screen to the design tokens while reading the code for another reason. The page assigned callbackUrl straight from the query string to window.location.href, so a link could send a just-authenticated person to another site. A callback is now a path on this site or it is ignored."
+    },
+    {
+      "path": "lib/sale-sentence.test.ts",
+      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "next.config.ts",
+      "rule": "Interface mandate of 14 November 2026: an opt-in escape hatch, OFF unless SKIP_TS_BUILD_CHECK=1 is set on that one command, which skips the in-build TypeScript and lint passes. The TypeScript pass is 9.7 of this build's ~18 minutes, which put every build out of reach of a ten-minute foreground window and so in reach of the low-memory reaper that killed two of them. The check is MOVED, never dropped: `npx tsc --noEmit` is run separately and must be clean first. Default behaviour is unchanged"
+    },
+    {
+      "path": "tsconfig.json",
+      "rule": "`.next` is excluded: a dev run generated .next/dev/types/routes.d.ts, which is invalid TypeScript, and the type check read it - so any dev server could break the gate. Found while the sign-in work was being verified."
     }
   ],
   "scriptsOnly": [
@@ -720,10 +724,11 @@
     ]
   },
   "protected": {
-    "rule": "Inside the exempt prefixes these stay fixed: a section may not re-baseline or widen its own allowlist",
+    "rule": "Inside the exempt prefixes these stay fixed: a section may not re-baseline or widen its own allowlist. And since 17 November 2026 the guard's own file: it was exempt under the `harness/` prefix, so a branch could rewrite the thing that judges it and the guard would accept the change. `isProtected` is asked before `isExempt`, so naming it here beats that prefix.",
     "paths": [
       "harness/allowlist.json",
-      "harness/baseline/"
+      "harness/baseline/",
+      "harness/diff-guard.mjs"
     ]
   }
 }

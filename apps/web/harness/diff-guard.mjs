@@ -112,6 +112,40 @@ function main() {
         violations.push({ ...c, why: err.message });
         continue;
       }
+      /*
+       * THE ONE SCRIPT THAT MAY NOT CHANGE IS THE ONE THAT RUNS THIS GUARD (17 November 2026, row 27
+       * of the gate audit).
+       *
+       * `package.json` is `scriptsOnly`, and `stripScripts` removes the WHOLE scripts block before
+       * comparing - so every script in it is free to change, including `guard` itself. A branch could
+       * set `"guard": "true"` and this file would accept the change that stopped it running: the guard
+       * permitting its own removal, which is the same fault as a verdict that can only be wrong in
+       * the passing direction, one level further out.
+       *
+       * So the `guard` script is compared on its own, by name. Everything else in the block stays as
+       * free as it was.
+       */
+      if (p === "package.json") {
+        const scriptOf = (text, label) => {
+          try {
+            return (JSON.parse(text).scripts ?? {}).guard ?? null;
+          } catch {
+            throw new Error(`${label} is not readable JSON`);
+          }
+        };
+        const guardBefore = scriptOf(before, `${p}@${mergeBase.slice(0, 7)}`);
+        const guardAfter = scriptOf(after, p);
+        if (guardBefore !== guardAfter) {
+          violations.push({
+            ...c,
+            why:
+              `${p} changes the "guard" script itself, from ${JSON.stringify(guardBefore)} to ` +
+              `${JSON.stringify(guardAfter)}. A branch may change any other script; it may not change the one ` +
+              `that runs this guard.`,
+          });
+          continue;
+        }
+      }
       if (same) accepted.push({ ...c, rule: `scriptsOnly: ${scriptsOnly.get(p)}` });
       else violations.push({ ...c, why: `${p} changed outside its scripts block (${scriptsOnly.get(p)})` });
       continue;
