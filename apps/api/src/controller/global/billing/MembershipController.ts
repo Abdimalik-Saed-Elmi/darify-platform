@@ -10,8 +10,7 @@ import {
   extendMembershipPeriod,
   getCompanyPaymentStatus,
   handleSubscriptionPaymentCompleted,
-  refreshMembershipStatuses,
-} from "@/services/membership.service";
+  refreshMembershipStatuses, currentOrLatestMembership } from "@/services/membership.service";
 import { createPlatformPayment } from "@/services/platform-payment.service";
 import { applyPromoDiscount } from "@/services/promo-code.service";
 import { getExpiringSoonDays } from "@/utils/company-access";
@@ -22,6 +21,8 @@ import {
 } from "@/validation/global/subscription/SubscriptionValidation";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { liveBuildingAndUnitCounts } from "@/controller/global/company/company-core-lists";
+// What a company is asked to pay comes from the one calculation (the ledger review, finding 1).
+import { companyBillingPicture } from "@/services/company-override.service";
 
 export const getCompaniesBilling = async (_req: Request, res: Response) => {
   try {
@@ -127,9 +128,51 @@ export const assignPlanToCompany = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Plan not found, or retired and no longer sold" });
     }
 
+    /*
+     * TWO GUARDS BEFORE A SALE, both found by the review of the fix above (its fourth pass).
+     *
+     * 1. RE-ASSIGNING THE PLAN A COMPANY ALREADY HOLDS IS NOT A SALE. This screen accepts the plan
+     *    the company is already on, and `intent: "sell"` then re-pins it to today's version: a
+     *    company on Growth v1 at 100, after a re-price to 200, was moved to 200 by one click of
+     *    "assign plan" - no reason recorded, nobody deciding it. That is precisely what the owner's
+     *    rule forbids, and there is already a route for doing it deliberately
+     *    (PUT /plans/memberships/:membershipId/version), which demands a reason and records what it
+     *    moved from.
+     *
+     * 2. A PLAN WITH NO RECORDED VERSION CANNOT BE SOLD. Assigning one leaves the membership
+     *    unpinned, and the charge path then refuses to bill it - so the sale screen would quietly
+     *    manufacture the very unchargeable company the backfill exists to cure. `PLATFORM.md`
+     *    section 6 already says a draft plan cannot be assigned; this is that rule, enforced.
+     */
+    // The SAME reading of "the membership this company is on" that createMembershipPeriod uses: the
+    // guard and the thing it guards must not disagree, and they did - a null `currentMembershipId`,
+    // which a purge leaves behind, slipped past this guard and re-priced the company.
+    const onNow = await currentOrLatestMembership(prisma as never, company.id);
+    if (onNow?.planId === plan.id) {
+      return res.status(409).json({
+        success: false,
+        code: "ALREADY_ON_THIS_PLAN",
+        error:
+          "This company is already on that plan. Re-assigning it would move what they pay to today's price, with nobody deciding it. There are two doors: to give them another period at the price they agreed, extend their membership; to change what they pay, move their plan version - that one asks for a reason and records what it moved from. Nothing was changed.",
+      });
+    }
+
+    const planVersions = await prisma.subscriptionPlanVersion.count({ where: { planId: plan.id } });
+    if (planVersions === 0) {
+      return res.status(409).json({
+        success: false,
+        code: "PLAN_HAS_NO_VERSION",
+        error:
+          "This plan has no recorded version, so a company put on it could not be charged. Record its version 1 on the Plans screen - its current prices, unchanged - and then assign it. Nothing was changed.",
+      });
+    }
+
     const membership = await createMembershipPeriod({
       companyId: company.id,
       planId: plan.id,
+      // Assigning a plan is SELLING one: this company takes the version on sale today, even if it
+      // held the same plan before at an older price (the ledger review's third pass).
+      intent: "sell",
       startDate: parsed.data.startDate,
     });
 
@@ -240,7 +283,32 @@ export const createSubscriptionPaymentIntent = async (req: Request, res: Respons
       return res.status(400).json({ success: false, error: "Company has no assigned plan" });
     }
 
-    let amount = company.currentPlan.monthlyPrice;
+    /*
+     * WHAT A COMPANY IS ASKED TO PAY COMES FROM THE ONE CALCULATION (the ledger review, 16 November
+     * 2026, finding 1 - the worst thing it found).
+     *
+     * This read `company.currentPlan.monthlyPrice`: the row `changePlanPricing` overwrites. So a
+     * re-price moved what an existing company was asked to pay - the exact thing the owner's rule 3
+     * forbids - and every override was ignored, so a company with a 50% discount was asked for the
+     * full list price.
+     *
+     * `companyBillingPicture` is the one place that answers the question: the pinned version, plus
+     * the buildings over its allowance at the PINNED per-building rate, less the discounts.
+     *
+     * A company with no pinned version is not charged at all. Charging today's price is the defect
+     * itself, and guessing which version it joined on is worse; his own standard this morning was
+     * "a system that reports a number it does not have is worse than one that reports nothing."
+     */
+    const picture = await companyBillingPicture(company.id);
+    if (!picture.plan || picture.plan.version === null) {
+      return res.status(409).json({
+        success: false,
+        code: "NO_PINNED_PRICE",
+        error:
+          "This company is not pinned to a plan version, so what it agreed to pay is not recorded anywhere. Record the plan's version 1 on the Plans screen, or run scripts/backfill-plan-versions.ts, then charge it. Nothing was charged.",
+      });
+    }
+    let amount = picture.effectiveMonthly;
     let promoCodeId: string | undefined;
     if (req.body?.promoCodeId) {
       const preview = await applyPromoDiscount({

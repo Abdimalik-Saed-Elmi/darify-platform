@@ -51,9 +51,65 @@ function addMonths(date: Date, months: number): Date {
   return result;
 }
 
+/**
+ * THE MEMBERSHIP A COMPANY IS ON - ONE ANSWER, SHARED (the review's fifth pass).
+ *
+ * `createMembershipPeriod` and the sale guard in MembershipController each had their own reading of
+ * "current": the guard looked only at `company.currentMembershipId`, this service fell back to the
+ * latest membership by `startDate` when that was null. `purge-company-data.ts` nulls that pointer for
+ * every company, so the two readings parted company in ordinary data - and assigning the same plan to
+ * a company with a null pointer slipped past the guard and re-priced it. Two readings of one word is
+ * how a guard and the thing it guards drift apart, so there is one reading and both call it.
+ *
+ * The by-id read is scoped by `companyId` as well: an id from one company must never resolve against
+ * another's membership.
+ */
+export async function currentOrLatestMembership(
+  db: { company: { findFirst: (args: unknown) => Promise<{ currentMembershipId: string | null } | null> }; companyMembership: { findFirst: (args: unknown) => Promise<MembershipPin | null> } },
+  companyId: string,
+): Promise<MembershipPin | null> {
+  const company = (await db.company.findFirst({ where: { id: companyId }, select: { currentMembershipId: true } })) as
+    | { currentMembershipId: string | null }
+    | null;
+  if (company?.currentMembershipId) {
+    const byId = await db.companyMembership.findFirst({
+      where: { id: company.currentMembershipId, companyId },
+      select: { id: true, planId: true, planVersionId: true, status: true, endDate: true },
+    });
+    if (byId) return byId;
+  }
+  return db.companyMembership.findFirst({
+    where: { companyId },
+    orderBy: { startDate: "desc" },
+    select: { id: true, planId: true, planVersionId: true, status: true, endDate: true },
+  });
+}
+
+export type MembershipPin = {
+  id: string;
+  planId: string;
+  planVersionId: string | null;
+  status?: string;
+  endDate?: Date | null;
+};
+
 export async function createMembershipPeriod(input: {
   companyId: string;
   planId: string;
+  /**
+   * WHY THIS PERIOD IS BEING CREATED, STATED BY THE CALLER (the ledger review's third pass).
+   *
+   * - `"renew"` - the same arrangement continuing. The company keeps the plan version it agreed to.
+   * - `"sell"`  - a plan being sold to this company. It takes the version on sale today.
+   *
+   * It is a parameter because three attempts to INFER it were all wrong, and the last one was wrong
+   * in the ordinary case: a monthly period ends before the renewal is paid, the status flips to
+   * EXPIRED the moment `endDate` passes, and a company paying three days late was re-pinned and
+   * charged 200 where 100 was agreed. The caller knows which of the two it is doing; the service
+   * cannot tell, and guessing is what kept breaking the owner's rule - "existing companies stay on
+   * the version they joined on until somebody moves them, deliberately, with a date".
+   */
+  intent: "renew" | "sell";
   startDate?: Date;
   tx?: Prisma.TransactionClient;
 }) {
@@ -74,11 +130,52 @@ export async function createMembershipPeriod(input: {
    * the pin null rather than refusing the membership; the plan's own prices still read correctly,
    * and the Plans screen shows such a plan as v1.
    */
-  const joinedOn = await db.subscriptionPlanVersion.findFirst({
-    where: { planId: input.planId },
-    orderBy: { version: "desc" },
-    select: { id: true },
-  });
+  /*
+   * A RENEWAL CARRIES THE PIN FORWARD - FROM THE MEMBERSHIP THE COMPANY IS ON, AND NOTHING ELSE
+   * (the ledger review, finding 3, and its review of my first attempt at it).
+   *
+   * This function runs when a company joins AND on every renewal - `extendMembershipPeriod` and the
+   * two payment callbacks. Taking "the newest version at this moment" every time meant the month
+   * rolling over, or a payment landing, moved the company to today's price; the owner's rule is that
+   * they stay on what they joined "until somebody moves them, deliberately, with a date", and a
+   * payment callback is not somebody.
+   *
+   * My first fix carried the pin forward from ANY pinned membership this company had ever held on
+   * the plan, and the reviewer broke it in two ways:
+   *
+   *   - a company that LEFT Growth, came back after a re-price and was re-sold Growth got the old
+   *     version resurrected - it paid 100 where today's price is 200. Re-selling is a sale, not a
+   *     renewal. So only the membership the company is currently ON can hand its pin forward.
+   *   - a company whose membership is UNPINNED (one of the legacy rows) fell through to "newest
+   *     version" and was silently pinned at today's price - so the deliberate 409 that refuses to
+   *     charge it would self-heal at the next renewal and then charge it the new price. A null pin is
+   *     carried forward as null: it stays refused until a person backfills it, which is the whole
+   *     point of refusing.
+   */
+  /*
+   * THE PIN FOLLOWS THE INTENT.
+   *
+   * A renewal keeps what the company agreed to - the pin on the membership it is on, carried forward
+   * EXACTLY, a null included, so a company the charge path refuses stays refused rather than being
+   * quietly minted a pin at today's price. A sale takes the version on sale today.
+   *
+   * The history of this block is worth leaving here, because it is three wrong answers to one
+   * question: "the newest version every time" (a renewal moved the bill), "any pinned membership this
+   * company ever had" (a re-sale resurrected an old price), and "a membership that has not ended" (a
+   * client paying late was treated as a new sale). The caller knows. Ask the caller.
+   */
+  const previous = await currentOrLatestMembership(db as never, input.companyId);
+
+  const carryForward = input.intent === "renew" && !!previous && previous.planId === input.planId;
+  const joinedOn = carryForward
+    ? previous!.planVersionId
+      ? { id: previous!.planVersionId }
+      : null
+    : await db.subscriptionPlanVersion.findFirst({
+        where: { planId: input.planId },
+        orderBy: { version: "desc" },
+        select: { id: true },
+      });
 
   const membership = await db.companyMembership.create({
     data: {
@@ -133,6 +230,8 @@ export async function extendMembershipPeriod(input: {
   return createMembershipPeriod({
     companyId: input.companyId,
     planId,
+    // Extending is renewing, whether the client paid early, on time or late.
+    intent: "renew",
     startDate,
   });
 }

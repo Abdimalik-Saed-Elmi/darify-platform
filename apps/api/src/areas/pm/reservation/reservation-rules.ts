@@ -18,6 +18,7 @@
  * the state it was read in (reservation.service.ts), so two writers can never both move one record.
  */
 import { businessDateOf, DEFAULT_COMPANY_TIMEZONE, resolveCompanyTimeZone } from "@/utils/business-timezone";
+import { fromMinor, toMinor } from "@/lib/money-minor";
 
 export const RESERVATION_STATES = ["HELD", "REFUNDED", "CONVERTED", "FORFEITED"] as const;
 export type ReservationState = (typeof RESERVATION_STATES)[number];
@@ -102,15 +103,18 @@ export function positiveMinor(value: unknown, what: string): number {
   return n;
 }
 
-/** Minor units -> the major-unit amount the books store (2 decimals). Exact for any safe integer of cents. */
+/**
+ * Minor units -> the major-unit amount the books store. One implementation, in the kernel's money
+ * module: there were three of these (here, sales, books), which is how two of them drift.
+ */
 export function minorToMajor(minor: number): number {
-  return Math.round(minor) / 100;
+  return fromMinor(minor);
 }
 
 /** A PM Float amount (major units) -> integer minor units, rounded once (ADR-010). Negative reads as 0. */
 export function majorToMinor(major: number | null | undefined): number {
-  const n = Number(major ?? 0);
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
+  const minor = toMinor(major);
+  return minor > 0 ? minor : 0;
 }
 
 // ------------------------------------------------------------------ days

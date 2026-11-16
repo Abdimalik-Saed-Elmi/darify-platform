@@ -227,11 +227,26 @@ async function assignStarterTrialToCompanies(starterPlanId: string) {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 30);
 
+  /*
+   * PINNED TO WHAT IT WAS SOLD (the ledger review, finding 2).
+   *
+   * This left every seeded membership without a `planVersionId`, though the same seeder had created a
+   * version row for the plan a hundred lines earlier for exactly this purpose. An unpinned company
+   * falls back to the live plan row, so each one re-priced itself the moment anybody changed the
+   * plan's price - the opposite of the rule the versions exist for.
+   */
+  const starterVersion = await prisma.subscriptionPlanVersion.findFirst({
+    where: { planId: starterPlanId },
+    orderBy: { version: "desc" },
+    select: { id: true },
+  });
+
   for (const company of companiesWithoutPlan) {
     const membership = await prisma.companyMembership.create({
       data: {
         companyId: company.id,
         planId: starterPlanId,
+        planVersionId: starterVersion?.id ?? null,
         startDate,
         endDate,
         status: MembershipStatus.ACTIVE,

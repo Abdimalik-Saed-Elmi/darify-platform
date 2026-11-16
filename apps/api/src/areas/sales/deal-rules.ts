@@ -18,6 +18,8 @@
  * the move is a compare-and-set on the state it was read in (deal.service.ts), so two writers can
  * never both move one Deal.
  */
+import { fromMinor } from "@/lib/money-minor";
+
 export const DEAL_STATES = ["LISTED", "OFFER", "RESERVATION", "CLOSING", "CLOSED", "WITHDRAWN", "FALLEN_THROUGH", "FORFEITED"] as const;
 export type DealState = (typeof DEAL_STATES)[number];
 
@@ -124,9 +126,9 @@ export function positiveMinor(value: unknown, what: string): number {
   return n;
 }
 
-/** Minor units -> the major-unit amount the books store (2 decimals). Exact for any safe integer of cents. */
+/** Minor units -> major units. The kernel's one money module; this was the second of three copies. */
 export function minorToMajor(minor: number): number {
-  return Math.round(minor) / 100;
+  return fromMinor(minor);
 }
 
 /** The reservation's money rules: a deposit no larger than the price it secures. */

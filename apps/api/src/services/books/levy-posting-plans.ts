@@ -13,10 +13,13 @@
  */
 import { roundMoney } from "./journal-rules";
 import type { JournalLineInput } from "./posting-plans";
+import { fromMinor } from "@/lib/money-minor";
 
 export function minorToMajor(amountMinor: number): number {
+  // The books insist on a whole number before converting, and that stays: an inexact amount reaching
+  // a journal line is a fault, not something to round away. The conversion itself is the kernel's.
   if (!Number.isSafeInteger(amountMinor)) throw new Error("A minor-unit amount must be an integer");
-  return roundMoney(amountMinor / 100);
+  return roundMoney(fromMinor(amountMinor));
 }
 
 export function planLevyJournal(levy: {

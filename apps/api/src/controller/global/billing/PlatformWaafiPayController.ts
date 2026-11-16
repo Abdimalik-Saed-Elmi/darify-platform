@@ -21,6 +21,8 @@ import {
 } from "@/services/waafipay.service";
 import { paySubscriptionWaafiSchema } from "@/validation/global/subscription/SubscriptionValidation";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+// What a company is asked to pay comes from the one calculation (the ledger review, finding 1).
+import { companyBillingPicture } from "@/services/company-override.service";
 
 function buildPlatformReferenceId(): string {
   return `plat_${Date.now()}_${randomBytes(4).toString("hex")}`;
@@ -41,7 +43,32 @@ export const paySubscriptionWaafi = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "Company has no assigned plan" });
     }
 
-    let amount = company.currentPlan.monthlyPrice;
+    /*
+     * WHAT A COMPANY IS ASKED TO PAY COMES FROM THE ONE CALCULATION (the ledger review, 16 November
+     * 2026, finding 1 - the worst thing it found).
+     *
+     * This read `company.currentPlan.monthlyPrice`: the row `changePlanPricing` overwrites. So a
+     * re-price moved what an existing company was asked to pay - the exact thing the owner's rule 3
+     * forbids - and every override was ignored, so a company with a 50% discount was asked for the
+     * full list price.
+     *
+     * `companyBillingPicture` is the one place that answers the question: the pinned version, plus
+     * the buildings over its allowance at the PINNED per-building rate, less the discounts.
+     *
+     * A company with no pinned version is not charged at all. Charging today's price is the defect
+     * itself, and guessing which version it joined on is worse; his own standard this morning was
+     * "a system that reports a number it does not have is worse than one that reports nothing."
+     */
+    const picture = await companyBillingPicture(company.id);
+    if (!picture.plan || picture.plan.version === null) {
+      return res.status(409).json({
+        success: false,
+        code: "NO_PINNED_PRICE",
+        error:
+          "This company is not pinned to a plan version, so what it agreed to pay is not recorded anywhere. Record the plan's version 1 on the Plans screen, or run scripts/backfill-plan-versions.ts, then charge it. Nothing was charged.",
+      });
+    }
+    let amount = picture.effectiveMonthly;
     let promoCodeId: string | undefined;
     if (parsed.data.promoCodeId) {
       const preview = await applyPromoDiscount({

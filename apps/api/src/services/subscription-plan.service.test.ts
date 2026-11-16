@@ -138,7 +138,10 @@ describe("plans as data", () => {
     const { version: v2 } = await changePlanPricing(plan.id, { ...PRICING, monthlyPrice: 200, reason: "2027 price list" });
     h.db.seed("company", { id: "c9", name: "Late Arrival", isDeleted: false });
 
-    const membership = await createMembershipPeriod({ companyId: "c9", planId: plan.id });
+    // A new company being put on the plan is a SALE, and says so: the parameter became required when
+    // three attempts to infer it were all wrong. This call was the one stale signature the type-check
+    // measurement found, and it passed because the tests sit outside tsc's project.
+    const membership = await createMembershipPeriod({ companyId: "c9", planId: plan.id, intent: "sell" });
 
     expect(membership.planVersionId).toBe(v2.id);
     expect(membership.planVersionId).not.toBe(v1.id);

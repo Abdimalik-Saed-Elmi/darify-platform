@@ -43,6 +43,7 @@ export class PlanRuleError extends Error {
       | "REASON_REQUIRED"
       | "NO_CHANGE"
       | "VERSION_NOT_FOUND"
+      | "RECORD_VERSION_ONE_FIRST"
       | "NOT_THIS_PLANS_VERSION",
     message: string,
     readonly statusCode = 400,
@@ -199,17 +200,64 @@ export async function changePlanPricing(
   const reason = requireReason(pricing.reason);
   const plan = await prisma.subscriptionPlan.findFirst({ where: { id, isDeleted: false }, select: PLAN_SELECT });
   if (!plan) throw new PlanRuleError("PLAN_NOT_FOUND", "Plan not found", 404);
-  if (plan.retiredAt) throw new PlanRuleError("PLAN_RETIRED", "This plan is retired: its price cannot be changed. Create a new plan instead.");
+  const hasNoVersion = (await prisma.subscriptionPlanVersion.count({ where: { planId: id } })) === 0;
+  // A retired plan may still record version 1 of what it already costs, because the companies left on
+  // it have to be chargeable. It may not be RE-priced: that is still refused below.
+  if (plan.retiredAt && !hasNoVersion) {
+    throw new PlanRuleError("PLAN_RETIRED", "This plan is retired: its price cannot be changed. Create a new plan instead. (A retired plan with no recorded version may still record version 1 at its current prices, so the companies left on it can be charged.)");
+  }
 
-  const same =
+  /*
+   * A PLAN WITH NO VERSION AT ALL CAN ALWAYS RECORD ITS CURRENT PRICE AS VERSION 1 (the ledger
+   * review of my charge-path fix).
+   *
+   * Every plan that existed before versions did has no version row - `seedPlans` skips plans that
+   * already exist - and the charge path now refuses to bill an unpinned company. Without this, those
+   * plans were unchargeable with NO WAY OUT: the only minting paths were `createPlan`, which cannot
+   * run for an existing plan, and this function, which refused `NO_CHANGE` at unchanged prices and
+   * `PLAN_RETIRED` for a retired one. A regression I introduced by refusing to guess a price, and the
+   * answer is not to guess it but to let somebody record it.
+   *
+   * So: when a plan has no versions, re-pricing it at its own current prices is not a no-op - it is
+   * the act of writing down what it already costs - and it is allowed.
+   */
+  const versionCount = await prisma.subscriptionPlanVersion.count({ where: { planId: id } });
+  /*
+   * AND THE DOOR IS NARROW (the re-review): it accepted ANY price, so a retired version-less plan was
+   * re-priced to 777 through the hole I opened to make such plans chargeable. Recording version 1 is
+   * writing down what the plan already costs; anything else is a re-price wearing its clothes.
+   */
+  const matchesItsOwnPrices =
     plan.monthlyPrice === pricing.monthlyPrice &&
     plan.setupPrice === pricing.setupPrice &&
     plan.pricePerExtraBuilding === pricing.pricePerExtraBuilding &&
     plan.maxBuildings === pricing.maxBuildings &&
     plan.maxStaffUsers === pricing.maxStaffUsers;
-  if (same) throw new PlanRuleError("NO_CHANGE", "This plan already has those prices and allowances", 409);
+  if (versionCount === 0 && !matchesItsOwnPrices) {
+    throw new PlanRuleError(
+      "RECORD_VERSION_ONE_FIRST",
+      "This plan has no recorded version yet. Record version 1 at its current prices first - send them unchanged - and then re-price it.",
+      409,
+    );
+  }
+  const same =
+    versionCount > 0 &&
+    plan.monthlyPrice === pricing.monthlyPrice &&
+    plan.setupPrice === pricing.setupPrice &&
+    plan.pricePerExtraBuilding === pricing.pricePerExtraBuilding &&
+    plan.maxBuildings === pricing.maxBuildings &&
+    plan.maxStaffUsers === pricing.maxStaffUsers;
+  if (same) throw new PlanRuleError("NO_CHANGE", "This plan already has those prices and allowances, and its version 1 is already recorded", 409);
 
-  const version = plan.currentVersion + 1;
+  /*
+   * A VERSION-LESS PLAN'S FIRST ROW IS NUMBERED 1, NOT `currentVersion + 1`.
+   *
+   * `SubscriptionPlan.currentVersion` defaults to 1, so a plan that predates versions carries a 1
+   * while having no version rows at all - and `currentVersion + 1` numbered its first ever row 2,
+   * leaving a price list whose history starts at version 2 with no version 1 behind it. Caught by the
+   * case written for the reviewer's finding, not by foresight.
+   */
+  const version = versionCount === 0 ? 1 : plan.currentVersion + 1;
   return prisma.$transaction(async (tx) => {
     const row = await tx.subscriptionPlanVersion.create({
       data: {
