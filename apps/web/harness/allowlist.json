@@ -420,7 +420,7 @@
     },
     {
       "path": "app/api/auth/[...nextauth]/AuthOptions.ts",
-      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
     },
     {
       "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
@@ -441,6 +441,10 @@
     {
       "path": "lib/sale-sentence.test.ts",
       "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "app/types/global.d.ts",
+      "rule": "Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
     }
   ],
   "scriptsOnly": [

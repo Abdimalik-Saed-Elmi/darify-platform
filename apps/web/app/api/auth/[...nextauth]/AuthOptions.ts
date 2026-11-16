@@ -387,7 +387,8 @@ export const authConfig: NextAuthConfig = {
             ? {
                 id: c.id,
                 companyName: c.companyName ?? c.name ?? "",
-                type: c.type ?? "",
+                // Always "": see the note on `type` in app/types/global.d.ts. The field it carried is gone.
+                type: "",
                 isActive: c.isActive,
                 logo: c.logoUrl ?? c.logo,
                 logoUrl: c.logoUrl ?? c.logo,
