@@ -17,7 +17,6 @@ import {
   dataTableActionsColumn,
   dataTableIndexColumn,
   dataTableSelectColumn,
-  dataTableUpdatedAtColumn,
   EntityContextCell,
   MoneyPairCell,
   StackedCell,
@@ -231,7 +230,17 @@ export function getInvoiceColumns(onReminder: (id: string) => void): ColumnDef<I
         );
       },
     },
-    dataTableUpdatedAtColumn<InvoiceRow>(),
+    /*
+     * THE UPDATED COLUMN IS GONE (Phase 7.4a, 17 November 2026).
+     *
+     * He ruled it cut from the five money tables, and it was reported to him as cut. It was not: four
+     * of the five were done, and this one still DECLARED it explicitly. `dateColumns={false}` on the
+     * list does not help - that flag only stops the shared table ADDING date columns of its own
+     * (`components/ui/data-table.tsx:211` returns the columns exactly as passed), so a column declared
+     * here renders regardless. About 92px of width, on the widest money table in the product.
+     *
+     * Found by reading Phase 7 against the source rather than against the report that closed it.
+     */
     dataTableActionsColumn<InvoiceRow>((invoice) => (
       <InvoiceActions invoice={invoice} onReminder={onReminder} />
     )),
