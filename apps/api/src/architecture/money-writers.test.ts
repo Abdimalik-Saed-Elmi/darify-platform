@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMoneyWriterSites, moneyWriterFailures, siteKey, MONEY_MODELS, PM_GUARDS } from "./money-writers";
+import { findMoneyWriterSites, moneyWriterFailures, siteKey, ASSOC_MONEY_MODELS, ASSOC_MONEY_WRITERS, MONEY_MODELS, PM_GUARDS } from "./money-writers";
 import { KNOWN_MONEY_WRITERS } from "./known-money-writers";
 import { readSourceFiles } from "./load-repo";
 
@@ -115,5 +115,87 @@ describe("ruling I: a money writer that is not accounted for fails the build", (
     const listed = new Set(KNOWN_MONEY_WRITERS.map((e) => e.site));
     expect([...found].filter((s) => !listed.has(s))).toEqual([]);
     expect([...listed].filter((s) => !found.has(s))).toEqual([]);
+  });
+});
+
+/**
+ * CONTROL 1 OVER THE ASSOCIATION'S MONEY (the owner's ruling 3, 16 November 2026, 20:30).
+ *
+ * Specification §3.8.1 claimed this control was BUILT: "one writer, the posting service, enforced by
+ * the architecture test". It was not. What was enforced was one writer for the association's ROLE
+ * AND QUOTA tables, and a money-writer register whose eight models were every one of them Property
+ * Management's. A new writer of a levy, a levy payment or a fund movement was caught by nothing.
+ *
+ *   "This is the find of the night and it is worth more than the two estimates... A specification
+ *    that says a control exists is worse than one that says it does not, because nobody goes
+ *    looking."
+ *
+ * The cases below are the control, as planted failures. The first is the one that matters: a levy
+ * created in a file that is not the association's money writer. If it ever stops failing, control 1
+ * has gone back to being a sentence in a document.
+ */
+describe("control 1: the association's money has one writer, and now it is enforced", () => {
+  const plant = (path: string, body: string) => [...files, { path, text: body }];
+
+  it("FAILS on a levy raised outside the association's money writer — control 1, as a test", () => {
+    const failures = moneyWriterFailures(
+      plant(
+        "src/services/report/helpful-levy-fix.service.ts",
+        [
+          'import prisma from "@/lib/prisma";',
+          "export async function tidyUpTheArrears(associationId: string) {",
+          "  return prisma.levy.create({ data: { associationId, amount: 40 } as never });",
+          "}",
+        ].join("\n"),
+      ),
+      KNOWN_MONEY_WRITERS,
+    );
+    const control1 = failures.filter((f) => /ASSOCIATION money record/.test(f));
+    expect(control1, failures.join("\n")).toHaveLength(1);
+    expect(control1[0]).toMatch(/helpful-levy-fix\.service\.ts:3 creates an ASSOCIATION money record \(levy\) in tidyUpTheArrears/);
+    expect(control1[0]).toMatch(/the association's money has ONE writer/);
+    expect(control1[0]).toMatch(/This is other people's money/);
+  });
+
+  it("FAILS the same way for every one of the association's money models, not just the levy", () => {
+    for (const model of ["levy", "levyAllocation", "levyPayment", "levyRun"]) {
+      const failures = moneyWriterFailures(
+        plant("src/services/report/elsewhere.service.ts", `import prisma from "@/lib/prisma";\nexport async function moveIt() {\n  return prisma.${model}.create({ data: {} as never });\n}\n`),
+        KNOWN_MONEY_WRITERS,
+      );
+      expect(failures.some((f) => f.includes(`ASSOCIATION money record (${model})`)), model).toBe(true);
+    }
+  });
+
+  it("does NOT fire inside the association's own money writers, or it would refuse the code it protects", () => {
+    // The same write, in the file that is allowed to do it, is not a control-1 failure. (It is still
+    // required to be on the register, which is the other half and is tested above.)
+    const failures = moneyWriterFailures(
+      files.map((f) =>
+        f.path === "src/areas/assoc/levy-run.service.ts"
+          ? { ...f, text: `${f.text}\nexport async function anotherLevySite(tx: never) {\n  return (tx as never as { levy: { create: (a: unknown) => unknown } }).levy.create({});\n}\n` }
+          : f,
+      ),
+      KNOWN_MONEY_WRITERS,
+    );
+    expect(failures.filter((f) => /ASSOCIATION money record/.test(f))).toEqual([]);
+    // ...and it is still caught as an unaccounted site, per site, the way PM's are.
+    expect(failures.some((f) => /anotherLevySite/.test(f))).toBe(true);
+  });
+
+  it("the association's four models are in the register at all, which is the thing that was missing", () => {
+    for (const model of ASSOC_MONEY_MODELS) expect(MONEY_MODELS as readonly string[]).toContain(model);
+    expect(ASSOC_MONEY_WRITERS.length, "two files: the association raises money in one and receives it in the other").toBe(2);
+    // Every named writer exists. A control naming a file that is gone protects nothing.
+    for (const path of ASSOC_MONEY_WRITERS) expect(files.some((f) => f.path === path), path).toBe(true);
+  });
+
+  it("and every association site on the register really is inside one of those writers", () => {
+    const assocSites = findMoneyWriterSites(files).filter((s) => (ASSOC_MONEY_MODELS as readonly string[]).includes(s.model));
+    expect(assocSites.length, "four sites, measured 16 November 2026").toBe(4);
+    for (const s of assocSites) {
+      expect(ASSOC_MONEY_WRITERS as readonly string[], siteKey(s)).toContain(s.path);
+      expect(KNOWN_MONEY_WRITERS.map((k) => k.site), siteKey(s)).toContain(siteKey(s));
+    }
   });
 });

@@ -129,4 +129,32 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
     basis:
       "NO Property Management check, and NO route reaches it: its only caller is the demo seed. The fee-settings endpoint goes through saveUnitFeeSettings, which is guarded. It is listed because an unguarded writer with no caller is one route away from being an eleventh door, and because a guard nothing reaches is a guard that rots.",
   },
+
+  /* ------------------------------------------------------------------ the Association's money
+   * Added 16 November 2026, 20:30 (the owner's ruling 3). These four are the whole of the
+   * association's money in `src` today, and every one of them is inside the single writer that
+   * §3.8.1 said already existed. The basis names that writer and says plainly what does NOT stand
+   * over them, because a basis that implies more protection than there is would be the same fault as
+   * the specification's.
+   */
+  {
+    site: "src/areas/assoc/levy-run.service.ts::issueLevy::levy",
+    basis:
+      "assertAssocMoneySingleWriter: inside the association's one money writer. The levy is raised from the budget and the participation quotas, and the amount is apportioned by quota - §3.8.1 control 2, the match to an approved fee line, is NOT built (measured at 51 hours and deferred by the owner on 16 November 2026), so nothing checks this against an authority to charge. Control 4, the three-way reconciliation, finds a discrepancy afterwards.",
+  },
+  {
+    site: "src/areas/assoc/levy-run.service.ts::runLevyRun::levyRun",
+    basis:
+      "assertAssocMoneySingleWriter: inside the association's one money writer. The run is the batch that raises the levies above; it records money only through them, and is listed because the pin is per SITE and a run that began creating rows of its own would otherwise arrive unnoticed.",
+  },
+  {
+    site: "src/areas/assoc/levy-payments.service.ts::recordLevyPayment::levyPayment",
+    basis:
+      "assertAssocMoneySingleWriter: inside the association's one money writer, and behind assertBooksOpenFor, so it cannot post into a period the books have closed. Money arriving is the safer direction - §3.8.1's controls 2 and 3 are about money LEAVING the association - and nothing here can move money out.",
+  },
+  {
+    site: "src/areas/assoc/levy-payments.service.ts::recordLevyPayment::levyAllocation",
+    basis:
+      "assertAssocMoneySingleWriter: inside the association's one money writer, in the same transaction as the levyPayment above. The allocation is how the payment is applied across levies; it moves no money of its own and cannot exceed the payment it belongs to.",
+  },
 ];

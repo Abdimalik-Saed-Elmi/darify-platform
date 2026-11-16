@@ -25,11 +25,44 @@
  * not per-Unit), and anything under `src/prisma/**` (the demo seed, which is not a money path a
  * person can reach).
  *
+ *
+ * THE ASSOCIATION'S MONEY JOINED THIS LIST ON 16 NOVEMBER 2026, 20:30, and that is the whole of the
+ * owner's ruling 3 of that evening. Specification §3.8.1 claimed control 1 over ring-fenced
+ * Association money - "one writer, the posting service, enforced by the architecture test" - was
+ * BUILT. It was not. What was enforced was one writer for `AssocUnit` and `ParticipationQuota`, the
+ * association's ROLE AND QUOTA tables, and this register, whose eight models were every one of them
+ * Property Management's. A new writer of association money - a levy, a levy payment, a fund movement
+ * - was caught by nothing at all. Other people's money, with the one check we had looking the other
+ * way.
+ *
+ *   "A specification that says a control exists is worse than one that says it does not, because
+ *    nobody goes looking."
+ *
+ * So the scope of this file widens: it is no longer "money against a Unit", it is MONEY RECORDED
+ * AGAINST SOMEBODY WHOSE MONEY WE HOLD - a tenant's or owner's, through Property Management, or an
+ * association's, through its levies. The exclusions below were written for the narrower scope and
+ * were re-read against the wider one: `JournalEntry`/`JournalLine` still stay out (the books post
+ * FROM these documents and never decide whether a party may be charged), and so do
+ * `Account`/`AccountTransaction` - the reason given for them, "not per-Unit", is now the wrong
+ * reason, but the right one holds: an association's bank account is cash and bank, and a movement of
+ * it is posted from a levy or a payment that IS on this list.
+ *
+ * AND THE ASSOCIATION GETS THE SINGLE WRITER IT WAS SAID TO HAVE (`ASSOC_MONEY_WRITERS` below).
+ * Listing the sites alone would have made a new writer of association money visible; it would not
+ * have made it refused. The specification promised one writer, so there is now one: a create of an
+ * association money model outside those files fails the build, by name.
  * The key is `file::function::model`, not a line number, so moving code does not churn the list.
  */
 
-/** The models whose creation records money against a Unit. */
+/**
+ * The models whose creation records money against somebody whose money we hold.
+ *
+ * Property Management's eight came first (ruling I, 14 November 2026). The association's four joined
+ * them on 16 November 2026, 20:30 - see this file's header for why they were missing and what that
+ * meant.
+ */
 export const MONEY_MODELS = [
+  // --- Property Management: money against a Unit
   "invoice",
   "financialPayment",
   "rentSchedule",
@@ -38,6 +71,33 @@ export const MONEY_MODELS = [
   "unitFeeSettings",
   "ownerInvoice",
   "ownerInvoicePayment",
+  // --- the Association: money belonging to the owners collectively, which the company only holds
+  "levy",
+  "levyAllocation",
+  "levyPayment",
+  "levyRun",
+] as const;
+
+/**
+ * Which of them are the association's. Kept as its own list because the association's money answers
+ * to a different control (§3.8.1's four) and to a different guard vocabulary: `assertUnitMayBeLet`
+ * means nothing to a levy.
+ */
+export const ASSOC_MONEY_MODELS = ["levy", "levyAllocation", "levyPayment", "levyRun"] as const;
+
+/**
+ * CONTROL 1, FOR REAL THIS TIME: the only files in `src` that may create an association money
+ * record. §3.8.1 said "one writer, the posting service, enforced by the architecture test" and named
+ * it BUILT; this is that sentence, enforced.
+ *
+ * Two files, because the association raises money in one place and receives it in another, and
+ * folding them together would be a refactor dressed as a control. A create of any
+ * `ASSOC_MONEY_MODELS` row anywhere else fails the build and says so by name - which is the thing
+ * that was missing, and the reason a new writer of other people's money would have gone unnoticed.
+ */
+export const ASSOC_MONEY_WRITERS = [
+  "src/areas/assoc/levy-run.service.ts",
+  "src/areas/assoc/levy-payments.service.ts",
 ] as const;
 
 /**
@@ -59,6 +119,22 @@ export const PM_GUARDS = [
   "unitIdsOutsidePm",
   "unitRoleBeganOn",
 ] as const;
+
+/**
+ * The association's money has no run-time guard of its own, and saying so is the point: of §3.8.1's
+ * four controls, 1 is enforced by `ASSOC_MONEY_WRITERS` as of tonight, 4 (the three-way
+ * reconciliation) stands, and 2 and 3 are unbuilt - measured at 51 and 28 hours and deferred by the
+ * owner the same evening. So an association entry's basis names the single writer and the state of
+ * the controls, and these are the words it may use.
+ */
+export const ASSOC_BASIS_WORDS = [
+  "assertAssocMoneySingleWriter",
+  // The Books Start Date lock, which the levy payment path does call. It is a real function in
+  // src/services/books, and the check below refuses a basis naming anything that is not here - which
+  // is how it caught this entry naming it before it was registered.
+  "assertBooksOpenFor",
+] as const;
+
 
 export interface MoneyWriterSite {
   /** `file::function::model` */
@@ -145,7 +221,7 @@ export function moneyWriterFailures(
   const found = findMoneyWriterSites(files);
   const foundKeys = new Set(found.map(siteKey));
   const listedKeys = new Set(listed.map((l) => l.site));
-  const guardNames = new Set<string>(PM_GUARDS);
+  const guardNames = new Set<string>([...PM_GUARDS, ...ASSOC_BASIS_WORDS]);
 
   for (const site of found) {
     if (!listedKeys.has(siteKey(site))) {
@@ -155,6 +231,20 @@ export function moneyWriterFailures(
       );
     }
   }
+  /*
+   * CONTROL 1. A create of an association money model outside `ASSOC_MONEY_WRITERS` fails here, by
+   * name. Listing a site makes it visible; this makes it refused, and §3.8.1 claimed the refusal
+   * existed for months before tonight.
+   */
+  for (const site of found) {
+    if (!(ASSOC_MONEY_MODELS as readonly string[]).includes(site.model)) continue;
+    if ((ASSOC_MONEY_WRITERS as readonly string[]).includes(site.path)) continue;
+    failures.push(
+      `${site.path}:${site.line} creates an ASSOCIATION money record (${site.model}) in ${site.fn}, and that file is not one of the association's money writers. ` +
+        `§3.8.1 control 1: the association's money has ONE writer (${ASSOC_MONEY_WRITERS.join(", ")}). This is other people's money - move the write there, or change the control deliberately.`,
+    );
+  }
+
   for (const entry of listed) {
     if (!foundKeys.has(entry.site)) {
       failures.push(`KNOWN_MONEY_WRITERS has a stale entry: ${entry.site} creates no money record any more. Delete the line.`);
