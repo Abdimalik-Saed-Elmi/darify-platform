@@ -47,7 +47,31 @@ export const tenantCreateSchema = z.object({
   nationality: optionalTrimmed,
   dateOfBirth: z.coerce.date().optional().nullable(),
   notes: optionalTrimmed,
-});
+}).refine(
+  (v) =>
+    Boolean(v.userId || v.displayName || v.contactPhone || v.contactEmail || v.nationalId || v.passportNumber),
+  {
+    message:
+      "A tenant needs something to identify it: a name, a phone, an email, an ID number, or a user to link to.",
+    path: ["displayName"],
+  },
+);
+
+/*
+ * WHY THE REFINE ABOVE (17 November 2026, from the owner's 01:20 ruling on the masked 500s).
+ *
+ * Every field here is optional, so `POST /tenants` with an EMPTY BODY parsed, the handler proceeded,
+ * and the system answered `201 "Tenant created successfully"` for a Tenant with no name, no contact,
+ * no ID and no user - a record nobody can identify, act on or find again.
+ *
+ * It had been invisible because the route also crashed in the test harness, for an unrelated reason
+ * (FakePrisma had no `$runCommandRaw`), so the characterisation recorded it as a 500 and the 201 was
+ * never seen. Fixing the harness is what revealed it.
+ *
+ * The bar is deliberately the lowest one that means anything: ONE of six things. A tenant registered
+ * with only a phone number still passes, which is how they are taken at a desk. Only the wholly empty
+ * record is refused, and it is refused with a sentence that says what would be enough.
+ */
 
 export const tenantUpdateSchema = z
   .object({

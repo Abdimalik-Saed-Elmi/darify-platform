@@ -337,6 +337,38 @@ export class FakePrisma {
 
   seed(model: string, doc: Doc): Doc {
     const row = { ...this.schemaDefaults(model), ...(this.defaults[model] ?? {}), id: this.nextId(), createdAt: this.now(), ...doc };
+    /*
+     * WOULD REAL MONGO ACCEPT THIS ROW? Off by default, on with FAKE_PRISMA_REQUIRE_SCALARS=1.
+     *
+     * Measured 17 November 2026, from the owner's 01:20 ruling on the two "masked crashes". The PM
+     * route characterisation seeds an invoice with `rentAmount: 500` and NO `periodStartDate` or
+     * `periodEndDate`, while the schema declares both `DateTime` - required, not nullable. Real Mongo
+     * would refuse that row. This fake accepted it, `invoiceRentPeriods` returned a period whose dates
+     * were `undefined`, `dayIndex` crashed on `.getTime()`, and the characterisation RECORDED the
+     * resulting 500 as the expected answer for `POST /financial/invoices/auto-generate`.
+     *
+     * That is a gate agreeing with us about something that cannot happen - the same family as every
+     * other fault tonight, one layer further down. Enforcing it by default would break every seed in
+     * the suite that writes a partial row, so the check is opt-in until that number is known.
+     */
+    if (process.env.FAKE_PRISMA_REQUIRE_SCALARS === "1") {
+      const info = this.schema?.get(model);
+      if (info) {
+        const missing: string[] = [];
+        for (const f of info.scalars.values()) {
+          const meta = f as { isRequired?: boolean; isList?: boolean; hasDefaultValue?: boolean; isUpdatedAt?: boolean };
+          // `@updatedAt` and `@default(...)` are filled by Prisma itself, so their absence from a seed
+          // is not a row real Mongo would refuse. Measured: counting them gave 872 failures, almost all
+          // of them `updatedAt`, which told me nothing about fidelity and everything about my check.
+          if (meta.isRequired === false || meta.isList === true || meta.hasDefaultValue === true || meta.isUpdatedAt === true) continue;
+          if (f.name === "id") continue;
+          if (row[f.name] === undefined || row[f.name] === null) missing.push(f.name);
+        }
+        if (missing.length) {
+          throw new Error(`FakePrisma.seed("${model}"): real Mongo would refuse this row - required field(s) missing: ${missing.join(", ")}`);
+        }
+      }
+    }
     const list = this.state.collections.get(model) ?? [];
     list.push(row);
     this.state.collections.set(model, list);
@@ -724,9 +756,61 @@ export class FakePrisma {
         },
       };
     };
+    /*
+     * `$runCommandRaw`, because the app really uses it and its absence was reported as a product bug.
+     *
+     * `setTenantPersonId` (src/areas/pm/person-links.ts:42) writes the Person link with a raw Mongo
+     * update, on purpose: "so the link does not bump Tenant.updatedAt (it is not a business change)".
+     * Without this, every path through `syncTenantPerson` threw `db.$runCommandRaw is not a function`,
+     * the controller caught it and answered a generic 500, and the PM route characterisation RECORDED
+     * that 500 as the expected answer. Three of its 448 recorded answers were 500s of this kind: the
+     * fixture was pinning the harness rather than the product, and the owner was told on
+     * 16 November that the write gate had "hidden a crash" that did not exist outside this file.
+     *
+     * Only the `update` command is implemented, because that is the only one `src` issues. Anything
+     * else THROWS AND SAYS WHAT IT WAS ASKED FOR. A fake that answered `{ ok: 1 }` to a command it had
+     * not run would be the same family of fault as a gate that passes over nothing - and this file
+     * exists to find faults, not to invent agreement.
+     */
+    const runCommandRaw = async (command: Record<string, unknown>): Promise<{ ok: number; n: number; nModified: number }> => {
+      const oid = (v: unknown): unknown =>
+        v && typeof v === "object" && "$oid" in (v as Record<string, unknown>) ? (v as Record<string, string>).$oid : v;
+
+      if (typeof command?.update === "string" && Array.isArray(command.updates)) {
+        const model = delegateName(command.update);
+        let matched = 0;
+        let modified = 0;
+        for (const u of command.updates as Array<{ q?: Record<string, unknown>; u?: Record<string, unknown> }>) {
+          const q = u.q ?? {};
+          const set = (u.u?.["$set"] ?? {}) as Record<string, unknown>;
+          if (Object.keys(u.u ?? {}).some((k) => k !== "$set")) {
+            throw new Error(`FakePrisma.$runCommandRaw: only $set is implemented, was asked for ${Object.keys(u.u ?? {}).join(", ")}`);
+          }
+          const id = oid(q["_id"]);
+          if (id === undefined || Object.keys(q).some((k) => k !== "_id")) {
+            throw new Error(`FakePrisma.$runCommandRaw: only a query on _id is implemented, was asked for { ${Object.keys(q).join(", ")} }`);
+          }
+          for (const doc of list(model)) {
+            if (!same(doc.id, id)) continue;
+            matched += 1;
+            for (const [k, v] of Object.entries(set)) doc[k] = oid(v) as never;
+            modified += 1;
+            onWrite();
+          }
+        }
+        return { ok: 1, n: matched, nModified: modified };
+      }
+
+      throw new Error(
+        `FakePrisma.$runCommandRaw: not implemented for { ${Object.keys(command ?? {}).join(", ")} }. ` +
+          `Implement it here rather than letting a test pass over a command that did not run.`,
+      );
+    };
+
     return new Proxy({} as Prisma.TransactionClient, {
       get: (_t, prop) => {
         if (typeof prop !== "string" || prop === "then") return undefined;
+        if (prop === "$runCommandRaw") return runCommandRaw;
         if (!delegates.has(prop)) delegates.set(prop, delegate(prop));
         return delegates.get(prop);
       },
