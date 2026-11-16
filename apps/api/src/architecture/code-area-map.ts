@@ -121,6 +121,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // Item 4 (the owner, PLATFORM.md section 6): the platform dashboard, which reads the same
     // billing arithmetic over every company at once.
     "src/services/platform-dashboard.service.ts",
+    "src/controller/global/dashboard/PlatformDashboardController.ts",
     "src/services/jobs/membership-expiry.job.ts",
     "src/utils/plan-limit*.ts",
   ),
