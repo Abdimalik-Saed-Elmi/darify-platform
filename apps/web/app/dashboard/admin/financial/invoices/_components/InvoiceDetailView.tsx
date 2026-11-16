@@ -14,7 +14,6 @@ import {
   Printer,
   Smartphone,
   User,
-  Trash2,
   XCircle,
 } from "lucide-react";
 
@@ -23,7 +22,6 @@ import { PrintRoot } from "@/components/print/PrintRoot";
 import { useAutoPrint } from "@/components/print/useAutoPrint";
 import { useCompanyPdfContext } from "@/components/pdf-html/useCompanyPdfContext";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
-import { HardDeleteConfirmDialog } from "@/components/hard-delete-confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
