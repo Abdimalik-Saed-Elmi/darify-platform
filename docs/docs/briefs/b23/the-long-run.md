@@ -137,6 +137,23 @@ deleted them, while installing a proof meant to catch it. It is written into the
 quietly corrected. `$?` belongs on the line after the command whose answer you want, and nothing may
 come between them.
 
+### And a third, in a proof I had just written
+
+`prove-diff-guard.sh` wrote `"guard": "true"` into the **live** web worktree for a couple of seconds,
+ran the guard, and restored it. It is wired into the static gate, which runs for forty minutes while
+other work goes on — and I committed to that web repo four times during one such run. **A commit
+landing inside that window would have captured the neutered guard script**: a proof written to stop
+the guard being switched off, switching it off and recording the fact. I checked all four commits and
+every one has the intact script, so nothing was damaged; the hazard is the point, not the outcome.
+
+Case 3 now takes its own throwaway git worktree from HEAD, mutates `package.json` there, and runs the
+guard there. No live file is touched at any moment, and nothing is left behind. (`diff-guard.mjs`
+imports only node builtins, so the worktree needs no `node_modules`.)
+
+**Three faults tonight in things I had just built, each found by proving it both ways rather than by
+running it once.** That is the whole argument for his rule, and the argument for the extra half of it
+he added at 20:30.
+
 ---
 
 ## 4. The guides
