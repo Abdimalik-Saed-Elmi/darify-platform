@@ -60,7 +60,10 @@ export const attachAssocBuildingSchema = z
     sharedParts: z.array(sharedPart).default([]),
     committee: z.array(committeeMember).default([]),
     /** May be empty here: the service refuses it with BUILDING_HAS_NO_UNITS. */
-    quotas: z.array(z.object({ unitId: objectId("Unit"), basisPoints: z.number().int("Quota must be a whole number of basis points") })),
+    // `.min(0)` for the same reason as AssociationValidation's quota: a negative share of the
+    // association's money passes the sum check (-2000 with 12000 sums to 10000) and leaves one owner
+    // credited by every levy. His ruling of 17 November 2026, 01:20.
+    quotas: z.array(z.object({ unitId: objectId("Unit"), basisPoints: z.number().int("Quota must be a whole number of basis points").min(0, "A quota cannot be negative") })),
   })
   .strict()
   .refine((b) => !(b.associationId && b.association), { message: "Name an existing Association or describe a new one, not both", path: ["association"] });

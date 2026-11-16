@@ -4,8 +4,20 @@ const objectId = (label: string) => z.string().trim().regex(/^[a-f0-9]{24}$/i, `
 
 const quota = z.object({
   unitId: objectId("Unit"),
-  /** Participation Quota in basis points (10000 = 100%). The service checks the sum. */
-  basisPoints: z.number().int("Quota must be a whole number of basis points"),
+  /*
+   * Participation Quota in basis points (10000 = 100%). The service checks the SUM.
+   *
+   * `.min(0)` added 17 November 2026, from his ruling "every money and quantity input gets a
+   * minimum". This had `.int()` and no lower bound - the exact shape of `extra_buildings: -6`, which
+   * charged 180 on a 100 plan and could ask a client's phone for 12,060. A negative quota gives a
+   * unit a NEGATIVE share of the association's money, and the sum check does not catch it: -2000 and
+   * 12000 sum to 10000 and pass, leaving one owner owed money by every levy and another paying for
+   * them. This is other people's money, so it is the one on this list that mattered most.
+   *
+   * Zero is allowed: a unit may hold no share. No upper bound here, deliberately - a single quota
+   * above 10000 is caught by the sum, and a second rule in two places is how they drift apart.
+   */
+  basisPoints: z.number().int("Quota must be a whole number of basis points").min(0, "A quota cannot be negative"),
 });
 
 const periodApportionment = z.enum(["WHOLE_PERIOD", "PRO_RATA"]);

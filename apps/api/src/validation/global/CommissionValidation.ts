@@ -5,8 +5,11 @@ export const commissionRateSchema = z.object({
   companyType: z.enum(["AIRLINE", "AGENCY"]),
   rateType: z.enum(["PERCENTAGE", "FIXED"]),
   rate: z.number().positive("Rate must be positive"),
-  minAmount: z.number().optional(),
-  maxAmount: z.number().optional(),
+  // `rate` above carries `.positive()` and these two carried nothing - the same asymmetry that hid
+  // the `extra_buildings` defect, where `amount` and `percent` were bounded and `buildings` was not.
+  // A commission band cannot be negative. His ruling of 17 November 2026, 01:20.
+  minAmount: z.number().min(0, "A minimum amount cannot be negative").optional(),
+  maxAmount: z.number().min(0, "A maximum amount cannot be negative").optional(),
   isActive: z.boolean().default(true),
   description: z.string().optional(),
 });

@@ -111,7 +111,9 @@ export const buildingCreateSchema = z.object({
       unitsPerFloor: z.array(z.coerce.number().int().min(0)).optional(),
       defaultFloor: z.coerce.number().int().min(1).optional(),
       defaultSizeSqft: z.coerce.number().positive().optional(),
-      defaultMonthlyRent: z.coerce.number().optional(),
+      // A building's default rent seeds a lease's rent, so a negative here becomes a negative charge
+  // downstream. His ruling of 17 November 2026, 01:20: every money input gets a minimum.
+  defaultMonthlyRent: z.coerce.number().min(0, "A default rent cannot be negative").optional(),
     })
     .optional(),
 });
