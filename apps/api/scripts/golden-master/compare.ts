@@ -10,7 +10,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences";
+import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences-judge";
 
 const MAX_DIFF_LINES = Number(process.env.GM_DIFF_LINES || 60);
 

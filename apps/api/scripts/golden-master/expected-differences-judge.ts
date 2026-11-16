@@ -1,3 +1,26 @@
+/*
+ * WHY THIS FILE IS NAMED `-judge` (17 November 2026, and it is the sharpest lesson of the night).
+ *
+ * It was `expected-differences.ts`, beside the data file `expected-differences.json`. Both importers
+ * wrote `from "./expected-differences"`, and under ts-node - which is what the GATE runs - Node's
+ * CommonJS resolution tries `.js`, `.json`, `.node` before ts-node's `.ts`, so that specifier
+ * resolved to the JSON:
+ *
+ *     require.resolve(".../expected-differences")  ->  expected-differences.json
+ *     keys: note, files        typeof judgeExpectedDifferences: undefined
+ *
+ * So every landing since 19:00 on 16 November crashed here with "judgeExpectedDifferences is not a
+ * function" instead of judging the golden master. It failed CLOSED, so nothing wrong was pushed - but
+ * the check the owner was told was built was not running at all.
+ *
+ * AND THE PROOF WAS GREEN THE WHOLE TIME. `expected-differences.test.ts` imported the same specifier
+ * and passed, because vitest resolves `.ts` first. The owner's rule of 20:30 was "a planted failure
+ * counts only when the runner actually runs it"; this is the next turn of that screw - the proof ran,
+ * in a resolver the gate never uses. A proof is only worth what the runner that matters says.
+ *
+ * The name now cannot be shadowed by any data file, and `prove-golden-master-judge.sh` runs the real
+ * compare under the real ts-node, so the resolver itself is under test.
+ */
 /**
  * JUDGING THE GOLDEN MASTER'S EXPECTED DIFFERENCES — as a pure function, so a planted failure can
  * prove the judgement fails.

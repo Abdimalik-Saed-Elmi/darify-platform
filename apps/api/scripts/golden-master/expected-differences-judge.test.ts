@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences";
+import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences-judge";
 
 /**
  * THE PLANTED FAILURE FOR THE GOLDEN MASTER'S EXPECTED DIFFERENCES.
