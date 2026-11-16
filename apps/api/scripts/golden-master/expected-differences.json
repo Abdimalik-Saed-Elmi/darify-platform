@@ -1,0 +1,9 @@
+{
+  "note": "The files the golden master is EXPECTED to differ on, and why. The compare refuses a difference that is not here, and refuses an entry here that no longer differs - because a baseline that forgives itself is not a baseline. Added 16 November 2026 under the owner's rule that a verdict is never read out of human-readable output: until then, the way anyone knew these were the four was that I read the log and diffed it against the previous landing's by eye.",
+  "files": {
+    "02-payment-allocation/waafipay.json": "booksStartDate: the baseline was recorded by a process in UTC+3, so it reads 2024-11-30T21:00:00.000Z where a UTC-pinned run writes 2024-12-01T00:00:00.000Z. The same instant, written from a different zone; no figure differs.",
+    "04-trial-balance/books-health-check.json": "The same booksStartDate, carried into the health check's own echo of it.",
+    "04-trial-balance/trial-balance-2025-02-28.json": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical.",
+    "04-trial-balance/trial-balance-2025-03-31.json": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical."
+  }
+}

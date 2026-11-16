@@ -123,7 +123,57 @@ function main() {
   }
   if (note) console.log(`\n${note}`);
   console.log(`\n${files.length - differing.length}/${files.length} files identical${differing.length ? `; ${differing.length} differ` : ""}.`);
-  process.exit(differing.length ? 1 : 0);
+
+  /*
+   * THE VERDICT IS THE EXIT CODE, AND THE EXPECTED DIFFERENCES ARE DATA (the owner's standing rule
+   * of 16 November 2026, 05:10: "a verdict is never read out of human-readable output").
+   *
+   * Four files have differed at every landing for a fortnight - the booksStartDate written in local
+   * time against a baseline recorded in UTC - and until tonight the way anyone knew they were THE
+   * four was that I read the list and diffed this log against the last landing's. That is a verdict
+   * read out of human output, by a person, which is the same bug one layer up.
+   *
+   * With --expected=<file>, the differing set must EQUAL the recorded set:
+   *   - a file that differs and is not in the list  -> FAIL (something moved);
+   *   - a file in the list that is now identical    -> FAIL (the list is stale; the entry comes out
+   *     deliberately, because a baseline that quietly forgives itself is not a baseline).
+   * Without the flag it behaves exactly as it always has, so nothing that calls it today changes.
+   */
+  const expectedArg = process.argv.slice(2).find((a) => a.startsWith("--expected="))?.slice("--expected=".length);
+  if (!expectedArg) process.exit(differing.length ? 1 : 0);
+  if (!fs.existsSync(expectedArg)) {
+    console.log(`
+EXPECTED-DIFFERENCES FILE NOT FOUND: ${expectedArg}`);
+    process.exit(2);
+  }
+  let expected: Record<string, string> = {};
+  try {
+    expected = (JSON.parse(fs.readFileSync(expectedArg, "utf8")) as { files?: Record<string, string> }).files ?? {};
+  } catch (e) {
+    console.log(`
+EXPECTED-DIFFERENCES FILE UNREADABLE: ${(e as Error).message}`);
+    process.exit(2);
+  }
+  const expectedKeys = Object.keys(expected).sort();
+  const unexpected = differing.filter((f) => !expectedKeys.includes(f));
+  const stale = expectedKeys.filter((f) => !differing.includes(f));
+  console.log(`
+expected to differ: ${expectedKeys.length} file(s), from ${path.resolve(expectedArg)}`);
+  for (const f of expectedKeys) console.log(`  ${differing.includes(f) ? "as expected      " : "NO LONGER DIFFERS"}  ${f} - ${expected[f]}`);
+  if (unexpected.length) {
+    console.log(`
+UNEXPECTED DIFFERENCE(S), which is the gate failing:`);
+    for (const f of unexpected) console.log(`  ${f}`);
+  }
+  if (stale.length) {
+    console.log(`
+THESE NO LONGER DIFFER, so the expectation is stale and must be removed by hand:`);
+    for (const f of stale) console.log(`  ${f}`);
+  }
+  const bad = unexpected.length + stale.length;
+  console.log(`
+golden master verdict: ${bad ? `FAIL (${unexpected.length} unexpected, ${stale.length} stale)` : `PASS (${differing.length} differ, every one of them recorded)`}`);
+  process.exit(unexpected.length || stale.length ? 1 : 0);
 }
 
 /**
