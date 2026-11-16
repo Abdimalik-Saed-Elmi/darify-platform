@@ -1002,6 +1002,33 @@ export const cancelInvoice = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) return;
 
+    /*
+     * A CANCELLATION SAYS WHY (the owner, 16 November 2026, 01:00 and 01:50).
+     *
+     *   "A cancelled invoice is money the company said it was owed and then said it was not. Twelve
+     *    months later, somebody will ask why. 'No reason' is not an answer anybody can defend to a
+     *    client."
+     *
+     * The reason was always carried - it goes to reverseJournalEntry and is stored on the reversing
+     * entry - but it was optional, and nothing asked for it, so every cancellation ever made carries
+     * the fallback words "Invoice cancelled". From here it is required, in the same shape and the
+     * same words as cancelling a payment, which has demanded one all along.
+     *
+     * FORWARD-ONLY, in his words: "do not touch a single cancellation already made." Nothing is
+     * migrated and no past reversal is rewritten.
+     */
+    const rawReason =
+      (req.body && typeof req.body.reason === "string" ? req.body.reason : undefined) ??
+      (typeof req.query.reason === "string" ? req.query.reason : "");
+    const reason = rawReason.trim();
+    if (!reason) {
+      return res.status(400).json({
+        success: false,
+        error: "Give a reason for cancelling this invoice",
+        code: "REASON_REQUIRED",
+      });
+    }
+
     // Cancelling reverses its Journal Entry; refused while it still has Payments.
     const updated = await withCashAndBankTransaction(async (tx) => {
       await assertInvoiceCancellable(tx, companyId, existing.id);
@@ -1014,7 +1041,7 @@ export const cancelInvoice = async (req: Request, res: Response) => {
         companyId,
         invoiceId: existing.id,
         createdById: (req as { user?: { id: string } }).user?.id,
-        reason: typeof req.body?.reason === "string" && req.body.reason.trim() ? req.body.reason.trim() : "Invoice cancelled",
+        reason,
       });
       return row;
     });

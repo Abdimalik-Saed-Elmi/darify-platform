@@ -103,10 +103,10 @@ describe("user module access (layer 2): the Company admin's, within the Entitlem
   });
 
   it("refuses a grant while the Company is not entitled, and allows it once it is", async () => {
-    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN } })).rejects.toMatchObject({ code: "MODULE_DISABLED", statusCode: 403 });
+    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN }, reason: "Agreed with the company" })).rejects.toMatchObject({ code: "MODULE_DISABLED", statusCode: 403 });
     expect(h.db.all("userModuleAccess")).toEqual([]);
     await set();
-    await setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN } });
+    await setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN }, reason: "Agreed with the company" });
     expect(await userMayEnter({ id: MANAGER, role: "MANAGER", companyId: C }, "assoc")).toBe(true);
     // A grant for one Module is not a grant for the other.
     expect(await userMayEnter({ id: MANAGER, role: "MANAGER", companyId: C }, "sales")).toBe(false);
@@ -115,7 +115,7 @@ describe("user module access (layer 2): the Company admin's, within the Entitlem
   });
 
   it("a revoke is always allowed, and keeps one admin out of one Module", async () => {
-    await setUserModuleAccess({ companyId: C, userId: ADMIN, capability: "sales", granted: false, actor: { userId: ADMIN } });
+    await setUserModuleAccess({ companyId: C, userId: ADMIN, capability: "sales", granted: false, actor: { userId: ADMIN }, reason: "Agreed with the company" });
     expect(await userMayEnter({ id: ADMIN, role: "ADMIN", companyId: C }, "sales")).toBe(false);
     expect(await userMayEnter({ id: ADMIN, role: "ADMIN", companyId: C }, "assoc")).toBe(true);
     const list = await listCompanyModuleAccess(C);
@@ -127,10 +127,38 @@ describe("user module access (layer 2): the Company admin's, within the Entitlem
 
   it("refuses another Company's user, a non-staff login, pm and unknown capabilities", async () => {
     await set();
-    await expect(setUserModuleAccess({ companyId: "665f0000000000000000c0ff", userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN } })).rejects.toMatchObject({ code: "USER_NOT_FOUND" });
-    await expect(setUserModuleAccess({ companyId: C, userId: TENANT, capability: "assoc", granted: true, actor: { userId: ADMIN } })).rejects.toMatchObject({ code: "USER_NOT_STAFF" });
-    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "pm", granted: true, actor: { userId: ADMIN } })).rejects.toBeInstanceOf(ModuleAccessRuleError);
-    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: "yes", actor: { userId: ADMIN } })).rejects.toMatchObject({ code: "BAD_INPUT" });
+    await expect(setUserModuleAccess({ companyId: "665f0000000000000000c0ff", userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN }, reason: "Agreed with the company" })).rejects.toMatchObject({ code: "USER_NOT_FOUND" });
+    await expect(setUserModuleAccess({ companyId: C, userId: TENANT, capability: "assoc", granted: true, actor: { userId: ADMIN }, reason: "Agreed with the company" })).rejects.toMatchObject({ code: "USER_NOT_STAFF" });
+    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "pm", granted: true, actor: { userId: ADMIN }, reason: "Agreed with the company" })).rejects.toBeInstanceOf(ModuleAccessRuleError);
+    await expect(setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: "yes", actor: { userId: ADMIN }, reason: "Agreed with the company" })).rejects.toMatchObject({ code: "BAD_INPUT" });
     expect(EntitlementRuleError).toBeDefined();
+  });
+
+  /*
+   * A GRANT SAYS WHY (the owner, PLATFORM.md section 4; measured and built 16 November 2026).
+   *
+   * His sentence was about the module switch - "a switch that turns off a third of someone's
+   * product and records 'no reason' is not an audit" - and the switch was innocent: ADR-043 has
+   * demanded a reason there since it was written. The "no reason" rows on that screen are these:
+   * the per-user grant, where it was optional and the screen sent none.
+   */
+  it("refuses a grant or a revoke with no reason, and writes nothing", async () => {
+    await set();
+    const before = h.db.all("userModuleAccess");
+    await expect(
+      setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN } }),
+    ).rejects.toMatchObject({ code: "REASON_REQUIRED" });
+    await expect(
+      setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: false, actor: { userId: ADMIN }, reason: "   " }),
+    ).rejects.toMatchObject({ code: "REASON_REQUIRED" });
+    const after = h.db.all("userModuleAccess");
+    expect(after.length).toBe(before.length);
+  });
+
+  it("keeps the reason on the row it writes", async () => {
+    await set();
+    await setUserModuleAccess({ companyId: C, userId: MANAGER, capability: "assoc", granted: true, actor: { userId: ADMIN }, reason: "  Took over the Association books  " });
+    const rows = h.db.all("userModuleAccess").filter((r) => r.userId === MANAGER && r.capability === "assoc");
+    expect(rows[0]).toMatchObject({ granted: true, reason: "Took over the Association books", changedByUserId: ADMIN });
   });
 });

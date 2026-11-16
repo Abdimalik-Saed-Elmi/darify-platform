@@ -17,7 +17,7 @@ type Db = Prisma.TransactionClient;
 
 export class ModuleAccessRuleError extends Error {
   constructor(
-    readonly code: "UNKNOWN_CAPABILITY" | "MODULE_DISABLED" | "USER_NOT_FOUND" | "USER_NOT_STAFF" | "BAD_INPUT",
+    readonly code: "UNKNOWN_CAPABILITY" | "MODULE_DISABLED" | "USER_NOT_FOUND" | "USER_NOT_STAFF" | "BAD_INPUT" | "REASON_REQUIRED",
     message: string,
     readonly statusCode = 400,
   ) {
@@ -56,7 +56,23 @@ export async function setUserModuleAccess(
       throw new ModuleAccessRuleError("MODULE_DISABLED", "Your company is not entitled to this module, so its access cannot be granted. Contact Sukaan to add it.", 403);
     }
   }
-  const reason = typeof input.reason === "string" && input.reason.trim() ? input.reason.trim() : null;
+  /*
+   * A GRANT SAYS WHY, LIKE THE SWITCH ABOVE IT (the owner, PLATFORM.md section 4, measured
+   * 16 November 2026).
+   *
+   *   "A switch that turns off a third of someone's product and records 'no reason' is not an
+   *    audit."
+   *
+   * He wrote that about the module switch, and the module switch was innocent: every Entitlement
+   * change has demanded a reason since ADR-043. The rows reading "no reason" on that screen are
+   * THESE rows - the per-user grant - where the reason was optional and the screen sent none.
+   * Taking a staff login's access to a whole business line away is the same kind of act, so it
+   * answers the same question.
+   *
+   * Forward-only: rows already written keep their null, and nothing is migrated.
+   */
+  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+  if (!reason) throw new ModuleAccessRuleError("REASON_REQUIRED", "Give a reason for changing this person's module access");
   const existing = await db.userModuleAccess.findFirst({ where: { userId: user.id, capability }, select: { id: true, granted: true } });
   const row = existing
     ? await db.userModuleAccess.update({ where: { id: existing.id }, data: { granted: input.granted, changedByUserId: input.actor.userId, reason } })

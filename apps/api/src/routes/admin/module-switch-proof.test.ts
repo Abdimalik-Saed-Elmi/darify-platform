@@ -389,8 +389,8 @@ describe("layer 2: a user the Company administrator has not let in", () => {
 
   it("the Company admin API grants and revokes within the Entitlement, and cannot write an Entitlement", async () => {
     entitle("assoc", "active");
-    expect((await call("PUT", `/module-access/users/${MANAGER.id}/sales`, ADMIN, { granted: true })).body).toMatchObject({ code: "MODULE_DISABLED" });
-    expect((await call("PUT", `/module-access/users/${MANAGER.id}/assoc`, ADMIN, { granted: true })).status).toBe(200);
+    expect((await call("PUT", `/module-access/users/${MANAGER.id}/sales`, ADMIN, { granted: true, reason: "Took over the sales desk" })).body).toMatchObject({ code: "MODULE_DISABLED" });
+    expect((await call("PUT", `/module-access/users/${MANAGER.id}/assoc`, ADMIN, { granted: true, reason: "Took over the Association books" })).status).toBe(200);
     grant(ADMIN, "sales", false);
     const view = await call("GET", "/module-access");
     expect(view.body.data.modules.map((m: { capability: string; currentUse: { use: string } }) => [m.capability, m.currentUse.use])).toEqual([["assoc", "full"], ["sales", "none"]]);

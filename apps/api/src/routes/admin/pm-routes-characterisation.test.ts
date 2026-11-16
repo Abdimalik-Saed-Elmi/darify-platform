@@ -177,10 +177,25 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
-function call(method: string, p: string): Promise<{ status: number; body: unknown }> {
-  const payload = method === "GET" || method === "DELETE" ? undefined : "{}";
+/*
+ * A ROUTE THAT NOW DEMANDS A FIELD GETS IT HERE, SO ITS RECORDED ANSWER STAYS THE RECORDED ANSWER.
+ *
+ * The sweep posts `{}` to every write route, which is the point: it proves the answer to the same
+ * call has not drifted. When the owner rules that a call must carry something - 16 November 2026,
+ * 01:00 and 01:50, on cancelling an invoice: "Both require a reason... it is a money path and I am
+ * not guessing on your behalf" - the honest move is to send it, NOT to re-record the route's answer
+ * as the new refusal. Re-recording would quietly throw away the pin on the successful cancel's whole
+ * body, which is the only place that shape is frozen. The refusal itself is pinned by its own five
+ * cases in src/controller/admin/financial/invoice-cancel-reason.test.ts.
+ */
+const BODY_FOR: Record<string, string> = {
+  "POST /financial/invoices/:invoiceId/cancel": JSON.stringify({ reason: "Characterisation sweep" }),
+};
+
+function call(method: string, p: string, key = ""): Promise<{ status: number; body: unknown }> {
+  const payload = method === "GET" || method === "DELETE" ? undefined : (BODY_FOR[key] ?? "{}");
   return new Promise((resolve) => {
-    const req = http.request(`${base}${p}`, { method, headers: { "content-type": "application/json", "x-test-user": JSON.stringify(ADMIN), ...(payload ? { "content-length": 2 } : {}) } }, (res) => {
+    const req = http.request(`${base}${p}`, { method, headers: { "content-type": "application/json", "x-test-user": JSON.stringify(ADMIN), ...(payload ? { "content-length": Buffer.byteLength(payload) } : {}) } }, (res) => {
       let text = "";
       res.on("data", (c) => (text += c));
       res.on("end", () => {
@@ -208,7 +223,8 @@ async function sweep(withEntitlements: boolean): Promise<Record<string, { status
   for (const r of routes) {
     h.db = new FakePrisma({ schema: true });
     seed(h.db, withEntitlements);
-    out[`${r.method} ${r.path}`] = await call(r.method, fillPath(r.path, IDS));
+    const key = `${r.method} ${r.path}`;
+    out[key] = await call(r.method, fillPath(r.path, IDS), key);
   }
   return out;
 }

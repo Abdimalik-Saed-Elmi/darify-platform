@@ -120,7 +120,9 @@ export async function putUserModuleAccess(req: Request, res: Response) {
       entityType: "USER_MODULE_ACCESS",
       entityId: out.row.id,
       oldData: { granted: out.before },
-      newData: { userId: out.row.userId, capability: out.row.capability, granted: out.row.granted },
+      // The reason goes ON the audit row, not only on the access row: the screen he called "not an
+      // audit" reads this (the owner, PLATFORM.md section 4).
+      newData: { userId: out.row.userId, capability: out.row.capability, granted: out.row.granted, reason: out.row.reason },
       description: `${out.row.granted ? "Granted" : "Revoked"} ${out.row.capability} module access`,
       userId: user.id,
       userEmail: user.email,
