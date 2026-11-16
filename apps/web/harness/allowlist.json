@@ -445,6 +445,10 @@
     {
       "path": "app/types/global.d.ts",
       "rule": "Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
+    },
+    {
+      "path": "app/dashboard/admin/reports/association-owner-statement/layout.tsx",
+      "rule": "The one place item 1's guard missed, found by a reviewer that had not written it: this report is association data living under Reports rather than Associations, so it sat outside the guard on the associations folder. The owner's ruling names reports explicitly - out of the sidebar, off the dashboard, out of search, out of reports."
     }
   ],
   "scriptsOnly": [
