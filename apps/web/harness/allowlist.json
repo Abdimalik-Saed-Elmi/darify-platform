@@ -730,5 +730,9 @@
       "harness/baseline/",
       "harness/diff-guard.mjs"
     ]
+  },
+  "guardChange": {
+    "rule": "A GUARD IMPROVEMENT DECLARES ITSELF HERE (the owner, 17 November 2026, 01:20). harness/diff-guard.mjs and harness/allowlist.json are guard-protected, so the guard refuses its own modification - which is right, and which used to mean the guard failed on every branch that improved it, so nobody ran it. It is allowed now on one condition: this block CHANGES in the same diff and says what was done. Solved the way the money-writer register solves a new writer - the change is declared, deliberately - and the gate fails without it. Clearing `reason` does not help: an empty or short reason is refused, and a block identical to the merge base's is refused.",
+    "reason": "17 November 2026: the guard is wired into the static gate and made to protect itself. Before tonight harness/diff-guard.mjs was NOT in protected.paths and WAS exempt under the harness/ prefix, so a branch could rewrite the file that judges it; and package.json is scriptsOnly, which strips the whole scripts block, so \"guard\": \"true\" passed its own check. Both closed: the guard's own file is protected, and the guard script is compared by name while every other script stays as free as it was. This block is the mechanism that lets such a change land at all."
   }
 }

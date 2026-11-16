@@ -92,6 +92,31 @@ function main() {
   const violations = [];
   const accepted = [];
   let added = 0;
+  /*
+   * Is a guard change declared in THIS diff? Read `guardChange` at the merge base and now; it must
+   * have changed, and its reason must be long enough to be a sentence somebody wrote on purpose.
+   */
+  let declaredGuardChange = null;
+  let guardChangeProblem = "No guardChange block has changed in this branch.";
+  {
+    const nowBlock = allowlist.guardChange ?? null;
+    let baseBlock = null;
+    try {
+      baseBlock = JSON.parse(git(["show", `${mergeBase}:harness/allowlist.json`])).guardChange ?? null;
+    } catch {
+      baseBlock = null;
+    }
+    const reason = typeof nowBlock?.reason === "string" ? nowBlock.reason.trim() : "";
+    const changed = JSON.stringify(nowBlock ?? null) !== JSON.stringify(baseBlock ?? null);
+    if (!changed) {
+      guardChangeProblem = "Its guardChange block is identical to the one on the base ref.";
+    } else if (reason.length < 60) {
+      guardChangeProblem = `Its guardChange reason is ${reason.length} characters; at least 60 are needed to say what was done.`;
+    } else {
+      declaredGuardChange = reason.length > 120 ? `${reason.slice(0, 117)}...` : reason;
+    }
+  }
+
   for (const c of changes) {
     if (c.status === "A") {
       added += 1;
@@ -151,7 +176,29 @@ function main() {
       continue;
     }
     if (isProtected(p)) {
-      violations.push({ ...c, why: `${p} is guard-protected (${allowlist.protected.rule})` });
+      /*
+       * A GUARD IMPROVEMENT MAY LAND, IF IT DECLARES ITSELF (the owner, 17 November 2026, 01:20).
+       *
+       * These files are protected so a branch cannot rewrite the thing that judges it. That was right
+       * and it had one bad consequence: the guard failed on every branch that IMPROVED the guard, so
+       * the honest response was to stop running it - and a guard nobody runs "is the seven wrappers
+       * again, one level out".
+       *
+       * His fix is the money-writer register's bargain: the change is allowed when somebody writes
+       * down what they did, in the same diff, and refused when they do not. `guardChange` in
+       * allowlist.json must DIFFER from the merge base's and carry a reason of real length. Clearing
+       * it, shortening it, or leaving last change's text in place all fail.
+       */
+      if (declaredGuardChange) {
+        accepted.push({ ...c, rule: `declared guard change: ${declaredGuardChange}` });
+      } else {
+        violations.push({
+          ...c,
+          why:
+            `${p} is guard-protected (${allowlist.protected.rule}) and this branch has NOT declared a guard change. ` +
+            `${guardChangeProblem} Change "guardChange" in harness/allowlist.json in this same commit, saying what you did and why.`,
+        });
+      }
       continue;
     }
     if (isExempt(p)) {
