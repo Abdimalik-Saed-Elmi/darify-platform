@@ -145,6 +145,25 @@ export async function revokeOverride(input: { overrideId: string; reason?: unkno
   });
 }
 
+/*
+ * READING A STORED NUMBER THAT THE CHARGE WILL USE (the seventh ledger verdict, 17 November 2026).
+ *
+ * Every override value the bill is computed from comes back through one of these two. The writer and
+ * the schema both refuse a bad value, and the reviewer confirmed from git history that neither a
+ * negative discount nor a negative percent was ever writable through any app path - so this is not
+ * patching a live hole. It is the same reasoning the grant clamp rests on, applied evenly: a row may
+ * have been written before a rule existed, or by a migration, or by hand, and THIS is the function
+ * the charge consults.
+ *
+ * `NaN` is handled because `Math.max(0, NaN)` is `NaN`, and a `NaN` reaching a payment gateway is a
+ * worse outcome than any wrong number. A fraction is truncated for a count of buildings, because
+ * two and a half buildings is not a quantity anybody granted.
+ */
+/** A non-negative whole count, for a grant of buildings. Anything else reads as none. */
+const safeCount = (v: number | null | undefined): number => (Number.isFinite(v) ? Math.max(0, Math.trunc(v as number)) : 0);
+/** A non-negative amount, for a discount in money or percent. Anything else reads as none. */
+const safeAmount = (v: number | null | undefined): number => (Number.isFinite(v) ? Math.max(0, v as number) : 0);
+
 export async function listOverrides(companyId: string, opts: { includeRevoked?: boolean } = {}) {
   return prisma.companyOverride.findMany({
     where: { companyId },
@@ -210,9 +229,9 @@ export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[
    *
    * Clamped per ROW rather than on the sum, so one bad row cannot cancel out a real one either.
    */
-  const extraBuildingsGranted = live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + Math.max(0, o.buildings ?? 0), 0);
-  const discountAmount = live.filter((o) => o.kind === "discount_amount").reduce((n, o) => n + (o.amount ?? 0), 0);
-  const discountPercent = live.filter((o) => o.kind === "discount_percent").reduce((n, o) => n + (o.percent ?? 0), 0);
+  const extraBuildingsGranted = live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + safeCount(o.buildings), 0);
+  const discountAmount = live.filter((o) => o.kind === "discount_amount").reduce((n, o) => n + safeAmount(o.amount), 0);
+  const discountPercent = live.filter((o) => o.kind === "discount_percent").reduce((n, o) => n + safeAmount(o.percent), 0);
 
   const included = pinned?.maxBuildings ?? 0;
   const unlimitedBuildings = included < 0;

@@ -280,7 +280,23 @@ describe("PM's admin routes answer exactly as on the base commit, for a Company 
     if (process.env.SW_CHAR_OUT) {
       fs.mkdirSync(path.dirname(process.env.SW_CHAR_OUT), { recursive: true });
       fs.writeFileSync(process.env.SW_CHAR_OUT, `${JSON.stringify(now, null, 1)}\n`);
-      return;
+      /*
+       * A RECORDING RUN IS NEVER GREEN (row 25 of the gate audit, closed 17 November 2026).
+       *
+       * This branch used to `return`, so the test PASSED having compared nothing - and the case
+       * below is skipped whenever SW_CHAR_OUT is set, so the WHOLE SUITE went green over no
+       * comparison at all. One environment variable left set in a shell, and a landing was gated by
+       * a characterisation that had characterised and checked nothing.
+       *
+       * Recording is not verifying, so it fails on purpose and says what it did. I re-recorded
+       * twice tonight and read the written file both times; nothing in that workflow needed a green
+       * run, which is the point - the green was worth nothing to a person and everything to a gate.
+       */
+      throw new Error(
+        `RECORDED, NOT VERIFIED: ${Object.keys(now).length} route answers were written to ` +
+          `${process.env.SW_CHAR_OUT}. This run compared nothing, so it is a FAILURE by design - ` +
+          `unset SW_CHAR_OUT and run again to verify against the fixture.`,
+      );
     }
     const recorded = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as typeof now;
     const statuses: Record<string, number> = {};

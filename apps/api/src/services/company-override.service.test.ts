@@ -283,3 +283,81 @@ describe("a negative extra-buildings grant is not a smaller allowance, it is a b
     expect(picture.unlimitedBuildings).toBe(false);
   });
 });
+
+/**
+ * THE SEVENTH LEDGER VERDICT'S TWO NOTES (17 November 2026). The verdict was PASS; these hold the two
+ * choices it asked about, so a later change cannot quietly reverse either.
+ *
+ * The first is the one that matters: the mixed-row case is the ONLY case that distinguishes clamping
+ * per ROW from clamping the SUM, and nothing covered it. Per sum, a junk `-6` beside a real `+6`
+ * would cancel a grant a person recorded with a reason and overcharge the company by 80.
+ */
+describe("a junk override row cannot cancel a real one, and cannot make a charge NaN", () => {
+  it("THE MIXED ROWS: a real +6 grant stands even with a junk -6 row beside it", async () => {
+    seedPlanAndCompany({ buildings: 9, maxBuildings: 5, perExtra: 20 });
+    await grantOverride({ companyId: C, kind: "extra_buildings", buildings: 6, startsOn: d("2026-11-01"), reason: "Six agreed at signing" });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: -6, amount: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "Junk, written before the refusal existed",
+    });
+    const p = await companyBillingPicture(C, AT);
+    // Per row: granted 6, allowance 11, nine buildings is over by nothing -> the pinned price.
+    // Per sum it would be granted 0, allowance 5, four over, and 180 - overcharging by 80 and
+    // silently taking away a grant somebody recorded with a reason.
+    expect(p.extraBuildingsGranted).toBe(6);
+    expect(p.buildingAllowance).toBe(11);
+    expect(p.effectiveMonthly).toBe(100);
+  });
+
+  it("...and the clamp does not hide a REAL overage: nine buildings on a five allowance is still 180", async () => {
+    seedPlanAndCompany({ buildings: 9, maxBuildings: 5, perExtra: 20 });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: -6, amount: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "Junk only",
+    });
+    const p = await companyBillingPicture(C, AT);
+    expect(p.buildingsOverAllowance).toBe(4);
+    expect(p.effectiveMonthly).toBe(180);
+  });
+
+  it("a negative stored discount does not become a surcharge", async () => {
+    seedPlanAndCompany({ buildings: 0, maxBuildings: 5 });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "discount_amount", amount: -40, buildings: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "Unwritable today; read defensively",
+    });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "discount_percent", percent: -50, buildings: null, amount: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "Unwritable today; read defensively",
+    });
+    const p = await companyBillingPicture(C, AT);
+    expect(p.effectiveMonthly, "100, not 140 and not 150").toBe(100);
+  });
+
+  it("NOTHING UNNUMBERED REACHES A PAYMENT GATEWAY: a junk value is not NaN, it is none", async () => {
+    seedPlanAndCompany({ buildings: 3, maxBuildings: 5, perExtra: 20 });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: Number.NaN, amount: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "A non-numeric value",
+    });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "discount_amount", amount: Number.NaN, buildings: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "A non-numeric value",
+    });
+    const p = await companyBillingPicture(C, AT);
+    expect(Number.isFinite(p.effectiveMonthly), "a charge is always a number").toBe(true);
+    expect(p.effectiveMonthly).toBe(100);
+  });
+
+  it("and a fractional building count is truncated, because half a building was never granted", async () => {
+    seedPlanAndCompany({ buildings: 9, maxBuildings: 5, perExtra: 20 });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: 2.5, amount: null, percent: null,
+      startsOn: d("2026-11-01"), endsOn: null, revokedAt: null, reason: "A fraction",
+    });
+    const p = await companyBillingPicture(C, AT);
+    expect(p.extraBuildingsGranted).toBe(2);
+    expect(p.buildingsOverAllowance, "nine over an allowance of seven").toBe(2);
+    expect(p.effectiveMonthly).toBe(140);
+  });
+});
