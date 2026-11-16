@@ -29,8 +29,12 @@ number and I will put it back.
 | 2 | Plans as data, with the Plans screen | `d1c49ad` | `51378dc` | **✅** |
 | 3 | Overrides, with reason and date | `fd4a05d` | `8efa3ba` | **✅** |
 | 4 | The platform dashboard | `941e020` | `8efa3ba` | **✅** |
-| 5 | The wizard to four steps | `91b1d9f` | `cbee164`, `51dd7d2`, `10114de` | gating |
+| 5 | The wizard to four steps | `91b1d9f` | `cbee164`, `51dd7d2`, `10114de` | **✅** |
 | 6 | The grant's reason | — | — | **✅** (earlier tonight) |
+
+**All five are on `phase-0/boundaries`, each through its own full gate.** The last one, item 5,
+landed at 07:41: 174 architecture tests, **2,704 in the suite with none failing**, 205 on live Mongo,
+and the golden master's four recorded differences and no fifth.
 
 **Nothing was stopped for a question.** Three things in it are worth a minute of your time, and two
 of them are me being caught rather than catching something.
