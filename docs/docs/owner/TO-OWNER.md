@@ -125,12 +125,48 @@ the gate that said no.
 Nothing to do, which was the point. The card still says *"everything collected, less expenses — not
 profit"*. The rename travels with the arithmetic.
 
-## 6. The twelve posting paths — not measured, and I am telling you rather than implying it
+## 6. The twelve posting paths — measured, and worse than "soft" suggested
 
-Ruling 6's second half is the one thing from this note I have not done. The agent measuring it died
-on a rate limit with the other three, and I chose to finish the two builds you had bought outright
-instead of starting a fourth measurement I could not complete tonight. It is the next thing I pick
-up.
+**First, the question that decides how bad the rest is: the one journal writer does NOT check the
+lock.** `writeEntry` asserts that an entry balances within its fund and that its Book matches its
+lines' Book, and nothing else. So **every missing front-door check is a real hole**, not a worse
+error message. Had it asserted, all of this would have been cosmetic.
+
+**Thirteen files, 26 posting sites, no check of their own. Seven are real holes, 14 sites.** One file
+is covered by its only caller, and five — 8 sites — are **exempt by design**: they are the paths that
+set or move the Books Start Date and post the opening entry at it, so a check inside them would be
+circular.
+
+The three I would close first, each reached straight from a controller with no check anywhere on the
+way, and each letting a person name the date:
+
+1. **payroll** — 4 sites, from the payroll and advance screens. A payroll, payslip or salary advance
+   dated before the books opened.
+2. **the manual journal** — 2 sites, from the accounting screen. The most direct door there is,
+   because a manual journal names its own date.
+3. **owner money** — 2 sites, from the owner's finance screen. A top-up or payout before the start
+   date.
+
+**And one shape worth more than the list:** for shop, stock and the supplier/utility re-post, the
+*service* checks and the **adapter beside it does not**. `pm-books-adapter.ts`,
+`shop-books-adapter.ts` and `stock-books-adapter.ts` each bypass a check the service in front of them
+makes. A guarded front door and an unguarded side door is the exact pattern the money-writer register
+exists to catch — and these are postings, which that register does not cover.
+
+**Also: the five exemptions are nowhere in writing.** I inferred them from the file names tonight.
+Whoever closes the others will either add a check that breaks the opening balances or skip them
+without knowing why, so each needs one comment saying it is exempt and why. That is the cheapest part
+of this and the easiest to forget.
+
+**15 hours, range 12–19**, one test covering all 14 sites from a table.
+
+**Why I did not just build it.** Every one of those 14 sites accepts a back-dated posting today and
+would start refusing it — a behaviour change on a money path, on which somebody's working practice
+may depend. By your own standing rule it belongs in the money queue with a reviewer, not shipped on
+my verdict tonight. And the demo seed should be checked first: if a seeded company has postings dated
+before its own Books Start Date, the fix makes the seed unloadable, and I would rather find that
+before building than during. Full measurement in
+`docs/briefs/b23/books-start-date-front-door-holes.md`.
 
 ## 7. "Sadar" — seven changed, two put back to you
 
@@ -197,3 +233,6 @@ away.
    Change them anyway, or leave them?
 5. **The Admin guide's six overflowing pages** — which do I shorten, and by whose hand? Create
    Invoice alone is 185pt, a sixth of a page.
+6. **The 14 Books Start Date holes** — into the money queue behind the charge path as I have assumed,
+   or do the three controller-reachable ones (payroll, manual journal, owner money) jump it? They are
+   a refusal being added, not an amount being changed, which is the argument for jumping.

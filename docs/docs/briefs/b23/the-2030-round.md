@@ -269,6 +269,33 @@ the real overflow.
 
 ---
 
+## 6b. The Books Start Date lock — measured, and the writer does not hold it
+
+Ruling 6's second half. **The one journal writer does not check the lock**: `writeEntry` asserts the
+fund balance and the Book match and nothing else, so every missing front-door check is a real hole
+rather than a worse error message. That settled the severity of the whole measurement, and it was one
+file to read.
+
+**13 files, 26 posting sites with no check of their own. Seven are real holes (14 sites)**; one file
+is covered by its only caller; five — 8 sites — are **exempt by design**, being the paths that set or
+move the start date and post the opening entry at it.
+
+The three worst are reached straight from a controller and each lets a person name the date: payroll
+(4 sites), the **manual journal** (2), owner money (2). And one shape worth more than the list: for
+shop, stock and the supplier re-post the *service* checks and the **adapter beside it does not** —
+a guarded front door and an unguarded side door, in postings, which the money-writer register does
+not cover.
+
+**The five exemptions are nowhere in writing** — I inferred them from file names. Each needs a
+comment, or whoever closes the others will add a check that breaks the opening balances.
+
+**15 hours, and not built tonight**: all 14 sites accept a back-dated posting today and would start
+refusing it. That is a behaviour change on a money path, so by his own standing rule it goes in the
+money queue with a reviewer, and the demo seed is checked first in case the fix makes it unloadable.
+Full measurement in `books-start-date-front-door-holes.md`.
+
+---
+
 ## 7. What has not changed
 
 The charge path is committed at `76865e1` and **has not landed.** Its sixth ledger verdict is
