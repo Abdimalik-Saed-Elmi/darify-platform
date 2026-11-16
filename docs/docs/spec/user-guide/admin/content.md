@@ -49,7 +49,7 @@ fields:
 - **Rent collected** — qaybta kirada ee lacagtaas ka mid ah.
 - **Security deposit** — qaybta lacag dammaanad ah. Lacagtani dakhli ma aha: waa la hayaa, kiraystahana waa loo celin doonaa.
 - **Outstanding** — lacagta **Invoice** laga soo saaray ee weli lama bixin.
-- **Net profit** — **Total collected** oo laga jaray **Expense**-yada muddadaas la qoray, waxaana ku xiga calaamadda **Profitable** ama **Review needed**. Ogow: **Total collected** waxaa ku jira **Security deposit**, sidaas darteed tiradani ma aha faa'iidada shirkadda. Faa'iidada ka eeg **Profit & Loss** (shaashadda 9).
+- **Net income** — **Total collected** oo laga jaray **Expense**-yada muddadaas la qoray. Hoostiisa waxaa ku qoran waxa ay ka kooban tahay: wax walba oo la qaatay, oo laga jaray kharashyada — ma aha faa'iido. Ogow: **Total collected** waxaa ku jira **Security deposit**, sidaas darteed tiradani ma aha faa'iidada shirkadda. Faa'iidada ka eeg **Profit & Loss** (shaashadda 9).
 - **Services Collected** — qaybta **Service charge** ee la qaatay. Ma muuqato haddii aanay jirin.
 - Kaararka dhismayaasha, **Pending maintenance** iyo **Recent expenses** — dhisme kasta cutubyadiisa, codsiyada dayactir ee furan, iyo kharashyadii ugu dambeeyay.
 button: Shaashaddani waxba ma qorto oo lacag kama dhaqaajiso. **Apply** wuxuu tirooyinka u beddelaa dhismaha aad dooratay; **Reset** wuxuu ku celiyaa sidii hore. Batoonnada degdegga ah iyo magacyada la riixi karo waxay ku geynayaan shaashad kale, ee waxba ma beddelaan.
@@ -209,7 +209,7 @@ undone: none
 [cannot]
 ## Waxa aadan samayn karin, iyo sababta
 body: Qaybtan waxay joojinaysaa in aad u malayso nidaamku inuu khaldan yahay marka uu wax kaa diido. Mid kasta oo hoos ku qoran waa go'aan la qaatay, ee ma aha cilad.
-- **Invoice** lama tirtiri karo. Bogga qaansheegadda waxaa ku yaal batoonnada **Delete** iyo **Delete permanently**, laakiin nidaamku mar kasta wuu diidayaa, wuxuuna ku oranayaa in aad baabi'iso. Waayo: qaansheegad waa lacag shirkaddu tiri waa la igu leeyahay; waa in ay diiwaanka ku sii jirto, xataa haddii la baabi'iyo.
+- **Invoice** lama tirtiri karo. Bogga qaansheegadda batoon **Delete** ma leh — waa laga saaray, maxaa yeelay nidaamku mar kasta wuu diidayaa. Waxa aad samayn karto waa **Baabi'in**. Waayo: qaansheegad waa lacag shirkaddu tiri waa la igu leeyahay; waa in ay diiwaanka ku sii jirto, xataa haddii la baabi'iyo.
 - **Invoice** leh **Payment** lama baabi'in karo. Marka hore lacag-bixinteeda baabi'i, ka dibna qaansheegadda. Waayo: lacag la qaatay waa in ay had iyo jeer qaansheegad ku tiirsanaato.
 - Laba **Invoice** oo kiro ah isku muddo looma samayn karo isla kiraystaha iyo isla cutubka. Nidaamku wuxuu ku tusayaa tii hore, wuxuuna ku siinayaa waddo aad ku furto. Biyaha, korontada ama **Security deposit** ku dar tii hore, ama **Rent** ka saar si ay qaansheegad gooni ah u noqdaan.
 - **Security deposit** laba jeer lama dalban karo hal heshiis. Marka mar la dalbado, doorashadiisu way xirmaysaa: "Already invoiced".
