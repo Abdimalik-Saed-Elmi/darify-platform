@@ -122,7 +122,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
   {
     site: "src/services/utility/utility-charge.service.ts::recordUtilityCharge::utilityCharge",
     basis:
-      "NO Property Management check today. A service charge is raised against a Unit's active lease with no role test of any kind; the controller narrows a manager to their buildings and nothing more. The owner has ruled on rent, fees and schedules, and not yet on service charges. Reported, not quietly gated.",
+      "Guarded by assertUtilityChargeUnitInPm (the owner's fifth ruling, 16 November 2026): a service charge is judged on the days of its OWN period, never on today, in ruling C's shape and with its sentence. He ruled it with the reason: \"the question is not whether the water was used; it is whether we are the party entitled to bill for it. Outside the role we are not.\" No running-lease exception, unlike ruling J's invoices - he did not grant one. This was the last unguarded money writer on this list.",
   },
   {
     site: "src/areas/pm/mandate/mandate.service.ts::createFeeSettingsUnderMandate::unitFeeSettings",

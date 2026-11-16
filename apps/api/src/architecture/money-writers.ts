@@ -52,6 +52,7 @@ export const PM_GUARDS = [
   "guardRentScheduleUnit",
   "assertFeeSettingsUnitInPm",
   "assertOwnerChargeUnitInPm",
+  "assertUtilityChargeUnitInPm",
   "claimOwnerChargeUnit",
   // the shared predicates underneath them
   "assertUnitsInPm",

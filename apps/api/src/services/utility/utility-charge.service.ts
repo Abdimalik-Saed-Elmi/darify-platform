@@ -3,6 +3,10 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import { LeaseStatus, UtilityType, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
+// The fifth ruling (the owner, 16 November 2026): a service charge is raised only inside Property
+// Management, judged on the charge's own period. The same shared predicate ruling C's guards use.
+import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
+import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { UTILITY_CHARGE_PERIOD_INDEX } from "@/lib/partial-unique-indexes";
 import {
   computeInvoiceStatus,
@@ -431,10 +435,56 @@ export async function prepareUtilityCharge(input: {
 }
 
 /**
+ * THE FIFTH RULING: A SERVICE CHARGE IS RAISED ONLY INSIDE PROPERTY MANAGEMENT (the owner,
+ * 16 November 2026, 15:40).
+ *
+ *   "`recordUtilityCharge` refuses outside Property Management, judged on the days of the charge's
+ *    own period, never on today - the same shape and the same sentence as ruling C.
+ *
+ *    The consumption is real, so the instinct is to allow it like rent. But the question is not
+ *    whether the water was used; it is whether we are the party entitled to bill for it. Outside the
+ *    role we are not. That closes the last unguarded money writer on the pinned list."
+ *
+ * Judged on the PERIOD, not on today, which is the whole point: a charge entered in April for March
+ * is judged on March's days. There is no running-lease exception here, unlike ruling J's invoices:
+ * he did not grant one, and the reason he gave is that entitlement to bill for consumption is not
+ * the same question as a fee agreed when a lease began.
+ */
+export function assertUtilityChargeUnitInPm(
+  db: unknown,
+  companyId: string,
+  unitId: string,
+  period: { start: Date; end: Date },
+): Promise<void> {
+  return assertUnitsInPm(db, {
+    companyId,
+    unitIds: [unitId],
+    on: utcDayOf(period.start),
+    through: utcDayOf(period.end),
+    sentence: (who) =>
+      `${who.subject} ${who.verb} not in Property Management for the days of this service charge, so it cannot be billed on it. ` +
+      `Add the unit to Property Management on its building's page for those days first. Nothing was changed.`,
+  });
+}
+
+/**
  * Record an in-house Utility Charge for a Unit's current lease — from a Meter
  * Reading (electricity, water) or the flat fee (waste) — and bill it.
  */
 export async function recordUtilityCharge(input: Parameters<typeof prepareUtilityCharge>[0]) {
+  /*
+   * THE ROLE QUESTION IS ASKED FIRST, before anything about the charge is worked out.
+   *
+   * It began life after `prepareUtilityCharge`, and the tests caught what that cost: a unit outside
+   * Property Management whose building had no in-house provider was told "no provider is set up"
+   * instead of being refused on the role. The owner's refusals are supposed to say the true reason,
+   * and the role is the first thing that makes a charge wrong - so it is the first thing checked,
+   * and the answer does not depend on how the building happens to be configured.
+   */
+  await assertUtilityChargeUnitInPm(prisma, input.companyId, input.unitId, {
+    start: new Date(input.periodStart),
+    end: new Date(input.periodEnd),
+  });
   const prepared = await prepareUtilityCharge(input);
   const lease = await prisma.lease.findUniqueOrThrow({
     where: { id: prepared.leaseId },
