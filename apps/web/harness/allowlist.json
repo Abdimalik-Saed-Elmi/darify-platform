@@ -449,6 +449,34 @@
     {
       "path": "app/dashboard/admin/reports/association-owner-statement/layout.tsx",
       "rule": "The one place item 1's guard missed, found by a reviewer that had not written it: this report is association data living under Reports rather than Associations, so it sat outside the guard on the associations folder. The owner's ruling names reports explicitly - out of the sidebar, off the dashboard, out of search, out of reports."
+    },
+    {
+      "path": "app/auth/sign-in/page.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50, \"put the sign-in page onto the design tokens\"): class strings only - the orange, emerald, amber, red and white-alpha colours become the kit's tokens, the radii become the kit's, and the show-password button, the resend button and the forgot-password link gain the app's focus ring; no field, validation, submit, redirect or error text is touched. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens, class strings only. And both post-sign-in redirects, plus the prefetch, now go through safeCallbackUrl."
+    },
+    {
+      "path": "app/auth/sign-in/_components/AuthShell.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the sign-in card becomes a real --card surface with --ink text and --line borders so that it follows the dark theme, the photograph's veil reads the navy tokens instead of two hard-coded blues, and the orange accents become --gold; class strings only, the markup, the copy and the motion are unchanged. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+    },
+    {
+      "path": "app/auth/sign-in/_components/auth-ui.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the alert, field, input and primary-button class strings the sign-in and invitation pages share move onto the tokens (status tints, --ink, --line, the primary role and the app's own focus ring); the input string now also carries its own width, border and padding because the invitation page puts it on a bare input. No prop, export or behaviour changed. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+    },
+    {
+      "path": "app/auth/invitation/[token]/page.tsx",
+      "rule": "Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+    },
+    {
+      "path": "tsconfig.json",
+      "rule": "`.next` is excluded: a dev run generated .next/dev/types/routes.d.ts, which is invalid TypeScript, and the type check read it - so any dev server could break the gate. Found while the sign-in work was being verified."
+    },
+    {
+      "path": "lib/safe-callback-url.test.ts",
+      "rule": "The links that worked before the rule existed, as cases: another site however written, encoded forms, and the sign-in loop."
+    },
+    {
+      "path": "lib/safe-callback-url.ts",
+      "rule": "THE OPEN REDIRECT ON SIGN-IN, found 16 November 2026 by the agent converting that screen to the design tokens while reading the code for another reason. The page assigned callbackUrl straight from the query string to window.location.href, so a link could send a just-authenticated person to another site. A callback is now a path on this site or it is ignored."
     }
   ],
   "scriptsOnly": [

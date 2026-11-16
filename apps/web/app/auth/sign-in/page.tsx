@@ -15,6 +15,7 @@ import {
   authPrimaryButtonClassName,
 } from "./_components/auth-ui";
 import { cn } from "@/lib/utils";
+import { safeCallbackUrl } from "@/lib/safe-callback-url";
 
 function SignInPageContent() {
   const router = useRouter();
@@ -50,8 +51,8 @@ function SignInPageContent() {
     router.prefetch(defaultDashboard);
     
     // Also prefetch other common dashboard routes based on callbackUrl
-    const callbackUrl = searchParams.get("callbackUrl");
-    if (callbackUrl && callbackUrl.startsWith("/dashboard/")) {
+    const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"), "");
+    if (callbackUrl.startsWith("/dashboard/")) {
       router.prefetch(callbackUrl);
     }
   }, [router, searchParams]);
@@ -337,7 +338,9 @@ function SignInPageContent() {
           }
         } else {
           // Success - redirect immediately
-          const redirectUrl = searchParams.get("callbackUrl") || "/dashboard/global";
+          // A callback is a path on this site or it is ignored: this read the query string straight
+          // into window.location.href, which sent a just-authenticated person wherever a link said.
+          const redirectUrl = safeCallbackUrl(searchParams.get("callbackUrl"), "/dashboard/global");
           
           // Prefetch the dashboard route to start compilation early
           router.prefetch(redirectUrl);
@@ -591,7 +594,8 @@ function SignInPageContent() {
         }
       } else {
         // Success - redirect immediately
-        const redirectUrl = searchParams.get("callbackUrl") || "/dashboard/global";
+        // The same rule on the other success path (see lib/safe-callback-url.ts).
+        const redirectUrl = safeCallbackUrl(searchParams.get("callbackUrl"), "/dashboard/global");
         
         // Prefetch the dashboard route to start compilation early
         router.prefetch(redirectUrl);
@@ -661,12 +665,12 @@ function SignInPageContent() {
                 Try again in <strong>{formatTime(lockoutTime)}</strong>
               </p>
             ) : (
-              <p className="mt-1 text-emerald-300">You can try again now.</p>
+              <p className="mt-1 font-semibold text-[color:var(--ink)]">You can try again now.</p>
             )}
             {lockoutTime > 0 && (
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-amber-500/20">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--warn)]/20">
                 <div
-                  className="h-full rounded-full bg-amber-400 transition-all duration-1000"
+                  className="h-full rounded-full bg-[var(--warn)] transition-all duration-1000"
                   style={{
                     width: `${(lockoutTime / rateLimitInfo.retryAfter) * 100}%`,
                   }}
@@ -709,7 +713,7 @@ function SignInPageContent() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-white/40 transition-colors hover:bg-white/10 hover:text-white/80"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[color:var(--ink-3)] transition-colors hover:bg-accent hover:text-[color:var(--ink)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -717,8 +721,8 @@ function SignInPageContent() {
             </AuthField>
 
             {otpRequired && (
-              <div className="space-y-2.5 rounded-xl border border-orange-400/25 bg-orange-500/10 p-4 backdrop-blur-sm">
-                <Label htmlFor="otp" className="text-sm font-medium text-white/90">
+              <div className="space-y-2.5 rounded-lg border border-[color:var(--line)] bg-[var(--bg)] p-4">
+                <Label htmlFor="otp" className="text-sm font-medium text-[color:var(--ink-2)]">
                   Verification code
                 </Label>
                 <Input
@@ -742,20 +746,20 @@ function SignInPageContent() {
                   autoFocus
                 />
                 {otpTimeLeft !== null && otpTimeLeft > 0 && (
-                  <p className="text-center text-xs text-white/45">
+                  <p className="text-center text-xs text-[color:var(--ink-3)]">
                     Expires in {formatTime(otpTimeLeft)}
                   </p>
                 )}
                 {otpTimeLeft !== null && otpTimeLeft <= 0 && (
-                  <p className="text-center text-xs font-medium text-red-300">Code expired</p>
+                  <p className="text-center text-xs font-medium text-[color:var(--bad)]">Code expired</p>
                 )}
-                <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                  <span className="text-white/45">Didn&apos;t receive it?</span>
+                <div className="flex items-center justify-between border-t border-[color:var(--line)] pt-3 text-xs">
+                  <span className="text-[color:var(--ink-3)]">Didn&apos;t receive it?</span>
                   <button
                     type="button"
                     onClick={handleResendOTP}
                     disabled={resendCooldown > 0 || loading}
-                    className="font-semibold text-orange-300 hover:text-orange-200 disabled:text-white/30"
+                    className="rounded-sm font-semibold text-[color:var(--navy)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-[color:var(--ink-3)] disabled:no-underline"
                   >
                     {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
                   </button>
@@ -768,7 +772,7 @@ function SignInPageContent() {
             <div className="flex justify-end -mt-2">
               <Link
                 href="/auth/forgot-password"
-                className="text-sm font-medium text-orange-300 hover:text-orange-200 hover:underline"
+                className="rounded-sm text-sm font-medium text-[color:var(--navy)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 Forgot password?
               </Link>
@@ -784,8 +788,8 @@ function SignInPageContent() {
             {submitLabel}
           </Button>
 
-          <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-center text-[11px] text-white/40 backdrop-blur-sm">
-            <ShieldCheck className="size-3.5 shrink-0 text-orange-400" />
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-[color:var(--line-soft)] bg-[var(--bg)] px-3 py-2.5 text-center text-[11px] text-[color:var(--ink-3)]">
+            <ShieldCheck className="size-3.5 shrink-0 text-[color:var(--gold)]" />
             Secure property management · Role-based access
           </div>
         </form>
@@ -800,8 +804,8 @@ export default function SignInPage() {
       fallback={
         <AuthShell>
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="size-8 animate-spin text-orange-400" />
-            <p className="mt-3 text-sm text-white/50">Loading property management portal…</p>
+            <Loader2 className="size-8 animate-spin text-[color:var(--gold)]" />
+            <p className="mt-3 text-sm text-[color:var(--ink-on-navy)]">Loading property management portal…</p>
           </div>
         </AuthShell>
       }

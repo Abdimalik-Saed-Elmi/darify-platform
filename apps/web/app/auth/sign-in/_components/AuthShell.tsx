@@ -85,24 +85,22 @@ export function AuthCard({
       animate="visible"
       variants={slideIn}
       className={cn(
-        "relative w-full overflow-hidden rounded-3xl border border-white/20 bg-white/[0.08] p-6 shadow-[0_8px_60px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:p-8",
-        "before:pointer-events-none before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-br before:from-white/15 before:via-white/[0.04] before:to-transparent",
-        "after:pointer-events-none after:absolute after:inset-x-8 after:top-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-white/40 after:to-transparent",
+        "relative w-full overflow-hidden rounded-[10px] border border-[color:var(--line)] bg-[var(--card)] p-6 text-[color:var(--ink)] shadow-[0_8px_60px_rgba(0,0,0,0.35)] sm:p-8",
         className,
       )}
     >
-      <div className="relative mb-7 flex items-start gap-4 border-b border-white/10 pb-7">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg shadow-orange-500/30 ring-1 ring-white/20">
+      <div className="relative mb-7 flex items-start gap-4 border-b border-[color:var(--line-soft)] pb-7">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
           <KeyRound className="size-5" strokeWidth={2} />
         </span>
         <div className="min-w-0 pt-0.5">
           {title && (
-            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-[1.65rem]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[color:var(--ink)]">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p className="mt-1.5 text-sm leading-relaxed text-white/60">{subtitle}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-[color:var(--ink-2)]">{subtitle}</p>
           )}
         </div>
       </div>
@@ -122,9 +120,9 @@ function AuthBackground() {
         className="object-cover object-center scale-105"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-[#002888]/88 via-[#0f2847]/72 to-[#0f2847]/45" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_20%,rgba(0,120,240,0.18),transparent_55%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_80%,rgba(0,40,136,0.2),transparent_50%)]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[var(--navy-deep)]/88 via-[var(--navy-ink)]/72 to-[var(--navy-ink)]/45" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_20%,color-mix(in_srgb,var(--navy-lift)_18%,transparent),transparent_55%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_80%,color-mix(in_srgb,var(--navy)_20%,transparent),transparent_50%)]" />
       <div
         className="absolute inset-0 opacity-[0.07]"
         style={{
@@ -149,7 +147,7 @@ function BrandPanel() {
         variants={fadeUp}
         className="flex items-center gap-4"
       >
-        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2 shadow-xl backdrop-blur-md">
+        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/20 bg-white/10 p-2 shadow-xl backdrop-blur-md">
           <Image
             src="/sky-logo.png"
             alt="Sukaan"
@@ -161,7 +159,7 @@ function BrandPanel() {
         </div>
         <div>
           <p className="text-lg font-bold tracking-tight text-white">Sukaan</p>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--ink-on-navy)]">
             Property Management
           </p>
         </div>
@@ -174,13 +172,13 @@ function BrandPanel() {
           animate="visible"
           variants={fadeUp}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/10 px-3.5 py-1.5 text-[11px] font-semibold text-orange-200 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-[var(--gold)]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--ink-on-navy-strong)] backdrop-blur-sm">
             Enterprise property platform
           </span>
           <h2 className="mt-6 max-w-lg text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-4xl">
             Manage your skyline with clarity and control
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-[color:var(--ink-on-navy)]">
             From tenant onboarding to rent collection and maintenance — your entire
             portfolio in one secure, role-based dashboard.
           </p>
@@ -196,16 +194,16 @@ function BrandPanel() {
           {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
             <li
               key={title}
-              className="group flex gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.1]"
+              className="group flex gap-3 rounded-[10px] border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.1]"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-md shadow-orange-500/25">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--gold)] text-[color:var(--navy-ink)]">
                 <Icon className="size-4" strokeWidth={2} />
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white">{title}</p>
-                <p className="text-xs leading-relaxed text-white/45">{description}</p>
+                <p className="text-xs leading-relaxed text-[color:var(--ink-on-navy)]">{description}</p>
               </div>
-              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-orange-400" />
+              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--gold)]" />
             </li>
           ))}
         </motion.ul>
@@ -221,16 +219,16 @@ function BrandPanel() {
         <div className="flex flex-wrap gap-6 border-t border-white/10 pt-6">
           {STATS.map(({ value, label }) => (
             <div key={label}>
-              <p className="text-xl font-bold text-orange-400">{value}</p>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-white/40">
+              <p className="text-xl font-bold text-white">{value}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-on-navy)]">
                 {label}
               </p>
             </div>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-orange-400" />
-          <p className="text-[11px] text-white/35">
+          <ShieldCheck className="size-3.5 text-[color:var(--gold)]" />
+          <p className="text-[11px] text-[color:var(--ink-on-navy)]">
             © {new Date().getFullYear()} Sukaan · Sky Nova Tech
           </p>
         </div>
@@ -254,7 +252,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
 
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex shrink-0 items-center justify-center border-b border-white/10 bg-black/10 px-4 py-5 backdrop-blur-md lg:hidden">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
+            <div className="flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
               <Image
                 src="/logo.png"
                 alt="Sukaan"
@@ -269,7 +267,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
           <div className="auth-no-scrollbar flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-14">
             <div className="my-auto w-full max-w-[440px] space-y-5">
               {children}
-              <p className="text-center text-[10px] text-white/30 lg:hidden">
+              <p className="text-center text-[10px] text-[color:var(--ink-on-navy)] lg:hidden">
                 © {new Date().getFullYear()} Sukaan · Secure property portal
               </p>
             </div>

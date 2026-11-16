@@ -99,7 +99,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
         }
       >
       {checking ? (
-        <div className="flex items-center gap-3 text-white/80">
+        <div className="flex items-center gap-3 text-[color:var(--ink-2)]">
           <Loader2 className="size-5 animate-spin" />
           <p className="text-sm">Checking your invitation…</p>
         </div>
@@ -108,17 +108,17 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
           <AuthAlert variant="warning">
             {linkError}
           </AuthAlert>
-          <Link href="/auth/sign-in" className="mt-2 inline-flex text-sm font-semibold text-white/80 underline">
+          <Link href="/auth/sign-in" className="mt-2 inline-flex rounded-sm text-sm font-semibold text-[color:var(--navy)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Go to sign in
           </Link>
         </>
       ) : done ? (
         <>
-          <div className="flex items-center gap-2 text-emerald-200">
-            <CheckCircle2 className="size-5" />
+          <div className="flex items-center gap-2 text-[color:var(--ink-2)]">
+            <CheckCircle2 className="size-5 text-[color:var(--good)]" />
             <p className="text-sm">Taking you to the sign-in page…</p>
           </div>
-          <Link href="/auth/sign-in" className="mt-4 inline-flex text-sm font-semibold text-white/80 underline">
+          <Link href="/auth/sign-in" className="mt-4 inline-flex rounded-sm text-sm font-semibold text-[color:var(--navy)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Sign in now
           </Link>
         </>
@@ -133,7 +133,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={authInputClassName}
+              className={`${authInputClassName} pl-10`}
               required
             />
           </AuthField>
@@ -145,7 +145,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className={authInputClassName}
+              className={`${authInputClassName} pl-10`}
               required
             />
           </AuthField>
@@ -154,12 +154,12 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             {RULES.map((rule) => {
               const met = rule.test(password);
               return (
-                <li key={rule.label} className={met ? "text-emerald-200" : "text-white/55"}>
+                <li key={rule.label} className={met ? "font-medium text-[color:var(--ink)]" : "text-[color:var(--ink-3)]"}>
                   {met ? "✓" : "•"} {rule.label}
                 </li>
               );
             })}
-            <li className={password && password === confirm ? "text-emerald-200" : "text-white/55"}>
+            <li className={password && password === confirm ? "font-medium text-[color:var(--ink)]" : "text-[color:var(--ink-3)]"}>
               {password && password === confirm ? "✓" : "•"} Both boxes match
             </li>
           </ul>
