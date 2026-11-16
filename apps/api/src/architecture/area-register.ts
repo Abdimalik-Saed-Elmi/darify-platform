@@ -147,6 +147,9 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("SubscriptionPlan", "billing", "ADR-009 (billing = platform subscriptions); ADR-041(b) (the plan catalogue stays in billing)"),
   e("SubscriptionFeatureDefinition", "billing", "ADR-009; ADR-041(b) (plan catalogue)"),
   e("SubscriptionPlanFeature", "billing", "ADR-009; ADR-041(b) (plan catalogue)"),
+  // Item 2 of the platform build (the owner, PLATFORM.md section 3): one priced snapshot of a
+  // plan, so that changing a price does not change what an existing company pays.
+  e("SubscriptionPlanVersion", "billing", "ADR-009; ADR-041(b) (the plan catalogue, versioned)"),
   e("CompanyMembership", "billing", "ADR-009"),
   e("PlatformPayment", "billing", "ADR-009"),
   e("PromoCode", "billing", "ADR-009"),

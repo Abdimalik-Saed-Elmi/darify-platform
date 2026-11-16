@@ -11,6 +11,8 @@ type PlanSeed = {
   setupPrice: number;
   maxBuildings: number;
   maxUnits: number;
+  /** What one building over the allowance costs per month; buildings are the only thing counted. */
+  pricePerExtraBuilding?: number;
   maxStaffUsers: number;
   sortOrder: number;
   features: Record<string, { valueType: SubscriptionFeatureValueType; value: string }>;
@@ -157,12 +159,34 @@ async function seedSubscriptionPlans() {
         name: planSeed.name,
         monthlyPrice: planSeed.monthlyPrice,
         setupPrice: planSeed.setupPrice,
+        pricePerExtraBuilding: planSeed.pricePerExtraBuilding ?? 0,
         maxBuildings: planSeed.maxBuildings,
         maxUnits: planSeed.maxUnits,
         maxStaffUsers: planSeed.maxStaffUsers,
+        currentVersion: 1,
         sortOrder: planSeed.sortOrder,
         isActive: true,
         isDeleted: false,
+      },
+    });
+
+    /*
+     * A PRICED PLAN ALWAYS HAS A VERSION BEHIND IT (item 2, 16 November 2026). What a company pays
+     * is read from the version its membership is pinned to, so a seeded plan without one would
+     * leave a seeded company with nothing to be pinned to - and the first price change would look
+     * like the company's first version.
+     */
+    await prisma.subscriptionPlanVersion.create({
+      data: {
+        planId: plan.id,
+        version: 1,
+        monthlyPrice: planSeed.monthlyPrice,
+        setupPrice: planSeed.setupPrice,
+        pricePerExtraBuilding: planSeed.pricePerExtraBuilding ?? 0,
+        maxBuildings: planSeed.maxBuildings,
+        maxStaffUsers: planSeed.maxStaffUsers,
+        effectiveFrom: new Date(),
+        reason: "The seeded price list",
       },
     });
 

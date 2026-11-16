@@ -6,18 +6,54 @@ const featureValueSchema = z.object({
   value: z.string().trim().min(1),
 });
 
+/**
+ * PLANS AS DATA (the owner, PLATFORM.md sections 2 and 3).
+ *
+ * `maxUnits` left this schema on 16 November 2026: "Units are free, and they are never counted for
+ * money... Buildings are the only thing that is counted." `pricePerExtraBuilding` arrived with the
+ * same ruling, because an allowance without a price for going over it is not a plan.
+ *
+ * -1 is the stored "unlimited" for an allowance. No screen prints it (section 3: "no screen ever
+ * prints a negative number as a limit. Unlimited is the word Unlimited"), and nothing below -1 is
+ * accepted, so a stray -5 cannot become a silent synonym.
+ */
+const allowance = z.coerce.number().int().min(-1);
+
 export const createPlanSchema = z.object({
   name: z.string().trim().min(1).max(100),
   monthlyPrice: z.coerce.number().min(0),
   setupPrice: z.coerce.number().min(0),
-  maxBuildings: z.coerce.number().int(),
-  maxUnits: z.coerce.number().int(),
-  maxStaffUsers: z.coerce.number().int(),
+  pricePerExtraBuilding: z.coerce.number().min(0).default(0),
+  maxBuildings: allowance,
+  maxStaffUsers: allowance,
   sortOrder: z.coerce.number().int().optional(),
+  reason: z.string().trim().min(1).max(500).optional(),
   features: z.array(featureValueSchema).optional(),
 });
 
-export const updatePlanSchema = createPlanSchema.partial();
+/** The name and the order only: a price change is its own route, because it is a new version. */
+export const updatePlanSchema = z.object({
+  name: z.string().trim().min(1).max(100).optional(),
+  sortOrder: z.coerce.number().int().optional(),
+  isActive: z.boolean().optional(),
+});
+
+/** A price change. The reason is required, like every other decision that moves money. */
+export const changePricingSchema = z.object({
+  monthlyPrice: z.coerce.number().min(0),
+  setupPrice: z.coerce.number().min(0),
+  pricePerExtraBuilding: z.coerce.number().min(0),
+  maxBuildings: allowance,
+  maxStaffUsers: allowance,
+  effectiveFrom: z.string().datetime().optional(),
+  reason: z.string().trim().min(1).max(500),
+});
+
+/** Moving one company onto another version of its own plan. */
+export const movePlanVersionSchema = z.object({
+  planVersionId: z.string().trim().min(1),
+  reason: z.string().trim().min(1).max(500),
+});
 
 export const createFeatureDefSchema = z.object({
   featureKey: z

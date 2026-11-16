@@ -256,12 +256,29 @@ export async function seedDemoCompany(options: {
     (await db.subscriptionPlan.findFirst({ where: { name: "Enterprise", isActive: true, isDeleted: false } })) ??
     (await db.subscriptionPlan.findFirst({ where: { isActive: true, isDeleted: false }, orderBy: { sortOrder: "desc" } })) ??
     (await db.subscriptionPlan.create({
-      data: { name: "Demo", monthlyPrice: 0, setupPrice: 0, maxBuildings: 5, maxUnits: -1, maxStaffUsers: -1, sortOrder: 99 },
+      data: { name: "Demo", monthlyPrice: 0, setupPrice: 0, pricePerExtraBuilding: 0, maxBuildings: 5, maxUnits: -1, maxStaffUsers: -1, currentVersion: 1, sortOrder: 99 },
+    }));
+  // A priced plan always has a version behind it (item 2): the membership below is pinned to it, so
+  // a later price change leaves this company paying what it joined on.
+  const planVersion =
+    (await db.subscriptionPlanVersion.findFirst({ where: { planId: plan.id }, orderBy: { version: "desc" } })) ??
+    (await db.subscriptionPlanVersion.create({
+      data: {
+        planId: plan.id,
+        version: plan.currentVersion ?? 1,
+        monthlyPrice: plan.monthlyPrice,
+        setupPrice: plan.setupPrice,
+        pricePerExtraBuilding: plan.pricePerExtraBuilding ?? 0,
+        maxBuildings: plan.maxBuildings,
+        maxStaffUsers: plan.maxStaffUsers,
+        effectiveFrom: new Date(),
+        reason: "The demo's own price list",
+      },
     }));
   const endDate = new Date(cal.at(4, 1));
   endDate.setUTCFullYear(endDate.getUTCFullYear() + 1);
   const membership = await db.companyMembership.create({
-    data: { companyId: C, planId: plan.id, startDate: cal.start(0), endDate, status: "ACTIVE" },
+    data: { companyId: C, planId: plan.id, planVersionId: planVersion.id, startDate: cal.start(0), endDate, status: "ACTIVE" },
   });
   await db.company.update({ where: { id: C }, data: { currentPlanId: plan.id, currentMembershipId: membership.id } });
   log(`  Plan: ${plan.name}`);

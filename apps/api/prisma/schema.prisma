@@ -2709,27 +2709,83 @@ enum PromoScope {
   COMPANY_LIST
 }
 
+/// A named, priced bundle, as DATA (the owner, PLATFORM.md section 2). The priced fields here are
+/// the CURRENT version - what a new company would be sold today - and they mirror the newest
+/// SubscriptionPlanVersion row, written only by the one path that creates one. What an EXISTING
+/// company pays is never read from here: it is read from the version its membership is pinned to,
+/// because "changing a plan's price does not silently change what a company pays".
+///
+/// `maxUnits` is NO LONGER COUNTED FOR ANYTHING (16 November 2026): "Units are free, and they are
+/// never counted for money... Buildings are the only thing that is counted." The field itself stays,
+/// with a default of -1, for one reason: it is part of a frozen response
+/// (company-core-lists.characterisation pins `currentPlan` including this key), and ADR-018 freezes
+/// the shape. It is the same judgement as `totalApartments`: the ruling was about what a person
+/// reads and what we charge for, not about breaking a contract. No screen shows it, no price uses
+/// it, and nothing writes anything but the default.
+///
+/// `retiredAt` replaces deleting: "A plan in use cannot be deleted, only retired - new companies
+/// cannot pick it, existing companies keep it."
 model SubscriptionPlan {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  name          String   @unique
-  monthlyPrice  Float
-  setupPrice    Float
-  maxBuildings  Int
-  maxUnits      Int
-  maxStaffUsers Int
-  isActive      Boolean  @default(true)
-  isDeleted     Boolean  @default(false)
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                     String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                   String    @unique
+  monthlyPrice           Float
+  setupPrice             Float
+  /// What one building over the allowance costs, per month. The owner's section 2: buildings are the
+  /// only thing counted for money.
+  pricePerExtraBuilding  Float     @default(0)
+  maxBuildings           Int
+  /// Never counted (see the note above); kept because a frozen response carries the key.
+  maxUnits               Int       @default(-1)
+  /// -1 means unlimited. No screen ever prints a negative number as a limit (his section 3): the
+  /// word "Unlimited" is what a person reads.
+  maxStaffUsers          Int
+  /// The newest version number; SubscriptionPlanVersion holds one row per priced snapshot.
+  currentVersion         Int       @default(1)
+  /// Retired: no new company may be put on it, every company already on it keeps it.
+  retiredAt              DateTime?
+  isActive               Boolean   @default(true)
+  isDeleted              Boolean   @default(false)
+  sortOrder              Int       @default(0)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   features         SubscriptionPlanFeature[]
   memberships      CompanyMembership[]
+  versions         SubscriptionPlanVersion[]
   currentCompanies Company[]                 @relation("CompanyCurrentPlan")
 
   @@index([isActive])
   @@index([sortOrder])
   @@index([isDeleted])
+  @@index([retiredAt])
+}
+
+/// One priced snapshot of a plan, with who made it, when and why. A price change appends one of
+/// these and moves the plan's mirror; it never edits a row here, because a company pinned to an
+/// earlier version must keep paying what it joined on (the owner, PLATFORM.md section 3, rule 2:
+/// "The day someone edits the Growth plan to please one client, every other Growth client changes
+/// too").
+model SubscriptionPlanVersion {
+  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
+  planId                String   @db.ObjectId
+  plan                  SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  version               Int
+  monthlyPrice          Float
+  setupPrice            Float
+  pricePerExtraBuilding Float
+  maxBuildings          Int
+  maxStaffUsers         Int
+  /// The day this pricing began to be sold. Not a date anything acts on by itself.
+  effectiveFrom         DateTime
+  /// Required: a price is a decision, so it carries its reason, like every other decision here.
+  reason                String
+  createdById           String?  @db.ObjectId
+  createdAt             DateTime @default(now())
+
+  memberships CompanyMembership[]
+
+  @@unique([planId, version])
+  @@index([planId])
 }
 
 model SubscriptionFeatureDefinition {
@@ -2760,11 +2816,16 @@ model SubscriptionPlanFeature {
   @@index([featureKey])
 }
 
+/// What one company holds. `planVersionId` is the priced snapshot it joined on: a later price
+/// change appends a new version and leaves this alone, so what the company pays does not move until
+/// somebody moves it, deliberately, with a date (the owner, PLATFORM.md section 3).
 model CompanyMembership {
   id        String           @id @default(auto()) @map("_id") @db.ObjectId
   companyId String           @db.ObjectId
   company   Company          @relation("CompanyMemberships", fields: [companyId], references: [id])
   planId    String           @db.ObjectId
+  planVersionId String? @db.ObjectId
+  planVersion   SubscriptionPlanVersion? @relation(fields: [planVersionId], references: [id])
   plan      SubscriptionPlan @relation(fields: [planId], references: [id])
   startDate DateTime
   endDate   DateTime

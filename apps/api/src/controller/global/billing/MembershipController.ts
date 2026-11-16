@@ -117,11 +117,14 @@ export const assignPlanToCompany = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
+    // A retired plan cannot be sold to anybody new (the owner, PLATFORM.md section 3, rule 1:
+    // "new companies cannot pick it, existing companies keep it"), so it is refused HERE rather
+    // than merely hidden on a screen.
     const plan = await prisma.subscriptionPlan.findFirst({
-      where: { id: parsed.data.planId, isDeleted: false, isActive: true },
+      where: { id: parsed.data.planId, isDeleted: false, isActive: true, retiredAt: null },
     });
     if (!plan) {
-      return res.status(404).json({ success: false, error: "Plan not found" });
+      return res.status(404).json({ success: false, error: "Plan not found, or retired and no longer sold" });
     }
 
     const membership = await createMembershipPeriod({

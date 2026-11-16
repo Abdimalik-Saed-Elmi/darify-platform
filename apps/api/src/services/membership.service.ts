@@ -63,10 +63,28 @@ export async function createMembershipPeriod(input: {
   const expiringSoonDays = await getExpiringSoonDays();
   const status = getMembershipStatus(endDate, expiringSoonDays);
 
+  /*
+   * A MEMBERSHIP IS PINNED TO THE PRICED VERSION IT JOINED ON (item 2, 16 November 2026; the owner,
+   * PLATFORM.md section 3): "Changing a plan's price does not silently change what a company pays.
+   * A price change creates a new version; existing companies stay on the version they joined on
+   * until somebody moves them, deliberately, with a date."
+   *
+   * The newest version at this moment is the one being sold today, so that is what this company
+   * joins on. A plan with no version at all - only possible for rows seeded before item 2 - leaves
+   * the pin null rather than refusing the membership; the plan's own prices still read correctly,
+   * and the Plans screen shows such a plan as v1.
+   */
+  const joinedOn = await db.subscriptionPlanVersion.findFirst({
+    where: { planId: input.planId },
+    orderBy: { version: "desc" },
+    select: { id: true },
+  });
+
   const membership = await db.companyMembership.create({
     data: {
       companyId: input.companyId,
       planId: input.planId,
+      planVersionId: joinedOn?.id ?? null,
       startDate,
       endDate,
       status,
