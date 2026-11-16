@@ -1,9 +1,21 @@
 {
-  "note": "The files the golden master is EXPECTED to differ on, and why. The compare refuses a difference that is not here, and refuses an entry here that no longer differs - because a baseline that forgives itself is not a baseline. Added 16 November 2026 under the owner's rule that a verdict is never read out of human-readable output: until then, the way anyone knew these were the four was that I read the log and diffed it against the previous landing's by eye.",
+  "note": "The files the golden master is EXPECTED to differ on, why, and - since 16 November 2026, 19:00 - WHAT the difference is, as the candidate's own sha256. The compare refuses a difference that is not here, refuses an entry here that no longer differs, and refuses an entry whose content is no longer the content recorded. The third of those was missing: until that evening this file held names only, so the two trial balances, the books health check and the WaafiPay allocation could change in ANY way and the gate printed 'as expected' and passed. It was live on every landing that day. Found by the audit of every gate, under the owner's rule that a gate is not finished until a planted failure makes it fail. The hashes below were taken from the b23-ruling5 run and confirmed byte-identical to the b22-item5 run before being recorded, so they are an expectation and not a moving target.",
   "files": {
-    "02-payment-allocation/waafipay.json": "booksStartDate: the baseline was recorded by a process in UTC+3, so it reads 2024-11-30T21:00:00.000Z where a UTC-pinned run writes 2024-12-01T00:00:00.000Z. The same instant, written from a different zone; no figure differs.",
-    "04-trial-balance/books-health-check.json": "The same booksStartDate, carried into the health check's own echo of it.",
-    "04-trial-balance/trial-balance-2025-02-28.json": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical.",
-    "04-trial-balance/trial-balance-2025-03-31.json": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical."
+    "02-payment-allocation/waafipay.json": {
+      "reason": "booksStartDate: the baseline was recorded by a process in UTC+3, so it reads 2024-11-30T21:00:00.000Z where a UTC-pinned run writes 2024-12-01T00:00:00.000Z. The same instant, written from a different zone; no figure differs.",
+      "candidateSha": "c7664f5ba202efc3cc1129dd6061408a22f0f400a6e7436ea2e20047061b47bc"
+    },
+    "04-trial-balance/books-health-check.json": {
+      "reason": "The same booksStartDate, carried into the health check's own echo of it.",
+      "candidateSha": "5a3d0e11836a7583085dd86c17d152e111dafcea6d62b6cfda6d2f3344146375"
+    },
+    "04-trial-balance/trial-balance-2025-02-28.json": {
+      "reason": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical.",
+      "candidateSha": "5feef3b924aa7d55f8e17407100ed7404081bc500f69b6b2683d1fb58c0a9534"
+    },
+    "04-trial-balance/trial-balance-2025-03-31.json": {
+      "reason": "The same booksStartDate in the trial balance's header. Every balance, debit and credit in the file is identical.",
+      "candidateSha": "ac5906aeed5884a56798a199fe330ab38147db7613ff7b6986223657e83cd0eb"
+    }
   }
 }

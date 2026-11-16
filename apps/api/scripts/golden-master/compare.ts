@@ -10,6 +10,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
+import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences";
 
 const MAX_DIFF_LINES = Number(process.env.GM_DIFF_LINES || 60);
 
@@ -97,7 +98,10 @@ function main() {
   console.log(`baseline:  ${path.resolve(left)}`);
   console.log(`candidate: ${path.resolve(right)}\n`);
   console.log(`${"file".padEnd(width)}  ${"sha256 (baseline)".padEnd(64)}  result`);
-  const differing: string[] = [];
+  // The candidate's own hash travels with the name: recording WHERE a difference is, without
+  // recording WHAT it is, let a recorded file change in any way and still pass. See
+  // ./expected-differences.ts for the hole and the rule.
+  const differing: Array<{ file: string; candidateSha: string }> = [];
   for (const f of files) {
     const a = path.join(left, f);
     const b = path.join(right, f);
@@ -105,11 +109,11 @@ function main() {
     const hb = fs.existsSync(b) ? sha(fs.readFileSync(b)) : "(missing)";
     const same = ha === hb && ha !== "(missing)";
     console.log(`${f.padEnd(width)}  ${ha.padEnd(64)}  ${same ? "identical" : `DIFFERS (candidate ${hb.slice(0, 16)}…)`}`);
-    if (!same) differing.push(f);
+    if (!same) differing.push({ file: f, candidateSha: hb });
   }
   const note = documentCountNote(left, right);
   if (note) console.log(`\n${note}`);
-  for (const f of differing) {
+  for (const { file: f } of differing) {
     const a = path.join(left, f);
     const b = path.join(right, f);
     console.log(`\n=== ${f} ===  (- baseline, + candidate)`);
@@ -136,7 +140,12 @@ function main() {
    * With --expected=<file>, the differing set must EQUAL the recorded set:
    *   - a file that differs and is not in the list  -> FAIL (something moved);
    *   - a file in the list that is now identical    -> FAIL (the list is stale; the entry comes out
-   *     deliberately, because a baseline that quietly forgives itself is not a baseline).
+   *     deliberately, because a baseline that quietly forgives itself is not a baseline);
+   *   - a file in the list that differs DIFFERENTLY -> FAIL. This third one was missing until the
+   *     audit of every gate found it on 16 November at 19:00: the recorded set held file NAMES, so
+   *     both trial balances, the books health check and the WaafiPay allocation could change in any
+   *     way at all - a wrong balance, a missing line - and this gate printed "as expected" and
+   *     passed. It was live on every landing that day. An entry now carries the candidate's sha256.
    * Without the flag it behaves exactly as it always has, so nothing that calls it today changes.
    */
   const expectedArg = process.argv.slice(2).find((a) => a.startsWith("--expected="))?.slice("--expected=".length);
@@ -146,34 +155,52 @@ function main() {
 EXPECTED-DIFFERENCES FILE NOT FOUND: ${expectedArg}`);
     process.exit(2);
   }
-  let expected: Record<string, string> = {};
+  let expected: ExpectedDifferencesFile["files"] = {};
   try {
-    expected = (JSON.parse(fs.readFileSync(expectedArg, "utf8")) as { files?: Record<string, string> }).files ?? {};
+    expected = (JSON.parse(fs.readFileSync(expectedArg, "utf8")) as ExpectedDifferencesFile).files ?? {};
   } catch (e) {
     console.log(`
 EXPECTED-DIFFERENCES FILE UNREADABLE: ${(e as Error).message}`);
     process.exit(2);
   }
-  const expectedKeys = Object.keys(expected).sort();
-  const unexpected = differing.filter((f) => !expectedKeys.includes(f));
-  const stale = expectedKeys.filter((f) => !differing.includes(f));
+
+  const judgement = judgeExpectedDifferences(differing, expected);
   console.log(`
-expected to differ: ${expectedKeys.length} file(s), from ${path.resolve(expectedArg)}`);
-  for (const f of expectedKeys) console.log(`  ${differing.includes(f) ? "as expected      " : "NO LONGER DIFFERS"}  ${f} - ${expected[f]}`);
-  if (unexpected.length) {
+expected to differ: ${Object.keys(expected).length} file(s), from ${path.resolve(expectedArg)}`);
+  for (const line of judgement.lines) console.log(line);
+
+  if (judgement.unexpected.length) {
     console.log(`
 UNEXPECTED DIFFERENCE(S), which is the gate failing:`);
-    for (const f of unexpected) console.log(`  ${f}`);
+    for (const f of judgement.unexpected) console.log(`  ${f}`);
   }
-  if (stale.length) {
+  if (judgement.stale.length) {
     console.log(`
 THESE NO LONGER DIFFER, so the expectation is stale and must be removed by hand:`);
-    for (const f of stale) console.log(`  ${f}`);
+    for (const f of judgement.stale) console.log(`  ${f}`);
   }
-  const bad = unexpected.length + stale.length;
+  if (judgement.changed.length) {
+    console.log(`
+THESE DIFFER, BUT NOT IN THE WAY RECORDED - the difference itself has changed, which is the
+thing a file-name-only baseline could not see:`);
+    for (const c of judgement.changed) {
+      console.log(`  ${c.file}`);
+      console.log(`    recorded candidate sha256: ${c.recorded}`);
+      console.log(`    found    candidate sha256: ${c.found}`);
+    }
+    console.log(`
+  If the new content is correct, record the new sha256 deliberately. Do not widen the entry.`);
+  }
+  if (judgement.unhashed.length) {
+    console.log(`
+THESE ARE RECORDED BY NAME WITH NO sha256, which is the old, blind form of this file:`);
+    for (const f of judgement.unhashed) console.log(`  ${f}`);
+  }
+
+  const counts = `${judgement.unexpected.length} unexpected, ${judgement.stale.length} stale, ${judgement.changed.length} changed, ${judgement.unhashed.length} unhashed`;
   console.log(`
-golden master verdict: ${bad ? `FAIL (${unexpected.length} unexpected, ${stale.length} stale)` : `PASS (${differing.length} differ, every one of them recorded)`}`);
-  process.exit(unexpected.length || stale.length ? 1 : 0);
+golden master verdict: ${judgement.ok ? `PASS (${differing.length} differ, every one recorded by name AND content)` : `FAIL (${counts})`}`);
+  process.exit(judgement.ok ? 0 : 1);
 }
 
 /**
