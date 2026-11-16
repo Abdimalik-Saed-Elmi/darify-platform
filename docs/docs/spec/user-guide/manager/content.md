@@ -115,7 +115,7 @@ undone: Lacagta la qoray si aamusnaan ah looma tirtiri karo: haddii ay khalad ta
 [cannot]
 ## Waxa aadan samayn karin, iyo sababta
 body: Qaybtan waxay joojinaysaa in aad u malayso nidaamku inuu khaldan yahay marka uu wax kaa diido. Mid kasta oo hoos ku qoran waa go'aan la qaatay, ee ma aha cilad.
-- **Books**, **Chart of Accounts**, **Journal**, **Balance Sheet**, **Profit and Loss** — ma arki kartid. Waayo: xisaabta guud ee shirkadda waa shaqada maamulaha shirkadda (**Admin**). Adiga waxaa lagaa rabaa in lacagtu si sax ah u gasho; isaga ayaa buugga guud hubiya. Sidaas darteed "bisha xidhida" kuma jirto hagahan.
+- **Books**, **Chart of Accounts**, **Journal**, **Balance Sheet**, **Profit & Loss** — ma arki kartid. Waayo: xisaabta guud ee shirkadda waa shaqada maamulaha shirkadda (**Admin**). Adiga waxaa lagaa rabaa in lacagtu si sax ah u gasho; isaga ayaa buugga guud hubiya. Sidaas darteed "bisha xidhida" kuma jirto hagahan.
 - **Association Management** iyo **Real Estate** — ma arki kartid. Waayo: kuwaasi waa laba ganacsi oo kale oo shirkaddu leedahay, mana aha shaqada dhismaha la kiraynayo.
 - **Staff** iyo **Payroll** — ma arki kartid. Mushaharka iyo shaqaalaha waa qaybta maamulka sare.
 - **Dhismayaasha aan lagugu xilsaarin** — ma arki kartid. Liiskaagu wuxuu ka kooban yahay dhismayaashaada oo keliya; tirooyinka shaashaddaaduna sidoo kale.
@@ -157,3 +157,8 @@ body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu batoonka ugu qoran yahay, ma
 - **Period / Payment month** — Muddada / bisha lacag-bixinta.
 - **Statement** — Warbixin xisaabeed: wax kasta oo dhacay muddo gudaheed.
 - **Expense** — Kharash: lacag shirkadu bixisay.
+- **Chart of Accounts** — Liiska xisaabaadka.
+- **Balance Sheet** — Miisaanka xisaabeed.
+- **Profit & Loss** — Faa'iido iyo Khasaare.
+- **Admin** — Maamulaha Shirkadda.
+- **Manager** — Maamulaha Dhismaha.

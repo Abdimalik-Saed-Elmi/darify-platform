@@ -1,0 +1,3 @@
+Hold 6af393442b7225ad21f51c59 cannot be cleared by a user who raised or worked on deal 6af393442b7225ad21f51c51. Another user, who has not, must clear it.
+
+Why: a hold cannot be cleared by anyone who opened the deal, moved it, raised this hold, or is its buyer or seller, and a second login of the same person counts as the same person. Another administrator who has not touched this deal must clear it. Upholding is open to anyone, because it keeps the deal blocked.
