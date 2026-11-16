@@ -168,7 +168,7 @@ describe.skipIf(!local)("assoc owner statements and the three-way reconciliation
     db = new PrismaClient({ datasourceUrl: dbUrl() });
 
     const company = await db.company.create({
-      data: { name: "Synthetic Co", businessType: "PROPERTY_MANAGEMENT", phone: "000", email: "synthetic@example.invalid", country: "SO", city: "X", currency: "USD", timezone: "UTC" },
+      data: { name: "Synthetic Co", phone: "000", email: "synthetic@example.invalid", country: "SO", city: "X", currency: "USD", timezone: "UTC" },
     });
     ids.company = company.id;
     await db.booksSettings.create({ data: { companyId: company.id, booksStartDate: d(-1, 1) } });

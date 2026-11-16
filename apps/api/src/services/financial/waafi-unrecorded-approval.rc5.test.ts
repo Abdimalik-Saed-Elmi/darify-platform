@@ -86,7 +86,7 @@ beforeEach(() => {
   h.purchase = null;
   const db = new FakePrisma({ schema: true });
   h.db = db;
-  db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", businessType: "PROPERTY_MANAGEMENT" });
+  db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M" });
   db.seed("account", { id: ACC, companyId: C, name: "EVC", code: "EVC", type: "MOBILE_MONEY", balance: 0, isDeleted: false, isActive: true });
   db.seed("tenant", { id: TEN, companyId: C, userId: TENANT_USER, displayName: "T", contactPhone: "616", isDeleted: false });
   db.seed("invoice", {

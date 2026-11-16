@@ -12,7 +12,6 @@
                 "name": "B Block 1"
               }
             ],
-            "businessType": "PROPERTY_MANAGEMENT",
             "createdAt": "2026-10-01T00:01:08.000Z",
             "currency": "USD",
             "email": "b@company.test",
@@ -85,7 +84,6 @@
                 "name": "A Block 2"
               }
             ],
-            "businessType": "PROPERTY_MANAGEMENT",
             "createdAt": "2026-10-01T00:00:06.000Z",
             "currency": "USD",
             "currentMembershipId": "id0004",
@@ -175,7 +173,6 @@
         "performanceData": [
           {
             "company": {
-              "businessType": "PROPERTY_MANAGEMENT",
               "id": "id0003",
               "isActive": true,
               "name": "Company A"

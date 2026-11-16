@@ -95,7 +95,7 @@ describe.skipIf(!local)("brief 15 B on a real mongod: give the buyer an owner lo
 
   async function company(name = "Hamar Homes") {
     const c = await db.company.create({
-      data: { name, businessType: "PROPERTY_MANAGEMENT", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" } as Prisma.CompanyUncheckedCreateInput,
+      data: { name, phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" } as Prisma.CompanyUncheckedCreateInput,
       select: { id: true },
     });
     const admin = await db.user.create({ data: { email: `admin-${c.id}@example.test`, password: "x", name: "Ahmed", role: "ADMIN", companyId: c.id }, select: { id: true } });

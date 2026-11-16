@@ -139,7 +139,7 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
       if (!name.startsWith("system.")) await prisma.$runCommandRaw({ delete: name, deletes: [{ q: {}, limit: 0 }] });
     }
     const company = await prisma.company.create({
-      data: { name: "Hamar Homes (invented)", businessType: "PROPERTY_MANAGEMENT", phone: "+252610000000", email: "m14@example.test", country: "Somalia", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
+      data: { name: "Hamar Homes (invented)", phone: "+252610000000", email: "m14@example.test", country: "Somalia", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     const building = await prisma.building.create({ data: { companyId: company.id, name: "Waberi Heights" } });
     const unit = await prisma.unit.create({ data: { companyId: company.id, buildingId: building.id, unitNumber: "101", floorNumber: 1 } });

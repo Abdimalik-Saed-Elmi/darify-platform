@@ -106,7 +106,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   // ------------------------------------------------------------------ fixtures
   async function company(timezone = "Africa/Mogadishu") {
     const c = await db.company.create({
-      data: { name: "Handover Co", businessType: "PROPERTY_MANAGEMENT", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone } as Prisma.CompanyUncheckedCreateInput,
+      data: { name: "Handover Co", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "SO", city: "Mogadishu", currency: "USD", timezone } as Prisma.CompanyUncheckedCreateInput,
       select: { id: true },
     });
     return c.id;

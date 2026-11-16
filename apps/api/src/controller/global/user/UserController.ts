@@ -136,7 +136,6 @@ export const getAllUsers = async (req: Request, res: Response) => {
         company: {
           select: {
             name: true,
-            businessType: true,
           },
         },
         createdAt: true,
@@ -176,7 +175,6 @@ export const getUserById = async (req: Request, res: Response) => {
         company: {
           select: {
             name: true,
-            businessType: true,
           },
         },
         createdAt: true,

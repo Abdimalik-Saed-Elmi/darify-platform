@@ -110,7 +110,6 @@ export const getPerformanceReport = async (req: Request, res: Response) => {
       company: {
         id: company.id,
         name: company.name,
-        businessType: company.businessType,
         isActive: company.isActive,
       },
       metrics: {
@@ -177,7 +176,6 @@ export const getSystemReport = async (_req: Request, res: Response) => {
       select: {
         id: true,
         name: true,
-        businessType: true,
         createdAt: true,
         isActive: true,
       },
@@ -222,7 +220,7 @@ export const exportReportData = async (req: Request, res: Response) => {
       case "companies":
         payload = await prisma.company.findMany({
           where: { isDeleted: false },
-          select: { id: true, name: true, businessType: true, isActive: true },
+          select: { id: true, name: true, isActive: true },
         });
         break;
       case "financial":

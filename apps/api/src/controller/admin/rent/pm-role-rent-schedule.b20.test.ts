@@ -70,7 +70,7 @@ const notRoleRefused = (out: { status: number; body: { code?: string } }) => {
 
 beforeEach(() => {
   h.db = new FakePrisma({ schema: true });
-  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", businessType: "PROPERTY_MANAGEMENT", timezone: "Africa/Mogadishu" });
+  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", timezone: "Africa/Mogadishu" });
   h.db.seed("building", { id: "b1", companyId: C, name: "Dayax", isDeleted: false });
   for (const [id, unitNumber] of [["in7", "7"], ["out1", "1"]] as const) h.db.seed("unit", { id, companyId: C, buildingId: "b1", unitNumber, isDeleted: false });
   // Running leases on both units: ruling C judges the row's own period, not whether a lease runs.

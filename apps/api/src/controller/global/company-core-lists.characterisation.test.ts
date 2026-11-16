@@ -21,6 +21,19 @@ import type { Request, Response } from "express";
  *   a snapshot match means deep equality.
  * Key order and real-MongoDB row order were checked separately against the
  * harness mongod (Revision 3 of docs/findings/ARCHITECTURE-TEST-report.md).
+ *
+ * ONE DELIBERATE RE-RECORD, 16 November 2026: `businessType` is gone from six of these snapshots
+ * (nine keys). ADR-018 freezes these shapes so that a change to them is a decision somebody makes
+ * rather than something that happens, and this is the decision, in the owner's own words:
+ *
+ *   "Cut 'Business type'. Property management / Real estate / Developer, and nothing in the system
+ *    behaves differently because of it. A field that changes nothing teaches the person filling it
+ *    in that fields do not matter... It comes out with item 5, every one of the 61."
+ *
+ * Counted first: 61 places, 19 in the API and 42 in the web, and **0** of them branched on its
+ * value. Every web use went in the same stretch, so no screen reads the key these responses used to
+ * carry. The re-record was surgical - only that key was deleted from each file, and each file was
+ * re-parsed as JSON afterwards - so nothing else could slip into a baseline under cover of it.
  */
 
 const holder = vi.hoisted(() => ({ db: null as unknown as { asGlobalClient: Record<string | symbol, unknown> } }));
@@ -85,7 +98,7 @@ function seed(db: FakePrisma) {
   const out: Record<string, string> = { staff: staff.id as string };
   for (const [tag, n] of [["A", 3], ["B", 2]] as const) {
     const company = db.seed("company", {
-      name: `Company ${tag}`, email: `${tag.toLowerCase()}@company.test`, phone: "0611111111", businessType: "PROPERTY_MANAGEMENT",
+      name: `Company ${tag}`, email: `${tag.toLowerCase()}@company.test`, phone: "0611111111",
       currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false, logo: null,
     });
     const cid = company.id as string;
@@ -226,8 +239,7 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
       { fieldname: "document_2", originalname: "tax.pdf", size: 9, mimetype: "application/pdf" },
     ];
     const r = await call(createCompany as Handler, {
-      body: {
-        businessType: "PROPERTY_MANAGEMENT", name: "Company C", code: "CC", email: "c@company.test", phone: "0612345678",
+      body: { name: "Company C", code: "CC", email: "c@company.test", phone: "0612345678",
         country: "Somalia", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu",
         superAdminName: "Admin C", superAdminEmail: "admin@c.test", password: "password123",
         document_1_name: "Licence", document_2_name: "Tax certificate",
@@ -244,8 +256,7 @@ describe("platform reads of core rows through Company (frozen responses, ADR-018
 
   it("phase 6: creating a Company issues ONE invitation for its administrator, and the e-mail carries the link, not a password", async () => {
     const r = await call(createCompany as Handler, {
-      body: {
-        businessType: "PROPERTY_MANAGEMENT", name: "Company D", code: "CD", email: "d@company.test", phone: "0612345679",
+      body: { name: "Company D", code: "CD", email: "d@company.test", phone: "0612345679",
         country: "Somalia", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu",
         superAdminName: "Admin D", superAdminEmail: "admin@d.test", password: "password123",
       },

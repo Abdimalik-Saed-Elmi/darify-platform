@@ -85,7 +85,7 @@ describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
     const { cursor } = (await prisma.$runCommandRaw({ listCollections: 1, nameOnly: true })) as { cursor: { firstBatch: { name: string }[] } };
     for (const { name } of cursor.firstBatch) await prisma.$runCommandRaw({ delete: name, deletes: [{ q: {}, limit: 0 }] });
     const company = await prisma.company.create({
-      data: { name: "Hamar Homes", businessType: "PROPERTY_MANAGEMENT", phone: "+252610000000", email: "pm-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
+      data: { name: "Hamar Homes", phone: "+252610000000", email: "pm-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     C = company.id;
     await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: utc("2026-10-01") } });

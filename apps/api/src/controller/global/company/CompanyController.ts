@@ -202,7 +202,6 @@ export const createCompany = async (req: Request, res: Response) => {
     const result = await prisma.$transaction(async (tx) => {
       // Create company data with logo only
       const companyData: any = {
-        businessType: body.businessType,
         name: body.name,
         code: body.code,
         phone: body.phone,
@@ -352,7 +351,7 @@ export const createCompany = async (req: Request, res: Response) => {
         entityType: "COMPANY",
         entityId: result.company.id,
         newData: result.company,
-        description: `Created new ${body.businessType} company: ${result.company.name}`,
+        description: `Created the company ${result.company.name}`,
         ipAddress: req.ip,
         userAgent: req.get("User-Agent"),
         userId: req.user?.id,
@@ -361,7 +360,6 @@ export const createCompany = async (req: Request, res: Response) => {
         userRole: req.user?.role,
         companyId: req.user?.companyId,
         metadata: {
-          companyType: body.businessType,
           companyName: result.company.name,
           companyCode: result.company.code,
           superAdminEmail: result.superAdmin.email,
@@ -476,7 +474,6 @@ export const getCompanyById = async (req: Request, res: Response) => {
 };
 
 const COMPANY_UPDATE_PRISMA_KEYS = [
-  "businessType",
   "name",
   "code",
   "email",
@@ -622,7 +619,6 @@ export const deleteCompany = async (req: Request, res: Response) => {
       companyId: req.user?.companyId,
       metadata: {
         deletedCompanyName: company.name,
-        deletedCompanyBusinessType: company.businessType,
       },
     });
 
@@ -676,7 +672,6 @@ export const getCompanyReport = async (req: Request, res: Response) => {
       data: {
         id: company.id,
         name: company.name,
-        businessType: company.businessType,
         totalUsers: company.users.length,
         totalBuildings: company.buildings.length,
         totalBranches: company.buildings.length,

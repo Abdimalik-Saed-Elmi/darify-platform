@@ -236,7 +236,6 @@ export async function seedDemoCompany(options: {
   const company = await db.company.create({
     data: {
       name: DEMO_COMPANY_NAME,
-      businessType: "PROPERTY_MANAGEMENT",
       code: "HH",
       phone: DEMO_PHONE,
       email: DEMO_COMPANY_EMAIL,

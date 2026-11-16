@@ -11,11 +11,6 @@ const timeZoneField = z
   });
 
 export const companySchema = z.object({
-  businessType: z.enum([
-    "REAL_ESTATE",
-    "PROPERTY_MANAGEMENT",
-    "DEVELOPER",
-  ]),
   name: z.string().min(1, "Company name is required"),
   code: z.string().min(2).max(20).optional(),
   email: z

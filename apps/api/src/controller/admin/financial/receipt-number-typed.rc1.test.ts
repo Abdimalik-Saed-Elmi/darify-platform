@@ -143,7 +143,7 @@ beforeEach(() => {
   h.db = new FakePrisma({ schema: true });
   h.indexFrom = T; // after the release: the partial index exists
   h.forceCollision = false;
-  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", businessType: "PROPERTY_MANAGEMENT" });
+  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M" });
   h.db.seed("tenant", { id: TEN, companyId: C, firstName: "A", lastName: "B", isDeleted: false });
   h.db.seed("account", { id: ACC, companyId: C, name: "Cash", code: "CASH", type: "CASH", balance: 0, isDeleted: false, isActive: true });
   h.db.seed("paymentMethod", { id: PM, companyId: C, name: "Cash", isDeleted: false, isActive: true });

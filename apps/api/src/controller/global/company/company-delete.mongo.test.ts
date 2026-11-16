@@ -72,7 +72,7 @@ describe.skipIf(!local)("DELETE /global/company/delete/:id on a real mongod (b08
   });
 
   const makeCompany = (name: string) =>
-    db.company.create({ data: { name, businessType: "PROPERTY_MANAGEMENT", email: `${name.toLowerCase().replace(/\W+/g, "-")}@example.test`, phone: "+252000000000", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" } });
+    db.company.create({ data: { name, email: `${name.toLowerCase().replace(/\W+/g, "-")}@example.test`, phone: "+252000000000", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" } });
 
   /** One row of each kind whose Company relation b082dbd dropped; the Ownership one is soft-deleted, as the relation counted those too. */
   const children: Record<string, (companyId: string) => Promise<{ id: string }>> = {

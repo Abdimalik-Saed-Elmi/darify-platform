@@ -52,7 +52,7 @@ describe.skipIf(!local)("Management Mandate on a real mongod (Phase 0 step 8)", 
     const url = URL!.replace(/\/(\?|$)/, `/${DB}$1`);
     prisma = new PrismaClient({ datasources: { db: { url } } });
     const company = await prisma.company.create({
-      data: { name: "S8 Test Co", businessType: "PROPERTY_MANAGEMENT", phone: "0", email: "s8@test.local", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
+      data: { name: "S8 Test Co", phone: "0", email: "s8@test.local", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     companyId = company.id;
     const owner = (email: string, name: string) => prisma.user.create({ data: { email, password: "x", name, role: "PROPERTY_OWNER", companyId } });

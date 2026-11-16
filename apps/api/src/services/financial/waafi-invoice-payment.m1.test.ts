@@ -35,7 +35,7 @@ const approved = (referenceId: string) => ({ responseCode: "2001", responseMsg: 
 function setup(opts: { status?: string; amount?: number; balance?: number } = {}) {
   const db = new FakePrisma({ schema: true });
   h.db = db;
-  db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", businessType: "PROPERTY_MANAGEMENT" });
+  db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M" });
   db.seed("account", { id: ACC, companyId: C, name: "EVC", code: "EVC", type: "MOBILE_MONEY", balance: 0, isDeleted: false, isActive: true });
   const balance = opts.balance ?? 300;
   db.seed("invoice", {

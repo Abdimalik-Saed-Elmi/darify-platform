@@ -42,7 +42,6 @@ const profileUpdateSchema = z.object({
 const PROFILE_SELECT = {
   id: true,
   name: true,
-  businessType: true,
   phone: true,
   email: true,
   country: true,

@@ -123,7 +123,6 @@ function completeLoginResponse(
 interface CompanyAuthData {
   id: string;
   name: string | null;
-  businessType: string;
   isActive: boolean;
   domain?: string | null;
   logo?: string | null;
@@ -137,7 +136,6 @@ interface CompanyAuthData {
 const COMPANY_AUTH_SELECT = {
   id: true,
   name: true,
-  businessType: true,
   isActive: true,
   domain: true,
   logo: true,
@@ -156,8 +154,6 @@ function formatCompanyForClient(company: CompanyAuthData | null) {
     id: company.id,
     companyName: company.name,
     name: company.name,
-    type: company.businessType,
-    businessType: company.businessType,
     isActive: company.isActive,
     domain: company.domain ?? undefined,
     logo,

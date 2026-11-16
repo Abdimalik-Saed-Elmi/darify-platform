@@ -82,7 +82,7 @@ const notRoleRefused = (out: { status: number; body: { code?: string } }) => {
 
 beforeEach(() => {
   h.db = new FakePrisma({ schema: true });
-  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", businessType: "PROPERTY_MANAGEMENT", timezone: "Africa/Mogadishu" });
+  h.db.seed("company", { id: C, name: "Co", currency: "USD", email: "c@x", phone: "1", country: "SO", city: "M", timezone: "Africa/Mogadishu" });
   h.db.seed("tenant", { id: TEN, companyId: C, firstName: "A", lastName: "B", isDeleted: false });
   h.db.seed("account", { id: ACC, companyId: C, name: "Cash", code: "CASH", type: "CASH", balance: 0, isDeleted: false, isActive: true });
   h.db.seed("paymentMethod", { id: PM, companyId: C, name: "Cash", isDeleted: false, isActive: true });

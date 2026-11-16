@@ -3,7 +3,6 @@
     "body": {
       "data": {
         "company": {
-          "businessType": "PROPERTY_MANAGEMENT",
           "city": "Mogadishu",
           "code": "CC",
           "country": "Somalia",

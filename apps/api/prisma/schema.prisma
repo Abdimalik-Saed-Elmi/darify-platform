@@ -11,7 +11,6 @@ datasource db {
 model Company {
   id                  String       @id @default(auto()) @map("_id") @db.ObjectId
   name                String
-  businessType        BusinessType
   code                String?
   phone               String
   email               String       @unique
@@ -386,12 +385,6 @@ model UtilityCompanyPdfSettings {
 
   utilityCompanyId String         @unique @db.ObjectId
   utilityCompany   UtilityCompany @relation(fields: [utilityCompanyId], references: [id])
-}
-
-enum BusinessType {
-  REAL_ESTATE
-  PROPERTY_MANAGEMENT
-  DEVELOPER
 }
 
 enum BuildingKind {

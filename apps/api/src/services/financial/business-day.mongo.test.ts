@@ -113,7 +113,7 @@ describe.skipIf(!local)("Brief 15 A: the Company's day, on a real mongod", () =>
 
   async function company(timezone = ZONE) {
     const c = await db.company.create({
-      data: { name: "Hamar Homes", businessType: "PROPERTY_MANAGEMENT", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "Somalia", city: "Mogadishu", currency: "USD", timezone } as Prisma.CompanyUncheckedCreateInput,
+      data: { name: "Hamar Homes", phone: "000", email: `co-${new BSON.ObjectId().toHexString()}@example.test`, country: "Somalia", city: "Mogadishu", currency: "USD", timezone } as Prisma.CompanyUncheckedCreateInput,
       select: { id: true },
     });
     await db.companySettings.create({ data: { companyId: c.id, invoiceDueDay: 5 } as Prisma.CompanySettingsUncheckedCreateInput });

@@ -57,7 +57,7 @@ describe.skipIf(!local)("the sales Deal service on a real mongod", () => {
     const { cursor } = (await prisma.$runCommandRaw({ listCollections: 1, nameOnly: true })) as { cursor: { firstBatch: { name: string }[] } };
     for (const { name } of cursor.firstBatch) await prisma.$runCommandRaw({ delete: name, deletes: [{ q: {}, limit: 0 }] });
     const company = await prisma.company.create({
-      data: { name: "Hodan Realty", businessType: "REAL_ESTATE", phone: "+252610000000", email: "sales-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
+      data: { name: "Hodan Realty", phone: "+252610000000", email: "sales-test@example.invalid", country: "SO", city: "Mogadishu", currency: "USD", timezone: "Africa/Mogadishu" },
     });
     C = company.id;
     await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: new Date("2026-10-01T00:00:00.000Z") } }); // a date label (Brief 15 A, R10-G3(a))
