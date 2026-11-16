@@ -5,6 +5,28 @@
  * zone, and a developer machine at UTC+3). A date built in the process's own zone passes under one
  * and fails under the other. `npm test` runs this after the plain `vitest run`.
  *
+ * ROW 5 OF THE GATE AUDIT, ANSWERED 17 November 2026 - READ THIS BEFORE "FIXING" THE TWO PASSES.
+ *
+ * THE TWO PASSES ARE EQUIVALENT TODAY, AND THAT IS CORRECT. `src/utils/process-zone.ts` calls
+ * `pinProcessZoneToUtc()` at module load, which sets `process.env.TZ = "UTC"` whenever it is anything
+ * else, and `business-timezone.ts` imports it. So the `TZ=Africa/Mogadishu` pass has its zone
+ * overwritten back to UTC before the first assertion runs: it repeats the UTC pass. The audit was
+ * right that this gate checks one thing twice.
+ *
+ * But the pin is not the fault - THE PIN IS WHAT MADE THE CLASS OF BUG IMPOSSIBLE. "The server
+ * process's zone never decides a day" (round 10 R10-G1). Nobody re-aimed this gate afterwards, so its
+ * comment went on describing a hazard the product had already closed.
+ *
+ * DO NOT remove the pin to make this pass "meaningful". A developer machine at UTC+3 would start
+ * writing 21:00Z midnights again, which is the bug, not the test. The assertion that can actually be
+ * proved now lives in `src/utils/process-zone.business-day.test.ts`: it shows the hazard is real
+ * (a UTC+3 process builds 1 January as 2025-12-31T21:00:00Z) and that the pin removes it, in process,
+ * both ways. Remove the pin and two of its four cases go red by name - which these two spawned passes
+ * could never do.
+ *
+ * The two passes stay, because they cost a few minutes and they would catch a suite that reads the
+ * zone WITHOUT importing the pin.
+ *
  * No shell is involved (Windows has no `TZ=... cmd` syntax): vitest is spawned directly with the
  * zone in its environment, which Node reads at start-up in every worker.
  */
