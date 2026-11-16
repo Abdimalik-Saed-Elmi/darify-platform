@@ -44,7 +44,18 @@ function pickConfiguredChannels(ctx: SendContext): ReminderChannel[] {
   return channels;
 }
 
-/** Silently delivers a newly saved bill via configured channels with PDF, then clears ?deliver=1. */
+/**
+ * Silently delivers a newly saved bill via configured channels with PDF, then clears `?deliver=1`.
+ *
+ * NOTHING IN THIS APPLICATION SETS THAT FLAG (verified 17 November 2026: this file is the only one in
+ * the whole web app that mentions `deliver`). So this component is unreachable, and the "Save & send"
+ * button that was supposed to reach it has been renamed to "Save" rather than left lying about what it
+ * does - the owner's ruling of 01:20, "make it true or take the words off the button".
+ *
+ * It is kept rather than deleted because it is the mechanism, and the mechanism is wanted: the way to
+ * make the button true again is to navigate here with `?deliver=1` after a save. Whoever does that
+ * owes the button its words back, and a test that a bill actually reaches a tenant.
+ */
 export function BillAutoDeliver({ bill }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();

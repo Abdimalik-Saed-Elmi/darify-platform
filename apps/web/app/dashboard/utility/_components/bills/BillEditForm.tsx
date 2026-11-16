@@ -368,7 +368,23 @@ export function BillEditForm({ bill }: Props) {
               onClick={handleSave}
             >
               <Save className="mr-2 h-4 w-4" />
-              {saveMutation.isPending ? "Saving…" : "Save & send"}
+              {/*
+                * IT SAID "Save & send" AND IT NEVER SENT (the owner, 17 November 2026, 01:20: "make it
+                * true or take the words off the button. Your call which.").
+                *
+                * Verified before changing it: `BillAutoDeliver` delivers a bill only when the URL
+                * carries `?deliver=1`, and that component is THE ONLY FILE IN THE WEB APP that mentions
+                * the flag - nothing sets it, here or in the create flow. So the delivery machinery is
+                * unreachable and every "Save & send" in this portal saved and stopped.
+                *
+                * The words come off rather than the behaviour going in, because making it true means
+                * sending real messages to a tenant through configured channels, and I cannot watch that
+                * happen tonight - no channel is configured and the database is down. A button that
+                * claims to send and does not is the same fault as the Delete button he had me remove:
+                * a control that cannot work is worse than no control. Sending is still one press away
+                * on the bill's own page, where it works and says what it did.
+                */}
+              {saveMutation.isPending ? "Saving…" : "Save"}
             </Button>
           </div>
         </div>
