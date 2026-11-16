@@ -224,3 +224,62 @@ describe("what a company pays, worked out in one place", () => {
     }
   });
 });
+
+/**
+ * FINDING 1 OF THE SIXTH LEDGER VERDICT ON THE CHARGE PATH (17 November 2026). It FAILED on this.
+ *
+ * `{kind: "extra_buildings", buildings: -6}` - a plausible typo for 6 - was accepted with a 201. The
+ * allowance became `included + (-6)`, so a company holding three buildings was four "over" its
+ * allowance, and a 100-a-month plan was charged 180. `-600` charged 12,060. I reproduced both before
+ * changing anything.
+ *
+ * It had been harmless until the charge path landed, because both charging routes read the plan's
+ * mirror price and ignored overrides. Wiring overrides into the charge is what turned it into money
+ * requested from a client's phone, which is why the verdict blocked on it.
+ *
+ * The tell was in the schema: `amount` and `percent` both carried `.min(0)`. `buildings` did not.
+ *
+ * Three layers, and the third is the one that matters: a negative row may ALREADY have been written,
+ * and `companyBillingPicture` is what the charge reads.
+ */
+describe("a negative extra-buildings grant is not a smaller allowance, it is a bigger bill", () => {
+  it("THE WRITER REFUSES IT - the door the typo came through", async () => {
+    seedPlanAndCompany({ buildings: 3, maxBuildings: 5, perExtra: 20 });
+    await expect(grantOverride({ companyId: C, kind: "extra_buildings", buildings: -6, reason: "Typed 6 and meant it" })).rejects.toMatchObject({ code: "BAD_VALUE" });
+    await expect(grantOverride({ companyId: C, kind: "extra_buildings", buildings: -1, reason: "One fewer" })).rejects.toMatchObject({ code: "BAD_VALUE" });
+    await expect(grantOverride({ companyId: C, kind: "extra_buildings", buildings: -600, reason: "A fat finger" })).rejects.toMatchObject({ code: "BAD_VALUE" });
+    expect(h.db.all("companyOverride")).toEqual([]);
+    // A real grant still works, or the fix would have closed the feature instead of the hole.
+    const ok = await grantOverride({ companyId: C, kind: "extra_buildings", buildings: 6, reason: "Six on the house" });
+    expect(ok.buildings).toBe(6);
+  });
+
+  it("THE READER CLAMPS IT - because a negative row may already be in the database", async () => {
+    seedPlanAndCompany({ buildings: 3, maxBuildings: 5, perExtra: 20 });
+    // Seeded straight past the writer, which is exactly the case the clamp exists for: a row written
+    // before the refusal existed. Three buildings held, five included, minus six granted.
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: -6, amount: null, percent: null,
+      startsOn: d("2026-01-01"), endsOn: null, revokedAt: null, reason: "Written before the fix",
+    });
+    const picture = await companyBillingPicture(C, AT);
+    expect(picture.buildingAllowance, "an allowance can never be negative").toBeGreaterThanOrEqual(0);
+    expect(picture.buildingsOverAllowance, "a company holding 3 of 5 included is over by nothing").toBe(0);
+    expect(picture.extraBuildingCharge).toBe(0);
+    expect(picture.effectiveMonthly, "the pinned price, and not a penny more").toBe(100);
+  });
+
+  it("and -1 never leaks out as the sentinel that means UNLIMITED", async () => {
+    seedPlanAndCompany({ buildings: 3, maxBuildings: 5, perExtra: 20 });
+    h.db.seed("companyOverride", {
+      companyId: C, kind: "extra_buildings", buildings: -6, amount: null, percent: null,
+      startsOn: d("2026-01-01"), endsOn: null, revokedAt: null, reason: "Written before the fix",
+    });
+    const picture = await companyBillingPicture(C, AT);
+    // -1 is "unlimited" to every other reader in this codebase, while unlimitedBuildings is derived
+    // from the PINNED value and would still say false. An unclamped sum could hand out -1 meaning
+    // "nothing allowed" to a reader that takes it as "everything allowed".
+    expect(picture.buildingAllowance).not.toBe(-1);
+    expect(picture.unlimitedBuildings).toBe(false);
+  });
+});

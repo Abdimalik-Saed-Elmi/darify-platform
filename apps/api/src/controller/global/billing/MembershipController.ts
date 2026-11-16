@@ -308,17 +308,37 @@ export const createSubscriptionPaymentIntent = async (req: Request, res: Respons
           "This company is not pinned to a plan version, so what it agreed to pay is not recorded anywhere. Record the plan's version 1 on the Plans screen, or run scripts/backfill-plan-versions.ts, then charge it. Nothing was charged.",
       });
     }
-    let amount = picture.effectiveMonthly;
-    let promoCodeId: string | undefined;
+    /*
+     * PROMO CODES ARE OFF ON THE CHARGE PATH (the owner, 16 November 2026, 17:50, ruling 3; applied
+     * here 17 November after the sixth ledger verdict found they were not).
+     *
+     *   "Keep the mechanism, remove its arithmetic, and switch promo codes off until they are
+     *    rebuilt as an override."
+     *
+     * This route used to apply a promo to `picture.effectiveMonthly` - a SECOND arithmetic deciding
+     * what a company is asked to pay, which is the thing the pinned version exists to prevent - and
+     * then `createPlatformPayment` applied the same promo AGAIN to the already-netted amount and
+     * stored that as the row's discount. A 100 plan at a 50% override with a 50% promo was charged 25
+     * and recorded as "25 charged, 12.50 off", which reconciles to a gross of 37.50 that never
+     * existed.
+     *
+     * Refused rather than silently ignored: a staff member who sends a promo code must be told it did
+     * not apply, or they will believe the client got it. `recordOneTimePayment` is untouched - there
+     * the amount is the gross a person typed, so its discount is computed from the right base.
+     */
     if (req.body?.promoCodeId) {
-      const preview = await applyPromoDiscount({
-        promoCodeId: req.body.promoCodeId,
-        companyId: company.id,
-        amount,
+      return res.status(400).json({
+        success: false,
+        code: "PROMO_CODES_OFF",
+        error:
+          "Promo codes are switched off until they are rebuilt as an Override (the owner's ruling of 16 November 2026). What a company pays comes from its pinned plan version and its Overrides, and nothing else. Nothing was charged.",
       });
-      amount = preview.finalAmount;
-      promoCodeId = preview.promoCodeId;
     }
+
+    // ONE calculation, and now it is true without an exception: the pinned version and the Company's
+    // Overrides, through `companyBillingPicture`. Nothing else may move this number.
+    const amount = picture.effectiveMonthly;
+    const promoCodeId: string | undefined = undefined;
 
     const payment = await createPlatformPayment({
       companyId: company.id,

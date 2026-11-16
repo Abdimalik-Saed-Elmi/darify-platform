@@ -102,6 +102,12 @@ export async function grantOverride(input: GrantOverrideInput) {
   if (kind === "discount_percent" && !(percent! > 0 && percent! <= 100)) throw new OverrideRuleError("BAD_VALUE", "A percentage discount is between 0 and 100");
   if (kind === "extra_buildings" && !Number.isInteger(buildings) ) throw new OverrideRuleError("BAD_VALUE", "Extra buildings must be a whole number");
   if (kind === "extra_buildings" && buildings === 0) throw new OverrideRuleError("BAD_VALUE", "Zero extra buildings is not an override");
+  // A NEGATIVE GRANT IS NOT A SMALLER ALLOWANCE, IT IS A BIGGER BILL (the sixth ledger verdict on the
+  // charge path, 17 November 2026). `buildings: -6` used to be accepted here and reduced the
+  // allowance below zero, so a company holding three buildings was charged for four over it: 180 a
+  // month against a 100 plan. The schema refuses it too; this is the one writer, and a caller that
+  // does not come through zod must not be able to do it either.
+  if (kind === "extra_buildings" && buildings! < 0) throw new OverrideRuleError("BAD_VALUE", "Extra buildings is a grant, not a reduction: it cannot be negative");
 
   const startsOn = input.startsOn ?? new Date();
   if (input.endsOn && input.endsOn.getTime() <= startsOn.getTime()) {
@@ -194,13 +200,36 @@ export type LiveOverride = { kind: string; amount: number | null; percent: numbe
  * minus the percentage, minus the money off. Never below zero.
  */
 export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[], buildingsUsed: number) {
-  const extraBuildingsGranted = live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + (o.buildings ?? 0), 0);
+  /*
+   * A NEGATIVE GRANT CONTRIBUTES NOTHING, and this is the clamp that actually closes finding 1.
+   *
+   * The first fix clamped the ALLOWANCE at zero, and the test written for it caught that that is not
+   * enough: with five buildings included and a stored grant of -6, the allowance clamped to 0 and a
+   * company holding three buildings was still charged for three "over" it. The grant is what must be
+   * clamped, because a negative grant is not a smaller allowance - it is not a grant at all.
+   *
+   * Clamped per ROW rather than on the sum, so one bad row cannot cancel out a real one either.
+   */
+  const extraBuildingsGranted = live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + Math.max(0, o.buildings ?? 0), 0);
   const discountAmount = live.filter((o) => o.kind === "discount_amount").reduce((n, o) => n + (o.amount ?? 0), 0);
   const discountPercent = live.filter((o) => o.kind === "discount_percent").reduce((n, o) => n + (o.percent ?? 0), 0);
 
   const included = pinned?.maxBuildings ?? 0;
   const unlimitedBuildings = included < 0;
-  const buildingAllowance = unlimitedBuildings ? -1 : included + extraBuildingsGranted;
+  /*
+   * THE CLAMP, AND IT IS THE ONE THAT MATTERS (the sixth ledger verdict, 17 November 2026).
+   *
+   * The schema and the writer now both refuse a negative grant, but a row written before they did
+   * may already be in a database, and THIS is the function the charge reads. Without the clamp, a
+   * stored `-6` makes the allowance negative, a company holding three buildings is four "over", and
+   * a 100/month plan asks a client's phone for 180.
+   *
+   * There is a second hazard in the same line: -1 is the sentinel every other reader in this codebase
+   * takes to mean "unlimited", while `unlimitedBuildings` is derived from the PINNED value above and
+   * would still say false. So an unclamped sum could hand out -1 meaning "nothing allowed" to a
+   * reader that reads it as "everything allowed". Clamping at zero closes both.
+   */
+  const buildingAllowance = unlimitedBuildings ? -1 : Math.max(0, included + extraBuildingsGranted);
   const buildingsOverAllowance = unlimitedBuildings ? 0 : Math.max(0, buildingsUsed - buildingAllowance);
   const extraBuildingCharge = round2(buildingsOverAllowance * (pinned?.pricePerExtraBuilding ?? 0));
 

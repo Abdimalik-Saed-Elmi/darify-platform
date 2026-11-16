@@ -31,7 +31,7 @@ import { assignPlanToCompany, createSubscriptionPaymentIntent } from "@/controll
 import { paySubscriptionWaafi } from "@/controller/global/billing/PlatformWaafiPayController";
 import { companyBillingPicture, grantOverride } from "@/services/company-override.service";
 import { changePlanPricing } from "@/services/subscription-plan.service";
-import { createMembershipPeriod } from "@/services/membership.service";
+import { createMembershipPeriod, extendMembershipPeriod } from "@/services/membership.service";
 
 const C = "665f0000000000000000c001";
 const STAFF = { id: "665f0000000000000000a001", role: "GLOBAL_ADMIN" as const };
@@ -442,5 +442,99 @@ describe("the sale screen's two guards", () => {
     const out = await call(assignPlanToCompany as never, { id: C }, { planId: "p2" });
     expect(out.status).toBeLessThan(400);
     expect(h.db.all("companyMembership").find((m) => m.planId === "p2")!.planVersionId).toBe(v.id);
+  });
+});
+
+/**
+ * FINDING 3 OF THE SIXTH LEDGER VERDICT (17 November 2026), and rounds 3 and 4 had both asked for it
+ * by name before that.
+ *
+ * Every renewal case in this file called `createMembershipPeriod(..., intent: "renew")` DIRECTLY. The
+ * door production actually uses is `extendMembershipPeriod`, and the whole of its protection was one
+ * literal string - `intent: "renew"` at membership.service.ts:234 - with no test anywhere calling it.
+ * Verified by grep over the tree: nothing called `extendMembershipPeriod`,
+ * `handleSubscriptionPaymentCompleted`, `extendCompanyMembership` or `markSubscriptionPaymentPaid`.
+ *
+ * So changing that one word to "sell" re-priced every renewing company to today's list price on its
+ * next renewal - round 1's finding 3, the one that took three rounds to close - and all 25 cases in
+ * this file still passed green. `tsc` catches an omitted `intent`, not a wrong one, and it does not
+ * read test files at all.
+ *
+ * These two cases go through the real door. Flip that string and they go red.
+ */
+describe("the renewal door production actually uses", () => {
+  it("extendMembershipPeriod carries the pinned version forward - it does not re-price to today", async () => {
+    const { v1 } = setup({ monthly: 100 });
+    await changePlanPricing("p1", {
+      monthlyPrice: 200, setupPrice: 0, pricePerExtraBuilding: 20, maxBuildings: 5, maxStaffUsers: -1,
+      reason: "2027 price list",
+    });
+    const renewed = await extendMembershipPeriod({ companyId: C });
+    expect(renewed.planVersionId, "the version it joined on, not the one in force today").toBe(v1.id);
+    const out = await call(createSubscriptionPaymentIntent as never, { id: C });
+    expect(out.status).toBeLessThan(400);
+    expect(amountCharged(), "a renewal at the pinned price").toEqual([100]);
+  });
+
+  it("...and again after a second extension, so the pin is not lost one renewal later", async () => {
+    const { v1 } = setup({ monthly: 100 });
+    await changePlanPricing("p1", {
+      monthlyPrice: 200, setupPrice: 0, pricePerExtraBuilding: 20, maxBuildings: 5, maxStaffUsers: -1,
+      reason: "2027 price list",
+    });
+    await extendMembershipPeriod({ companyId: C });
+    const twice = await extendMembershipPeriod({ companyId: C });
+    expect(twice.planVersionId).toBe(v1.id);
+    const out = await call(createSubscriptionPaymentIntent as never, { id: C });
+    expect(amountCharged()).toEqual([100]);
+    expect(out.status).toBeLessThan(400);
+  });
+});
+
+/**
+ * FINDING 2 OF THE SIXTH LEDGER VERDICT (17 November 2026). The commit claimed "what a company is
+ * asked to pay comes from the one calculation", and that was not true whenever a promo code was in
+ * the request body: a second arithmetic, outside `computeBilling`, set the final figure. Worse, it
+ * was then applied a SECOND time to the already-netted amount and stored as the row's discount -
+ * a 100 plan at a 50% override with a 50% promo was charged 25 and recorded as "25 charged, 12.50
+ * off", which reconciles to a gross of 37.50 that never existed.
+ *
+ * The owner had already ruled on this at 17:50 the evening before - "keep the mechanism, remove its
+ * arithmetic, and switch promo codes off until they are rebuilt as an Override" - and nobody had
+ * switched them off on this path. These cases are that ruling, held.
+ *
+ * Refused and not ignored, deliberately: a staff member who sends a promo code must be told it did
+ * not apply, or they will tell the client it did.
+ */
+describe("promo codes are off on the charge path, and say so", () => {
+  it("the subscription intent route refuses a promo code and charges nothing", async () => {
+    setup();
+    const out = await call(createSubscriptionPaymentIntent as never, { id: C }, { promoCodeId: "promo1" });
+    expect(out.status).toBe(400);
+    expect(out.body).toMatchObject({ code: "PROMO_CODES_OFF" });
+    expect(String(out.body.error)).toMatch(/Override/);
+    expect(amountCharged(), "nothing was charged").toEqual([]);
+  });
+
+  it("the WaafiPay route refuses it too - the one that asks a client's phone for money", async () => {
+    setup();
+    // The phone is required by this route's schema; without it zod refuses first and the case would
+    // prove nothing about the promo refusal.
+    const out = await call(paySubscriptionWaafi as never, { id: C }, { phone: "+252610000001", promoCodeId: "promo1" });
+    expect(out.status).toBe(400);
+    expect(out.body).toMatchObject({ code: "PROMO_CODES_OFF" });
+    expect(amountCharged()).toEqual([]);
+    expect(h.db.all("platformWaafiPayTransaction"), "and no gateway transaction either").toEqual([]);
+  });
+
+  it("without a promo code both routes still charge the one calculation's answer", async () => {
+    setup();
+    await grantOverride({ companyId: C, kind: "discount_percent", percent: 50, startsOn: d("2026-01-01"), reason: "Half price" });
+    const out = await call(createSubscriptionPaymentIntent as never, { id: C });
+    expect(out.status).toBeLessThan(400);
+    expect(amountCharged()).toEqual([50]);
+    // And the row records no discount it cannot account for.
+    const rows = h.db.all("platformPayment") as { amount: number; discountAmount: number | null }[];
+    expect(rows.map((r) => [r.amount, r.discountAmount ?? 0])).toEqual([[50, 0]]);
   });
 });
