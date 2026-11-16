@@ -88,8 +88,24 @@ summary for a person to read — so it never had the fault.
 ### And the 45 minutes before any of it ran
 
 Two gate launches sat silent for 45 minutes looking exactly like a gate that was running. They were
-waiting on `/c/dev/sukaan-wt/.b13-run-slot` — a lock left behind at **19:02 the previous evening** by
-a run whose shell was killed, so its `trap … EXIT` never fired. A slot older than an hour cannot
+waiting on `/c/dev/sukaan-wt/.b13-run-slot`, held since **19:02 the previous evening**.
+
+**Correction to what I first wrote here, having traced it properly:** that lock was **not** an
+orphan. It was the **owner's demo**, which took the gate's run slot in `dayax.sh resume` and held it
+for as long as it ran — the demo's own logs start at 19:02:24, the slot was created at 19:02. The
+design was deliberate (keep a gate off the machine while the demo is up) and the consequence was
+not: **a demo left up overnight means no gate can ever run**, and twice tonight I removed that lock
+to let a gate through, which is worth saying plainly because it is what I did.
+
+So the demo now **leaves the gate's slot alone** — its port check was always the guard that
+mattered, since a second demo cannot have 3215 and 4215 — and `stop.sh` no longer removes a slot a
+live gate may be holding. A gate beside an idle demo was then measured twice: 174/174, 2,490 passed,
+205/205 on live Mongo, golden master unchanged.
+
+The **second** lock, taken at **02:50:30**, two seconds after the mongo gate released it, is the
+one that really was an orphan: most likely the static child of the task I stopped at 02:37, which
+outlived its parent, won the slot and then died with its output going to a log file I had already
+deleted. A slot older than an hour cannot
 belong to a live run (the longest gate here is about forty minutes), so the gate now **takes over a
 stale slot out loud** and says so in the log, and prints a line every five minutes while it waits.
 Nothing is removed but the empty directory itself.

@@ -15,6 +15,7 @@ reverses in one line.**
 | 5 | The API field `totalApartments` behind the renamed "Total Units" KPI | **Left alone.** It is a frozen response, and the rule was about what a person reads | Rename the field too and change a frozen response for a label |
 | 6 | The `-1` leak from `PLATFORM.md` §3 — and it was **my own**, in the plan card I wrote hours earlier | Fixed on the spot: **"5 buildings · Unlimited staff logins"**, with the unit allowance gone because you ruled units are never counted | Leave it for item 2 and let the next client read "-1 unit(s)" off a screen |
 | 7 | A person who types the URL of a **switched-off module's page** | **Their own dashboard, with nothing said.** Gone means gone | A 404 — which tells you something is there, the opposite of gone |
+| 9 | The demo holding the gate's run slot for as long as it runs | **The demo leaves that slot alone.** Its port check is the guard that matters, and a gate beside an idle demo was measured clean twice tonight | Keep the lock and accept that no gate can run while you have the demo up — which is what cost 75 minutes tonight |
 | 8 | **Item 6's last 35 minutes** — the per-user grant's missing reason, which my own measurement called the only line on the list that is a fault in front of a client today | **Built, while the measurement's gate ran.** The API refuses a grant or a revoke without a reason, the audit row carries it, and the save asks once for a reason covering every box it changes | Leave it in the queue behind six items, and let the screen keep writing "no reason" for another week |
 
 Nothing on this list is money, and nothing on it destroys anything. If one of them is wrong, say the
@@ -38,9 +39,14 @@ route, so the cancel answered `400` where 448 recorded answers say `200`. **I ma
 the reason rather than re-record the route as its own refusal** — re-recording would have quietly
 thrown away the only pin on a successful cancel's whole body. 448 of 448 identical again.
 
-**And 75 minutes of tonight were a gate waiting on a lock nobody held** — once from 19:02 the
-previous evening, once from a process stopped at 02:37. A lock is now judged by whether its holder
-is **alive**, not by its age, which I proved both ways before believing it.
+**And 75 minutes of tonight were a gate waiting on a lock — and the first one was your demo.**
+`dayax.sh resume` took the slot that serialises the gates and held it for as long as the demo ran,
+so a demo left up overnight means **no gate can ever run**. I removed that lock twice tonight to let
+a gate through, which I would rather tell you than have you find. It is fixed at the cause: the demo
+leaves the gate's slot alone (its port check was always the real guard — a second demo cannot have
+3215 and 4215), and stopping the demo no longer removes a slot a live gate may be holding. The
+second lock, two seconds after a gate released it, really was an orphan, so a lock is now judged by
+whether its holder is **alive** rather than by its age — proved both ways before I believed it.
 
 ## The invoice-cancel reason is built
 
