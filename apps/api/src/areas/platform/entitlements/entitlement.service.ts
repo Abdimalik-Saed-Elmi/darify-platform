@@ -178,3 +178,115 @@ export async function describeCompanyEntitlements(companyId: string, at: Date = 
     };
   });
 }
+
+/* ============================================================================================
+ * THE PROPERTY MANAGEMENT BACKFILL (the owner, 16 November 2026, 18:45 - "the landmine first")
+ *
+ * He refused six days to make Property Management switchable and bought THIS instead, on its own,
+ * because it is not a cost question:
+ *
+ *   "Every paying company holds PM today with no entitlement row, and a missing row reads as 'none'.
+ *    ADR-027's backfill was never built. On the day anybody gates a PM route, every company and every
+ *    manager loses Property Management - and the fix would arrive after the phone calls. It is a
+ *    deploy landmine with a known fuse, and it does not need the other 48 hours to be worth closing."
+ *
+ * WHY IT CANNOT GO THROUGH setEntitlement. That function refuses `pm` outright
+ * (CAPABILITY_NOT_SWITCHED, ADR-027: PM is not switched in Phase 0) and that refusal is correct and
+ * stays. The backfill is the one deliberate exception, so it is a separate door with a narrower rule,
+ * in the same file, so there is still ONE writer of the Entitlement store.
+ *
+ * WHAT IT MAY DO, and nothing else:
+ *   - create a `pm` Entitlement for a Company that has NO `pm` row, active, source `plan`, open-ended;
+ *   - write its EntitlementChange in the same transaction, with the reason given (ADR-043);
+ *   - and that is all. It NEVER updates an existing row, never revokes, never suspends, never sets
+ *     an end date. A company whose PM was deliberately ended is not quietly reinstated by a backfill.
+ *
+ * It starts on the Company's own createdAt rather than today, because the company HAS held PM since
+ * it was created; saying otherwise would put a false start date in a store that other things read.
+ * ============================================================================================ */
+
+export type BackfillPmResult = {
+  companyId: string;
+  companyName: string;
+  /** "created" - a row was written; "already-had-one" - left exactly as it was. */
+  outcome: "created" | "already-had-one";
+  existingStatus?: EntitlementStatusValue;
+  startsOn?: Date;
+};
+
+/**
+ * Give one Company the `pm` Entitlement it has always had in fact but never in the store.
+ * Idempotent by construction: a Company that already has a `pm` row is returned untouched.
+ */
+export async function backfillPmEntitlementForCompany(
+  input: { companyId: string; reason: string; actor: { userId: string; role: string } },
+  db: { $transaction: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> } = prisma as never,
+): Promise<BackfillPmResult> {
+  if (input.actor.role !== "GLOBAL_ADMIN") {
+    throw new EntitlementRuleError("ACTOR_NOT_PLATFORM_STAFF", "Only platform staff may backfill an Entitlement.", 403);
+  }
+  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+  if (!reason) throw new EntitlementRuleError("REASON_REQUIRED", "A reason is required for every Entitlement change (ADR-043).");
+
+  return db.$transaction(async (tx) => {
+    const company = await tx.company.findFirst({
+      where: { id: input.companyId },
+      select: { id: true, name: true, createdAt: true },
+    });
+    if (!company) throw new EntitlementRuleError("COMPANY_NOT_FOUND", "Company not found", 404);
+
+    // Read the row whole and judge in TypeScript: a `pm` row of ANY status stops the backfill, and a
+    // filter on status in the query would silently skip the ones that matter most.
+    const existing = (await tx.entitlement.findFirst({
+      where: { companyId: input.companyId, capability: "pm" },
+      select: ENTITLEMENT_SELECT,
+    })) as EntitlementRow | null;
+
+    if (existing) {
+      return {
+        companyId: company.id,
+        companyName: company.name,
+        outcome: "already-had-one" as const,
+        existingStatus: existing.status,
+        startsOn: existing.startsOn,
+      };
+    }
+
+    // The company has held PM since it existed, so that is the start date. Not today.
+    const startsOn = company.createdAt ?? new Date();
+    const created = (await tx.entitlement.create({
+      data: {
+        companyId: input.companyId,
+        capability: "pm",
+        source: "plan",
+        status: "active",
+        startsOn,
+        endsOn: null,
+        trialEndsOn: null,
+      },
+      select: ENTITLEMENT_SELECT,
+    })) as EntitlementRow;
+
+    await tx.entitlementChange.create({
+      data: {
+        entitlementId: created.id,
+        companyId: input.companyId,
+        capability: "pm",
+        fromStatus: null,
+        toStatus: "active",
+        fromSource: null,
+        toSource: "plan",
+        actorUserId: input.actor.userId,
+        reason,
+        paymentRef: null,
+      },
+    });
+
+    return {
+      companyId: company.id,
+      companyName: company.name,
+      outcome: "created" as const,
+      startsOn,
+    };
+  });
+}
