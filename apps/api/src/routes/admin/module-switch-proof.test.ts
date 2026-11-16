@@ -247,9 +247,34 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(history[0].chain.some((fn) => (fn as { moduleGate?: unknown }).moduleGate)).toBe(false);
   });
 
-  it("no other admin route carries a module gate: PM's routes have the same chain as before", () => {
+  /*
+   * THIS ASSERTION USED TO SAY THE OPPOSITE, and its going red was the point.
+   *
+   * Until 16 November 2026, 20:30 it read "no other admin route carries a module gate: PM's routes
+   * have the same chain as before", and it was true because ADR-027 kept pm unswitched. That evening
+   * the owner bought the write gate - "Buy it. My 16 hours was a number I made up before anyone had
+   * counted" - so PM's write routes now carry one, and this pin had to break before anything was
+   * believed. It is rewritten rather than deleted, because what it guards is still needed: no route
+   * outside assoc, sales, the handover and Property Management's own mounts may carry a gate at all.
+   *
+   * The gate pm carries is the one-layer write gate, not `requireModule`. The two are deliberately
+   * different things (src/areas/platform/access/pm-write-gate.ts), and the shape of the tag says so:
+   * a four-layer gate tags `moduleGate: ["assoc"]`, pm's tags `moduleGate: ["pm"]` AND carries the
+   * mount it guards in `pmWriteGate`.
+   */
+  it("outside assoc, sales and the handover, only Property Management's own mounts carry a gate", () => {
     const others = allRoutes.filter((r) => !ownerOf(r) && !r.routers.includes(handoverRouter as never));
-    expect(others.filter((r) => r.chain.some((fn) => (fn as { moduleGate?: unknown }).moduleGate)).map((r) => `${r.method} ${r.path}`)).toEqual([]);
+    const gated = others.filter((r) => r.chain.some((fn) => (fn as { moduleGate?: unknown }).moduleGate));
+    // Every one of them is pm's write gate, and every one of them is mounted where it applies.
+    for (const r of gated) {
+      const tags = r.chain.flatMap((fn) => ((fn as { moduleGate?: unknown }).moduleGate ? [(fn as { moduleGate: unknown }).moduleGate] : []));
+      expect(tags, `${r.method} ${r.path}`).toEqual([["pm"]]);
+      const mount = r.chain.flatMap((fn) => (typeof (fn as { pmWriteGate?: string }).pmWriteGate === "string" ? [(fn as { pmWriteGate: string }).pmWriteGate] : []));
+      expect(mount.length, `${r.method} ${r.path} should carry exactly one pm gate`).toBe(1);
+      expect(r.path === mount[0] || r.path.startsWith(`${mount[0]}/`), `${r.method} ${r.path} is gated by a gate mounted at ${mount[0]}`).toBe(true);
+    }
+    console.info(`[pm write gate] ${gated.length} routes carry it, across ${new Set(gated.flatMap((r) => r.chain.flatMap((fn) => (typeof (fn as { pmWriteGate?: string }).pmWriteGate === "string" ? [(fn as { pmWriteGate: string }).pmWriteGate] : [])))).size} mounts`);
+    expect(gated.length).toBeGreaterThan(0);
     // The Company admin's layer-2 API is ungated by design: it must work while a Module is off, to see why.
     expect(allRoutes.filter((r) => r.routers.includes(moduleAccessRouter as never)).map((r) => `${r.method} ${r.path}`)).toEqual(["GET /module-access", "PUT /module-access/users/:userId/:capability"]);
   });

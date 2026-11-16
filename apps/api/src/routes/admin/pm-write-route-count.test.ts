@@ -27,6 +27,7 @@ vi.mock("@/middleware/authenticate", () => ({
 }));
 
 import { listRoutes } from "@/test-support/express-routes";
+import { judgePmGating, NEVER_GATED_MOUNTS, PM_GATED_MOUNTS, under } from "@/areas/platform/access/pm-write-gate";
 
 /** His ruling: maintenance is PM ("a maintenance request lives on a unit that is let to a tenant"). */
 /**
@@ -92,5 +93,71 @@ describe("the size of the PM write-route cut", () => {
     // The pin: a count that moves invalidates the estimate the cut was bought against.
     expect(pm.length).toBeGreaterThan(0);
     expect(writes.length).toBeGreaterThan(0);
+  }, 120_000);
+});
+
+/**
+ * THE GATE, AGAINST THE REAL ROUTER (the owner, 16 November 2026, 20:30, ruling 2: "Buy it", and
+ * "do not take the four-hour saving... seven hours to read them one at a time is the cheapest
+ * insurance in this plan").
+ *
+ * `pm-write-gate.test.ts` proves the JUDGEMENT fails when it should, with planted routes. This proves
+ * the judgement is pointed at the thing that ships: every route express really mounts, with the gate
+ * express really runs. A pure function nobody feeds the real router is the same mistake as a proof
+ * the runner never runs.
+ */
+describe("the PM write gate, on the router that ships", () => {
+  it("every PM write route is gated, and NO core route is - both directions, from the real router", async () => {
+    const mod = await import("./index");
+    const all = listRoutes((mod.default ?? mod) as never);
+    const listed = all.map((r) => ({
+      method: r.method,
+      path: r.path ?? "",
+      // Mount-aware on purpose: several of these routers are the SAME express instance mounted at more
+      // than one path, so "the chain contains a gate" is not the same question as "the gate applies
+      // here". Ask whether this route is under the mount the gate it found was created for.
+      gated: r.chain.some((fn) => {
+        const mount = (fn as { pmWriteGate?: string }).pmWriteGate;
+        return typeof mount === "string" && under(r.path ?? "", mount);
+      }),
+    }));
+
+    const judgement = judgePmGating(listed);
+    if (!judgement.ok) {
+      for (const m of judgement.missing) console.log(`  UNGATED PM WRITE  ${m}`);
+      for (const o of judgement.overreach) console.log(`  GATED CORE ROUTE  ${o}`);
+    }
+    expect(judgement.overreach, "a gated core route is an association-only company losing a screen it paid for").toEqual([]);
+    expect(judgement.missing, "a PM write route with no gate is Property Management writable by a company that does not hold it").toEqual([]);
+
+    const gated = listed.filter((r) => r.gated);
+    const gatedWrites = gated.filter((r) => r.method.toUpperCase() !== "GET");
+    console.log(`the gate covers ${gated.length} routes (${gatedWrites.length} write) across ${PM_GATED_MOUNTS.length} mounts; ${NEVER_GATED_MOUNTS.length} mounts are asserted never gated`);
+    expect(gatedWrites.length).toBeGreaterThan(0);
+
+    /*
+     * /branches BY NAME, because it is his ruling of this evening and not an inference - and because
+     * running it against the real router found that two of his rulings collide on five routes.
+     *
+     * Ruling 1, 20:30: "A branch groups buildings, and buildings belong to all three businesses...
+     * Leave all 16 writes ungated."
+     * Ruling of 18:45: maintenance is Property Management, "because a maintenance request lives on a
+     * unit that is let to a tenant".
+     *
+     * The 16 was counted off my own prefix census, which lumped `/branches/:branchId/maintenance-
+     * requests` in with the branch itself. So 5 of "his 16" are maintenance writes reached through a
+     * branch path, and the two rulings point opposite ways on them.
+     *
+     * I gated the 5 and left the 11, because maintenance data is Property Management's data whichever
+     * path reaches it, and leaving a second door open to it would be the hole the gate exists to
+     * close. It is one line for him to reverse, and it is in TO-OWNER as a question rather than
+     * buried here as a decision.
+     */
+    const BRANCH_STRUCTURE = ["/branches", "/branches/:branchId/users", "/branches/:branchId/reports", "/branches/:branchId/units"];
+    const structure = listed.filter((r) => BRANCH_STRUCTURE.some((m) => under(r.path ?? "", m)) && !under(r.path ?? "", "/branches/:branchId/maintenance-requests"));
+    expect(structure.length, "the /branches writes he ruled on must still be there to be ungated").toBeGreaterThan(0);
+    expect(structure.filter((r) => r.gated).map((r) => `${r.method} ${r.path}`), "Leave all 16 writes ungated - the branch structure, at least").toEqual([]);
+    const branchMaintenance = listed.filter((r) => under(r.path ?? "", "/branches/:branchId/maintenance-requests") && r.method.toUpperCase() !== "GET");
+    console.log(`the collision: ${branchMaintenance.length} maintenance writes under a /branches path, gated as PM (his 18:45 ruling) rather than left open (his 20:30 count of 16)`);
   }, 120_000);
 });

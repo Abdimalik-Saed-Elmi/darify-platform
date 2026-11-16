@@ -69,11 +69,11 @@ describe("setEntitlement: platform staff only, Phase 0 statuses only, every chan
     expect(h.db.all("entitlementChange")).toEqual([]);
   });
 
-  it("refuses the statuses Phase 0 does not write, pm, unknown capabilities and sources, and an empty reason", async () => {
+  it("refuses the statuses Phase 0 does not write, unknown capabilities and sources, and an empty reason - but pm is settable since 20:30", async () => {
     // `suspended` left this list on 16 November 2026: off is now one of the two states a person may
     // set, because a company has to be switchable off by somebody.
     for (const status of ["trial", "past_due", "archived", "read_only", "bogus"]) await expect(set({ status })).rejects.toMatchObject({ code: "STATUS_NOT_WRITABLE_IN_PHASE_0" });
-    await expect(set({ capability: "pm" })).rejects.toMatchObject({ code: "CAPABILITY_NOT_SWITCHED" });
+    await expect(set({ capability: "pm", status: "bogus" })).rejects.toMatchObject({ code: "STATUS_NOT_WRITABLE_IN_PHASE_0" });
     await expect(set({ capability: "Premium plan" })).rejects.toMatchObject({ code: "UNKNOWN_CAPABILITY" });
     await expect(set({ source: "promo" })).rejects.toMatchObject({ code: "UNKNOWN_SOURCE" });
     await expect(set({ reason: "   " })).rejects.toMatchObject({ code: "REASON_REQUIRED" });
@@ -81,6 +81,29 @@ describe("setEntitlement: platform staff only, Phase 0 statuses only, every chan
     await set();
     await expect(set()).rejects.toMatchObject({ code: "NO_CHANGE" });
     expect(h.db.all("entitlementChange")).toHaveLength(1);
+  });
+
+  /*
+   * `pm` LEFT THE REFUSAL LIST ON 16 NOVEMBER 2026, 20:30, the same way `suspended` left it that
+   * morning. It was refused with CAPABILITY_NOT_SWITCHED under ADR-027; the owner bought the Property
+   * Management write gate that evening - "A line I invented does not get to beat a measurement" - and
+   * a gate nobody can switch off can never fire. So the one writer has to be able to write pm, and
+   * this is the test that says it may.
+   *
+   * It is a test of its own rather than a line in the refusal sweep above, because writing pm
+   * succeeds, and a successful write in a test that counts rows changes what that test counts. The
+   * first attempt put it there and the change-log count went from 1 to 2.
+   */
+  it("writes pm, which is how Property Management is switched off at all - a decision, with a reason and a name", async () => {
+    const off = await set({ capability: "pm", status: "suspended", reason: "An association-only company: PM was never sold to them" });
+    expect([off.entitlement.capability, off.entitlement.status, off.currentUse.use]).toEqual(["pm", "suspended", "none"]);
+    // The change log carries who and why, as ADR-043 requires of every capability, pm included.
+    const [change] = h.db.all("entitlementChange") as { capability: string; toStatus: string; reason: string; actorUserId: string }[];
+    expect([change.capability, change.toStatus, change.reason]).toEqual(["pm", "suspended", "An association-only company: PM was never sold to them"]);
+    // And back on again, because a company that buys Property Management later must be able to have it.
+    const on = await set({ capability: "pm", status: "active", reason: "They bought Property Management" });
+    expect([on.entitlement.status, on.currentUse.use]).toEqual(["active", "full"]);
+    expect(h.db.all("entitlement").filter((e) => (e as { capability: string }).capability === "pm")).toHaveLength(1);
   });
 
   it("is one transaction: if the change row cannot be written, the Entitlement is not changed either", async () => {

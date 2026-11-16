@@ -255,17 +255,30 @@
   }
  },
  "POST /units/:unitId/leases": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "startDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "rentAmount": [
-     "Invalid input: expected number, received NaN"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "GET /units/:unitId/reservations": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "POST /units/:unitId/reservations": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /units/:unitId/ownerships": {
@@ -516,14 +529,13 @@
   }
  },
  "PUT /units/:unitId/assignment": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "ownerId": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /units/:unitId/fee-settings": {
@@ -539,21 +551,13 @@
   }
  },
  "PUT /units/:unitId/fee-settings": {
-  "status": 200,
+  "status": 403,
   "body": {
-   "success": true,
-   "data": {
-    "serviceFeeType": "PERCENTAGE",
-    "serviceFeeValue": 0,
-    "additionalFees": [],
-    "isDeleted": false,
-    "createdAt": "2026-10-01T00:00:27.000Z",
-    "updatedAt": "2026-10-01T00:00:27.000Z",
-    "companyId": "665f0000000000000000c001",
-    "unitId": "665f0000000000000000d001",
-    "id": "id0013"
-   },
-   "message": "Fee settings saved"
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /unit-assignments": {
@@ -1097,10 +1101,13 @@
   }
  },
  "POST /tenants/:tenantId/documents": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "No document file uploaded"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /leases/:leaseId/lease-tenants": {
@@ -1131,25 +1138,23 @@
   }
  },
  "POST /leases/:leaseId/lease-tenants": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "tenantId": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /leases/:leaseId/schedules/regenerate": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "scope": [
-     "Invalid option: expected one of \"unpaid\"|\"future\"|\"all\""
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /leases/:leaseId/schedules": {
@@ -1160,23 +1165,13 @@
   }
  },
  "POST /leases/:leaseId/schedules": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "periodStartDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "periodEndDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "dueDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "expectedAmount": [
-     "Invalid input: expected number, received NaN"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /leases/:leaseId/documents": {
@@ -1187,38 +1182,53 @@
   }
  },
  "POST /leases/:leaseId/documents": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "No document file uploaded"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "PUT /lease-tenants/:leaseTenantId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /lease-tenants/:leaseTenantId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Lease tenant not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "PUT /rent-schedules/:scheduleId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /rent-schedules/:scheduleId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Schedule not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /leases": {
@@ -1296,17 +1306,13 @@
   }
  },
  "POST /leases/swap-units": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "leaseIdA": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "leaseIdB": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /leases/:leaseId": {
@@ -1384,120 +1390,107 @@
   }
  },
  "PUT /leases/:leaseId/unit": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "unitId": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /leases/:leaseId/terminate": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "terminationDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "moveOutDate": [
-     "Invalid input: expected date, received Date"
-    ],
-    "terminationReason": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "PATCH /leases/:leaseId/archive": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Only expired or terminated leases can be archived"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "PATCH /leases/:leaseId/unarchive": {
-  "status": 200,
+  "status": 403,
   "body": {
-   "success": true,
-   "data": {
-    "paymentFrequency": "MONTHLY",
-    "status": "ACTIVE",
-    "occupantType": "TENANT",
-    "isHistorical": false,
-    "isArchived": false,
-    "autoRenew": false,
-    "isDeleted": false,
-    "createdAt": "2026-10-01T00:00:14.000Z",
-    "id": "665f0000000000000000f001",
-    "companyId": "665f0000000000000000c001",
-    "unitId": "665f0000000000000000d001",
-    "startDate": "2025-01-01T00:00:00.000Z",
-    "endDate": "2025-12-31T00:00:00.000Z",
-    "rentAmount": 500,
-    "updatedAt": "2026-10-01T00:00:27.000Z",
-    "unit": {
-     "unitType": "2+1",
-     "status": "OCCUPIED",
-     "isDeleted": false,
-     "createdAt": "2026-10-01T00:00:10.000Z",
-     "id": "665f0000000000000000d001",
-     "companyId": "665f0000000000000000c001",
-     "buildingId": "665f0000000000000000b001",
-     "unitNumber": "101",
-     "floorNumber": 1,
-     "rentAmount": 500,
-     "building": {
-      "buildingKind": "MIXED_USE",
-      "amenities": [],
-      "isHeadOffice": false,
-      "isActive": true,
-      "isDeleted": false,
-      "createdAt": "2026-10-01T00:00:08.000Z",
-      "id": "665f0000000000000000b001",
-      "companyId": "665f0000000000000000c001",
-      "name": "Waberi Heights"
-     }
-    },
-    "tenants": [
-     {
-      "role": "PRIMARY",
-      "isActive": true,
-      "isDeleted": false,
-      "createdAt": "2026-10-01T00:00:16.000Z",
-      "id": "id0008",
-      "companyId": "665f0000000000000000c001",
-      "leaseId": "665f0000000000000000f001",
-      "tenantId": "665f0000000000000000e001",
-      "tenant": {
-       "isActive": true,
-       "isDeleted": false,
-       "createdAt": "2026-10-01T00:00:12.000Z",
-       "id": "665f0000000000000000e001",
-       "companyId": "665f0000000000000000c001",
-       "displayName": "Hodan Ali",
-       "user": null
-      }
-     }
-    ]
-   },
-   "message": "Lease restored from archive"
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "PUT /leases/:leaseId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /leases/:leaseId": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "GET /reservations": {
   "status": 200,
   "body": {
    "success": true,
-   "message": "Lease deleted successfully"
+   "data": []
+  }
+ },
+ "GET /reservations/:reservationId": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Reservation not found"
+  }
+ },
+ "POST /reservations/:reservationId/refund": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "POST /reservations/:reservationId/convert": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "POST /reservations/:reservationId/forfeit": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /tenants": {
@@ -1570,38 +1563,33 @@
   }
  },
  "POST /tenants": {
-  "status": 500,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Failed to create tenant"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /tenants/import": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "tenants": [
-     "Invalid input: expected array, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /tenants/:tenantId/create-user": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "name": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "email": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "password": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /tenants/:tenantId": {
@@ -1690,17 +1678,23 @@
   }
  },
  "PUT /tenants/:tenantId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /tenants/:tenantId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Cannot delete tenant with an active lease"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /facilities": {
@@ -1811,17 +1805,13 @@
   }
  },
  "POST /maintenance-requests": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "title": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "buildingId": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /maintenance-requests/:maintenanceId/costs": {
@@ -1839,17 +1829,23 @@
   }
  },
  "PUT /maintenance-requests/:maintenanceId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /maintenance-requests/:maintenanceId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Maintenance request not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /sms/bulk": {
@@ -2220,6 +2216,55 @@
    }
   }
  },
+ "GET /pm/buildings/:buildingId/attachments": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "periods": []
+   }
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/units": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/end": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
+ "POST /pm/buildings/:buildingId/attachment/start": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
  "GET /buildings": {
   "status": 200,
   "body": {
@@ -2529,14 +2574,13 @@
   }
  },
  "POST /buildings/:buildingId/maintenance-requests": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "title": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /buildings/:buildingId/maintenance-requests/:maintenanceId": {
@@ -2547,17 +2591,23 @@
   }
  },
  "PUT /buildings/:buildingId/maintenance-requests/:maintenanceId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /buildings/:buildingId/maintenance-requests/:maintenanceId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Maintenance request not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /branches/:branchId/users": {
@@ -2841,14 +2891,13 @@
   }
  },
  "POST /branches/:branchId/maintenance-requests": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {
-    "title": [
-     "Invalid input: expected string, received undefined"
-    ]
-   }
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /branches/:branchId/maintenance-requests/:maintenanceId": {
@@ -2859,17 +2908,23 @@
   }
  },
  "PUT /branches/:branchId/maintenance-requests/:maintenanceId": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": {}
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /branches/:branchId/maintenance-requests/:maintenanceId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Maintenance request not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /branches": {
@@ -3330,6 +3385,24 @@
    "error": "No valid fields to update"
   }
  },
+ "GET /settings/lease-terms": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "minimumLeaseLength": 1,
+    "minimumLeaseUnit": "MONTHS",
+    "description": "The shortest lease, in whole months; rent is billed monthly."
+   }
+  }
+ },
+ "PUT /settings/lease-terms": {
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "No valid fields to update"
+  }
+ },
  "GET /settings/sms": {
   "status": 200,
   "body": {
@@ -3769,10 +3842,13 @@
   }
  },
  "POST /expenses/categories": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Category name is required"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /expenses/categories/:categoryId": {
@@ -3783,17 +3859,23 @@
   }
  },
  "PUT /expenses/categories/:categoryId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense category not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /expenses/categories/:categoryId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense category not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /expenses/summary-by-category": {
@@ -3818,10 +3900,13 @@
   }
  },
  "POST /expenses": {
-  "status": 400,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense title is required"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /expenses/:expenseId": {
@@ -3832,31 +3917,43 @@
   }
  },
  "PUT /expenses/:expenseId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "POST /expenses/:expenseId/cancel": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /expenses/:expenseId/permanent": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "DELETE /expenses/:expenseId": {
-  "status": 404,
+  "status": 403,
   "body": {
    "success": false,
-   "error": "Expense not found"
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
   }
  },
  "GET /inventory/categories": {
@@ -8603,73 +8700,6 @@
    ]
   }
  },
- "GET /units/:unitId/reservations": {
-  "status": 200,
-  "body": {
-   "success": true,
-   "data": []
-  }
- },
- "POST /units/:unitId/reservations": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": "Choose the Cash & Bank Account the holding deposit is paid into"
-  }
- },
- "GET /reservations": {
-  "status": 200,
-  "body": {
-   "success": true,
-   "data": []
-  }
- },
- "GET /reservations/:reservationId": {
-  "status": 404,
-  "body": {
-   "success": false,
-   "error": "Reservation not found"
-  }
- },
- "POST /reservations/:reservationId/refund": {
-  "status": 404,
-  "body": {
-   "success": false,
-   "error": "Reservation not found"
-  }
- },
- "GET /settings/lease-terms": {
-  "status": 200,
-  "body": {
-   "success": true,
-   "data": {
-    "minimumLeaseLength": 1,
-    "minimumLeaseUnit": "MONTHS",
-    "description": "The shortest lease, in whole months; rent is billed monthly."
-   }
-  }
- },
- "PUT /settings/lease-terms": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": "No valid fields to update"
-  }
- },
- "POST /reservations/:reservationId/convert": {
-  "status": 404,
-  "body": {
-   "success": false,
-   "error": "Reservation not found"
-  }
- },
- "POST /reservations/:reservationId/forfeit": {
-  "status": 404,
-  "body": {
-   "success": false,
-   "error": "Reservation not found"
-  }
- },
  "GET /persons": {
   "status": 200,
   "body": {
@@ -8708,69 +8738,6 @@
      "Invalid input: expected string, received undefined"
     ]
    }
-  }
- },
- "GET /pm/buildings/:buildingId/attachments": {
-  "status": 200,
-  "body": {
-   "success": true,
-   "data": {
-    "periods": []
-   }
-  }
- },
- "POST /pm/buildings/:buildingId/attachment": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": {
-    "effectiveFrom": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "unitIds": [
-     "Invalid input: expected array, received undefined"
-    ]
-   },
-   "code": "VALIDATION_FAILED"
-  }
- },
- "POST /pm/buildings/:buildingId/attachment/units": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": {
-    "effectiveFrom": [
-     "Invalid input: expected string, received undefined"
-    ]
-   },
-   "code": "VALIDATION_FAILED"
-  }
- },
- "POST /pm/buildings/:buildingId/attachment/end": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": {
-    "effectiveTo": [
-     "Invalid input: expected string, received undefined"
-    ]
-   },
-   "code": "VALIDATION_FAILED"
-  }
- },
- "POST /pm/buildings/:buildingId/attachment/start": {
-  "status": 400,
-  "body": {
-   "success": false,
-   "error": {
-    "effectiveFrom": [
-     "Invalid input: expected string, received undefined"
-    ],
-    "reason": [
-     "Give the reason for changing the start date"
-    ]
-   },
-   "code": "VALIDATION_FAILED"
   }
  }
 }

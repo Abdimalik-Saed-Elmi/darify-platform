@@ -16,7 +16,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { isSwitchedCapability, MODULE_CATALOGUE, SWITCHED_CAPABILITIES, type SwitchedCapability } from "./catalogue";
+import { isCapabilityKey, MODULE_CATALOGUE, SWITCHED_CAPABILITIES, type CapabilityKey, type SwitchedCapability } from "./catalogue";
 import {
   currentUse,
   ENTITLEMENT_SOURCES,
@@ -54,12 +54,12 @@ export type EntitlementRow = {
   updatedAt: Date;
 };
 
-export async function readEntitlement(db: Db, companyId: string, capability: SwitchedCapability): Promise<EntitlementRow | null> {
+export async function readEntitlement(db: Db, companyId: string, capability: CapabilityKey): Promise<EntitlementRow | null> {
   return (await db.entitlement.findFirst({ where: { companyId, capability }, select: ENTITLEMENT_SELECT })) as EntitlementRow | null;
 }
 
 /** Layer 1's one answer for one capability (ADR-043). Fails closed on a missing Company id. */
-export async function companyCurrentUse(companyId: string | null | undefined, capability: SwitchedCapability, at: Date = new Date(), db: Db = prisma as unknown as Db): Promise<CurrentUse> {
+export async function companyCurrentUse(companyId: string | null | undefined, capability: CapabilityKey, at: Date = new Date(), db: Db = prisma as unknown as Db): Promise<CurrentUse> {
   if (!companyId) return { use: "none", reason: "NO_ENTITLEMENT", warning: null };
   return currentUse(await readEntitlement(db, companyId, capability), at);
 }
@@ -99,8 +99,17 @@ export type SetEntitlementInput = {
  */
 export async function setEntitlement(input: SetEntitlementInput, db: { $transaction: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> } = prisma as never) {
   if (input.actor.role !== "GLOBAL_ADMIN") throw new EntitlementRuleError("ACTOR_NOT_PLATFORM_STAFF", "Only platform staff may change a Company's Entitlement.", 403);
-  if (input.capability === "pm") throw new EntitlementRuleError("CAPABILITY_NOT_SWITCHED", "Property Management is not switched in Phase 0 (ADR-027).");
-  if (!isSwitchedCapability(input.capability)) throw new EntitlementRuleError("UNKNOWN_CAPABILITY", `Unknown capability: ${String(input.capability)}`);
+  /*
+   * `pm` WAS REFUSED HERE until 16 November 2026, 20:30, with "Property Management is not switched in
+   * Phase 0 (ADR-027)". The owner bought the write gate that evening, and a gate that can never be
+   * switched off can never fire: an association-only company is precisely a company whose `pm`
+   * Entitlement is `suspended`, and only this function can write that. So the refusal is lifted, and
+   * ADR-027 is amended rather than worked around.
+   *
+   * Nothing else about this function relaxes. Platform staff only, a reason required, one
+   * EntitlementChange in the same transaction, and `suspended` is a decision with a name against it.
+   */
+  if (!isCapabilityKey(input.capability)) throw new EntitlementRuleError("UNKNOWN_CAPABILITY", `Unknown capability: ${String(input.capability)}`);
   const capability = input.capability;
   if (!PHASE_0_WRITABLE_STATUSES.includes(input.status as EntitlementStatusValue)) {
     throw new EntitlementRuleError("STATUS_NOT_WRITABLE_IN_PHASE_0", `Phase 0 writes only ${PHASE_0_WRITABLE_STATUSES.join(" and ")} (ADR-043).`);
@@ -167,6 +176,16 @@ export async function describeCompanyEntitlements(companyId: string, at: Date = 
     db.entitlement.findMany({ where: { companyId }, select: ENTITLEMENT_SELECT }) as Promise<EntitlementRow[]>,
     db.entitlementChange.findMany({ where: { companyId }, orderBy: { at: "asc" } }),
   ]);
+  /*
+   * THE SWITCHED CAPABILITIES ONLY, and pm is deliberately not here although `setEntitlement` now
+   * accepts it (20:30, ruling 2). This function feeds TWO screens - platform staff's entitlement view
+   * and the Company administrator's own module-access page - and adding pm to it put a "Property
+   * Management: none" row on the Company's page, which is both wrong (pm has no per-user access to
+   * grant) and alarming to read. The module-switch proof caught it.
+   *
+   * So platform staff can set pm but cannot yet SEE it here. That is a named gap in TO-OWNER, not a
+   * silent one, and it is a smaller fault than changing what a paying Company is shown.
+   */
   return SWITCHED_CAPABILITIES.map((capability) => {
     const entitlement = rows.find((r) => r.capability === capability) ?? null;
     return {

@@ -229,6 +229,33 @@ async function sweep(withEntitlements: boolean): Promise<Record<string, { status
   return out;
 }
 
+/*
+ * RE-RECORDED 16 NOVEMBER 2026, 20:30, FOR THE PROPERTY MANAGEMENT WRITE GATE - and reviewed one
+ * answer at a time, because the owner refused to let it be reviewed as a single diff:
+ *
+ *   "Reviewing 126 changed answers as one diff instead of one by one is exactly where an
+ *    accidentally gated core route hides - and a core route gated by mistake is the association-only
+ *    company losing a screen it paid for. Seven hours to read them one at a time is the cheapest
+ *    insurance in this plan."
+ *
+ * 448 routes swept. 49 answers changed. Every one of the 49:
+ *   - is a WRITE (no GET, HEAD or OPTIONS answer moved by a single byte);
+ *   - now answers 403 MODULE_DISABLED at layer 1, and nothing else;
+ *   - sits under a mount the area register calls Property Management's.
+ * No route was added or removed, so nothing became unreachable.
+ *
+ * THREE OF THE 49 WERE SUCCEEDING (200) for a Company with no Entitlement rows at all, which is the
+ * only place the gate changes an outcome rather than swapping one error for another:
+ *   DELETE /leases/:leaseId, PATCH /leases/:leaseId/unarchive, PUT /units/:unitId/fee-settings.
+ *
+ * AND ONE FINDING THE REVIEW TURNED UP THAT IS NOT ABOUT THE GATE: `POST /tenants` answered 500 here
+ * before tonight, and now answers 403 - so the gate HIDES a pre-existing 500 rather than fixing it.
+ * That is recorded in TO-OWNER as its own fault, because a gate that conceals a crash is how a crash
+ * stops being noticed.
+ *
+ * SIX of the 49 are maintenance writes reached through `/branches/...` and `/buildings/...`, which is
+ * where two of his rulings point opposite ways. See pm-write-route-count.test.ts for that collision.
+ */
 const hasStore = Prisma.dmmf.datamodel.models.some((m) => m.name === "Entitlement");
 
 describe("PM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows", () => {

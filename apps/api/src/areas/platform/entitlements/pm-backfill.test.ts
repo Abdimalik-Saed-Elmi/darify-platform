@@ -129,10 +129,30 @@ describe("the PM entitlement backfill", () => {
     expect(h.db.all("entitlement").length).toBe(2);
   });
 
-  it("and the ordinary writer still refuses pm outright, which is the rule this door excepts", async () => {
-    // ADR-027: PM is not switched in Phase 0. The backfill is the ONE exception, and it is narrow.
-    await expect(
-      setEntitlement({ companyId: C, capability: "pm", status: "active", reason: "trying the front door", actor: STAFF }),
-    ).rejects.toThrow(/not switched/i);
+  /*
+   * THIS TEST SAID THE OPPOSITE SIX HOURS AGO, and the change is the owner's, not mine.
+   *
+   * At 18:45 he bought the backfill alone and ADR-027 still held: `setEntitlement` refused `pm`
+   * outright, and this backfill was the one narrow exception to that refusal. At 20:30 he bought the
+   * write gate - "A line I invented does not get to beat a measurement" - and a gate that cannot be
+   * switched off can never fire, so the front door had to open.
+   *
+   * WHAT STILL MATTERS, AND IS WHAT THIS TEST NOW GUARDS: the two doors do different things, and the
+   * backfill's narrowness was never about the refusal. It only ever CREATES, so it cannot quietly
+   * reinstate a `pm` row that somebody suspended on purpose; `setEntitlement` is the door a person
+   * walks through deliberately, with a reason and their name against it. Both facts are asserted
+   * here, because losing either one loses the point.
+   */
+  it("the front door now writes pm - a decision, with a reason and a name - while the backfill still only creates", async () => {
+    // The front door: platform staff may now switch PM off for a company that was never sold it.
+    const off = await setEntitlement({ companyId: C, capability: "pm", status: "suspended", reason: "Association-only company; PM was never sold to them", actor: STAFF });
+    expect([off.entitlement.capability, off.entitlement.status, off.currentUse.use]).toEqual(["pm", "suspended", "none"]);
+
+    // And the backfill does NOT undo that decision: it finds the row, leaves it exactly alone, and
+    // says so. This is the assertion that was worth keeping out of the whole test.
+    const result = await run(C);
+    expect(JSON.stringify(result)).toMatch(/already-had-one/);
+    expect(h.db.all("entitlement").map((e) => (e as { status: string }).status)).toEqual(["suspended"]);
+    expect(h.db.all("entitlementChange").length, "a backfill that changed nothing writes no change log").toBe(1);
   });
 });
