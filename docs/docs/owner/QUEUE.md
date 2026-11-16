@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 02:25**
+Last updated: **17 November 2026, 02:35**
 
 ---
 
@@ -20,7 +20,7 @@ Last updated: **17 November 2026, 02:25**
 | # | item | status | where it stands |
 |---|---|---|---|
 | 1 | **The charge path** | **DONE — LANDED** | three verdicts: FAIL, PASS, PASS. `LANDED 34b451f on phase-0/boundaries, every gate green (02:21)`. The landing target moved from `8cc4784` to `34b451f` — eleven commits, every gate green: static PASS, mongo 205 at its declared floor, golden master PASS **and judging**, six proofs and the web diff guard inside the gate. Nothing unpushed |
-| 2 | **"Record payment" records nothing** — `markUtilityBillPaid` writes `{status: PAID, paidAt}` and no amount, method, account or entry | next, **high** | his ruling of 01:20: "a system that says money arrived when nothing was recorded is lying to the person who trusts it most." Above minor units |
+| 2 | **"Record payment" records nothing** | **blocked on the owner — measured** | two versions: **(a) 4h**, record the amount, method and reference on the bill — ends the lie, no history, no partial payments; **(b) 17h**, the `UtilityBillPayment` model patterned on the `BulkUtilityBillPayment` that already exists. I recommend **(a) tonight, (b) when a partial payment is asked for**. Verified: the provider has no books and utility bills post nothing, so this is a record and not a posting. `docs/briefs/b23/record-payment-measured.md` |
 | 3 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
 | 4 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
 | 5 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
@@ -60,6 +60,11 @@ Last updated: **17 November 2026, 02:25**
 ---
 
 ## Blocked on the owner
+
+**The money lane's next item is measured and above a day, so it waits for his word:** "Record
+payment" is 4 hours as a record on the bill or 17 as a payment model. Recommendation and the reason
+in the brief. **And a finding beside it: `UtilityBill` is not in the money-writer register** — the
+utility area's money is in exactly the position the association's was this morning, one area over.
 
 **ONE THING, AND IT NOW HOLDS THE MONEY LANE.** Every gate passed and `land.sh` decided
 `ALLOW 2e296b6`, and then GitHub refused the push:
