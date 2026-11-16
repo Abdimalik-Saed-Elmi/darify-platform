@@ -13,15 +13,25 @@ import { assertBuilding } from "@/areas/core/building-role.service";
  *
  * The entitlement is checked HERE, in the service layer, not only at a route: for a switched Module
  * whose use is `none` (the Company is not entitled, or this user was not let in), the entry is
- * answered with `periods: []` and that Module's reader is NEVER called, so none of its data is
- * reached (ADR-008 as amended: the Module is shown locked; its data is not reachable). Property
- * Management is not switched (ADR-027): it is always `full`.
+ * LEFT OUT ALTOGETHER and that Module's reader is NEVER called, so none of its data is reached.
+ *
+ * It used to be answered as a locked entry - the business listed, with no periods - and the owner
+ * withdrew that on 16 November 2026 (PLATFORM.md section 4):
+ *
+ *   "Off means invisible. Sidebar, dashboard, search, reports, quick actions, everything. A product
+ *    that shows you three doors and locks two of them is a product that reminds you twice a day of
+ *    what you did not buy."
+ *
+ * A building page listing a business the company cannot open is one of those doors, so it goes. Off
+ * never deletes anything: switch the module back on and the entry and its periods return untouched,
+ * because nothing here writes. Property Management is not switched (ADR-027): always `full`.
  */
 
 type Db = Prisma.TransactionClient;
 
 export type BuildingBusinessKey = "sales" | "assoc" | "pm";
-export type BuildingBusinessUse = "full" | "read_only" | "none";
+/** Two states (the owner, PLATFORM.md section 4): a company has a business line or it does not. */
+export type BuildingBusinessUse = "full" | "none";
 
 /** What every business's period carries (contract 3.4); each business adds its own fields. */
 export type BuildingBusinessPeriod = { id: string; effectiveFrom: string; effectiveTo: string | null; unitCount: number };
@@ -58,8 +68,9 @@ export async function readBuildingBusinesses(db: Db, deps: BuildingBusinessesDep
   const businesses: BuildingBusinessEntry[] = [];
   for (const source of deps.sources) {
     const use: BuildingBusinessUse = source.switched && source.business !== "pm" ? await deps.moduleUse(args.actor, source.business) : "full";
-    // `none`: the entry stays (the screen shows the business LOCKED) and the Module's reader is not called.
-    const periods = use === "none" ? [] : await source.periods(db, args.companyId, args.buildingId);
+    // Off means gone: no entry, and the Module's reader is never called.
+    if (use === "none") continue;
+    const periods = await source.periods(db, args.companyId, args.buildingId);
     businesses.push({ business: source.business, name: source.name, use, periods });
   }
   return { building: { id: building.id, name: building.name }, businesses };

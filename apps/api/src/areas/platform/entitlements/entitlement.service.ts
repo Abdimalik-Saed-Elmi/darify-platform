@@ -9,7 +9,9 @@
  * - Every change writes one EntitlementChange in the SAME transaction, with the actor and a required
  *   reason. EntitlementChange is append-only: this file only ever `create`s it, and the architecture
  *   test forbids update, upsert and delete on its delegate anywhere in src (brief 9 SW rule).
- * - Phase 0 writes only `active` and `read_only` (ADR-043). pm is not switched (ADR-027), so its
+ * - Phase 0 writes only `active` (ADR-043, narrowed 16 Nov 2026: `read_only` is withdrawn, so
+ *   switching a module off is `suspended` - a decision with a reason and a name against it).
+ *   pm is not switched (ADR-027), so its
  *   Entitlement is not written here at all.
  */
 import type { Prisma } from "@prisma/client";

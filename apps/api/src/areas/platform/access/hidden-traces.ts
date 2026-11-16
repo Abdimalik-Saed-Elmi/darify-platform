@@ -4,7 +4,7 @@
  *
  * A Module the Company may not read (layer 0 or 1 refuses a read: not released, or Current Use
  * `none`) is hidden from the Company's PM-side lists of those records, so a Company with assoc off
- * reaches no association data through the audit log or the SMS log either. A Module with read_only
+ * reaches no association data through the audit log or the SMS log either. A Module that is on
  * use stays visible (ADR-008: its data stays visible).
  *
  * The entity types come from the module catalogue; catalogue.test.ts proves each Module's code writes

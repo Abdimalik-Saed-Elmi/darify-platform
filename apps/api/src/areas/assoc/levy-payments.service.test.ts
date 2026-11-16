@@ -373,7 +373,7 @@ describe("levy arrears and the reminder", () => {
 
   // brief 9 integration (SW-c): the reminder reads the per-Company switch (SW's isModuleUsable: the
   // deployment's ENABLED_MODULES AND the Company's Entitlement), not the deployment switch alone.
-  const entitle = (companyId: string, status: "active" | "read_only") =>
+  const entitle = (companyId: string, status: "active" | "suspended") =>
     h.db.seed("entitlement", { companyId, capability: "assoc", status, source: "manual_override", startsOn: day("2026-01-01"), endsOn: null, trialEndsOn: null });
 
   it("sends nothing while the assoc module is not released on the deployment, whatever the Company holds", async () => {
@@ -393,10 +393,12 @@ describe("levy arrears and the reminder", () => {
     expect(h.sms).toHaveLength(0);
   });
 
-  it("a Company whose assoc is read_only gets no reminder: sending one is a write for the Module (ADR-008)", async () => {
+  it("a Company whose assoc has been switched OFF gets no reminder", async () => {
+    // This case used to turn on the withdrawn read_only half-state, where sending an SMS counted as
+    // a write. With two states (the owner, 16 November 2026) the question is simply: is it on?
     await setup();
     process.env.ENABLED_MODULES = "sales, assoc";
-    entitle(C, "read_only");
+    entitle(C, "suspended");
     const out = await sendLevyArrearsReminders({ companyId: C, associationId: ASSOC, asOf: day("2026-03-07") });
     expect(out.status).toBe("SKIPPED_MODULE_OFF");
     expect(h.sms).toHaveLength(0);

@@ -39,12 +39,12 @@ function setup(uses: { sales: BuildingBusinessUse; assoc: BuildingBusinessUse })
 
 describe("the building page read: GET /buildings/:buildingId/businesses (Brief 16 item 6)", () => {
   it("answers the Building and one entry per business, each with its name, use and its own periods", async () => {
-    const { fake, buildingId, deps, calls, asked } = setup({ sales: "full", assoc: "read_only" });
+    const { fake, buildingId, deps, calls, asked } = setup({ sales: "full", assoc: "full" });
     const out = await readBuildingBusinesses(fake.direct, deps, { companyId: C, buildingId, actor: ADMIN });
     expect(out.building).toEqual({ id: buildingId, name: "Hodan Tower" });
     expect(out.businesses.map((b) => [b.business, b.name, b.use, b.periods.length])).toEqual([
       ["sales", "Real Estate", "full", 1],
-      ["assoc", "Association Management", "read_only", 1],
+      ["assoc", "Association Management", "full", 1],
       ["pm", "Property Management", "full", 1],
     ]);
     // Each business's periods pass through untouched, with their own fields (sales carries currency).
@@ -55,23 +55,23 @@ describe("the building page read: GET /buildings/:buildingId/businesses (Brief 1
     expect(asked).toEqual([[ADMIN.id, "sales"], [ADMIN.id, "assoc"]]);
   });
 
-  it("a switched Module at use none is answered locked: use none, no periods, and its reader is NEVER called", async () => {
+  it("a switched Module at use none is NOT LISTED AT ALL, and its reader is never called", async () => {
+    // Until 16 November 2026 it was listed as a locked entry. The owner: "off means invisible...
+    // a product that shows you three doors and locks two of them is a product that reminds you
+    // twice a day of what you did not buy."
     const { fake, buildingId, deps, calls } = setup({ sales: "none", assoc: "full" });
     const out = await readBuildingBusinesses(fake.direct, deps, { companyId: C, buildingId, actor: ADMIN });
-    expect(out.businesses[0]).toEqual({ business: "sales", name: "Real Estate", use: "none", periods: [] });
-    expect(out.businesses.map((b) => [b.business, b.use, b.periods.length])).toEqual([["sales", "none", 0], ["assoc", "full", 1], ["pm", "full", 1]]);
+    expect(out.businesses.map((b) => b.business)).toEqual(["assoc", "pm"]);
+    expect(JSON.stringify(out)).not.toMatch(/Real Estate|sales/);
     expect(calls).toEqual([`assoc:${C}:${buildingId}`, `pm:${C}:${buildingId}`]);
     expect(JSON.stringify(out)).not.toMatch(/UNIT_BY_UNIT|s1/);
   });
 
-  it("with neither switched Module, only Property Management's reader runs, and PM is always full", async () => {
+  it("with neither switched Module, the page is Property Management alone - and PM is always full", async () => {
     const { fake, buildingId, deps, calls } = setup({ sales: "none", assoc: "none" });
     const out = await readBuildingBusinesses(fake.direct, deps, { companyId: C, buildingId, actor: ADMIN });
-    expect(out.businesses).toMatchObject([
-      { business: "sales", name: "Real Estate", use: "none", periods: [] },
-      { business: "assoc", name: "Association Management", use: "none", periods: [] },
-      { business: "pm", name: "Property Management", use: "full" },
-    ]);
+    expect(out.businesses).toMatchObject([{ business: "pm", name: "Property Management", use: "full" }]);
+    expect(JSON.stringify(out)).not.toMatch(/Real Estate|Association Management/);
     expect(calls).toEqual([`pm:${C}:${buildingId}`]);
     expect(JSON.stringify(out)).not.toMatch(/Hodan Tower Owners/);
   });

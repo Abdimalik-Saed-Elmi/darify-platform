@@ -10,13 +10,15 @@ import type { AccessMode } from "@/areas/platform/entitlements/current-use";
  * Company: `requireModule` now asks the first three of the four layers on EVERY request
  * (src/areas/platform/access/module-access.ts), reading the Entitlement store with no cache:
  *   layer 0  the operator's `ENABLED_MODULES` (kept: whether this deployment releases the Module at all);
- *   layer 1  the Company's Entitlement, as Current Use (none -> MODULE_DISABLED; read_only + a write -> MODULE_READ_ONLY);
+ *   layer 1  the Company's Entitlement, as Current Use (none -> MODULE_DISABLED; there is no third
+ *            state since 16 November 2026 - off means gone, and "read only" is withdrawn);
  *   layer 2  the user's module access, set by the Company's administrator (MODULE_ACCESS_NOT_GRANTED);
  *   layer 3  the role (INSUFFICIENT_PERMISSIONS).
  * Layer 4, record scope, is each Module's own service check (RECORD_NOT_IN_SCOPE).
  *
  * `requireModule(module)` keeps its call shape, so no route changed. A request is a READ when its
- * method is GET, HEAD or OPTIONS, and a WRITE otherwise (ADR-008: read_only allows reads only).
+ * method is GET, HEAD or OPTIONS, and a WRITE otherwise. The distinction no longer changes the
+ * answer (two states), and is kept because the audit of a refusal still says which it was.
  *
  * pm is not switched here: it is on for every Company (ADR-027), and Phase 0 does not change that.
  */

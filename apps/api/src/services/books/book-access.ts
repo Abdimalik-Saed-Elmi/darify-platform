@@ -11,7 +11,7 @@
  *   - the Company's own Book (no `bookRef`): always visible, and the store is not read at all, so
  *     every PM answer is unchanged (the golden master holds no `bookRef` row);
  *   - a Module's Book: visible only while the Company may use that Module in this mode (layers 0 and
- *     1: released, and Current Use allows it; read_only allows reads only, ADR-008);
+ *     1: released, and Current Use allows it - full or none, with no half-state since 16 Nov 2026);
  *   - a Book reference no catalogue row claims: never (fail closed).
  *
  * A row that is not visible is answered exactly as a row that does not exist (Plan p.27: "the record

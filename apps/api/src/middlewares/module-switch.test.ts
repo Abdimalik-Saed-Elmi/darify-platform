@@ -64,11 +64,19 @@ describe("requireModule: the four layers' refusals, in order", () => {
     }
   });
 
-  it("layer 1: read_only lets reads through and refuses writes with MODULE_READ_ONLY (ADR-008)", async () => {
+  it("layer 1: OFF refuses every method, reads included - off means gone, not read-only", async () => {
+    // Until 16 November 2026 this case asserted the opposite half-state: that a read_only company
+    // could read and not write. The owner withdrew it: "two states only, as far as a company is
+    // concerned: On and Off. Off means invisible."
+    entitle("assoc", "suspended");
+    for (const m of ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]) {
+      expect(await hit(requireModule("assoc"), ADMIN, m)).toMatchObject({ status: 403, passed: false, body: { code: "MODULE_DISABLED", layer: 1 } });
+    }
+  });
+
+  it("layer 1: a row still holding the withdrawn read_only state refuses nothing", async () => {
     entitle("assoc", "read_only");
-    expect(await hit(requireModule("assoc"), ADMIN, "GET")).toMatchObject({ passed: true });
-    expect(await hit(requireModule("assoc"), ADMIN, "HEAD")).toMatchObject({ passed: true });
-    for (const m of ["POST", "PUT", "PATCH", "DELETE"]) expect(await hit(requireModule("assoc"), ADMIN, m)).toMatchObject({ status: 403, passed: false, body: { code: "MODULE_READ_ONLY", layer: 1 } });
+    for (const m of ["GET", "POST", "DELETE"]) expect(await hit(requireModule("assoc"), ADMIN, m)).toMatchObject({ passed: true });
   });
 
   it("layer 1 is per Company: another Company's Entitlement does not open this one", async () => {
@@ -98,8 +106,8 @@ describe("requireModule: the four layers' refusals, in order", () => {
     expect(await hit(requireModule("assoc"), ADMIN, "POST")).toMatchObject({ passed: true });
     row.status = "suspended";
     expect(await hit(requireModule("assoc"), ADMIN, "GET")).toMatchObject({ status: 403, body: { code: "MODULE_DISABLED" } });
-    row.status = "read_only";
-    expect(await hit(requireModule("assoc"), ADMIN, "POST")).toMatchObject({ body: { code: "MODULE_READ_ONLY" } });
+    row.status = "archived";
+    expect(await hit(requireModule("assoc"), ADMIN, "POST")).toMatchObject({ body: { code: "MODULE_DISABLED" } });
   });
 
   it("requireModulesFrom requires every Module it is given, the first refusal answering", async () => {
@@ -113,9 +121,10 @@ describe("requireModule: the four layers' refusals, in order", () => {
 
   it("isModuleUsable, the async sibling, answers layers 0 and 1 for services and jobs", async () => {
     expect(await isModuleUsable("assoc", C)).toBe(false);
-    entitle("assoc", "read_only");
+    entitle("assoc", "active");
+    // Two states: the mode does not change the answer any more.
     expect(await isModuleUsable("assoc", C, "read")).toBe(true);
-    expect(await isModuleUsable("assoc", C, "write")).toBe(false);
+    expect(await isModuleUsable("assoc", C, "write")).toBe(true);
     process.env.ENABLED_MODULES = "";
     expect(await isModuleUsable("assoc", C, "read")).toBe(false);
   });

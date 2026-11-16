@@ -34,15 +34,22 @@ const grant = (user: { id: string }, capability: string, granted: boolean) =>
   h.db.seed("userModuleAccess", { companyId: C, userId: user.id, capability, granted, changedByUserId: ADMIN.id, reason: null });
 
 describe("moduleUseFor: the Company's Current Use, narrowed by the user's own grant", () => {
-  it("follows the Entitlement: none without one, full when active, read_only when read-only, none when suspended", async () => {
+  it("follows the Entitlement, and there are two answers: full when active, none when switched off", async () => {
     expect(await moduleUseFor(ADMIN, "sales")).toBe("none");
     entitle("sales", "active");
-    entitle("assoc", "read_only");
+    entitle("assoc", "trial");
     expect(await moduleUseFor(ADMIN, "sales")).toBe("full");
-    expect(await moduleUseFor(ADMIN, "assoc")).toBe("read_only");
+    expect(await moduleUseFor(ADMIN, "assoc")).toBe("full");
     h.db = new FakePrisma({ schema: true });
     entitle("sales", "suspended");
     expect(await moduleUseFor(ADMIN, "sales")).toBe("none");
+  });
+
+  it("a row still holding the withdrawn read_only state reads as full, taking nothing away", async () => {
+    // The owner withdrew "read only" as a company-facing state (PLATFORM.md section 4). A row that
+    // already says it must not become "off" the moment that shipped.
+    entitle("assoc", "read_only");
+    expect(await moduleUseFor(ADMIN, "assoc")).toBe("full");
   });
 
   it("a Module the Company has, but this user was not let into, is none for that user only", async () => {

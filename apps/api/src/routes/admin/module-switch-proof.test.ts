@@ -331,12 +331,17 @@ describe("the surfaces teams forget: books by id, reports, the audit log, the me
     expect(JSON.stringify((await call("GET", "/sms/messages")).body)).toMatch(/rent reminder/);
   });
 
-  it("with assoc read_only (ADR-008: data stays visible) they show it again; writes to its Book are refused", async () => {
+  it("with assoc ON, every surface shows its data again, and its Book can be written", async () => {
+    // This case used to turn on the withdrawn read_only half-state and prove that the data stayed
+    // VISIBLE while writes were refused. With two states (the owner, PLATFORM.md section 4) the
+    // same surfaces answer the same way when the module is simply on.
+    entitle("assoc", "active");
+    expect(await surfaces()).toEqual({ account: 200, statement: 200, ledgerHistory: true, journalEntry: true, audit: true, auditStats: true, messages: true, sms: true });
+  });
+
+  it("a row still holding the withdrawn read_only state is treated as ON, so nothing disappeared", async () => {
     entitle("assoc", "read_only");
     expect(await surfaces()).toEqual({ account: 200, statement: 200, ledgerHistory: true, journalEntry: true, audit: true, auditStats: true, messages: true, sms: true });
-    expect((await call("PUT", `/financial/accounts/${BANK}`, ADMIN, { name: "Renamed" })).status).toBe(404);
-    expect((await call("PATCH", `/accounting/ledger-accounts/${BANK_LEDGER}`, ADMIN, { name: "Renamed" })).body.success).toBe(false);
-    expect(h.db.all("account").find((a) => a.id === BANK)!.name).toBe("Hodan Towers OA bank");
   });
 
   it("AS's R6-E-1 (R7-SW-f): the Cash & Bank LIST leaves out the association's bank account (filtered on bookRef)", async () => {
@@ -346,28 +351,42 @@ describe("the surfaces teams forget: books by id, reports, the audit log, the me
   });
 });
 
-// --------------------------------------------------------------------------- read_only
+// --------------------------------------------------------------------------- off means gone
 
-describe("layer 1, read_only (ADR-008): reads allowed, writes refused", () => {
+/*
+ * This block proved the opposite thing until 16 November 2026: that a company in the read_only
+ * half-state could GET every route of a module and was refused only on writes, with MODULE_READ_ONLY.
+ * The owner withdrew that state - "two states only, as far as a company is concerned: On and Off.
+ * Off means invisible" - so the same sweep now proves that OFF refuses the GETs too, and that no
+ * model of the module is touched by any of it.
+ */
+describe("layer 1, off: every route refused, reads included, and no model touched", () => {
   for (const module of ["assoc", "sales"] as const) {
-    it(`${module}: every GET passes the gate; every write answers MODULE_READ_ONLY and touches no ${module} model`, async () => {
-      entitle(module, "read_only");
+    it(`${module}: every route - GET included - answers MODULE_DISABLED and touches no ${module} model`, async () => {
+      entitle(module, "suspended");
       for (const r of switchedRoutes().filter((x) => ownerOf(x)!.module === module)) {
         h.touched.clear();
         const res = await call(r.method, fillPath(r.path, PARAMS));
-        if (r.method === "GET") expect(["MODULE_DISABLED", "MODULE_READ_ONLY", "MODULE_ACCESS_NOT_GRANTED"].includes(res.body.code), `${r.method} ${r.path}`).toBe(false);
-        else {
-          expect([res.status, res.body.code], `${r.method} ${r.path}`).toEqual([403, "MODULE_READ_ONLY"]);
-          expect(touchedModels(module), `${r.method} ${r.path}`).toEqual([]);
-        }
+        expect([res.status, res.body.code], `${r.method} ${r.path}`).toEqual([403, "MODULE_DISABLED"]);
+        expect(touchedModels(module), `${r.method} ${r.path}`).toEqual([]);
       }
     });
   }
 
-  it("the handover to an assoc target in read_only is refused as a write", async () => {
+  it("the handover to an assoc target that is switched off is refused, and says which module", async () => {
     entitle("sales", "active");
+    entitle("assoc", "suspended");
+    expect((await call("POST", fillPath("/units/:unitId/handover", PARAMS), ADMIN, { to: "assoc" })).body).toMatchObject({ code: "MODULE_DISABLED", module: "assoc" });
+  });
+
+  it("nothing in the system can answer MODULE_READ_ONLY any more: the state that produced it is gone", async () => {
+    // The code survives in the refusal table so an old client can still be told what it means;
+    // nothing reaches it, because there is no status that reads but does not write.
     entitle("assoc", "read_only");
-    expect((await call("POST", fillPath("/units/:unitId/handover", PARAMS), ADMIN, { to: "assoc" })).body).toMatchObject({ code: "MODULE_READ_ONLY", module: "assoc" });
+    for (const r of switchedRoutes().filter((x) => ownerOf(x)!.module === "assoc" && x.method !== "GET").slice(0, 8)) {
+      const res = await call(r.method, fillPath(r.path, PARAMS));
+      expect(res.body.code, `${r.method} ${r.path}`).not.toBe("MODULE_READ_ONLY");
+    }
   });
 });
 

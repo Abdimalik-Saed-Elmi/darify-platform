@@ -44,13 +44,23 @@ describe("setEntitlement: platform staff only, Phase 0 statuses only, every chan
   it("a change appends a second row with the before and after; earlier rows are untouched", async () => {
     await set();
     const first = JSON.stringify(h.db.all("entitlementChange")[0]);
-    await set({ status: "read_only", reason: "Wind-down over" });
+    await set({ status: "suspended", reason: "Contract ended" });
     const changes = h.db.all("entitlementChange");
     expect(changes).toHaveLength(2);
     expect(JSON.stringify(changes[0])).toBe(first);
-    expect(changes[1]).toMatchObject({ fromStatus: "active", toStatus: "read_only", fromSource: "manual_override", toSource: "manual_override", reason: "Wind-down over" });
-    expect((await companyCurrentUse(C, "assoc")).use).toBe("read_only");
+    expect(changes[1]).toMatchObject({ fromStatus: "active", toStatus: "suspended", fromSource: "manual_override", toSource: "manual_override", reason: "Contract ended" });
+    expect((await companyCurrentUse(C, "assoc")).use).toBe("none");
     expect(h.db.all("entitlement")).toHaveLength(1);
+  });
+
+  it("refuses the withdrawn read_only status outright: it cannot be set again", async () => {
+    // The owner withdrew it as a company-facing state (PLATFORM.md section 4). Switching a module
+    // off is `suspended`, which is a decision with a reason and a name against it.
+    await set();
+    await expect(setEntitlement({ companyId: C, capability: "assoc", status: "read_only" as never, reason: "Wind-down", actor: STAFF }))
+      .rejects.toMatchObject({ code: "STATUS_NOT_WRITABLE_IN_PHASE_0" });
+    expect(h.db.all("entitlement")[0].status).toBe("active");
+    expect(h.db.all("entitlementChange")).toHaveLength(1);
   });
 
   it("refuses a Company admin (ADR-027: a Company admin can't flip a switch), and writes nothing", async () => {
@@ -59,8 +69,10 @@ describe("setEntitlement: platform staff only, Phase 0 statuses only, every chan
     expect(h.db.all("entitlementChange")).toEqual([]);
   });
 
-  it("refuses the four statuses Phase 0 does not write, pm, unknown capabilities and sources, and an empty reason", async () => {
-    for (const status of ["trial", "past_due", "suspended", "archived", "bogus"]) await expect(set({ status })).rejects.toMatchObject({ code: "STATUS_NOT_WRITABLE_IN_PHASE_0" });
+  it("refuses the statuses Phase 0 does not write, pm, unknown capabilities and sources, and an empty reason", async () => {
+    // `suspended` left this list on 16 November 2026: off is now one of the two states a person may
+    // set, because a company has to be switchable off by somebody.
+    for (const status of ["trial", "past_due", "archived", "read_only", "bogus"]) await expect(set({ status })).rejects.toMatchObject({ code: "STATUS_NOT_WRITABLE_IN_PHASE_0" });
     await expect(set({ capability: "pm" })).rejects.toMatchObject({ code: "CAPABILITY_NOT_SWITCHED" });
     await expect(set({ capability: "Premium plan" })).rejects.toMatchObject({ code: "UNKNOWN_CAPABILITY" });
     await expect(set({ source: "promo" })).rejects.toMatchObject({ code: "UNKNOWN_SOURCE" });
@@ -79,7 +91,7 @@ describe("setEntitlement: platform staff only, Phase 0 statuses only, every chan
           fn(new Proxy(tx, { get: (t, p) => (p === "entitlementChange" ? { create: async () => { throw new Error("write failed"); } } : (t as never)[p]) }) as Prisma.TransactionClient),
         ),
     };
-    await expect(setEntitlement({ companyId: C, capability: "assoc", status: "read_only", reason: "x", actor: STAFF }, failing)).rejects.toThrow("write failed");
+    await expect(setEntitlement({ companyId: C, capability: "assoc", status: "suspended", reason: "x", actor: STAFF }, failing)).rejects.toThrow("write failed");
     expect(h.db.all("entitlement")[0].status).toBe("active");
     expect(h.db.all("entitlementChange")).toHaveLength(1);
   });
