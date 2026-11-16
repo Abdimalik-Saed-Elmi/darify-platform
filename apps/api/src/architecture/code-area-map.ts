@@ -118,6 +118,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // Item 3 (the owner, PLATFORM.md section 2): overrides on one company, and the one
     // calculation of what that company pays. Platform billing, never the company's books.
     "src/services/company-override.service.ts",
+    // Item 4 (the owner, PLATFORM.md section 6): the platform dashboard, which reads the same
+    // billing arithmetic over every company at once.
+    "src/services/platform-dashboard.service.ts",
     "src/services/jobs/membership-expiry.job.ts",
     "src/utils/plan-limit*.ts",
   ),

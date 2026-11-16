@@ -1,3 +1,4 @@
+import { registerBooksJobFailuresPort } from "@/services/books/job-failures.port";
 import { registerPmBooksPorts } from "@/services/financial/pm-books-adapter";
 import { registerHrBooksPorts } from "@/services/hrm/hr-books-adapter";
 import { registerShopBooksPorts } from "@/services/shop/shop-books-adapter";
@@ -15,6 +16,9 @@ import { registerUtilityBooksPorts } from "@/services/utility/utility-books-adap
  * code-area map's composition root (unchecked by the architecture test).
  */
 export function registerBooksModulePorts(): void {
+  // And the one port that points the other way (16 November 2026): the platform dashboard asks
+  // platform for the scheduled-job failures, and the books are the ones who can answer.
+  registerBooksJobFailuresPort();
   registerStockBooksPorts();
   registerShopBooksPorts();
   registerHrBooksPorts();
