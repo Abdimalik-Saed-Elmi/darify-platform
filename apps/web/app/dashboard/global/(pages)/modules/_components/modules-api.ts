@@ -5,7 +5,12 @@ import { apiFetch } from "@/lib/api";
 export type SwitchedModuleKey = "assoc" | "sales";
 
 export type CurrentUse = {
-  use: "full" | "read_only" | "none";
+  /**
+   * Two states (the owner, PLATFORM.md section 4, 16 November 2026). A company row may still HOLD
+   * the withdrawn `read_only` status, and the API answers `full` for it - so what arrives here is
+   * one of two words.
+   */
+  use: "full" | "none";
   reason: string;
   warning: string | null;
 };
@@ -54,7 +59,7 @@ export async function fetchCompanyModules(companyId: string): Promise<CompanyMod
 export async function putCompanyModule(
   companyId: string,
   capability: SwitchedModuleKey,
-  body: { status: "active" | "read_only"; reason: string },
+  body: { status: "active" | "suspended"; reason: string },
 ) {
   return apiFetch<unknown>(`/api/v1/global/entitlements/companies/${companyId}/${capability}`, {
     method: "PUT",

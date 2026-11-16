@@ -240,6 +240,21 @@ const GlobalRoutes: SectionType[] = [
             },
         ],
     },
+    // Item 2 of the platform build: "Pricing lives on a screen, not in the code" (the owner,
+    // PLATFORM.md section 3).
+    {
+        title: "Selling",
+        dataModule: "platform-selling",
+        routes: [
+            {
+                id: 890,
+                icon: Layers,
+                label: "Plans",
+                href: "dashboard/global/plans",
+                isShare: false,
+            },
+        ],
+    },
 ];
 
 //////////////////////////////

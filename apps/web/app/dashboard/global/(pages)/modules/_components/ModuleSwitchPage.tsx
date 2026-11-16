@@ -28,12 +28,17 @@ import {
 } from "./modules-api";
 import { ModuleReasonDialog } from "./ModuleReasonDialog";
 
+/*
+ * Two states for a company, as of 16 November 2026 (the owner, PLATFORM.md section 4). The change
+ * log below still shows older transitions, so `read_only` keeps a label - said plainly, because a
+ * company sitting in that status is ON and needs a decision.
+ */
 const STATUS_LABEL: Record<string, string> = {
-  active: "Active",
-  read_only: "Read only",
+  active: "On",
+  suspended: "Off",
+  read_only: "Read only (withdrawn — on until you decide)",
   trial: "Trial",
   past_due: "Past due",
-  suspended: "Suspended",
   archived: "Archived",
 };
 
@@ -43,9 +48,8 @@ const NO_MODULES: CompanyModule[] = [];
 const day = (value: string | null) => (value ? format(new Date(value), "d MMM yyyy") : "—");
 
 function currentLabel(m: CompanyModule): string {
-  if (m.currentUse.use === "none") return "Not switched on";
-  if (m.currentUse.use === "read_only") return "Read only";
-  return "Active";
+  // Two states: there is nothing in between to show.
+  return m.currentUse.use === "none" ? "Off" : "On";
 }
 
 export function ModuleSwitchPage() {
@@ -66,7 +70,15 @@ export function ModuleSwitchPage() {
     setOn(Object.fromEntries(modules.map((m) => [m.capability, m.currentUse.use === "full"])));
   }, [modules]);
 
-  // Phase 0 writes only active and read_only (ADR-043): a module that is on is saved Active, off is saved Read only.
+  /*
+   * ON IS `active`, OFF IS `suspended` (16 November 2026).
+   *
+   * Until today, switching a module off here saved it as `read_only` - the half-state the owner
+   * withdrew - and the company went on seeing the module with a padlock. With two states, off is
+   * `suspended`: the module leaves their sidebar entirely and nothing of it is reachable. The API
+   * now refuses `read_only` outright, so this is not a cosmetic change: saving the old value would
+   * leave the company switched ON.
+   */
   const changes = useMemo(
     () =>
       modules.flatMap((m) => {
@@ -74,7 +86,7 @@ export function ModuleSwitchPage() {
         const nowOn = !!on[m.capability];
         if (nowOn === wasOn) return [];
         if (!nowOn && m.currentUse.use === "none") return [];
-        return [{ capability: m.capability, name: m.name, status: nowOn ? ("active" as const) : ("read_only" as const) }];
+        return [{ capability: m.capability, name: m.name, status: nowOn ? ("active" as const) : ("suspended" as const) }];
       }),
     [modules, on],
   );
@@ -239,7 +251,7 @@ export function ModuleSwitchPage() {
         description={
           <ul className="list-disc pl-5">
             {changes.map((c) => (
-              <li key={c.capability}>{c.name}: {c.status === "active" ? "Active" : "Read only"}</li>
+              <li key={c.capability}>{c.name}: {c.status === "active" ? "On" : "Off — it leaves their sidebar and nothing of it is reachable"}</li>
             ))}
           </ul>
         }
