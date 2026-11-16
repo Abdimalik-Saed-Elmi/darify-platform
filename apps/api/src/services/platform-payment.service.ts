@@ -80,6 +80,22 @@ export async function createPlatformPayment(input: {
   let discountAmount = 0;
   let promoCodeId = input.promoCodeId;
 
+  /*
+   * THIS BRANCH ASSUMES `input.amount` IS THE GROSS, and since 17 November 2026 it has exactly one
+   * caller that can reach it: `recordOneTimePayment`, where a person types the gross.
+   *
+   * The two subscription routes used to reach it too, having ALREADY netted the amount themselves -
+   * so the promo was applied a second time, to the netted figure, and stored as the row's discount: a
+   * 100 plan at a 50% override with a 50% promo was charged 25 and recorded as "25 charged, 12.50
+   * off", which reconciles to a gross of 37.50 that never existed. Both of them now refuse a promo
+   * code outright (the owner's ruling of 16 November 2026, 17:50: promo codes are off until rebuilt
+   * as an Override), so they pass `undefined` here and this branch is dormant for them.
+   *
+   * The comment is here because the sixth ledger verdict found that nothing held that dormancy - no
+   * guard, no comment, no test - and this is the trap the charge path fell into once already. When
+   * promo codes come back as Overrides, whoever does it must decide here whether the amount handed in
+   * is gross or net, rather than discovering the answer from a client's statement.
+   */
   if (promoCodeId) {
     const preview = await applyPromoDiscount({
       promoCodeId,

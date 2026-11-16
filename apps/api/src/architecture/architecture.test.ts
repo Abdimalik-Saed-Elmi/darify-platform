@@ -137,6 +137,38 @@ describe("code dependencies between areas", () => {
       `[architecture] files: ${files.length}, mapped: ${codeResult.mappedFiles.length} ${JSON.stringify(codeResult.filesByArea)}, ` +
         `unmapped: ${codeResult.unmappedFiles.length} (composition roots: ${roots}, not yet mapped: ${codeResult.unmappedFiles.length - roots})`,
     );
+    /*
+     * TWO DECLARED FLOORS, replacing `mapped > unmapped` (row 23 of the gate audit, 17 November 2026).
+     *
+     * That comparison passed at 333 mapped against 331 unmapped: nearly half the code could stop
+     * being checked and this test would still be green. It failed only on zero files, and then by the
+     * accident of `0 > 0`. A floor that can be met by half the product is not a floor.
+     *
+     * Measured today: 664 files, 506 mapped, 158 unmapped - of which 106 are composition roots and 52
+     * are not yet mapped (that 52 is pinned exactly by unmapped-files.test.ts, so it is not re-pinned
+     * here).
+     *
+     * MAPPED_FLOOR is the same idea as the suite verdict's MIN_PASSED: mapping more files always
+     * passes, and losing mapping fails and says by how much. Raise it when the number really rises.
+     *
+     * COMPOSITION_ROOT_CEILING is the one that matters. A composition root is exempt from the area
+     * rules, so marking a file as one is how a file leaves every check at once - the cheapest
+     * laundering path in the architecture suite, and 106 of them is a lot of door. Adding one has to
+     * be a deliberate act that edits this number, which is exactly what rows 15 and 18 do for theirs.
+     */
+    const MAPPED_FLOOR = 506;
+    const COMPOSITION_ROOT_CEILING = 106;
+    expect(
+      codeResult.mappedFiles.length,
+      `only ${codeResult.mappedFiles.length} files are mapped to an area, against a declared floor of ${MAPPED_FLOOR}. ` +
+        `Files have stopped being checked. Map them, or lower the floor deliberately and say why.`,
+    ).toBeGreaterThanOrEqual(MAPPED_FLOOR);
+    expect(
+      roots,
+      `${roots} files are exempt from the area rules as composition roots, against a ceiling of ${COMPOSITION_ROOT_CEILING}. ` +
+        `A composition root is checked by nothing, so a new one is a deliberate decision: raise this number in the same commit and say why.`,
+    ).toBeLessThanOrEqual(COMPOSITION_ROOT_CEILING);
+    // And the original comparison stays, because it is still true and costs nothing.
     expect(codeResult.mappedFiles.length).toBeGreaterThan(codeResult.unmappedFiles.length);
   });
 });
