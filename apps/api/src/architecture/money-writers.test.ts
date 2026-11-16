@@ -199,3 +199,90 @@ describe("control 1: the association's money has one writer, and now it is enfor
     }
   });
 });
+
+/**
+ * THE FOUR SPELLINGS THE CHECK USED TO WALK PAST (row 17 of the gate audit, closed 17 November 2026).
+ *
+ * The audit called this row PARTLY proved: every planted failure it had was `x.model.create(` on ONE
+ * line, so four shapes would have gone by - a line-wrapped call, `upsert`, `createManyAndReturn`, and a
+ * delegate held in a variable. None existed in `src` when the hole was named (I checked: the four lines
+ * ending in a money delegate are all reads), so this closes it before something arrives through it.
+ *
+ * The last case cost the most to get right, and it is a NEGATIVE control: widening the alias pattern to
+ * any receiver immediately reported `const invoice = tx.invoice;` in the WaafiPay path, where `tx` is a
+ * transaction RECORD and `tx.invoice` is its relation. A check that cries wolf is how a real violation
+ * gets waved through.
+ */
+describe("the four spellings a one-line regex walks past", () => {
+  const plant = (text: string) => [...files, { path: "src/services/financial/planted.service.ts", text }];
+  const failuresFor = (text: string) =>
+    moneyWriterFailures(plant(text), KNOWN_MONEY_WRITERS).filter((f) => f.includes("planted.service"));
+
+  it("PLANTED: a line-wrapped create, which the formatter produces and this codebase already has for reads", () => {
+    const f = failuresFor(
+      [
+        'import prisma from "@/lib/prisma";',
+        "export async function wrapped(companyId: string) {",
+        "  return prisma.invoice",
+        "    .create({ data: { companyId } as never });",
+        "}",
+      ].join("\n"),
+    );
+    expect(f, f.join("\n")).toHaveLength(1);
+    expect(f[0]).toContain("creates a money record (invoice) in wrapped");
+  });
+
+  it("PLANTED: upsert, which creates a row when none matches", () => {
+    const f = failuresFor(
+      [
+        'import prisma from "@/lib/prisma";',
+        "export async function upserted(companyId: string) {",
+        '  return prisma.financialPayment.upsert({ where: { id: "x" }, create: { companyId } as never, update: {} });',
+        "}",
+      ].join("\n"),
+    );
+    expect(f, f.join("\n")).toHaveLength(1);
+    expect(f[0]).toContain("financialPayment");
+  });
+
+  it("PLANTED: createManyAndReturn", () => {
+    const f = failuresFor(
+      [
+        'import prisma from "@/lib/prisma";',
+        "export async function manyAndReturn(companyId: string) {",
+        "  return prisma.rentSchedule.createManyAndReturn({ data: [{ companyId }] as never });",
+        "}",
+      ].join("\n"),
+    );
+    expect(f, f.join("\n")).toHaveLength(1);
+    expect(f[0]).toContain("rentSchedule");
+  });
+
+  it("PLANTED: a delegate put into a variable, where the create may be anywhere afterwards", () => {
+    const f = failuresFor(
+      [
+        'import prisma from "@/lib/prisma";',
+        "export async function aliased(companyId: string) {",
+        "  const inv = prisma.invoice;",
+        "  return inv.create({ data: { companyId } as never });",
+        "}",
+      ].join("\n"),
+    );
+    expect(f, f.join("\n")).toHaveLength(1);
+    expect(f[0]).toContain("creates a money record (invoice) in aliased");
+  });
+
+  it("AND DOES NOT CRY WOLF: a record's relation is not a delegate", () => {
+    // `tx` here is a WaafiPay transaction record, exactly as in waafi-invoice-payment.service.ts:1080,
+    // which the first version of the alias pattern reported as a money writer. It is not one.
+    const f = failuresFor(
+      [
+        "export async function fromRecord(tx: { invoice: { isDeleted: boolean } | null }) {",
+        "  const invoice = tx.invoice;",
+        "  return invoice?.isDeleted ?? false;",
+        "}",
+      ].join("\n"),
+    );
+    expect(f, f.join("\n")).toEqual([]);
+  });
+});

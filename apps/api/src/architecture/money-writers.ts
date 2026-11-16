@@ -151,7 +151,38 @@ export interface FoundSite {
   line: number;
 }
 
-const CREATE = new RegExp(`\\.(${MONEY_MODELS.join("|")})\\.(create|createMany)\\b`);
+/*
+ * THE FOUR SPELLINGS THIS USED TO WALK PAST (row 17 of the gate audit, closed 17 November 2026).
+ *
+ * It was one regex per LINE, `\.(model)\.(create|createMany)`, and the audit named four ways round it:
+ * a line-wrapped call, `upsert`, `createManyAndReturn`, and a delegate held in a variable. None existed
+ * in `src` when this was written - I checked all four, and the only lines ending in a money delegate
+ * are reads - so this closes the hole before something arrives through it rather than after.
+ *
+ * `\s*` across the dot lets the call wrap, because the scan now reads the file as text rather than
+ * line by line. The two verbs are added: `upsert` creates a row when none matches, and
+ * `createManyAndReturn` is `createMany` with the rows handed back.
+ */
+const CREATE = new RegExp(`\\.\\s*(${MONEY_MODELS.join("|")})\\s*\\.\\s*(create|createMany|createManyAndReturn|upsert)\\b`, "g");
+
+/*
+ * AND THE ONE A REGEX CANNOT FOLLOW, narrowed after it cried wolf. `const inv = db.invoice;` then
+ * `inv.create(...)` later: no pattern over text can connect the two, so the ALIAS is treated as the
+ * site - the moment a money delegate is put into a variable is the last point at which a reader can
+ * see what is about to happen.
+ *
+ * THE FIRST VERSION OF THIS MATCHED ANY RECEIVER, and it immediately reported
+ * `waafi-invoice-payment.service.ts:1080`, `const invoice = tx.invoice;` - where `tx` is a WaafiPay
+ * TRANSACTION RECORD and `tx.invoice` is its related invoice, not a Prisma delegate at all. A check
+ * that cries wolf is how a real violation gets waved through, so the receiver is limited to the two
+ * names that can only be the client in this codebase: `prisma` and `db`.
+ *
+ * NAMED RESIDUAL: `tx` is used for BOTH a Prisma transaction client (`tx.journalEntry.create`) and a
+ * WaafiPay transaction record (`tx.invoice`), so an alias taken off `tx` cannot be told apart from a
+ * relation by text. It is excluded rather than guessed at. Closing it needs the type checker rather
+ * than a regex - the same answer this file's header already gives for the other blind spellings.
+ */
+const ALIAS = new RegExp(`=\\s*(?:await\\s+)?(?:prisma|db)\\s*\\.\\s*(${MONEY_MODELS.join("|")})\\s*[;,)]`, "g");
 
 /**
  * The TOP-LEVEL name the site sits inside — a declaration at column zero, so the key is the
@@ -190,20 +221,57 @@ export function findMoneyWriterSites(files: ReadonlyArray<{ path: string; text: 
   for (const file of files) {
     if (!isScannedFile(file.path)) continue;
     const lines = file.text.split("\n");
-    for (let i = 0; i < lines.length; i++) {
+    // Line starts, so a match offset in the whole text can be turned back into a line number. The scan
+    // reads the file as TEXT rather than line by line, which is what lets a wrapped call be seen.
+    const starts: number[] = [];
+    let at = 0;
+    for (const l of lines) {
+      starts.push(at);
+      at += l.length + 1;
+    }
+    const lineOf = (offset: number): number => {
+      let lo = 0;
+      let hi = starts.length - 1;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (starts[mid] <= offset) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    };
+    const commented = (index: number): boolean => {
       // A doc comment that SHOWS the shape of a money write is not a money write. Without this the
       // list carries a phantom site, and a phantom entry is one nobody can ever delete honestly.
-      const trimmed = lines[i].trimStart();
-      if (trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")) continue;
-      const match = CREATE.exec(lines[i]);
-      if (!match) continue;
-      out.push({ path: file.path, fn: enclosingName(lines, i), model: match[1], line: i + 1 });
+      const trimmed = lines[index].trimStart();
+      return trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*");
+    };
+
+    for (const re of [CREATE, ALIAS]) {
+      re.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(file.text)) !== null) {
+        const index = lineOf(m.index);
+        if (commented(index)) continue;
+        out.push({ path: file.path, fn: enclosingName(lines, index), model: m[1], line: index + 1 });
+      }
     }
   }
-  return out;
+  // One site per key: a wrapped call can match the alias pattern too, and the list is keyed by
+  // file::function::model, so a duplicate would demand two identical entries.
+  const seen = new Set<string>();
+  return out.filter((s) => {
+    const k = siteKey(s);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
 
-export const siteKey = (s: FoundSite): string => `${s.path}::${s.fn}::${s.model}`;
+export function siteKey(s: FoundSite): string {
+  // A function declaration, not a const arrow: findMoneyWriterSites above calls it, and a const would
+  // not be initialised yet at module-evaluation order in some bundlers.
+  return `${s.path}::${s.fn}::${s.model}`;
+}
 
 /**
  * The failures. Empty means the repository and the list agree.
