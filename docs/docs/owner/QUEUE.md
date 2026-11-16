@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 01:40**
+Last updated: **17 November 2026, 02:10**
 
 ---
 
@@ -20,10 +20,11 @@ Last updated: **17 November 2026, 01:40**
 | # | item | status | where it stands |
 |---|---|---|---|
 | 1 | **The charge path**, on its verdict | **blocked on the owner — every gate PASSED** | three verdicts: FAIL, PASS, PASS. The first landing refused on a gate (the golden-master judge had been crashing since 19:00 — mine). Fixed. **The second landing passed every gate and decided `ALLOW 2e296b6`** — static PASS, mongo 205 at the declared floor, golden master PASS *and judging*. **Then the push itself failed**: `GH007: Your push would publish a private email address`. The code is gated and approved and cannot leave the machine. Nothing else in the lane can start behind it |
+| 1a | **"Record payment" records nothing** — `markUtilityBillPaid` writes `{status: PAID, paidAt}` and no amount, method, account or entry | next, **high** | his ruling of 01:20: "a system that says money arrived when nothing was recorded is lying to the person who trusts it most." Above minor units |
 | 2 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
 | 3 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
 | 4 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
-| 5 | **The service provider's Outstanding over-counts arrears** | next | **new tonight, verified twice.** A bill's total already contains the unit's earlier unpaid debt, and Outstanding sums those totals — so the same debt is counted once per unpaid period. **Triangular**: 3 unpaid periods reports 2×, 12 reports 6.5×. Measured in `docs/briefs/b23/outstanding-double-counts.md`. A money figure, so it waits for the lane and a reviewer — and it needs one of two decisions from him first |
+| 6 | **The service provider's Outstanding over-counts arrears** | next | **his fix ruled: sum each period's own `usageCost`.** `usageCost` IS stored, so it works and no tenant's bill changes. There is **no uniqueness constraint at all** on (unit, period); one must be a PARTIAL unique index created raw (the `ONE_ACTIVE_MANDATE_INDEX` precedent), 3–5h, **and the existing duplicates must be counted first — that needs a live database.** Verified twice: A bill's total already contains the unit's earlier unpaid debt, and Outstanding sums those totals — so the same debt is counted once per unpaid period. **Triangular**: 3 unpaid periods reports 2×, 12 reports 6.5×. Measured in `docs/briefs/b23/outstanding-double-counts.md`. A money figure, so it waits for the lane and a reviewer — and it needs one of two decisions from him first |
 
 ---
 
@@ -33,7 +34,7 @@ Last updated: **17 November 2026, 01:40**
 |---|---|---|---|
 | 4a | **The five exemption comments** (part of 4, no behaviour change) | **done** | each carries its own reason, verified by reading: four post ON the start date; `books-start-change` IS the start-date change, so a lock check would make the date unchangeable. At `3955699` |
 | 5 | **`/financial` route by route** | **done** | measured 62 routes / 35 writes; the cut divides them 9 core / 26 PM. Built at `3955699`. 26 characterisation answers changed, reviewed one at a time — **not one of the nine core writes moved**, so an association-only company can still bank its cash |
-| 6 | **The nine unproved gates**, and the one with a named blind spelling | **doing — 5 of 9 closed** | **row 26** frozen snapshots (I deleted one: 8 passed, and it wrote the file back; `--update=false` does not close it, `CI=1` does); **row 25** the characterisation that passed having compared nothing; **row 6** the Mongo floor, `MIN_PASSED=205` measured — already live in tonight's landing; **row 23** a coverage floor half the product could meet, plus a ceiling on the composition-root exemption; **row 27** the web guard that was exempt from itself. Each proved both ways. **Left: rows 2, 4, 5, 17** |
+| 6b | **The nine unproved gates** | **doing — 6 of 9 closed** | **row 26** frozen snapshots (I deleted one: 8 passed, and it wrote the file back; `--update=false` does not close it, `CI=1` does); **row 25** the characterisation that passed having compared nothing; **row 6** the Mongo floor, `MIN_PASSED=205` measured — already live in tonight's landing; **row 23** a coverage floor half the product could meet, plus a ceiling on the composition-root exemption; **row 27** the web guard that was exempt from itself. Each proved both ways. **Left: rows 2, 5, 17** — row 4 closed tonight (30 of 59 scripts were type-checked by nobody) |
 | 7 | **The Admin guide to two-page screens**, then build until the builder is silent | **done** | verified by me, not taken on report: admin 24 pages exit 0, manager 16 pages exit 0 (it was 11). 8 of 10 admin screens split; two were only passing before by shrinking the capture below 200pt. At `c068015` |
 | 8 | **The next role's guide** | **done — captures outstanding** | the service provider's administrator (`UTILITY_ADMIN`), 11 screens, because it is the only remaining role with a writing job — I verified that: property-owner is **0 write / 11 read**, tenant 2/12, utility 20/17. `--check` names the 11 captures somebody must take; with placeholders it builds at 28 pages |
 | 9 | **The un-record build** | next | from the list he has already ruled on (`docs/briefs/b23/track-b-un-record-list.md`) |
