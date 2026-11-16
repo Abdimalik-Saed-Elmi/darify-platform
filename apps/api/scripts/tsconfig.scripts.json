@@ -1,0 +1,42 @@
+{
+  "//": [
+    "EVERY SCRIPT IS TYPE-CHECKED (row 4 of the gate audit, 17 November 2026).",
+    "",
+    "The gate ran three tsc projects and between them they read 29 of the 59 .ts files under",
+    "scripts/: tsconfig.phase0.json includes only ./phase0-*.ts, and golden-master/tsconfig.json only",
+    "./*.ts - so even its own hooks/ and faults/ subdirectories were outside it. THIRTY FILES WERE",
+    "TYPE-CHECKED BY NOBODY, and they are the ones that touch real data:",
+    "",
+    "  scripts/b15-tz-hook.ts             - which the GOLDEN MASTER runs, through GM_BEFORE_EXERCISE",
+    "  scripts/backfill-plan-versions.ts  - which the owner is about to run against real data",
+    "  scripts/backfill-pm-entitlements.ts, and every migrate-*, every backfill, the demo seed",
+    "",
+    "Checked for the first time, 29 of the 30 were clean. The one that was not is excluded below.",
+    "",
+    "This project is deliberately the widest of the four - ./**/*.ts - so a new script is covered the",
+    "day it is written rather than the day somebody remembers to list it.",
+    "",
+    "THE EXCLUSION, by name and not by a pattern, so reviving the file means deleting that line and",
+    "facing the ten errors:",
+    "",
+    "backfill-warehouse-kind-and-retail-stock.ts references prisma.warehouse, prisma.branch,",
+    "prisma.stock, WarehouseKind and StockLocationKind. None of the five is in the schema - I checked",
+    "each one - so it cannot compile and could never run.",
+    "",
+    "It is NOT a new finding and NOT mine to delete. docs/conventions/backend-data.md:279 already",
+    "records that it cannot compile, and DORMANT-INVENTORY.md B10 lists it among the pre-aebf690",
+    "migration scripts with a decision attached: none needs to run on a database that no older code",
+    "ever wrote, revisited at T-IMPORT. What was missing was any gate that HELD that fact. Now one",
+    "does: if the file is ever revived, this line has to go and the errors come back."
+  ],
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["./**/*.ts", "../src/types/*.d.ts"],
+  "exclude": ["./**/*.test.ts", "./backfill-warehouse-kind-and-retail-stock.ts"]
+}
