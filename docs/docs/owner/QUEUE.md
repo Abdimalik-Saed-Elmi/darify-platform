@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 01:10**
+Last updated: **17 November 2026, 01:25**
 
 ---
 
@@ -23,6 +23,7 @@ Last updated: **17 November 2026, 01:10**
 | 2 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
 | 3 | **Deposits out of income**, with the Net profit rename travelling with it | next | behind 2. The card reads *"everything collected, less expenses — not profit"* until then (his ruling of 20:30) |
 | 4 | **The fourteen posting sites** with no Books Start Date check — 15h | next | measured: `docs/briefs/b23/books-start-date-front-door-holes.md`. **Check the demo seed first.** The five exemption comments are split out below because they change no behaviour |
+| 5 | **The service provider's Outstanding over-counts arrears** | next | **new tonight, verified twice.** A bill's total already contains the unit's earlier unpaid debt, and Outstanding sums those totals — so the same debt is counted once per unpaid period. **Triangular**: 3 unpaid periods reports 2×, 12 reports 6.5×. Measured in `docs/briefs/b23/outstanding-double-counts.md`. A money figure, so it waits for the lane and a reviewer — and it needs one of two decisions from him first |
 
 ---
 

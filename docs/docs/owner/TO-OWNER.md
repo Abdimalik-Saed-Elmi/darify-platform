@@ -138,6 +138,28 @@ The other eight are in the brief; among them a bulk save that fails part-way kee
 with no rollback, editing a metered bill recomputes it at *today's* rate rather than the bill's own,
 and a paid bill can be edited and cancelled with no reason asked.
 
+**And I verified a third, which is the worst of them: Outstanding over-counts arrears, and the error
+grows with the arrears.** A bill's total already contains the unit's earlier unpaid debt
+(`totalAmount = usageCost + previousBalance`), and Outstanding **sums those totals** — so the same
+debt is counted once for every period it has gone unpaid. One unit at 100 a month, nothing paid:
+
+| unpaid periods | owed | reported |
+|---|---|---|
+| 2 | 200 | 300 |
+| 3 | 300 | **600** |
+| 12 | 1,200 | **7,800** |
+
+It is triangular, not a fixed factor: `u·n(n+1)/2` where the debt is `n·u`. **A provider with a year
+of arrears on one unit is shown six and a half times what it is owed**, and the same sum feeds the
+dashboard, the Bills list and the Units screen, so all three agree with each other and all three are
+wrong together — nothing on screen contradicts it.
+
+I have changed nothing. It is a money figure, so it waits for the lane and a reviewer, and **it needs
+one of two decisions from you first**: whether "latest unpaid bill per unit" is the right figure
+(nothing currently stops two bills for one unit and period, so "latest" has to be defined), or
+whether a bill should stop being a running statement at all — which changes what every tenant is
+shown. The arithmetic and both options are in `docs/briefs/b23/outstanding-double-counts.md`.
+
 ---
 
 ## 5. Phase 7, and two things in it that were not true
