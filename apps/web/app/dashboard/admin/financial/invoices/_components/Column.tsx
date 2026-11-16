@@ -69,10 +69,9 @@ export const filterOptions: Record<string, { label: string; value: string }[]> =
 type InvoiceActionsProps = {
   invoice: InvoiceRow;
   onReminder: (id: string) => void;
-  onDelete: (invoice: InvoiceRow) => void;
 };
 
-function InvoiceActions({ invoice, onReminder, onDelete }: InvoiceActionsProps) {
+function InvoiceActions({ invoice, onReminder }: InvoiceActionsProps) {
   const router = useRouter();
   const canPay =
     invoice.status !== "PAID" && invoice.status !== "CANCELLED";
@@ -125,20 +124,16 @@ function InvoiceActions({ invoice, onReminder, onDelete }: InvoiceActionsProps) 
           }
         />
       )}
-      <ActionIconBtn
-        label="Delete invoice"
-        icon={Trash2}
-        className="bg-red-500 hover:bg-red-600"
-        onClick={() => onDelete(invoice)}
-      />
     </div>
   );
 }
 
-export function getInvoiceColumns(
-  onReminder: (id: string) => void,
-  onDelete: (invoice: InvoiceRow) => void,
-): ColumnDef<InvoiceRow>[] {
+/**
+ * THERE IS NO DELETE ACTION ON A ROW ANY MORE (the owner, 16 November 2026, 18:45): the API refuses
+ * every invoice delete, and "a control that cannot work is worse than no control". Cancelling is the
+ * door, and since this morning it asks why.
+ */
+export function getInvoiceColumns(onReminder: (id: string) => void): ColumnDef<InvoiceRow>[] {
   return [
     dataTableSelectColumn<InvoiceRow>(),
     dataTableIndexColumn<InvoiceRow>(),
@@ -238,9 +233,9 @@ export function getInvoiceColumns(
     },
     dataTableUpdatedAtColumn<InvoiceRow>(),
     dataTableActionsColumn<InvoiceRow>((invoice) => (
-      <InvoiceActions invoice={invoice} onReminder={onReminder} onDelete={onDelete} />
+      <InvoiceActions invoice={invoice} onReminder={onReminder} />
     )),
   ];
 }
 
-export const columns: ColumnDef<InvoiceRow>[] = getInvoiceColumns(() => {}, () => {});
+export const columns: ColumnDef<InvoiceRow>[] = getInvoiceColumns(() => {});

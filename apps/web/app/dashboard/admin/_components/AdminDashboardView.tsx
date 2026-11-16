@@ -362,7 +362,8 @@ export function AdminDashboardView({
         year: "numeric",
     });
     const firstName = userName.split(/\s+/)[0] || "Admin";
-    const isProfitable = netIncome >= 0;
+    // The "Profitable" badge this fed is gone: see the Net income card below. Kept out rather than
+    // left unused, so nothing reaches for it again.
     // Occupancy is measured over the units the company manages (occupied plus available), the same set the
     // building cards count, so a building card that reads 4 of 4 and this card cannot disagree.
     const managedUnits = occupiedUnits + vacantUnits;
@@ -723,17 +724,28 @@ export function AdminDashboardView({
                         tone="amber"
                         loading={financialsLoading}
                     />
+                    {/*
+                      * THE BADGE IS GONE (the owner, 16 November 2026, 18:45).
+                      *
+                      * It read "Profitable" or "Review needed" from `netIncome`, and `netIncome` is
+                      * `totalIncome - periodSpend` where `totalIncome` is everything COLLECTED -
+                      * including the security deposit, which is money the company must give back. A
+                      * deposit is a liability; the books know it; Profit & Loss would contradict this
+                      * badge. His words: "A 'Profitable' badge computed from somebody's deposit is the
+                      * worst kind of wrong number because it is flattering."
+                      *
+                      * The badge is a CLAIM, and the claim was wrong, so it comes off now. The
+                      * arithmetic beneath it is a money change and is next after the charge path, with
+                      * a reviewer who did not write it: deposits leave income everywhere, while
+                      * collected cash may still count them because the money did arrive.
+                      *
+                      * The figure keeps its own footer saying what it is made of, so nobody reads it
+                      * as profit in the meantime.
+                      */}
                     <DashboardMoneyCard
                         label="Net income"
                         value={formatMoney(netIncome)}
-                        footer={
-                            <>
-                                <span>{`${periodLabel}: income minus expenses`}</span>
-                                <Badge variant={isProfitable ? "success" : "warning"} className="ml-auto">
-                                    {isProfitable ? "Profitable" : "Review needed"}
-                                </Badge>
-                            </>
-                        }
+                        footer={<span>{`${periodLabel}: everything collected, less expenses — not profit`}</span>}
                         icon={CurrencyIcon}
                         tone="good"
                         loading={financialsLoading}

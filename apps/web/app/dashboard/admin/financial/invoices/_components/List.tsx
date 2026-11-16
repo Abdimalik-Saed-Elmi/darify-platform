@@ -86,7 +86,7 @@ export function InvoiceList() {
   const [dueDateFrom, setDueDateFrom] = useState("");
   const [dueDateTo, setDueDateTo] = useState("");
   const [reminderInvoiceId, setReminderInvoiceId] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<InvoiceRow | null>(null);
+  // No delete: the API refuses every one. Cancelling is the door, and it asks why.
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchInput.trim()), 350);
@@ -134,28 +134,9 @@ export function InvoiceList() {
     [tab, status, buildingId, billingMonth, billingYear, dueDateFrom, dueDateTo],
   );
 
-  const deleteMutation = useMutation({
-    mutationFn: async (invoiceId: string) => {
-      const res = await apiFetch(`/api/v1/admin/financial/invoices/${invoiceId}`, {
-        method: "DELETE",
-      });
-      if (!res.success) throw new Error(formatApiError(res.error));
-    },
-    onSuccess: async () => {
-      setDeleteTarget(null);
-      adminToast({ title: "Invoice permanently deleted" });
-      await invalidateFinancialInvoiceCaches(queryClient);
-    },
-    onError: (e) =>
-      adminToast({
-        title: "Delete failed",
-        description: e instanceof Error ? e.message : "Failed",
-        variant: "destructive",
-      }),
-  });
 
   const columns = useMemo(
-    () => getInvoiceColumns(setReminderInvoiceId, setDeleteTarget),
+    () => getInvoiceColumns(setReminderInvoiceId),
     [],
   );
 
@@ -467,36 +448,6 @@ export function InvoiceList() {
         open={!!reminderInvoiceId}
         onOpenChange={(open) => {
           if (!open) setReminderInvoiceId(null);
-        }}
-      />
-      <HardDeleteConfirmDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Permanently delete invoice?"
-        description={
-          deleteTarget ? (
-            <>
-              <p>
-                Invoice{" "}
-                <span className="font-semibold text-slate-900">
-                  {deleteTarget.invoiceNumber}
-                </span>{" "}
-                will be removed from the database. This cannot be undone.
-              </p>
-              <p className="text-xs text-slate-500">
-                Linked payments are reversed (account &amp; owner balances).
-                WaafiPay gateway payments must be refunded before delete.
-              </p>
-            </>
-          ) : null
-        }
-        confirmText={deleteTarget?.invoiceNumber ?? "DELETE"}
-        confirmLabel="Delete permanently"
-        loading={deleteMutation.isPending}
-        onConfirm={() => {
-          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
         }}
       />
     </div>

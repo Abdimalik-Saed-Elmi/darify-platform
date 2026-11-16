@@ -179,7 +179,6 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
   const [waafiOpen, setWaafiOpen] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const { data: waafiAvailable } = useQuery({
     queryKey: ["waafipay-availability"],
@@ -192,6 +191,16 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
     },
   });
 
+  /*
+   * THERE IS NO DELETE HERE ANY MORE (the owner, 16 November 2026, 18:45).
+   *
+   * The API refuses every invoice delete - 409 INVOICE_DELETE_NOT_ALLOWED, item M9: an invoice is
+   * never hard-deleted. These screens offered three doors to it, each behind a dialog that asked a
+   * person to TYPE THE INVOICE NUMBER to confirm something that could never happen. His rule: "a
+   * control that cannot work is worse than no control."
+   *
+   * Cancelling is what works and stays, and since this morning it asks why.
+   */
   const cancelMutation = useMutation({
     mutationFn: async () => {
       // The owner, 16 November 2026: a cancelled invoice is money the company said it was owed and
@@ -220,29 +229,6 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
       }),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiFetch(
-        `/api/v1/admin/financial/invoices/${invoice.id}`,
-        { method: "DELETE" },
-      );
-      if (!res.success) throw new Error(formatApiError(res.error));
-    },
-    onSuccess: async () => {
-      setDeleteConfirmOpen(false);
-      adminToast({ title: "Invoice permanently deleted" });
-      await invalidateFinancialInvoiceCaches(queryClient, {
-        tenantId: invoice.tenant.id,
-      });
-      router.push("/dashboard/admin/financial/invoices");
-    },
-    onError: (e) =>
-      adminToast({
-        title: "Delete failed",
-        description: e instanceof Error ? e.message : "Failed",
-        variant: "destructive",
-      }),
-  });
 
   const rentLines = invoiceRentLines(invoice);
   const periodLabel =
@@ -394,16 +380,6 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
                 Cancel
               </Button>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-red-200 text-red-700 hover:bg-red-50"
-              disabled={deleteMutation.isPending}
-              onClick={() => setDeleteConfirmOpen(true)}
-            >
-              <Trash2 className="mr-1.5 h-4 w-4" />
-              Delete
-            </Button>
           </div>
         </div>
       </div>
@@ -664,15 +640,6 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
                 Cancel Invoice
               </Button>
             )}
-            <Button
-              variant="outline"
-              className="justify-start border-red-200 text-red-700 hover:bg-red-50"
-              disabled={deleteMutation.isPending}
-              onClick={() => setDeleteConfirmOpen(true)}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete permanently
-            </Button>
             <Button variant="ghost" className="justify-start" asChild>
               <Link href="/dashboard/admin/financial/invoices">
                 <FileText className="mr-2 h-4 w-4 text-slate-500" />
@@ -766,34 +733,6 @@ export function InvoiceDetailView({ invoice, autoPrint = false }: Props) {
         onConfirm={() => cancelMutation.mutate()}
       />
 
-      <HardDeleteConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-        title="Permanently delete invoice?"
-        description={
-          <>
-            <p>
-              Invoice{" "}
-              <span className="font-semibold text-slate-900">{invoice.invoiceNumber}</span> will be
-              removed from the database. This cannot be undone.
-            </p>
-            {(invoice.payments?.length ?? 0) > 0 ? (
-              <p className="text-amber-800">
-                Linked payments will be reversed (account &amp; owner balances).
-                WaafiPay gateway payments must be refunded before delete.
-              </p>
-            ) : (
-              <p className="text-xs text-slate-500">
-                Related reminders and WaafiPay transaction rows will also be removed.
-              </p>
-            )}
-          </>
-        }
-        confirmText={invoice.invoiceNumber}
-        confirmLabel="Delete permanently"
-        loading={deleteMutation.isPending}
-        onConfirm={() => deleteMutation.mutate()}
-      />
     </div>
   );
 }
