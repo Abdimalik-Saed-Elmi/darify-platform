@@ -20,7 +20,7 @@ const MainSidebar = ({ userRole }: MainSidebarProps) => {
     <div
       className={cn(
         'h-full flex flex-col transition-all duration-300 relative overflow-hidden',
-        'bg-[linear-gradient(185deg,#073A60_0%,var(--navy-deep)_55%,#052742_100%)]',
+        'bg-[linear-gradient(185deg,var(--rail-top)_0%,var(--navy-deep)_55%,var(--rail-bottom)_100%)]',
         showCollapsed ? 'w-[72px]' : 'w-full',
       )}
     >

@@ -35,7 +35,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon: Icon, label, href }) =>
                     ? "justify-center h-10 w-10 mx-auto my-0.5"
                     : "gap-[9px] px-[9px] py-[6.5px] mx-1 my-0.5",
                 isActive
-                    ? "bg-[linear-gradient(90deg,#1570B8,#0E5B98)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] font-semibold"
+                    ? "bg-[linear-gradient(90deg,var(--rail-pill-from),var(--rail-pill-to))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] font-semibold"
                     : "text-[color:var(--ink-on-navy-strong)] hover:bg-white/10 hover:text-white"
             )}
         >

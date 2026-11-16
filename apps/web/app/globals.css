@@ -241,6 +241,39 @@
   --brand-muted-on-dark: #7b8ea0;
   --brand-chart-grid: var(--line);
 
+  /* ===== the navy rail's own colours (Phase 7.3d, named 17 November 2026) =====
+     Six hex literals lived in MainSidebar.tsx, SidebarDropdown.tsx and SidebarItem.tsx while every
+     other colour in this product is a token with its measured ratio beside it. Named here; the values
+     are unchanged, because the owner set them and changing one is his call, not a rename's.
+
+     Ratios are WCAG 2.1, computed rather than estimated. The method is trusted because it reproduces
+     --ink-on-navy's ratios above to the hundredth: 6.82 / 7.64 / 4.88 / 3.61. */
+
+  /* The rail's vertical gradient: these are its two ends, with --navy-deep as the 55% mid-stop.
+     Both sit within 1.2:1 of that mid-stop, so the gradient reads as one surface rather than a band -
+     which is what makes it safe to measure text against --navy-deep alone. */
+  --rail-top: #073a60;
+  --rail-bottom: #052742;
+
+  /* The active item's pill, left to right. #e9eff5 (--ink-on-navy-strong) measures 4.49:1 on the
+     lighter end and 6.11:1 on the darker one, so THE TOP OF THE PILL IS THE WEAK EDGE - and 4.49
+     misses AA's 4.5:1 for normal text by a hundredth. Nothing muted may ever sit on this pill:
+     --ink-on-navy is 3.61:1 on --navy-lift and --ink-on-navy-faint below is 1.47:1 here. */
+  --rail-pill-from: #1570b8;
+  --rail-pill-to: #0e5b98;
+
+  /* The module heading: 9px, bold, uppercase, .17em tracked.
+     3.85:1 on --navy-deep, 4.31:1 on --navy-ink, 2.75:1 on --navy.
+     AT 9PX THIS IS NORMAL TEXT, SO AA WANTS 4.5:1 AND THIS FAILS IT. The 3:1 allowance is for large
+     text (18.66px bold or 24px) and does not reach here. It is the smallest text on the rail and the
+     only colour in this file below its threshold; raising it to --ink-on-navy (#a8bac9, 6.82:1) is one
+     line, and it is the owner's call because he set this value deliberately on 15 November. */
+  --ink-on-navy-faint: #6b8ca8;
+
+  /* The inactive module item: 6.47:1 on --navy-deep, 7.25:1 on --navy-ink, 4.63:1 on --navy. Passes
+     AA everywhere on the rail, and is NOT for use on the active pill (3.43:1 on --navy-lift). */
+  --ink-on-navy-muted: #9db6cb;
+
   /* ===== shadcn roles, fed from the kit ===== */
   --background: var(--bg);
   --foreground: var(--ink);
