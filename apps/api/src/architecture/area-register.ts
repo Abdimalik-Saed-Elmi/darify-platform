@@ -150,6 +150,9 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // Item 2 of the platform build (the owner, PLATFORM.md section 3): one priced snapshot of a
   // plan, so that changing a price does not change what an existing company pays.
   e("SubscriptionPlanVersion", "billing", "ADR-009; ADR-041(b) (the plan catalogue, versioned)"),
+  // Item 3 of the platform build (the owner, PLATFORM.md section 2): what we gave one company on
+  // top of its plan - a discount or extra buildings - as a record with a reason and a date.
+  e("CompanyOverride", "billing", "ADR-009 (billing = platform subscriptions); the owner, PLATFORM.md section 2"),
   e("CompanyMembership", "billing", "ADR-009"),
   e("PlatformPayment", "billing", "ADR-009"),
   e("PromoCode", "billing", "ADR-009"),

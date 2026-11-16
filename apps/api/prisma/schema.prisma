@@ -97,6 +97,7 @@ model Company {
   stockAdjustments             StockAdjustment[]
   currentPlan                  SubscriptionPlan?             @relation("CompanyCurrentPlan", fields: [currentPlanId], references: [id])
   currentMembership            CompanyMembership?            @relation("CompanyCurrentMembership", fields: [currentMembershipId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  overrides          CompanyOverride[] @relation("CompanyOverrides")
   memberships                  CompanyMembership[]           @relation("CompanyMemberships")
   platformPayments             PlatformPayment[]
   promoCodeUsages              PromoCodeUsage[]
@@ -2786,6 +2787,52 @@ model SubscriptionPlanVersion {
 
   @@unique([planId, version])
   @@index([planId])
+}
+
+/// WHAT WE GAVE ONE COMPANY ON TOP OF ITS PLAN (the owner, PLATFORM.md section 2, built 16 November
+/// 2026). A discount or extra buildings, each a record with a reason and a date - never an edit to
+/// the plan, because "the day someone edits the Growth plan to please one client, every other Growth
+/// client changes too".
+///
+/// The other two kinds of override he names live where they already lived, and are not duplicated
+/// here: a module the company did not buy is an Entitlement with source `manual_override`, and a
+/// trial end date is `Entitlement.trialEndsOn`.
+///
+/// Nothing here is ever edited. An override is granted, and it is revoked with its own reason and
+/// its own date, so the record reads as what happened rather than as what is true now.
+model CompanyOverride {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  companyId String  @db.ObjectId
+  company   Company @relation("CompanyOverrides", fields: [companyId], references: [id])
+
+  /// `discount_amount` (money off the monthly price), `discount_percent` (per cent off it), or
+  /// `extra_buildings` (allowance on top of the plan's).
+  kind      String
+  /// Money off per month, for `discount_amount`.
+  amount    Float?
+  /// Per cent off, for `discount_percent`.
+  percent   Float?
+  /// Buildings on top of the plan's allowance, for `extra_buildings`.
+  buildings Int?
+
+  /// When it starts to apply, and when it stops. `endsOn` null means "until revoked"; the date does
+  /// not act on anything by itself - it is read when the bill is worked out.
+  startsOn  DateTime
+  endsOn    DateTime?
+
+  /// Required. A discount with no reason is a discount nobody can defend a year later.
+  reason      String
+  createdById String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+
+  /// Revoking is its own record, with its own reason: taking a discount away is a decision too.
+  revokedAt     DateTime?
+  revokedById   String?   @db.ObjectId
+  revokedReason String?
+
+  @@index([companyId])
+  @@index([companyId, kind])
+  @@index([revokedAt])
 }
 
 model SubscriptionFeatureDefinition {

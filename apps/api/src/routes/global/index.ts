@@ -34,6 +34,7 @@ import auditRoutes from "./auditRoutes";
 import platformAlarmRoutes from "./alarmRoutes";
 import notificationRoutes from "./notificationRoutes";
 import globalReportRoutes from "./report/Report.Routes";
+import overridesRoutes from "./overridesRoutes";
 import plansRoutes from "./plansRoutes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
@@ -86,6 +87,8 @@ globalRoutes.use("/alarms", platformAlarmRoutes);
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
 globalRoutes.use("/plans", plansRoutes);
+// Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan.
+globalRoutes.use("/selling", overridesRoutes);
 globalRoutes.use("/companies", billingRoutes);
 globalRoutes.use("/payments", paymentsRoutes);
 globalRoutes.use("/promo-codes", promoCodesRoutes);
