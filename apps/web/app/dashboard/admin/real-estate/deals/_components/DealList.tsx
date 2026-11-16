@@ -15,7 +15,6 @@ import { unitLabel, useDealParties, useDeals, usePartyNames, useUnitLabels } fro
 import { DEAL_LIST_TABS, DEAL_LIST_TAB_LABELS, dealHref, ENDED_STATES, type DealListTab } from "./deal-types";
 
 export function DealList() {
-  const { readOnly } = useSalesUse();
   const [tab, setTab] = useState<DealListTab>("ALL");
   const { data: deals = [], isLoading, error } = useDeals();
   const unitIds = useMemo(() => deals.map((d) => d.unitId), [deals]);
@@ -61,7 +60,6 @@ export function DealList() {
             <p className="mt-0.5 max-w-xl text-sm text-slate-500">Offers, reservations and closings, with the deposit held on each.</p>
           </div>
         </div>
-        {!readOnly ? (
         <Link
           href={dealHref.new}
           className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
@@ -69,7 +67,6 @@ export function DealList() {
           <PlusIcon className="mr-1.5 h-4 w-4" />
           New offer
         </Link>
-        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

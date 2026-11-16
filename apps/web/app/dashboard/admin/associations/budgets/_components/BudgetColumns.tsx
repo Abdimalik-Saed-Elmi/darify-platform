@@ -29,7 +29,6 @@ import { LEVY_API, dayOf, levyKeys, monthOf, type AssocBudget } from "../../_lev
 type NameOf = (id: string | null | undefined) => string;
 
 function BudgetActions({ budget, associationId }: { budget: AssocBudget; associationId: string }) {
-  const { readOnly } = useAssociationUse();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const cancel = useMutation({
@@ -53,7 +52,7 @@ function BudgetActions({ budget, associationId }: { budget: AssocBudget; associa
         variant: "destructive",
       }),
   });
-  if (budget.cancellation || readOnly) return null;
+  if (budget.cancellation) return null;
   return (
     <>
       <div className="flex items-center justify-end gap-1.5">

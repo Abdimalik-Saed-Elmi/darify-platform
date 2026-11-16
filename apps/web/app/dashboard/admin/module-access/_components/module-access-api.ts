@@ -7,7 +7,12 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 
 export type ModuleKey = "assoc" | "sales";
-export type ModuleUse = "full" | "read_only" | "none";
+/**
+ * Two states (the owner, PLATFORM.md section 4, 16 November 2026): a company has a module or it does
+ * not. "read_only" was a third - a company could read and not write - and it is withdrawn, so no
+ * screen asks that question any more.
+ */
+export type ModuleUse = "full" | "none";
 
 export type AccessModule = {
   capability: ModuleKey;
@@ -54,25 +59,32 @@ export function anyModuleOn(data: ModuleAccessData | undefined): boolean {
 export function moduleUseFor(data: ModuleAccessData | undefined, userId: string | undefined, capability: ModuleKey): ModuleUse {
   if (!data) return "none";
   const use = data.modules.find((m) => m.capability === capability)?.currentUse.use ?? "none";
+  // Anything that is not "none" is on. The normalisation is deliberate rather than a cast: an API
+  // that has not yet been updated can still answer with the withdrawn "read_only", and the safe
+  // direction for an unknown answer is ON - reading it as off would hide a module from a company
+  // that has it, which is the one thing the owner's ruling of 16 November 2026 forbids.
   if (use === "none") return "none";
   const own = data.users.find((u) => u.id === userId);
-  return own?.access[capability]?.granted ? use : "none";
+  return own?.access[capability]?.granted ? "full" : "none";
 }
 
-function useModuleUse(capability: ModuleKey): { use: ModuleUse; readOnly: boolean; isLoading: boolean } {
+function useModuleUse(capability: ModuleKey): { use: ModuleUse; isLoading: boolean } {
   const { data: session } = useSession();
   const q = useModuleAccess(true);
   const userId = (session?.user as { id?: string } | undefined)?.id;
-  const use = moduleUseFor(q.data, userId, capability);
-  return { use, readOnly: use === "read_only", isLoading: q.isLoading };
+  return { use: moduleUseFor(q.data, userId, capability), isLoading: q.isLoading };
 }
 
-/** For the association screens: `readOnly` removes every write action when the module is read_only. */
+/**
+ * For the association screens. There is no `readOnly` any more: a module is on, and the screen works,
+ * or it is off and the screen is not reachable - the sidebar does not show it and a typed URL is sent
+ * back to the dashboard.
+ */
 export function useAssociationUse() {
   return useModuleUse("assoc");
 }
 
-/** For the real estate screens: `readOnly` removes every write action when the module is read_only. */
+/** For the real estate screens; the same two states. */
 export function useSalesUse() {
   return useModuleUse("sales");
 }

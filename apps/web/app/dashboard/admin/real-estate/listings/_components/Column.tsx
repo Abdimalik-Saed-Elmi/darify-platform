@@ -40,7 +40,7 @@ export const filterOptions: Record<string, { label: string; value: string }[]> =
   status: (Object.keys(LISTING_STATE_LABELS) as ListingState[]).map((s) => ({ label: LISTING_STATE_LABELS[s], value: s })),
 };
 
-export function buildColumns(readOnly: boolean): ColumnDef<ListingTableRow>[] {
+export function buildColumns(): ColumnDef<ListingTableRow>[] {
   return [
     dataTableIndexColumn<ListingTableRow>(),
     {
@@ -117,14 +117,12 @@ export function buildColumns(readOnly: boolean): ColumnDef<ListingTableRow>[] {
           icon={Eye}
           className="bg-sky-500 hover:bg-sky-600"
         />
-        {!readOnly ? (
-          <ActionIconBtn
+        <ActionIconBtn
             href={`/dashboard/admin/real-estate/listings/${listing.id}/edit`}
             label="Edit listing"
             icon={Edit}
             className="bg-orange-500 hover:bg-orange-600"
           />
-        ) : null}
       </div>
     )),
   ];

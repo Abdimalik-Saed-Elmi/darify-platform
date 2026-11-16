@@ -50,7 +50,6 @@ function StatCard({
 
 export function ListingList() {
   const router = useRouter();
-  const { readOnly } = useSalesUse();
   const listingsQuery = useListings();
   const unitsQuery = useQuery({ queryKey: ["units", "all"], queryFn: fetchAllUnits, staleTime: 30 * 1000 });
 
@@ -62,7 +61,7 @@ export function ListingList() {
     return (listingsQuery.data ?? []).map((l) => joinUnit(l, byId.get(l.unitId)));
   }, [listingsQuery.data, unitsQuery.data]);
 
-  const columns = useMemo(() => buildColumns(readOnly), [readOnly]);
+  const columns = useMemo(() => buildColumns(), []);
 
   const stats = useMemo(
     () => ({
@@ -92,15 +91,13 @@ export function ListingList() {
           </p>
         </div>
 
-        {!readOnly ? (
-          <Link
+        <Link
             href="/dashboard/admin/real-estate/listings/new"
             className="inline-flex shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             <PlusIcon className="mr-2 h-4 w-4" />
             New Listing
           </Link>
-        ) : null}
       </div>
 
       {!isLoading && rows.length > 0 && (
@@ -131,8 +128,7 @@ export function ListingList() {
             <p className="mt-1 max-w-sm text-sm text-slate-500">
               Put a unit in sales inventory, then list it with an asking price — it will appear here.
             </p>
-            {!readOnly ? (
-              <button
+            <button
                 type="button"
                 onClick={() => router.push("/dashboard/admin/real-estate/listings/new")}
                 className="mt-4 inline-flex items-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
@@ -140,7 +136,6 @@ export function ListingList() {
                 <PlusIcon className="mr-2 h-4 w-4" />
                 Add first listing
               </button>
-            ) : null}
           </div>
         ) : (
           <DataTable

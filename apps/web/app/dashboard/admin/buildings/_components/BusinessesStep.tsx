@@ -182,9 +182,11 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   };
 
   const ticked = (business: BusinessKey) => !!c.openOf(business) || c.draft[business].on;
+  // Two states (the owner, PLATFORM.md section 4): a business line is on for this company or it is
+  // not. `readOnly` described a third that no longer exists, and every row that was disabled by it
+  // is simply usable now - a company that should not be writing here does not reach this step.
   const rowState = (business: BusinessKey) => ({
     locked: c.use[business] === "none",
-    readOnly: c.use[business] === "read_only",
     open: c.openOf(business),
   });
 
@@ -200,12 +202,12 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   const assocOpen = assoc.open as AssocPeriod | null;
   const pmOpen = pmState.open as PmPeriod | null;
 
-  const newSales = !sales.locked && !sales.readOnly && !salesOpen && s.on;
-  const newAssoc = !assoc.locked && !assoc.readOnly && !assocOpen && a.on;
-  const newPm = !pmState.readOnly && !pmOpen && pm.on;
+  const newSales = !sales.locked && !salesOpen && s.on;
+  const newAssoc = !assoc.locked && !assocOpen && a.on;
+  const newPm = !pmOpen && pm.on;
 
   const changeButton = (business: BusinessKey) =>
-    isEdit && !rowState(business).readOnly ? (
+    isEdit ? (
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
@@ -225,7 +227,6 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
     ) : null;
 
   const unitLabel = (id: string) => c.units.find((u) => u.id === id)?.unitNumber ?? id;
-  const readOnlyHint = "This module is read-only for your company: its records can be viewed but not changed.";
 
   return (
     <div className="p-6 md:p-8">
@@ -251,10 +252,9 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
         <Row
           id="biz-sales"
           title={BUSINESS_NAME.sales}
-          hint={sales.readOnly ? readOnlyHint : "Sell the units of this building"}
+          hint="Sell the units of this building"
           checked={ticked("sales")}
           locked={sales.locked}
-          disabled={sales.readOnly}
           onCheckedChange={(v) => toggle("sales", v)}
         >
           {sales.locked ? (
@@ -388,7 +388,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                   )}
                 </div>
               )}
-              {!sales.readOnly && (
+              {(
                 <div>
                   <Button type="button" variant="outline" className="border-slate-200" disabled={!exists} onClick={() => setTitleOpen(true)}>
                     Record the title chain for this building
@@ -405,10 +405,10 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
         <Row
           id="biz-assoc"
           title={BUSINESS_NAME.assoc}
-          hint={!isEdit ? "Available once the building is saved and has units." : assoc.readOnly ? readOnlyHint : "An owners' association for this building"}
+          hint={!isEdit ? "Available once the building is saved and has units." : "An owners' association for this building"}
           checked={ticked("assoc")}
           locked={assoc.locked}
-          disabled={assoc.readOnly || !isEdit}
+          disabled={!isEdit}
           onCheckedChange={(v) => toggle("assoc", v)}
         >
           {!isEdit ? null : assoc.locked ? (
@@ -663,9 +663,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
         <Row
           id="biz-pm"
           title={BUSINESS_NAME.pm}
-          hint={pmState.readOnly ? readOnlyHint : "Manage and let the units of this building"}
+          hint="Manage and let the units of this building"
           checked={ticked("pm")}
-          disabled={pmState.readOnly}
           onCheckedChange={(v) => toggle("pm", v)}
         >
           {c.loadError.pm && <FeedbackBlock message={c.loadError.pm.message} />}

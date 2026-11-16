@@ -123,7 +123,6 @@ function Section({
 }
 
 export function AssociationDetailView({ association }: { association: AssociationDetail }) {
-  const { readOnly } = useAssociationUse();
   const [editOpen, setEditOpen] = useState(false);
 
   const initials = association.name
@@ -262,12 +261,10 @@ export function AssociationDetailView({ association }: { association: Associatio
                 Owners
               </Link>
             </Button>
-            {!readOnly ? (
-              <Button size="sm" className="bg-slate-900 hover:bg-slate-800" onClick={() => setEditOpen(true)}>
+            <Button size="sm" className="bg-slate-900 hover:bg-slate-800" onClick={() => setEditOpen(true)}>
                 <Edit className="mr-1.5 h-4 w-4" />
                 Edit association
               </Button>
-            ) : null}
           </div>
         </div>
       </div>

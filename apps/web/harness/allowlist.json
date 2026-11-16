@@ -148,7 +148,7 @@
     },
     {
       "path": "app/sidebar/_components/SidebarRoutes.tsx",
-      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate."
+      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
       "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
@@ -256,11 +256,11 @@
     },
     {
       "path": "app/dashboard/admin/real-estate/listings/_components/List.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
       "path": "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx",
-      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
     {
       "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
@@ -312,7 +312,87 @@
     },
     {
       "path": "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx",
-      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one."
+      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyPaymentList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyReconciliationPanel.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/AssociationDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/List.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/budgets/_components/BudgetColumns.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/budgets/_components/BudgetList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/buildings/_components/BusinessesStep.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/module-access-api.ts",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/deals/_components/DealList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/holds/_components/HoldDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/Column.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/titles/[id]/page.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/titles/_components/TitleDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleGuard.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "lib/module-off-means-gone.test.ts",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     }
   ],
   "scriptsOnly": [

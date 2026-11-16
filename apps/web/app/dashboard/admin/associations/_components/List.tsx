@@ -47,7 +47,6 @@ function StatCard({
 
 export function AssociationList() {
   const router = useRouter();
-  const { readOnly } = useAssociationUse();
   const { data: associations = [], isLoading, error } = useAssociations();
 
   const stats = useMemo(() => {
@@ -77,15 +76,13 @@ export function AssociationList() {
           </p>
         </div>
 
-        {!readOnly ? (
-          <Link
+        <Link
             href="/dashboard/admin/associations/new"
             className="inline-flex shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             <PlusIcon className="mr-2 h-4 w-4" />
             New Association
           </Link>
-        ) : null}
       </div>
 
       {!isLoading && (
@@ -147,8 +144,7 @@ export function AssociationList() {
             <p className="mt-1 max-w-sm text-sm text-slate-500">
               Register your first association to start recording its units, owners and participation quotas.
             </p>
-            {!readOnly ? (
-              <button
+            <button
                 type="button"
                 onClick={() => router.push("/dashboard/admin/associations/new")}
                 className="mt-4 inline-flex items-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
@@ -156,7 +152,6 @@ export function AssociationList() {
                 <PlusIcon className="mr-2 h-4 w-4" />
                 Add first association
               </button>
-            ) : null}
           </div>
         ) : (
           <DataTable

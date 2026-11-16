@@ -22,7 +22,6 @@ import {
     Package,
     ShoppingCart,
     BookOpen,
-    Lock,
     Landmark,
     Scale,
     Wallet,
@@ -966,26 +965,40 @@ const realEstateSection: SectionType = {
 }
 
 /**
- * A business line the Company has not been sold, or the signed-in user may not enter, is shown locked, not hidden
- * (ADR-008 as amended by R7-SW-2: the module is shown locked; its data is not reachable). Every entry keeps its
- * route and takes the Lock icon (the one System Start already uses); the route answers with the API's own
- * "This needs the … module" refusal, as a typed URL does.
- */
-function lockedSection(section: SectionType): SectionType {
-    return { ...section, routes: section.routes.map((route) => ({ ...route, icon: Lock })) }
-}
-
-/**
- * Inserts the two switched business lines after Property Management, so the three lines read as equals. Nothing is
- * added until the module-access read has answered (decision 9: "none" until known); then a line the user may use is
- * shown in full (read_only screens remove their own write actions), and one they may not is shown locked.
+ * OFF MEANS GONE (the owner's ruling, PLATFORM.md section 4, 16 November 2026).
+ *
+ * A business line the Company has not been sold - or that the signed-in user has not been let into -
+ * is NOT IN THE SIDEBAR AT ALL. It used to be shown locked: every entry kept its route and took a
+ * padlock icon, under ADR-008 as amended ("the module is shown locked, so the Company can see that
+ * it exists and could be bought"). The owner withdrew that:
+ *
+ *   "A company that does not have Association Management should not see Association Management. Not
+ *    greyed out, not read-only, not explained - gone: out of the sidebar, off the dashboard, out of
+ *    search, out of reports. A product that shows you three doors and locks two of them is a product
+ *    that reminds you twice a day of what you did not buy."
+ *
+ * That is 19 doors: Association Management's 15 routes and Real Estate's 4.
+ *
+ * AND IT APPLIES AT BOTH LEVELS - the company's entitlement and this user's own grant - which was
+ * his answer to the one thing I put to him rather than decided (his note of 05:10):
+ *
+ *   "A staff login without a grant sees no padlocks either. A locked door is a locked door at every
+ *    level, and a person who cannot use a screen is not helped by being shown where it would have
+ *    been. If they need it, they ask their administrator - and the administrator's own screen is
+ *    where a person is told what they have."
+ *
+ * Nothing is added until the module-access read has answered (decision 9: "none" until known), so a
+ * line never flickers into view and out again.
  */
 function withBusinessLines(sections: SectionType[], access: ModuleAccessData | undefined, userId: string | undefined): SectionType[] {
     if (!access || !userId) return sections
-    const line = (section: SectionType, capability: "assoc" | "sales") =>
-        moduleUseFor(access, userId, capability) === "none" ? lockedSection(section) : section
+    const on = (capability: "assoc" | "sales") => moduleUseFor(access, userId, capability) !== "none"
+    const lines = [
+        ...(on("assoc") ? [associationSection] : []),
+        ...(on("sales") ? [realEstateSection] : []),
+    ]
     const at = sections.findIndex((section) => section.title === "Property Management") + 1
-    return [...sections.slice(0, at), line(associationSection, "assoc"), line(realEstateSection, "sales"), ...sections.slice(at)]
+    return [...sections.slice(0, at), ...lines, ...sections.slice(at)]
 }
 
 /** Module Access sits under System, after Users, when any switched module is on for the Company (Brief 13 section 9). */

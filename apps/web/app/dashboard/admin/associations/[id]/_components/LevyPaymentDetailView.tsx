@@ -100,7 +100,6 @@ export function LevyPaymentDetailView({
   paymentId: string;
   autoPrint?: boolean;
 }) {
-  const { readOnly } = useAssociationUse();
   const queryClient = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [correctOpen, setCorrectOpen] = useState(false);
@@ -228,7 +227,7 @@ export function LevyPaymentDetailView({
             </div>
 
             <div className="flex shrink-0 flex-wrap gap-2">
-              {!cancelled && !readOnly && (
+              {!cancelled && (
                 <>
                   <Button
                     size="sm"

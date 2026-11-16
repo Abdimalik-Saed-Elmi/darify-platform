@@ -97,7 +97,6 @@ function ChainCard({ chain, heading }: { chain: ChainBrief | null; heading: stri
 }
 
 export function HoldDetailView({ hold }: { hold: HoldRow }) {
-  const { readOnly } = useSalesUse();
   const [resolve, setResolve] = useState<"CLEARED" | "UPHELD" | null>(null);
   const [showText, setShowText] = useState(false);
   const state = holdState(hold);
@@ -236,22 +235,18 @@ export function HoldDetailView({ hold }: { hold: HoldRow }) {
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     Refused to anyone who opened the deal, moved it, raised this hold, or is its buyer or seller. Another administrator must clear it; if you are refused, the reason is shown.
                   </p>
-                  {!readOnly ? (
-                    <Button variant="outline" size="sm" className="mt-3" onClick={() => setResolve("CLEARED")}>
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => setResolve("CLEARED")}>
                       <ShieldCheck className="mr-1.5 h-4 w-4" />
                       Clear hold
                     </Button>
-                  ) : null}
                 </div>
                 <div className="rounded-lg border border-red-200 bg-red-50/60 p-3">
                   <p className="text-sm font-semibold text-red-800">Uphold the hold</p>
                   <p className="mt-1 text-xs text-red-700">It is a double sale. The deal is blocked for good; this cannot be undone or resolved again.</p>
-                  {!readOnly ? (
-                    <Button variant="destructive" size="sm" className="mt-3" onClick={() => setResolve("UPHELD")}>
+                  <Button variant="destructive" size="sm" className="mt-3" onClick={() => setResolve("UPHELD")}>
                       <ShieldX className="mr-1.5 h-4 w-4" />
                       Uphold hold
                     </Button>
-                  ) : null}
                 </div>
               </div>
             ) : (

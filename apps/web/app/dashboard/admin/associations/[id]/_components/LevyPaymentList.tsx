@@ -23,7 +23,6 @@ import { levyHref, levyPaths, ownerNameMap, useAssociation, useLevyPayments, use
 import { levyKeys, moneyMinor, type LevyPaymentRow } from "./levy-types";
 
 export function LevyPaymentList({ associationId }: { associationId: string }) {
-  const { readOnly } = useAssociationUse();
   const queryClient = useQueryClient();
   const [cancelTarget, setCancelTarget] = useState<LevyPaymentRow | null>(null);
   const association = useAssociation(associationId);
@@ -61,9 +60,9 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
         associationId,
         ownerName: (personId) => owners.get(personId) ?? null,
         methodName: (methodId) => (methodId ? methodNames.get(methodId) ?? null : null),
-        onCancel: readOnly ? undefined : setCancelTarget,
+        onCancel: setCancelTarget,
       }),
-    [associationId, owners, methodNames, readOnly],
+    [associationId, owners, methodNames],
   );
 
   const cancelledCount = rows.filter((r) => r.status === "CANCELLED").length;
@@ -106,14 +105,12 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
           <Button variant="outline" size="sm" asChild>
             <Link href={levyHref.arrears(associationId)}>Arrears</Link>
           </Button>
-          {!readOnly ? (
-            <Button size="sm" asChild>
+          <Button size="sm" asChild>
               <Link href={levyHref.recordPayment(associationId)}>
                 <PlusIcon />
                 Record Payment
               </Link>
             </Button>
-          ) : null}
         </div>
       </div>
 
@@ -142,16 +139,14 @@ export function LevyPaymentList({ associationId }: { associationId: string }) {
             </div>
             <h2 className="text-base font-semibold">No payments found</h2>
             <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-              {readOnly ? "No payments have been recorded yet." : "Record your first payment to see its receipt here."}
+              "Record your first payment to see its receipt here."
             </p>
-            {!readOnly ? (
-              <Button size="sm" className="mt-5" asChild>
+            <Button size="sm" className="mt-5" asChild>
                 <Link href={levyHref.recordPayment(associationId)}>
                   <PlusIcon />
                   Record first payment
                 </Link>
               </Button>
-            ) : null}
           </div>
         ) : (
           <DataTable

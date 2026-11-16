@@ -130,7 +130,6 @@ const STAFF_MOVES: Partial<Record<ListingState, ("LISTED" | "WITHDRAWN")[]>> = {
 
 export function ListingDetailView({ listing }: { listing: ListingRow }) {
   const queryClient = useQueryClient();
-  const { readOnly } = useSalesUse();
   const [confirmTo, setConfirmTo] = useState<"LISTED" | "WITHDRAWN" | null>(null);
 
   const { data: unit } = useQuery({
@@ -169,7 +168,7 @@ export function ListingDetailView({ listing }: { listing: ListingRow }) {
     },
   });
 
-  const moves = readOnly ? [] : (STAFF_MOVES[listing.state] ?? []);
+  const moves = STAFF_MOVES[listing.state] ?? [];
   const unitLabel = unit?.unitNumber ?? "Unit";
   const price = formatMoney(minorToMajor(listing.askingPriceMinor), listing.currency);
   const occupancy = unit ? unitOccupancy(unit) : null;
@@ -240,8 +239,7 @@ export function ListingDetailView({ listing }: { listing: ListingRow }) {
             </div>
           </div>
 
-          {!readOnly ? (
-            <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
               <Button variant="outline" size="sm" className="border-slate-200" asChild>
                 <Link href={`/dashboard/admin/real-estate/listings/${listing.id}/edit`}>
                   <Edit className="mr-1.5 h-4 w-4" />
@@ -259,7 +257,6 @@ export function ListingDetailView({ listing }: { listing: ListingRow }) {
                 </Button>
               )}
             </div>
-          ) : null}
         </div>
       </div>
 

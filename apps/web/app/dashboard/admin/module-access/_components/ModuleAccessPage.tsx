@@ -21,9 +21,10 @@ import {
 
 const cell = (userId: string, capability: ModuleKey) => `${userId}:${capability}`;
 
+// Two states (the owner, PLATFORM.md section 4): on, or not part of the plan. The middle note -
+// "read only for your company" - went with the state it described.
 const USE_NOTE: Record<AccessModule["currentUse"]["use"], string | null> = {
   full: null,
-  read_only: "Read only for your company: its records can be viewed but not changed.",
   none: "Not part of your company's plan. Contact Sukaan to add it.",
 };
 

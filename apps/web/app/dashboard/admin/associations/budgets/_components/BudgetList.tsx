@@ -35,7 +35,6 @@ export function BudgetList() {
   const { data: budgets = [], isLoading, error } = useBudgets(id);
   const nameOf = useUserNames();
 
-  const { readOnly } = useAssociationUse();
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(monthKey());
   const [months, setMonths] = useState("1");
@@ -122,7 +121,6 @@ export function BudgetList() {
           </p>
         </div>
 
-        {!readOnly ? (
         <div className="flex shrink-0 gap-2">
           <Button variant="outline" asChild className="h-auto py-2.5">
             <Link href={`/dashboard/admin/associations/levy-runs?association=${id}`}>
@@ -139,7 +137,6 @@ export function BudgetList() {
             Add Budget
           </button>
         </div>
-        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -161,9 +158,8 @@ export function BudgetList() {
             </div>
             <h2 className="text-base font-semibold text-slate-900">No budgets yet</h2>
             <p className="mt-1.5 max-w-sm text-sm text-slate-500">
-              {readOnly ? "No budget has been created yet." : "Create the budget for a period before running its levies."}
+              "Create the budget for a period before running its levies."
             </p>
-            {!readOnly ? (
             <button
               type="button"
               onClick={openCreate}
@@ -172,7 +168,6 @@ export function BudgetList() {
               <PlusIcon className="mr-2 h-4 w-4" />
               Add first budget
             </button>
-            ) : null}
           </div>
         ) : (
           <DataTable columns={columns} data={budgets} variant="clean" />

@@ -162,7 +162,6 @@ function ResidualCard({
  * excluded unit's shortfall with its reason and who recorded it.
  */
 export function RunLevies() {
-  const { readOnly } = useAssociationUse();
   const associationId = useAssociationParam();
   const id = associationId ?? "";
   const params = useSearchParams();
@@ -568,11 +567,9 @@ export function RunLevies() {
                 Showing {visibleRows.length} of {rows.length} rows
               </span>
             )}
-            {!readOnly ? (
-              <Button variant="outline" size="sm" disabled={!budget} onClick={() => setExclusionOpen(true)}>
+            <Button variant="outline" size="sm" disabled={!budget} onClick={() => setExclusionOpen(true)}>
                 Exclude units
               </Button>
-            ) : null}
           </div>
         </div>
 
@@ -743,8 +740,7 @@ export function RunLevies() {
                 Last result
               </Button>
             )}
-            {!readOnly ? (
-              <Button
+            <Button
                 disabled={!canRun}
                 onClick={() => setConfirmOpen(true)}
                 className="bg-indigo-600 hover:bg-indigo-500"
@@ -756,7 +752,6 @@ export function RunLevies() {
                 )}
                 Run levies
               </Button>
-            ) : null}
           </div>
         </div>
       </div>
