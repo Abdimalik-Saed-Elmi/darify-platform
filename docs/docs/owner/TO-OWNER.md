@@ -20,6 +20,28 @@ reverses in one line.**
 Nothing on this list is money, and nothing on it destroys anything. If one of them is wrong, say the
 number and I will put it back.
 
+## Landed, and one thing about the gate you should know
+
+`df4494d` is on `phase-0/boundaries`: both reasons, forward-only. **tsc clean, architecture 174/174,
+the suite 2,490 passed and 0 failed, live Mongo 205/205, the golden master 27 of 31 with the four
+known files byte-identical to the last landing's compare.**
+
+**The gate caught three failures and then told me they were a pass.** It printed
+`Tests 3 failed | 2487 passed` and two lines later `suite verdict: PASS (every test passed)`,
+because the verdict grepped vitest's **colour-coded** output: the pattern matched **0 times raw and
+4 times with the codes stripped**. The gate I wrote last night to stop a false FAIL could have given
+a false PASS from the day I wrote it, and the only reason it did not land three broken tests is that
+I read the counts myself. Both verdict lines now strip the colour first.
+
+The three failures were real and all mine: the characterisation sweep posts `{}` to every write
+route, so the cancel answered `400` where 448 recorded answers say `200`. **I made the sweep send
+the reason rather than re-record the route as its own refusal** — re-recording would have quietly
+thrown away the only pin on a successful cancel's whole body. 448 of 448 identical again.
+
+**And 75 minutes of tonight were a gate waiting on a lock nobody held** — once from 19:02 the
+previous evening, once from a process stopped at 02:37. A lock is now judged by whether its holder
+is **alive**, not by its age, which I proved both ways before believing it.
+
 ## The invoice-cancel reason is built
 
 Required now, in the same words and the same shape as cancelling a payment: `400`,
