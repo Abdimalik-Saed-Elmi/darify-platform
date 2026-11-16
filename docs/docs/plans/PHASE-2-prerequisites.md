@@ -77,7 +77,7 @@
 **Blocks:** any association money going live.
 **Estimate:** sized in the Phase 2 plan, once P2-1 has settled the posting-service shape.
 **Acceptance:** all four controls exist, and each has a test that injects a violation the controls before it would miss:
-- a second writer is refused by the build (control 1);
+- a second writer is refused by the build (control 1) — **this half landed on 16 November 2026** (`ASSOC_MONEY_WRITERS`, with five planted failures), after §3.8.1 was found to have claimed it for eleven days while the register covered only Property Management's models. What remains of control 1 here is nothing; the acceptance line stays so the test is not lost in a later rewrite;
 - an unmatched posting rolls back (control 2);
 - a violation planted past control 2 raises the alarm (control 3);
 - a bank/fund/owner difference blocks the period close (control 4).

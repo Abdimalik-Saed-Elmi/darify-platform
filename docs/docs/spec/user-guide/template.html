@@ -96,6 +96,10 @@
   ul.fields li, ul.gloss li { margin: 0 0 3.5pt; }
   ul.gloss { padding-left: 0; }
   ul.gloss li::before { content: none; }
+  /* the glossary runs in two columns, so that every term the owner set fits on its one page (54 do);
+     a term is never broken across the two */
+  ul.gloss { margin-top: 10pt; columns: 2; column-gap: 20pt; }
+  ul.gloss li { break-inside: avoid; }
 
   /* the screen's number, in the heading */
   h1 .num { display: inline-block; min-width: 20pt; height: 20pt; line-height: 20pt; text-align: center;

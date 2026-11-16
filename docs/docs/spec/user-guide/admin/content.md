@@ -75,16 +75,16 @@ undone: none
 [screen]
 ## Start the books on …?
 shot: 03-start-the-books
-purpose: Sanduuqan ayaa soo baxa marka aad **Save start date** riixdo. Waa fursaddaada ugu dambeysa ee aad maalinta ku hubiso, waayo marka hal sadar buugga galo, maalintu way xirmaysaa.
+purpose: Sanduuqan ayaa soo baxa marka aad **Save start date** riixdo. Waa fursaddaada ugu dambeysa ee aad maalinta ku hubiso, waayo marka hal gelin buug-xisaabeed la qoro, maalintu way xirmaysaa.
 fields:
 - Cinwaanka — wuxuu kuu soo celinayaa maalinta aad dooratay. Hubi.
 - **Brought forward** — immisa **Invoice** iyo immisa **Payment** ayaa maalintaas ka horreeya. Kuwaasi buugga mid mid uma galayaan; waxay sugayaan shaashadda 4.
-- **Posted now** — immisa diiwaan ayaa hadda buugga gelaya, "each with its own entry": mid kasta sadarkiisa.
+- **Posted now** — immisa diiwaan ayaa hadda buugga gelaya, "each with its own entry": mid kasta gelintiisa buug-xisaabeed.
 - Digniin — haddii ay muuqato, akhri inta aanad sii socon: waxay sheegaysaa diiwaan nidaamku dhib ka filayo.
 - **Cancel** — wax ma dhacaan; waxaad ku noqonaysaa shaashaddii.
 - **Save and post** — buuggu wuu bilaabmayaa.
 button: **Save and post** laba shay ayuu sameeyaa: maalinta ayuu kaydiyaa, **Invoice**, **Payment** iyo **Expense** kasta oo maalintaas ama ka dib ahna **Journal Entry** ayuu u qoraa. Lacag ma dhaqaaqdo — **Cash & Bank** waxba kama beddelmaan; waxa is beddelaya waa in buuggu hadda muujinayo wixii hore loo qoray. Maalintaas ka dib, wax kasta oo la qoro iskiis ayuu buugga u galaa. Waxaad arkaysaa fariinta "System Start Date saved".
-undone: Buugga mar la shiday lama damin karo: ma jirto waddo lagu noqdo "Not set". Marka hal **Journal Entry** la qoro maalintu way xirantaa, waxaana lagu beddeli karaa oo keliya **Change date**, oo **Reason** qoraal ah kaa rabta. Beddelkaasi waxba ma tirtiro: sadarradii hore waa la rogaa ama kuwo cusub baa la qoraa, labaduna buugga way ku sii jiraan.
+undone: Buugga mar la shiday lama damin karo: ma jirto waddo lagu noqdo "Not set". Marka hal **Journal Entry** la qoro maalintu way xirantaa, waxaana lagu beddeli karaa oo keliya **Change date**, oo **Reason** qoraal ah kaa rabta. Beddelkaasi waxba ma tirtiro: gelinnadii buug-xisaabeed ee hore waa la rogaa ama kuwo cusub baa la qoraa, labaduna buugga way ku sii jiraan.
 
 [screen]
 ## Balances brought forward
@@ -99,11 +99,11 @@ fields:
 - **Details** — wuxuu ku tusayaa diiwaannada tirada **Suggested** laga soo ururiyay.
 - **Reset to suggested** — wuxuu tirtiraa wixii aad beddeshay.
 - **Confirm balances** — wuxuu furaa su'aasha "Confirm the balances brought forward?". Ma furmo haddii tiro kasta eber tahay ama mid aanay tiro ahayn.
-- **Note (optional)** — qoraal gaaban oo sadarka buugga la socda. Ikhtiyaari.
+- **Note (optional)** — qoraal gaaban oo gelinta buug-xisaabeed la socda. Ikhtiyaari.
 - **Confirm and post** — wuu xaqiijinayaa.
 - "Nothing to bring forward — you are done" — tani ayaa muuqata haddii aan waxba la qorin taariikhda bilowga buugaha ka hor. Wax la xaqiijiyo ma jiraan.
 button: **Confirm and post** wuxuu buugga ku qoraa hal **Journal Entry** oo taariikhdiisu tahay taariikhda bilowga buugaha: **Assets** dhinac, **Liabilities** dhinaca kale, farqiguna wuxuu galaa **Opening Balances equity**. Lacag ma dhaqaaqdo. Ka dib sadarradu way xirmayaan oo lama beddeli karo, waxaana muuqanaya **Confirmed** iyo **Posted**.
-undone: Xaqiijintan si aamusnaan ah looma beddeli karo. Waddada keliya waa **Re-open**, oo **Reason** qoraal ah kaa rabta: sadarkii buugga waa la rogaa, lama tirtiro, dib-u-furiddaasina waxay weligeed ku qornaanaysaa liiska **Re-opened before**, sababteedana way la socotaa.
+undone: Xaqiijintan si aamusnaan ah looma beddeli karo. Waddada keliya waa **Re-open**, oo **Reason** qoraal ah kaa rabta: gelintii buug-xisaabeed waa la rogaa, lama tirtiro, dib-u-furiddaasina waxay weligeed ku qornaanaysaa liiska **Re-opened before**, sababteedana way la socotaa.
 
 [screen]
 ## Chart of Accounts
@@ -166,10 +166,10 @@ shot: 08-cancel-invoice
 purpose: Sanduuqan ayaa soo baxa marka aad bogga qaansheegadda ka riixdo **Cancel Invoice** (hoosta **Quick Actions**) ama **Cancel** (xagga sare). Halkan ayaa **Invoice** lagu baabi'iyaa. Batoonnadaasi ma muuqdaan haddii qaansheegaddu **PAID** tahay ama hore loo baabi'iyay.
 fields:
 - Qoraalka sare — wuxuu sheegayaa lambarka qaansheegadda la baabi'inayo. Hubi in uu yahay kii aad rabtay.
-- **Why is it being cancelled?** — sababta. **Waa waajib.** Tusaale: "Billed to the wrong tenant". Sababtan waxaa lala kaydinayaa sadarka buugga ee qaansheegadda roga, si qof kasta oo mar dambe weydiiya uu u akhriyo.
+- **Why is it being cancelled?** — sababta. **Waa waajib.** Tusaale: "Billed to the wrong tenant". Sababtan waxaa lala kaydinayaa gelinta buug-xisaabeed ee qaansheegadda roga, si qof kasta oo mar dambe weydiiya uu u akhriyo.
 - **Cancel** — halkan macnaheedu waa "ha baabi'in": sanduuqu wuu xirmayaa, waxbana ma dhacaan.
 - **Yes, cancel invoice** — wuu baabi'inayaa. Ma furmo ilaa sabab la qoro.
-button: **Yes, cancel invoice** wuxuu qaansheegadda ka dhigayaa **Cancelled**, hadhaageedana eber: kiraystaha lacagtaas lagama rabo mar dambe, **Outstanding**-na way yaraanaysaa. Lacag ma dhaqaaqdo. Haddii buuggu bilaabmay, sadarkii qaansheegaddu buugga ku lahayd waa la rogayaa, sababtaaduna way la socotaa. Qaansheegaddu lama tirtiro: waxay u guuraysaa tabka **Cancelled** ee shaashadda **Invoices**. Haddii qaansheegaddu **Payment** leedahay, nidaamku wuu diidayaa: "This Invoice has Payments. Cancel its Payments first, then cancel the Invoice."
+button: **Yes, cancel invoice** wuxuu qaansheegadda ka dhigayaa **Cancelled**, hadhaageedana eber: kiraystaha lacagtaas lagama rabo mar dambe, **Outstanding**-na way yaraanaysaa. Lacag ma dhaqaaqdo. Haddii buuggu bilaabmay, gelintii buug-xisaabeed ee qaansheegaddu lahayd waa la rogayaa, sababtaaduna way la socotaa. Qaansheegaddu lama tirtiro: waxay u guuraysaa tabka **Cancelled** ee shaashadda **Invoices**. Haddii qaansheegaddu **Payment** leedahay, nidaamku wuu diidayaa: "This Invoice has Payments. Cancel its Payments first, then cancel the Invoice."
 undone: Baabi'in lagama noqon karo: ma jiro batoon qaansheegad la baabi'iyay soo celiya, lamana beddeli karo. Haddii khalad lagu baabi'iyay, waa in mid cusub la sameeyo, lambar cusubna ay qaadato.
 
 [screen]
