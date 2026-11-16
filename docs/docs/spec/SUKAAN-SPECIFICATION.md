@@ -446,9 +446,13 @@
 
 ### 5.4 A Company without a Module
 
-5.4.1 The Module is **shown locked, not hidden**, so the Company can see that it exists and could be bought. **[built]** (why: ADR-008)
+5.4.1 The Module is **hidden, not shown locked**. It is out of the sidebar, off the dashboard, out of search, out of reports and out of the quick actions; a building page does not list the business line at all. **[built]** (why: **ADR-008 superseded by the owner's ruling of 16 November 2026**, `PLATFORM.md` §4: *"A company that does not have Association Management should not see Association Management. Not greyed out, not read-only, not explained - gone... A product that shows you three doors and locks two of them is a product that reminds you twice a day of what you did not buy."* The previous rule - shown locked, so the company could see it existed and could be bought - stood from ADR-008 until that note.)
 
-5.4.2 The Module's **data is not reachable** by any route. With Current Use none, an Association's bank account looked up by id, its statement, its ledger-account history, its journal entries, and its audit, message and SMS rows all answer 404 from Property Management's screens. They show again in read-only. The module is a feature; the data is another line's money, and a Company that has not bought the line does not see it. The one deliberate exception is **Unit History**, which is not gated and still shows the events an Association wrote, because history must survive any Module being off. **[built]** (why: ADR-008 as amended by round 7 R7-SW-2; the ADR text itself is not yet amended; ADR-012)
+5.4.1a **Two states, as far as a Company is concerned: On and Off.** "Read only" is withdrawn as a company-facing state: it was a wind-down idea that became a permanent half-state. A row that still holds it reads as **on**, so that withdrawing it took nothing away from anybody, and those companies are listed for a person to decide. **[built]**
+
+5.4.1b **Off never deletes anything, and nothing switches itself off.** Every record stays where it is, and switching the Module back on brings it all back untouched: off is a curtain, not a fire. No date reduces what a Company can do - a finished trial and a passed end date both leave the Module on, and a person decides, with a reason and a name against it. **[built]** (why: the owner, 16 November 2026: *"A company would arrive on Monday to a product that had taken itself away over the weekend... Nothing in this system ever reduces what a paying company can do without a person deciding it and a record of who decided."*)
+
+5.4.2 The Module's **data is not reachable** by any route. With Current Use none, an Association's bank account looked up by id, its statement, its ledger-account history, its journal entries, and its audit, message and SMS rows all answer 404 from Property Management's screens. The module is a feature; the data is another line's money, and a Company that has not bought the line does not see it. The one deliberate exception is **Unit History**, which is not gated and still shows the events an Association wrote, because history must survive any Module being off. **[built]** (why: ADR-008 as amended by round 7 R7-SW-2 and superseded in 5.4.1; ADR-012)
 
 5.4.3 The catalogue names the traces each Module leaves in platform records (audit entity types, SMS entity types) and in Books (its Book-reference prefix), so platform and Books can hide them without reading the Module. A test fails if a Module writes a trace the catalogue does not list. **[built]**
 
@@ -464,7 +468,7 @@
 
 ### 5.6 Switching a Module off
 
-5.6.1 Switching a Module off starts a **wind-down period** (60 days, set in the catalogue). During it, collections against existing documents, Owner payouts, deposit refunds and reversals are allowed; new documents, Leases, Mandates and every scheduled job stop at once. After it, the Module is read-only. The other Modules keep working, cross-module views freeze the switched-off portion at the switch-off date, and Unit History stays complete. Switching back on resumes where it stopped. **[decided]**; Phase 1. Today a switched-off Property Management reuses the whole-Company read-only lock. (why: ADR-008, ADR-027)
+5.6.1 ~~Switching a Module off starts a **wind-down period** (60 days, set in the catalogue). During it, collections against existing documents, Owner payouts, deposit refunds and reversals are allowed; new documents, Leases, Mandates and every scheduled job stop at once. After it, the Module is read-only.~~ **Withdrawn 16 November 2026** with the half-state it rested on: off is immediate and complete, and a Company that needs its data out of a switched-off Module is **exported by platform staff** - one named task on our side rather than a permanent state in their product. The other Modules keep working, cross-module views freeze the switched-off portion at the switch-off date, and Unit History stays complete. Switching back on resumes where it stopped. **[decided]**; Phase 1. Today a switched-off Property Management reuses the whole-Company read-only lock. (why: ADR-008, ADR-027)
 
 ---
 
@@ -566,7 +570,7 @@
 
 7.3.6 The excluded Unit's shortfall on the Association's statement (3.4.6). **[decided]**
 
-7.3.7 ADR-008 amended to say the module is shown locked and its data is not reachable (5.4.2). **[decided]**; the code already behaves this way.
+7.3.7 ~~ADR-008 amended to say the module is shown locked and its data is not reachable (5.4.2).~~ **Superseded 16 November 2026**: the module is **hidden**, two states only, and nothing switches itself off (5.4.1, 5.4.1a, 5.4.1b). **[built]**
 
 7.3.8 A named Phase 1 task, with an owner and the count, for the 21 hidden cross-area reads (6.4.3). **[decided]**
 
