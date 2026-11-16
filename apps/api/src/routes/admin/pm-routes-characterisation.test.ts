@@ -254,7 +254,23 @@ async function sweep(withEntitlements: boolean): Promise<Record<string, { status
  * stops being noticed.
  *
  * SIX of the 49 are maintenance writes reached through `/branches/...` and `/buildings/...`, which is
- * where two of his rulings point opposite ways. See pm-write-route-count.test.ts for that collision.
+ * where two of his rulings pointed opposite ways. He settled it at 23:25: "your call was right, keep
+ * them gated. My 'all 16' was written against your prefix census, and that census was wrong."
+ *
+ * RE-RECORDED AGAIN AT 23:25 FOR /financial, route by route, on the line he gave: "anything the books
+ * need to exist is core; anything that bills a tenant is Property Management."
+ *
+ * 26 further answers changed, which is exactly the 26 Property Management writes that router has of
+ * its 35. Reviewed one at a time, as before: every one a write, every one now 403 MODULE_DISABLED at
+ * layer 1, and **not one of the nine core writes moved** - `/financial/accounts`,
+ * `/financial/payment-methods` and `/financial/bank-deposits` answer exactly as they did, which is
+ * the half of the cut that matters. An association-only company can still bank its own cash.
+ *
+ * Two of the 26 are worth naming:
+ *   POST /financial/invoices/:invoiceId/cancel answered 200 - it was SUCCEEDING for a company with no
+ *     entitlement rows at all;
+ *   POST /financial/invoices/auto-generate answered 500, so the gate now HIDES a second pre-existing
+ *     crash (the first was POST /tenants). Both are in TO-OWNER as their own fault.
  */
 const hasStore = Prisma.dmmf.datamodel.models.some((m) => m.name === "Entitlement");
 

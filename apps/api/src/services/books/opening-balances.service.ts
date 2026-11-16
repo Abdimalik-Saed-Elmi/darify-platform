@@ -41,6 +41,21 @@ import { JOURNAL_SOURCE } from "./posting-plans";
  * companyId — its unique posting key makes "once" hold). It can be re-opened
  * only by reversing that entry (with a reason), which also reverses any
  * catch-ups posted after it.
+ *
+ * WHY THIS FILE DOES NOT CALL `assertBooksOpenFor` (the owner, 16 November 2026, 23:25).
+ *
+ * Thirteen files post a Journal Entry without that check, and eight of them are holes - a person can
+ * post into a period the books have closed, because `writeEntry` itself does not check the lock
+ * either. This file is one of the five that are NOT holes, and the exemption is written here because
+ * it was nowhere in writing before tonight: anybody closing the other eight would otherwise add a
+ * check here that refuses the very entry the lock is measured from.
+ *
+ * THE REASON HERE: this posts the opening entry **dated the Books Start Date itself**. The lock
+ * refuses anything before that date, so asserting it would refuse the entry that establishes what
+ * "before" means. The boundary cannot be its own gatekeeper.
+ *
+ * It also re-opens a confirmed set by reversing its entry, which is on the same date for the same
+ * reason.
  */
 
 type Db = Prisma.TransactionClient;

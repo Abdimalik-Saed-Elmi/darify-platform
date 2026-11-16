@@ -19,6 +19,21 @@ import { JOURNAL_SOURCE } from "./posting-plans";
  * - moved earlier: the records between the two dates are posted (catch-up).
  * Manual Journals before a later date block the change: an admin reverses
  * them first, so nothing is counted twice.
+ *
+ * WHY THIS FILE DOES NOT CALL `assertBooksOpenFor` (the owner, 16 November 2026, 23:25).
+ *
+ * Thirteen files post a Journal Entry without that check, and eight of them are holes - a person can
+ * post into a period the books have closed, because `writeEntry` itself does not check the lock
+ * either. This file is one of the five that are NOT holes, and the exemption is written here because
+ * it was nowhere in writing before tonight: anybody closing the other eight would otherwise add a
+ * check here that refuses the very entry the lock is measured from.
+ *
+ * THE REASON HERE, and it is the strongest of the five: this file **is** the start-date change. It
+ * reverses automatic entries dated before the new date, on their own dates, across the old boundary.
+ * A lock check would refuse every one of those reversals by definition - it would make the start date
+ * unchangeable, which is the opposite of what this file exists to do. Its own safeguards are elsewhere
+ * and deliberate: an admin reason is required, and a Manual Journal before a later date blocks the
+ * change rather than being silently reversed.
  */
 
 type Db = Prisma.TransactionClient;

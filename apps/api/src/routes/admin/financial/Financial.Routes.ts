@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import {
   listAccounts,
   getAccountById,
@@ -80,6 +81,56 @@ import {
 } from "@/controller/admin/financial/OwnerInvoiceController";
 
 const financialRoutes = Router();
+
+/* ==========================================================================================
+ * THE PROPERTY MANAGEMENT WRITE GATE, INSIDE THIS ROUTER (the owner, 16 November 2026, 23:25).
+ *
+ * /financial was the one mount left out when the write gate was built at 20:30, because a gate on
+ * the whole mount would have stopped an association-only company recording its own bank deposit.
+ * He gave the line to cut on:
+ *
+ *   "Anything the books need to exist is core. Anything that bills a tenant is Property Management.
+ *    A bank deposit, a payment method, an account - core; an invoice or a tenant payment - PM."
+ *
+ * 62 routes here, 35 of them writes. The cut divides those 35 as 9 core and 26 Property Management:
+ *
+ *   CORE, ungated - the books cannot exist without them
+ *     /accounts            4 writes   a Cash & Bank Account
+ *     /payment-methods     3 writes   how money is taken
+ *     /bank-deposits       2 writes   cash banked
+ *
+ *   PROPERTY MANAGEMENT, gated below - every one bills somebody
+ *     /invoices                9 writes
+ *     /payments                6 writes
+ *     /utility-charges         4 writes
+ *     /owner-invoices          5 writes
+ *     /owner-invoice-payments  2 writes
+ *
+ * TWO JUDGEMENTS HIS THREE EXAMPLES DID NOT SETTLE, recorded here rather than left implicit:
+ *
+ *   OWNER INVOICES bill an OWNER, not a tenant, so his sentence does not reach them by its letter.
+ *   They are Property Management's by its spirit and by the architecture: `OwnerInvoice`,
+ *   `OwnerInvoiceLine` and `OwnerInvoicePayment` are all pm models in the area register, and an
+ *   owner invoice is how a managing agent charges for managing - which is the business, not the
+ *   books. An association-only company has no owner invoices to raise.
+ *
+ *   THE WAAFIPAY ROUTES (`/invoices/:id/pay-waafi`, the waafi cancel, the payment refund) are not a
+ *   separate group: each hangs off an invoice or a payment and is gated with it. Paying an invoice is
+ *   the invoice's business. `GET /waafipay/availability` is a read and is untouched.
+ *
+ * The gate is mounted per RESOURCE GROUP rather than per route, which is where the cut line actually
+ * divides, and it lets every GET through. Mounted here, above the declarations, because express runs
+ * middleware in declaration order: below them it would guard nothing.
+ *
+ * Verified route by route - not as one diff - by `pm-write-route-count.test.ts`, which walks the real
+ * router and fails if any of the 26 is ungated OR if any of the 9 is gated. The second direction is
+ * the one that matters: a gated bank deposit is an association-only company unable to bank its cash.
+ * ========================================================================================== */
+financialRoutes.use("/invoices", requirePmForWrites("/financial/invoices"));
+financialRoutes.use("/payments", requirePmForWrites("/financial/payments"));
+financialRoutes.use("/utility-charges", requirePmForWrites("/financial/utility-charges"));
+financialRoutes.use("/owner-invoices", requirePmForWrites("/financial/owner-invoices"));
+financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/owner-invoice-payments"));
 
 // Cash & Bank Accounts
 financialRoutes.get("/accounts", listAccounts);

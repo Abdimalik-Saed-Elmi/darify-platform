@@ -11,6 +11,19 @@ import { JOURNAL_SOURCE, type JournalLineInput } from "./posting-plans";
  * Books Start Date, against Opening Balances — so the opening entry never has
  * to be re-done for them. Before confirmation nothing posts: the pre-fill
  * already counts them.
+ *
+ * WHY THIS FILE DOES NOT CALL `assertBooksOpenFor` (the owner, 16 November 2026, 23:25).
+ *
+ * Thirteen files post a Journal Entry without that check, and eight of them are holes - a person can
+ * post into a period the books have closed, because `writeEntry` itself does not check the lock
+ * either. This file is one of the five that are NOT holes, and the exemption is written here because
+ * it was nowhere in writing before tonight: anybody closing the other eight would otherwise add a
+ * check here that refuses the very entry the lock is measured from.
+ *
+ * THE REASON HERE: every entry here is **dated the Books Start Date** ("Each posts once, dated the
+ * Books Start Date, against Opening Balances"), for things from before it that only get a value after
+ * the Opening Balances were confirmed. On the boundary, so exempt for the same reason as the Opening
+ * Balances themselves.
  */
 
 type Db = Prisma.TransactionClient;

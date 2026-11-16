@@ -162,6 +162,15 @@ export const PM_GATED_MOUNTS = [
   "/branches/:branchId/maintenance-requests",
   "/expenses",
   "/pm/buildings/:buildingId",
+  // --- /financial, route by route (his ruling of 23:25). "Anything that bills a tenant is Property
+  // Management." 26 of that router's 35 writes. The three core groups are in NEVER_GATED_MOUNTS
+  // below, and longest-match means these win over nothing - /financial itself is on neither list,
+  // deliberately, because the router is split and a blanket answer for it would be wrong either way.
+  "/financial/invoices",
+  "/financial/payments",
+  "/financial/utility-charges",
+  "/financial/owner-invoices",
+  "/financial/owner-invoice-payments",
 ] as const;
 
 /**
@@ -181,6 +190,12 @@ export const NEVER_GATED_MOUNTS = [
   "/owners",
   "/utility-companies",
   "/bulk-utility-bills",
+  // --- /financial's core groups (his ruling of 23:25). "Anything the books need to exist is core...
+  // A bank deposit, a payment method, an account - core." Nine writes. Gating any of these would stop
+  // an association-only company banking its own cash, which is why /financial was left out at 20:30.
+  "/financial/accounts",
+  "/financial/payment-methods",
+  "/financial/bank-deposits",
   "/accounting",
   "/associations",
   "/assoc",

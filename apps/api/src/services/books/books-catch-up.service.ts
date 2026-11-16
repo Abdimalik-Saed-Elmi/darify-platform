@@ -33,6 +33,19 @@ export { CATCH_UP_KINDS, CATCH_UP_LABELS, type CatchUpKind } from "./ports/catch
  * Module records reach this scan through the catch-up port (P2-1): each
  * module lists its own waiting records. The books scan only their own records
  * here (Transfers, Cash & Bank Opening Balances).
+ *
+ * WHY THIS FILE DOES NOT CALL `assertBooksOpenFor` (the owner, 16 November 2026, 23:25).
+ *
+ * Thirteen files post a Journal Entry without that check, and eight of them are holes - a person can
+ * post into a period the books have closed, because `writeEntry` itself does not check the lock
+ * either. This file is one of the five that are NOT holes, and the exemption is written here because
+ * it was nowhere in writing before tonight: anybody closing the other eight would otherwise add a
+ * check here that refuses the very entry the lock is measured from.
+ *
+ * THE REASON HERE: catch-up posts records dated **on or after** the Books Start Date that were saved
+ * before the books were switched on. Every entry it writes is inside the open period by definition,
+ * so the check would always pass - and it runs *during* a start-date change, while the boundary is
+ * being moved, where a check read against the old date or the new one would be wrong either way.
  */
 
 type Db = Prisma.TransactionClient;

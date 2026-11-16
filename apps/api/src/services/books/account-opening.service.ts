@@ -13,6 +13,18 @@ import { JOURNAL_SOURCE, type JournalLineInput } from "./posting-plans";
  * filled from records (Tenant Receivable, deposits, Owners, Suppliers, stock…)
  * takes its opening from those records (the Opening Balances), and a Cash &
  * Bank Account from its own Opening Balance.
+ *
+ * WHY THIS FILE DOES NOT CALL `assertBooksOpenFor` (the owner, 16 November 2026, 23:25).
+ *
+ * Thirteen files post a Journal Entry without that check, and eight of them are holes - a person can
+ * post into a period the books have closed, because `writeEntry` itself does not check the lock
+ * either. This file is one of the five that are NOT holes, and the exemption is written here because
+ * it was nowhere in writing before tonight: anybody closing the other eight would otherwise add a
+ * check here that refuses the very entry the lock is measured from.
+ *
+ * THE REASON HERE: an opening balance for one Ledger Account is posted **on the start date**, against
+ * Opening Balances equity, exactly as the comment above says. Same as the Opening Balances: the entry
+ * sits on the boundary, so the boundary cannot refuse it.
  */
 
 type Db = Prisma.TransactionClient;
