@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { withImageCacheBust } from "@/lib/image-cache-bust";
 import { type CompanyDocumentItem } from "../../_components/DocumentsSlider";
 import { DocumentPreviewDialog } from "../../_components/DocumentPreviewDialog";
+import { OverridesPanel } from "../../_components/OverridesPanel";
 
 type CompanyUser = {
     id: string;
@@ -683,6 +684,15 @@ export default function CompanyDetailsPage() {
                         </Panel>
                     )}
                 </div>
+            </div>
+
+            {/*
+              * Item 3 of the platform build (the owner, PLATFORM.md section 2): what we gave THIS
+              * company on top of its plan, and what it therefore pays. The figure comes from the
+              * API's one calculation, not from this screen.
+              */}
+            <div className="mt-6">
+                <OverridesPanel companyId={company.id} />
             </div>
 
             <DocumentPreviewDialog

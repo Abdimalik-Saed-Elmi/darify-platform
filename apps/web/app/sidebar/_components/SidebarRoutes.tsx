@@ -253,6 +253,15 @@ const GlobalRoutes: SectionType[] = [
                 href: "dashboard/global/plans",
                 isShare: false,
             },
+            // Item 4 (the owner, PLATFORM.md section 6): the platform dashboard, in his order -
+            // money, companies, opportunity, health, usage.
+            {
+                id: 891,
+                icon: TrendingUp,
+                label: "How the business is doing",
+                href: "dashboard/global/overview",
+                isShare: false,
+            },
         ],
     },
 ];
