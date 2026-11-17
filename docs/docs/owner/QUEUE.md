@@ -61,7 +61,7 @@ Last updated: **17 November 2026, 06:50**
 
 ## Since his 05:30 note
 
-**Record payment is done and landing** — (a), taken on the recommendation. Reviewed by someone who did
+**Record payment is LANDED** (`3e8790c`, every gate green, 07:13) — (a), taken on the recommendation. Reviewed by someone who did
 not write it, as his rule requires; the review found three real things and the worst was mine. The web
 dialog went with it, because two live call sites would otherwise have answered 400 on every click, and
 my claim that none existed came from a grep of a directory that does not exist.

@@ -192,5 +192,11 @@ the same way, and I was on the seventh.
 
 ---
 
-Four landings tonight on `phase-0/boundaries`; the fourth is in the gate as I write, and it now carries
-the index as well.
+**Four landings tonight on `phase-0/boundaries`, the last at 07:13** - `3e8790c`, every gate green,
+215 mongo tests with none skipped, so the index proof ran in the runner that counts. Six commits:
+Record payment, the review findings, the seed factory, the floorNumber fill with the characterisation
+fix, the index, and the naming bug the gate caught.
+
+**It took three attempts.** The first refused because I had edited the worktree while it ran; the second
+refused on the `[object Object]` naming; the third is green. Both refusals were worth having, and the
+first one was mine.
