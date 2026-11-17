@@ -983,6 +983,48 @@ export const deletePayroll = async (req: Request, res: Response) => {
         .json({ success: false, error: "Payroll not found" });
     }
 
+    /*
+     * A PAID PAYROLL RUN CANNOT BE DELETED (the owner's un-record ruling 5, 16 November 2026):
+     *
+     *   "Journal entries left behind by a deleted run is the un-record family at its worst: money in
+     *    the books pointing at something that no longer exists. If it must be undone, it is reversed
+     *    and visible, never removed."
+     *
+     * Payroll money moves per LINE - `paySalaryLine` posts a PAYROLL_LINE journal entry for each - so
+     * a run with paid lines has money in the books. This used to soft-delete any run at all, DRAFT,
+     * PROCESSED or PAID, and set it CANCELLED, taking those entries' subject out of every list.
+     *
+     * PROCESSED is refused too, and that is not an extension of his ruling but the closing of a
+     * bypass: `deletePayrollLine` forty lines above already refuses with "Only draft payroll lines can
+     * be deleted", so a processed line could never be removed on its own - and deleting the whole run
+     * removed it anyway. The run was the way round the line's own rule.
+     *
+     * AND THE REFUSAL DOES NOT OFFER A WAY BACK, because there is not one. `payroll-money.service.ts`
+     * exports `paySalaryLine`, `recoverSalaryAdvances`, `disburseSalaryAdvance` and
+     * `cancelSalaryAdvance`, and nothing that un-pays a line or reverses its entry. His "reversed and
+     * visible" is the right answer and it is unbuilt, so this says so rather than naming a route that
+     * does not exist.
+     */
+    const committed = await prisma.payrollLine.findMany({
+      where: { payrollId: existing.id, status: { not: PayrollLineStatus.DRAFT } },
+      select: { id: true, status: true },
+    });
+    if (committed.length > 0) {
+      const paid = committed.filter((l) => l.status === PayrollLineStatus.PAID).length;
+      return res.status(409).json({
+        success: false,
+        code: "PAYROLL_NOT_DELETABLE",
+        error:
+          paid > 0
+            ? `This payroll has ${paid} paid line(s): money has left the company and the books have an entry for it. ` +
+              `Deleting the run would leave those entries pointing at a record nobody can see. There is no way to un-pay a ` +
+              `payroll line yet, so the run stays. Nothing was changed.`
+            : `This payroll has ${committed.length} processed line(s), and a processed line cannot be deleted on its own. ` +
+              `Deleting the run would remove them anyway, so it is refused here too. Take the lines back to draft first. ` +
+              `Nothing was changed.`,
+      });
+    }
+
     await prisma.payroll.update({
       where: { id: existing.id },
       data: { isDeleted: true, status: PayrollStatus.CANCELLED },

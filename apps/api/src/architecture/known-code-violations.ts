@@ -127,7 +127,17 @@ export const KNOWN_CODE_VIOLATIONS: readonly AllowlistEntry[] = [
   { key: "src/utils/pdf-settings.ts -> model:UtilityCompanyPdfSettings", reason: "ADR-019: platform reads nothing; existing utility access in platform code (messaging, settings, auth)", basis: "ADR-019 (platform reads nothing): no Phase 0 step scheduled" },
   { key: "src/utils/pdf-settings.ts -> model:UtilityCompany", reason: "ADR-019: platform reads nothing; existing utility access in platform code (messaging, settings, auth)", basis: "ADR-019 (platform reads nothing): no Phase 0 step scheduled" },
   { key: "src/utils/plan-limits.ts -> model:Building", reason: "billing reads only platform (ADR-009); existing billing -> core plan-limit counts (ADR-041(b))", basis: "ADR-041(b): plan-limit counts; removed with the step-12 platform port (where the counting runs is part of that design)" },
-  { key: "src/utils/plan-limits.ts -> model:Unit", reason: "billing reads only platform (ADR-009); existing billing -> core plan-limit counts (ADR-041(b))", basis: "ADR-041(b): plan-limit counts; removed with the step-12 platform port (where the counting runs is part of that design)" },
+  /*
+   * `src/utils/plan-limits.ts -> model:Unit` WAS HERE AND IS GONE (17 November 2026).
+   *
+   * Not a re-baselining: the violation itself no longer exists. His un-record ruling 4 took the unit
+   * cap out of `checkPlanLimit`, which removed the `prisma.unit.count(...)` that was the only reason
+   * billing read a core model here. The shrink-only list noticed before I did - "Allowlisted code
+   * violation no longer exists: delete it from known-code-violations.ts (the list may only shrink)" -
+   * so removing a cap he wanted gone also removed a cross-area read nobody had asked about.
+   *
+   * `-> model:Building` above stays: the building cap is still enforced, and still counts.
+   */
   { key: "src/utils/sms-recipient-phone.ts -> model:Tenant", reason: "ADR-019: platform reads nothing; existing pm access in platform code (messaging, settings, auth)", basis: "ADR-019 (platform reads nothing): no Phase 0 step scheduled" },
   { key: "src/validation/admin/building/BuildingValidation.ts -> import:src/utils/occupancy.ts", reason: "ADR-020: core code reaches pm (Occupancy, Leases, Tenants, maintenance); repoint in Phase 0 (ADR-005, ADR-014)", basis: "ADR-020; ADR-005: Occupancy leaves core; candidate for step 9 repointing" },
   // Phase 0 step 9 (ADR-005): the ONE core -> pm crossing the move adds, added against a threshold
