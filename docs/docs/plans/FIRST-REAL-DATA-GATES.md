@@ -125,6 +125,46 @@ check then compares the wrong thing, and says "no match" to a real one.
 **What to do.** Fix the form before the first real title, or record coordinates only where the
 match is checked by hand.
 
+## G8. Two live utility bills for one unit and one month, before the index can be made
+
+> "Seed it. But be clear with yourself about what that proves: it proves the index works and the
+> planted failure bites. **It tells us nothing about a real client's data.** So the count against real
+> data is a first-real-data gate, not a task… The index cannot be created on a database that already
+> has duplicates, and the first time we meet one it will be somebody's live system."
+>
+> — the owner, 17 November 2026, 05:30
+
+**The fault it would cause.** `UtilityBill` had indexes on company, customer, parent, tenant, status
+and bill number, and **nothing on unit and period** — so one tenant could be charged twice for one
+month of one unit, and nothing in the system would notice. The partial unique index
+`one_live_bill_per_unit_period` refuses that from now on, proved against a real mongod. It governs
+**new writes only**: every duplicate already in a database stays, and `createIndexes` fails outright
+rather than creating the index over them.
+
+**What to check.** Before the index is created on any real database, run
+`countLiveBillDuplicates(prisma)` (`src/areas/utility/bill-index.ts`). It returns one row per
+unit-and-period with more than one live bill, worst first. **Expect it to be empty, and do not assume
+it.** The count must come first: creating the index is the second step, and it will refuse if the count
+is not zero.
+
+**What a bad answer looks like.** Any row at all. Each one is a unit that was billed twice for one
+period, which means a tenant was asked for the same month twice — and the second bill may already be
+marked paid.
+
+**What to do.** Do not force the index. For each row, decide with the owner which bill is the real one
+and cancel the rest (cancelling sets `isVoided`, which takes a bill out of the constraint, so the
+period is then free). Only then create the index. If the count is large, the index is the smaller
+half of the problem and the duplicates are the work.
+
+**Note on `isVoided`.** It exists only so the index can read liveness: MongoDB's
+`partialFilterExpression` accepts no `$ne`, so "status is not CANCELLED" cannot be expressed. On a
+database that predates the field, every row defaults to `false` — including cancelled bills, which
+would then still block their period. **So the gate has a second step: set `isVoided: true` on every
+existing row whose status is CANCELLED, before counting.** The mongo proof asserts the two never
+drift, but it can only assert that about rows it made.
+
+---
+
 ---
 
 Add a gate here whenever a rule is built that only governs new writes. The test is simple:

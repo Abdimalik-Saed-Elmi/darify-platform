@@ -103,9 +103,28 @@ run to two"*. **I let the glossary flow instead**, taken on the recommendation: 
 two-page screen reaches further than its letter, and the alternative was dropping your words or
 shrinking them until nobody reads them. 48 definitions, split between bullets, never through one.
 
-**The duplicate count — seeding the index is the one thing still in hand** from your four. The real count
-is on the first-real-data gates, as you said: a seeded database proves the index bites and tells us
-nothing about a client's data.
+**The duplicate count — the index is built and proved on a real mongod.** Ten cases, the planted failure
+both ways in one file: the duplicate is refused while the index exists, and with the index dropped the
+same insert succeeds and the count finds it. The real count is first-real-data gate **G8**, and it is
+executable rather than a note — `scripts/utility-bill-index-up.ts` backfills, counts, **refuses with the
+rows named**, and only then creates. It never cancels or merges a bill: deciding which of two bills for
+one month is real is a conversation with the owner of the data, and the second may already be paid.
+
+**Two things the precedent did not tell me, and both change the design.**
+
+- **MongoDB cannot express "not cancelled" in a partial index filter** — no `$ne`, no `$in`. But a
+  cancelled bill must not block its period, because the guide promises the record stays *and* that the
+  period can be re-issued. So liveness had to become a field, `isVoided`, set beside the status by the
+  one route that cancels. The other design — putting `status` in the index key — is wrong, and the proof
+  says why: **cancelling a second bill for one period would collide with the first cancelled one**, so a
+  cancel would fail because of an index. A cancel must always be allowed to succeed.
+- **Prisma cannot deserialise a `listIndexes` reply that describes a `$type` filter.** It throws
+  `Unknown tagged value`, and so does `$indexStats`. The mandate helper you already have works only
+  because its filter is plain equality — so **its read path does not generalise**, and anyone copying it
+  will hit this. `ensure`/`drop` here ask the database to act and read the answer instead:
+  `createIndexes` is idempotent and its reply says which happened, `dropIndexes` throws when there is
+  nothing to drop. That is better than a listing even where a listing works, because a listing can go
+  stale between the read and the write.
 
 ---
 
@@ -130,4 +149,26 @@ nothing about a client's data.
 - Still open from the review and not fixed: the route records **no recorder**, and there is **no way
   back** from a recorded payment. Both are named in the register as what (b) would bring.
 
-Four landings tonight on `phase-0/boundaries`; the fourth is in the gate as I write.
+## And two more of my own mistakes, since they are the part you said is worth most
+
+**I edited the worktree while the gate was running — again.** The first `land.sh` run refused, and the
+reason was mine: it picked up three uncommitted files, including a half-finished index test. Its own
+dirty-tree check is what caught it. That is the same fault as the diff-guard proof earlier tonight, and
+the lesson is sharper than I wrote it: **the forty-minute gate window is not free time in the same
+worktree.** It is rerunning now on a clean tree, and I have not touched that tree since.
+
+**And I let a pipe decide a gate's verdict.** I launched it as `./land.sh … | tail -30`, so the shell
+reported **exit 0 for a refusal** — the pipeline's status, not the gate's. The gate said
+*"REFUSED: a gate failed (static 0, mongo+gm 1). Nothing was pushed."* and the harness said success. It
+is your own rule one layer out: a verdict never comes from a pipe any more than from human output.
+Launched bare this time, with the exit code captured.
+
+**And a seventh heredoc mangling.** A `
+` inside a test file became a literal newline, which broke the
+file into collecting zero tests. My own fifth rule says to stop using a tool the second time it fails
+the same way, and I was on the seventh.
+
+---
+
+Four landings tonight on `phase-0/boundaries`; the fourth is in the gate as I write, and it now carries
+the index as well.
