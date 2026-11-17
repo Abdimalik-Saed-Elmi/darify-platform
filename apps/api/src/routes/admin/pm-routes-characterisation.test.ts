@@ -272,6 +272,25 @@ async function sweep(withEntitlements: boolean): Promise<Record<string, { status
  *   POST /financial/invoices/auto-generate answered 500, so the gate now HIDES a second pre-existing
  *     crash (the first was POST /tenants). Both are in TO-OWNER as their own fault.
  */
+/*
+ * RE-RECORDED A THIRD TIME, 17 NOVEMBER 2026, 05:45 - AND THIS ONE IS NOT A BEHAVIOUR CHANGE AT ALL.
+ *
+ * `FakePrisma.seed` now fills the required fields it may honestly invent, on his ruling of 05:30 about
+ * the 799 failing tests: a Company gets a phone, an e-mail, a city, a country, a timezone and a
+ * currency, because the schema declares all six required with no default and real Mongo refuses a
+ * company without them.
+ *
+ * SIXTEEN LEAVES MOVED AND EVERY ONE IS THAT, checked leaf by leaf against the old fixture before this
+ * was installed: eight are the company's own four details on /settings/company-profile, and eight are
+ * the PDF settings falling back to the company's phone and e-mail. No status code, amount, count or
+ * list moved. undefined and null became the detail a real company has.
+ *
+ * AND IT SAYS SOMETHING WORTH KEEPING: `pdfContactPhone` and the whole effective contact block were
+ * null in every recorded answer, which is a letterhead with no way to reach the company on it. That
+ * was not a bug in the PDF settings - they were faithfully reporting a company that could not exist.
+ * It is his point about the fake exactly: "a fake that accepts rows the schema forbids means every
+ * test on top of it is testing a world that cannot exist."
+ */
 const hasStore = Prisma.dmmf.datamodel.models.some((m) => m.name === "Entitlement");
 
 describe("PM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows", () => {

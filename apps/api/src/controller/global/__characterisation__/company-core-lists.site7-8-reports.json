@@ -12,6 +12,8 @@
                 "name": "B Block 1"
               }
             ],
+            "city": "Muqdisho",
+            "country": "SO",
             "createdAt": "2026-10-01T00:01:08.000Z",
             "currency": "USD",
             "email": "b@company.test",
@@ -84,6 +86,8 @@
                 "name": "A Block 2"
               }
             ],
+            "city": "Muqdisho",
+            "country": "SO",
             "createdAt": "2026-10-01T00:00:06.000Z",
             "currency": "USD",
             "currentMembershipId": "id0004",

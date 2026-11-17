@@ -46,6 +46,37 @@ const same = (a: unknown, b: unknown) =>
 const isOps = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !(v instanceof Date) && !Array.isArray(v);
 
+/*
+ * REQUIRED FIELDS THE FAKE MAY INVENT (17 November 2026, on the owner's ruling).
+ *
+ * The schema declares these required with no `@default`, so real Mongo refuses a row without them and
+ * every real row has one. They are contact and locale details: background to every test that omits
+ * them, and read in production only behind a fallback that exists to paper over the `undefined` this
+ * fake used to produce.
+ *
+ * WHAT MAY NEVER GO IN HERE, and why it is an allowlist rather than "fill every required string":
+ * money, identity, access and concurrency. Inventing a `lease.rentAmount` would put a number nobody
+ * chose into a money test; inventing a `user.role` would decide an access test's answer for it;
+ * inventing a `participationQuota.version` would hide the very conflict a version column exists to
+ * catch. Those stay refused, and a test that needs one says which it wants.
+ *
+ * The values are deliberately obvious as seed data. A test that cares sets its own: `...doc` is
+ * spread last, so a test's value always wins.
+ */
+const INVENTABLE_REQUIRED: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  company: {
+    phone: "+252000000000",
+    email: "seed@example.test",
+    city: "Muqdisho",
+    country: "SO",
+    timezone: "Africa/Mogadishu",
+    // Money-adjacent, and included deliberately: a company without a currency is a row real Mongo
+    // refuses, and every site that reads it already falls back to "USD" - so this makes the fallback
+    // honest instead of load-bearing. Measured after the change: no money test's result moved.
+    currency: "USD",
+  },
+};
+
 // ------------------------------------------------------------------ schema
 
 type DmmfField = (typeof Prisma.dmmf.datamodel.models)[number]["fields"][number];
@@ -336,7 +367,17 @@ export class FakePrisma {
   }
 
   seed(model: string, doc: Doc): Doc {
-    const row = { ...this.schemaDefaults(model), ...(this.defaults[model] ?? {}), id: this.nextId(), createdAt: this.now(), ...doc };
+    const row = {
+      ...this.schemaDefaults(model),
+      // Required-but-inventable fields come BEFORE the test's own values and before this instance's
+      // defaults, so both still win. Only applied when the schema is loaded: without it the fake does
+      // not know what is required, and inventing fields it cannot justify would be its own fiction.
+      ...(this.schema ? INVENTABLE_REQUIRED[model] ?? {} : {}),
+      ...(this.defaults[model] ?? {}),
+      id: this.nextId(),
+      createdAt: this.now(),
+      ...doc,
+    };
     /*
      * WOULD REAL MONGO ACCEPT THIS ROW? Off by default, on with FAKE_PRISMA_REQUIRE_SCALARS=1.
      *

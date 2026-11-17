@@ -3124,10 +3124,14 @@
     "maxBuildings": 5,
     "primaryColor": "#000000",
     "secondaryColor": "#FFFFFF",
+    "phone": "+252000000000",
+    "email": "seed@example.test",
+    "city": "Muqdisho",
+    "country": "SO",
+    "timezone": "Africa/Mogadishu",
+    "currency": "USD",
     "id": "665f0000000000000000c001",
     "name": "Demo",
-    "currency": "USD",
-    "timezone": "Africa/Mogadishu",
     "logo": null
    }
   }
@@ -3143,10 +3147,14 @@
     "maxBuildings": 5,
     "primaryColor": "#000000",
     "secondaryColor": "#FFFFFF",
+    "phone": "+252000000000",
+    "email": "seed@example.test",
+    "city": "Muqdisho",
+    "country": "SO",
+    "timezone": "Africa/Mogadishu",
+    "currency": "USD",
     "id": "665f0000000000000000c001",
     "name": "Demo",
-    "currency": "USD",
-    "timezone": "Africa/Mogadishu",
     "updatedAt": "2026-10-01T00:00:27.000Z",
     "logo": null
    },
@@ -3518,9 +3526,9 @@
      "pdfAccentColor": "#FFFFFF",
      "pdfHeaderLogoUrl": null,
      "pdfCompanyName": "Demo",
-     "pdfContactPhone": null,
+     "pdfContactPhone": "+252000000000",
      "pdfContactPhoneAlt": null,
-     "pdfContactEmail": null,
+     "pdfContactEmail": "seed@example.test",
      "pdfContactAddress": null,
      "pdfWebsite": null,
      "pdfTaxId": null,
@@ -3544,9 +3552,9 @@
      "brandColor": "#2563eb",
      "accentColor": "#7c3aed",
      "contact": {
-      "phone": null,
+      "phone": "+252000000000",
       "phoneAlt": null,
-      "email": null,
+      "email": "seed@example.test",
       "address": null,
       "website": null
      },
@@ -3603,9 +3611,9 @@
      "brandColor": "#2563eb",
      "accentColor": "#7c3aed",
      "contact": {
-      "phone": null,
+      "phone": "+252000000000",
       "phoneAlt": null,
-      "email": null,
+      "email": "seed@example.test",
       "address": null,
       "website": null
      },
@@ -3642,9 +3650,9 @@
     "brandColor": "#2563eb",
     "accentColor": "#7c3aed",
     "contact": {
-     "phone": null,
+     "phone": "+252000000000",
      "phoneAlt": null,
-     "email": null,
+     "email": "seed@example.test",
      "address": null,
      "website": null
     },
