@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 04:00**
+Last updated: **17 November 2026, 06:30**
 
 ---
 
@@ -56,6 +56,26 @@ Last updated: **17 November 2026, 04:00**
 | **Phase 7.4a — the Updated column he was told was cut** | four of the five money tables were done; the invoices table still declared it. `dateColumns={false}` does not suppress a column declared in `Column.tsx` — it only stops the shared table adding its own |
 | **the golden-master judge had been crashing since 19:00** | and its proof was green the whole time, because vitest resolves `.ts` first and the gate's ts-node resolves `.json` first. **A proof is worth what the runner that matters says.** Renamed, re-proved under ts-node, and the both-ways run shows the new proof failing where vitest reports 7 passed |
 | **and one I caused while fixing it** | wiring that proof in, I put it between the compare and `GM_OK=$?`, so `GM_OK` captured a `tail` and the golden master's verdict could not fail. The fault of the wrappers I deleted an hour earlier, reintroduced by me. Written into the script, not quietly corrected |
+
+---
+
+## Since his 05:30 note
+
+**Record payment is done and landing** — (a), taken on the recommendation. Reviewed by someone who did
+not write it, as his rule requires; the review found three real things and the worst was mine. The web
+dialog went with it, because two live call sites would otherwise have answered 400 on every click, and
+my claim that none existed came from a grep of a directory that does not exist.
+
+**The four answers:** the seed factory (799 -> 269; the number is his, in
+`docs/briefs/b23/required-scalars-the-remainder.md`), the guard split (per commit, routine entries
+exempt), the six terms (three already had a bullet - a correction - and the glossary now flows across
+pages). **Seeding the index is the one still in hand.**
+
+**Next in the lane, waiting on one line from him:** a bulk utility bill dated before the Books Start
+Date is created with its journal entry SILENTLY SKIPPED. Proved at runtime. It changes what the bulk
+path does with money, so it is its own reviewed change, not a rider on this one.
+
+Then: minor units, deposits out of income, the 14 posting sites, Outstanding.
 
 ---
 

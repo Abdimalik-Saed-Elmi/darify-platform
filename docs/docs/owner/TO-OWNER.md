@@ -1,193 +1,133 @@
-# To the owner — 17 November 2026, after the 01:20 note
+# To the owner — 17 November 2026, 06:30
 
-All seven answers taken. **The push works.** And one correction to something I told you four hours
-ago, which should come before anything else.
+## First, a correction, and it is the same one as last night
 
----
+**I told you in a commit message that no frontend calls Record payment.** Two do, and after my change
+both would have answered **400 on every click** — the dead button moved from the record to the screen,
+which is the outcome your ruling was against.
 
-## 0. I was wrong: the gate hid no crashes
+The independent money review found them. I had searched `src/` in a Next.js app whose pages live under
+`app/` — a directory that does not exist there — so the search could only ever return nothing, and I
+read the empty result as an answer.
 
-I told you the write gate had "hidden two crashes" and you ruled them ahead of the queue. **Neither
-was a crash in the product.** Both were the test harness, and they were two different faults.
+**That is my own fourth rule, four hours after I wrote it:** an estimate that rests on a classification
+names the classification. "The web repos" was a classification I invented, and it was wrong twice over
+— about where the files are, and about which checkouts count. It is also the third vacuous check of the
+night: a grep that cannot fail is a grep that proves nothing, and I keep writing them.
 
-**`POST /tenants`.** Captured by giving the probe a logger instead of a silenced one:
-
-```
-TypeError: db.$runCommandRaw is not a function
-  at setTenantPersonId (src/areas/pm/person-links.ts:42)
-```
-
-`setTenantPersonId` uses a raw command **deliberately** — "so the link does not bump
-`Tenant.updatedAt` (it is not a business change)" — and the real client has `$runCommandRaw`.
-FakePrisma did not. Implemented, and it now **throws by name** for any command it has not been taught:
-a fake answering `{ ok: 1 }` to a command it did not run is the same family as a gate that passes over
-nothing.
-
-**`POST /financial/invoices/auto-generate`.** My thin probe answered 201, so I reproduced it under the
-characterisation's own seed with pm granted rather than report a diagnosis I had not reproduced:
-
-```
-TypeError: Cannot read properties of undefined (reading 'getTime')
-  at dayIndex → rentPeriodsClash → findCoveringInvoice → findExistingInvoiceForPeriod
-```
-
-The seeded invoice carries `rentAmount: 500` and **no `periodStartDate` or `periodEndDate`** — two
-fields the schema declares `DateTime`, required and not nullable. **Real Mongo would refuse that row.**
-So it is an impossible-data artefact, and the characterisation has been pinning it as the expected
-answer.
-
-**But the diagnosis found one real thing, and it is fixed**, because it only makes the request answer
-properly, which is your own criterion. `tenantCreateSchema` had **every field optional**, so an empty
-body parsed and the system answered **`201 "Tenant created successfully"`** for a tenant with no name,
-no contact, no ID and no user — a record nobody can identify or find again. It was invisible precisely
-*because* the route also crashed in the harness, so the 201 was never seen. The bar is now the lowest
-one that means anything: one of six identifying things, so a tenant taken at a desk with only a phone
-still passes.
+The screen is fixed and landed with the API, so nothing shipped broken. But you ruled on my sentence,
+and the sentence was wrong.
 
 ---
 
-## 1. The push: done, and the number was not six
+## Record payment records the payment
 
-Your noreply address, and the protection left alone. **Thirteen docs commits and eleven API commits**,
-not six — the count grew while I worked. Verified three ways before pushing: every rewritten commit
-carries only the noreply address, `origin/main` and `origin/phase-0/boundaries` are **still
-ancestors** so nothing pushed was touched, and the docs tip tree is byte-identical.
+Taken on the recommendation, since you put it first in the lane without choosing: **(a) now**, (b) when
+a provider asks for a part payment. `markUtilityBillPaid` wrote exactly `{ status: PAID, paidAt: now }`.
+It now records the amount, how the money arrived and a reference, and **refuses the two things it cannot
+hold honestly** — more than the bill asks, and less than it asks, with the refusal naming what is left
+to come. The screen asks for all three and shows both refusals before sending.
 
-**The docs are pushed.** `bf9f38b..1276e33`. Everything from tonight has reached you.
+The method is a three-value enum in your own words from this morning — *gacan, bangi ama mobile* — and
+deliberately **not** a pointer at the company's `PaymentMethod`: a provider has no books here, and
+pointing a receipt at the company's accounts would claim a link that is not there.
 
-The web branch I did **not** rewrite: it has never been pushed at all, so "unpushed" does not pick out
-tonight's commits there — it would mean rewriting the whole spike history, which is not what you
-asked. Its config carries the new address for everything from here.
+**The review found three things, and the worst was mine.**
 
----
+1. **A basis that claimed a control that is not there.** I wrote that `assertBooksOpenFor` stands over
+   the bulk bill create. It does not — both calls in that file are on the payment paths. Your words are
+   *"a specification that says a control exists is worse than one that says it does not"*, and I put one
+   in the register hours after correcting §3.8.1 for exactly this. **The gate could not catch it:** it
+   proves a basis's control *names* are real, never that the call is present.
+2. **Recorded and never returned.** `billSelect` was untouched, so the amount went into the database and
+   into no response — the provider would still read "paid, at 06:12" with no amount. The same sentence
+   your ruling was about, one layer out. All three bill selects now return it, the tenant's included.
+3. **The status check was not atomic.** Two requests could both read SENT and both write, the second
+   silently replacing the first receipt on a row that holds one amount and no history. Now the status is
+   in the `where`, with a 409 — the house pattern from the very file this area's register points at.
 
-## 2. Every numeric money input now has a minimum — and one was a share of other people's money
+And **a hole my own refusal opened**, which the reviewer proved at runtime: a PAID bill was still
+editable, so marking it paid for 120 and then raising its total to 620 left `{ PAID, total 620, paid
+120 }` — exactly the state the partial refusal exists to prevent, one route over. A paid bill is now
+frozen, which is what the guide already said: *"Paid dib ugama dhigi kartid Unpaid"*.
 
-227 numeric fields in the schemas. **215 already carried a lower bound; 12 did not; five of those were
-money.** The system was in better shape than the `extra_buildings` defect suggested.
-
-**The one that mattered is `basisPoints` — a unit's Participation Quota in the association's money,
-10000 = 100% — and it is the exact shape of the defect you ruled on: `.int()` present, so it looked
-guarded, and no `min`.**
-
-**And the sum check does not catch it, which is the whole point.** The service checks that quotas sum
-to 10000. **−2000 and 12000 sum to 10000.** So a negative quota passed every check there was, giving
-one owner a *negative* share — credited by every levy the association ever raised, with another unit
-paying for them. Two doors to it, the association create and the building attachment; both bounded.
-
-The other four: `defaultMonthlyRent` on a building, which seeds a lease's rent; and
-`minAmount`/`maxAmount` on a commission band, where `rate` beside them already had `.positive()` — the
-same asymmetry that hid `extra_buildings`. (That file is dead code, referenced only by
-`known-unmapped.ts`.)
-
-Re-audited after: **220 bounded, 7 unbounded, none of them money.** The seven are `floorNumber`,
-`sortOrder` and template vars, listed for you rather than changed.
+Twelve cases, the three new ones proved both ways. The race one is a real simulation, not a text pin.
 
 ---
 
-## 3. Outstanding: both your conditions answered
+## This needs your ruling, and it is money
 
-**`usageCost` IS stored per bill** (`UtilityBill.usageCost Float`), so your fix works exactly as you
-wrote it: `Σ usageCost over unpaid periods`, less what has been paid. No "latest" to define, and no
-tenant's bill changes by a character. It is in the money lane behind the charge path, with a reviewer.
+**A bulk utility bill dated before the Books Start Date is created, and its journal entry is silently
+skipped.** `postJournalEntry` is called without `strict`, so the gate says no and the function returns
+`SKIPPED` rather than throwing. The reviewer proved it: bill created, `totalAmount: 3000`, journal
+entries with that source type — **zero**. A company expense on the books with nothing behind it.
 
-**And there is no uniqueness constraint at all** — the model's indexes are company, customer, parent,
-tenant, status and bill number. Nothing on unit and period. So two bills for one unit and one period
-are possible today, as you suspected.
+The payment path on the same model *does* refuse (`assertBooksOpenFor`, two places). It is the bill that
+does not.
 
-**Measuring one, as you asked.** It cannot be a plain `@@unique`: `unitId`, `billingPeriodStart` and
-`billingPeriodEnd` are all **nullable**, and Mongo treats repeated nulls as duplicates. It has to be a
-**partial** unique index, which Prisma cannot declare — and **the precedent is already in the
-codebase**: `ONE_ACTIVE_MANDATE_INDEX` in `src/areas/pm/mandate/mandate-index.ts` does exactly this,
-created raw by an up script and dropped by a down script, under ADR-001's raw-index provision and
-ADR-049 D2.
-
-So: **3–5 hours**, following that pattern, including the planted failure (insert the duplicate, assert
-the write is refused). **With one condition before any of it: the existing data must be counted
-first.** Creating a unique index fails if duplicates already exist, and mongod is down, so I could not
-count them. That count is the first step, not the index.
+I have not fixed it, because it changes what the bulk path does with money, and that is its own change
+reviewed on its own. **One line from you and it is next in the lane.**
 
 ---
 
-## 4. The web guard has a reader, and declares its own change
+## The four answers, done
 
-Wired. Its exit code now decides the static gate — before tonight nothing in either repository called
-it. And `guardChange` in `allowlist.json` is the declaration: the protected harness files may change
-when that block changes in the same diff and carries a real reason. Clearing it, shortening it, or
-leaving the last change's text in place all fail. The register's bargain, as you said.
+**The seed factory — and the number you asked for.** There is no shared seed factory; every suite seeds
+inline, so the fix went into `FakePrisma.seed` itself. **799 → 269 tests in 100 suites.** `company` was
+2563 of the original 2684 field misses on its own. 269 is not small, so the number comes to you:
+`docs/briefs/b23/required-scalars-the-remainder.md` has it field by field, with two decisions and my
+recommendation.
 
-Five cases, and **two of them changed because your ruling changed the right answer** — the case that
-asserted the guard *refuses* its own modification now asserts it *accepts a declared* one. Inverted
-rather than deleted, because what it guarded is still needed.
+The one worth your eye: **`stateChangedAt` looked like safe bookkeeping and is not** — a deal's
+closed-on business day is computed from it, so inventing it would be the `periodStartDate` fault again.
+`unit.floorNumber` went the other way, and only because I checked: validated, never branched on.
 
-Two faults in my own proof, both found by running it rather than reading it: it built its throwaway
-worktree from HEAD, so it tested the **committed** guard and not the working copy I had just changed;
-and an earlier case was a grep over the source that stayed green with the refusal removed.
+It has already found something. `pdfContactPhone` and the whole effective-contact block were `null` in
+every recorded PM answer — **a letterhead with no way to reach the company on it.** The PDF settings
+were not wrong; they were faithfully reporting a company that cannot exist.
 
----
+**The guard declaration — per commit, with your split.** A change to the protected rules declares itself
+with a reason; adding an ordinary file to the allowlist does not. Tonight's web change is the routine
+kind, so it is an allowlist entry and nothing more. The two *can* be told apart in the data, so I did
+not need the stricter reading.
 
-## 5. "Save & send" never sent, so the words came off
+**The six terms — and three of them already had a bullet.** My narrowing compared `glossary.md` against
+the guide's *screen* text rather than against the glossary block's own bullets, so "has no bullet" was
+the wrong test and I gave you three terms to write that already had one. **Your writing is used anyway**,
+because for those three it is better and in one case it is the point: *Reverse* was four words that said
+what it is called and not what it does, and *Deactivate* was **missing the contrast you put in on
+purpose**. The bullet that was there did not tell them the difference.
 
-Verified first: `BillAutoDeliver` delivers only when the URL carries `?deliver=1`, and **that component
-is the only file in the web app that mentions the flag.** Nothing sets it — not the edit form, not the
-create flow. The machinery is unreachable and every "Save & send" in that portal saved and stopped.
+With your fuller definitions the glossary ran 21pt over and the builder refused — *"only a screen may
+run to two"*. **I let the glossary flow instead**, taken on the recommendation: your reason for a
+two-page screen reaches further than its letter, and the alternative was dropping your words or
+shrinking them until nobody reads them. 48 definitions, split between bullets, never through one.
 
-The words came off rather than the behaviour going in, because making it true means sending real
-messages to a tenant and I cannot watch that happen tonight — no channel configured, database down. It
-is the Delete button again. Sending still works on the bill's own page. The component is kept with a
-comment saying what it would take to earn the words back.
-
----
-
-## 6. The glossary: thirteen down to six
-
-Narrowed by what the Admin guide's own **screen text** says, not by what I think an admin meets:
-
-**Keep (6):** Statement · Payment method · Cancel (an invoice) · Reverse (an entry) · Deactivate (an
-account) · **Journal line**.
-
-Journal line is on the list because the Chart of Accounts screen does use it — in Somali, at the two
-lines you ruled stay as *sadar*. A reader needs the bridge from that word to the English one.
-
-**Drop (7):** Receipt · Arrears · Levy · Occupancy · Reconciliation · Discount · Correction. None
-appears on any of the Admin guide's ten screens; Levy and Reconciliation are the association's.
-
-**Over to you for the Somali, as you asked.** And *Maamulaha Adeegga* is recorded as approved.
+**The duplicate count — seeding the index is the one thing still in hand** from your four. The real count
+is on the first-real-data gates, as you said: a seeded database proves the index bites and tells us
+nothing about a client's data.
 
 ---
 
-## 7. Record payment is in the money lane, high
+## Also
 
-As you ruled. `markUtilityBillPaid` writes exactly `{ status: PAID, paidAt: new Date() }` — no amount,
-no method, no account, no entry, no partial payment. It is queued above minor units, because a system
-that says money arrived when nothing was recorded is worse than one that refuses honestly.
+- The utility guide's **Record payment screen is rewritten** for the dialog that now exists, and the
+  glossary line that said *"Shaashadahaaga lagaama weydiiyo"* — you are not asked for the method — is
+  corrected, because now you are. **Its capture `08-record-payment` is stale**, and goes on the
+  outstanding list with the other eleven; I cannot retake it without the app running.
+- **A false alarm killed.** The PM characterisation compared raw `JSON.stringify`, so a key moving
+  position read as a behaviour change. **I nearly re-recorded on it.** What stopped me was a leaf-walk
+  reporting no difference while a byte compare reported one — and then testing the walker against four
+  known differences before believing it. Both sites now compare on sorted keys, as its sibling always
+  has. The fixture is byte-identical to what was recorded; nothing was re-recorded for it.
+- `paidAmount` is a new **Float** money field. ADR-010 leaves PM-era Floats alone in Phase 0 and it must
+  compare with `totalAmount Float`, so it is in policy — but ADR-010's rejected option is literally
+  "keep Float and round to 2dp at every step", and that discipline is now load-bearing here. It holds
+  (swept every `k/100` to 20,000: no failure), but **it is a decision, not a side effect**, and it is
+  yours if you want it otherwise.
+- **ESLint cannot run in the web repo at all** — its flat config throws before reading a file. Not mine,
+  and not fixed tonight; unused imports were checked by hand.
+- Still open from the review and not fixed: the route records **no recorder**, and there is **no way
+  back** from a recorded payment. Both are named in the register as what (b) would bring.
 
----
-
-## 8. Where things stand
-
-| | |
-|---|---|
-| Charge path | three verdicts, every gate PASSED, decision `ALLOW`. Re-landing on the rewritten commits |
-| Record payment that records nothing | money lane, **high** |
-| Minor units · deposits out of income · the fourteen posting sites · Outstanding | behind it, in that order |
-| The nine unproved gates | **6 closed** (rows 4, 6, 23, 25, 26, 27), 3 left |
-| Guides | admin and manager build; the utility guide waits on 11 captures |
-
-**2,629 passed, 175 skipped, none failing**; four tsc projects clean; the static gate PASS with six
-proofs and the web guard inside it.
-
----
-
-### What I need from you
-
-1. **FakePrisma accepts rows the schema forbids** — that is what made the second "crash" possible.
-   Enforcing required scalars on every seed fails **779 tests across 258 suites**, over 600 of them a
-   Company seeded without a phone, email, city or timezone. The check is in place behind
-   `FAKE_PRISMA_REQUIRE_SCALARS=1` and off by default. Worth the 779, or leave it opt-in?
-2. **The guard-change declaration is per *branch*, not per commit.** Once a branch declares one, later
-   `allow` additions on that branch ride on it. Tightening means telling a routine entry apart from a
-   change to the protected rules — a decision about how much ceremony an allowlist entry deserves.
-3. **The duplicate count for the Outstanding constraint needs a live database.** Shall I seed one and
-   count, or wait for a real one?
-4. **The six glossary terms** are above, for your Somali.
+Four landings tonight on `phase-0/boundaries`; the fourth is in the gate as I write.

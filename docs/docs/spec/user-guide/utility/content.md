@@ -163,18 +163,19 @@ button: **Yes, send bill** fariimaha isla markiiba ayuu diraa. Haddii ugu yaraan
 undone: Fariin la diray dib looma soo celin karo. **Bill** la diray dib looma qarin karo: kiraystuhu boggiisa wuu ka arkayaa ilaa la baabi'iyo. Sidaas darteed lacagta iyo lambarka taleefanka ka hubi kaarka sare inta aadan **Yes, send bill** riixin. Haddii **Bill**-ka wax ka khaldan yihiin, marka hore sax (shaashadda 10), ka dibna dir.
 
 [screen]
-## Record payment?
+## Record payment
 shot: 08-record-payment
-purpose: Sanduuqan ayaa soo baxa marka aad **Record payment** riixdo. Halkan ayaad nidaamka ugu sheegtaa in kiraystuhu **Bill**-kan bixiyay. Samee oo keliya marka lacagtu gacantaada ama xisaabtaada soo gashay.
+purpose: Sanduuqan ayaa soo baxa marka aad **Record payment** riixdo. Halkan ayaad ku qortaa lacagta kiraystuhu keenay: inta ah, siday u timid, iyo lambarka haddii mid jiro. Samee oo keliya marka lacagtu gacantaada ama xisaabtaada soo gashay.
 fields:
-- **Bill** — lambarka **Bill**-ka.
-- **Customer** — magaca kiraystaha. Barbar dhig qofka lacagta keenay.
-- **Amount** — **Total**-ka **Bill**-ka oo dhan. Lama beddeli karo: nidaamku ma qoro qayb la bixiyay, waa dhammaan ama waxba.
+- **Bill** — lambarka **Bill**-ka, cinwaanka sanduuqa ku qoran.
+- **Amount received** — inta la qaatay. Nidaamku wuxuu kuu soo buuxiyaa **Total**-ka oo dhan, waana inta ay badanaa noqoto. **Waa waajib.**
+- **This bill asks …** — **Total**-ka **Bill**-ka, hoos ka qoran si aad u barbar dhigto. Lama beddeli karo.
+- **How it arrived** — **Cash**, **Bank** ama **Mobile money**. **Waa waajib**; **Cash** ayuu horeba u taagan yahay.
+- **Reference** — lambarka wareejinta ama rasiidka. Ka tag marka lacagtu gacan tahay.
 - **Cancel** — wax ma dhacaan.
-- **Yes, record payment** — **Bill**-ka waxaa lagu calaamadiyaa **Paid**.
-- Haddii aad sanduuqan ka furto astaanta safka ee liiska **Bills**, cinwaankiisu waa "Record payment for bill #…?", batoonkiisuna waa **Mark paid**; lacagta iyo magaca kiraystaha kuma tuso. Isku shaqo ayay qabtaan.
-button: **Yes, record payment** hal shay ayuu sameeyaa: **Bill**-ka wuxuu ka dhigaa **Paid**, wuxuuna ku qoraa maalinta maanta ah (**Paid on**) — maalinta aad riixday, ma aha maalinta lacagta lagu siiyay, taariikh kalena lama dooran karo. **Nidaamku lacag ma dhaqaajiyo**: waxba ma galaan **Cash & Bank**, **Payment method** lagaama weydiiyo, buugga shirkaddana waxba kuma qormaan. Kiraystuhu boggiisa wuxuu ka arkayaa in la bixiyay. **Previous balance**-ka **Bill**-ka xiga ee cutubkan wuu ka yaraanayaa inta **Bill**-kani ahaa.
-undone: **Paid** dib looguma celin karo **Unpaid**: batoon sidaas sameeya ma jiro. Haddii aad khalad ku calaamadisay, waddada keliya waa in **Bill**-ka la baabi'iyo (shaashadda 9) oo mid cusub la sameeyo — lambar cusub ayuu qaadanayaa, dibna waa in loo diro. Sidaas darteed **Bill**, **Customer** iyo **Amount** saddexdaba akhri inta aadan riixin, lacagtuna ha kuu soo gasho marka hore.
+- **Record payment** — lacagta waxaa lagu qoraa **Bill**-ka, **Bill**-kana waxaa laga dhigaa **Paid**.
+button: **Record payment** wuxuu ku qoraa **Bill**-ka inta la qaatay, siday u timid, lambarkii aad gelisay, iyo maalinta maanta ah (**Paid on**) — maalinta aad riixday, ma aha maalinta lacagta lagu siiyay, taariikh kalena lama dooran karo. Kadibna **Bill**-ka wuxuu noqonayaa **Paid**. **Nidaamku weli lacag ma dhaqaajiyo**: waxba ma galaan **Cash & Bank**, buugga shirkaddana waxba kuma qormaan — adeeg-bixiyuhu buug xisaabeed kuma laha nidaamkan. Habka lacag-bixinta wuxuu ku qornaanayaa **Bill**-ka, xisaab lagu darayo ma jirto. Kiraystuhu boggiisa wuxuu ka arkayaa in la bixiyay. **Previous balance**-ka **Bill**-ka xiga ee cutubkan wuu ka yaraanayaa inta **Bill**-kani ahaa.
+undone: **Paid** dib looguma celin karo **Unpaid**: batoon sidaas sameeya ma jiro. Lacagta la qortayna lama saxi karo oo lama tirtiri karo. Markay **Bill**-ku **Paid** noqdo, **Edit bill**-na ma shaqaynayo mar dambe: lama beddeli karo lacagta **Bill**-ku weydiisanayo kadib markii la bixiyay. Haddii aad khalad ku calaamadisay, waddada keliya waa in **Bill**-ka la baabi'iyo (shaashadda 9) oo mid cusub la sameeyo — lambar cusub ayuu qaadanayaa, dibna waa in loo diro. Sidaas darteed **Amount received** iyo cinwaanka **Bill**-ka labadaba akhri inta aadan riixin, lacagtuna ha kuu soo gasho marka hore. Haddii qof kale isla daqiiqaddaas isla **Bill**-kaas qoray, kayga ayaa diidmo soo saaraya: tii hore way sii joogaysaa, taydana lama qorayo.
 
 [screen]
 ## Cancel bill
@@ -253,7 +254,7 @@ body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu shaashadda ugu qoran yahay, 
 - **Invoice** — Qaansheegad: warqad sheegaysa lacag la leeyahay. Tan kirada waxaa sameeya maamulaha shirkadda; **Bill**-ka adeeggu ma aha.
 - **Receipt** — Rasiid: caddaynta lacag la qaatay.
 - **Payment** — Lacag-bixin: lacag la bixiyay oo la diiwaan geliyay.
-- **Payment method** — Habka lacag-bixinta: lacag gacan, bangi, ama mobile. Shaashadahaaga lagaama weydiiyo.
+- **Payment method** — Habka lacag-bixinta: lacag gacan, bangi, ama mobile. **Record payment** markaad qorayso waa lagaa weydiinayaa, wuxuuna ku qornaanayaa **Bill**-ka; xisaab lagu darayo ma jirto.
 - **Cash & Bank** — Lacagta iyo bangiga: xisaabta lacagtu gashay. Shaashadahaaga kuma jirto.
 - **Due date** — Taariikhda dhammaadka: maalinta ugu dambaysa ee lacagtu la rabo.
 - **Cancel** (**Bill**) — Baabi'in: **Bill**-ku wuu joogsaday, lamana tirtirin.
