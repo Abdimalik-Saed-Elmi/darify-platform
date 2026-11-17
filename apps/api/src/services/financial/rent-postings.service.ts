@@ -504,6 +504,19 @@ export async function refundPaymentInBooks(
 ) {
   const { companyId, payment } = input;
   const now = input.now ?? new Date();
+  /*
+   * THE BOOKS MUST BE OPEN BEFORE THE CASH MOVES (17 November 2026, from the postJournalEntry audit).
+   *
+   * `cancelPaymentInBooks` forty lines above has always done this. This function did not: it set
+   * REFUNDED and called `postCashAndBank` first, so refunding a Payment dated before the Books Start
+   * Date took money out of a Cash & Bank account with no entry behind it and nothing refusing. The
+   * same fault one route over, with the answer already written next door.
+   *
+   * The date asserted is the PAYMENT's date, not today's, for the same reason the sibling uses it:
+   * the period a refund belongs to is the period the payment is in, and that is the period the
+   * Opening Balances already summed.
+   */
+  await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   await tx.financialPayment.update({
     where: { id: payment.id },
     data: { status: "REFUNDED", notes: input.notes },

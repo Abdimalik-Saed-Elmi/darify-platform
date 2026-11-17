@@ -350,6 +350,80 @@ describe("Payment postings", () => {
     await expect(cancelPay(ctx, "p1", "  ")).rejects.toThrow(/reason/);
   });
 
+  it("PLANTED: a Payment dated before the Books Start Date cannot be refunded, and no cash moves", async () => {
+    /*
+     * From the postJournalEntry audit (17 November 2026). `cancelPaymentInBooks` has always asserted
+     * the books are open before it touches anything; `refundPaymentInBooks` did not. So refunding a
+     * Payment dated before the Books Start Date set `status: "REFUNDED"` and called `postCashAndBank`,
+     * taking money out of a Cash & Bank account **with no journal entry behind it and nothing
+     * refusing**. The same fault one route over, with the answer already written next door.
+     *
+     * The Payment is SEEDED rather than made through `pay()`, because `pay()` asserts too and would
+     * refuse to create it - which is the point: a pre-start Payment is one that already existed, from
+     * before the books were started or from an import, and the refund is what comes along later.
+     */
+    const ctx = await setup();
+    const before = day("2026-09-15"); // the books start 2026-10-01
+    ctx.db.seed("financialPayment", {
+      id: "pOld",
+      companyId: C,
+      unitId: "u1",
+      amount: 500,
+      paidAt: before,
+      accountId: "bank",
+      status: "COMPLETED",
+      receiptNumber: "R-OLD",
+      isDeleted: false,
+    });
+    const payment = ctx.db.all("financialPayment").find((p) => p.id === "pOld")!;
+    const bankBefore = ctx.db.all("account").find((a) => a.id === "bank")!.balance;
+    const entriesBefore = ctx.db.all("journalEntry").length;
+    const cashRowsBefore = ctx.db.all("accountTransaction").length;
+
+    await expect(
+      ctx.run((tx) =>
+        refundPaymentInBooks(tx, {
+          companyId: C,
+          payment: payment as never,
+          refundAmount: 500,
+          notes: "Refunded",
+          cashDescription: "WaafiPay refund",
+        }),
+      ),
+    ).rejects.toThrow(/Books Start Date/);
+
+    expect(ctx.db.all("account").find((a) => a.id === "bank")!.balance, "no cash moved").toBe(bankBefore);
+    expect(ctx.db.all("accountTransaction").length, "no Cash & Bank row").toBe(cashRowsBefore);
+    expect(ctx.db.all("journalEntry").length, "and no entry").toBe(entriesBefore);
+    expect(
+      ctx.db.all("financialPayment").find((p) => p.id === "pOld")!.status,
+      "and the Payment is not marked refunded",
+    ).toBe("COMPLETED");
+  });
+
+  it("and its sibling refuses the same case, which is where the answer came from", async () => {
+    // `cancelPaymentInBooks` already did this. Keeping it beside the new one means a change that
+    // weakened either would have to explain why the two routes disagree.
+    const ctx = await setup();
+    ctx.db.seed("financialPayment", {
+      id: "pOld2",
+      companyId: C,
+      unitId: "u1",
+      amount: 300,
+      paidAt: day("2026-09-20"),
+      accountId: "bank",
+      status: "COMPLETED",
+      receiptNumber: "R-OLD2",
+      isDeleted: false,
+    });
+    const payment = ctx.db.all("financialPayment").find((p) => p.id === "pOld2")!;
+    await expect(
+      ctx.run((tx) =>
+        cancelPaymentInBooks(tx, { companyId: C, payment: payment as never, reason: "Recorded twice" }),
+      ),
+    ).rejects.toThrow(/Books Start Date/);
+  });
+
   it("partial refund: entry reversed, refund leaves cash, what was kept is Other Income", async () => {
     const ctx = await setup();
     await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
