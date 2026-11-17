@@ -1019,9 +1019,9 @@ export const deletePayroll = async (req: Request, res: Response) => {
             ? `This payroll has ${paid} paid line(s): money has left the company and the books have an entry for it. ` +
               `Deleting the run would leave those entries pointing at a record nobody can see. There is no way to un-pay a ` +
               `payroll line yet, so the run stays. Nothing was changed.`
-            : `This payroll has ${committed.length} processed line(s), and a processed line cannot be deleted on its own. ` +
-              `Deleting the run would remove them anyway, so it is refused here too. Take the lines back to draft first. ` +
-              `Nothing was changed.`,
+            : `This payroll has ${committed.length} processed line(s). Processing has already recovered any salary ` +
+              `advances in the books, and nothing can put a processed line back to draft - no screen and no route does ` +
+              `that - so the run stays. Nothing was changed.`,
       });
     }
 

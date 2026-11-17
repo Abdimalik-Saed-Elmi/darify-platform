@@ -90,7 +90,25 @@ describe("a payroll run with money in the books is not deletable", () => {
     seedRun(["PROCESSED"]);
     const out = await call();
     expect(out.status).toBe(409);
-    expect(String(out.body.error), "and it must say what to do instead").toMatch(/back to draft/);
+    /*
+     * THIS ASSERTION USED TO PIN A SENTENCE THAT WAS NOT TRUE. It read `toMatch(/back to draft/)`,
+     * because the message said "Take the lines back to draft first" - and NOTHING IN THE SYSTEM PUTS A
+     * PROCESSED LINE BACK TO DRAFT. No route, no screen, no service. The refusal named a way out that
+     * does not exist, which is the "Save & send that never sends" fault in a 409, and the comment
+     * directly above the code promised not to do exactly that.
+     *
+     * Found 17 November 2026 by a reader applying the un-record policy, in my own work from the night
+     * before. The lesson is the second-order one: A TEST CAN PIN A LIE. This one made the untrue
+     * sentence a requirement, so anybody who corrected the message would have been failed by it.
+     *
+     * So it now pins the opposite - the message must say there is no way back - and the negative is
+     * asserted too, because that is the half that would have caught the original.
+     */
+    expect(String(out.body.error)).toMatch(/nothing can put a processed line back to draft/i);
+    expect(
+      String(out.body.error),
+      "and it must not tell anyone to do something the system cannot do",
+    ).not.toMatch(/Take the lines back to draft/i);
     expect(deleted()).toBe(0);
   });
 
