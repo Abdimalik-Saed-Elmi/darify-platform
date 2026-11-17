@@ -80,6 +80,31 @@ import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-r
  * been recorded in a UTC+3 process, so their day buckets were local midnights (21:00Z) labelled a day
  * early; with the process zone pinned to UTC (src/utils/process-zone.ts) they are what production gives.
  */
+/*
+ * DEEP EQUALITY, WHATEVER THE KEY ORDER (17 November 2026).
+ *
+ * This file compared `JSON.stringify(now[k]) !== JSON.stringify(recorded[k])`, which is sensitive to
+ * the ORDER of a row's keys. Giving FakePrisma.seed a value for `unit.floorNumber` moved that key from
+ * late in the object (where the test's own `doc` put it) to early (where the fill puts it), and three
+ * routes reported "was ... now ..." with byte-different, semantically identical bodies.
+ *
+ * That is worse than a nuisance: a diff that means nothing teaches whoever reads it to re-record, and
+ * a re-record is how a characterisation stops being a characterisation. I nearly re-recorded on it, and
+ * what stopped me was a leaf-by-leaf walk reporting no semantic difference while a byte compare
+ * reported one - then checking the walker against four known differences before believing it.
+ *
+ * Its sibling, company-core-lists.characterisation.test.ts, had this from the start: "JSON with sorted
+ * keys: a snapshot match is deep equality, whatever the key order."
+ */
+const sortKeys = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(sortKeys)
+    : v && typeof v === "object"
+      ? Object.fromEntries(Object.keys(v as Record<string, unknown>).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]))
+      : v;
+/** The comparable form of one recorded answer: key order cannot make two equal bodies differ. */
+const canon = (v: unknown) => JSON.stringify(sortKeys(v));
+
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
@@ -322,14 +347,14 @@ describe("PM's admin routes answer exactly as on the base commit, for a Company 
     for (const v of Object.values(now)) statuses[v.status] = (statuses[v.status] ?? 0) + 1;
     console.info(`[pm characterisation] ${Object.keys(now).length} PM routes; statuses ${JSON.stringify(statuses)}`);
     expect(Object.keys(now).sort()).toEqual(Object.keys(recorded).sort());
-    const differ = Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(recorded[k]));
+    const differ = Object.keys(now).filter((k) => canon(now[k]) !== canon(recorded[k]));
     expect(differ, differ.map((k) => `${k}\n  was ${JSON.stringify(recorded[k]).slice(0, 300)}\n  now ${JSON.stringify(now[k]).slice(0, 300)}`).join("\n")).toEqual([]);
   }, 600_000);
 
   it.skipIf(!hasStore || !!process.env.SW_CHAR_OUT)("...and the same again with Entitlement rows for assoc (suspended) and sales (active) in the store", async () => {
     const now = await sweep(true);
     const recorded = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as typeof now;
-    const differ = Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(recorded[k]));
+    const differ = Object.keys(now).filter((k) => canon(now[k]) !== canon(recorded[k]));
     expect(differ, differ.map((k) => `${k}\n  was ${JSON.stringify(recorded[k]).slice(0, 300)}\n  now ${JSON.stringify(now[k]).slice(0, 300)}`).join("\n")).toEqual([]);
   }, 600_000);
 });

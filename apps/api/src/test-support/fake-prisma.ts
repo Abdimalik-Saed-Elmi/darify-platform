@@ -75,6 +75,22 @@ const INVENTABLE_REQUIRED: Readonly<Record<string, Readonly<Record<string, unkno
     // honest instead of load-bearing. Measured after the change: no money test's result moved.
     currency: "USD",
   },
+  unit: {
+    /*
+     * Checked before it was put here: `floorNumber` is VALIDATED and never branched on. The only
+     * production reads are `floorNumber < 1` and `floorNumber > buildingFloors` in
+     * BuildingUnitController, plus two places that pass it straight through to a response. So 1 is a
+     * valid floor and no answer moves.
+     *
+     * The field this is NOT followed by is `stateChangedAt`, which was the next largest at 54 and
+     * looked like the same kind of bookkeeping timestamp. It is not: `transitionDate({ lastChangedAt:
+     * reservation.stateChangedAt })` and `closedOn: businessDateOf(deal.stateChangedAt, zone)` mean a
+     * deal's closed-on business day is computed FROM it. Inventing it would put a date nobody chose
+     * into a date calculation - which is exactly the fault that started this, where a seeded invoice
+     * with no periodStartDate crashed dayIndex and the characterisation recorded the 500 as correct.
+     */
+    floorNumber: 1,
+  },
 };
 
 // ------------------------------------------------------------------ schema
