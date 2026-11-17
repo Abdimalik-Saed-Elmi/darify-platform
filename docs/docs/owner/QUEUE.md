@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, evening**
+Last updated: **17 November 2026, 16:00**
 
 ---
 
@@ -70,7 +70,7 @@ strict, 25 silent. Seven real defects, worst first. Two of my own measurements w
 readers - assertBooksOpenFor is a no-op until a start date exists, so "7 protected" was wrong, and one
 site was a comment.
 
-**MONEY LANE - one doing:** the refund assertion (`c2bf90d`, in review). Behind it, in order: the
+**MONEY LANE - LANDED:** the refund assertion, reviewed and corrected (`9806684`, every gate green, 15:55). The lane is free. Behind it, in order: the
 deposit refund and settlement, the two advance paths, the two user-dated creates, then the root - make
 a skip impossible to discard.
 
