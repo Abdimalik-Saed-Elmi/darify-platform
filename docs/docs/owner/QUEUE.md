@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 06:30**
+Last updated: **17 November 2026, 06:50**
 
 ---
 
@@ -69,7 +69,8 @@ my claim that none existed came from a grep of a directory that does not exist.
 **The four answers:** the seed factory (799 -> 269; the number is his, in
 `docs/briefs/b23/required-scalars-the-remainder.md`), the guard split (per commit, routine entries
 exempt), the six terms (three already had a bullet - a correction - and the glossary now flows across
-pages). **Seeding the index is the one still in hand.**
+pages). **Seeding the index is done** - built, proved on a real mongod (ten cases, the planted failure both
+ways), and the real-data count is first-real-data gate G8, executable rather than a note.
 
 **Next in the lane, waiting on one line from him:** a bulk utility bill dated before the Books Start
 Date is created with its journal entry SILENTLY SKIPPED. Proved at runtime. It changes what the bulk
