@@ -73,6 +73,53 @@ the kept part of a partial refund, which posts only when there was something to 
 excludes refunded payments on the stated grounds that they *"moved money in and back out"*, **which is
 untrue for a partial refund.**
 
+## Un-record: the policy applied to all 119
+
+**61 fit. 58 break at least one rule. None undecided.** Full result in
+`docs/briefs/b23/un-record-policy-applied.md`; three readers, one per area, every load-bearing claim
+verified by me after.
+
+**The association is the model** — 12 of its 14 fit, and its levy payment is rule 3 done exactly: typed
+reason, stays listed as cancelled, allocations kept, counter cash entry, reversed journal entry, and a
+re-opening record beside it. Where the rest needs work, that is what it should look like.
+
+**And your build order sharpens on one point: item 2 is one writer.** Owner statement lines are hidden
+and the running balances recomputed in a single place, and a rent payment cancelled, a payment split
+corrected, an expense edited and an owner invoice payment cancelled all pass through it. **Fix that one
+writer and four of the five rule-4 rows fix themselves.** I would do it first for that reason.
+
+The counts by rule: hiding 30, a typed reason 55, a computed-from figure 10, deletion 14, statements 5,
+money reversed 2.
+
+**Seven questions the policy does not decide** are at the foot of the brief. The one that moves the most
+rows: **is a guarded soft delete "hiding" or "deletion"?** Almost every surviving "delete" is
+`isDeleted: true`.
+
+**Two defects found in passing, outside the 119:** a subscription payment can be marked paid twice (no
+status guard, and the company in the URL is ignored), and the platform company edit computes `isActive`
+as false whenever the body omits it — so an edit that does not send it appears to deactivate the
+company.
+
+## The review of tonight's money change found a regression I introduced
+
+It did what the rule is for. `refundWaafiPayPayment` calls the WaafiPay rail **eighty lines before** the
+transaction my assertion lives in — so for a pre-start payment the provider really refunded, everything
+rolled back, and the Payment stayed PAID with no cash row, no entry and **no alarm**. Before my change
+the refund was recorded wrongly; after it, not at all.
+
+The refusal was right and stays; it now also happens **before** the irreversible call. Two more of mine
+corrected: a seed using a status the schema cannot hold, and a comment giving the wrong reason for the
+right check.
+
+**And the test I did not have.** The reviewer measured that my cases do not pin the ordering — moving
+the assertion after the cash write leaves all 21 green, because the fake's transaction rolls back
+either way. The new case lives in the waafi service and asserts the rail was never called. **It took
+three attempts to make it real**: the mock pointed at the wrong module, so "the rail was not called"
+was true by construction.
+
+Still open and named: the webhook refund branch has no recordable path and 500-loops on redelivery, and
+the refund has no guard of its own against a second refund.
+
 ## Beside it
 
 **ESLint runs again.** It could not run at all — it threw before reading a single file, because the
