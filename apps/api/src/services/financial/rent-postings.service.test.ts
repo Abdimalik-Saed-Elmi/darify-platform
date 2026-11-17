@@ -371,7 +371,13 @@ describe("Payment postings", () => {
       amount: 500,
       paidAt: before,
       accountId: "bank",
-      status: "COMPLETED",
+      // PAID, not "COMPLETED" - that is the WaafiPayTransaction status, and FinancialPaymentStatus
+      // is PAID | PARTIAL | REFUNDED. The old value was one the schema cannot hold, so the
+      // assertion below was comparing against a fiction.
+      status: "PAID",
+      tenantId: "t1",
+      paymentMonth: "2026-09",
+      paymentMethodId: "pm1",
       receiptNumber: "R-OLD",
       isDeleted: false,
     });
@@ -398,7 +404,7 @@ describe("Payment postings", () => {
     expect(
       ctx.db.all("financialPayment").find((p) => p.id === "pOld")!.status,
       "and the Payment is not marked refunded",
-    ).toBe("COMPLETED");
+    ).toBe("PAID");
   });
 
   it("and its sibling refuses the same case, which is where the answer came from", async () => {
@@ -412,7 +418,13 @@ describe("Payment postings", () => {
       amount: 300,
       paidAt: day("2026-09-20"),
       accountId: "bank",
-      status: "COMPLETED",
+      // PAID, not "COMPLETED" - that is the WaafiPayTransaction status, and FinancialPaymentStatus
+      // is PAID | PARTIAL | REFUNDED. The old value was one the schema cannot hold, so the
+      // assertion below was comparing against a fiction.
+      status: "PAID",
+      tenantId: "t1",
+      paymentMonth: "2026-09",
+      paymentMethodId: "pm1",
       receiptNumber: "R-OLD2",
       isDeleted: false,
     });

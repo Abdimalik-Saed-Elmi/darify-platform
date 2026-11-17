@@ -512,9 +512,21 @@ export async function refundPaymentInBooks(
    * Date took money out of a Cash & Bank account with no entry behind it and nothing refusing. The
    * same fault one route over, with the answer already written next door.
    *
-   * The date asserted is the PAYMENT's date, not today's, for the same reason the sibling uses it:
-   * the period a refund belongs to is the period the payment is in, and that is the period the
-   * Opening Balances already summed.
+   * THE DATE ASSERTED IS THE PAYMENT'S, AND THE REASON IS NOT THE ONE I FIRST WROTE. Everything this
+   * function WRITES is dated today: the reversal takes max(now, original.date), the kept leg takes
+   * now, and an AccountTransaction carries only createdAt. So this is not "the refund belongs to the
+   * payment's period".
+   *
+   * `paidAt` is checked because it answers the question that decides whether this is safe: is the
+   * original payment's cash already inside the Opening Balances, and is there an active entry to
+   * reverse? If it is before the start, the original either never posted or was reversed when the
+   * start moved - and then `reverseJournalEntry` finds nothing while `postCashAndBank` debits cash
+   * today. That is the hole, and `paidAt` is what sees it coming.
+   *
+   * Today it is also sufficient on its own: the Books Start Date is the only date lock in the system
+   * and can never be in the future, so asserting on `now` would be a no-op. IF A PERIOD LOCK IS EVER
+   * ADDED (ADR-010 names one for Phase 1), this function must assert `now` as well, because `now` is
+   * the date of everything it writes.
    */
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   await tx.financialPayment.update({

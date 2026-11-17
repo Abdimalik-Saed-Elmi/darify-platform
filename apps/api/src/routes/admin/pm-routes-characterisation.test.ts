@@ -105,6 +105,22 @@ const sortKeys = (v: unknown): unknown =>
 /** The comparable form of one recorded answer: key order cannot make two equal bodies differ. */
 const canon = (v: unknown) => JSON.stringify(sortKeys(v));
 
+/*
+ * THIS FIXTURE DEPENDS ON SERVER ENVIRONMENT VARIABLES, and nothing said so until it cost an hour.
+ *
+ * Seven recorded answers move if the process has a developer `.env` loaded:
+ *
+ *   /settings/sms and /settings/waafipay report `cryptoConfigured: true` instead of false;
+ *   their PUTs answer 400 with a real validation error instead of 503 "SMS_CREDENTIALS_KEY is not
+ *   set on the server"; and the WaafiPay webhook hint carries whatever PORT is set rather than 3000.
+ *
+ * Found 17 November 2026 after running the app locally: the `.env` written to start the API was still
+ * in the worktree, and the suite read it. `.env` is gitignored, so it could never be COMMITTED - but
+ * the gate runs in this worktree, and it would have failed with two characterisation mismatches that
+ * look exactly like behaviour drift.
+ *
+ * So: if these two cases fail on settings routes, check for a `.env` before you check the code.
+ */
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

@@ -4,6 +4,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { assertBooksOpenFor } from "@/services/books/books.service";
 import Logger from "@/utils/logger";
 import { generateReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
@@ -764,6 +765,21 @@ export async function refundWaafiPayPayment(input: {
       "MISSING_TRANSACTION_ID",
     );
   }
+
+  /*
+   * THE BOOKS ARE CHECKED BEFORE THE RAIL, NOT AFTER (17 November 2026, from the money review).
+   *
+   * `reverseFinancialPaymentForRefund` below asserts the books are open, and that assertion is right.
+   * But it runs inside the transaction, EIGHTY LINES AFTER `reversePurchase` has really refunded the
+   * money at the provider. So a Payment dated before the Books Start Date produced: the provider
+   * refunded, the whole transaction rolled back, the Payment still PAID, no cash row, no entry, and no
+   * alarm - the WAAFI_APPROVED_NOT_RECORDED family covers approvals and cancels, not refunds. The
+   * operator sees "cannot be recorded or changed" and will reasonably press it again.
+   *
+   * Refusing here costs nothing and happens before anything irreversible. The assertion downstream
+   * stays: this is the early door, not a replacement for the lock.
+   */
+  await assertBooksOpenFor(prisma, input.companyId, payment.paidAt, "This Payment");
 
   const waafiResponse = await reversePurchase({
     companyId: input.companyId,
