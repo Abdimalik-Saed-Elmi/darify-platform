@@ -241,6 +241,17 @@ model UtilityBill {
   paidAmount         Float?
   paidMethod         UtilityBillPaidMethod?
   paidReference      String?
+  /// LIVENESS AS A FIELD, so a partial unique index can read it (17 November 2026).
+  ///
+  /// `one_live_bill_per_unit_period` must not count a cancelled bill, because the guide promises a
+  /// cancelled bill's record stays and that the period can be re-issued. MongoDB's
+  /// `partialFilterExpression` accepts only equality, `$exists`, `$type` and the range operators - no
+  /// `$ne` - so "not cancelled" cannot be expressed and liveness has to be a boolean.
+  ///
+  /// It carries no meaning beyond `status == CANCELLED` and nothing reads it but the index. The
+  /// alternative, putting `status` in the index key, would make CANCELLING A SECOND BILL collide with
+  /// the first cancelled one - a cancel failing because of an index, which must never happen.
+  isVoided           Boolean           @default(false)
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 

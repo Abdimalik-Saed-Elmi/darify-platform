@@ -841,7 +841,10 @@ export const deleteUtilityBill = async (req: AuthRequest, res: Response) => {
 
     await prisma.utilityBill.update({
       where: { id: existing.id },
-      data: { status: UtilityBillStatus.CANCELLED },
+      // `isVoided` travels with the status, and only here: it is what the partial unique index reads,
+      // because Mongo cannot express "status is not CANCELLED" in a partialFilterExpression. Setting
+      // one without the other would let a cancelled bill keep blocking its own period.
+      data: { status: UtilityBillStatus.CANCELLED, isVoided: true },
     });
 
     return res.status(200).json({ success: true, message: "Bill cancelled" });
