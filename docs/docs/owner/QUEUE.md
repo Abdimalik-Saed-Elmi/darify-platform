@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 06:50**
+Last updated: **17 November 2026, evening**
 
 ---
 
@@ -56,6 +56,28 @@ Last updated: **17 November 2026, 06:50**
 | **Phase 7.4a — the Updated column he was told was cut** | four of the five money tables were done; the invoices table still declared it. `dateColumns={false}` does not suppress a column declared in `Column.tsx` — it only stops the shared table adding its own |
 | **the golden-master judge had been crashing since 19:00** | and its proof was green the whole time, because vitest resolves `.ts` first and the gate's ts-node resolves `.json` first. **A proof is worth what the runner that matters says.** Renamed, re-proved under ts-node, and the both-ways run shows the new proof failing where vitest reports 7 passed |
 | **and one I caused while fixing it** | wiring that proof in, I put it between the compare and `GM_OK=$?`, so `GM_OK` captured a `tail` and the golden master's verdict could not fail. The fault of the wrappers I deleted an hour earlier, reintroduced by me. Written into the script, not quietly corrected |
+
+---
+
+## Since his 15:10 note
+
+**The 07:13 question answered** (`docs/briefs/b23/why-the-resume-did-not-happen.md`): nothing resumes
+the queue between turns, because between turns nothing is running. Two mechanisms are possible and both
+need his word.
+
+**The postJournalEntry audit is done** (`docs/briefs/b23/postjournalentry-audit.md`): 31 sites, 6
+strict, 25 silent. Seven real defects, worst first. Two of my own measurements were corrected by the
+readers - assertBooksOpenFor is a no-op until a start date exists, so "7 protected" was wrong, and one
+site was a comment.
+
+**MONEY LANE - one doing:** the refund assertion (`c2bf90d`, in review). Behind it, in order: the
+deposit refund and settlement, the two advance paths, the two user-dated creates, then the root - make
+a skip impossible to discard.
+
+**Beside it, done:** ESLint runs again (338 errors / 292 warnings measured; the gate question is his,
+with a number), and the lint error it found in my own dialog is fixed.
+
+**Next beside it:** un-record by the six-rule policy across all 119, and Usage & collections.
 
 ---
 

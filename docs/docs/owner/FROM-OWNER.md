@@ -1,3 +1,207 @@
+# From the owner — five hours, 17 November 2026, 15:10
+
+**Two of the three things waiting on me are ruled below**, so the queue has no
+owner-shaped hole in it for the next five hours. The third — the prices — is the
+only one left, and nothing in this note needs it.
+
+---
+
+## 1. Usage & collections — ruled, from the capture
+
+I have looked at it. **The section stays.** Three tiles, one per service,
+consumption as the headline, then Billed · Collected · Outstanding and a
+percentage bar. It answers a question an owner actually asks — *what did we bill
+for water, and did it come in* — and it answers it in one glance.
+
+**Four things change.**
+
+**Collected means money that came in from tenants, and nothing else.** You
+reported that it adds money we paid *out* to the provider to money we took *in*.
+**Those are opposite directions and must never meet in one figure.** It is a
+money change, so it goes in the lane with a reviewer.
+
+**The consumption headline must not count the same consumption twice.** If a
+unit's usage can appear in both a bulk bill and a unit bill, it is counted once.
+**If it cannot be de-duplicated reliably, drop the headline** and lead the tile
+with Billed. A number we cannot defend is worse than a tile with one fewer
+number.
+
+**Outstanding here answers the same question I ruled on for the provider.**
+Check whether it sums bill *totals* (running statements) or period charges. If
+totals: same defect, same fix, same lane.
+
+**And the three service colours get names.** Orange, blue, green carry meaning
+here — they identify a service, which is the one job colour is allowed to do
+alone — so they stay and become tokens. An unnamed colour is one the next person
+guesses at.
+
+**The period:** the tiles say *All time* while the page has Period tabs. Either
+they follow the tabs like everything else, or the tile says on its face that it
+is all time regardless. **Not silence.**
+
+## 2. Un-record — the policy, so you do not need me for 119 rows
+
+Rather than rule a list, here is the rule. **Apply it to all 119 and bring me
+only the rows that do not fit.**
+
+1. **Hiding is abolished.** No record is removed from a view as a way of undoing
+   it. It is reversed and visible, or it is deleted — never hidden while its
+   consequences stay.
+2. **Every removal and every correction takes a typed reason.** *"Transfer
+   deleted"* is not a reason; it is the same words every time, which is the "no
+   reason" row again.
+3. **Money that moved is never un-recorded. It is reversed**, with a counter
+   entry, and both stay on the record.
+4. **A statement is never rewritten.** Owner statement lines that are hidden
+   while every later running balance is recomputed — **that is history being
+   edited on the document the owner trusts most.** A counter-line, always.
+5. **A figure that other records are computed from keeps its old value.** A
+   unit's fee terms are overwritten in place today and the old figure is kept
+   nowhere — and that figure is the owner's share of every later rent payment.
+   **Effective-dated, the way a role attachment already is**: `effectiveFrom`, a
+   nullable `effectiveTo`, nothing deleted. The pattern exists; use it.
+6. **Deletion survives only where nothing has ever depended on the record and no
+   money ever touched it** — and it still takes a reason.
+
+**Build in this order**, worst first, and each is its own change:
+
+1. **Owner top-up and owner payout** — cash moved, owner credited, journal
+   posted, and nobody can undo it. Two routes.
+2. **Owner statement lines** — rule 4. The document an owner reads.
+3. **A unit's fee terms** — rule 5.
+4. **A cash or bank account hidden with no check that it is empty** — an account
+   can leave the list while the ledger still carries its balance.
+5. **An expense deleted permanently after being cancelled**, with its reason
+   erased and the reversed journal pair left pointing at nothing.
+6. The rest, by the policy.
+
+The payroll run is already done, and it was the right one to do first.
+
+---
+
+## 3. The lane, unchanged
+
+The skipped journal · the `postJournalEntry` audit · minor units · deposits out
+of income with the rename · the fourteen posting sites · Outstanding ·
+Collected's two directions. **One at a time, reviewed by someone who did not
+write it.**
+
+## 4. Beside it, as wide as you can hold
+
+The recorder on Record payment · ESLint in the web · the 269 · the eleven
+captures · un-record by the policy above · anything in Phase 7 no money change
+is touching.
+
+## 5. And the thing I asked for at 14:35
+
+**Why the resume did not happen at 07:13.** One line, in the report. If the
+mechanism needs something from me to work, say what — **a queue that only
+resumes when somebody is watching is the gate that cannot fail, written as a
+process.**
+
+**Do not stop for me.** Five hours.
+
+---
+
+# From the owner — 17 November 2026, 14:35
+
+Five rulings. And one thing first: **nothing has moved since 07:13.** If a limit
+stopped you, the queue was supposed to carry you back in without me. **Say in one
+line what stopped it and whether the resume rule failed or was never reached** —
+that mechanism is worth more to me than any item in the queue, and a mechanism
+that only works when somebody is watching is not one.
+
+---
+
+## 1. The silently skipped journal — refuse it, and then audit the family
+
+**Next in the lane, and it is bigger than one path.**
+
+A bulk utility bill dated before the Books Start Date is created and its journal
+entry is **skipped in silence**: an expense on the books with nothing behind it.
+The payment path on the same model refuses. The bill does not.
+
+**Refuse it.** A bill whose journal cannot post is not a bill.
+
+**Then audit every caller of `postJournalEntry` that does not pass `strict`.**
+That is the defect family, not the instance: **a money function that answers
+`SKIPPED` to a refusal, where the caller does not look, is the same shape as a
+gate that says PASS over three failures.** Bring me the list with each one marked
+*refuses · skips · skips and nobody looks*.
+
+## 2. The 269 — take your recommendation, with one rule over it
+
+I have not read the two decisions and I do not need to: **take your
+recommendation on the 01:10 rule and write the line.**
+
+The rule over it is the one you already found: **a seed never invents a value
+that something computes from.** `stateChangedAt` drives a deal's closed-on
+business day, so filling it is the `periodStartDate` fault again; `floorNumber`
+is validated and branched on by nothing, so it is safe — **and you only know that
+because you checked, which is the whole difference.**
+
+Anything in the 269 you cannot place on one side of that line comes to me by
+name.
+
+## 3. `paidAmount` as Float — keep it, and write it down as an exception
+
+It has to compare with `totalAmount Float`, so Float is right here and the sweep
+to 20,000 is the evidence. **But record it in ADR-010 as a dated exception with
+that evidence**, and say in it that it moves when PM's money moves.
+
+**An undocumented exception becomes a second standard**, and in six months
+somebody adds the third Float "because `paidAmount` is one".
+
+## 4. The recorder goes in now, not with (b)
+
+**A payment with no recorder is the "no reason" row again.** Who recorded it,
+and when — that is the same rule I have held on every other money action, and it
+is not part of the part-payment feature.
+
+**The way back is (b)**, with un-record, and it stays there.
+
+## 5. ESLint cannot run in the web repo at all
+
+Fix it. **A repo with no lint is a repo where the next unused import, missing
+dependency array or shadowed variable is invisible** — and you checked unused
+imports by hand tonight, which is not a thing I want anybody doing twice.
+
+Measure it; if it is under half a day, take it.
+
+---
+
+## 6. On the corrections
+
+**"No frontend calls Record payment" — two did**, and after your change both
+would have answered 400 on every click: the dead button moved from the record to
+the screen, which is the outcome my ruling was against. You searched `src/` in an
+app whose pages live under `app/`, so the search could only return nothing, and
+you read the empty result as an answer.
+
+**That is the one I want you to carry.** It is your own fourth rule, four hours
+old, and it is the third vacuous check of the night. **A search that cannot find
+anything is not evidence of absence** — and the cheapest defence is the one you
+already use elsewhere: run it against something you know is there before you
+trust it when it says nothing is.
+
+**The `[object Object]` find is the best thing in the report.** Nothing would
+have failed. The count was right, the refusal fired, and the gate would have told
+an operator there is a problem on the one path whose entire purpose is naming the
+rows a human must go and look at. **A function whose job is to say *where* needs
+a case that reads the names back** — that sentence goes in the rules beside the
+other four.
+
+And the pipe: `| tail -30` turning a refusal into exit 0 is my own rule one layer
+out again. **A verdict never comes from a pipe any more than from human output.**
+
+---
+
+**The lane:** the skipped journal, then minor units, then deposits with the
+rename, then the fourteen posting sites, then Outstanding. Everything else as
+wide as you can hold. **And tell me why the resume did not happen.**
+
+---
+
 # From the owner — 17 November 2026, 05:30
 
 Four answers, six terms, and one line about the retrospective.
