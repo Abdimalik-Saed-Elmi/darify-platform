@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 03:45**
+Last updated: **17 November 2026, 04:00**
 
 ---
 
@@ -56,6 +56,19 @@ Last updated: **17 November 2026, 03:45**
 | **Phase 7.4a — the Updated column he was told was cut** | four of the five money tables were done; the invoices table still declared it. `dateColumns={false}` does not suppress a column declared in `Column.tsx` — it only stops the shared table adding its own |
 | **the golden-master judge had been crashing since 19:00** | and its proof was green the whole time, because vitest resolves `.ts` first and the gate's ts-node resolves `.json` first. **A proof is worth what the runner that matters says.** Renamed, re-proved under ts-node, and the both-ways run shows the new proof failing where vitest reports 7 passed |
 | **and one I caused while fixing it** | wiring that proof in, I put it between the compare and `GM_OK=$?`, so `GM_OK` captured a `tail` and the golden master's verdict could not fail. The fault of the wrappers I deleted an hour earlier, reintroduced by me. Written into the script, not quietly corrected |
+
+---
+
+## The retrospective, as his standing rule asks
+
+Everything actionable is done or waiting on him, so the backlog rule applies:
+`docs/briefs/b23/what-i-would-do-differently.md`. Four rules came out of it, and the first is the one
+that cost him a ruling tonight: **a status code in a test fixture is a claim about the harness until
+something outside it reproduces the defect.** I told him the write gate had hidden two crashes; it had
+hidden none, and I had the technique to check before writing it rather than twenty minutes after.
+
+Three landings tonight: `34b451f` the charge path, `987b367` the gates, `fe49c04` the un-record
+rulings.
 
 ---
 
