@@ -144,8 +144,15 @@ const footer = (n) => `<div class="ftr">${esc(roleName)} · ${esc(text(cover, "d
  * A screen that runs to two pages is cut where the owner ruled (16 November 2026, 23:25):
  *   page 1 - the heading, the capture, and what the screen is for;
  *   page 2 - the fields, what the button does, and what cannot be undone.
+ *
+ * `glossaryPages` is how many pages the glossary takes. It is 1 on the first pass and the browser's
+ * measurement raises it, the same way `split` is filled for screens. His six Somali bullets of
+ * 17 November 2026 are full definitions rather than translations, and 48 of those do not fit on one
+ * page - so the glossary flows, split BETWEEN bullets and never through one. His reason for letting a
+ * screen run to two reaches this too: nothing is dropped, and nothing is shrunk until it cannot be
+ * read.
  */
-function layOut(split) {
+function layOut(split, glossaryPages = 1) {
   const pages = [];
 
   // cover
@@ -237,9 +244,21 @@ function layOut(split) {
   }
 
   if (glossary) {
-    const items = bullets(glossary, "body").map((b) => `<li>${rich(b)}</li>`).join("");
-    pages.push(`<section class="page" data-kind="glossary">${header("Erayada")}
-    <div class="content"><h1>${esc(glossary.heading || "Erayada")}</h1><ul class="gloss">${items}</ul></div>${footer(pages.length + 1)}</section>`);
+    const all = bullets(glossary, "body");
+    const n = Math.max(1, glossaryPages);
+    // Even-sized slices, cut between bullets. A definition is never split across a page break: a
+    // half-sentence at the foot of a page is the illegibility his ruling is against, in another form.
+    const per = Math.ceil(all.length / n);
+    const slices = [];
+    for (let i = 0; i < all.length; i += per) slices.push(all.slice(i, i + per));
+    while (slices.length < n) slices.push([]);
+    slices.forEach((slice, i) => {
+      if (!slice.length && slices.length > 1) return;
+      const items = slice.map((b) => `<li>${rich(b)}</li>`).join("");
+      const of = slices.length > 1 ? ` \u00b7 ${i + 1}/${slices.length}` : "";
+      pages.push(`<section class="page" data-kind="glossary">${header(`Erayada${of}`)}
+    <div class="content"><h1>${esc(glossary.heading || "Erayada")}${of}</h1><ul class="gloss">${items}</ul></div>${footer(pages.length + 1)}</section>`);
+    });
   }
 
   return pages;
@@ -316,6 +335,17 @@ try {
   // Pass 1: one page a screen. A screen that does not fit with its capture at the floor runs to two.
   let pages = unsplit;
   let report = await measure(pages);
+  // THE GLOSSARY FLOWS, LIKE A SCREEN (17 November 2026). 48 full definitions do not fit on one page,
+  // and the answer is more pages rather than smaller text or fewer terms. It grows until it fits, and
+  // the cap exists so a runaway content file fails loudly instead of printing a hundred pages.
+  let glossaryPages = 1;
+  const GLOSSARY_PAGE_CAP = 6;
+  while (report.overflow.some((o) => o.kind === "glossary") && glossaryPages < GLOSSARY_PAGE_CAP) {
+    glossaryPages += 1;
+    console.log(`The glossary runs to ${glossaryPages} pages: its definitions do not fit on ${glossaryPages - 1}.`);
+    pages = layOut(new Set(), glossaryPages);
+    report = await measure(pages);
+  }
   const other = report.overflow.filter((o) => o.kind !== "screen");
   if (other.length) fail(other.map(notScreen));
   const split = new Set(report.overflow.map((o) => o.screen));
@@ -323,7 +353,7 @@ try {
     console.log(`Run to two pages, because one page could not hold them with the capture at ${SHOT_MIN}pt (${split.size} of ${screens.length} screens):`);
     for (const o of report.overflow) console.log(`  ${String(o.screen + 1).padStart(2)}. ${o.name} (on one page: ${tooLong(o)})`);
     // Pass 2: the same guide with those screens on two pages, measured again from nothing.
-    pages = layOut(split);
+    pages = layOut(split, glossaryPages);
     report = await measure(pages);
   }
   if (report.overflow.length) {

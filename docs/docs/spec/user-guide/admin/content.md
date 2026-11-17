@@ -241,7 +241,7 @@ body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu shaashadda ugu qoran yahay, 
 - **Payment** — Lacag-bixin: lacag la bixiyay oo la diiwaan geliyay.
 - **Cash & Bank** — Lacagta iyo bangiga: xisaabta lacagtu gashay.
 - **Due date** — Taariikhda dhammaadka: maalinta ugu dambaysa ee lacagtu la rabo.
-- **Cancel** (qaansheegad) — Baabi'in: qaansheegaddu way joogsatay, lamana tirtirin.
+- **Cancel** (qaansheegad) — **Baabi'in** — qaansheegaddu way joogsatay, lamana tirtirin. Diiwaanka way ku hadhaysaa, sababteeduna way la socotaa; lacag mar dambe lagama sugayo.
 - **Security deposit** — Lacag dammaanad: la hayo, dib loo celiyo marka heshiisku dhammaado.
 - **Outstanding** — Lacag weli la leeyahay: wakhtigeedu weli ma dhaafin.
 - **Service charge** — Kharashka adeegga: korontada, biyaha, qashinka iyo kuwa la mid ah.
@@ -268,9 +268,9 @@ body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu shaashadda ugu qoran yahay, 
 - **Balances brought forward** — Hadhaaga la soo guuriyay.
 - **Tenant Receivable** — Lacagta kiraystayaasha lagu leeyahay.
 - **Manual Journal** — Gelin gacan-qoraal ah.
-- **Reverse** (gelin) — Rogid: gelin la rogay.
+- **Reverse** (gelin) — **Rogid** — gelintii hore waxaa la raaciyaa mid ka soo horjeedda, si labaduba ay u muuqdaan. Khaladku ma baaba'o: waa la saxaa, saxitaankuna waa la arkaa.
 - **Re-open** — Dib-u-furid.
-- **Deactivate** (xisaab) — Hakin: la hakiyay, waana la dib u furi karaa.
+- **Deactivate** (xisaab) — **Hakin** — xisaabta gelinno cusub mar dambe looma isticmaali karo, laakiin taariikhdeedu way taallaa oo dib ayaa loo furi karaa. Kama duwana baabi'inta: baabi'inta dib looma celiyo.
 - **Role** — Doorka qofka.
 - **Admin** — Maamulaha Shirkadda.
 - **Manager** — Maamulaha Dhismaha.
@@ -278,3 +278,6 @@ body: Eraygu wuxuu ku qoran yahay Ingiriisi sida uu shaashadda ugu qoran yahay, 
 - **Current reading** — Akhriska hadda.
 - **Consumption** — Isticmaalka.
 - **Built-in** — Mid nidaamka ku dhex jira.
+- **Statement** — **Warbixin xisaabeed** — hal bog oo ku taxan wax kasta oo muddo gudaheed dhacay: lacagtii la soo saaray, tii la bixiyay iyo tii hadhay. Waa sheeko, ma'aha codsi — biil ma'aha.
+- **Payment method** — **Habka lacag-bixinta** — sida lacagtu u timid: gacan, bangi ama mobile. System-ku wuu u baahan yahay inuu ogaado si uu xisaabta saxda ah ugu daro.
+- **Journal line** — **Sadarka gelinta** — hal dhinac oo gelin ka mid ah: debit ama credit, hal xisaab. Gelin waxay ugu yaraan ka kooban tahay laba sadar oo is dheellitira.
