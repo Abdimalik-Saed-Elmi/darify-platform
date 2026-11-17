@@ -172,7 +172,7 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
   {
     site: "src/services/utility/bulk-utility-bill.service.ts::createBulkUtilityBillTx::bulkUtilityBill",
     basis:
-      "The other direction: the COMPANY's bill from its provider, so it is the company's own expense and not a charge against a Unit - no PM guard applies. assertBooksOpenFor stands over it (this file is one of the fifteen that call it), so it cannot post into a period the books have closed.",
+      "The other direction: the COMPANY's bill from its provider, so it is the company's own expense and not a charge against a Unit - no PM guard applies. WHAT STANDS OVER IT: nothing but the route's own role check. I first wrote that assertBooksOpenFor stood here; it does not. The two calls in that file are on the PAYMENT paths (lines 184 and 260) and the bill-create path has none, upstream included - corrected 17 November 2026 after an independent review proved it at runtime. The consequence is worse than a missing refusal: postJournalEntry is called without strict, so for a bill dated before the Books Start Date the bill is created and its journal entry is SILENTLY SKIPPED - a company expense on the books with no entry behind it. Reported to the owner as a money finding; it is not fixed here, because adding the refusal changes what the bulk path does with money and that is its own change, reviewed on its own.",
   },
   {
     site: "src/services/utility/bulk-utility-bill.service.ts::recordBulkUtilityBillPaymentTx::bulkUtilityBillPayment",

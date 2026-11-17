@@ -307,6 +307,9 @@ const pendingBillSelect = {
   notes: true,
   sentAt: true,
   paidAt: true,
+  paidAmount: true,
+  paidMethod: true,
+  paidReference: true,
   utilityCustomer: {
     select: {
       id: true,

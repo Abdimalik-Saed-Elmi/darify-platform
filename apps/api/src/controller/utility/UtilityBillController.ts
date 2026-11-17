@@ -31,7 +31,7 @@ import {
 } from "@/services/utility/utility-unit.service";
 import { sendUtilityBillToTenant } from "@/services/utility/utility-bill-reminder.service";
 
-const billSelect = {
+export const billSelect = {
   id: true,
   billNumber: true,
   issueDate: true,
@@ -50,6 +50,9 @@ const billSelect = {
   notes: true,
   sentAt: true,
   paidAt: true,
+  paidAmount: true,
+  paidMethod: true,
+  paidReference: true,
   createdAt: true,
   utilityCustomer: {
     select: {
@@ -453,6 +456,28 @@ export const updateUtilityBill = async (req: AuthRequest, res: Response) => {
         error: "Cancelled bills cannot be edited",
       });
     }
+    /*
+     * A PAID BILL CANNOT BE EDITED EITHER (17 November 2026, from the independent money review).
+     *
+     * This route accepts `previousReading`, `currentReading`, `fixedAmount` and `previousBalance`, and
+     * every one of them recomputes `totalAmount` - while `paidAmount` stays where it was. So marking a
+     * bill paid for 120 and then raising its total to 620 left `{ status: PAID, totalAmount: 620,
+     * paidAmount: 120 }`: a bill that says paid for less than it asks, which is exactly the state
+     * `PARTIAL_PAYMENT_NOT_RECORDABLE` refuses to create one route over. Proved at runtime by the
+     * reviewer before this existed.
+     *
+     * Refusing a part payment at one door while the next door writes the same row is the refusal being
+     * decorative. The guide already said the answer: "Paid dib ugama dhigi kartid Unpaid".
+     */
+    if (existing.status === UtilityBillStatus.PAID) {
+      return res.status(409).json({
+        success: false,
+        code: "PAID_BILL_NOT_EDITABLE",
+        error:
+          "This bill is paid, so its amounts cannot be changed. Changing a charge after it was paid " +
+          "would leave the bill saying paid for a different amount than it asks. Nothing was changed.",
+      });
+    }
 
     const data = parsed.data;
     const company = existing.utilityCompany;
@@ -748,8 +773,24 @@ export const markUtilityBillPaid = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const bill = await prisma.utilityBill.update({
-      where: { id: existing.id },
+    /*
+     * THE STATUS CHECK GOES IN THE WHERE, NOT ABOVE IT (17 November 2026, from the review).
+     *
+     * The guard forty lines up reads the bill and then this wrote by id, so two requests could both
+     * read SENT, both pass, and both write - the second silently replacing the first receipt on a row
+     * whose own schema comment says it holds one amount and no history. Two providers each told
+     * "recorded", one record kept, no trace of the other. That is editing a money record in place.
+     *
+     * `updateMany` with the condition in the `where` is the house pattern, from the very file this
+     * area's register points at as the model (bulk-utility-bill.service.ts: `updateMany({ where: { id,
+     * isCancelled: false } })`, 409 when nothing matched). The guard above stays, because it answers
+     * "already paid" with a clear message; this makes the answer true under a race as well.
+     */
+    const claimed = await prisma.utilityBill.updateMany({
+      where: {
+        id: existing.id,
+        status: { in: [UtilityBillStatus.DRAFT, UtilityBillStatus.SENT] },
+      },
       data: {
         status: UtilityBillStatus.PAID,
         paidAt: new Date(),
@@ -757,9 +798,18 @@ export const markUtilityBillPaid = async (req: AuthRequest, res: Response) => {
         paidMethod: method,
         paidReference: reference ?? null,
       },
-      select: billSelect,
     });
+    if (claimed.count === 0) {
+      return res.status(409).json({
+        success: false,
+        code: "ALREADY_RECORDED",
+        error:
+          "This bill was recorded as paid by someone else a moment ago. Nothing was changed, and the " +
+          "payment already on it was left alone.",
+      });
+    }
 
+    const bill = await prisma.utilityBill.findFirst({ where: { id: existing.id }, select: billSelect });
     return res.status(200).json({ success: true, data: bill });
   } catch (error) {
     logger.error("Mark utility bill paid error:", error);

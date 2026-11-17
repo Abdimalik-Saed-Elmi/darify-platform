@@ -397,6 +397,9 @@ const tenantUtilityBillSelect = {
   status: true,
   sentAt: true,
   paidAt: true,
+  paidAmount: true,
+  paidMethod: true,
+  paidReference: true,
   utilityCompany: {
     select: { id: true, name: true, type: true, paymentInstructions: true },
   },
