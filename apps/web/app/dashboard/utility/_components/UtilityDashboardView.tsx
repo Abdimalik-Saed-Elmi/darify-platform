@@ -123,10 +123,19 @@ const TYPE_ICON: Record<UtilityType, React.ElementType> = {
   WASTE: Trash2,
 };
 
+/*
+ * The service's colour, by name. The owner, 17 November 2026: "orange, blue, green carry meaning here
+ * - they identify a service, which is the one job colour is allowed to do alone - so they stay and
+ * become tokens. An unnamed colour is one the next person guesses at."
+ *
+ * The values live in globals.css as `--service-*-from` / `--service-*-to` and are unchanged; what is
+ * new is that a reader of this file is told WHICH SERVICE the colour means, not which Tailwind shade
+ * it happens to be.
+ */
 const TYPE_GRADIENT: Record<UtilityType, string> = {
-  ELECTRICITY: "bg-gradient-to-br from-amber-400 to-amber-600",
-  WATER: "bg-gradient-to-br from-sky-400 to-teal-600",
-  WASTE: "bg-gradient-to-br from-emerald-400 to-teal-700",
+  ELECTRICITY: "service-electricity",
+  WATER: "service-water",
+  WASTE: "service-waste",
 };
 
 function FinanceCard({
@@ -535,7 +544,10 @@ export function UtilityDashboardView({
                     <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          {isWaste ? "Collections" : "Usage"}
+                          {/* The period, on the tile's face. These figures DO follow the Period tabs -
+                              providerUsage takes the same filter as everything else on the page - but
+                              the tile did not say so, and the owner's rule is "not silence". */}
+                          {isWaste ? "Collections" : "Usage"} · {periodLabel}
                         </p>
                         <p className="mt-0.5 font-semibold tabular-nums text-slate-900">
                           {formatQuantity(card.usage)}

@@ -181,6 +181,16 @@
   --card: #ffffff;
   --line: #e4eaf0;
   --line-soft: #edf1f5;
+  /* The three services, named (the owner, 17 November 2026): "orange, blue, green carry meaning here -
+     they identify a service, which is the one job colour is allowed to do alone - so they stay and
+     become tokens. An unnamed colour is one the next person guesses at." The values are the ones that
+     were in the component, unchanged: Tailwind amber-400/600, sky-400/teal-600, emerald-400/teal-700. */
+  --service-electricity-from: #fbbf24;
+  --service-electricity-to: #d97706;
+  --service-water-from: #38bdf8;
+  --service-water-to: #0d9488;
+  --service-waste-from: #34d399;
+  --service-waste-to: #0f766e;
   /* meaning */
   --good: #2c8a4b;
   --good-bg: #e8f3ec;
@@ -649,4 +659,17 @@ body.dark *, :root[data-theme="dark"] * {
 }
 body.dark *::-webkit-scrollbar-thumb {
   background-color: rgb(71 85 105);
+}
+
+
+/* One class per service, so a tile names the service it is showing rather than naming a colour.
+   The gradient is the one that was there; only its name is new. */
+.service-electricity {
+  background-image: linear-gradient(to bottom right, var(--service-electricity-from), var(--service-electricity-to));
+}
+.service-water {
+  background-image: linear-gradient(to bottom right, var(--service-water-from), var(--service-water-to));
+}
+.service-waste {
+  background-image: linear-gradient(to bottom right, var(--service-waste-from), var(--service-waste-to));
 }
