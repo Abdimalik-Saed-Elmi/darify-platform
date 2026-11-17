@@ -149,6 +149,28 @@ one month is real is a conversation with the owner of the data, and the second m
 - Still open from the review and not fixed: the route records **no recorder**, and there is **no way
   back** from a recorded payment. Both are named in the register as what (b) would bring.
 
+## Your rule earned its place a third time
+
+**The duplicate count named no unit.** `countLiveBillDuplicates` returned **"[object Object]"** for
+every unit and both dates — Prisma's raw commands hand back MongoDB extended JSON, so an ObjectId
+arrives as `{ "$oid": … }` and `String()` on that is "[object Object]".
+
+**Nothing would have failed.** The count was right, the refusal fired, and gate G8 would have printed,
+for every duplicate it found:
+
+    unit [object Object]  [object Object] .. [object Object]  2 live bills
+
+A gate that tells an operator there is a problem and refuses to say where — on the one path whose whole
+purpose is naming the rows a human then has to go and look at.
+
+**It was caught in the runner the gate uses, not in mine.** My local run passed. The gate's run failed,
+because the proof *uses* what it is handed — it cancels the duplicate the script told it to cancel, and
+`new ObjectId("[object Object]")` throws. That is your rule of last night, and the third time tonight it
+has found something my own run did not.
+
+The lesson is written where the next person will read it: **a function whose job is to say *where* needs
+a case that reads the names back, not one that counts the rows.**
+
 ## And two more of my own mistakes, since they are the part you said is worth most
 
 **I edited the worktree while the gate was running — again.** The first `land.sh` run refused, and the
