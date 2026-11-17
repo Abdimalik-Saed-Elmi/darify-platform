@@ -105,6 +105,29 @@ export async function dropOneLiveBillPerUnitPeriodIndex(db: RawDb): Promise<"DRO
 }
 
 /**
+ * One value out of MongoDB EXTENDED JSON, which is what `$runCommandRaw` hands back: an ObjectId
+ * arrives as `{ "$oid": "665f…" }` and a date as `{ "$date": "2026-10-01T00:00:00Z" }`.
+ *
+ * Without this, `String(…)` gives **"[object Object]"**, and nothing fails: the count is still right
+ * and the refusal still fires, so first-real-data gate G8 would have printed
+ * `unit [object Object]  [object Object] .. [object Object]  2 live bills` - a gate that says there is
+ * a problem and refuses to say where. Caught by the gate's own runner, because the proof uses the id
+ * it is handed to cancel the duplicate rather than merely counting the rows.
+ */
+function plain(v: unknown): string {
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.$oid === "string") return o.$oid;
+    if (typeof o.$date === "string") return o.$date;
+    if (o.$date && typeof o.$date === "object") {
+      const n = (o.$date as { $numberLong?: string }).$numberLong;
+      if (n) return new Date(Number(n)).toISOString();
+    }
+  }
+  return String(v);
+}
+
+/**
  * THE COUNT THAT MUST COME FIRST, ON REAL DATA.
  *
  * `createIndexes` fails if duplicates already exist, and his words are that the first time we meet one
@@ -126,9 +149,9 @@ export async function countLiveBillDuplicates(db: RawDb): Promise<
   })) as { cursor?: { firstBatch?: Array<{ _id: Record<string, unknown>; count: number }> } };
 
   return (out.cursor?.firstBatch ?? []).map((r) => ({
-    unitId: String(r._id.unitId),
-    billingPeriodStart: String(r._id.billingPeriodStart),
-    billingPeriodEnd: String(r._id.billingPeriodEnd),
+    unitId: plain(r._id.unitId),
+    billingPeriodStart: plain(r._id.billingPeriodStart),
+    billingPeriodEnd: plain(r._id.billingPeriodEnd),
     count: r.count,
   }));
 }

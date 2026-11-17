@@ -200,6 +200,15 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
 
     // Cancelling the duplicate frees the period, which is the remedy the script tells you to use.
     const dupes = await countLiveBillDuplicates(prisma);
+    /*
+     * THE NAMES, READ BACK. This is what caught `String({ $oid })` giving "[object Object]": the count
+     * was right, the refusal fired, and the gate would have named no unit at all. A function whose job
+     * is to say WHERE needs a case that reads what it said, not one that counts what it found.
+     */
+    expect(dupes[0].unitId, "a real 24-character id, not [object Object]").toMatch(/^[0-9a-f]{24}$/);
+    expect(dupes[0].billingPeriodStart, "and a readable date").toMatch(/^2026-10-01/);
+    expect(lines.join("\n"), "and the refusal prints that id").toContain(dupes[0].unitId);
+
     await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).updateOne(
       { unitId: new ObjectId(dupes[0].unitId), isVoided: false },
       { $set: { status: "CANCELLED", isVoided: true } },
@@ -210,7 +219,11 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     expect(made.index, "and only then is the index created").toBe("CREATED");
   });
 
-  it("the down script is honest about an index that is not there", async () => {
+  it("the down script gives both answers, and does not assume the state it is in", async () => {
+    // The case above leaves the index created, so this drops it and then drops it again: DROPPED then
+    // ABSENT. It used to assert ABSENT alone, which only held because of the order the file happened
+    // to run in - a test that passes for a reason it does not state is the next false alarm.
+    expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("DROPPED");
     expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("ABSENT");
   });
 });
