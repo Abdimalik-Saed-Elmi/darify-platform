@@ -28,7 +28,7 @@
  * being quietly prevented from typing it.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Banknote, Building2, Loader2, Smartphone } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
@@ -79,17 +79,35 @@ export function RecordPaymentDialog({
 }) {
   const queryClient = useQueryClient();
   const total = round2(bill.totalAmount ?? 0);
-  const [amount, setAmount] = useState(String(total));
-  const [method, setMethod] = useState<Method>("CASH");
+  /*
+   * THE FORM IS DERIVED, NOT RESET IN AN EFFECT.
+   *
+   * This used to reset the three fields in a `useEffect` keyed on `open`, which ESLint's
+   * `react-hooks/set-state-in-effect` refuses - "avoid calling setState() directly within an effect" -
+   * and it is right: that renders once with the old bill's amount and then again with the new one, so
+   * a reopened dialog can show the previous bill's figure for a frame. On a money form that frame is
+   * the wrong number in front of somebody about to record a payment.
+   *
+   * So `null` means "untouched", and an untouched amount simply reads as the bill's total. Closing the
+   * dialog puts all three back to untouched, which is the one place a reset belongs: the event.
+   */
+  const [typedAmount, setTypedAmount] = useState<string | null>(null);
+  const [typedMethod, setTypedMethod] = useState<Method | null>(null);
   const [reference, setReference] = useState("");
 
-  // Reopening for another bill must not carry the last one's typing over.
-  useEffect(() => {
-    if (!open) return;
-    setAmount(String(total));
-    setMethod("CASH");
-    setReference("");
-  }, [open, total, bill.id]);
+  const amount = typedAmount ?? String(total);
+  const method: Method = typedMethod ?? "CASH";
+  const setAmount = setTypedAmount;
+  const setMethod = setTypedMethod;
+
+  const close = (next: boolean) => {
+    if (!next) {
+      setTypedAmount(null);
+      setTypedMethod(null);
+      setReference("");
+    }
+    onOpenChange(next);
+  };
 
   const problem = useMemo(() => {
     const trimmed = amount.trim();
@@ -128,14 +146,14 @@ export function RecordPaymentDialog({
       await queryClient.invalidateQueries({ queryKey: ["utility-bills"] });
       await queryClient.invalidateQueries({ queryKey: ["utility-dashboard"] });
       onRecorded?.();
-      onOpenChange(false);
+      close(false);
     },
     onError: (err: Error) =>
       adminToast({ title: "Not recorded", description: err.message, variant: "destructive" }),
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Record payment for bill #{bill.billNumber}</DialogTitle>
@@ -211,7 +229,7 @@ export function RecordPaymentDialog({
         <DialogFooter>
           <Button
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => close(false)}
             disabled={payMutation.isPending}
           >
             Cancel

@@ -467,6 +467,10 @@
       "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
     },
     {
+      "path": "eslint.config.mjs",
+      "rule": "ESLint could not run in this repository at all - it threw \"Converting circular structure to JSON\" from the eslintrc validator before reading a single file, because this config passed eslint-config-next 16 through FlatCompat, the shim for converting OLD eslintrc configs, and that package's entry points already export flat config arrays. They are now imported directly. This changes no gate verdict: the static gate runs tsc, next build and the diff guard, and has never run ESLint because it could not. An ordinary allowlist entry under his split of 05:30 - a change to the protected rules declares itself, adding a file does not."
+    },
+    {
       "path": "lib/module-off-means-gone.test.ts",
       "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
     },
