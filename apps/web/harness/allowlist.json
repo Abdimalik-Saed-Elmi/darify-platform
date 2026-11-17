@@ -24,11 +24,11 @@
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html \u2014 hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
+      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html — hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for \u2014 three across with Services Collected, two across without it \u2014 so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
+      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for — three across with Services Collected, two across without it — so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
     },
     {
       "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
@@ -92,15 +92,15 @@
     },
     {
       "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
-      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) \u2014 e.g. 'Rent $450.00 \u00b7 Water $13.50 \u00b7 Electricity $94.80 \u00b7 Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
+      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) — e.g. 'Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
     },
     {
       "path": "app/dashboard/admin/financial/expenses/_components/Column.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list \u2014 a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list — a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
     },
     {
       "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
@@ -120,31 +120,31 @@
     },
     {
       "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} \u2014 Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
     },
     {
       "path": "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} \u2014 Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
     },
     {
       "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
-      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202\u2026' \u2014 the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
+      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202…' — the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched."
     },
     {
       "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
@@ -184,7 +184,7 @@
     },
     {
       "path": "app/dashboard/admin/owners/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/page.tsx",
@@ -240,7 +240,7 @@
     },
     {
       "path": "app/dashboard/admin/reports/expenses/page.tsx",
-      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time \u2014 'a number must not change meaning because of where you arrived from'. One argument."
+      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time — 'a number must not change meaning because of where you arrived from'. One argument."
     },
     {
       "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
@@ -252,7 +252,7 @@
     },
     {
       "path": "app/dashboard/admin/reports/rent-collection/page.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
@@ -260,7 +260,7 @@
     },
     {
       "path": "app/dashboard/admin/tenants/_components/List.tsx",
-      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found \u2014 this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
     },
     {
       "path": "app/dashboard/admin/tenants/_components/TenantDetailView.tsx",
@@ -363,6 +363,10 @@
       "rule": "The \"Save & send\" button is renamed \"Save\" (the owner, 17 November 2026, 01:20: \"make it true or take the words off the button. Your call which.\"). It never sent: BillAutoDeliver delivers only when the URL carries ?deliver=1, and that component is the only file in the web app that mentions the flag - nothing sets it, here or in the create flow. The words come off rather than the behaviour going in, because making it true means sending real messages to a tenant and no channel is configured to watch it happen. Sending still works on the bill's own page. Same rule as the Delete button: a control that cannot work is worse than no control."
     },
     {
+      "path": "app/dashboard/utility/_components/bills/Column.tsx",
+      "rule": "Record payment asks for the payment (the owner, 17 November 2026, 01:20: \"'Record payment' that records nothing goes into the money lane, high\"). The API now records an amount, a method and a reference and refuses an empty body, so the no-field confirm box here would have answered 400 on every click - the dead button moved from the record to the screen. The 22-line mutation and the AlertDialog are replaced by the shared RecordPaymentDialog, which both call sites use. An ordinary allowlist entry under his split of 05:30: a change to the protected rules declares itself, adding a file does not, because \"making it ceremonial is how ceremony stops being read\"."
+    },
+    {
       "path": "app/globals.css",
       "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md ALSO 14:10: adds --ink-on-navy-strong (#e9eff5), the near-white the module labels brighten to; measured 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy and 6.22:1 on --navy-lift."
     },
@@ -444,7 +448,7 @@
     },
     {
       "path": "components/ui/data-table-cells.tsx",
-      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected \u2014 that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
+      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected — that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
     },
     {
       "path": "components/ui/data-table.tsx",

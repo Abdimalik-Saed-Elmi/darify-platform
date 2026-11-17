@@ -6,7 +6,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   Calendar,
-  CheckCircle2,
   CreditCard,
   Droplets,
   Edit,
@@ -26,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/data-table-cells";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
+import { RecordPaymentDialog } from "./bills/RecordPaymentDialog";
 import { formatUnitContext } from "@/lib/format-unit-label";
 import { adminToast } from "@/lib/admin-toast";
 import { cn } from "@/lib/utils";
@@ -179,25 +179,6 @@ export function BillDetailView({ bill, autoPrint = false }: Props) {
       ? `${new Date(bill.billingPeriodStart).toLocaleDateString()} – ${new Date(bill.billingPeriodEnd).toLocaleDateString()}`
       : new Date(bill.issueDate).toLocaleDateString();
 
-  const actionMutation = useMutation({
-    mutationFn: async (action: "paid") => {
-      const res = await apiFetch(`/api/v1/utility/bills/${bill.id}/mark-paid`, {
-        method: "POST",
-      });
-      if (!res.success) throw new Error(formatApiError(res.error));
-      return res.data;
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["utility-bill", bill.id] });
-      await queryClient.invalidateQueries({ queryKey: ["utility-bills"] });
-      await queryClient.invalidateQueries({ queryKey: ["utility-dashboard"] });
-      setPaymentDialogOpen(false);
-      adminToast({ title: "Payment recorded" });
-    },
-    onError: (err: Error) =>
-      adminToast({ title: "Failed", description: err.message, variant: "destructive" }),
-  });
-
   const deleteMutation = useMutation({
     mutationFn: async () => {
       const res = await apiFetch(`/api/v1/utility/bills/${bill.id}`, {
@@ -303,7 +284,6 @@ export function BillDetailView({ bill, autoPrint = false }: Props) {
                 <Button
                   size="sm"
                   className="bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-sm"
-                  disabled={actionMutation.isPending}
                   onClick={() => setPaymentDialogOpen(true)}
                 >
                   <CreditCard className="mr-1.5 h-4 w-4" />
@@ -490,7 +470,6 @@ export function BillDetailView({ bill, autoPrint = false }: Props) {
               {isUnpaid && (
                 <Button
                   className="justify-start bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500"
-                  disabled={actionMutation.isPending}
                   onClick={() => setPaymentDialogOpen(true)}
                 >
                   <CreditCard className="mr-2 h-4 w-4" />
@@ -540,57 +519,12 @@ export function BillDetailView({ bill, autoPrint = false }: Props) {
         <BillPrintDocument bill={bill} />
       </PrintRoot>
 
-      <AlertDialog open={paymentDialogOpen} onOpenChange={setPaymentDialogOpen}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-            </div>
-            <AlertDialogTitle>Record payment?</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-3 text-left text-sm text-slate-600">
-                <p>
-                  Confirm that payment has been received. The bill will be marked
-                  as <strong className="text-slate-900">Paid</strong>.
-                </p>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Bill</span>
-                    <span className="font-semibold">{bill.billNumber}</span>
-                  </div>
-                  <div className="mt-1.5 flex justify-between">
-                    <span className="text-slate-500">Customer</span>
-                    <span className="font-medium text-slate-800">
-                      {bill.utilityCustomer.customerName}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex justify-between border-t border-slate-200 pt-1.5">
-                    <span className="text-slate-500">Amount</span>
-                    <span className="text-lg font-bold tabular-nums text-emerald-700">
-                      {formatMoney(bill.totalAmount)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={actionMutation.isPending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                actionMutation.mutate("paid");
-              }}
-              disabled={actionMutation.isPending}
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
-              {actionMutation.isPending ? "Recording…" : "Yes, record payment"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RecordPaymentDialog
+        bill={bill}
+        open={paymentDialogOpen}
+        onOpenChange={setPaymentDialogOpen}
+        onRecorded={() => queryClient.invalidateQueries({ queryKey: ["utility-bill", bill.id] })}
+      />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent className="max-w-md">

@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { RecordPaymentDialog } from "./RecordPaymentDialog";
 import {
   ActionIconBtn,
   dataTableActionsColumn,
@@ -127,27 +128,6 @@ function BillRowActions({ bill }: BillActionsProps) {
       }),
   });
 
-  const payMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiFetch(`/api/v1/utility/bills/${bill.id}/mark-paid`, {
-        method: "POST",
-      });
-      if (!res.success) throw new Error(formatApiError(res.error));
-    },
-    onSuccess: async () => {
-      adminToast({ title: "Payment recorded" });
-      await queryClient.invalidateQueries({ queryKey: ["utility-bills"] });
-      await queryClient.invalidateQueries({ queryKey: ["utility-dashboard"] });
-      setPayOpen(false);
-    },
-    onError: (err: Error) =>
-      adminToast({
-        title: "Failed",
-        description: err.message,
-        variant: "destructive",
-      }),
-  });
-
   return (
     <>
       <div
@@ -204,33 +184,11 @@ function BillRowActions({ bill }: BillActionsProps) {
         )}
       </div>
 
-      <AlertDialog open={payOpen} onOpenChange={setPayOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Record payment for bill #{bill.billNumber}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              The bill will be marked as paid. Sending to the tenant first is
-              optional.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={payMutation.isPending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={payMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault();
-                payMutation.mutate();
-              }}
-            >
-              {payMutation.isPending ? "Saving…" : "Mark paid"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RecordPaymentDialog
+        bill={bill}
+        open={payOpen}
+        onOpenChange={setPayOpen}
+      />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
