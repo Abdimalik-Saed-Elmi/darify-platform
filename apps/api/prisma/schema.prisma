@@ -162,6 +162,18 @@ model UtilityCompany {
   @@index([isActive])
 }
 
+/// How a utility bill's money arrived. The owner's own words, from the glossary bullet he wrote on
+/// 17 November 2026: "sida lacagtu u timid: gacan, bangi ama mobile".
+///
+/// Deliberately NOT a reference to the company's `PaymentMethod`: a utility provider has no books in
+/// this system - a `UtilityCompany` has no accounts and nothing posts a journal entry for a utility
+/// bill - so pointing a provider's receipt at the company's books would claim a link that is not there.
+enum UtilityBillPaidMethod {
+  CASH
+  BANK
+  MOBILE
+}
+
 enum UtilityBillStatus {
   DRAFT
   SENT
@@ -216,6 +228,19 @@ model UtilityBill {
   notes              String?
   sentAt             DateTime?
   paidAt             DateTime?
+  /// WHAT WAS ACTUALLY RECEIVED (the owner, 17 November 2026). Until these existed, "Record payment"
+  /// set the status and the timestamp and recorded no amount, method, account or reference at all -
+  /// "a system that says money arrived when nothing was recorded is lying to the person who trusts it
+  /// most". They are null on every bill marked paid before this, and that is the honest value: nobody
+  /// knows what was received for those.
+  ///
+  /// A PARTIAL PAYMENT IS NOT REPRESENTABLE HERE and is refused at the door rather than rounded into
+  /// a lie: there is one amount and no history, so a bill is paid in full or it is unpaid. Partial
+  /// payments, a payment history and a way back are the `UtilityBillPayment` model (17 hours,
+  /// measured), to be built when a provider asks for one.
+  paidAmount         Float?
+  paidMethod         UtilityBillPaidMethod?
+  paidReference      String?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 

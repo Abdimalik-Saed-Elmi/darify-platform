@@ -76,6 +76,13 @@ export const MONEY_MODELS = [
   "levyAllocation",
   "levyPayment",
   "levyRun",
+  // --- the utility area: a service provider's charge to a tenant, and the company's own bulk bill
+  // from its provider. Added 17 November 2026, found while measuring "Record payment": a utility bill
+  // charges a tenant real money and nothing pinned who may create one. The same position the
+  // association's money was in that morning, one area over.
+  "utilityBill",
+  "bulkUtilityBill",
+  "bulkUtilityBillPayment",
 ] as const;
 
 /**

@@ -157,4 +157,26 @@ export const KNOWN_MONEY_WRITERS: readonly MoneyWriterSite[] = [
     basis:
       "assertAssocMoneySingleWriter: inside the association's one money writer, in the same transaction as the levyPayment above. The allocation is how the payment is applied across levies; it moves no money of its own and cannot exceed the payment it belongs to.",
   },
+
+  /* ------------------------------------------------------------------ the utility area's money
+   * Added 17 November 2026, found while measuring "Record payment". A utility bill charges a tenant
+   * real money and nothing pinned who may create one. No single-writer control is claimed here: §3.8.1
+   * demands one writer for an ASSOCIATION's money and nothing demands one for a provider's, so these
+   * entries do what the register is for - name the site, and say what does and does not stand over it.
+   */
+  {
+    site: "src/controller/utility/UtilityBillController.ts::createBillRecord::utilityBill",
+    basis:
+      "No PM guard applies and none should: a utility bill is a SERVICE PROVIDER's charge to a tenant, not the company's charge against a Unit, and the provider has no books here (a UtilityCompany has no accounts and nothing posts a journal entry for a utility bill). What does stand over it: resolveUtilityContext scopes every write to the signed-in provider's assigned companies, and the route is UTILITY_ADMIN only. What does NOT: nothing stops two bills for one unit and one period - measured, and a partial unique index is the fix, with the duplicate count on the first-real-data gates.",
+  },
+  {
+    site: "src/services/utility/bulk-utility-bill.service.ts::createBulkUtilityBillTx::bulkUtilityBill",
+    basis:
+      "The other direction: the COMPANY's bill from its provider, so it is the company's own expense and not a charge against a Unit - no PM guard applies. assertBooksOpenFor stands over it (this file is one of the fifteen that call it), so it cannot post into a period the books have closed.",
+  },
+  {
+    site: "src/services/utility/bulk-utility-bill.service.ts::recordBulkUtilityBillPaymentTx::bulkUtilityBillPayment",
+    basis:
+      "Paying the company's own provider bill: money out of the company's account, inside the same transaction as its posting, behind assertBooksOpenFor. It is the shape the tenant-facing Record payment does NOT yet have - an amount, a method, a reference, a recorder and a cancel path - and it is the model version (b) would be patterned on.",
+  },
 ];

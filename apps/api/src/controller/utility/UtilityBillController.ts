@@ -3,11 +3,16 @@ import { Prisma, UtilityBillStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
+
+/** Two decimals, the same rounding `computeBillAmounts` uses, so a recorded amount and a bill total
+ * are compared on the same footing rather than on floating-point luck. */
+const round2 = (n: number): number => Math.round(n * 100) / 100;
 import {
   utilityBillCreateSchema,
   utilityBillBulkCreateSchema,
   utilityBillUpdateSchema,
   utilityBillSendSchema,
+  utilityBillMarkPaidSchema,
 } from "@/validation/utility/UtilityValidation";
 import {
   generateBillNumber,
@@ -687,9 +692,71 @@ export const markUtilityBillPaid = async (req: AuthRequest, res: Response) => {
       });
     }
 
+    /*
+     * RECORD WHAT WAS RECEIVED (the owner, 17 November 2026, 01:20, and first in the lane at 05:30):
+     *
+     *   "This one tells a service provider that money was received and writes a status and a timestamp
+     *    - no amount, no method, no account, no entry. A system that says money arrived when nothing
+     *    was recorded is lying to the person who trusts it most."
+     *
+     * It wrote exactly `{ status: PAID, paidAt: new Date() }`. It now records the amount, how the money
+     * arrived and any reference, and it refuses the two things it cannot represent honestly.
+     *
+     * THIS IS VERSION (a) OF TWO, taken on the recommendation. There is one amount and no history, so:
+     *
+     *   an amount OVER the total is refused - recording a number the system knows is wrong is the
+     *   same fault in a new place;
+     *
+     *   an amount UNDER the total is refused rather than marked PAID, because marking a bill paid for
+     *   less than it says would replace a silent lie with a documented one. A partial payment needs a
+     *   payment history, a running total and a way back - the `UtilityBillPayment` model, measured at
+     *   17 hours in docs/briefs/b23/record-payment-measured.md, to be built when a provider asks.
+     *
+     * The refusal names the shortfall, so a provider who has taken part of the money is told what the
+     * system can and cannot hold rather than being left to guess.
+     */
+    const parsed = utilityBillMarkPaidSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
+    }
+    const { amount, method, reference } = parsed.data;
+    const total = round2(existing.totalAmount);
+    const paid = round2(amount);
+
+    if (paid <= 0) {
+      return res.status(400).json({
+        success: false,
+        code: "AMOUNT_REQUIRED",
+        error: "Record the amount that was received. Nothing was changed.",
+      });
+    }
+    if (paid > total) {
+      return res.status(400).json({
+        success: false,
+        code: "AMOUNT_OVER_TOTAL",
+        error: `This bill is ${total}; ${paid} is more than that. Nothing was changed.`,
+      });
+    }
+    if (paid < total) {
+      return res.status(400).json({
+        success: false,
+        code: "PARTIAL_PAYMENT_NOT_RECORDABLE",
+        error:
+          `This bill is ${total} and ${paid} is part of it. A part payment cannot be recorded yet: the bill holds one ` +
+          `amount and no history, so marking it paid for ${paid} would say the whole ${total} had arrived. ` +
+          `Record it when the remaining ${round2(total - paid)} comes in. Nothing was changed.`,
+      });
+    }
+
     const bill = await prisma.utilityBill.update({
       where: { id: existing.id },
-      data: { status: UtilityBillStatus.PAID, paidAt: new Date() },
+      data: {
+        status: UtilityBillStatus.PAID,
+        paidAt: new Date(),
+        paidAmount: paid,
+        paidMethod: method,
+        paidReference: reference ?? null,
+      },
       select: billSelect,
     });
 

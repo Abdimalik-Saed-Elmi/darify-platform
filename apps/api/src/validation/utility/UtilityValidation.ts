@@ -125,3 +125,24 @@ export const utilityDashboardQuerySchema = z.object({
 });
 
 export type UtilityDashboardQuery = z.infer<typeof utilityDashboardQuerySchema>;
+
+/**
+ * RECORDING WHAT WAS RECEIVED (the owner, 17 November 2026, 01:20).
+ *
+ *   "'Record payment' that records nothing goes into the money lane, high. Worse than the dead Delete
+ *    button: that one refused honestly. This one tells a service provider that money was received and
+ *    writes a status and a timestamp - no amount, no method, no account, no entry. A system that says
+ *    money arrived when nothing was recorded is lying to the person who trusts it most."
+ *
+ * The amount is required, because an optional amount is the lie with one more step. `.min(0)` under his
+ * standing rule that every money input carries a minimum - and the route refuses zero and anything over
+ * the bill's total, which a schema cannot know.
+ *
+ * The method's three values are his own words from the glossary bullet he wrote that morning: "sida
+ * lacagtu u timid: gacan, bangi ama mobile".
+ */
+export const utilityBillMarkPaidSchema = z.object({
+  amount: z.coerce.number().min(0, "An amount cannot be negative"),
+  method: z.enum(["CASH", "BANK", "MOBILE"]),
+  reference: z.string().trim().max(120).optional(),
+});
