@@ -507,7 +507,21 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
     const maxRaw = req.body.maxBuildings ?? req.body.maxBranches;
     const processedBody = {
       ...req.body,
-      isActive: req.body.isActive === "true" || req.body.isActive === true,
+      /*
+       * `isActive` IS ONLY SET WHEN IT IS SENT (the owner, 17 November 2026, 20:40: "a default that
+       * destroys data when a field is absent is the worst kind of default").
+       *
+       * This read `isActive: req.body.isActive === "true" || req.body.isActive === true`, which is
+       * FALSE when the field is absent - and `isActive` is one of COMPANY_UPDATE_PRISMA_KEYS, so it
+       * was written. An edit that changed only a company's name, or its colours, or its tax number
+       * DEACTIVATED THE COMPANY, cutting its tenant off from every record while the records stayed.
+       *
+       * Absent now means absent: `prismaPayload` already drops undefined, so the column is not
+       * touched unless somebody actually sent a value for it.
+       */
+      ...(req.body.isActive !== undefined
+        ? { isActive: req.body.isActive === "true" || req.body.isActive === true }
+        : {}),
       ...(maxRaw !== undefined && maxRaw !== "" && maxRaw !== null
         ? { maxBuildings: parseInt(String(maxRaw), 10) }
         : {}),
