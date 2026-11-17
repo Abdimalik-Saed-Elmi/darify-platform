@@ -11,7 +11,7 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, 03:00**
+Last updated: **17 November 2026, 03:45**
 
 ---
 
@@ -37,7 +37,7 @@ Last updated: **17 November 2026, 03:00**
 | 6b | **The nine unproved gates** | **DONE — all nine closed** | **26 of 26 proved, 0 unproved, 0 partly, 7 deleted.** Seven proof scripts and 64 planted cases run on every landing. Counts and what each of the nine turned out to be: `docs/briefs/b23/gate-audit-finished.md` |
 | 7 | **The Admin guide to two-page screens**, then build until the builder is silent | **done** | verified by me, not taken on report: admin 24 pages exit 0, manager 16 pages exit 0 (it was 11). 8 of 10 admin screens split; two were only passing before by shrinking the capture below 200pt. At `c068015` |
 | 8 | **The next role's guide** | **done — captures outstanding** | the service provider's administrator (`UTILITY_ADMIN`), 11 screens, because it is the only remaining role with a writing job — I verified that: property-owner is **0 write / 11 read**, tenant 2/12, utility 20/17. `--check` names the 11 captures somebody must take; with placeholders it builds at 28 pages |
-| 9 | **The un-record build** | next | from the list he has already ruled on (`docs/briefs/b23/track-b-un-record-list.md`) |
+| 9 | **The un-record build** | **rulings 4 and 5 DONE** | **a paid payroll run is refused** — and the guard already existed one level down, so the run was the way round the line's own rule. **The unit cap is out**, and the answer to the question he attached: the demo company has **42 units on a plan that caps at 20**, 22 past its own wall. Eleven cases, each proved both ways. Ruling 3 (promo codes) was done at 01:50. **Left: the rest of the un-record list, which he has not ruled on** |
 | 10 | **`PATH-TO-COMPLETE.md` Phase 7**, anything no money change is touching | **split; 7.3d and 7.4a done** | `docs/briefs/b23/phase-7-split.md`. Almost nothing in it is both unbuilt and unblocked: four items are already built and still listed, several wait on a ruling, and the demo story needs a database. **Two findings came out of it that were worth the whole exercise** — see Done |
 
 ---
