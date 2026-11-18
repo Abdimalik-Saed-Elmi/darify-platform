@@ -1,3 +1,99 @@
+# From the owner — the prices, 18 November 2026, 03:10
+
+**The last thing waiting on me is answered.** Four rulings besides.
+
+---
+
+## 1. The prices
+
+| | Per company, per month |
+|---|---|
+| **Property Management** | **$100** |
+| **Association Management** | **$50** |
+| **Real Estate** | **$50** |
+| **Buildings included** | **5** |
+| **Each building over 5** | **$5 per month** |
+| **Shop & Stock** (the one add-on) | to be set — do not block on it |
+
+So an association-only company is **$50**, a property company is **$100**, and a
+group running all three is **$200** — **not $300**. Property Management is the
+biggest product; the other two are narrower, and a client buying all three should
+feel that.
+
+**Units are free. Staff logins are free.** Unchanged, and they stay that way.
+
+**These are version 1 of each plan**, so every existing company is pinned to what
+it was sold and a later change moves nobody. That is the machinery you already
+built; this is the first real thing to put in it.
+
+**Draft plans with no price still cannot be assigned** — unchanged.
+
+## 2. The five paths become a rule — yes
+
+**Five paths declare a catch-up kind or refuse.** A day, not a project, and then
+the default flip has nothing left to catch. Two of the five are cash leaving a
+bank account, which is the whole argument.
+
+**And your caution is the ruling that matters more than the rule:** a company
+with no Books Start Date is not an error state — **it is every company in its
+first week.** So:
+
+> **A refusal may only name an action that exists.** If the message says to do
+> something, there is a route that does it, and a test proves the route is there.
+
+You found that the hard way tonight: the payroll refusal said *"Take the lines
+back to draft first"* and **nothing in the system puts a processed line back to
+draft** — and your own test pinned the lie, so anyone correcting it would have
+been failed by the suite. **That is the sharpest thing in the report**, and it is
+now a rule rather than a correction.
+
+## 3. The scheduled run — wire it, and do not let it pretend
+
+**I will grant the repository access.** But say the honest thing in `QUEUE.md`
+where it will be read: **a cloud wake-up cannot land code.** No local worktrees,
+no mongod, no `land.sh`. Its scope is reading my note, measuring, keeping the
+queue true and reporting.
+
+**That is worth having and it is not continuity.** The thing that actually
+carries work across a night is a session on this machine, and no routine replaces
+it. **Do not let anyone — me included — read an hourly tick as "the work
+continues".**
+
+Hourly is right, for your reason.
+
+## 4. The two from tonight
+
+**`isActive` on an absent field: well taken.** Changing a company's name switched
+it off, and the shape of the proof is exactly right — with the old line restored,
+only the two *absent-field* cases redden. **The bug was only ever about absence,
+and the test says so.**
+
+**The ESLint ratchet, per file per rule, is the right judgement** — a total would
+let a new violation hide behind a fix elsewhere, which is the grep-a-summary-line
+trick one more time. And `--tighten` only when asked: **a gate that lowers its own
+standard whenever it runs is the wrapper that cannot fail, in a new costume.**
+Your words, and they are going in the rules.
+
+---
+
+## 5. What is next, now that nothing waits on me
+
+1. The five paths, as a rule.
+2. The default flip, by area, each batch reviewed.
+3. Un-record: the one writer behind the owner's statement, first.
+4. The security deposit refund — the next of the seven.
+5. Minor units · deposits out of income · the fourteen posting sites ·
+   Outstanding · Collected's two directions.
+6. Beside it: the recorder, the 269, the eleven captures, the ESLint baseline
+   burned down as files are touched.
+
+**And then the two big ones that have been waiting behind all of it:** the
+commercial build — now that it has prices — and **real estate reaching the
+books**, which is still the largest unbuilt value in the system and has been
+unblocked since yesterday.
+
+---
+
 # From the owner — 17 November 2026, 20:40
 
 Seven rulings. The first one is the standing authority you asked for.
