@@ -430,6 +430,29 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The builder applied tonight's lesson back at me, and it was right to
+
+I told it to set the marker. **It refused to set it the same way on both tables**, and the reason is the
+exact fault I had just been caught on five times:
+
+- On the **sales** attachment the writer sets the constant `RECORDED`, because the function cannot reach
+  its create without a seller. The claim is true by construction.
+- On **Property Management** the owner is a **separate row** - so a hard-coded `RECORDED` on the period
+  row *"would be a claim about a write that had not happened yet."* It takes a **parameter** instead, and
+  only the one caller that also writes the owner row passes true. A period opened on its own says
+  `NOT_ASKED`, **which is true of it**.
+- On the **association** nothing sets it and every row says `NOT_ASKED` - also true, because that door
+  asks nobody.
+
+**That is the difference between a marker and a decoration, and it came from the builder rather than
+from me.** I planted the lie myself to be sure: making the tick record an owner while leaving the marker
+at `NOT_ASKED` reddens three tests.
+
+**One more of its plants stayed green and it said so** - the sales PATCH losing its permission check -
+and it wrote the missing case rather than reporting the plant as red. That is the third time tonight a
+plant has found a guard with no test behind it, and every one of the three was in a path somebody had
+already called finished.
+
 ## The fifth one was mine, and it is the sharpest of the five
 
 **I landed the `ownerOrigin` marker and nothing sets it.** So every attachment the newly-wired doors
@@ -791,6 +814,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 39 | 05:20 | **J built** `7a4b8b2` - the durable loop, **not installed**. C landing is what unblocked it | rule 1 stops being my behaviour and becomes a **verdict with an exit code**. Three answers, not two. **Both of my first attempts at it were wrong** (below) | `prove-queue-has-next.ps1` **PASS, 4 cases**, planted three ways and each reddens the right case. The self-disable and cannot-tell paths dry-run correctly. The task is **not registered** - I checked |
 | 40 | 05:55 | **R's second pass: the web half is wired and the association door was STOPPED rather than left broken.** Schema landed; back to the reviewer | the `ownerOrigin` enum is in - **required with a default**, so no backfill is owed and a pre-existing blank can no longer look like a dropped owner. **The reviewer's hole turned out to have a twin on the service side** (below) | `prisma validate` passes, architecture **17/17** with the enum needing no register line. I verified the fixture edit myself: **10 additions, 0 removals**. Its own: API 751 passed, routes 60, web 69, guard OK |
 | 41 | 06:25 | **R is fit to land** on the reviewer's verdict, with four corrections - **three of them mine**. Schema corrected and formatted | the reviewer planted two defects itself rather than trusting the table, and the new single-writer pin **bites**: rewriting a closed row's owner reddens by name. **The marker I landed is set by nothing**, so it is wrong on exactly the rows it was added for (below) | `prisma validate` passes, `prisma format` run, architecture 17/17. Its own: API 751, routes 60 at 452 routes, web 69, guard OK. No gate run, by instruction |
+| 42 | 06:55 | **R's four corrections are in, and the marker can no longer lie** - I proved that one myself rather than taking it | the builder's own design choice is the lesson of this run applied back: **PM takes the flag as a parameter, not a constant**, because a constant would be a claim about a write that had not happened yet. R is **fit to land and waiting only on a gate run** | I planted the marker lie myself: the tick recording an owner while leaving `NOT_ASKED` **reddens 3**, restored byte-identical. `prisma validate` + `format` pass. Its own: API **754 passed**, routes 60, web 69, guard OK |
 
 ---
 
