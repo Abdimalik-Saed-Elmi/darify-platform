@@ -11,14 +11,34 @@ do not ask whether the queue is still right, do not re-plan. If an item has beco
 **Stop only for:** a gate failure, a money decision on the "still ask me" list, or something that
 cannot be undone.
 
-Last updated: **17 November 2026, late**
+## What the hourly scheduled run can and cannot do — read this before trusting it
+
+**A cloud wake-up cannot land code.** It runs in Anthropic's cloud, with its own checkout of
+`sukaan-docs`. It has **no local worktrees, no mongod, and no `land.sh`** — that script lives outside
+git on this machine. So a tick can read `FROM-OWNER.md`, measure, keep this file true and report. It
+cannot run the gates, and nothing it writes has passed one.
+
+**It is worth having and it is not continuity.** The thing that carries work across a night is a
+session on this machine; no routine replaces it. His words, 18 November 2026, 03:10:
+
+> **Do not let anyone — me included — read an hourly tick as "the work continues".**
+
+Last updated: **18 November 2026, early**
 
 ---
 
 ## The money lane — one at a time, reviewed by someone who did not write it
 
+**His order of 18 November 2026, 03:10**, is rows 7 to 9 below; rows 1 to 6 are what was already in
+the lane, keeping their numbers so nothing he has read changes meaning. The security deposit refund,
+which he listed fourth, IS the first of the five paths and is not given a row of its own.
+
 | # | item | status | where it stands |
 |---|---|---|---|
+| 7 | **The five paths declare a catch-up kind or refuse** | **doing — 1 of 5 built** | his ruling: *"Five paths declare a catch-up kind or refuse. Two of the five are cash leaving a bank account, which is the whole argument."* **Built: the Security Deposit refund** — the typed refund date now decides which side of the line it falls on, the books are asserted before the cash, and `SECURITY_DEPOSIT_REFUND` is a catch-up kind. Reviewed by someone who did not write it, and the review found **eight** things including a 500 where the refusal should have been and a test of mine that proved the wrong route: `docs/briefs/b23/the-review-of-the-deposit-refund.md`. **Next in the five: the cancelled salary advance** — the other cash leaving, and the only one that loses *two* entries. Then the move-out settlement, the kept part of a partial refund, and the advance recovery, which **refuses** rather than taking a kind. Plan: `docs/briefs/b23/the-five-paths-as-a-rule.md` |
+| 8 | **The default flip of `postJournalEntry`**, by area, each batch reviewed | next | behind 7, because he put it there: *"then the default flip has nothing left to catch."* 31 sites, 6 strict, 25 silent — `docs/briefs/b23/postjournalentry-audit.md` |
+| 9 | **Un-record item 2: the one writer behind the owner's statement** | next | measured and designed, waiting only for the lane: `reverseOwnerRentCollection`, three call sites, and a counter-line of the same type with a negative amount rather than five new reversal types. **Four rows fix themselves.** `docs/briefs/b23/un-record-item-2-designed.md` |
+| 10 | **A refund with no typed date, paid before the start, is counted by neither side** | next | **found by the review of item 7 and it is not mine**: the catch-up drops it on the cash day and `opening-balances.service.ts` computes nothing because `refundDate` is null, so Security Deposits Held is overstated. An Opening Balances change, so it waits for the lane and a reviewer |
 | 1 | **The charge path** | **DONE — LANDED** | three verdicts: FAIL, PASS, PASS. `LANDED 34b451f on phase-0/boundaries, every gate green (02:21)`. The landing target moved from `8cc4784` to `34b451f` — eleven commits, every gate green: static PASS, mongo 205 at its declared floor, golden master PASS **and judging**, six proofs and the web diff guard inside the gate. Nothing unpushed |
 | 2 | **"Record payment" records nothing** | **blocked on the owner — measured** | two versions: **(a) 4h**, record the amount, method and reference on the bill — ends the lie, no history, no partial payments; **(b) 17h**, the `UtilityBillPayment` model patterned on the `BulkUtilityBillPayment` that already exists. I recommend **(a) tonight, (b) when a partial payment is asked for**. Verified: the provider has no books and utility bills post nothing, so this is a record and not a posting. `docs/briefs/b23/record-payment-measured.md` |
 | 3 | **Minor units** in platform billing | next | `src/lib/money-minor.ts` exists; the billing move waits for 1 to land |
