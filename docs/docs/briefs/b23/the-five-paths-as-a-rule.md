@@ -15,9 +15,9 @@ says no.
 | # | path | journal source | verdict | what it reads |
 |---|---|---|---|---|
 | 1 | **A Security Deposit refunded** | `SECURITY_DEPOSIT_REFUND` (leaseId) | **kind — built, reviewed, landed** | the `AccountTransaction` DEBIT (account, amount, day) and `Lease.refundDate`, the date the user types |
-| 2 | **A deposit settlement at move-out** | `DEPOSIT_SETTLEMENT` (leaseId) | **kind** | the `OwnerLedgerTransaction` `DAMAGE_DEDUCTION` (damages, which Owner) and the Lease's own `depositDeduction*` fields; dated by `moveOutDate` |
-| 3 | **The kept part of a partial refund** | `PAYMENT_REFUND_KEPT` (paymentId) | **kind — built, in review** | `payment.amount` less the `PAYMENT_REFUND` `AccountTransaction` — and the blanket "not REFUNDED" filter and its untrue warning both have to change |
-| 4 | **An advance recovered from pay** | `ADVANCE_RECOVERY` (payrollLineId) | **record it, then a kind** | the amount survives; the date and the attribution do not — see below |
+| 2 | **A deposit settlement at move-out** | `DEPOSIT_SETTLEMENT` (leaseId) | **kind — LANDED `36b1ed6`** | the `OwnerLedgerTransaction` `DAMAGE_DEDUCTION` (damages, which Owner) and the Lease's own `depositDeduction*` fields; dated by `moveOutDate` |
+| 3 | **The kept part of a partial refund** | `PAYMENT_REFUND_KEPT` (paymentId) | **kind — LANDED `80316cd`** | `payment.amount` less the `PAYMENT_REFUND` `AccountTransaction` — and the blanket "not REFUNDED" filter and its untrue warning both have to change |
+| 4 | **An advance recovered from pay** | `ADVANCE_RECOVERY` (payrollLineId) | **recorded, then a kind — built, in review** | the amount survives; the date and the attribution do not — see below |
 | 5 | **An advance cancelled** | `SALARY_ADVANCE_CANCEL` (advanceId) | **kind, two legs — built, reviewed, LANDED `52f787f`** | the `AccountTransaction` CREDIT; and the disbursement's `isDeleted: false` filter has to go, or the DEBIT is lost with it |
 
 ## Why #4 is the odd one: record the recovery, then a kind — and a correction of my own
