@@ -3,7 +3,7 @@ import { UtilityActiveCompanyBootstrap } from "./_components/UtilityActiveCompan
 
 export default function UtilityLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Layout>
+    <Layout chrome="client">
       <UtilityActiveCompanyBootstrap />
       {children}
     </Layout>

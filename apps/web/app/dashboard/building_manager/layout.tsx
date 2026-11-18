@@ -6,5 +6,5 @@ export default function BuildingManagerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <Layout>{children}</Layout>;
+  return <Layout chrome="client">{children}</Layout>;
 }

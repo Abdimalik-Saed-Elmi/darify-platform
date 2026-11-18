@@ -20,7 +20,8 @@ const MainSidebar = ({ userRole }: MainSidebarProps) => {
     <div
       className={cn(
         'h-full flex flex-col transition-all duration-300 relative overflow-hidden',
-        'bg-[var(--rail)]',
+        // --rail-image is `none` on our own rail and the client's gradient inside the client scope (globals.css).
+        'bg-[var(--rail)] [background-image:var(--rail-image)]',
         showCollapsed ? 'w-[72px]' : 'w-full',
       )}
     >

@@ -54,8 +54,6 @@ type FormState = {
   registrationNumber: string;
   currency: string;
   timezone: string;
-  primaryColor: string;
-  secondaryColor: string;
 };
 
 async function fetchProfile(): Promise<CompanyProfile> {
@@ -80,8 +78,6 @@ function toForm(p: CompanyProfile): FormState {
     registrationNumber: p.registrationNumber ?? "",
     currency: p.currency ?? "",
     timezone: p.timezone ?? "",
-    primaryColor: p.primaryColor ?? "#000000",
-    secondaryColor: p.secondaryColor ?? "#FFFFFF",
   };
 }
 
@@ -125,8 +121,10 @@ export function CompanyProfilePanel({
             registrationNumber: payload.registrationNumber.trim() || null,
             currency: payload.currency.trim(),
             timezone: payload.timezone.trim(),
-            primaryColor: payload.primaryColor.trim() || null,
-            secondaryColor: payload.secondaryColor.trim() || null,
+            // The two colours are not sent from here any more (18 November 2026). This form used to
+            // send #000000 and #FFFFFF back on every save, whoever had chosen what, and it has no
+            // contrast check. They are chosen under Dashboard colors (DashboardColoursPanel.tsx),
+            // and the API leaves a field it is not sent as it was.
           }),
         },
       );
@@ -355,36 +353,6 @@ export function CompanyProfilePanel({
               onChange={(e) => setField("timezone", e.target.value)}
               placeholder="e.g. Africa/Mogadishu"
             />
-          </Field>
-          <Field label="Primary color" htmlFor="co-primary">
-            <div className="flex items-center gap-2">
-              <Input
-                id="co-primary"
-                type="color"
-                value={form.primaryColor || "#000000"}
-                onChange={(e) => setField("primaryColor", e.target.value)}
-                className="h-10 w-14 p-1"
-              />
-              <Input
-                value={form.primaryColor}
-                onChange={(e) => setField("primaryColor", e.target.value)}
-              />
-            </div>
-          </Field>
-          <Field label="Secondary color" htmlFor="co-secondary">
-            <div className="flex items-center gap-2">
-              <Input
-                id="co-secondary"
-                type="color"
-                value={form.secondaryColor || "#FFFFFF"}
-                onChange={(e) => setField("secondaryColor", e.target.value)}
-                className="h-10 w-14 p-1"
-              />
-              <Input
-                value={form.secondaryColor}
-                onChange={(e) => setField("secondaryColor", e.target.value)}
-              />
-            </div>
           </Field>
         </div>
 

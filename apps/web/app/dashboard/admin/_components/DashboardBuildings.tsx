@@ -314,7 +314,7 @@ function BuildingCard({
             <Link
                 href={`/dashboard/admin/buildings/${row.id}`}
                 aria-label={`Open ${row.name}`}
-                className="absolute top-[136px] right-[13px] z-[6] flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-[var(--brand)] text-white shadow-[0_2px_6px_rgba(15,107,95,0.3)] transition hover:bg-[var(--brand-lift)]"
+                className="absolute top-[136px] right-[13px] z-[6] flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-[var(--brand)] text-white shadow-[0_2px_6px_color-mix(in_srgb,var(--brand)_30%,transparent)] transition hover:bg-[var(--brand-lift)]"
             >
                 <ChevronRight className="h-[13px] w-[13px]" strokeWidth={2.5} />
             </Link>

@@ -1,0 +1,250 @@
+/**
+ * A company's own dashboard colours (the owner, 18 November 2026: "every dashboard can change the
+ * color of their dashboard like the sidebar").
+ *
+ * Two colours come from the company's record (Company.primaryColor, Company.secondaryColor). This
+ * file turns them into the chrome family, measures the text that will sit on each surface, and
+ * refuses a colour that cannot be read. It is the ONE place the recipe lives in script:
+ *   - app/globals.css applies the same recipe with color-mix() under
+ *     body:has([data-chrome="client"][data-company-colours="custom"]);
+ *   - lib/company-colours.test.ts fails if the two drift, because a ratio measured on one mix and
+ *     painted with another is a number nobody measured.
+ *
+ * When a company has chosen nothing, nothing here applies and the client scope's own values in
+ * globals.css (the navy family) are what it sees.
+ */
+
+export type Rgb = readonly [number, number, number];
+
+/** WCAG 2.1 AA for normal text. */
+export const AA_TEXT = 4.5;
+/** WCAG 2.1 for a graphic that must be seen (1.4.11). Used for a warning here, never a refusal. */
+export const AA_GRAPHIC = 3;
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+export function isHexColour(value: unknown): value is string {
+  return typeof value === "string" && HEX.test(value.trim());
+}
+
+export function parseHex(hex: string): Rgb {
+  const h = hex.trim().slice(1);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+export function toHex(rgb: Rgb): string {
+  return `#${rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("")}`;
+}
+
+const BLACK: Rgb = [0, 0, 0];
+const WHITE: Rgb = [255, 255, 255];
+
+/** color-mix(in srgb, a P%, b): the same arithmetic the browser does for the CSS recipe. */
+export function mix(a: Rgb, percentOfA: number, b: Rgb): Rgb {
+  const w = percentOfA / 100;
+  return [a[0] * w + b[0] * (1 - w), a[1] * w + b[1] * (1 - w), a[2] * w + b[2] * (1 - w)];
+}
+
+export function relativeLuminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(a: Rgb, b: Rgb): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** "4.32" - two places, truncated rather than rounded, so 4.496 is never shown as a pass. */
+export function formatRatio(ratio: number): string {
+  return (Math.floor(ratio * 100) / 100).toFixed(2);
+}
+
+/**
+ * The recipe. Each row is one token of the chrome family and how it is made from the company's
+ * colour. `with: null` means the colour itself. globals.css carries the same rows as color-mix().
+ */
+export type RecipeRow = {
+  token: string;
+  from: "primary" | "secondary";
+  percent: number;
+  with: "black" | "white" | null;
+};
+
+export const CHROME_RECIPE: readonly RecipeRow[] = [
+  { token: "--brand", from: "primary", percent: 100, with: null },
+  // The hover of a brand fill. It DEEPENS rather than lifts: white text sits on it, and a lighter
+  // step would be the weak edge that refuses an otherwise readable colour.
+  { token: "--brand-lift", from: "primary", percent: 88, with: "black" },
+  { token: "--brand-deep", from: "primary", percent: 44, with: "black" },
+  { token: "--brand-ink", from: "primary", percent: 30, with: "black" },
+  { token: "--brand-tint", from: "primary", percent: 7, with: "white" },
+  { token: "--rail-top", from: "primary", percent: 52, with: "black" },
+  { token: "--rail-bottom", from: "primary", percent: 36, with: "black" },
+  { token: "--rail-pill-from", from: "primary", percent: 100, with: null },
+  { token: "--rail-pill-to", from: "primary", percent: 88, with: "black" },
+  { token: "--rail-wave-back", from: "primary", percent: 100, with: null },
+  { token: "--rail-wave-front", from: "primary", percent: 88, with: "black" },
+  { token: "--highlight", from: "secondary", percent: 100, with: null },
+  { token: "--highlight-soft", from: "secondary", percent: 60, with: "white" },
+];
+
+/** The CSS a recipe row must be written as in globals.css. The test reads the file for this text. */
+export function recipeCss(row: RecipeRow): string {
+  const source = `var(--company-${row.from})`;
+  return row.with === null
+    ? `${row.token}: ${source};`
+    : `${row.token}: color-mix(in srgb, ${source} ${row.percent}%, ${row.with});`;
+}
+
+/**
+ * The text that sits on the company's colours. These are the client scope's own values in
+ * globals.css (the test checks they still are): the text does not follow the company, the
+ * surfaces do, which is why a surface can be refused.
+ */
+export const TEXT_ON_CHROME = {
+  /** Buttons, the active menu item, the avatar on a dark accent. */
+  white: "#ffffff",
+  /** --ink-on-rail-muted in the client scope: the inactive menu item. */
+  railMenuText: "#9db6cb",
+} as const;
+
+/**
+ * The text on the accent: white, or the accent darkened to an ink - whichever reads better. A
+ * light accent (gold) takes the ink; a dark one takes white. One of the two always clears 4.5:1
+ * (the test sweeps the colour cube for it; the worst case, a mid grey, is 4.5 and a little), so
+ * the accent is never the reason a company is refused. It is measured and shown all the same.
+ * The ink is 2% of the accent, all but black: at 15% a mid grey (#777777) fell between the two
+ * at 4.48:1, and at 6% a dusty rose (#b45a78) still did, at 4.49:1.
+ */
+export function inkOnAccent(secondary: Rgb): Rgb {
+  const dark = mix(secondary, 2, BLACK);
+  return contrastRatio(dark, secondary) >= contrastRatio(WHITE, secondary) ? dark : WHITE;
+}
+
+export type ContrastCheck = {
+  /** What a person sees: the thing that would be hard to read. */
+  name: string;
+  ratio: number;
+  required: number;
+  passes: boolean;
+  /** A failed text check refuses the save. A failed graphic check is shown and does not. */
+  refuses: boolean;
+  about: "primary" | "secondary";
+};
+
+export type CompanyChrome = {
+  /** token -> colour, for every row of the recipe plus --on-highlight. */
+  tokens: Record<string, string>;
+  checks: ContrastCheck[];
+  /** One sentence per failed text check, each naming the thing and the measured ratio. */
+  refusals: string[];
+};
+
+function check(
+  name: string,
+  about: ContrastCheck["about"],
+  a: Rgb,
+  b: Rgb,
+  required: number,
+  refuses: boolean,
+): ContrastCheck {
+  const ratio = contrastRatio(a, b);
+  // Judged on the figure that is shown, so a ratio printed as 4.50 is never a refusal.
+  const passes = Number(formatRatio(ratio)) >= required;
+  return { name, ratio, required, passes, refuses, about };
+}
+
+/** Derives the chrome from two colours and measures it. Both must already be #rrggbb. */
+export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): CompanyChrome {
+  const sources = { primary: parseHex(primaryHex), secondary: parseHex(secondaryHex) };
+  const rgb: Record<string, Rgb> = {};
+  for (const row of CHROME_RECIPE) {
+    const source = sources[row.from];
+    rgb[row.token] =
+      row.with === null ? source : mix(source, row.percent, row.with === "black" ? BLACK : WHITE);
+  }
+  rgb["--on-highlight"] = inkOnAccent(sources.secondary);
+
+  const white = parseHex(TEXT_ON_CHROME.white);
+  const menuText = parseHex(TEXT_ON_CHROME.railMenuText);
+  const checks: ContrastCheck[] = [
+    check(
+      "White text on your primary color (buttons and the active menu item)",
+      "primary",
+      white,
+      rgb["--brand"],
+      AA_TEXT,
+      true,
+    ),
+    // The lightest point of the sidebar is the top of its gradient.
+    check("Menu text on the sidebar", "primary", menuText, rgb["--rail-top"], AA_TEXT, true),
+    check(
+      "Your primary color as text on its own tint (links and chips)",
+      "primary",
+      rgb["--brand"],
+      rgb["--brand-tint"],
+      AA_TEXT,
+      true,
+    ),
+    check(
+      "Initials on your secondary color (the avatar)",
+      "secondary",
+      rgb["--on-highlight"],
+      rgb["--highlight"],
+      AA_TEXT,
+      true,
+    ),
+    check(
+      "Your secondary color against the sidebar (the avatar chip and the accent rule)",
+      "secondary",
+      rgb["--highlight"],
+      rgb["--rail-top"],
+      AA_GRAPHIC,
+      false,
+    ),
+  ];
+
+  const refusals = checks
+    .filter((c) => c.refuses && !c.passes)
+    .map(
+      (c) =>
+        `${c.name} measures ${formatRatio(c.ratio)}:1. It needs at least ${c.required}:1 to be read, so this ${c.about} color cannot be saved.`,
+    );
+
+  const tokens: Record<string, string> = {};
+  for (const [token, value] of Object.entries(rgb)) tokens[token] = toHex(value);
+  return { tokens, checks, refusals };
+}
+
+/**
+ * Company.primaryColor and Company.secondaryColor are created as #000000 and #FFFFFF (the column
+ * defaults), and the Company Profile form used to send that same pair back on every save. So that
+ * pair on a record means "nobody chose", not "black and white" - reading it as a choice would
+ * paint every existing company's sidebar black the day this shipped.
+ */
+export function isColumnDefaultPair(primary: string, secondary: string): boolean {
+  return primary.trim().toLowerCase() === "#000000" && secondary.trim().toLowerCase() === "#ffffff";
+}
+
+export type CompanyColourChoice = { primary: string; secondary: string; chrome: CompanyChrome };
+
+/**
+ * What the dashboard should paint from a company's record: the chosen pair, or null for the
+ * default. Null when either colour is missing or malformed, when the pair is the column default,
+ * and when the pair cannot be read - a record written before the check existed, or through a form
+ * that does not run it, must not make the sidebar unreadable.
+ */
+export function chosenCompanyColours(primary: unknown, secondary: unknown): CompanyColourChoice | null {
+  if (!isHexColour(primary) || !isHexColour(secondary)) return null;
+  const p = primary.trim().toLowerCase();
+  const s = secondary.trim().toLowerCase();
+  if (isColumnDefaultPair(p, s)) return null;
+  const chrome = deriveCompanyChrome(p, s);
+  if (chrome.refusals.length > 0) return null;
+  return { primary: p, secondary: s, chrome };
+}

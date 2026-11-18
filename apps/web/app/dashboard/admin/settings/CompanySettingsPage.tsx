@@ -35,6 +35,7 @@ import { IntegrationSetupSection } from "@/app/dashboard/_components/settings/In
 import { PasswordResetOtpPanel } from "@/app/dashboard/_components/settings/PasswordResetOtpPanel";
 import { CompanyProfilePanel } from "./_components/CompanyProfilePanel";
 import { UnitsOfMeasurePanel } from "./_components/UnitsOfMeasurePanel";
+import { DashboardColoursPanel } from "./_components/DashboardColoursPanel";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
 import { useCompanyBranding } from "@/hooks/useCompanyBranding";
@@ -46,6 +47,7 @@ type NotificationApi = {
 
 type TabKey =
   | "profile"
+  | "colors"
   | "password"
   | "integrations"
   | "notifications"
@@ -69,6 +71,18 @@ const TAB_DEFS: {
     label: "Company Profile",
     description: "Identity · contact · locale",
     icon: Building2,
+    activeBg: "bg-slate-900",
+    activeText: "text-white",
+    iconBg: "bg-slate-100",
+    iconColor: "text-slate-600",
+    activeIconBg: "bg-white/15",
+    activeIconColor: "text-white",
+  },
+  {
+    key: "colors",
+    label: "Dashboard Colors",
+    description: "Sidebar · buttons · accent",
+    icon: Palette,
     activeBg: "bg-slate-900",
     activeText: "text-white",
     iconBg: "bg-slate-100",
@@ -281,7 +295,7 @@ export function CompanySettingsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200">
         {TAB_DEFS.map((tab) => {
           const isActive = activeTab === tab.key;
           const Icon = tab.icon;
@@ -331,6 +345,8 @@ export function CompanySettingsPage() {
       {activeTab === "profile" && (
         <CompanyProfilePanel onCompanyNameChange={setCompanyName} />
       )}
+
+      {activeTab === "colors" && <DashboardColoursPanel />}
 
       {activeTab === "password" && (
         <PasswordResetOtpPanel accountEmail={session?.user?.email ?? undefined} />

@@ -553,7 +553,7 @@ export function AdminDashboardView({
                     <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
                         <Button
                             size="sm"
-                            className="h-10 w-full bg-[var(--brand)] shadow-[0_1px_2px_rgba(15,107,95,0.28)] hover:bg-[var(--brand-lift)] sm:h-9 sm:w-auto"
+                            className="h-10 w-full bg-[var(--brand)] shadow-[0_1px_2px_color-mix(in_srgb,var(--brand)_28%,transparent)] hover:bg-[var(--brand-lift)] sm:h-9 sm:w-auto"
                             onClick={onApplyFilter}
                         >
                             <Filter className="h-4 w-4 mr-1.5" />

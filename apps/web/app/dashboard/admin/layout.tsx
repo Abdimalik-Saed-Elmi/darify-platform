@@ -3,7 +3,7 @@ import React from 'react';
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     return (
-       <Layout>
+       <Layout chrome="client">
             {children}
         </Layout>
     );

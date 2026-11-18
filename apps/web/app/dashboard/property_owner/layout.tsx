@@ -6,5 +6,5 @@ export default function PropertyOwnerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <Layout>{children}</Layout>;
+  return <Layout chrome="client">{children}</Layout>;
 }

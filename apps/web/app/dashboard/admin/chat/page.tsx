@@ -4,7 +4,6 @@ import { FormEvent, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Clock3, Loader2, Send, User } from "lucide-react";
 import { sendAdminChatQuery } from "./_lib/chat-api";
-import { useCompanyTheme } from "@/hooks/useCompanyTheme";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,7 +29,6 @@ const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export default function AdminAIChatPage() {
-  const { primary, secondary } = useCompanyTheme();
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -110,7 +108,8 @@ export default function AdminAIChatPage() {
       <div className="mx-auto max-w-6xl space-y-5">
         <section
           className="relative overflow-hidden rounded-3xl p-6 md:p-9 text-white shadow-2xl"
-          style={{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 45%, #0f172a 100%)` }}
+          // The brand tokens, which ClientChrome points at the company (white on each was measured).
+          style={{ background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-lift) 45%, var(--brand-deep) 100%)" }}
         >
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -left-24 -bottom-24 h-72 w-72 rounded-full bg-cyan-300/20 blur-2xl" />

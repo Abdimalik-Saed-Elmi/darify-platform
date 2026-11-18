@@ -305,6 +305,9 @@
      is the thing that goes wrong first when the brand moves." --rail-top and --rail-bottom, the
      gradient's two ends, are gone with it. The rail is the same colour in both themes. */
   --rail: var(--brand-deep);
+  /* Painted over --rail by MainSidebar.tsx. Nothing here: our rail is flat. The client scope
+     further down sets a gradient, because the client's rail had one and keeps it. */
+  --rail-image: none;
 
   /* The active item's pill, left to right - the mockup's linear-gradient(90deg,#0F6B5F,#157f70).
      Literals ON PURPOSE, though in light they equal --brand and --brand-lift: in dark, --brand
@@ -316,6 +319,11 @@
      Nothing but white may sit on this pill. */
   --rail-pill-from: #0f6b5f;
   --rail-pill-to: #157f70;
+  /* The two waves at the foot of the rail (SidebarWaves.tsx). Here they are the pill's two ends,
+     as the swap left them. They have their own names because in the client scope they are their
+     own two navies, as they were. */
+  --rail-wave-back: var(--rail-pill-from);
+  --rail-wave-front: var(--rail-pill-to);
 
   /* ----- text on the rail. All five were navy-tinted literals (--ink-on-navy*); the values are
      now the mockup's own rail greys, and every ratio is measured on the new surfaces:
@@ -525,6 +533,181 @@ body.dark,
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: var(--brand-lift);
+}
+
+/* ===== THE CLIENT'S SCREENS ARE THE CLIENT'S (the owner, 18 November 2026, section 9, and his note
+   of the same evening: "please back the previous design color of the company dashboard that was
+   professional") =====
+
+   Darify's green, above, is OUR mark: the sign-in page, /auth/**, the platform console at
+   /dashboard/global/**. A company's dashboard is the company's own screen, and the brand swap of
+   15:25 reached it by mistake. This block is a SCOPE, not a revert of that swap:
+
+     - :root keeps the green. Nothing above this line changed value.
+     - app/sidebar/_components/Layout.tsx puts data-chrome="client" on the layout wrapper of the
+       company, building-manager, owner, tenant and utility dashboards - and NOT on
+       /dashboard/global, which passes nothing and stays green.
+     - The tokens are declared on <body>, found through :has(), not on that wrapper. Menus,
+       dialogs, tooltips and the rail's flyout are portalled to <body> and sit OUTSIDE the wrapper;
+       declared on the wrapper, every one of them would have opened green on a navy screen.
+     - THE NAMES STAY. --brand, --highlight, --ink-on-rail* are the names now. Only their values
+       differ here. The colour names the swap retired are not coming back.
+
+   THE VALUES are the ones this file held before the swap, read from git
+   (git show c815aae^:app/globals.css) and not from memory. In the old file's order:
+     brand #00467a, deep #06304f, ink #0b2740, lift #0a5a96, accent #ea9e18, accent-soft #f6c669,
+     text on the rail #a8bac9, strong #e9eff5, faint #6b8ca8, muted #9db6cb,
+     --brand-muted-on-dark #7b8ea0, --rail-top #073a60, --rail-bottom #052742,
+     --rail-pill-from #1570b8, --rail-pill-to #0e5b98, and the two chart copies (#0a5a96, #ea9e18).
+   Four values were never tokens before the swap; they were literals in components, and the swap
+   turned them into tokens. Their old literals are restored here under the new names:
+     --brand-tint #e9f1f8 (four chips), --on-highlight #3a2600 (the avatar's initials),
+     --rail-wave-back #0a4777 and --rail-wave-front #0c538b (SidebarWaves.tsx).
+
+   Every ratio below is WCAG 2.1, measured on 18 November 2026 with the method that reproduces
+   6.82 / 7.64 / 4.88 / 3.61. Two are below AA and were below AA before the swap; they are restored
+   as he had them and named rather than quietly changed: --ink-on-rail-faint (3.85:1) and
+   --brand-muted-on-dark (4.03:1).
+
+   var() resolves where it is declared, so every role that :root points at a brand token
+   (--primary, --ring, --sidebar*, --chart-1..3, --brand-accent*, --rail) is re-pointed here too.
+   Without that, a button inside the scope would still be green. */
+body:has([data-chrome="client"]) {
+  /* The brand navy. White on it 9.74:1. As text: 9.74:1 on --card, 9.14:1 on --bg, 8.53:1 on
+     --brand-tint. */
+  --brand: #00467a;
+  /* The rail's mid-stop and the dark brand surface. */
+  --brand-deep: #06304f;
+  /* Popovers and tooltips that open off the rail. */
+  --brand-ink: #0b2740;
+  /* The hover and the light end of a brand fill. White on it 7.20:1. */
+  --brand-lift: #0a5a96;
+  /* The selected state and the chip behind a brand icon. --brand on it 8.53:1. */
+  --brand-tint: #e9f1f8;
+  /* The accent, gold: a chip, a rule and an accent - never text. 6.09:1 on the rail; 2.23:1 on
+     white, so on a light surface it is a border or a rule and nothing is read off it. */
+  --highlight: #ea9e18;
+  /* The initials on the gold avatar: 6.45:1. */
+  --on-highlight: #3a2600;
+  --highlight-soft: #f6c669;
+
+  /* The rail is a gradient here, as it was: --rail-top, --brand-deep at 55%, --rail-bottom. The
+     flat rail is Darify's ("flat #0B1420, no gradient") and stays at :root. MainSidebar.tsx paints
+     --rail as the colour and --rail-image over it. */
+  --rail-top: #073a60;
+  --rail-bottom: #052742;
+  --rail: var(--brand-deep);
+  --rail-image: linear-gradient(185deg, var(--rail-top) 0%, var(--brand-deep) 55%, var(--rail-bottom) 100%);
+  /* The active item's pill. Its text is white: 5.20:1 on the lighter end, 7.07:1 on the darker.
+     --ink-on-rail-strong is 4.49:1 on the lighter end, which is why the active item is white. */
+  --rail-pill-from: #1570b8;
+  --rail-pill-to: #0e5b98;
+  --rail-wave-back: #0a4777;
+  --rail-wave-front: #0c538b;
+
+  /* Text on the rail. Measured on --brand-deep; the gradient's lightest point (--rail-top) is
+     given second where it is the weaker of the two. */
+  /* the heading of the user block: 6.82:1, 5.91:1 at the top of the rail, 7.64:1 on --brand-ink */
+  --ink-on-rail: #a8bac9;
+  /* the module labels: 11.75:1, 13.15:1 on --brand-ink */
+  --ink-on-rail-strong: #e9eff5;
+  /* the 9px module heading: 3.85:1, 3.33:1 at the top of the rail. BELOW AA, as it was before the
+     swap, where this file said so and left it as the owner's call. Restored, not fixed. */
+  --ink-on-rail-faint: #6b8ca8;
+  /* the inactive module item: 6.47:1, 5.60:1 at the top of the rail. lib/company-colours.ts
+     measures a company's own sidebar against THIS value; the test fails if they part. */
+  --ink-on-rail-muted: #9db6cb;
+  /* 4.03:1 on the rail: below AA, as it was. */
+  --brand-muted-on-dark: #7b8ea0;
+
+  /* ----- the roles :root points at a brand token, re-pointed (see the note above) ----- */
+  --brand-accent: var(--highlight);
+  --brand-accent-strong: var(--warn);
+  --brand-accent-muted: var(--highlight-soft);
+  --brand-surface: var(--brand-ink);
+  --brand-surface-elevated: var(--brand-deep);
+  --primary: var(--brand);
+  --ring: var(--brand);
+  /* Series 2 and 3 were #0a5a96 and #ea9e18 by value; they are the same two colours by name. */
+  --chart-1: var(--brand);
+  --chart-2: var(--brand-lift);
+  --chart-3: var(--highlight);
+  --sidebar: var(--rail);
+  --sidebar-primary: var(--brand-lift);
+  --sidebar-accent: var(--brand);
+  --sidebar-ring: var(--brand-lift);
+}
+
+/* The client scope in dark. THE SWITCH IS HIDDEN, so nobody reaches this; it is here so the scope
+   is whole when the switch returns. Only what differs from the block above is written: the rail's
+   pill, its text and its waves are the same in both themes, as they were, and --primary, --ring,
+   the charts and --rail-image follow the values below because they are declared on this element.
+   KEPT AS IT WAS, AND WORTH A LOOK BEFORE THE SWITCH IS SHOWN: the rail's gradient runs
+   #073a60 -> #0a1d2c -> #052742 in dark, a darker middle between two lighter ends. */
+body.dark:has([data-chrome="client"]) {
+  /* brand, lifted to a text colour: 5.55:1 on --card #142230, 5.12:1 on --brand-tint. (The old
+     comment said 6.3:1; the swap measured it at 5.55 and that is the figure.) */
+  --brand: #4a9edc;
+  --brand-deep: #0a1d2c;
+  --brand-ink: #07151f;
+  /* the fill in dark. White on it is 4.48:1 - under AA by two hundredths, as it was. */
+  --brand-lift: #2e7cb8;
+  /* the chip behind a brand icon: the literal the company chip carried in dark */
+  --brand-tint: #15293a;
+  /* 9.30:1 on the rail */
+  --highlight: #f0b544;
+  /* 7.82:1 */
+  --on-highlight: #3a2600;
+  --highlight-soft: #f7d08a;
+  /* as body.dark has them, which the block above would otherwise undo */
+  --brand-muted-on-dark: var(--ink-3);
+  --sidebar-accent: var(--line);
+}
+
+/* ===== A COMPANY'S OWN COLOURS (the owner, 18 November 2026: "every dashboard can change the
+   color of their dashboard like the sidebar") =====
+
+   The navy above is the DEFAULT: what a company sees when it has chosen nothing. When it has,
+   hooks/useCompanyTheme.ts sets --company-primary, --company-secondary and --company-on-secondary
+   from the company's record, and app/sidebar/_components/ClientChrome.tsx marks the wrapper
+   data-company-colours="custom". This block then makes the whole family from those two colours.
+
+   THE RECIPE IS WRITTEN TWICE ON PURPOSE AND CHECKED: here, as color-mix(), and in
+   lib/company-colours.ts (CHROME_RECIPE), where the same mixes are measured before a colour may be
+   saved. lib/company-colours.test.ts reads this block and fails if a row differs. Change a
+   percentage in one place and the other, or the ratios shown to the company are not the ratios on
+   its screen.
+
+   Every surface that carries white text is the company's colour or darker, so one measurement -
+   white on the colour, 4.5:1 or it is refused - holds for the button, its hover and the pill.
+   The text on the rail keeps the values above; it does not follow the company. */
+body:has([data-chrome="client"][data-company-colours="custom"]) {
+  --brand: var(--company-primary);
+  --brand-lift: color-mix(in srgb, var(--company-primary) 88%, black);
+  --brand-deep: color-mix(in srgb, var(--company-primary) 44%, black);
+  --brand-ink: color-mix(in srgb, var(--company-primary) 30%, black);
+  --brand-tint: color-mix(in srgb, var(--company-primary) 7%, white);
+  --rail-top: color-mix(in srgb, var(--company-primary) 52%, black);
+  --rail-bottom: color-mix(in srgb, var(--company-primary) 36%, black);
+  --rail-pill-from: var(--company-primary);
+  --rail-pill-to: color-mix(in srgb, var(--company-primary) 88%, black);
+  --rail-wave-back: var(--company-primary);
+  --rail-wave-front: color-mix(in srgb, var(--company-primary) 88%, black);
+  --highlight: var(--company-secondary);
+  --highlight-soft: color-mix(in srgb, var(--company-secondary) 60%, white);
+  /* white, or the accent darkened to an ink: whichever lib/company-colours.ts measured higher */
+  --on-highlight: var(--company-on-secondary);
+}
+
+/* A company's colours in dark. NOT MEASURED, and the switch is hidden. In dark, --brand is read
+   as TEXT on a dark card, so the company's colour is lifted toward white for that job, and the
+   fill keeps the colour itself (white on it was measured before it could be saved). The check in
+   lib/company-colours.ts does not cover these three lines; measure them before the switch is
+   shown. */
+body.dark:has([data-chrome="client"][data-company-colours="custom"]) {
+  --brand: color-mix(in srgb, var(--company-primary) 45%, white);
+  --brand-lift: var(--company-primary);
+  --brand-tint: color-mix(in srgb, var(--company-primary) 30%, black);
 }
 
 /* Surfaces that are white by name in light and must follow the card in dark.
