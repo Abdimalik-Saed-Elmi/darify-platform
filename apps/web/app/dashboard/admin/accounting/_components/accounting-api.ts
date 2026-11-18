@@ -165,6 +165,7 @@ export const CATCH_UP_LABEL: Record<string, string> = {
   SUPPLIER_PAYMENT: "Supplier payments",
   PAYROLL_LINE: "Salary payments",
   SALARY_ADVANCE: "Salary advances",
+  SALARY_ADVANCE_CANCEL: "Salary advances cancelled",
   SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
