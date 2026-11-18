@@ -79,6 +79,19 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## A correction, before the rest
+
+**I told you item C came back with four failing tests and stale expectations. That was wrong, and I had
+the evidence to know better.** Those four failures were the builder's **own plants, live on disk while
+I ran the suite** — it was mid-plant-run, not finished and broken. On clean source the same files are
+302 passing, 0 failing, which I have now re-run myself. The builder changed no expectation and did not
+weaken the count check.
+
+**What I should have done is the thing I keep writing into briefs for other people:** a red suite in a
+worktree where four agents are planting changes is not evidence until you know whose hand is on the
+file. I read a failure and reached for the explanation instead of the timestamp. No code was changed on
+the strength of my mistake — I sent the builder a diagnosis rather than a fix, and it corrected me.
+
 ## One thing I want you to see, because it is about your own rule
 
 **A mongo run exited 1 while its JSON reporter said 8 passed, 0 failed, success true.** Four further
@@ -277,7 +290,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 22 | 21:15 | **your dashboard is navy again**, plus the colour setting and the app icon | **`62bada3`**: the client's chrome is navy by scope — `:root` keeps Darify's green, so the sign-in page and console are untouched and `c815aae` stands. A **Dashboard Colors** tab gives every company its own pair with measured contrast and a named refusal. **`dbe05b5`**: the app icon and favicon are Darify's symbol, taken from the first path of your own file | web: tsc 0, diff guard 0, lint ratchet 0, 15/15 colour tests, and a recipe-drift test proved both ways |
 | 23 | 21:25 | four launched in parallel on your 21:10 and 20:15 notes | nothing landed yet. **C** (largest-remainder + named tie-break), **B** (redact, warn, record), **M+N+Q** (the theme split, its guard, the logo), **R** (the building's owner, §10, with your two stop conditions as explicit halts). R is on Opus; the rest on Fable | the gate stack is green as of the last run: static PASS, mongo 225/225, golden master PASS |
 | 24 | 22:55 | a usage limit stopped all four; all four resumed | nothing landed. The five-hour limit cut every agent off mid-run. **Their work is on disk and the API worktree still compiles at `tsc 0`** — 21 files modified, nothing half-written in a breaking state. All four resumed from where they stopped rather than restarted, so no work was repeated | tsc 0 on the API worktree after the interruption |
-| 25 | 23:40 | **H landed.** B built, M+N+Q built and under review, C diagnosed and resumed | **`33e23d2`** - the granter's name. **B is built but does NOT land yet** (see below). **M+N+Q** is built and green on all four web checks, but it changed its own test's assertions, so a reviewer who did not write it is on it now. **C** came back **57 passing, 4 failing** - its own expectations, written for the old one-holder world; resumed with the diagnosis. **R** still building | tsc 0, architecture 17/17, the granter suite 6/6 with 3 of 4 plants red and the fourth mis-aimed (below) |
+| 25 | 23:40 | **H landed.** B built, M+N+Q built and under review, C diagnosed and resumed | **`33e23d2`** - the granter's name. **B is built but does NOT land yet** (see below). **M+N+Q** is built and green on all four web checks, but it changed its own test's assertions, so a reviewer who did not write it is on it now. **C** came back green (302 passing on clean source), and my reading of its four failures was WRONG - see the correction below. **R** still building | tsc 0, architecture 17/17, the granter suite 6/6 with 3 of 4 plants red and the fourth mis-aimed (below) |
 
 ---
 

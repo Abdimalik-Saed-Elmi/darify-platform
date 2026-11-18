@@ -1,8 +1,8 @@
 # ADR-050 — The Participation Quota tool: three bases, an integer snapshot, and one open rule
 
 **Date:** 2026-11-18
-**Status:** accepted for the bases, the computation, the snapshot and the save. **The remainder rule is
-OPEN and is with the owner** — see "The one open rule" below. Built as stage one; not landed at the
+**Status:** accepted, the remainder rule included. **The owner ruled on 18 November 2026 at 20:15:
+largest-remainder, with the tie-break named** — see "The rule, as ruled" below. Built as stage one; not landed at the
 time of writing.
 **Answers:** the owner's ruling of 18 November 2026, 14:00 §4 and 15:25 §4.
 **Amends:** `CONTEXT.md`'s **Participation Quota** entry and **ADR-042**'s description of it — both
@@ -82,7 +82,7 @@ a way past the rule, and a planted bypass reddens four tests.
 the save would reject — including another company's Unit, a soft-deleted Unit, and a Unit on another
 Property.
 
-## The one open rule: who takes the rounding remainder
+## The rule, as ruled: who takes the rounding remainder
 
 **This is a money rule — it permanently sets one owner's share — and it is with the owner.** Nothing
 is landed on it.
@@ -103,13 +103,29 @@ holder deterministic through all four doors.
 Verified independently twice. On a 100,000 annual budget that holder pays about **600 a year** more
 than an identical neighbour, every year, for the life of the schedule.
 
-**Option A (built):** one holder takes the whole leftover. `tookRemainder` is true on exactly one row
-and a post-write check refuses more than one.
+**Option A, built first and now gone:** one holder took the whole leftover, `tookRemainder` true on
+exactly one row, a post-write check refusing more than one.
 
-**Option B (recommended):** largest-remainder — hand the leftover out one point at a time to the
-largest fractional parts. The worst unfairness becomes **one basis point**. `tookRemainder` would stop
-meaning "the one row" and start meaning "took one of the leftover points", and the screen would name
-several Units rather than one. His *"the screen says which"* survives either way.
+**Option B, recommended and RULED:** largest-remainder — the leftover handed out one point at a time
+to the largest fractional parts. The worst unfairness is **one basis point**. `tookRemainder` now means
+"took one of the leftover points"; several rows carry it, exactly as many as there were points, and the
+screen names all of them. His *"the screen says which"* survived, and now says which **units**.
+
+**THE OWNER RULED AGAINST HIS OWN EARLIER WORDING AND ASKED FOR THE REASON TO BE RECORDED HERE**, not
+only in a note:
+
+> *"I wrote 'three equal units give 3333 x 3 = 9999, the remainder goes somewhere' — and I legislated
+> from the only case I had pictured. Seventy flats is not an exotic association; it is a normal
+> building in Mogadishu. **A man paying 42% more levy than his neighbour because he was first in a
+> list is not a rounding detail, it is a bill he would be right to refuse.**"*
+
+**And he added the part that bites later: the tie-break must be deterministic and named.** Equal
+fractional parts are the *common* case in an equal-share building — seventy units with identical
+fractions and sixty points to hand out — so the order is **unit number, ascending**, stated in the
+response and on the screen. His reason: *"a figure that moves between two identical saves is a figure
+nobody can defend in front of an owner."* The rule code is
+`LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING`, and the preview returns `remainder.units` — every
+Unit that took a point — in that order, with a sentence naming the rule.
 
 **The precedent inside this system argues for B, and the closest one answers the follow-up question
 before it is asked.** `src/areas/core/ownership-shares.ts` apportions a **standing** share - the
@@ -122,10 +138,11 @@ which is Option B exactly. And its own header says why such a share must **not**
 It draws the distinction explicitly against `src/utils/apportion.ts`, which **does** rotate, because a
 levy run is a **periodic** apportionment rather than a standing fact.
 
-A Participation Quota is a standing fact. So the question in front of the owner is only **spread or
-single holder** — *"rotate as well?"* is already answered no by the system's own reasoning, and an
-earlier draft of this ADR cited only the rotating precedent, which invited two questions where one is
-open. (A reviewer caught that.)
+A Participation Quota is a standing fact. So the only question that ever needed the owner was **spread
+or single holder** — *"rotate as well?"* was already answered no by the system's own reasoning, and an
+earlier draft of this ADR cited only the rotating precedent, which invited two questions where one was
+open. (A reviewer caught that.) The implementation now calls
+`standingSharesWithDesignatedHolder` itself rather than restating its arithmetic.
 
 **It is not silent either way.** The preview returns the holder, the points, the percentage, the rule
 code and a sentence. One caveat for whoever reads it: the sentence sizes the remainder **against the
