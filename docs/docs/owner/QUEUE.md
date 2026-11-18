@@ -1,3 +1,37 @@
+# The run of 18 November 2026, 15:25 — six hours, nothing left to measure
+
+**Read `FROM-OWNER.md`'s top section first — "six hours, and every decision taken".** All six
+measurements of the 14:00 run are ruled there. **This run contains no measuring and no questions.** **A, B, C and F are independent — run them in parallel, one orchestrator issuing the commands.**
+
+**Why the last run was an hour:** my 14:00 brief said *measure anything whose size is unknown and
+bring me the number rather than starting it.* It did, and then the queue's next item was a decision
+of mine. **The stop was in the brief. It was not a fault of the work.**
+
+**Every report carries the provenance line** — who built it, who reviewed it, on which model. A
+report without it is a defect in the report.
+
+## The order for these six hours
+
+| # | item | status | the ruling it rests on |
+|---|---|---|---|
+| 0 | **The continuity loop on this machine** — a timer that re-asks the protocol question, with the seven rules | **next, first** | FROM-OWNER 15:40. **Never auto-approves anything on the "still ask me" list; stops and writes the question. Every gate runs as it runs now. One line per cycle in `TO-OWNER.md`. An off switch in one step. It is not continuity and must not be called continuity.** If it is bigger than an hour, say so and go straight to A. |
+| A | **The token swap, whole** — all 25 declarations, `--navy` → `--brand`, `--gold` → `--accent`, 69 refs in 16 files, same change | **next** | FROM-OWNER §2. Accent → mint; selected → a tint of brand green; **"Vacant" gets its own chart colour, not a brand one**; rail flat `#0B1420`, no gradient; dark keeps `tokens-dark.css`'s structure with green hues; **switch stays hidden**. PWA blue and the 23 images are a separate job, listed and done after. **E-mail and PDF templates keep their own palette — deliberately. Write that down where the next reader will find it.** |
+| B | **The reservation link, four-day version — no payment on it** | next | FROM-OWNER §1. Life = shorter of 72h and move-in. **Reserves nothing until the deposit is recorded; first payer wins; expiry is the release. No pre-paid hold.** |
+| C | **The quota tool, stage one** | next | FROM-OWNER §4. Three bases, the computation, the remainder **assigned deliberately and named on screen**, one balanced save per building. Effective-dating is stage two. |
+| D | **Owner money re-keyed off login ids onto `Person`** — money lane, behind the current item | next (lane) | FROM-OWNER §3. Five models key an owner's money on their login id. Reviewed by someone who did not write it. |
+| E | **The platform subscription invoice** — money lane, behind D | next (lane) | FROM-OWNER §6 and the 14:00 four rules: our logo, **never posts to the company's books**, its own number sequence, a receipt with an amount. Rate card raised later. |
+| F | **The platform console** from `docs/ui/platform-console.html` | next | the mockup is ruled; build it as it stands. |
+| G | anything still marked **next** below | — | in the order it already has |
+
+**Not now, and keep the number:** the payroll gate (30–40h, 45–60 with the price rule). **When a
+client asks for payroll by name, we answer the same day.**
+
+**Not now, and it is not what I thought:** the duplicate-person list. There is none — what exists is
+a save-time warning on one creation path out of four, written to an audit field nobody queries.
+**Build the list before the screen, and not this week.**
+
+---
+
 # The queue — the long run of 16 November 2026, 23:25
 
 His order, his words, kept true as the work moves. **Updated as I go, not at the end.**

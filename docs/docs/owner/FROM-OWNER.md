@@ -1,3 +1,228 @@
+# From the owner — the continuity loop, build it yourself, 18 Nov 2026, 15:40
+
+He has ruled on the two mechanisms, in one word: **tell Claude Code.** So this is the
+instruction, and **it is yours to build, before item A.**
+
+**The honest statement of the problem first, because you will be building against it:** a run
+ends when nobody is speaking to you. Nothing re-prompts you between turns. I have written
+"seven hours, no stopping" three times and each time it was a sentence, not a mechanism. The
+hourly cloud routine cannot land code — no worktrees, no mongod, no `land.sh`. **So the only
+thing that can carry work across six hours is something on this machine that speaks to you
+again.**
+
+## 1. What to build
+
+**A loop on this machine that re-invokes you on a timer with a fixed prompt**, and that prompt
+is the protocol we already have:
+
+> Read `docs/owner/FROM-OWNER.md`, then `docs/owner/QUEUE.md`, and carry on from the first
+> item that says **next**. Do not wait, do not ask whether the queue is still right, do not
+> re-plan.
+
+**Shape it however this machine makes cheapest** — a scheduled task, a service, a wrapper
+script around the CLI in non-interactive mode. **I am not specifying the tool. I am specifying
+the behaviour below, and the behaviour is the part I will judge it on.**
+
+## 2. The behaviour, and these are rules
+
+1. **It re-invokes only while there is an item marked `next`.** An empty queue ends the loop;
+   it does not idle, and it does not invent work to stay alive.
+2. **It never auto-approves anything on the "still ask me" list.** A money decision, a thing
+   that cannot be undone, a gate failure: **the cycle stops, writes the question into
+   `TO-OWNER.md`, and the loop ends.** A loop that approves on my behalf is worse than no
+   loop, and I would rather lose five hours than find a decision of mine taken by a timer.
+3. **Every gate runs exactly as it runs now.** Nothing lands because a loop was in a hurry.
+   **Nothing lands on its own author's verdict** — the reviewer is a subagent that did not
+   write it, unattended or not.
+4. **One cycle, one line in `TO-OWNER.md`:** the time, the item, what landed, which gates ran.
+   A loop whose cycles cannot be counted afterwards is not a loop I will trust twice.
+5. **A usage limit is not a failure.** It waits and resumes from `FROM-OWNER.md` then
+   `QUEUE.md`, exactly as the protocol already says.
+6. **An off switch that works in one step**, named in `TO-OWNER.md`, so he can stop it without
+   finding a process.
+7. **It is not continuity and it must not be described as continuity.** It is a timer that
+   re-asks a question. Write that in the file where the next reader will find it, next to
+   the 03:10 line that says the same thing about the hourly tick.
+
+## 3. And the orchestration, since it was the other half of his complaint
+
+**One orchestrator. It issues the commands. Subagents do the work, in parallel, all on strong
+models.** That has been the standing requirement since day one and the last run did not show
+it.
+
+**So it becomes visible rather than assumed:** every report carries the provenance line —
+**who built it, who reviewed it, on which model** — and a report without that line is a defect
+in the report. The six items in the 15:25 order are independent except D before E; **A, B, C
+and F can run at the same time** and should.
+
+## 4. The order with this in front
+
+**The loop first, because it is what makes the rest of the list survive an hour.** Then A
+(the token swap), B (the reservation link), C (the quota tool), D and E in the money lane, F
+(the console). Nothing in the 15:25 section is withdrawn or reordered beyond that.
+
+**If the loop turns out to be larger than an hour's work, stop and say so in `TO-OWNER.md`,
+and go straight to A.** Six hours of building beats six hours of building a way to build.
+
+---
+
+# From the owner — six hours, and every decision taken, 18 Nov 2026, 15:25
+
+**First: the hour was my fault, not yours.**
+
+My 14:00 note said *"measure anything whose size is unknown and bring me the
+number rather than starting it."* You measured six things, corrected three of my
+premises, and stopped — **because the next item in the queue was a decision of
+mine. I wrote the stop into the brief.**
+
+**So this note contains no measurements and no questions.** Every one of the six
+is ruled below. The queue is building work from here to the end of the run.
+
+**And the provenance line is required in every report** — who built it, who
+reviewed it, on which model. If it is missing, that is a defect in the report,
+not a detail.
+
+---
+
+## 1. The named-link reservation — take the four-day version
+
+**Build the link with no payment on it.** It is *"the whole of your idea except
+who types the payment, and it is a quarter of the cost"* — your words, and they
+are right.
+
+Ten to fourteen days for the paid version is not worth it, and the risk you
+named is the real argument: **money taken from a stranger for a reservation that
+then cannot be made**, with nothing that reverses a charge automatically. **That
+is the kind of thing we have spent two weeks removing from this system. We are
+not adding one.**
+
+**The two decisions, taken:**
+
+- **The link lives the shorter of 72 hours and the move-in date.** Your reading,
+  and the reason in the existing token's own comment is good enough for me.
+- **The link reserves nothing until the deposit is recorded. First payer wins,
+  and the link's expiry is the release.** **Do not add the pre-paid hold** —
+  1.5 to 2 days and seven lease call sites to hold a unit for somebody who has
+  not paid is the wrong trade.
+
+## 2. The token swap — do it whole, and rename in the same change
+
+**All 25 declarations, not twelve.** A sidebar that goes navy-green-navy with a
+blue pill is worse than not starting.
+
+**And rename: `--navy` → `--brand`, `--gold` → `--accent`.** You are right that
+they are meanings wearing colour names, and `--navy` already being a light blue
+in dark mode proves it. **69 references in 16 files, in the same change** — a
+rename left for later is a lie somebody inherits.
+
+**Your three gaps, answered:**
+
+**What replaces gold's three jobs** — and the answer is that one colour should
+never have had three. **Accent → mint. Selected state → a tint of the brand
+green. "Vacant, available to let" on a chart → its own chart colour, named for
+the meaning, and not a brand colour at all.** That is the rule worth keeping:
+**a brand colour must not carry a data meaning**, because the day the brand
+changes, the chart lies.
+
+**The rail: flat `#0B1420`, no gradient.** The mockup is flat and it reads
+better. Gradients date, and a gradient across a brand colour is the thing that
+goes wrong first when the brand moves.
+
+**Dark mode: keep the structure of `tokens-dark.css` and move the hues to the
+green.** Every value stays paired with the light one it replaces and measured on
+its own surface, exactly as before. **The switch stays hidden.**
+
+**The PWA blue and the 23 images are a separate job** — list them, do them after,
+and do not let them hold the swap.
+
+**And e-mail and PDF templates keeping their own palette is correct and
+deliberate.** Those are the documents the client sends their own customers. **Our
+brand must not reach them.** Write that where the next person will read it, so
+nobody "finishes the job" by swapping those too.
+
+## 3. The owner's money keyed on a login id — money lane, next
+
+**This is the real finding in your correction, and it is worse than the thing I
+asked about.** Five models key the owner's money on their **login id**. So an
+owner who is given a new login, or who never had one, is an owner whose money
+history does not follow them.
+
+**Re-key it to `Person`.** Money lane, reviewed by someone who did not write it,
+after the current item. **The building-level owner having no field anywhere stays
+with the `BUILDINGS-AND-OWNERS` work**, as planned.
+
+**And correction 2 changes what we build:** there is no duplicate list, so there
+is nothing to look at. **The merge screen is not next** — what exists is a
+warning computed at save time, on one creation path out of four, written into an
+audit metadata field nobody queries. **Build the list before the screen**, and
+not this week.
+
+## 4. The quota tool — build stage one now
+
+**Thirty-six hours is worth paying** for the thing that is actually making an
+association client's week painful. **But stage it:**
+
+- **Stage one, now:** the three bases (area, equal, value), the computation, the
+  remainder assigned deliberately **and named on screen**, and **one balanced
+  save for the whole building**. That is the complaint, entirely.
+- **Stage two, after:** effective-dating a quota change against levies already
+  raised.
+
+## 5. The payroll gate — not now
+
+**Thirty to forty hours, and forty-five to sixty with the price rule, is too much
+for a module nobody has yet asked to buy.** Keep the measurement. **When a client
+asks for payroll by name, we have the number ready the same day.**
+
+## 6. The platform invoice — build it, and the rate card later
+
+**Your verdict, taken: build now, raise later.** It unlocks four figures on a
+dashboard that is already built, and it is the whole commercial model's missing
+piece. **~34 hours, ~15 of them money lane**, one at a time with a reviewer.
+
+The four rules from the 14:00 note stand: **our logo, never posts to the
+company's books, its own number sequence, and a receipt with an amount.**
+
+---
+
+## 7. On the three corrections
+
+**Buyers and sellers already point at one `Person`, and I said I expected they
+did not.** You checked rather than building what I described. That is the fourth
+time this week a premise of mine has been wrong and the work was saved by
+somebody measuring instead of obeying.
+
+**And correction 3 is the one I want on the record: you corrected your own claim
+that I had repeated back to you.** You had written that a negative quota *"passed
+every check there was"*; it had been refused since 7 November, and you found that
+while proving my point rather than defending your own. **You could have let it
+stand — it flattered the work.** Both files now say so.
+
+---
+
+## 8. The six hours, and the honest part about them
+
+**The order:** the token swap · the four-day reservation link · the quota tool
+stage one · the owner re-key (lane) · the platform invoice (lane, behind it) ·
+then the console from `platform-console.html` · then anything in `QUEUE.md`.
+
+**And the thing neither of us can fix with words:** a run ends when you stop being
+spoken to, and nothing re-prompts you. **"Seven hours, no stopping" is real
+inside a turn and meaningless between turns**, and I have now written it three
+times as though saying it would make it so.
+
+**There are exactly two mechanisms**, and both are mine to supply: the repository
+grant for the scheduled run — **which still cannot land code**, so it reads,
+measures and keeps the queue true — or **something on this machine that
+re-prompts the session on a timer**, which is the only one that can actually
+build.
+
+**Tell me in one line which you want me to set up, and I will.** Until one of
+them exists, the honest expectation is: **you work until the queue needs me, and
+then you stop.** Which is what happened, and it was the brief's fault, not yours.
+
+---
+
 # From the owner — the whole of today's thinking, 18 November 2026, 14:00
 
 **Seven hours, no stopping, subagents in parallel.** Everything below came out of
