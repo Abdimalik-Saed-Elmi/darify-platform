@@ -47,13 +47,30 @@ dotenv.config = noop;
  */
 const KEEP = new Set(["DATABASE_URL"]);
 
-/** Exactly what `.env` defines - no guessed list, so a key added to `.env` tomorrow cannot leak in. */
+/**
+ * TWO SOURCES, AND THE SECOND ONE IS WHY: a reviewer reproduced on its own machine exactly the drift
+ * this file exists to prevent.
+ *
+ * The `.env` list below is the good half - whatever the file defines is blanked, so a key added to it
+ * tomorrow cannot leak in without anybody remembering this file. But ALL of it used to sit inside
+ * `if (fs.existsSync(...))`, so **a machine with no `.env` got no protection at all** - and that is
+ * what continuous integration looks like. A `SMS_CREDENTIALS_KEY` exported in the shell then walked
+ * straight into the characterisation suites and flipped `cryptoConfigured` from false to true, turning
+ * a 503 into a 400. The reviewer hit it, and `pm-routes-characterisation.test.ts` had predicted it in
+ * so many words: *"if these two cases fail on settings routes, check for a `.env` before you check the
+ * code."* A prediction in a comment is not a guard.
+ *
+ * So ALWAYS is the small explicit half: the keys a suite's VERDICT is known to turn on, blanked whether
+ * a `.env` exists or not. It is deliberately short rather than a guessed inventory of the environment -
+ * a long list would rot and would claim a coverage nobody measured. Add to it only when a key is shown
+ * to move a verdict, and `no-dotenv.plant.test.ts` is where that is shown.
+ */
+const ALWAYS = ["SMS_CREDENTIALS_KEY"];
+
 const ENV_FILE = path.resolve(__dirname, "..", "..", ".env");
-if (fs.existsSync(ENV_FILE)) {
-  const parsed = dotenv.parse(fs.readFileSync(ENV_FILE));
-  for (const key of Object.keys(parsed)) {
-    if (!KEEP.has(key)) process.env[key] = "";
-  }
+const fromFile = fs.existsSync(ENV_FILE) ? Object.keys(dotenv.parse(fs.readFileSync(ENV_FILE))) : [];
+for (const key of new Set([...fromFile, ...ALWAYS])) {
+  if (!KEEP.has(key)) process.env[key] = "";
 }
 
 // `dotenv/config` is a third door to the same file. Nothing in src uses it today; if something starts
