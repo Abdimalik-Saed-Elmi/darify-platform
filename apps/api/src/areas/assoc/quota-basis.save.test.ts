@@ -97,12 +97,12 @@ describe("the save takes a basis and stores how each figure was reached", () => 
     const high = unit("A-1", { id: "333333333333333333333333", buildingId: "eeeeeeeeeeeeeeeeeeeeeeee" });
     for (const sent of [[high, mid, low], [mid, high, low], [low, high, mid]]) {
       const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "EQUAL", units: sent.map((unitId) => ({ unitId })) } });
-      expect(preview.remainder?.unitId, sent.join(",")).toBe(low);
+      expect(preview.remainder?.units.map((x) => x.unitId), sent.join(",")).toEqual([low]);
       expect(preview.quotas.map((q) => q.unitId), sent.join(",")).toEqual([low, mid, high]);
     }
   });
 
-  it("AREA: reads each Unit's recorded size, snapshots it, and the largest Unit takes the remainder", async () => {
+  it("AREA: reads each Unit's recorded size, snapshots it, and the largest fractional part takes the point", async () => {
     const [small, large] = [unit("01", { sizeSqm: 60 }), unit("02", { sizeSqm: 120 })];
     const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Area", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: { basis: "AREA", units: [{ unitId: small }, { unitId: large }] } }));
     expect(rows(id)).toEqual([
@@ -159,9 +159,10 @@ describe("the save takes a basis and stores how each figure was reached", () => 
       createAssociation(t, { companyId: C, name: "Value", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: { basis: "VALUE", units: [{ unitId: a, value: 250_000 }, { unitId: b, value: 175_000 }, { unitId: c, value: 90_000 }] } }),
     );
     expect(rows(id)).toEqual([
-      { unitId: a, basisPoints: 4855, basis: "VALUE", basisInputThousandths: 250_000_000, tookRemainder: true },
+      // 4854.36, 3398.05, 1747.57: one point, to the largest fractional part - the least valuable Unit.
+      { unitId: a, basisPoints: 4854, basis: "VALUE", basisInputThousandths: 250_000_000, tookRemainder: false },
       { unitId: b, basisPoints: 3398, basis: "VALUE", basisInputThousandths: 175_000_000, tookRemainder: false },
-      { unitId: c, basisPoints: 1747, basis: "VALUE", basisInputThousandths: 90_000_000, tookRemainder: false },
+      { unitId: c, basisPoints: 1748, basis: "VALUE", basisInputThousandths: 90_000_000, tookRemainder: true },
     ]);
   });
 
@@ -176,13 +177,15 @@ describe("the save takes a basis and stores how each figure was reached", () => 
     const stored = db.all("participationQuota").filter((q) => q.associationId === id);
     expect(stored.map((q) => q.basisInputThousandths)).toEqual([57_000_000_000n, 85_500_000_000n, 42_750_000_000n]);
     expect(stored.every((q) => typeof q.basisInputThousandths === "bigint")).toBe(true);
-    // RE-DERIVED from the stored rows alone: floor(10000 x kept / total kept), plus the remainder on the one marked row.
+    // RE-DERIVED from the stored rows alone: floor(10000 x kept / total kept), plus ONE point on each marked row.
     const total = stored.reduce((n, q) => n + (q.basisInputThousandths as bigint), 0n);
     const floors = stored.map((q) => Number((10_000n * (q.basisInputThousandths as bigint)) / total));
     const left = 10_000 - floors.reduce((x, y) => x + y, 0);
     expect(left).toBe(2);
-    expect(stored.map((q, i) => floors[i] + (q.tookRemainder ? left : 0))).toEqual(stored.map((q) => q.basisPoints));
-    expect(stored.map((q) => q.basisPoints)).toEqual([3076, 4617, 2307]);
+    expect(stored.filter((q) => q.tookRemainder)).toHaveLength(left);
+    expect(stored.map((q, i) => floors[i] + (q.tookRemainder ? 1 : 0))).toEqual(stored.map((q) => q.basisPoints));
+    // 3076.92, 4615.38, 2307.69: the two points go to .92 and .69, one each (it was 4617 to the largest Unit).
+    expect(stored.map((q) => q.basisPoints)).toEqual([3077, 4615, 2308]);
     // READ BACK: plain numbers, so the view can be turned into JSON (a BigInt makes JSON.stringify throw).
     const view = await readAssociation(db.direct, C, id, d("2026-01-01"));
     expect(view.units.map((x) => x.quotaBasisInputThousandths)).toEqual([57_000_000_000, 85_500_000_000, 42_750_000_000]);
@@ -311,11 +314,11 @@ describe("a change by basis is a new version: the old rows are closed, never edi
     ]);
   });
 
-  it("the save reports who took the remainder", async () => {
+  it("the save reports every Unit that took a leftover point", async () => {
     const [a, b, c] = [unit("01"), unit("02"), unit("03")];
     const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Report", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: a, basisPoints: 10_000 }] }));
     const result = await tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), attach: [b, c], quotas: [], quotaBasis: { basis: "EQUAL", units: [a, b, c].map((unitId) => ({ unitId })) } }));
-    expect(result).toEqual({ version: 2, remainder: { unitId: a, points: 1 } });
+    expect(result).toEqual({ version: 2, remainder: { unitIds: [a], points: 1 } });
   });
 });
 
@@ -394,7 +397,7 @@ describe("the preview computes and saves nothing", () => {
     expect(everything()).toBe(before);
   });
 
-  it("shows the figures and names the remainder holder, and writes no row of any kind", async () => {
+  it("shows the figures, names the Unit that took the point and the rule with its tie-break, and writes no row of any kind", async () => {
     const [a, b, c] = [unit("01"), unit("02"), unit("03")];
     const before = JSON.stringify([db.all("participationQuota"), db.all("assocUnit"), db.all("association")]);
     const preview = await previewQuotaSchedule(readOnlyClient(db.direct, NO_WRITES), { companyId: C, quotaBasis: { basis: "EQUAL", units: [c, b, a].map((unitId) => ({ unitId })) } });
@@ -402,18 +405,18 @@ describe("the preview computes and saves nothing", () => {
       basis: "EQUAL",
       basisInputUnit: "EQUAL_SHARE",
       quotas: [
-        { unitId: a, unitNumber: "01", basisInputThousandths: 1000, basisPoints: 3334, percent: "33.34%", tookRemainder: true },
-        { unitId: b, unitNumber: "02", basisInputThousandths: 1000, basisPoints: 3333, percent: "33.33%", tookRemainder: false },
-        { unitId: c, unitNumber: "03", basisInputThousandths: 1000, basisPoints: 3333, percent: "33.33%", tookRemainder: false },
+        { unitId: a, unitNumber: "01", label: "01", basisInputThousandths: 1000, basisPoints: 3334, percent: "33.34%", tookRemainder: true },
+        { unitId: b, unitNumber: "02", label: "02", basisInputThousandths: 1000, basisPoints: 3333, percent: "33.33%", tookRemainder: false },
+        { unitId: c, unitNumber: "03", label: "03", basisInputThousandths: 1000, basisPoints: 3333, percent: "33.33%", tookRemainder: false },
       ],
       sum: 10_000,
       remainder: {
-        unitId: a,
-        unitNumber: "01",
         points: 1,
         percent: "0.01%",
-        rule: "LARGEST_UNIT_FIRST_AMONG_TIES",
-        sentence: "Unit 01 takes the 0.01% left over by rounding: it is the largest Unit (all are equal, so the first by unit number).",
+        rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING",
+        units: [{ unitId: a, unitNumber: "01", label: "01" }],
+        // ONE Unit: "takes it" (the whole 0.01%), not "one point of it", and the rule in the singular.
+        sentence: "Rounding left 0.01% over, and 1 Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.",
       },
       balanced: true,
       failures: [],
@@ -440,7 +443,7 @@ describe("the preview computes and saves nothing", () => {
     expect(short.quotas.map((q) => q.basisPoints)).toEqual([5000, 5000]);
     const whole = await previewQuotaSchedule(db.direct, { companyId: C, associationId: id, attach: [c], quotaBasis: { basis: "EQUAL", units: [a, b, c].map((unitId) => ({ unitId })) } });
     expect(whole.balanced).toBe(true);
-    expect(whole.remainder?.unitNumber).toBe("01");
+    expect(whole.remainder?.units.map((x) => x.unitNumber)).toEqual(["01"]);
   });
 
   it("inputs that cannot be computed are refused by name, as the save refuses them", async () => {
@@ -523,10 +526,351 @@ describe("THE CONVENIENCE CANNOT BYPASS THE RULE: a computed schedule is judged 
     expect(db.all("participationQuota").filter((q) => q.version === 2)).toEqual([]);
   });
 
-  it("two Units recorded as taking the remainder are refused after the write (the stored rows are re-read)", async () => {
-    const [a, b, c] = [unit("01"), unit("02"), unit("03")];
-    h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q, i) => ({ ...q, tookRemainder: i < 2 })) });
-    const message = await refused(tx((t) => createAssociation(t, { companyId: C, name: "Two holders", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: { basis: "EQUAL", units: [a, b, c].map((unitId) => ({ unitId })) } })));
-    expect(message).toMatch(/Invariant broken after write: 2 Units are recorded as taking the rounding remainder/);
+  describe("THE COUNT CHECK after the write: the rows marked `tookRemainder` are EXACTLY as many as the points rounding left over", () => {
+    const equal = (ids: string[]) => ({ basis: "EQUAL" as const, units: ids.map((unitId) => ({ unitId })) });
+    const create = (name: string, ids: string[]) => tx((t) => createAssociation(t, { companyId: C, name, effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: equal(ids) }));
+
+    it("ONE TOO MANY: three equal Units leave 1 point; two rows marked is refused, and nothing is kept", async () => {
+      const ids = [unit("01"), unit("02"), unit("03")];
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q, i) => ({ ...q, tookRemainder: i < 2 })) });
+      expect(await refused(create("Too many", ids))).toBe("Invariant broken after write: 2 Unit(s) are recorded as taking a leftover point on 2026-01-01, and rounding left 1 point(s) over; the two must be equal");
+      expect(db.all("participationQuota")).toEqual([]);
+      expect(db.all("association")).toEqual([]);
+    });
+
+    it("ONE TOO FEW: seven equal Units leave 4 points; three rows marked is refused (a point somebody holds with nobody named)", async () => {
+      const ids = ["01", "02", "03", "04", "05", "06", "07"].map((n) => unit(n));
+      // The figures are left right (1429 x 4 + 1428 x 3 = 10000), so the sum check passes: only the count can catch it.
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q, i) => ({ ...q, tookRemainder: i < 3 })) });
+      expect(await refused(create("Too few", ids))).toBe("Invariant broken after write: 3 Unit(s) are recorded as taking a leftover point on 2026-01-01, and rounding left 4 point(s) over; the two must be equal");
+      expect(db.all("participationQuota")).toEqual([]);
+    });
+
+    it("NONE MARKED where a point was left: 3334 + 3333 + 3333 with no row marked is refused (the old silent remainder)", async () => {
+      const ids = [unit("01"), unit("02"), unit("03")];
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q) => ({ ...q, tookRemainder: false })), remainder: null });
+      expect(await refused(create("Silent", ids))).toMatch(/0 Unit\(s\) are recorded as taking a leftover point on 2026-01-01, and rounding left 1 point\(s\) over/);
+      expect(db.all("participationQuota")).toEqual([]);
+    });
+
+    it("ONE MARKED where NOTHING was left: four equal Units divide exactly; a marked row is refused (somebody named who took nothing)", async () => {
+      const ids = ["01", "02", "03", "04"].map((n) => unit(n));
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q, i) => ({ ...q, tookRemainder: i === 0 })) });
+      expect(await refused(create("Named for nothing", ids))).toMatch(/1 Unit\(s\) are recorded as taking a leftover point on 2026-01-01, and rounding left 0 point\(s\) over/);
+      expect(db.all("participationQuota")).toEqual([]);
+    });
+
+    it("THE COUNT IS TAKEN FROM THE STORED ROWS, not from what the computation said it left: a computation that lies about its own remainder is still held to the rows", async () => {
+      // Sixty of seventy marked is right; the computation's own report says 1. The check does not read the report.
+      const ids = Array.from({ length: 70 }, (_, i) => unit(String(i + 1)));
+      h.wrong = (real) => ({ ...real, remainder: { unitIds: [real.quotas[0].unitId], points: 1 } });
+      const { id } = await create("Seventy", ids);
+      expect(rows(id).filter((r) => r.tookRemainder)).toHaveLength(60);
+      // And the old rule's schedule - all sixty points on one Unit, one row marked - is refused by the same count.
+      const [first] = ids;
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q) => ({ ...q, basisPoints: 142 + (q.unitId === first ? 60 : 0), tookRemainder: q.unitId === first })) });
+      const message = await refused(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), quotas: [], quotaBasis: equal(ids) })));
+      expect(message).toBe("Invariant broken after write: 1 Unit(s) are recorded as taking a leftover point on 2026-02-01, and rounding left 60 point(s) over; the two must be equal");
+      expect(db.all("participationQuota").filter((q) => q.version === 2)).toEqual([]);
+    });
+
+    it("a computed row that stores NO figure it was computed from is refused by name: the count cannot be taken from a row with nothing to count from", async () => {
+      const ids = [unit("01"), unit("02"), unit("03")];
+      h.wrong = (real) => ({ ...real, quotas: real.quotas.map((q, i) => (i === 2 ? { ...q, basisInputThousandths: undefined as unknown as number } : q)) });
+      expect(await refused(create("No figure", ids))).toBe("Invariant broken after write: 1 quota(s) in force on 2026-01-01 were computed from a basis and store no figure it was computed from");
+      expect(db.all("participationQuota")).toEqual([]);
+    });
+
+    it("a schedule typed as figures marks nobody and is not held to a count: 3334 + 3333 + 3333 by hand saves", async () => {
+      const [a, b, c] = [unit("01"), unit("02"), unit("03")];
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "By hand", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: a, basisPoints: 3334 }, { unitId: b, basisPoints: 3333 }, { unitId: c, basisPoints: 3333 }] }));
+      expect(rows(id).map((r) => [r.basisPoints, r.tookRemainder])).toEqual([[3334, false], [3333, false], [3333, false]]);
+    });
+
+    it("a re-base closes the old marked rows: version 1's sixty flags are not counted against version 2", async () => {
+      const ids = Array.from({ length: 70 }, (_, i) => unit(String(i + 1), { sizeSqm: 50 }));
+      const { id } = await create("Rebase seventy", ids);
+      // Seven of the seventy are detached: 63 equal Units are 158 each, 46 left.
+      const result = await tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-03-01"), detach: ids.slice(63), quotas: [], quotaBasis: equal(ids.slice(0, 63)) }));
+      expect(result.remainder?.points).toBe(46);
+      expect(rows(id, 1).filter((r) => r.tookRemainder)).toHaveLength(60);
+      expect(rows(id, 2).filter((r) => r.tookRemainder)).toHaveLength(46);
+    });
+  });
+});
+
+describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one point to a Unit, ties by unit number ascending", () => {
+  const equal = (ids: string[]) => ({ basis: "EQUAL" as const, units: ids.map((unitId) => ({ unitId })) });
+  const SENTENCE_RULE = "The leftover goes to the Units with the largest fractional parts; where those are equal, in order of unit number, ascending.";
+
+  it("HIS 70-UNIT CASE, saved: 142 each and 60 left; sixty rows carry a point, the shares are 143 and 142, and the worst gap between two owners is ONE basis point", async () => {
+    // Sent in reverse, so the order of the payload is not what hands the points out.
+    const ids = Array.from({ length: 70 }, (_, i) => unit(String(i + 1)));
+    const quotaBasis = equal([...ids].reverse());
+    const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis });
+    const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Seventy flats", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis }));
+    const stored = rows(id);
+    const got = stored.map((r) => r.basisPoints);
+    expect(got.reduce((x, y) => x + y, 0)).toBe(10_000);
+    expect([...new Set(got)].sort()).toEqual([142, 143]);
+    expect(stored.filter((r) => r.tookRemainder)).toHaveLength(60);
+    expect(stored.every((r) => r.basisPoints === (r.tookRemainder ? 143 : 142))).toBe(true);
+    // THE NUMBER THE RULING IS ABOUT: one, not sixty.
+    expect(Math.max(...got) - Math.min(...got)).toBe(1);
+    // Units 1 to 60 took a point and 61 to 70 did not: by unit number, ascending, read as a number.
+    expect(stored.filter((r) => r.tookRemainder).map((r) => r.unitId)).toEqual(ids.slice(0, 60));
+
+    // THE PREVIEW NAMES EVERY ONE OF THEM, keeps the size of the whole leftover, and says the rule and its tie-break.
+    expect(preview.sum).toBe(10_000);
+    expect(preview.balanced).toBe(true);
+    expect(preview.remainder).toMatchObject({ points: 60, percent: "0.6%", rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING" });
+    // EVERY ONE of the sixty is in `units` - that is "the screen says which units".
+    expect(preview.remainder?.units).toEqual(ids.slice(0, 60).map((unitId, i) => ({ unitId, unitNumber: String(i + 1), label: String(i + 1) })));
+    // THE SENTENCE is bounded: the count, the size, six names, the rest counted, and the rule. Not sixty names.
+    expect(preview.remainder?.sentence).toBe(`Rounding left 0.6% over. 60 Units take 0.01% each: Unit 1, Unit 2, Unit 3, Unit 4, Unit 5, Unit 6 and 54 others. ${SENTENCE_RULE}`);
+    expect(preview.remainder?.sentence).not.toContain("Unit 7");
+    expect(preview.quotas.map((q) => [q.unitId, q.basisPoints, q.tookRemainder])).toEqual(stored.map((r) => [r.unitId, r.basisPoints, r.tookRemainder]));
+    // And the read names them too: the screen that shows a saved schedule has the same sixty.
+    const view = await readAssociation(db.direct, C, id, d("2026-01-01"));
+    expect(view.units.filter((x) => x.tookRemainder).map((x) => x.unitNumber)).toEqual(Array.from({ length: 60 }, (_, i) => String(i + 1)));
+    expect(view.history.quotaSchedules[0].quotas.filter((q) => q.tookRemainder)).toHaveLength(60);
+  });
+
+  it("SEVEN Units, saved: 1428 each and 4 left; four rows carry a point, and the sum is exactly 10000", async () => {
+    const ids = ["1", "2", "3", "4", "5", "6", "7"].map((n) => unit(n));
+    const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Seven", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: equal(ids) }));
+    expect(rows(id).map((r) => [r.basisPoints, r.tookRemainder])).toEqual([[1429, true], [1429, true], [1429, true], [1429, true], [1428, false], [1428, false], [1428, false]]);
+    expect(rows(id).reduce((n, r) => n + r.basisPoints, 0)).toBe(10_000);
+  });
+
+  it("THE TIE-BREAK IS UNIT NUMBER, ASCENDING, READ AS A NUMBER: of 2, 9 and 10 with two points to give, 2 and 9 take them", async () => {
+    // Sizes 1, 1 and 4: 1666.67, 1666.67, 6666.67 - three equal fractional parts and two points. (10, 2, 1
+    // could not tell the orders apart: 1 is first as a number and as text.) Here every other order gives
+    // a different pair: as text "10" < "2" < "9" gives 10 and 2; descending gives 10 and 9; by size gives
+    // 10 first; by the payload gives 9 and 10; by id gives 9 and 10.
+    const [u9, u10, u2] = [unit("9", { sizeSqm: 10 }), unit("10", { sizeSqm: 40 }), unit("2", { sizeSqm: 10 })];
+    const quotaBasis = { basis: "AREA" as const, units: [u9, u10, u2].map((unitId) => ({ unitId })) };
+    const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis });
+    expect(preview.quotas.map((q) => [q.unitNumber, q.basisPoints, q.tookRemainder])).toEqual([["2", 1667, true], ["9", 1667, true], ["10", 6666, false]]);
+    expect(preview.remainder?.units.map((x) => x.unitNumber)).toEqual(["2", "9"]);
+    expect(preview.remainder?.rule).toBe("LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING");
+    expect(preview.remainder?.sentence).toBe(`Rounding left 0.02% over. 2 Units take 0.01% each: Unit 2, Unit 9. ${SENTENCE_RULE}`);
+    const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Two nine ten", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis }));
+    expect(rows(id).filter((r) => r.tookRemainder).map((r) => r.unitId)).toEqual([u2, u9]);
+    expect(rows(id).reduce((n, r) => n + r.basisPoints, 0)).toBe(10_000);
+  });
+
+  it("THE SENTENCE NAMES AT MOST SIX and counts the rest; `units` always has them all", async () => {
+    const reset = () => {
+      db = new FakePrisma({ schema: true });
+      property = db.seed("property", { companyId: C, name: "Hodan Towers", isDeleted: false }).id as string;
+    };
+    const equalOf = async (count: number) => {
+      reset();
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: equal(Array.from({ length: count }, (_, i) => unit(String(i + 1)))) });
+      return { sentence: preview.remainder?.sentence, points: preview.remainder?.points, listed: preview.remainder?.units.length };
+    };
+    // 19 equal Units leave 6: all six are named and nobody is "others".
+    expect(await equalOf(19)).toEqual({ points: 6, listed: 6, sentence: `Rounding left 0.06% over. 6 Units take 0.01% each: Unit 1, Unit 2, Unit 3, Unit 4, Unit 5, Unit 6. ${SENTENCE_RULE}` });
+    // 27 equal Units leave 10: six names and "4 others", and all ten in the list.
+    expect(await equalOf(27)).toEqual({ points: 10, listed: 10, sentence: `Rounding left 0.1% over. 10 Units take 0.01% each: Unit 1, Unit 2, Unit 3, Unit 4, Unit 5, Unit 6 and 4 others. ${SENTENCE_RULE}` });
+    // SEVEN points, for "1 other" in the singular. No equal-share building leaves exactly seven (the
+    // count would have to divide 9993), so by area: seven Units of 10 beside one of 340 are 243.90 x 7
+    // and 8292.68 - seven points, and the seven small Units have the larger fractional part.
+    reset();
+    const ids = [...Array.from({ length: 7 }, (_, i) => unit(String(i + 1), { sizeSqm: 10 })), unit("8", { sizeSqm: 340 })];
+    const seven = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "AREA", units: ids.map((unitId) => ({ unitId })) } });
+    expect(seven.quotas.map((q) => q.basisPoints)).toEqual([244, 244, 244, 244, 244, 244, 244, 8292]);
+    expect(seven.remainder?.units.map((x) => x.unitNumber)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+    expect(seven.remainder?.sentence).toBe(`Rounding left 0.07% over. 7 Units take 0.01% each: Unit 1, Unit 2, Unit 3, Unit 4, Unit 5, Unit 6 and 1 other. ${SENTENCE_RULE}`);
+  });
+
+  describe("TWO UNITS OF ONE NUMBER are never named alike", () => {
+    const BLOCK_D = "dddddddddddddddddddddddd";
+    const seedBuildings = () => {
+      db.seed("building", { id: BUILDING, companyId: C, propertyId: property, name: "Hodan Towers", isDeleted: false });
+      db.seed("building", { id: BLOCK_D, companyId: C, propertyId: property, name: "Block D", isDeleted: false });
+    };
+
+    it("two A-1s in two Buildings, both taking a point: each is named with its Building, and the sentence says what orders them", async () => {
+      seedBuildings();
+      // Sizes 10, 10 and 40: three equal fractional parts, two points - both A-1s take one, the lower id first.
+      const first = unit("A-1", { id: "111111111111111111111111", buildingId: BLOCK_D, sizeSqm: 10 });
+      const second = unit("A-1", { id: "222222222222222222222222", buildingId: BUILDING, sizeSqm: 10 });
+      const big = unit("B-9", { sizeSqm: 40 });
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "AREA", units: [big, second, first].map((unitId) => ({ unitId })) } });
+      expect(preview.remainder?.units).toEqual([
+        { unitId: first, unitNumber: "A-1", label: "A-1 in Block D" },
+        { unitId: second, unitNumber: "A-1", label: "A-1 in Hodan Towers" },
+      ]);
+      expect(preview.remainder?.sentence).toBe(
+        "Rounding left 0.02% over. 2 Units take 0.01% each: Unit A-1 in Block D, Unit A-1 in Hodan Towers. The leftover goes to the Units with the largest fractional parts; where those are equal, in order of unit number, ascending; Units with the same number, in order of their record id.",
+      );
+      expect(preview.remainder?.sentence).not.toContain("Unit A-1, Unit A-1");
+      // The rows carry the same names; a Unit whose number nobody shares keeps its plain number.
+      expect(preview.quotas.map((q) => [q.unitNumber, q.label])).toEqual([["A-1", "A-1 in Block D"], ["A-1", "A-1 in Hodan Towers"], ["B-9", "B-9"]]);
+    });
+
+    it("two of one number in the SAME Building fall back to the record id: the Building would not tell them apart", async () => {
+      seedBuildings();
+      const first = unit("A-1", { id: "111111111111111111111111", sizeSqm: 10 });
+      const second = unit("A-1", { id: "222222222222222222222222", sizeSqm: 10 });
+      const big = unit("B-9", { sizeSqm: 40 });
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "AREA", units: [big, second, first].map((unitId) => ({ unitId })) } });
+      expect(preview.remainder?.units.map((x) => x.label)).toEqual(["A-1 (record 111111111111111111111111)", "A-1 (record 222222222222222222222222)"]);
+    });
+
+    it("an ordinary building reads no Building at all: the extra read happens only when a number repeats", async () => {
+      seedBuildings();
+      const ids = [unit("1"), unit("2"), unit("3")];
+      let buildingReads = 0;
+      const counting = new Proxy(db.direct, {
+        get: (target, prop, receiver) => {
+          if (prop === "building") buildingReads += 1;
+          return Reflect.get(target, prop, receiver);
+        },
+      });
+      const preview = await previewQuotaSchedule(counting, { companyId: C, quotaBasis: equal(ids) });
+      expect(buildingReads).toBe(0);
+      expect(preview.remainder?.sentence).toBe("Rounding left 0.01% over, and 1 Unit takes it: Unit 1. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.");
+    });
+  });
+
+  describe("ONE ORDER: 'unit number, ascending' is the house order (compareUnitNumbers), then the id - in the tie-break and in the read", () => {
+    // Seven equal Units, four points. The house order lists letter-prefixed numbers FIRST (G01, G02, 1,
+    // 2, 10, 11, 20); the comparator this replaced read them LAST (1, 2, 10, 11, 20, G01, G02).
+    const LETTERED = ["10", "G02", "2", "20", "G01", "11", "1"];
+    it("A LETTER-PREFIXED BUILDING: G01 and G02 are first, so they take points - and the read lists the Units in that same order", async () => {
+      const ids = Object.fromEntries(LETTERED.map((n) => [n, unit(n)]));
+      const quotaBasis = equal(LETTERED.map((n) => ids[n]));
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis });
+      expect(preview.quotas.map((q) => q.unitNumber)).toEqual(["G01", "G02", "1", "2", "10", "11", "20"]);
+      expect(preview.remainder?.units.map((x) => x.unitNumber)).toEqual(["G01", "G02", "1", "2"]);
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Shops below", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis }));
+      expect(rows(id).filter((r) => r.tookRemainder).map((r) => r.unitId)).toEqual(["G01", "G02", "1", "2"].map((n) => ids[n]));
+      // THE READ: the same order, so the four listed first are the four that took a point.
+      const view = await readAssociation(db.direct, C, id, d("2026-01-01"));
+      expect(view.units.map((x) => [x.unitNumber, x.tookRemainder])).toEqual([["G01", true], ["G02", true], ["1", true], ["2", true], ["10", false], ["11", false], ["20", false]]);
+    });
+
+    it("AN ALL-NUMERIC BUILDING: nothing moves - the house order and the comparator it replaced agree, in the tie-break and in the read", async () => {
+      // The old comparator, written out here so the claim is checked and not remembered.
+      const old = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+      const numbers = ["1", "2", "9", "10", "11", "20", "99", "100", "101", "1001", "70", "7", "33"];
+      const ids = Object.fromEntries(numbers.map((n) => [n, unit(n)]));
+      const quotaBasis = equal([...numbers].reverse().map((n) => ids[n]));
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis });
+      const byOld = [...numbers].sort(old);
+      expect(preview.quotas.map((q) => q.unitNumber)).toEqual(byOld);
+      // 13 Units: 769 each, 3 left - the same three under either order.
+      expect(preview.remainder?.units.map((x) => x.unitNumber)).toEqual(byOld.slice(0, 3));
+      expect(byOld.slice(0, 3)).toEqual(["1", "2", "7"]);
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Numbers only", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis }));
+      const view = await readAssociation(db.direct, C, id, d("2026-01-01"));
+      expect(view.units.map((x) => x.unitNumber)).toEqual(byOld);
+    });
+
+    it("THE READ falls to the id for two Units of one number: its order does not depend on the order the rows were stored in", async () => {
+      const high = unit("5", { id: "999999999999999999999999" });
+      const low = unit("5", { id: "111111111111111111111111" });
+      const other = unit("4");
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Fives", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: equal([high, low, other]) }));
+      const view = await readAssociation(db.direct, C, id, d("2026-01-01"));
+      expect(view.units.map((x) => x.unitId)).toEqual([other, low, high]);
+      expect(view.units.map((x) => x.tookRemainder)).toEqual([true, false, false]);
+    });
+
+    it("numbers that differ only in CASE are one number to the house order, and the id settles them", async () => {
+      const upper = unit("A1", { id: "222222222222222222222222" });
+      const lower = unit("a1", { id: "111111111111111111111111" });
+      const third = unit("B1", { id: "333333333333333333333333" });
+      for (const sent of [[upper, lower, third], [third, lower, upper]]) {
+        const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: equal(sent) });
+        expect(preview.remainder?.units.map((x) => x.unitId), sent.join(",")).toEqual([lower]);
+      }
+    });
+  });
+
+  it("a LARGER fractional part still comes before a lower unit number: the tie-break only breaks ties", async () => {
+    // 33, 70, 70 of 173: 1907.51, 4046.24, 4046.24. One point; Unit 3 has the largest fraction and takes it over Units 1 and 2.
+    const [u1, u2, u3] = [unit("1", { sizeSqm: 70 }), unit("2", { sizeSqm: 70 }), unit("3", { sizeSqm: 33 })];
+    const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "AREA", units: [u1, u2, u3].map((unitId) => ({ unitId })) } });
+    expect(preview.quotas.map((q) => [q.unitNumber, q.basisPoints, q.tookRemainder])).toEqual([["1", 4046, false], ["2", 4046, false], ["3", 1908, true]]);
+  });
+
+  describe("DETERMINISM THROUGH ALL FOUR DOORS: the same Units in three payload orders, and the same Units take the points every time", () => {
+    // Seven equal Units: 1428 each, 4 points, seven identical fractional parts - the tie-break decides
+    // all four. The numbers are chosen so that every wrong order names a different four:
+    //   as numbers, ascending (the rule):  1, 2, 9, 10
+    //   as text:                           1, 10, 100, 11
+    //   descending:                        100, 20, 11, 10
+    //   by id (ids run AGAINST the numbers): 100, 20, 11, 10
+    const NUMBERS = ["1", "2", "9", "10", "11", "20", "100"];
+    const idOf = (n: string) => `7${String(999 - Number(n)).padStart(23, "0")}`;
+    const ORDERS: Record<string, string[]> = {
+      "as numbered": ["1", "2", "9", "10", "11", "20", "100"],
+      reversed: ["100", "20", "11", "10", "9", "2", "1"],
+      shuffled: ["11", "100", "2", "20", "10", "1", "9"],
+    };
+    const EXPECTED = ["1", "2", "9", "10"];
+    /** A fresh database each time: a Unit is in one Association at a time, so a door cannot be walked through twice on one. */
+    const fresh = (seedOrder: string[]) => {
+      db = new FakePrisma({ schema: true });
+      property = db.seed("property", { companyId: C, name: "Hodan Towers", isDeleted: false }).id as string;
+      db.seed("building", { id: BUILDING, companyId: C, propertyId: property, name: "Hodan Towers", isDeleted: false });
+      // Seeded in the payload's order too, so neither the order of the request nor the order of the rows in the collection can be what decides.
+      for (const n of seedOrder) unit(n, { id: idOf(n) });
+    };
+    const basis = (order: string[]) => equal(order.map(idOf));
+    const numberOf = (unitId: string) => NUMBERS.find((n) => idOf(n) === unitId)!;
+    const storedHolders = (associationId: string, version = 1) => rows(associationId, version).filter((r) => r.tookRemainder).map((r) => numberOf(r.unitId));
+    const storedFigures = (associationId: string, version = 1) => Object.fromEntries(rows(associationId, version).map((r) => [numberOf(r.unitId), r.basisPoints]));
+    const FIGURES = { "1": 1429, "2": 1429, "9": 1429, "10": 1429, "11": 1428, "20": 1428, "100": 1428 };
+
+    for (const [name, order] of Object.entries(ORDERS)) {
+      it(`the PREVIEW, sent ${name}`, async () => {
+        fresh(order);
+        const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: basis(order) });
+        expect(preview.remainder?.units.map((x) => x.unitNumber)).toEqual(EXPECTED);
+        expect(Object.fromEntries(preview.quotas.map((q) => [q.unitNumber, q.basisPoints]))).toEqual(FIGURES);
+        expect(preview.sum).toBe(10_000);
+      });
+
+      it(`CREATE, sent ${name}`, async () => {
+        fresh(order);
+        const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Create", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: basis(order) }));
+        expect(storedHolders(id)).toEqual(EXPECTED);
+        expect(storedFigures(id)).toEqual(FIGURES);
+      });
+
+      it(`a MEMBERSHIP CHANGE, sent ${name}`, async () => {
+        fresh(order);
+        // One Unit by a typed figure first; the other six are attached and the whole schedule re-based, in the payload's order.
+        const first = idOf(order[0]);
+        const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Change", effectiveFrom: d("2026-01-01"), quotas: [{ unitId: first, basisPoints: 10_000 }] }));
+        const result = await tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), attach: order.slice(1).map(idOf), quotas: [], quotaBasis: basis(order) }));
+        expect(result.remainder?.unitIds.map(numberOf)).toEqual(EXPECTED);
+        expect(storedHolders(id, 2)).toEqual(EXPECTED);
+        expect(storedFigures(id, 2)).toEqual(FIGURES);
+      });
+
+      it(`the BUILDING TICK, sent ${name}`, async () => {
+        fresh(order);
+        const done = await tx((t) => attachAssocBuilding(t, { companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: basis(order) }, { isModuleOn: () => true }));
+        expect(storedHolders(done.associationId)).toEqual(EXPECTED);
+        expect(storedFigures(done.associationId)).toEqual(FIGURES);
+      });
+    }
+
+    it("and the same save twice gives the same figures: nothing moves between two identical saves", async () => {
+      fresh(ORDERS.shuffled);
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Twice", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: basis(ORDERS.shuffled) }));
+      await tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), quotas: [], quotaBasis: basis(ORDERS.reversed) }));
+      await tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-03-01"), quotas: [], quotaBasis: basis(ORDERS["as numbered"]) }));
+      for (const version of [1, 2, 3]) {
+        expect(storedHolders(id, version), `version ${version}`).toEqual(EXPECTED);
+        expect(storedFigures(id, version), `version ${version}`).toEqual(FIGURES);
+      }
+    });
   });
 });

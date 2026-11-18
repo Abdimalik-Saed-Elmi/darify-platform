@@ -120,9 +120,10 @@ export const changeMembershipHandler = async (req: AuthedRequest, res: Response)
 };
 
 /**
- * POST /associations/quota-preview (the quota tool, stage one): the schedule a basis would give and
- * who would take the rounding remainder, BEFORE anybody saves. Computes and reads; writes nothing,
- * so there is no transaction and no audit row.
+ * POST /associations/quota-preview (the quota tool, stage one): the schedule a basis would give, and
+ * EVERY Unit that would take one of the points rounding leaves over (with the rule and its tie-break,
+ * unit number ascending, as a code and as a sentence), BEFORE anybody saves. Computes and reads;
+ * writes nothing, so there is no transaction and no audit row.
  */
 export const quotaPreviewHandler = async (req: AuthedRequest, res: Response) => {
   try {

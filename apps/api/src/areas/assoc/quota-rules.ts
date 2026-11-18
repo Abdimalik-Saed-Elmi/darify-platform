@@ -55,6 +55,19 @@ export function quotaScheduleFailures(quotas: readonly QuotaInput[], attachedUni
   return out;
 }
 
+/**
+ * How many points rounding leaves over for a schedule computed from these weights: 10000 less the sum
+ * of floor(10000 x weight / total). It is what `changeMembership` re-proves a stored schedule against
+ * (the number of rows marked `tookRemainder` must be exactly this), and it is deliberately its OWN
+ * arithmetic, from the stored integers: it does not call the function that handed the points out.
+ */
+export function quotaLeftoverPoints(thousandths: readonly bigint[]): number {
+  const whole = BigInt(QUOTA_WHOLE);
+  const total = thousandths.reduce((sum, t) => sum + t, 0n);
+  if (total <= 0n) return 0;
+  return Number(whole - thousandths.reduce((sum, t) => sum + (whole * t) / total, 0n));
+}
+
 /** Effective-dated row: in force on `at` when effectiveFrom <= at < effectiveTo (or no end). */
 export type EffectiveDated = { effectiveFrom: Date; effectiveTo?: Date | null };
 

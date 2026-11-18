@@ -9,26 +9,43 @@
  *   - VALUE: each Unit's typed value over the total value.
  *
  * It returns a whole schedule in integer basis points summing to exactly QUOTA_WHOLE (10000), and
- * WHICH Unit took the rounding remainder, so the screen can name him before anybody saves.
+ * WHICH Units took a leftover point, so the screen can name every one of them before anybody saves.
  *
- * THE REMAINDER RULE (his words are "the largest unit, or the first"; this file picks one):
+ * THE REMAINDER RULE (the owner, 18 November 2026, 20:15 section 1, ruling against his own earlier
+ * wording): LARGEST REMAINDER.
  *
  *     Every Unit gets floor(10000 x its number / the total). Whatever is left over - the points the
- *     flooring dropped, always fewer than the number of Units - goes, ALL of it, to THE LARGEST UNIT,
- *     and to THE FIRST AMONG EQUALS in the order the Units were given.
+ *     flooring dropped, always fewer than the number of Units - is handed out ONE POINT AT A TIME to
+ *     the Units with THE LARGEST FRACTIONAL PARTS. Units whose fractional parts are EQUAL take it in
+ *     the order the Units were given, which `association.service.ts` makes UNIT NUMBER, ASCENDING.
  *
- *   So three equal Units are 3333 x 3 = 9999 and the first of them is given the one point: 3334, 3333,
- *   3333. "Largest" is by the number the basis is computed from (the area, the value), so on an EQUAL
- *   schedule every Unit ties and the first takes it. The caller decides what "first" means by the order
- *   it passes; `association.service.ts` passes Units by unit number, so the holder does not depend on
- *   the order a screen happened to send them in.
+ *   So three equal Units are 3333 x 3 = 9999 and the first of them takes the one point: 3334, 3333,
+ *   3333. Seventy equal Units are 142 x 70 = 9940 and the first sixty by unit number take a point
+ *   each: sixty at 143 and ten at 142. The worst gap between two identical Units is ONE basis point.
  *
- *   ONE holder, never several: `ParticipationQuota.tookRemainder` is true on a single row, because the
- *   ruling is that the screen says WHO, and "these forty-one Units" is not a who. This is why core's
- *   `standingSharesWithDesignatedHolder` (largest remainder: one point each to the largest fractional
- *   parts) is NOT used here - on seven equal Units it hands a point to four of them. The cost of one
- *   holder is stated, not hidden: he carries up to (Units - 1) points, and `remainder.points` returns
- *   how many, so the screen can show the size of it as well as the name.
+ *   WHAT THIS REPLACED, and why it is on the record: until that ruling the whole leftover went to one
+ *   Unit, the largest. On seventy equal Units that one Unit held 202 beside neighbours at 142 - "a man
+ *   paying 42% more levy than his neighbour because he was first in a list is not a rounding detail,
+ *   it is a bill he would be right to refuse." "The screen says which" survives, and now says which
+ *   UNITS: `ParticipationQuota.tookRemainder` means "took one of the leftover points" and several rows
+ *   carry it - exactly as many rows as there were points.
+ *
+ *   EQUAL FRACTIONAL PARTS ARE THE NORMAL CASE, not the edge: on an EQUAL schedule every Unit ties, so
+ *   the tie-break decides every point. It is therefore deterministic and NAMED (`QUOTA_REMAINDER_RULE`
+ *   is returned by the preview beside the Units): "a figure that moves between two identical saves is
+ *   a figure nobody can defend in front of an owner." The pure function below knows only "the order
+ *   given"; the service sorts by unit number (read as a number: 2 before 10), then by id, before it
+ *   calls, so the order a screen sent the Units in changes nothing.
+ *
+ *   THE ARITHMETIC IS CORE'S, not a second copy: `standingSharesWithDesignatedHolder`
+ *   (src/areas/core/ownership-shares.ts) apportions a STANDING share by largest remainder with a
+ *   recorded tie-break, and its header says why such a share never rotates - "a rotating share would
+ *   be an ownership percentage that changes with no transaction behind it". A Participation Quota is a
+ *   standing fact in the same sense, so it uses the standing rule and never the levy run's rotating
+ *   one (src/utils/apportion.ts). That function breaks ties by its designated holder and then by key,
+ *   ascending; here each Unit's key is its POSITION in the order given (zero-padded, so text order is
+ *   position order) and the designated holder is the first position, which makes "holder first, then
+ *   key ascending" one rule: the order given.
  *
  * A REFUSAL IS BY NAME. An AREA schedule with a Unit that has no size is refused, naming the Unit: a
  * silent zero would hand that owner a free ride paid for by his neighbours. A VALUE that is missing,
@@ -36,9 +53,10 @@
  *
  * THIS IS A CONVENIENCE, NEVER A BYPASS. What it returns is still put through `quotaScheduleFailures`
  * (quota-rules.ts) and the post-write re-proof in `changeMembership`, exactly as a hand-typed schedule
- * is. In particular a Unit so small that its floor is 0 basis points comes out of here as 0 and is
- * refused THERE: whether a Unit may hold no share is the owner's open question, and it is not settled
- * in this file by quietly bumping the figure to 1.
+ * is. In particular a Unit so small that it ends on 0 basis points comes out of here as 0 and is
+ * refused THERE: zero share stays refused (the owner, 20:15 section 4 - a Unit that owes nothing is
+ * left out of the basis, never given a zero share), and it is not settled in this file by quietly
+ * bumping the figure to 1.
  *
  * Integers only once the inputs are scaled (thousandths; BigInt for the products), for ADR-010's reason.
  *
@@ -46,16 +64,21 @@
  * recorded. On the VALUE basis the input is a Unit's worth, which is money, and ADR-010 holds no new
  * money as a float; and the integer is EXACTLY the number the apportionment divided, so an audit can
  * re-derive every figure of a schedule from its stored rows alone: floor(10000 x thousandths / sum of
- * thousandths), plus the remainder on the one row marked. An equal share is 1.000, stored as 1000.
+ * thousandths), plus ONE point on each row marked `tookRemainder`. An equal share is 1.000, stored as 1000.
  */
 
-import { QUOTA_WHOLE, type UnitLabel } from "@/areas/assoc/quota-rules";
+import { type UnitLabel } from "@/areas/assoc/quota-rules";
+import { standingSharesWithDesignatedHolder } from "@/areas/core/ownership-shares";
 
 export const QUOTA_BASES = ["AREA", "EQUAL", "VALUE"] as const;
 export type QuotaBasis = (typeof QUOTA_BASES)[number];
 
-/** The rule above, as a code the API returns beside the holder so a screen can word it. */
-export const QUOTA_REMAINDER_RULE = "LARGEST_UNIT_FIRST_AMONG_TIES" as const;
+/**
+ * The rule above, as a code the API returns beside the Units that took a point, so a screen can word
+ * it. It names the tie-break as well as the method, because on an equal-share building the tie-break
+ * is what decides every point.
+ */
+export const QUOTA_REMAINDER_RULE = "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING" as const;
 
 /**
  * One Unit and the number its share is computed from: its area (AREA), its typed value (VALUE).
@@ -72,7 +95,7 @@ export type ComputedQuota = {
    * apportionment used, to the digit. Stored on the row.
    */
   basisInputThousandths: number;
-  /** True on the one Unit that absorbed the remainder; false everywhere when the split was exact. */
+  /** True on every Unit that took ONE of the leftover points; false everywhere when the split was exact. */
   tookRemainder: boolean;
 };
 
@@ -80,8 +103,11 @@ export type ComputedQuotaSchedule = {
   basis: QuotaBasis;
   /** In the order the Units were given. */
   quotas: ComputedQuota[];
-  /** Who took the leftover and how many points it was; null when the split was exact. */
-  remainder: { unitId: string; points: number } | null;
+  /**
+   * How many points the flooring left over, and the Units that took one each, in the order given
+   * (`unitIds.length === points`, always). Null when the split was exact.
+   */
+  remainder: { unitIds: string[]; points: number } | null;
 };
 
 /** The inputs cannot be turned into a schedule. One sentence per reason, each naming its Unit. */
@@ -148,26 +174,24 @@ export function quotaBasisFailures(basis: QuotaBasis, units: readonly QuotaBasis
 }
 
 /**
- * The schedule for a basis: integer basis points summing to exactly 10000, and who took the remainder.
- * Throws `QuotaBasisError` (naming each Unit) when a Unit has no usable number.
+ * The schedule for a basis: integer basis points summing to exactly 10000, and which Units took a
+ * leftover point. Throws `QuotaBasisError` (naming each Unit) when a Unit has no usable number.
+ *
+ * THE ORDER GIVEN IS THE TIE-BREAK: among Units with equal fractional parts, an earlier Unit takes a
+ * point before a later one.
  */
 export function computeQuotaSchedule(basis: QuotaBasis, units: readonly QuotaBasisUnit[], unitLabel: UnitLabel = byId): ComputedQuotaSchedule {
   const { parts, failures } = weights(basis, units, unitLabel);
   if (failures.length) throw new QuotaBasisError(failures);
 
-  const whole = BigInt(QUOTA_WHOLE);
-  const total = parts.reduce((sum, p) => sum + BigInt(p), 0n);
-  const floors = parts.map((p) => Number((whole * BigInt(p)) / total));
-  const left = QUOTA_WHOLE - floors.reduce((sum, f) => sum + f, 0);
+  // THE REMAINDER RULE, by core's standing-share function. A Unit's key is its position in the order
+  // given, zero-padded so that the function's last tie-break (key, ascending, as text) is that order;
+  // the designated holder is the first position, which the same order already puts first.
+  const width = String(units.length).length;
+  const key = (i: number) => String(i).padStart(width, "0");
+  const shares = standingSharesWithDesignatedHolder(parts.map((p, i) => ({ key: key(i), parts: p })), key(0));
 
-  // THE REMAINDER RULE: the largest Unit, and the first among equals (strictly greater, so an earlier
-  // Unit is never displaced by a later one of the same size).
-  let holder = 0;
-  for (let i = 1; i < parts.length; i += 1) if (parts[i] > parts[holder]) holder = i;
-
-  const quotas = units.map((u, i) => {
-    const took = left > 0 && i === holder;
-    return { unitId: u.unitId, basisPoints: floors[i] + (took ? left : 0), basisInputThousandths: parts[i], tookRemainder: took };
-  });
-  return { basis, quotas, remainder: left > 0 ? { unitId: units[holder].unitId, points: left } : null };
+  const quotas = units.map((u, i) => ({ unitId: u.unitId, basisPoints: shares[i].basisPoints, basisInputThousandths: parts[i], tookRemainder: shares[i].residual }));
+  const took = quotas.filter((q) => q.tookRemainder).map((q) => q.unitId);
+  return { basis, quotas, remainder: took.length ? { unitIds: took, points: took.length } : null };
 }

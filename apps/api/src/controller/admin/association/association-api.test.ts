@@ -109,7 +109,7 @@ describe("Association API", () => {
   });
 
   // ----- the quota tool, stage one (the owner, 18 November 2026) -----
-  it("POST /quota-preview computes by basis and names who takes the remainder, and saves nothing", async () => {
+  it("POST /quota-preview computes by basis, names every Unit that takes a leftover point and the rule with its tie-break, and saves nothing", async () => {
     const res = await api("POST", "/quota-preview", { quotaBasis: { basis: "EQUAL", units: units.map((unitId) => ({ unitId })) } });
     expect(res.status).toBe(200);
     expect(res.body.data.quotas.map((q: { unitNumber: string; basisPoints: number; tookRemainder: boolean }) => [q.unitNumber, q.basisPoints, q.tookRemainder])).toEqual([
@@ -117,7 +117,11 @@ describe("Association API", () => {
       ["02", 3333, false],
       ["03", 3333, false],
     ]);
-    expect(res.body.data).toMatchObject({ basis: "EQUAL", sum: 10_000, balanced: true, failures: [], remainder: { unitId: units[0], unitNumber: "01", points: 1, rule: "LARGEST_UNIT_FIRST_AMONG_TIES" } });
+    expect(res.body.data).toMatchObject({ basis: "EQUAL", sum: 10_000, balanced: true, failures: [], remainder: { points: 1, percent: "0.01%", rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING", units: [{ unitId: units[0], unitNumber: "01", label: "01" }] } });
+    expect(res.body.data.remainder.sentence).toBe("Rounding left 0.01% over, and 1 Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.");
+    // The single holder the response once named is gone, not left beside the list to be read by mistake.
+    expect(res.body.data.remainder).not.toHaveProperty("unitId");
+    expect(res.body.data.remainder).not.toHaveProperty("unitNumber");
     expect(h.db.all("association")).toEqual([]);
     expect(h.db.all("participationQuota")).toEqual([]);
     expect(h.db.all("auditLog")).toEqual([]);
@@ -129,15 +133,15 @@ describe("Association API", () => {
     expect(String(res.body.error)).toMatch(/Unit 01 has no size recorded/);
   });
 
-  it("POST / with a basis saves the whole schedule in one go: VALUE, snapshotted, one row holding the remainder", async () => {
+  it("POST / with a basis saves the whole schedule in one go: VALUE, snapshotted, the one leftover point on the largest fractional part", async () => {
     const values = [250_000, 175_000, 90_000];
     const res = await api("POST", "/", { name: "By value", effectiveFrom: "2026-01-01", quotaBasis: { basis: "VALUE", units: units.map((unitId, i) => ({ unitId, value: values[i] })) } });
     expect(res.status).toBe(201);
     expect(res.body.data.quotaSum).toBe(10_000);
     expect(res.body.data.units.map((u: { quotaBasisPoints: number; quotaBasis: string; quotaBasisInputThousandths: number; tookRemainder: boolean }) => [u.quotaBasisPoints, u.quotaBasis, u.quotaBasisInputThousandths, u.tookRemainder])).toEqual([
-      [4855, "VALUE", 250_000_000, true],
+      [4854, "VALUE", 250_000_000, false],
       [3398, "VALUE", 175_000_000, false],
-      [1747, "VALUE", 90_000_000, false],
+      [1748, "VALUE", 90_000_000, true],
     ]);
     expect(h.db.all("participationQuota").filter((q) => q.tookRemainder === true)).toHaveLength(1);
   });
@@ -152,7 +156,9 @@ describe("Association API", () => {
     const id = created.body.data.id as string;
     const read = await api("GET", `/${id}?asOf=2026-02-01`);
     expect(read.status).toBe(200);
-    expect(read.body.data.units.map((u: { quotaBasisPoints: number }) => u.quotaBasisPoints)).toEqual([3076, 4617, 2307]);
+    expect(read.body.data.units.map((u: { quotaBasisPoints: number }) => u.quotaBasisPoints)).toEqual([3077, 4615, 2308]);
+    // Two points were left and two Units took one each: both are marked, through the wire.
+    expect(read.body.data.units.map((u: { tookRemainder: boolean }) => u.tookRemainder)).toEqual([true, false, true]);
     expect(read.body.data.units.map((u: { quotaBasisInputThousandths: number }) => u.quotaBasisInputThousandths)).toEqual(kept);
     expect((await api("GET", "/?asOf=2026-02-01")).status).toBe(200);
     expect((await api("GET", `/${id}/period-owners?periodStart=2026-03-01&periodEnd=2026-03-31`)).status).toBe(200);

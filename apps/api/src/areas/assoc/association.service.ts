@@ -1,10 +1,11 @@
 import type { PeriodApportionment, Prisma } from "@prisma/client";
 import { ownersForPeriod, ownershipsHeldOn, type OwnershipPeriod, type PeriodOwnersResult } from "@/areas/core/ownership-period";
-import { inForceOn, quotaScheduleFailures, quotaSumOn, type QuotaInput, type UnitLabel } from "@/areas/assoc/quota-rules";
+import { inForceOn, quotaLeftoverPoints, quotaScheduleFailures, quotaSumOn, type QuotaInput, type UnitLabel } from "@/areas/assoc/quota-rules";
 import { computeQuotaSchedule, QUOTA_BASES, QUOTA_REMAINDER_RULE, QuotaBasisError, type ComputedQuotaSchedule, type QuotaBasis } from "@/areas/assoc/quota-basis";
 import { formatBasisPointsPercent } from "@/areas/core/basis-points";
 import { attachUnitRole, detachUnitRole, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { compareUnitNumbers } from "@/utils/unit-order";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { associationAccounts } from "./association-books";
 
@@ -162,9 +163,32 @@ function keptForJson(row: KeptRow | null | undefined): number | null {
 /** One square foot in square metres (exact, by definition). */
 const SQM_PER_SQFT = 0.09290304;
 
-/** Unit numbers in the order a person reads them (2 before 10), then by id, so "the first" is one Unit and always the same one. */
+/**
+ * "UNIT NUMBER, ASCENDING" MEANS ONE THING IN THIS SYSTEM: the house order of `compareUnitNumbers`
+ * (src/utils/unit-order.ts, the order every list shows a person: G01, G02, 99, 101, 1001), THEN THE
+ * UNIT'S ID, ascending. It is the tie-break of the remainder rule (`scheduleFromBasis`) and the order
+ * the read hands the Units back in (`readAssociation`), so the Units a screen lists first are the
+ * Units that took the points.
+ *
+ * THE ID IS NOT OPTIONAL. `compareUnitNumbers("5", "5")` is 0, and it folds case ("a1" and "A1" are
+ * equal to it), so on its own it leaves two Units of one number in whatever order they arrived in -
+ * and the ruling is that the same Units take the points on every save.
+ *
+ * WHAT IT DELIBERATELY IS NOT: the screens' order groups by Building first and then by unit number
+ * (`sortByUnit`). This one is FLAT - the owner's words were "order by unit number, ascending" - so in
+ * an Association of several Buildings a screen grouped by Building interleaves differently from the
+ * order the points were handed out in. That is his ruling as given, not an oversight, and it is not
+ * to be closed quietly by adding the Building here: doing so changes which owner takes a point.
+ *
+ * It replaced two `localeCompare(..., { numeric: true })` calls that agreed with it on every
+ * all-numeric number and disagreed on letter-prefixed ones (they put G01 after 99), one of which
+ * passed no locale at all and so sorted by whatever the host's was.
+ */
+export function compareUnitNumberThenId(a: { unitNumber?: string | null; id: string }, b: { unitNumber?: string | null; id: string }): number {
+  return compareUnitNumbers(a.unitNumber, b.unitNumber) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
 const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: string, b: string) =>
-  String(numbers.get(a) ?? "").localeCompare(String(numbers.get(b) ?? ""), "en", { numeric: true }) || (a < b ? -1 : a > b ? 1 : 0);
+  compareUnitNumberThenId({ unitNumber: numbers.get(a), id: a }, { unitNumber: numbers.get(b), id: b });
 
 /**
  * Turns a basis and its inputs into a schedule, through the one pure function (`computeQuotaSchedule`),
@@ -177,8 +201,12 @@ const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: st
  * compute a share from a figure nobody was shown. What is snapshotted for AREA is therefore always
  * square metres: a row cannot say its figure was recorded in feet.
  *
- * The Units are put in unit-number order first: the remainder goes to the largest Unit and the FIRST
- * among equals, and "first" must not depend on the order a screen sent them in.
+ * The Units are put in UNIT NUMBER order, ASCENDING, first (`compareUnitNumberThenId`: the house order,
+ * 2 before 10 and G01 before both; then by id, for two Units of one number). That order IS the tie-break of the remainder rule:
+ * the leftover points go one each to the largest fractional parts, and Units whose fractional parts
+ * are equal - every Unit of an equal-share building - take them in this order. It must not depend on
+ * the order a screen sent them in: "a figure that moves between two identical saves is a figure
+ * nobody can defend in front of an owner" (the owner, 18 November 2026, 20:15).
  *
  * LIVE UNITS OF THIS COMPANY ONLY (`isDeleted: false`, as `assertUnitsInCompany` has for an attach).
  * Without it the preview showed 5000 / 5000, balanced, with a deleted Unit's number and size, and the
@@ -189,10 +217,10 @@ const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: st
  *
  * Reads only. A refusal is a `ValidationError` with the quota prefix every other quota refusal carries.
  */
-async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisRequest): Promise<{ computed: ComputedQuotaSchedule; unitLabel: UnitLabel; numbers: Map<string, string | null | undefined> }> {
+async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisRequest): Promise<{ computed: ComputedQuotaSchedule; unitLabel: UnitLabel; numbers: Map<string, string | null | undefined>; buildingIds: Map<string, string | null> }> {
   if (!QUOTA_BASES.includes(request.basis)) throw new ValidationError(`Participation Quotas refused: the basis must be one of ${QUOTA_BASES.join(", ")}.`);
   const ids = [...new Set(request.units.map((u) => u.unitId))];
-  const rows = ids.length ? await db.unit.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, sizeSqm: true, sizeSqft: true } }) : [];
+  const rows = ids.length ? await db.unit.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, buildingId: true, sizeSqm: true, sizeSqft: true } }) : [];
   const found = new Map(rows.map((u) => [u.id, u]));
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length) throw new ValidationError(`Unit(s) not found in your company: ${missing.join(", ")}`);
@@ -219,7 +247,7 @@ async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisR
     .sort((a, b) => order(a.unitId, b.unitId))
     .map((u) => ({ unitId: u.unitId, input: request.basis === "AREA" ? size(u.unitId) : request.basis === "VALUE" ? u.value ?? null : null }));
   try {
-    return { computed: computeQuotaSchedule(request.basis, units, unitLabel), unitLabel, numbers };
+    return { computed: computeQuotaSchedule(request.basis, units, unitLabel), unitLabel, numbers, buildingIds: new Map(rows.map((u) => [u.id, u.buildingId ?? null])) };
   } catch (error) {
     if (error instanceof QuotaBasisError) throw new ValidationError(`Participation Quotas refused: ${error.failures.join(" ")}`);
     throw error;
@@ -236,8 +264,9 @@ export type QuotaPreviewRequest = {
 };
 
 /**
- * THE PREVIEW: what a save with this basis would write, and who would take the remainder, computed by
- * the same function and judged by the same rule (`quotaScheduleFailures`) as the save. WRITES NOTHING.
+ * THE PREVIEW: what a save with this basis would write, and EVERY Unit that would take one of the
+ * leftover points, computed by the same function and judged by the same rule (`quotaScheduleFailures`)
+ * as the save. WRITES NOTHING.
  *
  * Two kinds of "no":
  *   - the inputs cannot be turned into a schedule at all (a Unit with no size on AREA, a missing or
@@ -272,39 +301,89 @@ export async function previewQuotaSchedule(db: Db, request: QuotaPreviewRequest)
     if (attach.length || detach.length) throw new ValidationError("Attach and detach apply to an existing Association: name it, or list every Unit of the new one under the basis.");
     attachedOnDay = [...new Set(request.quotaBasis.units.map((u) => u.unitId))];
   }
-  const { computed, numbers } = await scheduleFromBasis(db, request.companyId, request.quotaBasis);
+  const { computed, numbers, buildingIds } = await scheduleFromBasis(db, request.companyId, request.quotaBasis);
   const others = attachedOnDay.filter((id) => !numbers.has(id));
   if (others.length) {
     const rows = await db.unit.findMany({ where: { id: { in: others }, companyId: request.companyId }, select: { id: true, unitNumber: true } });
     for (const u of rows) numbers.set(u.id, u.unitNumber);
   }
-  const unitLabel: UnitLabel = (id) => numbers.get(id) ?? id;
+  // TWO UNITS OF ONE NUMBER (two Buildings on one Property) must not be named alike: "Unit A-1, Unit
+  // A-1" beside "in order of unit number" reads as a bug, because what orders those two is the id.
+  // Where a number repeats on the schedule - and only then, so an ordinary building costs no extra
+  // read - each such Unit is named with its Building ("A-1 in Block D"), and with its record id where
+  // that still does not tell them apart (the same Building, or none). The schedule is in tie-break
+  // order, so Units of one number are neighbours.
+  const scheduled = computed.quotas.map((q) => q.unitId);
+  const repeated = new Set<string>();
+  for (let i = 1; i < scheduled.length; i += 1) {
+    if (compareUnitNumbers(numbers.get(scheduled[i - 1]), numbers.get(scheduled[i])) === 0) {
+      repeated.add(scheduled[i - 1]);
+      repeated.add(scheduled[i]);
+    }
+  }
+  const labels = new Map<string, string>();
+  if (repeated.size) {
+    const wanted = [...new Set([...repeated].map((id) => buildingIds.get(id)).filter((b): b is string => !!b))];
+    const buildings = wanted.length ? await db.building.findMany({ where: { id: { in: wanted }, companyId: request.companyId }, select: { id: true, name: true } }) : [];
+    const nameOf = new Map(buildings.map((b) => [b.id, b.name]));
+    const withBuilding = (id: string) => {
+      const building = nameOf.get(buildingIds.get(id) ?? "");
+      return building ? `${numbers.get(id) ?? id} in ${building}` : null;
+    };
+    const uses = new Map<string, number>();
+    for (const id of repeated) {
+      const label = withBuilding(id);
+      if (label) uses.set(label.toLowerCase(), (uses.get(label.toLowerCase()) ?? 0) + 1);
+    }
+    for (const id of repeated) {
+      const label = withBuilding(id);
+      labels.set(id, label && uses.get(label.toLowerCase()) === 1 ? label : `${numbers.get(id) ?? id} (record ${id})`);
+    }
+  }
+  const unitLabel: UnitLabel = (id) => labels.get(id) ?? numbers.get(id) ?? id;
   const failures = quotaScheduleFailures(computed.quotas, attachedOnDay, unitLabel);
   const sum = computed.quotas.reduce((n, q) => n + q.basisPoints, 0);
-  const holder = computed.remainder;
+  const left = computed.remainder;
+  const took = left ? left.unitIds.map((unitId) => ({ unitId, unitNumber: numbers.get(unitId) ?? null, label: unitLabel(unitId) })) : [];
+  // THE SENTENCE names the count, the size and the rule, and AT MOST SIX Units, then "and N others":
+  // ninety-six names is not a sentence. Every Unit is in `remainder.units`, which is what a screen lists.
+  const NAMED = 6;
+  const names = took.slice(0, NAMED).map((u) => `Unit ${u.label}`).join(", ") + (took.length > NAMED ? ` and ${took.length - NAMED} ${took.length - NAMED === 1 ? "other" : "others"}` : "");
+  const sameNumber = repeated.size ? "; Units with the same number, in order of their record id" : "";
   return {
     basis: computed.basis,
     /** What `basisInputThousandths` counts thousandths OF: square metres for AREA, the person's own figure for VALUE, one share for EQUAL. */
     basisInputUnit: computed.basis === "AREA" ? ("SQM" as const) : computed.basis === "VALUE" ? ("VALUE" as const) : ("EQUAL_SHARE" as const),
-    /** By unit number: the order the remainder rule read them in. */
+    /** By unit number, ascending: the order the remainder rule breaks its ties in. */
     quotas: computed.quotas.map((q) => ({
       unitId: q.unitId,
       unitNumber: numbers.get(q.unitId) ?? null,
+      /** The Unit's number; with its Building (or its record id) when another Unit on the schedule has the same number. */
+      label: unitLabel(q.unitId),
       basisInputThousandths: q.basisInputThousandths,
       basisPoints: q.basisPoints,
       percent: formatBasisPointsPercent(q.basisPoints),
       tookRemainder: q.tookRemainder,
     })),
     sum,
-    /** Null when the split was exact and nobody took anything. */
-    remainder: holder
+    /**
+     * Null when the split was exact and nobody took anything. Otherwise the whole leftover (`points`,
+     * `percent`), EVERY Unit that took one point of it (`units`, by unit number ascending; as many as
+     * there are points), the rule as a code, and the rule in a sentence that names up to six of them
+     * and counts the rest.
+     */
+    remainder: left
       ? {
-          unitId: holder.unitId,
-          unitNumber: numbers.get(holder.unitId) ?? null,
-          points: holder.points,
-          percent: formatBasisPointsPercent(holder.points),
+          points: left.points,
+          percent: formatBasisPointsPercent(left.points),
           rule: QUOTA_REMAINDER_RULE,
-          sentence: `Unit ${unitLabel(holder.unitId)} takes the ${formatBasisPointsPercent(holder.points)} left over by rounding: it is the largest Unit${computed.basis === "EQUAL" ? " (all are equal, so the first by unit number)" : ", or the first by unit number among the largest"}.`,
+          units: took,
+          sentence:
+            took.length === 1
+              ? `Rounding left ${formatBasisPointsPercent(left.points)} over, and 1 Unit takes it: ${names}. ` +
+                `The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending${sameNumber}.`
+              : `Rounding left ${formatBasisPointsPercent(left.points)} over. ${took.length} Units take ${formatBasisPointsPercent(1)} each: ${names}. ` +
+                `The leftover goes to the Units with the largest fractional parts; where those are equal, in order of unit number, ascending${sameNumber}.`,
         }
       : null,
     /** True when a save with these inputs would pass the quota rule. */
@@ -486,12 +565,25 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   }
 
   // Re-read and prove the invariant from what is stored, not from what was meant.
-  const stored = await db.participationQuota.findMany({ where: { associationId: association.id }, select: { unitId: true, basisPoints: true, tookRemainder: true, effectiveFrom: true, effectiveTo: true } });
+  const stored = await db.participationQuota.findMany({ where: { associationId: association.id }, select: { unitId: true, basisPoints: true, basisInputThousandths: true, tookRemainder: true, effectiveFrom: true, effectiveTo: true } });
   const sum = quotaSumOn(stored, at);
   if (!closing && sum !== 10_000) throw new Error(`Invariant broken after write: quotas in force on ${at.toISOString().slice(0, 10)} sum to ${sum}`);
-  // The remainder has ONE holder, and the screen names him: more than one stored is a wrong record.
-  const holders = inForceOn(stored, at).filter((r) => r.tookRemainder === true).length;
-  if (holders > 1) throw new Error(`Invariant broken after write: ${holders} Units are recorded as taking the rounding remainder on ${at.toISOString().slice(0, 10)}; there is one`);
+  // The leftover is handed out one point to a Unit, and the screen names every Unit that took one: so
+  // the rows marked `tookRemainder` must be EXACTLY as many as the points rounding left over - no
+  // more (somebody named who took nothing) and no fewer (a point somebody holds with nobody named).
+  // The points are counted again here from the stored weights, not taken from what was computed. A
+  // schedule typed as figures was not rounded by anybody, so it leaves none and marks none.
+  const inForce = inForceOn(stored, at);
+  const holders = inForce.filter((r) => r.tookRemainder === true).length;
+  let leftover = 0;
+  if (computed) {
+    const unweighed = inForce.filter((r) => r.basisInputThousandths == null).length;
+    if (unweighed) throw new Error(`Invariant broken after write: ${unweighed} quota(s) in force on ${at.toISOString().slice(0, 10)} were computed from a basis and store no figure it was computed from`);
+    leftover = quotaLeftoverPoints(inForce.map((r) => BigInt(r.basisInputThousandths as bigint | number)));
+  }
+  if (holders !== leftover) {
+    throw new Error(`Invariant broken after write: ${holders} Unit(s) are recorded as taking a leftover point on ${at.toISOString().slice(0, 10)}, and rounding left ${leftover} point(s) over; the two must be equal`);
+  }
   return { version, remainder: computed?.remainder ?? null };
 }
 
@@ -550,7 +642,8 @@ export async function readAssociation(db: Db, companyId: string, associationId: 
             .map((o) => ({ ownershipId: o.id, personId: o.personId, ownerShare: o.ownerShare ?? 10_000, name: o.personId ? personById.get(o.personId)?.name ?? null : null, since: o.startDate })),
         };
       })
-      .sort((x, y) => String(x.unitNumber).localeCompare(String(y.unitNumber), undefined, { numeric: true })),
+      // The one order (`compareUnitNumberThenId`): the Units listed first are the Units that took the points.
+      .sort((x, y) => compareUnitNumberThenId({ unitNumber: x.unitNumber, id: x.unitId }, { unitNumber: y.unitNumber, id: y.unitId })),
     history: {
       units: roles.map((r) => ({ unitId: r.unitId, effectiveFrom: r.effectiveFrom, effectiveTo: r.effectiveTo })),
       quotaSchedules: [...new Set(quotas.map((q) => q.version))].map((version) => {

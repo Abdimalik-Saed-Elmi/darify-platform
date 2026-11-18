@@ -90,12 +90,14 @@ describe.skipIf(!local)("the quota tool's stored figures on a real mongod", { ti
     const floors = stored.map((q) => Number((10_000n * (q.basisInputThousandths as bigint)) / total));
     const left = 10_000 - floors.reduce((x, y) => x + y, 0);
     expect(left).toBe(2);
-    expect(stored.filter((q) => q.tookRemainder).map((q) => q.unitId)).toEqual([units[1]]);
-    expect(stored.map((q, i) => floors[i] + (q.tookRemainder ? left : 0))).toEqual(stored.map((q) => q.basisPoints));
+    // 3076.92, 4615.38, 2307.69: two points, one each to the two largest fractional parts. As many
+    // rows are marked as points were left, and each marked row holds its floor plus ONE.
+    expect(stored.filter((q) => q.tookRemainder).map((q) => q.unitId)).toEqual([units[0], units[2]]);
+    expect(stored.map((q, i) => floors[i] + (q.tookRemainder ? 1 : 0))).toEqual(stored.map((q) => q.basisPoints));
     expect(stored.map((q) => [q.basisPoints, q.basis])).toEqual([
-      [3076, "VALUE"],
-      [4617, "VALUE"],
-      [2307, "VALUE"],
+      [3077, "VALUE"],
+      [4615, "VALUE"],
+      [2308, "VALUE"],
     ]);
     // And what the preview showed before the save is what the save stored.
     const preview = await previewQuotaSchedule(prisma, { companyId: C, quotaBasis: byValue() });
@@ -180,7 +182,7 @@ describe.skipIf(!local)("the quota tool's stored figures on a real mongod", { ti
     const result = await prisma.$transaction((tx) =>
       changeMembership(tx, { companyId: C, associationId: id, effectiveFrom: d("2026-06-01"), attach: [units[2]], quotas: [], quotaBasis: { basis: "EQUAL", units: units.map((unitId) => ({ unitId })) } }),
     );
-    expect(result).toEqual({ version: 2, remainder: { unitId: units[0], points: 1 } });
+    expect(result).toEqual({ version: 2, remainder: { unitIds: [units[0]], points: 1 } });
     const after = await readAssociation(prisma, C, id, d("2026-06-01"));
     expect(after.units.map((u) => [u.quotaBasisPoints, u.quotaBasis, u.quotaBasisInputThousandths, u.tookRemainder])).toEqual([
       [3334, "EQUAL", 1000, true],
@@ -207,7 +209,34 @@ describe.skipIf(!local)("the quota tool's stored figures on a real mongod", { ti
     expect(view.units.every((u) => typeof u.quotaBasisInputThousandths === "number")).toBe(true);
     const wire = JSON.parse(JSON.stringify(view)) as { units: Array<{ quotaBasisInputThousandths: number; quotaBasisPoints: number }>; history: { quotaSchedules: Array<{ quotas: Array<{ basisInputThousandths: number }> }> } };
     expect(wire.units.map((u) => u.quotaBasisInputThousandths)).toEqual(kept);
-    expect(wire.units.map((u) => u.quotaBasisPoints)).toEqual([3076, 4617, 2307]);
+    expect(wire.units.map((u) => u.quotaBasisPoints)).toEqual([3077, 4615, 2308]);
     expect(wire.history.quotaSchedules[0].quotas.map((q) => q.basisInputThousandths)).toEqual(kept);
+  });
+
+  it("5. THE OWNER'S 70-UNIT CASE on the real client: sixty rows marked, 143 and 142, one basis point between any two, and the post-write count read the stored Longs", async () => {
+    // WHY HERE AS WELL: the count check after the write re-reads `basisInputThousandths` and counts the
+    // leftover from it. On the in-memory client that is whatever was handed in; on mongod it is a Long
+    // that comes back as a bigint. This is the check running on what the real client returns.
+    await prisma.$runCommandRaw({ dropDatabase: 1 });
+    const seventy: string[] = [];
+    // Created in reverse, and sent in reverse, so neither the ids nor the payload run with the numbers.
+    for (let n = 70; n >= 1; n--) seventy.push((await prisma.unit.create({ data: { companyId: C, unitNumber: String(n), floorNumber: 1 }, select: { id: true } })).id);
+    const quotaBasis = { basis: "EQUAL" as const, units: seventy.map((unitId) => ({ unitId })) };
+    const { id } = await prisma.$transaction((tx) => createAssociation(tx, { companyId: C, name: "Seventy flats", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis }));
+    const stored = await prisma.participationQuota.findMany({ where: { associationId: id } });
+    const got = stored.map((q) => q.basisPoints);
+    expect(got.reduce((x, y) => x + y, 0)).toBe(10_000);
+    expect([...new Set(got)].sort()).toEqual([142, 143]);
+    expect(Math.max(...got) - Math.min(...got)).toBe(1);
+    expect(stored.filter((q) => q.tookRemainder)).toHaveLength(60);
+    expect(stored.every((q) => q.basisPoints === (q.tookRemainder ? 143 : 142))).toBe(true);
+    // Units 1 to 60, by unit number ascending: `seventy` was created 70 down to 1, so number n is seventy[70 - n].
+    const holders = new Set(stored.filter((q) => q.tookRemainder).map((q) => q.unitId));
+    expect([...holders].sort()).toEqual(seventy.slice(10).sort());
+    const view = await readAssociation(prisma, C, id, d("2026-01-01"));
+    expect(view.units.filter((u) => u.tookRemainder).map((u) => u.unitNumber)).toEqual(Array.from({ length: 60 }, (_, i) => String(i + 1)));
+    const preview = await previewQuotaSchedule(prisma, { companyId: C, quotaBasis });
+    expect(preview.remainder).toMatchObject({ points: 60, percent: "0.6%", rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING" });
+    expect(preview.remainder?.units.map((u) => u.unitNumber)).toEqual(Array.from({ length: 60 }, (_, i) => String(i + 1)));
   });
 });
