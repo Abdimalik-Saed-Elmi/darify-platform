@@ -79,6 +79,30 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## The proof I wanted, and it is one line of a plant table
+
+I decided to unify the comparator on the grounds that **it moves nothing in a normal building**. That
+was a claim, and a claim about who pays what is exactly the kind I should not be allowed to make
+without evidence.
+
+**The builder's plant U1 reverts the comparator to the old one. It reddens the letter-prefixed test and
+leaves the all-numeric test green.** That is the claim demonstrated rather than asserted: in a building
+numbered 1, 2, 10, 99, 101 the two comparators cannot be told apart by any test, and in a building with
+`G01` they can. And its U3 - substituting the house comparator **without** the id fallback - reddens
+five, which is the determinism you asked for proving it is load-bearing rather than decorative.
+
+**It also withdrew its own reasoning, unprompted.** It had said the core share change was safe "because
+those parts are small". The reviewer showed that was never the reason - nothing bounds `parts` anywhere,
+not in the quota tool and not at the handover door - and the builder has replaced its own explanation
+with the correct one rather than defending it. That is two agents improving a figure between them,
+which is the only reason the reviewer exists.
+
+**And one plant reddened nothing because the plant itself was inert.** It had tried to prove that an
+ordinary building makes no extra database read, by making it read always - but with no repeated unit
+numbers there is nothing to look up either way, so both versions were identical. It said so, wrote the
+corrected plant, and that one reddens. A plant that proves nothing is worth naming, because the
+alternative is a table of green ticks that mean less than they look.
+
 ## R: the building's owner, and both of your stop conditions answered
 
 **You said to stop if the reading contradicted the shape. It does not, and here is the evidence rather
@@ -432,6 +456,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 27 | 00:25 | C reviewed by a money reviewer: **no wrong figure**. Four closes sent back, and I took the comparator decision | nothing landed. The reviewer re-derived every figure in its own BigInt reference and ran C's compiled modules outside the repository. The 70-unit case gives a worst gap of **1**. The AREA figures that moved are **correct**, not merely different. **I decided the comparator rather than bringing it to you** - recorded in ADR-050 | the 1-to-97 sweep independently reproduced, 0 failures; 193,600 ordered comparator pairs, 0 disagreements; 300,000 random share sets + an exhaustive 64,000-set sweep on the core change, 0 divergences |
 | 28 | 00:45 | the theme split's six fixes built; back to the same reviewer | nothing landed. **The hero now follows the company's theme** - no colour literal left in it, 13 `--company-hero-*` tokens with the old navy as the defaults. The guard's exemption is per **token**. Settings screens are found by **shape**, so the next one somebody adds is covered on the day it appears. **One decision taken** (below) | tsc 0, lint ratchet 0, the colour suite **24/24**, the guard's self-test **29 cases**, 9 plants refusing by name and 5 test mutants reddening. The diff guard exits 1 on **another agent's file**, mid-build |
 | 29 | 01:10 | **R: the building's owner is built.** Both stop conditions cleared. The schema, the area register and the allowlist landed on my authority | the owner field is on the form and **required**, search-first across the whole company, inline create, *"This company owns it"* in one click. **An association-only company can now register a building without walking through Property Management.** 10 plants on the API, 5 on the web; **one reddened nothing and found a real hole** (below). Estimate **10-12 days, not eighteen** | API tsc 0, core **155 passed**, architecture **17/17** with the new model and its register line in one change, routes 55. Web tsc 0, 66 tests, lint ratchet OK, **diff-guard now exits 0** |
+| 30 | 01:30 | C's second pass closes all four; sent to the reviewer that found them, to land on its verdict and not its author's | the core guarantee is now pinned **in core**; the sentence is fixed and capped at six names with the full list in the data; two Units of one number are labelled by their Building; the comparator is unified in **both** places. **The proof I wanted is in plant U1** (below) | tsc 0, assoc + validation + controller **310 passed**, routes 51, architecture 17/17, mongo 6/6, core **155** - and I confirmed core and architecture myself |
 
 ---
 
