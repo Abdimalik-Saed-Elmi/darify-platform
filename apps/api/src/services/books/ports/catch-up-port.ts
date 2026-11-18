@@ -51,6 +51,7 @@ export const CATCH_UP_KINDS = [
    * payroll, REFUSES instead, because nothing durable records which payroll line recovered how much.
    */
   "SECURITY_DEPOSIT_REFUND",
+  "SALARY_ADVANCE_CANCEL",
 ] as const;
 export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
 
@@ -71,6 +72,7 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
   PAYROLL_LINE: "Salary payments",
   SALARY_ADVANCE: "Salary advances",
   SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
+  SALARY_ADVANCE_CANCEL: "Salary advances cancelled",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };

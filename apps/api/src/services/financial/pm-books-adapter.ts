@@ -1,5 +1,5 @@
 import { OwnerLedgerType, type FinancialPayment, type Invoice, type Prisma } from "@prisma/client";
-import { cashTransactionsByReference } from "@/services/books/cash-transactions";
+import { cashMovementsByReference, cashTransactionsByReference } from "@/services/books/cash-transactions";
 import { toCents } from "@/services/books/journal-rules";
 import {
   CATCH_UP_SEQUENCE,
@@ -477,15 +477,33 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
   // DATE is the refund date the user typed, which is also the date the live posting now uses - so a
   // refund caught up here lands on the same day it lands when the books are already open. A Lease
   // with no typed date falls back to the movement's own day, the only other date there is.
-  const refundCash = await cashTransactionsByReference(db, companyId, CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND);
-  if (refundCash.size) {
+  /*
+   * EVERY movement under the reference, not the first one (the review of 18 November 2026).
+   *
+   * The one-refund-per-lease guard landed yesterday, so LEGACY data can hold two
+   * SECURITY_DEPOSIT_REFUND debits on one lease. A helper that keeps one of them would post the
+   * first refund's amount and date and never mention the second - the loss the comment below
+   * refuses to accept, arriving through the other door, and invisible because the row it kept is a
+   * DEBIT so the type warning cannot fire.
+   */
+  const refundMovements = await cashMovementsByReference(db, companyId, CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND);
+  if (refundMovements.size) {
     const refundLeases = await db.lease.findMany({
-      where: { companyId, id: { in: [...refundCash.keys()] } },
+      where: { companyId, id: { in: [...refundMovements.keys()] } },
       select: { id: true, unitId: true, refundDate: true, unit: { select: { buildingId: true } } },
     });
     for (const lease of refundLeases) {
-      const cash = refundCash.get(lease.id);
+      const movements = refundMovements.get(lease.id) ?? [];
+      const cash = movements[0];
       if (!cash) continue;
+      // One Lease can hold ONE refund entry - the journal source is (SECURITY_DEPOSIT_REFUND,
+      // leaseId) - so a second debit can never be posted, whatever it is. Named, not dropped.
+      const extra = movements.slice(1).filter((m) => m.type === "DEBIT");
+      if (extra.length) {
+        warn(
+          `Lease ${lease.id} has ${extra.length + 1} Security Deposit refund payment(s); only the first (${cash.amount}) is posted, because one Lease holds one refund entry. Check them on the Lease.`,
+        );
+      }
       if (cash.type !== "DEBIT") {
         /*
          * Today no CREDIT can carry this reference - `planSecurityDepositRefundEntries` is money

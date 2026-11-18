@@ -208,6 +208,40 @@ describe("the refusals the review found, each with its own case", () => {
   });
 });
 
+describe("legacy data: two refund payments on one Lease", () => {
+  it("PLANTED: only the first can be posted, and the second is named rather than dropped", async () => {
+    const ctx = await setup();
+    /*
+     * The one-refund-per-Lease guard landed on 18 November 2026, so rows written before it can hold
+     * two refund DEBITs under one reference - and the journal source is
+     * (SECURITY_DEPOSIT_REFUND, leaseId), so one Lease can hold exactly ONE entry. A helper that
+     * kept "the first movement" would post that one and never mention the other. Found by the
+     * review of the second path, looking at what the FIRST path left behind.
+     */
+    for (const [amount, day_] of [
+      [300, "2026-10-20"],
+      [200, "2026-10-25"],
+    ] as const) {
+      ctx.db.seed("accountTransaction", {
+        companyId: C,
+        accountId: "cash",
+        amount,
+        type: "DEBIT",
+        balanceAfter: 0,
+        referenceType: "SECURITY_DEPOSIT_REFUND",
+        referenceId: "L1",
+        createdAt: day(day_),
+      });
+    }
+    await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { booksStartDate: day("2026-10-01") } });
+
+    const preview = await previewBooksCatchUp(ctx.db.direct, C);
+    expect(preview.counts.SECURITY_DEPOSIT_REFUND, "one entry, because one is all the source can hold").toBe(1);
+    expect(preview.warnings.join(" ")).toMatch(/has 2 Security Deposit refund payment\(s\)/);
+    expect(preview.warnings.join(" "), "and it says which one was posted").toMatch(/only the first \(300\) is posted/);
+  });
+});
+
 describe("the action each refusal names, proved by importing the thing that does it", () => {
   /*
    * The owner, 18 November 2026: "A refusal may only name an action that exists. If the message
