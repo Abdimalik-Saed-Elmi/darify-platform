@@ -79,6 +79,64 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## L: the fee's three answers, with the figures. This is the page you asked for
+
+`docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`. **Bakara Plaza, Mogadishu** - your own seed
+building, 12 units, 10 let, March 2025. Four first-floor flats at $420 rent on a **FIXED $25** service
+fee. $573.34 collected of $1,260.00 billed, because tenants part-paid.
+
+| | fee charged, March 2025 |
+|---|---|
+| **A - today's code** | **$100.00** |
+| **B - ADR-046** | **$34.12** |
+| **C - the third answer, as it is actually coded** | **$100.00** - its code never runs in a month with no refund |
+
+**The third answer is real, and it is already in the code rather than a proposal.** It is the kept-part
+implementation of your own 10:00 ruling, and stated as a rule it is: *a FIXED fee is divisible and
+scales with the proportion of the money it sat on that remains, event by event.* Nothing was invented
+to fill the column.
+
+**And here is what a description could never have told you: A and C are the same codebase holding two
+incompatible answers to "what is a FIXED fee".** Indivisible on a part-payment; divisible on a partial
+refund. **In neighbouring services.** On the one fact set where all three are defined, A charges $25.00,
+B charges $1.19 and C charges $2.50 - B and C differ by a factor of two on the same money, because one
+divides by the rent period and the other by the payment.
+
+**Two statements the arithmetic forces, offered as measurements and not preferences:**
+
+1. **A can charge a fee larger than the rent collected, by design.** On unit 101's recorded $33.34, A
+   takes $25.00 - **75% of what came in**. At a $20.00 payment it takes $25.00 and **debits Owner Funds
+   Payable the $5.00 difference**, and the code says so in a comment: *"A fixed fee larger than a part
+   payment leaves the Owner owing the difference."* That is a figure that reads as a fee and is
+   partly a debt.
+2. **C does not sum to the contracted fee.** $420 in three parts gives 2,499 minor units - a cent short
+   of the $25 - and in 42 parts gives 2,520, twenty cents over. B gives exactly 2,500 both times.
+
+**A side-finding, and it is the most expensive line on the page.** **Ruling K is silently inoperative
+for a FIXED fee.** It scales the fee's *base*, and the FIXED calculation ignores its base entirely - so
+the only gate left is "is the base more than zero". **One cent of managed rent carries the whole $25.**
+And FIXED *additional* fees escape Ruling K altogether, computed on the rent rather than the scaled
+base. That was found while measuring something else, which is the argument for measuring.
+
+Gaps recorded rather than papered over: ADR-046 is silent on a partial period, on the kept part of a
+refund, and on a period never fully collected; **C's code has never once run on a FIXED fee**, so its
+$2.50 is read off arithmetic rather than a run; and rounding is only unambiguous in minor units while PM
+money is still `Float`.
+
+## The theme split: I verified it myself, because the reviewer wedged
+
+The reviewer finished round two and then **could not deliver its report** - the handback refuses a
+second report for one task, so its findings never reached me. Rather than wait, I re-ran the three
+plants that sent the work back. **All three refuse now, by name**, including the sharp one: a meaning
+colour added to the chrome recipe, which would have painted *overdue* in a client's chosen colour.
+
+**But I found one more, and it is an inconsistency inside the fix rather than a new demand.** A **file**
+whose name carries the word "settings" is caught - `FeeSettingsPanel.tsx` is refused. A **directory**
+whose name carries it is not: **`billing-settings/page.tsx` walks straight through.** `app/.../settings/`
+is held at any depth, and a `preferences/` folder correctly is not. So the rule's two halves disagree
+with each other, and `billing-settings` or `fee-settings` is an ordinary thing to call a folder. Sent
+back as a one-line fix with a plant for that shape.
+
 ## The proof I wanted, and it is one line of a plant table
 
 I decided to unify the comparator on the grounds that **it moves nothing in a normal building**. That
@@ -457,6 +515,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 28 | 00:45 | the theme split's six fixes built; back to the same reviewer | nothing landed. **The hero now follows the company's theme** - no colour literal left in it, 13 `--company-hero-*` tokens with the old navy as the defaults. The guard's exemption is per **token**. Settings screens are found by **shape**, so the next one somebody adds is covered on the day it appears. **One decision taken** (below) | tsc 0, lint ratchet 0, the colour suite **24/24**, the guard's self-test **29 cases**, 9 plants refusing by name and 5 test mutants reddening. The diff guard exits 1 on **another agent's file**, mid-build |
 | 29 | 01:10 | **R: the building's owner is built.** Both stop conditions cleared. The schema, the area register and the allowlist landed on my authority | the owner field is on the form and **required**, search-first across the whole company, inline create, *"This company owns it"* in one click. **An association-only company can now register a building without walking through Property Management.** 10 plants on the API, 5 on the web; **one reddened nothing and found a real hole** (below). Estimate **10-12 days, not eighteen** | API tsc 0, core **155 passed**, architecture **17/17** with the new model and its register line in one change, routes 55. Web tsc 0, 66 tests, lint ratchet OK, **diff-guard now exits 0** |
 | 30 | 01:30 | C's second pass closes all four; sent to the reviewer that found them, to land on its verdict and not its author's | the core guarantee is now pinned **in core**; the sentence is fixed and capped at six names with the full list in the data; two Units of one number are labelled by their Building; the comparator is unified in **both** places. **The proof I wanted is in plant U1** (below) | tsc 0, assoc + validation + controller **310 passed**, routes 51, architecture 17/17, mongo 6/6, core **155** - and I confirmed core and architecture myself |
+| 31 | 02:00 | **L is written** - the three figures on one building. I verified the theme split myself, because the reviewer wedged | `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`. **A $100.00, B $34.12, C $100.00** on Bakara Plaza, March 2025. **The three plants that sent the theme work back all refuse now**; one residual gap found and sent back | the colour guard re-run by me on 5 planted paths: 3 refuse by name, 1 correctly passes, **1 slips** (below). No gate run for L - it is a page and changes no code |
 
 ---
 

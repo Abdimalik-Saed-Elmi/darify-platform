@@ -35,7 +35,7 @@ is answered. **Nothing in this queue is waiting for the owner.**
 | D | owner money re-keyed off login ids onto `Person` | next (lane) | unchanged |
 | E | the platform subscription invoice | next (lane, behind D) | unchanged |
 | K | **the supplier's share of a kept utility payment booked as the client's income** | next (lane, behind E) | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
-| L | the FIXED management fee's third answer | next — **one page, not a change** | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
+| L | the FIXED management fee's third answer | **DONE — the page is written**, `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md` | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
 
 ## Two standing rules added today
 
