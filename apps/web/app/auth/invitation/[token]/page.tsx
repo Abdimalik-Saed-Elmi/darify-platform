@@ -94,7 +94,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             : linkError
               ? "Ask whoever invited you for a new invitation."
               : invitation
-                ? `For ${invitation.email}. You choose it, and nobody at Sukaan can see it.`
+                ? `For ${invitation.email}. You choose it, and nobody at Darify can see it.`
                 : "Checking your invitation."
         }
       >

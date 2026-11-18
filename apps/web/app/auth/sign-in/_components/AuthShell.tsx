@@ -12,7 +12,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
@@ -89,11 +89,9 @@ export function AuthCard({
   title?: string;
   subtitle?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-
   return (
     <motion.div
-      initial={reduceMotion ? false : "hidden"}
+      initial="hidden"
       animate="visible"
       variants={slideIn}
       className={cn(
@@ -148,39 +146,37 @@ function AuthBackground() {
 }
 
 function BrandPanel() {
-  const reduceMotion = useReducedMotion();
-
   return (
     <aside className="relative hidden min-h-0 flex-1 flex-col justify-between overflow-hidden px-10 py-12 xl:px-14 xl:py-14 lg:flex lg:max-w-[52%]">
       <motion.div
         custom={0}
-        initial={reduceMotion ? false : "hidden"}
+        initial="hidden"
         animate="visible"
         variants={fadeUp}
         className="flex items-center gap-4"
       >
-        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/20 bg-white/10 p-2 shadow-xl backdrop-blur-md">
-          <Image
-            src="/sky-logo.png"
-            alt="Sukaan"
-            width={48}
-            height={48}
-            className="h-full w-full object-contain"
-            priority
-          />
-        </div>
-        <div>
-          <p className="text-lg font-bold tracking-tight text-white">Sukaan</p>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--ink-on-rail)]">
-            Property Management
-          </p>
-        </div>
+        {/*
+          DARIFY'S MARK, NOT A CLIENT'S (his section 9). The lockup already contains the wordmark, so
+          the separate name and tagline that stood here are gone - and "Property Management" would be
+          wrong under it in any case, Darify being one platform for three businesses.
+
+          The white chip is not decoration: the mark is drawn in the brand green and #0B1420 ink, and
+          the ink half would be invisible on this dark panel without it.
+        */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/darify-horizontal.svg"
+          alt="Darify"
+          width={286}
+          height={92}
+          className="h-11 w-auto rounded-[10px] bg-white px-3.5 py-2.5 shadow-xl"
+        />
       </motion.div>
 
       <div className="flex flex-1 flex-col justify-center py-10">
         <motion.div
           custom={0.08}
-          initial={reduceMotion ? false : "hidden"}
+          initial="hidden"
           animate="visible"
           variants={fadeUp}
         >
@@ -198,7 +194,7 @@ function BrandPanel() {
 
         <motion.ul
           custom={0.16}
-          initial={reduceMotion ? false : "hidden"}
+          initial="hidden"
           animate="visible"
           variants={fadeUp}
           className="mt-8 grid gap-2.5 sm:grid-cols-2"
@@ -223,7 +219,7 @@ function BrandPanel() {
 
       <motion.div
         custom={0.24}
-        initial={reduceMotion ? false : "hidden"}
+        initial="hidden"
         animate="visible"
         variants={fadeUp}
         className="space-y-5"
@@ -241,7 +237,7 @@ function BrandPanel() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-3.5 text-[color:var(--highlight)]" />
           <p className="text-[11px] text-[color:var(--ink-on-rail)]">
-            © {new Date().getFullYear()} Sukaan · Sky Nova Tech
+            © {new Date().getFullYear()} Darify
           </p>
         </div>
       </motion.div>
@@ -277,7 +273,30 @@ function ClientMark({ client }: { client: AuthShellClient }) {
 export function AuthShell({ children, className, client }: AuthShellProps) {
   const ours = client === undefined;
 
+  /*
+   * REDUCED MOTION IS HONOURED HERE, NOT IN A RENDER BRANCH (18 November 2026).
+   *
+   * Every `motion` element below used `initial={reduceMotion ? false : "hidden"}`, and
+   * `useReducedMotion()` returns null during server rendering and the real preference after mount. So
+   * for anyone whose operating system asks for less motion, the server sent opacity 0 with a
+   * translate and the client hydrated expecting opacity 1 with none - a mismatch React cannot patch
+   * up, and it said so in the console: "A tree hydrated but some attributes of the server rendered
+   * HTML didn't match the client properties."
+   *
+   * It came in with the initial web baseline, not with today's work (`git log -S useReducedMotion`),
+   * and surfaced only when somebody with that preference finally opened the page.
+   *
+   * `initial="hidden"` is now the same on both sides, and `MotionConfig reducedMotion="user"` carries
+   * the intent that the branch was there for: framer-motion reads the preference inside the animation
+   * layer, after mount, where there is no server to disagree with, and makes the transitions instant
+   * instead of removing the markup that describes them. The accessibility behaviour is kept; the
+   * divergence is not.
+   *
+   * AuthShell is shared by sign-in, the invitation page and the reservation link, so all three are
+   * covered from here.
+   */
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className={cn(
         "relative flex min-h-screen w-full overflow-hidden text-white",
@@ -292,16 +311,14 @@ export function AuthShell({ children, className, client }: AuthShellProps) {
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           {ours ? (
             <div className="flex shrink-0 items-center justify-center border-b border-white/10 bg-black/10 px-4 py-5 backdrop-blur-md lg:hidden">
-              <div className="flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
-                <Image
-                  src="/logo.png"
-                  alt="Sukaan"
-                  width={120}
-                  height={40}
-                  className="h-9 w-auto object-contain"
-                  priority
-                />
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/darify-horizontal.svg"
+                alt="Darify"
+                width={286}
+                height={92}
+                className="h-9 w-auto rounded-[10px] bg-white px-3 py-2 shadow-lg"
+              />
             </div>
           ) : client ? (
             <ClientMark client={client} />
@@ -312,7 +329,7 @@ export function AuthShell({ children, className, client }: AuthShellProps) {
               {children}
               {ours ? (
                 <p className="text-center text-[10px] text-[color:var(--ink-on-rail)] lg:hidden">
-                  © {new Date().getFullYear()} Sukaan · Secure property portal
+                  © {new Date().getFullYear()} Darify · Secure property platform
                 </p>
               ) : null}
             </div>
@@ -320,5 +337,6 @@ export function AuthShell({ children, className, client }: AuthShellProps) {
         </main>
       </div>
     </div>
+    </MotionConfig>
   );
 }
