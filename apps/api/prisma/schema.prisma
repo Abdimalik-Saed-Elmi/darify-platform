@@ -4358,10 +4358,31 @@ model ParticipationQuota {
   /// computed from." Null on every row written before the tool existed, which reads as "entered by
   /// hand" and is the honest answer for them.
   basis         String?
-  /// The number the basis was computed from for THIS Unit - its area, its value, or 1 for an equal
-  /// share. Snapshotted deliberately: a Unit's area may be corrected later and this schedule must not
-  /// move with it, by the same rule that snapshots the basis onto a levy.
-  basisInput    Float?
+  /// The number the basis was computed from for THIS Unit, **as the integer the apportionment used**:
+  /// the figure multiplied by 1000 and rounded, which is exactly what goes into the BigInt division.
+  /// Snapshotted deliberately - a Unit's area may be corrected later and this schedule must not move
+  /// with it, by the same rule that snapshots the basis onto a levy.
+  ///
+  /// IT WAS A `Float?` FOR THREE HOURS, and an independent reviewer was right to refuse it: ADR-010
+  /// says no new money field in assoc, sales or books is a Float, and on the VALUE basis this holds
+  /// the figure a person typed for a Unit's worth, which is money. No figure was ever wrong - the
+  /// apportionment scales to integers and divides in BigInt - but the stored SNAPSHOT is the thing a
+  /// future audit re-derives from, and it would have cost a migration once rows existed.
+  ///
+  /// The scale is in the name rather than implied, and rather than in a second column: an implicit
+  /// scale is the next person's trap.
+  ///
+  /// `BigInt`, NOT `Int`, AND THE REASON IS THE CLIENT'S CURRENCY. A Prisma `Int` on MongoDB is
+  /// 32-bit, so thousandths capped a Unit's VALUE at 2,147,483.647. That is survivable in dollars and
+  /// useless in Somali shillings, where a hundred-thousand-dollar flat is about 57,000,000 - so the
+  /// basis the owner asked for would have refused the buildings it was built for. The builder had
+  /// written a named refusal for it, which was the right thing to do with a limit it could not change;
+  /// the limit is what was wrong.
+  ///
+  /// On the AREA basis this is always thousandths of a SQUARE METRE: a Unit recorded only in square
+  /// feet is converted before it is kept, so the row cannot say the figure was recorded in feet.
+  /// An EQUAL share is weighed and kept as 1000.
+  basisInputThousandths BigInt?
   /// True on the single row that absorbed the rounding remainder. Three equal units give 3333 x 3 =
   /// 9999; somebody gets the leftover point, and his rule is that the screen says who. "Never
   /// silently: the owner who gets it is a person."
@@ -5138,8 +5159,18 @@ model ReservationLink {
   /// The named person it was sent to. Required: a link addressed to nobody is not a named link, and
   /// the whole reason this exists is that a prospect has no record of their own until they have one.
   personId          String    @db.ObjectId
-  /// Only the SHA-256 of the token is stored, by pattern of UserInvitation. The token itself is in
-  /// the message and nowhere else.
+  /// Only the SHA-256 of the token is stored, by pattern of UserInvitation.
+  ///
+  /// THIS COMMENT SAID "the token itself is in the message and nowhere else" AND THAT WAS FALSE, found
+  /// by the builder of item B within hours of my writing it. `sendSmsLogged` and `sendWhatsAppLogged`
+  /// PERSIST THE MESSAGE BODY, and the body carries the link - so a live token is readable from the
+  /// SMS and outbound-message logs by anyone with database access. The senders were not changed; the
+  /// decision (redact the body, or accept it) is the owner's and is in TO-OWNER.
+  ///
+  /// What the exposure is worth knowing for: the page behind a token shows a Unit, the quoted terms,
+  /// the client company's name and logo, and the named person's first name. No money moves through it
+  /// and it writes nothing. It is a shopfront, not an account - which is why this is recorded rather
+  /// than treated as an emergency.
   tokenHash         String    @unique
   /// The quoted terms, as at the moment of sending.
   holdFrom          DateTime

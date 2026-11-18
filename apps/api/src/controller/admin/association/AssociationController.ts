@@ -10,6 +10,7 @@ import {
   createAssociation,
   listAssociations,
   periodOwnersForAssociation,
+  previewQuotaSchedule,
   readAssociation,
 } from "@/areas/assoc/association.service";
 import {
@@ -18,6 +19,7 @@ import {
   associationUpdateSchema,
   membershipChangeSchema,
   periodQuerySchema,
+  quotaPreviewSchema,
 } from "@/validation/admin/association/AssociationValidation";
 
 /**
@@ -60,7 +62,7 @@ export const createAssociationHandler = async (req: AuthedRequest, res: Response
     const parsed = associationCreateSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const body = parsed.data;
-    const created = await prisma.$transaction((tx) => createAssociation(tx, { ...body, companyId, byUserId: req.user?.id ?? null }));
+    const created = await prisma.$transaction((tx) => createAssociation(tx, { ...body, quotas: body.quotas ?? [], companyId, byUserId: req.user?.id ?? null }));
     const data = await readAssociation(prisma, companyId, created.id, body.effectiveFrom);
     await audit(req, companyId, AuditAction.CREATE, created.id, body, `Created association ${body.name}`);
     return res.status(201).json({ success: true, data });
@@ -108,12 +110,30 @@ export const changeMembershipHandler = async (req: AuthedRequest, res: Response)
     const parsed = membershipChangeSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
     const id = req.params.associationId;
-    const { version } = await prisma.$transaction((tx) => changeMembership(tx, { ...parsed.data, companyId, associationId: id, byUserId: req.user?.id ?? null }));
+    const { version } = await prisma.$transaction((tx) => changeMembership(tx, { ...parsed.data, quotas: parsed.data.quotas ?? [], companyId, associationId: id, byUserId: req.user?.id ?? null }));
     const data = await readAssociation(prisma, companyId, id, parsed.data.effectiveFrom);
     await audit(req, companyId, AuditAction.UPDATE, id, { ...parsed.data, version }, `Changed units and quotas of association ${data.name} (schedule ${version})`);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "change association units and quotas");
+  }
+};
+
+/**
+ * POST /associations/quota-preview (the quota tool, stage one): the schedule a basis would give and
+ * who would take the rounding remainder, BEFORE anybody saves. Computes and reads; writes nothing,
+ * so there is no transaction and no audit row.
+ */
+export const quotaPreviewHandler = async (req: AuthedRequest, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const parsed = quotaPreviewSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
+    const data = await previewQuotaSchedule(prisma, { ...parsed.data, companyId });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return fail(res, error, "preview the quota schedule");
   }
 };
 

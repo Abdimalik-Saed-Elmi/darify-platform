@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { associationCreateSchema } from "./AssociationValidation";
+import { associationCreateSchema, membershipChangeSchema, quotaBasisSchema, quotaPreviewSchema } from "./AssociationValidation";
 import { attachAssocBuildingSchema } from "./BuildingAttachmentValidation";
+import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidation";
+import { quotaScheduleFailures } from "@/areas/assoc/quota-rules";
 
 /**
  * A NEGATIVE PARTICIPATION QUOTA (the owner, 17 November 2026, 01:20).
@@ -77,7 +79,14 @@ describe("a participation quota cannot be negative", () => {
     expect(r.success, JSON.stringify(r.success ? {} : r.error.flatten())).toBe(true);
   });
 
-  it("zero is allowed: a unit may hold no share at all", () => {
+  /*
+   * 18 November 2026 (the quota tool, stage one, item 4). This case used to read "zero is allowed: a
+   * unit may hold no share at all" and asserted that 0 PARSED. The schema did allow it; the service
+   * refuses it (`basisPoints < 1`), so the test was pinning a promise the system does not keep. The
+   * service wins and the schema now says so. Whether a Unit MAY hold no share is still the owner's
+   * open question and is not settled here: the last case in this block is what moves if he rules.
+   */
+  it("zero is refused at the edge, because the service refuses it", () => {
     const r = associationCreateSchema.safeParse({
       name: "Hodan Towers Owners",
       effectiveFrom: "2026-01-01",
@@ -86,6 +95,104 @@ describe("a participation quota cannot be negative", () => {
         { unitId: unit(3), basisPoints: 10000 },
       ],
     });
-    expect(r.success, JSON.stringify(r.success ? {} : r.error.flatten())).toBe(true);
+    expect(r.success, "a zero quota must not parse while the service refuses it").toBe(false);
+    if (!r.success) expect(JSON.stringify(r.error.flatten())).toMatch(/cannot be negative or zero/);
+  });
+});
+
+/**
+ * THE THREE REQUEST SCHEMAS AGREE WITH THE SERVICE (18 November 2026, item 4).
+ *
+ * Four doors carry a typed quota: association create, the membership change, the building tick and
+ * the unit handover. The 17 November pass bounded two at `.min(0)` and MISSED the handover, which had
+ * `.int()` and nothing else. The service's rule is `basisPoints < 1` is refused. Each door is held to
+ * the same three figures, and each figure is compared with what the SERVICE says about it, so this
+ * fails if either side moves without the other.
+ */
+describe("every door's lower bound is the service's lower bound", () => {
+  const other = unit(3);
+  const serviceAccepts = (basisPoints: number) =>
+    !quotaScheduleFailures([{ unitId: unit(2), basisPoints }, { unitId: other, basisPoints: 10_000 - basisPoints }], [unit(2), other]).some((f) => f.includes(unit(2)));
+  const pair = (basisPoints: number) => [
+    { unitId: unit(2), basisPoints },
+    { unitId: other, basisPoints: 10_000 - basisPoints },
+  ];
+  const doors: Array<[string, (basisPoints: number) => { success: boolean; error?: { flatten: () => unknown } }]> = [
+    ["association create", (bp) => associationCreateSchema.safeParse({ name: "Hodan Towers Owners", effectiveFrom: "2026-01-01", quotas: pair(bp) })],
+    ["membership change", (bp) => membershipChangeSchema.safeParse({ effectiveFrom: "2026-01-01", quotas: pair(bp) })],
+    ["building tick", (bp) => attachAssocBuildingSchema.safeParse({ effectiveFrom: "2026-01-01", associationId: unit(9), votingRule: "BY_QUOTA", quotas: pair(bp) })],
+    ["unit handover", (bp) => unitHandoverSchema.safeParse({ saleRef: "deal-1", to: "assoc", associationId: unit(9), transferDate: "2026-01-01", quotas: pair(bp) })],
+  ];
+
+  for (const [door, parse] of doors) {
+    it(`${door}: -1 and 0 are refused, 1 is accepted, exactly as the service rules`, () => {
+      for (const basisPoints of [-1, 0, 1]) {
+        const r = parse(basisPoints);
+        expect(r.success, `${door} with ${basisPoints}: ${JSON.stringify(r.success ? {} : r.error?.flatten())}`).toBe(serviceAccepts(basisPoints));
+      }
+    });
+  }
+
+  it("and the service's answers are the ones this block assumes: below 1 refused, 1 accepted", () => {
+    expect([-1, 0, 1].map(serviceAccepts)).toEqual([false, false, true]);
+  });
+
+  it("the handover names the quota as what is wrong, in the same words as the other doors", () => {
+    const r = unitHandoverSchema.safeParse({ saleRef: "deal-1", to: "assoc", associationId: unit(9), transferDate: "2026-01-01", quotas: [{ unitId: unit(2), basisPoints: -2000 }, { unitId: other, basisPoints: 12_000 }] });
+    expect(r.success, "-2000 beside 12000 sums to 10000 and must still not parse").toBe(false);
+    const errs = r.success ? {} : r.error.flatten().fieldErrors;
+    expect(Object.keys(errs)).toEqual(["quotas"]);
+    expect(JSON.stringify(errs)).toMatch(/cannot be negative or zero/);
+  });
+});
+
+/** The quota tool, stage one: the request by BASIS. */
+describe("a schedule by basis: the person types what they know, never a percentage", () => {
+  const units = (value?: number) => [{ unitId: unit(2), ...(value === undefined ? {} : { value }) }, { unitId: unit(3), ...(value === undefined ? {} : { value }) }];
+
+  it("AREA and EQUAL take the Units alone; VALUE takes a value for each", () => {
+    for (const basis of ["AREA", "EQUAL"]) expect(quotaBasisSchema.safeParse({ basis, units: units() }).success, basis).toBe(true);
+    expect(quotaBasisSchema.safeParse({ basis: "VALUE", units: units(150_000.5) }).success).toBe(true);
+  });
+
+  it("VALUE refuses a missing, zero or negative value; AREA and EQUAL refuse a typed one", () => {
+    expect(quotaBasisSchema.safeParse({ basis: "VALUE", units: units() }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "VALUE", units: units(0) }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "VALUE", units: units(-1) }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "AREA", units: units(80) }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "EQUAL", units: units(1) }).success).toBe(false);
+  });
+
+  it("an unknown basis, an unknown key (a percentage, say) and an empty list are refused", () => {
+    expect(quotaBasisSchema.safeParse({ basis: "FLOOR", units: units() }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "EQUAL", units: [{ unitId: unit(2), percent: 50 }] }).success).toBe(false);
+    expect(quotaBasisSchema.safeParse({ basis: "EQUAL", units: [] }).success).toBe(false);
+  });
+
+  it("create and the membership change take figures OR a basis: neither and both are refused", () => {
+    const basis = { basis: "EQUAL", units: units() };
+    const figures = [{ unitId: unit(2), basisPoints: 5000 }, { unitId: unit(3), basisPoints: 5000 }];
+    const create = (extra: object) => associationCreateSchema.safeParse({ name: "Hodan Towers Owners", effectiveFrom: "2026-01-01", ...extra }).success;
+    const change = (extra: object) => membershipChangeSchema.safeParse({ effectiveFrom: "2026-01-01", ...extra }).success;
+    for (const parse of [create, change]) {
+      expect(parse({ quotaBasis: basis })).toBe(true);
+      expect(parse({ quotas: figures })).toBe(true);
+      expect(parse({})).toBe(false);
+      expect(parse({ quotas: [] })).toBe(false);
+      expect(parse({ quotas: figures, quotaBasis: basis })).toBe(false);
+    }
+  });
+
+  it("the building tick takes a basis in place of figures, and refuses both", () => {
+    const tick = (extra: object) => attachAssocBuildingSchema.safeParse({ effectiveFrom: "2026-01-01", associationId: unit(9), votingRule: "BY_QUOTA", ...extra }).success;
+    expect(tick({ quotaBasis: { basis: "EQUAL", units: units() } })).toBe(true);
+    expect(tick({ quotas: [{ unitId: unit(2), basisPoints: 10_000 }], quotaBasis: { basis: "EQUAL", units: units() } })).toBe(false);
+  });
+
+  it("the preview needs a basis and refuses an unknown key", () => {
+    expect(quotaPreviewSchema.safeParse({ quotaBasis: { basis: "EQUAL", units: units() } }).success).toBe(true);
+    expect(quotaPreviewSchema.safeParse({ associationId: unit(9), attach: [unit(2)], quotaBasis: { basis: "EQUAL", units: units() } }).success).toBe(true);
+    expect(quotaPreviewSchema.safeParse({}).success).toBe(false);
+    expect(quotaPreviewSchema.safeParse({ quotaBasis: { basis: "EQUAL", units: units() }, effectiveFrom: "2026-01-01" }).success).toBe(false);
   });
 });

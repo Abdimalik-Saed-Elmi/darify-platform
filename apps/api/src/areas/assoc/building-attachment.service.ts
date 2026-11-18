@@ -2,7 +2,7 @@ import type { AssocBuildingAttachment, AssocCommitteeOffice, AssocSharedPartKind
 import { ObjectId } from "mongodb";
 import { assertBuilding, attachBuildingRole, BuildingNotFoundError, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
 import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
-import { changeMembership, createAssociation } from "@/areas/assoc/association.service";
+import { changeMembership, createAssociation, type QuotaBasisRequest } from "@/areas/assoc/association.service";
 import { ownerLevyBalances } from "@/areas/assoc/levy-payments.service";
 import type { QuotaInput } from "@/areas/assoc/quota-rules";
 import { isModuleUsable } from "@/middlewares/module-switch";
@@ -247,6 +247,8 @@ export type AttachAssocBuilding = {
   committee?: CommitteeInput[];
   /** The complete quota schedule: every Unit named must be a live Unit of THIS Building. */
   quotas: QuotaInput[];
+  /** The quota tool, stage one: the same schedule by its basis, computed by `changeMembership` (then `quotas` is empty). */
+  quotaBasis?: QuotaBasisRequest | null;
   byUserId?: string | null;
 };
 
@@ -268,7 +270,7 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
   assertMayAttach(KIND, await listAssocBuildingAttachmentPeriods(db, companyId, buildingId), from);
 
   // THE RULE: every Unit the Association would claim is a live Unit of this Building.
-  const quotaUnitIds = [...new Set(input.quotas.map((q) => q.unitId))];
+  const quotaUnitIds = [...new Set(input.quotaBasis ? input.quotaBasis.units.map((u) => u.unitId) : input.quotas.map((q) => q.unitId))];
   const inBuilding = await unitsOfBuilding(db, companyId, buildingId);
   if (!quotaUnitIds.length) {
     throw new BuildingAttachmentError(
@@ -342,12 +344,13 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
       periodApportionment: input.association?.periodApportionment,
       effectiveFrom: from,
       quotas: input.quotas,
+      quotaBasis: input.quotaBasis,
       byUserId: input.byUserId,
     });
   }
   await writeSharedParts(db, { companyId, buildingId, attachment, byUserId: input.byUserId }, input.sharedParts ?? []);
   await writeCommittee(db, { companyId, attachment, byUserId: input.byUserId }, committee);
-  if (toAttach) await changeMembership(db, { companyId, associationId, effectiveFrom: from, attach: toAttach, quotas: input.quotas, byUserId: input.byUserId });
+  if (toAttach) await changeMembership(db, { companyId, associationId, effectiveFrom: from, attach: toAttach, quotas: input.quotas, quotaBasis: input.quotaBasis, byUserId: input.byUserId });
   return { attachmentId: attachment.id, associationId, createdAssociation: !input.associationId };
 }
 

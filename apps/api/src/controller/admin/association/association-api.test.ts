@@ -108,6 +108,76 @@ describe("Association API", () => {
     expect(h.db.all("association")).toEqual([]);
   });
 
+  // ----- the quota tool, stage one (the owner, 18 November 2026) -----
+  it("POST /quota-preview computes by basis and names who takes the remainder, and saves nothing", async () => {
+    const res = await api("POST", "/quota-preview", { quotaBasis: { basis: "EQUAL", units: units.map((unitId) => ({ unitId })) } });
+    expect(res.status).toBe(200);
+    expect(res.body.data.quotas.map((q: { unitNumber: string; basisPoints: number; tookRemainder: boolean }) => [q.unitNumber, q.basisPoints, q.tookRemainder])).toEqual([
+      ["01", 3334, true],
+      ["02", 3333, false],
+      ["03", 3333, false],
+    ]);
+    expect(res.body.data).toMatchObject({ basis: "EQUAL", sum: 10_000, balanced: true, failures: [], remainder: { unitId: units[0], unitNumber: "01", points: 1, rule: "LARGEST_UNIT_FIRST_AMONG_TIES" } });
+    expect(h.db.all("association")).toEqual([]);
+    expect(h.db.all("participationQuota")).toEqual([]);
+    expect(h.db.all("auditLog")).toEqual([]);
+  });
+
+  it("POST /quota-preview: AREA with a Unit that has no size is 400, naming the Unit", async () => {
+    const res = await api("POST", "/quota-preview", { quotaBasis: { basis: "AREA", units: units.map((unitId) => ({ unitId })) } });
+    expect(res.status).toBe(400);
+    expect(String(res.body.error)).toMatch(/Unit 01 has no size recorded/);
+  });
+
+  it("POST / with a basis saves the whole schedule in one go: VALUE, snapshotted, one row holding the remainder", async () => {
+    const values = [250_000, 175_000, 90_000];
+    const res = await api("POST", "/", { name: "By value", effectiveFrom: "2026-01-01", quotaBasis: { basis: "VALUE", units: units.map((unitId, i) => ({ unitId, value: values[i] })) } });
+    expect(res.status).toBe(201);
+    expect(res.body.data.quotaSum).toBe(10_000);
+    expect(res.body.data.units.map((u: { quotaBasisPoints: number; quotaBasis: string; quotaBasisInputThousandths: number; tookRemainder: boolean }) => [u.quotaBasisPoints, u.quotaBasis, u.quotaBasisInputThousandths, u.tookRemainder])).toEqual([
+      [4855, "VALUE", 250_000_000, true],
+      [3398, "VALUE", 175_000_000, false],
+      [1747, "VALUE", 90_000_000, false],
+    ]);
+    expect(h.db.all("participationQuota").filter((q) => q.tookRemainder === true)).toHaveLength(1);
+  });
+
+  it("THROUGH THE WIRE: a value of 57,000,000 saves and comes back as a number in the JSON of create, read and list (a BigInt reaching the response would be a 500)", async () => {
+    const values = [57_000_000, 85_500_000, 42_750_000];
+    const created = await api("POST", "/", { name: "Shillings", effectiveFrom: "2026-01-01", quotaBasis: { basis: "VALUE", units: units.map((unitId, i) => ({ unitId, value: values[i] })) } });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const kept = [57_000_000_000, 85_500_000_000, 42_750_000_000];
+    expect(created.body.data.units.map((u: { quotaBasisInputThousandths: number }) => u.quotaBasisInputThousandths)).toEqual(kept);
+    expect(created.body.data.history.quotaSchedules[0].quotas.map((q: { basisInputThousandths: number }) => q.basisInputThousandths)).toEqual(kept);
+    const id = created.body.data.id as string;
+    const read = await api("GET", `/${id}?asOf=2026-02-01`);
+    expect(read.status).toBe(200);
+    expect(read.body.data.units.map((u: { quotaBasisPoints: number }) => u.quotaBasisPoints)).toEqual([3076, 4617, 2307]);
+    expect(read.body.data.units.map((u: { quotaBasisInputThousandths: number }) => u.quotaBasisInputThousandths)).toEqual(kept);
+    expect((await api("GET", "/?asOf=2026-02-01")).status).toBe(200);
+    expect((await api("GET", `/${id}/period-owners?periodStart=2026-03-01&periodEnd=2026-03-31`)).status).toBe(200);
+    // The stored figure is the BigInt; what crossed the wire above is its number.
+    expect(h.db.all("participationQuota").map((q) => q.basisInputThousandths)).toEqual([57_000_000_000n, 85_500_000_000n, 42_750_000_000n]);
+    const preview = await api("POST", "/quota-preview", { quotaBasis: { basis: "VALUE", units: units.map((unitId, i) => ({ unitId, value: values[i] })) } });
+    expect(preview.status).toBe(200);
+    expect(preview.body.data.quotas.map((q: { basisInputThousandths: number }) => q.basisInputThousandths)).toEqual(kept);
+  });
+
+  it("POST /:id/membership with a basis re-bases the building as a new schedule; a percentage typed beside it is 400", async () => {
+    const created = await api("POST", "/", { name: "Rebase", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 6000 }, { unitId: units[1], basisPoints: 4000 }] });
+    const id = created.body.data.id as string;
+    const both = await api("POST", `/${id}/membership`, { effectiveFrom: "2026-07-01", quotas: [{ unitId: units[0], basisPoints: 5000 }, { unitId: units[1], basisPoints: 5000 }], quotaBasis: { basis: "EQUAL", units: units.slice(0, 2).map((unitId) => ({ unitId })) } });
+    expect(both.status).toBe(400);
+    const changed = await api("POST", `/${id}/membership`, { effectiveFrom: "2026-07-01", attach: [units[2]], quotaBasis: { basis: "EQUAL", units: units.map((unitId) => ({ unitId })) } });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data.history.quotaSchedules.map((s: { version: number; basis: string | null; sum: number }) => [s.version, s.basis, s.sum])).toEqual([
+      [1, null, 10_000],
+      [2, "EQUAL", 10_000],
+    ]);
+    expect(changed.body.data.units.filter((u: { tookRemainder: boolean }) => u.tookRemainder).map((u: { unitNumber: string }) => u.unitNumber)).toEqual(["01"]);
+  });
+  // ----- end the quota tool, stage one -----
+
   it("validates input (bad id, fractional quota, unknown setting, empty update)", async () => {
     expect((await api("POST", "/", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: "nope", basisPoints: 10_000 }] })).status).toBe(400);
     expect((await api("POST", "/", { name: "X", effectiveFrom: "2026-01-01", quotas: [{ unitId: units[0], basisPoints: 9999.5 }] })).status).toBe(400);

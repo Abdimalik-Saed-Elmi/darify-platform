@@ -189,12 +189,30 @@ const touchedModels = (module: "assoc" | "sales") => [...h.touched].filter((d) =
 
 // The two static scans read every source file; under a full-suite load that takes longer than vitest's 5 s default.
 describe("the enumeration: every route, report and export that touches an assoc or sales model", { timeout: 120_000 }, () => {
+  /*
+   * THE SCAN IGNORES COMMENTS (18 November 2026), and it did not until it had trapped two people in
+   * one afternoon.
+   *
+   * It tests whole file text, so a file that merely MENTIONS an assoc path in prose counted as
+   * importing it. First a validation file that really did import `QUOTA_BASES` was caught - correctly -
+   * and then the comment written to explain the removal was caught too, for quoting the import it had
+   * just deleted. The cure recorded in that file became "do not write the path down", which is a trap
+   * for the next person who tries to explain this, and it left a deliberately broken sentence behind.
+   *
+   * Comments are stripped before the test rather than the pattern being anchored on `^\s*import`,
+   * because an import may span lines - `import {`, then the names, then `} from "@/areas/assoc/x"` -
+   * and that `from` does not begin its line. Anchoring would have let a real importer hide, which is
+   * the one thing a guard must never begin doing while looking stricter.
+   */
+  const withoutComments = (text: string) =>
+    text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+
   it("only the switched route files, the handover and the Unit's history import assoc or sales code (static scan of src)", () => {
     const importers = new Set<string>();
     for (const f of readSourceFiles()) {
       if (/^src\/areas\/(assoc|sales)\//.test(f.path)) continue;
       if (/^src\/controller\/admin\/(assoc|association|sales)\//.test(f.path)) continue;
-      if (/from\s+["'](@\/areas\/(assoc|sales)\/|@\/controller\/admin\/(assoc|association|sales)\/)/.test(f.text)) importers.add(f.path);
+      if (/from\s+["'](@\/areas\/(assoc|sales)\/|@\/controller\/admin\/(assoc|association|sales)\/)/.test(withoutComments(f.text))) importers.add(f.path);
     }
     // src/services/books/association-accounts.ts is called BY assoc (it imports none); src/areas/core/unit-handover.ts
     // imports only a sales TYPE; everything else is a route file gated below.
@@ -221,7 +239,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
-  it("lists every assoc and sales route from the real router, each behind its own Module's gate (72 routes)", () => {
+  it("lists every assoc and sales route from the real router, each behind its own Module's gate (73 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
@@ -235,7 +253,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // brief 11 S11 added 2: the budget cancellation (R7-AS-6) and the association statement (R7-AS-1), both assoc.
     // Brief 16 SA added 6, all sales and all in Sales.Routes.ts: the building's periods, attach, update and end, and the building-level title chain and its evidence.
     // brief 16 AA added 7: the association's building-level attachment (2 reads, the tick, its amendment, shared parts, committee, end).
-    expect(listed.length).toBe(72);
+    expect(listed.length).toBe(73) /* 72 until 18 November 2026, when item C added POST /admin/associations/quota-preview. Checked before the number moved: Association.Routes.ts line 25 is router.use(requireModule("assoc")) and the route is declared after it, so it is behind the gate like every other one counted here. */;
   });
 
   it("the handover is gated on its source and target from the request; the Unit's history is not gated (ADR-012)", () => {

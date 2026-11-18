@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quotaBasisPointsField } from "@/areas/core/quota.validation";
 
 /** POST /units/:unitId/handover (brief 8 section I). */
 export const unitHandoverSchema = z.object({
@@ -8,7 +9,19 @@ export const unitHandoverSchema = z.object({
   to: z.enum(["pm", "assoc", "none"]),
   associationId: z.string().trim().min(1).optional(),
   /** assoc, for a Unit new to the Association: its whole new Participation Quota schedule (section B). */
-  quotas: z.array(z.object({ unitId: z.string().trim().min(1), basisPoints: z.number().int() })).optional(),
+  // `.min(1)`, 18 November 2026: the third door to a quota, and the one the 17 November lower-bound
+  // pass missed - `.int()` and no minimum at all, so -2000 beside 12000 parsed here. The service
+  // (`quotaScheduleFailures`, through `changeMembership`) refuses anything below 1 and always has, so
+  // this is the same refusal at the edge and the schema now says what the service does. It does not
+  // settle whether a Unit may hold no share (the owner's open question): if he rules it may, the
+  // service's rule changes first and this follows.
+  //
+  // THE BOUND IS THE ONE FIELD EVERY DOOR USES, not a copy of it (the review, 18 November 2026): this
+  // door first got the `.min(1)` typed out again, three lines from a note in
+  // BuildingAttachmentValidation.ts saying a copy is how that door came to say `.min(0)`. The field is
+  // in core because core may not read assoc (see src/areas/core/quota.validation.ts). Only `basisPoints` is
+  // shared: this door's `unitId` stays the looser string it has always accepted (ADR-018).
+  quotas: z.array(z.object({ unitId: z.string().trim().min(1), basisPoints: quotaBasisPointsField })).optional(),
   transferDate: z.coerce.date(),
   /** Joint buyers with Owner's Shares in basis points (10000 = 100%); default: the sale's buyer alone. */
   buyers: z

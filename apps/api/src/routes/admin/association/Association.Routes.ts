@@ -6,6 +6,7 @@ import {
   getAssociationHandler,
   listAssociationsHandler,
   periodOwnersHandler,
+  quotaPreviewHandler,
   updateAssociationHandler,
 } from "@/controller/admin/association/AssociationController";
 import {
@@ -25,6 +26,8 @@ router.use(requireModule("assoc"));
 
 router.get("/", listAssociationsHandler);
 router.post("/", createAssociationHandler);
+// The quota tool, stage one: compute a schedule from a basis without saving it (before the /:associationId routes).
+router.post("/quota-preview", quotaPreviewHandler);
 // Brief 16 item 4: the building-level attachment (before the /:associationId routes; none of these paths collides with them).
 router.get("/buildings/:buildingId/attachments", listBuildingAttachmentsHandler);
 router.post("/buildings/:buildingId/attachment", attachBuildingHandler);
