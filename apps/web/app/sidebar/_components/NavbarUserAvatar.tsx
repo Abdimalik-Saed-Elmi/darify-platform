@@ -55,7 +55,7 @@ const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; varian
                         <DropdownMenuTrigger asChild>
                             <button
                                 type="button"
-                                className="flex items-center gap-[7px] rounded-[20px] border border-[var(--line)] py-[3px] pr-[9px] pl-[3px] text-left transition-colors hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30"
+                                className="flex items-center gap-[7px] rounded-[20px] border border-[var(--line)] py-[3px] pr-[9px] pl-[3px] text-left transition-colors hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/30"
                             >
                                 <Avatar className="h-[26px] w-[26px]">
                                     <AvatarImage src={user?.image!} />

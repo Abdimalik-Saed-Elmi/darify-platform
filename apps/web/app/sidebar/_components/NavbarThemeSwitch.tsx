@@ -42,7 +42,7 @@ export function NavbarThemeSwitch() {
           className={cn(
             "flex h-[21px] w-[26px] items-center justify-center rounded-md text-[var(--ink-3)]",
             mode === m &&
-              "bg-[var(--brand-tint)] text-[var(--brand)]"
+              "bg-[var(--primary-tint)] text-[var(--primary)]"
           )}
         >
           <Icon size={13} strokeWidth={1.5} />

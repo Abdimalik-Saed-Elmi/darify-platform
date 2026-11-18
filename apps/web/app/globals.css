@@ -57,42 +57,42 @@
 .sidebar::-webkit-scrollbar-thumb {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-accent) 55%, transparent) 0%,
-    color-mix(in srgb, var(--brand-accent-strong) 70%, transparent) 50%,
-    color-mix(in srgb, var(--brand-accent) 55%, transparent) 100%
+    color-mix(in srgb, var(--chrome-accent) 55%, transparent) 0%,
+    color-mix(in srgb, var(--chrome-accent-strong) 70%, transparent) 50%,
+    color-mix(in srgb, var(--chrome-accent) 55%, transparent) 100%
   );
   border-radius: 10px;
   transition: all 0.3s ease;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-accent) 35%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--chrome-accent) 35%, transparent);
 }
 
 .sidebar::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-accent) 85%, transparent) 0%,
-    color-mix(in srgb, var(--brand-accent-strong) 95%, transparent) 50%,
-    color-mix(in srgb, var(--brand-accent) 85%, transparent) 100%
+    color-mix(in srgb, var(--chrome-accent) 85%, transparent) 0%,
+    color-mix(in srgb, var(--chrome-accent-strong) 95%, transparent) 50%,
+    color-mix(in srgb, var(--chrome-accent) 85%, transparent) 100%
   );
   box-shadow:
-    0 0 12px color-mix(in srgb, var(--brand-accent) 45%, transparent),
-    0 0 20px color-mix(in srgb, var(--brand-accent-strong) 25%, transparent);
+    0 0 12px color-mix(in srgb, var(--chrome-accent) 45%, transparent),
+    0 0 20px color-mix(in srgb, var(--chrome-accent-strong) 25%, transparent);
   transform: scaleX(1.2);
 }
 
 .sidebar::-webkit-scrollbar-thumb:active {
   background: linear-gradient(
     180deg,
-    var(--brand-accent-strong) 0%,
-    var(--brand-accent) 50%,
-    var(--brand-accent-strong) 100%
+    var(--chrome-accent-strong) 0%,
+    var(--chrome-accent) 50%,
+    var(--chrome-accent-strong) 100%
   );
 }
 
 .sidebar::-webkit-scrollbar-track {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-surface-elevated) 35%, transparent) 0%,
-    color-mix(in srgb, var(--brand-surface-elevated) 20%, transparent) 100%
+    color-mix(in srgb, var(--chrome-surface-elevated) 35%, transparent) 0%,
+    color-mix(in srgb, var(--chrome-surface-elevated) 20%, transparent) 100%
   );
   border-radius: 10px;
   margin: 4px 0;
@@ -100,13 +100,13 @@
 
 .sidebar {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--brand-accent) 55%, transparent)
-    color-mix(in srgb, var(--brand-surface-elevated) 40%, transparent);
+  scrollbar-color: color-mix(in srgb, var(--chrome-accent) 55%, transparent)
+    color-mix(in srgb, var(--chrome-surface-elevated) 40%, transparent);
 }
 
 .sidebar:hover {
-  scrollbar-color: color-mix(in srgb, var(--brand-accent) 75%, transparent)
-    color-mix(in srgb, var(--brand-surface-elevated) 45%, transparent);
+  scrollbar-color: color-mix(in srgb, var(--chrome-accent) 75%, transparent)
+    color-mix(in srgb, var(--chrome-surface-elevated) 45%, transparent);
 }
 
 @theme inline {
@@ -188,10 +188,25 @@
                                                       --navy-deep, --navy-ink; --brand-tint is new)
        --highlight, --highlight-soft, --on-highlight  (were --gold, --gold-soft; --on-highlight is new)
      The owner ruled --gold -> "--accent". That name is taken: --accent is shadcn's hover/selection
-     fill further down (--accent: var(--line)), and every shadcn component reads it. And
-     --brand-accent is taken too - useCompanyTheme.ts overwrites it per company at runtime. So the
-     product's own accent is --highlight. If he wants the word "accent", it is one rename, and the
-     shadcn role has to move first.
+     fill further down (--accent: var(--line)), and every shadcn component reads it. So the accent
+     was named --highlight. If he wants the word "accent", it is one rename, and the shadcn role
+     has to move first.
+
+     THREE LAYERS, AND THEY MUST NEVER BE CONFUSED (the owner, 18 November 2026, 21:10). The
+     paragraph above gave ONE name to a token that was serving TWO brands, ours and the client's;
+     the client scope then gave --brand the client's navy, and every company's dashboard was
+     locked to the platform's token. Since 21:10 this file has three layers, each with its own
+     names, and harness/colour-layers.mjs (run by the diff guard) keeps them apart:
+       1. THE PLATFORM'S BRAND   --brand, --brand-ink, --brand-mint and their steps. Darify's own.
+                                 Nobody changes it; no scope below :root and body.dark declares it.
+       2. THE COMPANY'S THEME    --company-primary, --company-secondary and what is derived from
+                                 them. The company changes the two, on its own Settings screen.
+                                 The default is #00467a: the navy that was always there.
+       3. THE MEANING COLOURS    paid, due, overdue, vacant, occupied, alarm (--meaning-*,
+                                 --chart-vacant-to-let, --good, --warn, --bad, --service-*).
+                                 Nobody, ever. Literals, derived from nothing.
+     Between 1 and 2 sit the ROLES the shared chrome reads (--primary, --primary-tint, --highlight,
+     --rail, --rail-raised): the platform's here, the company's inside the client scope.
 
      THE RULE WORTH KEEPING (the owner, same note): a brand colour must not carry a data meaning,
      because the day the brand changes, the chart lies. A slice, a bar or a legend that MEANS
@@ -215,17 +230,19 @@
      and the only one it keeps (the selected state went to --brand-tint, the chart slice to
      --chart-vacant-to-let). A chip, a rule, an icon ON A DARK SURFACE: 10.64:1 on --brand-deep,
      9.29:1 on --brand-ink. NEVER on a light surface as the thing to be seen: it is 1.74:1 on
-     white and 1.63:1 on --bg. On a light surface the accent is --brand. */
-  --highlight: #6fd6c3;
-  /* Text on --highlight (the mockup's avatar ink): 9.26:1. */
-  --on-highlight: #06261f;
+     white and 1.63:1 on --bg. On a light surface the accent is --brand.
+     Named --brand-mint since the split of 18 November 2026, 21:10 (it was --highlight, and
+     --highlight was also the client's gold: one name, two brands). */
+  --brand-mint: #6fd6c3;
+  /* Text on --brand-mint (the mockup's avatar ink): 9.26:1. */
+  --brand-mint-ink: #06261f;
   /* The hover and the light end of a brand fill. White on it is 4.88:1 - it passes AA for normal
      text by a little, so nothing dimmer than white goes on it. As text it is 4.88:1 on white and
      4.59:1 on --bg, but 4.33:1 on --brand-tint: use --brand for text, not this. */
   --brand-lift: #157f70;
-  /* A glow only (--brand-accent-muted). NOT in the mockup: mint lightened here, and not measured
+  /* A glow only (--chrome-accent-muted). NOT in the mockup: mint lightened here, and not measured
      because nothing is read against it. */
-  --highlight-soft: #b5eadf;
+  --brand-mint-soft: #b5eadf;
   /* The selected state, and the chip behind a brand icon (the mockup's --gl). It replaces four
      copies of the navy tint #E9F1F8 and gold's second job, the selected segment of the theme
      switch. --brand on it is 5.67:1. */
@@ -256,6 +273,112 @@
   --warn-bg: #fdf4e3;
   --bad: #c0392b;
   --bad-bg: #fbecea; /* owner 15 Nov: the tint --good-bg and --warn-bg already are */
+
+  /* ===== LAYER 3 OF 3: THE MEANING COLOURS (the owner, 18 November 2026, 21:10) =====
+     "The third row is the one I will not negotiate on. A company must not be able to choose a
+     primary colour that makes overdue look like paid. A colour that carries a meaning stops being
+     decoration, and a client's taste must never be able to make a figure lie."
+
+     Paid, due, overdue, occupied, alarm - and vacant, which already has its token further down
+     (--chart-vacant-to-let, the pattern these follow). --good, --warn, --bad and the three
+     --service-* pairs above belong to this layer too.
+
+     LITERALS ON PURPOSE. Not var(--good), and never var(--brand...) or var(--company-...): a
+     meaning colour is derived from nothing, so nothing that moves can move it. The values are the
+     ones these meanings already wore on the dashboard (the kit's green, amber and red), so nothing
+     looks different today. harness/colour-layers.mjs refuses a meaning token whose value contains
+     a var(), one declared outside :root and the dark block, one written from script, and one named
+     on either settings screen.
+
+     WHERE THEY ARE NOT YET READ, said plainly: the invoice, lease, unit and report screens that
+     Property Management inherited say "paid" and "overdue" with Tailwind's own emerald, amber and
+     red (lib/owner-invoices.ts, lib/occupancy.ts, the invoice columns). Those are literals too, so
+     no company colour can reach them - but they are not these tokens, and moving them is a change
+     to screens the diff guard holds still. */
+  --meaning-paid: #2c8a4b;
+  --meaning-paid-bg: #e8f3ec;
+  --meaning-due: #b4740a;
+  --meaning-due-bg: #fdf4e3;
+  --meaning-overdue: #c0392b;
+  --meaning-overdue-bg: #fbecea;
+  /* the "Occupied" slice of the units chart (it read --good until the split) */
+  --meaning-occupied: #2c8a4b;
+  --meaning-alarm: #c0392b;
+  --meaning-alarm-bg: #fbecea;
+
+  /* ===== LAYER 2 OF 3: THE COMPANY'S THEME (the owner, 18 November 2026, 21:10) =====
+     "--company-primary defaults to #00467A - the navy that was always there - so the company
+     dashboard goes back to the blue, and nothing changes for a company that never opens the
+     setting."
+
+     TWO VALUES ARE THE COMPANY'S: --company-primary and --company-secondary. They are declared
+     HERE, on the root element, and nowhere below it: hooks/useCompanyTheme.ts sets the same two
+     names on the root element's own style when a company has chosen, and removes them when it
+     has not, so the default is this line and not a copy of it in script.
+     (lib/company-colours.ts carries the pair as COMPANY_DEFAULT_PRIMARY / _SECONDARY and the test
+     fails if the two part.)
+
+     Everything else named --company-* is DERIVED from those two and never chosen:
+       --company-primary-text   the colour as text, an icon or a mark on the page. The colour
+                                itself in light; lifted in dark, where navy on a dark card is not read.
+       --company-primary-lift   the hover of a fill
+       --company-primary-tint   the chip behind an icon, the selected state
+       --company-primary-deep   the rail's mid-stop
+       --company-primary-ink    popovers and tooltips that open off the rail
+       --company-secondary-soft a glow only
+       --company-on-secondary   the text on the accent: computed, never chosen
+     The derived values below are the navy family as it was before the brand swap, by hand. When a
+     company chooses its own, the custom block further down re-makes them with color-mix().
+
+     WHO READS WHAT. A company surface (app/dashboard/admin, building_manager, property_owner,
+     tenant, utility) reads --company-*. It may not read --brand*. The platform's own surfaces
+     (app/auth, app/dashboard/global) read --brand* and may not read --company-*. The chrome both
+     share (app/sidebar, components) reads neither: it reads the ROLES - --primary, --primary-tint,
+     --highlight, --rail, --rail-raised - which :root points at the platform's brand and the client
+     scope points at the company's theme. The list of surfaces and the check are
+     harness/colour-layers.mjs, run by harness/diff-guard.mjs.
+
+     Ratios, WCAG 2.1: white on --company-primary 9.74:1. As text 9.74:1 on --card, 9.14:1 on --bg,
+     8.53:1 on --company-primary-tint. White on --company-primary-lift 7.20:1. The accent is a
+     chip, a rule and an accent - never text: 6.09:1 on the rail, 2.23:1 on white. The initials on
+     it (--company-on-secondary) 9.21:1.
+
+     --company-on-secondary IS COMPUTED EVEN FOR THE DEFAULT. It was #3a2600 by hand (6.45:1) while
+     inkOnAccent() in lib/company-colours.ts answered #050300 for the same gold: the two halves of
+     the token layer disagreed about one token and nothing noticed. It is the computed value now,
+     and the test fails if the two part. This is the one default that moved with the split: the
+     initials on the gold avatar are a shade darker.
+
+     THE DASHBOARD HERO IS THE COMPANY'S TOO ("their dashboard hero, their module accents, their
+     chrome" is the first row of the owner's table). --company-hero-* are the banner's gradient,
+     its veil, its sky, its skyline and its three quiet texts. The defaults are the literals
+     DashboardHero.tsx held, so the default banner is the same picture; the custom block re-makes
+     every one from --company-primary, each the colour itself or darker, so the white text on the
+     banner is covered by the one measurement that is made before a colour may be saved. The lit
+     windows read --company-secondary directly. */
+  --company-primary: #00467a;
+  --company-secondary: #ea9e18;
+  --company-primary-text: var(--company-primary);
+  --company-primary-lift: #0a5a96;
+  --company-primary-tint: #e9f1f8;
+  --company-primary-deep: #06304f;
+  --company-primary-ink: #0b2740;
+  --company-secondary-soft: #f6c669;
+  --company-on-secondary: #050300;
+  --company-hero-from: #063862;
+  --company-hero-mid: #0a5088;
+  --company-hero-to: #0e66ab;
+  --company-hero-veil-near: #083e68;
+  --company-hero-veil-far: #0c568e;
+  --company-hero-sky-top: #2e87cc;
+  --company-hero-sky-bottom: #1a79be;
+  --company-hero-skyline-back: #05294a;
+  --company-hero-skyline-front: #063a63;
+  --company-hero-window: #9ed0f2;
+  --company-hero-welcome: #b9d4ea;
+  --company-hero-seconds: #9fc2de;
+  --company-hero-date: #a9c8e2;
+
   /* The four surfaces that are the word "white" (or a hard-coded tint) in light and
      need a name so dark can move them (TOPBAR-AND-DARK.md section 2). The light values
      are the mockup's own: .top #fff, .seg/.seg2 #F2F5F8, .btn #fff, .spark i #DFE9F2. */
@@ -286,18 +409,37 @@
   --sidebar-w: 216px;
   --topbar-h: 46px;
 
-  /* ===== Brand family (the app's older names), fed from the kit.
-     useCompanyTheme.ts still overrides --brand-accent* at runtime per company. ===== */
-  --brand-accent: var(--highlight);
+  /* ===== THE ROLES THE SHARED CHROME READS =====
+     The sidebar, the top bar and the shared components are drawn inside the platform console AND
+     inside every company's dashboard, so they can name neither brand. They read these, and each
+     scope says whose colour a role is: here, the platform's; in the client scope below, the
+     company's. A role is never the way a surface that knows whose it is should ask - that is what
+     --brand* and --company-* are for.
+
+     --highlight, --on-highlight and --highlight-soft are roles since 21:10 on 18 November 2026.
+     Until then --highlight WAS the platform's mint here and the client's gold in the client scope:
+     one name, two brands, the fault the owner found in --navy an hour after it was renamed. */
+  --highlight: var(--brand-mint);
+  --on-highlight: var(--brand-mint-ink);
+  --highlight-soft: var(--brand-mint-soft);
+  /* The chip behind an icon in the top bar, and the selected segment of a switch. */
+  --primary-tint: var(--brand-tint);
+  /* Popovers and tooltips that open off the rail. */
+  --rail-raised: var(--brand-ink);
+
+  /* The app's older names for the same kind of thing. They were --brand-accent, --brand-surface
+     and so on, and the client scope re-pointed them at the client's colours - the platform's
+     prefix on a role. Renamed --chrome-* with the split; nothing outside this file read them. */
+  --chrome-accent: var(--highlight);
   /* NOT RENAMED AWAY, AND NOT RIGHT: a STATUS token (--warn, amber) feeds a BRAND token. It was
      hard to see while the accent was gold, because amber sat next to gold. Now the accent is mint,
      and the sidebar scrollbar thumb at the top of this file runs mint -> amber -> mint. The wiring
      is left exactly as it was (the owner's 15:25 order was a swap and a rename, not this), and it
      is written here so the rename does not hide it. */
-  --brand-accent-strong: var(--warn);
-  --brand-accent-muted: var(--highlight-soft);
-  --brand-surface: var(--brand-ink);
-  --brand-surface-elevated: var(--brand-deep);
+  --chrome-accent-strong: var(--warn);
+  --chrome-accent-muted: var(--highlight-soft);
+  --chrome-surface: var(--brand-ink);
+  --chrome-surface-elevated: var(--brand-deep);
 
   /* ===== the rail's own colours =====
      The rail is FLAT (the owner, 18 November 2026, 15:25): "The rail: flat #0B1420, no gradient.
@@ -341,8 +483,8 @@
   --ink-on-rail-strong: #e6edf3;
   /* literal, not --ink-3 (3.76:1 on the rail). The mockup's #7E93A5: 5.82:1 on the rail,
      5.08:1 on --brand-ink. */
-  --brand-muted-on-dark: #7e93a5;
-  --brand-chart-grid: var(--line);
+  --chrome-muted-on-dark: #7e93a5;
+  --chrome-chart-grid: var(--line);
 
   /* The module heading: 9px, bold, uppercase, .17em tracked. AT 9PX THIS IS NORMAL TEXT, SO AA
      WANTS 4.5:1. #7E93A5 is 5.82:1 on the rail and 5.08:1 on --brand-ink, and passes.
@@ -445,10 +587,10 @@ body.dark,
 
   /* the accent stays a chip, a rule and an icon. In dark every surface is dark, so mint reads
      everywhere: 9.29:1 on --card, 10.41:1 on --bg, 10.64:1 on the rail. */
-  --highlight: #6fd6c3;
-  --on-highlight: #06261f;
+  --brand-mint: #6fd6c3;
+  --brand-mint-ink: #06261f;
   /* a glow only; not in the mockup and not measured (see light) */
-  --highlight-soft: #a9ecdf;
+  --brand-mint-soft: #a9ecdf;
 
   /* ink: three steps, each measured on --card #142230
      --ink   15.1:1   --ink-2   8.4:1   --ink-3   5.2:1  (the light theme's
@@ -473,6 +615,16 @@ body.dark,
   --warn-bg: #2e2314;
   --bad: #e4705f;
   --bad-bg: #30191a;
+  /* the meaning colours at their dark values: literals, as in light, and for the same reason */
+  --meaning-paid: #5cc27e;
+  --meaning-paid-bg: #15301f;
+  --meaning-due: #e0a94a;
+  --meaning-due-bg: #2e2314;
+  --meaning-overdue: #e4705f;
+  --meaning-overdue-bg: #30191a;
+  --meaning-occupied: #5cc27e;
+  --meaning-alarm: #e4705f;
+  --meaning-alarm-bg: #30191a;
 
   /* The four named surfaces (owner's .top, .seg/.seg2, .btn, .spark i) */
   --surface-top: var(--card);
@@ -481,18 +633,23 @@ body.dark,
   --spark-empty: #223445;
 
   /* ----- app names, re-pointed exactly as :root does for light ----- */
-  --brand-accent: var(--highlight);
+  --highlight: var(--brand-mint);
+  --on-highlight: var(--brand-mint-ink);
+  --highlight-soft: var(--brand-mint-soft);
+  --primary-tint: var(--brand-tint);
+  --rail-raised: var(--brand-ink);
+  --chrome-accent: var(--highlight);
   /* a status token feeding a brand token - see the note on the light declaration */
-  --brand-accent-strong: var(--warn);
-  --brand-accent-muted: var(--highlight-soft);
-  --brand-surface: var(--brand-ink);
-  --brand-surface-elevated: var(--brand-deep);
+  --chrome-accent-strong: var(--warn);
+  --chrome-accent-muted: var(--highlight-soft);
+  --chrome-surface: var(--brand-ink);
+  --chrome-surface-elevated: var(--brand-deep);
   /* dark --ink-3 (#8aa0b2): 6.83:1 on the rail, 5.96:1 on --brand-ink */
-  --brand-muted-on-dark: var(--ink-3);
+  --chrome-muted-on-dark: var(--ink-3);
   /* the rail does not change with the theme; re-pointed here only because var() resolves where
      it is declared (see the block comment above) */
   --rail: var(--brand-deep);
-  --brand-chart-grid: var(--line);
+  --chrome-chart-grid: var(--line);
 
   --background: var(--bg);
   --foreground: var(--ink);
@@ -535,69 +692,53 @@ body.dark,
   --sidebar-ring: var(--brand-lift);
 }
 
-/* ===== THE CLIENT'S SCREENS ARE THE CLIENT'S (the owner, 18 November 2026, section 9, and his note
-   of the same evening: "please back the previous design color of the company dashboard that was
-   professional") =====
+/* ===== THE CLIENT'S SCREENS ARE THE CLIENT'S (the owner, 18 November 2026, section 9; and his
+   correction of 21:10 the same day: "--navy was not carrying one brand. It was carrying two: ours
+   and the client's... The repair is a split, not a revert.") =====
 
    Darify's green, above, is OUR mark: the sign-in page, /auth/**, the platform console at
-   /dashboard/global/**. A company's dashboard is the company's own screen, and the brand swap of
-   15:25 reached it by mistake. This block is a SCOPE, not a revert of that swap:
+   /dashboard/global/**. A company's dashboard is the company's own screen.
 
-     - :root keeps the green. Nothing above this line changed value.
+   WHAT THIS BLOCK IS NOW. Until 21:10 it gave --brand, --brand-deep, --brand-ink, --brand-lift and
+   --brand-tint the client's navy inside this scope: the platform's names carrying the client's
+   colours, which is the coupling he found, moved one level down where nothing could see it.
+   IT NO LONGER DECLARES A SINGLE --brand* TOKEN, and harness/colour-layers.mjs fails the guard if
+   one comes back. The company's colours have their own names (--company-*, declared at :root with
+   the navy as the default), and this block does one job: it points the ROLES the shared chrome
+   reads at the company's theme instead of the platform's brand.
+
      - app/sidebar/_components/Layout.tsx puts data-chrome="client" on the layout wrapper of the
        company, building-manager, owner, tenant and utility dashboards - and NOT on
        /dashboard/global, which passes nothing and stays green.
-     - The tokens are declared on <body>, found through :has(), not on that wrapper. Menus,
+     - The roles are declared on <body>, found through :has(), not on that wrapper. Menus,
        dialogs, tooltips and the rail's flyout are portalled to <body> and sit OUTSIDE the wrapper;
        declared on the wrapper, every one of them would have opened green on a navy screen.
-     - THE NAMES STAY. --brand, --highlight, --ink-on-rail* are the names now. Only their values
-       differ here. The colour names the swap retired are not coming back.
 
-   THE VALUES are the ones this file held before the swap, read from git
-   (git show c815aae^:app/globals.css) and not from memory. In the old file's order:
-     brand #00467a, deep #06304f, ink #0b2740, lift #0a5a96, accent #ea9e18, accent-soft #f6c669,
+   THE VALUES are the ones this file held before the brand swap, read from git
+   (git show c815aae^:app/globals.css) and not from memory:
      text on the rail #a8bac9, strong #e9eff5, faint #6b8ca8, muted #9db6cb,
-     --brand-muted-on-dark #7b8ea0, --rail-top #073a60, --rail-bottom #052742,
-     --rail-pill-from #1570b8, --rail-pill-to #0e5b98, and the two chart copies (#0a5a96, #ea9e18).
-   Four values were never tokens before the swap; they were literals in components, and the swap
-   turned them into tokens. Their old literals are restored here under the new names:
-     --brand-tint #e9f1f8 (four chips), --on-highlight #3a2600 (the avatar's initials),
+     --chrome-muted-on-dark #7b8ea0, --rail-top #073a60, --rail-bottom #052742,
+     --rail-pill-from #1570b8, --rail-pill-to #0e5b98,
      --rail-wave-back #0a4777 and --rail-wave-front #0c538b (SidebarWaves.tsx).
+   The navy family itself (#00467a, #0a5a96, #06304f, #0b2740, #e9f1f8, gold #ea9e18, #f6c669,
+   #3a2600) is at :root under --company-*.
 
    Every ratio below is WCAG 2.1, measured on 18 November 2026 with the method that reproduces
    6.82 / 7.64 / 4.88 / 3.61. Two are below AA and were below AA before the swap; they are restored
    as he had them and named rather than quietly changed: --ink-on-rail-faint (3.85:1) and
-   --brand-muted-on-dark (4.03:1).
+   --chrome-muted-on-dark (4.03:1).
 
-   var() resolves where it is declared, so every role that :root points at a brand token
-   (--primary, --ring, --sidebar*, --chart-1..3, --brand-accent*, --rail) is re-pointed here too.
-   Without that, a button inside the scope would still be green. */
+   var() resolves where it is declared, so every role that :root points at a brand token is
+   re-pointed here. Without that, a button inside the scope would still be green. */
 body:has([data-chrome="client"]) {
-  /* The brand navy. White on it 9.74:1. As text: 9.74:1 on --card, 9.14:1 on --bg, 8.53:1 on
-     --brand-tint. */
-  --brand: #00467a;
-  /* The rail's mid-stop and the dark brand surface. */
-  --brand-deep: #06304f;
-  /* Popovers and tooltips that open off the rail. */
-  --brand-ink: #0b2740;
-  /* The hover and the light end of a brand fill. White on it 7.20:1. */
-  --brand-lift: #0a5a96;
-  /* The selected state and the chip behind a brand icon. --brand on it 8.53:1. */
-  --brand-tint: #e9f1f8;
-  /* The accent, gold: a chip, a rule and an accent - never text. 6.09:1 on the rail; 2.23:1 on
-     white, so on a light surface it is a border or a rule and nothing is read off it. */
-  --highlight: #ea9e18;
-  /* The initials on the gold avatar: 6.45:1. */
-  --on-highlight: #3a2600;
-  --highlight-soft: #f6c669;
-
-  /* The rail is a gradient here, as it was: --rail-top, --brand-deep at 55%, --rail-bottom. The
-     flat rail is Darify's ("flat #0B1420, no gradient") and stays at :root. MainSidebar.tsx paints
-     --rail as the colour and --rail-image over it. */
+  /* The rail is a gradient here, as it was: --rail-top, the company's deep step at 55%,
+     --rail-bottom. The flat rail is Darify's ("flat #0B1420, no gradient") and stays at :root.
+     MainSidebar.tsx paints --rail as the colour and --rail-image over it. */
   --rail-top: #073a60;
   --rail-bottom: #052742;
-  --rail: var(--brand-deep);
-  --rail-image: linear-gradient(185deg, var(--rail-top) 0%, var(--brand-deep) 55%, var(--rail-bottom) 100%);
+  --rail: var(--company-primary-deep);
+  --rail-raised: var(--company-primary-ink);
+  --rail-image: linear-gradient(185deg, var(--rail-top) 0%, var(--company-primary-deep) 55%, var(--rail-bottom) 100%);
   /* The active item's pill. Its text is white: 5.20:1 on the lighter end, 7.07:1 on the darker.
      --ink-on-rail-strong is 4.49:1 on the lighter end, which is why the active item is white. */
   --rail-pill-from: #1570b8;
@@ -605,11 +746,11 @@ body:has([data-chrome="client"]) {
   --rail-wave-back: #0a4777;
   --rail-wave-front: #0c538b;
 
-  /* Text on the rail. Measured on --brand-deep; the gradient's lightest point (--rail-top) is
-     given second where it is the weaker of the two. */
-  /* the heading of the user block: 6.82:1, 5.91:1 at the top of the rail, 7.64:1 on --brand-ink */
+  /* Text on the rail. Measured on --company-primary-deep; the gradient's lightest point
+     (--rail-top) is given second where it is the weaker of the two. */
+  /* the heading of the user block: 6.82:1, 5.91:1 at the top of the rail, 7.64:1 on the popover */
   --ink-on-rail: #a8bac9;
-  /* the module labels: 11.75:1, 13.15:1 on --brand-ink */
+  /* the module labels: 11.75:1, 13.15:1 on the popover */
   --ink-on-rail-strong: #e9eff5;
   /* the 9px module heading: 3.85:1, 3.33:1 at the top of the rail. BELOW AA, as it was before the
      swap, where this file said so and left it as the owner's call. Restored, not fixed. */
@@ -618,59 +759,84 @@ body:has([data-chrome="client"]) {
      measures a company's own sidebar against THIS value; the test fails if they part. */
   --ink-on-rail-muted: #9db6cb;
   /* 4.03:1 on the rail: below AA, as it was. */
-  --brand-muted-on-dark: #7b8ea0;
+  --chrome-muted-on-dark: #7b8ea0;
 
-  /* ----- the roles :root points at a brand token, re-pointed (see the note above) ----- */
-  --brand-accent: var(--highlight);
-  --brand-accent-strong: var(--warn);
-  --brand-accent-muted: var(--highlight-soft);
-  --brand-surface: var(--brand-ink);
-  --brand-surface-elevated: var(--brand-deep);
-  --primary: var(--brand);
-  --ring: var(--brand);
+  /* ----- the roles, pointed at the company's theme ----- */
+  --highlight: var(--company-secondary);
+  --on-highlight: var(--company-on-secondary);
+  --highlight-soft: var(--company-secondary-soft);
+  --chrome-accent: var(--highlight);
+  --chrome-accent-strong: var(--warn);
+  --chrome-accent-muted: var(--highlight-soft);
+  --chrome-surface: var(--company-primary-ink);
+  --chrome-surface-elevated: var(--company-primary-deep);
+  --primary: var(--company-primary-text);
+  --primary-tint: var(--company-primary-tint);
+  --ring: var(--company-primary-text);
   /* Series 2 and 3 were #0a5a96 and #ea9e18 by value; they are the same two colours by name. */
-  --chart-1: var(--brand);
-  --chart-2: var(--brand-lift);
-  --chart-3: var(--highlight);
+  --chart-1: var(--company-primary-text);
+  --chart-2: var(--company-primary-lift);
+  --chart-3: var(--company-secondary);
   --sidebar: var(--rail);
-  --sidebar-primary: var(--brand-lift);
-  --sidebar-accent: var(--brand);
-  --sidebar-ring: var(--brand-lift);
+  --sidebar-primary: var(--company-primary-lift);
+  --sidebar-accent: var(--company-primary);
+  --sidebar-ring: var(--company-primary-lift);
 }
 
 /* The client scope in dark. THE SWITCH IS HIDDEN, so nobody reaches this; it is here so the scope
-   is whole when the switch returns. Only what differs from the block above is written: the rail's
-   pill, its text and its waves are the same in both themes, as they were, and --primary, --ring,
-   the charts and --rail-image follow the values below because they are declared on this element.
+   is whole when the switch returns. Only DERIVED tokens move here. --company-primary and
+   --company-secondary are the company's own two values and are never re-declared below :root -
+   so in dark a FILL keeps the company's colour (white on the navy is 9.74:1; before the split a
+   fill followed the lifted text colour, and white on that failed), and what lifts is the colour
+   as TEXT. The rail's pill, its text and its waves are the same in both themes, as they were.
+   The owner's item O ("dark mode is derived from the same two values") replaces these literals.
    KEPT AS IT WAS, AND WORTH A LOOK BEFORE THE SWITCH IS SHOWN: the rail's gradient runs
    #073a60 -> #0a1d2c -> #052742 in dark, a darker middle between two lighter ends. */
 body.dark:has([data-chrome="client"]) {
-  /* brand, lifted to a text colour: 5.55:1 on --card #142230, 5.12:1 on --brand-tint. (The old
-     comment said 6.3:1; the swap measured it at 5.55 and that is the figure.) */
-  --brand: #4a9edc;
-  --brand-deep: #0a1d2c;
-  --brand-ink: #07151f;
-  /* the fill in dark. White on it is 4.48:1 - under AA by two hundredths, as it was. */
-  --brand-lift: #2e7cb8;
-  /* the chip behind a brand icon: the literal the company chip carried in dark */
-  --brand-tint: #15293a;
-  /* 9.30:1 on the rail */
+  /* the colour as text: 5.55:1 on --card #142230, 5.12:1 on the tint. (The old comment said
+     6.3:1; the swap measured it at 5.55 and that is the figure.) */
+  --company-primary-text: #4a9edc;
+  --company-primary-deep: #0a1d2c;
+  --company-primary-ink: #07151f;
+  /* White on it is 4.48:1 - under AA by two hundredths, as it was. */
+  --company-primary-lift: #2e7cb8;
+  /* the chip behind an icon: the literal the company chip carried in dark */
+  --company-primary-tint: #15293a;
+  --company-secondary-soft: #f7d08a;
+  /* The accent ROLE at the default gold's dark value: 9.30:1 on the rail. A surface that reads
+     --company-secondary by name keeps the company's own value in dark.
+
+     THIS LITERAL DOES NOT REACH A COMPANY WITH ITS OWN COLOURS, AND THAT IS HELD BY SPECIFICITY,
+     NOT BY WHERE THE BLOCKS SIT. A reviewer read this line and concluded a custom accent is
+     dropped in dark; measured in a browser it was not - but only because the custom block is
+     LATER in this file at the SAME specificity as this one (0,2,1 each), so source order decided
+     it, and the next person to reorder the file would have broken it with no test noticing.
+     The same was true of --company-primary-deep, --company-primary-ink and
+     --company-secondary-soft. All four are now said again in the dark custom block
+     (body.dark:has([data-chrome="client"][data-company-colours="custom"]), 0,3,1), which wins
+     wherever it is written, and lib/company-colours.test.ts fails if anything this block and the
+     custom block both declare is missing from that one.
+     If it ever did reach a company with a dark accent, that company's computed white initials
+     would sit on #f0b544 at about 1.9:1.
+     STILL DEFERRED to the owner's item O ("dark mode is derived from the same two values"): the
+     dark default family here is literals by hand, and nobody has looked at it on a screen. */
   --highlight: #f0b544;
-  /* 7.82:1 */
-  --on-highlight: #3a2600;
-  --highlight-soft: #f7d08a;
+  /* --primary is the lifted text colour here, so the text on it is the dark step, as body.dark
+     does for the platform's. */
+  --primary-foreground: var(--company-primary-ink);
   /* as body.dark has them, which the block above would otherwise undo */
-  --brand-muted-on-dark: var(--ink-3);
+  --chrome-muted-on-dark: var(--ink-3);
   --sidebar-accent: var(--line);
 }
 
 /* ===== A COMPANY'S OWN COLOURS (the owner, 18 November 2026: "every dashboard can change the
    color of their dashboard like the sidebar") =====
 
-   The navy above is the DEFAULT: what a company sees when it has chosen nothing. When it has,
+   The navy at :root is the DEFAULT: what a company sees when it has chosen nothing. When it has,
    hooks/useCompanyTheme.ts sets --company-primary, --company-secondary and --company-on-secondary
-   from the company's record, and app/sidebar/_components/ClientChrome.tsx marks the wrapper
-   data-company-colours="custom". This block then makes the whole family from those two colours.
+   on the root element from the company's record, and app/sidebar/_components/ClientChrome.tsx
+   marks the wrapper data-company-colours="custom". This block then re-makes everything DERIVED
+   from those two colours. It never declares the two themselves.
 
    THE RECIPE IS WRITTEN TWICE ON PURPOSE AND CHECKED: here, as color-mix(), and in
    lib/company-colours.ts (CHROME_RECIPE), where the same mixes are measured before a colour may be
@@ -682,32 +848,59 @@ body.dark:has([data-chrome="client"]) {
    white on the colour, 4.5:1 or it is refused - holds for the button, its hover and the pill.
    The text on the rail keeps the values above; it does not follow the company. */
 body:has([data-chrome="client"][data-company-colours="custom"]) {
-  --brand: var(--company-primary);
-  --brand-lift: color-mix(in srgb, var(--company-primary) 88%, black);
-  --brand-deep: color-mix(in srgb, var(--company-primary) 44%, black);
-  --brand-ink: color-mix(in srgb, var(--company-primary) 30%, black);
-  --brand-tint: color-mix(in srgb, var(--company-primary) 7%, white);
+  --company-primary-text: var(--company-primary);
+  --company-primary-lift: color-mix(in srgb, var(--company-primary) 88%, black);
+  --company-primary-deep: color-mix(in srgb, var(--company-primary) 44%, black);
+  --company-primary-ink: color-mix(in srgb, var(--company-primary) 30%, black);
+  --company-primary-tint: color-mix(in srgb, var(--company-primary) 7%, white);
   --rail-top: color-mix(in srgb, var(--company-primary) 52%, black);
   --rail-bottom: color-mix(in srgb, var(--company-primary) 36%, black);
   --rail-pill-from: var(--company-primary);
   --rail-pill-to: color-mix(in srgb, var(--company-primary) 88%, black);
   --rail-wave-back: var(--company-primary);
   --rail-wave-front: color-mix(in srgb, var(--company-primary) 88%, black);
+  /* the accent role, said again: the dark block above gives it the default gold's dark value */
   --highlight: var(--company-secondary);
-  --highlight-soft: color-mix(in srgb, var(--company-secondary) 60%, white);
-  /* white, or the accent darkened to an ink: whichever lib/company-colours.ts measured higher */
-  --on-highlight: var(--company-on-secondary);
+  --company-secondary-soft: color-mix(in srgb, var(--company-secondary) 60%, white);
+  /* The dashboard hero. Every stop is the company's colour or darker, sky included, so the white
+     heading and the white clock are read wherever the skyline is cropped. */
+  --company-hero-from: color-mix(in srgb, var(--company-primary) 70%, black);
+  --company-hero-mid: color-mix(in srgb, var(--company-primary) 88%, black);
+  --company-hero-to: var(--company-primary);
+  --company-hero-veil-near: color-mix(in srgb, var(--company-primary) 76%, black);
+  --company-hero-veil-far: color-mix(in srgb, var(--company-primary) 92%, black);
+  --company-hero-sky-top: var(--company-primary);
+  --company-hero-sky-bottom: color-mix(in srgb, var(--company-primary) 94%, black);
+  --company-hero-skyline-back: color-mix(in srgb, var(--company-primary) 50%, black);
+  --company-hero-skyline-front: color-mix(in srgb, var(--company-primary) 62%, black);
+  --company-hero-window: color-mix(in srgb, var(--company-primary) 35%, white);
+  /* The three quiet texts of the banner are tints of the default navy. On a company's own colour
+     they are white: a tint of an unknown colour on that colour is a ratio nobody measured, and
+     white on it is the one that was. */
+  --company-hero-welcome: #ffffff;
+  --company-hero-seconds: #ffffff;
+  --company-hero-date: #ffffff;
+  /* --company-on-secondary is not made here: it is white, or the accent darkened to an ink,
+     whichever lib/company-colours.ts measured higher, and the hook sets it beside the pair. */
 }
 
-/* A company's colours in dark. NOT MEASURED, and the switch is hidden. In dark, --brand is read
-   as TEXT on a dark card, so the company's colour is lifted toward white for that job, and the
-   fill keeps the colour itself (white on it was measured before it could be saved). The check in
+/* A company's colours in dark. NOT MEASURED, and the switch is hidden. In dark the colour is read
+   as TEXT on a dark card, so it is lifted toward white for that job; the fill keeps the colour
+   itself (white on it was measured before it could be saved). The check in
    lib/company-colours.ts does not cover these three lines; measure them before the switch is
    shown. */
 body.dark:has([data-chrome="client"][data-company-colours="custom"]) {
-  --brand: color-mix(in srgb, var(--company-primary) 45%, white);
-  --brand-lift: var(--company-primary);
-  --brand-tint: color-mix(in srgb, var(--company-primary) 30%, black);
+  --company-primary-text: color-mix(in srgb, var(--company-primary) 45%, white);
+  --company-primary-lift: var(--company-primary);
+  --company-primary-tint: color-mix(in srgb, var(--company-primary) 30%, black);
+  /* SAID AGAIN, ON PURPOSE. The dark client block gives these four the default navy and gold at
+     their dark values, at the same specificity as the custom block - so which of the two a
+     company with its own colours got was decided by which was written later. Here it is decided
+     by specificity. The values are the custom block's own, unchanged. */
+  --company-primary-deep: color-mix(in srgb, var(--company-primary) 44%, black);
+  --company-primary-ink: color-mix(in srgb, var(--company-primary) 30%, black);
+  --company-secondary-soft: color-mix(in srgb, var(--company-secondary) 60%, white);
+  --highlight: var(--company-secondary);
 }
 
 /* Surfaces that are white by name in light and must follow the card in dark.
@@ -716,16 +909,16 @@ body.dark:has([data-chrome="client"][data-company-colours="custom"]) {
 body.dark .top{background:var(--card);}
 body.dark .seg{background:#0E1B26;}
 body.dark .seg2{background:#0E1B26;}
-body.dark .seg2 span.on{background:var(--brand-tint);color:var(--brand);box-shadow:none;}
+body.dark .seg2 span.on{background:var(--primary-tint);color:var(--primary);box-shadow:none;}
 body.dark .btn{background:var(--card);}
 body.dark .spark i{background:#223445;}
-body.dark .chip.n{background:var(--brand-tint);}
+body.dark .chip.n{background:var(--primary-tint);}
 body.dark .chip.g{background:#15301F;}
 body.dark .chip.s{background:#1B2834;}
 body.dark .chip.d{background:#2E2314;}
-body.dark .sh .si{background:var(--brand-tint);}
+body.dark .sh .si{background:var(--primary-tint);}
 body.dark .bplan{background:#223445;}
-body.dark .co .cm{background:var(--brand-tint);}
+body.dark .co .cm{background:var(--primary-tint);}
 
 /* Photographs and illustrations are lit for a white page; on a dark page they
    glare. Both are pulled back, never recoloured. */
@@ -824,12 +1017,12 @@ body.dark .ring svg circle:first-child{stroke:#1D2E3D;}
 
 @keyframes flight-glow {
   0%, 100% {
-    box-shadow: 0 0 5px color-mix(in srgb, var(--brand-accent) 35%, transparent);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--chrome-accent) 35%, transparent);
   }
   50% {
     box-shadow:
-      0 0 15px color-mix(in srgb, var(--brand-accent) 55%, transparent),
-      0 0 25px color-mix(in srgb, var(--brand-accent-muted) 30%, transparent);
+      0 0 15px color-mix(in srgb, var(--chrome-accent) 55%, transparent),
+      0 0 25px color-mix(in srgb, var(--chrome-accent-muted) 30%, transparent);
   }
 }
 

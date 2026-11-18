@@ -28,6 +28,16 @@ type Props = {
  * front row #1270B4, sky end #0E66AB, windows #8FC6EE at .62 - the buildings vanished
  * into the sky and only the windows showed.) The hero keeps its own gradient in both
  * themes: it is a picture of a city, not a surface, so no dark-mode rule may reach it.
+ *
+ * THE PICTURE IS THE COMPANY'S (the owner, 18 November 2026, 21:10: "Company theme - the client's
+ * own. Their dashboard hero, their module accents, their chrome."). Every colour here was a
+ * literal - the banner, the veil, the sky, the buildings, the windows, the quiet text - so a
+ * company that chose maroon and teal kept a navy banner with gold windows under a maroon sidebar.
+ * They are --company-hero-* now (app/globals.css). The defaults are the literals that stood here,
+ * so the default picture has not moved; a company's own colours re-make each one, the colour
+ * itself or darker, which keeps the rule above (the silhouette darker than the sky) and keeps the
+ * white text readable. The lit windows are the company's accent, --company-secondary.
+ * lib/company-colours.test.ts fails if a colour literal comes back into this file.
  */
 function Skyline() {
     return (
@@ -40,25 +50,25 @@ function Skyline() {
         >
             <defs>
                 <linearGradient id="dashHeroSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#2E87CC" />
-                    <stop offset="1" stopColor="#1A79BE" />
+                    <stop offset="0" style={{ stopColor: "var(--company-hero-sky-top)" }} />
+                    <stop offset="1" style={{ stopColor: "var(--company-hero-sky-bottom)" }} />
                 </linearGradient>
             </defs>
             <rect width="520" height="120" fill="url(#dashHeroSky)" />
-            <g fill="#05294A" fillOpacity=".55">
+            <g className="fill-[var(--company-hero-skyline-back)]" fillOpacity=".55">
                 <rect x="14" y="52" width="48" height="68" rx="2" />
                 <rect x="72" y="34" width="38" height="86" rx="2" />
                 <rect x="300" y="44" width="42" height="76" rx="2" />
                 <rect x="470" y="60" width="40" height="60" rx="2" />
             </g>
-            <g fill="#063A63">
+            <g className="fill-[var(--company-hero-skyline-front)]">
                 <rect x="120" y="26" width="62" height="94" rx="3" />
                 <rect x="192" y="48" width="44" height="72" rx="3" />
                 <rect x="246" y="14" width="46" height="106" rx="3" />
                 <rect x="352" y="38" width="56" height="82" rx="3" />
                 <rect x="418" y="58" width="42" height="62" rx="3" />
             </g>
-            <g fill="#9ED0F2" fillOpacity=".8">
+            <g className="fill-[var(--company-hero-window)]" fillOpacity=".8">
                 <rect x="128" y="36" width="7" height="8" rx="1" />
                 <rect x="140" y="36" width="7" height="8" rx="1" />
                 <rect x="152" y="36" width="7" height="8" rx="1" />
@@ -105,7 +115,7 @@ function Skyline() {
                 <rect x="426" y="84" width="7" height="8" rx="1" />
                 <rect x="450" y="84" width="7" height="8" rx="1" />
             </g>
-            <g fill="#EA9E18" fillOpacity=".85">
+            <g className="fill-[var(--company-secondary)]" fillOpacity=".85">
                 <rect x="140" y="68" width="7" height="8" rx="1" />
                 <rect x="152" y="84" width="7" height="8" rx="1" />
                 <rect x="266" y="56" width="7" height="8" rx="1" />
@@ -133,11 +143,11 @@ export function DashboardHero({
     const seconds = parts.length === 3 ? `:${parts[2]}` : "";
 
     return (
-        <section className="relative flex min-h-[92px] items-center overflow-hidden rounded-[10px] bg-[linear-gradient(100deg,#063862_0%,#0A5088_48%,#0E66AB_100%)] px-5 py-4">
+        <section className="relative flex min-h-[92px] items-center overflow-hidden rounded-[10px] bg-[linear-gradient(100deg,var(--company-hero-from)_0%,var(--company-hero-mid)_48%,var(--company-hero-to)_100%)] px-5 py-4">
             <Skyline />
             {/* The veil is a gradient, not an opacity, so text contrast does not depend on the crop. */}
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#063862_0%,rgba(8,62,104,0.96)_38%,rgba(12,86,142,0.35)_72%,rgba(14,102,171,0)_100%)]" />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--highlight)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--company-hero-from)_0%,color-mix(in_srgb,var(--company-hero-veil-near)_96%,transparent)_38%,color-mix(in_srgb,var(--company-hero-veil-far)_35%,transparent)_72%,transparent_100%)]" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--company-secondary)]" />
 
             <div className="relative z-[2] flex w-full items-center gap-3.5">
                 {companyLogo ? (
@@ -161,7 +171,7 @@ export function DashboardHero({
                     <h1 className="truncate text-[19px] leading-tight font-bold tracking-tight text-white">
                         {heading || companyName}
                     </h1>
-                    <p className="mt-px text-xs text-[#B9D4EA]">
+                    <p className="mt-px text-xs text-[color:var(--company-hero-welcome)]">
                         Welcome back, <span className="font-semibold text-white">{firstName}</span>
                     </p>
                 </div>
@@ -169,11 +179,11 @@ export function DashboardHero({
                     <p className="text-2xl leading-[1.1] font-[650] tracking-tight text-white tabular-nums">
                         {hoursMinutes}
                         {seconds ? (
-                            <span className="ml-px text-sm font-medium text-[#9FC2DE]">{seconds}</span>
+                            <span className="ml-px text-sm font-medium text-[color:var(--company-hero-seconds)]">{seconds}</span>
                         ) : null}
                     </p>
-                    <p className="mt-0.5 hidden text-[11px] text-[#A9C8E2] sm:block">{dateStr}</p>
-                    <p className="mt-0.5 text-[11px] text-[#A9C8E2] sm:hidden">{dateShort}</p>
+                    <p className="mt-0.5 hidden text-[11px] text-[color:var(--company-hero-date)] sm:block">{dateStr}</p>
+                    <p className="mt-0.5 text-[11px] text-[color:var(--company-hero-date)] sm:hidden">{dateShort}</p>
                 </div>
             </div>
         </section>

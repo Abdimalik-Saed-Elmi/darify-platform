@@ -180,7 +180,7 @@ function BrandPanel() {
           animate="visible"
           variants={fadeUp}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--highlight)]/30 bg-[var(--highlight)]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--ink-on-rail-strong)] backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--brand-mint)]/30 bg-[var(--brand-mint)]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--ink-on-rail-strong)] backdrop-blur-sm">
             Enterprise property platform
           </span>
           <h2 className="mt-6 max-w-lg text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-4xl">
@@ -204,14 +204,14 @@ function BrandPanel() {
               key={title}
               className="group flex gap-3 rounded-[10px] border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.1]"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--highlight)] text-[color:var(--on-highlight)]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-mint)] text-[color:var(--brand-mint-ink)]">
                 <Icon className="size-4" strokeWidth={2} />
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white">{title}</p>
                 <p className="text-xs leading-relaxed text-[color:var(--ink-on-rail)]">{description}</p>
               </div>
-              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--highlight)]" />
+              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--brand-mint)]" />
             </li>
           ))}
         </motion.ul>
@@ -235,7 +235,7 @@ function BrandPanel() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-[color:var(--highlight)]" />
+          <ShieldCheck className="size-3.5 text-[color:var(--brand-mint)]" />
           <p className="text-[11px] text-[color:var(--ink-on-rail)]">
             © {new Date().getFullYear()} Darify
           </p>

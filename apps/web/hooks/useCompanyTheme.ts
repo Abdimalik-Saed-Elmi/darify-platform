@@ -20,6 +20,22 @@ import { chosenCompanyColours, type CompanyColourChoice } from '@/lib/company-co
  *  - It no longer writes --brand-accent*. The custom block in globals.css makes the whole family
  *    from --company-primary and --company-secondary, with the same recipe the contrast check
  *    measures; this hook supplies those two and the measured text colour for the accent.
+ *
+ * AND ON THE SAME DAY AT 21:10 (three layers that must never be confused): this hook writes the
+ * company's layer and only that - --company-primary, --company-secondary and the computed
+ * --company-on-secondary, on the root element, where globals.css declares their defaults
+ * (#00467a and #ea9e18). Removing them is what "reset to the default" means. It never writes a
+ * --brand* token, which is Darify's, and never a meaning colour, which is nobody's to set.
+ * harness/colour-layers.mjs holds this file to exactly that: it may name the three --company-*
+ * tokens below and the three retired names it clears, each pinned by name, and ANY other
+ * --brand*, --company-* or meaning token in a string here fails the guard. (When this comment was
+ * first written that sentence was false - the file was exempt whole - and a reviewer's three
+ * plants proved it. The exemption is per token now and the guard's self-test plants all three.)
+ *
+ * NOT THIS FILE'S, AND NOTED FOR THE OWNER'S ITEM P: hooks/useCompanyBranding.ts, which this hook
+ * reads the pair through, caches under a constant query key - no companyId, no theme updatedAt.
+ * "A key that is only the company id is a key that never notices a change"; this one is not even
+ * that. It is outside this change and is left as it is.
  */
 
 type Override = { primary: string | null; secondary: string | null };
@@ -92,7 +108,7 @@ export const useCompanyTheme = (): {
 
   const primary = choice?.primary ?? null;
   const secondary = choice?.secondary ?? null;
-  const onSecondary = choice?.chrome.tokens['--on-highlight'] ?? null;
+  const onSecondary = choice?.chrome.tokens['--company-on-secondary'] ?? null;
 
   useEffect(() => {
     const style = document.documentElement.style;

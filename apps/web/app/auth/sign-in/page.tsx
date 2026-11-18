@@ -804,7 +804,7 @@ export default function SignInPage() {
       fallback={
         <AuthShell>
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="size-8 animate-spin text-[color:var(--highlight)]" />
+            <Loader2 className="size-8 animate-spin text-[color:var(--brand-mint)]" />
             <p className="mt-3 text-sm text-[color:var(--ink-on-rail)]">Loading property management portal…</p>
           </div>
         </AuthShell>

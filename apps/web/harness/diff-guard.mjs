@@ -11,11 +11,20 @@
  *   npm run guard
  *
  * Exit code 0 = green, 1 = violations, 2 = the guard itself could not run.
+ *
+ * SINCE 18 NOVEMBER 2026, 21:10 IT ALSO HOLDS THE THREE COLOUR LAYERS APART (the owner: "--brand*
+ * is forbidden inside a company surface. --company-* is forbidden inside a platform surface. The
+ * meaning colours are forbidden from both settings screens. Put those three in the web diff guard
+ * the same way the money-writer register is pinned."). The surfaces, the tokens, the pinned
+ * exceptions and the scan are harness/colour-layers.mjs; this file runs it and fails with it. That
+ * check reads the whole tree, not the diff: a layer crossed last month is as wrong as one crossed
+ * today. If it cannot run, or its own self-test fails, this guard exits 2 - never 0.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runColourLayers } from "./colour-layers.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -52,7 +61,7 @@ function stripScripts(jsonText, label) {
   return JSON.stringify(rest);
 }
 
-function main() {
+async function main() {
   const args = parseArgs(process.argv.slice(2));
   const allowlist = JSON.parse(fs.readFileSync(allowlistPath, "utf8"));
   const base = args.base || allowlist.baseRef;
@@ -219,6 +228,21 @@ function main() {
     console.log(`  allowed modifications (${accepted.length}):`);
     for (const a of accepted) console.log(`    ${a.status} ${a.path}\n        ${a.rule}`);
   }
+  /*
+   * THE COLOUR LAYERS (see the header). Run after the diff so both verdicts are printed together,
+   * and judged on what the check RETURNS, never on what it prints.
+   */
+  const layers = await runColourLayers(repo);
+  if (layers.status === "could-not-run") {
+    console.error(`diff-guard: the colour-layer check could not run: ${layers.reason}`);
+    for (const f of layers.self?.failures ?? []) console.error(`    ${f.name}\n        wanted ${JSON.stringify(f.want)}\n        got    ${JSON.stringify(f.got)}`);
+    process.exit(2);
+  }
+  console.log(
+    `  colour layers: ${layers.scanned} file(s) read, ${layers.references} layer token reference(s), ${layers.pinned} pinned, self-test ${layers.self.cases}/${layers.self.cases}, ${layers.violations.length} refused`,
+  );
+  for (const v of layers.violations) violations.push({ status: "!", path: `${v.file} [colour layer: ${v.rule}]`, why: v.why });
+
   if (violations.length) {
     console.log(`  VIOLATIONS (${violations.length}):`);
     for (const v of violations) console.log(`    ${v.status} ${v.path}\n        ${v.why}`);
@@ -228,4 +252,7 @@ function main() {
   console.log("diff-guard: OK");
 }
 
-main();
+main().catch((err) => {
+  console.error(`diff-guard: could not run (${err.stack || err.message})`);
+  process.exit(2);
+});

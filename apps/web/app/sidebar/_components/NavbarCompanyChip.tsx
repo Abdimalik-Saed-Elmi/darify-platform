@@ -21,7 +21,7 @@ export function NavbarCompanyChip({ userRole }: { userRole?: string }) {
       className="flex min-w-0 items-center gap-[7px] rounded-lg border border-[var(--line)] py-[4.5px] pr-[9px] pl-[7px] text-xs font-[650] text-[var(--ink-2)]"
       title={name}
     >
-      <span className="flex h-5 w-5 flex-none items-center justify-center rounded-[5px] bg-[var(--brand-tint)] text-[var(--brand)]">
+      <span className="flex h-5 w-5 flex-none items-center justify-center rounded-[5px] bg-[var(--primary-tint)] text-[var(--primary)]">
         <Building2 size={12} strokeWidth={1.75} />
       </span>
       <span className="hidden max-w-[160px] truncate sm:inline">{name}</span>

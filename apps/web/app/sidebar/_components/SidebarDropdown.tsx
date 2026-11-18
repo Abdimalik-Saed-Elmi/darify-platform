@@ -236,7 +236,7 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
             </TooltipTrigger>
             <TooltipContent
               side="right"
-              className="border border-white/10 bg-[var(--brand-ink)] text-white"
+              className="border border-white/10 bg-[var(--rail-raised)] text-white"
             >
               {displayLabel}
             </TooltipContent>
@@ -256,7 +256,7 @@ const SidebarDropdown = ({ icon: Icon, label, isCategory, subItems, open, onOpen
         <div
           ref={flyoutRef}
           style={{ position: 'fixed', left: flyTop?.left ?? 80, top: flyTop?.top ?? 8, maxHeight: 'calc(100vh - 16px)' }}
-          className="z-50 w-56 overflow-y-auto rounded-lg border border-white/10 bg-[var(--brand-ink)] p-1.5 shadow-xl"
+          className="z-50 w-56 overflow-y-auto rounded-lg border border-white/10 bg-[var(--rail-raised)] p-1.5 shadow-xl"
         >
           <p className="px-2 pt-1 pb-1 text-[9px] font-bold tracking-[0.17em] uppercase text-[var(--ink-on-rail-faint)] select-none">{displayLabel}</p>
           {items}

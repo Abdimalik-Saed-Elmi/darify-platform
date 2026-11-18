@@ -8,10 +8,10 @@ export type ChipTone = "brand" | "good" | "grey" | "amber";
 
 /** Colour lives in the icon chip only; the card itself stays white. */
 export const CHIP_TONE_CLASS: Record<ChipTone, string> = {
-    brand: "bg-[var(--brand-tint)] text-[color:var(--brand)]",
+    brand: "bg-[var(--company-primary-tint)] text-[color:var(--company-primary-text)]",
     good: "bg-[color:var(--good-bg)] text-[color:var(--good)]",
     grey: "bg-[#EFF2F5] text-[#64798C]",
-    amber: "bg-[color:var(--warn-bg)] text-[#B4740A]",
+    amber: "bg-[color:var(--warn-bg)] text-[color:var(--warn)]",
 };
 
 type Props = {
@@ -40,7 +40,7 @@ function Ring({ percent }: { percent: number }) {
                     cy="23"
                     r={RING_RADIUS}
                     fill="none"
-                    stroke="var(--good)"
+                    stroke="var(--meaning-occupied)"
                     strokeWidth="5"
                     strokeLinecap="round"
                     strokeDasharray={RING_CIRCUMFERENCE}
@@ -48,7 +48,7 @@ function Ring({ percent }: { percent: number }) {
                     transform="rotate(-90 23 23)"
                 />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[color:var(--good)] tabular-nums">
+            <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[color:var(--meaning-occupied)] tabular-nums">
                 {clamped.toFixed(0)}%
             </div>
         </div>

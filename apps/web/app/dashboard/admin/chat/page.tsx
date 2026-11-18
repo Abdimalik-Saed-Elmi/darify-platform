@@ -109,7 +109,7 @@ export default function AdminAIChatPage() {
         <section
           className="relative overflow-hidden rounded-3xl p-6 md:p-9 text-white shadow-2xl"
           // The brand tokens, which ClientChrome points at the company (white on each was measured).
-          style={{ background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-lift) 45%, var(--brand-deep) 100%)" }}
+          style={{ background: "linear-gradient(135deg, var(--company-primary) 0%, var(--company-primary-lift) 45%, var(--company-primary-deep) 100%)" }}
         >
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -left-24 -bottom-24 h-72 w-72 rounded-full bg-cyan-300/20 blur-2xl" />

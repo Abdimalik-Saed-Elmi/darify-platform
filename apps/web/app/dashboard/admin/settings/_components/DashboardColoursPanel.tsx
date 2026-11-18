@@ -20,6 +20,7 @@ import {
   chosenCompanyColours,
   deriveCompanyChrome,
   formatRatio,
+  isCompanyDefaultPair,
   isHexColour,
   type CompanyChrome,
 } from "@/lib/company-colours";
@@ -44,14 +45,15 @@ async function fetchProfile(): Promise<CompanyProfile> {
 }
 
 /**
- * The default pair, read from the token layer rather than written here: app/globals.css holds the
- * client scope's --brand and --highlight, and this asks the page what they are. It is only called
- * while the company has no colours of its own, when those two tokens ARE the default.
+ * The default pair, read from the token layer rather than written here: app/globals.css declares
+ * --company-primary and --company-secondary at :root, and this asks the page what they are. It is
+ * only called while the company has no colours of its own, when those two tokens ARE the default
+ * (hooks/useCompanyTheme.ts removes its own values from the root element when nothing is chosen).
  */
 function readDefaultPair(): Draft | null {
   const style = window.getComputedStyle(document.body);
-  const primary = style.getPropertyValue("--brand").trim().toLowerCase();
-  const secondary = style.getPropertyValue("--highlight").trim().toLowerCase();
+  const primary = style.getPropertyValue("--company-primary").trim().toLowerCase();
+  const secondary = style.getPropertyValue("--company-secondary").trim().toLowerCase();
   return isHexColour(primary) && isHexColour(secondary) ? { primary, secondary } : null;
 }
 
@@ -105,9 +107,12 @@ export function DashboardColoursPanel() {
     [draft, primaryValid, secondaryValid],
   );
 
-  // An untouched default is shown as the dashboard shows it - the token layer's own values - and
-  // not as the recipe would make it from the same two colours.
-  const showingDefault = !stored && !hasChanges;
+  // The default is shown as the dashboard shows it - the token layer's own values - and not as
+  // the recipe would make it from the same two colours. That holds for an untouched form AND for
+  // a form typed back to the default pair: saving that pair stores nothing (see handleSave), so
+  // the preview must not promise the recipe's darker sidebar.
+  const draftIsDefault = !!draft && primaryValid && secondaryValid && isCompanyDefaultPair(draft.primary, draft.secondary);
+  const showingDefault = (!stored && !hasChanges) || draftIsDefault;
 
   const afterWrite = async (updated: CompanyProfile, primary: string | null, secondary: string | null) => {
     announceCompanyColours(primary, secondary);
@@ -200,6 +205,13 @@ export function DashboardColoursPanel() {
         description: chrome.refusals.join(" "),
         variant: "destructive",
       });
+      return;
+    }
+    // The default pair is not a choice (lib/company-colours.ts, isCompanyDefaultPair). Saving it
+    // is a reset: nothing is stored, and the dashboard stays exactly as it was.
+    if (draftIsDefault) {
+      if (stored) resetMutation.mutate();
+      else setEdited(null);
       return;
     }
     saveMutation.mutate(draft);
@@ -445,9 +457,9 @@ function ChromePreview({ chrome, companyName }: { chrome: CompanyChrome | null; 
         ...chrome.tokens,
         // var() resolves where it is declared, so the two that are built from the others are
         // declared again here, exactly as the client scope in globals.css builds them.
-        "--rail": "var(--brand-deep)",
+        "--rail": "var(--company-primary-deep)",
         "--rail-image":
-          "linear-gradient(185deg, var(--rail-top) 0%, var(--brand-deep) 55%, var(--rail-bottom) 100%)",
+          "linear-gradient(185deg, var(--rail-top) 0%, var(--company-primary-deep) 55%, var(--rail-bottom) 100%)",
       } as React.CSSProperties)
     : undefined;
 
@@ -469,7 +481,7 @@ function ChromePreview({ chrome, companyName }: { chrome: CompanyChrome | null; 
         <span className="px-2 py-1.5 text-[11px] text-[var(--ink-on-rail-muted)]">Leases</span>
         <span className="px-2 py-1.5 text-[11px] text-[var(--ink-on-rail-muted)]">Invoices</span>
         <div className="mt-auto flex items-center gap-2 px-1 pb-1">
-          <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--highlight)] text-[11px] font-extrabold text-[color:var(--on-highlight)]">
+          <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--company-secondary)] text-[11px] font-extrabold text-[color:var(--company-on-secondary)]">
             AB
           </span>
           <span className="truncate text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-on-rail)]">
@@ -480,26 +492,26 @@ function ChromePreview({ chrome, companyName }: { chrome: CompanyChrome | null; 
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[var(--card)] px-3 py-2">
-          <span className="flex h-5 w-5 flex-none items-center justify-center rounded-[5px] bg-[var(--brand-tint)] text-[10px] font-bold text-[var(--brand)]">
+          <span className="flex h-5 w-5 flex-none items-center justify-center rounded-[5px] bg-[var(--company-primary-tint)] text-[10px] font-bold text-[var(--company-primary-text)]">
             {companyName.slice(0, 1).toUpperCase()}
           </span>
           <span className="truncate text-[11.5px] font-[650] text-[var(--ink-2)]">{companyName}</span>
         </div>
         <div className="flex-1 space-y-2.5 p-3">
           <div className="relative overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--card)] p-3">
-            <div className="absolute inset-y-0 left-0 w-[3px] bg-[var(--highlight)]" />
+            <div className="absolute inset-y-0 left-0 w-[3px] bg-[var(--company-secondary)]" />
             <p className="text-[11px] text-[var(--ink-3)]">Collected this month</p>
             <p className="text-[15px] font-semibold text-[var(--ink)] tabular-nums">12,500</p>
-            <p className="mt-1 text-xs font-[650] text-[color:var(--brand)]">View all</p>
+            <p className="mt-1 text-xs font-[650] text-[color:var(--company-primary-text)]">View all</p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-[var(--brand)] px-2.5 py-1.5 text-xs font-[650] text-white">
+            <span className="rounded-lg bg-[var(--company-primary)] px-2.5 py-1.5 text-xs font-[650] text-white">
               New invoice
             </span>
-            <span className="rounded-lg bg-[var(--brand-lift)] px-2.5 py-1.5 text-xs font-[650] text-white">
+            <span className="rounded-lg bg-[var(--company-primary-lift)] px-2.5 py-1.5 text-xs font-[650] text-white">
               Hover
             </span>
-            <span className="rounded-full bg-[var(--brand-tint)] px-2 py-1 text-[11px] font-medium text-[color:var(--brand)]">
+            <span className="rounded-full bg-[var(--company-primary-tint)] px-2 py-1 text-[11px] font-medium text-[color:var(--company-primary-text)]">
               Chip
             </span>
           </div>

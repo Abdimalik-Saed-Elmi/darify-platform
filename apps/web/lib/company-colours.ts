@@ -10,9 +10,40 @@
  *   - lib/company-colours.test.ts fails if the two drift, because a ratio measured on one mix and
  *     painted with another is a number nobody measured.
  *
- * When a company has chosen nothing, nothing here applies and the client scope's own values in
- * globals.css (the navy family) are what it sees.
+ * When a company has chosen nothing, nothing here applies and the defaults at :root in
+ * globals.css (the navy family, under --company-*) are what it sees.
+ *
+ * THE NAMES (the owner, 18 November 2026, 21:10: three layers that must never be confused). The
+ * recipe used to write --brand, --brand-lift and the rest inside the client scope: the platform's
+ * names carrying a company's colours. It writes --company-* now. --brand* is Darify's alone and
+ * nothing in this file names it.
  */
+
+/**
+ * The default pair: what --company-primary and --company-secondary are at :root in globals.css.
+ * "--company-primary defaults to #00467A - the navy that was always there - so the company
+ * dashboard goes back to the blue, and nothing changes for a company that never opens the setting."
+ * The test fails if globals.css and these two part.
+ */
+export const COMPANY_DEFAULT_PRIMARY = "#00467a";
+export const COMPANY_DEFAULT_SECONDARY = "#ea9e18";
+
+/**
+ * Is this pair the default? Then it is NOT a choice, however it got onto the record.
+ *
+ * The default family at :root is made by hand (the navy as it always was); the recipe makes a
+ * different family from the same #00467a - the active pill goes from #1570b8 to #00467a, the top
+ * of the rail from #073a60 to #00243f. So a company that opened Settings, was offered its own
+ * colours back and pressed Save would watch its sidebar darken, and call it a bug, and be right.
+ * The owner's guarantee is "nothing changes for a company that never opens the setting"; this is
+ * the other half: nothing changes for a company that opens it and changes nothing.
+ */
+export function isCompanyDefaultPair(primary: string, secondary: string): boolean {
+  return (
+    primary.trim().toLowerCase() === COMPANY_DEFAULT_PRIMARY &&
+    secondary.trim().toLowerCase() === COMPANY_DEFAULT_SECONDARY
+  );
+}
 
 export type Rgb = readonly [number, number, number];
 
@@ -76,21 +107,36 @@ export type RecipeRow = {
 };
 
 export const CHROME_RECIPE: readonly RecipeRow[] = [
-  { token: "--brand", from: "primary", percent: 100, with: null },
-  // The hover of a brand fill. It DEEPENS rather than lifts: white text sits on it, and a lighter
+  // The colour as text, an icon or a mark on the page: in light, the colour itself.
+  { token: "--company-primary-text", from: "primary", percent: 100, with: null },
+  // The hover of a fill. It DEEPENS rather than lifts: white text sits on it, and a lighter
   // step would be the weak edge that refuses an otherwise readable colour.
-  { token: "--brand-lift", from: "primary", percent: 88, with: "black" },
-  { token: "--brand-deep", from: "primary", percent: 44, with: "black" },
-  { token: "--brand-ink", from: "primary", percent: 30, with: "black" },
-  { token: "--brand-tint", from: "primary", percent: 7, with: "white" },
+  { token: "--company-primary-lift", from: "primary", percent: 88, with: "black" },
+  { token: "--company-primary-deep", from: "primary", percent: 44, with: "black" },
+  { token: "--company-primary-ink", from: "primary", percent: 30, with: "black" },
+  { token: "--company-primary-tint", from: "primary", percent: 7, with: "white" },
   { token: "--rail-top", from: "primary", percent: 52, with: "black" },
   { token: "--rail-bottom", from: "primary", percent: 36, with: "black" },
   { token: "--rail-pill-from", from: "primary", percent: 100, with: null },
   { token: "--rail-pill-to", from: "primary", percent: 88, with: "black" },
   { token: "--rail-wave-back", from: "primary", percent: 100, with: null },
   { token: "--rail-wave-front", from: "primary", percent: 88, with: "black" },
+  // The accent ROLE the shared chrome reads (the avatar chip), pointed at the company's accent.
   { token: "--highlight", from: "secondary", percent: 100, with: null },
-  { token: "--highlight-soft", from: "secondary", percent: 60, with: "white" },
+  { token: "--company-secondary-soft", from: "secondary", percent: 60, with: "white" },
+  // The dashboard hero (DashboardHero.tsx). Its heading and its clock are white, and the clock
+  // sits over the sky, so every stop - sky included - is the colour itself or darker. The window
+  // glass is the one lighter thing: it is a detail of the picture and nothing is read off it.
+  { token: "--company-hero-from", from: "primary", percent: 70, with: "black" },
+  { token: "--company-hero-mid", from: "primary", percent: 88, with: "black" },
+  { token: "--company-hero-to", from: "primary", percent: 100, with: null },
+  { token: "--company-hero-veil-near", from: "primary", percent: 76, with: "black" },
+  { token: "--company-hero-veil-far", from: "primary", percent: 92, with: "black" },
+  { token: "--company-hero-sky-top", from: "primary", percent: 100, with: null },
+  { token: "--company-hero-sky-bottom", from: "primary", percent: 94, with: "black" },
+  { token: "--company-hero-skyline-back", from: "primary", percent: 50, with: "black" },
+  { token: "--company-hero-skyline-front", from: "primary", percent: 62, with: "black" },
+  { token: "--company-hero-window", from: "primary", percent: 35, with: "white" },
 ];
 
 /** The CSS a recipe row must be written as in globals.css. The test reads the file for this text. */
@@ -138,7 +184,10 @@ export type ContrastCheck = {
 };
 
 export type CompanyChrome = {
-  /** token -> colour, for every row of the recipe plus --on-highlight. */
+  /**
+   * token -> colour: the pair itself (--company-primary, --company-secondary), every row of the
+   * recipe, and --company-on-secondary.
+   */
   tokens: Record<string, string>;
   checks: ContrastCheck[];
   /** One sentence per failed text check, each naming the thing and the measured ratio. */
@@ -162,13 +211,16 @@ function check(
 /** Derives the chrome from two colours and measures it. Both must already be #rrggbb. */
 export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): CompanyChrome {
   const sources = { primary: parseHex(primaryHex), secondary: parseHex(secondaryHex) };
-  const rgb: Record<string, Rgb> = {};
+  const rgb: Record<string, Rgb> = {
+    "--company-primary": sources.primary,
+    "--company-secondary": sources.secondary,
+  };
   for (const row of CHROME_RECIPE) {
     const source = sources[row.from];
     rgb[row.token] =
       row.with === null ? source : mix(source, row.percent, row.with === "black" ? BLACK : WHITE);
   }
-  rgb["--on-highlight"] = inkOnAccent(sources.secondary);
+  rgb["--company-on-secondary"] = inkOnAccent(sources.secondary);
 
   const white = parseHex(TEXT_ON_CHROME.white);
   const menuText = parseHex(TEXT_ON_CHROME.railMenuText);
@@ -177,7 +229,7 @@ export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): C
       "White text on your primary color (buttons and the active menu item)",
       "primary",
       white,
-      rgb["--brand"],
+      rgb["--company-primary"],
       AA_TEXT,
       true,
     ),
@@ -186,23 +238,23 @@ export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): C
     check(
       "Your primary color as text on its own tint (links and chips)",
       "primary",
-      rgb["--brand"],
-      rgb["--brand-tint"],
+      rgb["--company-primary-text"],
+      rgb["--company-primary-tint"],
       AA_TEXT,
       true,
     ),
     check(
       "Initials on your secondary color (the avatar)",
       "secondary",
-      rgb["--on-highlight"],
-      rgb["--highlight"],
+      rgb["--company-on-secondary"],
+      rgb["--company-secondary"],
       AA_TEXT,
       true,
     ),
     check(
       "Your secondary color against the sidebar (the avatar chip and the accent rule)",
       "secondary",
-      rgb["--highlight"],
+      rgb["--company-secondary"],
       rgb["--rail-top"],
       AA_GRAPHIC,
       false,
@@ -236,14 +288,16 @@ export type CompanyColourChoice = { primary: string; secondary: string; chrome: 
 /**
  * What the dashboard should paint from a company's record: the chosen pair, or null for the
  * default. Null when either colour is missing or malformed, when the pair is the column default,
- * and when the pair cannot be read - a record written before the check existed, or through a form
- * that does not run it, must not make the sidebar unreadable.
+ * when the pair IS the default (isCompanyDefaultPair: saved back unchanged, it must look exactly
+ * as it did before it was saved), and when the pair cannot be read - a record written before the
+ * check existed, or through a form that does not run it, must not make the sidebar unreadable.
  */
 export function chosenCompanyColours(primary: unknown, secondary: unknown): CompanyColourChoice | null {
   if (!isHexColour(primary) || !isHexColour(secondary)) return null;
   const p = primary.trim().toLowerCase();
   const s = secondary.trim().toLowerCase();
   if (isColumnDefaultPair(p, s)) return null;
+  if (isCompanyDefaultPair(p, s)) return null;
   const chrome = deriveCompanyChrome(p, s);
   if (chrome.refusals.length > 0) return null;
   return { primary: p, secondary: s, chrome };

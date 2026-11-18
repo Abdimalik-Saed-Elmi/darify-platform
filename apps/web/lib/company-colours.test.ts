@@ -3,11 +3,16 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CHROME_RECIPE,
+  COMPANY_DEFAULT_PRIMARY,
+  COMPANY_DEFAULT_SECONDARY,
   TEXT_ON_CHROME,
   chosenCompanyColours,
   contrastRatio,
   deriveCompanyChrome,
   formatRatio,
+  inkOnAccent,
+  isCompanyDefaultPair,
+  toHex,
   parseHex,
   recipeCss,
 } from "./company-colours";
@@ -36,16 +41,96 @@ describe("the contrast method", () => {
   });
 });
 
+/*
+ * THE SPLIT OF 18 NOVEMBER 2026, 21:10. These assertions used to pin "--brand: #00467a;" INSIDE the
+ * client scope - the platform's name carrying the client's navy, which is the coupling the owner
+ * found. The same values are pinned still, under the names they have now and where they live now:
+ * the company's theme at :root as --company-*, and the client scope pointing the roles at it.
+ */
+describe("the company's theme in globals.css", () => {
+  it("defaults to the navy that was always there", () => {
+    expect(COMPANY_DEFAULT_PRIMARY).toBe("#00467a");
+    const root = block(":root");
+    expect(root).toContain(`--company-primary: ${COMPANY_DEFAULT_PRIMARY};`);
+    expect(root).toContain(`--company-secondary: ${COMPANY_DEFAULT_SECONDARY};`);
+  });
+
+  it("holds the navy family the file held before the brand swap, under the company's names", () => {
+    const root = block(":root");
+    for (const line of [
+      "--company-primary: #00467a;",
+      "--company-primary-text: var(--company-primary);",
+      "--company-primary-deep: #06304f;",
+      "--company-primary-ink: #0b2740;",
+      "--company-primary-lift: #0a5a96;",
+      "--company-primary-tint: #e9f1f8;",
+      "--company-secondary: #ea9e18;",
+      "--company-secondary-soft: #f6c669;",
+      "--company-on-secondary: #050300;",
+    ]) {
+      expect(root, line).toContain(line);
+    }
+  });
+
+  it("gives the default accent the text that is computed for it, not a second opinion", () => {
+    // Two halves of one token layer: the stylesheet's default and the function that computes the
+    // same token for every other accent. They said #3a2600 and #050300 for the same gold.
+    const computed = toHex(inkOnAccent(parseHex(COMPANY_DEFAULT_SECONDARY)));
+    expect(block(":root")).toContain(`--company-on-secondary: ${computed};`);
+    expect(deriveCompanyChrome("#7a1f3d", COMPANY_DEFAULT_SECONDARY).tokens["--company-on-secondary"]).toBe(computed);
+  });
+
+  it("keeps the dashboard hero's default picture, literal for literal", () => {
+    const root = block(":root");
+    for (const line of [
+      "--company-hero-from: #063862;",
+      "--company-hero-mid: #0a5088;",
+      "--company-hero-to: #0e66ab;",
+      "--company-hero-veil-near: #083e68;",
+      "--company-hero-veil-far: #0c568e;",
+      "--company-hero-sky-top: #2e87cc;",
+      "--company-hero-sky-bottom: #1a79be;",
+      "--company-hero-skyline-back: #05294a;",
+      "--company-hero-skyline-front: #063a63;",
+      "--company-hero-window: #9ed0f2;",
+      "--company-hero-welcome: #b9d4ea;",
+      "--company-hero-seconds: #9fc2de;",
+      "--company-hero-date: #a9c8e2;",
+    ]) {
+      expect(root, line).toContain(line);
+    }
+  });
+
+  it("declares the company's two values at :root and nowhere below it", () => {
+    const declarations = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(declarations.match(/--company-primary:/g)).toHaveLength(1);
+    expect(declarations.match(/--company-secondary:/g)).toHaveLength(1);
+  });
+});
+
 describe("the client scope in globals.css", () => {
-  it("holds the values the file held before the brand swap, under the new names", () => {
+  it("declares no platform brand token: the scope points roles at the company's theme", () => {
+    for (const selector of [CLIENT, `body.dark:has([data-chrome="client"])`, CUSTOM]) {
+      const body = block(selector).replace(/\/\*[\s\S]*?\*\//g, "");
+      expect(body, selector).not.toMatch(/--brand(-[a-z-]+)?\s*:/);
+      expect(body, selector).not.toMatch(/var\(--brand/);
+    }
     const body = block(CLIENT);
     for (const line of [
-      "--brand: #00467a;",
-      "--brand-deep: #06304f;",
-      "--brand-ink: #0b2740;",
-      "--brand-lift: #0a5a96;",
-      "--highlight: #ea9e18;",
-      "--highlight-soft: #f6c669;",
+      "--primary: var(--company-primary-text);",
+      "--primary-tint: var(--company-primary-tint);",
+      "--highlight: var(--company-secondary);",
+      "--on-highlight: var(--company-on-secondary);",
+      "--rail: var(--company-primary-deep);",
+      "--rail-raised: var(--company-primary-ink);",
+    ]) {
+      expect(body, line).toContain(line);
+    }
+  });
+
+  it("holds the rail the file held before the brand swap", () => {
+    const body = block(CLIENT);
+    for (const line of [
       "--rail-top: #073a60;",
       "--rail-bottom: #052742;",
       "--rail-pill-from: #1570b8;",
@@ -54,7 +139,7 @@ describe("the client scope in globals.css", () => {
       "--ink-on-rail-strong: #e9eff5;",
       "--ink-on-rail-faint: #6b8ca8;",
       "--ink-on-rail-muted: #9db6cb;",
-      "--brand-muted-on-dark: #7b8ea0;",
+      "--chrome-muted-on-dark: #7b8ea0;",
     ]) {
       expect(body, line).toContain(line);
     }
@@ -67,6 +152,7 @@ describe("the client scope in globals.css", () => {
 
   it("leaves :root on the product's own green", () => {
     expect(block(":root")).toContain("--brand: #0f6b5f;");
+    expect(block(":root")).toContain("--brand-mint: #6fd6c3;");
   });
 
   it("still gives the rail the menu text the company check measures against", () => {
@@ -82,10 +168,65 @@ describe("the recipe", () => {
 
   it("puts white text only on the company's colour or something darker", () => {
     const { tokens } = deriveCompanyChrome("#2563eb", "#f59e0b");
-    const onPrimary = Number(ratio("#ffffff", tokens["--brand"]));
-    for (const surface of ["--brand-lift", "--rail-pill-from", "--rail-pill-to", "--brand-ink"]) {
+    const onPrimary = Number(ratio("#ffffff", tokens["--company-primary"]));
+    for (const surface of ["--company-primary-lift", "--rail-pill-from", "--rail-pill-to", "--company-primary-ink"]) {
       expect(Number(ratio("#ffffff", tokens[surface])), surface).toBeGreaterThanOrEqual(onPrimary);
     }
+  });
+
+  it("makes every part of the dashboard hero that carries white text the company's colour or darker", () => {
+    const { tokens } = deriveCompanyChrome("#7a1f3d", "#2a9d8f");
+    const onPrimary = Number(ratio("#ffffff", tokens["--company-primary"]));
+    for (const surface of [
+      "--company-hero-from",
+      "--company-hero-mid",
+      "--company-hero-to",
+      "--company-hero-veil-near",
+      "--company-hero-veil-far",
+      "--company-hero-sky-top",
+      "--company-hero-sky-bottom",
+      "--company-hero-skyline-back",
+      "--company-hero-skyline-front",
+    ]) {
+      expect(Number(ratio("#ffffff", tokens[surface])), surface).toBeGreaterThanOrEqual(onPrimary);
+    }
+    // and the quiet texts are white on a company's own colour, not a tint nobody measured
+    const custom = block(CUSTOM);
+    for (const name of ["welcome", "seconds", "date"]) expect(custom).toContain(`--company-hero-${name}: #ffffff;`);
+  });
+
+  it("leaves no colour literal in the dashboard hero for a company's theme to miss", () => {
+    const hero = fs
+      .readFileSync(path.resolve(__dirname, "../app/dashboard/admin/_components/DashboardHero.tsx"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    expect(hero.match(/#[0-9a-fA-F]{6}\b/g) ?? []).toEqual([]);
+    expect(hero).not.toMatch(/rgba?\(/);
+  });
+});
+
+describe("a company's own colours in dark", () => {
+  const DARK_CLIENT = 'body.dark:has([data-chrome="client"])';
+  const DARK_CUSTOM = 'body.dark:has([data-chrome="client"][data-company-colours="custom"])';
+  const declared = (selector: string) =>
+    [...block(selector).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[a-z][a-z0-9-]*)\s*:/g)].map((m) => m[1]);
+
+  it("are held against the dark default by specificity, not by where the blocks sit in the file", () => {
+    // The dark client block and the custom block have the SAME specificity (0,2,1). Whatever both
+    // declare, the later one wins - so a company with its own colours kept them in dark only
+    // because of the order the file happens to be in. The dark custom block (0,3,1) must say each
+    // of those again, and then the order of the file decides nothing.
+    const contested = declared(DARK_CLIENT).filter((name) => declared(CUSTOM).includes(name));
+    expect(contested).toEqual(
+      expect.arrayContaining(["--highlight", "--company-primary-deep", "--company-primary-ink", "--company-secondary-soft"]),
+    );
+    const held = declared(DARK_CUSTOM);
+    for (const name of contested) expect(held, `${name} is decided by source order`).toContain(name);
+  });
+
+  it("keep the company's accent, not the default gold's dark value", () => {
+    expect(block(DARK_CLIENT)).toContain("--highlight: #f0b544;");
+    expect(block(DARK_CUSTOM)).toContain("--highlight: var(--company-secondary);");
   });
 });
 
@@ -141,6 +282,20 @@ describe("what a company's record means", () => {
 
   it("does not paint a stored pair that cannot be read", () => {
     expect(chosenCompanyColours("#facc15", "#1e293b")).toBeNull();
+  });
+
+  it("reads the default pair, saved back unchanged, as nobody having chosen", () => {
+    // The recipe would make a DIFFERENT family from the same navy than the one at :root, so a
+    // company that saved the colours it was offered would see its sidebar change.
+    expect(isCompanyDefaultPair("#00467A", "#EA9E18")).toBe(true);
+    expect(chosenCompanyColours(COMPANY_DEFAULT_PRIMARY, COMPANY_DEFAULT_SECONDARY)).toBeNull();
+    expect(chosenCompanyColours("#00467A", " #EA9E18 ")).toBeNull();
+    // and that this matters: the recipe's family from the default is not the default family
+    const recipe = deriveCompanyChrome(COMPANY_DEFAULT_PRIMARY, COMPANY_DEFAULT_SECONDARY).tokens;
+    expect(recipe["--rail-pill-from"]).not.toBe("#1570b8");
+    // one colour away from the default is a choice
+    expect(chosenCompanyColours("#00467b", COMPANY_DEFAULT_SECONDARY)).not.toBeNull();
+    expect(chosenCompanyColours(COMPANY_DEFAULT_PRIMARY, "#ea9e19")).not.toBeNull();
   });
 
   it("paints a readable pair, lower-cased", () => {

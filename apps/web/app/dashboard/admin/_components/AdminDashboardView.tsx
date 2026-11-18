@@ -213,9 +213,9 @@ function FirstRunCard({ buildings, units }: { buildings: number; units: number }
     const doneCount = steps.filter((s) => s.done).length;
 
     return (
-        <section className="overflow-hidden rounded-[10px] border border-[color:var(--highlight)] bg-[#FFFDF7]">
+        <section className="overflow-hidden rounded-[10px] border border-[color:var(--company-secondary)] bg-[#FFFDF7]">
             <div className="flex items-center gap-[9px] border-b border-[color:var(--line-soft)] px-3.5 py-3">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--warn-bg)] text-[#B4740A]">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--warn-bg)] text-[color:var(--warn)]">
                     <Sparkles className="h-3.5 w-3.5" />
                 </div>
                 <h3 className="text-[14.5px] leading-tight font-bold text-[color:var(--ink)]">Start here</h3>
@@ -250,7 +250,7 @@ function FirstRunCard({ buildings, units }: { buildings: number; units: number }
                         {!step.done ? (
                             <Link
                                 href={step.href}
-                                className="shrink-0 rounded-lg bg-[color:var(--brand)] px-2.5 py-1.5 text-xs font-[650] text-white hover:opacity-90"
+                                className="shrink-0 rounded-lg bg-[color:var(--company-primary)] px-2.5 py-1.5 text-xs font-[650] text-white hover:opacity-90"
                             >
                                 {step.action}
                             </Link>
@@ -282,7 +282,7 @@ function ListHeader({
             {href ? (
                 <Link
                     href={href}
-                    className="ml-auto flex shrink-0 items-center gap-[5px] text-xs font-[650] text-[color:var(--brand)] hover:underline"
+                    className="ml-auto flex shrink-0 items-center gap-[5px] text-xs font-[650] text-[color:var(--company-primary-text)] hover:underline"
                 >
                     View all
                     <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
@@ -378,7 +378,7 @@ export function AdminDashboardView({
                 <ListHeader
                     title="Pending maintenance"
                     icon={Wrench}
-                    chip="bg-[color:var(--warn-bg)] text-[#B4740A]"
+                    chip="bg-[color:var(--warn-bg)] text-[color:var(--warn)]"
                     href={links.maintenance}
                 />
                 {pendingMaintenance.length > 0 ? (
@@ -391,7 +391,7 @@ export function AdminDashboardView({
                                 <div className="min-w-0 flex-1">
                                     <Link
                                         href={links.maintenanceItem(row.id)}
-                                        className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--brand)]"
+                                        className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--company-primary-text)]"
                                     >
                                         {row.title}
                                     </Link>
@@ -415,7 +415,7 @@ export function AdminDashboardView({
                     <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
                         <Link
                             href={links.maintenanceNew}
-                            className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--brand)] hover:underline"
+                            className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--company-primary-text)] hover:underline"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             Log new request
@@ -553,7 +553,7 @@ export function AdminDashboardView({
                     <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:items-center">
                         <Button
                             size="sm"
-                            className="h-10 w-full bg-[var(--brand)] shadow-[0_1px_2px_color-mix(in_srgb,var(--brand)_28%,transparent)] hover:bg-[var(--brand-lift)] sm:h-9 sm:w-auto"
+                            className="h-10 w-full bg-[var(--company-primary)] shadow-[0_1px_2px_color-mix(in_srgb,var(--company-primary)_28%,transparent)] hover:bg-[var(--company-primary-lift)] sm:h-9 sm:w-auto"
                             onClick={onApplyFilter}
                         >
                             <Filter className="h-4 w-4 mr-1.5" />
@@ -576,7 +576,7 @@ export function AdminDashboardView({
                             <Link
                                 key={href}
                                 href={href}
-                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[color:var(--line)] bg-white px-3 py-2 text-[11.5px] font-semibold text-[color:var(--ink-2)] transition hover:border-[color:var(--brand)] hover:text-[color:var(--brand)] sm:justify-start sm:py-1.5"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[color:var(--line)] bg-white px-3 py-2 text-[11.5px] font-semibold text-[color:var(--ink-2)] transition hover:border-[color:var(--company-primary-text)] hover:text-[color:var(--company-primary-text)] sm:justify-start sm:py-1.5"
                             >
                                 <Icon className="h-3.5 w-3.5 shrink-0 text-[color:var(--ink-3)]" />
                                 <span className="truncate">{label}</span>
@@ -800,7 +800,7 @@ export function AdminDashboardView({
                     <ListHeader
                         title="Recent expenses"
                         icon={Receipt}
-                        chip="bg-[var(--brand-tint)] text-[color:var(--brand)]"
+                        chip="bg-[var(--company-primary-tint)] text-[color:var(--company-primary-text)]"
                         href={links.expenses}
                     />
                     {recentExpenses.length > 0 ? (
@@ -814,7 +814,7 @@ export function AdminDashboardView({
                                         {links.expenseItem ? (
                                             <Link
                                                 href={links.expenseItem(row.id)}
-                                                className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--brand)]"
+                                                className="block truncate text-[13px] font-semibold text-[color:var(--ink)] hover:text-[color:var(--company-primary-text)]"
                                             >
                                                 {row.title}
                                             </Link>
@@ -841,7 +841,7 @@ export function AdminDashboardView({
                         <div className="border-t border-[color:var(--line-soft)] px-3.5 py-2.5">
                             <Link
                                 href={links.expenseNew}
-                                className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--brand)] hover:underline"
+                                className="inline-flex items-center gap-1.5 text-xs font-[650] text-[color:var(--company-primary-text)] hover:underline"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add Expense
