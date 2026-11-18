@@ -79,6 +79,47 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## The second thing I broke tonight, and it was the fix for the first
+
+**I damaged the web worktree's `node_modules`.** The self-protection proof needed the TypeScript
+compiler resolvable inside a throwaway git worktree, so I made `node_modules` there a **directory
+junction** into the live worktree. Then the proof's own cleanup ran `git worktree remove --force` - and
+it **deleted through the junction**, taking `node_modules/.bin` and a number of real packages out of the
+worktree I was trying to help. ESLint stopped existing; the lint ratchet reported *"no report at all"*.
+A reinstall is running now and the packages all come from the lockfile, so nothing is lost but time.
+
+**Twice tonight a verification mechanism I wrote has destroyed something.** First a plant script that
+cleaned up a path it had not created; now a junction inside a directory something else was going to
+force-delete. The pattern is the same both times and it is worth naming: **I was careful about what the
+thing under test might do, and careless about what my own scaffolding would do.** Every brief I have
+written tonight says "restore byte for byte"; neither of my own two scripts was built to that standard.
+
+The junction is gone from the proof. The comment where it used to be says what it cost, because the
+next person to need a dependency inside a disposable worktree will reach for exactly the same trick.
+
+## Why the gate cried wolf, in one sentence
+
+**An assumption written down as a reassurance expired silently.** The proof's own comment said: *"the
+throwaway worktree needs no node_modules"* - true when written, because the guard imported only node
+builtins. **This cycle the guard gained an import**, and the sentence quietly became false. Nothing
+checked it, because it was prose. The proof then read node's module-not-found crash as "the guard did
+not refuse" and reported **A GATE HAS STOPPED BEING ABLE TO FAIL**.
+
+It is the same shape as the schema sentence that claimed a token was "in the message and nowhere else",
+and the comment in the theme hook that claimed a guard it did not have. **Three times in one night, a
+true sentence became false because the thing it described moved and the sentence did not.** That is an
+argument for joining a claim to a test wherever the claim is load-bearing - which is what the fix does
+in all three places.
+
+## One more thing, and it is not mine
+
+**Web `tsc` fails on a file the dev server writes.** `.next/dev/types/routes.d.ts` is invalid
+TypeScript, and `tsconfig.json`'s `include` names `.next/dev/types/**/*.ts` **explicitly**, which is why
+excluding `.next` did not save it. Next.js edits that file itself on a dev run. So the type check's
+verdict depends on whether a dev server has run recently - which is the same family as the `.env`
+hole: **a gate whose answer depends on the state of the machine rather than the state of the code.**
+I have not touched it, because it is not this cycle's and it needs its own fix rather than a quick one.
+
 ## I deleted a source file. It is back, and here is how it happened
 
 **My own verification script deleted `app/dashboard/utility/settings/page.tsx`.** I wrote a script to
@@ -571,6 +612,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 31 | 02:00 | **L is written** - the three figures on one building. I verified the theme split myself, because the reviewer wedged | `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`. **A $100.00, B $34.12, C $100.00** on Bakara Plaza, March 2025. **The three plants that sent the theme work back all refuse now**; one residual gap found and sent back | the colour guard re-run by me on 5 planted paths: 3 refuse by name, 1 correctly passes, **1 slips** (below). No gate run for L - it is a page and changes no code |
 | 32 | 02:40 | **C LANDED** `dd207bb` on the reviewer's verdict. A hole in my own env guard fixed `973a891`. **A gate cried wolf and I fixed the gate** | the reviewer's words were *"fit to land"*, with seven residuals and none a blocker. **The static gate then said A GATE HAS STOPPED BEING ABLE TO FAIL - and it was wrong** (below). **And I deleted a source file** during my own verification; restored, byte-identical | static gate FAIL on the proofs step, cause found and fixed, re-running. The self-protection proof now PASSES 5 cases, and its three verdicts are each proved by plant |
 | 33 | 03:05 | **M, N and Q LANDED** `8260df5` on the web branch | 23 files. The three layers are split, `--company-primary` defaults to `#00467A`, the hero follows the theme, saving the default is a reset, and the guard refuses all three of your rules by name | web tsc 0, lint ratchet 0 (nothing new), the colour suite **26/26**, the guard's self-test **30/30**, `diff-guard: OK`. I re-ran the three plants that sent it back and seven boundary cases myself |
+| 34 | 03:35 | **I damaged the web worktree chasing a false alarm, and I am telling you before I tell you it is fixed** | nothing landed. The self-protection proof now **PASSES 5 cases** - the cause was an assumption written in a comment that expired silently. But the fix I used was a directory junction, and `git worktree remove --force` **deleted through it**, taking packages out of the live web worktree. Repair running | the proof PASSES; the web guard is OK and its self-test 30/30; the web lint ratchet is **broken until the repair finishes**, and web `tsc` fails on a file the dev server generates (below) |
 
 ---
 
