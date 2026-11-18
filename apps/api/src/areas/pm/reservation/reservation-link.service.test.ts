@@ -553,6 +553,19 @@ describe("the public page", () => {
       unit: { unitNumber: "305", unitType: "2+1", floorNumber: 3, rooms: 3, bathrooms: null, sizeSqm: null, imageUrl: null, buildingName: "Waberi Heights", city: "Muqdisho" },
       terms: { holdFrom: "2026-11-20", holdUntil: "2026-11-25", depositMinor: 20000, currency: "USD" },
       expiresAt: "2026-11-10T09:00:00.000Z",
+      /*
+       * THE COMPANY'S OWN WORDS FOR THE SAME INSTANT, added 18 November 2026 out of the review of the
+       * fix round. The SMS quoted the end on the company's clock while this payload sent only the UTC
+       * instant, which a browser renders in the PHONE's zone - so a traveller, or anyone whose phone
+       * zone is wrong, saw the message and the page name different end times for the same offer, and
+       * the page is the one a person trusts because it is "the terms".
+       *
+       * This whole-object equality is why the addition could not be quiet: the landing gate refused
+       * until these two lines were written, which is exactly what "and nothing else of anybody" is
+       * for. 09:00 UTC is 12:00 in Africa/Mogadishu.
+       */
+      expiresAtLocal: "2026-11-10 at 12:00",
+      timezone: "Africa/Mogadishu",
     });
     const text = JSON.stringify(page);
     expect(text).not.toContain("Prospect");

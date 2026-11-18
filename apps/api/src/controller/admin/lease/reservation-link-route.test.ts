@@ -367,6 +367,20 @@ describe("GET /auth/reservation-link/:token (public, no login)", () => {
       unit: { unitNumber: "7", unitType: "2+1", floorNumber: 2, rooms: null, bathrooms: null, sizeSqm: null, imageUrl: null, buildingName: "Dayax", city: "Muqdisho" },
       terms: { holdFrom: HOLD_FROM, holdUntil: HOLD_UNTIL, depositMinor: 20000, currency: "USD" },
       expiresAt: made.body.data.expiresAt.toISOString(),
+      /*
+       * The expiry in the company's own words as well as the instant (18 November 2026, from the
+       * review of the fix round). The SMS already quoted its end on the company's clock; sending only
+       * the UTC instant here let the page render it in the PHONE's zone, so the two client-facing
+       * surfaces could name different end times for the same offer.
+       *
+       * The SHAPE is asserted here and the exact string at the service level, where the clock is
+       * frozen: this route test runs against the real clock, so the minute moves. What this case
+       * exists to pin is that the SET of fields is exactly this and no wider - which is why it
+       * refused the landing when the two fields were added, and why the pattern is spelled out rather
+       * than read back from the response under test.
+       */
+      expiresAtLocal: expect.stringMatching(/^\d{4}-\d{2}-\d{2} at \d{2}:\d{2}$/),
+      timezone: "Africa/Mogadishu",
     });
     const text = JSON.stringify(out.body);
     // Not the named person's surname, phone, e-mail or id number; not the other person; no record id; not us.
