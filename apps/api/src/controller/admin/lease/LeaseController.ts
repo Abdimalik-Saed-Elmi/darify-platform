@@ -7,6 +7,8 @@ import {
 import prisma from "@/lib/prisma";
 import { billWaitingChargesIfLeaseEnded } from "@/services/utility/utility-charge.service";
 import { refundSecurityDepositInBooks } from "@/services/financial/rent-postings.service";
+import { findActiveJournalEntry } from "@/services/books/books.service";
+import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,
@@ -488,6 +490,45 @@ export const updateLease = async (req: Request, res: Response) => {
           error:
             "The Security Deposit refund has already been paid, so its date cannot be changed: the Journal Entry and the Opening Balances both read it. Record a correction against the Cash & Bank Account instead.",
         });
+      }
+    }
+
+    /*
+     * AND A SETTLEMENT THAT HAS POSTED CANNOT HAVE ITS BASIS MOVED (the review of 18 November 2026).
+     *
+     * The deduction fields and `moveOutDate` are written by any edit that sends them. Once the
+     * move-out deductions have a Journal Entry, that entry is frozen with the figures it posted -
+     * but `changeBooksStartDate` reverses and RE-POSTS from live data, so an edited deduction would
+     * credit the Owner a figure their own ledger row does not carry. His rule: the basis used to
+     * calculate a charge is snapshotted onto that charge, and historical runs are never recomputed
+     * from live data.
+     *
+     * Sending the same values again is not a change, so an edit of some other field still works when
+     * the form posts every value it holds.
+     */
+    const settlementKeys = ["depositDeductionDamages", "depositDeductionCleaning", "depositDeductionOther", "moveOutDate"] as const;
+    const settlementFieldsSent = settlementKeys.filter((k) => body[k] !== undefined);
+    if (settlementFieldsSent.length) {
+      const moved = settlementFieldsSent.filter((k) => {
+        const was = existing[k];
+        const now = body[k];
+        if (was instanceof Date || now instanceof Date) {
+          return (was instanceof Date ? was.getTime() : null) !== (now instanceof Date ? now.getTime() : null);
+        }
+        return (was ?? 0) !== (now ?? 0);
+      });
+      if (moved.length) {
+        const posted = await findActiveJournalEntry(prisma, companyId, {
+          type: JOURNAL_SOURCE.DEPOSIT_SETTLEMENT,
+          id: leaseId,
+        });
+        if (posted) {
+          return res.status(400).json({
+            success: false,
+            error:
+              "The move-out deductions on this Lease are already in the books, so they cannot be changed: the Journal Entry holds the figures it posted. Record a correction instead.",
+          });
+        }
       }
     }
 
@@ -1235,6 +1276,9 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
         unitId: row.unitId,
         buildingId: row.unit?.buildingId ?? null,
         plan: settlement,
+        // The move-out date the user typed dates the deductions' entry, which is the date the
+        // Opening Balances already read for them (the owner, 18 November 2026).
+        settledAt: row.terminatedAt ?? row.moveOutDate,
         recordedById: req.user?.id,
       });
       // The refund: assert, cash, books (see `refundSecurityDepositInBooks`). Nothing asserted the

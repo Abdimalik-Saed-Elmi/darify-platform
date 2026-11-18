@@ -617,6 +617,39 @@ export async function postDepositSettlement(
   },
 ): Promise<void> {
   const { companyId } = input;
+  const settledAt = input.date ?? new Date();
+  /*
+   * REFUSED BEFORE ANYTHING IS WRITTEN (the review of this change, 18 November 2026).
+   *
+   * The entry is dated by the move-out date the user types. So a move-out typed before the Books
+   * Start Date would post NOTHING - `postJournalEntry` returns SKIPPED, nobody reads it, and the
+   * catch-up cannot take it either because it filters on the same date - while the Owner Ledger row
+   * below credits the Owner anyway. The liability stays overstated and the Owner is owed money the
+   * Book has never heard of. With the old `new Date()` the entry at least posted, so this was a
+   * regression created by the fix for it.
+   *
+   * ABOVE the Owner Ledger write on purpose: a refusal after it would roll back inside the caller's
+   * transaction today, but it would also be the same split this work exists to close, written again.
+   */
+  await assertBooksOpenFor(
+    tx,
+    companyId,
+    settledAt,
+    "These move-out deductions",
+    "Change the move-out or termination date to one on or after it, or move the System Start Date on Accounting \u2192 System Start.",
+  );
+  /*
+   * And not a date in the future. `terminationDate` is `z.coerce.date()` with no upper bound and
+   * nothing downstream checks it - which did not matter while the entry was dated today. It matters
+   * now, and worse here than for the refund: `reverseJournalEntry` dates a reversal
+   * `max(requested, original.date)`, so an entry posted in 2099 can never be reversed onto a real
+   * day. Nothing is edited or deleted in this system, so the typo would be permanent.
+   */
+  if (settledAt.getTime() > Date.now()) {
+    throw new JournalRuleError(
+      "Move-out deductions cannot be dated in the future. Change the move-out or termination date to today or earlier.",
+    );
+  }
   const damages = Math.round(Math.max(0, input.damages) * 100) / 100;
   let damagesOwnerId: string | null = null;
   if (damages > 0) {
@@ -659,7 +692,7 @@ export async function postDepositSettlement(
   if (lines) {
     await postJournalEntry(tx, {
       companyId,
-      date: input.date ?? new Date(),
+      date: settledAt,
       source: { type: JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, id: input.leaseId },
       memo: "Security Deposit deductions at move-out",
       lines,

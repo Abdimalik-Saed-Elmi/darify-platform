@@ -200,6 +200,18 @@ export async function applyDepositSettlement(
     plan: DepositSettlementPlan;
     recordedById?: string | null;
     now?: Date;
+    /**
+     * The move-out date the user typed (`terminatedAt ?? moveOutDate`), which dates the deductions'
+     * Journal Entry (the owner, 18 November 2026). Only the ENTRY: the "from security deposit"
+     * Payments below keep `now`, because moving their `paidAt` would move where
+     * `allocatePaymentsChronologically` puts them - a change to figures, not dates, and its own turn.
+     *
+     * Why it matters: `opening-balances.service.ts` decides whether a move-out's deductions are
+     * pre-start by reading exactly this date. Dating the entry `now` instead let the books and the
+     * Opening Balances disagree about which side of the line a move-out fell on - the same fault the
+     * Security Deposit refund had, found the same way.
+     */
+    settledAt?: Date | null;
   },
 ): Promise<void> {
   const { plan } = input;
@@ -250,7 +262,7 @@ export async function applyDepositSettlement(
     buildingId: input.buildingId,
     damages: plan.damagesToOwner,
     retainedByCompany: plan.retainedByCompany,
-    date: now,
+    date: input.settledAt ?? now,
     recordedById: input.recordedById,
   });
 }

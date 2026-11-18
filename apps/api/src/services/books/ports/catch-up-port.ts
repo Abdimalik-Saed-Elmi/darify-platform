@@ -47,10 +47,10 @@ export const CATCH_UP_KINDS = [
    * are the ones that existed before the measurement - are not read as part of the five.
    *
    * Built: the Security Deposit refund, a cancelled salary advance (with the payment out it used to
-   * take with it), and the kept part of a partly refunded Payment. Still to come: the move-out
-   * settlement. The fifth, an advance recovered through payroll, RECORDS the recovery first - the
-   * amount survives in the row, but the date and which payroll line did it do not, so there is
-   * nothing for a kind to read until that is written down.
+   * take with it), the kept part of a partly refunded Payment, and the move-out settlement. The
+   * fifth, an advance recovered through payroll, RECORDS the recovery first - the amount survives in
+   * the row, but the date and which payroll line did it do not, so there is nothing for a kind to
+   * read until that is written down.
    *
    * This list is the place that goes stale, so it is checked when a kind is added: it said "still to
    * come: a cancelled salary advance" in the commit that added the cancelled salary advance.
@@ -58,6 +58,7 @@ export const CATCH_UP_KINDS = [
   "SECURITY_DEPOSIT_REFUND",
   "SALARY_ADVANCE_CANCEL",
   "PAYMENT_REFUND_KEPT",
+  "DEPOSIT_SETTLEMENT",
 ] as const;
 export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
 
@@ -80,6 +81,7 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
   SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
   SALARY_ADVANCE_CANCEL: "Salary advances cancelled",
   PAYMENT_REFUND_KEPT: "Kept from partly refunded Payments",
+  DEPOSIT_SETTLEMENT: "Security Deposit deductions at move-out",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };
@@ -115,9 +117,13 @@ export const CATCH_UP_SEQUENCE = {
   /** Owner Invoice Payments. */
   OWNER_INVOICE_PAYMENTS: 17,
   /**
-    * Security Deposit refunds, after the Payments that took the deposit in. The move-out settlement
-    * will join this block when it becomes a kind; it is not one yet, so nothing lists it (the
-    * comment said otherwise until the review of 18 November 2026 caught it).
+    * Security Deposit refunds and move-out settlements, after the Payments that took the deposit in.
+    * The settlement is listed before the refund inside the block, which is the order the live path
+    * posts them in.
+    *
+    * This comment has now been wrong in both directions, caught by two consecutive reviews: it
+    * claimed the settlement before it was a kind, and then denied it after it became one. It is
+    * checked when a kind is added to this block.
     */
   SECURITY_DEPOSITS: 18,
   /** The next free block for a module that comes later (assoc, sales): above every value above and below 20. */

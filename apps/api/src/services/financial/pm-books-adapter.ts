@@ -1,4 +1,4 @@
-import { OwnerLedgerType, type FinancialPayment, type Invoice, type Prisma } from "@prisma/client";
+import { LeaseStatus, OwnerLedgerType, type FinancialPayment, type Invoice, type Prisma } from "@prisma/client";
 import { cashMovementsByReference, cashTransactionsByReference } from "@/services/books/cash-transactions";
 import { toCents } from "@/services/books/journal-rules";
 import {
@@ -18,6 +18,7 @@ import {
 import { JOURNAL_SOURCE, planExpenseJournal } from "@/services/books/posting-plans";
 import {
   planInvoiceJournal,
+  planDepositSettlementJournal,
   planRefundKeptJournal,
   planOwnerInvoiceJournal,
   planOwnerInvoicePaymentJournal,
@@ -26,11 +27,20 @@ import {
   planPaymentJournal,
   planSecurityDepositRefundJournal,
 } from "@/services/books/rent-posting-plans";
-import { holdingDepositAccountFor, holdingDepositPaymentIds, invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE, paymentMemo } from "./rent-postings.service";
+import {
+  DEPOSIT_SETTLEMENT_REFERENCE,
+  holdingDepositAccountFor,
+  holdingDepositPaymentIds,
+  invoiceOwnerForPosting,
+  invoicePostedRentSide,
+  PAYMENT_OWNER_LEDGER_REFERENCE,
+  paymentMemo,
+} from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { repostSupplierUtilities } from "./supplier-utility-repost.service";
 import { paymentSupplierCollections } from "@/services/books/supplier-utility-rules";
-import { OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
+import { findActiveUnitOwnerId, OWNER_CHARGE_EXPENSE_REFERENCE } from "@/services/owner-charge.service";
+import { settleSecurityDeposit } from "./deposit-settlement";
 import { collectionOf } from "@/services/owner-ledger.service";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { CASH_AND_BANK_REFERENCE } from "./cash-and-bank-rules";
@@ -618,6 +628,121 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
    * refuses to accept, arriving through the other door, and invisible because the row it kept is a
    * DEBIT so the type warning cannot fire.
    */
+  /*
+   * MOVE-OUT DEDUCTIONS (the owner, 18 November 2026, the fourth of the five paths).
+   *
+   * Damages go to the Owner of the Unit; cleaning and anything else are the Company's. The
+   * unpaid-rent part is not here on purpose - it is recorded as Payments "from security deposit" and
+   * posts with them.
+   *
+   * WHO the damages went to is the one fact the Lease does not hold, and the Owner Ledger does: the
+   * DAMAGE_DEDUCTION row the live path writes against the Lease. No row with damages > 0 means the
+   * Unit had no Owner and the Company kept them, which is what the plan takes `null` for - so the
+   * absence is information, not a gap.
+   *
+   * Dated by `terminatedAt ?? moveOutDate`, which is what the Opening Balances read for these
+   * deductions and, since this change, what the live path uses too.
+   *
+   * Soft-deleted Leases are listed, as they are for the refund: the Owner was credited and the
+   * income recognised, and deleting the Lease does not take that back.
+   */
+  /*
+   * A LEASE THAT HAS ACTUALLY ENDED, not merely one with a number in a field (the review of this
+   * change). The first version asked only for a deduction above zero - and both deduction fields and
+   * `moveOutDate` are writable through the ordinary Lease edit on an ACTIVE Lease, so a tenant who
+   * had not moved out was listed and posted: a settlement that never happened. The refund block
+   * below keys off a cash movement, which is an event; this keys off the Lease having ended.
+   */
+  const settledLeases = await db.lease.findMany({
+    where: {
+      companyId,
+      // The Lease having ENDED is the event. The DATE is a separate question, warned about below
+      // when there is none - requiring one here would have made that warning dead code.
+      status: { in: [LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED] },
+      OR: [
+        { depositDeductionDamages: { gt: 0 } },
+        { depositDeductionCleaning: { gt: 0 } },
+        { depositDeductionOther: { gt: 0 } },
+      ],
+    },
+    select: {
+      id: true,
+      unitId: true,
+      terminatedAt: true,
+      moveOutDate: true,
+      depositDeductionDamages: true,
+      depositDeductionCleaning: true,
+      depositDeductionOther: true,
+      unit: { select: { buildingId: true } },
+    },
+  });
+  if (settledLeases.length) {
+    const damageRows = await db.ownerLedgerTransaction.findMany({
+      where: {
+        companyId,
+        isDeleted: false,
+        type: OwnerLedgerType.DAMAGE_DEDUCTION,
+        referenceType: DEPOSIT_SETTLEMENT_REFERENCE,
+        referenceId: { in: settledLeases.map((l) => l.id) },
+      },
+      select: { referenceId: true, ownerId: true },
+    });
+    const damagesOwnerOf = new Map(damageRows.map((r) => [r.referenceId as string, r.ownerId]));
+    for (const lease of settledLeases) {
+      const settledAt = lease.terminatedAt ?? lease.moveOutDate;
+      if (!settledAt) {
+        warn(`Lease ${lease.id} has move-out deductions but no move-out or termination date, so they cannot be dated; they were not posted.`);
+        continue;
+      }
+      /*
+       * THE FIGURES THROUGH THE LIVE PATH'S OWN FUNCTION (F6). Summing then rounding is not the same
+       * function as rounding each component then summing: 0.005 of cleaning and 0.005 of other is
+       * 0.02 live and 0.01 that way, and a negative component is clamped live and was not here.
+       * Unreachable through the schemas, reachable from imported rows - and "to the cent" was the
+       * claim, so it is one function.
+       */
+      const figures = settleSecurityDeposit({
+        held: Number.MAX_SAFE_INTEGER,
+        damages: lease.depositDeductionDamages,
+        cleaning: lease.depositDeductionCleaning,
+        other: lease.depositDeductionOther,
+      });
+      const damagesOwnerId = damagesOwnerOf.get(lease.id) ?? null;
+      /*
+       * WHERE THE DAMAGES SHOULD HAVE GONE TO AN OWNER AND NO ROW SAYS SO (F4). I had written that
+       * the absence of a DAMAGE_DEDUCTION row means the Unit had no Owner and the Company kept them.
+       * That is one cause of absence; the review found another - `updateLease` can set a Lease
+       * TERMINATED and write its deduction fields WITHOUT reaching `applyDepositSettlement`, so no
+       * row is ever written. Booking the Owner's damages as the Company's income on that evidence is
+       * a decision this code is not entitled to make, so it says so instead.
+       */
+      if (figures.damagesToOwner > 0 && !damagesOwnerId) {
+        const owner = await findActiveUnitOwnerId(db, companyId, lease.unitId);
+        if (owner) {
+          warn(
+            `Lease ${lease.id} deducted ${figures.damagesToOwner} for damages and its Unit has an Owner, but no Owner Ledger row records the deduction; it is posted as the Company's income. Check the move-out on the Lease.`,
+          );
+        }
+      }
+      const lines = planDepositSettlementJournal({
+        damages: figures.damagesToOwner,
+        damagesOwnerId,
+        retainedByCompany: figures.retainedByCompany,
+        unitId: lease.unitId,
+        buildingId: lease.unit?.buildingId ?? null,
+      });
+      if (!lines) continue;
+      out.push({
+        kind: "DEPOSIT_SETTLEMENT",
+        sequence: CATCH_UP_SEQUENCE.SECURITY_DEPOSITS,
+        source: { type: JOURNAL_SOURCE.DEPOSIT_SETTLEMENT, id: lease.id },
+        date: settledAt,
+        memo: "Security Deposit deductions at move-out",
+        lines: async () => lines,
+      });
+    }
+  }
+
   const refundMovements = await cashMovementsByReference(db, companyId, CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND);
   if (refundMovements.size) {
     const refundLeases = await db.lease.findMany({
@@ -800,6 +925,7 @@ export function registerPmBooksPorts(): void {
       "OWNER_INVOICE_PAYMENT",
       "SECURITY_DEPOSIT_REFUND",
       "PAYMENT_REFUND_KEPT",
+      "DEPOSIT_SETTLEMENT",
     ],
     sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
     sequences: [
