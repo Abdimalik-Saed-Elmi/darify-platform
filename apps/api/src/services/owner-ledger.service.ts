@@ -188,6 +188,11 @@ export async function postOwnerRentCollection(
     where: {
       companyId: params.companyId,
       referenceId: params.referenceId,
+      // AND the reference TYPE (the review of 18 November 2026). One id can now carry two
+      // collections - a Payment's own, and what a partial refund kept - so an id-only read made the
+      // kept pair answer "already collected" for the Payment. Not reachable today, because every
+      // caller reverses first, but it is a trap for the next writer and one line closes it.
+      referenceType: params.referenceType,
       type: { in: [OLT.RENT_INCOME, OLT.SERVICE_FEE, OLT.OTHER_FEE] },
       isDeleted: false,
     },

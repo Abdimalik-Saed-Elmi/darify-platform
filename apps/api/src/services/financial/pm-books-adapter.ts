@@ -336,12 +336,16 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
    * nothing. The refunds are summed, and more than one is named, because the live path could only
    * ever have posted the first one (the source holds one entry) and the two then disagree.
    *
-   * ON AN OWNER'S UNIT THE KEPT PART BECOMES THE COMPANY'S INCOME, and that is the LIVE path's
-   * judgement, not this change's: `reverseOwnerRentCollection` soft-deletes the owner's rent and fee
-   * rows in full, and `planRefundKeptJournal` credits OTHER_INCOME with no ownerId. It is reproduced
-   * here deliberately, because the alternative is cash with no entry at all - but it sits against
-   * the rule that owner rent is a liability and only the fee is income, so it is in TO-OWNER as a
-   * question rather than decided here.
+   * ON AN OWNER'S UNIT THE KEPT PART IS THE OWNER'S MONEY, LESS THE FEE (the owner, 18 November
+   * 2026, 10:00). This block used to say the opposite, at length, and record it as a question in
+   * TO-OWNER - which was right at the time, because it was the live path's judgement and reproducing
+   * it beat leaving cash with no entry. He answered it: "the 700 that stays is rent collected on
+   * somebody else's behalf... the owner is owed the 700, less the fee on it."
+   *
+   * So the collection the live path recorded for the kept part is read below and passed to the plan,
+   * and the catch-up gives the same answer the live path gives. Without that it would replay the
+   * overruled answer over every historical partial refund the moment a Company set a start date,
+   * which is why he said to change it now.
    */
   const refundedPayments = await db.financialPayment.findMany({
     where: { companyId, status: "REFUNDED" },
@@ -419,6 +423,7 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
       // The same answer the live path gives: the owner's money, less the fee, read from what the
       // live path recorded rather than worked out again here.
       ownerCollection: collectionOf(keptOwnerByPayment.get(payment.id) ?? []),
+      unitId: payment.unitId,
     });
     if (!lines) {
       // The plan is the one arbiter of whether anything was kept, so the figure is not computed

@@ -476,6 +476,71 @@ describe("Payment postings", () => {
     expect(ownerLedgerTotal(ctx.db), "the Owner is owed the kept rent less the fee").toBe(45);
     await expectInvariants(ctx);
   });
+
+  it("PLANTED: cancelling an already-refunded Payment leaves the kept part alone, books and statement together", async () => {
+    const ctx = await setup();
+    await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
+    await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }), accountId: "bank" });
+    const payment = ctx.db.all("financialPayment")[0];
+    await ctx.run((tx) =>
+      refundPaymentInBooks(tx, {
+        companyId: C,
+        payment: payment as never,
+        refundAmount: 450,
+        notes: "Refunded",
+        cashDescription: "WaafiPay refund",
+      }),
+    );
+    /*
+     * A gateway Payment may be cancelled once it has been refunded - `payment-delete.service.ts`
+     * refuses it only WHILE it is not refunded. The cancel reverses only JOURNAL_SOURCE.PAYMENT, so
+     * the kept entry stands; its Owner Ledger rows must stand with it or the books owe the Owner
+     * money the statement does not show. Measured by the review at 630 against 0 before this fix.
+     */
+    await ctx.run((tx) =>
+      cancelPaymentInBooks(tx, {
+        companyId: C,
+        payment: { ...payment, status: "REFUNDED" } as never,
+        reason: "Cancelled after the refund",
+      }),
+    );
+    expect(await key(ctx, "OWNER_FUNDS_PAYABLE", "credit"), "the Owner is still owed the kept rent").toBe(45);
+    expect(ownerLedgerTotal(ctx.db), "and the statement still says so").toBe(45);
+    expect(await key(ctx, "SERVICE_FEE_INCOME", "credit")).toBe(5);
+    await expectInvariants(ctx);
+  });
+
+  it("PLANTED: a stored split above the Payment cannot unbalance the kept entry", async () => {
+    const ctx = await setup();
+    await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
+    await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }), accountId: "bank" });
+    const payment = ctx.db.all("financialPayment")[0];
+    /*
+     * `resolveAllocation` accepts a stored split whose total differs from the Payment by up to 0.02,
+     * so the Owner's recorded rent can exceed what a tiny refund keeps. Unclamped, the plan dropped
+     * its OTHER_INCOME line (it only guards `remainder > 0`) and the credits stood above the debit:
+     * "The Journal Entry does not balance", and the whole refund rolled back on a message the user
+     * could do nothing with.
+     */
+    await ctx.db.direct.ownerLedgerTransaction.updateMany({
+      where: { referenceId: payment.id as string, type: "RENT_INCOME" },
+      data: { amount: 500.02 },
+    });
+    await ctx.run((tx) =>
+      refundPaymentInBooks(tx, {
+        companyId: C,
+        payment: payment as never,
+        // 250 kept of 500, with the Owner's recorded rent at 500.02: the scaled rent is 250.01,
+        // a cent ABOVE what was kept. A smaller refund does not reach it - the ratio is 1.00004, so
+        // the excess only crosses a cent when the kept amount is large. I had this wrong first time
+        // and the plant caught it: the case passed either way.
+        refundAmount: 250,
+        notes: "Refunded",
+        cashDescription: "WaafiPay refund",
+      }),
+    );
+    await expectInvariants(ctx);
+  });
 });
 
 describe("Owner money, Owner Invoices, deposits", () => {

@@ -191,30 +191,47 @@ export function planRefundKeptJournal(refund: {
   paymentAmount: number;
   refundAmount: number;
   ownerCollection?: OwnerRentCollection | null;
+  unitId?: string | null;
+  buildingId?: string | null;
 }): JournalLineInput[] | null {
   const kept = roundMoney(amt(refund.paymentAmount) - amt(refund.refundAmount));
   if (kept <= 0) return null;
-  const lines: JournalLineInput[] = [{ cashAndBankAccountId: refund.accountId, debit: kept }];
+  // The Unit and Building, as every owner line in `planPaymentJournal` carries them. The old
+  // single OTHER_INCOME line had none, so these were invisible to a per-unit ledger read until the
+  // review pointed it out; owner money is dimensioned everywhere else in this file.
+  const d = dims(refund);
+  const lines: JournalLineInput[] = [{ cashAndBankAccountId: refund.accountId, debit: kept, ...d }];
   const owner = refund.ownerCollection;
   if (owner && amt(owner.rent) > 0) {
-    const rent = amt(owner.rent);
+    /*
+     * CLAMPED TO WHAT WAS KEPT. Without it, a scaled rent above the kept cash drops the
+     * OTHER_INCOME line (it only guards `remainder > 0`), leaving credits above the debit - and
+     * `normalizeJournalLines` then throws "The Journal Entry does not balance", rolling the whole
+     * refund back with a message the user cannot act on.
+     *
+     * DEFENSIVE, AND NOT PROVED BY A PLANT: `refundPaymentInBooks` now clamps the same figure at
+     * source - it must, or the books and the Owner Ledger disagree by the clamped cent - so nothing
+     * reaches here unclamped and removing this line reddens nothing. It stays for a direct caller of
+     * the plan, and it says so rather than implying a proof it does not have.
+     */
+    const rent = Math.min(amt(owner.rent), kept);
     const fees = amt(owner.fees);
     const net = roundMoney(rent - fees);
     // A fixed fee larger than the kept rent leaves the Owner owing the difference, exactly as it
     // does on a part payment in `planPaymentJournal`.
     lines.push(
       net >= 0
-        ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: net, ownerId: owner.ownerId }
-        : { accountKey: "OWNER_FUNDS_PAYABLE", debit: -net, ownerId: owner.ownerId },
+        ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: net, ownerId: owner.ownerId, ...d }
+        : { accountKey: "OWNER_FUNDS_PAYABLE", debit: -net, ownerId: owner.ownerId, ...d },
     );
-    if (fees > 0) lines.push({ accountKey: "SERVICE_FEE_INCOME", credit: fees, ownerId: owner.ownerId });
+    if (fees > 0) lines.push({ accountKey: "SERVICE_FEE_INCOME", credit: fees, ownerId: owner.ownerId, ...d });
     // Whatever the Payment covered that was not the Owner's rent - utilities, a deposit - stays the
     // Company's, as it was before the rent reached the Owner at all.
     const remainder = roundMoney(kept - rent);
-    if (remainder > 0) lines.push({ accountKey: "OTHER_INCOME", credit: remainder });
+    if (remainder > 0) lines.push({ accountKey: "OTHER_INCOME", credit: remainder, ...d });
     return nonEmpty(lines);
   }
-  lines.push({ accountKey: "OTHER_INCOME", credit: kept });
+  lines.push({ accountKey: "OTHER_INCOME", credit: kept, ...d });
   return nonEmpty(lines);
 }
 

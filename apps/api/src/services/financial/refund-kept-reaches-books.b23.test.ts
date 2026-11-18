@@ -17,7 +17,9 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
  * The owner, 18 November 2026, 03:10: "Five paths declare a catch-up kind or refuse."
  *
  * A Payment of 1000 is taken and 300 refunded. The live path reverses the Payment's entry in full -
- * the Invoice stops counting it - and posts the 700 kept as Other Income. With no Books Start Date
+ * the Invoice stops counting it - and posts the 700 kept: as the OWNER'S money less the fee on an
+ * owner's unit, and as the Company's income only where there is no Owner (the owner's ruling of
+ * 18 November 2026, 10:00; this said "as Other Income" until then). With no Books Start Date
  * none of it posts, and the catch-up then skipped the Payment altogether, because it listed
  * `status: { not: "REFUNDED" }`. So 700 sat in the bank with nothing behind it and no kind would
  * ever post it.
@@ -145,7 +147,8 @@ describe("a partly refunded Payment, with no Books Start Date", () => {
     expect(out.failed).toEqual([]);
     expect(out.counts.PAYMENT_REFUND_KEPT).toBe(1);
 
-    // What is actually in the bank is what the books now say, and it is Other Income.
+    // What is actually in the bank is what the books now say - and on THIS unit, which has no
+    // Owner, it is the Company's income. The owner's unit is the case further down.
     expect(await balance(ctx, { cashAndBankAccountId: "cash" })).toBe(700);
     expect(await balance(ctx, { systemKey: "OTHER_INCOME" }, "credit")).toBe(700);
 
@@ -223,7 +226,8 @@ describe("a partly refunded Payment, with no Books Start Date", () => {
     expect(out.failed).toEqual([]);
     /*
      * The Invoice posts in full and the Payment does not (its entry was reversed), so the receivable
-     * stands at 1000 - and the 700 the Tenant did not get back is Other Income. That is exactly what
+     * stands at 1000 - and the 700 the Tenant did not get back is the Company's, this Unit having no
+     * Owner. That is exactly what
      * the live path produces with the books open the whole time.
      */
     expect(await balance(ctx, { systemKey: "RENT_RECEIVABLE" })).toBe(1000);
@@ -400,6 +404,18 @@ describe("a partly refunded Payment, with no Books Start Date", () => {
     expect(await balance(ctx, { systemKey: "SERVICE_FEE_INCOME" }, "credit")).toBe(70);
     expect(await balance(ctx, { systemKey: "OTHER_INCOME" }, "credit"), "not the Company's income").toBe(0);
     expect(await balance(ctx, { cashAndBankAccountId: "cash" })).toBe(700);
+    /*
+     * AND THE LINES CARRY THEIR UNIT. Owner money is dimensioned everywhere else in the plans, and
+     * the old single OTHER_INCOME line had no dimensions - so these two were invisible to a per-unit
+     * or per-building ledger read until the review pointed it out.
+     */
+    const [entry] = ctx.db.all("journalEntry").filter((e) => e.sourceType === "PAYMENT_REFUND_KEPT");
+    const dims = ctx.db
+      .all("journalLine")
+      .filter((l) => l.journalEntryId === entry.id)
+      .map((l) => ({ owner: l.ownerId ?? null, unit: l.unitId ?? null }));
+    expect(dims.every((l) => l.unit === "u2"), "every line names the Unit").toBe(true);
+    expect(dims.filter((l) => l.owner === "o1"), "the Owner's two lines name the Owner").toHaveLength(2);
   });
 
   it("PLANTED: and the Owner SEES it - the kept rent and its fee are on their statement", async () => {

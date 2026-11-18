@@ -139,7 +139,7 @@ describe("planPaymentJournal", () => {
 });
 
 describe("refund, Owner money, deposits, Owner Invoices", () => {
-  it("partial refund: what was kept is Other Income", () => {
+  it("partial refund with no Owner: what was kept is the Company's income", () => {
     expect(net(planRefundKeptJournal({ accountId: "evc", paymentAmount: 100, refundAmount: 60 })!)).toEqual({
       "cash:evc": 40,
       OTHER_INCOME: -40,

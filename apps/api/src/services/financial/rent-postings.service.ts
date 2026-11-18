@@ -478,7 +478,25 @@ export async function cancelPaymentInBooks(
     referenceType: CASH_AND_BANK_REFERENCE.PAYMENT_DELETE,
     referenceId: payment.id,
   });
-  await reverseOwnerRentCollection(tx, { companyId, referenceId: payment.id });
+  /*
+   * SCOPED TO THE PAYMENT'S OWN COLLECTION (the review of 18 November 2026).
+   *
+   * Unscoped, this matched the KEPT rows of a partly refunded Payment too - and since the reversal
+   * below only reverses JOURNAL_SOURCE.PAYMENT, the kept entry stood while its Owner Ledger rows
+   * vanished: the books owed the Owner 630 that the statement no longer showed, which is the exact
+   * invariant `expectBooksAgree` asserts. Reachable by design: a gateway Payment may be cancelled
+   * once it has been refunded.
+   *
+   * Leaving the kept pair alone is what cancelling a refunded Payment means. The kept cash is still
+   * in the bank, so its entry must stand; the money it represents is still the Owner's, so its
+   * collection must stand with it. Reversing the entry instead would need the kept cash put back,
+   * and this path deliberately moves no cash for an already-refunded Payment.
+   */
+  await reverseOwnerRentCollection(tx, {
+    companyId,
+    referenceId: payment.id,
+    referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+  });
   await reverseJournalEntry(tx, {
     companyId,
     source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
@@ -494,9 +512,10 @@ export async function cancelPaymentInBooks(
 }
 
 /**
- * A refunded Payment (WaafiPay): marked REFUNDED, the refund leaves its Cash &
- * Bank Account, its rent share leaves the Owner Ledger, its Journal Entry is
- * reversed — and what a partial refund kept is Other Income.
+ * A refunded Payment (WaafiPay): marked REFUNDED, the refund leaves its Cash & Bank Account, its
+ * rent share leaves the Owner Ledger, its Journal Entry is reversed — and what a partial refund
+ * kept is the OWNER'S money, less the fee on it (the owner, 18 November 2026, 10:00). This comment
+ * said "is Other Income" until that ruling; it is one of the places that stated the defect.
  */
 export async function refundPaymentInBooks(
   tx: Db,
@@ -595,7 +614,13 @@ export async function refundPaymentInBooks(
     referenceType: CASH_AND_BANK_REFERENCE.PAYMENT_REFUND,
     referenceId: payment.id,
   });
-  await reverseOwnerRentCollection(tx, { companyId, referenceId: payment.id });
+  // Scoped too: at this moment the kept rows do not exist yet, but the next reader of this function
+  // should not have to know that to be safe.
+  await reverseOwnerRentCollection(tx, {
+    companyId,
+    referenceId: payment.id,
+    referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+  });
   const reversed = await reverseJournalEntry(tx, {
     companyId,
     source: { type: JOURNAL_SOURCE.PAYMENT, id: payment.id },
@@ -622,7 +647,14 @@ export async function refundPaymentInBooks(
     collectedBefore && keptAmount > 0
       ? {
           ownerId: collectedBefore.ownerId,
-          rent: Math.round(collectedBefore.rent * keptShare * 100) / 100,
+          /*
+           * CLAMPED HERE, NOT ONLY IN THE PLAN. A stored split may exceed the Payment by up to 0.02
+           * (resolveAllocation's tolerance), so the scaled rent can come out a cent above what was
+           * kept. Clamping only inside the plan made the books use the clamped figure while these
+           * Owner Ledger rows carried the unclamped one - and the two halves then disagreed by that
+           * cent, which is what `expectInvariants` caught. One figure, used by both.
+           */
+          rent: Math.min(Math.round(collectedBefore.rent * keptShare * 100) / 100, keptAmount),
           fees: Math.round(collectedBefore.fees * keptShare * 100) / 100,
         }
       : null;
@@ -668,6 +700,7 @@ export async function refundPaymentInBooks(
     paymentAmount: payment.amount,
     refundAmount: input.refundAmount,
     ownerCollection: keptCollection,
+    unitId: payment.unitId,
   });
   if (kept && reversed.status === "REVERSED") {
     await postJournalEntry(tx, {
