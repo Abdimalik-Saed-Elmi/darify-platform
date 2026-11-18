@@ -20,6 +20,8 @@ export type PlatformDashboard = {
     newLastMonth: number;
     inTrial: number;
     pastDue: number;
+    /** Memberships the store marks EXPIRING_SOON. The API has always sent it; the console reads it. */
+    expiringSoon: number;
     switchedOff: number;
     trials: Array<{ companyId: string; name: string; trialEndsOn: string | null; daysLeft: number | null }>;
   };
