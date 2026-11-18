@@ -430,6 +430,26 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## ONE THING I NEED FROM YOU, AND IT IS NOT A DECISION
+
+**The static gate cannot run and I have been told not to restart it.** The machine ran out of memory
+while the session was idle and stopped the gate mid-run - not a failure of anything, and nothing was
+left half-written. But the instruction that comes with that stop is explicit: **do not start it again on
+your own, even if the work seems to need it**, because memory may still be short.
+
+**So two finished items are sitting at the door:**
+
+- **B**, the reservation link - built, all three of your answers in, twenty-one plants - also still
+  carries its own open question (item **U**): one mongo run exited 1 while its JSON said 8 passed. Both
+  need the gate.
+- **R**, the building's owner - stage (a) built, schema and allowlist landed, now with a money reviewer.
+
+**I have not idled on it.** R's review is running, the queue is true, and tonight's loose findings are
+written down as **S**, **T** and **U** so none of them rests on my memory. But landing needs a gate run,
+and a gate run needs either more memory or your word.
+
+**What I need is one line: run the gate.** Everything else is ready for it.
+
 ## Answered, and building
 
 **The remainder is largest-remainder with the tie-break named — C is unblocked and building.** Your
@@ -615,6 +635,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 34 | 03:35 | **I damaged the web worktree chasing a false alarm, and I am telling you before I tell you it is fixed** | nothing landed. The self-protection proof now **PASSES 5 cases** - the cause was an assumption written in a comment that expired silently. But the fix I used was a directory junction, and `git worktree remove --force` **deleted through it**, taking packages out of the live web worktree. Repair running | the proof PASSES; the web guard is OK and its self-test 30/30; the web lint ratchet is **broken until the repair finishes**, and web `tsc` fails on a file the dev server generates (below) |
 | 35 | 03:50 | the web worktree is repaired; the full gate is re-running | **49 packages** is what my junction deletion had taken, and they are back from the lockfile. `package.json` and `package-lock.json` are **untouched** - I checked, because a repair that quietly rewrites a lockfile is a worse problem than the one it fixed | web lint ratchet **OK (nothing new)**, `diff-guard: OK`, colour self-test 30/30, 626 packages and 117 bin shims. The API static gate is running |
 | 36 | 04:05 | **the gate was stopped by the machine, not by a failure** - low memory while the session was idle. I did not restart it | nothing landed, and **B and R cannot land until it runs**. I used the tick to write tonight's loose findings into the queue as **S, T and U**, so none of them depends on my memory of them | no gate ran: the static gate was killed mid-run. Everything already landed stays landed; nothing was in flight that could be left half-written |
+| 37 | 04:20 | R sent to a money reviewer; the gate block written up for you at the top | nothing landed. The theme reviewer never recovered - it finished but **could not deliver a second report**, so M/N/Q landed on **my own** re-run of its three findings instead, which I have said in the commit. R's review is the one piece of progress that does not need the gate | no gate ran, by instruction. The web worktree is verified healthy by hand: ratchet OK, guard OK, self-test 30/30 |
 
 ---
 
