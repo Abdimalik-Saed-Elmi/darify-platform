@@ -9,7 +9,7 @@
 
 **Answer.**
 - Ours is renamed **Owner's Share**, field **`ownerShare`** on Ownership. It is the fraction of a Unit that one Owner holds. The Owner's Shares of a Unit's concurrent Ownerships sum to exactly 100%.
-- The spec's concept is **Participation Quota**. It is a Unit's slice of a building, set by floor area, by title-deed area or by a fixed share value, and it arrives with associations in Phase 2. The name is reserved now, and no Phase 0 field carries it.
+- The spec's concept is **Participation Quota**. It is a Unit's slice of a building and it arrives with associations in Phase 2. **Amended 18 November 2026 by ADR-050**, when the tool was actually built: the bases are **area, equal shares and value**. The wording reserved here - "set by floor area, by title-deed area or by a fixed share value" - named a title-deed-area basis that does not exist and omitted equal shares. The name is reserved now, and no Phase 0 field carries it.
 - "Unit Entitlement" is not used, because it collides with **Entitlement**.
 
 **What changed because of it.** ADR-004, CONTEXT.md and plan step 6 use `ownerShare`. Nothing in the code uses either name yet.

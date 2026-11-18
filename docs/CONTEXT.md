@@ -75,7 +75,7 @@ The fraction of a Unit one Owner holds. The Owner's Shares of a Unit's concurren
 _Avoid_: Ownership share (the specification uses it for Participation Quota), percentage, stake
 
 **Participation Quota**:
-A Unit's slice of a whole building, by floor area, by title-deed area or by a fixed share value. It decides what each Unit pays an Association and how much its vote weighs. It arrives with Associations.
+A Unit's slice of a whole building, in basis points (10000 = 100%). It decides what each Unit pays an Association and how much its vote weighs. **Set from one of three bases, never typed as a percentage** (ADR-050): **by area** (the Unit's recorded size), **equal shares**, or **by value** (typed and snapshotted). This entry said "by floor area, by title-deed area or by a fixed share value" until 18 November 2026, when the tool was built: there is no title-deed-area basis, and equal shares - one of the three - was in neither this entry nor ADR-042.
 _Avoid_: Ownership share, Unit Entitlement (collides with Entitlement), Owner's Share (that is a slice of a Unit, not of a building)
 
 **Management Mandate**:
