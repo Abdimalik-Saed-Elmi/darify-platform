@@ -4353,6 +4353,19 @@ model ParticipationQuota {
   basisPoints   Int
   /// The schedule this row belongs to: 1, 2, 3 ... per Association.
   version       Int
+  /// HOW THIS FIGURE WAS REACHED (the quota tool, stage one; the owner, 18 November 2026, section 4):
+  /// AREA, EQUAL or VALUE. "Never ask a person for a percentage. Ask for the thing the percentage is
+  /// computed from." Null on every row written before the tool existed, which reads as "entered by
+  /// hand" and is the honest answer for them.
+  basis         String?
+  /// The number the basis was computed from for THIS Unit - its area, its value, or 1 for an equal
+  /// share. Snapshotted deliberately: a Unit's area may be corrected later and this schedule must not
+  /// move with it, by the same rule that snapshots the basis onto a levy.
+  basisInput    Float?
+  /// True on the single row that absorbed the rounding remainder. Three equal units give 3333 x 3 =
+  /// 9999; somebody gets the leftover point, and his rule is that the screen says who. "Never
+  /// silently: the owner who gets it is a person."
+  tookRemainder Boolean   @default(false)
   effectiveFrom DateTime
   effectiveTo   DateTime?
   createdById   String?   @db.ObjectId
@@ -5100,6 +5113,63 @@ model Reservation {
   @@index([unitId, state])
   @@index([personId])
   @@map("pm_reservations")
+}
+
+/// A NAMED-LINK RESERVATION OFFER (the owner, 18 November 2026, 15:25 section 1).
+///
+/// Staff send a link to a named Person by SMS or WhatsApp; the person opens it and sees the Unit and
+/// the terms. **There is no payment on it** - his ruling took the four-day version, "the whole of your
+/// idea except who types the payment", because the paid version is ten to fourteen days and six to
+/// eight of them money lane, and because "money taken from a stranger for a reservation that then
+/// cannot be made ... is the kind of thing we have spent two weeks removing from this system."
+///
+/// So this row RESERVES NOTHING. The Unit is not held, the first deposit recorded wins, and the link's
+/// expiry is the release - the pre-paid hold was refused by name as the wrong trade. A Reservation is
+/// still created only by staff recording the deposit, exactly as today, and that is the act which
+/// stamps `usedAt` here.
+///
+/// The terms are SNAPSHOTTED so the page shows what was sent rather than what is current: a person
+/// reading a link must not be shown a deposit nobody quoted them.
+model ReservationLink {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String    @db.ObjectId
+  /// The core Unit the offer is for. A plain scalar, no relation (ADR-020).
+  unitId            String    @db.ObjectId
+  /// The named person it was sent to. Required: a link addressed to nobody is not a named link, and
+  /// the whole reason this exists is that a prospect has no record of their own until they have one.
+  personId          String    @db.ObjectId
+  /// Only the SHA-256 of the token is stored, by pattern of UserInvitation. The token itself is in
+  /// the message and nowhere else.
+  tokenHash         String    @unique
+  /// The quoted terms, as at the moment of sending.
+  holdFrom          DateTime
+  holdUntil         DateTime
+  depositMinor      Int
+  /// The Company's currency when the offer was made.
+  currency          String
+  /// The number or address it was sent to, as it was at the time.
+  sentTo            String
+  /// SMS or WHATSAPP. Both are switchable and chargeable per his section 7, so a link cannot be sent
+  /// on a channel a Company does not have.
+  channel           String
+  /// The shorter of 72 hours and the move-in date (his ruling). 72 is the only durable token life in
+  /// this codebase, and a link that outlives its own move-in date fails at the moment it is used.
+  expiresAt         DateTime
+  /// Stamped when a Reservation is recorded against this link - the act that consumes it, since with
+  /// no payment on the link there is nothing else for "used" to mean.
+  usedAt            DateTime?
+  usedReservationId String?   @db.ObjectId
+  /// Withdrawn by staff before it expired; the page then reads as any other dead link, in one
+  /// sentence, saying no more to a stranger than it must.
+  revokedAt         DateTime?
+  revokedReason     String?
+  createdById       String?   @db.ObjectId
+  createdAt         DateTime  @default(now())
+
+  @@index([companyId, unitId])
+  @@index([personId])
+  @@index([companyId, usedAt])
+  @@map("pm_reservation_links")
 }
 
 /// Append-only: one row per Reservation transition (kind TRANSITION). Never edited or deleted.
