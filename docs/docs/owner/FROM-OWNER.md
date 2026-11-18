@@ -1,3 +1,451 @@
+# From the owner — the whole of today's thinking, 18 November 2026, 14:00
+
+**Seven hours, no stopping, subagents in parallel.** Everything below came out of
+a long conversation with the business today. **Nothing in it waits on me** —
+where a decision was mine I have taken it, and where something must be measured I
+have said so rather than guessed.
+
+Two files come with this note: `docs/ui/platform-console.png` and
+`docs/ui/platform-console.html` — a real mockup, not a picture.
+
+---
+
+## 1. Reservations in Property Management
+
+**They exist, staff-side** — a unit held with a holding deposit, minimum lease
+length as a company setting, and the role check treats a reservation like a
+lease. **A tenant cannot make one, and the reason is deeper than the feature:**
+the person who would reserve a vacant unit **is not a tenant yet and has no
+record at all.** Real Estate has that shape — a Deal has a buyer before they own
+anything. Property Management has no equivalent.
+
+**Measure one thing, build nothing:** a **named-link reservation** — staff send a
+link to a named person by SMS or WhatsApp, the person opens it, sees the unit and
+the terms, pays the holding deposit, and the reservation is made. **No account,
+no portal, no prospect model** — one single-use token. If it is small, I will
+take it.
+
+Two things that decision needs, and they are mine when the number arrives: **how
+long the link lives**, and **when the unit is released if nobody pays.**
+
+## 2. The company form: the allowance is not a company field
+
+`businessType` is gone and that is settled. **The building allowance is the one
+still wrong.** It is not a field on a company — it is **the plan's included count
+plus overrides**, and an override carries a reason, a date and who granted it.
+
+**Check whether the company edit form writes that number directly.** If it does:
+**take the write away.** The form **shows** it — *"5 included by Growth · +3
+granted 12 Nov by Ahmed · reason: …"* — and the only way to change it is an
+override. **Two doors to a price means the one that asks for a reason gets
+skipped.**
+
+## 3. Buyers and sellers belong in the same registry as everybody else
+
+`Person` already exists and tenants link to it (`setTenantPersonId`). **So the
+question is not "build a registry" — it is what is linked and what is not.** I
+expect buyers and sellers are not.
+
+**Extend reading 1 of `BUILDINGS-AND-OWNERS.md`** from "the owner as it exists"
+to **"`Person` as it exists"**: what links to it, what does not, where it lives,
+and whether it is core or inside PM.
+
+**Then three things, and they are one piece of work with the owner plan:**
+
+- **Buyers, sellers and owners all point at one `Person`.**
+- **A person has a page** — who they are, and every role they hold: tenant of
+  this unit, owner of that building, buyer in this deal, seller of that flat,
+  with the money each role implies. **Role-filtered**, so a manager scoped to
+  buildings does not see somebody's real-estate deals, and a company without a
+  module sees none of its roles.
+- **A merge screen.** The specification already says duplicates are never merged
+  by guessing and are logged for an explicit admin merge. **That list grows and
+  nobody looks at it.**
+
+**And the registry must accept a thin record** — one of six identifying things,
+exactly as the tenant rule now does. **If it demands more, staff work around it,
+and the same man is in there three times again.**
+
+## 4. Association: three findings and one tool
+
+**Sub-owners: I do not know whether a screen exists to assign or change them.**
+That is precisely what reading 2 settles. **Do not guess it in the plan.**
+
+**A plot must always show its building** — grouping is navigation, the column is
+the fact.
+
+**And the quota tool, which is the real complaint.** Today a person is asked for
+a percentage and told to make them total 10000. **Nobody can estimate that**, so
+it is done by hand and it fights back.
+
+> **Never ask a person for a percentage. Ask for the thing the percentage is
+> computed from.**
+
+Three bases, and the system does the arithmetic: **by area** (each unit's size
+over the total — the most defensible), **equal shares**, or **by value**. The
+person types numbers they actually know.
+
+Three rules that come with it:
+
+1. **The rounding is handled deliberately and shown.** Three equal units give
+   3333 × 3 = 9999. The remainder goes somewhere — the largest unit, or the
+   first — and **the screen says which.** Never silently: the owner who gets it
+   is a person.
+2. **Quotas are set for a building as one operation that must balance before it
+   saves.** Editing one row and leaving the rest is what makes this painful
+   today.
+3. **A change is effective-dated.** Levies already raised were apportioned on the
+   old quotas and cannot be re-apportioned. A new quota starts at the next
+   period.
+
+**And the negative-quota defect proves the sum check alone is not enough** —
+−2000 and 12000 also total 10000.
+
+## 5. A company that wants Real Estate only
+
+**Never forced into Property Management.** That is already ruled and mostly
+built.
+
+**But be precise with the client about what they still get:** a real-estate-only
+company still registers **buildings and units**, because those are **core, not
+PM**. They are not getting Property Management free; they are using the shared
+core, which comes with every module. What they do not get: leases, tenants, rent,
+arrears, service bills, owner statements, maintenance.
+
+**And the honest warning, which is business and not code:** real estate is the
+least complete of the three. A sale does not reach the books, a unit has no cost,
+commission is five hard-coded numbers. **Stopping the PM default is days.
+Selling real-estate-only honestly waits for the books.**
+
+## 6. Company Modules: all three switchable, including PM
+
+**Symmetrical. No product is on by default.** `switched: false` for `pm` and
+`setEntitlement` refusing the capability by name are a Phase 0 decision nobody
+revisited — **check whether the switch is now exposed on the platform screen, and
+report.**
+
+Three rules the switch needs now that it is symmetrical:
+
+1. **A company must keep at least one business line.** Refuse the last one,
+   naming it. A company with nothing can sign in and see an empty product.
+2. **The switch says what disappears, before the click.** *"This company has 3
+   buildings, 42 units and 18 active leases in Property Management. Switching off
+   hides all of it; nothing is deleted."* **The last sentence is the one that
+   matters** — what frightens people is not the hiding, it is not knowing the
+   data survives.
+3. **The switch now changes what they pay, so it says so.** *"Their monthly
+   charge becomes $50 from the next period."* **The price changes at the next
+   period, not immediately** — this period is paid for, and a mid-month refund is
+   a money path nobody asked for.
+
+## 7. SMS and WhatsApp are switchable and chargeable. E-mail is not
+
+**I was too broad when I said Communication is core.** The right line is the one
+the business drew today: **a paid channel costs us money per message; e-mail does
+not.**
+
+- **Core:** the message log, the templates, the screens, and **e-mail**.
+- **Switchable and chargeable:** **SMS and WhatsApp** — they are *usage*, not a
+  feature.
+
+**Measure the cheapest version first: the client brings their own provider.**
+Many companies here already have an SMS gateway or a WhatsApp Business account.
+Their credentials, their cost, **nothing for us to resell and nothing to meter**.
+A bundle with per-message overage comes later, if a client asks us to carry it.
+
+**Two rules:** a channel that is off **does not silently fail** — it leaves the
+screen, and anything already scheduled on it is **reported, not dropped**. And
+**only a message the provider accepted is counted** — the day a gateway is down,
+nobody is billed for words nobody heard.
+
+## 8. What else can be gated, and what must not be
+
+**The test:** *if this is switched off, is the client unable to answer a question
+about their own money?* If yes, **do not gate it.** And every gate costs a flag,
+a screen state, tests and support questions — **four sold well beats twelve.**
+
+**Gate, in this order:**
+
+1. **Payroll / HRM.** The clearest to explain, the least contentious, already
+   built. **Start here.**
+2. **The service-provider portal.** Its customer is a utility company, not a
+   property company — **it is a second product living inside the first.**
+3. **The tenant and owner portals.** Additive: it takes nothing away and it saves
+   the client work.
+4. **Shop & Stock**, already the one add-on.
+
+**Do not gate:** **the books** (split them and the numbers stop agreeing), **the
+reports** (a client expects to see their own data — sell *scheduled* or
+*exportable* reports if anything), **maintenance** (part of PM; gating it inside
+PM reads as nickel-and-diming), **staff logins** (free, and that stands).
+
+**Later, not now:** a group view across several companies — the classic
+enterprise upsell — and document storage over a quota.
+
+## 9. Branding: Darify is the platform, and the product's palette is wrong
+
+**One mark. No variant per business line.** A logo for real estate and another
+for property management is **three brands, and the client never learns which one
+is us** — and it contradicts "one platform, three businesses" at the exact place
+the brand should say it.
+
+**Where each logo goes, and this is a rule, not a preference:**
+
+- **Darify's mark:** the sign-in page, the platform console, e-mails from us, the
+  app icon and favicon, the website, and a small *"Powered by Darify"* in the
+  footer of the client's screens.
+- **The client's logo:** their sidebar and top bar, **and every document they
+  send their own customers** — invoices, receipts, owner statements, tenant
+  bills.
+
+> **A document the client sends their customer carries the client's logo. Never
+> ours.** A tenant in Mogadishu receiving a bill branded Darify instead of
+> Sukaan is our client losing their own brand, and paying us for the privilege.
+
+**And the thing today's mockup exposed, which is bigger than a logo:** the app's
+navy and gold **came from Sukaan's logo** — and Sukaan is now one client among
+many. **The product's chrome should be Darify's, not one customer's.**
+
+**Measure the token swap.** This is the payoff of the token work: `--navy` and
+`--gold` are **names, not meanings**, so it should be one file of values rather
+than 514 screens. **If it is not, tell me — that would mean the tokens are not
+doing what we paid for.**
+
+## 10. The platform console
+
+`docs/ui/platform-console.html` is the mockup, and it is real code. Build to it.
+
+**No hero.** The company dashboard has one because an owner looks at his own
+company. **A console is a place of work, not a showcase** — a hero there loses
+the top third of the screen every day for the people who use it most. One line
+instead: *"34 companies · 4 joined this month · 2 trials end this week."*
+
+**Three columns are the heart of the morning:** **Needs attention** (trials
+ending, past due, silent companies), **Opportunity** (over their allowance, with
+what the next step is worth — *9 buildings on a 5 allowance: +$20, $200 → $220* —
+**the upsell list writing itself**), and **Health** (alarms, failed jobs).
+
+**The table is what staff live in**, and every column answers a question:
+modules sold, buildings used against allowed with a bar that turns amber when
+over, status, last active, monthly charge.
+
+**No celebratory badges.** Staff are looking for what is wrong, not what is fine.
+
+**And the four money figures with no source stay off the screen** until the
+subscription invoice exists. Recurring revenue is computable now; the rest are
+not, and **a dashboard that shows a figure it cannot compute teaches people to
+distrust the ones it can.**
+
+## 11. Platform invoicing and receipts
+
+**We take money from companies, so we issue an invoice and a receipt.** This is
+`PLATFORM.md` §1, with the receipt added.
+
+**Reuse the document. Do not reuse the plumbing.** The layout — header, line
+items, totals, terms, footer, type — is the same kind of document and is already
+proven to print. Lift it.
+
+**But the company's invoicing code is tied to the books, a tenant, a lease and
+the company's chart of accounts.** Ours is Darify → the company. **The
+architecture already refused that coupling once — billing may not read core, may
+not read books — and it was right.** Do not undo it now.
+
+**Four rules:**
+
+1. **Our invoice carries Darify's logo**, which is the inverse of the rule above
+   and for the same reason: the document says who is owed.
+2. **It never posts into the company's books.** Our bill is their expense; if
+   they want it recorded, they record it.
+3. **Its own number sequence**, never shared with any company's.
+4. **A receipt when they pay** — amount, method, date, and the invoice it
+   settles. **A payment with no amount is the Record payment lie again.**
+
+**And one screen on the company's side: `Billing`, read-only**, under COMPANY.
+Their invoices from us, the status, the PDF. **A client should never have to
+e-mail us to ask what they owe.**
+
+---
+
+## How these run — seven hours
+
+**The money lane stays single-file, reviewed by someone who did not write it.**
+Everything else is parallel, as wide as you can hold.
+
+**Measure before building anything whose size is not known**, and **bring me the
+number rather than starting something large** — the named-link reservation, the
+token swap, the Person reading, the quota tool, the payroll gate, the platform
+invoice.
+
+**Start with what is already decided and small:** the company form's allowance,
+the module switch's three rules, the plot's building column, and the console.
+
+**Keep `QUEUE.md` true as you go.** If a limit stops you, resume from
+`FROM-OWNER.md` then `QUEUE.md`, and **do not wait for me.**
+
+---
+
+# From the owner — the simpler path, 18 November 2026, 10:50
+
+**I have added section 10 to `BUILDINGS-AND-OWNERS.md`: my own advice on what to
+cut.** Sections 1 to 9 are the right shape. Section 10 is the cheapest honest way
+to get there, and it contradicts me in two places.
+
+**Seven cuts. The last one is most of the saving.**
+
+**1. One form, three doors — not three forms.** I wrote that each business gets
+its own form. **That is more than is needed and it is worse.** Three forms are
+three places to drift, and in six months two of them will ask for the address
+differently. One form, three entry points, the business block decided by the door
+you came through. **One place a building is created is one place to fix it.**
+
+**2. There is one owner; the kind is the attachment.** **Do not build three owner
+types.** A person attached to a managed building is its PM owner; attached to an
+association, its head owner; attached to a sale, the seller. **The kind is a fact
+about the attachment, never a field on the person** — and the moment it is a
+field, the same man is in the registry three times, which is the problem we are
+fixing.
+
+**3. Promote the owner record; do not invent a party registry.** The record
+exists. Move it to core and make it searchable across the whole company — **that
+alone fixes "the same person three times"**, which is what is actually being
+reported. The roles come second, after it is in use.
+
+**4. Effective-date only where money is computed from it.** The PM owner needs
+dates; the rent belonged to somebody last March. **The head owner and the seller
+do not, in version one.** If the reading finds money hanging off either, that one
+gets dates — **not all three because one of them needs it.**
+
+**5. Association: group the list, do not build a screen.** Buildings first, then
+plots, is a grouping on the list that already exists. **No new route, no new
+screen, no new data** — one change to a list component.
+
+**6. Do not build the both-businesses block until something belongs in it.** The
+honest default is nothing. If the reading finds no question that only matters
+when a building is both, there is no block and the plan is one screen smaller.
+
+**7. The expensive half, named so it can be left out.** **Recording who owns a
+building is cheap. Deciding what a company-owned building means in the books is
+expensive** — and that is what the eighteen days were about, not the owner field.
+
+- **In:** the owner is recorded, searchable, shown, attached per business. **A
+  company-owned building is the company attached as its own owner** — one row, no
+  new concept.
+- **Out, until the real-estate books work:** what the books do differently when
+  the owner is the company, selling a whole building as one item, the six
+  transfer directions.
+
+**That split is the whole saving. If the re-measurement comes back near eighteen
+days again, it is because the expensive half crept back in — check that before
+accepting the number.**
+
+---
+
+**The readings are unchanged and still come first.** They are also what decides
+whether cuts 4 and 6 hold.
+
+---
+
+# From the owner — buildings and owners, 18 November 2026, 10:40
+
+**A new plan, and it is the largest structural change since "one building, three
+businesses".** `docs/plans/BUILDINGS-AND-OWNERS.md`, supplied with this note.
+Read it whole before measuring anything.
+
+**Three readings come first**, in section 6, and they are the next thing you do.
+
+---
+
+## The three faults it fixes
+
+**A building can only be registered inside Property Management.** We have spent a
+week making Property Management switchable and **the front door still goes
+through it.** A company that bought Association Management alone cannot register
+a building without walking through a product it did not buy.
+
+**The business line is compulsory on the form and defaults to Property
+Management.** A default is a decision taken for the user, and this one is taken
+wrongly for two of our three customers. **A company that only does associations
+is not a property-management company with a box unticked.**
+
+**An owner behaves like a tenant** — and in two of the three businesses, the
+owner is the party whose money the company is holding.
+
+## The principle, and it is already yours
+
+**A building is a core record; a business attaches to it.** That is the unit
+shape exactly — one `core.unit` with `RentalUnit`, `AssocUnit` and
+`SalesInventoryItem` attached per business — and **Brief 16 already put the same
+shape at building level.** The data is right. **The screens never caught up.**
+
+So the work is screens, forms and the owner. **Nothing in the data model is
+being invented**, and if you find that it is, stop and tell me, because that
+changes the size of this.
+
+## The owner — one registry, a role per business
+
+- **PM owner:** the rent belongs to them; the company takes a percentage of every
+  tenant's rent. **The fee machinery already exists** — the unit's fee settings
+  *are* the 8%. This plan gives them an owner to point at.
+- **Association owner:** the party above the unit owners — the developer, or the
+  man who sold an eight-floor building.
+- **Real estate owner:** the seller.
+
+**One party registry in core, with owner roles attached per business,
+effective-dated** — the Role Object pattern, for the same reason it exists for
+units. **Who the rent belonged to last March must still be answerable next
+March.**
+
+**On the building form: search first, create inline second.** And the rule that
+keeps it clean: **the search runs across the whole registry, not within one
+business.** A company ends up with the same person three times because the search
+only ever looked in one place.
+
+## Three doors, one record, no default
+
+Each business gets its own "Add building" with its own form, and **the business
+line is decided by the door the user came through** — they chose it by being on
+that screen. **A company with one business line never sees the question.**
+
+A building already in one business is **attached** to another from its own page,
+and that form asks **only what the second business needs**. The optional
+both-businesses block exists; **what goes in it comes out of the reading, not
+out of me.**
+
+## Association: buildings, then plots
+
+Every plot at once, with no building above them, is a list nobody can navigate —
+and it is the first screen an association client sees. **The building level has
+existed since Brief 16; the screen is the only place it is invisible.**
+
+---
+
+## The part I am not pretending is small
+
+**This reopens the building-level owner** — eighteen engineer-days and nineteen
+open questions, deliberately put out of scope on 15 November. **It comes back
+because the company needs it, not because it got cheaper.**
+
+**Re-measure it against this shape.** Some of those nineteen questions are
+answered by the rulings above. **The number should come down. It will not come
+down to nothing** — and if it comes back large, say so and I will decide what
+ships first, the same way I did with the 48 hours.
+
+**And one thing to carry into it:** when the company owns the building it
+manages, the PM owner is the company itself; when it sells one, the seller is the
+company. **That is the same knot as "Owed to Sellers" being $52,000 the company
+owes itself.** The owner work and the real-estate books work meet at exactly that
+point, and doing them in ignorance of each other will cost both.
+
+---
+
+**Next:** the three readings — the owner as it exists, Association end to end,
+and **Real Estate end to end with captures**. Then the re-measurement. Nothing
+else in this plan starts before those.
+
+**The money lane is unchanged and keeps running beside it.**
+
+---
+
 # From the owner — 18 November 2026, 10:00
 
 Your one question is answered first, because the third path replays it.
