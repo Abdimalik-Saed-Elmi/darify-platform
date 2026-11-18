@@ -24,6 +24,40 @@ is load-bearing. Replacing `dotenv.config` reddens nothing, and blanking `DATABA
 rest reddens nothing either — so both are now **labelled unproved in the file** instead of left
 looking essential. That is the difference between the first attempt and this one.
 
+## Three decisions on item B, none of them money, all of them yours
+
+The reservation link is built and independently reviewed. **LAND WITH FIXES** — the fixes are back
+with the builder. These three are not fixes, they are your calls.
+
+**1. A live link token is searchable by a company admin.** I had already told you the token reaches
+the database through the message logs. The reviewer found it is worse than that: it is readable
+**through the application**. `SmsAdminController.ts:201` returns the message `body`, and `:96` offers
+`body: { contains: search }` — so a company admin can *search* the message log for "reservation-link"
+and open any live token.
+
+What a token is worth, verified rather than assumed: the page returns the client's name and logo, the
+unit, the quoted terms and the prospect's **first name only**, and **nothing can be written through
+it** — the reviewer probed the route table and POST/PUT/PATCH/DELETE on that path are 404. One
+mitigation already holds: the link's message row carries no `buildingId`, so a building-scoped manager
+cannot see it; only a full company admin can.
+
+**So: redact the body for reservation-link messages, or accept it on the record?** My recommendation
+is redact — store the message with the token replaced by a marker, since nobody needs to read a
+one-time URL back out of a log. It costs a change to a shared sender, which is why I have not done it
+unasked.
+
+**2. Should the page warn that the unit may still be taken?** Your ruling is "first payer wins, expiry
+is the release", and the page honours it: it reserves nothing. But the page cannot tell its holder the
+unit went two days ago, so somebody can travel to pay a deposit on a let flat. The only warning they
+get is the SMS sentence. **One line on the page — "this is an offer, not a reservation; the unit may
+be taken until your deposit is recorded" — leaks nothing and closes it.** Say yes and it goes in.
+
+**3. Should the link's quoted terms be compared with the deposit that consumes it?** Today staff can
+record any amount and any dates against a link quoting others. Nothing is lost — the link keeps its
+quote and the audit row keeps the link id, so a dispute is reconstructable — but nothing flags the
+mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
+the difference is visible without a dispute.
+
 ## STOP — a money decision, and item C is held on it
 
 **The remainder holder can carry far more than one point, and at scale it is one owner paying 42% more
@@ -117,6 +151,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 8 | 18:35 | C reviewed: **LAND WITH FIXES** | nothing landed. The reviewer ran **23 plants of its own**, 20 red, and could not break the sum, the single holder, its determinism through four doors, the snapshot, or the refusal of a zero share. It found **a test of mine whose assertion could not fail** — fixed and proved both ways — and that `basisInput` was a Float holding money against ADR-010, now `basisInputThousandths Int?`. Four more fixes sent back to the builder | tsc 0; 323 passed / 0 failed across five directories at the reviewer's check; the full suite still red on 2 tests, **not item C's** |
 | 9 | 18:50 | chasing the reviewer's full-suite red | nothing landed. No test writes `SMS_CREDENTIALS_KEY` — only readers — and Prisma's loader does **not** overwrite a present-but-empty value, which is what the fix relies on. The characterisation test runs green beside B's reservation-link suites (145 passed, 0 failed), so the suspected interaction does not reproduce. **Most likely the reviewer's full-suite run predates my blanking rewrite** | not claiming it fixed: the gate's own full-suite run, after C's fixes, is the one that decides |
 | 10 | 19:05 | C's six review fixes in; one decision taken | nothing landed. All six fixes done, **11 plants, all red**, including the two real holes: the cross-company unit-number disclosure and the preview reading deleted Units. My integer decision then hit a limit of its own — a Prisma `Int` on MongoDB is 32-bit, capping a Unit's VALUE at 2,147,483.647, **useless in Somali shillings**. Changed to `BigInt?` | tsc 0; assoc + validation + controller + architecture all 0; `src/routes/admin` 51/51. Mongo-backed tests still skip here |
+| 11 | 19:20 | B reviewed: **LAND WITH FIXES** | nothing landed. The money writer held: three edits and nothing else, proved against **nine byte-identical sibling worktrees** and this worktree's own pre-edit `dist`, with the refused consume rolling back the reservation, the cash row and the journal entry. Found: a race that revokes **both** links, a timezone hole that defeats its own refusal, and two true-but-undefended properties. Seven fixes sent back | tsc 0; 143 passed / 14 skipped; architecture 17/17; `src/routes/admin` 51/51; characterisation 451 routes green |
 
 ---
 
