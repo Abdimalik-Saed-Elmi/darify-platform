@@ -111,15 +111,33 @@ largest fractional parts. The worst unfairness becomes **one basis point**. `too
 meaning "the one row" and start meaning "took one of the leftover points", and the screen would name
 several Units rather than one. His *"the screen says which"* survives either way.
 
-**The precedent inside this system argues for B.** `levy-apportionment.ts` already apportions its
-residual cents by largest remainder **and rotates them between periods**, *"so tied cents rotate
-instead of landing on the same Unit or Owner every period."* The quota holder does not rotate: he
-holds those 60 points for the life of the schedule, and every levy is weighted by it.
+**The precedent inside this system argues for B, and the closest one answers the follow-up question
+before it is asked.** `src/areas/core/ownership-shares.ts` apportions a **standing** share - the
+split of a jointly owned Unit - *"by largest remainder with ties to a RECORDED designated holder"*,
+which is Option B exactly. And its own header says why such a share must **not** also rotate:
+
+> *"a standing share is a fact of record ... It never rotates: a rotating share would be an ownership
+> percentage that changes with no transaction behind it."*
+
+It draws the distinction explicitly against `src/utils/apportion.ts`, which **does** rotate, because a
+levy run is a **periodic** apportionment rather than a standing fact.
+
+A Participation Quota is a standing fact. So the question in front of the owner is only **spread or
+single holder** — *"rotate as well?"* is already answered no by the system's own reasoning, and an
+earlier draft of this ADR cited only the rotating precedent, which invited two questions where one is
+open. (A reviewer caught that.)
 
 **It is not silent either way.** The preview returns the holder, the points, the percentage, the rule
 code and a sentence. One caveat for whoever reads it: the sentence sizes the remainder **against the
 whole** ("0.6%"), never against the holder's own share ("42% more than his neighbour"). The API
 returns the materials for that sentence and never says it.
+
+## One residue in a developer database, owed nothing
+
+A dev database that ran the three hours when the column was `basisInput Float?` keeps rows with
+`basis` set and `basisInputThousandths` absent - a row that says "AREA" with no figure behind it.
+**Nothing has landed, so no migration is owed**; it is recorded here only so that nobody meeting such
+a row later takes it for a defect in the shipped code.
 
 ## Stage two, deliberately not built
 
