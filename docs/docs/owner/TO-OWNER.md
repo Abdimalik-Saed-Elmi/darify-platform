@@ -430,6 +430,36 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The fifth one was mine, and it is the sharpest of the five
+
+**I landed the `ownerOrigin` marker and nothing sets it.** So every attachment the newly-wired doors
+create is written `NOT_ASKED` **while having an owner on record** - and my comment on the field said, in
+the present tense, "RECORDED on every attachment written since the form began asking", about code that
+does not exist. The one query the field exists to serve - *find the attachments nobody was ever asked
+about* - would hand back rows that were asked.
+
+**The reviewer's sentence is the one to keep: a marker that is wrong on exactly the rows it was added
+for is worse than no marker.** I have pulled the wiring forward into the same change rather than leaving
+it on the remainder list, and the field's comment now says in capitals that nothing sets it yet.
+
+**That is the fifth comment in this run that described an intention as though it described the code**,
+and three of the five were mine: the token "in the message and nowhere else"; "the service requires it
+for every new attachment"; and this. The other two were a builder's claim about a guard and a gate
+proof's claim about its own fixture. **Five is not a coincidence, it is a habit** - and the habit is
+writing the sentence at the moment I decide the thing rather than at the moment it is true.
+
+The remedy that has actually worked tonight is not more care. It is **joining the claim to a test**, and
+where that is not possible, **writing the tense honestly** - which is why three of those comments now
+say what is *not* yet true, in capitals, rather than reading as a description of a finished system.
+
+## And two more of my comments had quietly expired
+
+The sales field still said *"nothing yet requires it"* - true when sales was unwired, false the hour it
+was wired. The assoc field still said the decision about pre-existing rows was *"still open"* - closed
+by the very field twenty-five lines below it. **Both were true when written and both had been false for
+about an hour.** Corrected, and each now records what it used to say, because a comment that admits it
+was once wrong is one the next reader trusts for the right reasons.
+
 ## R, second pass: the fix I most wanted to see was a refusal to build
 
 **The association door cannot be wired without touching a service that was out of bounds for this
@@ -760,6 +790,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 38 | 04:50 | **R reviewed: not fit to land**, and the reviewer earned its keep in one finding | nothing landed. **The web half would have broken a flow that works today** (below). Two of the six faults were **mine** - I re-parented two schema comments and wrote a false sentence - both fixed. R's core half is good work and holds; its web half is held. Queue corrected: not "stage (a) built" | `prisma validate` passes after the comment repair. No gate run, by instruction |
 | 39 | 05:20 | **J built** `7a4b8b2` - the durable loop, **not installed**. C landing is what unblocked it | rule 1 stops being my behaviour and becomes a **verdict with an exit code**. Three answers, not two. **Both of my first attempts at it were wrong** (below) | `prove-queue-has-next.ps1` **PASS, 4 cases**, planted three ways and each reddens the right case. The self-disable and cannot-tell paths dry-run correctly. The task is **not registered** - I checked |
 | 40 | 05:55 | **R's second pass: the web half is wired and the association door was STOPPED rather than left broken.** Schema landed; back to the reviewer | the `ownerOrigin` enum is in - **required with a default**, so no backfill is owed and a pre-existing blank can no longer look like a dropped owner. **The reviewer's hole turned out to have a twin on the service side** (below) | `prisma validate` passes, architecture **17/17** with the enum needing no register line. I verified the fixture edit myself: **10 additions, 0 removals**. Its own: API 751 passed, routes 60, web 69, guard OK |
+| 41 | 06:25 | **R is fit to land** on the reviewer's verdict, with four corrections - **three of them mine**. Schema corrected and formatted | the reviewer planted two defects itself rather than trusting the table, and the new single-writer pin **bites**: rewriting a closed row's owner reddens by name. **The marker I landed is set by nothing**, so it is wrong on exactly the rows it was added for (below) | `prisma validate` passes, `prisma format` run, architecture 17/17. Its own: API 751, routes 60 at 452 routes, web 69, guard OK. No gate run, by instruction |
 
 ---
 
