@@ -79,6 +79,54 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## R: the building's owner, and both of your stop conditions answered
+
+**You said to stop if the reading contradicted the shape. It does not, and here is the evidence rather
+than the assurance.**
+
+**Is there more than one owner model? No - and the interesting part is that there is no model called
+Owner at all.** 145 models in the schema and not one of them is `Owner`. The only stored ownership fact
+is `Ownership`, whose `ownerId` is a **required relation to a login**, with an optional `personId`
+beside it. "Owner" at the edge of the API is a `User` carrying the role. `Building`, all three building
+attachments and `Association` carry **no owner field whatever**. So the registry is `Person`, nothing
+is promoted, and the kind goes on the attachment - your shape exactly.
+
+**Does money hang off the seller? No.** The only plan that credits a seller writes `unitId` and nothing
+else; no sales code ever sets the owner dimension; and "Owed to Sellers" is **one liability per
+company**, not per seller. Which is also why *"$52,000 the company owes itself"* was invisible - the
+liability is pooled with a unit dimension and no seller dimension exists to look at.
+
+**And it corrected me.** I told the builder `Deal.sellerPersonId` was required. **It is optional** in the
+column, and merely always set in practice. A small thing, but I had it in a brief as a fact, and a
+builder that checks the brief rather than believing it is the behaviour I want.
+
+## The plant that reddened nothing, and what it exposed
+
+**The web had no gate at all on the owner being required.** The builder made the rule return "an owner
+was given" for every input, and tsc, the whole web suite and the lint ratchet all stayed green - because
+**the web test suite only includes `lib/**` and `components/**`**, and the rule lived in a route folder.
+It wrote the suite, put the file where the runner can see it, and re-planted: it reddens now.
+
+The binding gate was always the service, which does refuse. But a rule with no test is a rule that
+leaves the day somebody tidies it, and this one is *"the owner field is required"* - the whole point of
+section 10.
+
+## What he gets that he did not have, and what it cost
+
+**An association-only company can now register a building without walking through Property Management.**
+That is the plan's fault 1, and it is the thing he has asked about three times.
+
+**Your eighteen-day check: the estimate is 10-12 days, about 3 of them done.** Not approaching eighteen,
+and the builder ran the test you asked for rather than just asserting the number: no books rule changes
+when the owner is the company (it is one more Person on one more row), no whole-building sale, none of
+the six transfer directions. It even named where to look first if a later estimate climbs - a books
+change keyed on the company-as-owner.
+
+**One thing it would not do, and it was right.** The web gate refused its change, and it **did not edit
+the file that judges it** - *"a section may not widen the thing that judges it."* It reported the paths,
+reverted three further files to get the list down to one, and left the amendment to me. That is the
+rule working on the one occasion it is inconvenient.
+
 ## A decision where your own words settled it
 
 **The avatar's initials on the gold chip get darker, and I chose that deliberately.** Fixing the split
@@ -383,6 +431,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 26 | 00:05 | the theme split reviewed by someone who did not build it; three findings sent back | nothing landed. The review **passed** the test rewrite and the guard's mechanism, and found **three things before it lands**: the non-negotiable rule is unenforced in the two files where a theme writer lives, "both settings screens" reaches one company settings screen of five, and **the dashboard hero - the first row of your own table - did not move at all**. Builder resumed with six fixes | tsc 0, lint ratchet 0 (628 findings against a 629 baseline), the colour suite 55/55, the guard's self-test dead under 6 separate mutations, 21 independent plants |
 | 27 | 00:25 | C reviewed by a money reviewer: **no wrong figure**. Four closes sent back, and I took the comparator decision | nothing landed. The reviewer re-derived every figure in its own BigInt reference and ran C's compiled modules outside the repository. The 70-unit case gives a worst gap of **1**. The AREA figures that moved are **correct**, not merely different. **I decided the comparator rather than bringing it to you** - recorded in ADR-050 | the 1-to-97 sweep independently reproduced, 0 failures; 193,600 ordered comparator pairs, 0 disagreements; 300,000 random share sets + an exhaustive 64,000-set sweep on the core change, 0 divergences |
 | 28 | 00:45 | the theme split's six fixes built; back to the same reviewer | nothing landed. **The hero now follows the company's theme** - no colour literal left in it, 13 `--company-hero-*` tokens with the old navy as the defaults. The guard's exemption is per **token**. Settings screens are found by **shape**, so the next one somebody adds is covered on the day it appears. **One decision taken** (below) | tsc 0, lint ratchet 0, the colour suite **24/24**, the guard's self-test **29 cases**, 9 plants refusing by name and 5 test mutants reddening. The diff guard exits 1 on **another agent's file**, mid-build |
+| 29 | 01:10 | **R: the building's owner is built.** Both stop conditions cleared. The schema, the area register and the allowlist landed on my authority | the owner field is on the form and **required**, search-first across the whole company, inline create, *"This company owns it"* in one click. **An association-only company can now register a building without walking through Property Management.** 10 plants on the API, 5 on the web; **one reddened nothing and found a real hole** (below). Estimate **10-12 days, not eighteen** | API tsc 0, core **155 passed**, architecture **17/17** with the new model and its register line in one change, routes 55. Web tsc 0, 66 tests, lint ratchet OK, **diff-guard now exits 0** |
 
 ---
 
