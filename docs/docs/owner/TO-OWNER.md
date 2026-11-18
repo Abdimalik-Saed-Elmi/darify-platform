@@ -47,6 +47,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 1 | 15:36 | 0 (the loop) + A launched | nothing yet — the landing of the previous stack was **REFUSED** by the static gate and the fixes are in hand | static gate re-running |
 | 2 | 16:02 | A landed · F building · B and C blocked | **A: the brand swap, whole** — `c815aae` on `spike/b21-ui`, 22 files, 69 live token references down to 0. The three static-gate failures fixed and committed (`64fb32a`) | static gate **PASS** (tsc, arch, 2,759 tests, 6 proofs, web guard, lint ratchet, catch-up labels); the 7-commit stack is in `land.sh` now |
 | 3 | 16:22 | F (the platform console) | **F: `4c1a75b`** — `/dashboard/global` rebuilt to the mockup, every unsourced figure left off and listed. The old dashboard still served at `/dashboard/global/overview` | tsc 0, diff guard 0, eslint 0, re-verified by the orchestrator. The API stack is still in `land.sh` (static gate) |
+| 4 | 16:40 | the landing, refused and fixed | nothing landed. The static gate **REFUSED** the stack a second time on **one test of 2,944** — `Test timed out in 5000ms`, at 6,012ms. Not one of the eight commits: the same gate passed 2,759/0 on the identical worktree 40 minutes earlier. Two tests each walked `src/` and read every production file separately; they now share one scan taken in `beforeAll`. Fixed by cause, not by re-running | static gate: tsc 0, arch PASS, suite FAIL(1), 6 proofs PASS, web guard 0, lint ratchet 0, catch-up labels 0. Re-landing 8 commits now |
 
 ---
 
