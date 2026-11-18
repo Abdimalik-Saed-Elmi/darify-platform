@@ -430,6 +430,46 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## R, second pass: the fix I most wanted to see was a refusal to build
+
+**The association door cannot be wired without touching a service that was out of bounds for this
+builder. So it stopped asking.** One map now decides both what the form asks for and what it sends -
+and those two were exactly the pair that had come apart. Rather than leave a required field that gets
+dropped, or send a key that a strict schema turns into a 400, the door asks for nothing until the
+service that writes the row is built. **That is the right answer and it is the unglamorous one.**
+
+PM and sales are wired end to end, the owner resolved **before** the transaction, required **in the
+service**, and the dated row written in the same transaction as the period.
+
+**And the hole your reviewer found had a twin, which the builder went looking for and found itself.**
+It planted the removal of the *service's* own "owner required" refusal - and **nothing went red**,
+because every test reached the service through a controller that had already refused. So *"the service
+is the binding gate, because a job or an import never passes a request schema"* was true of the design
+and false of the tree, **exactly as the web claim had been.** It wrote two service-only cases and both
+plants now redden.
+
+**That is the third time tonight the same shape has appeared**, and I think it is the most useful thing
+this run has produced: a guard tested only through the door in front of it is not tested at all.
+
+## The decision I took on pre-existing rows is now in the schema
+
+`ownerOrigin`, an enum, **required with a default of `NOT_ASKED`** on all three attachment tables. So
+every row that predates the field says so **without a backfill script**, and a row written since says
+`RECORDED`. The fault it closes: a row from before the field read **identically** to a row whose owner a
+bug had dropped - both blank, and the screen made the row vanish, so a defect and a historical gap were
+indistinguishable. **ADR-023 and ADR-025 both settled that question the same way** - an assumption is
+marked in the data, not in a migration note, because a note is invisible to whoever reads the record
+later.
+
+The enum's own wording draws the line I care about: `NOT_ASKED` is **not** "the owner is unknown" and
+**not** "the owner went missing". It is a question that was never put.
+
+**And the money risk is now written where it will be read** rather than left between two items: this row
+is not reconciled with the Unit-level Ownership the money is actually computed from, nothing stops them
+disagreeing, and the dates exist so the history is there on the day something does read it - which is
+item D's or stage (b)'s, and is named as theirs. The route test **asserts** it: after an owner change,
+no letting closed, no Mandate, no Ownership, no journal line.
+
 ## J is built, and I have not installed it
 
 **It is one line short of installed, and that line is yours.** A scheduled task is persistent
@@ -719,6 +759,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 37 | 04:20 | R sent to a money reviewer; the gate block written up for you at the top | nothing landed. The theme reviewer never recovered - it finished but **could not deliver a second report**, so M/N/Q landed on **my own** re-run of its three findings instead, which I have said in the commit. R's review is the one piece of progress that does not need the gate | no gate ran, by instruction. The web worktree is verified healthy by hand: ratchet OK, guard OK, self-test 30/30 |
 | 38 | 04:50 | **R reviewed: not fit to land**, and the reviewer earned its keep in one finding | nothing landed. **The web half would have broken a flow that works today** (below). Two of the six faults were **mine** - I re-parented two schema comments and wrote a false sentence - both fixed. R's core half is good work and holds; its web half is held. Queue corrected: not "stage (a) built" | `prisma validate` passes after the comment repair. No gate run, by instruction |
 | 39 | 05:20 | **J built** `7a4b8b2` - the durable loop, **not installed**. C landing is what unblocked it | rule 1 stops being my behaviour and becomes a **verdict with an exit code**. Three answers, not two. **Both of my first attempts at it were wrong** (below) | `prove-queue-has-next.ps1` **PASS, 4 cases**, planted three ways and each reddens the right case. The self-disable and cannot-tell paths dry-run correctly. The task is **not registered** - I checked |
+| 40 | 05:55 | **R's second pass: the web half is wired and the association door was STOPPED rather than left broken.** Schema landed; back to the reviewer | the `ownerOrigin` enum is in - **required with a default**, so no backfill is owed and a pre-existing blank can no longer look like a dropped owner. **The reviewer's hole turned out to have a twin on the service side** (below) | `prisma validate` passes, architecture **17/17** with the enum needing no register line. I verified the fixture edit myself: **10 additions, 0 removals**. Its own: API 751 passed, routes 60, web 69, guard OK |
 
 ---
 
