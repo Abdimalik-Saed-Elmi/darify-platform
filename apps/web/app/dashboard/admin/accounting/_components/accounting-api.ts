@@ -144,6 +144,11 @@ export type CatchUp = {
   remaining?: number;
 };
 
+/**
+ * What each catch-up kind is called on the System Start screen. `KindChips` falls back to the raw
+ * kind, so a kind missing from here is shown to the person as SECURITY_DEPOSIT_REFUND rather than
+ * as words: when a kind is added to CATCH_UP_KINDS in the API, it is added here in the same change.
+ */
 export const CATCH_UP_LABEL: Record<string, string> = {
   INVOICE: "Invoices",
   PAYMENT: "Payments",
@@ -160,6 +165,7 @@ export const CATCH_UP_LABEL: Record<string, string> = {
   SUPPLIER_PAYMENT: "Supplier payments",
   PAYROLL_LINE: "Salary payments",
   SALARY_ADVANCE: "Salary advances",
+  SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };
