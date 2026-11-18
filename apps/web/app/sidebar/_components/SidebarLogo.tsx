@@ -51,11 +51,23 @@ export default function SidebarLogo({ userRole }: SidebarLogoProps) {
         >
             {useProductBrand && !showCollapsed ? (
                 <div className="relative flex min-w-0 flex-1 items-center gap-2 py-0.5">
+                    {/*
+                      THE PRODUCT'S OWN MARK, SHOWN ONLY WHEN A CLIENT HAS NOT UPLOADED THEIRS
+                      (`useProductBrand = !logoUrl && !isGlobal`). It was Sukaan's, which meant a
+                      client with no logo saw ANOTHER CLIENT'S brand on their own sidebar - the exact
+                      thing his section 9 is about. The client's own logo, where there is one, is
+                      untouched: their sidebar and top bar carry theirs, never ours.
+                    */}
                     <Image
-                        src="/logo.png"
-                        alt="Sukaan"
+                        src="/darify-horizontal.svg"
+                        alt="Darify"
                         width={160}
                         height={40}
+                        // next/image refuses an SVG unless images.dangerouslyAllowSVG is set, which it is
+                        // not here; this mark is our own file in /public, so it skips the optimiser rather
+                        // than the whole app relaxing a rule for one asset. Same reason as the <img> on the
+                        // sign-in shell.
+                        unoptimized
                         className="h-9 w-auto max-w-[calc(100%-1.25rem)] object-contain object-left"
                         priority
                     />
@@ -88,9 +100,10 @@ export default function SidebarLogo({ userRole }: SidebarLogoProps) {
                                 )}
                             >
                                 <Image
-                                    src="/sky-logo.png"
-                                    alt="Sukaan"
+                                    src="/darify-horizontal.svg"
+                                    alt="Darify"
                                     fill
+                                    unoptimized
                                     className="object-contain p-1"
                                     sizes="44px"
                                     priority

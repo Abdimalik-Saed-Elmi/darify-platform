@@ -5,7 +5,8 @@ export function TestSidebar() {
   const sidebarConfig = {
     brand: {
       logo: "🏢",
-      title: "Sukaan",
+      // The platform console is ours, so it carries our name (his section 9).
+      title: "Darify",
     },
     menu: [
       {

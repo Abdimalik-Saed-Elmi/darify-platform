@@ -79,7 +79,7 @@ export default function SystemSettingsPage() {
   const [activeTab, setActiveTab] = useState("system");
   const [settings, setSettings] = useState<SystemSettings>({
     general: {
-      appName: "Sukaan",
+      appName: "Darify",
       appVersion: "1.0.0",
       timezone: "UTC",
       language: "en",
@@ -208,7 +208,7 @@ export default function SystemSettingsPage() {
             System Settings
           </h1>
           <p className="text-muted-foreground mt-2">
-            Configure and manage your Sukaan system settings
+            Configure and manage your Darify system settings
           </p>
         </div>
         <div className="flex gap-3">

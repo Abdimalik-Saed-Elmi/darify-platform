@@ -89,7 +89,8 @@ type EditorState = {
 const QUERY_KEY = ["global", "email-templates"] as const;
 const API_BASE = "/api/v1/global/settings/email-templates";
 const NEW_TEMPLATE_VALUE = "__new__";
-const PLATFORM_NAME = "Sukaan";
+// "e-mails from us" in his section 9: the platform writing to a company, so our name and our mark.
+const PLATFORM_NAME = "Darify";
 
 const TYPE_META: Record<
   EmailTemplateType,
@@ -184,7 +185,7 @@ function localPreview(
   const year = String(new Date().getFullYear());
   const origin =
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-  const platformLogo = `${origin}/sky-logo.png`;
+  const platformLogo = `${origin}/darify-horizontal.svg`;
   const developerLogo = `${origin}/nova.jpg`;
   const vars: Record<string, string> = {
     platformName: PLATFORM_NAME,

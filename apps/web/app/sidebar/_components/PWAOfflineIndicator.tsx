@@ -99,7 +99,7 @@ const PWAOfflineIndicator = () => {
 
           {/* Message */}
           <p className="text-gray-600 mb-6 leading-relaxed">
-            You're currently offline. Please connect to the internet to continue using Sukaan.
+            You're currently offline. Please connect to the internet to continue using Darify.
           </p>
 
           {/* Connection Status */}
