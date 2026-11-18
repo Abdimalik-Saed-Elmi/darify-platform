@@ -430,6 +430,45 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## J is built, and I have not installed it
+
+**It is one line short of installed, and that line is yours.** A scheduled task is persistent
+configuration on your machine, so the exact `Register-ScheduledTask` command is in
+`scripts/owner-loop/README.md` and I ran nothing. I checked afterwards that no such task exists.
+
+**C landing is what unblocked it** - you said after C, and C is in.
+
+**The thing worth your time: rule 1 stopped being my behaviour.** Session-scoped, "it re-invokes only
+while an item says next" could rest on me reading the queue each cycle. A timer that survives a reboot
+cannot rest on that, so rule 1 is now a script with an exit code - and **three** answers rather than
+two:
+
+| exit | meaning | what the task does |
+|---|---|---|
+| 0 | something is `next` | run one cycle |
+| 3 | nothing live is `next` | **disables itself** - an empty queue ends it |
+| 2 | the file or its marker cannot be read | does nothing, **stays enabled**, logs why |
+
+**Why 2 is not 3, and this is the part I would defend hardest:** *"I cannot tell live work from the
+record"* and *"the work is finished"* are different answers. A loop that lets them share an exit code
+either runs for ever or goes quiet on the one night something was actually waiting.
+
+**Both of my first attempts to find the live rows were wrong, and the second was wrong in the opposite
+direction.** Reading the whole of `QUEUE.md` found **seventeen** items saying "next" - seven of them in
+tables of rounds finished weeks ago. **Rule 1 could never have fired.** The task would have woken every
+hour for ever on rows nobody was working from: your "politely doing nothing", exactly. So I restricted
+it to the first table - and found **one**, because the live queue is two editions deep whenever a new
+note lands in front of the old one, and your own 21:10 note is why.
+
+**So the boundary is declared in the file rather than guessed from its shape.** `QUEUE.md` carries a
+`LIVE-QUEUE-ENDS-HERE` marker; rows above it are work, rows below are the record. If the marker goes
+missing the answer is 2, never 3. **Move it down when an edition is finished** - the instruction is in
+the file beside the marker.
+
+**And rules 2, 3 and 4 are still my behaviour, not the timer's.** That is in the README in those words,
+because the timer cannot stop me approving something and nothing in it would. What stops that is the
+rule, and that a stop costs me nothing while a wrong approval costs you money.
+
 ## R: the review found the exact fault you warned about, in the exact words you used
 
 **You wrote: "a required field that is required in the rules but not reached by the controller would be
@@ -679,6 +718,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 36 | 04:05 | **the gate was stopped by the machine, not by a failure** - low memory while the session was idle. I did not restart it | nothing landed, and **B and R cannot land until it runs**. I used the tick to write tonight's loose findings into the queue as **S, T and U**, so none of them depends on my memory of them | no gate ran: the static gate was killed mid-run. Everything already landed stays landed; nothing was in flight that could be left half-written |
 | 37 | 04:20 | R sent to a money reviewer; the gate block written up for you at the top | nothing landed. The theme reviewer never recovered - it finished but **could not deliver a second report**, so M/N/Q landed on **my own** re-run of its three findings instead, which I have said in the commit. R's review is the one piece of progress that does not need the gate | no gate ran, by instruction. The web worktree is verified healthy by hand: ratchet OK, guard OK, self-test 30/30 |
 | 38 | 04:50 | **R reviewed: not fit to land**, and the reviewer earned its keep in one finding | nothing landed. **The web half would have broken a flow that works today** (below). Two of the six faults were **mine** - I re-parented two schema comments and wrote a false sentence - both fixed. R's core half is good work and holds; its web half is held. Queue corrected: not "stage (a) built" | `prisma validate` passes after the comment repair. No gate run, by instruction |
+| 39 | 05:20 | **J built** `7a4b8b2` - the durable loop, **not installed**. C landing is what unblocked it | rule 1 stops being my behaviour and becomes a **verdict with an exit code**. Three answers, not two. **Both of my first attempts at it were wrong** (below) | `prove-queue-has-next.ps1` **PASS, 4 cases**, planted three ways and each reddens the right case. The self-disable and cannot-tell paths dry-run correctly. The task is **not registered** - I checked |
 
 ---
 
