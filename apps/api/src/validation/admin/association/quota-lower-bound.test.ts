@@ -16,9 +16,15 @@ import { attachAssocBuildingSchema } from "./BuildingAttachmentValidation";
  *
  * WHY THE SUM CHECK DOES NOT COVER IT, which is the whole reason this needed its own bound: a
  * Participation Quota is a unit's share of the association's money in basis points, 10000 = 100%, and
- * the service checks that the quotas SUM to 10000. **-2000 and 12000 sum to 10000.** So a negative
- * quota passed every check there was, and would have given one owner a negative share — credited by
- * every levy the association raised, with another unit paying for them. That is other people's money.
+ * the service checks that the quotas SUM to 10000. **-2000 and 12000 sum to 10000.** A negative share
+ * would be credited by every levy the association raised, with another unit paying for them. That is
+ * other people's money.
+ *
+ * AND THE CLAIM THIS HEADER USED TO MAKE, corrected 18 November 2026: it said "a negative quota
+ * passed every check there was". That was false, and it was mine. `quotaScheduleFailures` refuses
+ * `basisPoints < 1` and has since 7 November (83201f1); running the pair above through the service
+ * rule returns two failures. What this bound adds is a refusal AT THE EDGE, in the request's own
+ * words, before the service is reached - worth having, and not the only thing standing in the way.
  */
 const unit = (n: number) => `665f00000000000000000${String(n).padStart(3, "0")}`;
 

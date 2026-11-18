@@ -8,14 +8,23 @@ const quota = z.object({
    * Participation Quota in basis points (10000 = 100%). The service checks the SUM.
    *
    * `.min(0)` added 17 November 2026, from his ruling "every money and quantity input gets a
-   * minimum". This had `.int()` and no lower bound - the exact shape of `extra_buildings: -6`, which
-   * charged 180 on a 100 plan and could ask a client's phone for 12,060. A negative quota gives a
-   * unit a NEGATIVE share of the association's money, and the sum check does not catch it: -2000 and
-   * 12000 sum to 10000 and pass, leaving one owner owed money by every levy and another paying for
-   * them. This is other people's money, so it is the one on this list that mattered most.
+   * minimum". It is DEFENCE IN DEPTH at the edge, and that is all it is.
    *
-   * Zero is allowed: a unit may hold no share. No upper bound here, deliberately - a single quota
-   * above 10000 is caught by the sum, and a second rule in two places is how they drift apart.
+   * WHAT IS TRUE: the sum check alone would pass a negative share - -2000 and 12000 sum to exactly
+   * 10000 - which is the owner's point and the reason a bound belongs here.
+   *
+   * WHAT I GOT WRONG, corrected 18 November 2026: I wrote that a negative quota "passed every check
+   * there was". It did not. `quotaScheduleFailures` refuses `basisPoints < 1` and has since the
+   * file's first commit (83201f1, 7 November), so the service already refused this pair - with two
+   * failures, one per unit. Proved by running the owner's pair through the rule, not by reading it.
+   *
+   * ZERO IS A CONTRADICTION, NOT A DECISION: this said "zero is allowed: a unit may hold no share",
+   * and the service refuses zero by the same `< 1`. The service wins, so zero is refused in practice
+   * and the sentence was false. Whether a Unit in an Association may hold no share is a business
+   * question about other people's money, so it is in TO-OWNER rather than settled here.
+   *
+   * No upper bound here, deliberately - the service's range rule carries it, and a second rule in
+   * two places is how they drift apart.
    */
   basisPoints: z.number().int("Quota must be a whole number of basis points").min(0, "A quota cannot be negative"),
 });
