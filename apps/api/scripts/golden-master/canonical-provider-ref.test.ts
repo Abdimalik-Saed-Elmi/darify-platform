@@ -20,6 +20,23 @@ const FROZEN_MS = Date.parse(FROZEN_NOW_ISO);
 const run = (value: unknown) => canonicalize(value, new Map());
 
 describe("the canonicaliser masks a provider reference, and only that", () => {
+  it("PLANTED: the frozen instant canonical.ts copies is the one the controls install", () => {
+    /*
+     * THE JOIN. `canonical.ts` writes the frozen instant out rather than importing it, because that
+     * import closed a cycle - controls reaches canonical - and ts-node answered "Cannot access
+     * 'controls_1' before initialization", which killed the entire golden-master run before it wrote
+     * a single file.
+     *
+     * A copied constant drifts, and if this one drifts the mask silently stops matching: the ids come
+     * back into the baseline and start moving again on every unrelated change, which is the whole
+     * problem it was added to end. So the two are held together here, the same way this repository
+     * joins the two catch-up label maps and the two lists of quota basis names. A test may import
+     * both modules; canonical.ts may not.
+     */
+    const masked = run({ invoiceId: `${FROZEN_MS}7` });
+    expect(masked.json, "the rule is built from the instant the controls actually freeze").toContain("providerRef#frozen");
+  });
+
   it("PLANTED: the two shapes that generator emits are masked", () => {
     // Math.floor(Math.random() * 100) is 0..99, so one or two digits follow the milliseconds.
     for (const tail of ["0", "7", "13", "99"]) {

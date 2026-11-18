@@ -36,13 +36,23 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
  * A reference a provider client built from `Date.now()` plus a short random tail, at the frozen
  * instant. See R3 below for why it is masked rather than recorded.
  */
-const PROVIDER_REF = new RegExp(`^${Date.parse(FROZEN_NOW_ISO)}\\d{1,2}$`);
+/*
+ * The frozen instant is written out here rather than imported from ./controls, because that
+ * import closed a CYCLE - controls reaches this module - and ts-node answered with
+ * "Cannot access 'controls_1' before initialization", which killed the whole golden-master run.
+ * It failed loudly rather than producing wrong output, which is the right way round.
+ *
+ * A copied constant is a constant that drifts, so `canonical-provider-ref.test.ts` holds this one
+ * against the real `FROZEN_NOW_ISO` - the same join this repository already uses for the two
+ * catch-up label maps and the two lists of quota basis names. A test may import both; this
+ * module may not.
+ */
+const FROZEN_NOW_ISO_FOR_REF = "2025-03-18T09:00:00.000Z";
+const PROVIDER_REF = new RegExp(`^${Date.parse(FROZEN_NOW_ISO_FOR_REF)}\\d{1,2}$`);
 
 export type CanonicalReport = { idLabels: number; unknownIds: string[]; auditStamps: number; rawStamps: number; sorts: string[]; providerRefs: number };
 
 /** ISO-string key for descending order: every digit inverted. */
-import { FROZEN_NOW_ISO } from "./controls";
-
 export const desc = (iso: string) => iso.replace(/\d/g, (d) => String(9 - Number(d)));
 
 export function canonicalize(
