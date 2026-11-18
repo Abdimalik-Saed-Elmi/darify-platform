@@ -79,6 +79,59 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## I deleted a source file. It is back, and here is how it happened
+
+**My own verification script deleted `app/dashboard/utility/settings/page.tsx`.** I wrote a script to
+test where the settings rule's boundary lay; it created five paths, planted a colour in each, and then
+removed what it created. Four of the five did not exist. **The fifth did**, and my cleanup took a real
+file with it.
+
+**It is restored and byte-identical to the branch** - `git diff` against both `HEAD` and the baseline is
+empty - and the guard is green again. The builder found it, could not prove whose run did it, and said
+so rather than guessing; it was mine.
+
+**The script now refuses to write a path that already exists**, and says why in the refusal. But the
+lesson is not the assertion: a plant that *creates* is safe, and a plant that *cleans up* is a delete
+wearing a tidy name. I have been writing "restore byte for byte" into every brief all night, and the
+one place I did not think it through was my own scratch script.
+
+## A gate cried wolf, and the wolf is the one sentence that must never be cried wrongly
+
+The static gate came back **FAIL**, on this line:
+
+> **diff-guard self-protection proof: FAIL - THE GUARD CAN BE SWITCHED OFF UNDER ITS OWN RULES**
+> **proofs verdict: FAIL - A GATE HAS STOPPED BEING ABLE TO FAIL**
+
+**It was false.** The guard is fine. What had happened: the guard grew an import this cycle - the new
+colour-layer check - and the proof tests it by copying it into a throwaway worktree. The copy was a
+**named list of two files**, so the import was missing, node died with `ERR_MODULE_NOT_FOUND` before any
+guard logic ran, and exited 1. The proof saw "exit 1 without asking for a declaration" and reached for
+the worst conclusion available.
+
+**Three things are fixed, and the third is the one that matters.**
+
+1. The fixture copies the whole harness instead of a list. **Two versions of this have now been wrong
+   for the same reason** - the comment above it already confessed the first - so a list that must be
+   updated whenever the thing it copies gains a dependency is gone.
+2. The throwaway worktree gets the dependencies it needs. Without them the colour check **correctly
+   refused to run at all** rather than telling comments from code by regex - which is the right instinct
+   and this repository has been bitten twice by the alternative.
+3. **"Could not run" is now its own verdict, and it is not allowed to borrow the alarm's words.** A gate
+   that cries *the guard can be switched off* when its own fixture is broken teaches people to wave that
+   sentence through - and the true version of it is the one thing nobody may ever wave through. Three
+   outcomes now, each proved by plant: clean passes five cases; a broken fixture says **COULD NOT RUN -
+   not a finding about the guard, but those cases are unproved**; a genuinely weakened guard still
+   raises the alarm. Both failures still exit 1, so nothing is let through - the gate just stopped
+   lying about which kind of trouble it is in.
+
+## C has landed
+
+**`dd207bb`**, on an independent reviewer's verdict and not its author's. Seventy equal units: sixty
+rows take one point each, 143 beside 142, **worst gap one basis point** where your ruling found 42%. The
+tie-break is the house order then the record id - one definition, shared with the thirty-odd screens a
+person reads his unit list on - and unifying it removed a third comparator on the read side that sorted
+by **whatever locale the host happened to have**. Zero share stays refused.
+
 ## L: the fee's three answers, with the figures. This is the page you asked for
 
 `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`. **Bakara Plaza, Mogadishu** - your own seed
@@ -516,6 +569,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 29 | 01:10 | **R: the building's owner is built.** Both stop conditions cleared. The schema, the area register and the allowlist landed on my authority | the owner field is on the form and **required**, search-first across the whole company, inline create, *"This company owns it"* in one click. **An association-only company can now register a building without walking through Property Management.** 10 plants on the API, 5 on the web; **one reddened nothing and found a real hole** (below). Estimate **10-12 days, not eighteen** | API tsc 0, core **155 passed**, architecture **17/17** with the new model and its register line in one change, routes 55. Web tsc 0, 66 tests, lint ratchet OK, **diff-guard now exits 0** |
 | 30 | 01:30 | C's second pass closes all four; sent to the reviewer that found them, to land on its verdict and not its author's | the core guarantee is now pinned **in core**; the sentence is fixed and capped at six names with the full list in the data; two Units of one number are labelled by their Building; the comparator is unified in **both** places. **The proof I wanted is in plant U1** (below) | tsc 0, assoc + validation + controller **310 passed**, routes 51, architecture 17/17, mongo 6/6, core **155** - and I confirmed core and architecture myself |
 | 31 | 02:00 | **L is written** - the three figures on one building. I verified the theme split myself, because the reviewer wedged | `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`. **A $100.00, B $34.12, C $100.00** on Bakara Plaza, March 2025. **The three plants that sent the theme work back all refuse now**; one residual gap found and sent back | the colour guard re-run by me on 5 planted paths: 3 refuse by name, 1 correctly passes, **1 slips** (below). No gate run for L - it is a page and changes no code |
+| 32 | 02:40 | **C LANDED** `dd207bb` on the reviewer's verdict. A hole in my own env guard fixed `973a891`. **A gate cried wolf and I fixed the gate** | the reviewer's words were *"fit to land"*, with seven residuals and none a blocker. **The static gate then said A GATE HAS STOPPED BEING ABLE TO FAIL - and it was wrong** (below). **And I deleted a source file** during my own verification; restored, byte-identical | static gate FAIL on the proofs step, cause found and fixed, re-running. The self-protection proof now PASSES 5 cases, and its three verdicts are each proved by plant |
 
 ---
 
