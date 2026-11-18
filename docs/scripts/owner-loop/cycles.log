@@ -1,0 +1,6 @@
+﻿2026-11-19 01:46:14  queue-has-next: 8 item(s) say next: O (next, after M); I (next, **its own run, its own gate**); J (next, **boxed at one hour**); D (next (lane)); E (next (lane, behind D)); K (next (lane, behind E)); S (next, **small, its own run**); T (next, small, none a blocker)
+2026-11-19 01:46:14  WhatIf: would start one cycle here and stop.
+2026-11-19 01:46:32  queue-has-next: NOTHING says next - the loop ends here (rule 1)
+2026-11-19 01:46:32  nothing is next: disabling sukaan-owner-loop. Enable-ScheduledTask turns it back on.
+2026-11-19 01:46:32  queue-has-next: the LIVE-QUEUE-ENDS-HERE marker is GONE from C:\Users\hp\AppData\Local\Temp\claude\9038ca9e1ad8ef66\c619b5b2-a2cb-452d-8a99-46fb5a1353b2\scratchpad\orch-verify\fakerepo\docs\owner\QUEUE.md. Stopping: I cannot tell live work from the record, and I will not read the whole file and call old rows next.
+2026-11-19 01:46:32  the queue could not be read. Doing nothing this cycle, leaving the task enabled, and saying so.

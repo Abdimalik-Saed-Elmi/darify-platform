@@ -49,6 +49,25 @@ is answered. **Nothing in this queue is waiting for the owner.**
 
 ---
 
+<!-- LIVE-QUEUE-ENDS-HERE -->
+<!--
+  Everything ABOVE this line is work. Everything below it is the record of finished rounds, kept for
+  reading and not for working from.
+
+  The durable loop's rule 1 - "it re-invokes only while an item says next, and an empty queue ends it" -
+  is decided by scripts/owner-loop/queue-has-next.ps1, which reads ONLY the rows above this marker.
+  It is a declared boundary rather than a guess at the file's shape, because both guesses were wrong:
+  reading the whole file found seventeen items "next", seven of them from rounds finished weeks ago, so
+  the loop could never have stopped; and reading only the first table found one, because the live queue
+  is two editions deep whenever a new note arrives in front of the old one.
+
+  IF THIS MARKER GOES MISSING the script exits 2 - "could not read" - and the loop stops and says so.
+  It does not fall back to reading the whole file, and it never reports "nothing is next", because
+  "I cannot tell" and "the work is finished" must not share an answer.
+
+  MOVE IT when an edition is finished: down past the table that is now history.
+-->
+
 # The run of 18 November 2026, 15:25 — six hours, nothing left to measure
 
 **Read `FROM-OWNER.md`'s top section first — "six hours, and every decision taken".** All six
