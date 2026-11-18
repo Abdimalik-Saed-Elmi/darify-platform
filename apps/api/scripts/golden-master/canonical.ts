@@ -32,9 +32,17 @@ const OBJECT_ID_IN_TEXT = /\b[0-9a-f]{24}\b/g;
 const AUDIT_KEYS = new Set(["createdAt", "updatedAt"]);
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-export type CanonicalReport = { idLabels: number; unknownIds: string[]; auditStamps: number; rawStamps: number; sorts: string[] };
+/**
+ * A reference a provider client built from `Date.now()` plus a short random tail, at the frozen
+ * instant. See R3 below for why it is masked rather than recorded.
+ */
+const PROVIDER_REF = new RegExp(`^${Date.parse(FROZEN_NOW_ISO)}\\d{1,2}$`);
+
+export type CanonicalReport = { idLabels: number; unknownIds: string[]; auditStamps: number; rawStamps: number; sorts: string[]; providerRefs: number };
 
 /** ISO-string key for descending order: every digit inverted. */
+import { FROZEN_NOW_ISO } from "./controls";
+
 export const desc = (iso: string) => iso.replace(/\d/g, (d) => String(9 - Number(d)));
 
 export function canonicalize(
@@ -44,7 +52,7 @@ export function canonicalize(
   harnessStampsFrom = "",
 ): { json: string; report: CanonicalReport } {
   const wire = JSON.parse(JSON.stringify(value ?? null));
-  const report: CanonicalReport = { idLabels: 0, unknownIds: [], auditStamps: 0, rawStamps: 0, sorts: [] };
+  const report: CanonicalReport = { idLabels: 0, unknownIds: [], auditStamps: 0, rawStamps: 0, sorts: [], providerRefs: 0 };
 
   for (const rule of sorts) {
     const n = applySort(wire, rule.path.split("."), rule);
@@ -81,6 +89,29 @@ export function canonicalize(
     }
     if (typeof v === "string") {
       if (key !== null && AUDIT_KEYS.has(key) && rank.has(v)) return rank.get(v);
+      /*
+       * R3: A PROVIDER REFERENCE GENERATED AT THE FROZEN INSTANT (18 November 2026).
+       *
+       * `waafipay.service.ts` builds its invoice id as
+       * `${Date.now()}${Math.floor(Math.random() * 100)}`. With the clock frozen the leading
+       * milliseconds are constant and the tail comes from the seeded Math.random STREAM, which the
+       * whole run shares - so any change anywhere that draws one more random number moves these ids,
+       * and the golden master reports a difference in a file where no figure moved. It happened three
+       * times in one day, and each answer was to re-record a sha that was going to move again.
+       *
+       * Masked for the same reason ObjectIds and audit stamps are: the value is generated, it says
+       * nothing about our behaviour, and pinning it pins only the order in which unrelated code drew
+       * random numbers. What the provider call actually asserts - the referenceId, the amount, the
+       * currency, the description - is untouched and still pinned.
+       *
+       * Anchored on the frozen clock, not on a digit pattern, so it cannot reach a real figure: only
+       * the frozen instant's milliseconds followed by one or two digits, which is exactly what that
+       * generator emits and nothing else in this system produces.
+       */
+      if (PROVIDER_REF.test(v)) {
+        report.providerRefs += 1;
+        return "providerRef#frozen";
+      }
       if (OBJECT_ID.test(v)) return label(v);
       if (OBJECT_ID_IN_TEXT.test(v)) {
         OBJECT_ID_IN_TEXT.lastIndex = 0;
