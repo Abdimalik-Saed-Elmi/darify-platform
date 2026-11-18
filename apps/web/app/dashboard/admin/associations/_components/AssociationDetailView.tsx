@@ -179,6 +179,20 @@ export function AssociationDetailView({ association }: { association: Associatio
           <span className="block truncate text-xs text-slate-500">Floor {u.floorNumber}</span>
         ) : null}
       </td>
+      {/*
+        THE BUILDING IS A COLUMN, NOT A GROUP HEADER (the owner, 18 November 2026, item 4):
+        "grouping is navigation, the column is the fact". The roster is grouped under the building
+        above, and before this the building was a property of WHERE a row sat rather than of the row
+        - lost the moment a row is read on its own, copied, or sorted. A unit with no building said
+        so only by landing in a group called "Plots"; it says so here.
+      */}
+      <td className={td}>
+        {u.buildingId ? (
+          <span className="block truncate text-slate-900">{buildingName(u.buildingId)}</span>
+        ) : (
+          <span className="text-slate-400">No building</span>
+        )}
+      </td>
       <td className={td}>
         {u.owners.length === 0 ? (
           <span className="text-slate-400">No owner</span>
@@ -327,10 +341,11 @@ export function AssociationDetailView({ association }: { association: Associatio
             ) : null}
             <div className={cn(surface, "overflow-hidden")}>
               <div className="scroll-nice max-h-[560px] overflow-auto">
-                <table className="w-full min-w-[520px] border-separate border-spacing-0 text-sm">
+                <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
                   <thead>
                     <tr>
                       <th className={th}>Unit</th>
+                      <th className={th}>Building</th>
                       <th className={th}>Owner</th>
                       <th className={cn(th, "text-right")}>Quota</th>
                     </tr>
@@ -338,7 +353,7 @@ export function AssociationDetailView({ association }: { association: Associatio
                   <tbody>
                     {association.units.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className={cn(td, "py-8 text-center text-slate-500")}>
+                        <td colSpan={4} className={cn(td, "py-8 text-center text-slate-500")}>
                           No units in this association yet.
                         </td>
                       </tr>
@@ -346,7 +361,7 @@ export function AssociationDetailView({ association }: { association: Associatio
                       rosterGroups.map((g) => (
                         <Fragment key={g.id}>
                           <tr className="border-b border-slate-200 bg-slate-100/70">
-                            <td colSpan={2} className="px-4 py-1.5 text-xs font-semibold text-slate-700">
+                            <td colSpan={3} className="px-4 py-1.5 text-xs font-semibold text-slate-700">
                               <span className="inline-flex items-center gap-1.5">
                                 <Building2 className="size-3.5 text-slate-400" />
                                 {g.name}
@@ -369,7 +384,7 @@ export function AssociationDetailView({ association }: { association: Associatio
                   {association.units.length > 0 ? (
                     <tfoot>
                       <tr className="sticky bottom-0 bg-slate-50/95 backdrop-blur">
-                        <td className={cn(td, "border-t border-slate-200 font-semibold text-slate-900")}>
+                        <td colSpan={2} className={cn(td, "border-t border-slate-200 font-semibold text-slate-900")}>
                           Total · {association.units.length} unit{association.units.length === 1 ? "" : "s"}
                         </td>
                         <td className={cn(td, "border-t border-slate-200")}>
