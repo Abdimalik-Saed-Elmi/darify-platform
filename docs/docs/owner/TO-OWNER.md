@@ -1,5 +1,44 @@
 # To the owner — the six-hour run of 18 November 2026
 
+## STOP — a money decision, and item C is held on it
+
+**The remainder holder can carry far more than one point, and at scale it is one owner paying 42% more
+levy than his neighbours.**
+
+Your ruling said: *"Three equal units give 3333 × 3 = 9999. The remainder goes somewhere — the largest
+unit, or the first — and the screen says which. Never silently: the owner who gets it is a person."*
+That was built exactly as written: the floor of each exact share, and **the whole leftover to one
+Unit**. The leftover is not one point, though — it is up to (units − 1). I checked the arithmetic
+myself rather than taking it on report:
+
+| Equal units | Each gets | Left over | The holder gets | He pays |
+|---|---|---|---|---|
+| 3 | 3333 | 1 | 3334 | 0.03% more |
+| 7 | 1428 | 4 | 1432 | 0.3% more |
+| **70** | **142** | **60** | **202** | **42% more** |
+
+10000 ÷ 70 = 142 with 60 remaining. Your mental model — "the leftover point" — is true for three units
+and false for seventy. An association of seventy equal flats is not a strange case.
+
+**My recommendation, which you can answer in one word: largest-remainder.** Hand out the leftover
+**one point at a time** to the Units with the largest fractional parts, instead of all of it to one.
+The worst unfairness becomes **one basis point (0.01%)** instead of sixty. It is the standard
+apportionment method, and this codebase already has it —
+`standingSharesWithDesignatedHolder` in `src/areas/core/ownership-shares.ts` does exactly that, and the
+builder rejected it *because* it spreads, which your "the single row" wording appeared to forbid.
+
+It costs: `tookRemainder` stops meaning "the one row" and starts meaning "took one of the leftover
+points", so several rows carry it, and the screen names **all** of them rather than one. Your "the
+screen says which" survives — it just says which *units*.
+
+**What I have done with it:** item C's API is **built and held, not landed**, and **no screen is being
+built on top of it**. The arithmetic is named and sized in the preview response (`remainder.points`,
+`remainder.percent`, a sentence), so nothing about it is silent — but a rule that decides what each
+owner pays is yours, not a timer's. An independent reviewer is going over the whole item now.
+
+**Say "largest-remainder" or "leave it as one holder" and it is a short change either way.**
+
+
 ## Item 0: the loop. It was minutes, not an hour, because the mechanism already existed
 
 You said *"shape it however this machine makes cheapest — I am not specifying the tool"*, and the
