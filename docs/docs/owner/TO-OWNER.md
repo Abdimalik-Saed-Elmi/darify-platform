@@ -430,6 +430,48 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## R: the review found the exact fault you warned about, in the exact words you used
+
+**You wrote: "a required field that is required in the rules but not reached by the controller would be
+the worst version of this." That is what was built**, and the reviewer proved it by probing the three
+receiving schemas with the repository's own validator rather than by reading them:
+
+- **Property Management** parses the body and **throws the owner away**. The user fills in a field
+  marked required with a red asterisk, saves, and **no owner is recorded** - and then the Owner row
+  renders blank, so nothing on the screen says anything went wrong.
+- **Sales**, the same silent loss.
+- **The association refuses the save outright with a 400**, because its schema is strict and carries the
+  comment *"an unknown key is refused, never ignored: a mistyped field must not look saved."* **So
+  attaching a building to an association from the form - which works today - would have stopped
+  working.**
+
+**That strict schema is the one door that told the truth**, and it is why the whole thing was caught. The
+other two would have lost a required answer in silence for as long as nobody checked.
+
+**And nothing in the API imports the owner rule at all outside its own tests.** So "the service refuses
+it and the web is a second line" was true of the design and false of the code: the web was the only
+line, and the web's answer was being discarded.
+
+## Two of the six faults were mine
+
+**I re-parented two schema comments.** When I inserted the new model I put it directly after the comment
+describing the sales attachment - and Prisma attaches a comment to whatever follows it - so that comment
+began describing my model and `SalesBuildingAttachment` was left with none. The same thing happened to
+the bylaws comment. **Two facts lost and two misattributed, in the file where the comments *are* the
+design record.** Both are back where they belong.
+
+**And I wrote a sentence in the present tense that was not true.** "Optional only so the field is
+additive: the service requires it for every new attachment." Nothing requires it. That was the intention
+written as a description of the code - the same fault as the schema sentence about the token, and the
+theme hook's claim to a guard it did not have. **Fourth time tonight.** The comment now says, in
+capitals, that nothing yet requires it, and what will change when the wiring lands.
+
+**What holds, and it is most of it:** your two stop conditions, the model's shape, the reason for not
+reusing the attachment's period (checked against the code, not taken on trust), *"this company owns it"*
+as one ordinary row, and the expensive half genuinely absent - the reviewer went looking for it. The
+core half lands once the wiring makes its promises true. **The queue no longer says "stage (a) built",
+because the web half is inert and one door of it is worse than inert.**
+
 ## ONE THING I NEED FROM YOU, AND IT IS NOT A DECISION
 
 **The static gate cannot run and I have been told not to restart it.** The machine ran out of memory
@@ -636,6 +678,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 35 | 03:50 | the web worktree is repaired; the full gate is re-running | **49 packages** is what my junction deletion had taken, and they are back from the lockfile. `package.json` and `package-lock.json` are **untouched** - I checked, because a repair that quietly rewrites a lockfile is a worse problem than the one it fixed | web lint ratchet **OK (nothing new)**, `diff-guard: OK`, colour self-test 30/30, 626 packages and 117 bin shims. The API static gate is running |
 | 36 | 04:05 | **the gate was stopped by the machine, not by a failure** - low memory while the session was idle. I did not restart it | nothing landed, and **B and R cannot land until it runs**. I used the tick to write tonight's loose findings into the queue as **S, T and U**, so none of them depends on my memory of them | no gate ran: the static gate was killed mid-run. Everything already landed stays landed; nothing was in flight that could be left half-written |
 | 37 | 04:20 | R sent to a money reviewer; the gate block written up for you at the top | nothing landed. The theme reviewer never recovered - it finished but **could not deliver a second report**, so M/N/Q landed on **my own** re-run of its three findings instead, which I have said in the commit. R's review is the one piece of progress that does not need the gate | no gate ran, by instruction. The web worktree is verified healthy by hand: ratchet OK, guard OK, self-test 30/30 |
+| 38 | 04:50 | **R reviewed: not fit to land**, and the reviewer earned its keep in one finding | nothing landed. **The web half would have broken a flow that works today** (below). Two of the six faults were **mine** - I re-parented two schema comments and wrote a false sentence - both fixed. R's core half is good work and holds; its web half is held. Queue corrected: not "stage (a) built" | `prisma validate` passes after the comment repair. No gate run, by instruction |
 
 ---
 
