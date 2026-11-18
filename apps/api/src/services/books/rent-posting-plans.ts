@@ -166,21 +166,56 @@ export function planPaymentJournal(payment: {
 }
 
 /**
- * A partial refund: the Payment's entry is reversed in full (the Invoice no
- * longer counts it) but only the refund left the Cash & Bank Account. What was
- * kept is Other Income.
+ * A partial refund: the Payment's entry is reversed in full (the Invoice no longer counts it) but
+ * only the refund left the Cash & Bank Account. What was kept belongs to whoever the rent belonged
+ * to.
+ *
+ * THE OWNER'S MONEY, LESS THE FEE (the owner, 18 November 2026, 10:00):
+ *
+ *   "The 700 that stays is rent collected on somebody else's behalf. It does not become the
+ *    company's income because part of the payment went back. The owner is owed the 700, less the
+ *    fee on it. The fee is the company's income... The refund reduces the rent collected. It does
+ *    not convert the remainder."
+ *
+ * Until that ruling the whole kept amount was credited to OTHER_INCOME, which overstated the
+ * company's profit and - his word for the worse half - meant the owner never saw money that was
+ * theirs. The golden master's intent line said "the 140 kept is Other Income", and a declared
+ * expectation that encodes a defect is the most expensive kind, because it defends it.
+ *
+ * `ownerCollection` is the KEPT share of what the Owner was credited for this Payment, scaled from
+ * the original collection rather than worked out again - see `refundPaymentInBooks` for why. On a
+ * Unit with no Owner the kept money really is the Company's, and that case is unchanged.
  */
 export function planRefundKeptJournal(refund: {
   accountId: string;
   paymentAmount: number;
   refundAmount: number;
+  ownerCollection?: OwnerRentCollection | null;
 }): JournalLineInput[] | null {
   const kept = roundMoney(amt(refund.paymentAmount) - amt(refund.refundAmount));
   if (kept <= 0) return null;
-  return [
-    { cashAndBankAccountId: refund.accountId, debit: kept },
-    { accountKey: "OTHER_INCOME", credit: kept },
-  ];
+  const lines: JournalLineInput[] = [{ cashAndBankAccountId: refund.accountId, debit: kept }];
+  const owner = refund.ownerCollection;
+  if (owner && amt(owner.rent) > 0) {
+    const rent = amt(owner.rent);
+    const fees = amt(owner.fees);
+    const net = roundMoney(rent - fees);
+    // A fixed fee larger than the kept rent leaves the Owner owing the difference, exactly as it
+    // does on a part payment in `planPaymentJournal`.
+    lines.push(
+      net >= 0
+        ? { accountKey: "OWNER_FUNDS_PAYABLE", credit: net, ownerId: owner.ownerId }
+        : { accountKey: "OWNER_FUNDS_PAYABLE", debit: -net, ownerId: owner.ownerId },
+    );
+    if (fees > 0) lines.push({ accountKey: "SERVICE_FEE_INCOME", credit: fees, ownerId: owner.ownerId });
+    // Whatever the Payment covered that was not the Owner's rent - utilities, a deposit - stays the
+    // Company's, as it was before the rent reached the Owner at all.
+    const remainder = roundMoney(kept - rent);
+    if (remainder > 0) lines.push({ accountKey: "OTHER_INCOME", credit: remainder });
+    return nonEmpty(lines);
+  }
+  lines.push({ accountKey: "OTHER_INCOME", credit: kept });
+  return nonEmpty(lines);
 }
 
 // ---------------------------------------------------------- Owner money

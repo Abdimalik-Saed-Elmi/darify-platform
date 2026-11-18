@@ -15,6 +15,7 @@ import { invoiceRentPeriods } from "@/services/financial/rent-periods";
 import { recomputeInvoiceTotals } from "@/services/financial/invoice.service";
 import { findActiveUnitOwnerId } from "@/services/owner-charge.service";
 import {
+  collectionOf,
   postOwnerLedgerEntry,
   postOwnerRentCollection,
   reverseOwnerRentCollection,
@@ -55,6 +56,13 @@ type Db = Prisma.TransactionClient;
 
 /** referenceType of Owner Ledger rows posted for a Payment's rent share. */
 export const PAYMENT_OWNER_LEDGER_REFERENCE = "FINANCIAL_PAYMENT";
+
+/**
+ * referenceType of the Owner Ledger rows for what a PARTLY REFUNDED Payment kept (the owner,
+ * 18 November 2026, 10:00: "the owner is owed the 700, less the fee on it"). Its own type, so the
+ * kept collection is told apart from the original one it follows - and so the catch-up can read it.
+ */
+export const PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE = "FINANCIAL_PAYMENT_REFUND_KEPT";
 
 /** referenceType of the damage deduction posted at move-out (referenceId = Lease.id). */
 export const DEPOSIT_SETTLEMENT_REFERENCE = "DEPOSIT_SETTLEMENT";
@@ -560,6 +568,22 @@ export async function refundPaymentInBooks(
     );
   }
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
+  /*
+   * WHAT THE OWNER WAS CREDITED, READ BEFORE ANYTHING IS REVERSED (the owner, 18 November 2026,
+   * 10:00). The reversal below soft-deletes these rows, so this is the last moment they can be read.
+   */
+  const collectedBefore = collectionOf(
+    await tx.ownerLedgerTransaction.findMany({
+      where: {
+        companyId,
+        referenceId: payment.id,
+        referenceType: PAYMENT_OWNER_LEDGER_REFERENCE,
+        type: { in: ["RENT_INCOME", "SERVICE_FEE", "OTHER_FEE"] },
+        isDeleted: false,
+      },
+      select: { ownerId: true, type: true, amount: true },
+    }),
+  );
   await tx.financialPayment.update({
     where: { id: payment.id },
     data: { status: "REFUNDED", notes: input.notes },
@@ -578,10 +602,72 @@ export async function refundPaymentInBooks(
     reason: input.reason?.trim() || "Refunded",
     now,
   });
+  /*
+   * THE KEPT PART IS THE OWNER'S MONEY, LESS THE FEE (the owner, 18 November 2026, 10:00). Until
+   * that ruling the whole of it was credited to Other Income, which overstated the Company's profit
+   * and meant the Owner never saw money that was theirs.
+   *
+   * SCALED, NOT RECOMPUTED. `postOwnerRentCollection` would work the fee out again from the Unit's
+   * terms, and under Ruling K the original collection may have taken NO fee, because the Property
+   * Management role did not cover the Invoice's days. Recomputing could charge a fee the role test
+   * had already refused; scaling the collection's own figures keeps whatever Ruling K decided, which
+   * is what "the fee on it" has to mean.
+   *
+   * PROPORTIONALLY across what the Payment covered, because nothing records which charge was
+   * refunded: on rent 800 plus water 200 with 300 refunded, the Owner's rent falls by 800 x 0.3.
+   */
+  const keptAmount = Math.round((payment.amount - input.refundAmount) * 100) / 100;
+  const keptShare = payment.amount > 0 ? keptAmount / payment.amount : 0;
+  const keptCollection =
+    collectedBefore && keptAmount > 0
+      ? {
+          ownerId: collectedBefore.ownerId,
+          rent: Math.round(collectedBefore.rent * keptShare * 100) / 100,
+          fees: Math.round(collectedBefore.fees * keptShare * 100) / 100,
+        }
+      : null;
+  /*
+   * AND THE OWNER IS SHOWN IT. The books decide whose the money is; the Owner Ledger is what the
+   * Owner actually sees, and "the owner never sees money that is theirs" is a statement about the
+   * statement. The original collection is still soft-deleted by the reversal above - that is rule
+   * 4's violation and un-record item 2, already designed - so this appends the kept collection after
+   * it: the NET the Owner is owed is right today, and the HISTORY is right when item 2 lands.
+   */
+  if (keptCollection && keptCollection.rent > 0 && payment.unitId) {
+    await postOwnerLedgerEntry(
+      {
+        companyId,
+        ownerId: keptCollection.ownerId,
+        unitId: payment.unitId,
+        type: "RENT_INCOME",
+        amount: keptCollection.rent,
+        note: `Rent kept from partly refunded Payment ${payment.receiptNumber}`,
+        referenceType: PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE,
+        referenceId: payment.id,
+      },
+      tx,
+    );
+    if (keptCollection.fees > 0) {
+      await postOwnerLedgerEntry(
+        {
+          companyId,
+          ownerId: keptCollection.ownerId,
+          unitId: payment.unitId,
+          type: "SERVICE_FEE",
+          amount: keptCollection.fees,
+          note: `Fee on rent kept from Payment ${payment.receiptNumber}`,
+          referenceType: PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE,
+          referenceId: payment.id,
+        },
+        tx,
+      );
+    }
+  }
   const kept = planRefundKeptJournal({
     accountId: payment.accountId,
     paymentAmount: payment.amount,
     refundAmount: input.refundAmount,
+    ownerCollection: keptCollection,
   });
   if (kept && reversed.status === "REVERSED") {
     await postJournalEntry(tx, {

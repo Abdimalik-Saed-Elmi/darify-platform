@@ -41,6 +41,12 @@ async function setup() {
   db.seed("company", { id: C, currency: "USD", timezone: "Africa/Mogadishu" });
   db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 0, isDeleted: false, isActive: true });
   db.seed("unit", { id: "u1", companyId: C, buildingId: "b1", isDeleted: false });
+  // u2 belongs to Owner o1 on a 10% Service Fee, so the kept part has an Owner and a fee to split
+  // (the owner's ruling of 18 November 2026, 10:00). u1 stays the Company's own, as the control.
+  db.seed("unit", { id: "u2", companyId: C, buildingId: "b1", isDeleted: false });
+  db.seed("ownership", { companyId: C, unitId: "u2", ownerId: "o1", isDeleted: false, isActive: true, startDate: day("2025-01-01") });
+  db.seed("managementMandate", { id: "m1", companyId: C, unitId: "u2", ownershipId: null, startDate: day("2025-01-01"), endDate: null, isActive: true, isDeleted: false, origin: "RECORDED", feesAreAssumed: false, periodApportionment: "WHOLE_PERIOD" });
+  db.seed("unitFeeSettings", { companyId: C, unitId: "u2", mandateId: "m1", serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [], isDeleted: false });
   await ensureChartOfAccounts(db.direct, C);
   const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) => withCashAndBankTransaction(work, { client: db.runner });
   return { db, run };
@@ -48,13 +54,13 @@ async function setup() {
 type Ctx = Awaited<ReturnType<typeof setup>>;
 
 /** A Payment with no Invoice, taken and sitting in the Cash box. */
-function takePayment(ctx: Ctx, id: string, amount: number, paidAt: Date, invoiceId: string | null = null) {
+function takePayment(ctx: Ctx, id: string, amount: number, paidAt: Date, invoiceId: string | null = null, unitId = "u1") {
   ctx.db.seed("financialPayment", {
     id,
     companyId: C,
     receiptNumber: `RCP-${id}`,
     tenantId: "t1",
-    unitId: "u1",
+    unitId,
     invoiceId,
     amount,
     paidAt,
@@ -96,9 +102,9 @@ const refund = (ctx: Ctx, id: string, amount: number, refundAmount: number, paid
         receiptNumber: `RCP-${id}`,
         paidAt,
         invoiceId,
+        unitId: (ctx.db.all("financialPayment").find((p) => p.id === id)?.unitId as string) ?? "u1",
         fromSecurityDeposit: ((ctx.db.all("financialPayment").find((p) => p.id === id)?.fromSecurityDeposit as boolean) ?? false),
         tenantId: "t1",
-        unitId: "u1",
       } as never,
       refundAmount,
       cashDescription: `Refund of RCP-${id}`,
@@ -356,6 +362,86 @@ describe("a partly refunded Payment, with no Books Start Date", () => {
     const preview = await previewBooksCatchUp(ctx.db.direct, C);
     expect(preview.counts.PAYMENT_REFUND_KEPT ?? 0, "no cash came in, so none is posted out").toBe(0);
     expect(preview.warnings.join(" ")).toMatch(/never arrived as cash/);
+  });
+
+  it("PLANTED: on an OWNER'S unit the kept part is the Owner's money, less the fee - through the catch-up", async () => {
+    const ctx = await setup();
+    /*
+     * The owner, 18 November 2026, 10:00: "The 700 that stays is rent collected on somebody else's
+     * behalf... The owner is owed the 700, less the fee on it. The fee is the company's income."
+     *
+     * And why this case and not the live one: "the third path will replay it over every historical
+     * partial refund the moment one does." The catch-up is the path that would replay it, so the
+     * catch-up is where it has to be proved.
+     */
+    takePayment(ctx, "p20", 1000, day("2026-10-10"), null, "u2");
+    // The Owner's collection for the payment, as the live Payment path writes it: rent 1000, fee 100.
+    for (const [type, amount] of [["RENT_INCOME", 1000], ["SERVICE_FEE", 100]] as const) {
+      ctx.db.seed("ownerLedgerTransaction", {
+        companyId: C,
+        ownerId: "o1",
+        unitId: "u2",
+        type,
+        amount,
+        referenceType: "FINANCIAL_PAYMENT",
+        referenceId: "p20",
+        isDeleted: false,
+      });
+    }
+    await refund(ctx, "p20", 1000, 300, day("2026-10-10"));
+    await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { booksStartDate: day("2026-10-01") } });
+
+    const out = await runBooksCatchUp(C, { db: ctx.db.direct, run: ctx.run });
+    expect(out.failed).toEqual([]);
+    expect(out.counts.PAYMENT_REFUND_KEPT).toBe(1);
+
+    // 700 kept of 1000 is seven tenths: rent 700, fee 70. The Owner is owed 630; the fee is ours.
+    expect(await balance(ctx, { systemKey: "OWNER_FUNDS_PAYABLE" }, "credit")).toBe(630);
+    expect(await balance(ctx, { systemKey: "SERVICE_FEE_INCOME" }, "credit")).toBe(70);
+    expect(await balance(ctx, { systemKey: "OTHER_INCOME" }, "credit"), "not the Company's income").toBe(0);
+    expect(await balance(ctx, { cashAndBankAccountId: "cash" })).toBe(700);
+  });
+
+  it("PLANTED: and the Owner SEES it - the kept rent and its fee are on their statement", async () => {
+    const ctx = await setup();
+    takePayment(ctx, "p21", 1000, day("2026-10-10"), null, "u2");
+    for (const [type, amount] of [["RENT_INCOME", 1000], ["SERVICE_FEE", 100]] as const) {
+      ctx.db.seed("ownerLedgerTransaction", {
+        companyId: C,
+        ownerId: "o1",
+        unitId: "u2",
+        type,
+        amount,
+        referenceType: "FINANCIAL_PAYMENT",
+        referenceId: "p21",
+        isDeleted: false,
+      });
+    }
+    await refund(ctx, "p21", 1000, 300, day("2026-10-10"));
+    /*
+     * "The owner never sees money that is theirs" is a statement about the STATEMENT, so the books
+     * alone do not answer it. The kept collection is appended under its own reference type.
+     */
+    const kept = ctx.db
+      .all("ownerLedgerTransaction")
+      .filter((r) => r.referenceType === "FINANCIAL_PAYMENT_REFUND_KEPT" && !r.isDeleted)
+      .map((r) => ({ type: r.type, amount: r.amount }))
+      .sort((a, b) => String(a.type).localeCompare(String(b.type)));
+    expect(kept).toEqual([
+      { type: "RENT_INCOME", amount: 700 },
+      { type: "SERVICE_FEE", amount: 70 },
+    ]);
+  });
+
+  it("on the Company's OWN unit the kept part is still the Company's income", async () => {
+    const ctx = await setup();
+    // The control: no Owner, so there is nobody else it could belong to.
+    takePayment(ctx, "p22", 1000, day("2026-10-10"));
+    await refund(ctx, "p22", 1000, 300, day("2026-10-10"));
+    await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { booksStartDate: day("2026-10-01") } });
+    await runBooksCatchUp(C, { db: ctx.db.direct, run: ctx.run });
+    expect(await balance(ctx, { systemKey: "OTHER_INCOME" }, "credit")).toBe(700);
+    expect(await balance(ctx, { systemKey: "OWNER_FUNDS_PAYABLE" }, "credit")).toBe(0);
   });
 
   it("and it is idempotent: a second run has nothing to do", async () => {

@@ -29,6 +29,7 @@ import {
 } from "@/services/books/rent-posting-plans";
 import {
   DEPOSIT_SETTLEMENT_REFERENCE,
+  PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE,
   holdingDepositAccountFor,
   holdingDepositPaymentIds,
   invoiceOwnerForPosting,
@@ -352,6 +353,26 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
    * it out lost the kept part exactly as filtering a cancelled advance lost its disbursement.
    */
   const paymentRefundMovements = await cashMovementsByReference(db, companyId, CASH_AND_BANK_REFERENCE.PAYMENT_REFUND);
+  /*
+   * WHAT THE OWNER WAS CREDITED FOR THE KEPT PART (the owner, 18 November 2026, 10:00: the kept part
+   * is the owner's money less the fee). The live path writes these rows under their own reference
+   * type, and the Owner Ledger does not consult the books - so they are there even for a Company
+   * that never started its books, which is exactly the case this candidate exists for.
+   */
+  const keptOwnerRows = await db.ownerLedgerTransaction.findMany({
+    where: {
+      companyId,
+      isDeleted: false,
+      referenceType: PAYMENT_REFUND_KEPT_OWNER_LEDGER_REFERENCE,
+      type: { in: [OwnerLedgerType.RENT_INCOME, OwnerLedgerType.SERVICE_FEE, OwnerLedgerType.OTHER_FEE] },
+    },
+    select: { ownerId: true, type: true, amount: true, referenceId: true },
+  });
+  const keptOwnerByPayment = new Map<string, { ownerId: string; type: string; amount: number }[]>();
+  for (const r of keptOwnerRows) {
+    if (!r.referenceId) continue;
+    keptOwnerByPayment.set(r.referenceId, [...(keptOwnerByPayment.get(r.referenceId) ?? []), r]);
+  }
   // Asked for by a filter, never read off the row: `fromHoldingDeposit` is in the global omit config,
   // so it is `undefined` on every whole-row read (the block above does the same for live Payments).
   const refundedFromHolding = await holdingDepositPaymentIds(
@@ -391,7 +412,14 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
     if (debits.length > 1) {
       multiRefunded.push(`${payment.receiptNumber} (${debits.length})`);
     }
-    const lines = planRefundKeptJournal({ accountId, paymentAmount, refundAmount });
+    const lines = planRefundKeptJournal({
+      accountId,
+      paymentAmount,
+      refundAmount,
+      // The same answer the live path gives: the owner's money, less the fee, read from what the
+      // live path recorded rather than worked out again here.
+      ownerCollection: collectionOf(keptOwnerByPayment.get(payment.id) ?? []),
+    });
     if (!lines) {
       // The plan is the one arbiter of whether anything was kept, so the figure is not computed
       // twice. Nothing kept means a full refund - or, if the refunds exceed the Payment, something

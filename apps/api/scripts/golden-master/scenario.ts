@@ -576,14 +576,23 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     if (t.financialPaymentId) createdPayments.push(t.financialPaymentId);
     touchedInvoices.add(t.invoiceId);
   }
-  // R01-R02: a partial refund of W06 (60 of 200), then the same refund again.
+  /*
+   * R01-R02: a partial refund of W06 (60 of 200), then the same refund again.
+   *
+   * THE INTENT LINE BELOW CHANGED DELIBERATELY ON 18 NOVEMBER 2026. It read "the 140 kept is Other
+   * Income", and the owner overruled that at 10:00: "the 140 that stays is rent collected on
+   * somebody else'"'"'s behalf... the owner is owed it, less the fee on it. The fee is the company'"'"'s
+   * income." His instruction about this very line: it "is now wrong and must change deliberately,
+   * with the reason recorded, not quietly re-recorded. A declared expectation that encodes a defect
+   * is the most expensive kind, because it defends it."
+   */
   const REFUND = "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi";
   const refund = async (name: string, intent: string, paymentId: string, body: { amount?: number }) => {
     const response = await call(paymentCtl.refundWaafiPayment as Handler, { params: { paymentId }, body });
     waafi.push({ step: name, intent, endpoint: REFUND, request: { params: { paymentId }, body }, response });
   };
   net.expect("API_REVERSAL", (r) => okReply({ state: "APPROVED", transactionId: (r.serviceParams as { transactionId: string }).transactionId }));
-  await refund("R01", "refund 60 of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, the 140 kept is Other Income", tx104.financialPaymentId!, { amount: 60 });
+  await refund("R01", "refund 60 of W06's 200 through WaafiPay: the payment is REFUNDED, its postings reversed, and the 140 kept is the Owner's money less the fee on it", tx104.financialPaymentId!, { amount: 60 });
   await refund("R02", "refund W06 again (refused: already refunded)", tx104.financialPaymentId!, {});
   await cancelStep("C04", "cancel the WaafiPay payment of Waberi Heights 305 (refused: gateway payments are refunded, not cancelled)", tx305.financialPaymentId!, {
     reason: "Tenant asked to pay cash",

@@ -436,7 +436,21 @@ describe("Payment postings", () => {
     ).rejects.toThrow(/Books Start Date/);
   });
 
-  it("partial refund: entry reversed, refund leaves cash, what was kept is Other Income", async () => {
+  /**
+   * CHANGED DELIBERATELY on 18 November 2026. Its name and its assertions used to read "what was
+   * kept is Other Income", with OTHER_INCOME 50 and an Owner Ledger total of 0 - the answer the
+   * owner overruled at 10:00:
+   *
+   *   "The 700 that stays is rent collected on somebody else's behalf... The owner is owed the 700,
+   *    less the fee on it. The fee is the company's income... Crediting the whole 700 to Other
+   *    Income overstates the company's profit and - worse - the owner never sees money that is
+   *    theirs."
+   *
+   * Recorded rather than quietly re-expected, for the reason he gave about the golden master's
+   * intent line: a declared expectation that encodes a defect is the most expensive kind, because
+   * it defends it.
+   */
+  it("partial refund: entry reversed, refund leaves cash, and what was kept is the Owner's less the fee", async () => {
     const ctx = await setup();
     await issueInvoice(ctx, { id: "i1", unitId: "u1", rent: 500 });
     await pay(ctx, { id: "p1", invoiceId: "i1", unitId: "u1", amount: 500, allocation: alloc({ RENT: 500 }), accountId: "bank" });
@@ -451,8 +465,15 @@ describe("Payment postings", () => {
       }),
     );
     expect(ctx.db.all("account").find((a) => a.id === "bank")!.balance).toBe(5050);
-    expect(await key(ctx, "OTHER_INCOME", "credit")).toBe(50);
-    expect(ownerLedgerTotal(ctx.db)).toBe(0);
+    /*
+     * 50 kept of a 500 payment is a tenth, and the collection was rent 500 with a 10% fee - so the
+     * kept tenth is rent 50 and fee 5. The Owner is owed 45; the Company earns the 5 it managed for.
+     */
+    expect(await key(ctx, "OWNER_FUNDS_PAYABLE", "credit")).toBe(45);
+    expect(await key(ctx, "SERVICE_FEE_INCOME", "credit")).toBe(5);
+    expect(await key(ctx, "OTHER_INCOME", "credit"), "not the Company's income any more").toBe(0);
+    // And the Owner SEES it, which is the half of his ruling his own words are about.
+    expect(ownerLedgerTotal(ctx.db), "the Owner is owed the kept rent less the fee").toBe(45);
     await expectInvariants(ctx);
   });
 });
