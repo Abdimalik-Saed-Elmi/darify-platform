@@ -192,13 +192,23 @@ export function planRefundKeptJournal(refund: {
   refundAmount: number;
   ownerCollection?: OwnerRentCollection | null;
   unitId?: string | null;
-  buildingId?: string | null;
 }): JournalLineInput[] | null {
   const kept = roundMoney(amt(refund.paymentAmount) - amt(refund.refundAmount));
   if (kept <= 0) return null;
-  // The Unit and Building, as every owner line in `planPaymentJournal` carries them. The old
-  // single OTHER_INCOME line had none, so these were invisible to a per-unit ledger read until the
-  // review pointed it out; owner money is dimensioned everywhere else in this file.
+  /*
+   * THE UNIT, AND NOT YET THE BUILDING, AND THE SIGNATURE SAYS SO.
+   *
+   * The old single OTHER_INCOME line carried no dimension at all, so the kept money was invisible
+   * to a per-unit ledger read until the review pointed it out. The Unit is set here.
+   *
+   * The Building is NOT, and this took a `buildingId?` parameter for a few hours that NEITHER caller
+   * ever passed - a dimension that looked handled in the signature and was null in every row the
+   * golden master produced. `FinancialPayment` has no `buildingId`; it would have to be read from
+   * the Invoice or the Unit, in the live path and in the catch-up, which is a second change to two
+   * money paths and belongs in the lane behind its own review. Taken out rather than left looking
+   * done: the neighbouring PAYMENT lines carry `building=`, these carry only `unit=`, and until that
+   * read exists a building-level income read will not see this income.
+   */
   const d = dims(refund);
   const lines: JournalLineInput[] = [{ cashAndBankAccountId: refund.accountId, debit: kept, ...d }];
   const owner = refund.ownerCollection;

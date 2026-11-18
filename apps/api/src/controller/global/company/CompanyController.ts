@@ -79,14 +79,14 @@ export const createCompany = async (req: Request, res: Response) => {
       .json({ success: false, error: "Company information required" });
   }
 
+  if (sendsAllowance(req.body)) {
+    return res.status(400).json({ success: false, error: ALLOWANCE_IS_NOT_A_COMPANY_FIELD });
+  }
+
   // Convert string values to proper types for validation
   const processedBody = {
     ...req.body,
     isActive: req.body.isActive === "true" || req.body.isActive === true,
-    maxBuildings:
-      req.body.maxBuildings ?? req.body.maxBranches
-        ? parseInt(String(req.body.maxBuildings ?? req.body.maxBranches), 10)
-        : undefined,
   };
 
   // Brief 15 A (ledger review F1): registration's schema carries the zone default; updates do not.
@@ -214,7 +214,7 @@ export const createCompany = async (req: Request, res: Response) => {
         address: body.address,
         currency: body.currency,
         isActive: body.isActive ?? true,
-        maxBuildings: body.maxBuildings,
+        // The allowance is the plan's included count plus grants; the column keeps its default.
         primaryColor: body.primaryColor || null,
         secondaryColor: body.secondaryColor || null,
       };
@@ -473,6 +473,37 @@ export const getCompanyById = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * THE BUILDING ALLOWANCE IS NOT A FIELD ON A COMPANY (the owner, 18 November 2026, 14:00, item 2).
+ *
+ *   "It is not a field on a company - it is the plan's included count plus overrides, and an
+ *    override carries a reason, a date and who granted it. ... Two doors to a price means the one
+ *    that asks for a reason gets skipped."
+ *
+ * This form wrote it directly, on create and on update. Both writes are gone, and sending the field
+ * is refused rather than ignored: a value silently dropped is the same lie as a value silently
+ * written, and platform staff would go on typing it.
+ *
+ * THE SENTENCE NAMES A ROUTE THAT EXISTS, which is his rule of 03:10 the same day. The override is
+ * granted and revoked, never edited, and `reason` is required on the model - so the door that is
+ * left is the one that records why.
+ *
+ * `Company.maxBuildings` itself stays for now: it is the included count for a company with no plan,
+ * and dropping the column is a migration of its own. Nothing writes it any more.
+ */
+const ALLOWANCE_IS_NOT_A_COMPANY_FIELD =
+  "A building allowance is not a company field: it is the plan's included count plus any granted overrides. " +
+  "To widen it, grant an extra_buildings override with POST /api/v1/global/selling/{companyId}/overrides, " +
+  "which records the reason, the dates and who granted it.";
+
+/** True when a request is trying to set the allowance by either of the names this form accepted. */
+function sendsAllowance(body: unknown): boolean {
+  if (!body || typeof body !== "object") return false;
+  const b = body as Record<string, unknown>;
+  const sent = (v: unknown) => v !== undefined && v !== null && v !== "";
+  return sent(b.maxBuildings) || sent(b.maxBranches);
+}
+
 const COMPANY_UPDATE_PRISMA_KEYS = [
   "name",
   "code",
@@ -482,7 +513,6 @@ const COMPANY_UPDATE_PRISMA_KEYS = [
   "city",
   "address",
   "logo",
-  "maxBuildings",
   "domain",
   "taxNumber",
   "registrationNumber",
@@ -504,7 +534,10 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       return res.status(404).json({ success: false, error: "Company not found" });
     }
 
-    const maxRaw = req.body.maxBuildings ?? req.body.maxBranches;
+    if (sendsAllowance(req.body)) {
+      return res.status(400).json({ success: false, error: ALLOWANCE_IS_NOT_A_COMPANY_FIELD });
+    }
+
     const processedBody = {
       ...req.body,
       /*
@@ -521,9 +554,6 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
        */
       ...(req.body.isActive !== undefined
         ? { isActive: req.body.isActive === "true" || req.body.isActive === true }
-        : {}),
-      ...(maxRaw !== undefined && maxRaw !== "" && maxRaw !== null
-        ? { maxBuildings: parseInt(String(maxRaw), 10) }
         : {}),
     };
 

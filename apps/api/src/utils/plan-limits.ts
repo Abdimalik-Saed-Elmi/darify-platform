@@ -1,5 +1,6 @@
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { grantedExtraBuildings, overrideIsLive } from "@/services/company-override.service";
 import {
   STAFF_LOGIN_ROLES,
   exceedsLimit,
@@ -44,29 +45,44 @@ export class PlanLimitError extends Error {
 const STAFF_ROLES = STAFF_LOGIN_ROLES as UserRole[];
 
 /**
- * The effective limits for a Company. Without an active Plan, Buildings are
- * capped by Company.maxBuildings and Units are uncapped — see plan-limit-rules.ts.
+ * The effective limits for a Company: the included count PLUS its live `extra_buildings` grants.
+ *
+ * The grants were missing here until 18 November 2026 (his item 2), so the override that carries a
+ * reason, a date and a granter moved the BILL and not the LIMIT. `overrideIsLive` and
+ * `grantedExtraBuildings` are the same two functions the bill uses, deliberately: a limit and a
+ * charge that disagree about which grants are live is the same defect one layer down.
+ *
+ * Without an active Plan, Buildings fall back to Company.maxBuildings (plus grants) and Units are
+ * uncapped — see plan-limit-rules.ts.
  */
 export async function getCompanyPlanLimits(
   companyId: string,
 ): Promise<CompanyPlanLimits> {
-  const company = await prisma.company.findUnique({
-    where: { id: companyId },
-    select: {
-      maxBuildings: true,
-      currentPlan: {
-        select: {
-          name: true,
-          maxBuildings: true,
-          maxUnits: true,
-          maxStaffUsers: true,
-          isActive: true,
+  const [company, overrides] = await Promise.all([
+    prisma.company.findUnique({
+      where: { id: companyId },
+      select: {
+        maxBuildings: true,
+        currentPlan: {
+          select: {
+            name: true,
+            maxBuildings: true,
+            maxUnits: true,
+            maxStaffUsers: true,
+            isActive: true,
+          },
         },
       },
-    },
-  });
+    }),
+    prisma.companyOverride.findMany({
+      where: { companyId, kind: "extra_buildings" },
+      select: { kind: true, amount: true, percent: true, buildings: true, startsOn: true, endsOn: true, revokedAt: true },
+    }),
+  ]);
 
-  return resolvePlanLimits(company);
+  const at = new Date();
+  const live = overrides.filter((o) => overrideIsLive(o, at));
+  return resolvePlanLimits(company, grantedExtraBuildings(live));
 }
 
 export async function checkPlanLimit(

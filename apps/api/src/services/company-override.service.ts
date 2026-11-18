@@ -218,6 +218,24 @@ export type LiveOverride = { kind: string; amount: number | null; percent: numbe
  * The order is his: the pinned price, plus the buildings over the allowance at the pinned rate,
  * minus the percentage, minus the money off. Never below zero.
  */
+/**
+ * THE GRANTED EXTRA BUILDINGS, SUMMED AND CLAMPED, IN ONE PLACE (18 November 2026, item 2).
+ *
+ * This was inline in `computeBilling` and so the BILL was the only thing that knew about a grant.
+ * `resolvePlanLimits` - what a company is ALLOWED - read the plan's count alone and never an
+ * override, so a grant of three with its reason and its date moved the bill and not the limit: the
+ * company was charged as though it had eight included and refused the sixth building. The door that
+ * asks for a reason was the door that did nothing.
+ *
+ * Both readers now call this, so the number has one source and one clamp. Clamped PER ROW, which is
+ * the stricter half of the 17 November finding: a stored `-6` is not a smaller allowance, it is not
+ * a grant at all, and on the limit side a negative sum would refuse a building a company already
+ * holds.
+ */
+export function grantedExtraBuildings(live: readonly LiveOverride[]): number {
+  return live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + safeCount(o.buildings), 0);
+}
+
 export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[], buildingsUsed: number) {
   /*
    * A NEGATIVE GRANT CONTRIBUTES NOTHING, and this is the clamp that actually closes finding 1.
@@ -229,7 +247,7 @@ export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[
    *
    * Clamped per ROW rather than on the sum, so one bad row cannot cancel out a real one either.
    */
-  const extraBuildingsGranted = live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + safeCount(o.buildings), 0);
+  const extraBuildingsGranted = grantedExtraBuildings(live);
   const discountAmount = live.filter((o) => o.kind === "discount_amount").reduce((n, o) => n + safeAmount(o.amount), 0);
   const discountPercent = live.filter((o) => o.kind === "discount_percent").reduce((n, o) => n + safeAmount(o.percent), 0);
 

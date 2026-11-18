@@ -3,8 +3,13 @@
  *
  * A negative limit means "unlimited".
  *
+ * THE BUILDING ALLOWANCE IS THE INCLUDED COUNT PLUS THE LIVE GRANTS (the owner, 18 November 2026,
+ * item 2: "it is not a field on a company - it is the plan's included count plus overrides").
+ * `grantedExtraBuildings` in company-override.service.ts sums and clamps them; this file takes the
+ * number, because it is pure by contract and does not read a database.
+ *
  * Fallback when a Company has no active Plan:
- * - Buildings: capped by Company.maxBuildings (default 5).
+ * - Buildings: capped by Company.maxBuildings (default 5), plus the same grants.
  * - Units: NOT capped. Company has no per-company Unit limit, and reusing the
  *   Building cap as a Unit cap (the old behaviour) blocked a Company with one
  *   Building of more than five Units. The Building cap already bounds growth.
@@ -82,13 +87,24 @@ export function planLimitRefusal(input: {
   return `${allows} You have ${input.current} and this adds ${input.requested}. Contact Sukaan support to move to a larger plan.`;
 }
 
+/**
+ * `grantedExtraBuildings` is the sum from the Company's live overrides (0 when it has none). A
+ * negative total is clamped here as well as at the row, so that no caller can hand this function a
+ * number that REDUCES what a company may hold.
+ *
+ * An unlimited base (-1) stays unlimited: a grant cannot turn "everything" into a number, and -1 is
+ * the sentinel every reader in this codebase takes to mean unlimited.
+ */
 export function resolvePlanLimits(
   company: CompanyPlanSnapshot | null | undefined,
+  grantedExtraBuildings = 0,
 ): CompanyPlanLimits {
+  const granted = Math.max(0, grantedExtraBuildings);
+  const withGrants = (included: number) => (isUnlimited(included) ? UNLIMITED : included + granted);
   const plan = company?.currentPlan;
   if (!plan?.isActive) {
     return {
-      maxBuildings: company?.maxBuildings ?? NO_PLAN_DEFAULT_MAX_BUILDINGS,
+      maxBuildings: withGrants(company?.maxBuildings ?? NO_PLAN_DEFAULT_MAX_BUILDINGS),
       maxUnits: NO_PLAN_DEFAULT_MAX_UNITS,
       maxStaffUsers: NO_PLAN_DEFAULT_MAX_STAFF_USERS,
       hasActivePlan: false,
@@ -96,7 +112,7 @@ export function resolvePlanLimits(
     };
   }
   return {
-    maxBuildings: plan.maxBuildings,
+    maxBuildings: withGrants(plan.maxBuildings),
     maxUnits: plan.maxUnits,
     maxStaffUsers: plan.maxStaffUsers,
     hasActivePlan: true,
