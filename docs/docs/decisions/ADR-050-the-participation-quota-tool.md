@@ -149,6 +149,58 @@ code and a sentence. One caveat for whoever reads it: the sentence sizes the rem
 whole** ("0.6%"), never against the holder's own share ("42% more than his neighbour"). The API
 returns the materials for that sentence and never says it.
 
+## Taken on the recommendation: "unit number ascending" means one thing
+
+**The tie-break's comparator is unified on `compareUnitNumbers(a, b) || id ascending`.** The owner named
+the tie-break - *"order by unit number, ascending, and say so in the response and on the screen"* - and
+a review found the phrase meant **three** different things in this system:
+
+| where | comparator |
+|---|---|
+| the tie-break, `association.service.ts:166` | `String(n).localeCompare(…, "en", { numeric: true })` then id |
+| the read side that carries `tookRemainder` to the screen, `:583` | the same, but locale **`undefined`** and **no id fallback** |
+| the house order on 30+ screens, `src/utils/unit-order.ts` | `compareUnitNumbers` - letter-prefixed numbers **before** digit-prefixed, no id fallback |
+
+**The decision, and why it is safe.** The two comparators disagree on exactly two classes of input:
+letter-prefixed numbers (`G01` before `101`) and case-folding (`a1` vs `A1`). Over **193,600 ordered
+pairs of all-numeric unit numbers there were zero disagreements**, so in a normal building **no owner's
+figure moves**. `compareUnitNumbers` is the order a person actually sees, so it is the one the stated
+rule must mean. The read-side sort's `locale: undefined` was a defect on its own account - a
+host-dependent order on the path that shows a person his own levy.
+
+**Two constraints the unification must respect, and the second is not a loose end.**
+
+1. **`compareUnitNumbers` has no id tie-break** - `compareUnitNumbers("5", "5") === 0`. Substituting it
+   naively would **delete** the determinism the ruling asks for in the two-Buildings-one-number case, so
+   the rule is `compareUnitNumbers(a, b) || idAscending`, never `compareUnitNumbers` alone.
+2. **The screen's canonical order groups by Building first; the tie-break is flat.** So in a
+   multi-Building association the comparator now agrees while the rendered order still interleaves.
+   **That is the ruling, not an oversight** - his words were "unit number, ascending", not "Building
+   then unit number" - and it is written down here rather than quietly closed, because the next person
+   to notice it will otherwise read it as a bug.
+
+## What the old float divisor could and could not do
+
+Recorded because the two halves are both true and only one is obvious. `ownership-shares.ts` summed the
+parts as a **float** before dividing, which above 2^53 gave a silently wrong divisor - and never threw,
+because a float sum of integers stays integer-valued even when rounded, so `BigInt()` accepted it.
+
+**It never produced a wrong bill.** The function floors with its divisor and then distributes
+`10000 - sum(floors)`, so **the schedule always still summed to exactly 10000**, and across 200,000
+random constructions the basis-point figures never differed. What went wrong was **who was named**: a
+Unit holding an exact share was marked as having taken a leftover point that nobody dropped. A false
+audit record, not a false figure.
+
+**And under the count check this ADR describes, that same state is now a save that is refused outright**
+- six rows marked against a recomputed leftover of five. So the defect went from invisible to impossible
+rather than from wrong to right.
+
+**The reach was wider than the quota tool.** `parts` has no upper bound anywhere -
+`UnitHandoverValidation.ts` is `z.number().int().positive().optional()` with no `.max` - so the inexact
+sum was reachable through the handover door as well. The guarantee rests on the arithmetic of the 2^53
+boundary, **not** on parts being small, and that distinction is load-bearing the day a third caller
+appears.
+
 ## One residue in a developer database, owed nothing
 
 A dev database that ran the three hours when the column was `basisInput Float?` keeps rows with
