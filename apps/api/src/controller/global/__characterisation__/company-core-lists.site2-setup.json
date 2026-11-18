@@ -13,6 +13,7 @@
           "isActive": false,
           "isDeleted": false,
           "logo": "https://files.test/logo/logo.png",
+          "maxBuildings": 5,
           "name": "Company C",
           "phone": "0612345678",
           "primaryColor": null,

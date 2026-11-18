@@ -14,5 +14,15 @@ import path from "path";
  */
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
-  test: { include: ["src/**/*.test.ts", "scripts/**/*.test.ts"], environment: "node" },
+  test: {
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    environment: "node",
+    /*
+     * THE SUITE DOES NOT READ `.env` (18 November 2026). See src/test-support/no-dotenv.setup.ts: a
+     * `.env` written so the app could be clicked through by hand turned three green tests red,
+     * including two characterisation suites whose job is to answer "exactly as on the base commit".
+     * Absent is the state every frozen answer was recorded under, and the state CI runs in.
+     */
+    setupFiles: ["src/test-support/no-dotenv.setup.ts"],
+  },
 });

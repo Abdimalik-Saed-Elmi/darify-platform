@@ -12,6 +12,21 @@ import type { Request, Response } from "express";
  * captured on the parent commit, before any rewrite, and is compared
  * deep-equal afterwards, including `_count` values and nested `buildings[].units`.
  *
+ * SITE 2's FROZEN COMPANY GAINED `maxBuildings: 5` ON 18 NOVEMBER 2026, and the reason matters
+ * because a frozen file that moves is the one place a regression hides.
+ *
+ * `createCompany` used to pass `maxBuildings: body.maxBuildings` into the create, and this form does
+ * not send it, so the value was `undefined`. The fake builds a row as
+ * `{ ...schemaDefaults, ...doc }`, so an explicitly-undefined key OVERWRITES the schema default -
+ * and the frozen answer recorded a Company with no `maxBuildings` at all. Real Mongo could never
+ * store that row: the column is `Int @default(5)` and not nullable, and real Prisma drops an
+ * undefined key, so production stored 5 both before and after.
+ *
+ * The owner's ruling of 14:00 item 2 took the write away, so the key is no longer passed at all and
+ * the default survives. **The figure in production did not change; the fiction in the fake did.** The
+ * other seven frozen files already showed `maxBuildings: 5`, and site 2 was the only one that did
+ * not.
+ *
  * The data runs on the in-memory database in schema mode, with a fixed clock
  * and a fresh database per test. Two limits of the fake, handled here:
  * - It ignores `select` for scalar fields (it returns whole rows). Each test
