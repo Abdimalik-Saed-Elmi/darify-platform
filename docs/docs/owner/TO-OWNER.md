@@ -79,6 +79,40 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## Item C: no wrong figure, and the nicest thing a review has told me today
+
+**The money reviewer re-derived the arithmetic in its own BigInt implementation and ran the built
+modules outside the repository rather than trusting the suites.** Your seventy-unit case gives a worst
+gap between any two owners of **one basis point**. The AREA figures that moved - 4855/3398/1747 became
+4854/3398/1748 - are the **arithmetically correct** largest-remainder result: the point now goes to the
+largest *fraction* (the 90,000 flat) instead of the largest *unit* (the 250,000 one). That is your
+ruling visible in three numbers.
+
+**And it found something about the old code that is worth more than the fix.** The share function
+summed its divisor as a **float**, which above 2^53 was silently wrong - and never threw, because a
+float sum of whole numbers stays whole even when rounded. But here is the half I would not have
+guessed: **it never produced a wrong bill.** The schedule always still summed to exactly 10000. What it
+produced was a **false audit record** - a flat named as having taken a leftover point that nobody
+dropped. Across 200,000 constructions the figures never differed; only the name did.
+
+**And under the count check this cycle built, that same state is now refused outright** rather than
+stored. The defect went from invisible to impossible, not from wrong to right. Both halves are in
+ADR-050, because "the figures were always right" and "the building could not have been saved" are both
+true and only one of them is obvious.
+
+## A decision I took rather than bringing to you
+
+**Your tie-break - "order by unit number, ascending" - meant three different things in this system.**
+The tie-break's own comparator; the read side that carries the flag to the screen, which used a
+**host-dependent locale** and no id fallback; and the comparator thirty-odd screens actually sort by,
+which puts `G01` before `101`. I have unified them on the one a person sees, plus the id fallback.
+
+**It moves nothing**: over 193,600 ordered pairs of all-numeric unit numbers the two disagree **zero**
+times. They differ only on letter-prefixed numbers and case-folding. And one thing stays divergent **on
+purpose** and is written down rather than quietly closed: the screens group by Building first and the
+tie-break is flat, because you said "unit number, ascending" and not "Building then unit number". The
+next person to notice that will otherwise read it as a bug.
+
 ## The theme split: what the review found, and the one line I want you to read
 
 **It passed the part I was most worried about.** The builder had changed its own test's assertions,
@@ -318,6 +352,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 24 | 22:55 | a usage limit stopped all four; all four resumed | nothing landed. The five-hour limit cut every agent off mid-run. **Their work is on disk and the API worktree still compiles at `tsc 0`** — 21 files modified, nothing half-written in a breaking state. All four resumed from where they stopped rather than restarted, so no work was repeated | tsc 0 on the API worktree after the interruption |
 | 25 | 23:40 | **H landed.** B built, M+N+Q built and under review, C diagnosed and resumed | **`33e23d2`** - the granter's name. **B is built but does NOT land yet** (see below). **M+N+Q** is built and green on all four web checks, but it changed its own test's assertions, so a reviewer who did not write it is on it now. **C** came back green (302 passing on clean source), and my reading of its four failures was WRONG - see the correction below. **R** still building | tsc 0, architecture 17/17, the granter suite 6/6 with 3 of 4 plants red and the fourth mis-aimed (below) |
 | 26 | 00:05 | the theme split reviewed by someone who did not build it; three findings sent back | nothing landed. The review **passed** the test rewrite and the guard's mechanism, and found **three things before it lands**: the non-negotiable rule is unenforced in the two files where a theme writer lives, "both settings screens" reaches one company settings screen of five, and **the dashboard hero - the first row of your own table - did not move at all**. Builder resumed with six fixes | tsc 0, lint ratchet 0 (628 findings against a 629 baseline), the colour suite 55/55, the guard's self-test dead under 6 separate mutations, 21 independent plants |
+| 27 | 00:25 | C reviewed by a money reviewer: **no wrong figure**. Four closes sent back, and I took the comparator decision | nothing landed. The reviewer re-derived every figure in its own BigInt reference and ran C's compiled modules outside the repository. The 70-unit case gives a worst gap of **1**. The AREA figures that moved are **correct**, not merely different. **I decided the comparator rather than bringing it to you** - recorded in ADR-050 | the 1-to-97 sweep independently reproduced, 0 failures; 193,600 ordered comparator pairs, 0 disagreements; 300,000 random share sets + an exhaustive 64,000-set sweep on the core change, 0 divergences |
 
 ---
 
