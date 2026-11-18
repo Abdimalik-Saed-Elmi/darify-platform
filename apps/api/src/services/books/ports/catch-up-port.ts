@@ -46,12 +46,18 @@ export const CATCH_UP_KINDS = [
    * not set its Books Start Date. They are listed here, at the end, so that the kinds above - which
    * are the ones that existed before the measurement - are not read as part of the five.
    *
-   * Built so far: the Security Deposit refund. Still to come: the move-out settlement, the kept part
-   * of a partial refund, and a cancelled salary advance; the fourth, an advance recovered through
-   * payroll, REFUSES instead, because nothing durable records which payroll line recovered how much.
+   * Built: the Security Deposit refund, a cancelled salary advance (with the payment out it used to
+   * take with it), and the kept part of a partly refunded Payment. Still to come: the move-out
+   * settlement. The fifth, an advance recovered through payroll, RECORDS the recovery first - the
+   * amount survives in the row, but the date and which payroll line did it do not, so there is
+   * nothing for a kind to read until that is written down.
+   *
+   * This list is the place that goes stale, so it is checked when a kind is added: it said "still to
+   * come: a cancelled salary advance" in the commit that added the cancelled salary advance.
    */
   "SECURITY_DEPOSIT_REFUND",
   "SALARY_ADVANCE_CANCEL",
+  "PAYMENT_REFUND_KEPT",
 ] as const;
 export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
 
@@ -73,6 +79,7 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
   SALARY_ADVANCE: "Salary advances",
   SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
   SALARY_ADVANCE_CANCEL: "Salary advances cancelled",
+  PAYMENT_REFUND_KEPT: "Kept from partly refunded Payments",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };

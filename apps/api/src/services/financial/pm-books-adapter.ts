@@ -18,6 +18,7 @@ import {
 import { JOURNAL_SOURCE, planExpenseJournal } from "@/services/books/posting-plans";
 import {
   planInvoiceJournal,
+  planRefundKeptJournal,
   planOwnerInvoiceJournal,
   planOwnerInvoicePaymentJournal,
   planOwnerPayoutJournal,
@@ -304,12 +305,143 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
   const payments = (
     await db.financialPayment.findMany({ where: { companyId, isDeleted: false } })
   ).filter((p) => p.status !== "REFUNDED");
-  const refunded = await db.financialPayment.count({
-    where: { companyId, status: "REFUNDED", paidAt: { gte: start } },
+  /*
+   * REFUNDED PAYMENTS, AND THE THIRD OF THE FIVE PATHS (the owner, 18 November 2026).
+   *
+   * A refunded Payment is never posted as a Payment: the live path reverses its entry in full, so
+   * the Invoice does not count it. For a FULL refund that is the end of it - money in and back out,
+   * nothing left behind.
+   *
+   * A PARTIAL refund is different, and the warning that used to stand here said otherwise to
+   * everyone who ran a catch-up: "they moved money in and back out", which is false when only part
+   * of it went back. What is left is the kept part, which the live path posts as Other Income
+   * (`planRefundKeptJournal`) - and with no Books Start Date it posted nothing, so cash sat in the
+   * bank with nothing behind it and no kind would ever post it.
+   *
+   * EVERY refund movement, not the earliest (the review of this change). The first version of this
+   * block used the helper that keeps one movement per reference - reintroducing, one path later and
+   * forty lines above the comment that forbids it, the exact loss path 1 had just closed. Two
+   * refunds of 100 and 600 on a Payment of 1000 posted 900 of income for 300 of cash, and said
+   * nothing. The refunds are summed, and more than one is named, because the live path could only
+   * ever have posted the first one (the source holds one entry) and the two then disagree.
+   *
+   * ON AN OWNER'S UNIT THE KEPT PART BECOMES THE COMPANY'S INCOME, and that is the LIVE path's
+   * judgement, not this change's: `reverseOwnerRentCollection` soft-deletes the owner's rent and fee
+   * rows in full, and `planRefundKeptJournal` credits OTHER_INCOME with no ownerId. It is reproduced
+   * here deliberately, because the alternative is cash with no entry at all - but it sits against
+   * the rule that owner rent is a liability and only the fee is income, so it is in TO-OWNER as a
+   * question rather than decided here.
+   */
+  const refundedPayments = await db.financialPayment.findMany({
+    where: { companyId, status: "REFUNDED" },
   });
-  if (refunded > 0) {
+  /*
+   * NOT FILTERED BY `isDeleted`. `cancelPaymentInBooks` cancels an already-refunded Payment by
+   * setting `isDeleted: true`, posts no cash movement for it (`alreadyRefunded`) and reverses only
+   * JOURNAL_SOURCE.PAYMENT - so the kept money stays in the bank and the kept entry stands. Filtering
+   * it out lost the kept part exactly as filtering a cancelled advance lost its disbursement.
+   */
+  const paymentRefundMovements = await cashMovementsByReference(db, companyId, CASH_AND_BANK_REFERENCE.PAYMENT_REFUND);
+  // Asked for by a filter, never read off the row: `fromHoldingDeposit` is in the global omit config,
+  // so it is `undefined` on every whole-row read (the block above does the same for live Payments).
+  const refundedFromHolding = await holdingDepositPaymentIds(
+    db,
+    companyId,
+    refundedPayments.map((p) => p.id),
+  );
+  let fullyRefunded = 0;
+  const unexplained: string[] = [];
+  const overRefunded: string[] = [];
+  const multiRefunded: string[] = [];
+  for (const payment of refundedPayments) {
+    const debits = (paymentRefundMovements.get(payment.id) ?? []).filter((m) => m.type === "DEBIT");
+    const last = debits[debits.length - 1];
+    if (!last) {
+      // No movement: cancelled rather than refunded, or data older than the movements. The amount
+      // cannot be known from here, so it is said and not guessed.
+      if (onOrAfter(payment.paidAt, start)) unexplained.push(payment.receiptNumber);
+      continue;
+    }
+    const accountId = payment.accountId;
+    const paymentAmount = payment.amount;
+    const refundAmount = Math.round(debits.reduce((n, m) => n + m.amount, 0) * 100) / 100;
+    /*
+     * A Payment whose cash never arrived as cash: a Security Deposit applied to rent at move-out, or
+     * a reservation's holding deposit transferred to the Lease. Debiting the Cash & Bank Account for
+     * what was kept would invent cash that never came in. Not reachable through the refund routes
+     * today - both demand a gateway reference - and `refundPaymentInBooks` has no guard, so it is
+     * refused here rather than posted wrong.
+     */
+    if (payment.fromSecurityDeposit || refundedFromHolding.has(payment.id)) {
+      warn(
+        `Payment ${payment.receiptNumber} was refunded but its money never arrived as cash (it came from a deposit); what was kept is not posted. Check it on the Payments page.`,
+      );
+      continue;
+    }
+    if (debits.length > 1) {
+      multiRefunded.push(`${payment.receiptNumber} (${debits.length})`);
+    }
+    const lines = planRefundKeptJournal({ accountId, paymentAmount, refundAmount });
+    if (!lines) {
+      // The plan is the one arbiter of whether anything was kept, so the figure is not computed
+      // twice. Nothing kept means a full refund - or, if the refunds exceed the Payment, something
+      // nobody can describe from here, and the two are not the same sentence.
+      if (refundAmount > paymentAmount + 0.005) overRefunded.push(payment.receiptNumber);
+      else if (onOrAfter(last.createdAt, start)) fullyRefunded += 1;
+      continue;
+    }
+    /*
+     * THE REFUND ON THE FAR SIDE OF THE START FROM THE PAYMENT. The candidate is dated by the
+     * refund's own movement, so a refund before the start is dropped by the books - and the kept
+     * cash then lands in the Opening Balances as equity instead of Other Income. The money is not
+     * lost; the period is, and nobody would be told. Path 1 warns on the mirror of this, so this
+     * does too.
+     */
+    if (last.createdAt.getTime() < start.getTime()) {
+      warn(
+        `Payment ${payment.receiptNumber} was refunded on ${last.createdAt.toISOString().slice(0, 10)}, before the start, so what it kept is counted in the Opening Balances rather than as income. Check it on the Payments page.`,
+      );
+    }
+    out.push({
+      kind: "PAYMENT_REFUND_KEPT",
+      sequence: CATCH_UP_SEQUENCE.PAYMENTS,
+      source: { type: JOURNAL_SOURCE.PAYMENT_REFUND_KEPT, id: payment.id },
+      date: last.createdAt,
+      memo: `Kept from partly refunded Payment ${payment.receiptNumber}`,
+      createdById: payment.recordedById,
+      lines: async () => lines,
+    });
+  }
+  if (fullyRefunded > 0) {
+    /*
+     * COUNTED ON THE REFUND'S OWN DAY, which is the same basis the candidate is filtered by. The
+     * first version counted every full refund in the company's history, including ones correctly
+     * inside the Opening Balances - and this preview runs on every System Start page load, polling
+     * every four seconds, telling the reader to go and check records that were never their problem.
+     */
     warn(
-      `${refunded} refunded Payment(s) dated after the start were not posted: they moved money in and back out. Check them on the Payments page.`,
+      `${fullyRefunded} fully refunded Payment(s) were not posted: money moved in and all of it back out, so there is nothing to record. Check them on the Payments page.`,
+    );
+  }
+  if (overRefunded.length > 0) {
+    warn(
+      `${overRefunded.length} Payment(s) were refunded for MORE than they were paid, which cannot be right: ${overRefunded
+        .slice(0, 5)
+        .join(", ")}${overRefunded.length > 5 ? "…" : ""}. Nothing is posted for them. Check them on the Payments page.`,
+    );
+  }
+  if (multiRefunded.length > 0) {
+    warn(
+      `${multiRefunded.length} Payment(s) have more than one refund payment: ${multiRefunded
+        .slice(0, 5)
+        .join(", ")}${multiRefunded.length > 5 ? "…" : ""}. What they kept is posted from the total refunded, which may differ from what was recorded at the time. Check them on the Payments page.`,
+    );
+  }
+  if (unexplained.length > 0) {
+    warn(
+      `${unexplained.length} refunded Payment(s) dated on or after the start have no refund movement to read, so what was kept cannot be worked out: ${unexplained
+        .slice(0, 5)
+        .join(", ")}${unexplained.length > 5 ? "…" : ""}. Check them on the Payments page.`,
     );
   }
   const byInvoice = new Map<string, typeof payments>();
@@ -667,6 +799,7 @@ export function registerPmBooksPorts(): void {
       "OWNER_INVOICE",
       "OWNER_INVOICE_PAYMENT",
       "SECURITY_DEPOSIT_REFUND",
+      "PAYMENT_REFUND_KEPT",
     ],
     sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
     sequences: [

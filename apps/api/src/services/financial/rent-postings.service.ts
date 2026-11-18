@@ -528,6 +528,37 @@ export async function refundPaymentInBooks(
    * ADDED (ADR-010 names one for Phase 1), this function must assert `now` as well, because `now` is
    * the date of everything it writes.
    */
+  /*
+   * TWO GUARDS THE SIBLING HAS AND THIS DID NOT (the review of 18 November 2026). Both are
+   * route-guarded today - the refund entry points demand a gateway reference, and they refuse a
+   * refund larger than the Payment - so this is the service refusing for itself rather than
+   * trusting the two callers it happens to have.
+   *
+   * A refund larger than the Payment: the reversal would take out more cash than came in, and the
+   * kept part goes negative, which nothing downstream can describe.
+   */
+  if (input.refundAmount > payment.amount + 0.005) {
+    throw new JournalRuleError(
+      `A refund of ${input.refundAmount.toFixed(2)} is more than the Payment of ${payment.amount.toFixed(2)}. Refund up to the amount paid, or cancel the Payment instead.`,
+    );
+  }
+  /*
+   * And a Payment whose money never arrived as cash - a Security Deposit applied to rent at
+   * move-out, or a reservation's holding deposit transferred to the Lease. Refunding it debits a
+   * Cash & Bank Account for money that account never received. `cancelPaymentInBooks` refuses the
+   * holding-deposit case already (`assertNotHoldingDepositTransfer`); this refuses both.
+   *
+   * THE HOLDING-DEPOSIT FLAG IS ASKED FOR, NOT READ OFF THE ROW. It is in the global omit config
+   * (prisma-client-options.ts), so `payment.fromHoldingDeposit` is `undefined` on every whole-row
+   * read - my first version of this guard tested it and could never have fired. That is what
+   * `holdingDepositPaymentIds` is for, and its own comment says so twelve lines above this one.
+   */
+  const fromHolding = (await holdingDepositPaymentIds(tx, companyId, [payment.id])).has(payment.id);
+  if (payment.fromSecurityDeposit || fromHolding) {
+    throw new JournalRuleError(
+      "This Payment came from a deposit rather than from the Tenant's own money, so it cannot be refunded as cash. Settle it on the Lease instead.",
+    );
+  }
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
   await tx.financialPayment.update({
     where: { id: payment.id },
