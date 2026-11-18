@@ -6,7 +6,7 @@ import {
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { billWaitingChargesIfLeaseEnded } from "@/services/utility/utility-charge.service";
-import { postSecurityDepositRefund } from "@/services/financial/rent-postings.service";
+import { refundSecurityDepositInBooks } from "@/services/financial/rent-postings.service";
 import { recomputeInvoiceBalances } from "@/services/financial/invoice.service";
 import {
   applyDepositSettlement,
@@ -14,11 +14,9 @@ import {
   securityDepositHeld, // brief 15 C (ledger review F2)
 } from "@/services/financial/deposit-settlement.service";
 import {
-  postCashAndBank,
   withCashAndBankTransaction,
 } from "@/services/financial/cash-and-bank-posting.service";
 import {
-  CASH_AND_BANK_REFERENCE,
   cashAndBankRuleMessage,
   isRetryableWriteConflict, // brief 15 C
   planSecurityDepositRefundEntries,
@@ -468,6 +466,31 @@ export const updateLease = async (req: Request, res: Response) => {
     }
     // ----- end brief 14 D -----
 
+    /*
+     * A REFUND DATE THAT HAS ALREADY BEEN SPENT CANNOT MOVE (review of 18 November 2026).
+     *
+     * `refundDate` is written by every edit that sends it, independently of `refundStatus`. Now that
+     * the Journal Entry is dated by it, moving it after the refund has been paid moves TWO readings
+     * of it apart: the entry keeps the day it posted on, while
+     * `opening-balances.service.ts` nets the refund off Security Deposits Held whenever
+     * `refundDate` is before the Books Start Date. Move the date back across the start and the same
+     * amount comes off the liability twice. The reviewer found it as one PUT.
+     *
+     * So once the refund has moved cash, its date is settled. Sending the SAME date again is fine -
+     * that is what an edit of some other field does when the form posts every value it holds.
+     */
+    if (body.refundDate !== undefined && existing.refundStatus === "REFUNDED") {
+      const wasOn = existing.refundDate?.getTime() ?? null;
+      const nowOn = body.refundDate?.getTime() ?? null;
+      if (wasOn !== nowOn) {
+        return res.status(400).json({
+          success: false,
+          error:
+            "The Security Deposit refund has already been paid, so its date cannot be changed: the Journal Entry and the Opening Balances both read it. Record a correction against the Cash & Bank Account instead.",
+        });
+      }
+    }
+
     // Marking the Security Deposit refunded pays it out of a Cash & Bank Account.
     let refundEntries: CashAndBankEntry[] = [];
     if (body.refundStatus === "REFUNDED" && existing.refundStatus !== "REFUNDED") {
@@ -655,20 +678,16 @@ export const updateLease = async (req: Request, res: Response) => {
           await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
         }
 
-        await postCashAndBank(tx, {
-          companyId,
-          entries: refundEntries,
-          description: "Security Deposit refund",
-          referenceType: CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND,
-          referenceId: leaseId,
-          requireActive: true,
-        });
-        await postSecurityDepositRefund(tx, {
+        // One call: assert the books are open for the date the user typed, move the cash, post the
+        // entry (the owner, 18 November 2026). This was two calls here and in `terminateLease`
+        // below, with NO assertion in either - which is the fault, not the order they ran in.
+        await refundSecurityDepositInBooks(tx, {
           companyId,
           leaseId,
           entries: refundEntries,
           unitId: row.unitId,
           buildingId: row.unit?.buildingId ?? null,
+          date: row.refundDate,
           recordedById: req.user?.id,
         });
 
@@ -704,6 +723,18 @@ export const updateLease = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: error.message });
     }
     if (isRetryableWriteConflict(error)) return res.status(409).json({ success: false, error: UNIT_LETTING_CONFLICT }); // brief 15 C
+    /*
+     * A BOOKS RULE IS SOMETHING THE USER DID, NOT A CRASH (review of 18 November 2026).
+     *
+     * The Security Deposit refund asserts the books are open for the date the user typed, and that
+     * assertion throws a JournalRuleError INSIDE the transaction - past the `cashAndBankRuleMessage`
+     * wrapper further up, which only covers planning the entries. Nothing below matched it, so a
+     * refusal carrying a carefully worded instruction came back as 500 "Failed to update lease" and
+     * the instruction was logged and dropped. `terminateLease` already returned 400 with the
+     * message; this route did not.
+     */
+    const ruleMessage = cashAndBankRuleMessage(error);
+    if (ruleMessage) return res.status(400).json({ success: false, error: ruleMessage });
     const msg = error instanceof Error ? error.message : "Failed to update lease";
     if (
       msg.includes("terminationReason") ||
@@ -1196,15 +1227,6 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
         },
       });
 
-      await postCashAndBank(tx, {
-        companyId,
-        entries: refundEntries,
-        description: "Security Deposit refund",
-        referenceType: CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND,
-        referenceId: leaseId,
-        requireActive: true,
-      });
-
       // Deductions (unpaid rent, damages, cleaning/other) and the refund post to
       // the books with the termination: all or nothing.
       await applyDepositSettlement(tx, {
@@ -1215,12 +1237,15 @@ export const processLeaseTermination = async (req: Request, res: Response) => {
         plan: settlement,
         recordedById: req.user?.id,
       });
-      await postSecurityDepositRefund(tx, {
+      // The refund: assert, cash, books (see `refundSecurityDepositInBooks`). Nothing asserted the
+      // books were open here before, and the typed refund date never reached them.
+      await refundSecurityDepositInBooks(tx, {
         companyId,
         leaseId,
         entries: refundEntries,
         unitId: row.unitId,
         buildingId: row.unit?.buildingId ?? null,
+        date: row.refundDate,
         recordedById: req.user?.id,
       });
 

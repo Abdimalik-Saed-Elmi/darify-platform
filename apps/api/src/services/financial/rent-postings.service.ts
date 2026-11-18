@@ -637,6 +637,104 @@ export async function postDepositSettlement(
   }
 }
 
+/**
+ * A SECURITY DEPOSIT REFUND: assert the books are open, move the cash, post the entry.
+ *
+ * The owner, 17 November 2026, 20:40, on this path: "cash leaves, no catch-up kind, and which side
+ * of the line it falls on is decided by a date the user types." Two things were wrong, and both are
+ * fixed here rather than twice over in the two Lease routes that call it:
+ *
+ *   - NOTHING ASSERTED THE BOOKS WERE OPEN. A refund dated before the Books Start Date took money
+ *     out of a Cash & Bank Account with no Journal Entry behind it and nothing refusing.
+ *   - THE TYPED DATE DECIDED NOTHING. The entry was dated `new Date()`, so `refundDate` - the date
+ *     the user types, stored on the Lease - never reached the books.
+ *
+ * ON THE ORDER, HONESTLY. Asserting first reads like the WaafiPay refund fix, and it is not the
+ * same thing. I planted the old order (the assertion below `postCashAndBank`) and every case stayed
+ * green, because `withCashAndBankTransaction` is a REAL `$transaction`: a throw after the cash
+ * write rolls the cash back. What made the WaafiPay case different is that the rail call had
+ * already left the building and no rollback could reach it. So assert-first here is fail-fast and
+ * protection against a future caller outside the transaction - it is NOT what makes this safe, and
+ * the test says so instead of pretending the plant failed.
+ *
+ * `date` is the typed date. A Lease with none falls back to today, which is what the books used
+ * before, so a refund with no typed date behaves exactly as it did.
+ */
+export async function refundSecurityDepositInBooks(
+  tx: Db,
+  input: {
+    companyId: string;
+    leaseId: string;
+    entries: CashAndBankEntry[];
+    unitId?: string | null;
+    buildingId?: string | null;
+    /** The refund date the user typed (Lease.refundDate); today when there is none. */
+    date?: Date | null;
+    recordedById?: string | null;
+  },
+): Promise<void> {
+  const date = input.date ?? new Date();
+  // Only when money actually leaves: with no DEBIT this call records nothing, and asserting would
+  // refuse a Lease edit that is not a refund at all.
+  if (input.entries.some((e) => e.type === "DEBIT")) {
+    /*
+     * ONE REFUND PER LEASE, BECAUSE ONE LEASE CAN HOLD ONE ENTRY (review of this change, 18
+     * November 2026). The journal source is (SECURITY_DEPOSIT_REFUND, leaseId) and
+     * `postJournalEntry` is idempotent on it, so a second refund on the same Lease can NEVER be
+     * posted, however the books stand. The reviewer paid out two refunds on one Lease and watched
+     * the second 300 leave the bank with no entry and nothing reported.
+     *
+     * `updateLease` guards on `refundStatus !== "REFUNDED"`, but `refundStatus` is a free string
+     * with no enum, so REFUNDED -> PENDING -> REFUNDED re-arms it. The cash movement is the thing
+     * that cannot be talked round, so that is what this asks. The refusal names no route, because
+     * there is no un-refund route - and naming one is the lie the rule of today is about.
+     */
+    const already = await tx.accountTransaction.findFirst({
+      where: {
+        companyId: input.companyId,
+        referenceType: CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND,
+        referenceId: input.leaseId,
+        type: "DEBIT",
+      },
+      select: { amount: true, createdAt: true },
+    });
+    if (already) {
+      const when = businessDay(already.createdAt, await companyTimeZone(tx, input.companyId));
+      throw new JournalRuleError(
+        `The Security Deposit on this Lease has already been refunded (${already.amount.toFixed(2)} on ${when}). A second refund cannot be recorded against the same Lease.`,
+      );
+    }
+    /*
+     * AND NOT A DATE IN THE FUTURE. `refundDate` is `z.coerce.date()` with no upper bound and
+     * nothing downstream checks it. Before this change it did not matter, because the entry was
+     * always dated `new Date()`. Now that the typed date IS the entry date, a typo of 2099 posts a
+     * Journal Entry in 2099 - which `planBooksStartDate` already refuses for the start date, for
+     * this reason. Found by the review, and it is mine.
+     */
+    if (date.getTime() > Date.now()) {
+      throw new JournalRuleError(
+        "A Security Deposit refund cannot be dated in the future. Change the refund date to today or earlier.",
+      );
+    }
+    await assertBooksOpenFor(
+      tx,
+      input.companyId,
+      date,
+      "This Security Deposit refund",
+      "Change the refund date to one on or after it, or move the System Start Date on Accounting → System Start.",
+    );
+  }
+  await postCashAndBank(tx, {
+    companyId: input.companyId,
+    entries: input.entries,
+    description: "Security Deposit refund",
+    referenceType: CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND,
+    referenceId: input.leaseId,
+    requireActive: true,
+  });
+  await postSecurityDepositRefund(tx, { ...input, date });
+}
+
 /** Books side of a Security Deposit refund whose cash the caller just posted. */
 export async function postSecurityDepositRefund(
   tx: Db,

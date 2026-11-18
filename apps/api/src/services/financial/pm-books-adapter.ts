@@ -23,6 +23,7 @@ import {
   planOwnerPayoutJournal,
   planOwnerTopUpJournal,
   planPaymentJournal,
+  planSecurityDepositRefundJournal,
 } from "@/services/books/rent-posting-plans";
 import { holdingDepositAccountFor, holdingDepositPaymentIds, invoiceOwnerForPosting, invoicePostedRentSide, PAYMENT_OWNER_LEDGER_REFERENCE, paymentMemo } from "./rent-postings.service";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
@@ -467,6 +468,63 @@ async function listWaitingPmDocuments(db: Db, companyId: string, start: Date, wa
     });
   }
 
+  // --------------------------------------- Security Deposit refunds (the owner, 18 November 2026)
+  //
+  // The first of the five paths with no catch-up kind, and the one that mattered most: cash leaves
+  // a Cash & Bank Account, and for a Company with no Books Start Date NOTHING would ever post it.
+  //
+  // The evidence is the cash movement, which is the only record of the amount and the account. The
+  // DATE is the refund date the user typed, which is also the date the live posting now uses - so a
+  // refund caught up here lands on the same day it lands when the books are already open. A Lease
+  // with no typed date falls back to the movement's own day, the only other date there is.
+  const refundCash = await cashTransactionsByReference(db, companyId, CASH_AND_BANK_REFERENCE.SECURITY_DEPOSIT_REFUND);
+  if (refundCash.size) {
+    const refundLeases = await db.lease.findMany({
+      where: { companyId, id: { in: [...refundCash.keys()] } },
+      select: { id: true, unitId: true, refundDate: true, unit: { select: { buildingId: true } } },
+    });
+    for (const lease of refundLeases) {
+      const cash = refundCash.get(lease.id);
+      if (!cash) continue;
+      if (cash.type !== "DEBIT") {
+        /*
+         * Today no CREDIT can carry this reference - `planSecurityDepositRefundEntries` is money
+         * out only, and there is no un-refund path. It is said rather than skipped silently because
+         * a future correction would arrive in exactly this shape, and `continue` on its own would
+         * lose the refund with nobody told (review of 18 November 2026).
+         */
+        warn(`Lease ${lease.id}: the Security Deposit refund movement is a ${cash.type}, not money out; it was not posted.`);
+        continue;
+      }
+      const { accountId, amount } = cash;
+      /*
+       * WHEN THE TYPED DATE AND THE DAY THE MONEY LEFT FALL ON DIFFERENT SIDES OF THE START.
+       *
+       * The filter below runs on the typed date, and that is deliberate: `opening-balances.service`
+       * reads the same field the mirror way, netting a refund dated before the start off the
+       * deposit held AT the start. The two agree. But when the typed date is before the start and
+       * the cash left after it, the refund is in neither - the Opening Balances take it as already
+       * gone, while the money actually left on a day the operator counted as open books. Nobody can
+       * decide that from here, and every block beside this one warns where it cannot: so does this.
+       */
+      const typed = lease.refundDate;
+      if (typed && typed.getTime() < start.getTime() && cash.createdAt.getTime() >= start.getTime()) {
+        warn(
+          `Lease ${lease.id}: its Security Deposit refund is dated ${typed.toISOString().slice(0, 10)}, before the start, but the money left on ${cash.createdAt.toISOString().slice(0, 10)}. It is counted in the Opening Balances and has no Journal Entry; check the refund date on the Lease.`,
+        );
+      }
+      out.push({
+        kind: "SECURITY_DEPOSIT_REFUND",
+        sequence: CATCH_UP_SEQUENCE.SECURITY_DEPOSITS,
+        source: { type: JOURNAL_SOURCE.SECURITY_DEPOSIT_REFUND, id: lease.id },
+        date: lease.refundDate ?? cash.createdAt,
+        memo: "Security Deposit refunded to the Tenant",
+        lines: async () =>
+          planSecurityDepositRefundJournal({ accountId, amount, unitId: lease.unitId, buildingId: lease.unit?.buildingId ?? null }),
+      });
+    }
+  }
+
   return out;
 }
 
@@ -582,7 +640,16 @@ export function registerPmBooksPorts(): void {
   });
   registerCatchUpProvider({
     area: "pm",
-    kinds: ["INVOICE", "PAYMENT", "EXPENSE", "OWNER_TOP_UP", "OWNER_PAYOUT", "OWNER_INVOICE", "OWNER_INVOICE_PAYMENT"],
+    kinds: [
+      "INVOICE",
+      "PAYMENT",
+      "EXPENSE",
+      "OWNER_TOP_UP",
+      "OWNER_PAYOUT",
+      "OWNER_INVOICE",
+      "OWNER_INVOICE_PAYMENT",
+      "SECURITY_DEPOSIT_REFUND",
+    ],
     sequence: CATCH_UP_SEQUENCE.PM_DOCUMENTS,
     sequences: [
       CATCH_UP_SEQUENCE.INVOICES,
@@ -591,6 +658,7 @@ export function registerPmBooksPorts(): void {
       CATCH_UP_SEQUENCE.OWNER_MONEY,
       CATCH_UP_SEQUENCE.OWNER_INVOICES,
       CATCH_UP_SEQUENCE.OWNER_INVOICE_PAYMENTS,
+      CATCH_UP_SEQUENCE.SECURITY_DEPOSITS,
     ],
     listWaiting: listWaitingPmDocuments,
     // Invoices carrying a Supplier's utility share are re-posted once (and after a Provider's Supplier changes).

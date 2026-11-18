@@ -165,11 +165,17 @@ export async function assertBooksOpenFor(
   companyId: string,
   date: Date,
   what: string,
+  /**
+   * What the person can do about it, when the caller knows (the owner, 18 November 2026, 03:10:
+   * "A refusal may only name an action that exists"). Left out, the message only says no - which
+   * is weak, but it is not a lie; a hint naming a route that does not exist would be.
+   */
+  hint?: string,
 ): Promise<void> {
   const start = await getBooksStartDate(db, companyId);
   if (start && date.getTime() < start.getTime()) {
     throw new JournalRuleError(
-      `${what} is dated before the Books Start Date (${businessDay(start, await companyTimeZone(db, companyId))}). Money before that date is part of the Opening Balances and cannot be recorded or changed.`,
+      `${what} is dated before the Books Start Date (${businessDay(start, await companyTimeZone(db, companyId))}). Money before that date is part of the Opening Balances and cannot be recorded or changed.${hint ? ` ${hint}` : ""}`,
     );
   }
 }

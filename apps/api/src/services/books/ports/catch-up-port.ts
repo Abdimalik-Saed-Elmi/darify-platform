@@ -40,6 +40,17 @@ export const CATCH_UP_KINDS = [
   "SALARY_ADVANCE",
   "STOCK",
   "SHOP",
+  /*
+   * THE FIVE PATHS WITH NO KIND (the owner, 18 November 2026, 03:10: "Five paths declare a catch-up
+   * kind or refuse"). Each of them writes money that nothing would ever post for a Company that has
+   * not set its Books Start Date. They are listed here, at the end, so that the kinds above - which
+   * are the ones that existed before the measurement - are not read as part of the five.
+   *
+   * Built so far: the Security Deposit refund. Still to come: the move-out settlement, the kept part
+   * of a partial refund, and a cancelled salary advance; the fourth, an advance recovered through
+   * payroll, REFUSES instead, because nothing durable records which payroll line recovered how much.
+   */
+  "SECURITY_DEPOSIT_REFUND",
 ] as const;
 export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
 
@@ -59,6 +70,7 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
   SUPPLIER_PAYMENT: "Supplier payments",
   PAYROLL_LINE: "Salary payments",
   SALARY_ADVANCE: "Salary advances",
+  SECURITY_DEPOSIT_REFUND: "Security Deposit refunds",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };
@@ -93,8 +105,14 @@ export const CATCH_UP_SEQUENCE = {
   OWNER_INVOICES: 16,
   /** Owner Invoice Payments. */
   OWNER_INVOICE_PAYMENTS: 17,
+  /**
+    * Security Deposit refunds, after the Payments that took the deposit in. The move-out settlement
+    * will join this block when it becomes a kind; it is not one yet, so nothing lists it (the
+    * comment said otherwise until the review of 18 November 2026 caught it).
+    */
+  SECURITY_DEPOSITS: 18,
   /** The next free block for a module that comes later (assoc, sales): above every value above and below 20. */
-  NEXT_FREE_BELOW_UTILITY: 18,
+  NEXT_FREE_BELOW_UTILITY: 19,
   /** Bulk Utility Bills and their payments. */
   UTILITY_BILLS: 20,
   /** Supplier Bills and Supplier payments. */
