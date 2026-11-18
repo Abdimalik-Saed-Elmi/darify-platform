@@ -93,6 +93,13 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("stock", "src/services/report/stock-valuation.service.ts"),
   // ----- end brief 17 P2-1 slice 7 -----
 
+  // ----- the named reservation link (the owner, 18 November 2026, 15:25 section 1) -----
+  // Its service and delivery are src/areas/pm/reservation/** (the first rules); its staff controller is
+  // under src/controller/admin/lease/** (pm); its public route is in src/routes/authRoutes.ts, a composition root that already existed. The
+  // public page's controller is the one file outside those, so it has its own line.
+  ...r("pm", "src/controller/public/ReservationLinkPageController.ts"),
+  // ----- end the named reservation link -----
+
   // ---- specific files inside mixed folders (before their folder rules)
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
   // ----- brief 8 section C ----- the assoc admin controllers (A2)

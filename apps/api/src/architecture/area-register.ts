@@ -222,6 +222,15 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // brief 15 C
   e("UnitLettingGuard", "pm", "round 10 R10-R3 (a): one document per Unit that every letting or holding transaction writes, so a reservation and a lease on one Unit cannot both commit", { collection: "pm_unit_letting_guards" }),
   // ----- end brief 14 D -----
+  e(
+    "ReservationLink",
+    "pm",
+    "the owner, 18 November 2026, 15:25 section 1: a named-link reservation offer, sent to a core Person for a core Unit. pm, because it is the beginning of a letting, beside Reservation. By pattern of platform's UserInvitation, not by import",
+    {
+      collection: "pm_reservation_links",
+      note: "No payment on it and it reserves nothing: the first deposit recorded wins and the expiry is the release. Only the SHA-256 of the token is stored. usedReservationId points at pm's own Reservation; createdById is an opaque login id.",
+    },
+  ),
 
   // ----- brief 8 section F -----
   e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {

@@ -70,6 +70,7 @@ import {
 } from "./reservation-rules";
 import { planHoldingDepositForfeit, planHoldingDepositReceipt, planHoldingDepositRefund } from "./reservation-posting-plans";
 import { claimUnitLetting, ensureUnitLettingGuard } from "./unit-letting-guard";
+import { consumeReservationLink } from "./reservation-link.service";
 
 type Db = Prisma.TransactionClient;
 /** The Prisma client (or a test stand-in): queries plus `$transaction`. */
@@ -202,7 +203,7 @@ const isDuplicateKey = (err: unknown): boolean => !!err && typeof err === "objec
  * the event.
  */
 export async function createReservation(
-  input: Attribution & { unitId: string; personId: unknown; holdFrom: unknown; holdUntil: unknown; depositMinor: unknown; moneyAccountId: unknown; paymentMethodId?: unknown },
+  input: Attribution & { unitId: string; personId: unknown; holdFrom: unknown; holdUntil: unknown; depositMinor: unknown; moneyAccountId: unknown; paymentMethodId?: unknown; reservationLinkId?: unknown },
   db: PmDb = defaultDb(),
 ): Promise<ReservationView> {
   const now = input.now ?? new Date();
@@ -321,6 +322,11 @@ export async function createReservation(
             } as Prisma.InputJsonValue,
           },
         });
+        // The owner, 18 November 2026, 15:25 section 1: a named link is consumed by the deposit recorded
+        // against it. A compare-and-set in this transaction; a refusal rolls all of the above back.
+        if (input.reservationLinkId != null) {
+          await consumeReservationLink(tx, { companyId, linkId: input.reservationLinkId, reservationId: reservation.id, unitId: unit.id, personId, now });
+        }
         return reservation;
       },
       { client: db },
