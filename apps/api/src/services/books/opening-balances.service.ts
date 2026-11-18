@@ -316,8 +316,9 @@ export async function gatherOpeningLines(
   ]));
 
   // ------------------------------------------------------- Salary Advances
-  // No recovery date is kept on an advance: outstanding now less what the books
-  // recorded since the start.
+  // Outstanding now less what the books recorded since the start. (Until 18 November 2026 the
+  // reason given here was "no recovery date is kept on an advance"; one is kept now. The formula is
+  // unchanged and still needed, for rows recovered before that and for pre-start recoveries.)
   const advances = await outstandingSalaryAdvances(db, companyId);
   const staffNames = await hrSubledger().employeeNames(db, advances.map((a) => a.employeeId));
   const advancesBooks = await bookBalance(db, companyId, "SALARY_ADVANCES");

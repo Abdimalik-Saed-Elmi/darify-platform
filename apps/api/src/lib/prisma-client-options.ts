@@ -43,6 +43,13 @@ export const FROZEN_RESPONSE_OMIT = {
   // fromHoldingDeposit: a holding deposit transferred onto a Lease's deposit Invoice (R10-R4 (a)).
   // Payments are returned whole by many handlers; the readers that need the flag ask for it.
   financialPayment: { fromHoldingDeposit: true },
+  // ----- the fifth of the owner's five paths, 18 November 2026 -----
+  // The recovery's own record (recoveredAt, recoveredAmount, recoveredByPayrollLineId). SalaryAdvance
+  // is returned WHOLE by three handlers - GET /advances, GET /advances/:id and the POST that creates
+  // one - so under ADR-018 these are hidden unless a reader asks for them by name. The catch-up does,
+  // with an explicit select, which a global omit does not affect. Found by review: the precedent
+  // directly above is there for exactly this reason and I had not followed it.
+  salaryAdvance: { recoveredAt: true, recoveredAmount: true, recoveredByPayrollLineId: true },
   // ----- end brief 15 C -----
   // ----- brief 17 -----
   // The Building's map pin on its Address (R10-C5): the title chain returns Address rows whole, and

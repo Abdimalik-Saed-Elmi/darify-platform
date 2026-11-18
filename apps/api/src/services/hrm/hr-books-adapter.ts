@@ -12,6 +12,7 @@ import {
   JOURNAL_SOURCE,
   planAdvanceCancellationJournal,
   planAdvanceDisbursementJournal,
+  planAdvanceRecoveryJournal,
   planSalaryPaymentJournal,
 } from "@/services/books/posting-plans";
 
@@ -109,15 +110,22 @@ async function listWaitingPayroll(
      * nothing against it, and the Opening Balances will show the difference as an unnamed negative
      * line. That is worth being told before the screen shows it.
      */
-    if (debit && !credit && a.isDeleted) {
+    // `!a.recoveredAt` and not `=== null`: on a row written before the field existed it is ABSENT,
+    // which reads as undefined, and a strict null comparison missed every one of them. The test for
+    // the second path caught it immediately, which is the argument for running the whole suite.
+    if (debit && !credit && a.isDeleted && !a.recoveredAt) {
       /*
-       * The status to ask is NOT "REPAID": cancelling overwrites it with CANCELLED, so the recovery
-       * leaves no trace on the row at all. What is left is the shape - cancelled, money went out,
-       * nothing came back - and the only way to reach it is a recovery that took the balance to
-       * nil first, because an advance is created with its balance equal to its amount.
+       * Cancelling overwrites the status with CANCELLED, so the shape is what identifies this:
+       * cancelled, money went out, nothing came back - reachable only through a recovery that took
+       * the balance to nil, because an advance is created with its balance equal to its amount.
+       *
+       * AND ONLY WHEN THE RECOVERY WAS NOT RECORDED. This warning used to fire unconditionally and
+       * told the admin "the recovery has no Journal Entry yet" in the same run output that now posts
+       * one - the fifth path gave the recovery a kind, and this sentence was written when it had
+       * none. Caught by the review; the same stale-warning fault as commit 80316cd.
        */
       warn(
-        `A Salary advance of ${a.amount} was paid out and then cancelled with nothing to return, which means it had already been recovered through payroll. Its payment out is posted; the recovery has no Journal Entry yet, so the Opening Balances will show the difference under Salary Advances.`,
+        `A Salary advance of ${a.amount} was paid out and then cancelled with nothing to return, so it had already been recovered through payroll - before the recovery was recorded against it. Its payment out is posted; the recovery is not, so the Opening Balances will show the difference under Salary Advances.`,
       );
     }
     for (const cash of movements) {
@@ -159,6 +167,78 @@ async function listWaitingPayroll(
       }
     }
   }
+  /*
+   * ADVANCES RECOVERED THROUGH PAYROLL (the owner, 18 November 2026, the fifth of the five paths).
+   *
+   * Grouped by the payroll line that recovered them, because that is the journal source and because
+   * one line recovers every outstanding advance for the employee at once. The figures and the day
+   * come from what the recovery now writes down - `recoveredAmount` and `recoveredAt` - and not from
+   * an inference about `remainingBalance`.
+   *
+   * Not filtered by `isDeleted`: an advance recovered and then cancelled still had its recovery, and
+   * deleting the record does not undo it. Three paths of this run have now needed that sentence.
+   */
+  const recovered = await db.salaryAdvance.findMany({
+    where: { companyId, recoveredByPayrollLineId: { not: null }, recoveredAt: { not: null } },
+    select: { recoveredByPayrollLineId: true, recoveredAmount: true, recoveredAt: true },
+  });
+  const byLine = new Map<string, { raw: number; at: Date }>();
+  for (const a of recovered) {
+    const lineId = a.recoveredByPayrollLineId as string;
+    const at = a.recoveredAt as Date;
+    const got = byLine.get(lineId);
+    byLine.set(lineId, {
+      /*
+       * ACCUMULATED RAW AND ROUNDED ONCE, because the live path rounds once on the total. Rounding
+       * pairwise inside the accumulation is a DIFFERENT FUNCTION: two advances of 10.005 give 20.01
+       * live and gave 20.02 here, and the advance schema has no two-decimal constraint, so it is
+       * reachable through the route. The two paths must compute the same cents (the review of this
+       * change; the failure ADR-010 predicts for a Float money field).
+       */
+      raw: (got?.raw ?? 0) + (a.recoveredAmount ?? 0),
+      /*
+       * The earliest. UNREACHABLE TODAY and said so rather than left implied: one `recoveredAt` is
+       * written per call, one call per line, and a second call for the same line finds nothing
+       * outstanding. If it ever became reachable, the earliest is right - a date that exists beats
+       * no entry.
+       */
+      at: got && got.at.getTime() <= at.getTime() ? got.at : at,
+    });
+  }
+  for (const [payrollLineId, { raw, at }] of byLine) {
+    const amount = Math.round(raw * 100) / 100;
+    out.push({
+      kind: "ADVANCE_RECOVERY",
+      source: { type: JOURNAL_SOURCE.ADVANCE_RECOVERY, id: payrollLineId },
+      date: at,
+      memo: "Salary advance recovered in payroll",
+      lines: async () => planAdvanceRecoveryJournal({ amount }),
+    });
+  }
+  /*
+   * AND THE ONES RECOVERED BEFORE THESE FIELDS EXISTED, with the honest reason (the review of this
+   * change). I first wrote that their day could not be known. It can: the Payslip the payroll route
+   * writes in the same transaction carries `createdAt` and a unique `payrollLineId`. What cannot be
+   * worked out is WHICH advances a given line recovered, once an employee has more than one payslip
+   * carrying a deduction - and posting the wrong advance against the wrong line is worse than
+   * posting neither. So they are named, and the reason named with them.
+   *
+   * Two shapes, because cancelling OVERWRITES the status: REPAID with no recovery recorded, and
+   * CANCELLED whose balance is nil - `cancelSalaryAdvance` writes only `isDeleted` and `status`, so
+   * an advance cancelled without being recovered keeps a positive balance and is not this.
+   */
+  const unrecorded = await db.salaryAdvance.count({
+    where: {
+      companyId,
+      recoveredAt: null,
+      OR: [{ status: "REPAID" }, { status: "CANCELLED", remainingBalance: 0 }],
+    },
+  });
+  if (unrecorded > 0) {
+    warn(
+      `${unrecorded} Salary advance(s) were recovered through payroll before the recovery was recorded against them, so which payroll line recovered which advance cannot be told apart; they are not posted. Check them on the Advances page.`,
+    );
+  }
   return out;
 }
 
@@ -183,7 +263,7 @@ export function registerHrBooksPorts(): void {
   registerSourceDescriber({ area: "hr", types: [JOURNAL_SOURCE.PAYROLL_LINE, JOURNAL_SOURCE.ADVANCE_RECOVERY], describe: describeHrSources });
   registerCatchUpProvider({
     area: "hr",
-    kinds: ["PAYROLL_LINE", "SALARY_ADVANCE", "SALARY_ADVANCE_CANCEL"],
+    kinds: ["PAYROLL_LINE", "SALARY_ADVANCE", "SALARY_ADVANCE_CANCEL", "ADVANCE_RECOVERY"],
     sequence: CATCH_UP_SEQUENCE.PAYROLL,
     listWaiting: (db, companyId, start, warn) => listWaitingPayroll(db, companyId, start, warn),
   });

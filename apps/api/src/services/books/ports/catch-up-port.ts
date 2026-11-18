@@ -47,10 +47,15 @@ export const CATCH_UP_KINDS = [
    * are the ones that existed before the measurement - are not read as part of the five.
    *
    * Built: the Security Deposit refund, a cancelled salary advance (with the payment out it used to
-   * take with it), the kept part of a partly refunded Payment, and the move-out settlement. The
-   * fifth, an advance recovered through payroll, RECORDS the recovery first - the amount survives in
-   * the row, but the date and which payroll line did it do not, so there is nothing for a kind to
-   * read until that is written down.
+   * take with it), the kept part of a partly refunded Payment, the move-out settlement, and an
+   * advance recovered through payroll. ALL FIVE ARE BUILT.
+   *
+   * The fifth needed the recovery recorded against each advance first - not because nothing recorded
+   * it (the Payslip carried the day, a figure and the line; that claim was withdrawn under review)
+   * but because the payslip's figure is the PLANNED deduction, not what was actually recovered.
+   * Advances recovered before those fields existed are named rather than posted, because which line
+   * recovered which advance cannot be told apart once an employee has several payslips carrying a
+   * deduction.
    *
    * This list is the place that goes stale, so it is checked when a kind is added: it said "still to
    * come: a cancelled salary advance" in the commit that added the cancelled salary advance.
@@ -59,6 +64,7 @@ export const CATCH_UP_KINDS = [
   "SALARY_ADVANCE_CANCEL",
   "PAYMENT_REFUND_KEPT",
   "DEPOSIT_SETTLEMENT",
+  "ADVANCE_RECOVERY",
 ] as const;
 export type CatchUpKind = (typeof CATCH_UP_KINDS)[number];
 
@@ -82,6 +88,7 @@ export const CATCH_UP_LABELS: Record<CatchUpKind, string> = {
   SALARY_ADVANCE_CANCEL: "Salary advances cancelled",
   PAYMENT_REFUND_KEPT: "Kept from partly refunded Payments",
   DEPOSIT_SETTLEMENT: "Security Deposit deductions at move-out",
+  ADVANCE_RECOVERY: "Salary advances recovered in payroll",
   STOCK: "Stock movements",
   SHOP: "Shop sales and payments",
 };

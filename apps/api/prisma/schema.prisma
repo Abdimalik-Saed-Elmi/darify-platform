@@ -2594,6 +2594,24 @@ model SalaryAdvance {
   amount           Float
   remainingBalance Float
   requestDate      DateTime
+
+  /// When this advance was recovered through payroll, what came back, and which payroll line did it
+  /// (the owner, 18 November 2026, the fifth of the five paths).
+  ///
+  /// NOT because nothing recorded it - a claim this change first made and withdrew. The Payslip the
+  /// payroll route writes in the SAME transaction carries `createdAt`, `advanceDeduction` and a
+  /// unique `payrollLineId`, so the day, a figure and the attribution were all obtainable. What
+  /// these add is the amount ACTUALLY recovered, per advance: `Payslip.advanceDeduction` is the
+  /// PLANNED deduction, computed when the line was drafted, and it differs from the recovery
+  /// whenever an advance is raised or cancelled in between. And a record that need not be inferred
+  /// by joining another table.
+  ///
+  /// Null on every row written before this. Those are not posted, because which advances a given
+  /// line recovered cannot be told apart when an employee has more than one payslip carrying a
+  /// deduction - an attribution ambiguity, not a missing date.
+  recoveredAt               DateTime?
+  recoveredAmount           Float?
+  recoveredByPayrollLineId  String?   @db.ObjectId
   repaymentType    SalaryAdvanceRepaymentType @default(LUMP_SUM)
   reason           String?
   status           SalaryAdvanceStatus        @default(PENDING)
