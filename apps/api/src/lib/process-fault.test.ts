@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Brief 19: the process-wide catch (the owner's ruling of 13 November 2026).
@@ -780,17 +780,37 @@ describe("where the handlers live (read from the source)", () => {
     });
   const rel = (file: string) => path.relative(SRC, file).split(path.sep).join("/");
 
+  /*
+   * READ THE TREE ONCE (18 November 2026), because reading it twice refused a landing.
+   *
+   * Both tests below walked src/ and read EVERY production file, each on its own. That day the first
+   * took 6,012ms against vitest's 5,000ms default and failed the static gate - refusing seven
+   * commits - while the second, doing the same work, took 2,572ms and passed. Nothing was wrong with
+   * the code under test: the same gate had passed 2,759/0 on the identical worktree forty minutes
+   * earlier, on a quieter machine.
+   *
+   * The hook's timeout is explicit and generous for the same reason: its duration is I/O across
+   * hundreds of files and says nothing about the invariant being asserted. A gate that fails because
+   * a laptop was busy teaches people to re-run it until it goes green, which is the one habit every
+   * control in this repository exists to remove.
+   */
+  let sources: { file: string; text: string }[] = [];
+  beforeAll(() => {
+    sources = productionFiles(SRC).map((file) => ({ file: rel(file), text: fs.readFileSync(file, "utf8") }));
+    expect(sources.length, "the scan found no production files, so neither test below proves anything").toBeGreaterThan(50);
+  }, 120_000);
+
   it("src/index.ts installs them exactly once, and no other production file calls the installer", () => {
-    const callers = productionFiles(SRC)
-      .map((file) => ({ file: rel(file), calls: (fs.readFileSync(file, "utf8").match(/\binstallProcessFaultHandlers\(/g) ?? []).length }))
+    const callers = sources
+      .map(({ file, text }) => ({ file, calls: (text.match(/\binstallProcessFaultHandlers\(/g) ?? []).length }))
       .filter((f) => f.calls > 0 && f.file !== "lib/process-fault.ts");
     expect(callers).toEqual([{ file: "index.ts", calls: 1 }]);
   });
 
   it("the policy is one file: nothing else in src listens for unhandledRejection or uncaughtException", () => {
-    const listeners = productionFiles(SRC)
-      .filter((file) => /["'`](unhandledRejection|uncaughtException)["'`]/.test(fs.readFileSync(file, "utf8")))
-      .map(rel);
+    const listeners = sources
+      .filter(({ text }) => /["'`](unhandledRejection|uncaughtException)["'`]/.test(text))
+      .map(({ file }) => file);
     expect(listeners).toEqual(["lib/process-fault.ts"]);
   });
 
