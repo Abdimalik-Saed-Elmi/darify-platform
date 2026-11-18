@@ -79,6 +79,35 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## A decision where your own words settled it
+
+**The avatar's initials on the gold chip get darker, and I chose that deliberately.** Fixing the split
+turned up two halves of the token layer disagreeing: the stylesheet declared the readable ink on gold
+as `#3a2600` (6.45:1) while the function that computes it returns `#050300` (9.21:1). Same accent, two
+answers, and nothing noticed.
+
+The builder offered to special-case the default gold inside the function so that **nothing changes to
+the pixel**. **I declined it**, on your sentence: *"the readable foreground is computed, never
+chosen."* `#3a2600` was a chosen foreground. And a function that returns a different answer for one
+blessed input is not computing anything - it is a lookup table wearing a function's name, which is the
+same shape as the fault you found in the token that was carrying two brands. Both values pass AA, so no
+figure can lie either way; the two halves now agree and a test joins them.
+
+**If you want the pixel held instead, say so and it is one line** - but you would be buying it with the
+rule.
+
+## The hero moved
+
+The first row of your table is satisfied: `DashboardHero.tsx` has **no colour literal left in it**. The
+banner, the veil, the sky, the skyline, the lit windows and the three quiet texts all read the company's
+theme, with the navy that stood there as the default - so a company that never opens the setting sees
+exactly what it saw, and one that saves maroon gets a maroon hero rather than a maroon sidebar under a
+navy banner. The frozen gold in the skyline windows is gone; they read the company's secondary now.
+
+**And the discontinuity is closed.** Saving the default pair is now a **reset** rather than a choice, so
+the company that opens Settings, presses Save and changes nothing no longer gets a darker sidebar than
+the company that never opened it. Your guarantee now holds from both directions.
+
 ## Item C: no wrong figure, and the nicest thing a review has told me today
 
 **The money reviewer re-derived the arithmetic in its own BigInt implementation and ran the built
@@ -353,6 +382,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 25 | 23:40 | **H landed.** B built, M+N+Q built and under review, C diagnosed and resumed | **`33e23d2`** - the granter's name. **B is built but does NOT land yet** (see below). **M+N+Q** is built and green on all four web checks, but it changed its own test's assertions, so a reviewer who did not write it is on it now. **C** came back green (302 passing on clean source), and my reading of its four failures was WRONG - see the correction below. **R** still building | tsc 0, architecture 17/17, the granter suite 6/6 with 3 of 4 plants red and the fourth mis-aimed (below) |
 | 26 | 00:05 | the theme split reviewed by someone who did not build it; three findings sent back | nothing landed. The review **passed** the test rewrite and the guard's mechanism, and found **three things before it lands**: the non-negotiable rule is unenforced in the two files where a theme writer lives, "both settings screens" reaches one company settings screen of five, and **the dashboard hero - the first row of your own table - did not move at all**. Builder resumed with six fixes | tsc 0, lint ratchet 0 (628 findings against a 629 baseline), the colour suite 55/55, the guard's self-test dead under 6 separate mutations, 21 independent plants |
 | 27 | 00:25 | C reviewed by a money reviewer: **no wrong figure**. Four closes sent back, and I took the comparator decision | nothing landed. The reviewer re-derived every figure in its own BigInt reference and ran C's compiled modules outside the repository. The 70-unit case gives a worst gap of **1**. The AREA figures that moved are **correct**, not merely different. **I decided the comparator rather than bringing it to you** - recorded in ADR-050 | the 1-to-97 sweep independently reproduced, 0 failures; 193,600 ordered comparator pairs, 0 disagreements; 300,000 random share sets + an exhaustive 64,000-set sweep on the core change, 0 divergences |
+| 28 | 00:45 | the theme split's six fixes built; back to the same reviewer | nothing landed. **The hero now follows the company's theme** - no colour literal left in it, 13 `--company-hero-*` tokens with the old navy as the defaults. The guard's exemption is per **token**. Settings screens are found by **shape**, so the next one somebody adds is covered on the day it appears. **One decision taken** (below) | tsc 0, lint ratchet 0, the colour suite **24/24**, the guard's self-test **29 cases**, 9 plants refusing by name and 5 test mutants reddening. The diff guard exits 1 on **another agent's file**, mid-build |
 
 ---
 
