@@ -1,7 +1,17 @@
 import type { MetadataRoute } from "next";
 
-const THEME_COLOR = "#0078f0";
-const BACKGROUND_COLOR = "#002888";
+/*
+ * DARIFY'S COLOURS (18 November 2026, his section 9). These were a PWA blue that belonged to
+ * neither brand - not Sukaan's navy, not Darify's green - and with the app icon now drawn in
+ * #0F6B5F a blue title bar beside a green icon is the kind of half-done swap he was objecting
+ * to on the sign-in page.
+ *
+ * The background is white because that is the field the icon itself is drawn on
+ * (generate-pwa-icons.mjs composites onto white), so the splash and the icon are one surface
+ * rather than a green mark on a dark blue card.
+ */
+const THEME_COLOR = "#0f6b5f";
+const BACKGROUND_COLOR = "#ffffff";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

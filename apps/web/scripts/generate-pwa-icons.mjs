@@ -6,7 +6,18 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 /** SP monogram — icon-only source for favicons / PWA / app icons */
-const LOGO = path.join(root, "public", "sky-logo.png");
+/*
+ * DARIFY'S SYMBOL, NOT A CLIENT'S LOGO (18 November 2026). His section 9: "Darify's mark: the
+ * sign-in page, the platform console, e-mails from us, THE APP ICON AND FAVICON, the website."
+ * Sukaan is one client among many, and its mark was the app icon of the whole product.
+ *
+ * The SYMBOL rather than the horizontal lockup: darify-horizontal.svg is 286x92, and letterboxed
+ * into a square icon the wordmark would be illegible at 16px. public/darify-symbol.svg is the
+ * first path of that same file - the mark alone - in a square viewBox, so nothing is redrawn and
+ * nothing is invented. sharp rasterises SVG, so the sizes below come from one vector source
+ * instead of upscaling a small PNG.
+ */
+const LOGO = path.join(root, "public", "darify-symbol.svg");
 const OUT = path.join(root, "public", "icons");
 const APP = path.join(root, "app");
 /**
@@ -67,4 +78,4 @@ const png32 = await sharp(path.join(OUT, "favicon-32x32.png")).png().toBuffer();
 await sharp(png32).toFile(path.join(root, "public", "favicon.ico"));
 await sharp(png32).toFile(path.join(APP, "favicon.ico"));
 
-console.log("PWA icons generated from sky-logo.png.");
+console.log("PWA icons generated from darify-symbol.svg.");

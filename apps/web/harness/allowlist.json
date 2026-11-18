@@ -537,6 +537,10 @@
     {
       "path": "tsconfig.json",
       "rule": "`.next` is excluded: a dev run generated .next/dev/types/routes.d.ts, which is invalid TypeScript, and the type check read it - so any dev server could break the gate. Found while the sign-in work was being verified."
+    },
+    {
+      "path": "scripts/generate-pwa-icons.mjs",
+      "rule": "18 November 2026, the owner's section 9: \"Darify's mark: the sign-in page, the platform console, e-mails from us, THE APP ICON AND FAVICON, the website.\" Sukaan is one client among many and its logo was the app icon of the whole product, so this script's source moves from public/sky-logo.png to public/darify-symbol.svg. The SYMBOL and not the horizontal lockup: the lockup is 286x92 and letterboxed into a square its wordmark is illegible at 16px. darify-symbol.svg is the FIRST PATH of the owner's own darify-horizontal-v2.svg - the mark alone, in a square viewBox - so nothing is redrawn and nothing is invented. sharp rasterises SVG, so every size now comes from one vector source rather than upscaling a small PNG. The script's closing message is corrected too: it still named sky-logo.png after it had stopped reading it."
     }
   ],
   "scriptsOnly": [
