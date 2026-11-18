@@ -76,7 +76,34 @@ both as the step and with the bug restored, to see the difference with my own ey
 This is the rule it breaks, and the rule it proves: **a gate is worth what the runner the gate uses
 says.** I had proved the check itself three ways and not once run it the way the gate would.
 
-## What the three have in common
+## 4. And one that was not a fault: two tests timed out because the machine was short of memory
+
+The same run reported:
+
+```
+mongo suites verdict: FAIL (2 of 215 tests failed, 4 suite(s) failed)
+  x Management Mandate ... D1: refuses the fee while a live row is stranded on a closed Mandate
+  x DELETE /global/company/delete/:id ... still deletes a Company with none of the six
+```
+
+Both were **`Test timed out in 5000ms`**, not assertion failures. Neither suite touches anything this
+change edits. And in that same window the harness killed one of my own background processes because
+the machine was **critically low on memory**.
+
+**That is a hypothesis, not a verdict**, and three things made it worth testing rather than assuming:
+a logic fault asserts, it does not hang; the same 215 tests were green two landings earlier with no
+timeouts at all, so it was new to this run; and his standing rule is to **stop for a gate failure**.
+
+So it was re-run on the same commit. **215 passed, 0 failed.** That is the evidence, and only now is
+it fair to call the first run environmental.
+
+**What is worth keeping from it:** the counting in that verdict line reads oddly — *"2 of 215 tests
+failed, 4 suite(s) failed"* over 2 failed files. It is not wrong: vitest's JSON counts `describe`
+blocks as suites (`numFailedTestSuites: 4` of `numTotalTestSuites: 67`) while its terminal output
+counts files. The judge reads the JSON, which is the rule. But the word "suite" means two things in
+one line, and a reader chasing four broken files would find two.
+
+## What the first three have in common
 
 None was found by reading. Each was found by **running the gates against a change they had not met
 before** — an intended difference in the golden master — and then reading what they actually printed
@@ -84,3 +111,7 @@ rather than what I expected them to print.
 
 And two of the three are mine, written within the last thirty hours, in the course of making the
 gates stricter.
+
+**The fourth is the one to keep in mind the next time a gate goes red:** it was red for a reason that
+had nothing to do with the code, and the only way to know that was to run it again rather than to
+decide it.
