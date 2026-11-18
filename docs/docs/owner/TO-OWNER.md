@@ -79,6 +79,32 @@ quote and the audit row keeps the link id, so a dispute is reconstructable — b
 mismatch. Either refuse a mismatch, or copy the quoted figures onto the reservation's event facts so
 the difference is visible without a dispute.
 
+## The theme split: what the review found, and the one line I want you to read
+
+**It passed the part I was most worried about.** The builder had changed its own test's assertions,
+which normally means nothing is proved. The reviewer read the old stylesheet rather than the builder's
+account of it, walked every removed assertion to where its value now lives, and found **nothing
+dropped and two values pinned that the old test never checked**. Its words: *"the goalposts moved to
+the right place and the net is tighter than it was."*
+
+**Three things stand between it and landing, and the first one is the kind of fault that matters more
+than a bug.** The guard exempts its own token-layer files **per file rather than per token**, so
+`hooks/useCompanyTheme.ts` - the one runtime writer of a company's colour - may name *any* token of
+any layer in silence. Three plants proved it: writing `--meaning-paid` from that hook, writing
+`--brand` from it, and adding a meaning colour to the chrome recipe all came back green. The recipe
+one would paint *overdue* in the client's chosen colour on the client's own settings screen.
+
+**And a comment the builder added in that same diff says, in writing, that the guard forbids exactly
+this.** A false comment is worse than a missing guard, because the next person reads it and stops
+checking. That is the same family as the schema sentence that claimed a token was "in the message and
+nowhere else", and it is the argument for your rule that nothing lands on its own author's verdict.
+
+**The third finding is yours to recognise, not mine.** *"Company theme - the client's own. Their
+dashboard hero, their module accents, their chrome."* **The hero did not move.** Its gradient, its
+skyline and its text are hard-coded hex, and one of those literals is the default gold frozen in
+place. A company that saves maroon gets a maroon sidebar and a navy hero. The first row of your own
+table was the one surface the split missed.
+
 ## A correction, before the rest
 
 **I told you item C came back with four failing tests and stale expectations. That was wrong, and I had
@@ -291,6 +317,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 23 | 21:25 | four launched in parallel on your 21:10 and 20:15 notes | nothing landed yet. **C** (largest-remainder + named tie-break), **B** (redact, warn, record), **M+N+Q** (the theme split, its guard, the logo), **R** (the building's owner, §10, with your two stop conditions as explicit halts). R is on Opus; the rest on Fable | the gate stack is green as of the last run: static PASS, mongo 225/225, golden master PASS |
 | 24 | 22:55 | a usage limit stopped all four; all four resumed | nothing landed. The five-hour limit cut every agent off mid-run. **Their work is on disk and the API worktree still compiles at `tsc 0`** — 21 files modified, nothing half-written in a breaking state. All four resumed from where they stopped rather than restarted, so no work was repeated | tsc 0 on the API worktree after the interruption |
 | 25 | 23:40 | **H landed.** B built, M+N+Q built and under review, C diagnosed and resumed | **`33e23d2`** - the granter's name. **B is built but does NOT land yet** (see below). **M+N+Q** is built and green on all four web checks, but it changed its own test's assertions, so a reviewer who did not write it is on it now. **C** came back green (302 passing on clean source), and my reading of its four failures was WRONG - see the correction below. **R** still building | tsc 0, architecture 17/17, the granter suite 6/6 with 3 of 4 plants red and the fourth mis-aimed (below) |
+| 26 | 00:05 | the theme split reviewed by someone who did not build it; three findings sent back | nothing landed. The review **passed** the test rewrite and the guard's mechanism, and found **three things before it lands**: the non-negotiable rule is unenforced in the two files where a theme writer lives, "both settings screens" reaches one company settings screen of five, and **the dashboard hero - the first row of your own table - did not move at all**. Builder resumed with six fixes | tsc 0, lint ratchet 0 (628 findings against a 629 baseline), the colour suite 55/55, the guard's self-test dead under 6 separate mutations, 21 independent plants |
 
 ---
 
