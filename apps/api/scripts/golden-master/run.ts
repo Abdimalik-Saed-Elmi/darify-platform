@@ -47,31 +47,80 @@ function codeRef(): string {
   return `${head}${dirty ? " (uncommitted changes in src/ or prisma/)" : ""}`;
 }
 
-/** Environment that changes behaviour: pinned, so a developer's shell cannot change a run. */
+/**
+ * Environment that changes behaviour: pinned, so a developer's shell cannot change a run.
+ *
+ * A VALUE PINS; A DELETION DOES NOT (18 November 2026). `PORT` was `undefined` here, which deletes
+ * it - and `src/lib/config.ts` calls `dotenv.config()` when it is first imported, during the
+ * exercise, after this loop has run. dotenv skips a key that is present and SETS one that is
+ * absent, so the deletion was an invitation to `.env` to refill it. It did: a `.env` written for
+ * hands-on testing with PORT=5055 moved `02-payment-allocation/waafipay.json`, whose recorded
+ * response builds a webhook hint from `localhost:${process.env.PORT || 3000}`.
+ *
+ * So anything that must be ABSENT is still `undefined` here, and `assertPinnedEnvHeld` below
+ * re-checks the lot once the app's modules are loaded and refuses the run if one drifted. Anything
+ * that must be a FIXED value is written as that value, because a key that is present is a key dotenv
+ * will not touch.
+ */
 const PINNED_ENV: Record<string, string | undefined> = {
   TZ: "UTC",
   NODE_ENV: "test",
-  BUSINESS_TZ: undefined,
+  /*
+   * EMPTY, NOT DELETED, and that distinction is the whole point of the block comment above. Every
+   * one of these was `undefined`, and a `.env` holding the usual `KEY=""` for "not configured" was
+   * enough to refill it after the deletion - which the new assertion caught on SMTP_HOST the first
+   * time it ran, a second instance of the same defect nobody had planted.
+   *
+   * An empty string is what these readers already see in development, and it reads as absent to all
+   * of them: API_PUBLIC_URL is `?.replace(...) || fallback`, SMTP_HOST is a validation entry that
+   * this app already runs with as "", and BUSINESS_TZ (retired), the four WAAFI_* and RESEND_API_KEY
+   * have no reader left in src at all.
+   */
+  BUSINESS_TZ: "",
   AUTOMATION_DISABLED: "true",
-  WAAFI_MERCHANT_UID: undefined,
-  WAAFI_API_USER_ID: undefined,
-  WAAFI_API_KEY: undefined,
-  WAAFI_ENV: undefined,
+  WAAFI_MERCHANT_UID: "",
+  WAAFI_API_USER_ID: "",
+  WAAFI_API_KEY: "",
+  WAAFI_ENV: "",
   // A fixed, harness-only key, so the WaafiPay settings screen can store (simulated) credentials.
   // It configures no messaging: no SMS, WhatsApp or e-mail settings exist in the demo Company.
   SMS_CREDENTIALS_KEY: "golden-master-harness-only-not-a-secret",
-  API_PUBLIC_URL: undefined,
-  PORT: undefined,
-  SMTP_HOST: undefined,
-  RESEND_API_KEY: undefined,
+  API_PUBLIC_URL: "",
+  // The value the code's own fallback produces, written out so that `.env` cannot supply another.
+  PORT: "3000",
+  SMTP_HOST: "",
+  RESEND_API_KEY: "",
 };
 
-async function main() {
-  const t0 = realNow();
+function applyPinnedEnv() {
   for (const [k, v] of Object.entries(PINNED_ENV)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
   }
+}
+
+/**
+ * Proves the pin held, AFTER the app's modules - and so their `dotenv.config()` calls - have run.
+ *
+ * Without this the failure is silent and the run looks clean: the only symptom is a recorded output
+ * that quietly follows whoever ran it. Refuses rather than warns, because the output of this run is
+ * about to be offered as an expectation.
+ */
+function assertPinnedEnvHeld(): void {
+  const drifted = Object.entries(PINNED_ENV)
+    .filter(([k, v]) => (v === undefined ? process.env[k] !== undefined : process.env[k] !== v))
+    .map(([k, v]) => `${k}: pinned ${v === undefined ? "(absent)" : JSON.stringify(v)}, found ${JSON.stringify(process.env[k])}`);
+  if (drifted.length) {
+    throw new Error(
+      `The pinned environment did not hold, so this run is not reproducible and its output must not be recorded:\n  ${drifted.join("\n  ")}\n` +
+        "A key that is deleted here can be refilled from .env by a later dotenv.config(); pin it to a value instead.",
+    );
+  }
+}
+
+async function main() {
+  const t0 = realNow();
+  applyPinnedEnv();
   const url = process.env.GM_DATABASE_URL || harnessDatabaseUrl();
   assertHarnessUrl(url);
   process.env.DATABASE_URL = url;
@@ -167,6 +216,17 @@ async function main() {
   }
 
   const { runScenario } = await import("./scenario");
+  /*
+   * HERE, AND NOT EARLIER. Every module the scenario touches is loaded by the import above, so every
+   * `dotenv.config()` in the process has now run. Asserting before this point would pass while the
+   * run still drifted; asserting after `runScenario` would be too late, because the outputs would
+   * already carry whatever the drift did to them.
+   *
+   * It asserts and does not re-apply, deliberately. Re-applying would make a silent failure
+   * impossible to observe and this check impossible to fail - a wrapper that cannot fail, which is
+   * the thing this gate has been audited twice to remove.
+   */
+  assertPinnedEnvHeld();
   const outputs = await runScenario(client, log, net);
 
   // ------------------------------------------------------------ real clock again, then write
