@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -43,9 +44,20 @@ const STATS = [
   { value: "Multi", label: "Company ready" },
 ];
 
+/**
+ * Whose page this is, when it is not ours.
+ *
+ * A page a client Company sends to its own customer carries the client's name and logo and never
+ * ours (the owner, 18 November 2026, section 9). Passing `client` at all - even `null`, while the
+ * client is not yet known or cannot be told - takes our panel, our logo and our footer off the page;
+ * an object puts the client's own mark where ours was. Left out, the shell is exactly as it was.
+ */
+export type AuthShellClient = { name: string; logo: string | null };
+
 type AuthShellProps = {
   children: React.ReactNode;
   className?: string;
+  client?: AuthShellClient | null;
 };
 
 const fadeUp = {
@@ -237,7 +249,34 @@ function BrandPanel() {
   );
 }
 
-export function AuthShell({ children, className }: AuthShellProps) {
+/** The client Company's own mark: its logo when it has one that loads, and its name always. */
+function ClientMark({ client }: { client: AuthShellClient }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logo = client.logo && !logoFailed ? client.logo : null;
+
+  return (
+    <div className="flex shrink-0 items-center justify-center border-b border-white/10 bg-black/10 px-4 py-5 backdrop-blur-md">
+      <div className="flex min-w-0 max-w-full items-center gap-3 rounded-[10px] border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
+        {logo ? (
+          // The logo is the client's own upload, on a host next/image is not told about.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logo}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setLogoFailed(true)}
+            className="h-9 w-auto max-w-[120px] shrink-0 object-contain"
+          />
+        ) : null}
+        <p className="min-w-0 truncate text-sm font-semibold text-white">{client.name}</p>
+      </div>
+    </div>
+  );
+}
+
+export function AuthShell({ children, className, client }: AuthShellProps) {
+  const ours = client === undefined;
+
   return (
     <div
       className={cn(
@@ -248,28 +287,34 @@ export function AuthShell({ children, className }: AuthShellProps) {
       <AuthBackground />
 
       <div className="relative flex min-h-screen w-full flex-col lg:flex-row">
-        <BrandPanel />
+        {ours ? <BrandPanel /> : null}
 
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-center border-b border-white/10 bg-black/10 px-4 py-5 backdrop-blur-md lg:hidden">
-            <div className="flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
-              <Image
-                src="/logo.png"
-                alt="Sukaan"
-                width={120}
-                height={40}
-                className="h-9 w-auto object-contain"
-                priority
-              />
+          {ours ? (
+            <div className="flex shrink-0 items-center justify-center border-b border-white/10 bg-black/10 px-4 py-5 backdrop-blur-md lg:hidden">
+              <div className="flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md">
+                <Image
+                  src="/logo.png"
+                  alt="Sukaan"
+                  width={120}
+                  height={40}
+                  className="h-9 w-auto object-contain"
+                  priority
+                />
+              </div>
             </div>
-          </div>
+          ) : client ? (
+            <ClientMark client={client} />
+          ) : null}
 
           <div className="auth-no-scrollbar flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-14">
             <div className="my-auto w-full max-w-[440px] space-y-5">
               {children}
-              <p className="text-center text-[10px] text-[color:var(--ink-on-rail)] lg:hidden">
-                © {new Date().getFullYear()} Sukaan · Secure property portal
-              </p>
+              {ours ? (
+                <p className="text-center text-[10px] text-[color:var(--ink-on-rail)] lg:hidden">
+                  © {new Date().getFullYear()} Sukaan · Secure property portal
+                </p>
+              ) : null}
             </div>
           </div>
         </main>
