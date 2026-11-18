@@ -31,7 +31,7 @@ function Sparkline({ series }: { series: number[] }) {
                     key={i}
                     className={cn(
                         "min-h-[3px] flex-1 rounded-t-[2px] rounded-b-[1px]",
-                        i === series.length - 1 ? "bg-[var(--navy)]" : "bg-[var(--spark-empty)]",
+                        i === series.length - 1 ? "bg-[var(--brand)]" : "bg-[var(--spark-empty)]",
                     )}
                     style={{ height: `${max > 0 ? Math.max((v / max) * 100, 4) : 4}%` }}
                 />

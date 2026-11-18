@@ -163,15 +163,73 @@
 :root {
   --radius: 0.625rem;
 
-  /* ===== Sukaan design kit — docs/ui/tokens.css, lifted wholesale ===== */
-  /* brand — both sampled from the logo */
-  --navy: #00467a;
-  --navy-deep: #06304f;
-  --navy-ink: #0b2740;
-  --gold: #ea9e18;
-  /* v2 additions (DESIGN-SPEC "Tokens"; values from dashboard-mockup.html :root) */
-  --navy-lift: #0a5a96;
-  --gold-soft: #f6c669;
+  /* ===== Sukaan design kit - docs/ui/tokens.css, lifted wholesale ===== */
+
+  /* ===== READ THIS BEFORE YOU "FINISH THE JOB" =====
+     The brand swap of 18 November 2026 (the owner, 15:25) moved THIS FILE and the screens that read
+     it from navy and gold to the green of docs/ui/platform-console.html.
+
+     It deliberately did NOT touch, and nobody should "finish" by touching:
+       components/pdf/**, components/pdf-html/**, app/api/notifications/**, and every e-mail or
+       PDF template.
+     Those keep their own palette ON PURPOSE. They are the documents our client sends to THEIR OWN
+     customers - a receipt, a statement, a notice - and they carry the client company's branding
+     (CompanyPdfContext.brandColor / accentColor), not ours. The owner: "Our brand must not reach
+     them." A navy or an orange you find there is not a leftover. Leave it.
+
+     Also not in this file, and a separate job listed in the docs repo at
+     docs/briefs/b23/brand-swap-the-separate-job.md: the PWA theme blue (#0078f0, #002888) and the
+     23 PNG/ICO brand images.
+
+     The names. These were --navy and --gold: meanings wearing colour names, and --navy already
+     being a light blue in dark mode proved it. They are named for the job now, so the next brand
+     change is a change of values and nothing else:
+       --brand, --brand-lift, --brand-deep, --brand-ink, --brand-tint   (were --navy, --navy-lift,
+                                                      --navy-deep, --navy-ink; --brand-tint is new)
+       --highlight, --highlight-soft, --on-highlight  (were --gold, --gold-soft; --on-highlight is new)
+     The owner ruled --gold -> "--accent". That name is taken: --accent is shadcn's hover/selection
+     fill further down (--accent: var(--line)), and every shadcn component reads it. And
+     --brand-accent is taken too - useCompanyTheme.ts overwrites it per company at runtime. So the
+     product's own accent is --highlight. If he wants the word "accent", it is one rename, and the
+     shadcn role has to move first.
+
+     THE RULE WORTH KEEPING (the owner, same note): a brand colour must not carry a data meaning,
+     because the day the brand changes, the chart lies. A slice, a bar or a legend that MEANS
+     something gets its own token named for the meaning - see --chart-vacant-to-let below.
+
+     Every ratio written beside a brand, highlight, rail or chart token in this file is WCAG 2.1,
+     computed on 18 November 2026 against the values written here, with a method that reproduces
+     the old file's own figures to the hundredth (6.82 / 7.64 / 4.88 / 3.61). None of those is
+     carried over from the navy palette. */
+
+  /* brand - docs/ui/platform-console.html :root (--g, the pill's #157f70, --ink, --ink2, --gl) */
+  /* The brand green. As text or an icon: 6.39:1 on --card (white), 6.00:1 on --bg, 5.67:1 on
+     --brand-tint. As a fill under white text: 6.39:1. */
+  --brand: #0f6b5f;
+  /* The dark brand surface: the rail and the sign-in veil. The mockup's --ink; it is NOT green. */
+  --brand-deep: #0b1420;
+  /* The raised step of that dark surface (the mockup's --ink2): popovers and tooltips that open
+     off the rail. 1.15:1 against --brand-deep, so it is told apart by its border, not its fill. */
+  --brand-ink: #15222e;
+  /* The product's accent: mint. It was gold, and gold had three jobs; this is the first of them
+     and the only one it keeps (the selected state went to --brand-tint, the chart slice to
+     --chart-vacant-to-let). A chip, a rule, an icon ON A DARK SURFACE: 10.64:1 on --brand-deep,
+     9.29:1 on --brand-ink. NEVER on a light surface as the thing to be seen: it is 1.74:1 on
+     white and 1.63:1 on --bg. On a light surface the accent is --brand. */
+  --highlight: #6fd6c3;
+  /* Text on --highlight (the mockup's avatar ink): 9.26:1. */
+  --on-highlight: #06261f;
+  /* The hover and the light end of a brand fill. White on it is 4.88:1 - it passes AA for normal
+     text by a little, so nothing dimmer than white goes on it. As text it is 4.88:1 on white and
+     4.59:1 on --bg, but 4.33:1 on --brand-tint: use --brand for text, not this. */
+  --brand-lift: #157f70;
+  /* A glow only (--brand-accent-muted). NOT in the mockup: mint lightened here, and not measured
+     because nothing is read against it. */
+  --highlight-soft: #b5eadf;
+  /* The selected state, and the chip behind a brand icon (the mockup's --gl). It replaces four
+     copies of the navy tint #E9F1F8 and gold's second job, the selected segment of the theme
+     switch. --brand on it is 5.67:1. */
+  --brand-tint: #e8f4f1;
   /* text */
   --ink: #1b2733;
   --ink-2: #44586b;
@@ -228,61 +286,69 @@
   --sidebar-w: 216px;
   --topbar-h: 46px;
 
-  /* ===== Brand family, re-pointed from orange to navy and gold (kit values only).
+  /* ===== Brand family (the app's older names), fed from the kit.
      useCompanyTheme.ts still overrides --brand-accent* at runtime per company. ===== */
-  --brand-accent: var(--gold);
+  --brand-accent: var(--highlight);
+  /* NOT RENAMED AWAY, AND NOT RIGHT: a STATUS token (--warn, amber) feeds a BRAND token. It was
+     hard to see while the accent was gold, because amber sat next to gold. Now the accent is mint,
+     and the sidebar scrollbar thumb at the top of this file runs mint -> amber -> mint. The wiring
+     is left exactly as it was (the owner's 15:25 order was a swap and a rename, not this), and it
+     is written here so the rename does not hide it. */
   --brand-accent-strong: var(--warn);
-  --brand-accent-muted: var(--gold-soft);
-  --brand-surface: var(--navy-ink);
-  --brand-surface-elevated: var(--navy-deep);
-  /* The muted text of the navy sidebar (the owner, 15 November 2026, 11:10). One token cannot
-     serve a white card and a navy rail: light --ink-3 (#5e7386) measures 2.77:1 on the sidebar.
-     His measured value, with his ratios:
-       6.82:1 on --navy-deep   7.64:1 on --navy-ink   4.88:1 on --navy
-     NEVER on --navy-lift, where it is 3.61:1 — text on the active pill stays near-white. */
-  --ink-on-navy: #a8bac9;
-  /* The owner, 15 November 2026, 14:10: "brighten the modules. Module labels go to --ink
-     (near-white). The heading stays muted at --ink-on-navy." The light theme's --ink is a dark ink
-     and would vanish on navy, so the sidebar carries the dark theme's ink value as a token of its
-     own. Measured: 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy, and - unlike
-     --ink-on-navy - it is still 6.22:1 on --navy-lift, so the active pill is safe too. */
-  --ink-on-navy-strong: #e9eff5;
-  /* literal, not --ink-3: light --ink-3 is now #5e7386 (2.8:1 on --navy-deep); this is the old kit value (4.0:1) */
-  --brand-muted-on-dark: #7b8ea0;
+  --brand-accent-muted: var(--highlight-soft);
+  --brand-surface: var(--brand-ink);
+  --brand-surface-elevated: var(--brand-deep);
+
+  /* ===== the rail's own colours =====
+     The rail is FLAT (the owner, 18 November 2026, 15:25): "The rail: flat #0B1420, no gradient.
+     The mockup is flat and it reads better. Gradients date, and a gradient across a brand colour
+     is the thing that goes wrong first when the brand moves." --rail-top and --rail-bottom, the
+     gradient's two ends, are gone with it. The rail is the same colour in both themes. */
+  --rail: var(--brand-deep);
+
+  /* The active item's pill, left to right - the mockup's linear-gradient(90deg,#0F6B5F,#157f70).
+     Literals ON PURPOSE, though in light they equal --brand and --brand-lift: in dark, --brand
+     lifts to a text colour, and the pill sits on a rail that does not change with the theme.
+     Change the brand and these two change with it, by hand.
+     White - the only text the pill carries - is 6.39:1 on the dark end and 4.88:1 on the light
+     one, so THE RIGHT-HAND END OF THE PILL IS THE WEAK EDGE, and it clears AA's 4.5:1.
+     --ink-on-rail-strong (#e6edf3) does NOT: 5.40:1 on the dark end, 4.13:1 on the light end.
+     Nothing but white may sit on this pill. */
+  --rail-pill-from: #0f6b5f;
+  --rail-pill-to: #157f70;
+
+  /* ----- text on the rail. All five were navy-tinted literals (--ink-on-navy*); the values are
+     now the mockup's own rail greys, and every ratio is measured on the new surfaces:
+     the rail (--brand-deep #0b1420) and the popover that opens off it (--brand-ink #15222e). ----- */
+
+  /* The muted text of the rail: section headings, and the sign-in panel's body copy. One token
+     cannot serve a white card and a dark rail: light --ink-3 (#5e7386) measures 3.76:1 here.
+     The mockup's #9FB3C4: 8.56:1 on the rail, 7.48:1 on --brand-ink.
+     NEVER on the active pill, where it is 2.96:1 / 2.26:1. */
+  --ink-on-rail: #9fb3c4;
+  /* The module labels, near-white (the owner, 15 November 2026, 14:10: "brighten the modules...
+     The heading stays muted"). The light theme's --ink is a dark ink and would vanish here.
+     The mockup's #E6EDF3: 15.66:1 on the rail, 13.67:1 on --brand-ink. On the pill it is
+     5.40:1 / 4.13:1 - which is why the active item switches to white. */
+  --ink-on-rail-strong: #e6edf3;
+  /* literal, not --ink-3 (3.76:1 on the rail). The mockup's #7E93A5: 5.82:1 on the rail,
+     5.08:1 on --brand-ink. */
+  --brand-muted-on-dark: #7e93a5;
   --brand-chart-grid: var(--line);
 
-  /* ===== the navy rail's own colours (Phase 7.3d, named 17 November 2026) =====
-     Six hex literals lived in MainSidebar.tsx, SidebarDropdown.tsx and SidebarItem.tsx while every
-     other colour in this product is a token with its measured ratio beside it. Named here; the values
-     are unchanged, because the owner set them and changing one is his call, not a rename's.
+  /* The module heading: 9px, bold, uppercase, .17em tracked. AT 9PX THIS IS NORMAL TEXT, SO AA
+     WANTS 4.5:1. #7E93A5 is 5.82:1 on the rail and 5.08:1 on --brand-ink, and passes.
+     The mockup's own heading colour, #64798C, was NOT taken: it measures 4.10:1 on the rail and
+     3.58:1 on --brand-ink, and fails. (The navy value it replaces, #6b8ca8, failed on navy at
+     3.85:1 and was flagged in this comment as the owner's call. The swap closes that, by using the
+     mockup's next grey up rather than its heading grey. If he wants #64798C, it is one line - and
+     it is a failure he would be choosing.) */
+  --ink-on-rail-faint: #7e93a5;
 
-     Ratios are WCAG 2.1, computed rather than estimated. The method is trusted because it reproduces
-     --ink-on-navy's ratios above to the hundredth: 6.82 / 7.64 / 4.88 / 3.61. */
-
-  /* The rail's vertical gradient: these are its two ends, with --navy-deep as the 55% mid-stop.
-     Both sit within 1.2:1 of that mid-stop, so the gradient reads as one surface rather than a band -
-     which is what makes it safe to measure text against --navy-deep alone. */
-  --rail-top: #073a60;
-  --rail-bottom: #052742;
-
-  /* The active item's pill, left to right. #e9eff5 (--ink-on-navy-strong) measures 4.49:1 on the
-     lighter end and 6.11:1 on the darker one, so THE TOP OF THE PILL IS THE WEAK EDGE - and 4.49
-     misses AA's 4.5:1 for normal text by a hundredth. Nothing muted may ever sit on this pill:
-     --ink-on-navy is 3.61:1 on --navy-lift and --ink-on-navy-faint below is 1.47:1 here. */
-  --rail-pill-from: #1570b8;
-  --rail-pill-to: #0e5b98;
-
-  /* The module heading: 9px, bold, uppercase, .17em tracked.
-     3.85:1 on --navy-deep, 4.31:1 on --navy-ink, 2.75:1 on --navy.
-     AT 9PX THIS IS NORMAL TEXT, SO AA WANTS 4.5:1 AND THIS FAILS IT. The 3:1 allowance is for large
-     text (18.66px bold or 24px) and does not reach here. It is the smallest text on the rail and the
-     only colour in this file below its threshold; raising it to --ink-on-navy (#a8bac9, 6.82:1) is one
-     line, and it is the owner's call because he set this value deliberately on 15 November. */
-  --ink-on-navy-faint: #6b8ca8;
-
-  /* The inactive module item: 6.47:1 on --navy-deep, 7.25:1 on --navy-ink, 4.63:1 on --navy. Passes
-     AA everywhere on the rail, and is NOT for use on the active pill (3.43:1 on --navy-lift). */
-  --ink-on-navy-muted: #9db6cb;
+  /* The inactive module item. The same grey as --ink-on-rail (it was a hair apart on navy:
+     #9db6cb against #a8bac9), kept as its own name because it is its own job. 8.56:1 on the rail,
+     7.48:1 on --brand-ink. NOT for the active pill (2.96:1 / 2.26:1). */
+  --ink-on-rail-muted: #9fb3c4;
 
   /* ===== shadcn roles, fed from the kit ===== */
   --background: var(--bg);
@@ -290,7 +356,7 @@
   --card-foreground: var(--ink);
   --popover: var(--card);
   --popover-foreground: var(--ink);
-  --primary: var(--navy);
+  --primary: var(--brand);
   --primary-foreground: oklch(0.985 0 0);
   /* Three roles, three kit steps (was one tint, --line-soft, for all): muted is the
      quietest (a trough on a card), secondary the middle step (a resting fill), accent
@@ -304,22 +370,36 @@
   --destructive: var(--bad);
   --border: var(--line);
   --input: var(--line);
-  --ring: var(--navy);
-  /* Charts (owner 15 Nov): navy, then --navy-lift, --gold, --good, --ink-3 as series */
-  --chart-1: var(--navy);
-  --chart-2: #0a5a96;
-  --chart-3: #ea9e18;
+  --ring: var(--brand);
+  /* Charts (owner 15 Nov): five series, in order. These are POSITIONS, not meanings - series 1 is
+     whatever the chart puts first - which is why the first three may follow the brand. 2 and 3
+     were copies of --navy-lift and --gold BY VALUE and would not have followed the swap; they are
+     aliases now.
+     NOT FIXED HERE, AND WORTH A RULING: series 1, 2 and 4 are now three greens. --brand against
+     --brand-lift is 1.31:1 and --brand against --chart-4 is 1.47:1 - a chart drawing them side by
+     side cannot be read by colour. Nothing in the app reads --chart-2 or --chart-3 today. */
+  --chart-1: var(--brand);
+  --chart-2: var(--brand-lift);
+  --chart-3: var(--highlight);
   --chart-4: #2c8a4b;
   --chart-5: #5e7386;
+  /* "Vacant, available to let" (DashboardCharts.tsx). This slice was var(--gold): a brand colour
+     carrying a data meaning, which is the thing the owner ruled out on 18 November 2026. It has
+     its own token, named for what it means, and it is NOT a brand colour. The value is the amber
+     the slice has always been, kept on purpose so the chart reads as it did yesterday - it only
+     happens to be the old gold, and it does not move when the brand does.
+     2.23:1 on --card: below the 3:1 a graphic wants. It was 2.23:1 as gold too; the legend names
+     the slice in words, so colour is not its only carrier. */
+  --chart-vacant-to-let: #ea9e18;
   /* Sidebar primitives (shadcn Sidebar + aligned chrome) */
-  --sidebar: var(--navy-deep);
+  --sidebar: var(--rail);
   --sidebar-foreground: oklch(0.93 0.004 286);
-  --sidebar-primary: var(--navy-lift);
+  --sidebar-primary: var(--brand-lift);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: var(--navy);
+  --sidebar-accent: var(--brand);
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: var(--navy-lift);
+  --sidebar-ring: var(--brand-lift);
 }
 
 /* ===== Dark theme — docs/ui/tokens-dark.css, supplied by the owner 14 Nov 2026
@@ -336,16 +416,31 @@
 
 body.dark,
 :root[data-theme="dark"] {
-  /* brand, lifted: #00467A on #142230 is 1.5:1 and unreadable.
-     #4A9EDC on #142230 is 6.3:1. The deep navy stays, as a surface only. */
-  --navy: #4a9edc;
-  --navy-deep: #0a1d2c;
-  --navy-ink: #07151f;
-  --navy-lift: #2e7cb8;
+  /* THE SWITCH IS HIDDEN (the owner, 18 November 2026: "The switch stays hidden."). These values
+     are kept paired with the light ones they replace, hues moved from navy to the green, each
+     measured on its own surface - but no user reaches them, and none has been looked at on a
+     running screen since the swap. Judge them there before the switch is shown.
 
-  /* gold stays a chip, a rule and an accent — never text, in either theme */
-  --gold: #f0b544;
-  --gold-soft: #f7d08a;
+     brand, lifted: #0F6B5F on --card #142230 is 2.53:1 and unreadable as text.
+     #45B8A4 on --card is 6.64:1, on --bg #0c1721 7.45:1, on --brand-tint 5.83:1.
+     (The navy value this replaces, #4A9EDC, carried the comment "6.3:1 on #142230". Measured, it
+     was 5.55:1. That number was wrong before the swap and is not repeated.)
+     As a FILL it fails under white (2.43:1) - a fill in dark is --brand-lift. */
+  --brand: #45b8a4;
+  /* the dark brand surface and its raised step: the same in both themes, as the rail is */
+  --brand-deep: #0b1420;
+  --brand-ink: #15222e;
+  /* the fill: the light value, kept. White on it is 4.88:1. */
+  --brand-lift: #157f70;
+  /* the selected state and the chip behind a brand icon; dark --brand on it is 5.83:1 */
+  --brand-tint: #12302b;
+
+  /* the accent stays a chip, a rule and an icon. In dark every surface is dark, so mint reads
+     everywhere: 9.29:1 on --card, 10.41:1 on --bg, 10.64:1 on the rail. */
+  --highlight: #6fd6c3;
+  --on-highlight: #06261f;
+  /* a glow only; not in the mockup and not measured (see light) */
+  --highlight-soft: #a9ecdf;
 
   /* ink: three steps, each measured on --card #142230
      --ink   15.1:1   --ink-2   8.4:1   --ink-3   5.2:1  (the light theme's
@@ -378,12 +473,17 @@ body.dark,
   --spark-empty: #223445;
 
   /* ----- app names, re-pointed exactly as :root does for light ----- */
-  --brand-accent: var(--gold);
+  --brand-accent: var(--highlight);
+  /* a status token feeding a brand token - see the note on the light declaration */
   --brand-accent-strong: var(--warn);
-  --brand-accent-muted: var(--gold-soft);
-  --brand-surface: var(--navy-ink);
-  --brand-surface-elevated: var(--navy-deep);
+  --brand-accent-muted: var(--highlight-soft);
+  --brand-surface: var(--brand-ink);
+  --brand-surface-elevated: var(--brand-deep);
+  /* dark --ink-3 (#8aa0b2): 6.83:1 on the rail, 5.96:1 on --brand-ink */
   --brand-muted-on-dark: var(--ink-3);
+  /* the rail does not change with the theme; re-pointed here only because var() resolves where
+     it is declared (see the block comment above) */
+  --rail: var(--brand-deep);
   --brand-chart-grid: var(--line);
 
   --background: var(--bg);
@@ -391,10 +491,10 @@ body.dark,
   --card-foreground: var(--ink);
   --popover: var(--card);
   --popover-foreground: var(--ink);
-  --primary: var(--navy);
-  /* Light keeps near-white on navy. White on the lifted #4A9EDC is about 2.9:1, so
-     dark takes the kit's own darkest navy instead. Reported as a judgement row. */
-  --primary-foreground: var(--navy-ink);
+  --primary: var(--brand);
+  /* Light keeps near-white on the brand green (6.39:1). White on the lifted #45B8A4 is 2.43:1,
+     so dark takes the dark brand surface's raised step instead: --brand-ink on it is 6.65:1. */
+  --primary-foreground: var(--brand-ink);
   --secondary: var(--line-soft);
   --secondary-foreground: var(--ink);
   --muted: var(--bg);
@@ -404,24 +504,27 @@ body.dark,
   --destructive: var(--bad);
   --border: var(--line);
   --input: var(--line);
-  --ring: var(--navy);
+  --ring: var(--brand);
   /* Charts (owner 15 Nov): the same four names at their dark values */
-  --chart-1: var(--navy);
-  --chart-2: #2e7cb8;
-  --chart-3: #f0b544;
+  --chart-1: var(--brand);
+  --chart-2: var(--brand-lift);
+  --chart-3: var(--highlight);
   --chart-4: #5cc27e;
   --chart-5: #8aa0b2;
+  /* "Vacant, available to let": the slice's own amber at its dark value (it was dark --gold).
+     Not a brand colour. 8.76:1 on --card. */
+  --chart-vacant-to-let: #f0b544;
   /* Sidebar: same roles as light. --sidebar-accent is the one divergence: light uses
-     --navy (a dark fill), but dark --navy is a text colour and near-white text on
-     #4A9EDC fails, so the hover fill is --line, the kit's lifted-surface step. */
-  --sidebar: var(--navy-deep);
+     --brand (a dark fill), but dark --brand is a text colour and near-white text on
+     #45B8A4 fails (2.43:1 under white), so the hover fill is --line, the kit's lifted-surface step. */
+  --sidebar: var(--rail);
   --sidebar-foreground: oklch(0.93 0.004 286);
-  --sidebar-primary: var(--navy-lift);
+  --sidebar-primary: var(--brand-lift);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: var(--line);
   --sidebar-accent-foreground: oklch(0.93 0.004 286);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: var(--navy-lift);
+  --sidebar-ring: var(--brand-lift);
 }
 
 /* Surfaces that are white by name in light and must follow the card in dark.
@@ -430,16 +533,16 @@ body.dark,
 body.dark .top{background:var(--card);}
 body.dark .seg{background:#0E1B26;}
 body.dark .seg2{background:#0E1B26;}
-body.dark .seg2 span.on{background:#1C2E3E;color:var(--gold);box-shadow:none;}
+body.dark .seg2 span.on{background:var(--brand-tint);color:var(--brand);box-shadow:none;}
 body.dark .btn{background:var(--card);}
 body.dark .spark i{background:#223445;}
-body.dark .chip.n{background:#15293A;}
+body.dark .chip.n{background:var(--brand-tint);}
 body.dark .chip.g{background:#15301F;}
 body.dark .chip.s{background:#1B2834;}
 body.dark .chip.d{background:#2E2314;}
-body.dark .sh .si{background:#15293A;}
+body.dark .sh .si{background:var(--brand-tint);}
 body.dark .bplan{background:#223445;}
-body.dark .co .cm{background:#15293A;}
+body.dark .co .cm{background:var(--brand-tint);}
 
 /* Photographs and illustrations are lit for a white page; on a dark page they
    glare. Both are pulled back, never recoloured. */

@@ -1,4 +1,20 @@
 /**
+ * READ THIS BEFORE YOU "FINISH THE JOB" OF THE BRAND SWAP.
+ *
+ * On 18 November 2026 the product moved from navy and gold to green (app/globals.css). That swap
+ * deliberately stopped at the door of this folder, of components/pdf/**, of app/api/notifications/**
+ * and of every e-mail and PDF template. The colours in here are NOT leftovers.
+ *
+ * These are the documents our client sends to THEIR OWN customers - a receipt, a statement, a
+ * notice. They carry the client company's branding (brandColor and accentColor below), not ours.
+ * The owner, 18 November 2026, 15:25: "e-mail and PDF templates
+ * keeping their own palette is correct and deliberate... Our brand must not reach them."
+ *
+ * So: do not point anything in here at --brand or --highlight, and do not replace a navy or an
+ * orange in here with the product's green. This comment is the only thing the swap added.
+ */
+
+/**
  * Effective PDF branding context, resolved server-side by merging
  * `CompanyPdfSettings` overrides with the base `Company` row.
  *

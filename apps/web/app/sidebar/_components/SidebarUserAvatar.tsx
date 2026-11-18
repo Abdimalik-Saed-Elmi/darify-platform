@@ -24,7 +24,7 @@ const SidebarUserAvatar = ({
     const avatar = (
         <Avatar className="h-[26px] w-[26px] shrink-0">
             <AvatarImage src={user?.image ?? undefined} />
-            <AvatarFallback className="bg-[linear-gradient(145deg,#F2AE33,#DE8E09)] text-[11px] font-extrabold text-[#3A2600]">
+            <AvatarFallback className="bg-[var(--highlight)] text-[11px] font-extrabold text-[color:var(--on-highlight)]">
                 {initialsOf(user?.name)}
             </AvatarFallback>
         </Avatar>

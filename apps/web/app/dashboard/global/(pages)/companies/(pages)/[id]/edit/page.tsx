@@ -22,6 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "@/lib/api";
+import { fetchOverrides, overridesKey } from "../../../_components/overrides-api";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -199,7 +200,14 @@ export default function EditCompanyPage() {
       if (data.registrationNumber?.trim())
         formDataObj.append("registrationNumber", data.registrationNumber.trim());
       formDataObj.append("isActive", data.isActive ? "true" : "false");
-      formDataObj.append("maxBuildings", String(data.maxBuildings || 1));
+      /*
+       * `maxBuildings` IS NOT SENT (the owner, 18 November 2026, item 2: "take the write away").
+       *
+       * It was appended on every submit, so with the API now refusing the field - because the
+       * allowance is the plan's included count plus granted overrides, not a column somebody types -
+       * every edit from this form would have come back 400. The API refusal names the override route;
+       * the panel below shows what the allowance is and where it came from.
+       */
 
       try {
         const response = await apiFetch(`/api/v1/global/company/update/${companyId}`, {
@@ -336,8 +344,46 @@ export default function EditCompanyPage() {
     }
   }, [analyticsData]);
 
+  /*
+   * The allowance, read from the API's SINGLE billing calculation rather than worked out again here -
+   * the rule `overrides-api.ts` states in its own header: "a sentence worked out twice is worked out
+   * nowhere." `buildingAllowance` is already the plan's included count plus the live grants, clamped.
+   */
+  const allowanceQuery = useQuery({
+    queryKey: overridesKey(companyId),
+    queryFn: () => fetchOverrides(companyId),
+    enabled: Boolean(companyId),
+  });
+
+  const allowanceSentence = (() => {
+    const billing = allowanceQuery.data?.billing;
+    if (!billing) return "Set by the plan and by granted overrides.";
+    if (billing.unlimitedBuildings) return `Unlimited \u00b7 ${billing.buildingsUsed} in use`;
+    const parts: string[] = [];
+    const planName = billing.plan?.name;
+    const included = billing.pinned?.maxBuildings;
+    parts.push(
+      included == null
+        ? "No plan, so the company's own fallback applies"
+        : `${included} included${planName ? ` by ${planName}` : ""}`,
+    );
+    /*
+     * Each live grant on its own, with its date and its reason, because that is the whole reason this
+     * door exists. The granter's NAME is not shown: CompanyOverride carries reason, startsOn and
+     * revokedAt, and the API does not return who created it, so the sentence says when and why and
+     * not by whom rather than inventing a name.
+     */
+    for (const o of allowanceQuery.data?.overrides ?? []) {
+      if (o.kind !== "extra_buildings" || o.revokedAt || !o.buildings) continue;
+      const when = new Date(o.startsOn).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      parts.push(`+${o.buildings} granted ${when}${o.reason ? ` \u00b7 ${o.reason}` : ""}`);
+    }
+    return `${parts.join(" \u00b7 ")} = ${billing.buildingAllowance} allowed, ${billing.buildingsUsed} in use`;
+  })();
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
+    // Kept for any other numeric field this branch may serve; `maxBuildings` has no input any more.
     if (name === "maxBuildings") {
       const n = parseInt(value, 10);
       setFormData((prev) => ({
@@ -725,20 +771,33 @@ export default function EditCompanyPage() {
                         />
                       </div>
 
+                      {/*
+                        THE ALLOWANCE IS SHOWN, NOT TYPED (the owner, 18 November 2026, item 2).
+                        "Two doors to a price means the one that asks for a reason gets skipped." It
+                        was a number input that wrote straight onto the Company; the only way to
+                        change it now is an override, which records the reason, the dates and who
+                        granted it.
+                      */}
                       <div className="space-y-2">
-                        <Label htmlFor="maxBuildings" className="flex items-center gap-2 text-blue-700 font-medium">
-                          <Building className="h-4 w-4 text-blue-500" /> Maximum buildings
+                        <Label className="flex items-center gap-2 text-blue-700 font-medium">
+                          <Building className="h-4 w-4 text-blue-500" /> Building allowance
                         </Label>
-                        <Input
-                          id="maxBuildings"
-                          name="maxBuildings"
-                          type="number"
-                          value={formData.maxBuildings}
-                          onChange={handleInputChange}
-                          placeholder="5"
-                          min={1}
-                          className="bg-white focus:ring-2 focus:ring-blue-200 transition-all"
-                        />
+                        <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+                          {allowanceQuery.isPending ? (
+                            <p className="text-sm text-slate-500">Reading the plan and the grants…</p>
+                          ) : allowanceQuery.isError ? (
+                            <p className="text-sm text-slate-500">
+                              The allowance could not be read just now. It is set by the plan and by granted overrides.
+                            </p>
+                          ) : (
+                            <p className="text-sm font-medium text-slate-900">{allowanceSentence}</p>
+                          )}
+                          <p className="mt-1 text-xs text-slate-500">
+                            Set by the plan’s included count plus granted overrides. To widen it, grant an
+                            extra-buildings override on this company’s selling page — a grant records its reason,
+                            its dates and who gave it.
+                          </p>
+                        </div>
                       </div>
 
                       <div className="space-y-2 col-span-2">

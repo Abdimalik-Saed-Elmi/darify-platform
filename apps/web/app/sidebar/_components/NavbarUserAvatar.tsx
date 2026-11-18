@@ -55,11 +55,11 @@ const NavbarUserAvatar = ({ user, variant = "light" }: { user: UserProps; varian
                         <DropdownMenuTrigger asChild>
                             <button
                                 type="button"
-                                className="flex items-center gap-[7px] rounded-[20px] border border-[var(--line)] py-[3px] pr-[9px] pl-[3px] text-left transition-colors hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy)]/30"
+                                className="flex items-center gap-[7px] rounded-[20px] border border-[var(--line)] py-[3px] pr-[9px] pl-[3px] text-left transition-colors hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30"
                             >
                                 <Avatar className="h-[26px] w-[26px]">
                                     <AvatarImage src={user?.image!} />
-                                    <AvatarFallback className="bg-[linear-gradient(145deg,#F2AE33,#DE8E09)] text-[11px] font-extrabold text-[#3A2600]">
+                                    <AvatarFallback className="bg-[var(--primary)] text-[11px] font-extrabold text-[color:var(--primary-foreground)]">
                                         {getInitials(user?.name)}
                                     </AvatarFallback>
                                 </Avatar>

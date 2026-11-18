@@ -137,7 +137,7 @@ export function DashboardHero({
             <Skyline />
             {/* The veil is a gradient, not an opacity, so text contrast does not depend on the crop. */}
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#063862_0%,rgba(8,62,104,0.96)_38%,rgba(12,86,142,0.35)_72%,rgba(14,102,171,0)_100%)]" />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[linear-gradient(180deg,var(--gold),#C9830B)]" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[var(--highlight)]" />
 
             <div className="relative z-[2] flex w-full items-center gap-3.5">
                 {companyLogo ? (

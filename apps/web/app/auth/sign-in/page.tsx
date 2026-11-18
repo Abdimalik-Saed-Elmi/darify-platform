@@ -759,7 +759,7 @@ function SignInPageContent() {
                     type="button"
                     onClick={handleResendOTP}
                     disabled={resendCooldown > 0 || loading}
-                    className="rounded-sm font-semibold text-[color:var(--navy)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-[color:var(--ink-3)] disabled:no-underline"
+                    className="rounded-sm font-semibold text-[color:var(--brand)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-[color:var(--ink-3)] disabled:no-underline"
                   >
                     {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
                   </button>
@@ -772,7 +772,7 @@ function SignInPageContent() {
             <div className="flex justify-end -mt-2">
               <Link
                 href="/auth/forgot-password"
-                className="rounded-sm text-sm font-medium text-[color:var(--navy)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="rounded-sm text-sm font-medium text-[color:var(--brand)] hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 Forgot password?
               </Link>
@@ -789,7 +789,7 @@ function SignInPageContent() {
           </Button>
 
           <div className="flex items-center justify-center gap-2 rounded-lg border border-[color:var(--line-soft)] bg-[var(--bg)] px-3 py-2.5 text-center text-[11px] text-[color:var(--ink-3)]">
-            <ShieldCheck className="size-3.5 shrink-0 text-[color:var(--gold)]" />
+            <ShieldCheck className="size-3.5 shrink-0 text-[color:var(--brand)]" />
             Secure property management · Role-based access
           </div>
         </form>
@@ -804,8 +804,8 @@ export default function SignInPage() {
       fallback={
         <AuthShell>
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="size-8 animate-spin text-[color:var(--gold)]" />
-            <p className="mt-3 text-sm text-[color:var(--ink-on-navy)]">Loading property management portal…</p>
+            <Loader2 className="size-8 animate-spin text-[color:var(--highlight)]" />
+            <p className="mt-3 text-sm text-[color:var(--ink-on-rail)]">Loading property management portal…</p>
           </div>
         </AuthShell>
       }

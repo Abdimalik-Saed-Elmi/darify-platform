@@ -108,7 +108,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
           <AuthAlert variant="warning">
             {linkError}
           </AuthAlert>
-          <Link href="/auth/sign-in" className="mt-2 inline-flex rounded-sm text-sm font-semibold text-[color:var(--navy)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <Link href="/auth/sign-in" className="mt-2 inline-flex rounded-sm text-sm font-semibold text-[color:var(--brand)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Go to sign in
           </Link>
         </>
@@ -118,7 +118,7 @@ export default function InvitationPage({ params }: { params: Promise<{ token: st
             <CheckCircle2 className="size-5 text-[color:var(--good)]" />
             <p className="text-sm">Taking you to the sign-in page…</p>
           </div>
-          <Link href="/auth/sign-in" className="mt-4 inline-flex rounded-sm text-sm font-semibold text-[color:var(--navy)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <Link href="/auth/sign-in" className="mt-4 inline-flex rounded-sm text-sm font-semibold text-[color:var(--brand)] underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Sign in now
           </Link>
         </>

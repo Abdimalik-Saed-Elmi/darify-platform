@@ -314,7 +314,7 @@ function BuildingCard({
             <Link
                 href={`/dashboard/admin/buildings/${row.id}`}
                 aria-label={`Open ${row.name}`}
-                className="absolute top-[136px] right-[13px] z-[6] flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-[var(--navy)] text-white shadow-[0_2px_6px_rgba(0,70,122,0.3)] transition hover:bg-[var(--navy-lift)]"
+                className="absolute top-[136px] right-[13px] z-[6] flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-[var(--brand)] text-white shadow-[0_2px_6px_rgba(15,107,95,0.3)] transition hover:bg-[var(--brand-lift)]"
             >
                 <ChevronRight className="h-[13px] w-[13px]" strokeWidth={2.5} />
             </Link>
@@ -362,7 +362,7 @@ export function DashboardBuildings({
     return (
         <>
             <div className="mt-[3px] flex items-center gap-[9px]">
-                <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg bg-[#E9F1F8] text-[color:var(--navy)]">
+                <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg bg-[var(--brand-tint)] text-[color:var(--brand)]">
                     <Building2 className="h-[15px] w-[15px]" />
                 </div>
                 <h2 className="text-[15px] font-bold text-[color:var(--ink)]">Buildings</h2>
@@ -371,7 +371,7 @@ export function DashboardBuildings({
                 ) : null}
                 <Link
                     href={viewAllHref}
-                    className="ml-auto flex items-center gap-[5px] text-xs font-[650] text-[color:var(--navy)] hover:underline"
+                    className="ml-auto flex items-center gap-[5px] text-xs font-[650] text-[color:var(--brand)] hover:underline"
                 >
                     View all
                     <ChevronRight className="h-3 w-3" strokeWidth={2.5} />

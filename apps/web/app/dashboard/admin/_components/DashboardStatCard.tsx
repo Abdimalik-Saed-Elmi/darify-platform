@@ -4,11 +4,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-export type ChipTone = "navy" | "good" | "grey" | "amber";
+export type ChipTone = "brand" | "good" | "grey" | "amber";
 
 /** Colour lives in the icon chip only; the card itself stays white. */
 export const CHIP_TONE_CLASS: Record<ChipTone, string> = {
-    navy: "bg-[#E9F1F8] text-[color:var(--navy)]",
+    brand: "bg-[var(--brand-tint)] text-[color:var(--brand)]",
     good: "bg-[color:var(--good-bg)] text-[color:var(--good)]",
     grey: "bg-[#EFF2F5] text-[#64798C]",
     amber: "bg-[color:var(--warn-bg)] text-[#B4740A]",

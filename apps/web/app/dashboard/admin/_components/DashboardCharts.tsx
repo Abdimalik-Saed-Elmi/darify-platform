@@ -54,7 +54,7 @@ export function CollectedChart({
                         >
                             <div className="flex w-full flex-1 items-end">
                                 <div
-                                    className="w-full rounded-t-[4px] rounded-b-[2px] bg-[var(--navy)]"
+                                    className="w-full rounded-t-[4px] rounded-b-[2px] bg-[var(--brand)]"
                                     style={{ height: `${max > 0 ? Math.max((d.value / max) * 100, d.value > 0 ? 3 : 0) : 0}%` }}
                                 />
                             </div>
@@ -95,7 +95,7 @@ export function UnitsDonut({
     const notManaged = Math.max(totalUnits - occupiedUnits - vacantUnits, 0);
     const slices = [
         { name: "Occupied", value: occupiedUnits, color: "var(--good)" },
-        { name: "Vacant, available to let", value: vacantUnits, color: "var(--gold)" },
+        { name: "Vacant, available to let", value: vacantUnits, color: "var(--chart-vacant-to-let)" },
         { name: "Not in property management", value: notManaged, color: "#CBD6E0" },
     ];
     const sum = slices.reduce((a, s) => a + s.value, 0);

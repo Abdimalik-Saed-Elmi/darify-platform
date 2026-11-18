@@ -120,9 +120,9 @@ function AuthBackground() {
         className="object-cover object-center scale-105"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-[var(--navy-deep)]/88 via-[var(--navy-ink)]/72 to-[var(--navy-ink)]/45" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_20%,color-mix(in_srgb,var(--navy-lift)_18%,transparent),transparent_55%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_80%,color-mix(in_srgb,var(--navy)_20%,transparent),transparent_50%)]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-deep)]/88 via-[var(--brand-ink)]/72 to-[var(--brand-ink)]/45" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_20%,color-mix(in_srgb,var(--brand-lift)_18%,transparent),transparent_55%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_80%,color-mix(in_srgb,var(--brand)_20%,transparent),transparent_50%)]" />
       <div
         className="absolute inset-0 opacity-[0.07]"
         style={{
@@ -159,7 +159,7 @@ function BrandPanel() {
         </div>
         <div>
           <p className="text-lg font-bold tracking-tight text-white">Sukaan</p>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--ink-on-navy)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--ink-on-rail)]">
             Property Management
           </p>
         </div>
@@ -172,13 +172,13 @@ function BrandPanel() {
           animate="visible"
           variants={fadeUp}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-[var(--gold)]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--ink-on-navy-strong)] backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--highlight)]/30 bg-[var(--highlight)]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[color:var(--ink-on-rail-strong)] backdrop-blur-sm">
             Enterprise property platform
           </span>
           <h2 className="mt-6 max-w-lg text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-4xl">
             Manage your skyline with clarity and control
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-[color:var(--ink-on-navy)]">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-[color:var(--ink-on-rail)]">
             From tenant onboarding to rent collection and maintenance — your entire
             portfolio in one secure, role-based dashboard.
           </p>
@@ -196,14 +196,14 @@ function BrandPanel() {
               key={title}
               className="group flex gap-3 rounded-[10px] border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.1]"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--gold)] text-[color:var(--navy-ink)]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--highlight)] text-[color:var(--on-highlight)]">
                 <Icon className="size-4" strokeWidth={2} />
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white">{title}</p>
-                <p className="text-xs leading-relaxed text-[color:var(--ink-on-navy)]">{description}</p>
+                <p className="text-xs leading-relaxed text-[color:var(--ink-on-rail)]">{description}</p>
               </div>
-              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--gold)]" />
+              <ArrowRight className="mt-1 size-3.5 shrink-0 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-[color:var(--highlight)]" />
             </li>
           ))}
         </motion.ul>
@@ -220,15 +220,15 @@ function BrandPanel() {
           {STATS.map(({ value, label }) => (
             <div key={label}>
               <p className="text-xl font-bold text-white">{value}</p>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-on-navy)]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[color:var(--ink-on-rail)]">
                 {label}
               </p>
             </div>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-[color:var(--gold)]" />
-          <p className="text-[11px] text-[color:var(--ink-on-navy)]">
+          <ShieldCheck className="size-3.5 text-[color:var(--highlight)]" />
+          <p className="text-[11px] text-[color:var(--ink-on-rail)]">
             © {new Date().getFullYear()} Sukaan · Sky Nova Tech
           </p>
         </div>
@@ -267,7 +267,7 @@ export function AuthShell({ children, className }: AuthShellProps) {
           <div className="auth-no-scrollbar flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-14">
             <div className="my-auto w-full max-w-[440px] space-y-5">
               {children}
-              <p className="text-center text-[10px] text-[color:var(--ink-on-navy)] lg:hidden">
+              <p className="text-center text-[10px] text-[color:var(--ink-on-rail)] lg:hidden">
                 © {new Date().getFullYear()} Sukaan · Secure property portal
               </p>
             </div>

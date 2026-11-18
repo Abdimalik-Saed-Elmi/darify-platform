@@ -108,13 +108,13 @@ const SectionDivider = ({ title, first = false }: {
      *    than seen. The space was always the main instrument; the rule was only meant to help it."
      *    Judged on the running demo at 1366x768 before it was kept; the note is in the report.
      *   "Heading: 10px, uppercase, tracking .14em, weight 600." — and the colour stays
-     *    --ink-on-navy; it is the modules that brighten (--ink-on-navy-strong), not the heading.
+     *    --ink-on-rail; it is the modules that brighten (--ink-on-rail-strong), not the heading.
      *
      * It costs height, and at 23:40 he withdrew the one-screen rule that made that a problem:
      * "Scrolling a sidebar is normal… Stop measuring the sidebar against 768."
      */
     const label = (
-        <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-on-navy)]">
+        <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-on-rail)]">
             {title}
         </span>
     )
@@ -130,8 +130,10 @@ const SectionDivider = ({ title, first = false }: {
               * purpose: the same padding has been removed and restored by the same person, and the
               * reason it is here now is the one in the block above, not the one in this line.
               *
-              * The colour is his supplied token, --ink-on-navy (#A8BAC9): 6.82:1 on --navy-deep,
-              * 7.64:1 on --navy-ink, 4.88:1 on --navy. Never on --navy-lift, where it is 3.61:1.
+              * The colour is the token --ink-on-rail (#9FB3C4 since the brand swap of 18 November 2026;
+              * it was his --ink-on-navy, #A8BAC9). Re-measured on the new surfaces: 8.56:1 on the rail
+              * (--brand-deep, #0B1420) and 7.48:1 on --brand-ink. Never on the active pill, where it is
+              * 2.96:1 at the dark end and 2.26:1 at the light end.
               */}
             {label}
         </div>
