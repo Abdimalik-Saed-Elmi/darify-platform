@@ -1,3 +1,51 @@
+# The queue after the theme split and the building owner — 18 November 2026, 21:10
+
+**Read `FROM-OWNER.md`'s top section first — "two brands, one colour token, and the building's
+owner".** My token-swap scope was wrong: one token was serving two brands. **The repair is a split,
+not a revert. Nothing that landed this afternoon is undone.**
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| M | **The theme split** — `--brand*` (Darify) and `--company-primary` / `--company-secondary` (the client's) | **next, before anything else on the UI** | **`--company-primary` defaults to `#00467A`**, the navy that was always there, so **the company dashboard goes back to the blue of his third capture** and nothing changes for a company that never opens the setting. Darify's green stays on **the sign-in page, the platform console, our marks** |
+| N | **The guard that keeps them apart** | next, with M | **`--brand*` forbidden inside a company surface; `--company-*` forbidden inside a platform surface; the meaning colours (paid, due, overdue, vacant, occupied, alarm) forbidden from both settings screens and never themeable.** Pinned in the web diff guard the way the money-writer register is pinned. **The coupling existed because one token did two jobs and nothing could see it** |
+| O | **The company theme setting** — two values on the company's own Settings screen | next, after M | **Primary and Secondary. Nothing else.** Live preview on a real piece of their dashboard. **The readable foreground is computed, never chosen.** A colour failing contrast is **refused with the reason named**. Dark mode derived from the same two. Reset to default in one click. Audited: who, when |
+| P | **Storage and cache** | with O | Two hex values + `updatedAt` on the company record. **No stylesheet per company.** Served with the company context already fetched; applied as CSS custom properties on the root element, one object, set once. **Cache key = `companyId` + the theme's `updatedAt`** — a key that is only the company id never notices a change. The platform reads the same source |
+| Q | **The Darify logo** | next, small | `docs/ui/darify-logo-horizontal.png` is committed (3172×1545, mark and *Dar* `#0F6B5F`, *ify* `#0B1420`). **Use `docs/ui/darify-horizontal-v2.svg` wherever it scales; the PNG only where a vector cannot go.** In a company's sidebar: **their logo when they have uploaded one, the Darify lockup when they have not.** Invoices and receipts keep their own palette and mark — already ruled, unchanged |
+| R | **The building's owner — built this cycle** | **next — he has asked three times** | `docs/plans/BUILDINGS-AND-OWNERS.md` **section 10, not re-litigated**. One form, three doors. **The owner field is required**, search-first across the whole company, create inline if not found. **One owner record; the kind is the attachment, never a field on the person.** *"This company owns it"* in one click attaches the company as its own owner — one row, no new concept. **Effective-dated only for the PM owner.** The owner record moves to core: **stage (a) only; owner roles with their own dates are stage (b) and not in this cycle.** The reading happens inside the build, not as a round of its own — **but if it contradicts the shape (more than one owner model, money hanging off the seller), stop and write the line.** Out and staying out: what the books do when the owner is the company, selling a whole building as one item, the six transfer directions |
+
+**Everything already in the queue below stands** — C lands with largest-remainder, B lands with its
+three answers, then H, I, J, D, E, K, L.
+
+---
+
+# The queue after the eight answers — 18 November 2026, 20:15
+
+**Read `FROM-OWNER.md`'s top section first — "the eight answers".** Everything that was held on me
+is answered. **Nothing in this queue is waiting for the owner.**
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| A | the brand swap, whole | **DONE** `c815aae` + `64fb32a`, every gate green | — |
+| F | the platform console | **DONE** `4c1a75b` | — |
+| C | the quota tool, stage one | **UNBLOCKED — land it** | **largest-remainder**, one point at a time to the largest fractional parts. **Tie-break deterministic and named: unit number ascending**, said in the response and on the screen. `tookRemainder` = "took one of the leftover points"; several rows carry it; the screen names all of them. Use `standingSharesWithDesignatedHolder`. **Zero share is refused** — a non-owing unit is an exclusion from the basis, not a zero, and comes to me as its own item |
+| B | the reservation link | **land with the three answers** | **1. Redact the body** — token replaced by a marker in the message log. **2. The line goes on the page:** *"This is an offer, not a reservation; the unit may be taken until your deposit is recorded."* **3. Record the mismatch, do not refuse it** — copy the quoted figures onto the reservation's event facts |
+| H | the granter's name on the allowance line | next | `createdById` exists; the API does not return it. Add it to the payload. Never invent a name |
+| I | **the Prisma alignment** — `^6.19.0` / `^6.12.0` made one | next, **its own run, its own gate** | and **re-measure the five driver behaviours on the aligned pair before it lands**: the null filter, the silent coercion of a plain number into `BigInt`, the refusal of a fractional one, the legacy row needing no backfill. The suites' headers already record the versions |
+| J | **the durable loop** — a real scheduled task that survives the session ending | next, **boxed at one hour** | over the hour: stop, write the line, back to the queue. Same seven rules. **Rule 7 holds however durable it is: it is not continuity** |
+| D | owner money re-keyed off login ids onto `Person` | next (lane) | unchanged |
+| E | the platform subscription invoice | next (lane, behind D) | unchanged |
+| K | **the supplier's share of a kept utility payment booked as the client's income** | next (lane, behind E) | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
+| L | the FIXED management fee's third answer | next — **one page, not a change** | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
+
+## Two standing rules added today
+
+1. **A change ships with its unproved parts labelled unproved.** A step that looks load-bearing and
+   is not will one day be "simplified" by somebody who trusts the file.
+2. **A figure that moves between two identical saves is a figure nobody can defend in front of an
+   owner.** Every apportionment names its tie-break.
+
+---
+
 # The run of 18 November 2026, 15:25 — six hours, nothing left to measure
 
 **Read `FROM-OWNER.md`'s top section first — "six hours, and every decision taken".** All six
