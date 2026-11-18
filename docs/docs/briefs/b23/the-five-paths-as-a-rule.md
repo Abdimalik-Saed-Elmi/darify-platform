@@ -14,29 +14,45 @@ says no.
 
 | # | path | journal source | verdict | what it reads |
 |---|---|---|---|---|
-| 1 | **A Security Deposit refunded** | `SECURITY_DEPOSIT_REFUND` (leaseId) | **kind — built** | the `AccountTransaction` DEBIT (account, amount, day) and `Lease.refundDate`, the date the user types |
+| 1 | **A Security Deposit refunded** | `SECURITY_DEPOSIT_REFUND` (leaseId) | **kind — built, reviewed, landed** | the `AccountTransaction` DEBIT (account, amount, day) and `Lease.refundDate`, the date the user types |
 | 2 | **A deposit settlement at move-out** | `DEPOSIT_SETTLEMENT` (leaseId) | **kind** | the `OwnerLedgerTransaction` `DAMAGE_DEDUCTION` (damages, which Owner) and the Lease's own `depositDeduction*` fields; dated by `moveOutDate` |
 | 3 | **The kept part of a partial refund** | `PAYMENT_REFUND_KEPT` (paymentId) | **kind** | `payment.amount` less the `PAYMENT_REFUND` `AccountTransaction` — and the blanket "not REFUNDED" filter and its untrue warning both have to change |
-| 4 | **An advance recovered from pay** | `ADVANCE_RECOVERY` (payrollLineId) | **refuse** | nothing durable records it — see below |
+| 4 | **An advance recovered from pay** | `ADVANCE_RECOVERY` (payrollLineId) | **record it, then a kind** | the amount survives; the date and the attribution do not — see below |
 | 5 | **An advance cancelled** | `SALARY_ADVANCE_CANCEL` (advanceId) | **kind, two legs** | the `AccountTransaction` CREDIT; and the disbursement's `isDeleted: false` filter has to go, or the DEBIT is lost with it |
 
-## Why #4 is the one that refuses
+## Why #4 is the odd one: record the recovery, then a kind — and a correction of my own
 
-`recoverSalaryAdvances` zeroes the advances (`remainingBalance: 0`, `status: REPAID`) and posts
-`ADVANCE_RECOVERY` against the payroll line. Afterwards **nothing says which payroll line recovered
-which advances, or how much.** The nearest thing is `PayrollLine.advanceDeduction`, and it is not
-that number: it is computed when the line is *drafted* (`getLumpSumAdvanceDeduction`), while the
-recovery takes whatever is outstanding when the line is *processed*. An advance raised, or
-cancelled, between those two moments makes them disagree.
+**I first wrote that this one had to refuse, because nothing durable records the recovery. Half of
+that was wrong, and I found it by checking the one fact the claim rested on: who writes
+`remainingBalance`.**
 
-So a catch-up here would post a figure it inferred. **A refusal is the honest one**, and it is
-narrow: it only bites when a staff member has an outstanding lump-sum advance *and* the company has
-not set its System Start Date. Under his other ruling of today it must name an action that exists —
-and it does: setting the System Start Date, on Accounting → System Start.
+Only `recoverSalaryAdvances` writes it, and only ever to `0`. So a LUMP_SUM advance's remaining
+balance *is* its own `amount` until the recovery zeroes it — **the amount survives.** Two things do
+not:
 
-*(And it surfaces a second thing, separately: if the draft figure and the recovery disagree, the net
-salary already paid was computed from the draft. That is a payroll correctness question, not a books
-one, and it goes on the list rather than into this change.)*
+- **The date.** A payroll line going `PROCESSED` stores no date at all; `paidAt` belongs to the later
+  `PAID` step, and the `ADVANCE_RECOVERY` entry is dated the processing moment, which is kept
+  nowhere.
+- **The attribution.** Every outstanding advance for that employee is recovered at once, so an
+  employee with advances recovered across two months cannot be told apart afterwards.
+
+And `PayrollLine.advanceDeduction` is not the recovered figure either: it is computed when the line
+is **drafted** (`getLumpSumAdvanceDeduction`), while the recovery takes whatever is outstanding when
+the line is **processed**.
+
+**So the answer is not a refusal: it is to record the recovery.** Two fields — when it happened and
+which line did it — and this path has a kind like the rest. That is better than refusing, because his
+own caution applies hardest here: *a company with no Books Start Date is every company in its first
+week*, and refusing to process payroll because a staff member has an advance would meet a real
+person on day three.
+
+**Rows that already exist keep the gap**, because nothing can invent their date. Those are warned
+about in the catch-up, not refused and not guessed — the same answer as the deposit refund whose
+typed date and cash date disagree.
+
+*(A separate thing this turned up, which is payroll correctness and not books: when the draft figure
+and the actual recovery disagree, the net salary that was already paid was computed from the draft.
+It goes on the list, not into this change.)*
 
 ## The order, and why
 
@@ -51,8 +67,8 @@ One money change at a time, each reviewed by someone who did not write it:
 4. **#3, the kept part** — income, and it carries a correction with it: the catch-up today warns
    that refunded payments *"moved money in and back out"*, which is simply untrue of a partial
    refund and has been telling people so.
-5. **#4, the refusal** — last, because a refusal is the cheapest to build and the one most likely to
-   need its wording changed once the other four are in.
+5. **#4, the recovery** — last, because it is the only one that needs a schema change, and because
+   what it records is easier to get right once the other four have shown what a kind needs.
 
 Then the default flip of `postJournalEntry` (his item 2) has nothing left to catch.
 
