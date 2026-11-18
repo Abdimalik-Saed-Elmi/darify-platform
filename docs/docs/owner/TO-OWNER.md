@@ -1,5 +1,29 @@
 # To the owner — the six-hour run of 18 November 2026
 
+## A correction: my `.env` fix was incomplete, and I told you it was proved
+
+Earlier today I wrote that the suite no longer reads `.env` and that it was *"proved in the hostile
+case"*. **That was true when I said it and stopped being true an hour later, and the reason matters.**
+
+There are **two** `.env` loaders, and I had only found one. `dotenv.config()` in `config.ts` was the
+one I caught. The other is Prisma: **`require("@prisma/client")` loads `.env` all by itself** — I
+proved it with a two-line script, `SMS_CREDENTIALS_KEY` and `PORT` are undefined before it and set
+after. It runs when the first app module is imported, which is *after* my setup file, so it refilled
+everything. The two characterisation suites happened to pass when I checked, and went red again the
+moment I **regenerated the Prisma client** for item B's new model.
+
+So item B's builder found my incomplete fix, not the other way round.
+
+**What fixes it:** every key `.env` defines is set to `""`. A key that is *present* is one neither
+loader will touch, and `""` is falsy so every reader treats it as absent — which is the state CI runs
+in and the state every frozen answer was recorded under. Not by deleting the keys: that is the same
+bug as the golden master's pinned `PORT`, where a deletion was an invitation to refill.
+
+**And this time I planted each step away rather than reporting a pass as a proof.** Only the blanking
+is load-bearing. Replacing `dotenv.config` reddens nothing, and blanking `DATABASE_URL` alongside the
+rest reddens nothing either — so both are now **labelled unproved in the file** instead of left
+looking essential. That is the difference between the first attempt and this one.
+
 ## STOP — a money decision, and item C is held on it
 
 **The remainder holder can carry far more than one point, and at scale it is one owner paying 42% more
@@ -89,6 +113,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 4 | 16:40 | the landing, refused and fixed | nothing landed. The static gate **REFUSED** the stack a second time on **one test of 2,944** — `Test timed out in 5000ms`, at 6,012ms. Not one of the eight commits: the same gate passed 2,759/0 on the identical worktree 40 minutes earlier. Two tests each walked `src/` and read every production file separately; they now share one scan taken in `beforeAll`. Fixed by cause, not by re-running | static gate: tsc 0, arch PASS, suite FAIL(1), 6 proofs PASS, web guard 0, lint ratchet 0, catch-up labels 0. Re-landing 8 commits now |
 | 5 | 16:46 | the re-landing | the static gate **PASS** on the second attempt — the scan fix held: suite 2,759/0, arch 184/0, all six proofs green. Now in mongo + golden master, which is the half that pushes | static gate PASS; mongo + GM running |
 | 6 | 17:00 | the stack landed · B and C launched | **LANDED `f596ce6` on `phase-0/boundaries`, every gate green** — 8 commits: the kept part and its review, the negative-quota correction, the allowance (two numbers made one), the golden-master pin, the re-record, the `.env` leak, the scan flake. Schema for B and C committed (`4442cb7`) | static **PASS**, mongo **215/215**, golden master **PASS (11 recorded)**, landing decision ALLOW |
+| 7 | 17:55 | B built · C built · both in independent review | nothing landed. **B**: 45 plants, 44 red, 1 honestly unproved. **C**: 24 plants, all red, held on your money decision. Two red suites found and fixed: the `.env` leak (my earlier fix was incomplete — see below) and the module-switch guard's route count | tsc 0; the two characterisation suites green **with `.env` present**; module-switch guard 43/43. Independent reviewers running on both items |
 
 ---
 
