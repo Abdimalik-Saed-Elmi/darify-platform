@@ -233,8 +233,13 @@ describe("a company's own colours in dark", () => {
 describe("refusing a colour that cannot be read", () => {
   it("refuses a light primary by name, with the measured ratio", () => {
     const { refusals } = deriveCompanyChrome("#facc15", "#1e293b");
+    // "4.50:1", not "4.5:1", since 19 November 2026: on a reviewer's note that `required` printed
+    // raw and read as a ratio only by luck of the two values in use, it now goes through formatRatio
+    // like the measured figure, so the two numbers a person is asked to compare are shaped by one
+    // function. The sentence is otherwise unchanged and still written in exactly one place
+    // (refusalSentence). This expectation is updated deliberately, in the same change as the wording.
     expect(refusals[0]).toBe(
-      "White text on your primary color (buttons and the active menu item) measures 1.53:1. It needs at least 4.5:1 to be read, so this primary color cannot be saved.",
+      "White text on your primary color (buttons and the active menu item) measures 1.53:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.",
     );
   });
 

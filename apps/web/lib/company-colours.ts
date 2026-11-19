@@ -54,6 +54,24 @@ export const AA_GRAPHIC = 3;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+/**
+ * WHAT A COLOUR IS, IN ONE SENTENCE, IN ONE PLACE.
+ *
+ * It was in three by 19 November 2026 - two of them in the very screen where a duplicated refusal
+ * sentence had just been removed ("Enter the color as # and six characters…" beside the field, "A
+ * color is # and six characters…" in the record notice) and one in the API. A reviewer counted them.
+ * Three spellings of one rule are three things to keep in step, and which one a person reads depends
+ * on the door they came through.
+ *
+ * THE API CARRIES THE SAME SENTENCE BY HAND, in `dashboardColour` in
+ * src/controller/admin/setting/CompanyProfileController.ts, because the two repositories share no
+ * package - the same reason the chrome recipe is written twice and held together by a test rather
+ * than imported. Each side asserts this exact text and each side's test names the other file, so
+ * editing one reddens that side with "the other carries the same sentence; change both or neither".
+ */
+export const HEX_COLOUR_SENTENCE =
+  "A color must be written as # and six characters, for example #1A2B3C.";
+
 export function isHexColour(value: unknown): value is string {
   return typeof value === "string" && HEX.test(value.trim());
 }
@@ -208,6 +226,26 @@ function check(
   return { name, ratio, required, passes, refuses, about };
 }
 
+/**
+ * THE REFUSAL, IN ONE PLACE. "A colour failing contrast is refused with the reason named" (the
+ * owner, 18 November 2026, 21:10 §3): which pair failed, which surface, the measured ratio and what
+ * it needed. This is the only sentence; `refusals` below is a list of it, and the settings screen
+ * prints it beside the field and in the toast.
+ *
+ * WRITTEN ONCE BECAUSE IT WAS WRITTEN TWICE. The panel re-typed it from the parts and said "so this
+ * color cannot be saved" where this says "so this primary color cannot be saved" - so the sentence a
+ * person read beside the field and the sentence pinned by the test were already different sentences,
+ * and nothing could see it. That is the same drift lib/company-colours.test.ts exists to prevent
+ * between this recipe and app/globals.css, one layer up. A reviewer found it.
+ */
+export function refusalSentence(c: ContrastCheck): string {
+  // BOTH FIGURES THROUGH ONE FORMATTER. `required` printed raw, so the sentence read "4.5:1" and
+  // "3:1" - a ratio by luck of those two values, and a requirement of 4 would have printed "4:1"
+  // beside a measurement printed to two places. The two numbers a person is asked to compare are
+  // now shaped by the same function, the one that truncates rather than rounds.
+  return `${c.name} measures ${formatRatio(c.ratio)}:1. It needs at least ${formatRatio(c.required)}:1 to be read, so this ${c.about} color cannot be saved.`;
+}
+
 /** Derives the chrome from two colours and measures it. Both must already be #rrggbb. */
 export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): CompanyChrome {
   const sources = { primary: parseHex(primaryHex), secondary: parseHex(secondaryHex) };
@@ -261,12 +299,7 @@ export function deriveCompanyChrome(primaryHex: string, secondaryHex: string): C
     ),
   ];
 
-  const refusals = checks
-    .filter((c) => c.refuses && !c.passes)
-    .map(
-      (c) =>
-        `${c.name} measures ${formatRatio(c.ratio)}:1. It needs at least ${c.required}:1 to be read, so this ${c.about} color cannot be saved.`,
-    );
+  const refusals = checks.filter((c) => c.refuses && !c.passes).map(refusalSentence);
 
   const tokens: Record<string, string> = {};
   for (const [token, value] of Object.entries(rgb)) tokens[token] = toHex(value);
@@ -301,4 +334,81 @@ export function chosenCompanyColours(primary: unknown, secondary: unknown): Comp
   const chrome = deriveCompanyChrome(p, s);
   if (chrome.refusals.length > 0) return null;
   return { primary: p, secondary: s, chrome };
+}
+
+/**
+ * WHY A RECORD IS NOT PAINTED. The five reasons chosenCompanyColours answers null for, told apart,
+ * so that a screen can say which one it is.
+ *
+ * Two of them are silence and must stay silent: nothing stored, and the pair that means "nobody
+ * chose". The other three are a record that holds something the dashboard will not show, and a
+ * screen that says nothing about those is lying by omission.
+ *
+ * ADDED 19 NOVEMBER 2026, on a reviewer's finding. The settings screen named an UNREADABLE pair
+ * (both values hex, contrast refused) and said nothing at all about an UNPARSEABLE one - "red",
+ * "#fff", "0e7490" - because its own condition began with isHexColour on both values. So the worse
+ * case was the quieter one: unreadable was named, unparseable read as "this company has not chosen".
+ * The API now refuses a non-hex colour outright (one live writer), but a record written before that
+ * line, or by another writer, still has to be explained to the person looking at it.
+ */
+export type CompanyColourRecordState =
+  | { painted: true; choice: CompanyColourChoice }
+  | { painted: false; reason: "nothing-stored" | "is-the-default" }
+  | {
+      painted: false;
+      reason: "unparseable" | "unreadable";
+      stored: { primary: string; secondary: string };
+    }
+  | {
+      painted: false;
+      reason: "one-colour-only";
+      stored: { primary: string; secondary: string };
+      /**
+       * WHICH ONE IS SET, decided here and not on a screen. Both screens had grown their own
+       * `stored.primary || stored.secondary`, and neither copy was covered: two chances to get an
+       * `||` the wrong way round and show a company "( )" about its own record. A value a screen
+       * prints is not a thing for a screen to work out twice.
+       */
+      theOneSet: string;
+    };
+
+/**
+ * Is the record holding a pair that is not being used? True for the three reasons that are a
+ * screen's business to explain, false for the two that are silence. One place, so the settings
+ * screen and the platform list cannot disagree about which is which - and so neither of them has to
+ * list the reasons by hand to get a type narrowed.
+ */
+export function recordHoldsAnUnusedPair(
+  state: CompanyColourRecordState,
+): state is Extract<CompanyColourRecordState, { stored: { primary: string; secondary: string } }> {
+  return !state.painted && "stored" in state;
+}
+
+export function companyColourRecordState(primary: unknown, secondary: unknown): CompanyColourRecordState {
+  const choice = chosenCompanyColours(primary, secondary);
+  if (choice) return { painted: true, choice };
+
+  const asText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const p = asText(primary);
+  const s = asText(secondary);
+  if (p.length === 0 && s.length === 0) return { painted: false, reason: "nothing-stored" };
+
+  const stored = { primary: p, secondary: s };
+  /*
+   * HALF A PAIR IS ITS OWN ANSWER (a reviewer's finding, 19 November 2026). This used to fall into
+   * "unparseable", so a record holding #0e7490 and nothing was described to its owner as "(#0e7490
+   * and empty) are not written as a color" - naming, as not-a-colour, a colour that plainly is one.
+   * It is a theme that needs two values and has one, and that is what the screens now say.
+   */
+  if (p.length === 0 || s.length === 0) {
+    return { painted: false, reason: "one-colour-only", stored, theOneSet: p.length === 0 ? s : p };
+  }
+  if (isHexColour(p) && isHexColour(s)) {
+    // The column defaults and the default pair are both "nobody chose", not a choice that failed.
+    if (isColumnDefaultPair(p, s) || isCompanyDefaultPair(p, s)) {
+      return { painted: false, reason: "is-the-default" };
+    }
+    return { painted: false, reason: "unreadable", stored };
+  }
+  return { painted: false, reason: "unparseable", stored };
 }

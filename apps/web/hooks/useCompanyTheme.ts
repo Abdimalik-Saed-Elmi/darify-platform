@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useCompanyBranding } from '@/hooks/useCompanyBranding';
 import { chosenCompanyColours, type CompanyColourChoice } from '@/lib/company-colours';
+import { companyThemeOverrideHolds } from '@/lib/company-theme-key';
 
 /**
  * A company's own dashboard colours, applied.
@@ -32,13 +33,22 @@ import { chosenCompanyColours, type CompanyColourChoice } from '@/lib/company-co
  * first written that sentence was false - the file was exempt whole - and a reviewer's three
  * plants proved it. The exemption is per token now and the guard's self-test plants all three.)
  *
- * NOT THIS FILE'S, AND NOTED FOR THE OWNER'S ITEM P: hooks/useCompanyBranding.ts, which this hook
- * reads the pair through, caches under a constant query key - no companyId, no theme updatedAt.
- * "A key that is only the company id is a key that never notices a change"; this one is not even
- * that. It is outside this change and is left as it is.
+ * ITEM P, DONE ON 19 NOVEMBER 2026 (it was noted here as outside that change and left as it was).
+ * hooks/useCompanyBranding.ts, which this hook reads the pair through, cached under a CONSTANT query
+ * key - no companyId, no theme updatedAt - so "a key that is only the company id is a key that never
+ * notices a change" was not even what it was. The key is companyId + Company.updatedAt now
+ * (lib/company-theme-key.ts), and the override below is no longer permanent: see announceCompanyColours.
  */
 
-type Override = { primary: string | null; secondary: string | null };
+type Override = {
+  primary: string | null;
+  secondary: string | null;
+  /**
+   * The Company.updatedAt the save came back with. The override is a bridge until the fetch catches
+   * up to it, not a standing opinion - see companyThemeOverrideHolds.
+   */
+  updatedAt: string | null;
+};
 
 // Global state for immediate updates (shared across all hook instances)
 let globalOverrideColors: Override | null = null;
@@ -51,13 +61,26 @@ const notifyListeners = () => {
 export const THEME_COLORS_UPDATED_EVENT = 'themeColorsUpdated';
 
 /**
- * Tells every mounted dashboard the company's colours have just been saved, so the change shows
- * without a reload. Pass nulls for "reset to the default".
+ * Tells every mounted dashboard in THIS tab that the company's colours have just been saved, so the
+ * change shows without a reload. Pass nulls for "reset to the default".
+ *
+ * `updatedAt` is the Company.updatedAt the save returned, and it ends the override: the announced
+ * pair wins only until a fetch brings back branding that is as new. It used to win outright for the
+ * life of the page, which meant a tab that had saved could never see a save made anywhere else - a
+ * value that never notices a change, the same fault as the constant cache key, one layer up.
+ *
+ * OTHER TABS are not reached from here and need nothing new: the panel's save also calls NextAuth's
+ * update(), which posts to BroadcastChannel("next-auth"), every other tab refetches the session from
+ * the shared cookie, and the new updatedAt moves the query key there (lib/company-theme-key.ts).
  */
-export function announceCompanyColours(primary: string | null, secondary: string | null): void {
+export function announceCompanyColours(
+  primary: string | null,
+  secondary: string | null,
+  updatedAt: string | null,
+): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(
-    new CustomEvent(THEME_COLORS_UPDATED_EVENT, { detail: { primary, secondary } }),
+    new CustomEvent(THEME_COLORS_UPDATED_EVENT, { detail: { primary, secondary, updatedAt } }),
   );
 }
 
@@ -79,10 +102,11 @@ export const useCompanyTheme = (): {
   // Listen for theme color updates via custom event
   useEffect(() => {
     const handleThemeUpdate = (event: CustomEvent) => {
-      const { primary, secondary } = event.detail ?? {};
+      const { primary, secondary, updatedAt } = event.detail ?? {};
       globalOverrideColors = {
         primary: primary || null,
         secondary: secondary || null,
+        updatedAt: updatedAt || null,
       };
       notifyListeners();
     };
@@ -100,24 +124,43 @@ export const useCompanyTheme = (): {
     };
   }, []);
 
-  // A save made in this tab wins outright - including a reset, which is why the override carries
-  // nulls rather than falling through to a session that has not been refreshed yet.
-  const rawPrimary = globalOverrideColors ? globalOverrideColors.primary : branding.primaryColor;
-  const rawSecondary = globalOverrideColors ? globalOverrideColors.secondary : branding.secondaryColor;
+  // A save made in this tab wins until the fetch catches up to it - including a reset, which is why
+  // the override carries nulls rather than falling through to a session not yet refreshed. Once
+  // branding as new as the save has arrived (its own save coming back, or a later one from another
+  // tab), the override is dropped and the record is the only opinion again.
+  // Asked, never written: render changes no module state, so a double render decides the same thing.
+  const override =
+    globalOverrideColors !== null &&
+    companyThemeOverrideHolds(globalOverrideColors.updatedAt, branding.updatedAt)
+      ? globalOverrideColors
+      : null;
+  const rawPrimary = override ? override.primary : branding.primaryColor;
+  const rawSecondary = override ? override.secondary : branding.secondaryColor;
   const choice = chosenCompanyColours(rawPrimary, rawSecondary);
 
   const primary = choice?.primary ?? null;
   const secondary = choice?.secondary ?? null;
   const onSecondary = choice?.chrome.tokens['--company-on-secondary'] ?? null;
 
+  // "Applied as CSS custom properties on the root element, one object, set once" (the owner, 21:10
+  // §3). One object: the two the company chose and the one computed for it, built together so a
+  // half-applied theme cannot exist. Set once: this effect, on the root element, and nowhere else.
   useEffect(() => {
     const style = document.documentElement.style;
     RETIRED_PROPERTIES.forEach(name => style.removeProperty(name));
-    if (primary && secondary && onSecondary) {
-      style.setProperty('--company-primary', primary);
-      style.setProperty('--company-secondary', secondary);
-      style.setProperty('--company-on-secondary', onSecondary);
+    const theme: Record<string, string> | null =
+      primary && secondary && onSecondary
+        ? {
+            '--company-primary': primary,
+            '--company-secondary': secondary,
+            '--company-on-secondary': onSecondary,
+          }
+        : null;
+    if (theme) {
+      for (const [name, value] of Object.entries(theme)) style.setProperty(name, value);
     } else {
+      // Reset to the default in one click: the properties come off and app/globals.css's own
+      // values at :root are what the dashboard sees again.
       COMPANY_PROPERTIES.forEach(name => style.removeProperty(name));
     }
   }, [primary, secondary, onSecondary]);

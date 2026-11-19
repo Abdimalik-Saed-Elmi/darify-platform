@@ -17,12 +17,18 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { announceCompanyColours } from "@/hooks/useCompanyTheme";
 import {
+  AA_TEXT,
   chosenCompanyColours,
+  companyColourRecordState,
+  HEX_COLOUR_SENTENCE,
+  recordHoldsAnUnusedPair,
   deriveCompanyChrome,
   formatRatio,
   isCompanyDefaultPair,
   isHexColour,
+  refusalSentence,
   type CompanyChrome,
+  type ContrastCheck,
 } from "@/lib/company-colours";
 
 type CompanyProfile = {
@@ -57,7 +63,9 @@ function readDefaultPair(): Draft | null {
   return isHexColour(primary) && isHexColour(secondary) ? { primary, secondary } : null;
 }
 
-const INVALID_HEX = "Enter the color as # and six characters, for example #1A2B3C.";
+// One wording, one place: lib/company-colours.ts (HEX_COLOUR_SENTENCE). This screen said it twice
+// in two spellings, and the API a third - all three now read the one sentence.
+const INVALID_HEX = HEX_COLOUR_SENTENCE;
 
 /**
  * The company's own dashboard colours: the sidebar, the buttons, the active menu item and the
@@ -114,8 +122,23 @@ export function DashboardColoursPanel() {
   const draftIsDefault = !!draft && primaryValid && secondaryValid && isCompanyDefaultPair(draft.primary, draft.secondary);
   const showingDefault = (!stored && !hasChanges) || draftIsDefault;
 
+  /**
+   * WHAT MAKES THE SAVE VISIBLE EVERYWHERE, with no reload (the owner, 18 November 2026, 21:10 §3,
+   * and item P). Three steps, in this order, and the third is why another tab moves:
+   *  1. announceCompanyColours paints THIS tab at once, carrying the record's new `updatedAt` so
+   *     that the override ends when the fetch catches up (hooks/useCompanyTheme.ts).
+   *  2. the branding caches are invalidated by prefix, so this tab refetches the profile.
+   *  3. updateSession writes the saved company - INCLUDING `updatedAt` - into the NextAuth token,
+   *     which lives in a cookie every tab shares. next-auth then posts to its own
+   *     BroadcastChannel("next-auth"), every other tab refetches the session, and the new
+   *     updatedAt moves the company theme's query key there (lib/company-theme-key.ts). The old
+   *     entry cannot answer under a key that has changed, so the colleague's tab repaints where it
+   *     stands. Without `updatedAt` in this object the key would not move and step 3 would reach a
+   *     cache that never notices a change.
+   */
   const afterWrite = async (updated: CompanyProfile, primary: string | null, secondary: string | null) => {
-    announceCompanyColours(primary, secondary);
+    const updatedAt = updated.updatedAt ?? null;
+    announceCompanyColours(primary, secondary, updatedAt);
     queryClient.setQueryData(["company-profile"], updated);
     await invalidateCompanyBrandingCaches(queryClient);
     await updateSession({
@@ -124,6 +147,7 @@ export function DashboardColoursPanel() {
         primaryColor: primary,
         secondaryColor: secondary,
         themeColors: primary && secondary ? { primary, secondary } : null,
+        updatedAt: updatedAt ?? undefined,
       },
     });
   };
@@ -236,15 +260,19 @@ export function DashboardColoursPanel() {
   }
 
   const busy = saveMutation.isPending || resetMutation.isPending;
-  // A record can hold a pair this screen would refuse (written before the check, or by a form
-  // that does not run it). The dashboard ignores it; say so rather than show the default silently.
-  const recordPrimary = data?.primaryColor;
-  const recordSecondary = data?.secondaryColor;
-  const storedButUnreadable =
-    !stored &&
-    isHexColour(recordPrimary) &&
-    isHexColour(recordSecondary) &&
-    deriveCompanyChrome(recordPrimary, recordSecondary).refusals.length > 0;
+  /*
+   * A record can hold a pair this screen would not save - written before the check existed, or by
+   * another writer. The dashboard ignores it, so the screen says so rather than showing the default
+   * silently.
+   *
+   * WIDENED 19 NOVEMBER 2026, on a reviewer's finding: this condition began with isHexColour on
+   * both values, so it named an UNREADABLE pair and said nothing at all about an UNPARSEABLE one
+   * ("red", "#fff"). The worse case was the quieter one. Both are named now, by the one reading of
+   * the record (companyColourRecordState), and the two kinds of silence - nothing stored, and the
+   * pair that means "nobody chose" - stay silent, because they are not a choice that failed.
+   */
+  const record = companyColourRecordState(data?.primaryColor, data?.secondaryColor);
+  const unusedStoredPair = recordHoldsAnUnusedPair(record) ? record : null;
 
   return (
     <div className="space-y-5">
@@ -292,8 +320,16 @@ export function DashboardColoursPanel() {
               {chrome ? (
                 <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
                   <p className="text-sm font-medium text-slate-900">Measured contrast</p>
+                  {/*
+                    THE THRESHOLD IS READ, NOT TYPED. This said "at least 4.5:1" directly above
+                    refusals that say "at least 4.50:1" - one number, two shapes, on one screen, and
+                    the typed one was not derived from AA_TEXT at all. A reviewer counted three
+                    numbers and two shapes in view at once. It comes from the constant the check
+                    measures against, through the formatter that writes every other figure here.
+                  */}
                   <p className="mt-1 text-xs text-slate-500">
-                    Text needs at least 4.5:1 to be read. A color that falls below it is not saved.
+                    Text needs at least {formatRatio(AA_TEXT)}:1 to be read. A color that falls below
+                    it is not saved.
                   </p>
                   <ul className="mt-3 space-y-2">
                     {chrome.checks.map((c) => (
@@ -363,22 +399,35 @@ export function DashboardColoursPanel() {
         </div>
       </div>
 
-      {storedButUnreadable ? (
+      {unusedStoredPair ? (
         <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            The colors on your company record ({data?.primaryColor} and {data?.secondaryColor}) cannot
-            be read on a dashboard, so the default colors are shown instead. Choose a pair here to
-            replace them.
+            {unusedStoredPair.reason === "one-colour-only"
+              ? `Only one of the two dashboard colors is set on your company record (${unusedStoredPair.theOneSet}), so the default colors are shown instead. A dashboard needs both. Choose a pair here.`
+              : unusedStoredPair.reason === "unreadable"
+              ? `The colors on your company record (${unusedStoredPair.stored.primary} and ${unusedStoredPair.stored.secondary}) cannot be read on a dashboard, so the default colors are shown instead. Choose a pair here to replace them.`
+              : `The colors on your company record (${unusedStoredPair.stored.primary} and ${unusedStoredPair.stored.secondary}) are not written as a color, so the default colors are shown instead. ${HEX_COLOUR_SENTENCE} Choose a pair here to replace them.`}
           </AlertDescription>
         </Alert>
       ) : null}
 
+      {/*
+        WHAT DOCUMENT COLOURS ACTUALLY ARE, corrected on 19 November 2026. This said these two
+        colours "are also what your invoices, receipts and other PDFs use when PDF settings do not
+        set their own". That was already false in the common case - with no PDF row the baseline
+        won - and as of tonight it is false on purpose: a reviewer found that a document's brand
+        colour and accent fell through to this pair, which paints the line carrying the amount due,
+        so a near-white dashboard colour would have printed what a tenant owes in near-white. Both
+        fallbacks now go to the baseline (src/utils/pdf-settings.ts). These two colours are the
+        dashboard's, and only the dashboard's.
+      */}
       <Alert>
         <Check className="h-4 w-4" />
         <AlertDescription>
-          These two colors are also what your invoices, receipts and other PDFs use when PDF settings
-          do not set their own. Your logo is changed under Company Profile.
+          These two colors are for your dashboard only. The colors on your invoices, receipts and
+          other PDFs are set under PDF settings, and they do not follow this pair. Your logo is
+          changed under Company Profile.
         </AlertDescription>
       </Alert>
     </div>
@@ -403,7 +452,7 @@ function ColourField({
   pickerValue: string;
   valid: boolean;
   onChange: (value: string) => void;
-  refusals: { name: string; ratio: number; required: number }[];
+  refusals: ContrastCheck[];
 }) {
   const describedBy = `${id}-hint`;
   return (
@@ -435,10 +484,15 @@ function ColourField({
           {INVALID_HEX}
         </p>
       ) : null}
+      {/*
+        The sentence is RENDERED, not re-typed. It used to be re-typed from the parts here and
+        ended "so this color cannot be saved", where the one in lib/company-colours.ts - the one
+        the toast shows and the test pins - says "so this primary color cannot be saved". Two
+        sentences for one refusal, and nothing could see the difference. A reviewer found it.
+      */}
       {refusals.map((r) => (
         <p key={r.name} role="alert" className="text-xs text-red-600">
-          {r.name} measures {formatRatio(r.ratio)}:1. It needs at least {r.required}:1 to be read, so
-          this color cannot be saved.
+          {refusalSentence(r)}
         </p>
       ))}
     </div>

@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import { withImageCacheBust } from "@/lib/image-cache-bust";
+import { CompanyThemeDots } from "./CompanyThemeDots";
 import {
   Eye,
   Edit,
@@ -42,6 +43,13 @@ export type Company = {
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
+  /**
+   * The client's own dashboard colours. `GET /company/get` returns the Company record whole, so
+   * these two have always been on the row; they were only never shown. One source for both (the
+   * owner, 18 November 2026, 21:10 §3) - no colours route was added for this list.
+   */
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
   users?: any[];
   branches?: any[];
   buildings?: { units?: { id: string }[] }[];
@@ -136,6 +144,11 @@ export const Columns: ColumnDef<Company>[] = [
             </div>
             <div className="flex items-center space-x-2 mt-1">
               <span className="text-xs text-gray-500 font-mono truncate">{company.code || company.id?.slice(0, 8)}</span>
+              {/* The client's own dashboard colours, read off the two fields this row already carries. */}
+              <CompanyThemeDots
+                primaryColor={company.primaryColor}
+                secondaryColor={company.secondaryColor}
+              />
             </div>
           </div>
         </div>
