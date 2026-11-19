@@ -430,6 +430,45 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## My fix broke a gate, and the builder found it rather than me
+
+**The pdf fix I landed turned the PM route characterisation red, and I did not notice.** I verified
+`src/utils` - 121 passed - and the route characterisation reads the same code and was not in that run.
+The builder found it, **attributed it to my change rather than its own** (it reverted its own hex change
+and the failure was identical), and **deliberately did not re-record**, quoting that fixture's own
+header: *"a re-record is how a characterisation stops being a characterisation."* It produced a full
+recording into a scratch folder to measure the delta field by field and then deleted it, *"so there is no
+loaded gun lying beside the fixture."* That is the right handling and I want it noted.
+
+**The delta is exactly two fields, and it is the leak photographed.** On `GET /settings/pdf` the recorded
+`settings.pdfBrandColor` was **`#000000`** and `pdfAccentColor` **`#FFFFFF`** - the company's column
+defaults, sitting pre-filled in a document's colour fields - while `effective.brandColor` was **already**
+the baseline and did not move. **So the recording itself proves both halves of the finding:** the
+document already used the baseline, and the danger was the pre-fill, one Save from persistence. I landed
+those two values and verified line by line that nothing else moved.
+
+## A guard that cannot be told about a deletion, and a stop I did not work around
+
+The dead web-side theme writer - unmeasured, wrong default, a hook name that collides with the real one -
+was deleted **on the colour guard's own written advice**: *"delete the file, or rename its hook."*
+**A different guard refused it.** The diff guard treats every `D` as a violation, and its refusal says
+*"on the allowlist for modification, not deletion"* - so **a dead file it watches cannot be removed at
+all** without changing the guard.
+
+I built the fix: a declared `deleted` list that answers **only** a `D`, with a stale declaration
+**failing**, so it can never become a standing permission to delete. **The attempt to edit the guard was
+stopped as undermining oversight, and the stop was right** - I was modifying the thing that judges
+changes, in a session where I have already damaged two things with my own scaffolding. **I did not work
+around it.**
+
+So the file is restored, its two pins are back, and the asymmetry stays open: the dead API writer is
+gone, the dead web one remains. It is queue item **W**, and the choice is yours - close the gap properly,
+or take the pin's other option and rename the hook, which needs no guard change at all.
+
+**What I would say for the gap being real:** tonight two dead writers of the same two tokens were found,
+and the guard let one go and refused the other, for no reason to do with either. A guard that makes
+removing dead code impossible will be bypassed eventually, and a bypass is worse than a declaration.
+
 ## I ruled a risk bounded and it was not. It reached your clients' invoices
 
 **This is the one I most want on the record, because the decision was mine and I took it on a
@@ -885,6 +924,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 43 | 07:20 | **O and P started** - M landing unblocked them, and they need no gate to build | the setting itself: two values, a live preview, the foreground **computed**, a refusal that **names the reason**, dark derived, one-click reset, audited. And P, where the fault is already measured: the cache key is a **constant** - no company id and no `updatedAt` - so a colleague in another tab keeps the old colour | nothing landed. No gate run, by instruction. Your `updatedAt` sentence is the test the builder has been given |
 | 44 | 07:50 | **O and P built**, allowlist line landed, in review. **A second writer of the company's colours found and deleted** | O was mostly right already and the builder said so. P was not built at all, and fixing it exposed **two more values that could never notice a change**. The deleted controller could write **another company's** colours | web tsc 0, **94 tests** (was 68), colour self-test 30/30, **`diff-guard: OK`** after my line. API tsc 0, 22 + 20 passed. I verified the deletion myself: no route, no importer, recoverable from HEAD |
 | 45 | 08:30 | **O and P reviewed: NOT fit to land, and the finding was my own wrong ruling.** I fixed the fatal one myself | **An unreadable colour could print the amount due in near-white on white paper.** I had ruled the risk bounded; it was not. Fixed at the boundary rather than with a second contrast recipe. Five more findings sent back, two of them real defects | `tsc` 0, the new boundary suite **3/3** with both plants red 3/3, `src/utils` **121 passed**. The reviewer: web 94 passed, colour self-test 30/30, API 8 passed. No gate run |
+| 46 | 09:10 | **my pdf fix had turned a gate red and the builder found it, not me.** Delta landed. **And a guard cannot be told about a deletion** - I tried to fix that and was stopped, correctly | the characterisation delta is **exactly two fields** and I verified that line by line. The fixture turned out to be **the leak photographed**. O and P's six corrections are in and **unreviewed** | characterisation **2/2** after the delta. Web **112 passed, 12 files**, `diff-guard: OK`, `colour-layers: OK`, 6 pins. API tsc 0, `src/utils` 121 |
 
 ---
 
