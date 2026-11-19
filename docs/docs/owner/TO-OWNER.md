@@ -430,6 +430,52 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## Both things blocking O and P were mine, and one of them was the same fault twice
+
+**The reviewer would not pass it, and both blockers were my work, not the builder's.**
+
+**The first is the one that stings.** My fix for the invoice colour had three tests - and all three called the
+**form pre-fill**. The line that decides the colour a document is actually **painted** with is a different
+one, and reverting it left **all three green** while reprinting the amount-due figure in the company's
+dashboard colour. **My proof was narrower than the sentence I wrote about it** - which is precisely the
+fault I have spent the night naming in other people's work, committed inside the fix for a fault of
+exactly that shape.
+
+It now has its own case, and the plant reddens **only** that case while the three pre-fill cases stay
+green. That is the reviewer's point made visible: those three could never have caught it.
+
+The state it tests is reachable, not contrived - clearing the brand colour on the PDF screen writes a
+null, and a persisted row with a cleared colour is exactly where the old fallback fired.
+
+**The second: my guard declaration described a deletion that did not happen.** When the deletion was
+refused I restored the file, but left behind a sentence saying an entry had been added for it and that the
+pin list had shrunk. Neither was true, and the next sentence contradicted it. **That block is the only
+thing the guard reads to decide a guard change was declared**, and its own rule says a declaration that
+does not describe the change in front of it is the same defect as an allowlist entry matched by path
+alone. Removed.
+
+And two sentences in the colour register still described the fallback I had removed - so the register
+would have told the next reader a fallback exists that is gone. Corrected.
+
+## And I nearly made the mid-edit mistake twice
+
+My own broad pre-flight of the API came back with **one failing test**, in the very file item T was editing
+at that moment. **I re-ran it instead of reporting it**, and it was 315 passing - a snapshot of somebody
+else's hand on the file, exactly as it was with item C earlier tonight. The clean run is **2693 passed,
+245 files, nothing failing**, with C, T, R and my own fixes all in the tree together.
+
+## T is done, and it corrected me again
+
+Four of five residuals fixed. **One plant reddened nothing and found a real hole:** every test of
+two same-numbered Units had them arriving **side by side**, so the repeat detection was never tried on
+units with another between them. A case now covers it.
+
+And it declined the fifth with a reason I accept: `period-owners` keeps its id order because **the response
+carries no unit number at all**, so nobody is shown that order, and sorting by the house order would cost
+a read to sort by a field the response does not contain. **It also corrected my brief** - I had said
+ADR-018 was the reason, and it is not: that covers endpoints predating Phase 0 and this one is new. The
+real reason is simply that there is no reader to benefit.
+
 ## I did not start the money lane, and I want the reason on the record
 
 **D is marked next and I have left it.** Your lane rule is one money change at a time, each reviewed by
@@ -944,6 +990,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 45 | 08:30 | **O and P reviewed: NOT fit to land, and the finding was my own wrong ruling.** I fixed the fatal one myself | **An unreadable colour could print the amount due in near-white on white paper.** I had ruled the risk bounded; it was not. Fixed at the boundary rather than with a second contrast recipe. Five more findings sent back, two of them real defects | `tsc` 0, the new boundary suite **3/3** with both plants red 3/3, `src/utils` **121 passed**. The reviewer: web 94 passed, colour self-test 30/30, API 8 passed. No gate run |
 | 46 | 09:10 | **my pdf fix had turned a gate red and the builder found it, not me.** Delta landed. **And a guard cannot be told about a deletion** - I tried to fix that and was stopped, correctly | the characterisation delta is **exactly two fields** and I verified that line by line. The fixture turned out to be **the leak photographed**. O and P's six corrections are in and **unreviewed** | characterisation **2/2** after the delta. Web **112 passed, 12 files**, `diff-guard: OK`, `colour-layers: OK`, 6 pins. API tsc 0, `src/utils` 121 |
 | 47 | 09:40 | **T started** and **O/P's second round sent to a reviewer.** I did NOT start the money lane, and that is a judgement I want on the record | seven items still say next. **I** needs the gate. **D, E, K** are the money lane - **held deliberately** (below). **V** and **W** are yours. So: T, and the review that O and P cannot land without | no gate run, by instruction. Nothing landed |
+| 48 | 10:20 | **T done. O/P reviewed: not fit to land, and both blockers were mine.** Fixed. **And my own pre-flight nearly made the same mistake twice** | my boundary test covered the form pre-fill and **not the line that paints the amount due** - the fix's proof was narrower than the sentence I wrote about it. Now has its own red case. T left one residual deliberately, with a reason, and **corrected my brief about ADR-018** | API **2693 passed, 245 files, 0 failed** - a clean pre-flight with C, T, R and my fixes together. The boundary suite **4/4**, the plant reddening exactly the new case. `diff-guard: OK`, 6 pinned |
 
 ---
 
