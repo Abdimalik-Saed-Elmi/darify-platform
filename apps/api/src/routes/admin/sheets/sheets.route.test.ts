@@ -4,7 +4,7 @@ import type { AddressInfo } from "net";
 import express from "express";
 
 /**
- * THE SHEET ROUTES, THROUGH THE REAL ROUTER (item Z, tickets 01 and 02).
+ * THE SHEET ROUTES, THROUGH THE REAL ROUTER (item Z, tickets 01 to 03).
  *
  * It drives src/routes/admin/index.ts with the real `authorize` and writable-Company checks; only
  * `authenticate` is stubbed to read the user from a header, and the in-memory client stands in for
@@ -47,8 +47,9 @@ vi.mock("@/utils/logger", () => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
-import { readSheet } from "@/kernel/excel/workbook";
+import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
+import { sheetAllowanceCheckerIsRegistered } from "@/areas/platform/excel/sheet-allowance-port";
 
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
@@ -220,5 +221,197 @@ describe("GET /sheets/:key/export.xlsx", () => {
   it("an unknown sheet is a 404 here too", async () => {
     const res = await download("/sheets/no-such-thing/export.xlsx");
     expect([res.status, JSON.parse(res.body.toString("utf8")).code]).toEqual([404, "SHEET_NOT_FOUND"]);
+  });
+});
+
+/* ----------------------------------------------------------------- uploading a file (ticket 03) -- */
+
+/** A multipart body by hand: this suite has no supertest, and one field is not much to build. */
+function multipart(fileName: string, file: Buffer): { body: Buffer; contentType: string } {
+  const boundary = `----sukaanSheets${Math.random().toString(36).slice(2)}`;
+  const head = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName}"\r\n` +
+      `Content-Type: ${XLSX_MEDIA_TYPE}\r\n\r\n`,
+    "utf8",
+  );
+  const tail = Buffer.from(`\r\n--${boundary}--\r\n`, "utf8");
+  return { body: Buffer.concat([head, file, tail]), contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
+function post(
+  path: string,
+  upload: { fileName: string; file: Buffer } | null,
+  user: object = ADMIN,
+): Promise<Downloaded> {
+  const part = upload ? multipart(upload.fileName, upload.file) : null;
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      new URL(`${base}${path}`),
+      {
+        method: "POST",
+        headers: {
+          "x-test-user": JSON.stringify(user),
+          ...(part ? { "content-type": part.contentType, "content-length": String(part.body.length) } : {}),
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (c: Buffer) => chunks.push(c));
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks) }));
+      },
+    );
+    req.on("error", reject);
+    if (part) req.write(part.body);
+    req.end();
+  });
+}
+
+const json = (res: Downloaded) => JSON.parse(res.body.toString("utf8"));
+
+describe("the import endpoints", () => {
+  let HEADERS: string[];
+
+  const row = (values: Record<string, CellValue>): CellValue[] => {
+    const cells: CellValue[] = HEADERS.map(() => null);
+    for (const [header, value] of Object.entries(values)) {
+      const at = HEADERS.indexOf(header);
+      if (at < 0) throw new Error(`no "${header}" column`);
+      cells[at] = value;
+    }
+    return cells;
+  };
+
+  const fileOf = async (rows: CellValue[][]) =>
+    writeWorkbook([{ name: BUILDING_SHEET.title, rows: [HEADERS, ...rows] }]);
+
+  const countBuildings = () => h.db.asGlobalClient.building.count({ where: { companyId: C, isDeleted: false } });
+
+  beforeAll(() => {
+    HEADERS = templateHeaders(BUILDING_SHEET);
+  });
+
+  it("the composition root wired the plan allowance check, so the engine fails open nowhere", () => {
+    /*
+     * The port refuses when unregistered - a spreadsheet must not be the one way into this system
+     * that ignores a paid limit. That makes "is it wired?" worth asserting against the REAL router,
+     * which is what this test's app is built from.
+     */
+    expect(sheetAllowanceCheckerIsRegistered()).toBe(true);
+  });
+
+  it("a dry run says what would happen and writes nothing", async () => {
+    const file = await fileOf([
+      row({ "Building name": "Baraka Apartments", City: "Mogadishu", Floors: 4 }),
+      row({ "Building name": "Hodan Towers", City: "Hargeisa" }),
+    ]);
+    const res = await post("/sheets/buildings/dry-run", { fileName: "my-buildings.xlsx", file });
+
+    expect(res.status).toBe(200);
+    const data = json(res).data;
+    expect(data.willCreate).toBe(2);
+    expect(data.rejected).toBe(0);
+    expect(data.wouldCreate).toBe(true);
+    expect(data.verdict).toMatch(/2 new buildings would be created/);
+    expect(await countBuildings(), "a dry run creates nothing").toBe(0);
+  });
+
+  it("an import creates the buildings and says how many", async () => {
+    const file = await fileOf([
+      row({ "Building name": "Baraka Apartments", City: "Mogadishu", Floors: 4 }),
+      row({ "Building name": "Hodan Towers" }),
+    ]);
+    const res = await post("/sheets/buildings/import", { fileName: "my-buildings.xlsx", file });
+
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(2);
+    expect(await countBuildings()).toBe(2);
+  });
+
+  it("PLANTED: one bad row and NOTHING is created", async () => {
+    /*
+     * The owner's ruling of 19 November, and the behaviour that replaces the tenant import's. Ten
+     * good rows and two bad ones create nothing, so nobody ever works out which half landed.
+     */
+    const file = await fileOf([
+      row({ "Building name": "Baraka Apartments" }),
+      row({ "Building name": "Hodan Towers", "Year built": 1700 }),
+      row({ "Building name": "Third Block" }),
+    ]);
+    const res = await post("/sheets/buildings/import", { fileName: "my-buildings.xlsx", file });
+
+    expect(res.status).toBe(422);
+    expect(json(res).code).toBe("ROWS_REJECTED");
+    expect(json(res).error).toMatch(/Nothing was created/);
+    expect(json(res).data.rows[0].row, "it names the row the person must fix").toBe(3);
+    expect(await countBuildings(), "not even the two good rows").toBe(0);
+  });
+
+  it("PLANTED: create-only - the same file again rejects every row and changes nothing", async () => {
+    const file = await fileOf([row({ "Building name": "Baraka Apartments", City: "Mogadishu" })]);
+    expect((await post("/sheets/buildings/import", { fileName: "b.xlsx", file })).status).toBe(201);
+
+    const again = await post("/sheets/buildings/import", { fileName: "b.xlsx", file });
+    expect(again.status).toBe(422);
+    expect(json(again).data.rows[0].reasons[0]).toMatch(/already a building called "Baraka Apartments"/);
+    expect(await countBuildings(), "still one: an import cannot overwrite what is there").toBe(1);
+  });
+
+  it("the reject file is their whole file back, with a Reason column", async () => {
+    const file = await fileOf([
+      row({ "Building name": "Baraka Apartments" }),
+      row({ "Building name": "Hodan Towers", "Year built": 1700 }),
+    ]);
+    const res = await post("/sheets/buildings/rejects.xlsx", { fileName: "my-buildings.xlsx", file });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toBe(XLSX_MEDIA_TYPE);
+    expect(res.headers["content-disposition"]).toMatch(/filename="rejects-buildings-\d{4}-\d{2}-\d{2}\.xlsx"/);
+
+    const sheet = await readSheet(res.body);
+    // The Reason column is read BY INDEX, not with at(-1): a row whose later cells are blank is
+    // trimmed on the way out, so at(-1) on the good row answers its building name. The file is
+    // right either way; the assertion was not, and said so on the first run.
+    const reasonAt = sheet.rows[0].length - 1;
+    expect(sheet.rows[0][reasonAt]).toBe("Reason");
+    expect(sheet.rows[1][0], "their rows, in their order").toBe("Baraka Apartments");
+    expect(sheet.rows[1][reasonAt] ?? null, "the good row has no reason").toBeNull();
+    expect(String(sheet.rows[2][reasonAt])).toMatch(/Year built/);
+
+    const what = await readSheet(res.body, "What happened");
+    expect(what.rows.flat().join(" ")).toMatch(/NOTHING WAS CREATED/);
+  });
+
+  it("a file-level refusal explains itself and validates no rows", async () => {
+    const noName = await writeWorkbook([{ name: "Buildings", rows: [["City", "Floors"], ["Mogadishu", 4]] }]);
+    const res = await post("/sheets/buildings/import", { fileName: "wrong.xlsx", file: noName });
+    expect(res.status).toBe(422);
+    expect(json(res).code).toBe("MISSING_COLUMN");
+    expect(json(res).error).toMatch(/no "Building name" column/);
+  });
+
+  it("no file, a file that is not .xlsx, and bytes that are not a workbook, each said plainly", async () => {
+    const none = await post("/sheets/buildings/dry-run", null);
+    expect([none.status, json(none).code]).toEqual([400, "NO_FILE"]);
+
+    const csv = await post("/sheets/buildings/dry-run", { fileName: "list.csv", file: Buffer.from("name\nBaraka") });
+    expect([csv.status, json(csv).code]).toEqual([400, "NOT_XLSX"]);
+
+    const renamed = await post("/sheets/buildings/dry-run", { fileName: "list.xlsx", file: Buffer.from("not a workbook") });
+    expect([renamed.status, json(renamed).code]).toEqual([422, "NOT_A_SPREADSHEET"]);
+  });
+
+  it("an unknown sheet is a 404 on every one of them", async () => {
+    const file = await fileOf([row({ "Building name": "Baraka Apartments" })]);
+    for (const path of ["dry-run", "import", "rejects.xlsx"]) {
+      const res = await post(`/sheets/nope/${path}`, { fileName: "b.xlsx", file });
+      expect([path, res.status, json(res).code]).toEqual([path, 404, "SHEET_NOT_FOUND"]);
+    }
+  });
+
+  it("a building manager cannot import, because the parent router refuses them first", async () => {
+    const file = await fileOf([row({ "Building name": "Baraka Apartments" })]);
+    const res = await post("/sheets/buildings/import", { fileName: "b.xlsx", file }, MANAGER);
+    expect(res.status).toBe(403);
+    expect(await countBuildings()).toBe(0);
   });
 });

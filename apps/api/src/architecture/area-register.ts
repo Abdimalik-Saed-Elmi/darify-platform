@@ -48,6 +48,7 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   e("Company", "platform", "ADR-019"),
   e("CompanySettings", "platform", "ADR-019 (Company settings)", { note: "Content is mostly PM preferences (rent reminders, auto-invoice, billing period); see report." }),
   e("CompanyPdfSettings", "platform", "ADR-019 (branding)"),
+  e("ImportRun", "platform", "item Z ticket 03: the spreadsheet engine is platform machinery (ADR-019); the row records an upload, not a record of any one area", { collection: "platform_import_runs", note: "Not a money row: no amount, and no balance is computed from it." }),
   e("User", "platform", "ADR-019"),
   e("AuditLog", "kernel", "ADR-019 (audit log; record refs opaque); kernel split: the audit writer is kernel machinery, so the model it writes is kernel (KERNEL-SPLIT-design.md)"),
   e("Notification", "platform", "ADR-019 (messaging)"),

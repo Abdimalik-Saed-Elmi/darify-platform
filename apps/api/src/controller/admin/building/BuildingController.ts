@@ -18,6 +18,12 @@ import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/ma
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import { buildingExportWhere } from "@/areas/core/excel/building.rows";
 import {
+  buildingFieldsFromCreateBody,
+  createBuildingRecord,
+  headOfficeExists,
+  HeadOfficeAlreadyExistsError,
+} from "@/areas/core/building-create.service";
+import {
   buildingCreateSchema,
   buildingListQuerySchema,
   buildingUpdateSchema,
@@ -147,44 +153,6 @@ async function autoGenerateBuildingUnits(
   return generated.length;
 }
 
-function buildingDataFromBody(body: ReturnType<typeof buildingCreateSchema.parse>) {
-  const street = body.streetAddress ?? body.address;
-  const floors =
-    body.floors ??
-    (body.autoGenerate?.defaultFloor != null
-      ? Math.max(body.autoGenerate.defaultFloor, 1)
-      : 1);
-
-  return {
-    name: body.name,
-    code: body.code ?? null,
-    description: body.description ?? null,
-    buildingKind: body.buildingKind ?? undefined,
-    location: body.location ?? null,
-    address: street ?? null,
-    streetAddress: body.streetAddress ?? body.address ?? null,
-    city: body.city ?? null,
-    state: body.state ?? null,
-    postalCode: body.postalCode ?? null,
-    country: body.country ?? null,
-    phone: body.phone ?? null,
-    email:
-      body.email === undefined || body.email === ""
-        ? null
-        : String(body.email).trim(),
-    floors,
-    totalUnits: body.totalUnits ?? null,
-    yearBuilt: body.yearBuilt ?? null,
-    yearRenovated: body.yearRenovated ?? null,
-    parkingSpaces: body.parkingSpaces ?? null,
-    propertyManager: body.propertyManager ?? null,
-    managerPhone: body.managerPhone ?? null,
-    managerEmail: body.managerEmail ?? null,
-    notes: body.notes ?? null,
-    amenities: body.amenities ?? [],
-    isHeadOffice: body.isHeadOffice ?? false,
-  };
-}
 
 // ----- brief 17 -----
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -451,21 +419,15 @@ export const createBuilding = async (req: Request, res: Response) => {
       throw e;
     }
 
-    if (body.isHeadOffice) {
-      const existingHeadOffice = await prisma.building.findFirst({
-        where: {
-          companyId,
-          isHeadOffice: true,
-          isDeleted: false,
-        },
+    // Item Z ticket 03: the rule itself lives in core/building-create.service.ts, which the
+    // spreadsheet import also calls. It is asked HERE as well, in the same place as before, so the
+    // order in which this endpoint refuses things does not move - those refusals are pinned by the
+    // 448 recorded answers in pm-routes-characterisation.test.ts.
+    if (body.isHeadOffice && (await headOfficeExists(companyId))) {
+      return res.status(400).json({
+        success: false,
+        error: "Company already has a head office building",
       });
-
-      if (existingHeadOffice) {
-        return res.status(400).json({
-          success: false,
-          error: "Company already has a head office building",
-        });
-      }
     }
 
     // ----- brief 17 -----
@@ -481,11 +443,8 @@ export const createBuilding = async (req: Request, res: Response) => {
     }
     // ----- end brief 17 -----
 
-    const emailClean =
-      body.email === undefined || body.email === ""
-        ? null
-        : String(body.email).trim();
-
+    // `emailClean` was computed here and again inside buildingDataFromBody; only the second one was
+    // ever written, so only it remains.
     if (body.autoGenerate?.enabled) {
       const floors =
         body.floors ??
@@ -540,32 +499,26 @@ export const createBuilding = async (req: Request, res: Response) => {
       }
     }
 
-    const buildingData = buildingDataFromBody(body);
+    const buildingData = buildingFieldsFromCreateBody(body);
 
-    // Phase 0 step 3 (ADR-006): a new Building gets its own Property, as the backfill gave every
-    // existing one. propertyId is not in the response (FROZEN_RESPONSE_OMIT, ADR-018).
-    // Phase 0 step 4 (ADR-029): and its Address, from the same values as its old address fields.
-    const { building, propertyId } = await prisma.$transaction(async (tx) => {
-      const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
-      const addressId = await createBuildingAddressTx(tx, { companyId, ...buildingData });
-      // brief 17: the pin goes on the Address, in the same transaction.
-      if (body.pin) await setAddressPin(tx, companyId, addressId, body.pin as BuildingPinInput);
-      const building = await tx.building.create({
-        data: {
-          ...buildingData,
-          buildingKind: body.buildingKind ?? undefined,
-          email: emailClean,
-          isActive: true,
-          companyId,
-          propertyId,
-          addressId,
-        },
+    // Phase 0 step 3 (ADR-006) and step 4 (ADR-029): the Property and the Address are created with
+    // the Building in one transaction. That, the head-office rule and the pin now live in core, so
+    // the spreadsheet import runs this code rather than a second copy of it (item Z, ticket 03).
+    let created;
+    try {
+      created = await createBuildingRecord(companyId, buildingData, {
+        pin: (body.pin ?? null) as BuildingPinInput | null,
         omit: BUILDING_ADDRESS_ID_OMIT,
       });
-      return { building, propertyId };
-    });
-    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
-    await rebuildBuildingAddressFields(prisma, [building]);
+    } catch (e) {
+      if (e instanceof HeadOfficeAlreadyExistsError) {
+        return res.status(400).json({ success: false, error: e.message });
+      }
+      const refused = pinRefusal(e, res);
+      if (refused) return refused;
+      throw e;
+    }
+    const { building, propertyId } = created;
 
     let unitsCreated = 0;
     if (body.autoGenerate?.enabled) {

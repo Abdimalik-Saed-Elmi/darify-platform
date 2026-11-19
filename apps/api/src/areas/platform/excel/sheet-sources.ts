@@ -1,5 +1,8 @@
 import type { CellValue } from "@/kernel/excel/workbook";
+import type { ReadResult } from "@/kernel/excel/read-rows";
 import { parseBuildingExportQuery, readBuildingExportRows } from "@/areas/core/excel/building.rows";
+import { createPlannedBuildings, planBuildingImport } from "@/areas/core/excel/building.import";
+import type { AllowanceResource } from "./sheet-allowance-port";
 
 /**
  * WHERE AN EXPORT'S ROWS COME FROM (item Z, ticket 02).
@@ -45,4 +48,55 @@ export const SHEET_SOURCES: readonly SheetSource[] = [
 export function sheetSource(key: string | undefined): SheetSource | null {
   if (!key) return null;
   return SHEET_SOURCES.find((s) => s.key === key) ?? null;
+}
+
+/* ------------------------------------------------------------------ the way in (ticket 03) ----- */
+
+/**
+ * One row as the report sees it. The entity's own plan carries more - what it would create - and
+ * that stays inside the closure below, so the controller never needs to know what a building is.
+ */
+export interface PreparedRow {
+  rowNumber: number;
+  cells: readonly CellValue[];
+  reasons: string[];
+}
+
+export interface PreparedImport {
+  rows: PreparedRow[];
+  willCreate: number;
+  rejected: number;
+  /**
+   * Write what was planned. The SAME plan the report was made from, so the dry run and the commit
+   * cannot disagree: there is one decision, made once, and `commit` only carries it out.
+   */
+  commit: () => Promise<{ id: string; name: string; rowNumber: number }[]>;
+}
+
+export interface SheetImporter {
+  key: string;
+  /** What a created record counts against in the plan, or null when nothing is capped. */
+  allowanceResource: AllowanceResource | null;
+  prepare: (companyId: string, read: ReadResult) => Promise<PreparedImport>;
+}
+
+export const SHEET_IMPORTERS: readonly SheetImporter[] = [
+  {
+    key: "buildings",
+    allowanceResource: "buildings",
+    prepare: async (companyId, read) => {
+      const plan = await planBuildingImport(companyId, read);
+      return {
+        rows: plan.rows.map((r) => ({ rowNumber: r.rowNumber, cells: r.cells, reasons: r.reasons })),
+        willCreate: plan.willCreate,
+        rejected: plan.rejected,
+        commit: () => createPlannedBuildings(companyId, plan),
+      };
+    },
+  },
+];
+
+export function sheetImporter(key: string | undefined): SheetImporter | null {
+  if (!key) return null;
+  return SHEET_IMPORTERS.find((i) => i.key === key) ?? null;
 }

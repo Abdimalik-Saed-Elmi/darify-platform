@@ -722,6 +722,50 @@ model Property {
   @@map("core_properties")
 }
 
+/// WHO IMPORTED WHAT, AND WHEN (item Z, ticket 03).
+///
+/// NOT A MONEY ROW. It records an upload: no amount, no posting, nothing a balance is computed
+/// from. No money comes in through a spreadsheet in v1 at all.
+///
+/// It exists because none of the three imports the system already has is attributable to anybody
+/// (docs/questions/b23/EXCEL-INVENTORY.md section 3.4): four hundred buildings can appear in a
+/// company and nothing says who put them there. The owner's standing objection to the module switch
+/// recording "no reason" is the same objection.
+///
+/// A DRY RUN IS NOT RECORDED. It writes nothing and changes nothing, and a row per look would bury
+/// the rows that say something happened. A COMMIT is recorded either way - created or rejected -
+/// because "somebody tried to import a file and it was refused" is exactly what a person asking
+/// "where did my buildings go?" needs to find.
+model ImportRun {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  /// Which sheet: the declaration's key, "buildings".
+  sheetKey  String
+  /// The name of the file they uploaded, as they named it.
+  fileName  String
+  /// How many rows the file held, and how many records were created. Create-only, so no updates.
+  rowsInFile  Int
+  rowsCreated Int
+  outcome     ImportRunOutcome
+  /// The file-level refusal code when the whole file was rejected, or null when rows were the cause.
+  refusalCode String?
+  /// Who. The name is copied as it was, so a later rename does not rewrite history.
+  byUserId   String  @db.ObjectId
+  byUserName String?
+  createdAt  DateTime @default(now())
+
+  companyId String @db.ObjectId
+
+  @@index([companyId, sheetKey, createdAt])
+  @@map("platform_import_runs")
+}
+
+enum ImportRunOutcome {
+  /// Every row was created.
+  CREATED
+  /// Nothing was created: one bad row rejects the whole file (the owner's ruling, 19 November 2026).
+  REJECTED
+}
+
 // ==================== ADDRESS (core, Phase 0 step 4) ====================
 /// A postal or physical location, recorded once and shared by everything at it (ADR-029,
 /// CONTEXT.md "Address"). Phase 0 copies each Building's address fields into one Address; the
