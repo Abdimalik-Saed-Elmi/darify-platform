@@ -430,6 +430,38 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## I ruled a risk bounded and it was not. It reached your clients' invoices
+
+**This is the one I most want on the record, because the decision was mine and I took it on a
+recommendation I should have checked.**
+
+The server does not measure contrast - only the screen does - so a direct call can store an unreadable
+pair. I accepted that, on the reasoning that such a pair **paints nothing**: the dashboard ignores it and
+the settings screen names it. **The reviewer's first finding was that my bound does not hold.**
+
+`pdf-settings.ts` fell through to the company's dashboard colour for a **document's** brand colour. That
+colour is painted into the invoice, the bill, the owner invoice and the association owner statement -
+**including the line that carries the amount due.** A stored `#fffde0` would have printed what a tenant
+owes in near-white on white paper, and nothing in that path measures anything.
+
+**And it needed no malice.** The PDF settings form opened with the dashboard pair **already pre-filled**,
+so an administrator who opened that screen and pressed Save persisted it. The likely path, not the
+exotic one.
+
+**The builder's own register named that file** - *"so a change to the pair's meaning is known to reach
+what a company sends out"* - in the same file in which the breach was argued to be bounded. It knew the
+surface existed. I had the sentence in front of me and still signed off the bound.
+
+**Fixed, and fixed at the boundary rather than with a second recipe:** a document's colours now come only
+from the PDF settings screen, which is where they always actually came from in the common case anyway.
+Three tests, and one of them deliberately proves a **readable** pair does not leak either - so nobody
+reads the rule as a contrast check and reinstates the fallback with a measurement bolted on. Both plants
+redden all three.
+
+**What I would take from it:** "it paints nothing" was a claim about every surface in the system, and I
+checked it against the two I happened to be looking at. The reviewer checked it against the ones that
+print.
+
 ## O and P: your sentence found three faults, not one
 
 **The cache key was a constant** - *"not even a key that is only the company id"* - and fixing it exposed
@@ -852,6 +884,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 42 | 06:55 | **R's four corrections are in, and the marker can no longer lie** - I proved that one myself rather than taking it | the builder's own design choice is the lesson of this run applied back: **PM takes the flag as a parameter, not a constant**, because a constant would be a claim about a write that had not happened yet. R is **fit to land and waiting only on a gate run** | I planted the marker lie myself: the tick recording an owner while leaving `NOT_ASKED` **reddens 3**, restored byte-identical. `prisma validate` + `format` pass. Its own: API **754 passed**, routes 60, web 69, guard OK |
 | 43 | 07:20 | **O and P started** - M landing unblocked them, and they need no gate to build | the setting itself: two values, a live preview, the foreground **computed**, a refusal that **names the reason**, dark derived, one-click reset, audited. And P, where the fault is already measured: the cache key is a **constant** - no company id and no `updatedAt` - so a colleague in another tab keeps the old colour | nothing landed. No gate run, by instruction. Your `updatedAt` sentence is the test the builder has been given |
 | 44 | 07:50 | **O and P built**, allowlist line landed, in review. **A second writer of the company's colours found and deleted** | O was mostly right already and the builder said so. P was not built at all, and fixing it exposed **two more values that could never notice a change**. The deleted controller could write **another company's** colours | web tsc 0, **94 tests** (was 68), colour self-test 30/30, **`diff-guard: OK`** after my line. API tsc 0, 22 + 20 passed. I verified the deletion myself: no route, no importer, recoverable from HEAD |
+| 45 | 08:30 | **O and P reviewed: NOT fit to land, and the finding was my own wrong ruling.** I fixed the fatal one myself | **An unreadable colour could print the amount due in near-white on white paper.** I had ruled the risk bounded; it was not. Fixed at the boundary rather than with a second contrast recipe. Five more findings sent back, two of them real defects | `tsc` 0, the new boundary suite **3/3** with both plants red 3/3, `src/utils` **121 passed**. The reviewer: web 94 passed, colour self-test 30/30, API 8 passed. No gate run |
 
 ---
 
