@@ -430,6 +430,46 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The commitment moved from a report into a tool, which is the only place it was ever worth anything
+
+`harness/plant.mjs`, committed. It **refuses to give a verdict** if the anchor matches nothing or matches
+twice; it **asserts the bytes changed on disk** before running anything; it always restores and
+**verifies the restore byte-for-byte**; it matches line-endings agnostically so the one unsafe cell in the
+table cannot bite; and it **inverts the verdict**, because a plant succeeds when the gate goes red. It
+self-tests eleven cases every run, and the cases are the ones where it must **refuse** - an LF needle into
+CRLF content and the reverse, an absent needle, an ambiguous needle, a no-op replacement.
+
+**And it earned its keep immediately: the hole your reviewer predicted was real.** The tool reported
+`A HOLE` for re-adding the select before the guard was written, and red after. That prediction - *"register
+green, boundary test green, tsc green, and only the second step would redden"* - was exactly right.
+
+**The three-way table is in the tool's header as the REASON, not as a rule**, in the builder's own words:
+*"past what anyone will hold in their head at the moment they are writing a throwaway shell command, which
+is the entire argument for asserting instead of teaching the table."* And the `.gitattributes` inversion is
+recorded there too, as a deliberate decision with a retroactive cost rather than a tidy-up.
+
+**It is in review, and I asked for it on the builder's own framing:** *"a self-testing plant tool that is
+wrong in its own self-test is the most expensive possible version of this mistake."* Everything planted
+through it tonight rests on it.
+
+## And it caught itself a second time
+
+It had captured **`grep`'s exit code instead of the tool's** and reported a pass for a plant that had
+actually **refused to apply**. It noticed, re-ran, and corrected the evidence - its words: *"measuring the
+wrong thing and reporting it confidently is exactly what you pulled me up for; it took me two tries in one
+night."*
+
+**It took me three**, and I told it so: I said a `.gitattributes` was worth having when it would have made
+things worse; I relayed a criticism of its reasoning that the reviewer then conceded; and I shipped a fix
+whose three tests all covered the wrong half. **The difference between this and a bad night is only that
+each one was found** - and in two of the three cases it was found by somebody who had every incentive not
+to look.
+
+**One last inference is being removed rather than defended.** About twenty earlier plants used single-line
+anchors, which the table says are mechanically safe for node. That is *correct* - which is exactly why it
+was tempting to leave. It is being re-run through the tool instead, so that this item's evidence contains
+no inference at all.
+
 ## The reviewer conceded half its own finding, and I had relayed it unfairly
 
 It tested both languages instead of reasoning about them, and the rule is **three-way**:
@@ -1109,6 +1149,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 49 | 11:00 | **O and P round three: every gate green on both sides.** Back for a focused re-check. **And a plant was found to have certified nothing** | the builder found one of its own plants had come back green **because the plant never applied** - CRLF against a `
 | 50 | 11:40 | **the reviewer turned the finding on its author, and then I measured and got a different answer again** | not fit to land: three blockers, all cheap, back with the builder. **The CRLF audit was recalled rather than measured and was wrong** - and my own measurement an hour later disagreed with the reviewer's, which turned out to be the real finding (below) | web **120 passed**, API **3062 passed across 308 files** when the reviewer ran the whole suite rather than the scoped one. `diff-guard: OK`, characterisation 2/2 |
 | 51 | 12:10 | the reviewer tested both languages and **conceded half its own criticism**; I corrected what I had relayed unfairly | the rule is **three-way**, not two, which makes the builder's defence **mechanically sound rather than lucky**. And the Python writes are **benign - measured, not taken on my word** - but only because of a git setting nobody has written down | `git check-attr` unspecified on all five files I wrote; `git diff --numstat` shows **no whole-file noise**; every consumer is EOL-agnostic. No gate run |
+| 52 | 12:45 | **the commitment is in the tooling now, not in a report.** `harness/plant.mjs` is committed and self-testing - **and in review, because a self-testing tool that is wrong in its own self-test is the worst version of this** | all three blockers cleared. **The hole was real**: the tool reported it as a hole before the fix and red after. And the builder **caught itself again** - it had captured `grep`'s exit code instead of the tool's and reported a pass for a plant that had refused to apply | web **125 passed**, `plant.mjs --self-test` **11/11**, colour-layers 0, `diff-guard: OK`. API tsc 0, **167 passed**, characterisation 2/2 |
 ` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---
