@@ -949,6 +949,46 @@ line whenever you want it running again.
 **Nothing is lost and nothing is half-done.** Everything built is committed, every gate that can run is
 green, and the queue and this file are true.
 
+# STOP - THE GATE RAN AND FAILED, AND THE WEEKLY LIMIT IS REACHED
+
+**You authorised the gate (06:30 ruling 1). It ran. It FAILED, on two steps, and nothing has landed.**
+The weekly limit was reached during the same cycle - resets **Sunday 23 Nov, 3pm** - so this is where I
+stop, per rule 5 and your own stop rule.
+
+## What failed, and why - both named, not guessed
+
+| step | verdict | cause |
+|---|---|---|
+| web lint ratchet | **FAIL** -> now **OK** | One `let` never reassigned in `lib/company-theme-key.test.ts`. **Fixed and committed** - the ratchet found it, not a reader. |
+| diff-guard self-protection proof | **FAIL** | `1 of 5 cases wrong - exit 2, the guard could not run here`. **Not a fault in the guard.** The proof copies the guard into a throwaway git worktree, which has **no `node_modules`**, so the colour check cannot load the TypeScript compiler and correctly refuses to run rather than telling comments from code by regex. |
+
+**Everything else passed:** tsc 0 on all four projects, architecture 0, the suite 0, business-day 0,
+web diff guard 0, catch-up labels 0, and five of the six proofs.
+
+## The one thing that needs your word, and it is small
+
+**The self-protection proof needs its throwaway worktree to resolve `typescript`.** I solved this once with
+a directory junction, and `git worktree remove --force` **deleted through it**, taking 49 packages out of
+the live web worktree. I will not do that again. The safe options are to copy the one package in, or to
+install it into the temp worktree, or to run that proof against a worktree that already has dependencies.
+**All three are my call to make except that they touch gate tooling, which is yours** - and you have just
+ruled on exactly that for W.
+
+**Until it is fixed the gate cannot pass, so B, R and O/P's API half still cannot land** - they are
+finished and waiting, as they were.
+
+## Where item Z stands
+
+**(a) the inventory did not finish** - the agent hit the weekly limit mid-run. Nothing was written.
+**One decision is taken and recorded below**, from the grill:
+
+**Import is CREATE-ONLY in v1.** A row matching something that exists is **rejected** and comes back in
+the Reason file. Templates carry **no id column** and there is no update path. The reasoning: *bring us
+your Excel and you are moved in a day* is a migration story, and a migration is creates; correcting data
+stays on the screens where one person changes one thing and the audit row says who; and it **cannot
+silently overwrite a figure somebody typed**. The cost is accepted: re-uploading a whole file rejects
+every row as "already exists", which is safe but noisy.
+
 ## Budget: in force, and written where a cut cycle will find it
 
 At the top of `QUEUE.md`, so it survives a restart. Builders to Fable, **reviewers stay on the strongest
