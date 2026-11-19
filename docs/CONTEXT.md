@@ -138,6 +138,10 @@ _Avoid_: Licence, subscription (a subscription is what pays for Entitlements)
 What a Company can do with a Module right now: full, read-only or none. It follows from the Entitlement's status and dates, and can differ from what the Company is entitled to.
 _Avoid_: Access level, plan
 
+**Import Run**:
+One upload of a spreadsheet: which sheet, the file's name, how many rows it held, how many records were created, the outcome, and who did it. Create-only, so there is never an update to record. A dry run is not one - it changes nothing.
+_Avoid_: Import job, batch (nothing is queued; the upload is answered in the request)
+
 **Wind-down Period**:
 The time after a Module is switched off during which the Company may still settle existing money (collect, pay out, reverse) but not create new business. After it ends, the Module is read-only.
 _Avoid_: Grace period (ambiguous with invoice grace)
