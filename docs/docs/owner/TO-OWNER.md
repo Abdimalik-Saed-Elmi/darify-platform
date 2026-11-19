@@ -430,6 +430,24 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## I did not start the money lane, and I want the reason on the record
+
+**D is marked next and I have left it.** Your lane rule is one money change at a time, each reviewed by
+somebody who did not write it - and the API worktree is currently carrying **R's wiring and O and P's
+two rounds, both unlanded**, because the gate cannot run.
+
+D re-keys owner money off login ids onto `Person` across five money models. Starting the biggest money
+change in the queue **on top of three items of unlanded work, in a worktree where I cannot run the gate
+that would tell me if I broke something**, is the kind of decision that reads as progress tonight and as
+the cause next week. The lane says one at a time; the worktree already has three.
+
+**So the lane stays shut until the gate can run**, and I have spent the cycle on the two things that are
+genuinely available: T, C's five residuals, back with the builder whose code it is; and the independent
+review that O and P cannot land without.
+
+If you would rather I started D anyway, say so and I will - it is your money and your call, and I would
+rather be told I was too cautious than explain a re-key that went onto an unlanded stack.
+
 ## My fix broke a gate, and the builder found it rather than me
 
 **The pdf fix I landed turned the PM route characterisation red, and I did not notice.** I verified
@@ -925,6 +943,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 44 | 07:50 | **O and P built**, allowlist line landed, in review. **A second writer of the company's colours found and deleted** | O was mostly right already and the builder said so. P was not built at all, and fixing it exposed **two more values that could never notice a change**. The deleted controller could write **another company's** colours | web tsc 0, **94 tests** (was 68), colour self-test 30/30, **`diff-guard: OK`** after my line. API tsc 0, 22 + 20 passed. I verified the deletion myself: no route, no importer, recoverable from HEAD |
 | 45 | 08:30 | **O and P reviewed: NOT fit to land, and the finding was my own wrong ruling.** I fixed the fatal one myself | **An unreadable colour could print the amount due in near-white on white paper.** I had ruled the risk bounded; it was not. Fixed at the boundary rather than with a second contrast recipe. Five more findings sent back, two of them real defects | `tsc` 0, the new boundary suite **3/3** with both plants red 3/3, `src/utils` **121 passed**. The reviewer: web 94 passed, colour self-test 30/30, API 8 passed. No gate run |
 | 46 | 09:10 | **my pdf fix had turned a gate red and the builder found it, not me.** Delta landed. **And a guard cannot be told about a deletion** - I tried to fix that and was stopped, correctly | the characterisation delta is **exactly two fields** and I verified that line by line. The fixture turned out to be **the leak photographed**. O and P's six corrections are in and **unreviewed** | characterisation **2/2** after the delta. Web **112 passed, 12 files**, `diff-guard: OK`, `colour-layers: OK`, 6 pins. API tsc 0, `src/utils` 121 |
+| 47 | 09:40 | **T started** and **O/P's second round sent to a reviewer.** I did NOT start the money lane, and that is a judgement I want on the record | seven items still say next. **I** needs the gate. **D, E, K** are the money lane - **held deliberately** (below). **V** and **W** are yours. So: T, and the review that O and P cannot land without | no gate run, by instruction. Nothing landed |
 
 ---
 
