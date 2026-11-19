@@ -929,6 +929,29 @@ as one ordinary row, and the expensive half genuinely absent - the reviewer went
 core half lands once the wiring makes its promises true. **The queue no longer says "stage (a) built",
 because the web half is inert and one door of it is worse than inert.**
 
+## Budget: in force, and written where a cut cycle will find it
+
+At the top of `QUEUE.md`, so it survives a restart. Builders to Fable, **reviewers stay on the strongest
+model** - every one of the five false greens was caught by review, so that is not where to save. Two
+agents at most, short reports, no re-planning what is ruled.
+
+**I am spawning nothing new.** The two already running - the plant tool's review and the re-run of the
+earlier plants - finish, and O and P are then done from the builders' side. The one Opus builder still in
+flight is mid-way through a two-minute job; stopping and restarting it on Fable would cost more than
+letting it land.
+
+**Waiting on your word, in the order I would take them:**
+
+| | |
+|---|---|
+| **Run the gate** | B, R and O/P are finished and cannot land without it |
+| **The money lane** | D is next and I have held it; open it or leave it shut |
+| **V** | should the server measure contrast - one shared implementation, or none |
+| **X** | two API routes accept a 3-digit hex the dashboard cannot paint |
+| **The outage question** | what a dashboard wears when the API is down and the session's colours are stale |
+| **W** | the diff guard cannot express a deletion; the API has no guard at all |
+| **`.gitattributes`** | adding one has a retroactive cost - deliberate, not a tidy-up |
+
 ## ONE THING I NEED FROM YOU, AND IT IS NOT A DECISION
 
 **The static gate cannot run and I have been told not to restart it.** The machine ran out of memory
@@ -1150,6 +1173,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 50 | 11:40 | **the reviewer turned the finding on its author, and then I measured and got a different answer again** | not fit to land: three blockers, all cheap, back with the builder. **The CRLF audit was recalled rather than measured and was wrong** - and my own measurement an hour later disagreed with the reviewer's, which turned out to be the real finding (below) | web **120 passed**, API **3062 passed across 308 files** when the reviewer ran the whole suite rather than the scoped one. `diff-guard: OK`, characterisation 2/2 |
 | 51 | 12:10 | the reviewer tested both languages and **conceded half its own criticism**; I corrected what I had relayed unfairly | the rule is **three-way**, not two, which makes the builder's defence **mechanically sound rather than lucky**. And the Python writes are **benign - measured, not taken on my word** - but only because of a git setting nobody has written down | `git check-attr` unspecified on all five files I wrote; `git diff --numstat` shows **no whole-file noise**; every consumer is EOL-agnostic. No gate run |
 | 52 | 12:45 | **the commitment is in the tooling now, not in a report.** `harness/plant.mjs` is committed and self-testing - **and in review, because a self-testing tool that is wrong in its own self-test is the worst version of this** | all three blockers cleared. **The hole was real**: the tool reported it as a hole before the fix and red after. And the builder **caught itself again** - it had captured `grep`'s exit code instead of the tool's and reported a pass for a plant that had refused to apply | web **125 passed**, `plant.mjs --self-test` **11/11**, colour-layers 0, `diff-guard: OK`. API tsc 0, **167 passed**, characterisation 2/2 |
+| 53 | 13:00 | **budget rules in force**, written to the top of QUEUE.md so a cut cycle resumes under them | builders to Fable, reviewers stay strongest, two agents at most, short reports. **I am spawning nothing new**: the two in flight (the plant tool's review, and the plant re-run) finish and then this item is done | none run this cycle |
 ` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---

@@ -1,3 +1,15 @@
+# BUDGET, until Monday 3 PM — read before spending anything
+
+The weekly limit was at **96%**. Until the reset:
+
+1. **Builders on Fable. Reviewers on the strongest model available** — the five false greens were all
+   caught by review, and that is not where we save.
+2. **Work from this queue as it stands.** Do not re-read or re-plan anything already ruled.
+3. **TO-OWNER goes short:** what changed, what landed, what needs his word. No restating history.
+4. **Two agents at most.** Depth over width.
+5. **If the limit cuts a cycle, that is rule 5** — wait, then resume from FROM-OWNER and this file.
+   Nothing is lost.
+
 # The queue after the theme split and the building owner — 18 November 2026, 21:10
 
 **Read `FROM-OWNER.md`'s top section first — "two brands, one colour token, and the building's
