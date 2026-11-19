@@ -430,6 +430,41 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## O and P: your sentence found three faults, not one
+
+**The cache key was a constant** - *"not even a key that is only the company id"* - and fixing it exposed
+two more values that could never notice a change. **The in-tab override was permanent**, so a tab that
+had saved could never see anyone else's save. **And a reset outlived the record for everybody else**,
+because the colour fell back through the live record's *silence* to the sign-in session.
+
+A save now reaches another tab with no reload **through machinery that already existed**: the stamp goes
+into the session, the session lives in a shared cookie, and next-auth's own broadcast makes other tabs
+refetch, which moves their key. Nothing was invented for it, which is why I believe it.
+
+## A second writer of your clients' colours, and it could write the wrong client's
+
+Found while proving "computed, never chosen": a controller with its own PUT, reset and GET for those two
+columns - **no contrast measurement, no refusal, no audit row** - and because it read the company id
+**from the request body** for a global admin, **a way to write another company's colours.** On no route,
+nothing importing it. Deleted, and I checked that myself: no route, no importer, recoverable from git. A
+declared register now names every file allowed to touch those columns.
+
+## Two things the builder did that belong on the record
+
+**The colour guard refused one of its own test files and it did not widen the guard.** Adding itself to
+the exempt list was available; it refused - *"a section may not widen the thing that judges it"* - and the
+test it wrote instead finds the computed foreground **by elimination**, which is stronger than what it
+replaced. **The guard's refusal improved the test it refused.**
+
+**And a plant stayed green because an assertion matched an import rather than a use.** Its words: *"an
+import is not a use."* The component imported the shared function and re-implemented the logic beside it.
+**Fourth plant tonight to find a claim true of the design and false of the tree** - this one inside a
+test, which is the most expensive place for it to hide.
+
+**Taken on the recommendation:** the server still does not measure contrast, the boundary is recorded,
+and it is queue item **V**. The bound is that an API-only save paints nothing and the screen names the
+pair as unreadable; I have asked the reviewer to tell me tonight if that bound does not hold.
+
 ## The builder applied tonight's lesson back at me, and it was right to
 
 I told it to set the marker. **It refused to set it the same way on both tables**, and the reason is the
@@ -816,6 +851,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 41 | 06:25 | **R is fit to land** on the reviewer's verdict, with four corrections - **three of them mine**. Schema corrected and formatted | the reviewer planted two defects itself rather than trusting the table, and the new single-writer pin **bites**: rewriting a closed row's owner reddens by name. **The marker I landed is set by nothing**, so it is wrong on exactly the rows it was added for (below) | `prisma validate` passes, `prisma format` run, architecture 17/17. Its own: API 751, routes 60 at 452 routes, web 69, guard OK. No gate run, by instruction |
 | 42 | 06:55 | **R's four corrections are in, and the marker can no longer lie** - I proved that one myself rather than taking it | the builder's own design choice is the lesson of this run applied back: **PM takes the flag as a parameter, not a constant**, because a constant would be a claim about a write that had not happened yet. R is **fit to land and waiting only on a gate run** | I planted the marker lie myself: the tick recording an owner while leaving `NOT_ASKED` **reddens 3**, restored byte-identical. `prisma validate` + `format` pass. Its own: API **754 passed**, routes 60, web 69, guard OK |
 | 43 | 07:20 | **O and P started** - M landing unblocked them, and they need no gate to build | the setting itself: two values, a live preview, the foreground **computed**, a refusal that **names the reason**, dark derived, one-click reset, audited. And P, where the fault is already measured: the cache key is a **constant** - no company id and no `updatedAt` - so a colleague in another tab keeps the old colour | nothing landed. No gate run, by instruction. Your `updatedAt` sentence is the test the builder has been given |
+| 44 | 07:50 | **O and P built**, allowlist line landed, in review. **A second writer of the company's colours found and deleted** | O was mostly right already and the builder said so. P was not built at all, and fixing it exposed **two more values that could never notice a change**. The deleted controller could write **another company's** colours | web tsc 0, **94 tests** (was 68), colour self-test 30/30, **`diff-guard: OK`** after my line. API tsc 0, 22 + 20 passed. I verified the deletion myself: no route, no importer, recoverable from HEAD |
 
 ---
 
