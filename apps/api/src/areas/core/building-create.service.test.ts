@@ -56,50 +56,83 @@ beforeEach(() => {
   h.db.seed("company", { id: C, name: "Demo", currency: "USD", isActive: true });
 });
 
-describe("nothing creates a Building except this service", () => {
-  it("PLANTED: no source file outside this service writes building.create", () => {
+/**
+ * Which files may write each of these models, and why. Everything else that does is an offender.
+ *
+ * `src/prisma/**` is on every list: the seed and the demo company are a composition root, run by
+ * hand, which `src/architecture/code-area-map.ts` already exempts from every area rule.
+ *
+ * `src/test-support/**` is excluded from the scan entirely, as is any `*.test.ts` - a test may write
+ * whatever it needs to arrange a case.
+ */
+const CREATE_RULES = [
+  {
+    model: "building",
+    allowed: [path.join("src", "areas", "core", "building-create.service.ts"), path.join("src", "prisma")],
+  },
+  {
+    model: "unit",
+    allowed: [path.join("src", "areas", "core", "unit-create.service.ts"), path.join("src", "prisma")],
     /*
-     * The acceptance criterion, as a mechanism. The exceptions are named, not implied:
+     * ONE NAMED EXCEPTION, and only for the bulk insert. `autoGenerateBuildingUnits` in
+     * BuildingController.ts writes up to five hundred units with a single `createMany`; routing that
+     * through a per-unit service would turn one insert into five hundred, which is a real regression
+     * on a live path to buy a tidier rule. So `createMany` is allowed there and a per-unit
+     * `.unit.create(` is not - the exception is the bulk insert, not a second create path.
+     */
+    allowedCreateMany: [path.join("src", "controller", "admin", "building", "BuildingController.ts")],
+  },
+] as const;
+
+describe("nothing creates a Building or a Unit except its service", () => {
+  it("PLANTED: no source file outside the named places writes building.create or unit.create", () => {
+    /*
+     * Ticket 03 asked for a test asserting the service was the caller and there was none; this is
+     * it, widened to the Unit by ticket 04. A static scan rather than a spy, because a spy only
+     * proves the path a test happens to drive while a scan covers every path anybody writes later.
      *
-     *   building-create.service.ts  is the one place, which is the point;
-     *   src/prisma/**               is the seed and the demo company - a composition root, run by
-     *                               hand, which src/architecture/code-area-map.ts already exempts
-     *                               from every area rule.
-     *
-     * Commented-out code is stripped first, because `CompanyController.ts` carries a commented
+     * Commented-out code is stripped first: `CompanyController.ts` carries a commented
      * `tx.building.create` that a naive scan reads as a live second create path.
      */
     const ROOT = path.resolve(__dirname, "..", "..", "..");
-    const ALLOWED = [
-      path.join("src", "areas", "core", "building-create.service.ts"),
-      path.join("src", "prisma"),
-    ];
-
     const offenders: string[] = [];
+
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          if (entry.name === "node_modules") continue;
+          if (entry.name === "node_modules" || entry.name === "test-support") continue;
           walk(full);
           continue;
         }
         if (!entry.name.endsWith(".ts") || entry.name.includes(".test.")) continue;
         const rel = path.relative(ROOT, full);
-        if (ALLOWED.some((a) => rel === a || rel.startsWith(a + path.sep))) continue;
         const text = fs
           .readFileSync(full, "utf8")
           .split(/\r?\n/)
           .filter((line) => !line.trim().startsWith("//") && !line.trim().startsWith("*"))
           .join("\n");
-        if (/\.building\.create(Many)?\s*\(/.test(text)) offenders.push(rel);
+
+        for (const rule of CREATE_RULES) {
+          const allowed = rule.allowed.some((a) => rel === a || rel.startsWith(a + path.sep));
+          if (allowed) continue;
+          const manyAllowed = ((rule as { allowedCreateMany?: readonly string[] }).allowedCreateMany ?? []).some(
+            (a) => rel === a,
+          );
+          if (new RegExp(`\\.${rule.model}\\.create\\s*\\(`).test(text)) {
+            offenders.push(`${rel} writes ${rule.model}.create`);
+          }
+          if (!manyAllowed && new RegExp(`\\.${rule.model}\\.createMany\\s*\\(`).test(text)) {
+            offenders.push(`${rel} writes ${rule.model}.createMany`);
+          }
+        }
       }
     };
     walk(path.join(ROOT, "src"));
 
     expect(
       offenders,
-      "these files create a Building without the service, so its rules do not apply to them",
+      "these files create a record without its service, so the service's rules do not apply to them",
     ).toEqual([]);
   });
 });

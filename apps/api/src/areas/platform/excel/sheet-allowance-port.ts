@@ -14,6 +14,16 @@
  * applying is a worse failure than an import that visibly does not run.
  */
 
+/**
+ * What a created record counts against in the plan.
+ *
+ * One member today, which a review fairly called speculative. It stays a union rather than becoming
+ * the string "buildings" for one reason: `checkPlanLimit` takes exactly this kind of word, and the
+ * next sheet that needs it - units, which your own ruling says are never counted, or plots, which
+ * are not capped at all - must make a DECISION about its allowance rather than inherit a parameter
+ * that happens to say buildings. A one-member union is the cheapest way to make that decision
+ * visible at the type level.
+ */
 export type AllowanceResource = "buildings";
 
 export interface AllowanceRefusal {

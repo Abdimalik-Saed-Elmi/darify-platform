@@ -2,7 +2,16 @@ import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
 import { ensureBuildingProperty } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
-import { createRentalProfileForNewUnit, handRentalFieldsToPm, splitRentalFields } from "@/areas/core/unit-rental-compat";
+import { handRentalFieldsToPm, splitRentalFields } from "@/areas/core/unit-rental-compat";
+// Item Z ticket 04: what a Unit cannot be created without now lives in core, so the form, the bulk
+// screen and the spreadsheet import run the same code rather than three copies of it.
+import {
+  assertUnitTypeInCompany,
+  createUnitRecord,
+  floorRefusal,
+  resolveSizeFields,
+  unitFieldsFromCreateBody,
+} from "@/areas/core/unit-create.service";
 import type { Prisma } from "@prisma/client";
 import {
   OCCUPANCY_LEASE_SELECT,
@@ -29,85 +38,6 @@ function isUniqueConstraintViolation(e: unknown): boolean {
     "code" in e &&
     (e as { code: string }).code === "P2002"
   );
-}
-
-function validateUnitFloor(
-  floorNumber: number,
-  buildingFloors: number | null,
-): string | null {
-  if (floorNumber < 1) return "Floor must be at least 1";
-  if (
-    buildingFloors != null &&
-    buildingFloors >= 1 &&
-    floorNumber > buildingFloors
-  ) {
-    return `Floor must be between 1 and ${buildingFloors} for this building`;
-  }
-  return null;
-}
-
-function sqftToSqm(sqft: number): number {
-  return Math.round(sqft * 0.092903 * 100) / 100;
-}
-
-function resolveSizeFields(body: {
-  sizeSqm?: number | null;
-  sizeSqft?: number | null;
-}): { sizeSqm?: number; sizeSqft?: number } {
-  if (body.sizeSqft != null && body.sizeSqft >= 0) {
-    return {
-      sizeSqft: body.sizeSqft,
-      sizeSqm: body.sizeSqm ?? sqftToSqm(body.sizeSqft),
-    };
-  }
-  if (body.sizeSqm != null && body.sizeSqm >= 0) {
-    return { sizeSqm: body.sizeSqm };
-  }
-  return {};
-}
-
-function unitScalarCreateData(body: {
-  unitNumber: string;
-  floorNumber: number;
-  unitType?: string;
-  sizeSqm?: number | null;
-  sizeSqft?: number | null;
-  rooms?: number | null;
-  bathrooms?: number | null;
-  laundryRooms?: number | null;
-  kitchens?: number | null;
-  monthlyRent?: number | null;
-  dailyRent?: number | null;
-  weeklyRent?: number | null;
-  biAnnualRent?: number | null;
-  annualRent?: number | null;
-  usagePurpose?: string | null;
-  serviceChargeOverride?: number | null;
-  electricityMeterSerial?: string | null;
-  waterMeterSerial?: string | null;
-}) {
-  // No status: a Unit's Occupancy is derived from its active Lease, and a new
-  // Unit has none, so it is vacant (Unit.status defaults to AVAILABLE).
-  const sizes = resolveSizeFields(body);
-  return {
-    unitNumber: body.unitNumber,
-    floorNumber: body.floorNumber,
-    unitType: body.unitType?.trim() || "Other",
-    ...sizes,
-    rooms: body.rooms ?? undefined,
-    bathrooms: body.bathrooms ?? undefined,
-    laundryRooms: body.laundryRooms ?? undefined,
-    kitchens: body.kitchens ?? undefined,
-    monthlyRent: body.monthlyRent ?? undefined,
-    dailyRent: body.dailyRent ?? undefined,
-    weeklyRent: body.weeklyRent ?? undefined,
-    biAnnualRent: body.biAnnualRent ?? undefined,
-    annualRent: body.annualRent ?? undefined,
-    usagePurpose: body.usagePurpose ?? undefined,
-    serviceChargeOverride: body.serviceChargeOverride ?? undefined,
-    electricityMeterSerial: body.electricityMeterSerial ?? undefined,
-    waterMeterSerial: body.waterMeterSerial ?? undefined,
-  };
 }
 
 function unitScalarUpdateData(body: {
@@ -216,50 +146,6 @@ async function assertFacilityInCompany(
   return { ok: true };
 }
 
-async function assertUnitTypeInCompany(
-  unitTypeId: string,
-  companyId: string,
-): Promise<
-  | { ok: false; message: string }
-  | {
-      ok: true;
-      unitType: {
-        id: string;
-        name: string;
-        rooms: number | null;
-        bathrooms: number | null;
-        laundryRooms: number | null;
-        kitchens: number | null;
-        unitSizeSm: number | null;
-      };
-    }
-> {
-  const row = await prisma.unitType.findFirst({
-    where: {
-      id: unitTypeId,
-      companyId,
-      isDeleted: false,
-      isActive: true,
-    },
-    select: {
-      id: true,
-      name: true,
-      rooms: true,
-      bathrooms: true,
-      laundryRooms: true,
-      kitchens: true,
-      unitSizeSm: true,
-      serviceChargeRate: true,
-    },
-  });
-  if (!row) {
-    return {
-      ok: false,
-      message: "Unit type not found, inactive, or not part of your company.",
-    };
-  }
-  return { ok: true, unitType: row };
-}
 
 interface Request extends ExpressRequest {
   user?: {
@@ -447,7 +333,7 @@ export const createUnit = async (req: Request, res: Response) => {
 
     const body = parsed.data;
 
-    const floorError = validateUnitFloor(body.floorNumber, building.floors);
+    const floorError = floorRefusal(body.floorNumber, building.floors);
     if (floorError) {
       return res.status(400).json({ success: false, error: floorError });
     }
@@ -473,27 +359,14 @@ export const createUnit = async (req: Request, res: Response) => {
 
     try {
       // Phase 0 step 3 (ADR-006): the Unit belongs to its Building's Property.
-      const propertyId = await ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
-      const scalars = unitScalarCreateData({
+      const scalars = unitFieldsFromCreateBody({
         ...body,
         unitType: body.unitType ?? catalogTypeName,
       });
-      // Phase 0 step 9 (ADR-005): the rental fields live on pm's RentalProfile. The Unit columns
-      // written here are the ADR-018 mirror, with the same values (unit-rental-compat.ts).
-      const unit = await prisma.$transaction(async (tx) => {
-        const created = await tx.unit.create({
-          data: {
-            ...scalars,
-            ...(body.facilityId ? { facilityId: body.facilityId } : {}),
-            ...(body.unitTypeId ? { unitTypeId: body.unitTypeId } : {}),
-            companyId,
-            buildingId,
-            ...(propertyId ? { propertyId } : {}),
-          },
-          include: unitFacilityInclude,
-        });
-        await createRentalProfileForNewUnit(tx, created, splitRentalFields(scalars).rental);
-        return created;
+      const unit = await createUnitRecord(companyId, buildingId, scalars, {
+        facilityId: body.facilityId ?? null,
+        unitTypeId: body.unitTypeId ?? null,
+        include: unitFacilityInclude,
       });
 
       await createAuditLog({
@@ -582,7 +455,7 @@ function mergeBulkUnitRow(
   row: BulkUnitScalarInput,
   defaults: BulkUnitDefaultsInput | undefined,
   label: string,
-): { ok: true; data: ReturnType<typeof unitScalarCreateData> } | { ok: false; error: string } {
+): { ok: true; data: ReturnType<typeof unitFieldsFromCreateBody> } | { ok: false; error: string } {
   const floorNumber =
     row.floorNumber !== undefined && row.floorNumber !== null
       ? row.floorNumber
@@ -606,7 +479,7 @@ function mergeBulkUnitRow(
 
   return {
     ok: true,
-    data: unitScalarCreateData({
+    data: unitFieldsFromCreateBody({
       unitNumber: row.unitNumber.trim(),
       floorNumber,
       unitType: pick<string>("unitType") ?? "Other",
@@ -680,7 +553,7 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
 
     const unitNumbersSeen = new Set<string>();
     const merged: Array<
-      ReturnType<typeof unitScalarCreateData> & {
+      ReturnType<typeof unitFieldsFromCreateBody> & {
         facilityId?: string;
         unitTypeId?: string;
       }
@@ -807,17 +680,14 @@ export const createUnitsBulk = async (req: Request, res: Response) => {
       const created = await prisma.$transaction(async (tx) => {
         const out: Prisma.UnitGetPayload<{ include: typeof unitFacilityInclude }>[] = [];
         for (const m of toCreate) {
-          const unit = await tx.unit.create({
-            data: {
-              ...m,
-              companyId,
-              buildingId,
-              ...(propertyId ? { propertyId } : {}),
-            },
+          // The Property is resolved once above, not once per unit: five hundred units in one
+          // building share it.
+          const unit = await createUnitRecord(companyId, buildingId, m, {
             include: unitFacilityInclude,
+            propertyId,
+            tx,
           });
-          await createRentalProfileForNewUnit(tx, unit, splitRentalFields(m).rental);
-          out.push(unit);
+          out.push(unit as Prisma.UnitGetPayload<{ include: typeof unitFacilityInclude }>);
         }
         return out;
       });
@@ -918,7 +788,7 @@ export const updateUnit = async (req: Request, res: Response) => {
     const floorToApply =
       body.floorNumber !== undefined ? body.floorNumber : existing.floorNumber;
 
-    const floorError = validateUnitFloor(floorToApply, building.floors);
+    const floorError = floorRefusal(floorToApply, building.floors);
     if (floorError) {
       return res.status(400).json({ success: false, error: floorError });
     }
