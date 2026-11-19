@@ -1,0 +1,165 @@
+"""Every guard the Excel engine rests on, proved able to fail.
+
+One plant per guard: break the thing, run the one test file that should notice, restore the file byte
+for byte. A guard that has never failed is a claim, not a guard - and this project has already paid
+seven times for results that looked exactly like success and meant nothing.
+"""
+import hashlib
+import io
+import os
+import subprocess
+import sys
+
+ROOT = r"C:\dev\sukaan-wt\b23-excel"
+
+ROUTE = "src/routes/admin/sheets/sheets.route.test.ts"
+ROWS = "src/areas/core/excel/building.rows.test.ts"
+IMP = "src/areas/core/excel/building.import.test.ts"
+REG = "src/areas/platform/excel/sheet-registry.test.ts"
+SRC = "src/areas/platform/excel/sheet-sources.test.ts"
+PORT = "src/areas/platform/excel/sheet-allowance-port.test.ts"
+DECL = "src/kernel/excel/sheet-declaration.test.ts"
+READ = "src/kernel/excel/read-rows.test.ts"
+WB = "src/kernel/excel/workbook.test.ts"
+SVC = "src/areas/core/building-create.service.test.ts"
+
+SHEET = "src/areas/core/excel/building.sheet.ts"
+ROWS_SRC = "src/areas/core/excel/building.rows.ts"
+IMP_SRC = "src/areas/core/excel/building.import.ts"
+REG_SRC = "src/areas/platform/excel/sheet-registry.ts"
+SRC_SRC = "src/areas/platform/excel/sheet-sources.ts"
+PORT_SRC = "src/areas/platform/excel/sheet-allowance-port.ts"
+CTRL = "src/areas/platform/excel/sheet-import.controller.ts"
+ROUTES = "src/routes/admin/sheets/Sheets.Routes.ts"
+DECL_SRC = "src/kernel/excel/sheet-declaration.ts"
+READ_SRC = "src/kernel/excel/read-rows.ts"
+WB_SRC = "src/kernel/excel/workbook.ts"
+
+PLANTS = [
+    ("the registry forgets a sheet that exists on disk", REG_SRC,
+     "  { declaration: BUILDING_SHEET, source: BUILDINGS_SOURCE, importer: BUILDINGS_IMPORTER },\n",
+     "", REG),
+
+    ("an import column is marked as money", SHEET,
+     '      help: "A whole number, or blank.",\n      example: 8,',
+     '      help: "A whole number, or blank.",\n      money: true,\n      example: 8,', REG),
+
+    ("an import column READS like money and nobody marked it", SHEET,
+     '    {\n      header: "Code",',
+     '    {\n      header: "Monthly rent",\n      field: "monthlyRent",\n      kind: "decimal",\n      help: "",\n    },\n    {\n      header: "Code",', REG),
+
+    ("an id column appears on the template", SHEET,
+     '  columns: [\n    {\n      header: "Building name",',
+     '  columns: [\n    {\n      header: "Id",\n      field: "id",\n      kind: "text",\n      help: "",\n    },\n    {\n      header: "Building name",', REG),
+
+    ("a sheet goes behind a Module with no gate on the route", SHEET,
+     "  module: null,", '  module: "assoc",', REG),
+
+    ("a sheet is registered with a hollow source", REG_SRC,
+     "source: BUILDINGS_SOURCE", "source: null as never", SRC),
+
+    ("a declared column names a field the Building model does not have", SHEET,
+     '    {\n      header: "Code",',
+     '    {\n      header: "Lift",\n      field: "hasLift",\n      kind: "text",\n      help: "",\n    },\n    {\n      header: "Code",', ROWS),
+
+    ("an empty cell in the middle of a row collapses the row", WB_SRC,
+     "    const cells: CellValue[] = [];\n    for (let i = 1; i < values.length; i += 1) cells.push(readCell(values[i]));",
+     "    const cells: CellValue[] = values.slice(1).map((v) => readCell(v));", WB),
+
+    ("the export read stops asking for addressId", ROWS_SRC,
+     "    omit: BUILDING_ADDRESS_ID_OMIT,\n", "", ROWS),
+
+    ("the excluded units stop reaching the row reader", ROWS_SRC,
+     "      ...(excludeUnitIds.length ? { id: { notIn: [...excludeUnitIds] } } : {}),\n", "", ROWS),
+
+    ("the whole-file rule is switched off", CTRL,
+     "    if (report.rejected > 0 || planned.planned.allowance) {",
+     "    if (false && (report.rejected > 0 || planned.planned.allowance)) {", ROUTE),
+
+    ("create-only is switched off", IMP_SRC,
+     "      if (already) {", "      if (false && already) {", IMP),
+
+    ("two rows of one file may claim the same name", IMP_SRC,
+     "      if (firstRow !== undefined) {", "      if (false && firstRow !== undefined) {", IMP),
+
+    ("the form's own schema stops being consulted", IMP_SRC,
+     "    const parsed = buildingCreateSchema.safeParse(bodyFromValues(row.values));",
+     "    const parsed = { success: true as const, data: bodyFromValues(row.values) as never };", IMP),
+
+    ("the plan allowance port fails OPEN when unwired", PORT_SRC,
+     "  if (!checker) {", "  if (!checker) return null;\n  if (false) {", PORT),
+
+    ("a missing required column validates the rows anyway", READ_SRC,
+     "  if (missingRequired.length) {", "  if (false && missingRequired.length) {", READ),
+
+    ("two file columns feeding one declared column are allowed through", READ_SRC,
+     "  if (contested) {", "  if (false && contested) {", READ),
+
+    ("the import run is never recorded", CTRL,
+     "  const actor = who(req);\n  if (!actor?.id) {", "  const actor = who(req);\n  if (true || !actor?.id) {", ROUTE),
+
+    ("the audit entry for a created record is skipped", CTRL,
+     "    for (const record of created) {", "    for (const record of [] as typeof created) {", ROUTE),
+
+    ("the export route loses the scope middleware", ROUTES,
+     'router.get("/:key/export.xlsx", withSheetScope, getSheetExport);',
+     'router.get("/:key/export.xlsx", getSheetExport);', ROUTE),
+
+    ("the row cap stops being said in the instructions", DECL_SRC,
+     "    [`One file may carry up to ${MAX_IMPORT_ROWS} rows. If you have more than that, split the file`],",
+     '    ["One file may carry a sensible number of rows."],', DECL),
+
+    ("a second place starts creating Buildings without the service", IMP_SRC,
+     "export async function createPlannedBuildings(",
+     "export async function somethingElse(companyId: string) {\n  return prisma.building.create({ data: { companyId } as never });\n}\n\nexport async function createPlannedBuildings(", SVC),
+]
+
+
+def sha(p):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def run(test):
+    r = subprocess.run(
+        ["npx.cmd", "vitest", "run", test, "--reporter=dot"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", shell=False,
+    )
+    return r.returncode
+
+
+print("baseline - a plant proves nothing against a gate that is already red:")
+for t in sorted({p[4] for p in PLANTS}):
+    code = run(t)
+    print("  %-56s %s" % (t, "GREEN" if code == 0 else "NOT GREEN"))
+    if code != 0:
+        sys.exit(2)
+
+results = []
+for name, rel, old, new, test in PLANTS:
+    p = os.path.join(ROOT, rel)
+    before = sha(p)
+    text = io.open(p, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in text else "\n"
+    o, w = old.replace("\n", nl), new.replace("\n", nl)
+    n = text.count(o)
+    if n != 1:
+        results.append((name, "COULD NOT PLANT", "anchor matched %d times in %s" % (n, rel)))
+        continue
+    io.open(p, "w", encoding="utf-8", newline="").write(text.replace(o, w))
+    try:
+        if sha(p) == before:
+            results.append((name, "COULD NOT PLANT", "bytes unchanged"))
+            continue
+        results.append((name, "CAUGHT" if run(test) != 0 else "**HOLE**", test))
+    finally:
+        io.open(p, "w", encoding="utf-8", newline="").write(text)
+        assert sha(p) == before, "RESTORE FAILED for %s" % rel
+
+print()
+width = max(len(r[0]) for r in results)
+for name, verdict, detail in results:
+    print("%-9s %-*s  %s" % (verdict, width, name, detail))
+bad = [r for r in results if r[1] != "CAUGHT"]
+print("\n%d of %d caught; all files restored byte-identical" % (len(results) - len(bad), len(results)))
+sys.exit(1 if bad else 0)

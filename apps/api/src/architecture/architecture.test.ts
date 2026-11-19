@@ -163,10 +163,15 @@ describe("code dependencies between areas", () => {
      * area: the workbook module is kernel, the buildings column declaration is core's, and the
      * registry and its controller are platform's, so those five files are all mapped and checked.
      *
-     * The floor goes to 512 in the same breath, because those five are new mapped files, and a floor
+     * The floor goes to 521 in the same breath, because this change adds mapped files, and a floor
      * that is not raised when the number rises is a floor that drifts down.
+     *
+     * It said 512 for one commit, which was the count after tickets 01 and 02 and was already stale
+     * when ticket 03 added six more mapped files without touching it. An independent standards
+     * review caught it: the floor had drifted nine files below the real count, which is precisely
+     * what the sentence above forbids. 521 is what the test itself printed, not what I counted.
      */
-    const MAPPED_FLOOR = 512;
+    const MAPPED_FLOOR = 521;
     const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,

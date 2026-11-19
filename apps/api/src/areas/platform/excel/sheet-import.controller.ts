@@ -8,12 +8,23 @@ import { rejectFileName, rejectSheets } from "@/kernel/excel/reject-file";
 import type { SheetDeclaration } from "@/kernel/excel/sheet-declaration";
 import { writeWorkbook } from "@/kernel/excel/workbook";
 import { mayCreate, type AllowanceRefusal } from "./sheet-allowance-port";
-import { sheetDeclaration } from "./sheet-registry";
-import { sheetImporter, type PreparedImport, type SheetImporter } from "./sheet-sources";
+import { sheet } from "./sheet-registry";
+import type { PreparedImport, SheetImporter } from "./sheet-sources";
 import { XLSX_MEDIA_TYPE } from "./sheet-template.controller";
 
 /** The authenticated user, as `authenticate` leaves it on the request. */
 type WithUser = Request & { user?: { id?: string; name?: string; email?: string; role?: string } };
+
+const who = (req: Request) => (req as WithUser).user;
+
+/**
+ * The one shape an unexpected fault takes here, so three handlers cannot describe the same failure
+ * three ways - `building-attachment.controller.ts` does the same with its own `fail`.
+ */
+function fault(res: Response, e: unknown, what: string) {
+  logger.error(`Error ${what}:`, e);
+  return res.status(500).json({ success: false, error: `Failed to ${what}`, code: "INTERNAL_ERROR" });
+}
 
 /**
  * THE WAY IN (item Z, ticket 03).
@@ -49,9 +60,8 @@ interface Loaded {
 
 /** Everything the three handlers need before they differ. Responds and answers null when it cannot. */
 function load(req: Request, res: Response): Loaded | null {
-  const declaration = sheetDeclaration(req.params.key);
-  const importer = sheetImporter(req.params.key);
-  if (!declaration || !importer) {
+  const registered = sheet(req.params.key);
+  if (!registered) {
     res.status(404).json({ success: false, error: "There is no import sheet by that name", code: "SHEET_NOT_FOUND" });
     return null;
   }
@@ -78,7 +88,7 @@ function load(req: Request, res: Response): Loaded | null {
     });
     return null;
   }
-  return { declaration, importer, companyId, file };
+  return { declaration: registered.declaration, importer: registered.importer, companyId, file };
 }
 
 interface Planned {
@@ -139,17 +149,16 @@ export const postSheetDryRun = async (req: Request, res: Response) => {
       },
     });
   } catch (e) {
-    logger.error("Error planning a sheet import:", e);
-    return res.status(500).json({ success: false, error: "Failed to read that file", code: "INTERNAL_ERROR" });
+    return fault(res, e, "read that file");
   }
 };
 
 /** POST /sheets/:key/import - create them, or refuse the file whole and create nothing. */
 export const postSheetImport = async (req: Request, res: Response) => {
-  const loaded = load(req, res);
-  if (!loaded) return;
-
   try {
+    const loaded = load(req, res);
+    if (!loaded) return;
+
     const planned = await planFile(loaded);
     if (!planned.ok) {
       await recordRun(req, loaded, { rowsInFile: 0, rowsCreated: 0, outcome: "REJECTED", refusalCode: planned.refusal.code });
@@ -185,25 +194,26 @@ export const postSheetImport = async (req: Request, res: Response) => {
       outcome: "CREATED",
       refusalCode: null,
     });
+    const actor = who(req);
     for (const record of created) {
+      // What is recorded is the IMPORTER's to say, not this handler's: see SheetImporter.audit.
+      const entry = loaded.importer.audit(record, {
+        fileName: loaded.file.originalname ?? "(no name)",
+        importRunId: run?.id ?? null,
+      });
       await createAuditLog({
         action: "CREATE",
-        entityType: "BUILDING",
+        entityType: entry.entityType,
         entityId: record.id,
-        description: `Created building: ${record.name} (imported from a spreadsheet)`,
+        description: entry.description,
         ipAddress: req.ip,
         userAgent: req.get("User-Agent"),
-        userId: (req as WithUser).user?.id,
-        userName: (req as WithUser).user?.name,
-        userEmail: (req as WithUser).user?.email,
-        userRole: (req as WithUser).user?.role,
+        userId: actor?.id,
+        userName: actor?.name,
+        userEmail: actor?.email,
+        userRole: actor?.role,
         companyId: loaded.companyId,
-        metadata: {
-          buildingName: record.name,
-          importRunId: run?.id ?? null,
-          importedFromRow: record.rowNumber,
-          fileName: loaded.file.originalname,
-        },
+        metadata: entry.metadata,
       });
     }
 
@@ -218,6 +228,8 @@ export const postSheetImport = async (req: Request, res: Response) => {
     });
   } catch (e) {
     logger.error("Error importing a sheet:", e);
+    // Not the shared `fault`: this one must say that nothing landed, which is the question somebody
+    // asks first when an import fails.
     return res.status(500).json({
       success: false,
       error: "That import failed and nothing was created.",
@@ -236,7 +248,7 @@ export const postSheetRejects = async (req: Request, res: Response) => {
     const file = await writeWorkbook(
       planned.ok
         ? rejectSheets({
-            declaration: loaded.declaration,
+            title: loaded.declaration.title,
             headers: planned.planned.read.headers,
             rows: planned.planned.prepared.rows,
             ignoredHeaders: planned.planned.read.ignoredHeaders,
@@ -245,7 +257,7 @@ export const postSheetRejects = async (req: Request, res: Response) => {
               : {}),
           })
         : rejectSheets({
-            declaration: loaded.declaration,
+            title: loaded.declaration.title,
             headers: [],
             rows: [],
             refusal: planned.refusal,
@@ -258,8 +270,7 @@ export const postSheetRejects = async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).send(file);
   } catch (e) {
-    logger.error("Error building a reject file:", e);
-    return res.status(500).json({ success: false, error: "Failed to read that file", code: "INTERNAL_ERROR" });
+    return fault(res, e, "read that file");
   }
 };
 
@@ -274,20 +285,35 @@ export const postSheetRejects = async (req: Request, res: Response) => {
 async function recordRun(
   req: Request,
   loaded: Loaded,
-  outcome: { rowsInFile: number; rowsCreated: number; outcome: "CREATED" | "REJECTED"; refusalCode: string | null },
+  run: { rowsInFile: number; rowsCreated: number; outcome: "CREATED" | "REJECTED"; refusalCode: string | null },
 ): Promise<{ id: string } | null> {
+  /*
+   * `byUserId ?? ""` was here, and the empty string is not a valid ObjectId: the write would have
+   * thrown on every import by a request without a user, and the catch below would have swallowed it
+   * - an attribution row that silently never existed, which is the exact fault this row was added to
+   * fix. A review found it. `authenticate` and `authorize(ADMIN)` make a missing user impossible on
+   * this route, so the honest answer is to say so out loud rather than to write a value that cannot
+   * be stored.
+   */
+  const actor = who(req);
+  if (!actor?.id) {
+    logger.error(
+      "Could not record an import run: the request carries no user, which authenticate should have made impossible",
+    );
+    return null;
+  }
   try {
     return await prisma.importRun.create({
       data: {
         companyId: loaded.companyId,
         sheetKey: loaded.declaration.key,
         fileName: loaded.file.originalname ?? "(no name)",
-        rowsInFile: outcome.rowsInFile,
-        rowsCreated: outcome.rowsCreated,
-        outcome: outcome.outcome,
-        refusalCode: outcome.refusalCode,
-        byUserId: (req as WithUser).user?.id ?? "",
-        byUserName: (req as WithUser).user?.name ?? null,
+        rowsInFile: run.rowsInFile,
+        rowsCreated: run.rowsCreated,
+        outcome: run.outcome,
+        refusalCode: run.refusalCode,
+        byUserId: actor.id,
+        byUserName: actor.name ?? null,
       },
       select: { id: true },
     });

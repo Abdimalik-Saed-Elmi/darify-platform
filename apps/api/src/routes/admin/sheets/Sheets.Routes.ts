@@ -1,6 +1,8 @@
 import { Router } from "express";
 import multer from "multer";
 
+import type { NextFunction, Request, Response } from "express";
+import { managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import { registerSheetAllowanceChecker } from "@/areas/platform/excel/sheet-allowance-port";
 import { getSheetExport } from "@/areas/platform/excel/sheet-export.controller";
@@ -84,10 +86,34 @@ registerSheetAllowanceChecker(async (companyId, resource, increment) => {
   }
 });
 
+/* ------------------------------------------------------- what the screen leaves out of a count --- */
+/*
+ * The list screen leaves units outside Property Management out of a MANAGER's unit count (brief 17).
+ * `managerUnitIdsOutsidePm` takes a Request and is mapped to `pm`, which platform may not import, so
+ * it is computed here - the composition root is the one place that may read every area - and left on
+ * the request for the export to use. Empty for an administrator and for buildings with no Property
+ * Management period, which is the overwhelming case.
+ *
+ * Tagged, so a test can walk the real router and prove the export carries it rather than trusting
+ * that somebody remembered - the same idiom `module-switch.ts` uses for its gates.
+ */
+const withSheetScope = Object.assign(
+  async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      (req as Request & { sheetExcludeUnitIds?: readonly string[] }).sheetExcludeUnitIds =
+        await managerUnitIdsOutsidePm(req);
+      next();
+    } catch (err) {
+      next(err);
+    }
+  },
+  { sheetScope: true as const },
+);
+
 const router = Router();
 
 router.get("/:key/template.xlsx", getSheetTemplate);
-router.get("/:key/export.xlsx", getSheetExport);
+router.get("/:key/export.xlsx", withSheetScope, getSheetExport);
 router.post("/:key/dry-run", sheetUpload, postSheetDryRun);
 router.post("/:key/import", sheetUpload, postSheetImport);
 router.post("/:key/rejects.xlsx", sheetUpload, postSheetRejects);

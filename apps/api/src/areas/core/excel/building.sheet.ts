@@ -27,7 +27,16 @@ export const BUILDING_SHEET: SheetDeclaration = {
       field: "name",
       kind: "text",
       required: true,
-      aliases: ["name", "building", "property name", "block"],
+      /*
+       * "property name" was here and is gone. A Property is a site or parcel of land that HOLDS
+       * buildings (CONTEXT.md; ADR-006 rejected treating Property as an alias for Building), and an
+       * alias table is literally the thing that ADR rejected - in the one place a person reads.
+       *
+       * "block" stays. CONTEXT.md's avoid list is for MODEL names, and this is not a model name: it
+       * is a heading somebody has already typed in a file they are trying to upload. Refusing their
+       * file over the word teaches them nothing.
+       */
+      aliases: ["name", "building", "block"],
       help: "The name you call it on the ground. This is what a duplicate is matched on.",
       example: "Baraka Apartments",
     },
@@ -190,6 +199,9 @@ export const BUILDING_SHEET: SheetDeclaration = {
     {
       header: "Status",
       field: "isActive",
+      // The FIELD is a boolean; the CELL is the word Active or Inactive. `kind` says how a cell is
+      // READ on the way in, and an export-only column is never read on the way in, so "text" here
+      // describes what is written rather than a claim that isActive is text.
       kind: "text",
       exportOnly: true,
       help: "Active or Inactive, as the list screen shows it. An import always creates an active building.",

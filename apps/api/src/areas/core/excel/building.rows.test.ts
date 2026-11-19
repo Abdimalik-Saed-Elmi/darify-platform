@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -41,6 +43,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { parsePrismaSchema } from "@/architecture/prisma-schema";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { BUILDING_SHEET } from "./building.sheet";
 import {
@@ -81,8 +84,27 @@ describe("every declared column can be read", () => {
     /*
      * The failure this exists for is silent: a column is added to the declaration, the header appears
      * in the export, and every cell under it is blank. Nobody notices until somebody reconciles.
+     *
+     * The field names come from `prisma/schema.prisma` itself, which is the only source that cannot
+     * be stale: not a list kept by hand beside the declaration, and not one sample record - the
+     * in-memory client holds only the keys a test seeded, so a record would report columns
+     * unreadable that read perfectly well in production.
      */
-    expect(columnsWithoutAValue(), "declared columns the export has no value for").toEqual([]);
+    const schema = parsePrismaSchema(
+      fs.readFileSync(path.resolve(__dirname, "..", "..", "..", "..", "prisma", "schema.prisma"), "utf8"),
+    );
+    // Named `model`, and with no `!`: src/architecture/unit-building-assertion.test.ts bans
+    // `building!` anywhere under src, tests included, because a Unit may have no Building (ADR-028).
+    // This one is a schema model rather than a Unit's Building, but the rule is deliberately a blunt
+    // text rule and renaming a local is cheaper than carving an exception into a guard.
+    const model = schema.models.get("Building");
+    expect(model, "the Building model should be in the schema").toBeDefined();
+    if (!model) return;
+
+    expect(
+      columnsWithoutAValue(model.fields.map((f) => f.name)),
+      "declared columns that are neither a Building field nor a listed exception",
+    ).toEqual([]);
   });
 
   it("the export's columns are the template's, plus the ones a sheet may not set", () => {
@@ -205,6 +227,23 @@ describe("the filter is the list screen's filter", () => {
     expect(await names({ buildingKind: "COMMERCIAL" })).toEqual(["Suuqa Bakaaraha Shops"]);
     expect(await names({ isActive: false })).toEqual(["Old Block"]);
     expect((await names({ search: "baraka" })).length).toBeGreaterThan(0);
+  });
+
+  it("PLANTED: units the list screen leaves out of a manager's count are left out here too", async () => {
+    /*
+     * This parameter existed with no caller until a review pointed out the route could fill it, so
+     * the case that would have caught that is here: the count must CHANGE when ids are excluded,
+     * which a dead parameter cannot do.
+     */
+    seedBuilding({ id: "b1", name: "Baraka" });
+    h.db.seed("unit", { id: "u1", companyId: C, buildingId: "b1", unitNumber: "1", isDeleted: false });
+    h.db.seed("unit", { id: "u2", companyId: C, buildingId: "b1", unitNumber: "2", isDeleted: false });
+
+    const all = await readBuildingExportRows(C);
+    expect(all[1][headerIndex("Units")]).toBe(2);
+
+    const narrowed = await readBuildingExportRows(C, { excludeUnitIds: ["u2"] });
+    expect(narrowed[1][headerIndex("Units")], "the excluded unit is not counted").toBe(1);
   });
 
   it("a building manager sees only their own buildings", async () => {

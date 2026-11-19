@@ -14,8 +14,13 @@ export const XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.sp
  * nothing per-entity left to write. That is the whole point of the engine: adding the units sheet
  * adds a declaration, not an endpoint, and the units template is then as good as this one.
  *
- * The Module switch is applied at the route (`requireModulesFrom` reading the same registry), so
- * a template for a Module a Company does not hold never reaches this function.
+ * THERE IS NO MODULE GATE ON THE ROUTE, and this comment used to say there was. Everything declared
+ * today is core or pm, and pm has no switch (ADR-027), so there is nothing to gate yet; see
+ * Sheets.Routes.ts for why adding one now would have meant weakening a live pin for a gate with
+ * nothing behind it, and sheet-registry.test.ts for the tripwire that fires when that changes.
+ *
+ * A comment claiming a guard that is not there is worse than no comment: the next person reads it,
+ * believes the template is gated, and stops looking. An independent review caught this one.
  */
 export const getSheetTemplate = async (req: Request, res: Response) => {
   try {

@@ -1,6 +1,7 @@
 import {
   headerLookup,
   importColumns,
+  MAX_IMPORT_ROWS,
   normaliseHeader,
   type SheetColumn,
   type SheetDeclaration,
@@ -58,8 +59,12 @@ export interface ReadResult {
 /**
  * The most rows one upload may carry. A migration is a few hundred buildings; a file of fifty
  * thousand rows is a paste accident, and holding a request open while it validates serves nobody.
+ *
+ * Declared in `sheet-declaration.ts` so the INSTRUCTIONS SHEET can say it - ticket 03 asked for the
+ * cap to be stated in the template and it was not, which a review caught. Re-exported here because
+ * this is where it is enforced, and the two must be one number.
  */
-export const MAX_IMPORT_ROWS = 2_000;
+export { MAX_IMPORT_ROWS };
 
 const refuse = (code: string, message: string) => ({ ok: false as const, refusal: { code, message } });
 

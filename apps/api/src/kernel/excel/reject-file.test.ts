@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { rejectFileName, rejectSheets, REASON_HEADER } from "./reject-file";
-import type { SheetDeclaration } from "./sheet-declaration";
 import { readSheet, writeWorkbook } from "./workbook";
 
 /**
@@ -10,15 +9,7 @@ import { readSheet, writeWorkbook } from "./workbook";
  * Every case writes the workbook and reads it again, because what matters is what somebody opens in
  * Excel, not the array that went in.
  */
-const SHEET: SheetDeclaration = {
-  key: "widgets",
-  title: "Widgets",
-  area: "core",
-  module: null,
-  matchKey: "a widget name you already have",
-  columns: [{ header: "Widget name", field: "name", kind: "text", required: true, help: "" }],
-  excluded: [],
-};
+const TITLE = "Widgets";
 
 const open = async (sheets: ReturnType<typeof rejectSheets>) => {
   const file = await writeWorkbook(sheets);
@@ -29,7 +20,7 @@ describe("their whole file comes back, annotated", () => {
   it("their rows in their order, with a Reason column added at the end", async () => {
     const { data } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: ["Widget name", "Count"],
         rows: [
           { rowNumber: 2, cells: ["One", 1], reasons: [] },
@@ -48,7 +39,7 @@ describe("their whole file comes back, annotated", () => {
   it("several reasons on one row arrive as one sentence, not as a lost list", async () => {
     const { data } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: ["Widget name"],
         rows: [{ rowNumber: 2, cells: [null], reasons: ["Widget name is required.", "Row 5 has the same name."] }],
       }),
@@ -63,7 +54,7 @@ describe("their whole file comes back, annotated", () => {
      */
     const { data } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: ["Widget name"],
         rows: [{ rowNumber: 2, cells: ["One", "stray", "another"], reasons: ["Something."] }],
       }),
@@ -75,7 +66,7 @@ describe("their whole file comes back, annotated", () => {
   it("says in words that nothing was created, and what to do next", async () => {
     const { what } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: ["Widget name"],
         rows: [
           { rowNumber: 2, cells: ["One"], reasons: [] },
@@ -93,7 +84,7 @@ describe("their whole file comes back, annotated", () => {
   it("a file-level refusal is explained instead of a row list nobody can act on", async () => {
     const { what, data } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: [],
         rows: [],
         refusal: { code: "MISSING_COLUMN", message: 'The file has no "Widget name" column.' },
@@ -106,7 +97,7 @@ describe("their whole file comes back, annotated", () => {
   it("ignored columns are named, because one of them is usually a misspelling", async () => {
     const { what } = await open(
       rejectSheets({
-        declaration: SHEET,
+        title: TITLE,
         headers: ["Widget name", "Widgit nmae"],
         rows: [{ rowNumber: 2, cells: ["One", "x"], reasons: [] }],
         ignoredHeaders: ["Widgit nmae"],

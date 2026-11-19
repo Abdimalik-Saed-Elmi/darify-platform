@@ -91,6 +91,31 @@ describe("no money comes in through Excel in v1", () => {
     expect(offenders, "an import column marked money - v1 lets no amount in by spreadsheet").toEqual([]);
   });
 
+  it("PLANTED: no importable column so much as LOOKS like money, marked or not", () => {
+    /*
+     * WHY THE RULE ABOVE IS NOT ENOUGH, as an independent review pointed out: it filters on
+     * `money: true`, and no column in the system sets that flag. So it catches somebody who
+     * annotates their money column and waves through somebody who simply does not - which is the
+     * realistic mistake, and exactly the shape of false green this project keeps paying for.
+     *
+     * This one reads the NAMES. It is a heuristic and it will one day flag something innocent; when
+     * it does, the answer is to make that column export-only or to rename it, both of which are
+     * better than a money column arriving by spreadsheet in v1. A heuristic that fails in the safe
+     * direction beats a flag nobody remembers to set.
+     */
+    const MONEY_WORDS =
+      /(rent|fee|amount|price|charge|deposit|balance|salary|wage|cost|payment|invoice|levy|\btax\b|discount|paid|owed|arrears|currency)/i;
+    const offenders = SHEET_DECLARATIONS.flatMap((d) =>
+      importColumns(d)
+        .filter((c) => MONEY_WORDS.test(c.field) || MONEY_WORDS.test(c.header))
+        .map((c) => `${d.key}.${c.field} ("${c.header}")`),
+    );
+    expect(
+      offenders,
+      "these importable columns read like money. Make them exportOnly, or rename them if they are not",
+    ).toEqual([]);
+  });
+
   it("a money column that is export-only is allowed, so the rule is about direction and not the word", () => {
     // Proves the rule above can distinguish the two cases, rather than passing because nothing is
     // ever marked money at all.

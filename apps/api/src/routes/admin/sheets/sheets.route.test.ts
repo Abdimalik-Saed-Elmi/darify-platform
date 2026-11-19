@@ -45,6 +45,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
+import { listRoutes } from "@/test-support/express-routes";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
@@ -406,6 +407,83 @@ describe("the import endpoints", () => {
       const res = await post(`/sheets/nope/${path}`, { fileName: "b.xlsx", file });
       expect([path, res.status, json(res).code]).toEqual([path, 404, "SHEET_NOT_FOUND"]);
     }
+  });
+
+  it("PLANTED: a commit records WHO imported WHAT, and a dry run records nothing", async () => {
+    /*
+     * The ImportRun row had no test at all, and `byUserId` was written as `?? ""` - not a valid
+     * ObjectId, so the write would have thrown and been swallowed by its own catch, leaving an
+     * attribution row that silently never existed. A review found both. This is the case that would
+     * have caught it.
+     */
+    const file = await fileOf([
+      row({ "Building name": "Baraka Apartments" }),
+      row({ "Building name": "Hodan Towers" }),
+    ]);
+
+    await post("/sheets/buildings/dry-run", { fileName: "my-buildings.xlsx", file });
+    expect(await h.db.asGlobalClient.importRun.count({ where: { companyId: C } }), "a dry run changed nothing, so it records nothing").toBe(0);
+
+    expect((await post("/sheets/buildings/import", { fileName: "my-buildings.xlsx", file })).status).toBe(201);
+
+    const runs = await h.db.asGlobalClient.importRun.findMany({ where: { companyId: C } });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({
+      sheetKey: "buildings",
+      fileName: "my-buildings.xlsx",
+      rowsInFile: 2,
+      rowsCreated: 2,
+      outcome: "CREATED",
+      refusalCode: null,
+      byUserId: ADMIN.id,
+      byUserName: ADMIN.name,
+    });
+  });
+
+  it("a refused file is recorded too, because somebody needs to find the attempt", async () => {
+    const file = await fileOf([row({ "Building name": "Baraka Apartments", "Year built": 1700 })]);
+    expect((await post("/sheets/buildings/import", { fileName: "bad.xlsx", file })).status).toBe(422);
+
+    const runs = await h.db.asGlobalClient.importRun.findMany({ where: { companyId: C } });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ outcome: "REJECTED", rowsCreated: 0, refusalCode: "ROWS_REJECTED" });
+  });
+
+  it("each created building gets the audit entry its own importer wrote, not the controller's", async () => {
+    /*
+     * The controller used to write `entityType: "BUILDING"` itself, in a file whose own comment
+     * promises one handler for every entity. The entry now comes from the importer, and this reads
+     * it back from the trail.
+     */
+    const file = await fileOf([row({ "Building name": "Baraka Apartments" })]);
+    await post("/sheets/buildings/import", { fileName: "my-buildings.xlsx", file });
+
+    const logs = await h.db.asGlobalClient.auditLog.findMany({ where: { companyId: C, entityType: "BUILDING" } });
+    expect(logs).toHaveLength(1);
+    expect(logs[0].description).toMatch(/Created building: Baraka Apartments \(imported from a spreadsheet\)/);
+    const metadata = logs[0].metadata as Record<string, unknown>;
+    expect(metadata.importedFromRow, "which row of their file it came from").toBe(2);
+    expect(metadata.fileName).toBe("my-buildings.xlsx");
+    expect(metadata.importRunId, "and which import run made it").toBeTruthy();
+  });
+
+  it("the export route carries the scope middleware, so a manager's counts are the screen's", async () => {
+    /*
+     * Asserted on the REAL router rather than trusted: the units a manager's screen leaves out are
+     * computed in the composition root and handed in, and that only happens if this middleware is
+     * mounted. Tagged for exactly this, the way module-switch.ts tags its gates.
+     */
+    const sheetsRouter = (await import("@/routes/admin/sheets/Sheets.Routes")).default;
+    const routes = listRoutes(sheetsRouter as never);
+    const exportRoute = routes.find((r) => r.path.endsWith("export.xlsx"));
+    expect(exportRoute, "the export route should exist").toBeDefined();
+    expect(exportRoute!.chain.some((fn) => (fn as { sheetScope?: boolean }).sheetScope === true)).toBe(true);
+
+    const templateRoute = routes.find((r) => r.path.endsWith("template.xlsx"));
+    expect(
+      templateRoute!.chain.some((fn) => (fn as { sheetScope?: boolean }).sheetScope === true),
+      "the template needs no scope: it holds no records",
+    ).toBe(false);
   });
 
   it("a building manager cannot import, because the parent router refuses them first", async () => {

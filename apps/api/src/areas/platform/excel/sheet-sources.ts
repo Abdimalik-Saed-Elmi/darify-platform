@@ -5,57 +5,42 @@ import { createPlannedBuildings, planBuildingImport } from "@/areas/core/excel/b
 import type { AllowanceResource } from "./sheet-allowance-port";
 
 /**
- * WHERE AN EXPORT'S ROWS COME FROM (item Z, ticket 02).
+ * HOW ONE ENTITY'S ROWS ARE READ, AND HOW A FILE OF THEM IS WRITTEN (item Z, tickets 02 and 03).
  *
- * The declarations say what the columns ARE (sheet-registry.ts); this says how to read them for one
- * Company. They are kept apart because they answer to different things: a declaration is a shape and
- * can be checked by reading it, while a source runs a query and belongs to the area that owns the
- * records. Buildings are core's, so core reads them; platform only knows which function to call.
+ * The declarations say what the columns ARE; these say what to do with them. They are kept apart
+ * because they answer to different things: a declaration is a shape and can be checked by reading
+ * it, while these run queries and belong to the area that owns the records. Buildings are core's, so
+ * core reads and writes them; platform only knows which function to call.
  *
- * `sheet-sources.test.ts` fails if a declaration has no source, so adding the units sheet cannot
- * leave `/sheets/units/export.xlsx` answering an empty workbook with a cheerful 200.
+ * NEITHER CARRIES A KEY. They are paired with their declaration in `sheet-registry.ts`, in one entry
+ * per sheet, and the key lives once - on the declaration. Until a review pointed it out there were
+ * three lists each keyed by the string "buildings" and three identical finders, so adding the units
+ * sheet meant editing four places and forgetting any one of them failed quietly.
  */
 
 export interface SheetScope {
   /** A building manager sees only their own buildings; an administrator has no restriction. */
   onlyIds?: readonly string[];
+  /**
+   * Units the list screen leaves out of a manager's counts (brief 17: units outside Property
+   * Management). The helper that computes them takes a Request and is mapped to `pm`, which platform
+   * may not import - so the composition root computes them and passes them in, as it passes in the
+   * plan allowance checker. This existed as a parameter with no caller until a review pointed out
+   * that the route could supply it exactly as it supplies everything else.
+   */
+  excludeUnitIds?: readonly string[];
 }
 
 export type SheetRows =
   | { ok: true; rows: CellValue[][] }
   | { ok: false; errors: Record<string, string[] | undefined> };
 
+/** Reads one entity's rows for an export, filtered as its list screen filters. */
 export interface SheetSource {
-  key: string;
   readRows: (companyId: string, query: unknown, scope: SheetScope) => Promise<SheetRows>;
 }
 
-export const SHEET_SOURCES: readonly SheetSource[] = [
-  {
-    key: "buildings",
-    readRows: async (companyId, query, scope) => {
-      const parsed = parseBuildingExportQuery(query);
-      if (!parsed.ok) return { ok: false, errors: parsed.errors };
-      const rows = await readBuildingExportRows(companyId, {
-        ...parsed.filters,
-        ...(scope.onlyIds ? { onlyIds: scope.onlyIds } : {}),
-      });
-      return { ok: true, rows };
-    },
-  },
-];
-
-export function sheetSource(key: string | undefined): SheetSource | null {
-  if (!key) return null;
-  return SHEET_SOURCES.find((s) => s.key === key) ?? null;
-}
-
-/* ------------------------------------------------------------------ the way in (ticket 03) ----- */
-
-/**
- * One row as the report sees it. The entity's own plan carries more - what it would create - and
- * that stays inside the closure below, so the controller never needs to know what a building is.
- */
+/** One row as the import report sees it. What would be CREATED stays inside the closure. */
 export interface PreparedRow {
   rowNumber: number;
   cells: readonly CellValue[];
@@ -70,33 +55,71 @@ export interface PreparedImport {
    * Write what was planned. The SAME plan the report was made from, so the dry run and the commit
    * cannot disagree: there is one decision, made once, and `commit` only carries it out.
    */
-  commit: () => Promise<{ id: string; name: string; rowNumber: number }[]>;
+  commit: () => Promise<CreatedRecord[]>;
+}
+
+/** One created record, as the controller sees it. */
+export interface CreatedRecord {
+  id: string;
+  name: string;
+  rowNumber: number;
+}
+
+export interface AuditEntry {
+  entityType: string;
+  description: string;
+  metadata: Record<string, unknown>;
 }
 
 export interface SheetImporter {
-  key: string;
   /** What a created record counts against in the plan, or null when nothing is capped. */
   allowanceResource: AllowanceResource | null;
   prepare: (companyId: string, read: ReadResult) => Promise<PreparedImport>;
+  /**
+   * The audit entry for one created record.
+   *
+   * It lives with the importer and not in the controller because the controller is generic - its own
+   * comment promises "one handler for every entity" - and it was writing `entityType: "BUILDING"`
+   * and `buildingName` in so many words, which a review called out as the next ticket's edit waiting
+   * to happen. Each entity now says how it is recorded.
+   */
+  audit: (record: CreatedRecord, context: { fileName: string; importRunId: string | null }) => AuditEntry;
 }
 
-export const SHEET_IMPORTERS: readonly SheetImporter[] = [
-  {
-    key: "buildings",
-    allowanceResource: "buildings",
-    prepare: async (companyId, read) => {
-      const plan = await planBuildingImport(companyId, read);
-      return {
-        rows: plan.rows.map((r) => ({ rowNumber: r.rowNumber, cells: r.cells, reasons: r.reasons })),
-        willCreate: plan.willCreate,
-        rejected: plan.rejected,
-        commit: () => createPlannedBuildings(companyId, plan),
-      };
-    },
+export const BUILDINGS_SOURCE: SheetSource = {
+  readRows: async (companyId, query, scope) => {
+    const parsed = parseBuildingExportQuery(query);
+    if (!parsed.ok) return { ok: false, errors: parsed.errors };
+    const rows = await readBuildingExportRows(companyId, {
+      ...parsed.filters,
+      ...(scope.onlyIds ? { onlyIds: scope.onlyIds } : {}),
+      ...(scope.excludeUnitIds ? { excludeUnitIds: scope.excludeUnitIds } : {}),
+    });
+    return { ok: true, rows };
   },
-];
+};
 
-export function sheetImporter(key: string | undefined): SheetImporter | null {
-  if (!key) return null;
-  return SHEET_IMPORTERS.find((i) => i.key === key) ?? null;
-}
+export const BUILDINGS_IMPORTER: SheetImporter = {
+  allowanceResource: "buildings",
+  prepare: async (companyId, read) => {
+    const plan = await planBuildingImport(companyId, read);
+    return {
+      rows: plan.rows.map((r) => ({ rowNumber: r.rowNumber, cells: r.cells, reasons: r.reasons })),
+      willCreate: plan.willCreate,
+      rejected: plan.rejected,
+      commit: () => createPlannedBuildings(companyId, plan),
+    };
+  },
+  audit: (record, context) => ({
+    entityType: "BUILDING",
+    description: `Created building: ${record.name} (imported from a spreadsheet)`,
+    // `buildingName` is the key the FORM's audit entry uses, so a building created by import and one
+    // created by hand read the same way in the trail.
+    metadata: {
+      buildingName: record.name,
+      importRunId: context.importRunId,
+      importedFromRow: record.rowNumber,
+      fileName: context.fileName,
+    },
+  }),
+};

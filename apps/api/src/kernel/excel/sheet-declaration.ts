@@ -86,6 +86,16 @@ export interface SheetDeclaration {
   excluded: readonly { field: string; because: string }[];
 }
 
+/**
+ * The most rows one upload may carry.
+ *
+ * It lives here, beside the template, because the TEMPLATE has to say it: a person who pastes five
+ * thousand rows into a file should read the limit before they upload, not after. `read-rows.ts`
+ * enforces it and re-exports this constant, so the number said in the instructions and the number
+ * enforced on the way in cannot be two numbers.
+ */
+export const MAX_IMPORT_ROWS = 2_000;
+
 /** Lower-case, collapse runs of whitespace, drop surrounding space. How headers are compared. */
 export function normaliseHeader(header: string): string {
   return header.replace(/\s+/g, " ").trim().toLowerCase();
@@ -156,6 +166,9 @@ export function instructionRows(declaration: SheetDeclaration): CellValue[][] {
     ["you fix those rows, and you upload it again."],
     [],
     ["Do not rename, reorder or delete the columns on the other tab. Extra columns are ignored."],
+    [],
+    [`One file may carry up to ${MAX_IMPORT_ROWS} rows. If you have more than that, split the file`],
+    ["and upload the parts."],
     [],
     ["Column", "Required", "What goes in it", "Notes"],
   ];

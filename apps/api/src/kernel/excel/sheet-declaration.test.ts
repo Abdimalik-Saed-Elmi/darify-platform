@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   exportHeaders,
+  MAX_IMPORT_ROWS,
   headerLookup,
   importColumns,
   instructionRows,
@@ -85,6 +86,15 @@ describe("the instructions tab says the two things that otherwise surprise peopl
 
   it("that one bad row rejects the whole file", () => {
     expect(text()).toMatch(/If any row is wrong, NOTHING is created/);
+  });
+
+  it("PLANTED: and the row cap, with the number that is actually enforced", () => {
+    /*
+     * Ticket 03 asked for the cap to be said in the instructions sheet and it was not - a review
+     * caught that. The number is read from the constant the reader enforces, so the sheet cannot
+     * promise 2,000 while the reader refuses at 500.
+     */
+    expect(text()).toMatch(new RegExp(`up to ${MAX_IMPORT_ROWS} rows`));
   });
 
   it("what each column is for, including whether it is required", () => {

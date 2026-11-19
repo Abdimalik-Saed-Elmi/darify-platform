@@ -42,7 +42,7 @@ export function sheetNameFor(name: string): string {
 
 /**
  * A user's value is written as DATA, never as a formula. exceljs only treats `{ formula }` objects
- * as formulas, so a plain string is a string whatever it begins with - and `workbook-formula.test.ts`
+ * as formulas, so a plain string is a string whatever it begins with - and `workbook.test.ts`
  * holds that down rather than trusting it, because it is the whole guard.
  *
  * Note what is deliberately NOT done: a leading `=`, `+`, `-` or `@` is not escaped with an
@@ -128,9 +128,14 @@ export interface ReadSheet {
 /**
  * Read one sheet of an uploaded file - the first by default, or the one named.
  *
- * Trailing empty cells are trimmed and wholly empty rows are dropped, because a sheet somebody has
- * scrolled through reports a used range far below the last real row, and an import that reports
- * "900 rows, 880 of them blank" has already lost the person's trust.
+ * Trailing empty cells are trimmed, and empty rows at the END of the sheet are dropped, because a
+ * sheet somebody has scrolled through reports a used range far below the last real row and an import
+ * that reports "900 rows, 880 of them blank" has already lost the person's trust.
+ *
+ * An empty row in the MIDDLE is kept here, as an empty row, so a reader can still see that row 7 of
+ * their file was blank. Dropping those is the importer's business, not this one's
+ * (`read-rows.ts` skips them when it maps rows to records). This paragraph said "wholly empty rows
+ * are dropped" before a review pointed out the code only pops trailing ones.
  */
 export async function readSheet(data: Buffer | ArrayBuffer, sheetName?: string): Promise<ReadSheet> {
   const workbook = new ExcelJS.Workbook();

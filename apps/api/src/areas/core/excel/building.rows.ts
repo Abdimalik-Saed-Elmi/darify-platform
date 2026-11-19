@@ -72,31 +72,16 @@ export function buildingExportWhere(companyId: string, filters: BuildingExportFi
 type BuildingForExport = Record<string, unknown> & { id: string; unitCount: number };
 
 /**
- * How each declared column is read off a building. Keyed by the declaration's `field`, so the two
- * cannot be matched up by position or by luck.
+ * The columns that are NOT simply their own field, and nothing else.
+ *
+ * This held one entry per column, fifteen of them the identical `text(b.x)`, under a comment saying
+ * "nothing here holds its own list of columns" - a review put the two side by side. A cell is now
+ * its field, read as the kind the declaration gave it, and only the exceptions are written down:
+ * one field that falls back to another, and the two computed columns.
  */
-const VALUE: Record<string, (b: BuildingForExport) => CellValue> = {
-  name: (b) => text(b.name),
-  code: (b) => text(b.code),
-  buildingKind: (b) => text(b.buildingKind),
+const EXCEPTIONS: Record<string, (b: BuildingForExport) => CellValue> = {
+  // The ADR-029 address record fills `streetAddress`; older rows only ever had `address`.
   streetAddress: (b) => text(b.streetAddress ?? b.address),
-  city: (b) => text(b.city),
-  state: (b) => text(b.state),
-  postalCode: (b) => text(b.postalCode),
-  country: (b) => text(b.country),
-  location: (b) => text(b.location),
-  phone: (b) => text(b.phone),
-  email: (b) => text(b.email),
-  floors: (b) => number(b.floors),
-  totalUnits: (b) => number(b.totalUnits),
-  yearBuilt: (b) => number(b.yearBuilt),
-  yearRenovated: (b) => number(b.yearRenovated),
-  parkingSpaces: (b) => number(b.parkingSpaces),
-  propertyManager: (b) => text(b.propertyManager),
-  managerPhone: (b) => text(b.managerPhone),
-  managerEmail: (b) => text(b.managerEmail),
-  description: (b) => text(b.description),
-  notes: (b) => text(b.notes),
   // Export-only: what the screen shows and a sheet may not set.
   isActive: (b) => (b.isActive === false ? "Inactive" : "Active"),
   unitCount: (b) => b.unitCount,
@@ -106,18 +91,32 @@ const text = (v: unknown): CellValue => (v === null || v === undefined || v === 
 const number = (v: unknown): CellValue => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 /**
- * Declared columns with no way to be read. The export must not ship a column of blanks because
- * somebody added it to the declaration and nobody noticed here.
+ * Declared columns this file cannot read off a Building: not an exception above, and not a field of
+ * the Building model. The export must not ship a column of blanks because somebody added it to the
+ * declaration and nobody noticed here.
+ *
+ * The caller says what the model's fields ARE, and `building.rows.test.ts` reads them from
+ * `prisma/schema.prisma` - the schema is the only honest source. Asking a sample RECORD was tried
+ * and was wrong twice over: the in-memory client holds only the keys a test seeded, so ordinary data
+ * reported half the columns unreadable, and even against the real client it would have answered
+ * about one row rather than about the model.
  */
-export function columnsWithoutAValue(): string[] {
-  return BUILDING_SHEET.columns.filter((c) => !(c.field in VALUE)).map((c) => c.field);
+export function columnsWithoutAValue(modelFields: readonly string[]): string[] {
+  const known = new Set(modelFields);
+  return BUILDING_SHEET.columns
+    .filter((c) => !(c.field in EXCEPTIONS) && !known.has(c.field))
+    .map((c) => c.field);
 }
 
-/** One cell, for one column of one building. */
+/**
+ * One cell, for one column of one building: the exception if there is one, otherwise the field,
+ * read as the kind the declaration gave it.
+ */
 export function buildingExportCell(column: SheetColumn, building: BuildingForExport): CellValue {
-  const read = VALUE[column.field];
-  if (!read) throw new Error(`The buildings export has no way to read the column "${column.field}"`);
-  return read(building);
+  const exception = EXCEPTIONS[column.field];
+  if (exception) return exception(building);
+  const raw = building[column.field];
+  return column.kind === "integer" || column.kind === "decimal" ? number(raw) : text(raw);
 }
 
 /**
@@ -136,9 +135,6 @@ export async function readBuildingExportRows(
    */
   cap: number = EXPORT_ROW_CAP,
 ): Promise<CellValue[][]> {
-  const missing = columnsWithoutAValue();
-  if (missing.length) throw new Error(`The buildings export cannot read: ${missing.join(", ")}`);
-
   const where = buildingExportWhere(companyId, filters);
   const count = await prisma.building.count({ where });
   if (count > cap) throw new ExportTooLargeError(count, cap);

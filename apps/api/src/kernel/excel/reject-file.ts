@@ -1,5 +1,4 @@
 import type { FileRefusal } from "./read-rows";
-import type { SheetDeclaration } from "./sheet-declaration";
 import type { CellValue, SheetToWrite } from "./workbook";
 
 /**
@@ -24,7 +23,11 @@ export interface RejectRow {
 }
 
 export interface RejectFile {
-  declaration: SheetDeclaration;
+  /**
+   * What a person calls these records - the tab name. A whole declaration was passed here and only
+   * its title was ever read, which a review named as Feature Envy; a title is what this file needs.
+   */
+  title: string;
   /** The header row exactly as the file had it. */
   headers: readonly string[];
   rows: readonly RejectRow[];
@@ -67,7 +70,7 @@ export function rejectSheets(file: RejectFile): SheetToWrite[] {
 
   return [
     {
-      name: file.declaration.title,
+      name: file.title,
       rows: [headerRow, ...dataRows],
       freezeHeader: true,
       columnWidths: [...headerRow.slice(0, -1).map(() => 18), 80],
@@ -78,7 +81,17 @@ export function rejectSheets(file: RejectFile): SheetToWrite[] {
 
 /** `rejects-buildings-2026-11-20.xlsx` - it says what it is in a downloads folder. */
 export function rejectFileName(key: string, today: Date = new Date()): string {
-  return `rejects-${key}-${today.toISOString().slice(0, 10)}.xlsx`;
+  return datedFileName(`rejects-${key}`, today);
+}
+
+/**
+ * `buildings-2026-11-20.xlsx` - dated, because somebody will have four of them in a folder.
+ *
+ * Here beside the reject name because they were the same builder written twice, once in the kernel
+ * and once in a platform controller, which a review spotted.
+ */
+export function datedFileName(stem: string, today: Date = new Date()): string {
+  return `${stem}-${today.toISOString().slice(0, 10)}.xlsx`;
 }
 
 function padTo(cells: CellValue[], width: number): CellValue[] {
