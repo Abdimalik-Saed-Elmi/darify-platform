@@ -1310,3 +1310,32 @@ wording was alarming and its logic was right.
 Built by: the orchestrator (Claude Opus 5), with item A on a subagent (frontend, Fable 5.2).
 Reviewed by: not yet — the money-lane items D and E get a reviewer that did not write them, as ruled.
 Model: Claude Opus 5 orchestrating; Fable 5.2 for the parallel build agents.
+
+---
+
+## 19 Nov, item Z — the inventory is done and Z is twelve tickets
+
+**What landed:** `docs/questions/b23/EXCEL-INVENTORY.md` (step a, measured from the code) and
+twelve tickets under `.scratch/excel-engine/issues/`. No gates — nothing executable changed.
+
+**What the inventory found that changes the plan:** every import today parses **in the browser** and
+posts JSON, so the API trusts the client's shape. The engine therefore goes server-side; the browser
+uploads bytes and renders the report. Also: two spreadsheet libraries are installed, nine export
+writers exist with no two alike, no import is attributable to anyone, and no module switch touches
+any of it.
+
+**Taken on the recommendation (three):**
+1. Create-only matches on **one natural key per entity** — building by name in the company, unit by
+   number in its building, tenant by phone, owner by id number. A match is rejected, naming what it
+   clashed with.
+2. **A partly-bad file is rejected whole.** Ten good rows and two bad ones create nothing. Today's
+   tenant import does the opposite and that is the behaviour being replaced.
+3. Tickets live as markdown under `.scratch/excel-engine/issues/`, not GitHub issues on the docs repo.
+
+**Needs your word — the rent ledger import.** Money arrives by spreadsheet today:
+`ImportRentLedgerButton` reads a sheet and pre-fills the bulk-record payment screen. A human still
+presses Record, so it may be defensible as pre-fill, but v1 says no money through Excel and I will
+not rule on that one. Leave it, remove it, or keep it as pre-fill only?
+
+**Still blocked, unchanged:** B, R and O/P's API half cannot land until the diff-guard
+self-protection proof can resolve `typescript` in its throwaway worktree — not by a junction.
