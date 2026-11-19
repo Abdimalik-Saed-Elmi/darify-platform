@@ -430,6 +430,43 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The best sentence of the night came from a builder catching its own method
+
+> **"A plant that fails to apply is indistinguishable from a guard that holds, and it is the quietest
+> way to certify nothing."**
+
+One of its plants came back green. The plant had **never applied**: that file has Windows line endings
+and the replacement matched on a Unix newline. It only noticed because it grepped for the call
+afterwards and found it still sitting there.
+
+**So a green plant is two different claims wearing one face** - *the guard held*, and *I never tested
+it* - and nothing in the output tells them apart. It has audited all three rounds, says that one was the
+only false green, and every plant from here asserts the edit landed before it believes the result.
+
+**I audited my own four plant scripts on the strength of it.** All four are behind an anchor assertion,
+and - the part I actually wanted to know - **the single plant of mine tonight that came back green
+provably applied**, so the conclusion I drew from it (that my own assertion was overstated, and the fix
+was to assert the id list) stands. I checked rather than assumed, which is the only reason that sentence
+is worth anything.
+
+**This is the fifth time tonight a green result has turned out to mean nothing**: a spy patching a
+throwaway object, a plant that was inert, an assertion matching an import rather than a use, a test
+building its own literal and never calling the thing it was credited with guarding, and now a plant that
+never applied. **Every one of them looked exactly like success.**
+
+## Round three
+
+All six small things done, both gates green on both sides, and the copy now pinned **at both ends** -
+truth in the API's boundary test, the saying-so in the web - so neither end can go quiet alone. The
+builder also corrected its own register's honesty: that scan matches **comments too**, so a file on the
+list is not necessarily a writer, and the header now says so and contrasts it with the colour guard,
+which parses TypeScript so prose can never trip it.
+
+And the residual is **pinned rather than patched**: one named case, *"THE KNOWN NARROWING"*, which says in
+the test that it is pinned and not endorsed, that the question is yours, and that **this is the case that
+changes when you rule.** The question: *what should a dashboard wear during a sustained outage when the
+session's copy of the colours is stale?*
+
 ## Both things blocking O and P were mine, and one of them was the same fault twice
 
 **The reviewer would not pass it, and both blockers were my work, not the builder's.**
@@ -991,6 +1028,8 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 46 | 09:10 | **my pdf fix had turned a gate red and the builder found it, not me.** Delta landed. **And a guard cannot be told about a deletion** - I tried to fix that and was stopped, correctly | the characterisation delta is **exactly two fields** and I verified that line by line. The fixture turned out to be **the leak photographed**. O and P's six corrections are in and **unreviewed** | characterisation **2/2** after the delta. Web **112 passed, 12 files**, `diff-guard: OK`, `colour-layers: OK`, 6 pins. API tsc 0, `src/utils` 121 |
 | 47 | 09:40 | **T started** and **O/P's second round sent to a reviewer.** I did NOT start the money lane, and that is a judgement I want on the record | seven items still say next. **I** needs the gate. **D, E, K** are the money lane - **held deliberately** (below). **V** and **W** are yours. So: T, and the review that O and P cannot land without | no gate run, by instruction. Nothing landed |
 | 48 | 10:20 | **T done. O/P reviewed: not fit to land, and both blockers were mine.** Fixed. **And my own pre-flight nearly made the same mistake twice** | my boundary test covered the form pre-fill and **not the line that paints the amount due** - the fix's proof was narrower than the sentence I wrote about it. Now has its own red case. T left one residual deliberately, with a reason, and **corrected my brief about ADR-018** | API **2693 passed, 245 files, 0 failed** - a clean pre-flight with C, T, R and my fixes together. The boundary suite **4/4**, the plant reddening exactly the new case. `diff-guard: OK`, 6 pinned |
+| 49 | 11:00 | **O and P round three: every gate green on both sides.** Back for a focused re-check. **And a plant was found to have certified nothing** | the builder found one of its own plants had come back green **because the plant never applied** - CRLF against a `
+` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---
 
