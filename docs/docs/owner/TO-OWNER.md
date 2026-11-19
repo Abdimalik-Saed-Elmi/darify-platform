@@ -929,6 +929,26 @@ as one ordinary row, and the expensive half genuinely absent - the reviewer went
 core half lands once the wiring makes its promises true. **The queue no longer says "stage (a) built",
 because the web half is inert and one door of it is worse than inert.**
 
+## The loop is stopped, and why
+
+**Eight items still say `next`, and every one of them is blocked on your word or on a gate run.** I
+checked rather than assumed:
+
+- **S** - the machine-dependent type check - **does not reproduce right now**: web `tsc` exits 0 with the
+  generated file present, so it is latent rather than live. And web `tsc` is not part of the static gate,
+  so its blast radius is an agent's own verification, not a landing.
+- **Z** (the Excel engine) is marked in your own words *"after the stack lands"*, and the stack has not
+  landed.
+- **I** needs its own gate run. **D, E, K** are the lane, which I have held rather than stack a money
+  re-key on three items of unlanded work. **V, X** are your rulings.
+
+At 96% of the weekly limit, **waking every half hour to re-report the same seven decisions costs money and
+tells you nothing new.** So I have stopped the loop rather than let it idle. `/loop` restarts it in one
+line whenever you want it running again.
+
+**Nothing is lost and nothing is half-done.** Everything built is committed, every gate that can run is
+green, and the queue and this file are true.
+
 ## Budget: in force, and written where a cut cycle will find it
 
 At the top of `QUEUE.md`, so it survives a restart. Builders to Fable, **reviewers stay on the strongest
@@ -1177,6 +1197,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 54 | 13:30 | **the plant tool is not yet trustworthy, and the re-run through it is HELD** | the reviewer broke the tool five ways: **four caught, one survives** - and found two live faults. **A gate that never ran reports as "caught", exit 0**, and `vitest` exits 1 when it finds **no test files**, so a mis-scoped command certifies a plant as guarded on zero tests. The restore check is **tautological** and silently destroys a concurrent writer. Three fixes with the builder | web 125, API 169, all gates 0 - but **the 22-plant re-run is not evidence until fix 1 lands** |
 | 55 | 14:00 | **plant tool fixed; the fix is better than what I asked for** | a plant now **refuses to run unless the gate is already green** - which is the only thing that catches `vitest` exiting 1 on no test files, and would have caught **all three** of tonight's mid-edit false reds. It caught the tool's **own self-test** on first run. One focused review of that rule only | web 125, self-test **21/21** (a derived figure; it was a hardcoded 11 beside 12 call sites), colour-layers 0, diff-guard 0. API tsc 0, 135 passed |
 | 56 | 14:30 | **O and P's web half LANDED** `46600fe`, 15 files. The plant tool's last fix is in and proved by observation | the baseline rule is **confirmed right** and is now the strongest line in the tool. Its one false message is fixed: a mis-anchored plant **no longer runs the gate at all** - proved with a marker file, not by reading. **The API half of O and P is the only thing left waiting on the gate** | web `diff-guard: OK`, **125 passed**, self-test **21/21**. A mis-anchored plant skips the gate; a real one runs it and restores byte-identical |
+| 57 | 15:00 | **loop stopped.** Eight items say next and **every one is blocked on you or on the gate** - nothing is left that I can advance | **S does not reproduce right now** (web `tsc` exits 0 with the generated file present), so it is latent rather than live, and web `tsc` is not in the static gate anyway. **Z** is explicitly "after the stack lands". The lane is held. Waking every half hour to re-report the same seven decisions costs budget and tells you nothing new | web tsc 0, `diff-guard: OK`, 125 passed |
 ` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---
