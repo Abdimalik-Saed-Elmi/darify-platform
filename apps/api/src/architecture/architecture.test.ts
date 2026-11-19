@@ -155,9 +155,19 @@ describe("code dependencies between areas", () => {
      * rules, so marking a file as one is how a file leaves every check at once - the cheapest
      * laundering path in the architecture suite, and 106 of them is a lot of door. Adding one has to
      * be a deliberate act that edits this number, which is exactly what rows 15 and 18 do for theirs.
+     *
+     * ----- item Z, ticket 01 (19 November 2026) -----
+     * The ceiling goes to 107 for ONE file: src/routes/admin/sheets/Sheets.Routes.ts, the spreadsheet
+     * engine's router. It is a composition root for the same reason every other route file is - it
+     * wires a controller to a path - and it is the whole of the engine that lives outside a checked
+     * area: the workbook module is kernel, the buildings column declaration is core's, and the
+     * registry and its controller are platform's, so those five files are all mapped and checked.
+     *
+     * The floor goes to 512 in the same breath, because those five are new mapped files, and a floor
+     * that is not raised when the number rises is a floor that drifts down.
      */
-    const MAPPED_FLOOR = 506;
-    const COMPOSITION_ROOT_CEILING = 106;
+    const MAPPED_FLOOR = 512;
+    const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,
       `only ${codeResult.mappedFiles.length} files are mapped to an area, against a declared floor of ${MAPPED_FLOOR}. ` +

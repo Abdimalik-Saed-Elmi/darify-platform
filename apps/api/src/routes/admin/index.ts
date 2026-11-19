@@ -91,6 +91,8 @@ import pmBuildingAttachmentRoutes from "./building/PmBuildingAttachment.Routes";
 import buildingBusinessesRoutes from "./building/BuildingBusinesses.Routes";
 // The owner's ruling B (14 November 2026): this Company's alarms, and marking one seen.
 import alarmRoutes from "./alarm/Alarm.Routes";
+// ----- item Z ----- the spreadsheet engine: one router, every entity (ticket 01).
+import sheetsRoutes from "./sheets/Sheets.Routes";
 // ----- end brief 16 PA -----
 
 
@@ -105,6 +107,9 @@ adminRoutes.use(authorize(UserRole.ADMIN));
 
 // Mount sub-routes
 adminRoutes.use("/dashboard", dashboardRoutes);
+// The import/export engine. A platform read: the template is rendered from a column declaration
+// and touches no record, so it carries no pm write gate and no Module gate (see Sheets.Routes.ts).
+adminRoutes.use("/sheets", sheetsRoutes);
 adminRoutes.use("/users", companyUsersRoutes);
 
 // Units (company-wide read) + ownership — mount specific paths before generic `/units`

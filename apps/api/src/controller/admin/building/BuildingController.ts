@@ -1,7 +1,6 @@
 import { Request as ExpressRequest, Response } from "express";
 import { createRentalProfileForNewUnit } from "@/areas/core/unit-rental-compat";
 import prisma from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
 import {
   countUnitsByOccupancy,
   unitsByStatusFromCounts,
@@ -17,6 +16,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
 import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+import { buildingExportWhere } from "@/areas/core/excel/building.rows";
 import {
   buildingCreateSchema,
   buildingListQuerySchema,
@@ -237,24 +237,17 @@ export const getAllBuildings = async (req: Request, res: Response) => {
       parsed.data;
     const skip = (page - 1) * limit;
 
-    const where: Prisma.BuildingWhereInput = {
-      companyId,
-      isDeleted: false,
+    // ----- item Z, ticket 02 -----
+    // The list and the export share ONE filter (src/areas/core/excel/building.rows.ts). Two copies
+    // of this block would be two different ideas of what the screen is showing, and "the export
+    // shows what the screen shows" would be a hope rather than a mechanism. The block it replaces
+    // is reproduced there exactly, manager scope and all.
+    const where = buildingExportWhere(companyId, {
+      ...(search ? { search } : {}),
       ...(buildingKind ? { buildingKind } : {}),
       ...(isActive !== undefined ? { isActive } : {}),
-      ...(search
-        ? {
-            OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { city: { contains: search, mode: "insensitive" } },
-              { address: { contains: search, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    };
-    if (req.managerScope?.buildingIds?.length) {
-      where.id = { in: req.managerScope.buildingIds };
-    }
+      ...(req.managerScope?.buildingIds?.length ? { onlyIds: req.managerScope.buildingIds } : {}),
+    });
     // Brief 17: a manager's unit and owner counts are of the Units in Property Management. Empty for an
     // administrator and for Buildings with no Property Management period: the queries are then today's.
     const outsidePm = await managerUnitIdsOutsidePm(req);

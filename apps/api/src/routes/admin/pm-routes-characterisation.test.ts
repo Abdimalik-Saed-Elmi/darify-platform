@@ -139,7 +139,11 @@ const IDS = {
 // The owner's ruling B (14 November 2026): the alarm list and its seen-mark are books' — they read
 // the PostingFailure store and write AlarmSeen — and they touch no PM route, so the recorded 448
 // answers stay pinned exactly as they are rather than being re-recorded around two new entries.
-const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/, /^\/buildings\/:buildingId\/location$/, /^\/alarms(\/|$)/];
+const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/units\/:unitId\/handover$/, /^\/module-access(\/|$)/, /^\/settings\/company-profile\/timezones$/, /^\/buildings\/:buildingId\/businesses$/, /^\/buildings\/:buildingId\/location$/, /^\/alarms(\/|$)/,
+  // Item Z ticket 01: the spreadsheet engine is a platform read (a template rendered from a
+  // column declaration, touching no record), so the 448 recorded PM answers stay pinned as they
+  // are rather than being re-recorded around it.
+  /^\/sheets(\/|$)/];
 
 function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
