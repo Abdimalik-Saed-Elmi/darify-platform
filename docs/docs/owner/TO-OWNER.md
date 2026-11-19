@@ -430,6 +430,42 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The reviewer conceded half its own finding, and I had relayed it unfairly
+
+It tested both languages instead of reasoning about them, and the rule is **three-way**:
+
+| tool | anchor | result |
+|---|---|---|
+| Python | any | **safe** - its read translates `
+` to `
+` |
+| node | single-line | **safe** - a one-line match finds a CRLF file fine |
+| node | **multi-line** | **silently does nothing** |
+
+**So the builder's defence - "the others matched on a single line" - was mechanically sound, not luck**,
+and the reviewer says so plainly. Its error was the audit's *basis*, not that claim. **I relayed the
+criticism without that distinction, and I have corrected it to the builder**, because being told your
+reasoning was lucky when it was correct is the kind of thing that makes somebody stop reasoning.
+
+**And it found where the hazard actually concentrates:** the API worktree contains **no Python at all**,
+so a plant there defaults to node - and that is exactly the repository holding the CRLF file whose change
+has no test behind it. The web, meanwhile, carries **the same codemod twice**, once in each language.
+
+## My own writes are benign, and I had the remedy backwards
+
+I asked whether a Python plant's whole-file newline conversion had done any harm, naming the five files
+I had written tonight. **Measured: no.** `git check-attr` is unspecified for all of them, so `autocrlf`
+governs and normalises on commit; `git diff --numstat` shows **no whole-file noise** where EOL churn
+would be unmistakable; and every consumer is EOL-agnostic - the fixture and both allowlists are parsed as
+JSON, the golden-master hashes touch capture files and BSON documents, and there is no migration lock.
+
+**But the caveat inverts what I told the builder an hour ago.** I had said a `.gitattributes` was worth
+having beside the assertion. It is the other way round: those writes are benign **because** of
+`core.autocrlf=true` with no `.gitattributes`, and declaring `* -text` or `eol=crlf` would turn every one
+of them into a whole-file diff **retroactively**. So **the safety of tonight's writes rests on an
+unversioned local git setting that nobody has written down** - which is worth recording precisely
+because it is the kind of thing that looks like tidying up and is not.
+
 ## The same sentence, turned on the audit that followed it
 
 The reviewer's verdict on the builder's own finding is the sharpest thing produced tonight:
@@ -1072,6 +1108,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 48 | 10:20 | **T done. O/P reviewed: not fit to land, and both blockers were mine.** Fixed. **And my own pre-flight nearly made the same mistake twice** | my boundary test covered the form pre-fill and **not the line that paints the amount due** - the fix's proof was narrower than the sentence I wrote about it. Now has its own red case. T left one residual deliberately, with a reason, and **corrected my brief about ADR-018** | API **2693 passed, 245 files, 0 failed** - a clean pre-flight with C, T, R and my fixes together. The boundary suite **4/4**, the plant reddening exactly the new case. `diff-guard: OK`, 6 pinned |
 | 49 | 11:00 | **O and P round three: every gate green on both sides.** Back for a focused re-check. **And a plant was found to have certified nothing** | the builder found one of its own plants had come back green **because the plant never applied** - CRLF against a `
 | 50 | 11:40 | **the reviewer turned the finding on its author, and then I measured and got a different answer again** | not fit to land: three blockers, all cheap, back with the builder. **The CRLF audit was recalled rather than measured and was wrong** - and my own measurement an hour later disagreed with the reviewer's, which turned out to be the real finding (below) | web **120 passed**, API **3062 passed across 308 files** when the reviewer ran the whole suite rather than the scoped one. `diff-guard: OK`, characterisation 2/2 |
+| 51 | 12:10 | the reviewer tested both languages and **conceded half its own criticism**; I corrected what I had relayed unfairly | the rule is **three-way**, not two, which makes the builder's defence **mechanically sound rather than lucky**. And the Python writes are **benign - measured, not taken on my word** - but only because of a git setting nobody has written down | `git check-attr` unspecified on all five files I wrote; `git diff --numstat` shows **no whole-file noise**; every consumer is EOL-agnostic. No gate run |
 ` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---
