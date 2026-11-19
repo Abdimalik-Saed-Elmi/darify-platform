@@ -300,7 +300,7 @@ describe("a hiccup does not repaint a dashboard", () => {
     // ILLUSTRATION, not a guard (the function is the guard, above). This is the old queryFn.
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const key = companyThemeQueryKey({ companyId: C1, updatedAt: T1 });
-    let answer: ProfileLike = { success: false, error: "Internal Server Error" };
+    const answer: ProfileLike = { success: false, error: "Internal Server Error" };
     const asBefore = (res: ProfileLike) => (!res.success || !res.data?.user?.company ? null : res.data.user.company);
     const got = await client.fetchQuery({ queryKey: key, queryFn: () => Promise.resolve(asBefore(answer)), staleTime: 0 });
     void answer;
