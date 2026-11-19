@@ -430,6 +430,48 @@ reasons are in the commit. **Two unfalsifiable assertions in one small change, f
 script against the association service for a few seconds. I verified the file is restored and told the
 author to re-run anything timed near it. Agents now use private subfolders.
 
+## The same sentence, turned on the audit that followed it
+
+The reviewer's verdict on the builder's own finding is the sharpest thing produced tonight:
+
+> **"'A plant that fails to apply is indistinguishable from a guard that holds' applies with equal force
+> to an audit that is recalled rather than measured."**
+
+The builder had said that one false green was the only one, *because it was the only CRLF file it had
+touched*. The reviewer **measured, byte by byte** - discarding its own unreliable grep first - and found
+round three had edited **a second CRLF file**: and that file's change is **the one change with no test
+behind it**, so a plant on it would have come back green for two reasons nobody could tell apart.
+
+## And then I measured the same thing an hour later and got a different answer
+
+**All eight files I had planted against are CRLF right now - including one the reviewer's table lists as
+LF.** Neither measurement was wrong. **The property is unstable**, and I proved the mechanism rather than
+guessing at it:
+
+- Python's text-mode read **translates** `
+` to `
+`, so a `
+` anchor **matches a CRLF file**. My own
+  plants worked by that mechanism, not by luck.
+- Writing back with `newline="
+"` **strips the carriage returns**, so a Python plant converts the file to
+  LF as a side effect. That is why the reviewer measured LF - agents had just rewritten those files.
+- `core.autocrlf=true`, no `.gitattributes` - so git flips them back to CRLF on the next checkout.
+
+**So the hazard is the TOOL, not the file.** Node's replace reads raw bytes and silently misses; Python's
+translates and matches. **Whether a plant tests anything depends on the language it happens to be written
+in** - and an audit of "which files are CRLF" cannot be sound for anybody, because the answer changes
+under our own writes.
+
+**Which makes the remedy neither of the two we reached for.** Not a `.gitattributes`, and not measuring
+more carefully. **A plant must assert that it applied**, in something committed, regardless of file,
+language or machine. That is queue item **Y**, and it protects every gate rather than this one item.
+
+**It is the sixth green-that-meant-nothing tonight, and the first where the check on the check was also
+wrong.** I would take that as the honest shape of the problem: each layer of verification can fail the
+same way as the thing it verifies, and the only exit is a mechanism that cannot report success without
+having done the work.
+
 ## The best sentence of the night came from a builder catching its own method
 
 > **"A plant that fails to apply is indistinguishable from a guard that holds, and it is the quietest
@@ -1029,6 +1071,7 @@ before — the rule, and the fact that a stop costs me nothing while a wrong app
 | 47 | 09:40 | **T started** and **O/P's second round sent to a reviewer.** I did NOT start the money lane, and that is a judgement I want on the record | seven items still say next. **I** needs the gate. **D, E, K** are the money lane - **held deliberately** (below). **V** and **W** are yours. So: T, and the review that O and P cannot land without | no gate run, by instruction. Nothing landed |
 | 48 | 10:20 | **T done. O/P reviewed: not fit to land, and both blockers were mine.** Fixed. **And my own pre-flight nearly made the same mistake twice** | my boundary test covered the form pre-fill and **not the line that paints the amount due** - the fix's proof was narrower than the sentence I wrote about it. Now has its own red case. T left one residual deliberately, with a reason, and **corrected my brief about ADR-018** | API **2693 passed, 245 files, 0 failed** - a clean pre-flight with C, T, R and my fixes together. The boundary suite **4/4**, the plant reddening exactly the new case. `diff-guard: OK`, 6 pinned |
 | 49 | 11:00 | **O and P round three: every gate green on both sides.** Back for a focused re-check. **And a plant was found to have certified nothing** | the builder found one of its own plants had come back green **because the plant never applied** - CRLF against a `
+| 50 | 11:40 | **the reviewer turned the finding on its author, and then I measured and got a different answer again** | not fit to land: three blockers, all cheap, back with the builder. **The CRLF audit was recalled rather than measured and was wrong** - and my own measurement an hour later disagreed with the reviewer's, which turned out to be the real finding (below) | web **120 passed**, API **3062 passed across 308 files** when the reviewer ran the whole suite rather than the scoped one. `diff-guard: OK`, characterisation 2/2 |
 ` match. I audited **my own** four plant scripts on the strength of it: all guarded, and the single plant of mine that came back green provably applied | web tsc 0, **120 passed**, colour-layers 0, self-test 30/30, `diff-guard: OK`. API tsc 0, **166 passed**, characterisation **2/2**. No gate run |
 
 ---
