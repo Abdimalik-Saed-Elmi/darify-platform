@@ -1,9 +1,12 @@
 import type { DeclarationModule, SheetDeclaration } from "@/kernel/excel/sheet-declaration";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
+import { UNIT_TYPE_SHEET } from "@/areas/core/excel/unit-type.sheet";
 import {
   BUILDINGS_IMPORTER,
   BUILDINGS_SOURCE,
+  UNIT_TYPES_IMPORTER,
+  UNIT_TYPES_SOURCE,
   UNITS_IMPORTER,
   UNITS_SOURCE,
   type SheetImporter,
@@ -47,6 +50,9 @@ const CORE_SHEETS: readonly RegisteredSheet[] = [
   // Units come after buildings because a unit's sheet names its building, and the person filling it
   // in should export the buildings first to see the names the importer will be matching.
   { declaration: UNIT_SHEET, source: UNITS_SOURCE, importer: UNITS_IMPORTER },
+  // The catalogue the units sheet resolves against. Declared after units and filled in before them:
+  // a units file naming "2 Bed Deluxe" is rejected until that type exists (ticket 04, deliberately).
+  { declaration: UNIT_TYPE_SHEET, source: UNIT_TYPES_SOURCE, importer: UNIT_TYPES_IMPORTER },
 ];
 
 /**

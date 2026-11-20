@@ -26,6 +26,7 @@ U_IMP = "src/areas/core/excel/unit.import.test.ts"
 U_ROWS = "src/areas/core/excel/unit.rows.test.ts"
 T_IMP = "src/areas/pm/excel/tenant.import.test.ts"
 T_ROWS = "src/areas/pm/excel/tenant.rows.test.ts"
+UT = "src/areas/core/excel/unit-type.test.ts"
 RULES = "src/routes/admin/sheets/sheet-rules.test.ts"
 
 SHEET = "src/areas/core/excel/building.sheet.ts"
@@ -46,6 +47,8 @@ SOURCES = "src/areas/platform/excel/sheet-sources.ts"
 T_SHEET = "src/areas/pm/excel/tenant.sheet.ts"
 T_IMP_SRC = "src/areas/pm/excel/tenant.import.ts"
 T_ROWS_SRC = "src/areas/pm/excel/tenant.rows.ts"
+UT_SHEET = "src/areas/core/excel/unit-type.sheet.ts"
+UT_IMP_SRC = "src/areas/core/excel/unit-type.import.ts"
 DECL_SRC2 = "src/kernel/excel/sheet-declaration.ts"
 
 PLANTS = [
@@ -162,8 +165,13 @@ PLANTS = [
     ("the units export stops excluding deleted units", U_ROWS_SRC,
      "    companyId,\n    isDeleted: false,", "    companyId,", U_ROWS),
 
+    # Anchored on the end of UNITS' own comment: "allowanceResource: null" alone stopped being
+    # unique the moment unit types were registered, so the plant could not be placed at all - which
+    # the suite reported as a hole rather than as a pass, correctly.
     ("units start being counted against the plan", SOURCES,
-     "  allowanceResource: null,", '  allowanceResource: "buildings",', ROUTE),
+     "   */
+  allowanceResource: null,", '   */
+  allowanceResource: "buildings",', ROUTE),
 
     ("a money column is added to the units sheet", U_SHEET,
      '    {\n      header: "Rooms",',
@@ -203,6 +211,26 @@ PLANTS = [
     ("a lease filter the export cannot honour is accepted and silently ignored", T_ROWS_SRC,
      '  const unsupported = ["buildingId", "unitId", "leaseStatus"].filter((k) => q[k] !== undefined && q[k] !== "");',
      "  const unsupported: string[] = [];", T_ROWS),
+
+    # ------------------------------------------------------ ticket 07: unit types
+    ("the service charge rate becomes an importable column", UT_SHEET,
+     '    // ----- export only -----',
+     '    {\n      header: "Service charge rate",\n      field: "serviceChargeRate",\n      kind: "decimal",\n      help: "",\n    },\n    // ----- export only -----',
+     RULES),
+
+    ("a rate reaches the record even though no column offers one", UT_IMP_SRC,
+     "          ? unitTypeFieldsFromCreateBody({ ...parsed.data, serviceChargeRate: null })",
+     "          ? unitTypeFieldsFromCreateBody({ ...parsed.data, serviceChargeRate: 25 })", UT),
+
+    ("create-only is switched off for the catalogue", UT_IMP_SRC,
+     "      if (already !== undefined) {", "      if (false && already !== undefined) {", UT),
+
+    ("two rows of one file may claim the same type name", UT_IMP_SRC,
+     "      if (firstRow !== undefined) {", "      if (false && firstRow !== undefined) {", UT),
+
+    ("the form's own schema stops judging a unit type row", UT_IMP_SRC,
+     "    const parsed = unitTypeCreateSchema.safeParse(bodyFromValues(row.values));",
+     "    const parsed = { success: true as const, data: bodyFromValues(row.values) as never };", UT),
 ]
 
 

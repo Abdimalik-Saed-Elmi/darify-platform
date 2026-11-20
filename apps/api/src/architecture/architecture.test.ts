@@ -174,7 +174,7 @@ describe("code dependencies between areas", () => {
     // 521 after the review that caught it at 512; 530 with tickets 04 and 05, whose services and
     // sheets are all mapped files. Raised in the same commit that adds them, which is the rule this
     // number exists to make mechanical rather than remembered.
-    const MAPPED_FLOOR = 530;
+    const MAPPED_FLOOR = 534;
     const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,

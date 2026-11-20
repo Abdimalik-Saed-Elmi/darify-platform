@@ -4,6 +4,8 @@ import { parseBuildingExportQuery, readBuildingExportRows } from "@/areas/core/e
 import { createPlannedBuildings, planBuildingImport } from "@/areas/core/excel/building.import";
 import { parseUnitExportQuery, readUnitExportRows } from "@/areas/core/excel/unit.rows";
 import { createPlannedUnits, planUnitImport } from "@/areas/core/excel/unit.import";
+import { parseUnitTypeExportQuery, readUnitTypeExportRows } from "@/areas/core/excel/unit-type.rows";
+import { createPlannedUnitTypes, planUnitTypeImport } from "@/areas/core/excel/unit-type.import";
 import type { AllowanceResource } from "./sheet-allowance-port";
 
 /**
@@ -137,6 +139,38 @@ export const UNITS_IMPORTER: SheetImporter = {
     description: `Created unit ${record.name} (imported from a spreadsheet)`,
     metadata: {
       unitNumber: record.name,
+      importRunId: context.importRunId,
+      importedFromRow: record.rowNumber,
+      fileName: context.fileName,
+    },
+  }),
+};
+
+export const UNIT_TYPES_SOURCE: SheetSource = {
+  readRows: async (companyId, query) => {
+    const parsed = parseUnitTypeExportQuery(query);
+    if (!parsed.ok) return { ok: false, errors: parsed.errors };
+    return { ok: true, rows: await readUnitTypeExportRows(companyId, parsed.filters) };
+  },
+};
+
+export const UNIT_TYPES_IMPORTER: SheetImporter = {
+  // A catalogue entry is not a thing a plan caps; only buildings are counted.
+  allowanceResource: null,
+  prepare: async (companyId, read) => {
+    const plan = await planUnitTypeImport(companyId, read);
+    return {
+      rows: plan.rows.map((r) => ({ rowNumber: r.rowNumber, cells: r.cells, reasons: r.reasons })),
+      willCreate: plan.willCreate,
+      rejected: plan.rejected,
+      commit: () => createPlannedUnitTypes(companyId, plan),
+    };
+  },
+  audit: (record, context) => ({
+    entityType: "UNIT_TYPE",
+    description: `Created unit type ${record.name} (imported from a spreadsheet)`,
+    metadata: {
+      unitTypeName: record.name,
       importRunId: context.importRunId,
       importedFromRow: record.rowNumber,
       fileName: context.fileName,

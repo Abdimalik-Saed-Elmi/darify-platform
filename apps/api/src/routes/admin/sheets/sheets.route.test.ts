@@ -49,6 +49,7 @@ import { listRoutes } from "@/test-support/express-routes";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
 import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
+import { UNIT_TYPE_SHEET } from "@/areas/core/excel/unit-type.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
@@ -735,5 +736,82 @@ describe("the tenants sheet: a Module's sheet on the same router", () => {
     const logs = await h.db.asGlobalClient.auditLog.findMany({ where: { companyId: C, entityType: "TENANT" } });
     expect(logs).toHaveLength(1);
     expect(logs[0].description).toMatch(/Created tenant Ahmed Yusuf \(imported from a spreadsheet\)/);
+  });
+});
+
+describe("the unit types sheet: the fourth key on one router", () => {
+  let TYPE_HEADERS: string[];
+
+  const typeRow = (values: Record<string, CellValue>): CellValue[] => {
+    const cells: CellValue[] = TYPE_HEADERS.map(() => null);
+    for (const [header, value] of Object.entries(values)) {
+      const i = TYPE_HEADERS.indexOf(header);
+      if (i < 0) throw new Error(`no "${header}" column`);
+      cells[i] = value;
+    }
+    return cells;
+  };
+
+  const typeFileOf = async (rows: CellValue[][]) =>
+    writeWorkbook([{ name: UNIT_TYPE_SHEET.title, rows: [TYPE_HEADERS, ...rows] }]);
+
+  beforeAll(() => {
+    TYPE_HEADERS = templateHeaders(UNIT_TYPE_SHEET);
+  });
+
+  it("PLANTED: its template carries no service charge rate, which is the money on this record", async () => {
+    const res = await download("/sheets/unit-types/template.xlsx");
+    expect(res.status).toBe(200);
+    const headers = (await readSheet(res.body)).rows[0].map((c) => String(c ?? "").toLowerCase());
+    expect(headers.filter((x) => /charge|rate|rent|fee/.test(x))).toEqual([]);
+  });
+
+  it("imports the catalogue the units sheet will match against", async () => {
+    const file = await typeFileOf([typeRow({ Name: "2 Bed Deluxe", Rooms: 2 }), typeRow({ Name: "Studio" })]);
+    const res = await post("/sheets/unit-types/import", { fileName: "types.xlsx", file });
+
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(2);
+    expect(await h.db.asGlobalClient.unitType.count({ where: { companyId: C, isDeleted: false } })).toBe(2);
+  });
+
+  it("a name the catalogue already has stops the whole file", async () => {
+    h.db.seed("unitType", { id: "t1", companyId: C, name: "Studio", isDeleted: false, isActive: true });
+    const file = await typeFileOf([typeRow({ Name: "2 Bed Deluxe" }), typeRow({ Name: "studio" })]);
+    const res = await post("/sheets/unit-types/import", { fileName: "types.xlsx", file });
+
+    expect(res.status).toBe(422);
+    expect(await h.db.asGlobalClient.unitType.count({ where: { companyId: C, isDeleted: false } })).toBe(1);
+  });
+
+  it("and a units file can then name one of them", async () => {
+    /*
+     * The two sheets meeting, which is the whole reason this half of ticket 07 was worth building:
+     * the catalogue goes in by spreadsheet, and the units sheet resolves against what it created.
+     */
+    h.db.seed("building", {
+      id: "b1",
+      companyId: C,
+      name: "Baraka Apartments",
+      floors: 4,
+      isDeleted: false,
+      isActive: true,
+      amenities: [],
+    });
+    const types = await typeFileOf([typeRow({ Name: "2 Bed Deluxe", Rooms: 2 })]);
+    expect((await post("/sheets/unit-types/import", { fileName: "types.xlsx", file: types })).status).toBe(201);
+
+    const unitHeaders = templateHeaders(UNIT_SHEET);
+    const cells: CellValue[] = unitHeaders.map(() => null);
+    cells[unitHeaders.indexOf("Building")] = "Baraka Apartments";
+    cells[unitHeaders.indexOf("Unit number")] = "A-101";
+    cells[unitHeaders.indexOf("Floor")] = 1;
+    cells[unitHeaders.indexOf("Unit type")] = "2 bed deluxe";
+    const units = await writeWorkbook([{ name: UNIT_SHEET.title, rows: [unitHeaders, cells] }]);
+
+    const res = await post("/sheets/units/import", { fileName: "units.xlsx", file: units });
+    expect(res.status).toBe(201);
+    const [unit] = await h.db.asGlobalClient.unit.findMany({ where: { companyId: C } });
+    expect(unit.unitType, "the catalogue's spelling, from the type the sheet created").toBe("2 Bed Deluxe");
   });
 });
