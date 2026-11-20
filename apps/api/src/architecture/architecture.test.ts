@@ -178,7 +178,9 @@ describe("code dependencies between areas", () => {
     // which came out of the units import because a second sheet needed it.
     // 544 with ticket 06's second half: the owners sheet (four pm files) and the owner-create
     // service the owners screen, the bootstrap and the sheet now share.
-    const MAPPED_FLOOR = 544;
+    // 546 with ticket 06's remainder: the invitation-dispatch service (platform) and the owners
+    // controller that lets a company's own administrator send it.
+    const MAPPED_FLOOR = 546;
     const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,

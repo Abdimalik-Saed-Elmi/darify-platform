@@ -44,6 +44,7 @@ vi.mock("@/utils/logger", () => ({
   default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined },
 }));
 
+import { UserRole } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { listRoutes } from "@/test-support/express-routes";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
@@ -58,8 +59,26 @@ import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controlle
 import { sheetAllowanceCheckerIsRegistered } from "@/areas/platform/excel/sheet-allowance-port";
 
 const C = "665f0000000000000000c001";
-const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
-const MANAGER = { id: "665f0000000000000000a002", email: "m@x.test", name: "Maryan", role: "BUILDING_MANAGER", companyId: C };
+/**
+ * The caller these cases act as. A review found `role: "BUILDING_MANAGER"` here: not a role this
+ * system has (the enum is GLOBAL_ADMIN, ADMIN, MANAGER, PROPERTY_OWNER, TENANT, UTILITY_ADMIN). The
+ * manager cases passed because `authorize` refuses anything that is not ADMIN, so they pinned "an
+ * unknown role is refused" while reading as "a manager is refused" - and I cited them as the latter
+ * when closing a finding in ticket 06. The conclusion held on the real enum; the pin did not say so.
+ *
+ * Annotating the constant does not make typecheck the guard, and I wrote that it did before
+ * checking: `tsconfig.json` excludes every `.test.ts` under `src`, so no test file here is typechecked and
+ * vitest strips types without checking them. The guard is the PLANTED case below.
+ */
+interface Caller {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  companyId?: string | undefined;
+}
+const ADMIN: Caller = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: UserRole.ADMIN, companyId: C };
+const MANAGER: Caller = { id: "665f0000000000000000a002", email: "m@x.test", name: "Maryan", role: UserRole.MANAGER, companyId: C };
 
 let server: http.Server | undefined;
 let base = "";
@@ -103,6 +122,21 @@ function download(path: string, user: object = ADMIN): Promise<Downloaded> {
     req.end();
   });
 }
+
+describe("the roles these cases act as", () => {
+  it("PLANTED: every role a caller here acts as is a role this system actually has", () => {
+    /*
+     * `role: "BUILDING_MANAGER"` sat in this file: not a role this system has. `authorize` refuses
+     * every string that is not ADMIN, so the manager cases went green while pinning something weaker
+     * than they read as - and I cited them as proof that a manager is refused when closing a finding
+     * in ticket 06. The conclusion held on the real enum; this file did not say so. Test files are
+     * excluded from tsc, so nothing else here would ever notice.
+     */
+    for (const caller of [ADMIN, MANAGER]) {
+      expect(Object.values(UserRole), `${caller.name} acts as a role this system does not have`).toContain(caller.role);
+    }
+  });
+});
 
 describe("GET /sheets/:key/template.xlsx", () => {
   it("PLANTED: answers a real workbook whose columns are the declaration's", async () => {

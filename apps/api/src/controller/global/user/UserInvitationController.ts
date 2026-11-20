@@ -15,13 +15,17 @@
  * password we used to e-mail; platform staff see a link that sets one account's password, and only
  * in the case where they already have to carry it to the person by hand. Reported to the owner as
  * reversible in one line.
+ *
+ * Issuing, e-mailing and that judgement moved whole into `invitation-dispatch.service.ts` when item
+ * Z ticket 06 added a second caller - a company's own administrator, inviting their own owners. Both
+ * callers get the same answer, and that file records the narrower rule I tried for the company route
+ * and the false premise that took it back out. Nothing about this route changed.
  */
 import type { Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
-import { issueInvitation } from "@/areas/platform/onboarding/user-invitation.service";
-import { getInvitationUrl, sendInvitationEmail } from "@/services/integration/platform-email-template.service";
+import { dispatchInvitation } from "@/areas/platform/onboarding/invitation-dispatch.service";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { answerRequestFault } from "@/lib/request-fault";
 
@@ -37,20 +41,12 @@ export const inviteUserToSetPassword = async (req: AuthRequest, res: Response) =
       ? await prisma.company.findFirst({ where: { id: user.companyId }, select: { name: true } })
       : null;
 
-    const invitation = await issueInvitation(prisma as never, {
-      userId: user.id,
-      companyId: user.companyId ?? null,
-      email: user.email,
+    const dispatched = await dispatchInvitation(prisma as never, {
+      login: user,
+      companyName: company?.name ?? "",
       createdById: req.user?.id ?? null,
     });
-
-    const sent = await sendInvitationEmail({
-      to: user.email,
-      adminName: user.name,
-      companyName: company?.name ?? "",
-      token: invitation.token,
-      expiresAt: invitation.expiresAt,
-    });
+    const sent = dispatched.emailSent;
 
     // The audit row says an invitation was issued. It never carries the token.
     await createAuditLog({
@@ -64,7 +60,12 @@ export const inviteUserToSetPassword = async (req: AuthRequest, res: Response) =
       userName: req.user?.name,
       userEmail: req.user?.email,
       userRole: req.user?.role,
-      metadata: { invitationId: invitation.invitationId, expiresAt: invitation.expiresAt.toISOString(), emailSent: sent },
+      // The Company, so the row reaches that company's own audit screen: GET /admin/audit-logs
+      // filters on companyId, and a row without one is invisible to the people it is about. Added
+      // when ticket 06's remainder gave this route a company-scoped sibling that does carry it.
+      companyId: user.companyId ?? undefined,
+      companyName: company?.name ?? undefined,
+      metadata: { invitationId: dispatched.invitationId, expiresAt: dispatched.expiresAt.toISOString(), emailSent: sent },
     });
 
     logger.info(`[INVITATION] issued for user ${user.id} (emailSent=${sent})`);
@@ -75,9 +76,9 @@ export const inviteUserToSetPassword = async (req: AuthRequest, res: Response) =
         : "The invitation was created, but no e-mail could be sent. Give this link to them yourself - it sets their password and nothing else.",
       data: {
         emailSent: sent,
-        expiresAt: invitation.expiresAt.toISOString(),
+        expiresAt: dispatched.expiresAt.toISOString(),
         // Only when the e-mail failed. See the judgement at the top of this file.
-        link: sent ? undefined : getInvitationUrl(invitation.token),
+        link: dispatched.link ?? undefined,
       },
     });
   } catch (error) {

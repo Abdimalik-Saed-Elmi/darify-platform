@@ -17,6 +17,8 @@ import {
   setOwnerUnitServiceCharge,
 } from "@/controller/admin/owner/OwnerProfileController";
 import { bulkAssignUnitsToOwner } from "@/controller/admin/owner/UnitAssignmentController";
+// Item Z ticket 06's remainder: the invitation by which an imported owner sets their own password.
+import { inviteOwnerToSetPassword } from "@/controller/admin/owner/OwnerInviteController";
 
 const router = Router();
 
@@ -29,6 +31,7 @@ router.put("/:ownerId/units/:unitId/service-charge", setOwnerUnitServiceCharge);
 router.post("/:ownerId/top-up", recordOwnerTopUp);
 router.post("/:ownerId/payout", recordOwnerPayout);
 router.post("/:ownerId/ownerships/bulk", bulkAssignUnitsToOwner);
+router.post("/:ownerId/invite", inviteOwnerToSetPassword);
 // Legacy paths kept for older clients.
 router.post("/:ownerId/deposit", recordOwnerTopUp);
 router.post("/:ownerId/withdraw", recordOwnerPayout);

@@ -143,7 +143,16 @@ const NOT_PM = [/^\/associations(\/|$)/, /^\/assoc\//, /^\/sales(\/|$)/, /^\/uni
   // Item Z ticket 01: the spreadsheet engine is a platform read (a template rendered from a
   // column declaration, touching no record), so the 448 recorded PM answers stay pinned as they
   // are rather than being re-recorded around it.
-  /^\/sheets(\/|$)/];
+  /^\/sheets(\/|$)/,
+  // Item Z ticket 06's remainder: inviting an owner to set their own password. It reads a User and
+  // writes a UserInvitation - both platform's, per the area register - and touches no Unit, Lease,
+  // Ownership or money. `/owners` is already in NEVER_GATED_MOUNTS for the same reason: an owner
+  // login is a person's way in, not Property Management, and an association-only company has owners
+  // too. So the 448 recorded answers stay pinned rather than being re-recorded around one addition,
+  // which is what this file's own comments warn is how a characterisation stops being one. The
+  // pattern is anchored to that ONE path: over-exclude and the key-set comparison on the next line
+  // falls to 447 and says so, which is how I know it is not hiding anything.
+  /^\/owners\/:ownerId\/invite$/];
 
 function seed(db: FakePrisma, withEntitlements: boolean) {
   db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });

@@ -67,6 +67,16 @@ OW_IMP_SRC = "src/areas/pm/excel/owner.import.ts"
 OW_ROWS_SRC = "src/areas/pm/excel/owner.rows.ts"
 OW_SVC_SRC = "src/areas/pm/owner-create.service.ts"
 DECL_SRC2 = "src/kernel/excel/sheet-declaration.ts"
+# Ticket 06's remainder: a company's own administrator sending the invitation. Not a sheet, but the
+# sheet is what creates the logins this route is for, and these guards decide whose password a
+# request may set - so they are proved able to fail here with the rest of the ticket.
+INV_SRC = "src/areas/platform/onboarding/invitation-dispatch.service.ts"
+INV = "src/areas/platform/onboarding/invitation-dispatch.service.test.ts"
+INV_CTRL_SRC = "src/controller/admin/owner/OwnerInviteController.ts"
+INV_ROUTE = "src/routes/admin/owner/owner-invite.route.test.ts"
+INV_GLOBAL_SRC = "src/controller/global/user/UserInvitationController.ts"
+INV_GLOBAL = "src/controller/global/user/UserInvitationController.test.ts"
+OWNER_ROUTES = "src/routes/admin/owner/Owner.Routes.ts"
 
 PLANTS = [
     ("the registry forgets a sheet that exists on disk", REG_SRC,
@@ -387,6 +397,64 @@ PLANTS = [
 
     ("the fake's exact match goes back to ignoring mode: insensitive, hiding the case bug", "src/test-support/fake-prisma.ts",
      "    return value.toLowerCase() === arg.toLowerCase();", "    return value === arg;", OW),
+
+    # ------------------------------------- ticket 06's remainder: sending the invitation
+    ("an administrator may invite any company's owner", INV_CTRL_SRC,
+     "      where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER, isDeleted: false },",
+     "      where: { id: ownerId, role: UserRole.PROPERTY_OWNER, isDeleted: false },", INV_ROUTE),
+
+    ("the invitation stops being limited to owners, so a colleague's login can be invited", INV_CTRL_SRC,
+     "      where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER, isDeleted: false },",
+     "      where: { id: ownerId, companyId, isDeleted: false },", INV_ROUTE),
+
+    ("a deleted owner can be invited", INV_CTRL_SRC,
+     "      where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER, isDeleted: false },",
+     "      where: { id: ownerId, companyId, role: UserRole.PROPERTY_OWNER },", INV_ROUTE),
+
+    ("a switched-off login is invited to a door that will not open", INV_CTRL_SRC,
+     "    if (!owner.isActive) {", "    if (!owner.isActive && false) {", INV_ROUTE),
+
+    # THREE PLANTS DELETED HERE, and why. They proved a rule that no longer exists: the company
+    # route withheld the invitation link from an administrator whenever the invited owner had signed
+    # in before. A review showed the premise false - PUT /admin/users/:userId sets a PROPERTY_OWNER's
+    # password outright from behind the same authorize(ADMIN), and also rewrites their e-mail - so the
+    # rule restrained a caller with two simpler ways round it, while costing an honest office the one
+    # case it would have been used in. The rule came out; its plants came out with it. What replaced
+    # them is the plant below, which is the whole of the behaviour now: the link comes back when, and
+    # only when, the e-mail did not. The account is in invitation-dispatch.service.ts.
+    #   was: "an administrator is handed the link for an owner who has signed in before"
+    #   was: "the hand-over rule forgets to ask whether the login has ever been used"
+    #   was: "platform staff lose the link they have had since phase 6, and onboarding stops"
+
+    ("the audit row stops saying which company sent the invitation", INV_CTRL_SRC,
+     "      companyId,\n      companyName: company?.name ?? undefined,",
+     "      companyName: company?.name ?? undefined,", INV_ROUTE),
+
+    ("the link comes back even though the e-mail carried it", INV_SRC,
+     "    link: emailSent ? null : getInvitationUrl(invitation.token),",
+     "    link: getInvitationUrl(invitation.token),", INV),
+
+    ("the link stops coming back when the e-mail failed, so nobody can ever sign in", INV_SRC,
+     "    link: emailSent ? null : getInvitationUrl(invitation.token),",
+     "    link: null,", INV_GLOBAL),
+
+    ("the platform route stops saying which company an invitation was for, hiding it from that company", INV_GLOBAL_SRC,
+     "      companyId: user.companyId ?? undefined,\n      companyName: company?.name ?? undefined,",
+     "      companyName: company?.name ?? undefined,", INV_GLOBAL),
+
+
+    ("the route is never mounted, so no owner can be invited at all", OWNER_ROUTES,
+     'router.post("/:ownerId/invite", inviteOwnerToSetPassword);\n', "", INV_ROUTE),
+
+    ("a route builds the password-setting link itself, going around the hand-over rule", INV_CTRL_SRC,
+     'import { answerRequestFault } from "@/lib/request-fault";',
+     'import { answerRequestFault } from "@/lib/request-fault";\n'
+     'import { getInvitationUrl } from "@/services/integration/platform-email-template.service";\n'
+     '\n'
+     '/** The hazard this plant stands for: a link built here answers nobody to the rule. */\n'
+     'const linkFor = (token: string) => getInvitationUrl(token);\n'
+     'void linkFor;',
+     INV),
 ]
 
 

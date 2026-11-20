@@ -94,6 +94,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- end brief 17 P2-1 slice 7 -----
 
   // ---- specific files inside mixed folders (before their folder rules)
+  // Item Z ticket 06's remainder. src/controller/admin/owner/** is pm, and this one file is not: it
+  // reads a User and a Company and writes a UserInvitation, all three platform's per the register,
+  // and it imports no Module. The characterisation test exempts its route from the PM sweep on
+  // exactly that ground, so the area label has to agree rather than leave two files in one change
+  // arguing opposite sides. Contract A2's "its own line" for a file whose folder rule is wrong.
+  ...r("platform", "src/controller/admin/owner/OwnerInviteController.ts"),
   ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
   // ----- brief 8 section C ----- the assoc admin controllers (A2)
   ...r("assoc", "src/controller/admin/assoc/**"),
