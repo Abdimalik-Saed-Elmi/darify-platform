@@ -242,11 +242,11 @@ PLANTS = [
 
     # ------------------------------------------------------ ticket 06: unit owners
     ("a unit that already has an owner may be given another one", O_IMP_SRC,
-     "      if (active) {", "      if (false && active) {", O_IMP),
+     "    if (unit && active.length) {", "    if (false && unit && active.length) {", O_IMP),
 
     ("an earlier owner's time may be overlapped", O_IMP_SRC,
-     "      if (reaches && !activeOf.get(unit.id)) {",
-     "      if (false && reaches && !activeOf.get(unit.id)) {", O_IMP),
+     "    if (unit && startDate && !active.length) {",
+     "    if (false && unit && startDate && !active.length) {", O_IMP),
 
     ("a unit may be owned from a day in the future", O_IMP_SRC,
      "    if (startDate && startDate.getTime() > today.getTime()) {",
@@ -290,6 +290,31 @@ PLANTS = [
     ("a manager's excluded units are dropped on the way through the port", O_REG_SRC,
      "      ...(scope.excludeUnitIds ? { excludeUnitIds: scope.excludeUnitIds } : {}),",
      "", O_ROWS),
+
+    # --------------------------- ticket 06, after the reviews of 20 November
+    ("create-only goes back to being a read taken before the transaction", O_IMP_SRC,
+     "      if (taken) throw new UnitOwnerTakenError(unitNumber);",
+     "      if (false && taken) throw new UnitOwnerTakenError(unitNumber);", O_IMP),
+
+    ("a jointly owned unit names one owner again, whichever was read last", O_IMP_SRC,
+     "    if (o.isActive) activeOf.set(o.unitId, [...(activeOf.get(o.unitId) ?? []), o]);",
+     "    if (o.isActive) activeOf.set(o.unitId, [o]);", O_IMP),
+
+    ("a period of no length is a clash again", O_IMP_SRC,
+     "          (o.endDate.getTime() > o.startDate.getTime() && o.endDate.getTime() > startDate.getTime()),",
+     "          o.endDate.getTime() > startDate.getTime(),", O_IMP),
+
+    ("an owner recorded LATER is told to use a date after it ended, which they cannot do", O_IMP_SRC,
+     "      if (clash && clash.startDate.getTime() <= startDate.getTime()) {",
+     "      if (clash) {", O_IMP),
+
+    ("the unit owners export obeys a building outside the caller's list", O_ROWS_SRC,
+     "    where.buildingId = scoped && !scoped.includes(filters.buildingId) ? { in: [] } : filters.buildingId;",
+     "    where.buildingId = filters.buildingId;", O_ROWS),
+
+    ("the units export obeys a building outside the manager's list", U_ROWS_SRC,
+     "    where.buildingId = scoped && !scoped.includes(filters.buildingId) ? { in: [] } : filters.buildingId;",
+     "    where.buildingId = filters.buildingId;", U_ROWS),
 ]
 
 

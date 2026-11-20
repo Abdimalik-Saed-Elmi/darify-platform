@@ -65,8 +65,22 @@ export function unitExportWhere(companyId: string, filters: UnitExportFilters): 
     ...(filters.unitTypeId ? { unitTypeId: filters.unitTypeId } : {}),
     ...(filters.search ? { unitNumber: { contains: filters.search, mode: "insensitive" as const } } : {}),
   };
-  if (filters.buildingId) where.buildingId = filters.buildingId;
-  else if (filters.onlyBuildingIds?.length) where.buildingId = { in: [...filters.onlyBuildingIds] };
+  /*
+   * A NAMED BUILDING IS INTERSECTED WITH THE MANAGER'S OWN LIST, never substituted for it.
+   *
+   * This read `if (filters.buildingId) where.buildingId = filters.buildingId` with a test saying an
+   * explicit building wins "as the register's own check does". A review on ticket 06 checked the
+   * register, and it does the opposite: `managerBuildingIdFilter` DENIES a manager who names a
+   * building outside their list. Unreachable today - `/admin` is `authorize(ADMIN)` and a building
+   * manager gets 403 - so this is a trap being closed rather than a hole being plugged, and an
+   * out-of-scope building answers an empty file because the row reader cannot say "denied".
+   */
+  const scoped = filters.onlyBuildingIds?.length ? [...filters.onlyBuildingIds] : null;
+  if (filters.buildingId) {
+    where.buildingId = scoped && !scoped.includes(filters.buildingId) ? { in: [] } : filters.buildingId;
+  } else if (scoped) {
+    where.buildingId = { in: scoped };
+  }
   if (filters.excludeUnitIds?.length) where.id = { notIn: [...filters.excludeUnitIds] };
   return where;
 }

@@ -33,15 +33,23 @@ import type { SheetDeclaration } from "@/kernel/excel/sheet-declaration";
  *   `ownerBulkAssignSchema.confirmReassign` is "must be true to take Units away from their current
  *   Owner". A file has no box to tick.
  *
- *   IT NEVER CREATES AN OWNER LOGIN. `Ownership.ownerId` is a required link to a User with role
- *   PROPERTY_OWNER, so the owner must exist before a unit can be given to them - and this sheet
- *   cannot be the thing that creates them, because `User.password` is required, `User.email` is
- *   unique across every company, and the only password routes on this branch sit behind
- *   `authenticate` (`src/routes/settings/settings.Routes.ts`). A login created with a password
- *   nobody knows could never be signed into and could never be fixed, while permanently holding the
- *   owner's real email address. That is irreversible, so it is the owner's call and not mine: it is
- *   in TO-OWNER.md, and until it is answered a row whose owner is not already on the system is
- *   rejected with words that say what to do.
+ *   IT DOES NOT CREATE AN OWNER LOGIN, and the reason first written here was WRONG. It said no
+ *   password route works for somebody who cannot already sign in, so a login made with a password
+ *   nobody knows would be irreversible. A review checked, and phase 6 had already built exactly the
+ *   way out: `POST /api/v1/global/user/invite/:id` issues an invitation, `GET` and
+ *   `POST /api/v1/auth/invitation/:token[/accept]` are PUBLIC because the person holding the link
+ *   has no login yet, and `unguessablePassword()` in
+ *   `src/areas/platform/onboarding/user-invitation.service.ts` exists for precisely this - "a
+ *   password nobody is ever told, for a login created by onboarding ... the only way in is the
+ *   invitation". That is the second time in this ticket I asserted a blocker without reading the
+ *   code for it.
+ *
+ *   So creating owners is not irreversible and is not the owner's call: it is the `owners` sheet,
+ *   which creates the PEOPLE, exactly as the tenants sheet creates tenants and leaves the lease to
+ *   the lease screen. This sheet creates the LINK between a unit and an owner who exists, and a row
+ *   naming somebody not yet on the system is refused with words that say what to do. The one real
+ *   constraint found is narrower and is recorded in TO-OWNER.md: issuing the invitation is platform
+ *   staff's route today, so a company's own administrator cannot send it themselves.
  *
  *   IT NEVER ENDS AN OWNERSHIP. "Owned until" is shown on the way out and never read on the way in.
  *   A sale is `transferOwnership` (brief 8 section I), which checks the seller, the buyers' logins,
@@ -50,8 +58,11 @@ import type { SheetDeclaration } from "@/kernel/excel/sheet-declaration";
  */
 export const OWNERSHIP_SHEET: SheetDeclaration = {
   key: "unit-owners",
+  // The area that owns the ENTITY, which `sheet-declaration.ts` is what this field means - and
+  // `area-register.ts` says Ownership is core's. The FILE lives in pm, for the reason at the top of
+  // this comment; the record does not move because the sheet for it does.
   title: "Unit owners",
-  area: "pm",
+  area: "core",
   module: null,
   matchKey: "a unit that already has an owner on record",
   columns: [

@@ -19,10 +19,15 @@ export const OWNERSHIP_SOURCE: SheetSource = {
     const parsed = parseOwnershipExportQuery(query);
     if (!parsed.ok) return { ok: false, errors: parsed.errors };
     /*
-     * Unlike the tenants sheet, BOTH halves of the scope bite here: the rows are units, so a
-     * building manager's buildings narrow them and the units the register leaves out of a manager's
-     * view (brief 17) are left out of the file too. A manager must not be handed a spreadsheet of
-     * the owners of units they cannot see on the screen.
+     * Unlike the tenants sheet, BOTH halves of the scope apply here: the rows are units, so a
+     * building manager's buildings would narrow them and the units the register leaves out of a
+     * manager's view (brief 17) are left out of the file too.
+     *
+     * "Would", because no manager reaches this router: `/admin` is `authorize(ADMIN)` and a building
+     * manager is refused 403 (pinned in `sheets.route.test.ts`). The first draft of this comment
+     * claimed the guarantee rather than the plumbing, which a review called out. It is wired, it is
+     * tested, and the day a manager is let in it will hold - including against a named building
+     * outside their list, which `ownership.rows.ts` now intersects rather than obeying.
      */
     const rows = await readOwnershipExportRows(companyId, {
       ...parsed.filters,

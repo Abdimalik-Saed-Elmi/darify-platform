@@ -35,7 +35,7 @@ import { templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { unitAssignmentUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
 import { OWNERSHIP_SHEET } from "./ownership.sheet";
-import { createPlannedOwnerships, planOwnershipImport } from "./ownership.import";
+import { createPlannedOwnerships, planOwnershipImport, UnitOwnerTakenError } from "./ownership.import";
 
 const C = "665f0000000000000000c001";
 const OTHER = "665f0000000000000000c002";
@@ -348,5 +348,108 @@ describe("what lands", () => {
     ]);
     expect(await createPlannedOwnerships(C, plan)).toEqual([]);
     expect(h.db.all("ownership")).toEqual([]);
+  });
+});
+
+describe("what the review of 20 November found", () => {
+  /**
+   * Four defects and two false comments came out of two independent reviews of the first commit.
+   * These are the cases that were missing when each of them was written: a guard with no case is a
+   * claim, and three of these four would have passed a planted break.
+   */
+
+  it("PLANTED: an ownership recorded between the plan and the commit is NOT ended by the file", async () => {
+    /*
+     * Create-only was a read taken BEFORE the transaction. `openOwnership` ends every active
+     * Ownership of the unit at this row's start date and closes its Management Mandate with it
+     * (ADR-025) - so a clerk pressing Assign while a file was being checked, or the same file
+     * uploaded twice at once, would have had their ownership ended by an import that had already
+     * decided there was nobody there. Milliseconds wide, and a change of owner with money behind it.
+     */
+    const plan = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", "Owner email": "amina@example.test", "Owned since": day("2019-04-03") }),
+    ]);
+    expect(plan.willCreate, "the plan saw an empty unit, which is the whole point of the case").toBe(1);
+
+    seedOwner("o2", "faisal@example.test", "Faisal Omar");
+    h.db.seed("ownership", { id: "own9", companyId: C, unitId: "u1", ownerId: "o2", ownerShare: 10_000, startDate: day("2020-01-01"), endDate: null, isActive: true, isDeleted: false });
+
+    await expect(createPlannedOwnerships(C, plan)).rejects.toThrow(UnitOwnerTakenError);
+
+    const all = h.db.all("ownership");
+    expect(all, "nothing was added").toHaveLength(1);
+    expect(all[0].isActive, "and the ownership that appeared was not ended").toBe(true);
+    expect(all[0].endDate ?? null).toBeNull();
+  });
+
+  it("PLANTED: a jointly owned unit names BOTH owners, not whichever row was read last", async () => {
+    // The refusal was keyed on the unit in a Map, so it kept one of two owners and named one.
+    seedOwner("o2", "faisal@example.test", "Faisal Omar");
+    seedOwner("o3", "hodan@example.test", "Hodan Ali");
+    h.db.seed("ownership", { id: "j1", companyId: C, unitId: "u1", ownerId: "o1", ownerShare: 6_000, startDate: day("2019-01-01"), endDate: null, isActive: true, isDeleted: false });
+    h.db.seed("ownership", { id: "j2", companyId: C, unitId: "u1", ownerId: "o2", ownerShare: 4_000, startDate: day("2019-01-01"), endDate: null, isActive: true, isDeleted: false });
+
+    const plan = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", "Owner email": "hodan@example.test", "Owned since": day("2021-01-01") }),
+    ]);
+
+    const said = reasonsOf(plan).join(" ");
+    expect(said).toContain("Amina Yusuf");
+    expect(said).toContain("Faisal Omar");
+  });
+
+  it("PLANTED: an owner recorded LATER gets advice they can act on, not 'use a later date'", async () => {
+    /*
+     * The clash test was three OR'd conditions sharing one message, and the message described only
+     * one of them. Told that an owner exists from a date AFTER theirs, somebody was advised to "use
+     * a date on or after the day that ownership ended" - which is the opposite of what they need,
+     * because this file cannot set an end date at all.
+     */
+    h.db.seed("ownership", { id: "later", companyId: C, unitId: "u1", ownerId: "o1", ownerShare: 10_000, startDate: day("2022-01-01"), endDate: null, isActive: false, isDeleted: false });
+    seedOwner("o2", "faisal@example.test", "Faisal Omar");
+
+    const plan = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", "Owner email": "faisal@example.test", "Owned since": day("2020-01-01") }),
+    ]);
+
+    const said = reasonsOf(plan).join(" ");
+    expect(plan.willCreate).toBe(0);
+    expect(said).toContain("has an owner recorded from 2022-01-01");
+    expect(said).toContain("the day it ended can be set");
+    expect(said, "the wrong advice is gone").not.toContain("on or after the day that ownership ended");
+  });
+
+  it("PLANTED: a period of no length at all is not a clash, because it covers no day", async () => {
+    /*
+     * `openOwnership` writes `endDate: startDate` when it closes an ownership on the day it began,
+     * so [s, s) records exist. The old check flagged one starting after this row's date as a clash;
+     * a half-open interval of no length covers nothing and cannot clash with anything.
+     */
+    h.db.seed("ownership", { id: "empty", companyId: C, unitId: "u1", ownerId: "o1", ownerShare: 10_000, startDate: day("2022-01-01"), endDate: day("2022-01-01"), isActive: false, isDeleted: false });
+    seedOwner("o2", "faisal@example.test", "Faisal Omar");
+
+    const plan = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", "Owner email": "faisal@example.test", "Owned since": day("2020-01-01") }),
+    ]);
+    expect(reasonsOf(plan)).toEqual([]);
+    expect(plan.willCreate).toBe(1);
+  });
+
+  it("a left-alone row DOES keep what the reader said about it, and the whole file stops", async () => {
+    /*
+     * The comment claimed a row nobody filled in collected no reasons at all. It keeps the reader's,
+     * and it has to: a cell the reader could not read is not a cell somebody left blank. The case
+     * that matters is a broken formula in the Owner email column - exactly the row a person believes
+     * they filled in - and silently skipping that is the one failure this sheet cannot afford.
+     */
+    const broken = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", "Owner email": "#REF!" }),
+    ]);
+    expect(broken.rejected, "not skipped in silence").toBe(1);
+    expect(reasonsOf(broken).join(" ")).toContain("#REF!");
+
+    const noUnit = await planOf([row({ Building: "Baraka Apartments" })]);
+    expect(noUnit.rejected, "a row missing a required cell is the reader's refusal, not ours").toBe(1);
+    expect(reasonsOf(noUnit).join(" ")).toContain("Unit number");
   });
 });

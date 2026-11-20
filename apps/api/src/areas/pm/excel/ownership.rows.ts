@@ -71,8 +71,26 @@ export function ownershipExportWhere(companyId: string, filters: OwnershipExport
     ...(filters.assignedOnly ? { ownerships: { some: ACTIVE_OWNERSHIP } } : {}),
     ...(filters.unassignedOnly ? { ownerships: { none: ACTIVE_OWNERSHIP } } : {}),
   };
-  if (filters.buildingId) where.buildingId = filters.buildingId;
-  else if (filters.onlyBuildingIds?.length) where.buildingId = { in: [...filters.onlyBuildingIds] };
+  /*
+   * A NAMED BUILDING IS INTERSECTED WITH THE CALLER'S OWN LIST, never substituted for it. The units
+   * export was written the other way - an explicit `buildingId` won outright - with a test that said
+   * it was "as the register's own check does". It is not: the register calls
+   * `managerBuildingIdFilter`, which DENIES a manager who names a building outside their list. A
+   * review caught the discrepancy.
+   *
+   * Nobody can reach it today: the whole `/admin` router is `authorize(ADMIN)` and a building
+   * manager is refused 403 (pinned in `sheets.route.test.ts`), so `onlyIds` is always empty here. It
+   * is closed anyway, because the day somebody lets a manager at this export the override would hand
+   * them a building they cannot see on the screen, and nothing would say so. An out-of-scope
+   * building answers an empty file rather than a refusal: an empty file leaks nothing, and the row
+   * reader has no way to say "denied".
+   */
+  const scoped = filters.onlyBuildingIds?.length ? [...filters.onlyBuildingIds] : null;
+  if (filters.buildingId) {
+    where.buildingId = scoped && !scoped.includes(filters.buildingId) ? { in: [] } : filters.buildingId;
+  } else if (scoped) {
+    where.buildingId = { in: scoped };
+  }
   if (filters.excludeUnitIds?.length) where.id = { notIn: [...filters.excludeUnitIds] };
   return where;
 }
@@ -142,7 +160,7 @@ export async function readOwnershipExportRows(
   });
 
   /*
-   * Three queries for the whole file rather than two per unit. The owners are read separately from
+   * Four queries for the whole file rather than two per unit - the count above, then these three. The owners are read separately from
    * the Ownerships on purpose: `Ownership.ownerId` is a login id, and reading the login through a
    * nested include would hand this file a User shape it does not need.
    */

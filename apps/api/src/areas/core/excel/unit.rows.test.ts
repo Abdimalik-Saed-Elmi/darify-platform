@@ -143,8 +143,19 @@ describe("the filter is the register's filter", () => {
     expect(narrowed.slice(1).map((r) => r[at("Unit number")])).toEqual(["A-101"]);
   });
 
-  it("an explicit building wins over the manager's list, as the register's own check does", () => {
-    expect(unitExportWhere(C, { buildingId: "b2", onlyBuildingIds: ["b1"] })).toMatchObject({ buildingId: "b2" });
+  it("PLANTED: an explicit building is intersected with the manager's list, not substituted for it", () => {
+    /*
+     * THIS CASE USED TO ASSERT THE OPPOSITE, and said it was "as the register's own check does". A
+     * review on ticket 06 read the register: `managerBuildingIdFilter` DENIES a manager who names a
+     * building outside their list, so an export that obeyed the parameter was weaker than the screen
+     * it mirrors. Nobody could reach it - the admin router answers a building manager 403 - so it was
+     * a trap rather than a hole, and it is closed in the same shape as the unit owners export.
+     */
+    expect(unitExportWhere(C, { buildingId: "b1", onlyBuildingIds: ["b1"] })).toMatchObject({ buildingId: "b1" });
+    expect(
+      unitExportWhere(C, { buildingId: "b2", onlyBuildingIds: ["b1"] }),
+      "a building outside the manager's list selects nothing, rather than selecting it",
+    ).toMatchObject({ buildingId: { in: [] } });
   });
 
   it("the picker's parameters and the page are accepted and ignored", () => {

@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import type { ReadResult } from "@/kernel/excel/read-rows";
 import { resolveName, type Candidate } from "@/kernel/excel/resolve-name";
 import { normaliseName } from "@/kernel/excel/sheet-declaration";
+import { startOfUtcDay } from "@/utils/date-buckets";
 import type { CellValue } from "@/kernel/excel/workbook";
 import { unitAssignmentUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
 import { createOwnershipRecord } from "@/services/ownership-creation.service";
@@ -20,9 +21,15 @@ import { OWNERSHIP_SHEET } from "./ownership.sheet";
  * refused unless they first delete two hundred lines by hand, and under the owner's whole-file
  * ruling that is not a small annoyance - it is the difference between the file working and not.
  *
- * A LEFT-ALONE ROW IS NOT VALIDATED EITHER. Its building and unit are not resolved and it collects
- * no reasons, so a typo in a row nobody filled in cannot stop a file. Nothing is created from it, so
- * nothing can be wrong.
+ * A LEFT-ALONE ROW IS NOT VALIDATED BY THIS FILE. Its building and unit are not resolved, so a
+ * misspelt building name in a row nobody filled in cannot stop the file.
+ *
+ * It does KEEP whatever the reader already said about it, and that is deliberate rather than
+ * overlooked - a review found the first draft of this comment claiming it collected no reasons at
+ * all. A row whose Unit number cell is empty, or whose Owner email holds a broken formula, still
+ * rejects the whole file. It has to: a cell the reader could not read is not a cell somebody left
+ * blank, and a `#REF!` in the Owner email column is exactly the row a person believes they filled
+ * in. Silently skipping it would be the one failure this sheet cannot afford.
  *
  * THE FOUR WAYS A FILLED-IN ROW IS REFUSED, and each of them is here because the alternative writes
  * something nobody asked for:
@@ -50,9 +57,6 @@ import { OWNERSHIP_SHEET } from "./ownership.sheet";
 
 const headerFor = (field: string): string =>
   OWNERSHIP_SHEET.columns.find((c) => c.field === field)?.header ?? field;
-
-/** The whole of a day, as a person means a date: a start date is compared day to day. */
-const startOfDay = (d: Date): Date => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
 const dayInWords = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -115,14 +119,19 @@ export async function planOwnershipImport(companyId: string, read: ReadResult): 
   /** Every live login of the company by email, so an email with the wrong role gets the honest reason. */
   const loginByEmail = new Map(people.map((p) => [normaliseName(p.email ?? ""), p]));
 
-  const activeOf = new Map<string, (typeof ownerships)[number]>();
+  /*
+   * EVERY active Ownership of a unit, not the last one read. A jointly owned unit has two, and a
+   * Map keyed on the unit id kept whichever came back second - so the refusal named one owner of a
+   * unit that belongs to two. A review caught it.
+   */
+  const activeOf = new Map<string, (typeof ownerships)[number][]>();
   const historyOf = new Map<string, (typeof ownerships)[number][]>();
   for (const o of ownerships) {
-    if (o.isActive) activeOf.set(o.unitId, o);
+    if (o.isActive) activeOf.set(o.unitId, [...(activeOf.get(o.unitId) ?? []), o]);
     historyOf.set(o.unitId, [...(historyOf.get(o.unitId) ?? []), o]);
   }
 
-  const today = startOfDay(new Date());
+  const today = startOfUtcDay(new Date());
   const claimedInFile = new Map<string, number>();
 
   const rows: PlannedOwnershipRow[] = read.rows.map((row) => {
@@ -189,7 +198,7 @@ export async function planOwnershipImport(companyId: string, read: ReadResult): 
     }
 
     // ---- the date itself
-    const startDate = typedDate ? startOfDay(typedDate) : null;
+    const startDate = typedDate ? startOfUtcDay(typedDate) : null;
     if (startDate && startDate.getTime() > today.getTime()) {
       reasons.push(
         `${headerFor("startDate")} is ${dayInWords(startDate)}, which has not happened yet. A unit cannot ` +
@@ -198,32 +207,49 @@ export async function planOwnershipImport(companyId: string, read: ReadResult): 
     }
 
     // ---- create-only: the unit must have nobody against it
-    if (unit) {
-      const active = activeOf.get(unit.id);
-      if (active) {
-        reasons.push(
-          `${unit.name} already belongs to ${nameOfOwner.get(active.ownerId) ?? "somebody"} on the system, ` +
-            `since ${dayInWords(active.startDate)}. This file only records units that have nobody against ` +
-            `them, so this row was not used - nothing about that ownership was changed. A change of owner is ` +
-            `a sale, and it is made on the unit's own screen.`,
-        );
-      }
+    const active = unit ? (activeOf.get(unit.id) ?? []) : [];
+    if (unit && active.length) {
+      const held = active.map((o) => nameOfOwner.get(o.ownerId) ?? "somebody").join(" and ");
+      reasons.push(
+        `${unit.name} already belongs to ${held} on the system, since ` +
+          `${dayInWords(active[0].startDate)}. This file only records units that have nobody against ` +
+          `them, so this row was not used - nothing about that ownership was changed. A change of owner is ` +
+          `a sale, and it is made on the unit's own screen.`,
+      );
     }
 
-    // ---- two ownerships may not cover one day: [start, end), as a sale writes them
-    if (unit && startDate) {
-      const reaches = (historyOf.get(unit.id) ?? []).find(
+    /*
+     * TWO OWNERSHIPS MAY NOT COVER ONE DAY. What this row would write is [startDate, no end), so
+     * any recorded period that INTERSECTS it is a clash. A period [s, e) intersects it when e is
+     * null, or when e is after startDate - and a period of no length at all (e equal to s, which
+     * `openOwnership` itself writes when it closes an ownership on its own start date) covers no day
+     * and so cannot clash with anything.
+     *
+     * This replaces three OR'd conditions that a review took apart: they flagged a zero-length
+     * record as a clash, and they gave every clash the same words - including "use a date on or
+     * after the day that ownership ended" to somebody whose clash is an owner recorded LATER, which
+     * is advice they cannot act on. The two cases now say different things, because the person has
+     * to do two different things.
+     */
+    if (unit && startDate && !active.length) {
+      const clash = (historyOf.get(unit.id) ?? []).find(
         (o) =>
-          o.startDate.getTime() >= startDate.getTime() ||
-          !o.endDate ||
-          o.endDate.getTime() > startDate.getTime(),
+          o.endDate === null ||
+          (o.endDate.getTime() > o.startDate.getTime() && o.endDate.getTime() > startDate.getTime()),
       );
-      if (reaches && !activeOf.get(unit.id)) {
+      if (clash && clash.startDate.getTime() <= startDate.getTime()) {
         reasons.push(
-          `An earlier owner of ${unit.name} held it from ${dayInWords(reaches.startDate)} ` +
-            `${reaches.endDate ? `to ${dayInWords(reaches.endDate)}` : "with no end recorded"}, which covers ` +
-            `${dayInWords(startDate)}. Two owners cannot hold one unit on the same day. Use a date on or ` +
-            `after the day that ownership ended.`,
+          `An earlier owner of ${unit.name} held it from ${dayInWords(clash.startDate)} ` +
+            `${clash.endDate ? `to ${dayInWords(clash.endDate)}` : "with no end recorded"}, so they still held ` +
+            `it on ${dayInWords(startDate)}. Two owners cannot hold one unit on the same day. Use a date on ` +
+            `or after the day that ownership ended.`,
+        );
+      } else if (clash) {
+        reasons.push(
+          `${unit.name} has an owner recorded from ${dayInWords(clash.startDate)}, which is after ` +
+            `${dayInWords(startDate)}. This file records an owner with no end date, so it cannot record one ` +
+            `who came before an owner you already have. Record this one on the unit's own screen, where the ` +
+            `day it ended can be set.`,
         );
       }
     }
@@ -240,9 +266,17 @@ export async function planOwnershipImport(companyId: string, read: ReadResult): 
 
     /*
      * The form's own schema, so a sheet cannot set what the form would refuse. It is the assignment
-     * form's (`PUT /units/:unitId/assignment`), and it is asked the same question the form is asked:
-     * this owner, from this date. A test asserts it is consulted once per row - the tenants sheet had
-     * no such test and a plant proved the schema could be switched off unnoticed.
+     * form's (`PUT /units/:unitId/assignment`), asked the same question the form is asked: this
+     * owner, from this date.
+     *
+     * WHAT THIS BUYS AND WHAT IT DOES NOT, because a review was right to call the first draft of
+     * this comment overblown. `unitAssignmentUpsertSchema` today is `ownerId` non-empty and an
+     * optional coercible date, so for a row that has both it CANNOT fail: nothing is caught here
+     * now. What it buys is the next rule. The day somebody adds one to the assignment form - a date
+     * not before the unit existed, an owner who must be active - the import gets it in the same
+     * breath instead of drifting a release behind, which is the whole reason this engine refuses to
+     * keep its own copy of the rules. The test below pins that it is consulted, so the wire cannot
+     * be cut quietly.
      */
     if (ownerId && startDate) {
       const parsed = unitAssignmentUpsertSchema.safeParse({ ownerId, startDate });
@@ -279,6 +313,17 @@ export async function planOwnershipImport(companyId: string, read: ReadResult): 
  * then refreshes the Occupancy cache through its own single writer. Everything this import does not
  * know about a unit's owner happens because it did not try to do it itself.
  */
+export class UnitOwnerTakenError extends Error {
+  readonly code = "UNIT_OWNER_TAKEN";
+  constructor(readonly unitNumber: string) {
+    super(
+      `${unitNumber} was given an owner while this file was being checked. Nothing was created. ` +
+        `Download the file again and upload it once more.`,
+    );
+    this.name = "UnitOwnerTakenError";
+  }
+}
+
 export async function createPlannedOwnerships(
   companyId: string,
   plan: OwnershipImportPlan,
@@ -292,6 +337,26 @@ export async function createPlannedOwnerships(
     const made: { id: string; name: string; rowNumber: number }[] = [];
     for (const row of creatable) {
       const { unitId, unitNumber, ownerId, ownerEmail, startDate } = row.create;
+      /*
+       * THE CHECK THAT HAS TO BE IN HERE, not only in the plan. A review found that create-only was
+       * a read taken BEFORE the transaction opened: `openOwnership` ends every active Ownership of
+       * the unit at this row's start date and closes its Management Mandate with it (ADR-025), so an
+       * ownership recorded between the plan and the commit - a clerk pressing Assign, a second
+       * upload of the same file - would have been ended by a file that had already decided there was
+       * nobody there. Milliseconds wide, and a change of owner with money consequences.
+       *
+       * Throwing rolls the whole transaction back, so nothing lands, which is the invariant that
+       * matters. The engine's handler answers that as a 500 saying nothing was created: true, and
+       * less useful than a 422. Turning a named refusal from a commit into a 422 is a change to the
+       * shared controller, and it should be made when a second sheet needs it rather than bent
+       * around this one.
+       */
+      const taken = await tx.ownership.findFirst({
+        where: { unitId, companyId, isDeleted: false, isActive: true },
+        select: { id: true },
+      });
+      if (taken) throw new UnitOwnerTakenError(unitNumber);
+
       const created = await createOwnershipRecord({ unitId, companyId, ownerId, startDate }, tx);
       made.push({ id: created.id, name: `${unitNumber} - ${ownerEmail}`, rowNumber: row.rowNumber });
     }

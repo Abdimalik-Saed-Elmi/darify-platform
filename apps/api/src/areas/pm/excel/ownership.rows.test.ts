@@ -177,6 +177,24 @@ describe("the filters, and the ones it refuses", () => {
     expect((await readOwnershipExportRows(C, { excludeUnitIds: ["u1", "u3"] })).slice(1).map((r) => r[at("Unit number")])).toEqual(["A-102"]);
   });
 
+  it("PLANTED: a named building is intersected with the caller's own list, never substituted for it", async () => {
+    /*
+     * The units export let an explicit `buildingId` win outright, with a test saying that was "as
+     * the register's own check does" - and the register does the opposite: it DENIES a manager who
+     * names a building outside their list. Unreachable today, because a building manager gets 403
+     * from the admin router, so this is a trap closed rather than a hole plugged. An out-of-scope
+     * building answers an empty file: nothing leaks, and a row reader cannot say "denied".
+     */
+    h.db.seed("building", { id: "b2", companyId: C, name: "Villa Somalia", floors: 2, isDeleted: false, isActive: true, amenities: [] });
+    h.db.seed("unit", { id: "u3", companyId: C, buildingId: "b2", unitNumber: "V-1", floorNumber: 1, isDeleted: false });
+
+    const inScope = await readOwnershipExportRows(C, { buildingId: "b1", onlyBuildingIds: ["b1"] });
+    expect(inScope.slice(1).map((r) => r[at("Unit number")])).toEqual(["A-101", "A-102"]);
+
+    const outOfScope = await readOwnershipExportRows(C, { buildingId: "b2", onlyBuildingIds: ["b1"] });
+    expect(outOfScope.slice(1), "a building outside the caller's list is an empty file").toEqual([]);
+  });
+
   it("PLANTED: another company's units are not in the file", async () => {
     h.db.seed("building", { id: "b9", companyId: OTHER, name: "Elsewhere", floors: 1, isDeleted: false, isActive: true, amenities: [] });
     h.db.seed("unit", { id: "u9", companyId: OTHER, buildingId: "b9", unitNumber: "X-1", floorNumber: 1, isDeleted: false });
