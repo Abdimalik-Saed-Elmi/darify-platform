@@ -37,6 +37,37 @@ attributable to anybody.
 
 ---
 
+## 20 Nov - ticket 04: units, and the engine paid for itself
+
+`3949b49`. **Units added a declaration, a source and an importer, and not one route.** That was the
+bet ticket 01 made, and this is the first time it was tested: template, export, dry-run, import and
+rejects all work for units because the key in the URL is a second entry in one registry.
+
+**A unit names its building, and people type names.** "Baraka Apartments" resolves however it was
+capitalised or spaced. A name that finds nothing gets the near matches - *There is no building called
+"Barakah Apartments". Did you mean "Baraka Apartments"?* - and a name that finds two is **refused,
+never guessed**, because picking one would attach units to the wrong building and nothing would look
+wrong afterwards. Another company's building reads as **not found**, not as forbidden.
+
+**Create-only is matched within the building**, not across the company: almost every building has a
+unit 1, and matching company-wide would reject a migration on its second building.
+
+**The units form is where "no money" bites hardest** - it accepts five rents and a service-charge
+override. All six are excluded, and they are not even on the Unit any more (the rents live on pm's
+RentalProfile). A rent column in somebody's own file is reported as ignored and no amount reaches a
+record.
+
+**One place where the sheet is stricter than the form, deliberately:** the form accepts a typed unit
+type name, the sheet resolves against your catalogue or rejects the row. If a sheet can invent a
+type, the catalogue stops meaning anything and nobody finds out until a report groups by it.
+
+**One thing the units sheet does NOT carry, and it is a decision:** occupancy. It is derived from
+leases by code that belongs to Property Management, which core may not read; the alternative was the
+cached `Unit.status` column, which can disagree with what the screen derives. A column that sometimes
+contradicts the screen is worse than one that is absent.
+
+---
+
 ## The gate, honestly
 
 | step | verdict |
@@ -44,14 +75,20 @@ attributable to anybody.
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 22 planted defects | **22 of 22 caught**, baseline green first, every file restored byte-identical |
+| 33 planted defects | **33 of 33 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
-**That last line needs your word.** The suite reports 273 files passed and nothing failed, then exits
+**That last line needs your word.** The suite reports every file passed and nothing failed, then exits
 1 on `[vitest-worker]: Timeout calling "onTaskUpdate"` — vitest's own worker reporting channel timing
 out under load, inside `node_modules`. I did not assume it was mine: I ran the same suite on
 `f596ce6`, with none of my code present, and it exits 1 with the identical error. **It is
 pre-existing on this machine.**
+
+Two guards did break on this work, both as designed, and neither was weakened. A rule banning
+`building!` anywhere under src (a Unit may have no Building, ADR-028) caught a local in a new test.
+And a Property Management pin naming the known Unit creators broke when ticket 04's prefactor moved
+unit creation into core; its real rule, that no file creates a Unit without its RentalProfile, held
+throughout.
 
 By your ruling the reporter and the exit code must agree, and a disagreement is a failure under both
 readings — so I am not calling the suite green. The likely fix is lowering vitest's parallelism, and
@@ -65,9 +102,20 @@ that is gate tooling, which is yours.
 2. **The rent ledger import** (asked 19 Nov, still open). Money arrives by spreadsheet today:
    `ImportRentLedgerButton` reads a sheet and pre-fills the bulk-record payment screen. A human still
    presses Record. Leave it, remove it, or keep it as pre-fill only?
-3. **The web half of 01–03 is not built.** There is no screen: everything above is reachable only by
+3. **The web half of 01–03 is not built.** There is no screen for any of 01 to 04: everything above is reachable only by
    the API. Tickets 01 and 03 do say "from the Buildings screen", so this is genuinely unmet, not
    descoped by me. Its own ticket, or part of 04?
+
+---
+
+## What is left of item Z
+
+Tickets 05 to 12: tenants (which deletes the import that exists today), owners, unit types and plots,
+the quota basis, then the three migration batches that retire the nine export writers and the
+contract that drops both spreadsheet libraries from the web app.
+
+Ticket 08, the quota basis, is the one that will trip the Module tripwire, and it is the one I will
+bring to you **before** building rather than after: it is the divisor every share is computed from.
 
 ---
 
