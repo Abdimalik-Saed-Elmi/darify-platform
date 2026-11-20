@@ -176,7 +176,9 @@ describe("code dependencies between areas", () => {
     // number exists to make mechanical rather than remembered.
     // 539 with ticket 06: the unit owners sheet (four pm files) and `kernel/excel/resolve-name.ts`,
     // which came out of the units import because a second sheet needed it.
-    const MAPPED_FLOOR = 539;
+    // 544 with ticket 06's second half: the owners sheet (four pm files) and the owner-create
+    // service the owners screen, the bootstrap and the sheet now share.
+    const MAPPED_FLOOR = 544;
     const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,

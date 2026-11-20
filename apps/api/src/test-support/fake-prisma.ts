@@ -11,7 +11,7 @@
  * updateMany, upsert, delete, deleteMany, aggregate (_sum, _count, _min, _max,
  * _avg) and groupBy (by, _sum, _count, _min, _max).
  * Where operators: equals, in, notIn, not, gt, gte, lt, lte, isSet, contains,
- * startsWith, endsWith (+ mode), has, hasSome; AND / OR / NOT.
+ * startsWith, endsWith, equals, in, notIn (all + mode), has, hasSome; AND / OR / NOT.
  * Data operators: increment, decrement, multiply, divide, set, push, unset (MongoDB optional fields).
  *
  * Without a schema, `select` / `include` are ignored (whole documents come back).
@@ -163,17 +163,34 @@ function loadSchema(): Map<string, ModelInfo> {
 
 type Resolver = (model: string, doc: Doc, field: string) => Doc[] | null;
 
+/** An exact comparison that reads `mode: "insensitive"` for strings, as Prisma does. */
+function sameText(value: unknown, arg: unknown, cond: unknown): boolean {
+  const insensitive = isOps(cond) && (cond as Record<string, unknown>).mode === "insensitive";
+  if (insensitive && typeof value === "string" && typeof arg === "string") {
+    return value.toLowerCase() === arg.toLowerCase();
+  }
+  return same(value, arg);
+}
+
 function matchScalar(value: unknown, cond: unknown, key: string, doc: Doc, model: string, resolve?: Resolver): boolean {
   if (!isOps(cond)) return Array.isArray(value) && !Array.isArray(cond) ? false : same(value, cond);
   return Object.entries(cond).every(([op, arg]) => {
     if (arg === undefined) return true;
     switch (op) {
+      /*
+       * `mode: "insensitive"` applies to equals / in / notIn as well as to the three string
+       * searches, and it did not here: only contains, startsWith and endsWith read it. Prisma
+       * honours it on an exact match too, so the fake was STRICTER than the database - which hid a
+       * real defect from a real test (item Z ticket 06: an owner e-mail lookup that missed
+       * `AMINA@x` against a stored `amina@x` and would have created a second, confusable login).
+       * A fake that is stricter than the thing it stands in for reports success for code that fails.
+       */
       case "equals":
-        return same(value, arg);
+        return sameText(value, arg, cond);
       case "in":
-        return (arg as unknown[]).some((a) => same(value, a));
+        return (arg as unknown[]).some((a) => sameText(value, a, cond));
       case "notIn":
-        return !(arg as unknown[]).some((a) => same(value, a));
+        return !(arg as unknown[]).some((a) => sameText(value, a, cond));
       case "not":
         return isOps(arg) ? !matchesWhere(doc, { [key]: arg }, model, resolve) : !same(value, arg);
       case "gt":

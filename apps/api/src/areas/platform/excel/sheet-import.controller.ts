@@ -5,7 +5,7 @@ import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { readDeclaredRows, type FileRefusal, type ReadResult } from "@/kernel/excel/read-rows";
 import { rejectFileName, rejectSheets } from "@/kernel/excel/reject-file";
-import type { SheetDeclaration } from "@/kernel/excel/sheet-declaration";
+import { maxRowsFor, type SheetDeclaration } from "@/kernel/excel/sheet-declaration";
 import { writeWorkbook } from "@/kernel/excel/workbook";
 import { mayCreate, type AllowanceRefusal } from "./sheet-allowance-port";
 import { sheet } from "./sheet-registry";
@@ -100,7 +100,11 @@ interface Planned {
 
 /** Read the file and plan it, or hand back the refusal that stopped everything. */
 async function planFile(loaded: Loaded): Promise<{ ok: true; planned: Planned } | { ok: false; refusal: FileRefusal }> {
-  const read = await readDeclaredRows(loaded.declaration, loaded.file.buffer);
+  // The sheet's own cap when it asks for less than the engine's, so the number the Instructions tab
+  // promises is the number enforced here. Only the owners sheet asks (see `maxRows`).
+  const read = await readDeclaredRows(loaded.declaration, loaded.file.buffer, {
+    maxRows: maxRowsFor(loaded.declaration),
+  });
   if (!read.ok) return { ok: false, refusal: read.refusal };
 
   const prepared = await loaded.importer.prepare(loaded.companyId, read.result);

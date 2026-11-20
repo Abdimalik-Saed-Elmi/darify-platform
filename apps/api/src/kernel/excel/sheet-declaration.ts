@@ -79,6 +79,21 @@ export interface SheetDeclaration {
   matchKey: string;
   columns: readonly SheetColumn[];
   /**
+   * Fewer rows than `MAX_IMPORT_ROWS`, when this sheet's rows cost more than the others'.
+   *
+   * One sheet needs it: owners. Creating an owner login hashes a password with bcrypt, which takes
+   * about a sixth of a second each and cannot be made parallel - a 2000-row file would hold the
+   * request for five minutes hashing passwords nobody will ever be told. The alternative was one
+   * shared hash for every owner in a file, which is a security decision taken to save typing, or a
+   * cheaper cost factor, which is a security decision taken by a spreadsheet. A smaller file is
+   * neither.
+   *
+   * It is a DECLARATION rather than a number in the importer so the Instructions tab says the
+   * sheet's own limit: the number a person reads before they paste and the number enforced on the
+   * way in must be one number, which is why MAX_IMPORT_ROWS lives in this file at all.
+   */
+  maxRows?: number;
+  /**
    * Every field the form accepts and this sheet does NOT, with the reason. An exclusion that is
    * written down is a decision; an exclusion that is merely absent is an oversight, and six months
    * from now nobody can tell which a missing column was.
@@ -118,6 +133,11 @@ export function normaliseHeader(header: string): string {
  */
 export function normaliseName(value: string): string {
   return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/** The rows this sheet takes, which is the engine's limit unless the sheet asks for less. */
+export function maxRowsFor(declaration: SheetDeclaration): number {
+  return declaration.maxRows && declaration.maxRows < MAX_IMPORT_ROWS ? declaration.maxRows : MAX_IMPORT_ROWS;
 }
 
 /** The columns a person may fill in: everything except the export-only ones. */
@@ -174,6 +194,7 @@ function kindInWords(column: SheetColumn): string {
  * row rejects the whole file.
  */
 export function instructionRows(declaration: SheetDeclaration): CellValue[][] {
+  const maxRows = maxRowsFor(declaration);
   const rows: CellValue[][] = [
     ["How to fill in the " + declaration.title + " sheet"],
     [],
@@ -186,7 +207,7 @@ export function instructionRows(declaration: SheetDeclaration): CellValue[][] {
     [],
     ["Do not rename, reorder or delete the columns on the other tab. Extra columns are ignored."],
     [],
-    [`One file may carry up to ${MAX_IMPORT_ROWS} rows. If you have more than that, split the file`],
+    [`One file may carry up to ${maxRows} rows. If you have more than that, split the file`],
     ["and upload the parts."],
     [],
     ["Column", "Required", "What goes in it", "Notes"],

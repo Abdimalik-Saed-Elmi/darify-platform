@@ -59,6 +59,13 @@ O_REG_SRC = "src/areas/pm/excel/ownership.registration.ts"
 # needed it. Two ticket-04 plants were anchored in the old file and the runner reported them as
 # COULD NOT PLANT rather than as passes - which is the whole reason it checks the anchor count.
 RESOLVE_SRC = "src/kernel/excel/resolve-name.ts"
+OW = "src/areas/pm/excel/owner.import.test.ts"
+OW_ROWS = "src/areas/pm/excel/owner.rows.test.ts"
+OW_SVC = "src/areas/pm/owner-create.service.test.ts"
+OW_SHEET = "src/areas/pm/excel/owner.sheet.ts"
+OW_IMP_SRC = "src/areas/pm/excel/owner.import.ts"
+OW_ROWS_SRC = "src/areas/pm/excel/owner.rows.ts"
+OW_SVC_SRC = "src/areas/pm/owner-create.service.ts"
 DECL_SRC2 = "src/kernel/excel/sheet-declaration.ts"
 
 PLANTS = [
@@ -131,8 +138,10 @@ PLANTS = [
      'router.get("/:key/export.xlsx", withSheetScope, getSheetExport);',
      'router.get("/:key/export.xlsx", getSheetExport);', ROUTE),
 
+    # Re-anchored when the cap became per-sheet (ticket 06 second half): the line now reads
+    # ${maxRows}, which is this sheet's own limit or the engine's.
     ("the row cap stops being said in the instructions", DECL_SRC,
-     "    [`One file may carry up to ${MAX_IMPORT_ROWS} rows. If you have more than that, split the file`],",
+     "    [`One file may carry up to ${maxRows} rows. If you have more than that, split the file`],",
      '    ["One file may carry a sensible number of rows."],', DECL),
 
     ("a second place starts creating Buildings without the service", IMP_SRC,
@@ -315,6 +324,69 @@ PLANTS = [
     ("the units export obeys a building outside the manager's list", U_ROWS_SRC,
      "    where.buildingId = scoped && !scoped.includes(filters.buildingId) ? { in: [] } : filters.buildingId;",
      "    where.buildingId = filters.buildingId;", U_ROWS),
+
+    # ------------------------------------------- ticket 06 second half: owners (the people)
+    ("a password already hashed is hashed a second time, locking the owner out", OW_SVC_SRC,
+     "  const password = options.passwordIsHashed ? options.password : await bcrypt.hash(options.password, 10);",
+     "  const password = await bcrypt.hash(options.password, 10);", OW_SVC),
+
+    ("an owner's password is stored as it was given rather than hashed", OW_SVC_SRC,
+     "      password,\n      role: UserRole.PROPERTY_OWNER,",
+     "      password: options.password,\n      role: UserRole.PROPERTY_OWNER,", OW_SVC),
+
+    ("an owner login is created with no Person", OW_SVC_SRC,
+     "  await syncOwnerPerson(db, (user as { id: string }).id);", "", OW_SVC),
+
+    ("a created owner is not a PROPERTY_OWNER at all", OW_SVC_SRC,
+     "      role: UserRole.PROPERTY_OWNER,", "      role: UserRole.TENANT,", OW_SVC),
+
+    ("the email check goes back to being case-sensitive", OW_SVC_SRC,
+     '    where: { OR: emails.map((email) => ({ email: { equals: email, mode: "insensitive" as const } })) },',
+     "    where: { email: { in: [...emails] } },", OW),
+
+    ("create-only is switched off for owners", OW_IMP_SRC,
+     "    if (already) {", "    if (false && already) {", OW),
+
+    ("two rows of one file may claim the same email address", OW_IMP_SRC,
+     "    if (firstRow !== undefined) {", "    if (false && firstRow !== undefined) {", OW),
+
+    ("the refusal for another company's address says what it is", OW_IMP_SRC,
+     '          `${headerFor("email")}: "${parsed.data.email}" cannot be used - that address already belongs to a ` +',
+     '          `${headerFor("email")}: "${parsed.data.email}" belongs to an owner of another company - ` +',
+     OW),
+
+    ("the form's own schema stops judging an owner row", OW_IMP_SRC,
+     "  const parsedRows = read.rows.map((row) => ({ row, parsed: sheetSchema.safeParse(bodyFromValues(row.values)) }));",
+     "  const parsedRows = read.rows.map((row) => ({ row, parsed: { success: true as const, data: bodyFromValues(row.values) as never } }));",
+     OW),
+
+    ("a Password column is offered on the owners sheet", OW_SHEET,
+     "    // ----- export only -----",
+     '    {\n      header: "Password",\n      field: "password",\n      kind: "text",\n      help: "",\n    },\n    // ----- export only -----',
+     OW_ROWS),
+
+    # DELETED, and why: this plant added `password: true` to the owners export's SELECT and the suite
+    # reported a HOLE. It was the plant that was wrong. The file's cells are built from
+    # `OWNER_SHEET.columns` over an explicitly constructed five-field row, so nothing the query
+    # selects can reach a cell - the leak would need a password COLUMN, which the plant above it
+    # covers and which is caught. A plant that proves a guard unnecessary is worth recording as that
+    # rather than contriving a different break to keep the number round.
+
+    ("another company's owners appear in the file", OW_ROWS_SRC,
+     "    companyId,\n    role: UserRole.PROPERTY_OWNER,", "    role: UserRole.PROPERTY_OWNER,", OW_ROWS),
+
+    ("a tenant login counts as an owner", OW_ROWS_SRC,
+     "    role: UserRole.PROPERTY_OWNER,\n    isDeleted: false,", "    isDeleted: false,", OW_ROWS),
+
+    ("the sheet's own smaller row cap is ignored and the engine's is used", CTRL,
+     "  const read = await readDeclaredRows(loaded.declaration, loaded.file.buffer, {\n    maxRows: maxRowsFor(loaded.declaration),\n  });",
+     "  const read = await readDeclaredRows(loaded.declaration, loaded.file.buffer);", ROUTE),
+
+    ("the instructions state the engine's cap rather than the sheet's", DECL_SRC,
+     "  const maxRows = maxRowsFor(declaration);", "  const maxRows = MAX_IMPORT_ROWS;", ROUTE),
+
+    ("the fake's exact match goes back to ignoring mode: insensitive, hiding the case bug", "src/test-support/fake-prisma.ts",
+     "    return value.toLowerCase() === arg.toLowerCase();", "    return value === arg;", OW),
 ]
 
 

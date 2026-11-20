@@ -51,6 +51,7 @@ import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
 import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
 import { UNIT_TYPE_SHEET } from "@/areas/core/excel/unit-type.sheet";
 import { OWNERSHIP_SHEET } from "@/areas/pm/excel/ownership.sheet";
+import { OWNER_SHEET } from "@/areas/pm/excel/owner.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
@@ -967,5 +968,97 @@ describe("the unit owners sheet: the round trip, end to end", () => {
     expect(json(res).data.created).toBe(0);
     expect(json(res).data.verdict).toBe("0 new unit owners created.");
     expect(await ownerships()).toEqual([]);
+  });
+});
+
+describe("the owners sheet: the people the unit owners sheet refuses rows for", () => {
+  const ownerHeaders = () => templateHeaders(OWNER_SHEET);
+
+  const ownerRow = (values: Record<string, CellValue>): CellValue[] => {
+    const headers = ownerHeaders();
+    const cells: CellValue[] = headers.map(() => null);
+    for (const [header, value] of Object.entries(values)) {
+      const i = headers.indexOf(header);
+      if (i < 0) throw new Error(`no "${header}" column`);
+      cells[i] = value;
+    }
+    return cells;
+  };
+
+  it("PLANTED: its template has no password column, and its instructions state its own smaller limit", async () => {
+    /*
+     * The limit is the sheet's, not the engine's: hashing one password costs about a sixth of a
+     * second, so 2000 rows would hold the request for five minutes. The number a person reads before
+     * they paste has to be the number enforced when they upload, which is why `maxRows` is declared
+     * on the sheet and read by both.
+     */
+    const res = await download("/sheets/owners/template.xlsx");
+    expect(res.status).toBe(200);
+
+    const sheets = await readSheet(res.body, "Instructions");
+    const said = sheets.rows.map((r) => r.map((c) => String(c ?? "")).join(" ")).join("\n");
+    expect(said).toContain("up to 250 rows");
+
+    const data = await readSheet(res.body);
+    expect(data.rows[0].map((c) => String(c ?? ""))).toEqual(["Full name", "Email", "Phone"]);
+    /*
+     * No COLUMN is a password - which is not the same as the word never appearing: the Email
+     * column's help says that is where the invitation to set a password is sent, and a person
+     * filling the sheet in needs to be told that.
+     */
+    expect(sheets.rows.map((r) => String(r[0] ?? "").toLowerCase())).not.toContain("password");
+  });
+
+  it("PLANTED: owners go in, and then a unit owners file can name one of them", async () => {
+    /*
+     * THE TWO SHEETS MEETING, which is the whole reason the second half of ticket 06 was worth
+     * building: the unit owners sheet refuses a row naming somebody who is not on the system, and
+     * this is the sheet that puts them there. Both through the real routes, in the order a person
+     * would use them.
+     */
+    h.db.seed("building", { id: "b1", companyId: C, name: "Baraka Apartments", floors: 4, isDeleted: false, isActive: true, amenities: [] });
+    h.db.seed("unit", { id: "u1", companyId: C, buildingId: "b1", unitNumber: "A-101", floorNumber: 1, isDeleted: false });
+
+    const owners = await writeWorkbook([
+      { name: OWNER_SHEET.title, rows: [ownerHeaders(), ownerRow({ "Full name": "Amina Yusuf", Email: "amina@example.test" })] },
+    ]);
+    const made = await post("/sheets/owners/import", { fileName: "owners.xlsx", file: owners });
+    expect(made.status).toBe(201);
+    expect(json(made).data.created).toBe(1);
+
+    const linkHeaders = templateHeaders(OWNERSHIP_SHEET);
+    const cells: CellValue[] = linkHeaders.map(() => null);
+    cells[linkHeaders.indexOf("Building")] = "Baraka Apartments";
+    cells[linkHeaders.indexOf("Unit number")] = "A-101";
+    cells[linkHeaders.indexOf("Owner email")] = "AMINA@example.test";
+    cells[linkHeaders.indexOf("Owned since")] = new Date("2019-04-03T00:00:00.000Z");
+    const links = await writeWorkbook([{ name: OWNERSHIP_SHEET.title, rows: [linkHeaders, cells] }]);
+
+    const linked = await post("/sheets/unit-owners/import", { fileName: "unit-owners.xlsx", file: links });
+    expect(linked.status, "the owner the first file created, named by email in the second").toBe(201);
+
+    const [own] = await h.db.asGlobalClient.ownership.findMany({ where: { companyId: C } });
+    const [owner] = await h.db.asGlobalClient.user.findMany({ where: { companyId: C, role: "PROPERTY_OWNER" } });
+    expect(own.ownerId).toBe(owner.id);
+    expect(own.ownerShare).toBe(10_000);
+  });
+
+  it("PLANTED: a file with more rows than this sheet takes is refused, and says the sheet's number", async () => {
+    const rows = Array.from({ length: 251 }, (_, i) =>
+      ownerRow({ "Full name": `Owner ${i}`, Email: `owner${i}@example.test` }),
+    );
+    const file = await writeWorkbook([{ name: OWNER_SHEET.title, rows: [ownerHeaders(), ...rows] }]);
+
+    const res = await post("/sheets/owners/dry-run", { fileName: "owners.xlsx", file });
+    expect(res.status).toBe(422);
+    expect(json(res).code).toBe("TOO_MANY_ROWS");
+    expect(json(res).error).toContain("250 is the most");
+    expect(await h.db.asGlobalClient.user.count({ where: { companyId: C, role: "PROPERTY_OWNER" } })).toBe(0);
+  });
+
+  it("the other sheets keep the engine's limit, so one sheet asking for less does not lower them all", async () => {
+    const res = await download("/sheets/buildings/template.xlsx");
+    const said = (await readSheet(res.body, "Instructions")).rows.map((r) => r.map((c) => String(c ?? "")).join(" ")).join("\n");
+    expect(said).toContain("up to 2000 rows");
   });
 });

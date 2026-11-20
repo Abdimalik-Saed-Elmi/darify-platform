@@ -17,6 +17,8 @@ import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
 import { TENANT_IMPORTER, TENANT_SOURCE } from "@/areas/pm/excel/tenant.registration";
 import { OWNERSHIP_SHEET } from "@/areas/pm/excel/ownership.sheet";
 import { OWNERSHIP_IMPORTER, OWNERSHIP_SOURCE } from "@/areas/pm/excel/ownership.registration";
+import { OWNER_SHEET } from "@/areas/pm/excel/owner.sheet";
+import { OWNER_IMPORTER, OWNER_SOURCE } from "@/areas/pm/excel/owner.registration";
 
 /**
  * `/api/v1/admin/sheets` - the spreadsheet engine's routes (item Z, tickets 01 to 03).
@@ -127,6 +129,10 @@ const withSheetScope = Object.assign(
  * is not handed in here fails there rather than going quiet.
  */
 registerModuleSheet({ declaration: TENANT_SHEET, source: TENANT_SOURCE, importer: TENANT_IMPORTER });
+// Owners before unit owners, because that is the order they are filled in: the unit owners sheet
+// refuses a row naming somebody who is not on the system yet, and this is the sheet that puts them
+// there - the same relationship unit types have with units.
+registerModuleSheet({ declaration: OWNER_SHEET, source: OWNER_SOURCE, importer: OWNER_IMPORTER });
 registerModuleSheet({ declaration: OWNERSHIP_SHEET, source: OWNERSHIP_SOURCE, importer: OWNERSHIP_IMPORTER });
 
 const router = Router();

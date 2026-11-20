@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -253,5 +254,34 @@ describe("off means gone, and the day it starts to matter", () => {
       .filter((s) => s.declaration.module !== null)
       .map((s) => `${s.declaration.key} (${s.declaration.module})`);
     expect(switched, "a sheet is now behind a Module - read the comment above this assertion").toEqual([]);
+  });
+});
+
+describe("the gate's own runner", () => {
+  it("PLANTED: scripts/sheet-engine-plants.py parses", () => {
+    /*
+     * READ THIS WHEN IT FAILS. The runner that proves every guard in this engine can fail was
+     * COMMITTED BROKEN once: a multi-line string literal came apart when the file was copied out of
+     * a scratchpad, so what sat in the repository for a ticket was a Python syntax error nobody had
+     * run. The 46 results reported from it were real - they came from the working copy - but the
+     * thing handed on was not a gate at all.
+     *
+     * A gate nobody runs is a claim. This is the cheapest possible mechanism against that: the file
+     * must at least be parseable, checked by the suite rather than by somebody remembering to run
+     * it. If `python` is not on the machine the case says so and skips, because failing a build for
+     * a missing interpreter would teach people to delete the test.
+     */
+    const runner = path.join(ROOT, "scripts", "sheet-engine-plants.py");
+    expect(fs.existsSync(runner), "the plant runner is part of the engine, not a scratch file").toBe(true);
+
+    const probe = spawnSync("python", ["-c", "import ast,io,sys; ast.parse(io.open(sys.argv[1],encoding='utf-8').read())", runner], {
+      encoding: "utf8",
+    });
+    if (probe.error) {
+      // No interpreter here. Said out loud rather than passed in silence.
+      expect(probe.error.message).toMatch(/ENOENT|not recognized/i);
+      return;
+    }
+    expect(probe.status, `the plant runner does not parse:\n${probe.stderr}`).toBe(0);
   });
 });

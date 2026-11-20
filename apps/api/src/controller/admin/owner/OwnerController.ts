@@ -14,6 +14,11 @@ import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
 import {
+  createOwnerRecord,
+  ownerEmailExists,
+  ownerFieldsFromCreateBody,
+} from "@/areas/pm/owner-create.service";
+import {
   ownerBootstrapSchema,
   ownerCreateSchema,
   ownerListQuerySchema,
@@ -246,31 +251,23 @@ export const createOwner = async (req: Request, res: Response) => {
       });
     }
 
-    const { name, email, password, phone } = parsed.data;
+    const { email, password } = parsed.data;
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
+    /*
+     * Item Z ticket 06: the rules and the field mapping moved to
+     * `src/areas/pm/owner-create.service.ts` so the owners SHEET goes through the form's own code
+     * rather than growing a second copy beside it. Behaviour here is unchanged, including the words
+     * of the refusal; the password an administrator typed is still the one that is stored.
+     */
+    if (await ownerEmailExists(email)) {
       return res.status(400).json({
         success: false,
         error: "Email already registered",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role: UserRole.PROPERTY_OWNER,
-        phone: phone ?? null,
-        isActive: true,
-        companyId,
-      },
+    const user = (await createOwnerRecord(companyId, ownerFieldsFromCreateBody(parsed.data), {
+      password,
       select: {
         id: true,
         name: true,
@@ -285,9 +282,7 @@ export const createOwner = async (req: Request, res: Response) => {
           },
         },
       },
-    });
-    // Phase 0 step 5: every owner login has a Person (ADR-003); its email is copied once, flagged (ADR-038).
-    await syncOwnerPerson(prisma, user.id);
+    })) as unknown as { id: string; name: string; email: string; role: string };
 
     await createAuditLog({
       action: "CREATE",
@@ -527,30 +522,26 @@ export const bootstrapOwnerForUnit = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Unit not found" });
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email: body.email },
-    });
-
-    if (existingUser) {
+    if (await ownerEmailExists(body.email)) {
       return res.status(400).json({
         success: false,
         error: "Email already registered",
       });
     }
 
+    /*
+     * Item Z ticket 06: through the same service `createOwner` uses, so there is ONE place that
+     * creates an owner login and syncs its Person. This path had its own copy of both.
+     *
+     * Still hashed before the transaction opens, as it was: a bcrypt hash costs about a sixth of a
+     * second, and that is a sixth of a second of a transaction held open for nothing.
+     */
     const hashedPassword = await bcrypt.hash(body.password, 10);
 
     const result = await prisma.$transaction(async (tx) => {
-      const newUser = await tx.user.create({
-        data: {
-          name: body.name,
-          email: body.email,
-          password: hashedPassword,
-          role: UserRole.PROPERTY_OWNER,
-          phone: body.phone ?? null,
-          isActive: true,
-          companyId,
-        },
+      const newUser = (await createOwnerRecord(companyId, ownerFieldsFromCreateBody(body), {
+        password: hashedPassword,
+        passwordIsHashed: true,
         select: {
           id: true,
           name: true,
@@ -560,10 +551,8 @@ export const bootstrapOwnerForUnit = async (req: Request, res: Response) => {
           isActive: true,
           createdAt: true,
         },
-      });
-
-      // Phase 0 step 5: every owner login has a Person (ADR-003).
-      await syncOwnerPerson(tx, newUser.id);
+        tx,
+      })) as unknown as { id: string; name: string; email: string; role: string };
 
       const ownership = await createOwnershipRecord(
         {
