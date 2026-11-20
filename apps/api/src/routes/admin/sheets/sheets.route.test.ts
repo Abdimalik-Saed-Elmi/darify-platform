@@ -50,6 +50,7 @@ import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
 import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
 import { UNIT_TYPE_SHEET } from "@/areas/core/excel/unit-type.sheet";
+import { OWNERSHIP_SHEET } from "@/areas/pm/excel/ownership.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
@@ -813,5 +814,158 @@ describe("the unit types sheet: the fourth key on one router", () => {
     expect(res.status).toBe(201);
     const [unit] = await h.db.asGlobalClient.unit.findMany({ where: { companyId: C } });
     expect(unit.unitType, "the catalogue's spelling, from the type the sheet created").toBe("2 Bed Deluxe");
+  });
+});
+
+describe("the unit owners sheet: the round trip, end to end", () => {
+  const seedUnits = () => {
+    h.db.seed("building", { id: "b1", companyId: C, name: "Baraka Apartments", floors: 4, isDeleted: false, isActive: true, amenities: [] });
+    h.db.seed("unit", { id: "u1", companyId: C, buildingId: "b1", unitNumber: "A-101", floorNumber: 1, isDeleted: false });
+    h.db.seed("unit", { id: "u2", companyId: C, buildingId: "b1", unitNumber: "A-102", floorNumber: 1, isDeleted: false });
+    h.db.seed("user", {
+      id: "o1",
+      companyId: C,
+      name: "Amina Yusuf",
+      email: "amina@example.test",
+      phone: "+252615000111",
+      role: "PROPERTY_OWNER",
+      isDeleted: false,
+      isActive: true,
+    });
+  };
+
+  const ownerships = () => h.db.asGlobalClient.ownership.findMany({ where: { companyId: C } });
+
+  it("PLANTED: its template offers four columns and not one of them is money", async () => {
+    const res = await download("/sheets/unit-owners/template.xlsx");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toBe('attachment; filename="unit-owners-template.xlsx"');
+
+    const headers = (await readSheet(res.body)).rows[0].map((c) => String(c ?? ""));
+    expect(headers).toEqual(templateHeaders(OWNERSHIP_SHEET));
+    expect(headers.filter((x) => /rent|fee|charge|balance|amount|deposit/i.test(x))).toEqual([]);
+  });
+
+  it("PLANTED: the export lists a unit with nobody against it, which is the file a person fills in", async () => {
+    seedUnits();
+    const res = await download("/sheets/unit-owners/export.xlsx?unassignedOnly=true");
+
+    expect(res.status).toBe(200);
+    const sheet = await readSheet(res.body);
+    expect(sheet.rows[0].map((c) => String(c ?? ""))).toEqual(exportHeaders(OWNERSHIP_SHEET));
+    expect(sheet.rows.slice(1).map((r) => r[1])).toEqual(["A-101", "A-102"]);
+  });
+
+  it("PLANTED: the exported file, with two cells typed in, is the file that imports", async () => {
+    /*
+     * THE WHOLE POINT OF TICKET 06, driven through the real routes: download every unit with no
+     * owner, type an email and a date beside ONE of them, upload the same file back. The row nobody
+     * touched is left alone - it is not a rejection - so the file does not have to be cut down first,
+     * and under the whole-file ruling that is the difference between this working and not.
+     */
+    seedUnits();
+    const exported = await download("/sheets/unit-owners/export.xlsx?unassignedOnly=true");
+    const rows = (await readSheet(exported.body)).rows.map((r) => [...r]);
+
+    const emailAt = exportHeaders(OWNERSHIP_SHEET).indexOf("Owner email");
+    const sinceAt = exportHeaders(OWNERSHIP_SHEET).indexOf("Owned since");
+    const a101 = rows.findIndex((r) => r[1] === "A-101");
+    rows[a101][emailAt] = "amina@example.test";
+    rows[a101][sinceAt] = new Date("2019-04-03T00:00:00.000Z");
+
+    const filled = await writeWorkbook([{ name: OWNERSHIP_SHEET.title, rows }]);
+
+    const dry = await post("/sheets/unit-owners/dry-run", { fileName: "unit-owners.xlsx", file: filled });
+    expect(dry.status).toBe(200);
+    expect(json(dry).data.willCreate).toBe(1);
+    expect(json(dry).data.rejected, "the untouched row is not a rejection").toBe(0);
+    expect(json(dry).data.rowsInFile).toBe(2);
+    /*
+     * The export's own extra columns come back as ignored, and that is worth pinning rather than
+     * tidying away: it is how somebody who edited the Share column learns that their edit did
+     * nothing. The engine promises "extra columns are ignored" on the Instructions tab, and this is
+     * that promise met by the one file people will upload most.
+     */
+    expect(json(dry).data.ignoredHeaders).toEqual(["Owner name", "Owner phone", "Owned until", "Share"]);
+
+    const res = await post("/sheets/unit-owners/import", { fileName: "unit-owners.xlsx", file: filled });
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(1);
+
+    const [own] = await ownerships();
+    expect(own.unitId).toBe("u1");
+    expect(own.ownerId).toBe("o1");
+    expect(own.ownerShare).toBe(10_000);
+    expect(own.isActive).toBe(true);
+  });
+
+  it("PLANTED: a unit that already has an owner stops the whole file, and that ownership is untouched", async () => {
+    /*
+     * The money case through the route. openOwnership would have ended Amina's ownership on the
+     * row's date, closed its Management Mandate and frozen the fee terms on it (ADR-025).
+     */
+    seedUnits();
+    h.db.seed("user", { id: "o2", companyId: C, name: "Faisal Omar", email: "faisal@example.test", role: "PROPERTY_OWNER", isDeleted: false, isActive: true });
+    h.db.seed("ownership", {
+      id: "own1",
+      companyId: C,
+      unitId: "u1",
+      ownerId: "o1",
+      ownerShare: 10_000,
+      startDate: new Date("2018-01-01T00:00:00.000Z"),
+      endDate: null,
+      isActive: true,
+      isDeleted: false,
+    });
+
+    const headers = templateHeaders(OWNERSHIP_SHEET);
+    const cells: CellValue[] = headers.map(() => null);
+    cells[headers.indexOf("Building")] = "Baraka Apartments";
+    cells[headers.indexOf("Unit number")] = "A-101";
+    cells[headers.indexOf("Owner email")] = "faisal@example.test";
+    cells[headers.indexOf("Owned since")] = new Date("2020-01-01T00:00:00.000Z");
+    const file = await writeWorkbook([{ name: OWNERSHIP_SHEET.title, rows: [headers, cells] }]);
+
+    const res = await post("/sheets/unit-owners/import", { fileName: "unit-owners.xlsx", file });
+    expect(res.status).toBe(422);
+    expect(json(res).data.rows[0].reasons.join(" ")).toContain("Amina Yusuf");
+
+    const all = await ownerships();
+    expect(all).toHaveLength(1);
+    expect(all[0].ownerId, "nobody's ownership was ended by a spreadsheet").toBe("o1");
+    expect(all[0].isActive).toBe(true);
+  });
+
+  it("an owner who is not on the system is refused, and the file says a login cannot be created here", async () => {
+    seedUnits();
+    const headers = templateHeaders(OWNERSHIP_SHEET);
+    const cells: CellValue[] = headers.map(() => null);
+    cells[headers.indexOf("Building")] = "Baraka Apartments";
+    cells[headers.indexOf("Unit number")] = "A-102";
+    cells[headers.indexOf("Owner email")] = "stranger@example.test";
+    cells[headers.indexOf("Owned since")] = new Date("2020-01-01T00:00:00.000Z");
+    const file = await writeWorkbook([{ name: OWNERSHIP_SHEET.title, rows: [headers, cells] }]);
+
+    const res = await post("/sheets/unit-owners/import", { fileName: "unit-owners.xlsx", file });
+    expect(res.status).toBe(422);
+    expect(json(res).data.rows[0].reasons.join(" ")).toContain("cannot create a login");
+    expect(await ownerships()).toEqual([]);
+  });
+
+  it("a file where every row was left alone creates nothing and says so, rather than failing", async () => {
+    /*
+     * Worth pinning because it is the one answer that reads oddly: the upload succeeded, nothing was
+     * wrong, and nothing happened. "0 new unit owners created" is the honest report of that.
+     */
+    seedUnits();
+    const exported = await download("/sheets/unit-owners/export.xlsx?unassignedOnly=true");
+    const rows = (await readSheet(exported.body)).rows.map((r) => [...r]);
+    const untouched = await writeWorkbook([{ name: OWNERSHIP_SHEET.title, rows }]);
+
+    const res = await post("/sheets/unit-owners/import", { fileName: "unit-owners.xlsx", file: untouched });
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(0);
+    expect(json(res).data.verdict).toBe("0 new unit owners created.");
+    expect(await ownerships()).toEqual([]);
   });
 });

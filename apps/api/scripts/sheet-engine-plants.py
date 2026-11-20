@@ -49,6 +49,16 @@ T_IMP_SRC = "src/areas/pm/excel/tenant.import.ts"
 T_ROWS_SRC = "src/areas/pm/excel/tenant.rows.ts"
 UT_SHEET = "src/areas/core/excel/unit-type.sheet.ts"
 UT_IMP_SRC = "src/areas/core/excel/unit-type.import.ts"
+O_IMP = "src/areas/pm/excel/ownership.import.test.ts"
+O_ROWS = "src/areas/pm/excel/ownership.rows.test.ts"
+O_SHEET = "src/areas/pm/excel/ownership.sheet.ts"
+O_IMP_SRC = "src/areas/pm/excel/ownership.import.ts"
+O_ROWS_SRC = "src/areas/pm/excel/ownership.rows.ts"
+O_REG_SRC = "src/areas/pm/excel/ownership.registration.ts"
+# Ticket 06 moved resolveName out of the units import into the kernel, because a second sheet
+# needed it. Two ticket-04 plants were anchored in the old file and the runner reported them as
+# COULD NOT PLANT rather than as passes - which is the whole reason it checks the anchor count.
+RESOLVE_SRC = "src/kernel/excel/resolve-name.ts"
 DECL_SRC2 = "src/kernel/excel/sheet-declaration.ts"
 
 PLANTS = [
@@ -140,12 +150,12 @@ PLANTS = [
      '      const resolved = { ok: true as const, candidate: { id: "x", name: typedType } };',
      U_IMP),
 
-    ("near matches stop seeing a typo, which is what they exist for", U_IMP_SRC,
+    ("near matches stop seeing a typo, which is what they exist for", RESOLVE_SRC,
      "      const allowed = Math.min(key.length, other.length) >= 5 ? 2 : 1;\n      return editDistanceWithin(key, other, allowed);",
      "      return false;",
      U_IMP),
 
-    ("two buildings of one name are guessed between rather than refused", U_IMP_SRC,
+    ("two buildings of one name are guessed between rather than refused", RESOLVE_SRC,
      "  if (exact.length > 1) {", "  if (false && exact.length > 1) {", U_IMP),
 
     ("the building's floor count stops applying to its units", U_IMP_SRC,
@@ -169,9 +179,7 @@ PLANTS = [
     # unique the moment unit types were registered, so the plant could not be placed at all - which
     # the suite reported as a hole rather than as a pass, correctly.
     ("units start being counted against the plan", SOURCES,
-     "   */
-  allowanceResource: null,", '   */
-  allowanceResource: "buildings",', ROUTE),
+     "   */\n  allowanceResource: null,", '   */\n  allowanceResource: "buildings",', ROUTE),
 
     ("a money column is added to the units sheet", U_SHEET,
      '    {\n      header: "Rooms",',
@@ -231,6 +239,57 @@ PLANTS = [
     ("the form's own schema stops judging a unit type row", UT_IMP_SRC,
      "    const parsed = unitTypeCreateSchema.safeParse(bodyFromValues(row.values));",
      "    const parsed = { success: true as const, data: bodyFromValues(row.values) as never };", UT),
+
+    # ------------------------------------------------------ ticket 06: unit owners
+    ("a unit that already has an owner may be given another one", O_IMP_SRC,
+     "      if (active) {", "      if (false && active) {", O_IMP),
+
+    ("an earlier owner's time may be overlapped", O_IMP_SRC,
+     "      if (reaches && !activeOf.get(unit.id)) {",
+     "      if (false && reaches && !activeOf.get(unit.id)) {", O_IMP),
+
+    ("a unit may be owned from a day in the future", O_IMP_SRC,
+     "    if (startDate && startDate.getTime() > today.getTime()) {",
+     "    if (false && startDate && startDate.getTime() > today.getTime()) {", O_IMP),
+
+    ("two rows of one file may claim the same unit", O_IMP_SRC,
+     "      if (firstRow !== undefined) {", "      if (false && firstRow !== undefined) {", O_IMP),
+
+    ("any login will do, not only an owner's", O_IMP_SRC,
+     "  const owners = people.filter((p) => p.role === OWNER_ROLE);",
+     "  const owners = people;", O_IMP),
+
+    ("the login lookup stops being scoped to the company", O_IMP_SRC,
+     "      where: { companyId, isDeleted: false },\n      select: { id: true, name: true, email: true, role: true },",
+     "      where: { isDeleted: false },\n      select: { id: true, name: true, email: true, role: true },", O_IMP),
+
+    ("a row nobody filled in becomes a rejection, so the exported file cannot be uploaded back", O_IMP_SRC,
+     "    if (!typedEmail && !typedDate) {\n      return { rowNumber: row.rowNumber, cells: row.cells, reasons, create: null };\n    }",
+     "    if (false) {\n      return { rowNumber: row.rowNumber, cells: row.cells, reasons, create: null };\n    }", O_IMP),
+
+    ("the assignment form's own schema stops judging a row", O_IMP_SRC,
+     "      const parsed = unitAssignmentUpsertSchema.safeParse({ ownerId, startDate });",
+     "      const parsed = { success: true as const, data: { ownerId, startDate } };", O_IMP),
+
+    ("the sheet offers to END an ownership", O_SHEET,
+     '      header: "Owned until",\n      field: "endDate",\n      kind: "date",\n      exportOnly: true,',
+     '      header: "Owned until",\n      field: "endDate",\n      kind: "date",', O_ROWS),
+
+    ("the export stops being scoped to the company", O_ROWS_SRC,
+     "  const where: Prisma.UnitWhereInput = {\n    companyId,\n    isDeleted: false,",
+     "  const where: Prisma.UnitWhereInput = {\n    isDeleted: false,", O_ROWS),
+
+    ("a unit with nobody against it is left out of the file", O_ROWS_SRC,
+     "    if (mine.length === 0) {\n      // The row the file exists for: a unit with nobody against it, waiting for an email and a date.",
+     "    if (mine.length === 0) {\n      continue;\n      // The row the file exists for: a unit with nobody against it, waiting for an email and a date.", O_ROWS),
+
+    ("unassignedOnly hands back the units that DO have an owner", O_ROWS_SRC,
+     "    ...(filters.unassignedOnly ? { ownerships: { none: ACTIVE_OWNERSHIP } } : {}),",
+     "    ...(filters.unassignedOnly ? { ownerships: { some: ACTIVE_OWNERSHIP } } : {}),", O_ROWS),
+
+    ("a manager's excluded units are dropped on the way through the port", O_REG_SRC,
+     "      ...(scope.excludeUnitIds ? { excludeUnitIds: scope.excludeUnitIds } : {}),",
+     "", O_ROWS),
 ]
 
 

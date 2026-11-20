@@ -15,6 +15,8 @@ import { getSheetTemplate } from "@/areas/platform/excel/sheet-template.controll
 import { registerModuleSheet } from "@/areas/platform/excel/sheet-registry";
 import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
 import { TENANT_IMPORTER, TENANT_SOURCE } from "@/areas/pm/excel/tenant.registration";
+import { OWNERSHIP_SHEET } from "@/areas/pm/excel/ownership.sheet";
+import { OWNERSHIP_IMPORTER, OWNERSHIP_SOURCE } from "@/areas/pm/excel/ownership.registration";
 
 /**
  * `/api/v1/admin/sheets` - the spreadsheet engine's routes (item Z, tickets 01 to 03).
@@ -125,6 +127,7 @@ const withSheetScope = Object.assign(
  * is not handed in here fails there rather than going quiet.
  */
 registerModuleSheet({ declaration: TENANT_SHEET, source: TENANT_SOURCE, importer: TENANT_IMPORTER });
+registerModuleSheet({ declaration: OWNERSHIP_SHEET, source: OWNERSHIP_SOURCE, importer: OWNERSHIP_IMPORTER });
 
 const router = Router();
 
