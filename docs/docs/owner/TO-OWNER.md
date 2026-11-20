@@ -101,6 +101,36 @@ better found here than at 08.
 
 ---
 
+## 20 Nov - ticket 07a: unit types. And item Z has run out of buildable work
+
+`469c87e`. The catalogue the units sheet matches against - the sheet a company fills in first. A test
+now drives both in order: import the types, then import units naming one of them, and the unit comes
+out carrying the catalogue's own spelling.
+
+**The service charge rate is excluded, and this is where that matters most:** it is the monthly Owner
+Service Charge for every unit of the type. One cell, multiplied by every unit, every month. A file
+that carries such a column has it ignored, and that is planted both ways.
+
+### What is buildable is now finished. Everything left is blocked, and not on me:
+
+| ticket | blocked on |
+|---|---|
+| **05b** delete the old tenant import | the **web worktree**, with B, R and O/P - the dialog that calls it ships today |
+| **06** owners | **item R has not landed.** `PmBuildingOwner` does not exist on this branch, and the half-open interval and the NOT_ASKED origin are the whole ticket |
+| **07b** plots | **there is no Plot model in the schema at all.** Not a sheet waiting on a gate: the record does not exist yet |
+| **08** quota basis | **item C has not landed** (no quota basis in this schema), and it is the one I said I would bring to you before building rather than after |
+| **09 to 12** the nine export writers | the **web worktree** |
+
+So every remaining piece of item Z waits on one of three things: the diff-guard self-protection proof
+(which blocks the web gate, and B, R and C landing), the Plot record not existing, or your word on
+the quota basis.
+
+**That makes the diff-guard proof the one thing standing in front of everything.** It is a
+three-line change - the proof's throwaway worktree needs to resolve `typescript`, and not by a
+junction - and it is the question at the top of this file.
+
+---
+
 ## The gate, honestly
 
 | step | verdict |
@@ -108,7 +138,7 @@ better found here than at 08.
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 41 planted defects | **41 of 41 caught**, baseline green first, every file restored byte-identical |
+| 46 planted defects | **46 of 46 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
 **That last line needs your word.** The suite reports every file passed and nothing failed, then exits
