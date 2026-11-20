@@ -111,23 +111,84 @@ out carrying the catalogue's own spelling.
 Service Charge for every unit of the type. One cell, multiplied by every unit, every month. A file
 that carries such a column has it ignored, and that is planted both ways.
 
-### What is buildable is now finished. Everything left is blocked, and not on me:
+### What is left, and what it waits on (amended 20 Nov: 06 was not blocked):
 
 | ticket | blocked on |
 |---|---|
 | **05b** delete the old tenant import | the **web worktree**, with B, R and O/P - the dialog that calls it ships today |
-| **06** owners | **item R has not landed.** `PmBuildingOwner` does not exist on this branch, and the half-open interval and the NOT_ASKED origin are the whole ticket |
+| **06** owners | ~~item R has not landed~~ - **BUILT.** I had this wrong: the ticket named a building-owner record that does not exist, but the record it is about does, per unit. The one half held back is creating an owner LOGIN, which is the question at the top of this file |
 | **07b** plots | **there is no Plot model in the schema at all.** Not a sheet waiting on a gate: the record does not exist yet |
 | **08** quota basis | **item C has not landed** (no quota basis in this schema), and it is the one I said I would bring to you before building rather than after |
 | **09 to 12** the nine export writers | the **web worktree** |
 
 So every remaining piece of item Z waits on one of three things: the diff-guard self-protection proof
 (which blocks the web gate, and B, R and C landing), the Plot record not existing, or your word on
-the quota basis.
+the quota basis - plus the owner-login question above, which gates only the last half of 06.
 
 **That makes the diff-guard proof the one thing standing in front of everything.** It is a
 three-line change - the proof's throwaway worktree needs to resolve `typescript`, and not by a
 junction - and it is the question at the top of this file.
+
+---
+
+## 20 Nov - ticket 06: unit owners. And I was wrong that it was blocked
+
+`da855b2`. **I told you ticket 06 was blocked on item R. It was not.** The ticket named a
+building-owner record that does not exist here, and I reported that instead of asking whether the
+thing it is about exists under another name. It does - `Ownership`, the owner of a unit, with the
+same half-open interval - and it is the record all of pm's owner money is keyed on. A blocker is a
+fact about the code, so from now on I check it against the code and not against the ticket's words.
+
+**What is built.** Export the units with nobody against them, type an email and a date beside the
+ones you know, upload the same file back. The rows you did not touch are LEFT ALONE - not created,
+and not a rejection - so the file does not have to be cut down first. That is driven end to end
+through the real routes.
+
+**What it refuses matters more than what it creates.** A unit that already has an owner is refused,
+with the recorded owner named: left to itself the code would have ended that ownership on the row's
+date, closed its Management Mandate and frozen the fee terms on it. Your own form will not do that
+without a tick - "must be true to take Units away from their current Owner" - and a file has no box
+to tick. An earlier owner whose time reaches past the date is refused with the clash named. Nothing
+ends an ownership, and nothing splits a unit between joint owners: both of those are a sale, with
+nine checks a spreadsheet would walk past.
+
+### Needs your word: may a spreadsheet create an owner login?
+
+It cannot today, so a row naming an owner you have not added yet is refused with words that say what
+to do. That is the honest answer, and it is also the bottleneck: in a migration of two hundred units
+the owners are most of the typing.
+
+I did not decide this one, because getting it wrong is **irreversible**. Three facts together:
+
+- `User.password` is required, and a password typed into a spreadsheet is a password in somebody's
+  Downloads folder and in an email thread.
+- `User.email` is unique across **every** company on the platform.
+- every password route on this branch sits behind `authenticate` - there is no "forgot password",
+  and no way for your office to set one for somebody else.
+
+So a login created with a random password could never be signed into, could never be fixed, and
+would permanently hold that owner's real email address. That is not a thing to undo later.
+
+The way out is small and is a product decision, not a spreadsheet one: **an invite or a set-password
+link for a new owner.** Once that exists, this sheet can create owners in the same breath as their
+units, and so can your owners screen. Say the word and I will cost it.
+
+### The gate
+
+| | |
+|---|---|
+| typecheck | clean |
+| ticket 06's own tests | 37 cases, green (20 import, 17 export) |
+| the engine's routes | 48 cases, green |
+| the architecture ratchets | mapped floor raised 534 -> 539 in this commit |
+| 59 planted defects | **59 of 59 caught** |
+
+**And a defect in my own gate, found by using it.** `scripts/sheet-engine-plants.py` - the runner I
+told you the next ticket would inherit - **did not parse**. A multi-line string broke when I copied
+it out of the scratchpad into the repository, so what I committed was a Python syntax error. Nothing
+was wrong with the 46 results I reported: those came from the working copy. But the thing I handed
+on was broken, and I only found out because this ticket used it. Repaired, and the whole set re-run
+through the repaired file.
 
 ---
 
@@ -138,7 +199,7 @@ junction - and it is the question at the top of this file.
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 46 planted defects | **46 of 46 caught**, baseline green first, every file restored byte-identical |
+| 59 planted defects | **59 of 59 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
 **That last line needs your word.** The suite reports every file passed and nothing failed, then exits
@@ -168,6 +229,13 @@ that is gate tooling, which is yours.
 3. **The web half of 01–03 is not built.** There is no screen for any of 01 to 04: everything above is reachable only by
    the API. Tickets 01 and 03 do say "from the Buildings screen", so this is genuinely unmet, not
    descoped by me. Its own ticket, or part of 04?
+4. **May a spreadsheet create an owner login?** (ticket 06, 20 Nov - the full argument is in that
+   section above). It cannot today, so a row naming an owner you have not added yet is refused. I did
+   not decide it because it is irreversible: `User.password` is required, `User.email` is unique
+   across every company, and no password route works for somebody who cannot already sign in - so a
+   login made with a random password could never be used, never be fixed, and would hold that
+   owner's real email for good. The way out is an invite or set-password link, which is a product
+   decision. Say the word and I will cost it.
 
 ---
 
@@ -176,9 +244,11 @@ that is gate tooling, which is yours.
 **05b** - deleting the old tenant import with the dialog that calls it - is blocked on the web gate,
 with B, R and O/P.
 
-Tickets 06 to 12: owners, unit types and plots,
-the quota basis, then the three migration batches that retire the nine export writers and the
-contract that drops both spreadsheet libraries from the web app.
+**06 (owners) and 07a (unit types) are built.** What is left of 06 is creating the owner login, which
+is question 4 above. What is left of 07 is plots, and there is no Plot model in this schema at all.
+
+Tickets 08 to 12: the quota basis, then the three migration batches that retire the nine export
+writers and the contract that drops both spreadsheet libraries from the web app.
 
 Ticket 08, the quota basis, is the one that will trip the Module tripwire, and it is the one I will
 bring to you **before** building rather than after: it is the divisor every share is computed from.
