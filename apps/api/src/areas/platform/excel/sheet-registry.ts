@@ -39,21 +39,60 @@ export interface RegisteredSheet {
   importer: SheetImporter;
 }
 
-export const SHEETS: readonly RegisteredSheet[] = [
+/**
+ * The sheets whose entity belongs to core, imported here so they are present by construction.
+ */
+const CORE_SHEETS: readonly RegisteredSheet[] = [
   { declaration: BUILDING_SHEET, source: BUILDINGS_SOURCE, importer: BUILDINGS_IMPORTER },
   // Units come after buildings because a unit's sheet names its building, and the person filling it
   // in should export the buildings first to see the names the importer will be matching.
   { declaration: UNIT_SHEET, source: UNITS_SOURCE, importer: UNITS_IMPORTER },
 ];
 
+/**
+ * A MODULE'S SHEET CANNOT BE IMPORTED HERE, so it is handed in.
+ *
+ * `src/architecture/areas.ts`: platform reads kernel and core, and that is all. A Module may read
+ * platform; platform may never read a Module. The tenants sheet is pm's, the plots sheet will be
+ * sales', the quota basis will be assoc's - so none of them can appear in the list above, and this
+ * registry would otherwise have been a core-only engine that stopped at ticket 04.
+ *
+ * The composition root hands them in (`src/routes/admin/sheets/Sheets.Routes.ts`), which is the one
+ * place that may read every area - the same way core is handed the Company's country and the engine
+ * is handed billing's allowance check.
+ *
+ * WHAT MAKES A PORT SAFE HERE, having argued in this very file that a port is not: a registration
+ * can be forgotten, and then a drift test enumerates a shorter list and passes. So the test that
+ * enumerates the sheets reads the FOLDERS as well - every `*.sheet.ts` under `src/areas/<area>/excel`
+ * must be in the list - and it lives in the composition root, where it can load the wiring before
+ * it looks. A forgotten registration fails there; it does not go quiet.
+ */
+const moduleSheets = new Map<string, RegisteredSheet>();
+
+export function registerModuleSheet(entry: RegisteredSheet): void {
+  moduleSheets.set(entry.declaration.key, entry);
+}
+
+/** For a test that wants the registry as it ships, with nothing handed in. */
+export function clearModuleSheets(): void {
+  moduleSheets.clear();
+}
+
+/** Every sheet the system knows right now: core's, and whatever the root has handed in. */
+export function sheets(): readonly RegisteredSheet[] {
+  return [...CORE_SHEETS, ...moduleSheets.values()];
+}
+
 /** The sheet for a URL key, or null - which the caller answers as a 404. */
 export function sheet(key: string | undefined): RegisteredSheet | null {
   if (!key) return null;
-  return SHEETS.find((s) => s.declaration.key === key) ?? null;
+  return sheets().find((s) => s.declaration.key === key) ?? null;
 }
 
 /** The declarations alone, for the rules that are about shape. Derived, never a second list. */
-export const SHEET_DECLARATIONS: readonly SheetDeclaration[] = SHEETS.map((s) => s.declaration);
+export function sheetDeclarations(): readonly SheetDeclaration[] {
+  return sheets().map((s) => s.declaration);
+}
 
 export function sheetDeclaration(key: string | undefined): SheetDeclaration | null {
   return sheet(key)?.declaration ?? null;
