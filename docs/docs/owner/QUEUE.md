@@ -1,4 +1,4 @@
-# BUDGET, until Monday 3 PM — read before spending anything
+# BUDGET, until the reset — Sunday 23 November, 3 PM — read before spending anything
 
 The weekly limit was at **96%**. Until the reset:
 
@@ -9,6 +9,27 @@ The weekly limit was at **96%**. Until the reset:
 4. **Two agents at most.** Depth over width.
 5. **If the limit cuts a cycle, that is rule 5** — wait, then resume from FROM-OWNER and this file.
    Nothing is lost.
+
+## The order in force — FROM-OWNER 19 Nov 06:30, ruling 1 (unchanged, restated 21 Nov)
+
+**Folded in from FROM-OWNER 06:30 on 21 Nov.** The rulings below had been given and were not in this
+file; V, W and X still read as waiting on him and the outage question, the lane and J's registration
+were absent entirely. A queue that asks for a word already given spends the budget twice.
+
+1. **Explain U first** — the exit 1 with a green reporter. **With the owner's hypothesis: one mongod
+   per agent**, because it coincided with two agents on one. Private subfolders were the file half of
+   that lesson; this is the port half.
+2. **Then run the full gate on the API stack.** The low-memory kill was the machine, not a refusal.
+3. **Then land what it clears: B, R, and O/P's API half, in that order.** **B does not land until U is
+   clean.**
+4. **Then the money lane opens with D** — and not before: "starting the biggest re-key in the queue on
+   three items of unlanded work, where the gate cannot answer, reads as progress tonight and as the
+   cause next week."
+5. **Then S**, small, its own run. **S's rule is adopted as written: a gate must not be able to answer
+   differently on two machines with the same code.**
+
+**Deferred by him, named so nothing waits silently:** **L** (the FIXED fee) — the page is written, he
+rules after reading it, before K reaches the lane; it blocks nothing today.
 
 ## New item Z — 19 Nov 06:50
 
@@ -56,12 +77,20 @@ is answered. **Nothing in this queue is waiting for the owner.**
 | L | the FIXED management fee's third answer | **DONE — the page is written**, `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md` | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
 | S | **A gate whose answer depends on the machine, not the code** | next, **small, its own run** | Two found tonight, same family. **(a)** `tsconfig.json`'s `include` names `.next/dev/types/**/*.ts` explicitly, so excluding `.next` does not save it, and web `tsc` fails on an invalid file **the dev server writes** - Next edits that config itself, so the verdict turns on whether a dev server ran recently. **(b)** fixed already (`973a891`): the env guard blanked only keys a local `.env` happened to define, so a machine without one - i.e. CI - got no protection. **The rule to take from both: a gate must not be able to answer differently on two machines with the same code** |
 | T | **C's residuals, from the money review** | **DONE** — four fixed, the fifth left with a reason | **(a)** the save path's label is numbers-only, so a refusal raised without the preview still prints "Unit A-1" twice; **(b)** an N+1 **inside** the repeated-number branch is unpinned - the no-repeat case asserts zero reads, the two-Building case does not assert one; **(c)** "where those are equal" has no plural antecedent in the one-point sentence; **(d)** `compareUnitNumberThenId` is exported and imported nowhere; **(e)** `period-owners` still orders by raw id, now the only unit ordering in the file that is not the house order |
-| W | **The diff guard cannot be told about a deletion** | **needs your word** | A `D` is always a violation and the refusal says *"on the allowlist for modification, not deletion"*, so **a dead file this guard watches cannot be removed at all** without changing the guard. It bit tonight: a dead, unmeasured second writer of the company's theme tokens was deleted **on the colour guard's own written advice** - *"delete the file, or rename its hook"* - and a different guard refused it. I built the fix (a declared `deleted` list that answers only a `D`, with a **stale declaration failing** so it cannot become a standing permission) and **the attempt to edit the guard was correctly stopped as undermining oversight. I did not work around it.** The file is restored and still pinned. **Your call: close the gap, or rename the hook instead and leave the file.** |
-| X | **Two doors to a colour nobody measured** | next, **with V, not before it** | **(a)** `companySchema` accepts a **3-digit** hex and does **not** lower-case, and it governs **two API routes** - `POST /global/company/setup` and `PUT /global/company/update/:id` - not the create form, which sends no colour and has no input bound to either field. Closing it forces the lower-casing and contrast questions together, so it belongs **with V**. **(b)** `pdfBrandColor` and `pdfAccentColor` have **no hex validation at all** and are painted straight into a document - now more visible because the corrected copy sends people to that screen |
+| W | **The diff guard cannot be told about a deletion** | **RULED 19 Nov 06:30 - his word given** | **Close the gap with the fix already built: the declared `deleted` list, answering only a `D`, with a stale declaration failing.** Renaming the hook to keep a dead file forever "would institutionalise a lie in the pin list". **This is him authorising the guard change** - and he said the stop was correct: "a guard edit is the owner's to approve, and you did not work around it, which is exactly the behaviour the stop exists to protect". **It lands as its own change, reviewed by someone who did not write it.** Previously: | A `D` is always a violation and the refusal says *"on the allowlist for modification, not deletion"*, so **a dead file this guard watches cannot be removed at all** without changing the guard. It bit tonight: a dead, unmeasured second writer of the company's theme tokens was deleted **on the colour guard's own written advice** - *"delete the file, or rename its hook"* - and a different guard refused it. I built the fix (a declared `deleted` list that answers only a `D`, with a **stale declaration failing** so it cannot become a standing permission) and **the attempt to edit the guard was correctly stopped as undermining oversight. I did not work around it.** The file is restored and still pinned. **Your call: close the gap, or rename the hook instead and leave the file.** |
+| X | **Two doors to a colour nobody measured** | **RULED 19 Nov 06:30** - next, with V | **Six-digit, lower-cased hex only**, on both API routes and on `pdfBrandColor` / `pdfAccentColor`. **The pdf pair also passes the same contrast boundary as the dashboard pair. One validator; a colour that enters anywhere passes the same door.** Previously: | **(a)** `companySchema` accepts a **3-digit** hex and does **not** lower-case, and it governs **two API routes** - `POST /global/company/setup` and `PUT /global/company/update/:id` - not the create form, which sends no colour and has no input bound to either field. Closing it forces the lower-casing and contrast questions together, so it belongs **with V**. **(b)** `pdfBrandColor` and `pdfAccentColor` have **no hex validation at all** and are painted straight into a document - now more visible because the corrected copy sends people to that screen |
 | Y | **Line endings decide whether a plant tests anything** | **DONE** — `harness/plant.mjs`, committed, self-testing, **in review** | `core.autocrlf=true`, **no `.gitattributes`**, so a file's endings on disk depend on who last wrote it - and an agent's own plant moves them. **Three-way, measured both languages:** Python with any anchor is safe (its read translates `
 `); node with a **single-line** anchor is safe; node with a **multi-line** anchor **silently does nothing**. One plant came back green having never applied. **The API worktree has no Python at all**, so a plant there defaults to node - and that is exactly where the CRLF file with the unguarded change lives. **The fix is that a plant must ASSERT IT APPLIED** (anchor found, bytes changed, revert byte-for-byte), in something committed, recording the table as the REASON and not as a rule to remember. **A `.gitattributes` is NOT the fix and could make things worse**: tonight's Python writes are benign *because* autocrlf normalises on commit, and `* -text` or `eol=crlf` would turn each of them into a whole-file diff retroactively. That safety rests on an unversioned local setting nobody has written down |
-| V | **The server does not measure contrast** - only the screen does | next, **your call on the shape** | A direct `PUT` can store an unreadable pair. **MY FIRST RULING ON THIS WAS WRONG: I said the consequence was bounded because such a pair paints nothing. It painted invoices.** `pdf-settings.ts` fell through to the dashboard pair for a document's brand colour, which is printed on the invoice, the bill, the owner invoice and the association owner statement - **including the line carrying the amount due** - and the PDF form arrived pre-filled with it, so an administrator pressing Save was enough. **Fixed:** document colours now come only from the PDF settings screen, with three tests and both plants red. **Still true that the API does not measure contrast**, and still right not to copy the recipe there - *"a ratio measured on one mix and painted with another is a number nobody measured"*. Closing it properly needs **one implementation both repos read** |
-| U | **B's unexplained exit code** | **blocking B** | One mongo run **exited 1 while its own JSON reporter said 8 passed, 0 failed, success true**. Four further runs exited 0. It coincided with two agents on one mongod. **B does not land until this is clean**: a suite green in its own words and red in the shell is a question, not a pass. The rule it tests is yours - a verdict comes from a JSON reporter or an exit code - and this is the first time the two have disagreed rather than one being absent |
+| V | **The server does not measure contrast** - only the screen does | **RULED 19 Nov 06:30** - next, with X | **Yes, the API refuses an unreadable pair at the boundary, the house way. Do NOT copy the recipe** - "a ratio measured on one mix and painted with another is a number nobody measured" stands. **The recipe lives once per repo and a drift test joins them**, the same join as the catch-up labels and the quota basis names: if the two copies part, a test reddens by name. That is "one implementation both repos read" at the price this fault deserves. Previously: | A direct `PUT` can store an unreadable pair. **MY FIRST RULING ON THIS WAS WRONG: I said the consequence was bounded because such a pair paints nothing. It painted invoices.** `pdf-settings.ts` fell through to the dashboard pair for a document's brand colour, which is printed on the invoice, the bill, the owner invoice and the association owner statement - **including the line carrying the amount due** - and the PDF form arrived pre-filled with it, so an administrator pressing Save was enough. **Fixed:** document colours now come only from the PDF settings screen, with three tests and both plants red. **Still true that the API does not measure contrast**, and still right not to copy the recipe there - *"a ratio measured on one mix and painted with another is a number nobody measured"*. Closing it properly needs **one implementation both repos read** |
+| U | **B's unexplained exit code** | **RULED 19 Nov 06:30 - endorsed, still blocking B, and FIRST in the order** | **The rule is now two-way: the reporter and the exit code must agree; a disagreement is a failure under both readings, never a question to pick the kinder answer to.** With the hypothesis to test: **one mongod per agent** - it coincided with two agents on one. **This is the same disagreement item Z has been reporting as its own open question since 20 Nov** (suite: 0 failures, `success: true`, exit 1 on `[vitest-worker]: Timeout calling "onTaskUpdate"`), so the two are one item, not two. Previously: | One mongo run **exited 1 while its own JSON reporter said 8 passed, 0 failed, success true**. Four further runs exited 0. It coincided with two agents on one mongod. **B does not land until this is clean**: a suite green in its own words and red in the shell is a question, not a pass. The rule it tests is yours - a verdict comes from a JSON reporter or an exit code - and this is the first time the two have disagreed rather than one being absent |
+
+## Ruled 19 Nov 06:30, and missing from this file until 21 Nov
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| — | **The outage question - which colours a dashboard wears when the theme cannot be fetched** | **RULED - endorsed, not merely pinned** | **Wear the stale colours, indefinitely.** "A theme colour is decoration; a dashboard that flips to someone else's navy mid-outage looks broken and frightens the client." The two rules that make stale safe are already law: **the meaning colours are never themeable**, so nothing can lie, and **the cache key ensures the stale colour is at least this company's**. **Never block rendering on fetching a theme.** |
+| — | **The money lane** | **SHUT, and it stays shut** | Until the gate runs green **and** B, R and O/P have landed. **Then D opens it.** His words, adopted as the ruling: starting the biggest re-key in the queue on three items of unlanded work, where the gate cannot answer, "reads as progress tonight and as the cause next week". |
+| J | **The durable loop** | **RULED - register the task** | It is built and dry-runs. **First act after registering: stop it once with the off switch and show him the line in `TO-OWNER.md` that it stopped.** "A kill switch proved before it is needed is the only kind that counts." |
 
 ## Two standing rules added today
 
@@ -91,42 +120,8 @@ is answered. **Nothing in this queue is waiting for the owner.**
   MOVE IT when an edition is finished: down past the table that is now history.
 -->
 
-# The run of 18 November 2026, 15:25 — six hours, nothing left to measure
+# The finished editions are in `QUEUE-ARCHIVE.md`
 
-**Read `FROM-OWNER.md`'s top section first — "six hours, and every decision taken".** All six
-measurements of the 14:00 run are ruled there. **This run contains no measuring and no questions.** **A, B, C and F are independent — run them in parallel, one orchestrator issuing the commands.**
-
-**Why the last run was an hour:** my 14:00 brief said *measure anything whose size is unknown and
-bring me the number rather than starting it.* It did, and then the queue's next item was a decision
-of mine. **The stop was in the brief. It was not a fault of the work.**
-
-**Every report carries the provenance line** — who built it, who reviewed it, on which model. A
-report without it is a defect in the report.
-
-## The order for these six hours
-
-| # | item | status | the ruling it rests on |
-|---|---|---|---|
-| 0 | **The continuity loop on this machine** — a timer that re-asks the protocol question, with the seven rules | **DONE (15:36)** — minutes, not an hour: the timer already exists on this machine (Claude Code's own self-paced loop), armed with the protocol prompt verbatim. **Session-scoped, so it dies with the terminal**; the durable scheduled-task version is NOT built and is the hour he said not to spend. Rules 1–4 are my behaviour, not the timer's, and TO-OWNER says so. Off switch: "stop the loop". | FROM-OWNER 15:40. **Never auto-approves anything on the "still ask me" list; stops and writes the question. Every gate runs as it runs now. One line per cycle in `TO-OWNER.md`. An off switch in one step. It is not continuity and must not be called continuity.** If it is bigger than an hour, say so and go straight to A. |
-| A | **The token swap, whole** — all 25 declarations, `--navy` → `--brand`, `--gold` → `--accent`, 69 refs in 16 files, same change | **DONE — `c815aae`** on `spike/b21-ui`, 22 files, 69 live references → 0. **`--gold` became `--highlight`, not `--accent`**: that name is shadcn's hover/selection fill read by every component, and `--brand-accent` is overwritten per company at runtime — both verified before accepting the deviation. Four small decisions left for him in the brief, incl. the dashboard hero still being a navy illustration. | FROM-OWNER §2. Accent → mint; selected → a tint of brand green; **"Vacant" gets its own chart colour, not a brand one**; rail flat `#0B1420`, no gradient; dark keeps `tokens-dark.css`'s structure with green hues; **switch stays hidden**. PWA blue and the 23 images are a separate job, listed and done after. **E-mail and PDF templates keep their own palette — deliberately. Write that down where the next reader will find it.** |
-| B | **The reservation link, four-day version — no payment on it** | **BUILDING** — schema landed (`4442cb7`, `ReservationLink`). Deviation recorded: with no payment there is nothing for "single-use" to mean at the moment of reading, so `usedAt` is stamped by the act that consumes it — staff recording the deposit — and expiry does the rest, which is his own release rule. | FROM-OWNER §1. Life = shorter of 72h and move-in. **Reserves nothing until the deposit is recorded; first payer wins; expiry is the release. No pre-paid hold.** |
-| C | **The quota tool, stage one** | **BUILT AND HELD — a money decision is with him.** 24 plants, all red. But the single remainder holder carries up to (units − 1) points: at 70 equal units, 202bp against 142, ~42% more levy for one owner. Arithmetic re-checked by the orchestrator. **Not landed, and no screen is being built on it**, until he answers "largest-remainder" or "leave it as one holder". Independent review in progress. | FROM-OWNER §4. Three bases, the computation, the remainder **assigned deliberately and named on screen**, one balanced save per building. Effective-dating is stage two. |
-| D | **Owner money re-keyed off login ids onto `Person`** — money lane, behind the current item | next (lane) — **not started**, waiting for C to clear the worktree and for the lane | FROM-OWNER §3. Five models key an owner's money on their login id. Reviewed by someone who did not write it. |
-| E | **The platform subscription invoice** — money lane, behind D | next (lane) | FROM-OWNER §6 and the 14:00 four rules: our logo, **never posts to the company's books**, its own number sequence, a receipt with an amount. Rate card raised later. |
-| F | **The platform console** from `docs/ui/platform-console.html` | **DONE — `4c1a75b`**. Built to the mockup; roughly a dozen of the mockup's own figures left off, each listed with the API field it would need, because "a dashboard that shows a figure it cannot compute teaches people to distrust the ones it can". The old platform dashboard is NOT deleted — it still answers at `/dashboard/global/overview`. | the mockup is ruled; build it as it stands. |
-| G | anything still marked **next** below | — | in the order it already has |
-
-**Not now, and keep the number:** the payroll gate (30–40h, 45–60 with the price rule). **When a
-client asks for payroll by name, we answer the same day.**
-
-**Not now, and it is not what I thought:** the duplicate-person list. There is none — what exists is
-a save-time warning on one creation path out of four, written to an audit field nobody queries.
-**Build the list before the screen, and not this week.**
-
----
-
----
-
-**The retired queue of 16 November (and its lane rows, all DONE or restated above) is in
-`QUEUE-ARCHIVE.md`.** The live queue is this file, above this line. Do not read the archive
-in a routine cycle.
+Moved there on 21 November, under the 06:40 ruling that every file an agent reads at resume
+stays under ~25KB. The 18 November 15:25 six-hour run is the newest of them. **The live queue is
+everything above the `LIVE-QUEUE-ENDS-HERE` marker**; nothing was deleted.

@@ -181,3 +181,47 @@ Manager guide going from 11 to 16 pages under the 200pt floor; and the 13 glossa
 `glossary.md` but have no bullet on the Admin guide's glossary page. The five questions at the foot of the 20:30 `TO-OWNER.md` were all answered in the 23:25
 note except two that became work rather than decisions (`/financial`, the guide pages), and both are
 in the queue above.
+
+---
+
+# Moved from QUEUE.md on 21 November 2026 (the 06:40 size ruling)
+
+# The run of 18 November 2026, 15:25 — six hours, nothing left to measure
+
+**Read `FROM-OWNER.md`'s top section first — "six hours, and every decision taken".** All six
+measurements of the 14:00 run are ruled there. **This run contains no measuring and no questions.** **A, B, C and F are independent — run them in parallel, one orchestrator issuing the commands.**
+
+**Why the last run was an hour:** my 14:00 brief said *measure anything whose size is unknown and
+bring me the number rather than starting it.* It did, and then the queue's next item was a decision
+of mine. **The stop was in the brief. It was not a fault of the work.**
+
+**Every report carries the provenance line** — who built it, who reviewed it, on which model. A
+report without it is a defect in the report.
+
+## The order for these six hours
+
+| # | item | status | the ruling it rests on |
+|---|---|---|---|
+| 0 | **The continuity loop on this machine** — a timer that re-asks the protocol question, with the seven rules | **DONE (15:36)** — minutes, not an hour: the timer already exists on this machine (Claude Code's own self-paced loop), armed with the protocol prompt verbatim. **Session-scoped, so it dies with the terminal**; the durable scheduled-task version is NOT built and is the hour he said not to spend. Rules 1–4 are my behaviour, not the timer's, and TO-OWNER says so. Off switch: "stop the loop". | FROM-OWNER 15:40. **Never auto-approves anything on the "still ask me" list; stops and writes the question. Every gate runs as it runs now. One line per cycle in `TO-OWNER.md`. An off switch in one step. It is not continuity and must not be called continuity.** If it is bigger than an hour, say so and go straight to A. |
+| A | **The token swap, whole** — all 25 declarations, `--navy` → `--brand`, `--gold` → `--accent`, 69 refs in 16 files, same change | **DONE — `c815aae`** on `spike/b21-ui`, 22 files, 69 live references → 0. **`--gold` became `--highlight`, not `--accent`**: that name is shadcn's hover/selection fill read by every component, and `--brand-accent` is overwritten per company at runtime — both verified before accepting the deviation. Four small decisions left for him in the brief, incl. the dashboard hero still being a navy illustration. | FROM-OWNER §2. Accent → mint; selected → a tint of brand green; **"Vacant" gets its own chart colour, not a brand one**; rail flat `#0B1420`, no gradient; dark keeps `tokens-dark.css`'s structure with green hues; **switch stays hidden**. PWA blue and the 23 images are a separate job, listed and done after. **E-mail and PDF templates keep their own palette — deliberately. Write that down where the next reader will find it.** |
+| B | **The reservation link, four-day version — no payment on it** | **BUILDING** — schema landed (`4442cb7`, `ReservationLink`). Deviation recorded: with no payment there is nothing for "single-use" to mean at the moment of reading, so `usedAt` is stamped by the act that consumes it — staff recording the deposit — and expiry does the rest, which is his own release rule. | FROM-OWNER §1. Life = shorter of 72h and move-in. **Reserves nothing until the deposit is recorded; first payer wins; expiry is the release. No pre-paid hold.** |
+| C | **The quota tool, stage one** | **BUILT AND HELD — a money decision is with him.** 24 plants, all red. But the single remainder holder carries up to (units − 1) points: at 70 equal units, 202bp against 142, ~42% more levy for one owner. Arithmetic re-checked by the orchestrator. **Not landed, and no screen is being built on it**, until he answers "largest-remainder" or "leave it as one holder". Independent review in progress. | FROM-OWNER §4. Three bases, the computation, the remainder **assigned deliberately and named on screen**, one balanced save per building. Effective-dating is stage two. |
+| D | **Owner money re-keyed off login ids onto `Person`** — money lane, behind the current item | next (lane) — **not started**, waiting for C to clear the worktree and for the lane | FROM-OWNER §3. Five models key an owner's money on their login id. Reviewed by someone who did not write it. |
+| E | **The platform subscription invoice** — money lane, behind D | next (lane) | FROM-OWNER §6 and the 14:00 four rules: our logo, **never posts to the company's books**, its own number sequence, a receipt with an amount. Rate card raised later. |
+| F | **The platform console** from `docs/ui/platform-console.html` | **DONE — `4c1a75b`**. Built to the mockup; roughly a dozen of the mockup's own figures left off, each listed with the API field it would need, because "a dashboard that shows a figure it cannot compute teaches people to distrust the ones it can". The old platform dashboard is NOT deleted — it still answers at `/dashboard/global/overview`. | the mockup is ruled; build it as it stands. |
+| G | anything still marked **next** below | — | in the order it already has |
+
+**Not now, and keep the number:** the payroll gate (30–40h, 45–60 with the price rule). **When a
+client asks for payroll by name, we answer the same day.**
+
+**Not now, and it is not what I thought:** the duplicate-person list. There is none — what exists is
+a save-time warning on one creation path out of four, written to an audit field nobody queries.
+**Build the list before the screen, and not this week.**
+
+---
+
+---
+
+**The retired queue of 16 November (and its lane rows, all DONE or restated above) is in
+`QUEUE-ARCHIVE.md`.** The live queue is this file, above this line. Do not read the archive
+in a routine cycle.

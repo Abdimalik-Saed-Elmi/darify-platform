@@ -364,6 +364,60 @@ function parseTier2Stack() {
   return `${tip ? `tip \`${tip}\`${ref ? ` (\`${ref[0]}\`)` : ""}` : ""}; ledger: ${ver ? clip(plain(ver[1]), 150) : "unparsed"}; ${where}`;
 }
 
+// ---------------------------------------------------------------- 2b. the owner's rulings on record
+/*
+ * Added 21 November 2026, on the owner's instruction: "Either make scripts/status/generate.mjs read
+ * FROM-OWNER.md as well, or stop generating it. A status report telling me I owe a decision I have
+ * already made is worse than no report."
+ *
+ * TWO THINGS ABOUT THAT INSTRUCTION TURNED OUT NOT TO BE SO, and the fix is shaped by them rather
+ * than by the words:
+ *
+ *   1. The report he saw - docs/owner/STATUS-2026-11-19.pdf, generated 11:01 - was NOT produced by
+ *      this script. Nothing produces it: it is a hand-built two-page PDF committed once (8317b0b),
+ *      and no script in this repository writes a PDF at all. So "stop generating it" was already
+ *      true, and editing this file would not have prevented it.
+ *   2. This script never read TO-OWNER.md or QUEUE.md either. Its "waiting on you" section is the
+ *      runbook's human steps, and its open-question counts come from docs/questions/ round files,
+ *      whose ids (Q0.x) share no vocabulary with the queue's lettered items (U, V, W, X). So no
+ *      amount of reading FROM-OWNER.md could have suppressed those rows by matching them.
+ *
+ * The real cause was the queue being stale against his 06:30 rulings, and that is fixed at the
+ * source. What this section adds is the thing that makes the class of fault visible rather than
+ * repeatable: the report now carries HIS OWN RULINGS, with the date of each, next to anything it
+ * claims is owed. A report that lists a decision as outstanding without ever reading the file the
+ * answers live in cannot tell an unanswered question from an unrecorded answer - and it should not
+ * be able to make that claim silently.
+ *
+ * It deliberately does NOT try to match rulings to question ids. A wrong "answered" hides a real
+ * open decision, which is worse than the fault being fixed; so this lists and dates, and leaves the
+ * reading to a human.
+ */
+function rulingsHtml() {
+  const rel = "owner/FROM-OWNER.md";
+  const t = read(rel);
+  if (!t) return miss(rel, "the owner's rulings");
+  const heads = [...t.matchAll(/^# From the owner\s*[\u2014-]\s*([^\n]+)$/gm)];
+  if (!heads.length) return miss(rel, "no 'From the owner' message heading");
+  const rows = [];
+  for (let i = 0; i < heads.length; i += 1) {
+    const body = t.slice(heads[i].index, i + 1 < heads.length ? heads[i + 1].index : t.length);
+    const subject = plain(heads[i][1]);
+    const rulings = [...body.matchAll(/^## (\d+\.\s*[^\n]+)$/gm)].map((m) => plain(m[1]));
+    rows.push({ subject, rulings });
+  }
+  const head = `<p class="state">The owner's rulings as this file records them, newest first. <b>This report does not decide whether a ruling closes a question</b> - the ids do not share a vocabulary - it shows what he has answered and when, so a claim that something is owed can be checked against it.</p>`;
+  const body = rows
+    .map(
+      (r) =>
+        `<tr><td>${esc(clip(r.subject, 120))}</td><td>${
+          r.rulings.length ? r.rulings.map((x) => esc(clip(x, 90))).join("<br>") : "<i>no numbered rulings in this message</i>"
+        }</td></tr>`,
+    )
+    .join("");
+  return `${head}<table><thead><tr><th>Message</th><th>The rulings in it</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
 // ---------------------------------------------------------------- 4. Phase 0 steps
 function parsePhase0() {
   const rel = "plans/PHASE-0-plan.md";
@@ -905,6 +959,7 @@ ${alarm()}
 <div class="grid">
 <section><h2>${NO_PRODUCTION ? "Built versus on the integration line" : "Deployed versus built"}</h2>${dvbHtml()}</section>
 <section><h2>${NO_PRODUCTION ? "Waiting on you (what is still live after ADR-049)" : "Waiting on you, in runbook order"}</h2>${runbookHtml()}</section>
+<section style="grid-column:1/-1"><h2>What the owner has already ruled (docs/owner/FROM-OWNER.md)</h2>${rulingsHtml()}</section>
 <section><h2>Phase 0 steps and their golden-master results</h2>${phase0Html()}</section>
 <section><h2>Tier 1 and Tier 2</h2>${tiersHtml()}</section>
 ${NO_PRODUCTION ? `<section style="grid-column:1/-1"><h2>Brief 11 sections (this run)</h2>${brief11Html()}</section>` : ""}

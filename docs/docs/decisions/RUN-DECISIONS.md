@@ -260,3 +260,24 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - AS-17. (Orchestrator filter) R7-AS-3, a correction's replacement booked at `max(paidAt, cancelledAt)` while its receipt says `paidAt`, is not filed: it is A2 E-6's fix (AS-5), the receipt keeps the owner's date, and the statement labels the line.
 - AS-18. (Orchestrator filter) R7-AS-7, which roles may record an exclusion, resolve a mismatch or cancel a payment, is not filed: every assoc route is ADMIN-only today (SW-4), so the answer is Company admins until layer 3 is split by role.
 - AS-19. (Orchestrator filter) R7-AS-8, `fundRef` not yet required on every association line, is not filed: no association lines exist outside harnesses, so the order is backfill (AS's one-shot script, unrun) then require, with the `FUND_DIMENSION` check added at that point. Carried to integration or the next brief.
+
+### Item Z ticket 06, question 5's answer (2026-11-21)
+
+- Z6-1. The owner-password rule reads BOTH the role the login has and the role the request assigns.
+  Reading only one leaves a one-call exception (`{ role: ADMIN, password }` on an owner, or
+  `{ role: PROPERTY_OWNER, password }` on a tenant), and a rule with an exception nobody can state is
+  not a rule.
+- Z6-2. The guard sits in the handler, not on the `/admin` route, because `CompanyUsers.Routes` is
+  mounted under `/admin` and `/manager` and the handler is the only thing both share.
+- Z6-3. 403 with a `code`, following `MANAGER_ADMIN_ROLE_FORBIDDEN` in the same file, and the message
+  names the invitation. Smaller than a new refusal vocabulary, and a refusal that does not say what to
+  do instead reads as a broken screen.
+- Z6-4. A refused attempt writes `action: "REFUSED"` to the audit log as well as a log line, and the
+  audit write is best-effort: `createAuditLog` rethrows, so an awaited failure would answer the caller
+  500 instead of 403. The record must never replace the refusal.
+- Z6-5. Not extended to HRM (`PUT /admin/hrm/staff/:employeeId`) or to the four creation paths. Both
+  remove a working capability, so both went to the owner (questions 6 and 7) rather than being taken
+  as the smaller option. Neither is reachable for an owner created by the owners sheet.
+- Z6-6. No plant for the guard's position in the handler: a plant is one substitution and a move is
+  two places. Proved by hand instead - moved back below the e-mail check, the case failed 400, file
+  restored byte-identical - and that is recorded in the plant runner rather than left implicit.

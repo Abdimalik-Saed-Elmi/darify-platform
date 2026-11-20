@@ -251,3 +251,126 @@ Three plants were deleted with the rule they proved, named in the runner rather 
 A fourth was never added: a plant for the fictional role would have been a HOLE, because the thing
 that catches it is a test case, and I had first written it against a file that checks nothing of the
 kind.
+
+---
+
+## Built, 21 November - question 5's answer: an administrator does not type an owner's password
+
+`PUT /api/v1/admin/users/:userId` refuses a `password` for a property owner. The ruling, verbatim and
+in full: **"narrow that PUT off owner passwords"**.
+
+The owners sheet gives each imported owner `unguessablePassword()`, and phase 6's invitation is how
+they choose their own. But `updateCompanyUser` wrote a password for anybody in `TENANT_ROLES`, and
+that list includes PROPERTY_OWNER - so the invitation was the polite path, not the only one, and an
+administrator could set an owner's password, sign in as them, and leave an audit row reading
+"Updated user". That is what the 20 November review uncovered and what question 5 asked.
+
+403 `OWNER_PASSWORD_FORBIDDEN`, naming the invitation, because a refusal that does not say what to do
+instead reads as a broken screen. **Both roles are read** - the one the login has and the one the
+request is giving it - or the rule has a one-call exception: `{ role: ADMIN, password }` on an owner,
+or `{ role: PROPERTY_OWNER, password }` on a tenant. The refusal comes before the length check, so a
+weak password for an owner is answered as the owner rule and not as "at least 8 characters", which
+would tell an administrator a longer one would work. A refused attempt writes an audit row
+(`action: "REFUSED"`), because the objection in question 5 was that the old behaviour was invisible,
+and a `logger.warn` nobody opens is not an answer to that.
+
+Still allowed, and pinned so a later tightening has to argue with a test: an owner's name, phone,
+switch, e-mail and role; a colleague administrator's password; a manager's password. A guard that
+refuses too much is as wrong as one that refuses too little.
+
+### The handler is mounted twice, and my first draft said it was not
+
+`CompanyUsers.Routes` is mounted under `/api/v1/admin/users` behind `authorize(ADMIN)` **and** under
+`/api/v1/manager/users` behind `checkRole([MANAGER])` + `requireManagerScope`, where
+`MANAGER_CREATABLE_ROLES` also includes PROPERTY_OWNER. The guard's first header said only an
+administrator reaches this handler. Reading the manager router rather than assuming is what found the
+second mount. The guard sits in the handler - the one thing both mounts share - and the route test
+drives both, with the refusal identified by its `code`, because `checkRole` and `MANAGER_NO_BUILDING`
+answer 403 too and a bare status would not tell them apart.
+
+### The sweep for other doors, and the one it missed
+
+Every `password:` write under `src/` was read before the guard was written, because three claims of
+the form "this is the only place" have already been wrong in this ticket. `OwnerController`,
+`BranchUsers`, `TenantController`, `owner-login.service` and `CompanyController` all CREATE a login
+and refuse an e-mail that exists; `ownerUpdateSchema` carries neither a password nor an e-mail; the
+utility screen's target lookup pins `role: UTILITY_ADMIN`; `/settings/reset-password` and the OTP
+pair both act on `req.user.id` and the first demands the current password.
+
+**And the sweep still missed one, which a review found.** `PUT /api/v1/admin/hrm/staff/:employeeId`
+(`syncEmployeeUser`) writes a password onto an **existing** login and takes a role whose enum
+includes PROPERTY_OWNER, behind the same `authorize(ADMIN)`. Verified, and verified bounded: it
+reaches only a login HRM itself created, because `existingUserId` is the employee's own `userId` and
+`User.email` is unique, so no owner from the owners sheet, the owners screen or the unit bootstrap can
+be adopted into it. An administrator who creates owner-roled staff in HRM chose that password already
+- the same power as creating an owner, which this ruling does not touch. So the guard binds for the
+population it is for; the HRM door is named rather than closed, and it is in the owner's question 7.
+
+### What it does not close - and item 1 decides whether any of it binds
+
+1. **The invitation link itself.** `dispatchInvitation` hands the link back to the CALLER whenever the
+   e-mail could not be sent, and platform e-mail is unconfigured in this system today - so an
+   administrator can invite an owner, read the link out of the response, and accept it with a password
+   of their choosing. **Two calls, no e-mail edit.** The audit row says `linkHandedOver: true`, so it
+   is recorded rather than silent, but it is not refused. On 20 November I removed a rule about
+   exactly this *because* an administrator could set an owner's password anyway. That premise was true
+   then. **This ruling is what makes it false.** Withholding the link has its own cost - an owner
+   whose company has no working e-mail could never sign in at all - so it goes back to the owner
+   rather than being decided here a second time. Question 6.
+2. **The e-mail address.** Still writable for an owner, and the invitation route e-mails the link to
+   whatever address is on the row (verified: `OwnerInviteController` selects `email` fresh and hands
+   it to `sendInvitationEmail`). Change the address, invite, set the password, change it back: four
+   audited steps, no notice to the owner. Refusing it would leave nothing that can fix an address
+   mis-typed at import. Question 6.
+3. **Role laundering across three calls.** `{ role: ADMIN }`, `{ password }`, `{ role:
+   PROPERTY_OWNER }`. Each lawful alone; three audit rows, two naming a role change, are what catch
+   it. Closing it means deciding whether an administrator may change an owner's role at all.
+4. **Creation, deliberately.** `POST /admin/users`, `POST /admin/owners`, the unit bootstrap and the
+   branch-users screen all still let an administrator type a new owner login's password. So the rule
+   this makes is "an administrator may choose an owner's password at birth, never after". Nobody has
+   said that in so many words, which is why it is written down. Question 7.
+
+### Two review findings I checked and did not accept
+
+**"The PLANTED role case is vacuous - built from the enum it checks against."** Checked instead of
+argued: `role: "BUILDING_MANAGER"` was put back into the fixture and the case failed with
+`expected [...6 roles] to include 'BUILDING_MANAGER'`; the file was restored byte-identical. It cannot
+fail against today's fixtures, which is true of every green test, and it fails on the defect it is
+for. It has no plant on purpose - the thing that catches a made-up role IS a case, so a plant would
+have to break the case to prove the case.
+
+**ADR-018 (frozen API responses) as a hard violation.** ADR-018 answers Q0.3, about the Phase 0 field
+move not changing shapes, and its evidence argument is that identical JSON proves no screen changed.
+A deliberate owner ruling is not that drift. But the reviewer's underlying point is right and is in
+TO-OWNER.md: this is the first deliberate change to an existing endpoint's **accepted input**, and
+that deserves an ADR rather than a line in a controller comment. Not minted here; ADRs are the design
+authority's.
+
+### Taken on the recommendation
+
+- Both roles read, not just the assigned one. One-call exceptions make a rule nobody can state.
+- The refusal before the length check and before the e-mail-uniqueness query. Both reviews found the
+  second; the guard was 140 lines too low and `{ email: <taken>, password }` on an owner answered
+  "Email already in use".
+- An audit row as well as a log line, best-effort, so a failed record cannot turn the refusal into a
+  500 (`createAuditLog` rethrows).
+- Not extended to HRM or to creation. Both are named for the owner instead, because narrowing either
+  removes a working capability.
+
+### The gate
+
+| | |
+|---|---|
+| typecheck | clean |
+| business-day, both zones | clean |
+| the new work | 14 cases, through both mounts of the real router |
+| this handler's coverage before today | **none** - no test anywhere drove `updateCompanyUser` |
+| 9 planted defects, the new ones | 9 of 9 caught, baseline green first, files restored byte-identical |
+| the guard's position | no plant possible (a plant is one substitution, a move is two places); proved by hand instead, red at 400, restored byte-identical |
+| the PM characterisation sweep | unchanged at 448 answers: it posts `{}`, so no password, so no refusal |
+| the architecture ratchets | mapped floor stays 546 - one test file added, no mapped source file |
+
+The frontend has not been touched and will need to: the company users screen should stop offering a
+password box on a property owner's row and offer "send invitation" there instead. Until it does, an
+administrator who types one gets a clear 403 naming the invitation - the right failure, not a finished
+screen. Web worktree, with 05b and 09-12.
