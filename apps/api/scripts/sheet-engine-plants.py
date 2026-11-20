@@ -15,7 +15,7 @@ ROOT = r"C:\dev\sukaan-wt\b23-excel"
 ROUTE = "src/routes/admin/sheets/sheets.route.test.ts"
 ROWS = "src/areas/core/excel/building.rows.test.ts"
 IMP = "src/areas/core/excel/building.import.test.ts"
-REG = "src/areas/platform/excel/sheet-registry.test.ts"
+REG = "src/areas/platform/excel/sheet-registry.test.ts"  # the registry's own mechanics only
 SRC = "src/areas/platform/excel/sheet-sources.test.ts"
 PORT = "src/areas/platform/excel/sheet-allowance-port.test.ts"
 DECL = "src/kernel/excel/sheet-declaration.test.ts"
@@ -24,6 +24,9 @@ WB = "src/kernel/excel/workbook.test.ts"
 SVC = "src/areas/core/building-create.service.test.ts"
 U_IMP = "src/areas/core/excel/unit.import.test.ts"
 U_ROWS = "src/areas/core/excel/unit.rows.test.ts"
+T_IMP = "src/areas/pm/excel/tenant.import.test.ts"
+T_ROWS = "src/areas/pm/excel/tenant.rows.test.ts"
+RULES = "src/routes/admin/sheets/sheet-rules.test.ts"
 
 SHEET = "src/areas/core/excel/building.sheet.ts"
 ROWS_SRC = "src/areas/core/excel/building.rows.ts"
@@ -40,29 +43,33 @@ U_SHEET = "src/areas/core/excel/unit.sheet.ts"
 U_IMP_SRC = "src/areas/core/excel/unit.import.ts"
 U_ROWS_SRC = "src/areas/core/excel/unit.rows.ts"
 SOURCES = "src/areas/platform/excel/sheet-sources.ts"
+T_SHEET = "src/areas/pm/excel/tenant.sheet.ts"
+T_IMP_SRC = "src/areas/pm/excel/tenant.import.ts"
+T_ROWS_SRC = "src/areas/pm/excel/tenant.rows.ts"
+DECL_SRC2 = "src/kernel/excel/sheet-declaration.ts"
 
 PLANTS = [
     ("the registry forgets a sheet that exists on disk", REG_SRC,
      "  { declaration: BUILDING_SHEET, source: BUILDINGS_SOURCE, importer: BUILDINGS_IMPORTER },\n",
-     "", REG),
+     "", RULES),
 
     ("an import column is marked as money", SHEET,
      '      help: "A whole number, or blank.",\n      example: 8,',
-     '      help: "A whole number, or blank.",\n      money: true,\n      example: 8,', REG),
+     '      help: "A whole number, or blank.",\n      money: true,\n      example: 8,', RULES),
 
     ("an import column READS like money and nobody marked it", SHEET,
      '    {\n      header: "Code",',
-     '    {\n      header: "Monthly rent",\n      field: "monthlyRent",\n      kind: "decimal",\n      help: "",\n    },\n    {\n      header: "Code",', REG),
+     '    {\n      header: "Monthly rent",\n      field: "monthlyRent",\n      kind: "decimal",\n      help: "",\n    },\n    {\n      header: "Code",', RULES),
 
     ("an id column appears on the template", SHEET,
      '  columns: [\n    {\n      header: "Building name",',
-     '  columns: [\n    {\n      header: "Id",\n      field: "id",\n      kind: "text",\n      help: "",\n    },\n    {\n      header: "Building name",', REG),
+     '  columns: [\n    {\n      header: "Id",\n      field: "id",\n      kind: "text",\n      help: "",\n    },\n    {\n      header: "Building name",', RULES),
 
     ("a sheet goes behind a Module with no gate on the route", SHEET,
-     "  module: null,", '  module: "assoc",', REG),
+     "  module: null,", '  module: "assoc",', RULES),
 
     ("a sheet is registered with a hollow source", REG_SRC,
-     "source: BUILDINGS_SOURCE", "source: null as never", SRC),
+     "source: BUILDINGS_SOURCE", "source: null as never", RULES),
 
     ("a declared column names a field the Building model does not have", SHEET,
      '    {\n      header: "Code",',
@@ -161,7 +168,41 @@ PLANTS = [
     ("a money column is added to the units sheet", U_SHEET,
      '    {\n      header: "Rooms",',
      '    {\n      header: "Monthly rent",\n      field: "monthlyRent",\n      kind: "decimal",\n      help: "",\n    },\n    {\n      header: "Rooms",',
-     REG),
+     RULES),
+
+    # ----------------------------------------------------------------- ticket 05: tenants
+    ("a Module's sheet is never handed to the registry, so no rule here checks it", ROUTES,
+     "registerModuleSheet({ declaration: TENANT_SHEET, source: TENANT_SOURCE, importer: TENANT_IMPORTER });",
+     "", RULES),
+
+    ("the phone a tenant already has stops being a clash", T_IMP_SRC,
+     "        if (already !== undefined) {\n          reasons.push(\n            `${already || \"Somebody\"} already has the phone number",
+     "        if (false && already !== undefined) {\n          reasons.push(\n            `${already || \"Somebody\"} already has the phone number",
+     T_IMP),
+
+    ("a phoneless row stops being matched at all, so one file imported twice doubles everybody", T_IMP_SRC,
+     "        const already = namesWithoutPhone.get(key);",
+     "        const already = undefined as string | undefined;", T_IMP),
+
+    ("a phoneless row is matched on NAME ALONE, refusing two real people who share one", T_IMP_SRC,
+     "    if (digits) byPhone.set(digits, name);\n    else if (name.trim()) namesWithoutPhone.set(nameKey(name), name);",
+     "    if (digits) byPhone.set(digits, name);\n    if (name.trim()) namesWithoutPhone.set(nameKey(name), name);",
+     T_IMP),
+
+    ("the form's own schema stops judging a tenant row", T_IMP_SRC,
+     "    const parsed = tenantCreateSchema.safeParse(bodyFromValues(row.values));",
+     "    const parsed = { success: true as const, data: bodyFromValues(row.values) as never };", T_IMP),
+
+    ("the dialog's own headings stop matching, so files people already have are rejected", T_SHEET,
+     'aliases: ["id number", "id no", "idnumber"],', 'aliases: ["idnumber"],', T_IMP),
+
+    ("a date of birth is written as a stringified timestamp instead of a date", DECL_SRC2,
+     "    if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;",
+     "    if (raw instanceof Date) return String(raw);", T_ROWS),
+
+    ("a lease filter the export cannot honour is accepted and silently ignored", T_ROWS_SRC,
+     '  const unsupported = ["buildingId", "unitId", "leaseStatus"].filter((k) => q[k] !== undefined && q[k] !== "");',
+     "  const unsupported: string[] = [];", T_ROWS),
 ]
 
 

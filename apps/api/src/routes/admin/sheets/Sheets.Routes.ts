@@ -12,6 +12,9 @@ import {
   postSheetRejects,
 } from "@/areas/platform/excel/sheet-import.controller";
 import { getSheetTemplate } from "@/areas/platform/excel/sheet-template.controller";
+import { registerModuleSheet } from "@/areas/platform/excel/sheet-registry";
+import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
+import { TENANT_IMPORTER, TENANT_SOURCE } from "@/areas/pm/excel/tenant.registration";
 
 /**
  * `/api/v1/admin/sheets` - the spreadsheet engine's routes (item Z, tickets 01 to 03).
@@ -109,6 +112,19 @@ const withSheetScope = Object.assign(
   },
   { sheetScope: true as const },
 );
+
+/* ---------------------------------------------------- the sheets platform may not import --------- */
+/*
+ * A Module's sheet is handed to the registry here, because this is the one place that may read every
+ * area: platform reads kernel and core and nothing else (src/architecture/areas.ts), so it cannot
+ * import a pm, assoc or sales declaration. Tenants are pm's; the plots sheet will be sales' and the
+ * quota basis assoc's, and they arrive the same way.
+ *
+ * Wiring and no logic: what a tenants sheet IS lives in pm, next to the records it reads. The drift
+ * test in sheet-rules.test.ts imports this file before it looks, so a sheet that exists on disk and
+ * is not handed in here fails there rather than going quiet.
+ */
+registerModuleSheet({ declaration: TENANT_SHEET, source: TENANT_SOURCE, importer: TENANT_IMPORTER });
 
 const router = Router();
 

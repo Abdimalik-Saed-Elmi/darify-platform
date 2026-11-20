@@ -171,7 +171,10 @@ describe("code dependencies between areas", () => {
      * review caught it: the floor had drifted nine files below the real count, which is precisely
      * what the sentence above forbids. 521 is what the test itself printed, not what I counted.
      */
-    const MAPPED_FLOOR = 521;
+    // 521 after the review that caught it at 512; 530 with tickets 04 and 05, whose services and
+    // sheets are all mapped files. Raised in the same commit that adds them, which is the rule this
+    // number exists to make mechanical rather than remembered.
+    const MAPPED_FLOOR = 530;
     const COMPOSITION_ROOT_CEILING = 107;
     expect(
       codeResult.mappedFiles.length,

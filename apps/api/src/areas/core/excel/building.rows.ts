@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { CellValue } from "@/kernel/excel/workbook";
-import type { SheetColumn } from "@/kernel/excel/sheet-declaration";
+import { cellForKind, type SheetColumn } from "@/kernel/excel/sheet-declaration";
 import { BUILDING_ADDRESS_ID_OMIT, rebuildBuildingAddressFields } from "@/areas/core/address/building-address-compat";
 import { buildingListQuerySchema } from "@/validation/admin/building/BuildingValidation";
 import { BUILDING_SHEET } from "./building.sheet";
@@ -87,8 +87,7 @@ const EXCEPTIONS: Record<string, (b: BuildingForExport) => CellValue> = {
   unitCount: (b) => b.unitCount,
 };
 
-const text = (v: unknown): CellValue => (v === null || v === undefined || v === "" ? null : String(v));
-const number = (v: unknown): CellValue => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const text = (v: unknown): CellValue => cellForKind("text", v);
 
 /**
  * Declared columns this file cannot read off a Building: not an exception above, and not a field of
@@ -115,8 +114,7 @@ export function columnsWithoutAValue(modelFields: readonly string[]): string[] {
 export function buildingExportCell(column: SheetColumn, building: BuildingForExport): CellValue {
   const exception = EXCEPTIONS[column.field];
   if (exception) return exception(building);
-  const raw = building[column.field];
-  return column.kind === "integer" || column.kind === "decimal" ? number(raw) : text(raw);
+  return cellForKind(column.kind, building[column.field]);
 }
 
 /**

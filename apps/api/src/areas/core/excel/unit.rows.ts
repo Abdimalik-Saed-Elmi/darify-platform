@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import type { SheetColumn } from "@/kernel/excel/sheet-declaration";
+import { cellForKind, type SheetColumn } from "@/kernel/excel/sheet-declaration";
 import type { CellValue } from "@/kernel/excel/workbook";
 import { companyUnitListQuerySchema } from "@/validation/admin/unit/UnitCompanyValidation";
 import { UNIT_SHEET } from "./unit.sheet";
@@ -73,8 +73,7 @@ export function unitExportWhere(companyId: string, filters: UnitExportFilters): 
 
 type UnitForExport = Record<string, unknown> & { id: string; building?: { name: string | null } | null };
 
-const text = (v: unknown): CellValue => (v === null || v === undefined || v === "" ? null : String(v));
-const number = (v: unknown): CellValue => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const text = (v: unknown): CellValue => cellForKind("text", v);
 
 /**
  * The columns that are not simply their own field: the building, which comes from the related
@@ -98,8 +97,7 @@ export function unitColumnsWithoutAValue(modelFields: readonly string[]): string
 export function unitExportCell(column: SheetColumn, unit: UnitForExport): CellValue {
   const exception = EXCEPTIONS[column.field];
   if (exception) return exception(unit);
-  const raw = unit[column.field];
-  return column.kind === "integer" || column.kind === "decimal" ? number(raw) : text(raw);
+  return cellForKind(column.kind, unit[column.field]);
 }
 
 /** Header row, then one row per unit, in the order the register shows them. */

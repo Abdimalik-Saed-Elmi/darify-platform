@@ -4,6 +4,11 @@ import { FinancialPaymentStatus, InvoiceStatus, LeaseStatus, UserRole } from "@p
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
+import {
+  createTenantRecord,
+  tenantFieldsFromCreateBody,
+  UserAlreadyTenantError,
+} from "@/areas/pm/tenant-create.service";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerTenantVisibleWhere } from "@/utils/manager-scope";
@@ -502,72 +507,35 @@ export const createTenant = async (req: Request, res: Response) => {
     const body = parsed.data;
     const linkUserId = body.userId;
 
-    if (linkUserId) {
-      await validateUserForTenantProfile(linkUserId, companyId);
-
-      const existingTenant = await prisma.tenant.findFirst({
-        where: {
-          companyId,
-          userId: linkUserId,
-          isDeleted: false,
-        },
-        select: { id: true },
-      });
-      if (existingTenant) {
-        return res.status(400).json({
-          success: false,
-          error: "This user is already a tenant in your company",
-        });
-      }
-
-      await promoteUserToTenantIfNeeded(linkUserId, companyId);
-    }
-
-    const tenant = await prisma.tenant.create({
-      data: {
-        companyId,
+    /*
+     * Item Z ticket 05: what a Tenant cannot be created without - its Person (ADR-026) and the rules
+     * for linking a login - lives in src/areas/pm/tenant-create.service.ts, which the spreadsheet
+     * import calls too. The order of the checks and the words of the refusal are unchanged.
+     */
+    let tenant;
+    try {
+      tenant = await createTenantRecord(companyId, tenantFieldsFromCreateBody(body), {
         ...(linkUserId ? { userId: linkUserId } : {}),
-        displayName: body.displayName,
-        title: body.title,
-        gender: body.gender,
-        contactEmail: body.contactEmail,
-        contactPhone: body.contactPhone,
-        idType: body.idType,
-        photoUrl: body.photoUrl,
-        emergencyContactName: body.emergencyContactName,
-        emergencyContactPhone: body.emergencyContactPhone,
-        reference2Name: body.reference2Name,
-        reference2Phone: body.reference2Phone,
-        occupation: body.occupation,
-        employer: body.employer,
-        nationalId: body.nationalId,
-        passportNumber: body.passportNumber,
-        nationality: body.nationality,
-        dateOfBirth: body.dateOfBirth ?? undefined,
-        notes: body.notes,
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            phone: true,
+        validateUser: validateUserForTenantProfile,
+        promoteUser: promoteUserToTenantIfNeeded,
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+              phone: true,
+            },
           },
         },
-      },
-    });
-
-    if (linkUserId) {
-      await prisma.user.update({
-        where: { id: linkUserId },
-        data: { companyId },
       });
+    } catch (e) {
+      if (e instanceof UserAlreadyTenantError) {
+        return res.status(400).json({ success: false, error: e.message });
+      }
+      throw e;
     }
-
-    // Phase 0 step 5: the Person is the identity record (ADR-026).
-    await syncTenantPerson(prisma, tenant.id);
 
     await createAuditLog({
       action: "CREATE",
@@ -656,33 +624,21 @@ export const importTenantsBulk = async (req: Request, res: Response) => {
             });
           }
 
-          const createdTenant = await tx.tenant.create({
-            data: {
-              companyId,
-              ...(tenantInput.userId ? { userId: tenantInput.userId } : {}),
-              displayName: tenantInput.displayName,
-              title: tenantInput.title,
-              gender: tenantInput.gender,
-              contactEmail: tenantInput.contactEmail,
-              contactPhone: tenantInput.contactPhone,
-              idType: tenantInput.idType,
-              photoUrl: tenantInput.photoUrl,
-              emergencyContactName: tenantInput.emergencyContactName,
-              emergencyContactPhone: tenantInput.emergencyContactPhone,
-              reference2Name: tenantInput.reference2Name,
-              reference2Phone: tenantInput.reference2Phone,
-              occupation: tenantInput.occupation,
-              employer: tenantInput.employer,
-              nationalId: tenantInput.nationalId,
-              passportNumber: tenantInput.passportNumber,
-              nationality: tenantInput.nationality,
-              dateOfBirth: tenantInput.dateOfBirth ?? undefined,
-              notes: tenantInput.notes,
-            },
-            select: { id: true },
+          /*
+           * THIS IS THE IMPORT ITEM Z REPLACES, and it is still here on purpose: the only caller is
+           * a dialog in the web app, and deleting this endpoint while that dialog ships would break
+           * the deployed product. Ticket 05 therefore splits - the new sheet is additive, and this
+           * path and the dialog go together, in one coordinated change.
+           *
+           * While it lives, it goes through the same service as the form and the new sheet, so a
+           * Tenant has one create path rather than two. Its own behaviour is untouched: the per-row
+           * catch below still commits the rows that worked, because the dialog reads that errors
+           * array and changing it now would change the product without being asked.
+           */
+          await createTenantRecord(companyId, tenantFieldsFromCreateBody(tenantInput), {
+            ...(tenantInput.userId ? { userId: tenantInput.userId } : {}),
+            tx,
           });
-          // Phase 0 step 5: the Person is the identity record (ADR-026).
-          await syncTenantPerson(tx, createdTenant.id);
 
           created += 1;
         } catch (error: unknown) {

@@ -48,6 +48,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { listRoutes } from "@/test-support/express-routes";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
 import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
+import { TENANT_SHEET } from "@/areas/pm/excel/tenant.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
@@ -619,5 +620,120 @@ describe("the units sheet, on the very same router", () => {
      */
     const registered = (await import("@/areas/platform/excel/sheet-registry")).sheet("units");
     expect(registered?.importer.allowanceResource).toBeNull();
+  });
+});
+
+describe("the tenants sheet: a Module's sheet on the same router", () => {
+  /*
+   * The first sheet platform cannot import. It reaches the engine because the composition root hands
+   * it in, and these cases prove the handing works through the real router rather than only in the
+   * registry's own test.
+   */
+  let TENANT_HEADERS: string[];
+
+  const tenantRow = (values: Record<string, CellValue>): CellValue[] => {
+    const cells: CellValue[] = TENANT_HEADERS.map(() => null);
+    for (const [header, value] of Object.entries(values)) {
+      const i = TENANT_HEADERS.indexOf(header);
+      if (i < 0) throw new Error(`no "${header}" column`);
+      cells[i] = value;
+    }
+    return cells;
+  };
+
+  const tenantFileOf = async (rows: CellValue[][]) =>
+    writeWorkbook([{ name: TENANT_SHEET.title, rows: [TENANT_HEADERS, ...rows] }]);
+
+  const countTenants = () => h.db.asGlobalClient.tenant.count({ where: { companyId: C, isDeleted: false } });
+
+  beforeAll(() => {
+    TENANT_HEADERS = templateHeaders(TENANT_SHEET);
+  });
+
+  it("has its own template, which came from pm", async () => {
+    const res = await download("/sheets/tenants/template.xlsx");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toBe('attachment; filename="tenants-template.xlsx"');
+
+    const sheet = await readSheet(res.body);
+    expect(sheet.name).toBe("Tenants");
+    expect(sheet.rows[0]).toEqual(templateHeaders(TENANT_SHEET));
+    expect(sheet.rows[0][0]).toBe("Full name");
+  });
+
+  it("the instructions say what a duplicate is matched on, including the phoneless case", async () => {
+    const res = await download("/sheets/tenants/template.xlsx");
+    const text = (await readSheet(res.body, "Instructions")).rows
+      .flat()
+      .filter((c): c is string => typeof c === "string")
+      .join("\n");
+    expect(text).toMatch(/a phone number you already have/);
+    expect(text).toMatch(/for a row with no phone, a name with no phone/);
+  });
+
+  it("imports them, and creates the Person each one must have", async () => {
+    const file = await tenantFileOf([
+      tenantRow({ "Full name": "Ahmed Yusuf", Phone: "+252615000000" }),
+      tenantRow({ "Full name": "Fadumo Ali" }),
+    ]);
+    const res = await post("/sheets/tenants/import", { fileName: "tenants.xlsx", file });
+
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(2);
+    expect(await countTenants()).toBe(2);
+    expect(await h.db.asGlobalClient.person.count({ where: { companyId: C } })).toBe(2);
+  });
+
+  it("PLANTED: a phone somebody already has stops the whole file", async () => {
+    h.db.seed("tenant", {
+      id: "t1",
+      companyId: C,
+      displayName: "Ahmed Yusuf",
+      contactPhone: "+252615000000",
+      isDeleted: false,
+      isActive: true,
+    });
+
+    const file = await tenantFileOf([
+      tenantRow({ "Full name": "Fadumo Ali", Phone: "+252615000001" }),
+      tenantRow({ "Full name": "Ahmed Y", Phone: "252 615 000 000" }),
+    ]);
+    const res = await post("/sheets/tenants/import", { fileName: "tenants.xlsx", file });
+
+    expect(res.status).toBe(422);
+    expect(json(res).data.rows[0].reasons[0]).toMatch(/Ahmed Yusuf already has the phone number/);
+    expect(await countTenants(), "the one that resolved is not created either").toBe(1);
+  });
+
+  it("exports the people back, and refuses a filter it cannot honour", async () => {
+    h.db.seed("tenant", {
+      id: "t1",
+      companyId: C,
+      displayName: "Ahmed Yusuf",
+      contactPhone: "+252615000000",
+      isDeleted: false,
+      isActive: true,
+    });
+
+    const res = await download("/sheets/tenants/export.xlsx");
+    expect(res.status).toBe(200);
+    expect((await readSheet(res.body)).rows[1][0]).toBe("Ahmed Yusuf");
+
+    const refused = await download("/sheets/tenants/export.xlsx?buildingId=b1");
+    expect(refused.status).toBe(400);
+    expect(JSON.parse(refused.body.toString("utf8")).error).toHaveProperty("buildingId");
+  });
+
+  it("records the run under tenants and the audit entry under TENANT", async () => {
+    const file = await tenantFileOf([tenantRow({ "Full name": "Ahmed Yusuf", Phone: "+252615000000" })]);
+    await post("/sheets/tenants/import", { fileName: "tenants.xlsx", file });
+
+    const runs = await h.db.asGlobalClient.importRun.findMany({ where: { companyId: C } });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ sheetKey: "tenants", rowsCreated: 1, outcome: "CREATED" });
+
+    const logs = await h.db.asGlobalClient.auditLog.findMany({ where: { companyId: C, entityType: "TENANT" } });
+    expect(logs).toHaveLength(1);
+    expect(logs[0].description).toMatch(/Created tenant Ahmed Yusuf \(imported from a spreadsheet\)/);
   });
 });

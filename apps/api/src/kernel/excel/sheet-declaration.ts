@@ -224,6 +224,32 @@ export function templateSheets(declaration: SheetDeclaration): SheetToWrite[] {
   ];
 }
 
+/**
+ * How a value is written into an export cell, given the kind the declaration gave the column.
+ *
+ * Buildings and units each had their own two-line `text` and `number` pair, which was fine until
+ * tenants arrived with a DATE: `String(aDate)` writes "Mon Apr 03 1990 00:00:00 GMT+0300" into a
+ * spreadsheet, which is not a date to Excel and not a date to a person either. A Date is written as
+ * a Date, so the cell is a real date cell that sorts and filters, and the importer reads it straight
+ * back (`read-rows.ts` takes a real date cell as it is).
+ *
+ * An empty string reads as blank, never as the word "null": a person scanning a column of nulls
+ * cannot tell which ones they were supposed to fill in.
+ */
+export function cellForKind(kind: ColumnKind, raw: unknown): CellValue {
+  if (raw === null || raw === undefined || raw === "") return null;
+  if (kind === "integer" || kind === "decimal") {
+    return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+  }
+  if (kind === "date") {
+    if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;
+    const parsed = new Date(String(raw));
+    return Number.isNaN(parsed.getTime()) ? String(raw) : parsed;
+  }
+  if (kind === "boolean") return typeof raw === "boolean" ? raw : String(raw);
+  return String(raw);
+}
+
 /** buildings-template.xlsx */
 export function templateFileName(declaration: SheetDeclaration): string {
   return declaration.key + "-template.xlsx";
