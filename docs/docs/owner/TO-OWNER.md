@@ -68,6 +68,39 @@ contradicts the screen is worse than one that is absent.
 
 ---
 
+## 20 Nov - ticket 05a: tenants on the engine, and a ticket that had to split
+
+`779a35a`. This is the one item Z was really about - the import that exists today reads the file in
+the browser, validates it there, and commits whatever rows happened to work.
+
+**The ticket said to delete that old import here. It cannot be done here.** The only caller of
+`POST /tenants/import` is the dialog in the web app, so deleting the endpoint while that dialog ships
+breaks the deployed product. So 05 splits: **05a is done** (tenants on the engine, additive), and
+**05b** deletes the endpoint and the dialog together - which needs the web worktree, and that is
+blocked on the same diff-guard proof as B, R and O/P. While the old path lives it goes through the
+same service as the form and the new sheet, so a Tenant has one create path instead of two.
+
+**The match rule you asked to be decided**, and the only one with two halves. With a phone: the row
+clashes with whoever has that number. With no phone - and the sheets people bring often have names
+and nothing else - it clashes only with an existing tenant who has the **same name and no phone**, a
+record it cannot be told apart from. Matching a phoneless row on name alone would refuse two real
+people who share a name, which here is an everyday name; not matching it at all would let one file
+uploaded twice double everybody in it.
+
+Phone numbers compare as digits only and deliberately no cleverer: a local `061...` and an
+international `+25261...` stay two numbers. Under your whole-file rule a **false** match rejects the
+entire upload with a reason its owner cannot act on, while a missed duplicate is one person to merge.
+
+**Their old headings still work.** People have been uploading files against column names kept inside
+a React component; an engine that rejected them would be a regression dressed as progress.
+
+**And the engine would have stopped at ticket 04.** Tenant belongs to Property Management, and the
+registry is platform's - which may read core and nothing else. So the composition root hands Module
+sheets in now. Tickets 07 (plots) and 08 (the quota basis) depend on that same mechanism, which is
+better found here than at 08.
+
+---
+
 ## The gate, honestly
 
 | step | verdict |
@@ -75,7 +108,7 @@ contradicts the screen is worse than one that is absent.
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 33 planted defects | **33 of 33 caught**, baseline green first, every file restored byte-identical |
+| 41 planted defects | **41 of 41 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
 **That last line needs your word.** The suite reports every file passed and nothing failed, then exits
@@ -110,7 +143,10 @@ that is gate tooling, which is yours.
 
 ## What is left of item Z
 
-Tickets 05 to 12: tenants (which deletes the import that exists today), owners, unit types and plots,
+**05b** - deleting the old tenant import with the dialog that calls it - is blocked on the web gate,
+with B, R and O/P.
+
+Tickets 06 to 12: owners, unit types and plots,
 the quota basis, then the three migration batches that retire the nine export writers and the
 contract that drops both spreadsheet libraries from the web app.
 
