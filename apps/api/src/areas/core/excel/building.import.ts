@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 import type { ReadResult, ReadValue } from "@/kernel/excel/read-rows";
 import type { CellValue } from "@/kernel/excel/workbook";
-import { normaliseHeader } from "@/kernel/excel/sheet-declaration";
+import { normaliseName } from "@/kernel/excel/sheet-declaration";
 import { buildingCreateSchema } from "@/validation/admin/building/BuildingValidation";
 import {
   buildingFieldsFromCreateBody,
@@ -33,13 +33,14 @@ const headerFor = (field: string): string =>
   BUILDING_SHEET.columns.find((c) => c.field === field)?.header ?? field;
 
 /**
- * How two building names are compared: the way a person compares them - case and spacing ignored.
+ * How two building names are compared: the way a person compares them - case and spacing ignored,
+ * and nothing else ignored.
  *
- * This is `normaliseHeader` from the kernel, which did exactly this for headings; it was copied out
- * character for character here until a review pointed at the two side by side. One of them is now
- * the one, and if the comparison ever changes it changes in both places at once.
+ * `normaliseName` is the kernel's one value comparison. It is NOT `normaliseHeader`, which folds
+ * punctuation so that a heading can be recognised however it was written; folding punctuation out
+ * of a name would make two different records look like one.
  */
-const nameKey = (name: string): string => normaliseHeader(name);
+const nameKey = (name: string): string => normaliseName(name);
 
 export interface PlannedRow {
   rowNumber: number;

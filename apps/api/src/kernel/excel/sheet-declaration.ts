@@ -96,9 +96,28 @@ export interface SheetDeclaration {
  */
 export const MAX_IMPORT_ROWS = 2_000;
 
-/** Lower-case, collapse runs of whitespace, drop surrounding space. How headers are compared. */
+/**
+ * How a HEADING is compared: lower-cased, with runs of whitespace, underscores, dots, slashes and
+ * hyphens all read as one space.
+ *
+ * Deliberately looser than `normaliseName` below, and it has to be: the tenant import that this
+ * engine replaces folded exactly these characters, so `id_number`, `id-number` and `ID Number` were
+ * all one heading. Anything narrower would reject files that imported last month.
+ */
 export function normaliseHeader(header: string): string {
-  return header.replace(/\s+/g, " ").trim().toLowerCase();
+  return header.replace(/[\s_./-]+/g, " ").trim().toLowerCase();
+}
+
+/**
+ * How a VALUE is compared: lower-cased, runs of whitespace collapsed, trimmed. Nothing else.
+ *
+ * This is the comparison behind every match rule - a building name, a unit number - and it must NOT
+ * fold punctuation the way a heading does. Unit "A-101" and unit "A 101" are two different doors,
+ * and a create-only import that treated them as one would refuse a real unit as a duplicate. The
+ * two functions were briefly one, which is how that nearly happened.
+ */
+export function normaliseName(value: string): string {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 /** The columns a person may fill in: everything except the export-only ones. */

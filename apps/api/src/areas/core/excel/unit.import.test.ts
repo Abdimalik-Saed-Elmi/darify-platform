@@ -232,6 +232,21 @@ describe("create-only, within the building and not across the company", () => {
     expect(plan.rows[0].create?.buildingId).toBe("b2");
   });
 
+  it("PLANTED: A-101 and A 101 are two doors, not one", async () => {
+    /*
+     * This is what the value comparison must NOT fold. If it folded hyphens the way a heading does,
+     * the second row here would be refused as a duplicate of the first - a real unit rejected on a
+     * migration, with a reason the person cannot act on.
+     */
+    seedBuilding("b1", "Baraka Apartments");
+    const plan = await planOf([
+      row({ Building: "Baraka Apartments", "Unit number": "A-101", Floor: 1 }),
+      row({ Building: "Baraka Apartments", "Unit number": "A 101", Floor: 1 }),
+    ]);
+    expect(plan.rejected).toBe(0);
+    expect(plan.willCreate).toBe(2);
+  });
+
   it("two rows of one file for the same unit are caught, naming the other row", async () => {
     seedBuilding("b1", "Baraka Apartments");
     const plan = await planOf([

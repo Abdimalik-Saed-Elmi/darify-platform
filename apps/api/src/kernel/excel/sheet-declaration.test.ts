@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   exportHeaders,
   MAX_IMPORT_ROWS,
+  normaliseName,
   headerLookup,
   importColumns,
   instructionRows,
@@ -69,6 +70,33 @@ describe("the three outputs come from the one declaration", () => {
     expect(lookup.get("name")?.field).toBe("name");
     // The export-only column is not offered to an import, by alias or by header.
     expect(lookup.has("value")).toBe(false);
+  });
+
+  it("PLANTED: a heading folds punctuation, so a file that imported last month still imports", () => {
+    /*
+     * The import this engine replaces folded whitespace, underscores, dots, slashes and hyphens into
+     * one space when matching a heading, so `id_number`, `id-number` and `ID Number` were one
+     * column. Anything narrower here rejects files people already have.
+     */
+    const lookup = headerLookup(SAMPLE);
+    for (const written of ["widget_name", "widget-name", "Widget.Name", "WIDGET / NAME"]) {
+      expect(lookup.get(normaliseHeader(written))?.field, written).toBe("name");
+    }
+  });
+
+  it("PLANTED: a VALUE does not fold punctuation, because two doors are two doors", () => {
+    /*
+     * The counterpart, and the reason these are two functions rather than one. Every match rule in
+     * the engine compares values with `normaliseName`: a create-only import that folded hyphens
+     * would read unit "A-101" and unit "A 101" as the same unit and refuse a real one as a
+     * duplicate. They were briefly one function, which is how that nearly happened.
+     */
+    expect(normaliseName("A-101")).not.toBe(normaliseName("A 101"));
+    expect(normaliseHeader("A-101"), "a heading would fold them, and that is the difference").toBe(
+      normaliseHeader("A 101"),
+    );
+    // What a value comparison DOES ignore: case, and runs of spaces.
+    expect(normaliseName("  Baraka   APARTMENTS ")).toBe(normaliseName("baraka apartments"));
   });
 
   it("the file name is the one a person will find again in their downloads folder", () => {

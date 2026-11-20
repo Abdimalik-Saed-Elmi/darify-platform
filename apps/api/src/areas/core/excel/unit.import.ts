@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import type { ReadResult, ReadValue } from "@/kernel/excel/read-rows";
-import { normaliseHeader } from "@/kernel/excel/sheet-declaration";
+import { normaliseName } from "@/kernel/excel/sheet-declaration";
 import type { CellValue } from "@/kernel/excel/workbook";
 import { unitCreateSchema } from "@/validation/admin/building/BuildingValidation";
 import { ensureBuildingProperty } from "@/areas/core/property/property.service";
@@ -29,8 +29,11 @@ import { UNIT_SHEET } from "./unit.sheet";
 const headerFor = (field: string): string =>
   UNIT_SHEET.columns.find((c) => c.field === field)?.header ?? field;
 
-/** How two names are compared: the way a person compares them. The kernel's one comparison. */
-const nameKey = (name: string): string => normaliseHeader(name);
+/**
+ * How two names are compared: the way a person compares them. The kernel's one VALUE comparison -
+ * not the heading one, which folds hyphens, and would make unit "A-101" and "A 101" one door.
+ */
+const nameKey = (name: string): string => normaliseName(name);
 
 interface Candidate {
   id: string;

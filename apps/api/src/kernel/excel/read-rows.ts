@@ -3,6 +3,7 @@ import {
   importColumns,
   MAX_IMPORT_ROWS,
   normaliseHeader,
+  normaliseName,
   type SheetColumn,
   type SheetDeclaration,
 } from "./sheet-declaration";
@@ -238,8 +239,10 @@ function readCellAs(column: SheetColumn, raw: CellValue): CellReading {
     }
 
     case "enum": {
-      const s = normaliseHeader(String(raw)).replace(/[\s-]+/g, "_");
-      const match = (column.values ?? []).find((v) => normaliseHeader(v).replace(/[\s-]+/g, "_") === s);
+      // A cell, so the VALUE comparison - then spaces and hyphens folded to underscores, because an
+      // enum is written MIXED_USE in the system and "mixed use" by a person.
+      const s = normaliseName(String(raw)).replace(/[\s-]+/g, "_");
+      const match = (column.values ?? []).find((v) => normaliseName(v).replace(/[\s-]+/g, "_") === s);
       if (match) return { value: match };
       return {
         reason: `${column.header} should be one of ${(column.values ?? []).join(", ")}, and this row has "${String(raw)}".`,
