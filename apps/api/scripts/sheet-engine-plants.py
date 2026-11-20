@@ -77,6 +77,12 @@ INV_ROUTE = "src/routes/admin/owner/owner-invite.route.test.ts"
 INV_GLOBAL_SRC = "src/controller/global/user/UserInvitationController.ts"
 INV_GLOBAL = "src/controller/global/user/UserInvitationController.test.ts"
 OWNER_ROUTES = "src/routes/admin/owner/Owner.Routes.ts"
+# The owner ruled on question 5 (21 Nov 2026): an administrator does not type an owner's password.
+# The guard lives in the company users screen, not the engine - but the owners SHEET is what creates
+# the logins it protects, and the invitation is the replacement it points at, so it is proved able to
+# fail here with the rest of ticket 06.
+CU_SRC = "src/controller/admin/user/CompanyUsers.Controller.ts"
+OWN_PW = "src/routes/admin/user/owner-password.route.test.ts"
 
 PLANTS = [
     ("the registry forgets a sheet that exists on disk", REG_SRC,
@@ -455,6 +461,52 @@ PLANTS = [
      'const linkFor = (token: string) => getInvitationUrl(token);\n'
      'void linkFor;',
      INV),
+    # ---- the owner-password narrowing (question 5, 21 Nov 2026) ----
+
+    ("a company administrator can type a property owner's password again", CU_SRC,
+     "    if (await rejectOwnerPasswordSet(req, res, user, nextRole, password)) return;\n\n",
+     "", OWN_PW),
+
+    ("the rule reads only the role being assigned, so one call can demote an owner and set it", CU_SRC,
+     "  if (target.role !== UserRole.PROPERTY_OWNER && nextRole !== UserRole.PROPERTY_OWNER) return false;",
+     "  if (nextRole !== UserRole.PROPERTY_OWNER) return false;", OWN_PW),
+
+    ("the rule reads only the role the login has, so one call can promote and set it", CU_SRC,
+     "  if (target.role !== UserRole.PROPERTY_OWNER && nextRole !== UserRole.PROPERTY_OWNER) return false;",
+     "  if (target.role !== UserRole.PROPERTY_OWNER) return false;", OWN_PW),
+
+    ("the rule refuses everybody's password, not just an owner's", CU_SRC,
+     "  if (target.role !== UserRole.PROPERTY_OWNER && nextRole !== UserRole.PROPERTY_OWNER) return false;",
+     "  if (false) return false;", OWN_PW),
+
+    ("the refusal answers 403 and lets the write happen anyway", CU_SRC,
+     "  res.status(403).json(OWNER_PASSWORD_FORBIDDEN);\n  return true;",
+     "  res.status(403).json(OWNER_PASSWORD_FORBIDDEN);\n  return false;", OWN_PW),
+
+    ("the refusal arrives as an ordinary bad request", CU_SRC,
+     "  res.status(403).json(OWNER_PASSWORD_FORBIDDEN);",
+     "  res.status(400).json(OWNER_PASSWORD_FORBIDDEN);", OWN_PW),
+
+    ("a short password for an owner is answered as a length complaint, which says a longer one would work", CU_SRC,
+     "  if (!password) return false;",
+     "  if (!password || String(password).length < 8) return false;", OWN_PW),
+
+    ("the refusal stops reaching the audit log, which is the log the owner reads", CU_SRC,
+     "  await createAuditLog({\n    action: \"REFUSED\",", "  await Promise.resolve({\n    action: \"REFUSED\",", OWN_PW),
+
+    # NO PLANT FOR THE GUARD'S POSITION, and why. Two reviews found it below the e-mail-uniqueness
+    # query, where `{ email: <taken>, password }` on an owner was answered "Email already in use".
+    # The fix moves the call ~140 lines up; a plant is ONE substitution in one place, so it cannot
+    # express a move, and faking it with a condition the helper cannot see would plant a defect the
+    # product could not have. What holds the position is the case "refuses an owner's password before
+    # it checks whether the e-mail is free", and that case was proved both ways by hand: the guard was
+    # put back below the e-mail check, the case failed with 400 "Email already in use", and the file
+    # was restored. Recorded here rather than left as a green case nobody has ever seen fail - the
+    # same reasoning as the fictional-role case, which is a case and not a plant for its own reason.
+    ("a refused takeover attempt leaves no trace, which was the owner's whole objection", CU_SRC,
+     "  logger.warn(\"Refused a password write on a property owner\", {\n    ownerId: target.id,",
+     "  logger.info(\"Refused a password write on a property owner\", {\n    ownerId: target.id,", OWN_PW),
+
 ]
 
 

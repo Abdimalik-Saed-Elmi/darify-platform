@@ -63,6 +63,135 @@ function rejectManagerAdminRole(
   return false;
 }
 
+/*
+ * AN OWNER'S PASSWORD IS NOT TYPED BY AN ADMINISTRATOR (the owner, 21 November 2026: "narrow that
+ * PUT off owner passwords", answering question 5 in TO-OWNER.md).
+ *
+ * `TENANT_ROLES` above is the list this screen manages, and it includes PROPERTY_OWNER - so until
+ * now `updateCompanyUser` wrote a password for an owner as readily as for a colleague. A company
+ * administrator could set any owner's password, sign in as that owner, and leave behind an audit
+ * row reading "Updated user". That is what the owner read in question 5 and ruled off.
+ *
+ * The capability is redirected, not withdrawn: `POST /api/v1/admin/owners/:ownerId/invite` sends
+ * the owner a link and the owner chooses their own password. An administrator who needs to help an
+ * owner who cannot get in still has something to click.
+ *
+ * BOTH ROLES ARE READ - the one the login has, and the one the request is giving it - because
+ * either alone leaves the rule with a one-call exception: `{ role: ADMIN, password }` on an owner,
+ * or `{ role: PROPERTY_OWNER, password }` on a tenant.
+ *
+ * WHAT THIS DOES NOT CLOSE. Written down because a guard whose limits are not stated gets believed
+ * further than it reaches, which is the mistake this ticket already made once. Two reviews found
+ * most of this list; the first draft of this comment claimed there was one door and named two gaps.
+ *
+ *   1. THE INVITATION LINK ITSELF, and this is the one that decides whether the rule means anything.
+ *      `dispatchInvitation` hands the link back to the CALLER whenever the e-mail could not be sent,
+ *      and platform e-mail is unconfigured in this system today - so an administrator can invite an
+ *      owner, read the link out of the response, and accept it with a password of their choosing.
+ *      Two calls, no e-mail edit. The audit row says `linkHandedOver: true`, so it is recorded
+ *      rather than silent, but it is not refused. I removed a rule about exactly this on 20 November
+ *      BECAUSE an administrator could set an owner's password anyway - see the account in
+ *      `invitation-dispatch.service.ts`. That premise was true then. **This ruling is what makes it
+ *      false**, and withholding the link has its own cost (an owner whose company has no working
+ *      e-mail could never sign in at all), so it goes back to the owner rather than being decided
+ *      here a second time. TO-OWNER.md question 6.
+ *   2. THE E-MAIL ADDRESS. This same handler still writes `email` for an owner, and the invitation
+ *      route e-mails the link to whatever address is on the row (verified: `OwnerInviteController`
+ *      selects `email` fresh and hands it to `sendInvitationEmail`). So: change the address, invite,
+ *      set the password, change it back. Four steps, all audited, no notice to the owner. Refusing
+ *      the change would leave nothing in the product that can fix an address mis-typed at import,
+ *      so it is a real decision either way. TO-OWNER.md question 6.
+ *   3. ROLE LAUNDERING ACROSS THREE CALLS. `{ role: ADMIN }`, then `{ password }`, then
+ *      `{ role: PROPERTY_OWNER }`. Each call is lawful on its own. What catches it is the audit
+ *      log: three rows on one login, two of them naming a role change. Closing it would mean
+ *      deciding whether an administrator may change an owner's role at all, which nobody has asked.
+ *   4. HRM. `PUT /api/v1/admin/hrm/staff/:employeeId` (`syncEmployeeUser`) writes a password onto an
+ *      EXISTING login and takes a role whose enum includes PROPERTY_OWNER, behind the same
+ *      `authorize(ADMIN)`. It reaches only a login HRM itself created - `existingUserId` is the
+ *      employee's own `userId`, and an imported owner cannot be adopted because `User.email` is
+ *      unique - so no owner from the owners sheet, the owners screen or the unit bootstrap is
+ *      reachable through it. An administrator who creates owner-roled staff in HRM already chose
+ *      that password, which is the same power as creating an owner (see below). Named because the
+ *      first draft of this comment said this handler was the only door, and that was wrong.
+ *
+ * CREATION IS UNTOUCHED, deliberately. `POST /admin/users`, `POST /admin/owners`, the unit bootstrap
+ * and the branch-users screen all still let an administrator type the password of a new owner login.
+ * So the rule this change makes is "an administrator may choose an owner's password at birth, never
+ * after". Nobody has said that in so many words, which is why it is said here.
+ *
+ * WHO THIS BINDS. `CompanyUsers.Routes` is mounted TWICE, and the rule has to hold on both:
+ * `/api/v1/admin/users` behind `authorize(UserRole.ADMIN)`, and `/api/v1/manager/users` behind
+ * `checkRole([UserRole.MANAGER])` and `requireManagerScope`. A building manager could set an owner's
+ * password as readily as an administrator could - `MANAGER_CREATABLE_ROLES` also includes
+ * PROPERTY_OWNER - so a guard written for one mount and not the other would be half a guard. It sits
+ * in the handler, which is the one thing both mounts share, and the route test drives both.
+ *
+ * There is no platform-staff exemption to make here, and none to miss: `authorize` has no superuser
+ * case, so a GLOBAL_ADMIN cannot reach either mount. Platform staff have their own route and it is
+ * unchanged.
+ *
+ * Every `password:` write under `src/` was read before this was written, because three claims of the
+ * form "this is the only place" have already been wrong in this ticket. `OwnerController`,
+ * `BranchUsers`, `TenantController`, `owner-login.service` and `CompanyController` all CREATE a
+ * login and refuse an e-mail that already exists; `ownerUpdateSchema` carries neither a password nor
+ * an e-mail; the utility screen's target lookup pins `role: UTILITY_ADMIN`; `/settings/reset-password`
+ * and the OTP pair both act on `req.user.id` and the first demands the current password. Of the
+ * routes that overwrite an EXISTING login's password, two can reach a PROPERTY_OWNER: this one, for
+ * every owner, and HRM's, for owner-roled staff it created itself (item 4 above).
+ */
+const OWNER_PASSWORD_FORBIDDEN = {
+  success: false,
+  error:
+    "A property owner chooses their own password. Send this owner an invitation instead and they set it themselves.",
+  code: "OWNER_PASSWORD_FORBIDDEN",
+} as const;
+
+async function rejectOwnerPasswordSet(
+  req: Request,
+  res: Response,
+  target: { id: string; email: string; role: UserRole },
+  nextRole: UserRole,
+  password: unknown,
+): Promise<boolean> {
+  if (!password) return false;
+  if (target.role !== UserRole.PROPERTY_OWNER && nextRole !== UserRole.PROPERTY_OWNER) return false;
+  /*
+   * The owner's objection to the old behaviour was that it was silent, so a refused attempt is
+   * written down twice: once in the log, and once in the audit log, which is the one the owner
+   * actually reads. A review pointed out that a `logger.warn` nobody opens is not the answer to
+   * "no notice to the owner and an audit row reading as an ordinary user update".
+   *
+   * The password itself is in neither. An administrator may well have typed one they use elsewhere,
+   * and a log line is a worse home for it than the database was.
+   *
+   * The audit write cannot be allowed to turn the refusal into a 500: `createAuditLog` rethrows, so
+   * a failed record would answer the caller with an error that reads like a server fault and tells
+   * them nothing about the rule. The refusal is the answer; the record is best-effort and says so.
+   */
+  logger.warn("Refused a password write on a property owner", {
+    ownerId: target.id,
+    byUserId: req.user?.id,
+    byUserEmail: req.user?.email,
+    companyId: req.user?.companyId,
+  });
+  await createAuditLog({
+    action: "REFUSED",
+    entityType: "USER",
+    entityId: target.id,
+    description: `Refused to set the password of property owner ${target.email}`,
+    ipAddress: req.ip,
+    userAgent: req.get("User-Agent"),
+    userId: req.user?.id,
+    userName: req.user?.name,
+    userEmail: req.user?.email,
+    userRole: req.user?.role,
+    companyId: req.user?.companyId,
+    metadata: { rule: "OWNER_PASSWORD_FORBIDDEN", roleNow: target.role, roleRequested: nextRole },
+  }).catch((e) => logger.error("Could not record a refused owner-password write:", e));
+  res.status(403).json(OWNER_PASSWORD_FORBIDDEN);
+  return true;
+}
+
 function rejectAssignmentsOutsideScope(
   req: Request,
   res: Response,
@@ -588,6 +717,15 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     const nextRole =
       role !== undefined ? (role as UserRole) : user.role;
+
+    /*
+     * Here, with the file's other `reject*` guards, and not down beside the password hashing where I
+     * first put it. Both reviews said the same thing: from there, `{ email: <taken>, password }` on
+     * an owner answered "Email already in use", so the handler's first word about an owner-password
+     * request was sometimes not the rule at all - and three database round-trips ran for a request
+     * that could never succeed. A guard belongs before the work.
+     */
+    if (await rejectOwnerPasswordSet(req, res, user, nextRole, password)) return;
 
     if (assignmentIds !== undefined && nextRole !== UserRole.MANAGER) {
       return res.status(400).json({
