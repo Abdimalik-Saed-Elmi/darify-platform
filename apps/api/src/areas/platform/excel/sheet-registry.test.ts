@@ -24,6 +24,13 @@ import {
  * What is left is what this file is responsible for: looking a sheet up, and the port that lets the
  * composition root hand in the sheets platform may not import.
  */
+/**
+ * The sheets platform imports for itself. Named once: it was written out twice and went stale
+ * the moment unit types were added - the file passed on its own and the FULL suite caught it,
+ * which is the right way round but not the cheap way.
+ */
+const CORE_KEYS = ["buildings", "units", "unit-types"];
+
 afterEach(() => clearModuleSheets());
 
 const FAKE: RegisteredSheet = {
@@ -38,7 +45,7 @@ const FAKE: RegisteredSheet = {
 
 describe("looking a sheet up", () => {
   it("finds core's sheets, which are there by construction", () => {
-    expect(sheets().map((s) => s.declaration.key)).toEqual(["buildings", "units"]);
+    expect(sheets().map((s) => s.declaration.key)).toEqual(CORE_KEYS);
     expect(sheet("buildings")?.declaration.key).toBe("buildings");
     expect(sheetDeclaration("units")?.title).toBe("Units");
   });
@@ -80,7 +87,7 @@ describe("the port the composition root hands a Module's sheet to", () => {
   it("clearing leaves core's sheets alone", () => {
     registerModuleSheet(FAKE);
     clearModuleSheets();
-    expect(sheets().map((s) => s.declaration.key)).toEqual(["buildings", "units"]);
+    expect(sheets().map((s) => s.declaration.key)).toEqual(CORE_KEYS);
   });
 });
 
