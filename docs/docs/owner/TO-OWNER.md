@@ -24,9 +24,9 @@ Your order from 06:30, unchanged, with U first.
 
 | # | what | cost |
 |---|---|---|
-| 1 | **Explain U** - the exit 1 with a green reporter - testing your hypothesis: **one mongod per agent**. This is the same disagreement item Z has reported as its own open question since 20 November, so it is one item and not two. | **not measured** |
-| 2 | **Run the full gate on the API stack.** | **measured: about 45 minutes** (99 plants with a green baseline per file, then the suite) |
-| 3 | **Land B, R, and O/P's API half, in that order.** B does not land until U is clean. | **not measured** |
+| 1 | ~~**Explain U**~~ **DONE - see section 4, it is now a decision rather than a task.** The mechanism is proved and today's instance is attributed. It is **not clean**, and the remedy is a gate choice that is yours. | **done** |
+| 2 | ~~**Run the full gate on the API stack.**~~ **RUN.** tsc clean, business-day clean in both zones, 99 of 99 plants caught with every file restored byte-identical - and the suite at 0 test failures with exit 1, which is U. **So the gate has not cleared**, and by your stop rule I stopped here. | **measured: 45 minutes** |
+| 3 | **Land B, R, and O/P's API half, in that order** - held. The gate did not clear, and B additionally waits on U being clean. | **not measured** |
 | 4 | **W's guard change** - your word was given at 06:30, so it is work now, not a question. Its own change, reviewed by someone who did not write it. | **not measured** |
 | 5 | **Then S**, small, its own run. Its rule is adopted as written: a gate must not answer differently on two machines with the same code. | **not measured** |
 
@@ -42,9 +42,12 @@ at all) and the rent-ledger import. Both are in section 4.
 - **Item Z, tickets 01-07a, and 06 complete** - `spike/b23-excel` @ `0586dfa`. One engine, one column
   declaration per entity; template, export and validator generated from it; dry run first; rejected
   rows come back as an Excel with a Reason column. No money through Excel.
-- **Today: your question-5 ruling.** `PUT /api/v1/admin/users/:userId` refuses a password for a
-  property owner (403, naming the invitation). 14 cases; this screen had **no test at all** before.
-  Commit pending the gate run below.
+- **Today: your question-5 ruling** - `bbb6ca2`, pushed to `spike/b23-excel`, **not landed on
+  `phase-0/boundaries`**. `PUT /api/v1/admin/users/:userId` refuses a password for a property owner
+  (403, naming the invitation), on **both** mounts of that router - `/admin/users` and
+  `/manager/users`, which my first draft said was one mount. 14 cases; this screen had **no test at
+  all** before today. Two reviews, neither by the agent that wrote it, found the guard sitting below
+  the e-mail-uniqueness query and a second door in HRM that my own sweep had missed.
 - **Web: M, N, Q** (`8260df5`) and **O/P's web half** (`46600fe`) on `spike/b21-ui` @ `fc0d215`.
 - **Housekeeping today, on your four points:** `QUEUE.md` brought up to date from FROM-OWNER 06:30
   and trimmed to 20KB; this file rebuilt in the six sections; `scripts/status/generate.mjs` now reads
@@ -56,6 +59,46 @@ at all) and the rent-ledger import. Both are in section 4.
 ---
 
 ## 4. Decisions waiting
+
+**U (now a decision, not a task). How should the gate make the reporter and the exit code agree?**
+The mechanism is settled: **an unhandled error sets vitest's exit code to 1 and the JSON reporter has
+no field in which to say so** - no `unhandledErrors` key, `success` stays `true`, both failure counts
+stay 0. Proved by building it: one passing test plus `void Promise.reject(...)` gives `success: true`,
+0 failed, **exit 1**, and under `--reporter=json` alone the console prints nothing at all. Today's
+instance is attributed: one error, `[vitest-worker]: Timeout calling "onTaskUpdate"`, inside vitest's
+own RPC channel - zero test failures and no unhandled error of ours. Full account in
+`docs/findings/U-exit-code-disagrees-with-the-reporter.md`.
+
+> **Your `or` was the hole.** "A verdict comes from a JSON reporter **or** an exit code" would have
+> called every one of these runs a pass. Your sharpened rule is right, and a disagreement now has a
+> meaning: an unhandled error outside the tests.
+
+- **(b), RECOMMENDED: shard the whole-suite run**, each shard its own JSON and exit code, the gate
+  requiring all of them green. Same-day evidence: about **122 smaller vitest runs today - 23 plant
+  baselines and 99 plants - every one with a clean exit code**, while only the whole-suite run
+  disagrees. Keeps your two-way rule exactly as written and patches nothing. **Cost: not measured;
+  measuring it is about twenty minutes.**
+- **(a) Reduce parallelism - I measured it and IT DOES NOT WORK.** `--maxWorkers=2`: the same error,
+  the same frame, and **47 seconds slower** (294.9s against 248.5s). **This was my own recommendation
+  for two days** and this file said so; it was wrong, and I am correcting it rather than leaving it.
+- **(c) Patch vitest's hardcoded 60-second RPC timeout** (`patch-package` is already wired here, with
+  one existing patch). **Cost: small.** But it silences a symptom and pins us to a patched test
+  runner, and vitest's own words there are "This might cause false positive tests" - so it means
+  agreeing to wait longer for a report that may already be unreliable.
+- **(d) Rule that a vitest-internal RPC timeout is infrastructure, not a failure**, with a bounded
+  retry. **I am not taking this one**: it changes what your rule means, and ruling 7 exists to stop
+  exactly that.
+- **If left undecided:** nothing lands. B waits on U being clean by your own words, and the gate as a
+  whole cannot report a pass.
+
+**Your one-mongod-per-agent hypothesis holds up**, and here is the mechanism: all 25
+`*.mongo.test.ts` files are skipped unless `TIER2_INDEX_TEST_URL` is set, and **each uses a fixed
+database name**, dropped before every case. Two agents on one mongod share the mongod and the
+database names, so each wipes the other's data mid-case, and a driver error from that arrives outside
+any test's frame - as an unhandled rejection, i.e. the channel above. One correction: I wrote in
+`QUEUE.md` that U and item Z's exit-1 are one item, and that was an overstatement I fixed the same
+hour. Item Z's runs set no `TIER2_INDEX_TEST_URL`, so no mongod is involved. **One family, two
+instances.**
 
 **6. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
 This is the one that decides whether your ruling today means anything. While the link comes back in
@@ -105,8 +148,10 @@ before K reaches the lane. Blocks nothing today.
 
 ## 5. Found, not fixed
 
-- **U: the suite's exit code disagrees with its own reporter.** Severity: **blocking** - it is in the
-  path of every landing, by your own rule. In anyone's path today: yes, item 1 above.
+- **U: the suite's exit code disagrees with its own reporter.** Severity: **blocking** - every
+  landing, by your own rule. **Explained and attributed today**; what is left is the gate decision in
+  section 4. The remedy this file recommended for two days (lower the parallelism) is **measured and
+  refuted**.
 - **An owner's e-mail address is still writable by an administrator**, and the invitation route mails
   the link to whatever address is on the row. Severity: the same family as question 6, and the same
   four-step walk-around. In anyone's path: only if someone wants it.

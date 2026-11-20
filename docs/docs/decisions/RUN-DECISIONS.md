@@ -281,3 +281,28 @@ The standing rule (Brief 8): when the choice is between two safe options and one
 - Z6-6. No plant for the guard's position in the handler: a plant is one substitution and a move is
   two places. Proved by hand instead - moved back below the e-mail check, the case failed 400, file
   restored byte-identical - and that is recorded in the plant runner rather than left implicit.
+
+### U, and the four points before the item (2026-11-21)
+
+- U-1. A whole-suite run is made with `--reporter=default --reporter=json`, both. The JSON reporter
+  alone prints nothing but "JSON report written", so an unhandled error is invisible; the default
+  reporter prints the `Unhandled Errors` block and counts it. The verdict still comes from the JSON
+  plus the exit code - no verdict is read from human output - but a disagreement now arrives named.
+  A procedure note, not a tooling change: any gate script written now would rest on a decision the
+  owner has not made (TO-OWNER section 4).
+- U-2. The remedy is NOT taken unilaterally. Sharding is recommended, patching vitest's hardcoded
+  60s RPC timeout is possible, and ruling that an internal RPC timeout is infrastructure rather than
+  a failure would change what ruling 7 means - so all three went to the owner. What WAS done without
+  asking is the measurement, because a decision with no cost attached is not ready to be decided.
+- U-3. `scripts/status/generate.mjs` gained a section read from FROM-OWNER.md listing each message
+  and its rulings with the date, and deliberately does NOT try to match a ruling to a question id.
+  The ids share no vocabulary, and a wrong "answered" hides a real open decision - worse than the
+  fault being fixed. Smaller than building an id map nobody asked for.
+- U-4. `STATUS-2026-11-19.pdf` is kept, with a note beside it, rather than deleted. It is the record
+  of what was actually sent to the owner; git holds it either way, and deleting a document he has
+  read is not reversible from his side.
+- U-5. The finished 18 Nov 15:25 edition moved from QUEUE.md to QUEUE-ARCHIVE.md, and the 20-21 Nov
+  cycles from TO-OWNER.md to TO-OWNER-ARCHIVE.md. Condensed and archived, never deleted, under the
+  06:40 ~25KB resume rule. The loop's `queue-has-next.ps1` was re-run and its four-case self-test
+  re-proved afterwards, because moving text past a declared boundary is exactly how that boundary
+  gets broken silently.
