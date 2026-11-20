@@ -94,3 +94,64 @@ found in my own work on the way: `scripts/sheet-engine-plants.py`, the runner I 
 would inherit, **did not parse** - a multi-line string broke when I copied it out of the scratchpad,
 so the committed runner was a syntax error that nobody had run. Repaired in this commit, and the
 whole set re-run from it.
+
+---
+
+## Built, 20 November - the second half, after two reviews took the first apart.
+
+**The owners sheet.** The people. The unit owners sheet refuses a row naming somebody who is not on
+the system; this is the sheet that puts them there. Upload the owners, then upload the unit owners -
+the same relationship unit types have with units, and a route test drives both in order.
+
+**I said this half could not be built, and the reason I gave was false.** The first commit argued
+that a spreadsheet must not create an owner login because `User.password` is required,
+`User.email` is unique platform-wide, and no password route works for somebody who cannot already
+sign in - so a login nobody can use would be irreversible. A review checked the third claim. Phase 6
+had built the way out five days earlier: `POST /global/user/invite/:id`, the PUBLIC
+`GET`/`POST /auth/invitation/:token[/accept]`, and `unguessablePassword()`, whose own comment reads
+"a password nobody is ever told, for a login created by onboarding ... the only way in is the
+invitation". **That is twice in one ticket that I asserted a blocker without reading the code for
+it** - item R first, then this.
+
+**There is no Password column and never will be.** A password in a spreadsheet is a password in
+somebody's Downloads folder, in the email the file travelled in, and in every copy of that file for
+good. An imported owner gets `unguessablePassword()` - called once per row, so one recovered
+plaintext could never open a second account - and sets their own through the invitation. A file that
+arrives with a Password heading has it reported as ignored and never read; that is planted both
+ways, and so is the hash never reaching the export.
+
+**One place creates an owner login now.** `createOwner` and `bootstrapOwnerForUnit` each had their
+own copy of "create the login, sync the Person", and the import would have been the third. Both go
+through `owner-create.service.ts`, and a static scan fails the build if a fourth appears. Exactly
+two files may: this service, and `platform/owner-login/owner-login.service.ts` - because this branch
+has TWO directions for making an owner. Login-first, which is what the owners screen does and
+therefore what this sheet does; and Person-first (brief 15 B), "give an owner login to a Person who
+already exists". ADR-026 makes Person the identity record, so the second is the direction that
+should win - but the screen has to move before the sheet does, and that is not this ticket. Recorded
+in the test rather than quietly picked.
+
+**This sheet takes 250 rows, not 2000.** One bcrypt hash costs about a sixth of a second and cannot
+be parallelised, so a full file would hold the request for five minutes. The alternatives were one
+shared hash for every owner in a file, or a cheaper cost factor - both security decisions taken to
+save typing. `maxRows` is declared on the sheet so the Instructions tab states the sheet's own
+number: the limit a person reads before they paste and the limit enforced when they upload are one
+number, which is the rule that put MAX_IMPORT_ROWS in the declaration file to begin with.
+
+### A defect my own test found, and a fake that was hiding it
+
+The duplicate-email check asked `{ email: { in: [...] } }`, which is case-SENSITIVE. A row typed
+`AMINA@example.test` against a stored `amina@example.test` found nothing, so the row was planned as
+a new owner - and the unique index is case-sensitive too, so it would not even have failed. It would
+have created a second, confusable login for the same person.
+
+The test caught it. What nearly hid it is worse: **FakePrisma's exact match ignored
+`mode: "insensitive"`** while Prisma honours it, so the fake was STRICTER than the database and the
+first fix looked wrong when it was right. A fake that is stricter than the thing it stands in for
+reports success for code that fails. Fixed for `equals`, `in` and `notIn`, and planted.
+
+### The gate
+
+**15 plants for this half, 80 of 80 across the engine** - 16 were written and one was DELETED, because the suite called it a hole and the plant was what was wrong: it added a password to the owners export's query, and a column the query selects can never reach a cell, because the cells are built from the declaration over an explicitly constructed row. That property is now proved directly instead. A plant that shows a guard is unnecessary is worth recording as that rather than swapped for a different break to keep the number round. And a new one on the gate itself: a test
+now fails if `scripts/sheet-engine-plants.py` does not parse, proved both ways. That exists because
+the runner was committed broken once - a copy that had never been run is not a gate - and the suite
+should be what notices, not me.

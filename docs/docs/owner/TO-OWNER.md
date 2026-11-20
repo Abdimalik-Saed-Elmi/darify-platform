@@ -116,7 +116,7 @@ that carries such a column has it ignored, and that is planted both ways.
 | ticket | blocked on |
 |---|---|
 | **05b** delete the old tenant import | the **web worktree**, with B, R and O/P - the dialog that calls it ships today |
-| **06** owners | ~~item R has not landed~~ - **BUILT.** I had this wrong: the ticket named a building-owner record that does not exist, but the record it is about does, per unit. The one half held back is creating an owner LOGIN, which is the question at the top of this file |
+| **06** owners | ~~item R has not landed~~ - **BUILT, both halves.** I had this wrong twice: the ticket named a record that does not exist while the one it is about does, and I then said the owner-login half was blocked on a mechanism phase 6 had already built. Complete bar one route (the invitation, from a company's own administrator) |
 | **07b** plots | **there is no Plot model in the schema at all.** Not a sheet waiting on a gate: the record does not exist yet |
 | **08** quota basis | **item C has not landed** (no quota basis in this schema), and it is the one I said I would bring to you before building rather than after |
 | **09 to 12** the nine export writers | the **web worktree** |
@@ -154,6 +154,11 @@ nine checks a spreadsheet would walk past.
 
 ### Needs your word: may a spreadsheet create an owner login?
 
+> **WITHDRAWN a few hours later, and the section below says why.** Everything in this section rests
+> on "no password route works for somebody who cannot already sign in", which is false - phase 6
+> built the invitation on 15 November. Left here unedited because I put the question to you and you
+> should be able to see what I asked and why it was wrong.
+
 It cannot today, so a row naming an owner you have not added yet is refused with words that say what
 to do. That is the honest answer, and it is also the bottleneck: in a migration of two hundred units
 the owners are most of the typing.
@@ -181,7 +186,7 @@ units, and so can your owners screen. Say the word and I will cost it.
 | ticket 06's own tests | 37 cases, green (20 import, 17 export) |
 | the engine's routes | 48 cases, green |
 | the architecture ratchets | mapped floor raised 534 -> 539 in this commit |
-| 59 planted defects | **59 of 59 caught** |
+| 80 planted defects | **80 of 80 caught** |
 
 **And a defect in my own gate, found by using it.** `scripts/sheet-engine-plants.py` - the runner I
 told you the next ticket would inherit - **did not parse**. A multi-line string broke when I copied
@@ -192,6 +197,71 @@ through the repaired file.
 
 ---
 
+## 20 Nov - ticket 06 is finished, and question 4 is withdrawn because the answer was already in the code
+
+`da855b2`, `b77d5ce`, `4c9e124`.
+
+**Question 4, which I asked you four hours ago, should never have been asked.** I said a spreadsheet
+could not create an owner login because no password route works for somebody who cannot already sign
+in, so a login nobody can use would be irreversible and therefore your call. A review checked.
+**Phase 6 built exactly that mechanism on 15 November**: an invitation link that lets a new login
+set its own password, public because the person holding it has no login yet, and a helper called
+`unguessablePassword()` whose own comment says it is "for a login created by onboarding ... the only
+way in is the invitation". So it is not irreversible, it was not your call, and I should have read
+the code instead of asking you. **That is the second time in this one ticket** - I also told you 06
+was blocked on item R when the record it needed was there under another name.
+
+So the owners sheet is built. Upload your owners, then upload the units-and-owners file: both
+through the real routes, in that order, in one test. No Password column exists and none ever will -
+a password in a spreadsheet is a password in a Downloads folder and in the email thread it travelled
+in. Each imported owner gets a random one nobody is ever told and sets their own from the
+invitation.
+
+### What is actually left, and it is small
+
+**A company administrator cannot send the invitation.** Issuing it is `/global/user/invite/:id`,
+behind platform staff. So owners imported by your office exist, hold their email address, and wait
+for somebody at the platform to invite them. That is one route to add - the same service, the same
+audit entry, scoped to the caller's own company - and it is the honest remainder of ticket 06. It is
+not a blocker for the import: an owner who never signs in is the common case, and the office pays
+them whether they do or not.
+
+### What two independent reviews found in the first commit
+
+Nine findings, seven real. The one that mattered: **create-only was a read taken before the
+transaction opened.** The code that records an owner ends any ownership it finds on the unit and
+closes that Mandate with it, so an ownership recorded between the check and the write - a clerk
+pressing Assign, the same file uploaded twice - would have been ended by a file that had already
+decided there was nobody there. Milliseconds wide, and a change of owner with money behind it. The
+check is now inside the transaction too, and the whole file rolls back.
+
+Also: the overlap test flagged a period of no length as a clash and gave impossible advice to
+somebody whose clash was a LATER owner; a jointly owned unit named one of its two owners; two
+comments of mine claimed more than the code did; and a trap in ticket 04's units export let a named
+building override a manager's own list. Nobody can reach that one - your admin routes refuse a
+building manager outright - so it was a trap, not a hole, and it is closed in both exports.
+
+**And one defect my own test found**: the duplicate-email check was case-sensitive, so
+`AMINA@x` against a stored `amina@x` would have created a second, confusable login for one person.
+What nearly hid it was the test database standing in for the real one being STRICTER than the real
+one. Both fixed.
+
+### The gate
+
+| | |
+|---|---|
+| typecheck | clean |
+| ticket 06's tests | 81 cases green (56 unit owners, 29 owners, plus the service) |
+| the engine's routes | 52 cases green, both sheets meeting end to end |
+| the architecture ratchets | mapped floor 534 -> 544 across the three commits |
+| 80 planted defects | **80 of 80 caught** |
+| the full suite | 1123 of 1123 files, 3260 cases, 0 failures - and exit code 1 again, which is still question 1 |
+
+**New: the gate now guards itself.** A test fails if the plant runner does not parse, proved both
+ways. That exists because I committed the runner broken and only found out when this ticket used it.
+
+---
+
 ## The gate, honestly
 
 | step | verdict |
@@ -199,7 +269,7 @@ through the repaired file.
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 59 planted defects | **59 of 59 caught**, baseline green first, every file restored byte-identical |
+| 80 planted defects | **80 of 80 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
 **That last line needs your word.** The suite reports every file passed and nothing failed, then exits
@@ -229,13 +299,12 @@ that is gate tooling, which is yours.
 3. **The web half of 01–03 is not built.** There is no screen for any of 01 to 04: everything above is reachable only by
    the API. Tickets 01 and 03 do say "from the Buildings screen", so this is genuinely unmet, not
    descoped by me. Its own ticket, or part of 04?
-4. **May a spreadsheet create an owner login?** (ticket 06, 20 Nov - the full argument is in that
-   section above). It cannot today, so a row naming an owner you have not added yet is refused. I did
-   not decide it because it is irreversible: `User.password` is required, `User.email` is unique
-   across every company, and no password route works for somebody who cannot already sign in - so a
-   login made with a random password could never be used, never be fixed, and would hold that
-   owner's real email for good. The way out is an invite or set-password link, which is a product
-   decision. Say the word and I will cost it.
+4. ~~**May a spreadsheet create an owner login?**~~ **WITHDRAWN, 20 Nov - I should not have asked
+   it.** The premise was false: phase 6 already built the invitation that lets a new login set its
+   own password, so nothing about it was irreversible and it was never your decision. The owners
+   sheet is built. What is genuinely left is smaller and is not a question - **issuing that
+   invitation is a platform-staff route, so a company's own administrator cannot send it.** One
+   route to add, scoped to the caller's company. Tell me if you want it in this item or the next.
 
 ---
 
@@ -244,8 +313,9 @@ that is gate tooling, which is yours.
 **05b** - deleting the old tenant import with the dialog that calls it - is blocked on the web gate,
 with B, R and O/P.
 
-**06 (owners) and 07a (unit types) are built.** What is left of 06 is creating the owner login, which
-is question 4 above. What is left of 07 is plots, and there is no Plot model in this schema at all.
+**06 (owners and unit owners) and 07a (unit types) are built.** 06 is complete bar one route - a
+company administrator being able to send the invitation that lets an imported owner set a password.
+What is left of 07 is plots, and there is no Plot model in this schema at all.
 
 Tickets 08 to 12: the quota basis, then the three migration batches that retire the nine export
 writers and the contract that drops both spreadsheet libraries from the web app.
