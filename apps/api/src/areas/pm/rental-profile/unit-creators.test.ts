@@ -55,10 +55,27 @@ describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; l
   }, SUITE_TIMEOUT_MS);
 
   it("finds the known creators", () => {
+    /*
+     * The sentinel: it proves the scan below is looking at something, so "no offenders" cannot be
+     * an empty list quietly agreeing with itself.
+     *
+     * BuildingUnitController.ts was named here until 20 November and is not any more. Item Z ticket
+     * 04 moved what a Unit cannot be created without into
+     * src/areas/core/unit-create.service.ts - the Property, the floor rule, the unit type, and the
+     * Unit with its RentalProfile in one transaction - so the form, the bulk screen and the
+     * spreadsheet import run one path instead of three. The controller now calls it and creates
+     * nothing itself. This pin broke on that change, before anything was believed, which is what it
+     * is for.
+     */
     const creators = files.filter((f) => CREATES.test(read(f)));
-    expect(creators).toContain("src/controller/admin/building/BuildingUnitController.ts");
+    expect(creators).toContain("src/areas/core/unit-create.service.ts");
+    // Auto-generation still writes its own createMany: five hundred units in one insert.
     expect(creators).toContain("src/controller/admin/building/BuildingController.ts");
     expect(creators).toContain("src/prisma/demo-company.ts");
+    expect(
+      creators,
+      "the controller stopped creating Units when ticket 04 moved the rules into core",
+    ).not.toContain("src/controller/admin/building/BuildingUnitController.ts");
   });
 
   it("no production file creates a Unit without also creating its RentalProfile", () => {

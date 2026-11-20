@@ -1,5 +1,6 @@
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
+import { unitExportWhere } from "@/areas/core/excel/unit.rows";
 import {
   BUILDING_ADDRESS_ID_SELECT,
   rebuildBuildingAddressFields,
@@ -159,10 +160,20 @@ export const listCompanyUnits = async (req: Request, res: Response) => {
     const vacantForLease = occupancyUnitWhere("VACANT") as Prisma.UnitWhereInput;
     const occupancyFilter = occupancy ?? status;
 
+    /*
+     * ----- item Z, ticket 04 -----
+     * The register and the units export share ONE filter (src/areas/core/excel/unit.rows.ts), so
+     * "the export shows what the screen shows" is the same function rather than two that agree
+     * today. What stays here is what is pm's and cannot move into core: the occupancy filter and the
+     * lease form's picker, both of which read src/utils/occupancy.ts.
+     */
     const where: Prisma.UnitWhereInput = {
-      companyId,
-      isDeleted: false,
-      ...(floorNumber ? { floorNumber } : {}),
+      ...unitExportWhere(companyId, {
+        ...(search ? { search } : {}),
+        ...(floorNumber ? { floorNumber } : {}),
+        ...(unitType ? { unitType } : {}),
+        ...(unitTypeId ? { unitTypeId } : {}),
+      }),
       ...(forLeaseAssignment
         ? includeUnitId
           ? { OR: [vacantForLease, { id: includeUnitId }] }
@@ -170,13 +181,6 @@ export const listCompanyUnits = async (req: Request, res: Response) => {
         : occupancyFilter
           ? (occupancyUnitWhere(occupancyFilter) as Prisma.UnitWhereInput)
           : {}),
-      ...(unitType ? { unitType } : {}),
-      ...(unitTypeId ? { unitTypeId } : {}),
-      ...(search
-        ? {
-            unitNumber: { contains: search, mode: "insensitive" },
-          }
-        : {}),
     };
     if (!applyManagerBuildingId(req, res, where, buildingId)) return;
     // Brief 17: in a Building with a Property Management period, a Unit with no role in force is not

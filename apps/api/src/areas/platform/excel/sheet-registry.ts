@@ -1,6 +1,14 @@
 import type { DeclarationModule, SheetDeclaration } from "@/kernel/excel/sheet-declaration";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
-import { BUILDINGS_IMPORTER, BUILDINGS_SOURCE, type SheetImporter, type SheetSource } from "./sheet-sources";
+import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
+import {
+  BUILDINGS_IMPORTER,
+  BUILDINGS_SOURCE,
+  UNITS_IMPORTER,
+  UNITS_SOURCE,
+  type SheetImporter,
+  type SheetSource,
+} from "./sheet-sources";
 
 /**
  * EVERY SHEET THE SYSTEM KNOWS, IN ONE LIST (item Z, ticket 01).
@@ -33,6 +41,9 @@ export interface RegisteredSheet {
 
 export const SHEETS: readonly RegisteredSheet[] = [
   { declaration: BUILDING_SHEET, source: BUILDINGS_SOURCE, importer: BUILDINGS_IMPORTER },
+  // Units come after buildings because a unit's sheet names its building, and the person filling it
+  // in should export the buildings first to see the names the importer will be matching.
+  { declaration: UNIT_SHEET, source: UNITS_SOURCE, importer: UNITS_IMPORTER },
 ];
 
 /** The sheet for a URL key, or null - which the caller answers as a 404. */

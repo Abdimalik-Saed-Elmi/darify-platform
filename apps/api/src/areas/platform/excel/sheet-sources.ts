@@ -2,6 +2,8 @@ import type { CellValue } from "@/kernel/excel/workbook";
 import type { ReadResult } from "@/kernel/excel/read-rows";
 import { parseBuildingExportQuery, readBuildingExportRows } from "@/areas/core/excel/building.rows";
 import { createPlannedBuildings, planBuildingImport } from "@/areas/core/excel/building.import";
+import { parseUnitExportQuery, readUnitExportRows } from "@/areas/core/excel/unit.rows";
+import { createPlannedUnits, planUnitImport } from "@/areas/core/excel/unit.import";
 import type { AllowanceResource } from "./sheet-allowance-port";
 
 /**
@@ -97,6 +99,49 @@ export const BUILDINGS_SOURCE: SheetSource = {
     });
     return { ok: true, rows };
   },
+};
+
+export const UNITS_SOURCE: SheetSource = {
+  readRows: async (companyId, query, scope) => {
+    const parsed = parseUnitExportQuery(query);
+    if (!parsed.ok) return { ok: false, errors: parsed.errors };
+    const rows = await readUnitExportRows(companyId, {
+      ...parsed.filters,
+      ...(scope.onlyIds ? { onlyBuildingIds: scope.onlyIds } : {}),
+      ...(scope.excludeUnitIds ? { excludeUnitIds: scope.excludeUnitIds } : {}),
+    });
+    return { ok: true, rows };
+  },
+};
+
+export const UNITS_IMPORTER: SheetImporter = {
+  /*
+   * Units are NEVER counted (the owner's un-record ruling of 16 November: "REMOVE THE CAP, NOT THE
+   * FIELD - units are free, and they are never counted for money"). So nothing is asked of the plan
+   * here, and that is a decision rather than an omission - which is why the field exists.
+   */
+  allowanceResource: null,
+  prepare: async (companyId, read) => {
+    const plan = await planUnitImport(companyId, read);
+    return {
+      rows: plan.rows.map((r) => ({ rowNumber: r.rowNumber, cells: r.cells, reasons: r.reasons })),
+      willCreate: plan.willCreate,
+      rejected: plan.rejected,
+      commit: () => createPlannedUnits(companyId, plan),
+    };
+  },
+  audit: (record, context) => ({
+    entityType: "UNIT",
+    // The words the form's own audit entry uses, so a unit created by import and one created by hand
+    // read the same way in the trail.
+    description: `Created unit ${record.name} (imported from a spreadsheet)`,
+    metadata: {
+      unitNumber: record.name,
+      importRunId: context.importRunId,
+      importedFromRow: record.rowNumber,
+      fileName: context.fileName,
+    },
+  }),
 };
 
 export const BUILDINGS_IMPORTER: SheetImporter = {

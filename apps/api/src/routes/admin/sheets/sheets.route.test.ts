@@ -47,6 +47,7 @@ vi.mock("@/utils/logger", () => ({
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { listRoutes } from "@/test-support/express-routes";
 import { BUILDING_SHEET } from "@/areas/core/excel/building.sheet";
+import { UNIT_SHEET } from "@/areas/core/excel/unit.sheet";
 import { exportHeaders, templateHeaders } from "@/kernel/excel/sheet-declaration";
 import { readSheet, writeWorkbook, type CellValue } from "@/kernel/excel/workbook";
 import { XLSX_MEDIA_TYPE } from "@/areas/platform/excel/sheet-template.controller";
@@ -491,5 +492,132 @@ describe("the import endpoints", () => {
     const res = await post("/sheets/buildings/import", { fileName: "b.xlsx", file }, MANAGER);
     expect(res.status).toBe(403);
     expect(await countBuildings()).toBe(0);
+  });
+});
+
+describe("the units sheet, on the very same router", () => {
+  /*
+   * THE POINT OF THE ENGINE, measured. Units added a declaration, a source and an importer and NOT
+   * ONE ROUTE: every case below drives the same five paths the buildings sheet drives, with a
+   * different key in the URL.
+   */
+  let UNIT_HEADERS: string[];
+
+  const unitRow = (values: Record<string, CellValue>): CellValue[] => {
+    const cells: CellValue[] = UNIT_HEADERS.map(() => null);
+    for (const [header, value] of Object.entries(values)) {
+      const i = UNIT_HEADERS.indexOf(header);
+      if (i < 0) throw new Error(`no "${header}" column`);
+      cells[i] = value;
+    }
+    return cells;
+  };
+
+  const unitFileOf = async (rows: CellValue[][]) =>
+    writeWorkbook([{ name: UNIT_SHEET.title, rows: [UNIT_HEADERS, ...rows] }]);
+
+  const countUnits = () => h.db.asGlobalClient.unit.count({ where: { companyId: C, isDeleted: false } });
+
+  beforeAll(() => {
+    UNIT_HEADERS = templateHeaders(UNIT_SHEET);
+  });
+
+  beforeEach(() => {
+    h.db.seed("building", {
+      id: "b1",
+      companyId: C,
+      name: "Baraka Apartments",
+      floors: 4,
+      isDeleted: false,
+      isActive: true,
+      amenities: [],
+    });
+  });
+
+  it("has its own template, from its own declaration", async () => {
+    const res = await download("/sheets/units/template.xlsx");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toBe('attachment; filename="units-template.xlsx"');
+
+    const sheet = await readSheet(res.body);
+    expect(sheet.name).toBe("Units");
+    expect(sheet.rows[0]).toEqual(templateHeaders(UNIT_SHEET));
+    expect(sheet.rows[0][0], "the building comes first, because a unit cannot be placed without it").toBe("Building");
+  });
+
+  it("PLANTED: no money column reaches the units template, however the form is shaped", async () => {
+    /*
+     * The form accepts five rents and a service-charge override on a unit. None of them may arrive
+     * by spreadsheet in v1, and this reads the file a person would actually open.
+     */
+    const res = await download("/sheets/units/template.xlsx");
+    const headers = (await readSheet(res.body)).rows[0].map((c) => String(c ?? "").toLowerCase());
+    expect(headers.filter((x) => /rent|charge|fee|deposit|price|amount/.test(x))).toEqual([]);
+  });
+
+  it("exports the register, with the building as a name", async () => {
+    h.db.seed("unit", {
+      id: "u1",
+      companyId: C,
+      buildingId: "b1",
+      unitNumber: "A-101",
+      floorNumber: 1,
+      isDeleted: false,
+    });
+
+    const res = await download("/sheets/units/export.xlsx");
+    expect(res.status).toBe(200);
+    const sheet = await readSheet(res.body);
+    expect(sheet.rows[1][0]).toBe("Baraka Apartments");
+    expect(sheet.rows[1][1]).toBe("A-101");
+  });
+
+  it("imports units that name their building, and says how many", async () => {
+    const file = await unitFileOf([
+      unitRow({ Building: "Baraka Apartments", "Unit number": "A-101", Floor: 1 }),
+      unitRow({ Building: "baraka apartments", "Unit number": "A-102", Floor: 2 }),
+    ]);
+    const res = await post("/sheets/units/import", { fileName: "units.xlsx", file });
+
+    expect(res.status).toBe(201);
+    expect(json(res).data.created).toBe(2);
+    expect(await countUnits()).toBe(2);
+  });
+
+  it("PLANTED: a building nobody has stops the whole file, and nothing is created", async () => {
+    const file = await unitFileOf([
+      unitRow({ Building: "Baraka Apartments", "Unit number": "A-101", Floor: 1 }),
+      unitRow({ Building: "Barakah Apartments", "Unit number": "A-102", Floor: 2 }),
+    ]);
+    const res = await post("/sheets/units/import", { fileName: "units.xlsx", file });
+
+    expect(res.status).toBe(422);
+    expect(json(res).code).toBe("ROWS_REJECTED");
+    expect(json(res).data.rows[0].reasons[0]).toMatch(/no building called "Barakah Apartments"/);
+    expect(json(res).data.rows[0].reasons[0], "and the near match, which is the fix").toMatch(/Did you mean/);
+    expect(await countUnits(), "not even the row that resolved").toBe(0);
+  });
+
+  it("records the run and the audit entry under UNIT, not under BUILDING", async () => {
+    const file = await unitFileOf([unitRow({ Building: "Baraka Apartments", "Unit number": "A-101", Floor: 1 })]);
+    await post("/sheets/units/import", { fileName: "units.xlsx", file });
+
+    const runs = await h.db.asGlobalClient.importRun.findMany({ where: { companyId: C } });
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ sheetKey: "units", rowsCreated: 1, outcome: "CREATED" });
+
+    const logs = await h.db.asGlobalClient.auditLog.findMany({ where: { companyId: C, entityType: "UNIT" } });
+    expect(logs).toHaveLength(1);
+    expect(logs[0].description).toMatch(/Created unit A-101 \(imported from a spreadsheet\)/);
+    expect((logs[0].metadata as Record<string, unknown>).unitNumber).toBe("A-101");
+  });
+
+  it("units are never counted against a plan, so a file of them asks no allowance", async () => {
+    /*
+     * The owner's un-record ruling of 16 November: units are free and never counted. The importer
+     * says so by naming no allowance resource, and this is the case that notices if one appears.
+     */
+    const registered = (await import("@/areas/platform/excel/sheet-registry")).sheet("units");
+    expect(registered?.importer.allowanceResource).toBeNull();
   });
 });

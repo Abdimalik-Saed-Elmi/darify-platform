@@ -22,6 +22,8 @@ DECL = "src/kernel/excel/sheet-declaration.test.ts"
 READ = "src/kernel/excel/read-rows.test.ts"
 WB = "src/kernel/excel/workbook.test.ts"
 SVC = "src/areas/core/building-create.service.test.ts"
+U_IMP = "src/areas/core/excel/unit.import.test.ts"
+U_ROWS = "src/areas/core/excel/unit.rows.test.ts"
 
 SHEET = "src/areas/core/excel/building.sheet.ts"
 ROWS_SRC = "src/areas/core/excel/building.rows.ts"
@@ -34,6 +36,10 @@ ROUTES = "src/routes/admin/sheets/Sheets.Routes.ts"
 DECL_SRC = "src/kernel/excel/sheet-declaration.ts"
 READ_SRC = "src/kernel/excel/read-rows.ts"
 WB_SRC = "src/kernel/excel/workbook.ts"
+U_SHEET = "src/areas/core/excel/unit.sheet.ts"
+U_IMP_SRC = "src/areas/core/excel/unit.import.ts"
+U_ROWS_SRC = "src/areas/core/excel/unit.rows.ts"
+SOURCES = "src/areas/platform/excel/sheet-sources.ts"
 
 PLANTS = [
     ("the registry forgets a sheet that exists on disk", REG_SRC,
@@ -112,6 +118,50 @@ PLANTS = [
     ("a second place starts creating Buildings without the service", IMP_SRC,
      "export async function createPlannedBuildings(",
      "export async function somethingElse(companyId: string) {\n  return prisma.building.create({ data: { companyId } as never });\n}\n\nexport async function createPlannedBuildings(", SVC),
+
+    # ----------------------------------------------------------------- ticket 04: units
+    ("a building name that resolves to nothing is attached to the first building anyway", U_IMP_SRC,
+     '      const resolved = resolveName(typedBuilding, buildingCandidates, "building");',
+     '      const resolved = { ok: true as const, candidate: buildingCandidates[0] ?? { id: "x", name: "x" } };',
+     U_IMP),
+
+    ("a unit type nobody has is invented instead of refused", U_IMP_SRC,
+     '      const resolved = resolveName(typedType, typeCandidates, "unit type");',
+     '      const resolved = { ok: true as const, candidate: { id: "x", name: typedType } };',
+     U_IMP),
+
+    ("near matches stop seeing a typo, which is what they exist for", U_IMP_SRC,
+     "      const allowed = Math.min(key.length, other.length) >= 5 ? 2 : 1;\n      return editDistanceWithin(key, other, allowed);",
+     "      return false;",
+     U_IMP),
+
+    ("two buildings of one name are guessed between rather than refused", U_IMP_SRC,
+     "  if (exact.length > 1) {", "  if (false && exact.length > 1) {", U_IMP),
+
+    ("the building's floor count stops applying to its units", U_IMP_SRC,
+     "      const refusal = floorRefusal(parsed.data.floorNumber, floorsOf.get(building.id) ?? null);",
+     "      const refusal = null;", U_IMP),
+
+    ("create-only is switched off for units", U_IMP_SRC,
+     "      if (already !== undefined) {", "      if (false && already !== undefined) {", U_IMP),
+
+    ("a unit number clashes across the whole company instead of within its building", U_IMP_SRC,
+     "      const key = `${building.id}|${nameKey(parsed.data.unitNumber)}`;",
+     "      const key = `${nameKey(parsed.data.unitNumber)}`;", U_IMP),
+
+    ("the export prints the building's id instead of its name", U_ROWS_SRC,
+     "  building: (u) => text(u.building?.name),", "  building: (u) => text(u.id),", U_ROWS),
+
+    ("the units export stops excluding deleted units", U_ROWS_SRC,
+     "    companyId,\n    isDeleted: false,", "    companyId,", U_ROWS),
+
+    ("units start being counted against the plan", SOURCES,
+     "  allowanceResource: null,", '  allowanceResource: "buildings",', ROUTE),
+
+    ("a money column is added to the units sheet", U_SHEET,
+     '    {\n      header: "Rooms",',
+     '    {\n      header: "Monthly rent",\n      field: "monthlyRent",\n      kind: "decimal",\n      help: "",\n    },\n    {\n      header: "Rooms",',
+     REG),
 ]
 
 
