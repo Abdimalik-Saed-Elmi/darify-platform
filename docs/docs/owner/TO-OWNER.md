@@ -219,6 +219,9 @@ invitation.
 
 ### What is actually left, and it is small
 
+> **BUILT the same day - the 20 Nov section further down covers it, and the one decision I took
+> inside it turned out to rest on a false claim about your own users screen.** Left here as written.
+
 **A company administrator cannot send the invitation.** Issuing it is `/global/user/invite/:id`,
 behind platform staff. So owners imported by your office exist, hold their email address, and wait
 for somebody at the platform to invite them. That is one route to add - the same service, the same
@@ -262,6 +265,80 @@ ways. That exists because I committed the runner broken and only found out when 
 
 ---
 
+## 20 Nov - ticket 06 is finished, and the one decision I took on my own was wrong
+
+`0586dfa`. One route: `POST /api/v1/admin/owners/:ownerId/invite`.
+
+This is the piece I handed you four hours ago as "one route to add, tell me if you want it in this
+item or the next". You have not answered, and I built it, because without it the owners sheet needs a
+call to the platform for every row. **Your office can now import two hundred owners and let them in.**
+
+### The decision I took without asking, and why it is gone again
+
+**When the invitation e-mail cannot be sent, who may be handed the link?** It sets one login's
+password, so whoever holds it can sign in as that owner. Platform staff have been handed it since
+phase 6. I decided your administrators should get it only for an owner who had never signed in - on
+the reasoning that they cannot otherwise set an owner's password, so handing them a link for a live
+account would be a power the role has nowhere else.
+
+**A review checked that reasoning. It is false.** Your users screen already does it:
+`PUT /api/v1/admin/users/:userId` takes a password and writes it for any owner or tenant in the
+company, from behind the same administrator check. The same screen can change an owner's e-mail
+address - so an administrator could point it at their own inbox and invite them, and the e-mail would
+simply succeed.
+
+So my rule restrained somebody who had two easier ways round it. It stopped nobody, and it would have
+cost you the one case it ever applied to: an owner who signed in, forgot their password, and whose
+e-mail is down. **It is out.** Both routes now behave the same way, and the whole account is written
+into the code so nobody rebuilds it next year.
+
+**That is twice in this ticket I have asserted something about your codebase without reading it** -
+item R, then the invitation itself - and this is the third claim of the same shape. The difference
+this time is that the thing that caught it was a review I asked for, not you.
+
+### What it uncovered, and this one IS yours
+
+**May a company administrator set an owner's password at all?** Today they can, outright, from the
+users screen - no invitation, no e-mail, no notice to the owner, and the audit row says a user was
+updated. They can also change an owner's e-mail address. Both are behind your administrator role, not
+platform staff.
+
+That may be exactly what you want: a small office, one person who does everything, an owner on the
+phone who cannot get in. Or it may be a hole, because it means an administrator can become any owner
+in the company silently, and anything they then do is recorded as the owner having done it. **I am
+not deciding it** - it is an existing screen that works, and changing it takes a working feature away
+from whoever uses it. Tell me which, and if it is the second I will cost it.
+
+### A test I had already quoted to you was proving the wrong thing
+
+The same review found `role: "BUILDING_MANAGER"` in two of my route tests. There is no such role in
+this system. The cases passed because anything that is not an administrator is refused - so they
+proved *an unknown role is refused* while reading as *a building manager is refused*, **and I quoted
+one of them to you yesterday when I closed the manager-scope finding as a trap.** The conclusion was
+right on the real role name. The test never said so.
+
+I then wrote that typecheck would catch it from now on, checked instead of leaving it, and it will
+not: **no test file in this project is typechecked** - they are excluded in `tsconfig.json`. So the
+guard is now an assertion that actually runs. If you want every test file in the repository checked
+for this at once, that is a separate afternoon and it is gate tooling, so it is yours.
+
+### The gate
+
+| | |
+|---|---|
+| typecheck, three projects | clean |
+| business-day, both zones | clean |
+| the new work | 24 cases |
+| architecture ratchets | mapped floor 544 -> 546 |
+| 90 planted defects | **90 of 90 caught** |
+| the full suite | 1131 of 1131 files, 0 failures - and exit 1, which is still question 1 |
+
+The suite earned its keep twice today: it caught my new route changing the PM characterisation sweep
+from 448 answers to 449, which is a pin I would never have thought to check, and the fix was to
+exempt that one path with the reason written next to it rather than re-record 448 answers around it.
+
+---
+
 ## The gate, honestly
 
 | step | verdict |
@@ -269,7 +346,7 @@ ways. That exists because I committed the runner broken and only found out when 
 | tsc (all four projects) | **OK** |
 | business-day | **OK** |
 | architecture (201 tests) | **OK** |
-| 80 planted defects | **80 of 80 caught**, baseline green first, every file restored byte-identical |
+| 90 planted defects | **90 of 90 caught**, baseline green first, every file restored byte-identical |
 | full suite | **0 test failures** — and **exit 1** |
 
 **That last line needs your word.** The suite reports every file passed and nothing failed, then exits
@@ -304,7 +381,18 @@ that is gate tooling, which is yours.
    own password, so nothing about it was irreversible and it was never your decision. The owners
    sheet is built. What is genuinely left is smaller and is not a question - **issuing that
    invitation is a platform-staff route, so a company's own administrator cannot send it.** One
-   route to add, scoped to the caller's company. Tell me if you want it in this item or the next.
+   route to add, scoped to the caller's company. **BUILT, 20 Nov, in this item** (`0586dfa`) -
+   without it the sheet needs a call to the platform for every row. It raised one question that IS
+   yours, and it is number 5 below.
+
+5. **May a company administrator set an owner's password at all?** (new, 20 Nov, from the
+   invitation route's review.) Today they can: `PUT /admin/users/:userId` writes a password for any
+   owner or tenant in the company, and the same screen changes their e-mail address, both behind the
+   administrator role rather than platform staff. No invitation, no notice to the owner, and the
+   audit row reads as an ordinary user update. That may be what a small office needs, or it may be a
+   hole - an administrator can become any owner silently, and what they do is recorded as the owner
+   having done it. It is an existing screen that works, so I am not touching it. Say which, and if it
+   should be narrowed I will cost it.
 
 ---
 
@@ -313,9 +401,10 @@ that is gate tooling, which is yours.
 **05b** - deleting the old tenant import with the dialog that calls it - is blocked on the web gate,
 with B, R and O/P.
 
-**06 (owners and unit owners) and 07a (unit types) are built.** 06 is complete bar one route - a
-company administrator being able to send the invitation that lets an imported owner set a password.
-What is left of 07 is plots, and there is no Plot model in this schema at all.
+**06 (owners and unit owners) and 07a (unit types) are built, and 06 is now COMPLETE** - the last
+piece, a company administrator sending the invitation that lets an imported owner set a password, is
+`0586dfa` and the 20 Nov section above. What is left of 07 is plots, and there is no Plot model in
+this schema at all.
 
 Tickets 08 to 12: the quota basis, then the three migration batches that retire the nine export
 writers and the contract that drops both spreadsheet libraries from the web app.

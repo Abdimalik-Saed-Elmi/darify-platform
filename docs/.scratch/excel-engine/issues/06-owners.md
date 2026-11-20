@@ -155,3 +155,99 @@ reports success for code that fails. Fixed for `equals`, `in` and `notIn`, and p
 now fails if `scripts/sheet-engine-plants.py` does not parse, proved both ways. That exists because
 the runner was committed broken once - a copy that had never been run is not a gate - and the suite
 should be what notices, not me.
+
+---
+
+## Built, 20 November - the remainder: a company's own administrator can send it
+
+`POST /api/v1/admin/owners/:ownerId/invite`. Commit `0586dfa`.
+
+The owners sheet gives each imported owner `unguessablePassword()`, and the only door is phase 6's
+invitation. Issuing it was `POST /global/user/invite/:id`, behind platform staff, so an office could
+import two hundred owners and let none of them in. This is the same service, the same e-mail and the
+same audit row, scoped to the caller's own company.
+
+**Every password-reset route in this codebase is behind `authenticate`** - checked rather than
+assumed, because the whole feature rests on it. `/settings/reset-password`,
+`/settings/password/request-otp` and `/settings/password/confirm` all sit under
+`router.use(authenticate)`. So an imported owner cannot reset their way in: the invitation is not the
+convenient path, it is the only one.
+
+### What it refuses, each of them planted
+
+Another company's owner, a tenant, a colleague's admin login, a deleted row: all 404, from one read
+(`companyId` + `role: PROPERTY_OWNER` + `isDeleted: false`) and no other way of naming a login in the
+route. A switched-off login: 409 - `isActive: false` is refused at sign-in, so inviting one is an
+e-mail to a door that will not open, and that is said rather than sent. A manager: 403, by the
+`/admin` router's own role check. The audit row names the company and says whether the link was handed
+to the caller rather than e-mailed, and never carries the token.
+
+### A rule I built and took back out the same day
+
+**The claim I built it on was false, and a review caught it.** The company route withheld the
+invitation link from an administrator whenever the invited owner had signed in before, on this
+reasoning: platform staff can already reach every account so the link grants them nothing, while a
+company administrator "cannot otherwise set an owner's password, so handing them the link is a power
+the role does not have anywhere else in this system".
+
+That last clause is not true here. **`PUT /api/v1/admin/users/:userId` takes a `password` and writes
+it** for any user matched by `companyUsersWhere`, whose role filter `TENANT_ROLES` includes
+`PROPERTY_OWNER` - from behind the same `authorize(UserRole.ADMIN)` as the invite route. The same
+handler also writes `email`, so an administrator could point an owner's address at their own and let
+the invitation e-mail **succeed**, which never reaches a withholding branch at all.
+
+So the rule restrained a caller who had two simpler ways round it. It stopped nobody, and it cost an
+honest office the one case it would ever have been used in: an owner who has signed in, lost their
+password, and whose platform e-mail is down. **A guard that cannot bind is worse than no guard**,
+because the next reader believes it. It is out; the account stays in the service header so the next
+person to have the idea does not pay for it twice.
+
+Two details worth keeping from it. `lastLogin` was never the right predicate anyway - accepting an
+invitation writes the password without stamping it, so "never signed in" silently includes "has
+already chosen their own password". And the stamp itself is best-effort at sign-in (a `.catch` in
+`AuthController.ts`), so it fails open.
+
+The real question it uncovered is about an existing screen, not this route, and it is the owner's:
+**may a company administrator set an owner's password at all?**
+
+### A fictional role, in a test I had already cited
+
+A review found `role: "BUILDING_MANAGER"` in this file's route test and in `sheets.route.test.ts`.
+There is no such role: the enum is GLOBAL_ADMIN, ADMIN, MANAGER, PROPERTY_OWNER, TENANT,
+UTILITY_ADMIN. The cases passed because `authorize` refuses every string that is not ADMIN, so they
+pinned *an unknown role is refused* while reading as *a manager is refused* - and **I cited one of
+them as the latter when closing the buildingId finding in ticket 06.** The conclusion held on the
+real enum, so the verdict stands; the pin never said so.
+
+I then wrote "tsc finds it now", checked, and it does not - twice over. Annotating the constant
+changed nothing because these fixtures are handed to a helper taking `unknown`; and more to the
+point, **`tsconfig.json` excludes every `.test.ts` under `src`, so no test file in this project is
+typechecked at all.** The guard is now a case that runs, one per file, each vouching only for its own
+fixtures - because a case in one file cannot vouch for another's.
+
+### Also in this commit
+
+A scan fails the build if any file outside the three that may builds an invitation link itself, so
+nothing bypasses the one place that decides who is handed one (the e-mail template service, the
+dispatch service, and `CompanyController.ts`, whose welcome e-mail carries its own copy). The PM
+characterisation sweep exempts this one path, anchored to it exactly, because an invitation reads a
+User and writes a UserInvitation and touches no PM record - and over-exclusion is caught by the same
+key-set comparison that caught the addition. The controller gets its own area line, platform rather
+than its folder's pm, so two files in one change do not argue opposite sides. The platform route's
+audit rows now carry `companyId`, which is what makes them visible to the company they are about.
+
+### The gate
+
+| | |
+|---|---|
+| typecheck, three projects | clean |
+| business-day, both zones | clean |
+| the new work | 24 cases (5 the dispatch service incl. the scan, 15 the route, 4 the platform route) |
+| the architecture ratchets | mapped floor 544 -> 546 |
+| 90 planted defects | **90 of 90 caught**, baseline green first, every file restored byte-identical |
+| the full suite | 1131 of 1131 files, 0 failures - exit 1 again, the known disagreement |
+
+Three plants were deleted with the rule they proved, named in the runner rather than quietly dropped.
+A fourth was never added: a plant for the fictional role would have been a HOLE, because the thing
+that catches it is a test case, and I had first written it against a file that checks nothing of the
+kind.
