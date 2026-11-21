@@ -5,7 +5,10 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc && tsc-alias",
-    "test": "vitest run && npm run -s test:business-day",
+    "test": "node scripts/suite-shards.js && npm run -s test:business-day",
+    "test:shards": "node scripts/suite-shards.js",
+    "test:shards:prove": "node scripts/prove-suite-shards.js",
+    "test:one-run": "vitest run && npm run -s test:business-day",
     "test:business-day": "node scripts/business-day-zones.js",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
