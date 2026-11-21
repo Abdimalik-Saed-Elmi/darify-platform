@@ -9,11 +9,11 @@ datasource db {
 
 // ==================== COMPANY MANAGEMENT ====================
 model Company {
-  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   name                String
   code                String?
   phone               String
-  email               String       @unique
+  email               String   @unique
   country             String
   city                String
   address             String?
@@ -22,13 +22,13 @@ model Company {
   domain              String?
   currency            String
   timezone            String
-  isActive            Boolean      @default(true)
-  isDeleted           Boolean      @default(false)
-  createdAt           DateTime     @default(now())
-  updatedAt           DateTime     @updatedAt
-  maxBuildings        Int          @default(5)
-  currentPlanId       String?      @db.ObjectId
-  currentMembershipId String?      @db.ObjectId
+  isActive            Boolean  @default(true)
+  isDeleted           Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  maxBuildings        Int      @default(5)
+  currentPlanId       String?  @db.ObjectId
+  currentMembershipId String?  @db.ObjectId
 
   primaryColor   String?             @default("#000000")
   secondaryColor String?             @default("#FFFFFF")
@@ -96,7 +96,7 @@ model Company {
   stockAdjustments             StockAdjustment[]
   currentPlan                  SubscriptionPlan?             @relation("CompanyCurrentPlan", fields: [currentPlanId], references: [id])
   currentMembership            CompanyMembership?            @relation("CompanyCurrentMembership", fields: [currentMembershipId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  overrides          CompanyOverride[] @relation("CompanyOverrides")
+  overrides                    CompanyOverride[]             @relation("CompanyOverrides")
   memberships                  CompanyMembership[]           @relation("CompanyMemberships")
   platformPayments             PlatformPayment[]
   promoCodeUsages              PromoCodeUsage[]
@@ -210,9 +210,9 @@ model UtilityCustomer {
 }
 
 model UtilityBill {
-  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  id                 String                 @id @default(auto()) @map("_id") @db.ObjectId
   billNumber         String
-  issueDate          DateTime          @default(now())
+  issueDate          DateTime               @default(now())
   billingPeriodStart DateTime?
   billingPeriodEnd   DateTime?
   previousReading    Float
@@ -221,9 +221,9 @@ model UtilityBill {
   ratePerUnit        Float
   unitLabel          String
   usageCost          Float
-  previousBalance    Float             @default(0)
+  previousBalance    Float                  @default(0)
   totalAmount        Float
-  status             UtilityBillStatus @default(DRAFT)
+  status             UtilityBillStatus      @default(DRAFT)
   dueDate            DateTime?
   notes              String?
   sentAt             DateTime?
@@ -251,9 +251,9 @@ model UtilityBill {
   /// It carries no meaning beyond `status == CANCELLED` and nothing reads it but the index. The
   /// alternative, putting `status` in the index key, would make CANCELLING A SECOND BILL collide with
   /// the first cancelled one - a cancel failing because of an index, which must never happen.
-  isVoided           Boolean           @default(false)
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  isVoided           Boolean                @default(false)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
 
   utilityCompanyId  String          @db.ObjectId
   utilityCompany    UtilityCompany  @relation(fields: [utilityCompanyId], references: [id])
@@ -317,7 +317,7 @@ model CompanySettings {
    * is billed monthly. Checked on the Lease's dates only, for new Leases and renewals. Default one
    * month. There is no unit: daily letting is a Phase 1 item (R10-D9), and this setting does not give it.
    */
-  minimumLeaseLength Int    @default(1)
+  minimumLeaseLength Int @default(1)
 
   emailAddress          String?
   emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
@@ -729,17 +729,17 @@ model Property {
 /// (src/areas/core/address/building-address-compat.ts, ADR-018); the old fields are dropped in step 13.
 /// No declared relation, so no model gains a mirror list (ADR-020). New collection, prefixed (ADR-021).
 model Address {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   /// Building.location (an area such as "Hodan, Mogadishu"); not called location, see CONTEXT.md.
-  locality   String?
+  locality            String?
   /// Building.address (the one-line address).
-  line       String?
+  line                String?
   /// Building.streetAddress.
-  street     String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
+  street              String?
+  city                String?
+  state               String?
+  postalCode          String?
+  country             String?
   // ----- brief 17 -----
   /// The map pin (WGS84 decimal degrees), set from the building registration wizard; hidden from whole-row reads (FROZEN_RESPONSE_OMIT), read by name.
   latitude            Float?
@@ -750,9 +750,9 @@ model Address {
   coordinateDecimals  Int?
   // ----- end brief 17 -----
   /// Carries the source Building's deleted flag (ADR-030).
-  isDeleted  Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  isDeleted           Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   companyId String @db.ObjectId
 
@@ -1006,10 +1006,10 @@ model UnitFeeSettings {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation(fields: [companyId], references: [id])
-  unitId    String  @db.ObjectId
-  unit      Unit    @relation(fields: [unitId], references: [id])
+  companyId String             @db.ObjectId
+  company   Company            @relation(fields: [companyId], references: [id])
+  unitId    String             @db.ObjectId
+  unit      Unit               @relation(fields: [unitId], references: [id])
   /// The Mandate these terms belong to (step 8). Optional only so the field is additive: the step 8 backfill
   /// sets it on every row, and the pm Mandate service on every row written since. Absent from the frozen
   /// fee-settings response (src/areas/pm/mandate/fee-settings-response-shim.ts, ADR-018).
@@ -1412,18 +1412,18 @@ model SmsMessage {
   source            SmsMessageSource?
   notificationType  NotificationType?
 
-  companyId      String        @db.ObjectId
-  company        Company       @relation(fields: [companyId], references: [id])
-  batchId        String?       @db.ObjectId
-  batch          SmsBatch?     @relation(fields: [batchId], references: [id])
-  buildingId     String?       @db.ObjectId
-  building       Building?     @relation("SmsMessageBuilding", fields: [buildingId], references: [id])
-  createdById    String        @db.ObjectId
-  createdBy      User          @relation("SmsMessageCreatedBy", fields: [createdById], references: [id])
-  userId         String?       @db.ObjectId
-  user           User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
-  notificationId String?       @db.ObjectId
-  notification   Notification? @relation(fields: [notificationId], references: [id])
+  companyId         String        @db.ObjectId
+  company           Company       @relation(fields: [companyId], references: [id])
+  batchId           String?       @db.ObjectId
+  batch             SmsBatch?     @relation(fields: [batchId], references: [id])
+  buildingId        String?       @db.ObjectId
+  building          Building?     @relation("SmsMessageBuilding", fields: [buildingId], references: [id])
+  createdById       String        @db.ObjectId
+  createdBy         User          @relation("SmsMessageCreatedBy", fields: [createdById], references: [id])
+  userId            String?       @db.ObjectId
+  user              User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
+  notificationId    String?       @db.ObjectId
+  notification      Notification? @relation(fields: [notificationId], references: [id])
   /// brief 9 SW: what the message is about (the sender's relatedEntityType, e.g. "ASSOC_ASSOCIATION"), so
   /// a Module the Company may not read leaves no SMS in its lists. Written only when the sender names
   /// one; never set on older rows. Hidden from frozen responses (FROZEN_RESPONSE_OMIT).
@@ -1564,15 +1564,15 @@ model Tenant {
   /// The core Person this Tenant role belongs to (ADR-003, Phase 0 step 5). Added beside userId, not in its place.
   personId  String? @db.ObjectId
 
-  leaseTenants         LeaseTenant[]
-  documents            Document[]            @relation("TenantDocuments")
-  invoices             Invoice[]
-  payments             FinancialPayment[]
-  invoiceReminders     InvoiceReminder[]
-  utilityCustomers     UtilityCustomer[]     @relation("UtilityCustomerTenants")
-  utilityBills         UtilityBill[]         @relation("UtilityBillTenants")
-  posSales             PosSale[]
-  posTenantPayments    PosTenantPayment[]
+  leaseTenants      LeaseTenant[]
+  documents         Document[]         @relation("TenantDocuments")
+  invoices          Invoice[]
+  payments          FinancialPayment[]
+  invoiceReminders  InvoiceReminder[]
+  utilityCustomers  UtilityCustomer[]  @relation("UtilityCustomerTenants")
+  utilityBills      UtilityBill[]      @relation("UtilityBillTenants")
+  posSales          PosSale[]
+  posTenantPayments PosTenantPayment[]
 
   @@index([companyId])
   @@index([userId])
@@ -2067,9 +2067,9 @@ model Invoice {
   buildingId String?   @db.ObjectId
   building   Building? @relation(fields: [buildingId], references: [id])
 
-  payments             FinancialPayment[]
-  reminders            InvoiceReminder[]
-  utilityCharges       UtilityCharge[]
+  payments       FinancialPayment[]
+  reminders      InvoiceReminder[]
+  utilityCharges UtilityCharge[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId])
@@ -2590,7 +2590,7 @@ model SalaryStructureDeduction {
 }
 
 model SalaryAdvance {
-  id               String                     @id @default(auto()) @map("_id") @db.ObjectId
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
   amount           Float
   remainingBalance Float
   requestDate      DateTime
@@ -2609,15 +2609,15 @@ model SalaryAdvance {
   /// Null on every row written before this. Those are not posted, because which advances a given
   /// line recovered cannot be told apart when an employee has more than one payslip carrying a
   /// deduction - an attribution ambiguity, not a missing date.
-  recoveredAt               DateTime?
-  recoveredAmount           Float?
-  recoveredByPayrollLineId  String?   @db.ObjectId
-  repaymentType    SalaryAdvanceRepaymentType @default(LUMP_SUM)
-  reason           String?
-  status           SalaryAdvanceStatus        @default(PENDING)
-  isDeleted        Boolean                    @default(false)
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
+  recoveredAt              DateTime?
+  recoveredAmount          Float?
+  recoveredByPayrollLineId String?                    @db.ObjectId
+  repaymentType            SalaryAdvanceRepaymentType @default(LUMP_SUM)
+  reason                   String?
+  status                   SalaryAdvanceStatus        @default(PENDING)
+  isDeleted                Boolean                    @default(false)
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
 
   companyId  String   @db.ObjectId
   company    Company  @relation(fields: [companyId], references: [id])
@@ -2774,28 +2774,28 @@ enum PromoScope {
 /// `retiredAt` replaces deleting: "A plan in use cannot be deleted, only retired - new companies
 /// cannot pick it, existing companies keep it."
 model SubscriptionPlan {
-  id                     String    @id @default(auto()) @map("_id") @db.ObjectId
-  name                   String    @unique
-  monthlyPrice           Float
-  setupPrice             Float
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                  String    @unique
+  monthlyPrice          Float
+  setupPrice            Float
   /// What one building over the allowance costs, per month. The owner's section 2: buildings are the
   /// only thing counted for money.
-  pricePerExtraBuilding  Float     @default(0)
-  maxBuildings           Int
+  pricePerExtraBuilding Float     @default(0)
+  maxBuildings          Int
   /// Never counted (see the note above); kept because a frozen response carries the key.
-  maxUnits               Int       @default(-1)
+  maxUnits              Int       @default(-1)
   /// -1 means unlimited. No screen ever prints a negative number as a limit (his section 3): the
   /// word "Unlimited" is what a person reads.
-  maxStaffUsers          Int
+  maxStaffUsers         Int
   /// The newest version number; SubscriptionPlanVersion holds one row per priced snapshot.
-  currentVersion         Int       @default(1)
+  currentVersion        Int       @default(1)
   /// Retired: no new company may be put on it, every company already on it keeps it.
-  retiredAt              DateTime?
-  isActive               Boolean   @default(true)
-  isDeleted              Boolean   @default(false)
-  sortOrder              Int       @default(0)
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  retiredAt             DateTime?
+  isActive              Boolean   @default(true)
+  isDeleted             Boolean   @default(false)
+  sortOrder             Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   features         SubscriptionPlanFeature[]
   memberships      CompanyMembership[]
@@ -2814,8 +2814,8 @@ model SubscriptionPlan {
 /// "The day someone edits the Growth plan to please one client, every other Growth client changes
 /// too").
 model SubscriptionPlanVersion {
-  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
-  planId                String   @db.ObjectId
+  id                    String           @id @default(auto()) @map("_id") @db.ObjectId
+  planId                String           @db.ObjectId
   plan                  SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   version               Int
   monthlyPrice          Float
@@ -2827,8 +2827,8 @@ model SubscriptionPlanVersion {
   effectiveFrom         DateTime
   /// Required: a price is a decision, so it carries its reason, like every other decision here.
   reason                String
-  createdById           String?  @db.ObjectId
-  createdAt             DateTime @default(now())
+  createdById           String?          @db.ObjectId
+  createdAt             DateTime         @default(now())
 
   memberships CompanyMembership[]
 
@@ -2864,13 +2864,13 @@ model CompanyOverride {
 
   /// When it starts to apply, and when it stops. `endsOn` null means "until revoked"; the date does
   /// not act on anything by itself - it is read when the bill is worked out.
-  startsOn  DateTime
-  endsOn    DateTime?
+  startsOn DateTime
+  endsOn   DateTime?
 
   /// Required. A discount with no reason is a discount nobody can defend a year later.
   reason      String
-  createdById String?   @db.ObjectId
-  createdAt   DateTime  @default(now())
+  createdById String?  @db.ObjectId
+  createdAt   DateTime @default(now())
 
   /// Revoking is its own record, with its own reason: taking a discount away is a decision too.
   revokedAt     DateTime?
@@ -2914,18 +2914,18 @@ model SubscriptionPlanFeature {
 /// change appends a new version and leaves this alone, so what the company pays does not move until
 /// somebody moves it, deliberately, with a date (the owner, PLATFORM.md section 3).
 model CompanyMembership {
-  id        String           @id @default(auto()) @map("_id") @db.ObjectId
-  companyId String           @db.ObjectId
-  company   Company          @relation("CompanyMemberships", fields: [companyId], references: [id])
-  planId    String           @db.ObjectId
-  planVersionId String? @db.ObjectId
+  id            String                   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String                   @db.ObjectId
+  company       Company                  @relation("CompanyMemberships", fields: [companyId], references: [id])
+  planId        String                   @db.ObjectId
+  planVersionId String?                  @db.ObjectId
   planVersion   SubscriptionPlanVersion? @relation(fields: [planVersionId], references: [id])
-  plan      SubscriptionPlan @relation(fields: [planId], references: [id])
-  startDate DateTime
-  endDate   DateTime
-  status    MembershipStatus @default(ACTIVE)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  plan          SubscriptionPlan         @relation(fields: [planId], references: [id])
+  startDate     DateTime
+  endDate       DateTime
+  status        MembershipStatus         @default(ACTIVE)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
 
   currentForCompanies Company[]         @relation("CompanyCurrentMembership")
   platformPayments    PlatformPayment[]
@@ -4258,26 +4258,26 @@ enum ListingState {
 
 /// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
 model Listing {
-  id               String             @id @default(auto()) @map("_id") @db.ObjectId
-  companyId        String             @db.ObjectId
+  id                   String       @id @default(auto()) @map("_id") @db.ObjectId
+  companyId            String       @db.ObjectId
   /// The SalesInventoryItem this listing offers (same area; a plain scalar, as contract A3 asks).
-  salesInventoryItemId String          @db.ObjectId
-  unitId           String             @db.ObjectId
+  salesInventoryItemId String       @db.ObjectId
+  unitId               String       @db.ObjectId
   /// Integer minor units (cents) of `currency` (ADR-010).
-  askingPriceMinor Int
+  askingPriceMinor     Int
   /// ISO code: the Company's currency when the listing was made.
-  currency         String
-  state            ListingState       @default(DRAFT)
-  stateChangedAt   DateTime
+  currency             String
+  state                ListingState @default(DRAFT)
+  stateChangedAt       DateTime
   /// First time it was LISTED.
-  listedAt         DateTime?
+  listedAt             DateTime?
   /// The Company's own date from which the Unit is offered. Possession (vacant or subject to a
   /// tenancy) is read at request time from pm through the composition root, never stored here.
-  availableFrom    DateTime?
-  notes            String?
-  createdByUserId  String?            @db.ObjectId
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  availableFrom        DateTime?
+  notes                String?
+  createdByUserId      String?      @db.ObjectId
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
   @@index([companyId, state])
   @@index([salesInventoryItemId, state])
@@ -4346,18 +4346,18 @@ model AssocUnit {
 /// Written as schedules: every version covers exactly the Units attached from its effectiveFrom and
 /// sums to exactly 10000. A change is a new version; the old rows are closed (effectiveTo), never edited.
 model ParticipationQuota {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String    @db.ObjectId
-  associationId String    @db.ObjectId
-  unitId        String    @db.ObjectId
-  basisPoints   Int
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String    @db.ObjectId
+  associationId         String    @db.ObjectId
+  unitId                String    @db.ObjectId
+  basisPoints           Int
   /// The schedule this row belongs to: 1, 2, 3 ... per Association.
-  version       Int
+  version               Int
   /// HOW THIS FIGURE WAS REACHED (the quota tool, stage one; the owner, 18 November 2026, section 4):
   /// AREA, EQUAL or VALUE. "Never ask a person for a percentage. Ask for the thing the percentage is
   /// computed from." Null on every row written before the tool existed, which reads as "entered by
   /// hand" and is the honest answer for them.
-  basis         String?
+  basis                 String?
   /// The number the basis was computed from for THIS Unit, **as the integer the apportionment used**:
   /// the figure multiplied by 1000 and rounded, which is exactly what goes into the BigInt division.
   /// Snapshotted deliberately - a Unit's area may be corrected later and this schedule must not move
@@ -4526,25 +4526,25 @@ model LevyRun {
 
 /// A charge to one Owner (Person) for one Unit for one period. Posted Dr Levies Receivable / Cr Fund.
 model Levy {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String   @db.ObjectId
-  associationId String   @db.ObjectId
-  levyRunId     String   @db.ObjectId
-  unitId        String   @db.ObjectId
-  personId      String   @db.ObjectId
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String   @db.ObjectId
+  associationId     String   @db.ObjectId
+  levyRunId         String   @db.ObjectId
+  unitId            String   @db.ObjectId
+  personId          String   @db.ObjectId
   /// LVY-<period year>-<5+ digit sequence>, from the association's ASSOC_LEVY counter (document-numbering.ts,
   /// period "<associationId>:<year>"), so unique per association, not per Company.
-  levyNumber    String
-  amountMinor   Int
+  levyNumber        String
+  amountMinor       Int
   /// Cents this Levy took from the remainder within its Unit (0 or 1).
-  residualMinor Int
+  residualMinor     Int
   /// Participation Quota of the Unit (basis points) and this Owner's weight, as apportioned.
-  basisPoints   Int
-  ownerWeight   Int
-  dueDate       DateTime
-  periodStart   DateTime
-  periodEnd     DateTime
-  createdAt     DateTime @default(now())
+  basisPoints       Int
+  ownerWeight       Int
+  dueDate           DateTime
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
   // brief 9 AS (A1 C-7): the charge's whole basis, so it can be recomputed from the Levy alone.
   /// The Unit's stage-1 amount and the cents it took from the budget's remainder (0 or 1).
   unitAmountMinor   Int?
@@ -4584,9 +4584,9 @@ model AssocReconciliation {
   /// Books: the owner credit Ledger Account (Cr - Dr).
   booksOwnerCreditMinor Int
   /// The association's Book (contract A7) the books sides were read from.
-  bookRef                String
+  bookRef               String
   /// Books: sum(debit - credit) over every line of that Book; 0 when it balances on its own.
-  bookNetMinor           Int
+  bookNetMinor          Int
   /// bankMinor - (fundMinor - ownersMinor); 0 when the three sides agree.
   differenceMinor       Int
   /// MATCHED or MISMATCH.
@@ -4718,6 +4718,7 @@ model DealDocument {
   @@index([documentId])
   @@map("sales_deal_documents")
 }
+
 // (end brief 8 section G)
 
 // ===== brief 8 section H =====
@@ -4966,6 +4967,7 @@ model UserModuleAccess {
   @@index([companyId, capability])
   @@map("platform_user_module_access")
 }
+
 // ----- end brief 9 SW -----
 // ----- brief 9 AS -----
 // Association money, brief 9 section AS. Links are plain ObjectId scalars with no declared relation
@@ -5033,21 +5035,22 @@ model LevyReopening {
 /// A2 E-10: the resolution of a MISMATCH reconciliation: who, why, by which correcting document, and the
 /// later MATCHED reconciliation that shows it resolved. A MISMATCH with no resolution stays listed as unresolved.
 model AssocReconciliationResolution {
-  id                       String   @id @default(auto()) @map("_id") @db.ObjectId
-  companyId                String   @db.ObjectId
-  associationId            String   @db.ObjectId
-  reconciliationId         String   @db.ObjectId
-  matchedReconciliationId  String   @db.ObjectId
-  reason                   String
+  id                      String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String   @db.ObjectId
+  associationId           String   @db.ObjectId
+  reconciliationId        String   @db.ObjectId
+  matchedReconciliationId String   @db.ObjectId
+  reason                  String
   /// The correcting document, as free text ("LRC-2026-00004 correction", "Manual Journal MJ-0012").
-  correctingDocument       String
-  resolvedById             String   @db.ObjectId
-  createdAt                DateTime @default(now())
+  correctingDocument      String
+  resolvedById            String   @db.ObjectId
+  createdAt               DateTime @default(now())
 
   @@unique([reconciliationId])
   @@index([companyId, associationId])
   @@map("assoc_reconciliation_resolutions")
 }
+
 // ----- end brief 9 AS -----
 // ----- brief 11 S11 (round 7, R7-AS-6) -----
 /// R7-AS-6: the one append-only cancellation of an association budget keyed to the wrong period:
@@ -5071,6 +5074,7 @@ model AssocBudgetCancellation {
   @@index([companyId, associationId])
   @@map("assoc_budget_cancellations")
 }
+
 // ----- end brief 11 S11 -----
 // ----- brief 14 D (round 10, R10-D1 to D5, D8) -----
 /// The state of a PM Reservation. HELD: the holding deposit is held and the Unit is reserved from
@@ -5238,6 +5242,7 @@ model UnitLettingGuard {
 
   @@map("pm_unit_letting_guards")
 }
+
 // ----- end brief 14 D -----
 // ----- brief 16 -----
 // Building-level attachments (BRIEF-16-contracts.md section 2; rulings D1 to D4). One dated row says
@@ -5442,4 +5447,5 @@ model AssocCommitteeMember {
   @@index([personId])
   @@map("assoc_committee_members")
 }
+
 // ----- end brief 16 -----
