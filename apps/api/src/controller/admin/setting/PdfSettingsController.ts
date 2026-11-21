@@ -80,8 +80,11 @@ export const getPdfSettings = async (req: Request, res: Response) => {
           domain: true,
           currency: true,
           logo: true,
-          primaryColor: true,
-          secondaryColor: true,
+          // primaryColor / secondaryColor are NOT selected (19 November 2026). They were, into a
+          // company object that stopped reading them when the document colour boundary was closed -
+          // harmless, and an invitation: the next person to want a brand colour here would have
+          // found the dashboard pair already in scope. A document's colours come from
+          // CompanyPdfSettings or the baseline, and nothing on this screen measures contrast.
           taxNumber: true,
           registrationNumber: true,
           updatedAt: true,

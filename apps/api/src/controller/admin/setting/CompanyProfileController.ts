@@ -24,6 +24,42 @@ interface Request extends ExpressRequest {
   };
 }
 
+/**
+ * WHAT A COLOUR IS, IN ONE SENTENCE - this side's copy.
+ *
+ * `sukaan-web` carries the same text as `HEX_COLOUR_SENTENCE` in lib/company-colours.ts, where the
+ * settings screen reads it beside the field AND in its record notice; it was spelled three different
+ * ways across the two repositories until 19 November 2026, when a reviewer counted them. The two
+ * repositories share no package - the same reason the chrome recipe is written twice and held
+ * together by a test rather than imported - so both sides assert this exact text and each test names
+ * the other file. Change one and that side reddens: change both, or neither.
+ */
+const HEX_COLOUR_SENTENCE = "A color must be written as # and six characters, for example #1A2B3C.";
+
+/**
+ * A dashboard colour is `#rrggbb` AND NOTHING ELSE, on the one live writer of the pair.
+ *
+ * This was `z.string().trim().max(20)`: any twenty characters. So "red", "0e7490" and "#fff" were
+ * all stored, and none of them can be painted - the dashboard reads the pair through one function
+ * that accepts six hex digits and nothing else, so an unparseable value was stored, never shown,
+ * and (until the screen was widened on 19 November 2026) never even NAMED: it read as "this company
+ * has not chosen". "Unreadable is named; unparseable is invisible" was the state of it.
+ *
+ * SIX DIGITS, NOT THREE, deliberately: `#fff` is valid CSS and the dashboard still cannot paint it,
+ * and a value that validates but cannot be shown is the fault this is closing, not a smaller version
+ * of it. The message says the shape in the form a person types.
+ *
+ * (Noted, because the asymmetry was real: the dead `src/controller/settings/ThemeColors.Controller.ts`
+ * deleted the same day DID check hex, so until this line the live writer was the weaker of the two.)
+ */
+const dashboardColour = z
+  .string()
+  .trim()
+  .toLowerCase()
+  // Either case is accepted and the value is stored lower-cased (the screen sends lower case; the
+  // regex does not depend on whether zod applies toLowerCase before or after a check).
+  .regex(/^#[0-9a-fA-F]{6}$/, HEX_COLOUR_SENTENCE);
+
 const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   phone: z.string().trim().min(5).max(40).optional(),
@@ -35,8 +71,8 @@ const profileUpdateSchema = z.object({
   registrationNumber: z.string().trim().max(100).nullable().optional(),
   currency: z.string().trim().min(3).max(10).optional(),
   timezone: z.string().trim().min(1).max(100).optional(),
-  primaryColor: z.string().trim().max(20).nullable().optional(),
-  secondaryColor: z.string().trim().max(20).nullable().optional(),
+  primaryColor: dashboardColour.nullable().optional(),
+  secondaryColor: dashboardColour.nullable().optional(),
 });
 
 const PROFILE_SELECT = {

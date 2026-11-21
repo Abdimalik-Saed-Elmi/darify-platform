@@ -3532,8 +3532,8 @@
    "success": true,
    "data": {
     "settings": {
-     "pdfBrandColor": "#000000",
-     "pdfAccentColor": "#FFFFFF",
+     "pdfBrandColor": "#2563eb",
+     "pdfAccentColor": "#7c3aed",
      "pdfHeaderLogoUrl": null,
      "pdfCompanyName": "Demo",
      "pdfContactPhone": "+252000000000",

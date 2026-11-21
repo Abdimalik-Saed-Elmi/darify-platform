@@ -22,7 +22,16 @@ export function clampPdfLogoPx(
   return Math.min(MAX_PDF_LOGO_PX, Math.max(MIN_PDF_LOGO_PX, Math.round(n)));
 }
 
-const COMPANY_SELECT_FOR_PDF = {
+/**
+ * Exported for one reason: so that a test can assert WHAT THIS DOES NOT ASK FOR.
+ *
+ * The dashboard pair left this select on 19 November 2026, once nothing read it. A reviewer then
+ * pointed out that nothing HELD the removal: the boundary tests assert output values, and putting
+ * `primaryColor: true` back changes no output, so only the second step - actually reading it - would
+ * ever redden. Planted with harness/plant.mjs and confirmed: the gate stayed green (a hole).
+ * A select is a question put to the database, and a guard has to be able to see the question.
+ */
+export const COMPANY_SELECT_FOR_PDF = {
   name: true,
   phone: true,
   email: true,
@@ -30,8 +39,6 @@ const COMPANY_SELECT_FOR_PDF = {
   domain: true,
   currency: true,
   logo: true,
-  primaryColor: true,
-  secondaryColor: true,
   taxNumber: true,
   registrationNumber: true,
   updatedAt: true,
@@ -45,8 +52,6 @@ type CompanyForPdf = {
   domain: string | null;
   currency: string;
   logo: string | null;
-  primaryColor: string | null;
-  secondaryColor: string | null;
   taxNumber: string | null;
   registrationNumber: string | null;
   updatedAt: Date;
@@ -91,10 +96,13 @@ export const PDF_SETTINGS_BASELINE = {
 export function buildPdfSettingsFromCompany(company: CompanyForPdf) {
   return {
     ...PDF_SETTINGS_BASELINE,
-    pdfBrandColor:
-      trimOrNull(company.primaryColor) ?? DEFAULT_PDF_BRAND_COLOR,
-    pdfAccentColor:
-      trimOrNull(company.secondaryColor) ?? DEFAULT_PDF_ACCENT_COLOR,
+    // NOT PRE-FILLED FROM THE DASHBOARD PAIR. The form used to open with `company.primaryColor` already
+    // in the brand field, so an unreadable pair needed no malice to reach a document: an administrator
+    // opening this screen and pressing Save persisted it. Nothing on this screen measures contrast.
+    pdfBrandColor: DEFAULT_PDF_BRAND_COLOR,
+    // Nor the accent, for the same reason: the secondary is refused on the dashboard screen and
+    // unmeasured at the API, and it too is painted into documents.
+    pdfAccentColor: DEFAULT_PDF_ACCENT_COLOR,
     pdfHeaderLogoUrl: trimOrNull(company.logo),
     pdfCompanyName: trimOrNull(company.name),
     pdfContactPhone: trimOrNull(company.phone),
@@ -211,12 +219,26 @@ export async function resolveEffectivePdfContext(
       decodeStoredUrl(pick(resolvedSettings.pdfHeaderLogoUrl, company.logo)),
       company.updatedAt,
     ),
-    brandColor:
-      pick(resolvedSettings.pdfBrandColor, company.primaryColor) ??
-      DEFAULT_PDF_BRAND_COLOR,
-    accentColor:
-      pick(resolvedSettings.pdfAccentColor, company.secondaryColor) ??
-      DEFAULT_PDF_ACCENT_COLOR,
+    // A DOCUMENT'S COLOUR DOES NOT FALL THROUGH TO THE COMPANY'S DASHBOARD PAIR, AND THIS IS A MONEY
+    // SURFACE, SO THE REASON IS WORTH THE LINES.
+    //
+    // It used to read `company.primaryColor`. The company's dashboard pair is REFUSED ON THE SCREEN when
+    // it fails contrast - the owner's ruling of 18 November 2026, 21:10 section 3 - but **the API does
+    // not measure it** (queue item V), so an unreadable pair can be stored by a direct PUT. It paints
+    // nothing on the dashboard, which is why that was judged bounded.
+    //
+    // It was not bounded. `brandColor` is painted into the invoice, the bill, the owner invoice and the
+    // association owner statement - `components/pdf-html/*PdfTemplate.tsx` - including the line that
+    // carries the AMOUNT DUE. A stored `#fffde0` would have printed the figure a tenant owes in
+    // near-white on white paper, and the PDF settings screen names nothing, because nothing there
+    // measures anything. A reviewer found it; the bound was mine and it was wrong.
+    //
+    // So these fall to the baseline, exactly as `resolveEffectivePdfContextFromSettings` below already
+    // did. A company that wants its brand on its documents sets it on the PDF settings screen, which is
+    // where a document's colours have always actually come from: with no row, the baseline won anyway,
+    // so this fallback was never the common path - it was only the dangerous one.
+    brandColor: pick(resolvedSettings.pdfBrandColor, null) ?? DEFAULT_PDF_BRAND_COLOR,
+    accentColor: pick(resolvedSettings.pdfAccentColor, null) ?? DEFAULT_PDF_ACCENT_COLOR,
     contact: {
       phone: pick(resolvedSettings.pdfContactPhone, company.phone),
       phoneAlt: pick(resolvedSettings.pdfContactPhoneAlt, null),
