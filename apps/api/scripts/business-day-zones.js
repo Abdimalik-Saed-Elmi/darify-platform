@@ -3,7 +3,8 @@
  * Brief 14 G8 (round 10 R10-G7(a); ledger review F6 item 6): the business-day suites run under two
  * process zones, TZ=UTC (production and the golden master) and TZ=Africa/Mogadishu (the Company's
  * zone, and a developer machine at UTC+3). A date built in the process's own zone passes under one
- * and fails under the other. `npm test` runs this after the plain `vitest run`.
+ * and fails under the other. `npm test` runs this after the sharded whole-suite gate
+ * (`scripts/suite-shards.js`; item U, 21 November 2026 - it used to be a plain `vitest run`).
  *
  * ROW 5 OF THE GATE AUDIT, ANSWERED 17 November 2026 - READ THIS BEFORE "FIXING" THE TWO PASSES.
  *
