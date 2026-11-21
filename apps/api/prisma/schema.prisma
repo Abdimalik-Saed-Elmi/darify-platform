@@ -4383,15 +4383,29 @@ model ParticipationQuota {
   /// feet is converted before it is kept, so the row cannot say the figure was recorded in feet.
   /// An EQUAL share is weighed and kept as 1000.
   basisInputThousandths BigInt?
-  /// True on the single row that absorbed the rounding remainder. Three equal units give 3333 x 3 =
-  /// 9999; somebody gets the leftover point, and his rule is that the screen says who. "Never
-  /// silently: the owner who gets it is a person."
-  tookRemainder Boolean   @default(false)
-  effectiveFrom DateTime
-  effectiveTo   DateTime?
-  createdById   String?   @db.ObjectId
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  /// True on EVERY row that took ONE of the leftover points of the rounding. Each Unit gets the floor
+  /// of its exact share; the points the flooring dropped are handed out one at a time to the Units
+  /// with the largest fractional parts, and Units whose fractional parts are equal take them in order
+  /// of unit number, ascending - **the house order (`compareUnitNumbers`), then the record id**, which
+  /// is one definition shared with the thirty-odd screens a person reads his unit list on, and the id
+  /// is what settles two Units of the same number. So several rows carry it - exactly as many as there were points, which
+  /// the save re-counts from the stored rows after the write. Three equal units give 3333 x 3 = 9999
+  /// and one row carries it; seventy give 142 x 70 = 9940 and sixty rows carry it, at 143 beside ten
+  /// at 142. His rule is that the screen says which Units. "Never silently: the owner who gets it is
+  /// a person." False on every row of a schedule typed as figures, and absent (read as false) on rows
+  /// written before the tool.
+  ///
+  /// Until the owner's ruling of 18 November 2026, 20:15, this meant "the single row that absorbed the
+  /// whole remainder". HE RULED AGAINST HIS OWN WORDING, and the arithmetic is why: on seventy equal
+  /// units that one owner held 202 beside neighbours at 142. His words - "a man paying 42% more levy
+  /// than his neighbour because he was first in a list is not a rounding detail, it is a bill he would
+  /// be right to refuse."
+  tookRemainder         Boolean   @default(false)
+  effectiveFrom         DateTime
+  effectiveTo           DateTime?
+  createdById           String?   @db.ObjectId
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([associationId, version, unitId])
   @@index([companyId])

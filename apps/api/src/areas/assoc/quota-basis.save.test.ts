@@ -415,8 +415,9 @@ describe("the preview computes and saves nothing", () => {
         percent: "0.01%",
         rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING",
         units: [{ unitId: a, unitNumber: "01", label: "01" }],
-        // ONE Unit: "takes it" (the whole 0.01%), not "one point of it", and the rule in the singular.
-        sentence: "Rounding left 0.01% over, and 1 Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.",
+        // ONE Unit: "takes it" (the whole 0.01%), not "one point of it"; the rule in the singular, and its
+        // tie clause with an antecedent of its own ("where fractional parts tie", not "where those are equal").
+        sentence: "Rounding left 0.01% over, and one Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where fractional parts tie, to the first in order of unit number, ascending.",
       },
       balanced: true,
       failures: [],
@@ -720,6 +721,84 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
       expect(preview.remainder?.units.map((x) => x.label)).toEqual(["A-1 (record 111111111111111111111111)", "A-1 (record 222222222222222222222222)"]);
     });
 
+    it("ONE read of Buildings, however many Buildings share the number: three A-1s in three Buildings are named from a single findMany", async () => {
+      seedBuildings();
+      const BLOCK_E = "eeeeeeeeeeeeeeeeeeeeeeee";
+      db.seed("building", { id: BLOCK_E, companyId: C, propertyId: property, name: "Block E", isDeleted: false });
+      const ids = [unit("A-1", { buildingId: BLOCK_D }), unit("A-1", { buildingId: BUILDING }), unit("A-1", { buildingId: BLOCK_E })];
+      let buildingReads = 0;
+      const counting = new Proxy(db.direct, {
+        get: (target, prop, receiver) => {
+          if (prop === "building") buildingReads += 1;
+          return Reflect.get(target, prop, receiver);
+        },
+      });
+      const preview = await previewQuotaSchedule(counting, { companyId: C, quotaBasis: equal(ids) });
+      expect(preview.quotas.map((q) => q.label)).toEqual(["A-1 in Block D", "A-1 in Hodan Towers", "A-1 in Block E"]);
+      // Not one a Building (3), and not once for the refusals and again for the sentence (2).
+      expect(buildingReads).toBe(1);
+    });
+
+    it("THE SAVE'S REFUSALS name them apart too: a caller that skips the preview is not told 'Unit A-1' about one of two", async () => {
+      seedBuildings();
+      const sized = unit("A-1", { id: "111111111111111111111111", buildingId: BLOCK_D, sizeSqm: 50 });
+      const unsized = unit("A-1", { id: "222222222222222222222222", buildingId: BUILDING });
+      // (a) the computation's refusal, through create: WHICH A-1 has no size.
+      const byArea = { basis: "AREA" as const, units: [sized, unsized].map((unitId) => ({ unitId })) };
+      const noSize = await refused(tx((t) => createAssociation(t, { companyId: C, name: "No size", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: byArea })));
+      expect(noSize).toBe("Participation Quotas refused: Unit A-1 in Hodan Towers has no size recorded, so its share by area cannot be worked out. Record its size, or choose another basis.");
+      // The preview says the same thing in the same words.
+      expect(await refused(previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: byArea }))).toBe(noSize);
+      // (b) "no value is typed" on a basis that takes none, through create.
+      const typed = await refused(tx((t) => createAssociation(t, { companyId: C, name: "Typed", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: { basis: "EQUAL", units: [{ unitId: sized }, { unitId: unsized, value: 5 }] } })));
+      expect(typed).toBe("Participation Quotas refused: Equal shares need no number, so no value is typed (Unit A-1 in Hodan Towers). Choose the VALUE basis to type values.");
+      // (c) the RULE's refusal, through a membership change: a re-base that leaves one of the two off.
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Both", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: equal([sized, unsized]) }));
+      const leftOff = await refused(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), quotas: [], quotaBasis: equal([unsized]) })));
+      expect(leftOff).toBe("Participation Quotas refused: Unit A-1 in Block D is in the Association but has no quota.");
+      // (d) and the same refusal for figures typed by hand: the label is the rule's, not the basis's.
+      const byHand = await refused(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), quotas: [{ unitId: sized, basisPoints: 10_000 }] })));
+      expect(byHand).toBe("Participation Quotas refused: Unit A-1 in Hodan Towers is in the Association but has no quota.");
+    });
+
+    it("THE BUILDING TICK's refusal names them apart: two A-1s in one Building, by their record ids", async () => {
+      seedBuildings();
+      const sized = unit("A-1", { id: "111111111111111111111111", sizeSqm: 50 });
+      unit("A-1", { id: "222222222222222222222222" });
+      const message = await refused(
+        tx((t) => attachAssocBuilding(t, { companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "AREA", units: [sized, "222222222222222222222222"].map((unitId) => ({ unitId })) } }, { isModuleOn: () => true })),
+      );
+      expect(message).toContain("Unit A-1 (record 222222222222222222222222) has no size recorded");
+      expect(message).not.toContain("Unit A-1 has no size recorded");
+    });
+
+    it("a Building of ANOTHER company gives no name: the label falls to the record id, and that company's Building name is not read out", async () => {
+      seedBuildings();
+      const THEIRS = "ffffffffffffffffffffffff";
+      db.seed("building", { id: THEIRS, companyId: OTHER, propertyId: property, name: "Their Secret Tower", isDeleted: false });
+      const first = unit("A-1", { id: "111111111111111111111111", buildingId: THEIRS });
+      const second = unit("A-1", { id: "222222222222222222222222", buildingId: BLOCK_D });
+      const preview = await previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: equal([first, second]) });
+      expect(preview.quotas.map((q) => q.label)).toEqual(["A-1 (record 111111111111111111111111)", "A-1 in Block D"]);
+      expect(JSON.stringify(preview)).not.toContain("Their Secret Tower");
+    });
+
+    it("the two are found though they do NOT arrive side by side: another Unit sits between them in the ids, in storage and in the payload", async () => {
+      seedBuildings();
+      // The save's rule-refusal reads its Units by id (`unitLabelsFor`), in whatever order the store
+      // returns them: here A-1, B-9, A-1. Finding a repeat by looking at a Unit's neighbours is only
+      // right once they have been put in unit-number order.
+      const first = unit("A-1", { id: "111111111111111111111111", buildingId: BLOCK_D });
+      const between = unit("B-9", { id: "222222222222222222222222" });
+      const second = unit("A-1", { id: "333333333333333333333333", buildingId: BUILDING });
+      const { id } = await tx((t) => createAssociation(t, { companyId: C, name: "Apart", effectiveFrom: d("2026-01-01"), quotas: [], quotaBasis: equal([first, between, second]) }));
+      const message = await refused(tx((t) => changeMembership(t, { companyId: C, associationId: id, effectiveFrom: d("2026-02-01"), quotas: [{ unitId: first, basisPoints: 5000 }, { unitId: between, basisPoints: 5000 }] })));
+      expect(message).toBe("Participation Quotas refused: Unit A-1 in Hodan Towers is in the Association but has no quota.");
+      // And through the basis door, where the refusal comes before anything is sorted for the tie-break.
+      const typed = await refused(previewQuotaSchedule(db.direct, { companyId: C, quotaBasis: { basis: "EQUAL", units: [{ unitId: first }, { unitId: between }, { unitId: second, value: 9 }] } }));
+      expect(typed).toBe("Participation Quotas refused: Equal shares need no number, so no value is typed (Unit A-1 in Hodan Towers). Choose the VALUE basis to type values.");
+    });
+
     it("an ordinary building reads no Building at all: the extra read happens only when a number repeats", async () => {
       seedBuildings();
       const ids = [unit("1"), unit("2"), unit("3")];
@@ -732,7 +811,7 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
       });
       const preview = await previewQuotaSchedule(counting, { companyId: C, quotaBasis: equal(ids) });
       expect(buildingReads).toBe(0);
-      expect(preview.remainder?.sentence).toBe("Rounding left 0.01% over, and 1 Unit takes it: Unit 1. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.");
+      expect(preview.remainder?.sentence).toBe("Rounding left 0.01% over, and one Unit takes it: Unit 1. The leftover goes to the Unit with the largest fractional part; where fractional parts tie, to the first in order of unit number, ascending.");
     });
   });
 

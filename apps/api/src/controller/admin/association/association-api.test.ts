@@ -118,7 +118,7 @@ describe("Association API", () => {
       ["03", 3333, false],
     ]);
     expect(res.body.data).toMatchObject({ basis: "EQUAL", sum: 10_000, balanced: true, failures: [], remainder: { points: 1, percent: "0.01%", rule: "LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING", units: [{ unitId: units[0], unitNumber: "01", label: "01" }] } });
-    expect(res.body.data.remainder.sentence).toBe("Rounding left 0.01% over, and 1 Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending.");
+    expect(res.body.data.remainder.sentence).toBe("Rounding left 0.01% over, and one Unit takes it: Unit 01. The leftover goes to the Unit with the largest fractional part; where fractional parts tie, to the first in order of unit number, ascending.");
     // The single holder the response once named is gone, not left beside the list to be read by mistake.
     expect(res.body.data.remainder).not.toHaveProperty("unitId");
     expect(res.body.data.remainder).not.toHaveProperty("unitNumber");

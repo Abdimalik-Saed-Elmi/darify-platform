@@ -123,9 +123,57 @@ async function assertUnitsInCompany(db: Db, companyId: string, unitIds: string[]
  */
 async function unitLabelsFor(db: Db, companyId: string, unitIds: string[]): Promise<(unitId: string) => string> {
   if (!unitIds.length) return (id) => id;
-  const rows = await db.unit.findMany({ where: { id: { in: unitIds }, companyId }, select: { id: true, unitNumber: true } });
+  const rows = await db.unit.findMany({ where: { id: { in: unitIds }, companyId }, select: { id: true, unitNumber: true, buildingId: true } });
   const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
-  return (id) => numbers.get(id) ?? id;
+  // The save's refusals name a Unit as the preview does: two Units of one number are told apart.
+  const labels = await labelsForRepeatedNumbers(db, companyId, rows);
+  return (id) => labels.get(id) ?? numbers.get(id) ?? id;
+}
+
+/**
+ * TWO UNITS OF ONE NUMBER (two Buildings on one Property) must not be named alike: "Unit A-1, Unit
+ * A-1" reads as a bug - in the preview's sentence beside "in order of unit number", and just as much
+ * in a refusal ("Unit A-1 has no size recorded": which one?). Where a number repeats among the Units
+ * given - and only then, so an ordinary building costs no extra read - each such Unit is named with
+ * its Building ("A-1 in Block D"), and with its record id where that still does not tell them apart
+ * (the same Building, or none).
+ *
+ * ONE helper for every door: the preview, and the refusals of `createAssociation`,
+ * `changeMembership` and the building tick (which all pass through `scheduleFromBasis` and
+ * `unitLabelsFor`). A caller that skips the preview is shown the same names.
+ *
+ * ONE read of Buildings however many share the number (a `findMany` over the distinct ids, never a
+ * read a Building), and none at all when no number repeats. Scoped to the company, as every read
+ * behind a label is: a Building that is not this company's gives no name, and the id is used.
+ *
+ * Returns labels for the Units whose number repeats ONLY; every other Unit keeps its plain number.
+ */
+async function labelsForRepeatedNumbers(db: Db, companyId: string, units: ReadonlyArray<{ id: string; unitNumber?: string | null; buildingId?: string | null }>): Promise<Map<string, string>> {
+  const labels = new Map<string, string>();
+  const sorted = [...units].sort(compareUnitNumberThenId);
+  const repeated: typeof sorted = [];
+  sorted.forEach((u, i) => {
+    const same = (other?: (typeof sorted)[number]) => !!other && compareUnitNumbers(other.unitNumber, u.unitNumber) === 0;
+    if (same(sorted[i - 1]) || same(sorted[i + 1])) repeated.push(u);
+  });
+  if (!repeated.length) return labels;
+  const wanted = [...new Set(repeated.map((u) => u.buildingId).filter((b): b is string => !!b))];
+  const buildings = wanted.length ? await db.building.findMany({ where: { id: { in: wanted }, companyId }, select: { id: true, name: true } }) : [];
+  const nameOf = new Map(buildings.map((b) => [b.id, b.name]));
+  const withBuilding = (u: (typeof sorted)[number]) => {
+    const building = nameOf.get(u.buildingId ?? "");
+    return building ? `${u.unitNumber ?? u.id} in ${building}` : null;
+  };
+  const uses = new Map<string, number>();
+  for (const u of repeated) {
+    const label = withBuilding(u);
+    if (label) uses.set(label.toLowerCase(), (uses.get(label.toLowerCase()) ?? 0) + 1);
+  }
+  for (const u of repeated) {
+    const label = withBuilding(u);
+    labels.set(u.id, label && uses.get(label.toLowerCase()) === 1 ? label : `${u.unitNumber ?? u.id} (record ${u.id})`);
+  }
+  return labels;
 }
 
 // ----- the quota tool, stage one (the owner, 18 November 2026) -----
@@ -180,11 +228,14 @@ const SQM_PER_SQFT = 0.09290304;
  * order the points were handed out in. That is his ruling as given, not an oversight, and it is not
  * to be closed quietly by adding the Building here: doing so changes which owner takes a point.
  *
+ * NOT EXPORTED, on purpose: the house primitive lives in one place (`compareUnitNumbers`), and this
+ * flat variant is this file's rule, not an order for screens to pick up.
+ *
  * It replaced two `localeCompare(..., { numeric: true })` calls that agreed with it on every
  * all-numeric number and disagreed on letter-prefixed ones (they put G01 after 99), one of which
  * passed no locale at all and so sorted by whatever the host's was.
  */
-export function compareUnitNumberThenId(a: { unitNumber?: string | null; id: string }, b: { unitNumber?: string | null; id: string }): number {
+function compareUnitNumberThenId(a: { unitNumber?: string | null; id: string }, b: { unitNumber?: string | null; id: string }): number {
   return compareUnitNumbers(a.unitNumber, b.unitNumber) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: string, b: string) =>
@@ -217,7 +268,7 @@ const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: st
  *
  * Reads only. A refusal is a `ValidationError` with the quota prefix every other quota refusal carries.
  */
-async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisRequest): Promise<{ computed: ComputedQuotaSchedule; unitLabel: UnitLabel; numbers: Map<string, string | null | undefined>; buildingIds: Map<string, string | null> }> {
+async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisRequest): Promise<{ computed: ComputedQuotaSchedule; unitLabel: UnitLabel; numbers: Map<string, string | null | undefined>; labels: Map<string, string> }> {
   if (!QUOTA_BASES.includes(request.basis)) throw new ValidationError(`Participation Quotas refused: the basis must be one of ${QUOTA_BASES.join(", ")}.`);
   const ids = [...new Set(request.units.map((u) => u.unitId))];
   const rows = ids.length ? await db.unit.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, buildingId: true, sizeSqm: true, sizeSqft: true } }) : [];
@@ -225,7 +276,9 @@ async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisR
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length) throw new ValidationError(`Unit(s) not found in your company: ${missing.join(", ")}`);
   const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
-  const unitLabel: UnitLabel = (id) => numbers.get(id) ?? id;
+  // Named as the preview names them, so a refusal from the save ("has no size recorded") says WHICH A-1.
+  const labels = await labelsForRepeatedNumbers(db, companyId, rows);
+  const unitLabel: UnitLabel = (id) => labels.get(id) ?? numbers.get(id) ?? id;
 
   if (request.basis !== "VALUE") {
     const typed = request.units.filter((u) => u.value !== undefined && u.value !== null).map((u) => `Unit ${unitLabel(u.unitId)}`);
@@ -247,7 +300,7 @@ async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisR
     .sort((a, b) => order(a.unitId, b.unitId))
     .map((u) => ({ unitId: u.unitId, input: request.basis === "AREA" ? size(u.unitId) : request.basis === "VALUE" ? u.value ?? null : null }));
   try {
-    return { computed: computeQuotaSchedule(request.basis, units, unitLabel), unitLabel, numbers, buildingIds: new Map(rows.map((u) => [u.id, u.buildingId ?? null])) };
+    return { computed: computeQuotaSchedule(request.basis, units, unitLabel), unitLabel, numbers, labels };
   } catch (error) {
     if (error instanceof QuotaBasisError) throw new ValidationError(`Participation Quotas refused: ${error.failures.join(" ")}`);
     throw error;
@@ -301,45 +354,14 @@ export async function previewQuotaSchedule(db: Db, request: QuotaPreviewRequest)
     if (attach.length || detach.length) throw new ValidationError("Attach and detach apply to an existing Association: name it, or list every Unit of the new one under the basis.");
     attachedOnDay = [...new Set(request.quotaBasis.units.map((u) => u.unitId))];
   }
-  const { computed, numbers, buildingIds } = await scheduleFromBasis(db, request.companyId, request.quotaBasis);
+  const { computed, numbers, labels } = await scheduleFromBasis(db, request.companyId, request.quotaBasis);
   const others = attachedOnDay.filter((id) => !numbers.has(id));
   if (others.length) {
     const rows = await db.unit.findMany({ where: { id: { in: others }, companyId: request.companyId }, select: { id: true, unitNumber: true } });
     for (const u of rows) numbers.set(u.id, u.unitNumber);
   }
-  // TWO UNITS OF ONE NUMBER (two Buildings on one Property) must not be named alike: "Unit A-1, Unit
-  // A-1" beside "in order of unit number" reads as a bug, because what orders those two is the id.
-  // Where a number repeats on the schedule - and only then, so an ordinary building costs no extra
-  // read - each such Unit is named with its Building ("A-1 in Block D"), and with its record id where
-  // that still does not tell them apart (the same Building, or none). The schedule is in tie-break
-  // order, so Units of one number are neighbours.
-  const scheduled = computed.quotas.map((q) => q.unitId);
-  const repeated = new Set<string>();
-  for (let i = 1; i < scheduled.length; i += 1) {
-    if (compareUnitNumbers(numbers.get(scheduled[i - 1]), numbers.get(scheduled[i])) === 0) {
-      repeated.add(scheduled[i - 1]);
-      repeated.add(scheduled[i]);
-    }
-  }
-  const labels = new Map<string, string>();
-  if (repeated.size) {
-    const wanted = [...new Set([...repeated].map((id) => buildingIds.get(id)).filter((b): b is string => !!b))];
-    const buildings = wanted.length ? await db.building.findMany({ where: { id: { in: wanted }, companyId: request.companyId }, select: { id: true, name: true } }) : [];
-    const nameOf = new Map(buildings.map((b) => [b.id, b.name]));
-    const withBuilding = (id: string) => {
-      const building = nameOf.get(buildingIds.get(id) ?? "");
-      return building ? `${numbers.get(id) ?? id} in ${building}` : null;
-    };
-    const uses = new Map<string, number>();
-    for (const id of repeated) {
-      const label = withBuilding(id);
-      if (label) uses.set(label.toLowerCase(), (uses.get(label.toLowerCase()) ?? 0) + 1);
-    }
-    for (const id of repeated) {
-      const label = withBuilding(id);
-      labels.set(id, label && uses.get(label.toLowerCase()) === 1 ? label : `${numbers.get(id) ?? id} (record ${id})`);
-    }
-  }
+  // Two Units of one number are named apart (`labelsForRepeatedNumbers`, already read once by
+  // `scheduleFromBasis` for the Units on the schedule): the sentence, the rows and the failures use it.
   const unitLabel: UnitLabel = (id) => labels.get(id) ?? numbers.get(id) ?? id;
   const failures = quotaScheduleFailures(computed.quotas, attachedOnDay, unitLabel);
   const sum = computed.quotas.reduce((n, q) => n + q.basisPoints, 0);
@@ -349,7 +371,7 @@ export async function previewQuotaSchedule(db: Db, request: QuotaPreviewRequest)
   // ninety-six names is not a sentence. Every Unit is in `remainder.units`, which is what a screen lists.
   const NAMED = 6;
   const names = took.slice(0, NAMED).map((u) => `Unit ${u.label}`).join(", ") + (took.length > NAMED ? ` and ${took.length - NAMED} ${took.length - NAMED === 1 ? "other" : "others"}` : "");
-  const sameNumber = repeated.size ? "; Units with the same number, in order of their record id" : "";
+  const sameNumber = labels.size ? "; Units with the same number, in order of their record id" : "";
   return {
     basis: computed.basis,
     /** What `basisInputThousandths` counts thousandths OF: square metres for AREA, the person's own figure for VALUE, one share for EQUAL. */
@@ -380,8 +402,8 @@ export async function previewQuotaSchedule(db: Db, request: QuotaPreviewRequest)
           units: took,
           sentence:
             took.length === 1
-              ? `Rounding left ${formatBasisPointsPercent(left.points)} over, and 1 Unit takes it: ${names}. ` +
-                `The leftover goes to the Unit with the largest fractional part; where those are equal, to the first in order of unit number, ascending${sameNumber}.`
+              ? `Rounding left ${formatBasisPointsPercent(left.points)} over, and one Unit takes it: ${names}. ` +
+                `The leftover goes to the Unit with the largest fractional part; where fractional parts tie, to the first in order of unit number, ascending${sameNumber}.`
               : `Rounding left ${formatBasisPointsPercent(left.points)} over. ${took.length} Units take ${formatBasisPointsPercent(1)} each: ${names}. ` +
                 `The leftover goes to the Units with the largest fractional parts; where those are equal, in order of unit number, ascending${sameNumber}.`,
         }
@@ -573,6 +595,13 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   // more (somebody named who took nothing) and no fewer (a point somebody holds with nobody named).
   // The points are counted again here from the stored weights, not taken from what was computed. A
   // schedule typed as figures was not rounded by anybody, so it leaves none and marks none.
+  //
+  // DO NOT OVER-TRUST THIS CHECK: it proves HOW MANY rows are marked, never WHICH. A stored schedule
+  // with the right count on the wrong Units passes it. That the RIGHT Units take the points - the
+  // largest fractional parts, ties by unit number ascending, the same on every save - is guaranteed
+  // only by the pure function (`computeQuotaSchedule`) and the order this file hands it, and is held
+  // by the tests ("determinism through all four doors", quota-basis.save.test.ts), not by any
+  // invariant of the stored rows.
   const inForce = inForceOn(stored, at);
   const holders = inForce.filter((r) => r.tookRemainder === true).length;
   let leftover = 0;
@@ -700,6 +729,12 @@ export async function periodOwnersForAssociation(db: Db, companyId: string, asso
   // GET /:id/period-owners; a whole document carries `basisInputThousandths`, a BigInt, and one
   // `...q` into the result would make every response here a 500 (JSON.stringify throws on a BigInt).
   const quotas = inForceOn(await db.participationQuota.findMany({ where: { associationId }, select: { unitId: true, basisPoints: true, effectiveFrom: true, effectiveTo: true } }), first);
+  // BY UNIT ID, DELIBERATELY - the one ordering in this file that is not `compareUnitNumberThenId`.
+  // This result carries no unit number at all (`unitId`, `quotaBasisPoints`, `result`): it is joined
+  // by id by whoever reads it, and nobody is shown its order. The house order would cost a read of
+  // Unit to sort rows by a number the response does not contain, and would change the order of a
+  // response that is already served (GET /:id/period-owners) for no reader's benefit. If a unit
+  // number is ever added to these rows, order them by `compareUnitNumberThenId` in the same change.
   const unitIds = quotas.map((q) => q.unitId).sort();
   const ownerships = await db.ownership.findMany({
     where: { unitId: { in: unitIds }, companyId },
