@@ -39,7 +39,7 @@ import { assertPmRecordInScope, type PmRecordScope } from "../record-scope";
 import { assertUnitsInPm } from "../pm-unit-scope";
 import { getZonedParts, resolveCompanyTimeZone, zonedTimeToUtc } from "@/utils/business-timezone";
 import { companyToday, minorToMajor, parseHoldDates, positiveMinor, ReservationRuleError, utcDayOf } from "./reservation-rules";
-import { defaultLinkDelivery, LINK_CHANNELS, type LinkChannel, type LinkDelivery } from "./reservation-link-delivery";
+import { defaultLinkDelivery, LINK_CHANNELS, withoutLinkToken, type LinkChannel, type LinkDelivery } from "./reservation-link-delivery";
 
 type Db = Prisma.TransactionClient;
 
@@ -260,7 +260,9 @@ export function reservationLinkMessage(input: {
  * - A channel that is off refuses BY NAME and before any row is written.
  * - Only a message the provider accepted counts as sent. If it was not accepted the row is revoked
  *   with the reason (nothing is deleted) and the caller is told; the token was never delivered.
- * - The token is not returned: it is in the message and nowhere else.
+ * - The token is not returned: it is in the message the person receives and nowhere else. The
+ *   message LOGS keep a marker in its place (reservation-link-delivery.ts); only rows written before
+ *   that change (18 November 2026, 20:15) still hold a token, and nothing here rewrites them.
  */
 export async function issueReservationLink(
   input: Who & { unitId: unknown; personId: unknown; holdFrom: unknown; holdUntil: unknown; depositMinor: unknown; channel: unknown; sentTo?: unknown },
@@ -392,10 +394,13 @@ export async function issueReservationLink(
   // was sent - and staff are told to send again; telling the two cases apart is the sender's to do.
   let sent: { accepted: true } | { accepted: false; reason: string };
   try {
-    sent = await delivery.send({ companyId, channel, to: sentTo, body, byUserId, linkId: row.id });
+    sent = await delivery.send({ companyId, channel, to: sentTo, body, token, byUserId, linkId: row.id });
   } catch (err) {
     sent = { accepted: false, reason: err instanceof Error ? err.message : String(err) };
   }
+  // The reason is stored on the row and told to staff. Whatever a provider or a sender put in it, the
+  // token is not kept there either (the owner, 18 November 2026, 20:15 section 2.1).
+  if (!sent.accepted) sent = { accepted: false, reason: withoutLinkToken(sent.reason, token) };
   if (!sent.accepted) {
     await db.reservationLink.updateMany({
       where: { id: row.id, companyId, ...STILL_OPEN },
@@ -560,6 +565,40 @@ export async function revokeReservationLink(input: Who & { linkId: unknown; reas
 }
 
 // ----------------------------------------------------------------- consume
+
+/** What a link quoted, as a Reservation's event records it beside what was actually taken. */
+export type QuotedByReservationLink = { id: string; quotedDepositMinor: number; quotedCurrency: string; quotedHoldFrom: string; quotedHoldUntil: string };
+
+/**
+ * THE FIGURES A LINK QUOTED, FOR THE RESERVATION'S EVENT (the owner, 18 November 2026, 20:15 section
+ * 2.3: "Record the mismatch, do not refuse it ... Visible beats forbidden").
+ *
+ * A read and nothing else. It compares nothing, refuses nothing and warns of nothing: a prospect who
+ * agrees a different deposit at the desk is doing a normal thing. `createReservation` puts the answer
+ * on the event's facts as `reservationLink`, beside the `amountMinor`, `holdFrom` and `holdUntil` it
+ * already writes there, in the same forms (integer minor units; an ISO instant), so the difference
+ * can be read off one row. The link's own currency travels with its deposit, because a figure in
+ * minor units says nothing without it.
+ *
+ * Null when the id is not a link of this Company. That is not this function's refusal to make:
+ * `consumeReservationLink` runs after it in the same transaction and refuses, by name, rolling the
+ * event back with everything else.
+ */
+export async function quotedByReservationLink(tx: Db, input: { companyId: string; linkId: unknown }): Promise<QuotedByReservationLink | null> {
+  if (typeof input.linkId !== "string" || !OBJECT_ID.test(input.linkId)) return null;
+  const link = await tx.reservationLink.findFirst({
+    where: { id: input.linkId, companyId: input.companyId },
+    select: { id: true, depositMinor: true, currency: true, holdFrom: true, holdUntil: true },
+  });
+  if (!link) return null;
+  return {
+    id: link.id,
+    quotedDepositMinor: link.depositMinor,
+    quotedCurrency: link.currency,
+    quotedHoldFrom: link.holdFrom.toISOString(),
+    quotedHoldUntil: link.holdUntil.toISOString(),
+  };
+}
 
 /**
  * THE LINK IS CONSUMED WHEN THE DEPOSIT IS RECORDED. Called by `createReservation`, inside its

@@ -17,6 +17,7 @@ import {
   issueReservationLink,
   listReservationLinks,
   moveInDayStart,
+  quotedByReservationLink,
   readReservationLink,
   RESERVATION_LINK_NOT_VALID,
   RESERVATION_LINK_TTL_HOURS,
@@ -734,5 +735,138 @@ describe("the link is consumed when the deposit is recorded", () => {
       "The reservation link was not found. No deposit was taken.",
     );
     expect(ctx.link(view.id).usedAt ?? null).toBeNull();
+  });
+});
+
+/**
+ * THE OWNER, 18 November 2026, 20:15 section 2.3: "Record the mismatch, do not refuse it. Copy the
+ * quoted figures onto the reservation's event facts so the difference is visible without a dispute
+ * ... Visible beats forbidden."
+ */
+describe("what the link quoted is on the Reservation's event, beside what was taken", () => {
+  const eventOf = (ctx: Ctx, reservationId: string) => {
+    const events = ctx.fake.all("reservationEvent").filter((e) => e.reservationId === reservationId);
+    expect(events).toHaveLength(1);
+    return events[0] as { facts: Record<string, unknown> };
+  };
+
+  it("PLANTED: a deposit recorded as quoted carries the link's id, deposit, currency and both hold dates, in the same forms as the recorded ones", async () => {
+    const ctx = setup();
+    const view = await issue(ctx);
+    const reservation = await reserve(ctx, { reservationLinkId: view.id });
+    const { facts } = eventOf(ctx, reservation.id);
+    expect(facts.reservationLink).toEqual({
+      id: view.id,
+      quotedDepositMinor: 20000,
+      quotedCurrency: "USD",
+      quotedHoldFrom: "2026-11-20T00:00:00.000Z",
+      quotedHoldUntil: "2026-11-25T00:00:00.000Z",
+    });
+    expect(facts).toMatchObject({ effect: "RECEIVE", amountMinor: 20000, holdFrom: "2026-11-20T00:00:00.000Z", holdUntil: "2026-11-25T00:00:00.000Z" });
+  });
+
+  it("PLANTED: A DIFFERENT DEPOSIT AND DIFFERENT DATES ARE RECORDED, NOT REFUSED - the money is what staff typed, and the event shows both", async () => {
+    const ctx = setup();
+    const view = await issue(ctx); // quoted: 20000, the 20th to the 25th
+    const reservation = await reserve(ctx, { reservationLinkId: view.id, depositMinor: 15000, holdFrom: "2026-11-21", holdUntil: "2026-11-26", now: later(1) });
+
+    // What was taken is what was typed: the row, the cash and the entry. Nothing took the link's figure.
+    expect(reservation).toMatchObject({ state: "HELD", depositMinor: 15000, holdFrom: new Date("2026-11-21T00:00:00Z"), holdUntil: new Date("2026-11-26T00:00:00Z") });
+    expect(bank(ctx)).toBe(1150);
+    const entries = ctx.fake.all("journalEntry");
+    expect(entries).toHaveLength(1);
+    expect(entries[0].totalAmount).toBe(150);
+    expect(ctx.fake.all("journalLine").map((l) => [l.debit, l.credit]).sort()).toEqual([[0, 150], [150, 0]].sort());
+
+    // The link is consumed all the same.
+    expect(ctx.link(view.id)).toMatchObject({ usedAt: later(1), usedReservationId: reservation.id });
+
+    // And one row holds both sides of the difference.
+    const { facts } = eventOf(ctx, reservation.id);
+    expect(facts).toMatchObject({
+      effect: "RECEIVE",
+      amountMinor: 15000,
+      holdFrom: "2026-11-21T00:00:00.000Z",
+      holdUntil: "2026-11-26T00:00:00.000Z",
+      reservationLink: { id: view.id, quotedDepositMinor: 20000, quotedCurrency: "USD", quotedHoldFrom: "2026-11-20T00:00:00.000Z", quotedHoldUntil: "2026-11-25T00:00:00.000Z" },
+    });
+    // No warning rides along: not on the answer, not on the event.
+    expect(JSON.stringify([reservation, facts]).toLowerCase()).not.toMatch(/mismatch|differ|warning/);
+  });
+
+  it("PLANTED: the rest of the event is untouched - with a link or without, every other fact is the same, and without one there is no such key", async () => {
+    const withLink = setup();
+    const view = await issue(withLink);
+    const a = eventOf(withLink, (await reserve(withLink, { reservationLinkId: view.id })).id).facts;
+    const without = setup();
+    await issue(without);
+    const b = eventOf(without, (await reserve(without)).id).facts;
+
+    expect("reservationLink" in b).toBe(false);
+    expect(Object.keys(b)).toEqual(["effect", "amountMinor", "holdFrom", "holdUntil", "accountId", "accountTransactionId", "journalEntryId"]);
+    expect(Object.keys(a)).toEqual([...Object.keys(b), "reservationLink"]);
+    const { reservationLink: _quoted, ...rest } = a;
+    const ids = ({ accountTransactionId: _t, journalEntryId: _j, ...others }: Record<string, unknown>) => others;
+    expect(ids(rest)).toEqual(ids(b));
+  });
+
+  it("PLANTED: the read is this Company's own - another company's link, an unknown id and a thing that is no id are all nothing", async () => {
+    const ctx = setup();
+    const view = await issue(ctx);
+    expect(await quotedByReservationLink(ctx.db, { companyId: C, linkId: view.id })).toMatchObject({ id: view.id, quotedDepositMinor: 20000 });
+    expect(await quotedByReservationLink(ctx.db, { companyId: OTHER_C, linkId: view.id })).toBeNull();
+    expect(await quotedByReservationLink(ctx.db, { companyId: C, linkId: "f".repeat(24) })).toBeNull();
+    expect(await quotedByReservationLink(ctx.db, { companyId: C, linkId: { id: view.id } })).toBeNull();
+  });
+
+  it("a link that is refused leaves no event at all: the quoted figures are never recorded against a deposit that was not taken", async () => {
+    const ctx = setup();
+    const view = await issue(ctx);
+    await revokeReservationLink({ ...by, linkId: view.id, reason: "Quoted the wrong unit" }, ctx.db);
+    await refusal(() => reserve(ctx, { reservationLinkId: view.id }));
+    await refusal(() => reserve(ctx, { reservationLinkId: "f".repeat(24) }));
+    await refusal(() => reserve(ctx, { reservationLinkId: "not-an-id" }));
+    expect(ctx.fake.all("reservationEvent")).toHaveLength(0);
+    expect(ctx.fake.all("reservation")).toHaveLength(0);
+    expect(bank(ctx)).toBe(1000);
+  });
+});
+
+/** The owner, 18 November 2026, 20:15 section 2.1: "Nobody needs to read a one-time URL back out of a log." */
+describe("the token and the message logs", () => {
+  it("PLANTED: the sender is handed the token beside the body, so it can be told what the log must not keep", async () => {
+    const ctx = setup();
+    const handed: Array<{ body: string; token: string }> = [];
+    const view = await issueReservationLink({ ...by, ...terms }, ctx.db, {
+      ...ctx.delivery,
+      send: async (input) => {
+        handed.push({ body: input.body, token: input.token });
+        return { accepted: true };
+      },
+    });
+    expect(handed).toHaveLength(1);
+    expect(handed[0].token).toMatch(/^[0-9a-f]{64}$/);
+    expect(handed[0].body).toContain(`https://web.example.test/reservation-link/${handed[0].token} `);
+    expect(ctx.link(view.id).tokenHash).toBe(hashReservationLinkToken(handed[0].token));
+  });
+
+  it.each(["refuses", "throws"] as const)("PLANTED: a sender that %s with the message in its reason leaves no token on the link's row or in what staff are told", async (how) => {
+    const ctx = setup();
+    let token = "";
+    const err = await refusal(() =>
+      issueReservationLink({ ...by, ...terms }, ctx.db, {
+        ...ctx.delivery,
+        send: async (input) => {
+          token = input.token;
+          if (how === "throws") throw new Error(`could not deliver: ${input.body}`);
+          return { accepted: false, reason: `could not deliver: ${input.body}` };
+        },
+      }),
+    );
+    expect(err).toBeInstanceOf(ReservationLinkNotSent);
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+    const row = ctx.links()[0];
+    expect(String(row.revokedReason)).toContain("reservation-link/[one-time link, not kept in this log]");
+    expect(JSON.stringify([row, err.message, (err as ReservationLinkNotSent).reason])).not.toContain(token);
   });
 });

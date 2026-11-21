@@ -50,14 +50,48 @@ import { PrismaClient } from "@prisma/client";
  * It uses its own database (b19_pm_reservation_link_test): `prisma db push` once, then every
  * collection is emptied before each case. By pattern of reservation.service.mongo.test.ts beside it.
  */
-const h = vi.hoisted(() => ({ client: null as unknown as import("@prisma/client").PrismaClient }));
+const h = vi.hoisted(() => {
+  process.env.FRONTEND_URL = "https://web.example.test";
+  return { client: null as unknown as import("@prisma/client").PrismaClient, toHormuud: [] as string[], toWhatsApp: [] as string[] };
+});
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.client as unknown as Record<string | symbol, unknown>)[p] }) }));
+// For the two cases at the end only (the log on a real mongod): the PROVIDERS are stood in for, and
+// nothing else - the real logged senders write the real collections. The cases above them use a
+// stand-in delivery and never reach these.
+vi.mock("@/utils/sms-credentials-crypto", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  isSmsCryptoConfigured: () => true,
+  decryptSmsSecret: () => "invented-password",
+}));
+vi.mock("@/services/sms/hormuud.client", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  sendHormuudSms: async (input: { message: string }) => {
+    h.toHormuud.push(input.message);
+    return { ResponseCode: "200", ResponseMessage: "SUCCESS", Data: { MessageID: "hormuud-1", Description: `queued: ${input.message}` } };
+  },
+  invalidateHormuudTokenCache: () => undefined,
+}));
+vi.mock("@/services/integration/whatsapp-web.service", () => ({
+  sessionKeyFromScope: () => "company:c1",
+  sendWhatsAppWebMessage: async (_session: string, _to: string, body: string) => void h.toWhatsApp.push(body),
+  sendWhatsAppWebDocument: () => {
+    throw new Error("no document is sent with a link");
+  },
+}));
+vi.mock("@/services/integration/whatsapp-settings.helper", () => ({ buildWhatsAppHooks: () => ({}) }));
 
-import type { LinkDelivery } from "./reservation-link-delivery";
+import type { Request, Response } from "express";
+import { defaultLinkDelivery, RESERVATION_LINK_LOG_MARKER, type LinkDelivery } from "./reservation-link-delivery";
 import { consumeReservationLink, hashReservationLinkToken, issueReservationLink, listReservationLinks, readReservationLink, revokeReservationLink } from "./reservation-link.service";
+import { createReservation } from "./reservation.service";
+import { listOutboundMessages } from "@/controller/admin/message/OutboundMessageController";
+import { listSmsMessages } from "@/controller/admin/sms/SmsAdminController";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+registerBooksModulePorts();
 
 const URL = process.env.TIER2_INDEX_TEST_URL;
-const DB = "b19_pm_reservation_link_test";
+const DB = process.env.RESERVATION_LINK_TEST_DB || "b19_pm_reservation_link_test";
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
 const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
 const now = new Date("2026-11-07T09:00:00Z");
@@ -216,4 +250,133 @@ describe.skipIf(!local)("the named reservation link on a real mongod: absent is 
     const token = /reservation-link\/([0-9a-f]{64})/.exec(sent[1])![1];
     await expect(readReservationLink(prisma as never, token, now)).rejects.toThrow("This link is no longer valid.");
   });
+
+  // ---------------------------------------------------------------------------------------------
+  // The owner, 18 November 2026, 20:15 section 2: the two rulings that write to this database.
+  // ---------------------------------------------------------------------------------------------
+
+  it("PLANTED: a deposit that differs from the link's quote is RECORDED on this mongod, and the event's facts hold the quoted figures beside the recorded ones", async () => {
+    await prisma.booksSettings.create({ data: { companyId: C, booksStartDate: new Date("2026-10-01T00:00:00Z") } });
+    const bank = (await prisma.account.create({ data: { companyId: C, name: "Salaam Bank", balance: 1000 } })).id;
+    const delivery: LinkDelivery = { channelOff: async () => null, linkUrlOff: () => null, linkUrl: (token) => `https://web.example.test/reservation-link/${token}`, send: async () => ({ accepted: true }) };
+    const link = await issueReservationLink(
+      { companyId: C, byUserId: staff, now, unitId: unit, personId: person, holdFrom: "2026-11-20", holdUntil: "2026-11-25", depositMinor: 20000, channel: "SMS" },
+      prisma as never,
+      delivery,
+    );
+
+    const reservation = await createReservation(
+      { companyId: C, byUserId: null, now, unitId: unit, personId: person, holdFrom: "2026-11-21", holdUntil: "2026-11-26", depositMinor: 15000, moneyAccountId: bank, reservationLinkId: link.id },
+      prisma as never,
+    );
+
+    expect(reservation).toMatchObject({ state: "HELD", depositMinor: 15000 });
+    expect((await prisma.account.findUniqueOrThrow({ where: { id: bank } })).balance).toBe(1150);
+    const entries = await prisma.journalEntry.findMany({ where: { companyId: C }, include: { lines: true } });
+    expect(entries).toHaveLength(1);
+    expect(entries[0].totalAmount).toBe(150);
+    expect(entries[0].lines.reduce((sum, l) => sum + l.debit - l.credit, 0)).toBe(0);
+    expect(await prisma.reservationLink.findUniqueOrThrow({ where: { id: link.id } })).toMatchObject({ usedAt: now, usedReservationId: reservation.id });
+
+    const events = await prisma.reservationEvent.findMany({ where: { reservationId: reservation.id } });
+    expect(events).toHaveLength(1);
+    expect(events[0].facts).toMatchObject({
+      effect: "RECEIVE",
+      amountMinor: 15000,
+      holdFrom: "2026-11-21T00:00:00.000Z",
+      holdUntil: "2026-11-26T00:00:00.000Z",
+      reservationLink: { id: link.id, quotedDepositMinor: 20000, quotedCurrency: "USD", quotedHoldFrom: "2026-11-20T00:00:00.000Z", quotedHoldUntil: "2026-11-25T00:00:00.000Z" },
+    });
+  }, 60_000);
+
+  /** Every document of every collection of this database, as mongod holds it. */
+  async function wholeDatabase(): Promise<string> {
+    const { cursor } = (await prisma.$runCommandRaw({ listCollections: 1, nameOnly: true })) as { cursor: { firstBatch: { name: string }[] } };
+    const out: unknown[] = [];
+    for (const { name } of cursor.firstBatch) out.push(name, await prisma.$runCommandRaw({ find: name, filter: {}, batchSize: 1000 } as never));
+    return JSON.stringify(out);
+  }
+
+  function staffGet(handler: unknown, query: Record<string, string> = {}) {
+    let status = 200;
+    let body = {} as { success?: boolean; data?: Array<{ body: string }>; pagination?: { total: number } };
+    const res = {
+      status(c: number) {
+        status = c;
+        return res;
+      },
+      json(b: typeof body) {
+        body = b;
+        return res;
+      },
+    };
+    const req = { params: {}, query, body: {}, user: { id: staff, email: "admin@example.invalid", role: "ADMIN", companyId: C, name: "Admin" }, headers: {}, get: () => undefined };
+    return Promise.resolve((handler as (q: Request, r: Response) => unknown)(req as unknown as Request, res as unknown as Response)).then(() => ({ status, body }));
+  }
+
+  it("PLANTED: THE LOG ON THIS mongod HOLDS NO TOKEN - the real senders, both channels, and the real staff search finds nothing; the person was sent the real link", async () => {
+    h.toHormuud.length = 0;
+    h.toWhatsApp.length = 0;
+    const author = (await prisma.user.create({ data: { companyId: C, name: "Admin", email: "link-log-admin@example.invalid", password: "x", role: "ADMIN" } as never })).id;
+    await prisma.companySmsSettings.create({ data: { companyId: C, username: "u", apiPasswordEncrypted: "enc", senderId: "INVENTED" } });
+    const other = (await prisma.person.create({ data: { companyId: C, name: "Hodan Other", phone: "+252610000002", origin: "BACKFILL_TENANT" } })).id;
+    const terms = { companyId: C, byUserId: author, now, unitId: unit, holdFrom: "2026-11-20", holdUntil: "2026-11-25", depositMinor: 20000 };
+    const bySms = await issueReservationLink({ ...terms, personId: person, channel: "SMS" }, prisma as never, { ...defaultLinkDelivery, channelOff: async () => null });
+    const byWhatsApp = await issueReservationLink({ ...terms, personId: other, channel: "WHATSAPP" }, prisma as never, { ...defaultLinkDelivery, channelOff: async () => null });
+    // The mirror row is written without being awaited by the sender.
+    for (let i = 0; i < 100 && (await prisma.outboundMessage.count({ where: { companyId: C } })) < 2; i++) await new Promise((r) => setTimeout(r, 50));
+
+    // 1. Each person was sent the real link, and it opens.
+    expect(h.toHormuud).toHaveLength(1);
+    expect(h.toWhatsApp).toHaveLength(1);
+    const tokens = [h.toHormuud[0], h.toWhatsApp[0]].map((m) => /https:\/\/web\.example\.test\/reservation-link\/([0-9a-f]{64})/.exec(m)![1]);
+    expect((await readReservationLink(prisma as never, tokens[0], now)).id).toBe(bySms.id);
+    expect((await readReservationLink(prisma as never, tokens[1], now)).id).toBe(byWhatsApp.id);
+
+    // 2. The rows are there, read as sentences, and carry the marker where the token was.
+    const stored = await prisma.outboundMessage.findMany({ where: { companyId: C }, orderBy: { createdAt: "asc" } });
+    expect(stored.map((r) => [r.channel, r.status, r.relatedType])).toEqual([
+      ["SMS", "SENT", "RESERVATION_LINK"],
+      ["WHATSAPP", "SENT", "RESERVATION_LINK"],
+    ]);
+    expect(stored[0].body).toBe(h.toHormuud[0].replace(tokens[0], RESERVATION_LINK_LOG_MARKER));
+    expect(stored[1].body).toBe(h.toWhatsApp[0].replace(tokens[1], RESERVATION_LINK_LOG_MARKER));
+    const sms = await prisma.smsMessage.findMany({ where: { companyId: C } });
+    expect(sms).toHaveLength(1);
+    expect(sms[0].body).toBe(stored[0].body);
+    // The provider echoed the message in its answer; the stored answer has the marker.
+    expect(JSON.stringify(sms[0].providerResponse)).toContain(RESERVATION_LINK_LOG_MARKER);
+
+    // 3. Nothing in the whole database holds either token - only their hashes, on the links.
+    const everything = await wholeDatabase();
+    for (const token of tokens) {
+      expect(everything).not.toContain(token);
+      expect(everything).toContain(hashReservationLinkToken(token));
+    }
+
+    // 4. Where staff read it: the search that could find a live token finds none, by the whole or a part.
+    for (const token of tokens) {
+      for (const part of [token, token.slice(0, 20), token.slice(-20), token.toUpperCase()]) {
+        const found = await staffGet(listOutboundMessages, { search: part });
+        expect(found.status, JSON.stringify(found.body)).toBe(200);
+        expect(found.body.pagination?.total, `searching for ${part}`).toBe(0);
+      }
+    }
+    const byPath = await staffGet(listOutboundMessages, { search: "reservation-link" });
+    expect(byPath.body.pagination?.total).toBe(2);
+    const smsList = await staffGet(listSmsMessages);
+    expect(smsList.status, JSON.stringify(smsList.body)).toBe(200);
+    expect(smsList.body.data).toHaveLength(1);
+    for (const token of tokens) expect(JSON.stringify([byPath.body, smsList.body])).not.toContain(token);
+  }, 120_000);
+
+  it("PINNED: a row that was in the log before the redaction keeps its token and is still found by the staff search - history is not cleaned", async () => {
+    const old = "9".repeat(64);
+    await prisma.outboundMessage.create({
+      data: { companyId: C, channel: "SMS", to: "252610000001", body: `See the terms: https://web.example.test/reservation-link/${old} This link reserves nothing.`, status: "SENT", relatedType: "RESERVATION_LINK", relatedId: hex(0x01d) },
+    });
+    const found = await staffGet(listOutboundMessages, { search: old });
+    expect(found.body.pagination?.total).toBe(1);
+    expect(found.body.data![0].body).toContain(old);
+  }, 60_000);
 });

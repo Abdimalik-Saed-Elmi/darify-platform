@@ -15,6 +15,12 @@
  *   `reservationLinkUrlOff` says why when the variable is unset; the service refuses on it.
  * - **Only a message the provider accepted counts as sent.** SMS: the row came back SENT. WhatsApp:
  *   the send returned success. Anything else is `accepted: false` with the provider's reason.
+ * - **The person gets the link; the log gets a marker** (the owner, 18 November 2026, 20:15 section
+ *   2.1: "Nobody needs to read a one-time URL back out of a log"). Both senders persist the body, and
+ *   staff read and search those rows, so each is ASKED here (`redactInLog`) to keep
+ *   `RESERVATION_LINK_LOG_MARKER` where the token was. The provider is handed the real body. `send`
+ *   takes the token as a required field so that no caller can send a link without saying what must
+ *   not be kept. Rows written before this change keep their tokens: nothing here cleans history.
  *
  * It is a separate file from the service so the service's rules can be tested with a stand-in and
  * the route tests can run this real one over fake senders.
@@ -23,12 +29,23 @@ import { SmsMessageSource, type Prisma } from "@prisma/client";
 import { isSmsCryptoConfigured } from "@/utils/sms-credentials-crypto";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { sendWhatsAppLogged } from "@/services/messaging/logged-send";
+import { redactForLog } from "@/services/messaging/log-redaction";
 
 export const LINK_CHANNELS = ["SMS", "WHATSAPP"] as const;
 export type LinkChannel = (typeof LINK_CHANNELS)[number];
 
 /** What the message logs name the link by (an opaque type and id, as every other sender passes). */
 export const RELATED_ENTITY_RESERVATION_LINK = "RESERVATION_LINK";
+
+/**
+ * What a message log keeps where a link's token was. The rest of the URL stays, so the stored message
+ * still reads as a sentence and a person reading the log can see that a link was sent here:
+ * ".../reservation-link/[one-time link, not kept in this log]".
+ */
+export const RESERVATION_LINK_LOG_MARKER = "[one-time link, not kept in this log]";
+
+/** Any text that may be stored or shown to staff, with the token replaced by the marker. */
+export const withoutLinkToken = (text: string, token: string): string => redactForLog(text, [{ value: token, marker: RESERVATION_LINK_LOG_MARKER }]);
 
 type Db = Prisma.TransactionClient;
 
@@ -54,7 +71,11 @@ export interface LinkDelivery {
   channelOff(db: Db, companyId: string, channel: LinkChannel): Promise<string | null>;
   /** Null when a link can be built; otherwise why not. Asked before any row is written. */
   linkUrlOff(): string | null;
-  send(input: { companyId: string; channel: LinkChannel; to: string; body: string; byUserId: string; linkId: string }): Promise<{ accepted: true } | { accepted: false; reason: string }>;
+  /**
+   * `body` is what the person receives, with the real link in it. `token` is the secret inside it:
+   * what the message logs must NOT keep. Required, so a link cannot be sent without naming it.
+   */
+  send(input: { companyId: string; channel: LinkChannel; to: string; body: string; token: string; byUserId: string; linkId: string }): Promise<{ accepted: true } | { accepted: false; reason: string }>;
   /** Where the page for a token is. The token is in the path, so this URL is the secret. */
   linkUrl(token: string): string;
 }
@@ -73,6 +94,7 @@ export const defaultLinkDelivery: LinkDelivery = {
   },
 
   async send(input) {
+    const redactInLog = [{ value: input.token, marker: RESERVATION_LINK_LOG_MARKER }];
     if (input.channel === "SMS") {
       const out = await sendSmsLogged({
         companyId: input.companyId,
@@ -82,6 +104,7 @@ export const defaultLinkDelivery: LinkDelivery = {
         source: SmsMessageSource.MANUAL_NOTIFICATION,
         relatedEntityType: RELATED_ENTITY_RESERVATION_LINK,
         relatedEntityId: input.linkId,
+        redactInLog,
       });
       return out.status === "SENT" ? { accepted: true } : { accepted: false, reason: out.failureReason ?? `the message is ${out.status}` };
     }
@@ -93,6 +116,7 @@ export const defaultLinkDelivery: LinkDelivery = {
       body: input.body,
       relatedType: RELATED_ENTITY_RESERVATION_LINK,
       relatedId: input.linkId,
+      redactInLog,
     });
     return out.success ? { accepted: true } : { accepted: false, reason: out.error };
   },

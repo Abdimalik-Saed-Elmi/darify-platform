@@ -5167,9 +5167,20 @@ model ReservationLink {
   ///
   /// THIS COMMENT SAID "the token itself is in the message and nowhere else" AND THAT WAS FALSE, found
   /// by the builder of item B within hours of my writing it. `sendSmsLogged` and `sendWhatsAppLogged`
-  /// PERSIST THE MESSAGE BODY, and the body carries the link - so a live token is readable from the
-  /// SMS and outbound-message logs by anyone with database access. The senders were not changed; the
-  /// decision (redact the body, or accept it) is the owner's and is in TO-OWNER.
+  /// PERSIST THE MESSAGE BODY, and the body carries the link - so a live token was readable from the
+  /// SMS and outbound-message logs, and a company admin could SEARCH for one: `OutboundMessageController`
+  /// offers `body: { contains: ... }`.
+  ///
+  /// RULED AND CLOSED (the owner, 18 November 2026, 20:15 section 2.1): **redact the body.** The person
+  /// is sent the real link; what is STORED keeps the marker `[one-time link, not kept in this log]`.
+  /// His words: *"Nobody needs to read a one-time URL back out of a log."* The senders now take an
+  /// explicit `redactInLog` list, so the caller names the exact value to keep out rather than a sender
+  /// guessing at the shape of a URL that pm builds. `LinkDelivery.send` requires the token, so a link
+  /// cannot be sent without naming what must not be kept.
+  ///
+  /// ROWS WRITTEN BEFORE THAT CHANGE STILL HOLD THEIR TOKENS and are still findable by the staff
+  /// search. Two tests marked PINNED assert exactly that, so that nobody reads a green suite as proof
+  /// that history was scrubbed. Clearing them needs a one-off script that has not been written.
   ///
   /// What the exposure is worth knowing for: the page behind a token shows a Unit, the quoted terms,
   /// the client company's name and logo, and the named person's first name. No money moves through it

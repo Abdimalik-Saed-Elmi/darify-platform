@@ -70,7 +70,7 @@ import {
 } from "./reservation-rules";
 import { planHoldingDepositForfeit, planHoldingDepositReceipt, planHoldingDepositRefund } from "./reservation-posting-plans";
 import { claimUnitLetting, ensureUnitLettingGuard } from "./unit-letting-guard";
-import { consumeReservationLink } from "./reservation-link.service";
+import { consumeReservationLink, quotedByReservationLink } from "./reservation-link.service";
 
 type Db = Prisma.TransactionClient;
 /** The Prisma client (or a test stand-in): queries plus `$transaction`. */
@@ -301,6 +301,9 @@ export async function createReservation(
           lines: planHoldingDepositReceipt({ ledger, amountMinor: depositMinor, unitId: unit.id, buildingId: unit.buildingId, accountId }),
           byUserId: input.byUserId,
         });
+        // The owner, 18 November 2026, 20:15 section 2.3: what the link quoted is copied onto the event,
+        // beside what was taken. A read; it compares nothing and refuses nothing.
+        const quoted = input.reservationLinkId != null ? await quotedByReservationLink(tx, { companyId, linkId: input.reservationLinkId }) : null;
         await tx.reservationEvent.create({
           data: {
             companyId,
@@ -319,6 +322,7 @@ export async function createReservation(
               accountId,
               accountTransactionId: cash.transactionId,
               journalEntryId,
+              ...(quoted ? { reservationLink: quoted } : {}),
             } as Prisma.InputJsonValue,
           },
         });
