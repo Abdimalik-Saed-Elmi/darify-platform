@@ -27,7 +27,13 @@ const FOREIGN = oid(0xa09);
 const companyId = C.toHexString();
 const buildingId = B.toHexString();
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
-const base = { companyId, buildingId, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
+/**
+ * The SELLER, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10.2: one owner record, and the kind is the attachment).
+ */
+const SELLER = oid(0xd50);
+const SELLER_ACTOR = { userId: oid(0xad1).toHexString(), role: "ADMIN", companyId };
+const base = { companyId, ownerPersonId: SELLER.toHexString(), actor: SELLER_ACTOR, buildingId, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
 
 describe.skipIf(!local)("sales building attachment on a real mongod (Brief 16 SA)", { timeout: 120_000 }, () => {
   let client: MongoClient;
@@ -49,6 +55,13 @@ describe.skipIf(!local)("sales building attachment on a real mongod (Brief 16 SA
     await db.dropDatabase();
     // Collections must exist before a multi-document transaction writes to them.
     for (const c of ["Building", "Unit", "sales_building_attachments", "sales_inventory_items", "sales_listings", "sales_deals", "core_unit_events"]) await db.createCollection(c);
+    await db
+      .collection("core_persons")
+      .updateOne(
+        { _id: SELLER },
+        { $set: { companyId, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
+        { upsert: true },
+      );
     await db.collection("Building").insertMany([
       { _id: B, companyId: C, name: "Hodan Tower", isDeleted: false },
       { _id: OTHER_B, companyId: C, name: "Kaah Court", isDeleted: false },

@@ -21,10 +21,20 @@ import { attachPmBuilding, changePmBuildingUnits } from "./building-attachment.s
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The building's owner, required with the tick since the owner's ruling of 18 November 2026,
+ * 21:10 (BUILDINGS-AND-OWNERS section 10): a core Person, and the administrator who recorded it.
+ * Seeded in the fixtures below, because the write checks the Person is this company's and live.
+ */
+const OWNER_ID = "d0000000000000000000000a";
+const PM_OWNER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+const PM_OWNER = { ownerPersonId: OWNER_ID, actor: PM_OWNER_ACTOR };
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: OWNER_ID, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   fake.seed("company", { id: C, name: "Hamar Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   const building = fake.seed("building", { companyId: C, name: "Waberi Heights", isDeleted: false });
   const units = ["W1", "W2", "W3"].map((n) => fake.seed("unit", { companyId: C, buildingId: building.id, unitNumber: n, floorNumber: 1, isDeleted: false }).id as string);
@@ -53,7 +63,7 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
     env.lease(w1, "ACTIVE");
     const before = env.written();
 
-    const out = await refusal(env.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w2, w3] })));
+    const out = await refusal(env.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w2, w3] })));
 
     expect(out).toMatchObject({ code: "UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT", status: 409 });
     expect(out.message).toBe("Unit W1 has an active or pending lease. A unit that is let or reserved cannot be left out of Property Management: include it, or end the letting first. Nothing was changed.");
@@ -67,7 +77,7 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
     const [w1, w2, w3] = env.units;
     env.lease(w1, "PENDING");
     env.reservation(w2, "HELD");
-    const out = await refusal(env.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w3] })));
+    const out = await refusal(env.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w3] })));
     expect(out.code).toBe("UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT");
     expect(out.message).toBe("Unit W1 has an active or pending lease; Unit W2 has a held reservation. A unit that is let or reserved cannot be left out of Property Management: include them, or end the letting first. Nothing was changed.");
     expect(out.details?.units).toHaveLength(2);
@@ -78,13 +88,13 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
     const env = setup();
     const [w1, w2] = env.units;
     env.lease(w1, "ACTIVE");
-    const named = await env.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w1, w2] }));
+    const named = await env.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w1, w2] }));
     expect(named).toMatchObject({ attached: [w1, w2], unitCount: 2 });
 
     const other = setup();
     other.lease(other.units[0], "TERMINATED");
     other.reservation(other.units[0], "REFUNDED");
-    const ok = await other.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: other.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [other.units[1], other.units[2]] }));
+    const ok = await other.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: other.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [other.units[1], other.units[2]] }));
     expect(ok).toMatchObject({ attached: [other.units[1], other.units[2]], unitCount: 2 });
   });
 
@@ -93,17 +103,18 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
     const [w1, w2, w3] = env.units;
     await env.run((tx) => attachRentalUnit(tx, { companyId: C, unitId: w1, effectiveFrom: d("2026-01-15") }));
     env.lease(w1, "ACTIVE");
-    const out = await env.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w2, w3] }));
+    const out = await env.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w2, w3] }));
     expect(out).toMatchObject({ attached: [w2, w3], unitCount: 2 });
   });
 
   it("the Dayax story is unchanged: four of ten flats ticked before any lease exists", async () => {
     const fake = new FakePrisma({ schema: true });
+    fake.seed("person", { id: OWNER_ID, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
     fake.seed("company", { id: C, name: "Hamar Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
     const building = fake.seed("building", { companyId: C, name: "Dayax", isDeleted: false });
     const flats: string[] = [];
     for (let n = 1; n <= 10; n++) flats.push(fake.seed("unit", { companyId: C, buildingId: building.id, unitNumber: String(n), floorNumber: 1, isDeleted: false }).id as string);
-    const out = await fake.runner.$transaction((tx) => attachPmBuilding(tx, { companyId: C, buildingId: building.id as string, effectiveFrom: d("2026-08-10"), unitIds: flats.slice(6) }));
+    const out = await fake.runner.$transaction((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: building.id as string, effectiveFrom: d("2026-08-10"), unitIds: flats.slice(6) }));
     // The service answers in unit-number order ("10" sorts before "7"), so the four are compared as a set.
     expect(out).toMatchObject({ alreadyAttached: [], unitCount: 4 });
     expect([...out.attached].sort()).toEqual(flats.slice(6).sort());
@@ -113,7 +124,7 @@ describe("brief 17 F5: the tick may not leave a let or reserved Unit outside Pro
   it("a later edit may not take out a Unit whose reservation is still held; once it is refunded it may", async () => {
     const env = setup();
     const [w1, w2, w3] = env.units;
-    await env.run((tx) => attachPmBuilding(tx, { companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w1, w2, w3] }));
+    await env.run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: env.buildingId, effectiveFrom: d("2026-11-01"), unitIds: [w1, w2, w3] }));
     const held = env.reservation(w2, "HELD");
     const before = env.written();
 

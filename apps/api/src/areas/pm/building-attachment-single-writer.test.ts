@@ -68,8 +68,15 @@ describe("PmBuildingAttachment has one writer (Brief 16 item 4)", () => {
     // The close is the detach core's detachBuildingRole calls: effectiveTo and who.
     expect(updates.some((u) => u[1] === "update" && /^\{ effectiveTo, openSlot: id, /.test(u[2]))).toBe(true);
     // Ledger review F1: the open row takes the slot, and only the close gives it up (to the row id).
-    expect(src).toMatch(/effectiveTo: null,\s*openSlot: OPEN_SLOT,/);
-    expect(src.match(/openSlot:/g)).toHaveLength(2);
+    // Counted inside THIS table's own writes: since 19 November 2026 the same file writes the
+    // building's owner (`pm_building_owners`), whose rows carry a slot of their own under their own
+    // index, and a count over the whole file would have been two tables added together. That table has
+    // its own pin (building-owner-single-writer.test.ts).
+    const creates = [...src.matchAll(/pmBuildingAttachment\s*\.\s*create\s*\(\{[^]*?data: \{([^;]*?)\}\s*,?\s*\}\)/g)];
+    expect(creates).toHaveLength(1);
+    expect(creates[0][1]).toMatch(/effectiveTo: null,\s*openSlot: OPEN_SLOT,/);
+    const slotWrites = [...creates.map((c) => c[1]), ...updates.map((u) => u[2])].filter((d) => /openSlot:/.test(d));
+    expect(slotWrites).toHaveLength(2);
   });
 
   it("the patterns catch each kind of write (self-test)", () => {

@@ -67,7 +67,11 @@ describe("Ownership has one writer (ADR-004, Phase 0 step 6)", () => {
       for (const [what, re] of PATTERNS) if (re.test(text)) offenders.push(`${file}: ${what}`);
     }
     expect(offenders).toEqual([]);
-  });
+    // The timeout, not the assertion: reading every file under src/ and scripts/ takes longer than
+    // vitest's 5 s default once the whole folder runs in parallel. Its siblings in pm and assoc
+    // (building-attachment-single-writer.test.ts) have carried 120 s since Brief 9 (RUN-DECISIONS
+    // SW-10); this one was left at the default and tipped over when two suites were added beside it.
+  }, 120_000);
 
   it("the core service does write it, and every exception still needs its exemption", () => {
     const writes = (file: string) => {

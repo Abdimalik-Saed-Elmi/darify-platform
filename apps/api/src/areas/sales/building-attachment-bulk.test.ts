@@ -9,11 +9,21 @@ import { attachSalesBuilding, endSalesBuilding, listSalesBuildingAttachmentPerio
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The SELLER, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10.2: one owner record, and the kind is the attachment). A core
+ * Person, seeded below because the write checks it is this company's and live, and the administrator
+ * who recorded it.
+ */
+const SELLER = "d0000000000000000000000a";
+const SELLER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const day = (x: unknown) => (x instanceof Date ? x.toISOString().slice(0, 10) : x);
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: SELLER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   const tower = fake.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false });
   const other = fake.seed("building", { companyId: C, name: "Kaah Court", isDeleted: false });
   const unit = (buildingId: string, unitNumber: string) => fake.seed("unit", { companyId: C, buildingId, unitNumber, floorNumber: 1, isDeleted: false }).id as string;
@@ -37,7 +47,7 @@ function setup() {
 }
 type Env = ReturnType<typeof setup>;
 
-const base = { companyId: C, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
+const base = { companyId: C, ownerPersonId: SELLER, actor: SELLER_ACTOR, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
 const attach = (env: Env, over: Record<string, unknown> = {}) =>
   env.run((tx) => attachSalesBuilding(tx, { ...base, buildingId: env.buildingId, effectiveFrom: d("2026-01-01"), costMinor: 500_000_00, ...over }));
 
@@ -111,16 +121,32 @@ describe("updateSalesBuildingAttachment: the descriptive fields of the open peri
   it("changes only what is given; the building and the dates stay", async () => {
     const env = setup();
     const { attachment } = await attach(env, { description: "Ten flats" });
-    const { before, attachment: row } = await env.run((tx) => updateSalesBuildingAttachment(tx, { companyId: C, buildingId: env.buildingId, fields: { askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT" } }));
+    const { before, attachment: row } = await env.run((tx) => updateSalesBuildingAttachment(tx, { actor: SELLER_ACTOR, companyId: C, buildingId: env.buildingId, fields: { askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT" } }));
     // Ledger review F3: the row as it was comes back beside it, for the audit's before-image.
     expect(before).toMatchObject({ id: attachment.id, askingPriceMinor: null, offerTerms: null, capacity: "PRINCIPAL", costMinor: 500_000_00 });
     expect(row).toMatchObject({ id: attachment.id, buildingId: env.buildingId, askingPriceMinor: 700_000_00, offerTerms: "Cash only", capacity: "AGENT", description: "Ten flats", costMinor: 500_000_00 });
     expect(day(row.effectiveFrom)).toBe("2026-01-01");
   });
 
+  /**
+   * The administrator's, in the SERVICE and not only at the route: this is the path that changes who
+   * the company sells for. It was the one write in the group checking in only one place, and a planted
+   * removal of the check reddened nothing until this case existed.
+   */
+  it("is refused for anybody but the company's administrator, and changes nothing", async () => {
+    const env = setup();
+    await attach(env, { description: "Ten flats" });
+    const before = JSON.stringify(env.fake.all("salesBuildingAttachment"));
+    for (const actor of [{ ...SELLER_ACTOR, role: "MANAGER" }, { ...SELLER_ACTOR, companyId: "c000000000000000000000bb" }]) {
+      const r = await refusal(env.run((tx) => updateSalesBuildingAttachment(tx, { actor, companyId: C, buildingId: env.buildingId, fields: { description: "x" } })));
+      expect(r.code).toBe("NOT_COMPANY_ADMIN");
+    }
+    expect(JSON.stringify(env.fake.all("salesBuildingAttachment"))).toBe(before);
+  });
+
   it("is refused when the building is not in sales", async () => {
     const env = setup();
-    expect((await refusal(env.run((tx) => updateSalesBuildingAttachment(tx, { companyId: C, buildingId: env.buildingId, fields: { description: "x" } })))).code).toBe("NOT_ATTACHED");
+    expect((await refusal(env.run((tx) => updateSalesBuildingAttachment(tx, { actor: SELLER_ACTOR, companyId: C, buildingId: env.buildingId, fields: { description: "x" } })))).code).toBe("NOT_ATTACHED");
   });
 });
 
@@ -236,6 +262,12 @@ describe("readSalesBuildingPeriods: the contract's period shape", () => {
       unitCount: 2,
       soldCount: 1,
       soldTotalMinor: 150_000_00,
+      // The seller is part of the shape since 18 November 2026 (section 10.4: record them, SHOW them),
+      // and RECORDED says somebody was asked - so a query for the rows nobody was asked about skips it.
+      ownerPersonId: SELLER,
+      ownerName: "Hodan Yusuf",
+      ownerIsCompanySelf: false,
+      ownerOrigin: "RECORDED",
     });
     expect(periods[1]).toEqual({
       id: second.id,
@@ -252,7 +284,13 @@ describe("readSalesBuildingPeriods: the contract's period shape", () => {
       unitCount: 3,
       soldCount: 1,
       soldTotalMinor: 90_000_00,
-    });
+          // The seller is part of the shape since 18 November 2026 (section 10.4: record them, SHOW them),
+      // and RECORDED says somebody was asked - so a query for the rows nobody was asked about skips it.
+      ownerPersonId: SELLER,
+      ownerName: "Hodan Yusuf",
+      ownerIsCompanySelf: false,
+      ownerOrigin: "RECORDED",
+});
   });
 
   it("is empty for a building never in sales", async () => {

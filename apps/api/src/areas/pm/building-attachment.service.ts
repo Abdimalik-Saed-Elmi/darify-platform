@@ -1,5 +1,7 @@
-import type { Prisma } from "@prisma/client";
+import type { BuildingOwnerOrigin, Prisma } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, type BuildingUnit, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
+import { assertCompanyAdmin, assertOwnerGiven, type BuildingOwnerActor } from "@/areas/core/building-owner";
+import { changeBuildingOwner, endBuildingOwner, openBuildingOwner, readBuildingOwners } from "@/areas/core/building-owner.service";
 import { recordBuildingPeriodCorrection } from "@/areas/core/unit-history.service";
 import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, toUtcDayKey } from "@/areas/core/building-roles";
 import { UnitRoleRuleError } from "@/areas/core/unit-roles";
@@ -41,7 +43,20 @@ import { businessDateOf } from "@/utils/business-timezone";
 
 type Db = Prisma.TransactionClient;
 
-export type OpenPmBuildingAttachment = { companyId: string; buildingId: string; effectiveFrom: Date; byUserId?: string | null };
+export type OpenPmBuildingAttachment = {
+  companyId: string;
+  buildingId: string;
+  effectiveFrom: Date;
+  byUserId?: string | null;
+  /**
+   * Whether an owner is being recorded WITH this period, which is what `ownerOrigin` says on the row.
+   * It is a parameter and not the constant `RECORDED`, because this function can be called on its own
+   * (a test, a future job) and a row that claimed RECORDED with no `PmBuildingOwner` row behind it
+   * would be the one pair the field exists to make impossible. `attachPmBuilding` passes true in the
+   * same breath as it writes the owner; left out, the row says NOT_ASKED, which is then true of it.
+   */
+  ownerRecorded?: boolean;
+};
 export type ClosePmBuildingAttachment = { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null };
 
 /** Every period of the Building in Property Management, closed ones included, oldest first. */
@@ -53,7 +68,16 @@ export async function openPmBuildingAttachment(db: Db, args: OpenPmBuildingAttac
     periods: () => listPmBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
     create: (effectiveFrom) =>
       db.pmBuildingAttachment.create({
-        data: { companyId: args.companyId, buildingId: args.buildingId, effectiveFrom, effectiveTo: null, openSlot: OPEN_SLOT, attachedByUserId: args.byUserId ?? null, detachedByUserId: null },
+        data: {
+          companyId: args.companyId,
+          buildingId: args.buildingId,
+          effectiveFrom,
+          effectiveTo: null,
+          openSlot: OPEN_SLOT,
+          ownerOrigin: args.ownerRecorded ? "RECORDED" : "NOT_ASKED",
+          attachedByUserId: args.byUserId ?? null,
+          detachedByUserId: null,
+        },
       }),
   });
 }
@@ -64,6 +88,78 @@ export async function closePmBuildingAttachment(db: Db, args: ClosePmBuildingAtt
     // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
     close: (id, effectiveTo) => db.pmBuildingAttachment.update({ where: { id }, data: { effectiveTo, openSlot: id, ...(args.byUserId ? { detachedByUserId: args.byUserId } : {}) } }),
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// THE BUILDING'S OWNER (the owner's ruling of 18 November 2026, 21:10 section 5; BUILDINGS-AND-OWNERS
+// section 10). `PmBuildingOwner` (`pm_building_owners`) says who owns the Building in Property
+// Management over a period, and this file is its ONLY writer. The rules are core's
+// (src/areas/core/building-owner.ts): one open period per Building, a change closes the period on
+// record and opens a new one, nothing is edited or deleted, the actor must be the Company's
+// administrator and the Person must be this Company's and live. Core is handed the three table
+// callbacks below and names no table of ours.
+//
+// It is DATED here and nowhere else (section 10.4), because Property Management is the only business
+// whose money is computed from who the owner was on a day. NOTHING COMPUTES MONEY FROM IT YET: see
+// the note at the head of `recordPmBuildingOwner`.
+// ---------------------------------------------------------------------------------------------
+
+/** Every owner period of the Building in Property Management, closed ones included, oldest first. */
+export const listPmBuildingOwnerPeriods = (db: Db, companyId: string, buildingId: string) =>
+  db.pmBuildingOwner.findMany({ where: { companyId, buildingId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
+
+/** The three callbacks core's owner service runs inside the caller's transaction. */
+const ownerTable = (db: Db, companyId: string, buildingId: string) => ({
+  periods: () => listPmBuildingOwnerPeriods(db, companyId, buildingId),
+  create: (ownerPersonId: string, effectiveFrom: Date, byUserId: string | null) =>
+    db.pmBuildingOwner.create({
+      data: { companyId, buildingId, ownerPersonId, effectiveFrom, effectiveTo: null, openSlot: OPEN_SLOT, recordedByUserId: byUserId, endedByUserId: null },
+    }),
+  // The slot is freed in the write that ends the period: a closed row holds its own id (ledger review F1).
+  close: (id: string, effectiveTo: Date, byUserId: string | null) =>
+    db.pmBuildingOwner.update({ where: { id }, data: { effectiveTo, openSlot: id, endedByUserId: byUserId } }),
+});
+
+/** The owner on record and the whole history, with each Person's name (contract 3.3's read shape). */
+export const readPmBuildingOwners = (db: Db, companyId: string, buildingId: string) =>
+  readBuildingOwners(db, { companyId, buildingId }, ownerTable(db, companyId, buildingId));
+
+export type PmBuildingOwnerWrite = { companyId: string; buildingId: string; ownerPersonId: string; effectiveFrom: Date; actor: BuildingOwnerActor };
+
+/**
+ * Open the Building's FIRST owner period, in the caller's transaction, as the tick is made. The owner
+ * is required with the attachment (`attachPmBuilding` calls this), so a Building in Property
+ * Management always has somebody on record as its owner.
+ *
+ * WHAT IT IS NOT, STATED HERE BECAUSE THE DATES INVITE THE ASSUMPTION. No money is computed from this
+ * row. The rent, the Service Fee and the Owner Invoice are computed from the Unit-level `Ownership`
+ * and the Management Mandate's Representative Owner, and this row is NOT reconciled with either:
+ * nothing stops a building-level owner disagreeing with the owners of its Units, and
+ * `changePmBuildingOwner` closes no Mandate (ADR-025 governs a Unit's owner, not a building's). The
+ * dates exist so that the history is there on the day something DOES read it - which is item D's
+ * re-key or stage (b) of section 10.3, and is owned there, not here.
+ */
+export async function recordPmBuildingOwner(db: Db, args: PmBuildingOwnerWrite) {
+  return openBuildingOwner(
+    db,
+    { companyId: args.companyId, buildingId: args.buildingId, kind: "PM_BUILDING_ATTACHMENT", ownerPersonId: args.ownerPersonId, effectiveFrom: args.effectiveFrom, actor: args.actor },
+    ownerTable(db, args.companyId, args.buildingId),
+  );
+}
+
+/**
+ * Change the owner on record from `effectiveFrom`: the period on record ends on that day and a new
+ * one opens on it (ADR-025's shape at building level). Nothing is edited and nothing is deleted, so
+ * who owned the building last March stays answerable next March. The Units, their Leases, their
+ * Mandates and every money row are untouched: a change of the building's owner is a change of record,
+ * not a handover (a Unit's handover is unit-handover.ts and has its own rules and refusals).
+ */
+export async function changePmBuildingOwner(db: Db, args: PmBuildingOwnerWrite) {
+  return changeBuildingOwner(
+    db,
+    { companyId: args.companyId, buildingId: args.buildingId, kind: "PM_BUILDING_ATTACHMENT", ownerPersonId: args.ownerPersonId, effectiveFrom: args.effectiveFrom, actor: args.actor },
+    ownerTable(db, args.companyId, args.buildingId),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -97,7 +193,24 @@ export class PmBuildingAttachmentError extends Error {
 }
 
 /** The contract's period shape (3.3 and 3.4): ISO strings, and the Units in Property Management over the period. */
-export type PmBuildingPeriod = { id: string; effectiveFrom: string; effectiveTo: string | null; unitCount: number; unitIds: string[] };
+export type PmBuildingPeriod = {
+  id: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  unitCount: number;
+  unitIds: string[];
+  /** The owner whose period overlaps this one, and their name, for the screen (section 10.4: record them, SHOW them). */
+  ownerPersonId: string | null;
+  ownerName: string | null;
+  ownerIsCompanySelf: boolean;
+  ownerFrom: string | null;
+  /**
+   * RECORDED or NOT_ASKED (schema `BuildingOwnerOrigin`). It is returned so a screen can tell "nobody
+   * was ever asked about this period" from "the owner went missing", which read the same before it
+   * existed and is why ADR-023 and ADR-025 both put such a marker in the data.
+   */
+  ownerOrigin: BuildingOwnerOrigin;
+};
 
 const isOpen = (p: { effectiveTo?: Date | null }) => p.effectiveTo == null;
 const listed = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
@@ -211,7 +324,23 @@ const leftOutSentence = (found: readonly UnitLettingLeftOut[]) => found.map((u) 
 
 const lettingsSentence = (open: readonly UnitOpenLettings[]) => open.map((u) => `Unit ${u.unitNumber} has ${listed(u.reasons.map((r) => REASON_WORDS[r]))}`).join("; ");
 
-export type AttachPmBuilding = { companyId: string; buildingId: string; effectiveFrom: Date; unitIds: readonly string[]; byUserId?: string | null };
+export type AttachPmBuilding = {
+  companyId: string;
+  buildingId: string;
+  effectiveFrom: Date;
+  unitIds: readonly string[];
+  byUserId?: string | null;
+  /**
+   * THE OWNER, AND IT IS REQUIRED (the owner's ruling of 18 November 2026, 21:10 point 2). Required
+   * HERE, in the service, and not only on the form: a background job, a bulk import or a second
+   * controller never passes a request schema, and the column is optional only so the field could be
+   * added to rows that already exist. `ownerPersonId` is the core Person the form chose - or the
+   * Company's own Person, when "This company owns it" was clicked, which the controller resolves
+   * through `resolveBuildingOwner` before it opens the transaction. `actor` is checked again by the
+   * core write (the Company's administrator).
+   */
+  owner: { ownerPersonId: string; actor: BuildingOwnerActor };
+};
 
 /**
  * The Property Management tick on a Building (contract 3.3; round-10 default A13: the tick records
@@ -222,7 +351,25 @@ export type AttachPmBuilding = { companyId: string; buildingId: string; effectiv
  */
 export async function attachPmBuilding(db: Db, args: AttachPmBuilding) {
   const { companyId, buildingId } = args;
+  // The owner first, before a single read: a tick with nobody on record is not a tick we make. The
+  // sentence is core's, so all three doors refuse in the same words (building-owner.ts).
+  assertOwnerGiven("PM_BUILDING_ATTACHMENT", { ownerPersonId: args.owner?.ownerPersonId });
   await assertBuilding(db, companyId, buildingId);
+  // Recording an owner is the Company's administrator's (core's rule, checked again by the write
+  // below). Asserted HERE so it is refused before the first write rather than after one.
+  //
+  // WHY THE BUILDING IS CHECKED FIRST, and the reason is ADR-018 rather than secrecy: a call naming
+  // another Company's building answered `BUILDING_NOT_FOUND` before this field existed, that answer is
+  // recorded in the route characterisation, and this change is not the place to move it. (It leaks
+  // nothing either way round: `companyId` comes from the token on every HTTP path, so the admin check
+  // can only fail on the ROLE, and an earlier version of this comment claimed the reveal as the reason.
+  // A reviewer took the weaker justification apart; the recorded refusal is the load-bearing one.)
+  //
+  // CORE ORDERS IT THE OTHER WAY - `openBuildingOwner` and `changeBuildingOwner` assert the actor and
+  // then the Building - so the change-owner route refuses a cross-company call with NOT_COMPANY_ADMIN
+  // while this one answers not-found. Both are safe; they are not the same rule, and that is said here
+  // rather than left for somebody to find by probing two routes.
+  assertCompanyAdmin(args.owner.actor, companyId, "PM_BUILDING_ATTACHMENT");
   const from = toUtcDayKey(args.effectiveFrom);
   const units = await unitsNamedInBuilding(db, companyId, buildingId, args.unitIds);
   const already = await unitsWithOpenRentalUnit(db, companyId, units);
@@ -240,14 +387,20 @@ export async function attachPmBuilding(db: Db, args: AttachPmBuilding) {
       { units: leftOutLet },
     );
   }
-  const attachment = await openPmBuildingAttachment(db, { companyId, buildingId, effectiveFrom: from, byUserId: args.byUserId });
+  // `ownerRecorded` and the owner write below are one claim in two statements: the row says RECORDED
+  // and the owner row is written, in this transaction, or neither happens.
+  const attachment = await openPmBuildingAttachment(db, { companyId, buildingId, effectiveFrom: from, byUserId: args.byUserId, ownerRecorded: true });
+  // The owner, in the same transaction as the period it belongs to: an attachment is never committed
+  // without one. Second, not first, because the period row must be the tick's first write (its unique
+  // index is what makes "one open period per building" a database guarantee).
+  const owner = await recordPmBuildingOwner(db, { companyId, buildingId, ownerPersonId: args.owner.ownerPersonId.trim(), effectiveFrom: from, actor: args.owner.actor });
   const attached: string[] = [];
   for (const unit of units) {
     if (already.has(unit.id)) continue;
     await attachRentalUnit(db, { companyId, unitId: unit.id, effectiveFrom: from, byUserId: args.byUserId, context: { buildingAttachmentId: attachment.id } });
     attached.push(unit.id);
   }
-  return { attachment, attached, alreadyAttached: units.filter((u) => already.has(u.id)).map((u) => u.id), unitCount: units.length };
+  return { attachment, owner, attached, alreadyAttached: units.filter((u) => already.has(u.id)).map((u) => u.id), unitCount: units.length };
 }
 
 export type ChangePmBuildingUnits = { companyId: string; buildingId: string; effectiveFrom: Date; attach?: readonly string[]; detach?: readonly string[]; byUserId?: string | null };
@@ -306,7 +459,18 @@ export async function changePmBuildingUnits(db: Db, args: ChangePmBuildingUnits)
   return { attachment, attached, alreadyAttached: toAttach.filter((u) => already.has(u.id)).map((u) => u.id), detached };
 }
 
-export type EndPmBuilding = { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null };
+export type EndPmBuilding = {
+  companyId: string;
+  buildingId: string;
+  effectiveTo: Date;
+  byUserId?: string | null;
+  /**
+   * Who is ending it. Required because ending the period also ends the OWNER period (one fact, one
+   * day), and that write is the Company's administrator's. Optional-looking callers do not exist: the
+   * controller has the actor, and so does every test.
+   */
+  actor: BuildingOwnerActor;
+};
 
 /**
  * End the Building's period in Property Management (contract 3.3; round-10 default A14: ending is
@@ -328,13 +492,29 @@ export async function endPmBuilding(db: Db, args: EndPmBuilding) {
   if (open.length) {
     throw new PmBuildingAttachmentError("BUILDING_HAS_OPEN_LETTINGS", `This building cannot leave Property Management yet: ${lettingsSentence(open)}. Nothing was changed.`, { units: open });
   }
+  // Ending the period ends the OWNER period with it, and that write is the administrator's: refused
+  // here, before the first write, rather than after the units have been detached.
+  //
+  // SAID OUT LOUD: this sits AFTER the open-lettings refusal, so a caller who is not an administrator
+  // learns which of the building's units have an active lease, an unpaid invoice or an un-paid-out
+  // owner balance before being refused. The route is ADMIN-only (the admin router's chain), so the
+  // only way to reach it is to be one; the order is kept because the lettings refusal is this route's
+  // recorded answer and moving it would change a refusal nobody asked to change.
+  assertCompanyAdmin(args.actor, companyId, "PM_BUILDING_ATTACHMENT");
   const detached: string[] = [];
   for (const unit of units) {
     await detachRentalUnit(db, { companyId, unitId: unit.id, effectiveTo: to, byUserId: args.byUserId });
     detached.push(unit.id);
   }
   const attachment = await closePmBuildingAttachment(db, { companyId, buildingId, effectiveTo: to, byUserId: args.byUserId });
-  return { attachment, detached };
+  // The owner period ends on the same day: an ended attachment must not still answer with an owner on
+  // record, and a later re-tick would meet an open row and be refused. Nothing is deleted.
+  const owner = await endBuildingOwner(
+    db,
+    { companyId, buildingId, kind: "PM_BUILDING_ATTACHMENT", effectiveTo: to, actor: args.actor },
+    ownerTable(db, companyId, buildingId),
+  );
+  return { attachment, owner, detached };
 }
 
 /**
@@ -349,10 +529,26 @@ export async function readPmBuildingPeriods(db: Db, companyId: string, buildingI
   const units = await unitsOfBuilding(db, companyId, buildingId);
   const rows = units.length ? await db.rentalUnit.findMany({ where: { companyId, unitId: { in: units.map((u) => u.id) } }, select: { unitId: true, effectiveFrom: true, effectiveTo: true } }) : [];
   const end = (d: Date | null | undefined) => (d == null ? Number.POSITIVE_INFINITY : d.getTime());
+  // The owner periods of the same Building, matched to each attachment period by overlap: a change of
+  // owner inside one period is the LAST owner whose period overlaps it, which is the owner on record.
+  const owners = await readPmBuildingOwners(db, companyId, buildingId);
   return periods.map((p) => {
     const overlapping = new Set(rows.filter((r) => r.effectiveFrom.getTime() < end(p.effectiveTo) && p.effectiveFrom.getTime() < end(r.effectiveTo)).map((r) => r.unitId));
     const unitIds = units.filter((u) => overlapping.has(u.id)).map((u) => u.id);
-    return { id: p.id, effectiveFrom: p.effectiveFrom.toISOString(), effectiveTo: p.effectiveTo ? p.effectiveTo.toISOString() : null, unitCount: unitIds.length, unitIds };
+    const owner =
+      owners.periods.filter((o) => Date.parse(o.effectiveFrom) < end(p.effectiveTo) && p.effectiveFrom.getTime() < (o.effectiveTo ? Date.parse(o.effectiveTo) : Number.POSITIVE_INFINITY)).slice(-1)[0] ?? null;
+    return {
+      id: p.id,
+      effectiveFrom: p.effectiveFrom.toISOString(),
+      effectiveTo: p.effectiveTo ? p.effectiveTo.toISOString() : null,
+      unitCount: unitIds.length,
+      unitIds,
+      ownerPersonId: owner?.ownerPersonId ?? null,
+      ownerName: owner?.name ?? null,
+      ownerIsCompanySelf: owner?.isCompanySelf ?? false,
+      ownerFrom: owner?.effectiveFrom ?? null,
+      ownerOrigin: p.ownerOrigin,
+    };
   });
 }
 

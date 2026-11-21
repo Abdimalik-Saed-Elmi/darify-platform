@@ -12,12 +12,22 @@ import { activeInventoryItem } from "./inventory-item.service";
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The SELLER, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10.2: one owner record, and the kind is the attachment). A core
+ * Person, seeded below because the write checks it is this company's and live, and the administrator
+ * who recorded it.
+ */
+const SELLER = "d0000000000000000000000a";
+const SELLER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const at = (s: string) => new Date(s);
-const base = { companyId: C, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
+const base = { companyId: C, ownerPersonId: SELLER, actor: SELLER_ACTOR, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: SELLER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   // Mogadishu is UTC+3: 21:00Z is midnight there.
   fake.seed("company", { id: C, name: "Hamar Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   const tower = fake.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false });

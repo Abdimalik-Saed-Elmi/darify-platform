@@ -286,6 +286,10 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   }),
   e("AssocSharedPart", "assoc", "judgement: Brief 16 item 4: a shared part of the Building under one assoc building attachment, dated like a role row", { collection: "assoc_shared_parts" }),
   e("AssocCommitteeMember", "assoc", "judgement: Brief 16 item 4; ADR-003 (a committee member is a core Person): an office held over a term under one assoc building attachment", { collection: "assoc_committee_members" }),
+  e("PmBuildingOwner", "pm", "judgement: the owner's ruling of 18 November 2026, 21:10 section 5 (BUILDINGS-AND-OWNERS section 10.2 and 10.4): who owns the Building in Property Management, dated because it is the only owner money is computed from; the shape of PmBuildingAttachment, whose attachment IS the owner's kind", {
+    collection: "pm_building_owners",
+    note: "The owner is a core Person. A change closes the open row and opens a new one (ADR-025's shape); nothing is edited or deleted. NOT the attachment's own period, because ending an attachment refuses while a letting is open and detaches every RentalUnit, and a building changes hands with its tenants in place. No money path reads it in this cycle: the PM owner re-key is item D.",
+  }),
   // ----- end brief 16 -----
 ];
 

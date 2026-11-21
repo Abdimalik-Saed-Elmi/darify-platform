@@ -28,7 +28,13 @@ const oid = (n: number) => new BSON.ObjectId(n.toString(16).padStart(24, "0"));
 const C = oid(0xc0f);
 const companyId = C.toHexString();
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
-const base = { companyId, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
+/**
+ * The SELLER, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10.2: one owner record, and the kind is the attachment).
+ */
+const SELLER = oid(0xd50);
+const SELLER_ACTOR = { userId: oid(0xad1).toHexString(), role: "ADMIN", companyId };
+const base = { companyId, ownerPersonId: SELLER.toHexString(), actor: SELLER_ACTOR, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
 /** As the controller runs a bulk building call. */
 const BULK_TX = { maxWait: 10_000, timeout: 60_000 };
 const ROUNDS = 5;
@@ -63,6 +69,13 @@ describe.skipIf(!local)("two concurrent sales ticks on one building, on a real m
     // Empty every collection and KEEP its indexes (a dropDatabase would drop the index under test).
     for (const { name } of await db.listCollections({}, { nameOnly: true }).toArray()) await db.collection(name).deleteMany({});
     for (let round = 0; round < ROUNDS; round++) {
+      await db
+        .collection("core_persons")
+        .updateOne(
+          { _id: SELLER },
+          { $set: { companyId, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
+          { upsert: true },
+        );
       await db.collection("Building").insertOne({ _id: building(round), companyId: C, name: `Hodan Tower ${round + 1}`, isDeleted: false });
       await db.collection("Unit").insertMany([
         { _id: oid(0xa000 + round * 16 + 1), companyId: C, buildingId: building(round), unitNumber: "101", floorNumber: 1, isDeleted: false },

@@ -2265,6 +2265,16 @@
    "module": "pm"
   }
  },
+ "POST /pm/buildings/:buildingId/attachment/owner": {
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "This needs the Property Management module.",
+   "code": "MODULE_DISABLED",
+   "layer": 1,
+   "module": "pm"
+  }
+ },
  "GET /buildings": {
   "status": 200,
   "body": {

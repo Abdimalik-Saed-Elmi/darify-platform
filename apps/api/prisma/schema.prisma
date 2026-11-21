@@ -5293,9 +5293,35 @@ model PmBuildingAttachment {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
-  @@unique([companyId, buildingId, openSlot])
   @@map("pm_building_attachments")
 }
 
@@ -5312,6 +5338,79 @@ enum SalesCapacity {
   AGENT
 }
 
+/// WHY AN ATTACHMENT HAS NO OWNER, WHEN IT HAS NONE.
+///
+/// The owner's ruling of 18 November 2026, 21:10 section 5, and the precedent this schema already set
+/// twice: **ADR-023 and ADR-025 both settled that an assumption is marked IN THE DATA and not in a
+/// migration note**, because a note is invisible to whoever reads the record later. ADR-046's reasoning
+/// applies to the timing - it cannot be retrofitted cheaply once production rows exist.
+///
+/// The fault this closes: a row written before the owner field existed read **identically** to a row
+/// whose owner a bug had dropped. Both showed nothing, and the screen made the row vanish, so a
+/// pre-existing blank and a defect were indistinguishable. A reviewer found it.
+enum BuildingOwnerOrigin {
+  /// Somebody was asked and answered: the owner is on record - the dated `PmBuildingOwner` row for
+  /// Property Management, `ownerPersonId` for the other two. **The only value a new attachment is ever
+  /// written with.**
+  RECORDED
+  /// The row predates the owner field, so nobody has ever been asked. This is NOT "the owner is
+  /// unknown" and NOT "the owner went missing": it is a question that was never put.
+  NOT_ASKED
+}
+
+/// PM'S BUILDING OWNER - the only owner money is computed from, so the only one with dates.
+///
+/// The owner's ruling of 18 November 2026, 21:10 section 5, and BUILDINGS-AND-OWNERS section 10.2 and
+/// 10.4: one owner record, the KIND IS THE ATTACHMENT and never a field on the person, and
+/// **effective-dated for the PM owner only** - *"because that is the only one money is computed
+/// from"*. Owner roles with their own dates are stage (b) and are deliberately NOT built here: the
+/// dates live on a row that is a sibling of the PM attachment, in pm, so no general three-business
+/// role machinery exists to maintain.
+///
+/// WHY THIS IS NOT THE ATTACHMENT'S OWN PERIOD, which is the question a reader will ask first. Ending
+/// a PM attachment refuses while any letting is open and detaches every RentalUnit. A change of owner
+/// must not do either of those things - a building changes hands with its tenants in place - so the
+/// owner's period cannot be the attachment's period. They are siblings with their own dates.
+///
+/// NOT A MONEY ROW, AND IT IS NOT RECONCILED WITH ONE. Rent, the Service Fee and the Owner Invoice are
+/// computed from the Unit-level Ownership and the Mandate's Representative Owner; this row is a
+/// building-level RECORD and nothing connects the two, so **nothing stops them disagreeing**. A change
+/// here closes no Mandate (ADR-025 governs a Unit's owner, not a building's). It is dated so the history
+/// exists on the day something reads it for money - which is item D's re-key or stage (b) of section
+/// 10.3, and is owned there, not here. A reviewer asked for this to be named rather than left between
+/// the two items.
+///
+/// A change CLOSES the open row and OPENS a new one (ADR-025's shape at building level). Rows are
+/// never edited and never deleted, so who owned it in March is still readable in June.
+model PmBuildingOwner {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  /// The core Building.
+  buildingId       String    @db.ObjectId
+  /// The core Person who owns it - including the company itself, which is one more Person on one more
+  /// row ("This company owns it", section 10.7: one row, no new concept). A plain ObjectId with no
+  /// declared relation, so Person gains no mirror list (ADR-020, ADR-041(i)).
+  ownerPersonId    String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight day keys. A null effectiveTo is the
+  /// owner ON RECORD.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  /// Exists ONLY for the unique index below, exactly as PmBuildingAttachment's does: the constant
+  /// "OPEN" while the row is open, the row's own id once it is closed, so one open row per building is
+  /// a database guarantee rather than a hope. NEVER read as data.
+  openSlot         String
+  recordedByUserId String?   @db.ObjectId
+  endedByUserId    String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([companyId, buildingId, openSlot])
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@index([companyId, ownerPersonId])
+  @@map("pm_building_owners")
+}
+
 /// sales's building attachment: the Building is in the Company's sales business over the period,
 /// with what the Company paid and how it is offered (ruling D4). The Units for sale are the
 /// SalesInventoryItem rows; the price sold is the sum of the closed Deals, never stored here.
@@ -5323,6 +5422,27 @@ model SalesBuildingAttachment {
   /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
   effectiveFrom       DateTime
   effectiveTo         DateTime?
+  /// The SELLER: a core Person (the owner's ruling of 18 November 2026, 21:10 section 5;
+  /// BUILDINGS-AND-OWNERS section 10.2 - one owner record, and the KIND IS THE ATTACHMENT). Undated,
+  /// per section 10.4: no money is computed from it, and the books do not key on a seller - a sales
+  /// journal line carries `unitId` and nothing else, and "Owed to Sellers" is one liability per
+  /// Company. That was verified rather than assumed before this field was added, because "money
+  /// hanging off the seller" was one of the two conditions that would have stopped the build.
+  ///
+  /// Optional so the field is additive to rows written before it existed. **It IS required now**, in
+  /// the service (`openSalesBuildingAttachment`) and not only at the route, so a job or an import is
+  /// refused too. An earlier version of this comment said "nothing yet requires it", which was true
+  /// when sales was unwired and stopped being true the hour it was wired.
+  ///
+  /// Which row was never asked is answered by `ownerOrigin` below, not by this field being null.
+  ///
+  /// THE SELLER MAY BE REPLACED IN PLACE on the open attachment, and that is the ruling rather than an
+  /// oversight: section 10.4 says "record them, show them, and let the existing history entry carry a
+  /// change", so the audit row's before-image IS the history. It does not breach "nothing is edited" -
+  /// that governs ledger documents and money records, and this is an undated reference field with an
+  /// audit trail. **The day anything keys money on the seller, that exemption has to be revisited**, the
+  /// way `PmBuildingOwner` carries the same warning.
+  ownerPersonId       String?       @db.ObjectId
   sellMode            SalesSellMode
   capacity            SalesCapacity
   /// What the Company paid for the Building, in integer minor units of `currency` (ADR-010).
@@ -5343,9 +5463,35 @@ model SalesBuildingAttachment {
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
-  @@unique([companyId, buildingId, openSlot])
   @@map("sales_building_attachments")
 }
 
@@ -5387,6 +5533,24 @@ model AssocBuildingAttachment {
   effectiveTo       DateTime?
   foundedOn         DateTime?
   bylawsDatedOn     DateTime?
+  /// The association's HEAD OWNER: a core Person (the owner's ruling of 18 November 2026, 21:10
+  /// section 5; BUILDINGS-AND-OWNERS section 10.2). Undated, per section 10.4 - **no money is computed
+  /// from it**, and dating only the owner money depends on is what keeps the cheap half cheap.
+  ///
+  /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020, ADR-041(i)).
+  /// Optional so the field is additive to rows that already exist. **AND, SAID IN THE PRESENT TENSE
+  /// BECAUSE IT IS TRUE TODAY: NOTHING YET REQUIRES IT.** The core rule that refuses a missing owner is
+  /// written (`src/areas/core/building-owner.ts`) and no controller calls it, so an attachment can
+  /// still be created without an owner. An earlier version of this comment said "the service requires
+  /// it for every new attachment", which was a description of the intention written as a description of
+  /// the code - and a reviewer caught it. When the wiring lands, this sentence changes.
+  ///
+  /// THAT DECISION IS CLOSED, by `ownerOrigin` in this same model: a row that predates the field says
+  /// `NOT_ASKED` and a row written since says `RECORDED`, so a historical gap can no longer be mistaken
+  /// for an owner a bug dropped. ADR-023 and ADR-025 both settled it that way - an assumption is marked
+  /// IN THE DATA, not in a migration note. The earlier version of this paragraph said the decision was
+  /// still open, and it stayed that way for about an hour after it had been taken.
+  ownerPersonId     String?         @db.ObjectId
   /// The bylaws file: a core Document, linked from here (ADR-014).
   bylawsDocumentId  String?         @db.ObjectId
   votingRule        AssocVotingRule
@@ -5400,11 +5564,37 @@ model AssocBuildingAttachment {
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  // Across ALL Associations (no associationId in it): one Association at a time per Building.
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
   @@index([associationId, effectiveTo])
-  // Across ALL Associations (no associationId in it): one Association at a time per Building.
-  @@unique([companyId, buildingId, openSlot])
   @@map("assoc_building_attachments")
 }
 
