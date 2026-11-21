@@ -306,3 +306,65 @@ The standing rule (Brief 8): when the choice is between two safe options and one
   06:40 ~25KB resume rule. The loop's `queue-has-next.ps1` was re-run and its four-case self-test
   re-proved afterwards, because moving text past a declared boundary is exactly how that boundary
   gets broken silently.
+
+## 21 November 2026 - item U: the gate shards (the owner's two rulings)
+
+**U-6. The gate shards.** He ruled "shard it" - option (b) of the four put to him. Built as
+`scripts/suite-shards.js`: shards run one at a time, each with `--reporter=default` AND
+`--reporter=json`, and **his two-way rule applied per shard**. Nothing patched, no verdict relaxed.
+Option (c), patching vitest's hardcoded 60s RPC timeout, and option (d), ruling an internal RPC
+timeout to be infrastructure, were not taken - they change what a green gate MEANS and ruling 7
+exists to stop that.
+
+**U-7. The partition is the gate's own, not vitest's `--shard`.** Decided AFTER the measurement, not
+before it: `--shard=i/n` balances by file COUNT, and the fault is COST in one file. Four shards left
+shard 3 red; eight shards left shard 5 red; both were the shard holding
+`src/architecture/detached-promises.test.ts`. The fault followed the file across two partitions, so
+the gate asks vitest for the file list and partitions it itself.
+
+**U-8. `detached-promises.test.ts` gets a run to itself** - his second ruling, "give detached-promises
+its own shard". It re-scans all 705 source files once per case, ten cases: 108.1s of its shard's 148s
+while every other shard totalled about 30s. **Isolated, its own assertion time falls to 41s** - the
+contention was inflating it 2.6 times, so the file was both the cause and a victim of the starvation.
+`OWN_SHARD` is a declared list, a file earns a place on it by measurement, and the gate prints the
+slowest file in every shard so the evidence for the next entry is produced without anyone looking.
+
+**U-9. A coverage check is part of the gate, not an extra.** A sharded gate can go green by RUNNING
+LESS - the same bug as the golden-master test that matched no glob. The gate requires the files the
+shards report having run to equal vitest's own list exactly: nothing missing, nothing twice, nothing
+foreign. Now that the partition is the gate's own work, this check is what proves the partition, and
+it is proved by a plant in the gate itself.
+
+**U-10. The proving hatch can never produce a pass.** `--only=<text>` narrows the suite so the proof
+costs seconds instead of eight minutes, and the gate forces `pass: false` whenever it is used. A
+hatch that narrows the suite can only make this gate stricter, never kinder.
+
+**U-11. `npm test` now runs the sharded gate.** Leaving it on the plain `vitest run` would have left
+the default path exiting 1 while reporting everything green - the lie reachable by default. The
+single un-sharded run is kept as `npm run test:one-run`.
+
+**U-12. `fail()` no longer clobbers the detailed verdict.** Found by the gate's own first proof run:
+the thin `{ pass, reason }` object was landing on top of the full report, so the machine-readable
+channel went vaguer exactly when it failed.
+
+**U-13. My second explanation of U is refuted, and recorded struck rather than deleted.** The finding
+said the suspicion had moved from "how many workers" to "how long one run lasts". Wrong: shard 5 of 8
+failed in **65 seconds** while seven shards of the same size and duration were clean. Two of my
+explanations of U have now been overturned by measurement - the parallelism remedy, and run length.
+
+## 21 November 2026 - what the order's third step turned out to be
+
+**L-1. Nothing was landed, and the reason is not the gate.** The gate is green. B, R and O/P's API
+half are **~2,500 lines of uncommitted working-tree changes** in `C:/dev/sukaan-wt/b15-int` on
+`spike/b19-int` - 39 files modified, 13 new - and the green gate ran on `spike/b23-excel`, which
+contains none of them. A gate clears the tree it ran on. Full account in
+`docs/findings/B-R-and-OP-are-uncommitted-and-the-gate-never-saw-them.md`.
+
+**L-2. A correction to my own reporting.** TO-OWNER has said for days that the spike is "259 commits
+ahead of `phase-0/boundaries` @ `fcf7f55`". That was measured against a **stale local ref** sitting
+245 commits behind `origin/phase-0/boundaries`. Measured against the real landing target the spike is
+**15 commits ahead**, and fast-forwardable. The web figure had the same fault: 87, not 115.
+
+**L-3. The uncommitted work was not touched.** No commit, no stash, no move, no push. `git status`,
+`git diff --stat` and three file headers, nothing else. Committing another worktree's work under my
+name and landing it on a shared branch is not a mechanical step, and it was not what was authorised.

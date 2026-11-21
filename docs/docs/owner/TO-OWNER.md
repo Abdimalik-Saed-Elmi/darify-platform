@@ -1,175 +1,160 @@
 # To the owner
 
-Written 21 November 2026, in the six sections `PROTOCOL.md` asks for. The two that were missing -
-"Where we are" and "What is next" - are the first two. The 20 and 21 November cycles are in
-`TO-OWNER-ARCHIVE.md`; nothing was deleted.
+21 November 2026, second run. Six sections. **U is clean and the gate is green. Nothing landed, and
+the reason is not the gate.**
 
 ---
 
 ## 1. Where we are
 
-The API carries item Z's import/export engine (buildings, units, unit types, tenants, owners and
-unit owners) and, as of today, your ruling that an administrator does not type an owner's password.
-**API: `spike/b23-excel` @ `0586dfa`**, 259 commits ahead of `phase-0/boundaries` @ `fcf7f55`.
-**Web: `spike/b21-ui` @ `fc0d215`**, 115 ahead of `phase-0/screens` @ `27f8984`; M, N and Q landed at
-`8260df5` and O/P's web half at `46600fe`.
-**The demo: not measured this run** - I have not started it or checked it, and I am not going to say
-it is up because it was yesterday.
+**API: `spike/b23-excel` @ `ae2ad5a`**, pushed. **15 commits ahead of `origin/phase-0/boundaries` @
+`f596ce6`**, which is a direct ancestor, so it would fast-forward.
+
+> **A correction to my own reporting.** This file has said for days "259 commits ahead of
+> `phase-0/boundaries` @ `fcf7f55`". That was measured against the **stale local ref**, which sits 245
+> commits behind `origin/`. The real distance is **15**. I overstated the unlanded work about
+> seventeen times, in my own words, for days. The web figure had the same fault: **87**, not 115.
+
+**Web: `spike/b21-ui` @ `fc0d215`**, 87 ahead of `phase-0/screens` — and its worktree has
+**uncommitted work in it** (section 4).
+
+**The gate, on the `spike/b23-excel` tree, all four parts:** tsc **0**; business-day **0** in both
+zones; **99 of 99 plants** caught with every file restored byte-identical; and the sharded suite
+**green in both channels — 314/314 files, 3297 tests, exit 0, JSON agrees**. That last line has not
+been true since 19 November.
+
+**The demo: not measured this run.** I have not started it and will not say it is up.
 
 ---
 
 ## 2. What is next
 
-Your order from 06:30, unchanged, with U first.
-
 | # | what | cost |
 |---|---|---|
-| 1 | ~~**Explain U**~~ **DONE - see section 4, it is now a decision rather than a task.** The mechanism is proved and today's instance is attributed. It is **not clean**, and the remedy is a gate choice that is yours. | **done** |
-| 2 | ~~**Run the full gate on the API stack.**~~ **RUN.** tsc clean, business-day clean in both zones, 99 of 99 plants caught with every file restored byte-identical - and the suite at 0 test failures with exit 1, which is U. **So the gate has not cleared**, and by your stop rule I stopped here. | **measured: 45 minutes** |
-| 3 | **Land B, R, and O/P's API half, in that order** - held. The gate did not clear, and B additionally waits on U being clean. | **not measured** |
-| 4 | **W's guard change** - your word was given at 06:30, so it is work now, not a question. Its own change, reviewed by someone who did not write it. | **not measured** |
-| 5 | **Then S**, small, its own run. Its rule is adopted as written: a gate must not answer differently on two machines with the same code. | **not measured** |
-
-**Then the money lane opens with D**, and not before - your hold, your words, and they stand.
-
-**On this list for three runs without moving:** the web half of item Z (tickets 01-04 have no screen
-at all) and the rent-ledger import. Both are in section 4.
+| 1 | ~~Explain U~~ **DONE.** Mechanism proved, instance attributed, your two rulings built. | done |
+| 2 | ~~Run the full gate~~ **DONE AND GREEN** (above). | measured: 50 minutes |
+| 3 | **Land B, R, O/P's API half** — **STOPPED, the condition is false.** Section 4. | **not measured** |
+| 4 | **W's guard change** — your word was given at 06:30, so it is work, not a question. It may also be a prerequisite: O/P's half **deletes** a file, and W is exactly the guard that cannot be told about a deletion. | **not measured** |
+| 5 | **V and X** — and see section 4: the uncommitted work has **already partly built both**. | **not measured** |
+| 6 | **S**, small, its own run. Then the money lane opens with **D**, and not before. | **not measured** |
+| 7 | **J** — register the durable loop, then stop it once with the off switch and show you the line. | **not measured** |
 
 ---
 
 ## 3. Landed
 
-- **Item Z, tickets 01-07a, and 06 complete** - `spike/b23-excel` @ `0586dfa`. One engine, one column
-  declaration per entity; template, export and validator generated from it; dry run first; rejected
-  rows come back as an Excel with a Reason column. No money through Excel.
-- **Today: your question-5 ruling** - `bbb6ca2`, pushed to `spike/b23-excel`, **not landed on
-  `phase-0/boundaries`**. `PUT /api/v1/admin/users/:userId` refuses a password for a property owner
-  (403, naming the invitation), on **both** mounts of that router - `/admin/users` and
-  `/manager/users`, which my first draft said was one mount. 14 cases; this screen had **no test at
-  all** before today. Two reviews, neither by the agent that wrote it, found the guard sitting below
-  the e-mail-uniqueness query and a second door in HRM that my own sweep had missed.
-- **Web: M, N, Q** (`8260df5`) and **O/P's web half** (`46600fe`) on `spike/b21-ui` @ `fc0d215`.
-- **Housekeeping today, on your four points:** `QUEUE.md` brought up to date from FROM-OWNER 06:30
-  and trimmed to 20KB; this file rebuilt in the six sections; `scripts/status/generate.mjs` now reads
-  `FROM-OWNER.md`; the stale status PDF marked superseded beside itself.
-- **The gate, as of the last complete run:** tsc clean; business-day clean in both zones; 90 of 90
-  plants caught with every file restored byte-identical; suite 1131/1131 files, 0 failures, **exit 1**
-  - which under your two-way rule is **not a pass**. That is U, and it is item 1 above.
+**Nothing landed on `phase-0/boundaries`. It is untouched at `f596ce6`.**
+
+On the spike, pushed to `spike/b23-excel`:
+
+- **`ae2ad5a` — the sharded whole-suite gate**, on your two rulings. `scripts/suite-shards.js` runs
+  the shards one at a time, each with **both** reporters, and applies your two-way rule **per shard**.
+  Nothing patched; no verdict relaxed. `scripts/prove-suite-shards.js` is committed beside it and
+  proves it both ways — three plants, all caught, every victim restored byte-identically, including
+  **an unhandled rejection caught by the exit code alone**, which is U's own signature.
+- **`bbb6ca2` — your question-5 ruling** (an administrator does not type an owner's password), from
+  the earlier run.
+
+**What "give detached-promises its own shard" bought, measured:** isolated, that file's assertion time
+falls from **108.1s to 41s**. The contention was inflating it 2.6 times, so it was both the cause and
+a victim of the starvation. The sharded run costs **310.6s** against the old 248.5s — 62 seconds more
+wall clock for a verdict that is now true.
 
 ---
 
 ## 4. Decisions waiting
 
-**U (now a decision, not a task). How should the gate make the reporter and the exit code agree?**
-The mechanism is settled: **an unhandled error sets vitest's exit code to 1 and the JSON reporter has
-no field in which to say so** - no `unhandledErrors` key, `success` stays `true`, both failure counts
-stay 0. Proved by building it: one passing test plus `void Promise.reject(...)` gives `success: true`,
-0 failed, **exit 1**, and under `--reporter=json` alone the console prints nothing at all. Today's
-instance is attributed: one error, `[vitest-worker]: Timeout calling "onTaskUpdate"`, inside vitest's
-own RPC channel - zero test failures and no unhandled error of ours. Full account in
-`docs/findings/U-exit-code-disagrees-with-the-reporter.md`.
+**1. B, R and O/P's API half are UNCOMMITTED work on another branch, and the gate never saw them.**
+All three exist — and none is committed. They are **39 files modified (1,841 insertions, 620
+deletions) and 13 new files**, sitting as working-tree changes in `C:/dev/sukaan-wt/b15-int` on
+`spike/b19-int`, modified 18 and 19 November. The green gate ran on `spike/b23-excel`, which contains
+**none** of it. **A gate clears the tree it ran on.** Full account:
+`docs/findings/B-R-and-OP-are-uncommitted-and-the-gate-never-saw-them.md`. The files identify
+themselves — `building-owner.ts` cites your ruling of 18 November 21:10 section 5, and
+`log-redaction.ts` cites your 20:15 section 2.1, *"nobody needs to read a one-time URL back out of a
+log"*.
 
-> **Your `or` was the hole.** "A verdict comes from a JSON reporter **or** an exit code" would have
-> called every one of these runs a pass. Your sharpened rule is right, and a disagreement now has a
-> meaning: an unhandled error outside the tests.
+- **(a) RECOMMENDED: I commit it where it stands, in three commits, one per item, then run the full
+  gate on `spike/b19-int`, then land in your order.** **Cost: the gate run is measured at about 50
+  minutes; splitting ~2,500 lines into three honest commits is not measured.** **Why it needs your
+  word and not just mine: the work is not mine.** The commits would carry your name, I did not write
+  the code, and I cannot tell from the tree whether it was finished or abandoned mid-thought. The
+  queue says R was "reviewed twice", which I cannot verify from an uncommitted diff.
+- **(b)** You, or whoever was in that worktree, commits it and I take it from there. **No cost to
+  me.** Safest, slowest.
+- **(c)** Treat it as lost and rebuild from the rulings. **Cost: days, not measured.** I do not
+  recommend it — the work looks complete and cites your rulings correctly.
+- **If left undecided:** **nothing lands, so the money lane never opens and D never starts.** That is
+  your own sequence, and it is now blocked on this one answer rather than on the gate.
 
-- **(b), RECOMMENDED: shard the whole-suite run**, each shard its own JSON and exit code, the gate
-  requiring all of them green. Same-day evidence: about **122 smaller vitest runs today - 23 plant
-  baselines and 99 plants - every one with a clean exit code**, while only the whole-suite run
-  disagrees. Keeps your two-way rule exactly as written and patches nothing. **Cost: not measured;
-  measuring it is about twenty minutes.**
-- **(a) Reduce parallelism - I measured it and IT DOES NOT WORK.** `--maxWorkers=2`: the same error,
-  the same frame, and **47 seconds slower** (294.9s against 248.5s). **This was my own recommendation
-  for two days** and this file said so; it was wrong, and I am correcting it rather than leaving it.
-- **(c) Patch vitest's hardcoded 60-second RPC timeout** (`patch-package` is already wired here, with
-  one existing patch). **Cost: small.** But it silences a symptom and pins us to a patched test
-  runner, and vitest's own words there are "This might cause false positive tests" - so it means
-  agreeing to wait longer for a report that may already be unreliable.
-- **(d) Rule that a vitest-internal RPC timeout is infrastructure, not a failure**, with a bounded
-  retry. **I am not taking this one**: it changes what your rule means, and ruling 7 exists to stop
-  exactly that.
-- **If left undecided:** nothing lands. B waits on U being clean by your own words, and the gate as a
-  whole cannot report a pass.
+**Two things to weigh inside (a), because neither is mine to settle:**
 
-**Your one-mongod-per-agent hypothesis holds up**, and here is the mechanism: all 25
-`*.mongo.test.ts` files are skipped unless `TIER2_INDEX_TEST_URL` is set, and **each uses a fixed
-database name**, dropped before every case. Two agents on one mongod share the mongod and the
-database names, so each wipes the other's data mid-case, and a driver error from that arrives outside
-any test's frame - as an unhandled rejection, i.e. the channel above. One correction: I wrote in
-`QUEUE.md` that U and item Z's exit-1 are one item, and that was an overstatement I fixed the same
-hour. Item Z's runs set no `TIER2_INDEX_TEST_URL`, so no mongod is involved. **One family, two
-instances.**
+- **O/P's half DELETES `ThemeColors.Controller.ts`.** By **W's own ruling** the diff guard cannot be
+  told about a deletion, and the fix is the declared `deleted` list. So this landing plausibly needs
+  **W built first**. W is authorised and unbuilt.
+- **It has already partly built V and X**, which the queue still lists as "next":
+  `pdf-settings-colour-boundary.test.ts` is V's boundary refusal, and the deleted controller is X's
+  "two doors to a colour nobody measured". **Whether it matches your rulings as given has not been
+  checked** — the rulings came on 19 November; the code was written on the 18th and 19th.
 
-**6. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
-This is the one that decides whether your ruling today means anything. While the link comes back in
-the response - and it does, because platform e-mail is unconfigured - an administrator reaches an
-owner's login in two calls without touching the PUT at all: invite, read the link, set the password.
-The audit row does say the link was handed over, so it is recorded, not silent.
+**2. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
+Unchanged, and still the question that decides whether yesterday's narrowing means anything. While
+the link comes back in the response — and it does, because platform e-mail is unconfigured — an
+administrator reaches an owner's login in two calls without touching the PUT at all. **(b)
+RECOMMENDED, but only together with configuring platform e-mail: estimated half a day, not measured.**
+**If left undecided:** the narrowing is real but walkable, and I will keep saying so rather than
+reporting the hole as closed.
 
-> **This is the rule I removed yesterday, and I removed it *because* an administrator could set an
-> owner's password anyway. Your ruling is what makes that reason false.** PROTOCOL calls that a
-> decision waiting and not a footnote, which is why it is here and not in a comment.
+**3. How far does "an administrator does not type an owner's password" reach?** Not to **creation**
+(four screens still let an administrator type a new owner's password — "at birth, never after") and
+not to **HRM** (`PUT /admin/hrm/staff/:employeeId`, verified bounded to logins it created itself).
+Both are working screens, so I have touched neither. **Cost: not measured.** **If left undecided:**
+nothing breaks; the rule is narrower than its name, and that is now written down.
 
-- **(b), RECOMMENDED, but only together with configuring platform e-mail.** Withhold the link from
-  your administrators; platform staff keep it. The narrowing then binds. **Cost: estimated half a
-  day, not measured.** **What it costs you if the e-mail stays unconfigured: nobody at your office
-  can let an imported owner in at all** - they would ask platform staff for every owner, which is the
-  exact problem the route I built yesterday removed.
-- **(c)** Hand it over but tell the owner. **Estimated about a day, not measured.** Needs the same
-  e-mail that is not configured, so today it would be silent too. Informs rather than prevents.
-- **(a)** Leave it. No cost. Your administrators keep a two-call path to any owner's login, recorded.
-- **If left undecided:** today's narrowing is real but walkable, and I will keep saying so rather than
-  reporting the hole as closed.
+**4. The rent-ledger import** (asked 19 November, four runs without moving). Money arrives by
+spreadsheet: `ImportRentLedgerButton` pre-fills the bulk-record-payment screen and a human presses
+Record. Leave it, remove it, or keep it as pre-fill only? **Cost: not measured.**
 
-**7. How far does "an administrator does not type an owner's password" reach?** It does not reach
-**creation** - four screens still let an administrator type a new owner's password, so today's rule
-is "at birth, never after" - or **HRM**, where `PUT /admin/hrm/staff/:employeeId` sets an existing
-login's password and can give it the owner role. Verified bounded: HRM reaches only logins it created
-itself, never an owner from the owners sheet or the owners screen. **Both are working screens, so I
-have touched neither. Cost of narrowing either: not measured.** **If left undecided:** nothing
-breaks; the rule is simply narrower than its name suggests, and that is now written down.
+**5. The web half of item Z, tickets 01–04** (four runs without moving). There is no screen for any of
+01 to 04; tickets 01 and 03 do say "from the Buildings screen", so it is unmet rather than descoped by
+me. **Cost: not measured.**
 
-**2. The rent-ledger import** (asked 19 November, has not moved in three runs). Money arrives by
-spreadsheet today: `ImportRentLedgerButton` reads a sheet and pre-fills the bulk-record-payment
-screen, and a human still presses Record. Leave it, remove it, or keep it as pre-fill only?
-**Cost: not measured.** **If left undecided:** it stays as it is, which is the only option that is
-not a change.
-
-**3. The web half of item Z, tickets 01-04** (has not moved in three runs). There is no screen for
-any of 01 to 04 - everything is reachable only by the API - and tickets 01 and 03 do say "from the
-Buildings screen", so this is genuinely unmet rather than descoped by me. Its own ticket, or part of
-04? **Cost: not measured.**
-
-**L, the FIXED management fee** - deferred by you at 06:30, named here so it does not wait silently.
-The page is written (`docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`); you rule after reading it,
-before K reaches the lane. Blocks nothing today.
+**L, the FIXED management fee** — deferred by you at 06:30. The page is written
+(`docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`); you rule before K reaches the lane. Blocks
+nothing today.
 
 ---
 
 ## 5. Found, not fixed
 
-- **U: the suite's exit code disagrees with its own reporter.** Severity: **blocking** - every
-  landing, by your own rule. **Explained and attributed today**; what is left is the gate decision in
-  section 4. The remedy this file recommended for two days (lower the parallelism) is **measured and
-  refuted**.
+- **The gate that will authorise your landings was written by me and reviewed by nobody.** Severity:
+  it decides whether B, R and O/P may land. The three plants are mechanical evidence, not a second
+  pair of eyes. In anyone's path: yes, the moment decision 1 is answered.
+- **The local `phase-0/boundaries` is 245 commits behind `origin/` and its worktree is dirty** — forty
+  uncommitted and staged entries in `C:/dev/sukaan-wt/b11-s4`. Severity: it is what made me report
+  "259" for days. I did not reset it, because resetting a branch somebody may be mid-way through is
+  not a tidy-up.
+- **The two new gate scripts are not typechecked.** `tsconfig.json` includes `src/**/*` only and there
+  is no `allowJs`, so `scripts/*.js` is checked by `node --check` and its own proof, nothing more.
+  **This is the fourth member of the family** — a gate that cannot answer — with S(a), S(b) and the
+  untypechecked test files. By your instruction I name the family, not the instance.
+- **U's cause is contained, not removed.** `detached-promises.test.ts` still re-scans all 705 source
+  files ten times; it now does so alone, costing the gate 44 seconds of its 310. Making the file
+  itself cheap is a real improvement, and nobody has asked for it.
 - **An owner's e-mail address is still writable by an administrator**, and the invitation route mails
-  the link to whatever address is on the row. Severity: the same family as question 6, and the same
-  four-step walk-around. In anyone's path: only if someone wants it.
-- **The company users screen still shows a password box on an owner's row.** Severity: cosmetic
-  today - it gets a clear 403 naming the invitation - but it is an unfinished screen. Web worktree.
-- **No test file in this project is typechecked.** `tsconfig.json` excludes every `.test.ts` under
-  `src`. Found when I claimed twice that tsc would catch a fixture naming a role that does not exist,
-  checked, and it did not. **This is the third member of a family now** - a gate that cannot answer -
-  with S(a) and S(b), so by your own instruction I am naming the family rather than listing instances.
-  A repo-wide sweep for fictional roles across all test files is gate tooling, so it is yours.
+  the link to whatever address is on the row. Same family as decision 2.
+- **The company users screen still shows a password box on an owner's row.** Cosmetic today — it gets
+  a clear 403 naming the invitation — but it is an unfinished screen. Web worktree.
 
 ---
 
 ## 6. What only the owner can supply
 
-- **Platform e-mail (Resend, and the CREDENTIALS template).** This is the fact that decides question
-  6, and no agent can configure it. Until it exists, every invitation hands its link to the caller.
+- **Whose work the uncommitted changes are, and whether they were finished.** Only you know who was in
+  `b15-int` and `b13-land-web` on 18–19 November. No agent can read intent out of a dirty worktree,
+  and decision 1 turns on it.
+- **Platform e-mail (Resend, and the CREDENTIALS template).** Decides decision 2. Until it exists,
+  every invitation hands its link to the caller.
 - **The five still-live runbook steps** on the leaked database credentials in the predecessor
-  repository's history (ADR-047(a), ADR-049 U13). The status page lists them in order; a new
-  repository does not un-leak them.
-- **Whether the demo should be running**, and on what. I have not started it and will not assume.
+  repository's history (ADR-047(a), ADR-049 U13).
+- **Whether the demo should be running**, and on what.

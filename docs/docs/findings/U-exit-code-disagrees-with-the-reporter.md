@@ -185,3 +185,81 @@ prints nothing but `JSON report written`, so the fault is invisible; the default
 plus the exit code - no verdict is read from human output - but when they disagree, the named error
 is there to read instead of a mystery. This is a procedure note and not a tooling change, because any
 gate script written now would rest on a decision the owner has not yet made.
+
+## Sharded, on the owner's word - and it attributed U to ONE FILE
+
+He ruled on 21 November: **"shard it"**, option (b). The gate is `scripts/suite-shards.js`, and the
+first thing it did was refute the explanation written above it.
+
+| run | shards | clean | the one that was not | its wall clock |
+|---|---|---|---|---|
+| whole suite | 1 | - | the run itself, exit 1 | 248.5s |
+| sharded | 4 | 1, 2, 4 | **shard 3**, exit 1, JSON green | 133.9s of 360.5s |
+| sharded | 8 | 1, 2, 3, 4, 6, 7, 8 | **shard 5**, exit 1, JSON green | 65s of 304.0s |
+
+**The fault followed the FILE, not the shard index.** Shard 3 of 4 and shard 5 of 8 are different
+buckets with different neighbours; the one thing they share is
+`src/architecture/detached-promises.test.ts`. Per-file assertion time, read out of the four shard
+reports rather than guessed at:
+
+| shard (of 4) | assertion time | of which the slowest file |
+|---|---|---|
+| 1 | 37s | 12.6s |
+| 2 | 31s | 13.6s |
+| **3** | **148s** | **108.1s - `src/architecture/detached-promises.test.ts`** |
+| 4 | 29s | 6.8s |
+
+That file calls `readSourceFiles()` and re-scans all 705 source files **once per case, ten cases**, in
+a single worker. On four cores it holds one for about two minutes while the main thread orchestrates
+the other seventy-eight files. When main cannot answer the worker's birpc call inside the hardcoded
+sixty seconds, the worker raises `Timeout calling "onTaskUpdate"` - outside any test's frame, so the
+JSON stays green and only the exit code knows. The file carries `{ timeout: 120_000 }` in its own
+source: its cost was never a secret, and nothing had ever connected it to the exit code.
+
+### The second hypothesis of mine that measurement has now overturned
+
+The section above this one says: *"That moves the suspicion from how many workers to how long one run
+lasts."* **That is wrong too, and the shard runs are what show it.** Shard 3 of 4 failed in 133.9s -
+roughly half the whole suite - and shard 5 of 8 failed in **65 seconds**, while seven other shards of
+the same size and the same duration were clean. Duration is not the variable. The variable is whether
+the greedy file is in the bucket.
+
+Two of my explanations for U have now been refuted by measurement: lowering parallelism (the remedy
+this file recommended for two days) and run length. Both are left in the record above, struck rather
+than deleted, because the refutations are the part worth keeping - the first one is what moved the
+search to one run's length, and the second is what moved it to one file.
+
+### Why the gate does not use vitest's own `--shard`
+
+`--shard=i/n` splits the file list by **count**. The fault is **cost**, concentrated in one file, so a
+count-balanced split keeps dealing that file into a bucket with dozens of neighbours - which is
+exactly what both runs above did. So the gate asks vitest for the file list, partitions it itself,
+and gives named files a run of their own. The owner's follow-up ruling: **"give detached-promises its
+own shard."**
+
+Two traps found while building it, both by measurement:
+
+- **`vitest list` ignores `--shard`.** All four "shards" list all 314 files. A per-shard expectation
+  cannot be computed in advance, which is why coverage is read back from what the shards themselves
+  report having run.
+- **A sharded gate can go green by RUNNING LESS**, which is worse than the fault it cures. It is the
+  same bug as the golden-master test that matched no glob, ran nowhere and reported nothing. So the
+  gate requires the files the shards report to equal vitest's own list exactly - nothing missing,
+  nothing twice, nothing foreign - and a hole fails it as loudly as a failing test.
+
+### Proved both ways, and the proof is committed
+
+`scripts/prove-suite-shards.js` runs the real gate against a narrowed suite, one single-string plant
+at a time, restoring each victim byte-identically and checking the restore by hash. A proof kept in a
+scratchpad is the same bug as a test that never runs, so it lives beside the gate.
+
+| plant | what the gate saw | caught |
+|---|---|---|
+| baseline, nothing planted | every shard green both channels; partition covers the suite exactly | - |
+| an ordinary failing test | `exit=1 JSON success=false failedTests=1` | yes |
+| **an unhandled rejection - U's signature** | **`exit=1 JSON success=true failedTests=0`** | **yes, by the exit code alone** |
+| one file dealt to no shard (planted in the gate itself) | `7/8 files run, missing [counter-floor-survey.mongo.test.ts]`, every shard green | yes |
+
+The third plant is the one that matters now that the partition is the gate's own work rather than
+vitest's: it proves the coverage check, which is the only thing standing between a sharded gate and a
+green run that tested less than it claimed.
