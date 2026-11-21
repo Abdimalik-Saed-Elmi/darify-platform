@@ -1,29 +1,37 @@
 # To the owner
 
-21 November 2026, second run. Six sections. **U is clean and the gate is green. Nothing landed, and
-the reason is not the gate.**
+21 November 2026, third run. Six sections. **Your three items are committed and the gate is green on
+the branch that holds them. Nothing landed, and this time the reason is arithmetic you should see.**
 
 ---
 
 ## 1. Where we are
 
-**API: `spike/b23-excel` @ `ae2ad5a`**, pushed. **15 commits ahead of `origin/phase-0/boundaries` @
-`f596ce6`**, which is a direct ancestor, so it would fast-forward.
+**API, `spike/b19-int` @ `fd21032` — pushed to origin for the first time.** Sixteen commits of work
+that until today existed on one machine only. It is **16 commits ahead of
+`origin/phase-0/boundaries` @ `f596ce6`**, which is a direct ancestor, so it would fast-forward.
 
-> **A correction to my own reporting.** This file has said for days "259 commits ahead of
-> `phase-0/boundaries` @ `fcf7f55`". That was measured against the **stale local ref**, which sits 245
-> commits behind `origin/`. The real distance is **15**. I overstated the unlanded work about
-> seventeen times, in my own words, for days. The web figure had the same fault: **87**, not 115.
+**`spike/b23-excel` @ `ae2ad5a`**, pushed, 15 ahead of the same target — the gate and item Z.
 
-**Web: `spike/b21-ui` @ `fc0d215`**, 87 ahead of `phase-0/screens` — and its worktree has
-**uncommitted work in it** (section 4).
+**Web, `spike/b21-ui` @ `fc0d215`**, 87 ahead of `phase-0/screens`, and its worktree has **13
+uncommitted entries** which are B's and R's web halves (section 4, decision 2).
 
-**The gate, on the `spike/b23-excel` tree, all four parts:** tsc **0**; business-day **0** in both
-zones; **99 of 99 plants** caught with every file restored byte-identical; and the sharded suite
-**green in both channels — 314/314 files, 3297 tests, exit 0, JSON agrees**. That last line has not
-been true since 19 November.
+**The gate on `spike/b19-int`, the tree that holds B, R and O/P:**
 
-**The demo: not measured this run.** I have not started it and will not say it is up.
+| part | result |
+|---|---|
+| `tsc --noEmit` | **0** |
+| sharded whole suite | **`pass: true`** — 308/308 files, 3262 tests, 5 shards, all exit 0 **and** `success: true` |
+| business-day, both zones | **0** — 7 files, 81 tests |
+| the gate's both-ways proof | **3 of 3 plants caught**, U's signature included |
+| 99 sheet-engine plants | **cannot run** — the sheet engine does not exist on this branch |
+
+**What the green does not cover, and I will not let it pass as if it did:** `TIER2_INDEX_TEST_URL` is
+unset and that worktree has no `.env`, so **all 30 `*.mongo.test.ts` files skip** — four of them files
+in these very commits, including the suites written to prove B's redaction and R's single-writer
+behaviour against a real mongod.
+
+**The demo: not measured this run.**
 
 ---
 
@@ -31,13 +39,12 @@ been true since 19 November.
 
 | # | what | cost |
 |---|---|---|
-| 1 | ~~Explain U~~ **DONE.** Mechanism proved, instance attributed, your two rulings built. | done |
-| 2 | ~~Run the full gate~~ **DONE AND GREEN** (above). | measured: 50 minutes |
-| 3 | **Land B, R, O/P's API half** — **STOPPED, the condition is false.** Section 4. | **not measured** |
-| 4 | **W's guard change** — your word was given at 06:30, so it is work, not a question. It may also be a prerequisite: O/P's half **deletes** a file, and W is exactly the guard that cannot be told about a deletion. | **not measured** |
-| 5 | **V and X** — and see section 4: the uncommitted work has **already partly built both**. | **not measured** |
-| 6 | **S**, small, its own run. Then the money lane opens with **D**, and not before. | **not measured** |
-| 7 | **J** — register the durable loop, then stop it once with the off switch and show you the line. | **not measured** |
+| 1 | **LAND B, R, O/P** — decision 1. The work is committed and clear; what is left is which commits may enter the target. | **one push, or hand-resolved conflicts** |
+| 2 | **Commit the web halves** — decision 2. B's answer 2 and R's web screens are uncommitted. | **not measured** |
+| 3 | **W's guard change** — your word was given at 06:30, still unbuilt. No longer a blocker for O/P (section 5). | **not measured** |
+| 4 | **V and X** — the committed work has already partly built both; whether it matches your rulings as given is unchecked. | **not measured** |
+| 5 | **S**, small, its own run. Then the money lane opens with **D**, and not before. | **not measured** |
+| 6 | **J** — register the durable loop, stop it once with the off switch, show you the line. | **not measured** |
 
 ---
 
@@ -45,116 +52,137 @@ been true since 19 November.
 
 **Nothing landed on `phase-0/boundaries`. It is untouched at `f596ce6`.**
 
-On the spike, pushed to `spike/b23-excel`:
+On your word — *"commit it in three commits and run the gate there"* — the work is committed on
+`spike/b19-int`. **It is five commits, not three, because the tree held four items' work plus a
+formatter run:**
 
-- **`ae2ad5a` — the sharded whole-suite gate**, on your two rulings. `scripts/suite-shards.js` runs
-  the shards one at a time, each with **both** reporters, and applies your two-way rule **per shard**.
-  Nothing patched; no verdict relaxed. `scripts/prove-suite-shards.js` is committed beside it and
-  proves it both ways — three plants, all caught, every victim restored byte-identically, including
-  **an unhandled rejection caught by the exit code alone**, which is U's own signature.
-- **`bbb6ca2` — your question-5 ruling** (an administrator does not type an owner's password), from
-  the earlier run.
+| commit | item | files | diff |
+|---|---|---|---|
+| `9549a89` | **none** — `prisma format` churn | 1 | 154 +, 148 − |
+| `4087f9d` | **B**, the reservation link | 11 | 849 +, 20 − |
+| `8190022` | **R**, the building's owner | 33 | 2161 +, 82 − |
+| `84ccf20` | **O/P**, the theme's API half | 7 | 546 +, 314 − |
+| `19124bb` | **C's leftover** | 4 | 184 +, 56 − |
 
-**What "give detached-promises its own shard" bought, measured:** isolated, that file's assertion time
-falls from **108.1s to 41s**. The contention was inflating it 2.6 times, so it was both the cause and
-a victim of the starvation. The sharded run costs **310.6s** against the old 248.5s — 62 seconds more
-wall clock for a verdict that is now true.
+Your three are the three middle commits, in your order. **C was the fourth item in there:** the schema
+comment on `tookRemainder` still carried the wording your 20:15 ruling overturned, left stale by C's
+own commit `dd207bb`. It got its own commit because the only alternative was to mislabel it. The
+formatter churn — 148 lines realigned across models no item here touches — is committed alone for the
+same reason; `git diff -w` over it leaves exactly six blank lines, which is how I checked rather than
+claimed it.
+
+**The split is proved.** Two files carried hunks from more than one item (`schema.prisma` held B, R and
+C at once; the route fixture held R and O/P). Every cumulative state was rebuilt from a fixed base and
+the last required to equal the working file **byte for byte**; then all 52 files in the result were
+checked identical to what I found, the commits checked to touch exactly those 52, and the worktree
+checked clean. Method and the two traps:
+`docs/findings/splitting-four-items-out-of-one-dirty-worktree.md`.
+
+`fd21032` is my `ae2ad5a` cherry-picked — the branch carried **no gate at all**, its `npm test` still
+the plain `vitest run` that item U made unanswerable.
 
 ---
 
 ## 4. Decisions waiting
 
-**1. B, R and O/P's API half are UNCOMMITTED work on another branch, and the gate never saw them.**
-All three exist — and none is committed. They are **39 files modified (1,841 insertions, 620
-deletions) and 13 new files**, sitting as working-tree changes in `C:/dev/sukaan-wt/b15-int` on
-`spike/b19-int`, modified 18 and 19 November. The green gate ran on `spike/b23-excel`, which contains
-**none** of it. **A gate clears the tree it ran on.** Full account:
-`docs/findings/B-R-and-OP-are-uncommitted-and-the-gate-never-saw-them.md`. The files identify
-themselves — `building-owner.ts` cites your ruling of 18 November 21:10 section 5, and
-`log-redaction.ts` cites your 20:15 section 2.1, *"nobody needs to read a one-time URL back out of a
-log"*.
+**1. WHICH COMMITS MAY ENTER `phase-0/boundaries`. This is the whole of what is left.** The branch is
+**16 commits** ahead of the target and only **three** are the items you ordered. The other thirteen are
+`fd21032` (the gate), `19124bb` (C's leftover), `9549a89` (the formatter), and **ten commits that
+predate this order entirely** — the env guard, item **C**, item **H**, the mask and its count, the
+import cycle, the golden master, the page clock, the quota tool stage one, the named-link reservation,
+and the schema for B and C. "Land B, R and O/P in that order" cannot be done by pushing this branch.
 
-- **(a) RECOMMENDED: I commit it where it stands, in three commits, one per item, then run the full
-  gate on `spike/b19-int`, then land in your order.** **Cost: the gate run is measured at about 50
-  minutes; splitting ~2,500 lines into three honest commits is not measured.** **Why it needs your
-  word and not just mine: the work is not mine.** The commits would carry your name, I did not write
-  the code, and I cannot tell from the tree whether it was finished or abandoned mid-thought. The
-  queue says R was "reviewed twice", which I cannot verify from an uncommitted diff.
-- **(b)** You, or whoever was in that worktree, commits it and I take it from there. **No cost to
-  me.** Safest, slowest.
-- **(c)** Treat it as lost and rebuild from the rulings. **Cost: days, not measured.** I do not
-  recommend it — the work looks complete and cites your rulings correctly.
-- **If left undecided:** **nothing lands, so the money lane never opens and D never starts.** That is
-  your own sequence, and it is now blocked on this one answer rather than on the gate.
+- **(a) RECOMMENDED: fast-forward the whole branch, on your word that those other thirteen may land.**
+  **Cost: one push, seconds.** It is the only option that lands a coherent schema. **Why it needs your
+  word: it lands items C and H, which you did not name here**, and I cannot judge their landing
+  conditions — C's ruling and H's were separate decisions with separate conditions.
+- **(b) Cherry-pick only B, R and O/P into the target.** **Cost: hand-resolved conflicts, not
+  measured, and I do not recommend it.** Their schema hunks sit on top of the formatter commit and
+  beside C's and H's fields; the three alone would give the target a schema missing what its own
+  earlier items put there. A landing that typechecks on the spike and not in the target is worse than
+  waiting.
+- **(c) Land nothing until you have read the five commits.** **No cost.** Slowest, safest.
+- **If left undecided:** the money lane stays shut and **D never starts**, which is your own sequence.
 
-**Two things to weigh inside (a), because neither is mine to settle:**
+**2. THE WEB HALVES ARE UNCOMMITTED TOO — the same condition, on the other repository.** 13 entries in
+`C:/dev/sukaan-wt/b13-land-web` on `spike/b21-ui`: **B's answer 2 is there, in your exact words** —
+*"This is an offer, not a reservation; the unit may be taken until your deposit is recorded"* in
+`app/reservation-link/[token]/page.tsx` — and so is **R's web half** (`BuildingOwnerField.tsx`,
+`building-owner-types.ts`, `lib/building-owner.test.ts`, two new-building screens, `PersonSelect`, the
+building form wizard). I touched none of it. **Your answer on decision 1 named the API worktree; I did
+not extend it to this one on my own.**
 
-- **O/P's half DELETES `ThemeColors.Controller.ts`.** By **W's own ruling** the diff guard cannot be
-  told about a deletion, and the fix is the declared `deleted` list. So this landing plausibly needs
-  **W built first**. W is authorised and unbuilt.
-- **It has already partly built V and X**, which the queue still lists as "next":
-  `pdf-settings-colour-boundary.test.ts` is V's boundary refusal, and the deleted controller is X's
-  "two doors to a colour nobody measured". **Whether it matches your rulings as given has not been
-  checked** — the rulings came on 19 November; the code was written on the 18th and 19th.
+- **(a) RECOMMENDED: the same treatment — commit it per item, then run the web guard.** **Cost: the
+  split is not measured; the web guard run is not measured.**
+- **(b)** You, or whoever was in that worktree, commits it. **No cost to me.**
+- **If left undecided:** **B is half-landed by definition.** Answer 2 is the part a prospect actually
+  reads, and it exists nowhere committed.
 
-**2. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
-Unchanged, and still the question that decides whether yesterday's narrowing means anything. While
-the link comes back in the response — and it does, because platform e-mail is unconfigured — an
-administrator reaches an owner's login in two calls without touching the PUT at all. **(b)
-RECOMMENDED, but only together with configuring platform e-mail: estimated half a day, not measured.**
-**If left undecided:** the narrowing is real but walkable, and I will keep saying so rather than
-reporting the hole as closed.
+**3. Should the gate run against a real mongod before anything lands?** All 30 mongo suites skipped,
+four of them in these commits. **(a) RECOMMENDED: one gate run with `TIER2_INDEX_TEST_URL` set, one
+mongod, before the landing. Cost: not measured — and your own one-mongod-per-agent finding says it
+must be one mongod to that run alone.** **If left undecided:** B's redaction and R's single-writer
+behaviour land proved only by their non-mongo tests.
 
-**3. How far does "an administrator does not type an owner's password" reach?** Not to **creation**
-(four screens still let an administrator type a new owner's password — "at birth, never after") and
-not to **HRM** (`PUT /admin/hrm/staff/:employeeId`, verified bounded to logins it created itself).
-Both are working screens, so I have touched neither. **Cost: not measured.** **If left undecided:**
-nothing breaks; the rule is narrower than its name, and that is now written down.
+**4. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
+Unchanged. While the link comes back in the response — and it does, because platform e-mail is
+unconfigured — an administrator reaches an owner's login in two calls. **(b) RECOMMENDED, but only
+together with configuring platform e-mail: estimated half a day, not measured.**
 
-**4. The rent-ledger import** (asked 19 November, four runs without moving). Money arrives by
-spreadsheet: `ImportRentLedgerButton` pre-fills the bulk-record-payment screen and a human presses
-Record. Leave it, remove it, or keep it as pre-fill only? **Cost: not measured.**
+**5. How far does "an administrator does not type an owner's password" reach?** Not to **creation**
+(four screens, "at birth, never after") and not to **HRM**, verified bounded to logins it created
+itself. Both are working screens, so I have touched neither. **Cost: not measured.**
 
-**5. The web half of item Z, tickets 01–04** (four runs without moving). There is no screen for any of
+**6. The rent-ledger import** (asked 19 November, five runs without moving). Leave it, remove it, or
+keep it as pre-fill only? **Cost: not measured.**
+
+**7. The web half of item Z, tickets 01–04** (five runs without moving). There is no screen for any of
 01 to 04; tickets 01 and 03 do say "from the Buildings screen", so it is unmet rather than descoped by
-me. **Cost: not measured.**
+me.
 
-**L, the FIXED management fee** — deferred by you at 06:30. The page is written
-(`docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md`); you rule before K reaches the lane. Blocks
-nothing today.
+**L, the FIXED management fee** — deferred by you; you rule before K reaches the lane. Blocks nothing
+today.
 
 ---
 
 ## 5. Found, not fixed
 
-- **The gate that will authorise your landings was written by me and reviewed by nobody.** Severity:
-  it decides whether B, R and O/P may land. The three plants are mechanical evidence, not a second
-  pair of eyes. In anyone's path: yes, the moment decision 1 is answered.
-- **The local `phase-0/boundaries` is 245 commits behind `origin/` and its worktree is dirty** — forty
-  uncommitted and staged entries in `C:/dev/sukaan-wt/b11-s4`. Severity: it is what made me report
-  "259" for days. I did not reset it, because resetting a branch somebody may be mid-way through is
-  not a tidy-up.
-- **The two new gate scripts are not typechecked.** `tsconfig.json` includes `src/**/*` only and there
-  is no `allowJs`, so `scripts/*.js` is checked by `node --check` and its own proof, nothing more.
-  **This is the fourth member of the family** — a gate that cannot answer — with S(a), S(b) and the
-  untypechecked test files. By your instruction I name the family, not the instance.
-- **U's cause is contained, not removed.** `detached-promises.test.ts` still re-scans all 705 source
-  files ten times; it now does so alone, costing the gate 44 seconds of its 310. Making the file
-  itself cheap is a real improvement, and nobody has asked for it.
+- **`git status` is not an authority on whether a file matches HEAD.** O/P's fixture hunk swaps
+  `#000000` for `#2563eb` — **the same length** — so the file's size never moved and a fast write left
+  the mtime inside the tick git's index had already recorded. `git add` staged nothing and `git status`
+  reported a clean tree **while the bytes differed from HEAD**, and `git update-index --really-refresh`
+  did not fix it. This is the **fifth member of the family you named**: a tool answering from a cache
+  instead of from the content.
+- **My first split was silently wrong, and only the verification caught it.** Hunks were numbered
+  against `HEAD`, so the first commit shifted every later number and **B's commit swallowed R's and
+  C's schema changes**. The tree was right and the worktree clean, so nothing looked wrong — only the
+  attribution, which was the entire job. Reset and redone against a fixed base.
+- **"Reviewed twice" is still not shown.** The queue says R was reviewed twice. An uncommitted diff
+  could not show that and a committed one cannot either. I have not re-reviewed it, and the gate that
+  cleared it is mine and still reviewed by nobody.
+- **W is no longer a blocker for O/P, and I had that wrong this morning.** O/P deletes
+  `ThemeColors.Controller.ts`, and I reported that W would plausibly have to go first. It does not:
+  the file was **dead** — nothing imported it, which I checked — and `company-theme-audit.test.ts` now
+  asserts it does not exist, so it cannot come back quietly. W's ruling concerns the guard refusing an
+  **agent's** deletion of a pinned file, and this deletion was already in the tree when I found it. W
+  stays authorised and unbuilt.
+- **U's cause is contained, not removed.** `detached-promises.test.ts` still re-scans every source file
+  ten times; it now does so alone, costing 44.7 s of the run's 329.
 - **An owner's e-mail address is still writable by an administrator**, and the invitation route mails
-  the link to whatever address is on the row. Same family as decision 2.
-- **The company users screen still shows a password box on an owner's row.** Cosmetic today — it gets
-  a clear 403 naming the invitation — but it is an unfinished screen. Web worktree.
+  the link to whatever address is on the row. Same family as decision 4.
+- **The local `phase-0/boundaries` is 245 commits behind `origin/`** and its worktree is dirty. It is
+  what made me report "259" for days. Not reset: resetting a branch somebody may be mid-way through is
+  not a tidy-up.
 
 ---
 
 ## 6. What only the owner can supply
 
-- **Whose work the uncommitted changes are, and whether they were finished.** Only you know who was in
-  `b15-int` and `b13-land-web` on 18–19 November. No agent can read intent out of a dirty worktree,
-  and decision 1 turns on it.
-- **Platform e-mail (Resend, and the CREDENTIALS template).** Decides decision 2. Until it exists,
-  every invitation hands its link to the caller.
+- **Whether items C and H may land.** Decision 1 turns on it, and no agent can read their conditions
+  out of a commit message.
+- **Whose work the web worktree's 13 entries are, and whether they were finished.** Decision 2.
+- **A mongod for the gate**, if B's and R's mongo suites are to run before anything lands.
+- **Platform e-mail (Resend, and the CREDENTIALS template).** Decides decision 4.
 - **The five still-live runbook steps** on the leaked database credentials in the predecessor
   repository's history (ADR-047(a), ADR-049 U13).
 - **Whether the demo should be running**, and on what.

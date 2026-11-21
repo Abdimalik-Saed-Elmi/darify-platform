@@ -368,3 +368,81 @@ ahead of `phase-0/boundaries` @ `fcf7f55`". That was measured against a **stale 
 **L-3. The uncommitted work was not touched.** No commit, no stash, no move, no push. `git status`,
 `git diff --stat` and three file headers, nothing else. Committing another worktree's work under my
 name and landing it on a shared branch is not a mechanical step, and it was not what was authorised.
+
+## 21 November 2026 - his answer to decision 1, and what the commits turned out to be
+
+**L-4. His word: option (a), "commit it in three commits and run the gate there".** Taken as given.
+The uncommitted work in `C:/dev/sukaan-wt/b15-int` is now committed on `spike/b19-int`, which is also
+pushed to `origin` for the first time - 16 commits of work that until today existed on one machine only.
+
+**L-5. It is FIVE commits, not three, because the tree held four items' work plus a formatter run.**
+`9549a89` prisma format (no item), `4087f9d` B, `8190022` R, `84ccf20` O/P, `19124bb` C's leftover.
+C's tail was in there: the schema comment on `tookRemainder` still carried the wording his 20:15
+ruling overturned, left stale by C's own commit `dd207bb`. Giving it its own commit was the only
+alternative to mislabelling it, and the three he named are the three middle commits, in his order.
+
+**L-6. The formatter churn belongs to no item and is committed alone.** 148 lines realigned into 154
+across models no item here touches. `git diff -w` over that commit leaves exactly six blank lines,
+which is how the claim was checked. Attaching it to an item would have multiplied that item's diff.
+
+**L-7. The split of the two multi-item files is proved, not asserted.** `prisma/schema.prisma` held B,
+R and C at once; the route fixture held R and O/P. Each cumulative state was rebuilt from a fixed base
+plus a chosen subset of hunks and the last state required to equal the working file byte for byte.
+Then every one of the 52 files in `HEAD` was checked identical to what was found, the commits checked
+to touch exactly those 52, and the worktree checked clean.
+
+**L-8. My first attempt at the split was silently wrong, and the verification is what caught it.**
+Hunks were classified by their index in `git diff`, which is taken against `HEAD` - so the first
+commit shifted every later index and **B's commit swallowed R's and C's schema changes**. The final
+tree was correct and the worktree clean, so nothing looked wrong; only the attribution was broken.
+Reset and redone against a fixed base, with the states precomputed to disk so no later step re-parses
+a diff.
+
+**L-9. `git status` is not an authority on whether a file matches HEAD.** The O/P fixture hunk swaps
+`#000000` for `#2563eb` - the same length - so the file size never moved and a fast write left the
+mtime inside the tick the index had recorded. `git add` staged nothing and `git status` reported clean
+while `git hash-object` and `git rev-parse HEAD:<file>` plainly differed. **`git update-index
+--really-refresh` did not fix it**; moving the mtime did. Same family as the gate that could not
+answer: a tool reporting from a cache instead of from the content.
+
+**L-10. Two alarms of my own that measurement cleared.** (1) The `-U0` diff appeared to DELETE
+`@@unique([companyId, buildingId, openSlot])` from all three attachment models - a dropped uniqueness
+guarantee. It did not: the base has four such constraints, the result has five, every original one
+surviving and `PmBuildingOwner` adding its own; the lines were relocated past a comment insertion.
+(2) My byte-for-byte check flagged four files as differing between `HEAD` and the worktree. They do
+not differ - `core.autocrlf=true` stores LF whoever commits and those four working copies are CRLF,
+the sizes differing by exactly the line count. The comparison was wrong, not the commits.
+
+**L-11. The gate had to be put on the branch before it could run there.** `spike/b19-int` carried no
+gate: its `npm test` was still the plain `vitest run` that item U made unanswerable. `ae2ad5a` was
+cherry-picked as `fd21032` - tooling only, four files, no `src/`. **The 99 sheet-engine plants cannot
+run on this branch at all**, because the sheet engine does not exist here; that gate is item Z's.
+
+**L-12. The gate is green on the tree that holds the three items, and proved able to fail on it.**
+tsc 0; the sharded suite `pass: true` with 308/308 files, 3262 tests and all five shards agreeing in
+both channels; business-day 0 in both zones; and the both-ways proof caught 3 of 3 plants here,
+U's signature included, with every victim restored byte-identically.
+
+**L-13. The green does not cover the mongo suites, and that is said rather than glossed.**
+`TIER2_INDEX_TEST_URL` is unset and this worktree has no `.env`, so all 30 `*.mongo.test.ts` files
+skip - four of them files in these very commits, including the suites written to prove B's redaction
+and R's single-writer behaviour against a real mongod.
+
+**L-14. NOTHING LANDED ON `phase-0/boundaries`, and it is a decision rather than a refusal.** The
+target is untouched at `f596ce6`. `spike/b19-int` is **16 commits** ahead of it and only three are the
+items ordered; the other thirteen include items **C** and **H** and eight more commits that predate
+this work and were never part of this order. Pushing the branch would land all sixteen under a verdict
+that cleared a different question, and a push to the shared landing branch cannot be undone.
+
+**L-15. B's third answer is not in this repository.** The queue's answer 2 - *"This is an offer, not a
+reservation; the unit may be taken until your deposit is recorded"* - appears nowhere in the API. The
+SMS body carries a sentence of its own, *"This link reserves nothing until the deposit is paid"*: the
+same promise in different words, not his wording. The line was always the web's, and the web half is
+not in this tree.
+
+**L-16. O/P's deletion landed without W, and no guard refused it.** `ThemeColors.Controller.ts` is
+deleted in `84ccf20`. It was dead - nothing imported it, which was checked - and
+`company-theme-audit.test.ts` now asserts the file does not exist, so it cannot come back quietly. No
+guard stopped the commit because there is no git hook or repo-level guard in this environment; W's
+ruling concerns the guard that refuses an **agent's** deletion of a pinned file, and this deletion was
+already in the tree when I found it. W remains authorised and unbuilt.

@@ -82,3 +82,26 @@ they could be measured and named as unmeasured where they could not.
 - **No branch was pushed.** `phase-0/boundaries` is untouched.
 - **The stale local `phase-0/boundaries` was not "fixed".** It has forty uncommitted entries of its
   own, and resetting a branch somebody may be mid-way through is not a tidy-up.
+
+---
+
+## RESOLVED, 21 November 2026, on the owner's word
+
+He answered decision 1 with option **(a)**: *"commit it in three commits and run the gate there"*.
+
+It became **five** commits on `spike/b19-int`, because the tree held four items' work plus a formatter
+run - `9549a89` (prisma format, no item), `4087f9d` (B), `8190022` (R), `84ccf20` (O/P), `19124bb`
+(C's leftover). Every one of the 52 files in the result is identical to what was found, the commits
+touch exactly those 52 and nothing else, and the worktree is clean. Method, proof and the two traps
+that nearly made the split wrong without saying so:
+`docs/findings/splitting-four-items-out-of-one-dirty-worktree.md`.
+
+**The gate then had to be put there.** `spike/b19-int` carried no gate at all - its `npm test` was
+still the plain `vitest run` that item U made unanswerable. `ae2ad5a` was cherry-picked onto it as
+`fd21032`; that commit is tooling only, four files, no `src/`. **The 99-plant sheet-engine gate cannot
+run on this branch**: the sheet engine does not exist here (zero matching paths), so it is item Z's
+gate and not part of this tree's verdict.
+
+**Still true, and not fixed by committing:** the queue records R as "reviewed twice". An uncommitted
+diff could not show that, and a committed one cannot either. I have not re-reviewed the code, and
+nothing here is my own work reviewed by me.
