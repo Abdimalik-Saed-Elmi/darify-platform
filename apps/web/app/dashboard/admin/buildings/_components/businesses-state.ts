@@ -5,7 +5,7 @@
 // building is saved, exactly where the image and gallery uploads are called today.
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
@@ -13,6 +13,7 @@ import { fetchAllUnits } from "@/app/dashboard/admin/units/_components/floor-uti
 import { moduleUseFor, useModuleAccess, type ModuleUse } from "@/app/dashboard/admin/module-access/_components/module-access-api";
 import { sortByUnit } from "@/lib/unit-order";
 import { AttachmentRefusal, attachmentBase, businessKeys, postAttachment } from "./businesses-api";
+import { OWNER_WORD, type OwnerDraft, emptyOwner, ownerBodyFor, ownerGiven, ownerRequiredFor } from "./building-owner-types";
 import {
   BUSINESS_NAME,
   SHARED_PART_LABELS,
@@ -45,12 +46,52 @@ const toDateInput = (value: Date) => {
 
 type Periods = { sales: SalesPeriod[]; assoc: AssocPeriod[]; pm: PmPeriod[] };
 
-export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit"; buildingId: string | null }) {
+export function useBusinessesStep({
+  mode,
+  buildingId,
+  door,
+}: {
+  mode: "create" | "edit";
+  buildingId: string | null;
+  /**
+   * THREE DOORS, ONE FORM (§10.1). The business the user came through: the association's "Add
+   * building", Real Estate's, or Property Management's. The door ticks its own business and the step
+   * shows that block alone. Undefined is the Buildings section's own door: all three rows, and
+   * nothing ticked, because "a default is a decision taken on the user's behalf, and this one is
+   * taken wrongly for two of our three customers" (section 1).
+   */
+  door?: BusinessKey;
+}) {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const access = useModuleAccess(true);
   const userId = (session?.user as { id?: string } | undefined)?.id;
-  const [draft, setDraft] = useState<BusinessesDraft>(() => emptyDraft(toDateInput(new Date())));
+  const [draft, setDraft] = useState<BusinessesDraft>(() => {
+    const empty = emptyDraft(toDateInput(new Date()));
+    // The door answers "which business?" by itself: its tick starts on, and the user is never asked again.
+    return door ? { ...empty, [door]: { ...empty[door], on: true } } : empty;
+  });
+  /**
+   * "A COMPANY WITH ONE BUSINESS LINE NEVER SEES THE QUESTION AT ALL" (§4). A company that has only
+   * Property Management - no Association Management and no Real Estate - is asked nothing: the one
+   * line it has is its door, so the step shows that block alone, ticked. This is NOT the fault §1
+   * names ("the business line defaults to Property Management"): it is read from what the company
+   * actually has, so a company with two or three lines is still asked and still defaults to nothing.
+   */
+  const onlyLine = (): BusinessKey | undefined => {
+    if (access.isLoading) return undefined;
+    const usable = (["sales", "assoc", "pm"] as BusinessKey[]).filter((b) => (b === "pm" ? true : moduleUseFor(access.data, userId, b) !== "none"));
+    return usable.length === 1 ? usable[0] : undefined;
+  };
+  /**
+   * THE BUILDING'S OWNER, one per business (the owner's ruling of 18 November 2026, 21:10 section 5).
+   * Beside the draft rather than inside it: there is ONE owner record and the kind is the attachment
+   * it hangs on (§10.2), so the owner is its own subject here as it is in core, and the three
+   * business drafts keep holding only what their own business asks for.
+   */
+  const [owners, setOwners] = useState<Record<BusinessKey, OwnerDraft>>(() => ({ sales: emptyOwner(), assoc: emptyOwner(), pm: emptyOwner() }));
+  const patchOwner = (business: BusinessKey, p: Partial<OwnerDraft>) => setOwners((o) => ({ ...o, [business]: { ...o[business], ...p } }));
+
   const [failures, setFailures] = useState<BusinessFailure[]>([]);
   /** Read by the wizard's onSuccess, which runs from a closure older than the failures. */
   const failedRef = useRef(false);
@@ -98,12 +139,29 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
     [unitsQuery.data, buildingId],
   );
 
+  /** The door this form is on: the one it was entered by, or the company's only business line (§4). */
+  const entryDoor = door ?? onlyLine();
+
+  /**
+   * The door's tick. A door given by the entry point is ticked from the first render (above); the
+   * company's only business line is not known until the module read answers, so it is ticked here,
+   * once, and only while nothing is ticked yet. It never un-ticks anything and never overrides a
+   * choice the user has made: it answers the question §4 says such a company should never be asked.
+   */
+  const tickedOnce = useRef(false);
+  useEffect(() => {
+    if (tickedOnce.current || door || !entryDoor || mode !== "create") return;
+    tickedOnce.current = true;
+    setDraft((d) => (d.sales.on || d.assoc.on || d.pm.on ? d : { ...d, [entryDoor]: { ...d[entryDoor], on: true } }));
+  }, [door, entryDoor, mode]);
+
   const openOf = (business: BusinessKey): AnyPeriod | null => (periods[business] as AnyPeriod[]).find(isOpen) ?? null;
   const endedOf = (business: BusinessKey): AnyPeriod[] => (periods[business] as AnyPeriod[]).filter((p) => !isOpen(p));
 
   const patchSales = (p: Partial<SalesDraft>) => setDraft((d) => ({ ...d, sales: { ...d.sales, ...p } }));
   const patchAssoc = (p: Partial<AssocDraft>) => setDraft((d) => ({ ...d, assoc: { ...d.assoc, ...p } }));
   const patchPm = (p: Partial<PmDraft>) => setDraft((d) => ({ ...d, pm: { ...d.pm, ...p } }));
+
 
   /** A business that will be started by this save: ticked, not locked, not read only, nothing in force. */
   const startsNow = (business: BusinessKey) =>
@@ -113,6 +171,15 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
 
   /** The first thing wrong with what was typed, or null. Shown as a toast, as every validation here is (pattern 10). */
   const problem = (): string | null => {
+    // THE OWNER FIELD IS REQUIRED (the owner's point 2), for every business this save starts. Asked
+    // first, because it is the one answer the building cannot be saved without, and because the one
+    // click ("This company owns it") is right beside it for a company that owns its own building.
+    for (const business of ["sales", "assoc", "pm"] as BusinessKey[]) {
+      if (!ownerRequiredFor(business)) continue;
+      if (startsNow(business) && !ownerGiven(owners[business])) {
+        return `Name this building's ${OWNER_WORD[business]} for ${BUSINESS_NAME[business]}, or choose "This company owns it"`;
+      }
+    }
     if (startsNow("sales") && !draft.sales.from) return "Choose the day Real Estate starts for this building";
     if (startsNow("assoc")) {
       const a = draft.assoc;
@@ -132,10 +199,25 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
     return null;
   };
 
+  /**
+   * The owner travels WITH the attachment, in one call and one transaction, so an attachment is never
+   * written without the owner it requires (the API refuses one that names neither).
+   *
+   * EXCEPT THE ASSOCIATION, AND THE REASON IS WRITTEN HERE RATHER THAN DISCOVERED: its attach schema
+   * is `.strict()` ("an unknown key is refused, never ignored: a mistyped field must not look saved"),
+   * and until the assoc side writes the head owner, sending it would turn an attach that works today
+   * into a 400. The other two doors accept it and record it. So this form does not ask for a head
+   * owner at all (OWNER_ON_FORM), rather than asking for one and dropping the answer - which is the
+   * same fault from the other side. The field, its rules and this line come back together when
+   * `src/areas/assoc/building-attachment.service.ts` writes `ownerPersonId`.
+   */
+  const ownerFor = (business: BusinessKey) => ownerBodyFor(business, owners[business]);
+
   const bodyFor = async (business: BusinessKey, buildingName: string, id: string): Promise<Record<string, unknown>> => {
     if (business === "sales") {
       const s = draft.sales;
       return {
+        ...ownerFor("sales"),
         effectiveFrom: s.from,
         sellMode: s.sellMode,
         capacity: s.capacity,
@@ -150,6 +232,7 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
     if (business === "assoc") {
       const a = draft.assoc;
       return {
+        ...ownerFor("assoc"),
         effectiveFrom: a.from,
         association: { name: buildingName.trim() },
         ...(a.foundedOn ? { foundedOn: a.foundedOn } : {}),
@@ -174,7 +257,7 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
       const all = await fetchAllUnits();
       unitIds = all.filter((u) => u.building?.id === id).map((u) => u.id);
     }
-    return { effectiveFrom: draft.pm.from, unitIds };
+    return { ...ownerFor("pm"), effectiveFrom: draft.pm.from, unitIds };
   };
 
   /**
@@ -188,6 +271,7 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
       try {
         await postAttachment(business, id, await bodyFor(business, buildingName, id));
         setDraft((d) => ({ ...d, [business]: { ...emptyDraft(toDateInput(new Date()))[business] } }));
+        setOwners((o) => ({ ...o, [business]: emptyOwner() }));
       } catch (e) {
         failed.push({
           business,
@@ -215,10 +299,13 @@ export function useBusinessesStep({ mode, buildingId }: { mode: "create" | "edit
   return {
     mode,
     buildingId,
+    door: entryDoor,
     draft,
     patchSales,
     patchAssoc,
     patchPm,
+    owners,
+    patchOwner,
     use,
     accessLoading: access.isLoading,
     periods,

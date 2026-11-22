@@ -46,6 +46,8 @@ import {
 import { ChangeStartDateDialog } from "./ChangeStartDateDialog";
 import { EndAttachmentDialog } from "./EndAttachmentDialog";
 import { AssocEditor, PmUnitsEditor, SalesEditor } from "./OpenAttachmentEditors";
+import { BuildingOwnerField } from "./BuildingOwnerField";
+import { OWNER_WORD, ownerFieldShown, ownerOnRecord, ownerRequiredFor } from "./building-owner-types";
 import { FeedbackBlock, Field, baseInput } from "./businesses-parts";
 import { PersonSelect } from "./PersonSelect";
 import { TitleChainDialog } from "./TitleChainDialog";
@@ -202,6 +204,17 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   const assocOpen = assoc.open as AssocPeriod | null;
   const pmOpen = pmState.open as PmPeriod | null;
 
+  /**
+   * ONE FORM, THREE DOORS (§10.1, the owner's point 1): "not three forms... the core facts always;
+   * the business block beneath, decided by the door the user came through." A door is the entry point
+   * the user came from (/associations/new-building, /real-estate/new-building, or ?for=), and it shows
+   * ONE business block and nothing else - the question of which business is already answered by being
+   * on that screen. With no door (the Buildings section's own "New building"), all three rows show and
+   * NOTHING is ticked: the plan's first fault is a form that defaults to Property Management.
+   * A door never hides a business the building is already in, so an edit never loses what is there.
+   */
+  const shows = (business: BusinessKey) => !c.door || c.door === business || !!c.openOf(business) || c.endedOf(business).length > 0;
+
   const newSales = !sales.locked && !salesOpen && s.on;
   const newAssoc = !assoc.locked && !assocOpen && a.on;
   const newPm = !pmOpen && pm.on;
@@ -231,8 +244,23 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   return (
     <div className="p-6 md:p-8">
       <SectionHeader
-        title="Businesses"
-        description="Tick each business this building is in. A tick starts a dated attachment; clearing it ends one. Nothing is deleted."
+        title={c.door ? BUSINESS_NAME[c.door] : "Businesses"}
+        /*
+         * The door's own sentence, and it must not promise what this save will do. An association is
+         * attached once the building and its units exist (the quota schedule needs them), so on CREATE
+         * through that door nothing is attached yet: the building is saved first and the association
+         * from its own page. Saying "is being added" there would be the same kind of false line as the
+         * owner asterisk over a field that was dropped.
+         */
+        description={
+          c.door
+            ? `${
+                c.door === "assoc" && c.mode === "create"
+                  ? `${BUSINESS_NAME.assoc} is the door you came through. Save the building and its units first, then add the association from the building's own page: its quotas need the units.`
+                  : `This building is being added to ${BUSINESS_NAME[c.door]}, which is the door you came through.${ownerRequiredFor(c.door) ? ` Its ${OWNER_WORD[c.door]} is required.` : ""}`
+              } Everything else below is what this business needs. Nothing is deleted.`
+            : "Tick each business this building is in. A tick starts a dated attachment; clearing it ends one. Nothing is deleted."
+        }
       />
 
       {c.failures.length > 0 && (
@@ -248,6 +276,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
       )}
 
       <div className="space-y-8">
+        {shows("sales") && (
+        <>
         {/* REAL ESTATE */}
         <Row
           id="biz-sales"
@@ -266,6 +296,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
               {salesOpen && (
                 <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-white px-4 py-3 sm:grid-cols-2">
                   <Detail label="In force">{period(salesOpen)}</Detail>
+                  {ownerFieldShown("sales") && <Detail label="Seller">{ownerOnRecord(salesOpen)}</Detail>}
                   <Detail label="Sell mode">{SELL_MODE_LABELS[salesOpen.sellMode]}</Detail>
                   <Detail label="Capacity">{CAPACITY_LABELS[salesOpen.capacity]}</Detail>
                   <Detail label="Units">{salesOpen.unitCount}</Detail>
@@ -283,6 +314,18 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
               {salesOpen && editing.sales && <SalesEditor key={salesOpen.id} c={c} period={salesOpen} />}
               {newSales && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {/*
+                    The owner, required, searched across the whole company (the owner's ruling of 18
+                    November 2026, 21:10 section 5). Rendered from OWNER_ON_FORM, the same map that
+                    decides whether the save demands it and whether the body carries it: a field that
+                    is demanded with nothing on screen to satisfy it is the same coupling fault from
+                    the other side.
+                  */}
+                  {ownerFieldShown("sales") && (
+                    <div className="md:col-span-2">
+                      <BuildingOwnerField business="sales" owner={c.owners.sales} onChange={(next) => c.patchOwner("sales", next)} />
+                    </div>
+                  )}
                   <Field label="Starts on" htmlFor="sales-from" hint="The day the units of this building join Real Estate.">
                     <DateInput id="sales-from" value={s.from} onChange={(e) => c.patchSales({ from: e.target.value })} required />
                   </Field>
@@ -400,7 +443,11 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
             </>
           )}
         </Row>
+        </>
+        )}
 
+        {shows("assoc") && (
+        <>
         {/* ASSOCIATION */}
         <Row
           id="biz-assoc"
@@ -443,6 +490,16 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
               {assocOpen && editing.assoc && <AssocEditor key={assocOpen.id} c={c} period={assocOpen} />}
               {newAssoc && (
                 <div className="space-y-5">
+                  {/*
+                    THE HEAD OWNER IS NOT ASKED HERE YET, and the reason is in building-owner-types.ts
+                    (OWNER_ON_FORM): the association's attach call refuses an unknown key by design, and
+                    its service does not write a head owner yet. A field that was asked for and then
+                    dropped is the fault this item exists to fix, so it is not asked.
+                    It is rendered FROM the map rather than left out of the file, so the day the assoc
+                    side writes the field, flipping OWNER_ON_FORM.assoc turns on all three halves at
+                    once - the field, the refusal and the body - instead of two of them.
+                  */}
+                  {ownerFieldShown("assoc") && <BuildingOwnerField business="assoc" owner={c.owners.assoc} onChange={(next) => c.patchOwner("assoc", next)} />}
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <Field label="Starts on" htmlFor="assoc-from" hint="The day the units join and the first quota schedule takes effect.">
                       <DateInput id="assoc-from" value={a.from} onChange={(e) => c.patchAssoc({ from: e.target.value })} required />
@@ -658,7 +715,11 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
             </>
           )}
         </Row>
+        </>
+        )}
 
+        {shows("pm") && (
+        <>
         {/* PROPERTY MANAGEMENT */}
         <Row
           id="biz-pm"
@@ -672,6 +733,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
           {pmOpen && (
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-white px-4 py-3 sm:grid-cols-2">
               <Detail label="In force">{period(pmOpen)}</Detail>
+              {ownerFieldShown("pm") && <Detail label="Owner">{ownerOnRecord(pmOpen)}</Detail>}
               <Detail label="Units">{pmOpen.unitCount}</Detail>
               <Detail label="Which units">{c.units.length ? pmOpen.unitIds.map(unitLabel).join(", ") : null}</Detail>
             </dl>
@@ -680,6 +742,7 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
           {pmOpen && editing.pm && <PmUnitsEditor key={pmOpen.id} c={c} period={pmOpen} />}
           {newPm && (
             <div className="space-y-5">
+              {ownerFieldShown("pm") && <BuildingOwnerField business="pm" owner={c.owners.pm} onChange={(next) => c.patchOwner("pm", next)} />}
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <Field label="Starts on" htmlFor="pm-from" hint="The day the units of this building join Property Management.">
                   <DateInput id="pm-from" value={pm.from} onChange={(e) => c.patchPm({ from: e.target.value })} required />
@@ -759,6 +822,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
           </p>
           <EndedList rows={c.endedOf("pm") as PmPeriod[]} />
         </Row>
+        </>
+        )}
       </div>
 
       {exists && (

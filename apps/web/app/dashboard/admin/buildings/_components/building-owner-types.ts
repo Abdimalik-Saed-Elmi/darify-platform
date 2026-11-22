@@ -1,0 +1,112 @@
+// Follows: app/dashboard/admin/buildings/_components/businesses-types.ts (route-local types, labels and
+// small pure helpers beside the step that uses them; catalogue pattern 24). Its own file rather than
+// lines inside that one, because the owner is its own subject and nothing else here needs it.
+//
+// THE BUILDING'S OWNER (the owner's ruling of 18 November 2026, 21:10 section 5; docs/plans/
+// BUILDINGS-AND-OWNERS.md section 10).
+//
+// ONE OWNER RECORD, AND THE KIND IS THE ATTACHMENT (§10.2). The owner is a core Person, searched
+// across the WHOLE company (GET /admin/persons) and created inline when the search finds nothing.
+// There is no owner type and no "kind of owner" field on the person: the same record is this
+// building's owner under Property Management, its head owner under an association and the seller
+// under Real Estate. The only thing that differs below is the WORD each business uses.
+
+import type { BusinessKey } from "./businesses-types";
+
+export const OWNER_WORD: Record<BusinessKey, string> = {
+  pm: "owner",
+  assoc: "head owner",
+  sales: "seller",
+};
+
+/**
+ * WHICH DOORS ASK FOR THE OWNER TODAY, and this is a fact about the API rather than a preference.
+ * Property Management and Real Estate accept the owner on their attach call and record it. The
+ * association's attach schema is `.strict()`, and its service does not write a head owner yet, so a
+ * form that sent one would turn an attach that works today into a 400 - and a form that ASKED for one
+ * without sending it would drop the answer, which is the fault this whole item exists to fix. So the
+ * association does not ask. It comes back when the assoc side writes the field.
+ *
+ * WHAT THE TEST BESIDE IT CAN AND CANNOT SEE. It holds the THREE HALVES OF THIS SIDE together - is the
+ * field rendered, is it required, is it sent - so none of them can be changed without the others. It
+ * cannot see the API at all: it is a web test, and if the assoc door starts accepting the field (or
+ * either of the other two stops), nothing here goes red and somebody has to change this map. An
+ * earlier version of this comment claimed the test "fails the moment this map and the three API doors
+ * disagree", which was not true of anything in this repository.
+ */
+export const OWNER_ON_FORM: Record<BusinessKey, boolean> = { pm: true, sales: true, assoc: false };
+
+/**
+ * The three halves, each from the one map, so they cannot come apart (the pair that did was "asked"
+ * and "sent"): whether the form RENDERS the field, whether a save is REFUSED without it, and whether
+ * the attach body CARRIES it.
+ */
+export const ownerFieldShown = (business: BusinessKey): boolean => OWNER_ON_FORM[business];
+export const ownerRequiredFor = (business: BusinessKey): boolean => OWNER_ON_FORM[business];
+
+/** Only Property Management's owner is dated, because it is the only one money is computed from (§10.4). */
+export const OWNER_IS_DATED: Record<BusinessKey, boolean> = { pm: true, assoc: false, sales: false };
+
+/**
+ * What the form holds about the owner. Either a Person was chosen (or added inline), or "This company
+ * owns it" was clicked, which attaches the company's own Person - one row, no second concept (§10.7).
+ */
+export type OwnerDraft = { ownerPersonId: string; ownerName: string; companyOwnsIt: boolean };
+
+export const emptyOwner = (): OwnerDraft => ({ ownerPersonId: "", ownerName: "", companyOwnsIt: false });
+
+/** The field is REQUIRED (the owner's point 2): no person and not the company is not a building we save. */
+export const ownerGiven = (o: OwnerDraft) => o.companyOwnsIt || !!o.ownerPersonId;
+
+/** What the attach call carries: the Person chosen, or the one click. Never both (the API refuses both). */
+export const ownerBody = (o: OwnerDraft): Record<string, unknown> =>
+  o.companyOwnsIt ? { companyOwnsIt: true } : { ownerPersonId: o.ownerPersonId };
+
+/**
+ * What ONE DOOR's attach call carries. A door that does not ask for the owner sends nothing: the
+ * association's attach schema refuses an unknown key by design, so sending a field it cannot write
+ * would turn an attach that works today into a 400. One function, so "asked" and "sent" cannot come
+ * apart - the fault a reviewer found was exactly that pair disagreeing.
+ */
+export const ownerBodyFor = (business: BusinessKey, o: OwnerDraft): Record<string, unknown> => (OWNER_ON_FORM[business] ? ownerBody(o) : {});
+
+/**
+ * The owner as an attachment answers it. Every field is optional, so a period type that does not
+ * declare them can still be read here: an attachment written before the owner existed has none, and
+ * that reads as "no owner on record" rather than as a blank name.
+ */
+export type OwnerRead = {
+  ownerPersonId?: string | null;
+  /**
+   * Why there is no owner on the row, when there is none (the marker asked for on 19 November 2026,
+   * after a reviewer's point: a row that predates the field read exactly like a row whose owner a bug
+   * dropped, and ADR-023 and ADR-025 both settled that an assumption is marked IN THE DATA).
+   *   RECORDED  - somebody put an owner there, so `ownerPersonId` is set;
+   *   NOT_ASKED - the row was written before the form asked, and nobody has been asked since.
+   * Absent means the API does not send it yet, and then nothing is claimed either way.
+   */
+  ownerOrigin?: "RECORDED" | "NOT_ASKED" | null;
+  ownerName?: string | null;
+  /** True when the building's owner is the company itself (its own Person). */
+  ownerIsCompanySelf?: boolean | null;
+  /** Property Management only (§10.4): the day the owner on record took the building. */
+  ownerFrom?: string | null;
+};
+
+/**
+ * The owner of an attachment in force, as one line for a detail list. Null when none is on record.
+ *
+ * It takes any attachment period, because the three period types (businesses-types.ts) do not declare
+ * the owner fields: they are read from what the API sends, and the API carries them from the schema
+ * change this work needs. Nothing is guessed - an attachment with no owner on record reads as nothing
+ * at all, and the Detail row disappears rather than printing an empty name. When the period types
+ * declare the fields, this signature narrows to OwnerRead and the cast goes.
+ */
+export function ownerOnRecord(period: Record<string, unknown> | null | undefined): string | null {
+  const p = (period ?? {}) as OwnerRead;
+  // A row the form never asked about SAYS SO, rather than disappearing: "no owner here" and "the
+  // owner went missing" must not look the same on a screen.
+  if (!p.ownerPersonId) return p.ownerOrigin === "NOT_ASKED" ? "Not recorded (this period predates the owner field)" : null;
+  if (p.ownerIsCompanySelf) return `${p.ownerName ?? "This company"} (the company itself)`;
+  return p.ownerName ?? "On record";
+}

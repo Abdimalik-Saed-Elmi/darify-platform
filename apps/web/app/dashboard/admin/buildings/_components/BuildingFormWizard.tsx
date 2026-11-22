@@ -52,6 +52,7 @@ import { DEFAULT_COUNTRY_NAME } from "@/lib/countries";
 
 import { BUILDING_AMENITIES } from "./constants";
 import { BusinessesStep } from "./BusinessesStep";
+import { type BusinessKey } from "./businesses-types";
 import { useBusinessesStep } from "./businesses-state";
 import {
   collectBuildingFormErrors,
@@ -152,9 +153,18 @@ type Props = {
   mode: "create" | "edit";
   building?: Building;
   existingGallery?: BuildingDocument[];
+  /**
+   * ONE FORM, THREE DOORS (BUILDINGS-AND-OWNERS.md §10.1; the owner's ruling of 18 November 2026,
+   * 21:10 point 1). The business the user came through: /dashboard/admin/associations/new-building,
+   * /dashboard/admin/real-estate/new-building, or ?for=pm|assoc|sales on this page. It is the SAME
+   * form and the same core facts whichever door it is; only the business block beneath changes, and
+   * it is ticked already. Left out - the Buildings section's own "New building" - every business is
+   * offered and none is ticked: nothing defaults to Property Management.
+   */
+  door?: BusinessKey;
 };
 
-export function BuildingFormWizard({ mode, building, existingGallery = [] }: Props) {
+export function BuildingFormWizard({ mode, building, existingGallery = [], door }: Props) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -162,7 +172,7 @@ export function BuildingFormWizard({ mode, building, existingGallery = [] }: Pro
   const [savedBuildingId, setSavedBuildingId] = useState<string | null>(
     building?.id ?? null,
   );
-  const businesses = useBusinessesStep({ mode, buildingId: savedBuildingId });
+  const businesses = useBusinessesStep({ mode, buildingId: savedBuildingId, door: mode === "create" ? door : undefined });
   const [form, setForm] = useState<BuildingFormData>(() =>
     building ? buildingToFormData(building) : INITIAL_BUILDING_FORM,
   );
