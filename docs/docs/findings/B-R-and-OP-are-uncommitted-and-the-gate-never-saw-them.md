@@ -105,3 +105,11 @@ gate and not part of this tree's verdict.
 **Still true, and not fixed by committing:** the queue records R as "reviewed twice". An uncommitted
 diff could not show that, and a committed one cannot either. I have not re-reviewed the code, and
 nothing here is my own work reviewed by me.
+
+**LANDED, 22 November 2026, on the owner's word *"land the whole branch"*.** All three are on
+`origin/phase-0/boundaries`: `f596ce6..fd21032`, a fast-forward of all 16 commits. B is `4087f9d`, R is
+`8190022`, O/P is `84ccf20`, in his order. The target's tree is the same object as the gated tree
+(`871be50e`), so the green applies to it unchanged. Two things this file raised are still open: the 30
+mongo suites skipped, four of them here, so B's redaction and R's single-writer behaviour are landed
+proved by their non-mongo tests only; and **"reviewed twice" is still shown by nothing** - no diff can
+show it, and landing it did not change that.

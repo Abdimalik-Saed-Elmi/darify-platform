@@ -446,3 +446,33 @@ deleted in `84ccf20`. It was dead - nothing imported it, which was checked - and
 guard stopped the commit because there is no git hook or repo-level guard in this environment; W's
 ruling concerns the guard that refuses an **agent's** deletion of a pinned file, and this deletion was
 already in the tree when I found it. W remains authorised and unbuilt.
+
+**L-17. THE WHOLE BRANCH LANDED, on his word and on nothing else.** *"land the whole branch"* answered
+L-14's decision with option (a). `spike/b19-int` was fast-forwarded onto `origin/phase-0/boundaries`:
+`f596ce6..fd21032`, **16 commits, 88 files, 10,015 insertions, 630 deletions**, no force and no merge
+commit. Before pushing: the fetch was fresh, the target was confirmed a direct ancestor, the worktree
+was clean, and all sixteen commit messages were checked to carry his name alone with zero attribution
+lines. After pushing, the remote was asked directly with `git ls-remote` rather than trusted from a
+cached ref.
+
+**The verdict transfers because the tree is the same object.** `origin/phase-0/boundaries^{tree}` and
+`fd21032^{tree}` are both `871be50e`. The gate was therefore **not** re-run on the target: re-running
+it would have tested the same tree a second time and proved nothing the hash does not already say.
+This is the one case where not re-running a gate is the stronger claim, and the reason is written down
+so it is not mistaken for a shortcut.
+
+**What landed on his word rather than on a condition of its own: items C and H.** He did not name them
+in ruling 1; he named the branch. The costs were set out before the push (TO-OWNER 21 Nov, decision 1
+option (a)) and he chose it, so this is recorded as his decision and not as an assumption of mine.
+
+**L-18. The landing diverged `spike/b23-excel`, which is item Z's branch.** It was 15 ahead of
+`f596ce6` and fast-forwardable; it is now **16 ahead and 16 behind**, because the gate reached the
+target as `fd21032` (a cherry-pick) rather than as its own `ae2ad5a`. Measured by patch-id,
+`git cherry` recognises exactly **one** of its commits as already applied - the gate - and calls the
+other **fifteen genuinely new**, so a rebase onto the new target should drop the duplicate and keep Z's
+work. It was **not** rebased: that branch is pushed, somebody may be tracking it, and rebasing a shared
+ref is not a tidy-up. Cost of the rebase: not measured; `prisma/schema.prisma` is touched on both sides.
+
+**L-19. The local `phase-0/boundaries` ref is now 261 commits behind origin, up from 245.** Still
+`fcf7f55`, still with a dirty worktree in `C:/dev/sukaan-wt/b11-s4`. The landing made the staleness
+worse, not better, and it is still not safe to reset.

@@ -124,7 +124,7 @@ suites written to prove B's redaction and R's single-writer behaviour against a 
 execute**. The branch's own last commit before this work says the same thing from the other side: *"A
 hole in my own env guard: no `.env` meant no protection, which is what CI looks like."*
 
-## Why nothing landed on `phase-0/boundaries`
+## Why nothing landed on 21 November, and what landed on the 22nd
 
 The order says *"land B, R and O/P's API half, in that order"*. **`spike/b19-int` cannot deliver that
 by being pushed.** It is **16 commits** ahead of `origin/phase-0/boundaries` and only **three** of them
@@ -139,4 +139,27 @@ are those items:
 Pushing the branch would land all sixteen, including two items (**C** and **H**) whose own landing
 conditions were never part of this order, under a verdict that cleared a different question. Landing
 three named items in a named order means three landings into the target, not one branch push - and a
-push to the shared landing branch is not undoable. It is written up as a decision rather than taken.
+push to the shared landing branch is not undoable. It was written up as a decision rather than taken.
+
+**ANSWERED 22 November: *"land the whole branch"*.** `spike/b19-int` was fast-forwarded onto
+`origin/phase-0/boundaries` - `f596ce6..fd21032`, all **16 commits**, **88 files, 10,015 insertions,
+630 deletions**, no force, no merge. The checks before the push were the fetch being fresh, the target
+being a confirmed direct ancestor, a clean worktree, and all sixteen messages carrying his name alone
+with zero attribution lines; the check after it was `git ls-remote`, asking the remote rather than a
+cached ref.
+
+**The gate was not re-run on the target, and that is the stronger statement, not the weaker one.**
+`origin/phase-0/boundaries^{tree}` and `fd21032^{tree}` are the same object, `871be50e`. The green was
+measured on that tree; the target *is* that tree. Re-running would have tested the identical bytes a
+second time. The one thing a re-run could not have fixed either way is the coverage hole: the 30
+`*.mongo.test.ts` files still skip, four of them in these commits.
+
+**Items C and H landed on his word.** They were not named in the order; the branch was. The costs were
+set out before the push and he chose them.
+
+**One side effect, measured rather than guessed.** `spike/b23-excel` (item Z) was 15 ahead of the old
+target and fast-forwardable. It is now **16 ahead, 16 behind**, because the gate reached the target as
+a cherry-pick with a different SHA. `git cherry` compares by patch-id and recognises exactly **one** of
+its commits as already applied - the gate - calling the other **fifteen** genuinely new. A rebase
+should therefore drop the duplicate and keep Z's work. The branch was **not** rebased: it is pushed,
+and rebasing a shared ref is not a tidy-up.
