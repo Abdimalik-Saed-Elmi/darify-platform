@@ -26,7 +26,7 @@ twice. This is the one case where *not* re-running is the stronger claim.
 
 **Two holes in that green, and I will not let either pass as covered:**
 
-- **All 30 `*.mongo.test.ts` files skip.** No `TIER2_INDEX_TEST_URL`, no `.env`. Four of them are
+- **All 30 `*.mongo.test.ts` files skip.** `TIER2_INDEX_TEST_URL` is not set. Four of them are
   files in these commits, including the suites written to prove **B's redaction** and **R's
   single-writer behaviour** against a real mongod. Those two behaviours are now **landed, proved by
   their non-mongo tests only** (decision 2).
@@ -103,7 +103,10 @@ Leave it; Z lands later and pays more. **If left undecided:** **item Z cannot la
 went ahead without it, so the question has changed shape: it is no longer "before landing" but
 **"what is already on the branch unproved"**. All 30 mongo suites skip; four are files in these
 commits. **(a) RECOMMENDED: one gate run with `TIER2_INDEX_TEST_URL` set and one mongod to that run
-alone** — your own one-mongod-per-agent finding requires the exclusivity. **Cost: not measured.**
+alone** — your own one-mongod-per-agent finding requires the exclusivity. **Cost: cheaper than I said.
+A mongod is already running on this machine** — `127.0.0.1:27017`, replica set `rs0`, primary, which
+is what those suites need; `b15-int` has a `.env` and the one line missing from it is
+`TIER2_INDEX_TEST_URL`. So the cost is one line and one gate run, not a setup.
 **If left undecided:** B's redaction and R's single-writer behaviour stay landed on their non-mongo
 tests, which is a weaker claim than the queue currently implies.
 

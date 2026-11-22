@@ -476,3 +476,47 @@ ref is not a tidy-up. Cost of the rebase: not measured; `prisma/schema.prisma` i
 **L-19. The local `phase-0/boundaries` ref is now 261 commits behind origin, up from 245.** Still
 `fcf7f55`, still with a dirty worktree in `C:/dev/sukaan-wt/b11-s4`. The landing made the staleness
 worse, not better, and it is still not safe to reset.
+
+**L-20. THE LANDED WORK WAS RUN, not just gated, and all three items answered live.** API from
+`b15-int` at `fd21032` (the landed commit) on `127.0.0.1:5055` against the local mongod, web from
+`b13-land-web` on `127.0.0.1:3000`. Logged in as the seeded company administrator of Hamar Homes.
+
+- **R** refused in three different ways before it allowed anything: `MODULE_DISABLED` with pm off,
+  then `OWNER_REQUIRED` carrying his own sentence, then `OWNER_AMBIGUOUS` for a person and "this
+  company owns it" at once, then `UNIT_LET_OUTSIDE_PROPERTY_MANAGEMENT` naming all twelve let units.
+  Attached with "this company owns it": one attachment, `ownerOrigin: RECORDED`, one owner row.
+  Changed the owner from 1 July: the old row closed on that day, a new one opened on it, and the
+  closed row's `openSlot` holds its own id while the open one holds `OPEN` - which is how the unique
+  index makes two open periods impossible rather than merely unlikely.
+- **O/P** holds its boundary live. With `#fffde0` (near-white) stored as the company's `primaryColor`
+  by a direct write - item V, the API still does not measure contrast - and no explicit document
+  colour on record, `effective.brandColor` came back `#2563eb`, the safe default. Before `84ccf20`
+  that same read returned `company.primaryColor`, so the AMOUNT DUE line would have printed
+  near-white on white paper.
+- **B** keeps a marker, proved by comparing the two sides. The provider was handed
+  `.../reservation-link/315bc56b...18e3`; `SmsMessage.body` and its `OutboundMessage` mirror both
+  hold `.../reservation-link/[one-time link, not kept in this log]`, and the link row stores only
+  `tokenHash`. Nothing left this machine: the provider was a local stub on `127.0.0.1:9099` written
+  for the run, because the real path posts to Hormuud and the recipient number is a real shape.
+- **B's answer 2 renders from the uncommitted web half**, and the page is client-rendered, so this was
+  checked in two pieces rather than claimed from one: the sentence is at line 148 of
+  `app/reservation-link/[token]/page.tsx` (a working-tree change, not a commit), and the public
+  endpoint it calls answers unauthenticated with the unit, the terms and `Africa/Mogadishu` local
+  expiry, while a tampered token gets `RESERVATION_LINK_NOT_VALID`.
+
+**L-21. A CORRECTION: `b15-int` DOES have a `.env`, and a mongod is already running here.** TO-OWNER
+said "no `TIER2_INDEX_TEST_URL`, no `.env`". The first half was right and the second was wrong: the
+file exists, is gitignored, and simply has no `TIER2_INDEX_TEST_URL` line. A mongod is listening on
+`127.0.0.1:27017` as replica set `rs0`, primary - which is exactly what the 30 skipped suites need.
+**Decision 2 is therefore one line and one gate run, not a setup**, and it was reported dearer than
+it is. Corrected in TO-OWNER.
+
+**L-22. I damaged test data with one careless write and repaired it.** Hunting for where the document
+colours were stored, an `updateMany({}, {$set: {pdfBrandColor: null, pdfAccentColor: null}})` over
+every collection matching `/pdf|setting/i` added those two fields to **42 documents in four
+collections that do not declare them** - `UnitFeeSettings` (39), `CompanySettings`, `BooksSettings`,
+`PlatformIntegrationSettings`. Checked against the schema: only `CompanyPdfSettings` and
+`UtilityCompanyPdfSettings` declare the fields and both are empty, so the write created foreign nulls
+and destroyed no value. `$unset` removed all 42 and a sweep of every other collection confirms none
+remain. **The lesson is the shape of the command, not the outcome: a `{}` filter with a regex-chosen
+collection list is a write whose blast radius is not known until after it lands.**
