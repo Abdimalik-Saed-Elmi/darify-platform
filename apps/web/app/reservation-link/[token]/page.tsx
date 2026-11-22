@@ -140,12 +140,13 @@ function Offer({ offer }: { offer: ReservationLinkOffer }) {
       </section>
 
       {/*
-        LEFT EMPTY ON PURPOSE (18 November 2026). The owner is deciding whether the page says what the
-        offer does and does not hold. If he rules for it, the one sentence goes HERE, directly under
-        the terms and above the link's own end:
-          <p className="text-sm leading-relaxed text-[color:var(--ink-2)]">...</p>
-        Nothing else moves; the `space-y-5` of this column spaces it.
+        HIS SENTENCE, WORD FOR WORD (the owner, 18 November 2026, 20:15 section 2.2: "A page that cannot
+        tell its holder the truth should at least not let him assume the opposite"). One sentence, and
+        no second one. It says nothing about this Unit that the page did not already show.
       */}
+      <p className="text-sm leading-relaxed text-[color:var(--ink-2)]">
+        This is an offer, not a reservation; the unit may be taken until your deposit is recorded.
+      </p>
 
       {Number.isNaN(expires.getTime()) ? null : (
         <p className="text-xs leading-relaxed text-[color:var(--ink-3)]">
