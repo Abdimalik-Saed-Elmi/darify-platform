@@ -155,8 +155,10 @@ type Props = {
   existingGallery?: BuildingDocument[];
   /**
    * ONE FORM, THREE DOORS (BUILDINGS-AND-OWNERS.md §10.1; the owner's ruling of 18 November 2026,
-   * 21:10 point 1). The business the user came through: /dashboard/admin/associations/new-building,
-   * /dashboard/admin/real-estate/new-building, or ?for=pm|assoc|sales on this page. It is the SAME
+   * 21:10 point 1). The business the user came through: /dashboard/admin/associations/new-building
+   * or /dashboard/admin/real-estate/new-building. TWO of the three doors are built; the third,
+   * ?for=pm|assoc|sales on this page, is NOT. An earlier version of this comment named it as though
+   * it worked, and nothing in this repository reads a query parameter. It is the SAME
    * form and the same core facts whichever door it is; only the business block beneath changes, and
    * it is ticked already. Left out - the Buildings section's own "New building" - every business is
    * offered and none is ticked: nothing defaults to Property Management.

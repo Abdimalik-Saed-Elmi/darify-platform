@@ -207,7 +207,8 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
   /**
    * ONE FORM, THREE DOORS (§10.1, the owner's point 1): "not three forms... the core facts always;
    * the business block beneath, decided by the door the user came through." A door is the entry point
-   * the user came from (/associations/new-building, /real-estate/new-building, or ?for=), and it shows
+   * the user came from: /associations/new-building or /real-estate/new-building. There is no ?for=
+   * door - an earlier comment named one, and nothing here reads a query parameter. A door shows
    * ONE business block and nothing else - the question of which business is already answered by being
    * on that screen. With no door (the Buildings section's own "New building"), all three rows show and
    * NOTHING is ticked: the plan's first fault is a form that defaults to Property Management.
