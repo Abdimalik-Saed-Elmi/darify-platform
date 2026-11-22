@@ -113,3 +113,49 @@ nothing here is my own work reviewed by me.
 mongo suites skipped, four of them here, so B's redaction and R's single-writer behaviour are landed
 proved by their non-mongo tests only; and **"reviewed twice" is still shown by nothing** - no diff can
 show it, and landing it did not change that.
+
+---
+
+## THE WEB HALVES ARE COMMITTED TOO, 22 November 2026, evening
+
+On the owner's word *"commit the web half too"*. This file's original complaint was that B, R and
+O/P existed only as working-tree changes in two worktrees and no gate had seen them. That is now
+false in both repositories.
+
+**Three commits on `spike/b21-ui`** (`C:/dev/sukaan-wt/b13-land-web`), author-only, zero attribution
+lines: **`1e388c7`** R's web half, 8 files, 506 insertions; **`16388bb`** B's web half, 1 file, the
+owner's answer 2 in the paragraph the previous author had left empty for it; **`94cbed3`** mine, two
+comments corrected, kept as its own commit so the inherited work is in the history as written.
+
+**The gates, this time run before the commits rather than after:** the diff guard says `diff-guard:
+OK` against `origin/phase-0/screens` @ `980bfa1`, with the colour-layer self-test at 30/30 and nothing
+refused; the suite is 125/125 over 46 suites with `success: true` from the JSON reporter **and** exit 0
+from the process, which is the two-channel rule this project uses. `lib/building-owner.test.ts` is new,
+so it was proved both ways before it was trusted: forcing `ownerGiven` true and flipping
+`OWNER_ON_FORM.assoc` on each turn the suite red, and the file restores to blob `c8b21ca`.
+
+**Why the split was easy here and hard there, stated so the difference is not read as luck.** On the
+API side two files carried hunks from more than one item, hunks were numbered against `HEAD`, and the
+first commit shifted every later number - which is how B's commit swallowed R's and C's schema
+changes on the first attempt. On the web side **B and R are file-disjoint**: B is one file,
+`app/reservation-link/[token]/page.tsx`, and R is the other eight. Whole files were staged, so that
+class of error had no way in. It was verified regardless, by blob hash: a manifest of all 13 entries
+taken before the first commit, compared with `HEAD` after the last. Eleven match byte for byte, and
+the two that differ are exactly the two files `94cbed3` touches.
+
+**A correction this file owes its own earlier count.** "13 uncommitted entries" was wrong by four.
+`PersonSelect.tsx`, `businesses-parts.tsx`, `businesses-types.ts` and `buildings/new/page.tsx` are
+byte-identical to `HEAD` - `git hash-object` on each returns the `HEAD` blob - and were line-ending
+noise held open by stale stat info under `core.autocrlf`. **The real figure was 9 files.** This is the
+same family as the `git status` entry already recorded, from the other side: there it reported clean
+while the bytes differed; here it reported modified while they did not.
+
+**Two things are still open, and committing has closed neither.** The 30 mongo suites still skip, so
+B's redaction and R's single-writer behaviour remain proved by their non-mongo tests only. And
+**"reviewed twice" is still shown by nothing** - no diff can show it, landing did not change that, and
+neither did this.
+
+**One thing is new.** `spike/b21-ui` has **no upstream and does not exist on `origin`**. By this
+project's rule web work lands by staying on its work branch, so these commits are the landing and B is
+no longer half-landed - but ninety commits of web work now sit on a single disk. Pushing it would
+create a remote branch that was not there before, so it is the owner's to authorise.

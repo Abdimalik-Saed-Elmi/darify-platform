@@ -520,3 +520,70 @@ collections that do not declare them** - `UnitFeeSettings` (39), `CompanySetting
 and destroyed no value. `$unset` removed all 42 and a sweep of every other collection confirms none
 remain. **The lesson is the shape of the command, not the outcome: a `{}` filter with a regex-chosen
 collection list is a write whose blast radius is not known until after it lands.**
+
+**L-23. THE WEB HALF IS COMMITTED, ON HIS WORD, AND IT IS SPLIT BY ITEM.** Decision 3 answered
+"commit the web half too". Three commits on `spike/b21-ui`, all author-only, zero attribution lines:
+
+- **`1e388c7` R's web half** - 8 files, 506 +, 8 −: the required owner field, `OWNER_ON_FORM` (the one
+  map that decides rendered/refused/sent together), "This company owns it", and the association and
+  Real Estate entry doors.
+- **`16388bb` B's web half** - 1 file, 6 +, 5 −: answer 2 in the paragraph the previous author had
+  marked "LEFT EMPTY ON PURPOSE" pending his ruling.
+- **`94cbed3` mine, kept separate on purpose** - two comments corrected (below).
+
+**The split needed no hunk surgery, and that is a fact rather than luck:** B and R are file-disjoint
+here, unlike the API side where two files carried hunks from more than one item. Whole files were
+staged, so the error that bit the API split - hunks numbered against `HEAD`, so the first commit
+shifts every later number - could not occur. Verified anyway: a manifest of all 13 entries' blob
+hashes taken before the first commit, compared against `HEAD` after the last. Eleven match byte for
+byte; the two that differ are exactly the two files `94cbed3` touches, and at `1e388c7` - before that
+commit - both still carried their inherited blobs `d3d379a9` and `1eac775c`. **So the inherited work
+entered history unaltered and my own change is isolated in its own commit.**
+
+**L-24. FOUR OF THE "13 UNCOMMITTED ENTRIES" WERE NOT CHANGES AT ALL.** `git status` listed eight
+modified files; `git diff` listed four. The other four - `PersonSelect.tsx`, `businesses-parts.tsx`,
+`businesses-types.ts`, `buildings/new/page.tsx` - are **byte-identical to `HEAD`** once `core.autocrlf`
+normalisation is applied, and `git hash-object` on each returns exactly the `HEAD` blob. They are
+line-ending noise held open by stale stat info. The real work was **9 files, not 13**, and TO-OWNER had
+been counting the noise. **This is the same family as the entry already recorded** - `git status` is
+not an authority on whether a file matches `HEAD` - but the opposite direction: there it reported
+clean while the bytes differed, here it reports modified while they do not.
+
+**L-25. TWO COMMENTS DESCRIBED A THIRD DOOR THAT DOES NOT EXIST, and I corrected them rather than
+committing them as written.** `BuildingFormWizard.tsx` and `BusinessesStep.tsx` both named three
+entry points: the association's page, Real Estate's, and `?for=pm|assoc|sales on this page`. The
+first two are built. The third is built nowhere - `buildings/new/page.tsx` renders the wizard with no
+door, and a search for `searchParams` across the buildings folder returns the two comments and no
+code. Fixed in `94cbed3`, **a separate commit after the two item commits**, so that what was inherited
+is in the history exactly as its author wrote it and the change of mine is attributable. Proved
+comment-only by filtering the diff to lines that are neither comments nor blank: empty.
+
+**L-26. THE NEW WEB TEST WAS PROVED BOTH WAYS BEFORE IT WAS COMMITTED.** `lib/building-owner.test.ts`,
+7 cases, green. Green alone shows nothing, so: with `ownerGiven` forced to `true` (the field stops
+being required) the suite goes red; with `OWNER_ON_FORM.assoc` flipped on (the door starts sending a
+key its API refuses by design) it goes red. Both restored, and the file's blob is `c8b21ca` before and
+after. It is in `lib/` because that is what `vitest.config.ts` includes - `lib/**` and `components/**`
+only - so a test written anywhere else in this repo would not have run at all.
+
+**L-27. THE WEB GATES, AND ONE THAT CANNOT ANSWER.** The guard (`harness/diff-guard.mjs`, baseline
+`origin/phase-0/screens` @ `980bfa1`) says **`diff-guard: OK`**, exit 0, colour-layer self-test 30/30,
+0 refused. The suite is **125/125, 46/46 suites, `success: true` and exit 0 - both channels agreeing**.
+
+**But `npx tsc --noEmit` exits 2 on a clean tree, and the allowlist says that hole is closed when it
+is not.** Next 16.2.1 regenerates the gitignored `next-env.d.ts` containing
+`import "./.next/dev/types/routes.d.ts";`, and that generated file uses syntax tsc 5.9.3 cannot parse -
+hundreds of TS1005. The declared remedy in `harness/allowlist.json` is `tsconfig.json`'s
+`exclude: [".next"]`, with the reason *"any dev server could break the gate"*. **`exclude` only filters
+`include` globs; it cannot keep out a file that is imported**, and `tsc --explainFiles` says in as many
+words: *"Imported via "./.next/dev/types/routes.d.ts" from file 'next-env.d.ts'"*. So any `next dev`
+run still breaks the web typecheck, and the entry asserting otherwise is the dangerous part. Measured
+honestly: **0 errors in source** when the generated path is filtered out, and that filtering is mine,
+not the gate's. **Another member of the family he named: a gate that cannot answer.** Found, not fixed -
+the remedy touches a file the guard holds under a declared reason that would have to change with it.
+
+**L-28. "LANDED" IS ALREADY TRUE FOR THE WEB, BUT NOTHING IS BACKED UP.** By this project's own rule
+web work lands by staying on its work branch - `origin/phase-0/screens` is the guard's fixed point and
+must never be pushed to - so these three commits *are* the landing and **B is no longer half-landed**.
+What is new and worth his word: **`spike/b21-ui` has no upstream and does not exist on `origin` at
+all.** 90 commits of web work, including today's three, exist only on this machine. The API side was
+pushed; this is not, and I did not create a remote branch on my own judgement.
