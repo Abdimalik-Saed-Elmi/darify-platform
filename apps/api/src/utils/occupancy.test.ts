@@ -165,8 +165,17 @@ describe("occupancyUnitWhere", () => {
 });
 
 describe("occupancyLabel", () => {
-  it("uses the glossary words", () => {
-    expect(occupancyLabel("OCCUPIED")).toBe("Occupied");
+  /*
+   * THE LABEL IS THE WIRE WORD, NOT THE INTERNAL ONE. This asserted "Occupied" until the ADR-018
+   * reversal (23 November 2026): the key and its wording are a frozen response the web app keys its
+   * badges off, so the wire stayed `RENTED` while the internal type became `OCCUPIED | VACANT`.
+   * Removing the word broke every occupancy badge on the web, which has no "Occupied" label at all.
+   *
+   * It reads oddly for an owner living in his own unit and it is still right: under the ruling he IS
+   * that lease's tenant and nothing else, so his unit is rented - to him.
+   */
+  it("uses the wire words the web app renders", () => {
+    expect(occupancyLabel("OCCUPIED")).toBe("Rented");
     expect(occupancyLabel("VACANT")).toBe("Vacant");
   });
 });
@@ -197,7 +206,11 @@ describe("withDerivedOccupancy", () => {
         status: "AVAILABLE",
         leases: [lease({ occupantType })],
       });
-      expect(out.occupancy).toBe("OCCUPIED");
+      // TWO WORDS, AND THEY ARE NOT THE SAME WORD. `occupancy` is the WIRE value (ADR-018: frozen,
+      // and the web keys its badges and per-floor counts off this exact string), so it is `RENTED`
+      // after the reversal of 23 November 2026. `status` is the Unit.status COLUMN, whose enum has
+      // said OCCUPIED all along and is untouched by any of this.
+      expect(out.occupancy).toBe("RENTED");
       expect(out.status).toBe("OCCUPIED");
     }
   });

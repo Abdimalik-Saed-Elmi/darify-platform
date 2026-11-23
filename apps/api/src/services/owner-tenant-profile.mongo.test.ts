@@ -101,6 +101,23 @@ describe.skipIf(!local)("the owner's own tenant profile, on a real mongod", () =
       } as Prisma.CompanyUncheckedCreateInput,
       select: { id: true },
     });
+    /*
+     * AND ITS SELF PERSON, because a bare Company row is not a state the system can be in. Step 5
+     * gives every Company exactly one organisation Person and holds that as an invariant - the
+     * reconcile at the end of this file asserts it globally. Seeding the Company alone made the
+     * reconcile report "Companies without exactly one self Person: 1 != 0", which read as a fault in
+     * the owner-profile work and was the FIXTURE: it built a company the real path cannot produce.
+     */
+    await db.person.create({
+      data: {
+        kind: "ORGANISATION",
+        origin: "BACKFILL_COMPANY",
+        isCompanySelf: true,
+        name,
+        companyId: c.id,
+      } as Prisma.PersonUncheckedCreateInput,
+      select: { id: true },
+    });
     return c.id;
   }
   async function owner(companyId: string, name: string, email?: string) {
