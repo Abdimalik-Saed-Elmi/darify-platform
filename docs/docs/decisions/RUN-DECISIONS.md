@@ -1253,3 +1253,174 @@ matches by path and would have accepted the change under a sentence that does no
 entry gained a sentence and **no path was added**. That is the third time today the allowlist's
 match-by-path rule has caught a true-but-irrelevant reason, and each time the remedy was a sentence
 rather than a new permission.
+
+**L-54. THE LOOP IS DISABLED, on his word.** `Disable-ScheduledTask -TaskName "sukaan-owner-loop"` →
+**Disabled**, with the definition intact so `Enable-ScheduledTask` brings it back unchanged. I had
+tried to stop the 20:18 firing earlier and the harness refused it as destructive — the same refusal
+the loop's own session reported hitting with the same command — and I did not work around it; I swept
+all 109 worktrees instead and reported that nothing had been written. He then said disable it, and it
+is disabled.
+
+**L-55. AA'S SEVEN, ANSWERED. The one that matters is the one that reversed me.**
+
+**1. Architecture.** `owner-tenant-profile.service.ts` **mapped to no area**, and the refusal says
+what that costs: "so the code check would skip it" — it had never been judged by the area rules at
+all. Mapped to pm, where the record it writes lives. Two **shrink-only** entries in
+`known-code-violations.ts` no longer existed, because the fan-out removed the code that caused them,
+so they are deleted — and **K-C5 is closed out BY NAME** in `brief11-s5-kernel.test.ts` rather than
+silently dropped: the work it named (read from Person, ADR-026) is what the replacement does. And a
+real new violation the fan-out introduced: `OwnershipValidation.ts` is **core** and imported
+`OwnerFinanceValidation` (**pm**) — core may not read pm. The schema now lives in core, where the
+column lives, and pm imports it.
+
+**2. ADR-018, and this is the reversal.** I had taken "the frozen keys go". The key has **always**
+emitted `0`, so keeping it makes the JSON byte-identical on real data, and removing it broke **five
+live screens**. `ownerOccupied: 0` stays; the **wire word stays `RENTED`** while the internal type is
+`OCCUPIED | VACANT` — which is the same call this change already made twice, for
+`Ownership.occupancyType` keeping `RENTAL` and the counts key keeping `rented`.
+
+**And then I measured it instead of asserting it.** Recorded the live answers, diffed them against the
+452-route fixture **using the test's own canonicalisation**, and got **ZERO changed bodies**. One route
+added, none removed, nothing else moved. My own first diff said "20 changed" — all of them **key order
+only**, which that test ignores; reading a plain `JSON.stringify` as the verdict would have sent me
+re-recording twenty bodies that had not changed. The fixture gained **one key** and every other
+recorded value was left untouched, so a real body change elsewhere still fails it.
+
+**3. The money one.** `RENT_FREE_LEASE_INHERITED` refuses a handover where the buyer would inherit a
+lease at zero rent — because he is billed the flat Management Charge every period, receives no rent,
+and **ADR-012 stops the disclosure telling him the rent**. Tested on `rentAmount <= 0` and **not** on
+"is the seller the tenant", which is the ruling's own preference: "the distinction it carried is a
+figure, not a kind". **A blocker and not a disclosure**, because ADR-012 decides what a buyer may be
+told and overriding an ADR is not mine to do. It is last of the five refusals, behind the four about
+money already in the books.
+
+**4. The new route.** It sat under `/owners`, which is **never gated** for a stated reason — "/owners
+writes User, which is platform's" — and it writes **pm's `Tenant`**, so a company without the module
+could create PM tenant profiles while `POST /admin/tenants` refused them. Now in `PM_GATED_MOUNTS`,
+where longest-match beats `/owners`, **and the frozen fixture now records that route as `403
+MODULE_DISABLED`** — the gate, captured in the record rather than claimed. Its idempotency was
+asserted and not enforced: `ONE_OWNER_TENANT_PROFILE_INDEX` is a **partial** unique index on
+`(companyId, personId)`, partial because most profiles carry no Person at all; the `tx` is required so
+the create and the Person link cannot be two steps; and `linkTenantToOwnerPerson` takes a `companyId`
+instead of trusting whoever calls it. The docstring that said a double-submit "cannot" duplicate now
+says what the database holds — **a claim the database does not hold is a sentence standing in for a
+constraint.**
+
+**5. A 500-unit batch.** `occupancyType` was accepted and ignored for **every** value on the assignment
+and ownership bodies long before the ruling, and the live web app still sends it. Refusing it there
+fixed an older, unrelated grievance inside a money change. Accepted and ignored again; the by-name
+refusal stays on the **lease**, where the word used to choose a behaviour.
+
+**6. The tests.** Nothing in the repository parsed `leaseCreateSchema` or `leaseUpdateSchema`, so the
+two exemptions at the heart of this rested on a hand-run. `src/areas/pm/one-occupancy-path.test.ts`
+pins both, and the fee claim with them — including the part that is easy to miss: **a FIXED fee WOULD
+bill in full on zero rent**, so the early return in `owner-ledger.service.ts` is the whole claim, not a
+tidy guard. Proved with a `tx` that throws on any access, so "it posted nothing" means it never
+reached the database. **One of my own cases was wrong about the code** — `Math.abs` means `-12` is
+collected as 12, not returned early — and that is written where the case sits rather than quietly
+removed.
+
+**7. The retired column.** `inferOccupancyType` inferred "there is an active lease" from
+`Lease.occupantType` being non-empty, while the schema tells the next reader that column is inert and
+that dropping it is a separate change. Drop it and those responses would report **VACANT for an
+occupied unit**. It takes the lease now, and the query selects `id` only, because existence is the
+whole answer.
+
+**AA is committed on its own branch and NOT landed, and it has not been re-reviewed since these
+fixes.** The reviewer's verdict was NO on the state it saw; seven things changed, three of them
+structural, so the next step is its gate and then a second look — not my word that I did what I was
+told.
+
+**L-56. I WROTE A SENTENCE STANDING IN FOR A CONSTRAINT, IN THE PARAGRAPH THAT NAMED THAT FAULT.**
+
+The first AA review found the owner-tenant-profile endpoint claiming a double-submit "cannot" duplicate
+a profile while nothing in the database stopped it. I corrected it by adding
+`ONE_OWNER_TENANT_PROFILE_INDEX`, a partial unique index on `(companyId, personId)`, and wrote beside
+it: *"A claim the database does not hold is a sentence standing in for a constraint."*
+
+A second reviewer, which had seen none of the work, took it apart three ways, and all three hold:
+
+1. **Nothing called it.** No up script, no down script, no mongo test, no runtime call. The precedent I
+   cited, `ONE_ACTIVE_MANDATE_INDEX`, is created by the step 8 up script and proven by
+   `mandate.mongo.test.ts`. So the sentence announcing that the database now held the promise **was
+   itself the false sentence** — the same fault, one layer up, in the commit that named it.
+2. **It could not have worked.** Its `listIndexes` read copied `mandate-index.ts`, whose filter is plain
+   equality. `src/areas/utility/bill-index.ts` documents in twenty lines that **Prisma cannot deserialise
+   a `listIndexes` reply describing a `$type` partial filter** — it throws `Unknown tagged value`. So the
+   second `ensure` call throws and the drop is unreachable. The reviewer proved it against the live
+   mongod. **The one precedent that applied was the one I did not read**, and it was in the same
+   codebase, written for this exact trap.
+3. **It asserted an invariant the system denies.** ADR-024: *"A login linked to several tenant profiles
+   is left unlinked, and logged."* Several profiles per Person is a state the design contemplates. The
+   service I wrote **in the same commit** says so in its own words. The index would have rejected
+   legitimate data and broken re-creating a profile after a soft delete, since its filter ignored
+   `isDeleted`.
+
+**Deleted, not wired up.** The docstring now states what is true and what is not guaranteed. Whether
+one-profile-per-Person is a rule at all is ADR-024's question and the owner's, not the endpoint's.
+
+**The lesson, and it is not "read the precedents".** I reached for a constraint because the complaint
+was "unenforced", without first asking whether the thing was supposed to be enforced. A constraint is an
+assertion about every row that will ever exist; I added one without checking the ADR that governs those
+rows, and the file I was editing contradicted me in plain English.
+
+**L-57. THE SECOND MONEY REFUSAL HAD TWO DEFECTS IN ONE LINE, AND NO TEST.**
+
+`RENT_FREE_LEASE_INHERITED` shipped with no test, in the change set whose own argument is that a
+hand-run is not a gate. Both defects were in the status filter, `notIn: ["PENDING", "CANCELLED"]`:
+
+- **It refused handovers on leases already over.** Terminating sets `terminatedAt` and **leaves
+  `endDate` alone**; I selected neither. A zero-rent lease terminated in June with a contract to 2027
+  refused a September sale, telling the operator to end a lease that had ended — escapable only by
+  falsifying a historical record or deferring the sale a year. **The sibling query twelve lines above
+  honours `terminatedAt`.** Five blockers in one function, four reading the same fact, and the fifth
+  inventing its own rule.
+- **It missed the harm it was written for**, by excluding `PENDING` — the **schema default**. A
+  zero-rent lease left pending and sold activated under the buyer with no blocker fired. **The guard I
+  deleted read `status: { in: ["ACTIVE", "PENDING"] }`**: the information was in the code I removed.
+
+Now asked of the dates, not the status word. Six mongo cases, both defects planted. One evasion named
+rather than hidden: `0.01` passes, because `MONEY_EPSILON` is `0.005`, and where a real rent begins is
+the owner's to rule.
+
+Also from that review: the refusal sat **fourth of five** while its comment said "LAST of the refusals
+on purpose", and the order made the one refusal with no remedy built hide behind the answerable one.
+And the characterisation fixture — the thing I had been pleased to measure — was committed at indent 2
+while the recorder writes indent 1, so the diff was **17,228 lines of reindentation** and the "zero
+changed bodies" claim could not be checked by reading. Re-written: **10 added, 0 removed**.
+
+**L-58. L-50 AGAIN, WORD FOR WORD, IN A SECURITY CLAIM ABOUT THE OWNER'S OWN ITEM.**
+
+His item: *"the owner's e-mail writable by an administrator — close it."* I swept the API, found
+`ownerUpdateSchema` has no `email` field and `updateOwner` writes only name/phone/isActive, concluded
+the owner's address was **not** writable, closed a different route, and wrote in a commit message that
+**"exactly ONE"** route writes an address.
+
+**It was open the whole time.** `PUT /api/v1/admin/users/:userId`, behind `authorize(UserRole.ADMIN)`,
+scoped by `companyUsersWhere` to `TENANT_ROLES` — which includes `PROPERTY_OWNER`. One request moved a
+property owner's login address. Through the manager mount the same handler serves
+`MANAGER_CREATABLE_ROLES`, which also includes `PROPERTY_OWNER`, so a **building manager** could too. I
+verified the route, the guard and the role list myself before accepting the finding.
+
+**How the sweep missed it.** I searched `user.update` data blocks for an `email` key **anchored at line
+start**. The write is `...(email !== undefined && { email: ... })` — `email:` sits mid-line after
+`&& {`. A sibling route hands a whole validated body to Prisma as `data`, where no literal `email`
+appears at all. Then I called it "all 34 call sites".
+
+**L-50 said it already:** *"Four from memory out of 109 is not a check, it is a sample — and I presented
+it as a check."* **A regex over source is a sample too.** The rule I am adding: a security claim about
+"nothing else can do X" is not reportable without a test at each door that X would pass through. Both
+routes now have one, twelve cases, each refusal RED against its handler as it stood.
+
+**And a second defect the reviewer found in my own fix:** it normalised only the **sent** address and I
+justified that by asserting the column is stored lower-cased. It is not — `User.email` is a plain
+`@unique` column and live routes wrote whatever case was typed. A stored `Ahmed@WaterCo.test` would
+have failed the comparison against its own pre-filled self and answered 409, **locking that user out of
+every future edit**. The failure the fix was shaped to avoid, reintroduced through the other side. Both
+comparisons now normalise both sides, with a mixed-case planted case — the one branch neither test
+covered, which is where the bug was.
+
+**What I am no longer claiming:** this does not close account takeover. The same handler still accepts a
+password for another user, so an administrator can set one and sign in — one request, no e-mail. And the
+chain I described needs platform staff: there is no unauthenticated reset flow in this API, and the
+invitation button is `GLOBAL_ADMIN` only. "Closes the other end" was too strong.

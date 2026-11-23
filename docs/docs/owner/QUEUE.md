@@ -1,3 +1,24 @@
+# Answered 23 Nov 22:35 — nothing on this list waits on me
+
+**New standing rule: a completeness claim is a measurement, and a regex is not one. To claim "all N
+sites", plant an N+1th and prove the sweep finds it.** A sweep that cannot find a planted site has
+counted nothing. (L-50's third appearance — close it by making the method answerable.)
+
+| # | item | the ruling |
+|---|---|---|
+| **land `spike/b19-int`** | authorised | **land it once its gate is green.** And the gate's own review is now **first after the landing**, not "on the list" — it decides what enters the branch and three mechanical plants are not a second pair of eyes |
+| **a "real" rent** | **keep the blocker at a deliberate zero; name no floor** | the evasion closes from the other side: **I am amending ADR-012 for this one case — the buyer is told the rent of a lease he inherits.** A buyer of an occupied unit buys the landlord's side of that lease; the rent is a term of the asset, not a fact about the tenant. **Block the nothing, disclose the rest** |
+| **admin password reset** | **refuse for `PROPERTY_OWNER` and any role whose money this system holds; staff logins unchanged** | *"it leaves a record"* is too weak — the record says a password was reset, **not that he then signed in as the owner and approved a payout.** Role narrowing needs no e-mail: build it now. The self-set link is the destination and is blocked on the owner's Resend |
+| **platform staff moving an address** | **keep it, audited with a required reason** | same shape as the module switch. **When platform e-mail exists, notify both the old and the new address** |
+| **one profile per Person** | **not a rule. ADR-024 stands, no index** | and AA makes it more true: an owner who is a tenant, or a tenant in two units, is now the ordinary case. An index would refuse legitimate data |
+| **`repost-guard.mongo.test.ts`** | **make the collision deterministic** | neither leave it nor weaken `entries > 2` — keep the proof, remove the dice |
+| **the over-constrained cache key** | **leave it** | an improvement, not a correction |
+| **the pdf accent** | **one recipe, joined by the drift test**, as ruled for V | not a second recipe, not a gap |
+| **the demo / port 8080** | **it should run** — the guides need captures | name the port and the script. **Do not kill a process you cannot name** |
+| **AA** | **a third review before D is built on it** | correct reading of the lane rule |
+
+---
+
 # The week of 23 November — the seven decisions are taken
 
 **Read `FROM-OWNER.md`'s top section, "a fresh week, and all seven decisions".** Nothing in
@@ -13,7 +34,11 @@ trimmed, reviewers stay on the strongest model.
 | 5 | **W's guard change** | **DONE** (`56b6567`). The declared `deleted` list, a stale declaration failing, and `contexts/ThemeContext.tsx` finally removed with its two colour pins. 4 of 4 plants |
 | 6 | **V and X** | **DONE** (`5587116`). One door for five colour entry points, and the drift join now points both ways. Two questions for him in TO-OWNER |
 | 7 | **J** | **DONE.** Registered, and the off switch proved before it was relied on: Ready → Disabled → Ready. It fired twice and the second cycle stopped itself correctly |
-| 8 | **D — the money lane opens** | **NOT STARTED.** The condition is met; AA sits in front of it in the lane and is blocked on four answers |
+| 8 | **§10.5 — the association list grouped by building** | **DONE** (`c24161a`). The register says which building, as a column and not only an order (his 18 Nov rule). 9 tests; the two-buildings-one-number case is the first |
+| 9 | **The owner's e-mail writable by an administrator** | **DONE** (`a4f9841`). I closed the wrong route first and reported the right one as not existing — TO-OWNER section 2, `RUN-DECISIONS` L-58. Two routes closed, 12 cases, both proved by plant |
+| 10 | **`detached-promises.test.ts` re-scanning ten times** | **DONE** (`dc79841`, `ca20f4c`). 44.2s to 20.1s, measured on a quiet machine both ways. Not a shared `beforeAll` — the probes scan ten different corpora — and five claims around it were corrected after review |
+| 11 | **I — the Prisma skew** | **NOT STARTED.** Its own run, its own gate, the five driver behaviours re-measured on the aligned pair first |
+| 12 | **D — the money lane opens** | **NOT STARTED.** The condition is met. It sits behind AA, which has been rejected twice and corrected twice and needs a third look before anything is built on it |
 
 **Decided and closed:** **(4)** the invitation link is **never** returned to an administrator — when e-mail cannot send the invitation **fails loudly**; platform e-mail is mine to supply. **(5)** the no-password rule is about *after*, not at birth — **leave creation and HRM alone**. **(6)** the **rent-ledger import is removed from Z entirely** — money wearing an import's clothes.
 
@@ -25,7 +50,7 @@ trimmed, reviewers stay on the strongest model.
 
 | # | item | status | the ruling |
 |---|---|---|---|
-| AA | **One occupancy path — `rented` / `owner-occupied` withdrawn** | next (lane) | FROM-OWNER 17:00. **The owner is named at registration; after that everything is a tenant, the owner included.** An owner living in his own unit is **a lease whose tenant is that owner's `Person`** — same screens, invoices, arrears, ledger. **The distinction was a figure, not a kind:** market rent, reduced rent or zero are one record with a different number. The fee computes from the lease, so **zero rent earns zero fee** and the fee machinery is untouched. Occupancy becomes unambiguous: occupied by a running lease, or vacant. **Nothing is deleted** — any owner-occupied row becomes a lease effective-dated from the date already on it; **measure how many exist first, and if zero there is no migration.** Money lane, reviewed by someone who did not write it |
+| AA | **One occupancy path — `rented` / `owner-occupied` withdrawn** | built; two independent reviews, two rejections, both corrected; awaiting a third. Reviews: TO-OWNER section 3, `RUN-DECISIONS` L-55 to L-57 | FROM-OWNER 17:00. **The owner is named at registration; after that everything is a tenant, the owner included.** An owner living in his own unit is **a lease whose tenant is that owner's `Person`** — same screens, invoices, arrears, ledger. **The distinction was a figure, not a kind:** market rent, reduced rent or zero are one record with a different number. The fee computes from the lease, so **zero rent earns zero fee** and the fee machinery is untouched. Occupancy becomes unambiguous: occupied by a running lease, or vacant. **Nothing is deleted** — any owner-occupied row becomes a lease effective-dated from the date already on it; **measure how many exist first, and if zero there is no migration.** Money lane, reviewed by someone who did not write it |
 | AB | **The association door must capture the owner** | **DONE 23 Nov** — API `c657691`, web `5bcd180` + `06d490e`; reviewed by a second pair of eyes | `OWNER_ON_FORM` is false for the association because its attach schema is `.strict()`. **Right call last night, incompatible with AA today.** The attach schema and service take the owner; `OWNER_ON_FORM` becomes true for all three doors. **The ruling allows no exception, and one of three doors is currently one** |
 
 # BUDGET, until the reset — Sunday 23 November, 3 PM — read before spending anything
@@ -81,7 +106,7 @@ rules after reading it, before K reaches the lane; it blocks nothing today.
 
 | # | item | status | the ruling |
 |---|---|---|---|
-| Z | **Excel import/export everywhere, with downloadable templates** | next — after the stack lands; not money; may run beside the lane | FROM-OWNER 06:50. **One engine**: template, export and validator generated from one column declaration per entity. **Import goes through the same service layer as the form — never raw to the database.** Dry-run first; rejected rows come back as an Excel with a Reason column. **No money through Excel in v1**: no payments, invoices, journal entries or leases. Export shows what the screen shows and never recomputes money. Off means gone covers templates too. Order: (a) one-hour inventory of existing sites, (b) buildings/units/tenants/owners, (c) unit types + plots + quota basis, (d) migrate the ad-hoc sites onto the engine |
+| Z | **Excel import/export everywhere, with downloadable templates** | queued — after the stack lands; not money; may run beside the lane | FROM-OWNER 06:50. **One engine**: template, export and validator generated from one column declaration per entity. **Import goes through the same service layer as the form — never raw to the database.** Dry-run first; rejected rows come back as an Excel with a Reason column. **No money through Excel in v1**: no payments, invoices, journal entries or leases. Export shows what the screen shows and never recomputes money. Off means gone covers templates too. Order: (a) one-hour inventory of existing sites, (b) buildings/units/tenants/owners, (c) unit types + plots + quota basis, (d) migrate the ad-hoc sites onto the engine |
 
 # The queue after the theme split and the building owner — 18 November 2026, 21:10
 
@@ -115,11 +140,11 @@ is answered. **Nothing in this queue is waiting for the owner.**
 | C | the quota tool, stage one | **LANDED** `dd207bb`, on an independent reviewer's verdict | **largest-remainder**, one point at a time to the largest fractional parts. **Tie-break deterministic and named: unit number ascending**, said in the response and on the screen. `tookRemainder` = "took one of the leftover points"; several rows carry it; the screen names all of them. Use `standingSharesWithDesignatedHolder`. **Zero share is refused** — a non-owing unit is an exclusion from the basis, not a zero, and comes to me as its own item |
 | B | the reservation link | **LANDED 22 Nov, BOTH HALVES.** API `4087f9d` (in `f596ce6..fd21032`); **web `16388bb` on `spike/b21-ui`**, committed on his word of 22 Nov — answer 2 is now the line on the page. Web guard **OK**, suite **125/125, `success: true`**, tsc 0 in source. Its mongo suite still did not run, and `spike/b21-ui` is **local-only — no upstream** | **1. Redact the body** — token replaced by a marker in the message log. **2. The line goes on the page:** *"This is an offer, not a reservation; the unit may be taken until your deposit is recorded."* **3. Record the mismatch, do not refuse it** — copy the quoted figures onto the reservation's event facts |
 | H | the granter's name on the allowance line | **DONE** `33e23d2` | `createdById` exists; the API does not return it. Add it to the payload. Never invent a name |
-| I | **the Prisma alignment** — `^6.19.0` / `^6.12.0` made one | next, **its own run, its own gate** | and **re-measure the five driver behaviours on the aligned pair before it lands**: the null filter, the silent coercion of a plain number into `BigInt`, the refusal of a fractional one, the legacy row needing no backfill. The suites' headers already record the versions |
+| I | **the Prisma alignment** — `^6.19.0` / `^6.12.0` made one | queued, **its own run, its own gate** | and **re-measure the five driver behaviours on the aligned pair before it lands**: the null filter, the silent coercion of a plain number into `BigInt`, the refusal of a fractional one, the legacy row needing no backfill. The suites' headers already record the versions |
 | J | **the durable loop** — a real scheduled task that survives the session ending | **DONE 23 Nov** — registered, and the off switch proved before it was relied on | over the hour: stop, write the line, back to the queue. Same seven rules. **Rule 7 holds however durable it is: it is not continuity** |
-| D | owner money re-keyed off login ids onto `Person` | next (lane) | unchanged |
-| E | the platform subscription invoice | next (lane, behind D) | unchanged |
-| K | **the supplier's share of a kept utility payment booked as the client's income** | next (lane, behind E) | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
+| D | owner money re-keyed off login ids onto `Person` | queued (lane) | unchanged |
+| E | the platform subscription invoice | queued (lane, behind D) | unchanged |
+| K | **the supplier's share of a kept utility payment booked as the client's income** | queued (lane, behind E) | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
 | L | the FIXED management fee's third answer | **DONE — the page is written**, `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md` | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
 | S | **A gate whose answer depends on the machine, not the code** | **DONE 23 Nov** — `5618306` on `spike/b21-ui`, pushed | Two found tonight, same family. **(a)** `tsconfig.json`'s `include` names `.next/dev/types/**/*.ts` explicitly, so excluding `.next` does not save it, and web `tsc` fails on an invalid file **the dev server writes** - Next edits that config itself, so the verdict turns on whether a dev server ran recently. **(b)** fixed already (`973a891`): the env guard blanked only keys a local `.env` happened to define, so a machine without one - i.e. CI - got no protection. **The rule to take from both: a gate must not be able to answer differently on two machines with the same code** |
 | T | **C's residuals, from the money review** | **DONE** — four fixed, the fifth left with a reason | **(a)** the save path's label is numbers-only, so a refusal raised without the preview still prints "Unit A-1" twice; **(b)** an N+1 **inside** the repeated-number branch is unpinned - the no-repeat case asserts zero reads, the two-Building case does not assert one; **(c)** "where those are equal" has no plural antecedent in the one-point sentence; **(d)** `compareUnitNumberThenId` is exported and imported nowhere; **(e)** `period-owners` still orders by raw id, now the only unit ordering in the file that is not the house order |
