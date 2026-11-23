@@ -1,46 +1,40 @@
 # To the owner
 
-22 November 2026, fifth run. Six sections. **Both halves of B and R are now committed. The API landed
-this morning at `fd21032`; the web half went in this evening on your word — three commits, the guard
-green. Two things are still not proved, and the web branch exists only on this machine.**
+23 November 2026, the week's list worked. Six sections. **Your three decisions that were work are
+done: the branch is pushed, the mongod gate run is green with every mongo suite running for the first
+time, and the merge is in. S, W and J are done. Four things need your word, and one of them is a
+money rule I will not invent.**
 
 ---
 
 ## 1. Where we are
 
-**API: `origin/phase-0/boundaries` @ `fd21032`.** Fast-forwarded from `f596ce6` on your word — 16
-commits, 88 files, 10,015 insertions, 630 deletions, no force, no merge. Verified by asking the remote
-with `git ls-remote`, not by trusting a local ref.
+**The web branch is published (decision 3, first, as you said).** `origin/spike/b21-ui` exists — 90
+commits that lived on one disk, plus five more since. **`origin/phase-0/screens` is still `980bfa1`,
+unmoved**, checked before and after, because the guard's whole value is that its fixed point does not
+move.
 
-**Web: `spike/b21-ui` @ `94cbed3`**, 90 commits ahead of `origin/phase-0/screens` @ `980bfa1`. The 13
-uncommitted entries are gone: **three commits, split by item.** By this project's own rule web work
-lands by staying on its work branch — the screens ref is the guard's fixed point and is never pushed
-to — so **this is the landing, and B is no longer half-landed.**
+**The whole API suite is green with every mongo suite running — the first time that has been true.**
 
-**But `spike/b21-ui` has no upstream and is not on `origin` at all.** 90 commits of web work, including
-tonight's three, exist on this machine and nowhere else. The API side is pushed; this is not. I did not
-create a remote branch on my own judgement (decision 3).
-
-| gate | result |
+| | |
 |---|---|
-| web diff guard, baseline `origin/phase-0/screens` | **`diff-guard: OK`**, exit 0 |
-| colour-layer self-test | **30/30**, 547 token references, 0 refused |
-| web suite | **125/125 tests, 46/46 suites — `success: true` *and* exit 0** |
-| `lib/building-owner.test.ts`, new | **7/7, and proved both ways** — 2 plants caught, file restored to blob `c8b21ca` |
-| `npx tsc --noEmit` | **exits 2 — and not because of this work.** 0 errors in source; every error is in a generated file (section 5) |
-| API gate, on the tree now at `fd21032` | unchanged from this morning: tsc 0, suite `pass: true` 308/308 files, 3262 tests |
+| verdict | **`pass: true`**, exit 0 — **both channels** |
+| `wholeSuiteTested` | **true** |
+| files / tests | **308/308**, **3285** tests |
+| hollow files, declared skips, partial skips | **0, 0, 0** |
+| wall | 9.9 minutes |
 
-**The two holes in the API's green are exactly where they were. Neither is closed by tonight:**
+**3262 tests yesterday against 3285 today is the 23 that had never run.** The mongod was dedicated to
+that run — port 27144, replica set `rs0`, its own dbpath, nothing else on it — because your
+one-mongod-per-agent finding asks for the exclusivity.
 
-- **All 30 `*.mongo.test.ts` files still skip.** `TIER2_INDEX_TEST_URL` is not set. Four are files in
-  those commits, including the suites written to prove **B's redaction** and **R's single-writer
-  behaviour** against a real mongod (decision 2).
-- **"Reviewed twice" is still shown by nothing.** The queue says R was reviewed twice. An uncommitted
-  diff could not show it, a committed one cannot, and landing it has not either.
+**Done and pushed:** **S** (`5618306`), **W** (`56b6567`), **AB's web half** (`5bcd180`), the **V/X
+web join** (`660f419`). **Committed, not landed:** the skip rule (`6e1e18c`) and what it found
+(`696cf23`) on `spike/b19-int`. **Built and not committed:** AA, AB's API half (under review), V and
+X, and decision 4.
 
-**`spike/b23-excel` @ `ae2ad5a` (item Z) is still out of fast-forward** — 16 ahead, 16 behind. `git
-cherry` calls one of its commits already applied and the other fifteen genuinely new. Not rebased: it
-is pushed (decision 1).
+**`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only).** Z's gate has
+been round three times and each round was a real finding rather than a retry — section 3.
 
 ---
 
@@ -48,155 +42,191 @@ is pushed (decision 1).
 
 | # | what | cost |
 |---|---|---|
-| 1 | **Rebase `spike/b23-excel`** onto the new target so item Z can land — decision 1. | **not measured**; `schema.prisma` touched on both sides |
-| 2 | **A gate run against a real mongod** — decision 2. | **one line and one gate run** — a mongod is already up here |
-| 3 | **Push `spike/b21-ui` to `origin`** so the web work exists in more than one place — decision 3. | **one push**, ~90 commits, a new remote branch |
-| 4 | **W's guard change** — your word was given 19 Nov 06:30, still unbuilt. Not a blocker now. | **not measured** |
-| 5 | **V and X** — the landed work already partly built both; whether it matches your rulings is unchecked. | **not measured** |
-| 6 | **S**, small, its own run. **Then the money lane opens with D** — the condition you set is met. | **not measured** |
-| 7 | **J** — register the durable loop, stop it once with the off switch, show you the line. | **not measured** |
+| 1 | **AA** — four decisions in section 4 before it can be committed. One of them makes it unusable as built. | built; **not measured** to finish |
+| 2 | **AB** — the reviewer's verdict, then commit both halves together. | review in flight |
+| 3 | **V and X** — commit, then the API gate. The pdf **accent** is still effectively unprotected (decision 3). | built; one gate run |
+| 4 | **Z's gate** — the sheet-engine plants have **not run at all** yet; only the suite has. Then tickets 01–04. | **not measured** |
+| 5 | **Decision 6** — take the rent-ledger import out of Z entirely. **Not started.** | **not measured** |
+| 6 | **I** — the Prisma skew, its own run and its own gate, the five driver behaviours re-measured first. **Not started.** | **not measured** |
+| 7 | **Then D**, and the money lane. **Not started.** | **not measured** |
+
+**Small items still open:** `detached-promises.test.ts`'s ten scans into one `beforeAll`; the owner's
+e-mail still writable by an administrator. **Left alone on your word:** the local
+`phase-0/boundaries`, port 8080.
 
 ---
 
-## 3. Landed
+## 3. Landed, and what each thing cost
 
-**API — `f596ce6..fd21032` on `origin/phase-0/boundaries`**, 16 commits. Your three items plus
-thirteen; the table is unchanged from this morning's page. **Items C and H landed on your word, not on
-a verdict of their own** — you named the branch, not those items, and the costs were in yesterday's
-decision 1.
+**Decision 2, and it earned itself back the moment it ran.** Measured before anything changed, on one
+skipped file: `success: true | total 3 | passed 0 | pending 3 | file status: "passed"`. **Both
+channels of the two-way rule said green about a file that tested nothing.** The gate now counts, per
+file, how many assertions ran; a file that ran none is a fault, by name. `--no-mongo` is the only way
+past and it cannot be mistaken for a full run — `noMongo` and `wholeSuiteTested` go in the verdict and
+the pass line says so in words.
 
-**Web — three commits on `spike/b21-ui`, tonight, author-only and zero attribution lines:**
+**Then 26 mongo suites ran 193 tests that had never executed, and four defects fell out.** All four
+were in the tests, not the product:
 
-| commit | item | files | diff |
-|---|---|---|---|
-| `1e388c7` | **R's web half** | 8 | 506 +, 8 − |
-| `16388bb` | **B's web half** | 1 | 6 +, 5 − |
-| `94cbed3` | **mine**, deliberately separate | 2 | 6 +, 3 − |
+- **The seller was stored with a string `companyId`** where every neighbouring insert used the
+  ObjectId. `Person.companyId` is `String @db.ObjectId`, so Prisma looked for an ObjectId and the raw
+  driver had stored a string: **every sales tick died on OWNER_NOT_FOUND.** The fixture's own comment
+  dates the seller to your ruling of 18 November, so **this broke the day R was built and nothing
+  saw it.** In the concurrent file it wore the worst possible face — both ticks lost, so the round
+  reported `won: 0`, which reads exactly like a locking bug.
+- **A test named "the index is the last word" never reached the index.** It built its row by
+  spreading the service's argument object, which carries `actor` — not a column — so Prisma refused
+  the create on its own input validation and **the write never reached mongo at all.**
+- **Three `assoc` suites shared one database and each dropped it in `beforeEach`.** Two landed in the
+  same shard, where files run in parallel, so one wiped the other mid-test. **Proved both ways: run
+  together they fail, run with `--no-file-parallelism` they pass — same code, same mongod.** The
+  third was alone in its shard and passed, which was the control. **The finding is worth more than
+  the fix: the suite's verdict depended on which files happened to share a shard.**
 
-**R's web half.** The owner field, required, searched across the whole company, with "This company
-owns it" as one click. `OWNER_ON_FORM` is the one map that decides whether the field is **rendered**,
-whether a save is **refused** without it and whether the attach body **carries** it — those three were
-separate once and two of them disagreed. The association is false in that map for a reason that is a
-fact about the API rather than a preference: its attach schema is `.strict()`, so a key its service
-cannot yet write would turn an attach that works today into a 400. **Two of the three doors are
-built** — `/associations/new-building` and `/real-estate/new-building`, each inside a folder whose
-layout already carries `ModuleGuard`, so off means gone for a typed URL too. **This closes the plan's
-first fault:** a company that bought Association Management alone could previously register a building
-only by walking through a product it had not bought.
+**S.** The rule is not the exit code, it is your sentence — "a gate must not be able to answer
+differently on two machines with the same code". **The fix could not go in `tsconfig.json`, because
+Next edits that file itself** and re-adds its own entries, so a fix there is one the framework can
+undo unnoticed. A new `tsconfig.gate.json` reads committed files only; the gate exits 0 or 1, never
+2, and **refuses rather than reporting diagnostics** when an input comes from `.next/` or a committed
+source file is missing from the program. The false declaration is corrected in the same commit, as
+you required. **And the proof taught me something: my first plant added the `.next/dev/types/**`
+glob and the gate did not fire — correctly, because `exclude` really does filter globs. The leak only
+ever comes through an import. I made, inside the proof, the same mistake the allowlist entry made**,
+and it is written beside the plant rather than quietly corrected.
 
-**B's web half.** Your answer 2, word for word, in the paragraph the previous author had marked *"LEFT
-EMPTY ON PURPOSE (18 November 2026)"* pending your ruling, in the exact spot that comment named. One
-sentence and no second one.
+**W.** The declared `deleted` list: answers only a `D`, needs a real sentence, and **a stale
+declaration fails** — otherwise the list becomes a standing permission, which is your "lie in the pin
+list" one level up. **And the deletion it was built for is done:** `contexts/ThemeContext.tsx`, which
+was not merely dead but a trap — it exported a hook with **the same name as the real one** and threw
+unless its provider was mounted, so an auto-import is one keystroke and the natural fix is to mount a
+second writer of the company's colour. Its two colour-guard pins left in the same commit, because
+that check fails a pin with no reference, **so the deletion and the pin removal cannot come apart.**
+4 of 4 plants.
 
-**The split needed no hunk surgery, and I checked rather than assumed.** B and R are file-disjoint
-here, unlike the API side where two files carried hunks from more than one item — so whole files were
-staged and the error that bit the API split could not occur. A manifest of all 13 entries' blob hashes
-was taken before the first commit and compared with `HEAD` after the last: **eleven match byte for
-byte, and the two that differ are exactly the two files `94cbed3` touches.** At `1e388c7` both still
-carried their inherited blobs. **The inherited work is in the history unaltered; my own change is
-isolated and attributable.**
+**J is registered, and the off switch was proved before it was relied on.** `sukaan-owner-loop`,
+hourly, `-StartWhenAvailable`, two-hour limit. **Ready → `Disable-ScheduledTask` → Disabled →
+`Enable-ScheduledTask` → Ready, at 18:16 +03:00.** Its own verdict script now answers 9 items next.
+
+> **A near-miss worth your attention.** My first DONE wording put the detail in the status column, and
+> `queue-has-next.ps1` matches `/\bnext\b/i` on that cell — so "`.next/`" and "Next" both counted and
+> the loop reported **two finished items as outstanding**. It would have done so for ever. The status
+> cells are short now and the detail is in the rulings column, which that script deliberately ignores.
+
+**§10.5 was already met and the queue did not know.** The association roster is grouped under its
+building, sorted by name, **Plots last**, in `AssociationDetailView.tsx` — commit `62fda63`, already
+on `origin/phase-0/screens`, i.e. in the guard's own baseline. It is also better than the section
+asked for: the building is kept as a **column** as well as a group header, citing your 18 November
+item 4, "grouping is navigation, the column is the fact". **Nothing to build.**
+
+**Decision 1, the merge: no conflicts, and I checked that rather than took it.** A builder reported
+zero, against both his expectation and yours. Re-derived from git independently: **229 blocks on the
+union of both sides, 229 in the result; nothing lost, nothing extra, nothing dropped from the base,
+and zero body lines missing.** The two sides added disjoint blocks, which is why git coped.
+
+**Z's gate, three rounds, each a finding:** (1) it failed on the four defects above, because they came
+in *with* `fd21032` and the fixes are the two commits after it — so `spike/b19-int` was merged in;
+(2) it then failed on one test that **passes in isolation** — `building-create.service.test.ts` walks
+all of `src/` synchronously, takes 1.9 s alone, and had **no explicit timeout** while every sibling
+scan declares 120 s. It is the exception and it is the one that flaked. Round three is running.
 
 ---
 
 ## 4. Decisions waiting
 
-**1. `spike/b23-excel` no longer fast-forwards — may I rebase it?** Unchanged. Item Z's fifteen commits
-are on it and the landing put the target 16 commits in front of its merge-base. **(a) RECOMMENDED:
-rebase onto `fd21032`, then run its gate.** `git cherry` says only the gate commit duplicates. **Cost:
-not measured — `prisma/schema.prisma` is edited on both sides, so expect conflicts I would resolve by
-hand.** **Why it needs your word:** that branch is **pushed**, so a rebase rewrites a shared ref and
-anyone tracking it gets a forced update. **(b)** Merge the target into it — no rewrite, costs a merge
-commit and the same conflicts. **(c)** Leave it; Z lands later and pays more. **If left undecided:
-item Z cannot land at all.**
+**1. AA is built and cannot be committed as it stands, and one reason is fatal.** Your measurement
+came back **zero**: across every database on this machine, **0 rows with `OWNER_OCCUPIED` and 0 active
+leases with `occupantType: OWNER`**. By your own test, **there is no migration.** (Honest limit: that
+is every database I can see here; there is no production database on this machine.)
 
-**2. Should a gate run against a real mongod now?** Unchanged, and tonight did not touch it: the web
-suite has no mongo half. All 30 mongo suites skip; four are files in the landed commits. **(a)
-RECOMMENDED: one gate run with `TIER2_INDEX_TEST_URL` set and one mongod to that run alone** — your own
-one-mongod-per-agent finding requires the exclusivity. **Cost: one line and one gate run.** A mongod is
-already listening on `127.0.0.1:27017`, replica set `rs0`, primary, which is what those suites need.
-**If left undecided:** B's redaction and R's single-writer behaviour stay proved by their non-mongo
-tests only, which is a weaker claim than the queue implies.
+**What the ruling removes is bigger than an enum.** On the lease validator, owner-occupied carried
+**two exemptions nothing else had: no tenant was required, and the rent was excused from the
+positivity check.** So it was not a kind of occupancy; it was a discount with a flag on it — your
+"two sets of money rules, and the second one is always the under-tested one", exactly. Both are gone.
 
-**3. May `spike/b21-ui` be pushed to `origin`?** New, and it is the one thing tonight's work does not
-settle. Ninety commits of web work — every screen on this branch, plus B's and R's halves — exist on
-**this machine only**. There is no `origin/spike/b21-ui`. **(a) RECOMMENDED: push it as a new remote
-branch.** **Cost: one push.** It is not a landing and it touches no shared ref: `origin/phase-0/screens`
-stays exactly where it is, so the guard's fixed point is untouched. **Why it needs your word at all:**
-it creates a branch on the remote that was not there before, and publishing is yours to authorise, not
-mine to assume. **(b)** Leave it local. **If left undecided:** a disk failure costs ninety commits, and
-nobody but this machine can see R's or B's web half.
+- **(a) THE FATAL ONE: nothing creates the owner's Tenant profile.** The validator now says "put his
+  Person in `tenants`", but `tenants` takes Tenant-**profile** ids, and the only code that made a
+  profile for an owner and linked it to his existing Person has no caller left. **So the
+  owner-occupier case — the case this ruling exists to serve — is currently unrecordable**, and a
+  hand-made profile risks the second Person ADR-024 exists to prevent. **(i) RECOMMENDED: the lease
+  create path, when the named tenant is the unit's owner, links a profile to his existing Person**
+  through the function that already does it — which is your "one record" read literally. **(ii)** The
+  owner is onboarded as a tenant by hand like anyone else, and we accept the duplicate-Person risk.
+  **Cost: (i) is not measured, and it is small.**
+- **(b) Frozen responses lose keys (ADR-018).** `ownerOccupied` leaves the building, admin and manager
+  dashboards, the owner summary and the unit-assignment meta. Two characterisation fixtures and
+  possibly the golden master must be re-recorded. The precedent (S8-13) is that a deliberate ADR-018
+  change gets a recorded decision, so I am recording it rather than smuggling it. **You cannot report
+  a withdrawn concept, so I believe this is forced** — I need you to say so.
+- **(c) A seller who is his own tenant at zero rent now stays on under the buyer**, because the
+  handover guard that refused an owner-occupier lease is gone. That is this ruling's own consequence
+  **and also a money rule nobody has stated.** I did not invent one.
+- **(d) Rent at zero is now legitimate, so the guard that caught a mistyped `0` cannot stay.** It is
+  named in the code rather than buried. If you want a confirmation step for a zero-rent lease that is
+  a screen decision and it is yours.
 
-**4. When the invitation e-mail cannot be sent, may a company administrator be handed the link?**
-Unchanged, and a question about **landed** code. While the link comes back in the response — and it
-does, because platform e-mail is unconfigured — an administrator reaches an owner's login in two calls.
-**(b) RECOMMENDED, but only together with configuring platform e-mail: estimated half a day, not
-measured.**
+**2. The pdf ACCENT colour is still effectively unprotected, and the brand is not.** X says "the pdf
+pair also passes the same contrast boundary as the dashboard pair", and that is what was built,
+literally. The consequence: the brand colour — the one that prints the amount a tenant owes — **is**
+protected (`#fffde0` refused at 1.03), but the **accent is never refused**, because the dashboard
+computes its own ink for it. **A document-specific check (brand as text on white paper) is a recipe
+the web does not have, so it was not invented.** **(a) RECOMMENDED: leave it as your words say and
+record the gap** — the figure a tenant owes is the thing that mattered. **(b)** Rule a document recipe
+and it gets built. **Cost: (b) not measured.**
 
-**5. How far does "an administrator does not type an owner's password" reach?** Not to **creation**
-(four screens, "at birth, never after") and not to **HRM**, verified bounded to logins it created
-itself. Both are working screens, so I have touched neither. **Cost: not measured.**
+**3. `colourWarnings` is a new response key** on the profile PUT and both global company routes,
+present only when a graphic check fails, so every other answer is unchanged. Additive under ADR-018.
+**I think it is fine and it is your call.**
 
-**6. The rent-ledger import** (asked 19 November, seven runs without moving). Leave it, remove it, or
-keep it as pre-fill only? **Cost: not measured.**
+**4. The assoc head owner cannot be changed after attach.** The assoc PATCH does not take it, where
+sales' does. Your ruling spoke of **registration**, so it was left — but a row that predates today
+has no way to gain an owner. **(a) RECOMMENDED: leave it; "named at registration" is what you ruled.**
+**(b)** The PATCH takes it too. **Cost: (b) not measured, small.**
 
-**7. The web half of item Z, tickets 01–04** (seven runs without moving). There is no screen for any of
-01 to 04; tickets 01 and 03 do say "from the Buildings screen", so it is unmet rather than descoped by
-me. **Still behind decision 1.**
-
-**L, the FIXED management fee** — deferred by you; you rule before K reaches the lane. Blocks nothing
-today.
+**Still yours, and I am not pretending otherwise:** Resend and the CREDENTIALS template (which now
+blocks every invitation by design — decision 4 is built), the five runbook steps on the leaked
+database credentials, the e-mail footer, the Shop & Stock price, and **L**.
 
 ---
 
 ## 5. Found, not fixed
 
-- **The web typecheck gate cannot answer, and its own allowlist says the hole is closed.** `npx tsc
-  --noEmit` exits **2** on a clean tree. Next 16.2.1 regenerates the gitignored `next-env.d.ts`
-  containing `import "./.next/dev/types/routes.d.ts";`, and that generated file uses syntax tsc 5.9.3
-  cannot parse. The declared remedy in `harness/allowlist.json` is `tsconfig.json`'s
-  `exclude: [".next"]`, reasoned *"any dev server could break the gate"* — but **`exclude` only filters
-  `include` globs and cannot keep out a file that is imported.** `tsc --explainFiles` says it plainly:
-  *"Imported via "./.next/dev/types/routes.d.ts" from file 'next-env.d.ts'"*. **0 errors in source, and
-  the filtering that establishes that is mine, not the gate's.** The entry asserting otherwise is the
-  dangerous part. Not fixed: the remedy touches a file the guard holds under a declared reason that
-  would have to change with it.
-- **Four of the "13 uncommitted entries" were never changes.** `PersonSelect.tsx`,
-  `businesses-parts.tsx`, `businesses-types.ts` and `buildings/new/page.tsx` are **byte-identical to
-  `HEAD`** — `git hash-object` on each returns the `HEAD` blob exactly. They were line-ending noise held
-  open by stale stat info, and **this page has been counting them as work for days.** The real figure
-  was **9 files, not 13**. Same family as the entry below, from the other direction: there `git status`
-  said clean while the bytes differed; here it says modified while they do not.
-- **`git status` is not an authority on whether a file matches `HEAD`.** O/P's fixture hunk swapped
-  `#000000` for `#2563eb` — the same length — so the size never moved and a fast write left the mtime
-  inside the tick git's index had recorded. `git add` staged nothing and `git status` reported clean
-  **while the bytes differed from `HEAD`**.
-- **Two comments described a third door that does not exist.** Both named `?for=pm|assoc|sales` as an
-  entry point. Nothing reads a query parameter — `buildings/new/page.tsx` renders the wizard with no
-  door. Corrected in `94cbed3`, as its own commit after the two item commits, so the inherited work is
-  in the history as written. **Building the third door was not asked for and I did not build it.**
-- **The gate that authorised the API landing is mine and reviewed by nobody.** It decided whether
-  10,015 insertions could enter the branch. Three mechanical plants are evidence; they are not a second
-  pair of eyes. Unchanged, and the landing made it matter more rather than less.
-- **The local `phase-0/boundaries` is 261 commits behind `origin/`**, with a dirty worktree in
-  `C:/dev/sukaan-wt/b11-s4`. Not reset: resetting a branch somebody may be mid-way through is not a
-  tidy-up.
-- **U's cause is contained, not removed.** `detached-promises.test.ts` still re-scans every source file
-  ten times; it now does so alone, costing 44.7 s of the run's 329.
-- **An owner's e-mail address is still writable by an administrator**, and the invitation route mails
-  the link to whatever address is on the row. Same family as decision 4. Landed.
-- **Something holds port 8080 and does not answer HTTP.** Six seconds, no response. Not killed, not
-  called the demo.
+- **A verdict I nearly read from the wrong channel, twice in one run.** The harness reported the first
+  mongod gate run as "exit code 0" while its verdict said `pass: false` — because my command ended
+  `; echo "GATE_EXIT=$?"` and the **echo's** code is what the harness saw. Later, `grep -c 'error TS'`
+  returned `0` and **grep exits 1 on a zero count**, which broke an `&&` chain so vitest never ran —
+  and the "exit=1" I printed was grep's, not the suite's. **The house rule needs its second half: never
+  read a verdict from the exit code of a pipeline you appended something to.**
+- **The gate's first skip message blamed the wrong variable.** It named `TIER2_INDEX_TEST_URL`, true of
+  26 of the 30 mongo suites and false of four — three `assoc` ones read `ASSOC_MONGO_TEST_URL` and
+  `double-sale` reads `TITLE_TEST_URL`. **A gate that guesses a cause is worse than one that reports
+  only what it measured, because the guess is what gets acted on.**
+- **My own refusals were written with zod's `errorMap`, which zod 4.3.6 silently ignores** — the
+  message falls back to "Invalid input: expected \"TENANT\"". Proved at runtime, not read off the
+  typings. **Silently is the part that matters: the refusal would have existed and said nothing
+  useful**, which is the fault it was written to prevent. A builder caught it.
+- **A comment in `CompanyController.ts` still says the re-invite route is "where the link is handed
+  over".** Decision 4 makes that false. It is not fixed only because another agent was editing that
+  file while I wrote this; it is the first thing on the next pass.
+- **The V/X drift join was one-sided when built** — the API's test pinned figures from the web, so a
+  change to the web would have reddened only the API's suite, and nobody runs both suites on one
+  keystroke. Closed: both sides pin the literals now, proved by planting `AA_TEXT = 4.4`.
+- **3-digit hex is now a 400** on `POST /global/company/setup` and `PUT /global/company/update/:id`,
+  and stored colours are lower-cased on more doors than before. Nothing in the web tree sends a
+  3-digit value, but a stored unreadable colour that a form re-sends unchanged will now refuse to save.
+- **"Reviewed twice" is gone from R's queue row**, per your rule that a row claiming a review carries
+  the path to it or does not claim it.
+- **The gate that authorised the landing is still reviewed by nobody.** Your words, and still true.
+- **U's cause is contained, not removed** — the ten scans are still ten.
 
 ---
 
 ## 6. What only the owner can supply
 
-- **Whether `spike/b23-excel` may be rewritten.** Decision 1. It is pushed; I will not force a shared
-  ref on my own judgement.
-- **A mongod**, if B's and R's mongo suites are to be proved rather than skipped. Decision 2.
-- **Whether the web branch may be published to `origin`.** Decision 3. Ninety commits are on one disk.
-- **The word that opens the money lane with D.** The condition you set for it is met.
-- **Platform e-mail (Resend, and the CREDENTIALS template).** Decides decision 4.
-- **The five still-live runbook steps** on the leaked database credentials in the predecessor
-  repository's history (ADR-047(a), ADR-049 U13).
-- **Whether the demo should be running**, and on what.
+- **AA's four answers**, especially (a): as built, an owner cannot be recorded as living in his own
+  unit, which is the case the ruling exists for.
+- **Whether the pdf accent needs a document recipe**, or the gap is accepted as your words imply.
+- **Resend and the CREDENTIALS template.** Decision 4 is built, so **until these exist nobody can be
+  invited at all** — which is the state you called correct.
+- **The word that opens the money lane with D.** The condition you set is met and I have not opened it.
+- **The five runbook steps** on the leaked database credentials (ADR-047(a), ADR-049 U13).
+- **Whether the demo should be running**, and on what. Port 8080 is still named and still not killed.

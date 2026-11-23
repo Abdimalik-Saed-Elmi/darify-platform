@@ -1,3 +1,212 @@
+# From the owner — one occupancy path, and the rest of the small work, 23 Nov 2026, 17:00
+
+This is the week's whole hand-off in one note. **A ruling that removes a concept, the gap it
+exposes in work that landed last night, and every small thing still open with its answer.**
+
+---
+
+## 1. The ruling: the owner is named at registration. After that, everything is a tenant
+
+The company has decided, and I am ruling it as written:
+
+> **When a building is registered as property, its owner is stated then — and that is the end of
+> the owner question. From that point everything is a tenant. Even the owner, if he wants to live
+> in his own unit, is handled as a tenant and as nothing else.**
+
+**So `rented` versus `owner-occupied` is withdrawn. There is one occupancy path.**
+
+### Why this is right, and not merely simpler
+
+**Two modes is two sets of money rules, and the second one is always the under-tested one.** We
+have spent a month finding exactly that shape — a second path that looked finished and had never
+run. This removes one before it can earn its own set of defects.
+
+**And the distinction it was trying to carry is a figure, not a kind.** The difference between a
+let unit and an owner living in his own flat is **what the lease says**, not what the unit *is*.
+A lease at market rent, a lease at a reduced rent, a lease at zero — all three are the same
+record with a different number on it.
+
+### What follows, mechanically
+
+- **An owner living in his own unit is a lease whose tenant is that owner's `Person`.** One
+  record. Same screens, same invoices, same arrears, same ledger.
+- **Occupancy stops being ambiguous.** A unit is occupied by a running lease or it is vacant.
+  Nothing else. **Today nobody can tell you whether "32 occupied of 42" counts owner-occupied
+  units, and that is the real cost of the flag.**
+- **The management fee answers itself.** The company's 8% is computed from the lease. A lease at
+  zero earns zero. **The company decides per unit by what it writes on the lease, never by a
+  mode.** No new rule, and the fee machinery is untouched.
+- **The owner's statement shows both sides, and that is correct.** He is owed rent as owner and
+  owes it as tenant. At zero both are zero. **Showing it is more honest than a flag that hid it.**
+- **It is a money change: the money lane, one at a time, reviewed by somebody who did not write
+  it.** It touches leases, occupancy and the fee.
+- **Nothing is deleted.** If any unit carries the owner-occupied flag today, each becomes a lease
+  with the owner as tenant, effective-dated from the date already on the record. **Measure how
+  many exist before writing a migration — if the answer is zero, there is no migration.**
+
+## 2. The gap this exposes in last night's work — close it
+
+**`OWNER_ON_FORM` is false for the association**, because its attach schema is `.strict()` and a
+key the service cannot write would turn a working attach into a 400. That was the right call
+last night. **It is not compatible with the ruling above.**
+
+**A building registered through the association door must capture its owner like every other
+door.** So: the association's attach schema and service take the owner, and `OWNER_ON_FORM`
+becomes true for all three. **The ruling says the owner is named at registration with no
+exceptions, and one of the three doors is currently an exception.**
+
+---
+
+## 3. Everything else still open, with its answer
+
+| # | item | ruling |
+|---|---|---|
+| **S** | the typecheck gate and its false allowlist entry | **one change.** A gate that cannot answer must say so and fail — never exit 2 and be read by hand. Correct the declaration in the same commit |
+| **W** | the guard's `deleted` list | **authorised 19 Nov, build it.** Its own change, reviewed by someone who did not write it |
+| **V / X** | contrast at the boundary; one hex validator everywhere | **verify against the 19 Nov rulings rather than assume.** Six-digit lower-cased hex on both API routes and the pdf pair; the pdf pair passes the same contrast boundary |
+| **J** | the durable loop | register it, **then stop it once with the off switch and show me the line.** A kill switch proved before it is needed is the only kind that counts |
+| **I** | the Prisma skew `^6.19.0` / `^6.12.0` | **its own run, its own gate**, and re-measure the five driver behaviours on the aligned pair **before** it lands |
+| **§10.5** | the association list grouped by building | **one change to a list component.** No new route, no new screen — the structure is already in the data |
+| — | the owner's e-mail writable by an administrator | **same family as the invitation link: close it.** An administrator who can change the address can redirect the invitation |
+| — | `detached-promises.test.ts` re-scanning every file ten times, 44.7s of 329 | **one shared scan in `beforeAll`**, exactly as the earlier flake was fixed |
+| — | the local `phase-0/boundaries`, 261 behind, dirty worktree in `b11-s4` | **leave it.** Resetting a branch somebody may be mid-way through is not a tidy-up. You were right |
+| — | port 8080 | **leave it, keep it named.** Not the demo, not killed |
+| — | the service-provider guide's 11 captures, the stale `08-record-payment`, the remaining roles | **after the week's build work**, not before |
+| — | the duplicate-person list | **not this week.** There is no list; build the list before the screen |
+
+---
+
+## 4. Mine, and I am not pretending otherwise
+
+Resend and the CREDENTIALS template · the five live runbook steps on the leaked database
+credentials · the e-mail footer details · the Shop & Stock add-on price · my ruling on **L**.
+
+**And the company has more coming.** Expect another ruling from me this week; do not hold work
+for it.
+
+---
+
+# From the owner — a fresh week, and all seven decisions, 23 Nov 2026, 16:50
+
+The limit reset this afternoon. **The budget rules of 19 November are lifted** — except the two
+that were never about money: **files stay trimmed** (reading 177KB a cycle was waste, not
+caution), and **reviewers stay on the strongest model**. Builders may go wide again.
+
+**B and R are landed on both sides. That was the week's work and it is done.** Everything below
+is a decision you asked for.
+
+---
+
+## Decision 1 — merge, do not rebase
+
+**Merge `fd21032` into `spike/b23-excel`. Take the merge commit.**
+
+The branch is **pushed**. A rebase rewrites a ref somebody or something may be tracking, and the
+conflicts are identical either way — so the rebase buys a tidier history and pays for it with the
+one class of accident that costs a day. **A merge commit on a spike branch is noise nobody will
+ever read. A forced update on a shared ref is a morning.**
+
+Resolve the `schema.prisma` conflicts by hand as you said, and **run Z's gate on the result before
+anything else touches it.**
+
+## Decision 2 — yes, and make the skip impossible
+
+**Set `TIER2_INDEX_TEST_URL` and run the gate with one mongod to that run alone.** Your own
+one-mongod-per-agent finding is the reason for the exclusivity.
+
+**And then close the hole underneath it, which is the real finding:** thirty suites skipped
+silently and the gate stayed green. **A suite that skips is not a suite that passed.** The gate
+must refuse — by name — when a mongo suite skips, unless the run declares it is the no-mongo run.
+**This is the same fault as a plant that never applied: a green that means "I never tested it",
+wearing the face of "it held."** Third time this month. Fix it where it cannot recur.
+
+## Decision 3 — push it, today, before anything else
+
+**Yes. Push `spike/b21-ui` to `origin` as a new remote branch.**
+
+Ninety commits on one disk is not a risk I am willing to carry for another night, and it touches
+no shared ref — `origin/phase-0/screens` stays exactly where it is, so the guard's fixed point is
+untouched. **Do this first, before the merge, before the gate run.** It is one push and it ends
+the only genuinely unrecoverable exposure on the list.
+
+You were right to ask rather than assume. **Publishing is mine to authorise, and it is
+authorised.**
+
+## Decision 4 — no. The link is never handed to an administrator
+
+**Stop returning the invitation link in the response.** When platform e-mail cannot send, the
+invitation **fails loudly and says platform e-mail is not configured.**
+
+An invitation link is a credential. **Handing an owner's login to a company administrator in two
+calls destroys the one thing we are actually selling** — that the record says who did it. We spent
+five money-lane items making the audit trail true; we will not hand away the key to save a
+configuration.
+
+**And the blocker is mine, not yours: I owe you Resend and the CREDENTIALS template.** Until I
+supply it, nobody can be invited, and that is the correct state — **an invitation that cannot be
+sent should fail, not find another way out.**
+
+## Decision 5 — leave both. The rule is about *after*, not *at birth*
+
+**The rule is: an administrator must never set or reset a password on an account that already
+exists.** That is the one that lets somebody enter an owner's account quietly.
+
+**At creation, somebody must set a first credential — that is unavoidable and it is not the
+fault.** And HRM is bounded to logins it created itself, which you verified. **Both screens work;
+touch neither.** Nothing to spend here.
+
+## Decision 6 — the rent-ledger import comes out of Z entirely
+
+**Remove it.** Not pre-fill, not later in Z. Item Z's own rule says **no money through Excel in
+v1** — and a rent ledger is money wearing an import's clothes. Seven runs without moving is the
+plan telling us what it thinks of it.
+
+**If it ever returns it is a money-lane item with a reviewer, not an import feature.**
+
+## Decision 7 — tickets 01–04 are unmet, not descoped, and they follow the merge
+
+You were right not to quietly drop them. **Build them after decision 1 lands**, from the Buildings
+screen as the tickets say.
+
+---
+
+## And two things you found that outrank the decisions
+
+**The web typecheck gate cannot answer, and its allowlist says the hole is closed.** The exit-2 is
+not the dangerous part — **the dangerous part is the declaration asserting a remedy that cannot
+work**, since `exclude` only filters `include` globs and cannot keep out an imported file. **That
+is the W fault again: a false sentence sitting in the only place the guard trusts.**
+
+**Fix both in one change, as item S**, and take the rule with it: **a gate that cannot answer must
+say so and fail. It must never exit 2 and be interpreted by hand** — least of all by the person
+whose work it is judging. Correct the allowlist entry in the same commit.
+
+**"Reviewed twice" is shown by nothing.** Then the queue must stop saying it. **From here, a row
+claiming a review carries the path to the review document, or it does not claim it.** A status
+nobody can check is worse than no status, because it is believed.
+
+**And the gate that authorised 10,015 insertions is reviewed by nobody.** Three mechanical plants
+are evidence; they are not a second pair of eyes. **It gets a reviewer that did not write it,
+before the next landing** — not today, but on the list and not quietly.
+
+---
+
+## The order for this week
+
+**1.** Push the web branch. **2.** The mongod gate run, and the skip-is-not-a-pass fix. **3.** The
+merge, then Z's gate, then tickets 01–04. **4.** S — the typecheck gate and its false allowlist
+entry. **5.** W's guard change, authorised 19 Nov and still unbuilt. **6.** V and X checked
+against my rulings rather than assumed. **7.** J — register the loop and prove the off switch
+once.
+
+**Then the money lane opens with D.** The condition I set is met, and I am not adding another.
+
+**Still mine to supply, and I am not pretending otherwise:** Resend and the CREDENTIALS template,
+the five live runbook steps on the leaked database credentials, the e-mail footer details, the
+Shop & Stock add-on price, and my ruling on L.
+
+---
+
 # From the owner — Excel in and out, everywhere, 19 Nov 2026, 06:50
 
 New item **Z** (the letter Y is already taken in the queue). Excel import/export across the system, with downloadable templates. Some screens

@@ -587,3 +587,190 @@ must never be pushed to - so these three commits *are* the landing and **B is no
 What is new and worth his word: **`spike/b21-ui` has no upstream and does not exist on `origin` at
 all.** 90 commits of web work, including today's three, exist only on this machine. The API side was
 pushed; this is not, and I did not create a remote branch on my own judgement.
+
+---
+
+# 23 November 2026 — the week's list, worked
+
+**L-29. THE WEB BRANCH IS PUBLISHED (his decision 3, "push it, today, before anything else").**
+`spike/b21-ui` had no upstream and did not exist on `origin` at all. Pushed as a new remote branch;
+confirmed by asking the remote with `git ls-remote`, not a cached ref. **`origin/phase-0/screens` is
+still `980bfa1`, byte for byte** — checked before and after, because the guard's whole value is that
+its fixed point does not move. Ninety commits of web work stopped living on one disk. Later the same
+day, S and W went up on top (`5618306`, `56b6567`), each verified against the remote tip.
+
+**L-30. "A SUITE THAT SKIPS IS NOT A SUITE THAT PASSED" — and what it found is worth more than the
+rule.** His decision 2. Measured before changing anything, on one skipped file:
+
+```
+success: true | total 3 | passed 0 | pending 3 | failed 0 | file status: "passed"
+```
+
+**Both channels of the two-way rule said green about a file that tested nothing.** The reporter has no
+word for "ran none of its tests": it writes `passed` on the file and files the tests under
+`numPendingTests`, which no rule read. So the gate now counts, per FILE, how many assertions actually
+ran; a file that ran none is a fault, named. Per file and not per shard, because a shard total cannot
+say which file was hollow and the refusal has to name it. `--no-mongo` is the only way past, and a
+declared run cannot be mistaken for a full one — `noMongo` and `wholeSuiteTested` go in the verdict,
+every excused file is listed, and the pass line says in words that it was not the whole suite. The
+declaration is not a hatch: a hollow NON-mongo file is refused whatever is declared, and a plant
+proves it.
+
+**THE GATE'S FIRST MESSAGE BLAMED THE WRONG VARIABLE.** It said "TIER2_INDEX_TEST_URL is set but did
+not match 127.0.0.1" — true of 26 of the 30 mongo suites and false of four: the three `assoc` ones
+read `ASSOC_MONGO_TEST_URL` (and want a URL carrying a `<name>_test?` database) and `double-sale`
+reads `TITLE_TEST_URL`. **A gate that guesses a cause is worse than one that reports only what it
+measured, because the guess is what gets acted on.** It points at the file's own header now.
+
+**AND IT STOPPED ITS OWN PROOF, correctly.** `prove-suite-shards.js` runs `--only=src/lib`, which
+contains a mongo suite, so its BASELINE became unclean the instant the rule existed — and it refused
+to judge four plants against a baseline that already had a fault in it. The proof declares
+`--no-mongo` now, with the reason written beside it: setting a database URL there instead would make
+the gate's own proof need a database to answer.
+
+**L-31. FOUR DEFECTS IN SUITES THAT HAD NEVER ONCE RUN, and one of them was R's, landed yesterday.**
+With all three URLs set against one dedicated mongod (`127.0.0.1:27144`, replica set `rs0`, its own
+dbpath, nothing else sharing it), every one of the 30 mongo suites ran — **193 real tests that had
+never executed** — and they were not green.
+
+- **The seller was stored with a STRING `companyId`.** `Person.companyId` is `String @db.ObjectId`:
+  Prisma queries it as an ObjectId while the fixture writes through the RAW driver, which stores
+  exactly what it is handed — and it was handed the hex string, where every neighbouring insert in the
+  same block used the ObjectId. So `livePerson` matched nothing and **every sales tick died on
+  OWNER_NOT_FOUND**. The fixture's own comment says the seller became "required with the tick since
+  the owner's ruling of 18 November 2026", so **this broke the day R was built and nothing saw it.**
+  In the concurrent file it wore the most misleading face available: both ticks lost, so the round
+  reported `won: 0`, which reads exactly like a locking bug and was nothing of the kind.
+- **A test named after an index never reached the index.** "The index is the last word" built its row
+  by spreading `base`, the SERVICE's argument object, which carries `actor` — not a column. Prisma
+  refused the create on its own input validation and **the write never reached mongo**, so the unique
+  index the case exists to prove was never exercised once.
+- **Three suites shared one database and each dropped it in `beforeEach`.** All three `assoc` suites
+  pointed Prisma at the database named in `ASSOC_MONGO_TEST_URL`; two landed in the same shard, where
+  vitest runs files in parallel, so one dropped the database out from under the other mid-test. The
+  failures read like product bugs — "Building not found", "Unit(s) not found in your company", a
+  transaction aborted, an empty array where three ids belonged. **Proved both ways: the two
+  co-sharded files run together FAIL and run with `--no-file-parallelism` PASS, same code, same
+  mongod.** The third assoc suite was alone in its shard and passed, which was the control. Each now
+  derives its own database, as every TIER2 suite always has — these three were the exception.
+  **The finding worth more than the fix: the suite's verdict depended on which files happened to
+  share a shard.** Same family as a gate that answers differently on two machines; here it answered
+  differently on two shard arithmetics.
+- **A sharp edge recorded because it cost time:** `const URL = process.env.ASSOC_MONGO_TEST_URL`
+  SHADOWS the global `URL` constructor in those modules, so `new URL(...)` threw "URL is not a
+  constructor". It is `new globalThis.URL(...)`.
+
+**AFTER: `pass: true` and exit 0 — both channels — `wholeSuiteTested: true`, 308/308 files, 3285
+tests, 0 hollow, 0 declared skips, 0 partly skipped, 9.9 minutes.** The 3262 of yesterday against
+3285 today is the 23 tests that had never run. Committed as `6e1e18c` (the rule) and `696cf23` (what
+it found), kept separate so the findings are legible.
+
+**L-32. A VERDICT I NEARLY READ FROM THE WRONG CHANNEL, twice in one run.** The first mongod gate run
+was reported by the harness as "exit code 0" while its verdict said `pass: false` — because my command
+ended `; echo "GATE_EXIT=$?"`, and the **echo's** exit code is what the harness saw. The gate's own
+code was 1, in the output. Later, `npx tsc ... | grep -c 'error TS'` returned `0` and **grep exits 1
+when the count is zero**, which broke an `&&` chain so vitest never ran at all — and the "exit=1" I
+printed was grep's, not the suite's. Both times the authoritative channel (verdict.json, then a
+re-run with the JSON reporter) settled it. **The house rule is not only "never grep a verdict from
+human output"; it is also "never read a verdict from the exit code of a pipeline you appended
+something to."**
+
+**L-33. ITEM S: THE RULE IS NOT THE EXIT CODE, IT IS THE MACHINE.** His queue wording is sharper than
+the symptom — "a gate must not be able to answer differently on two machines with the same code" —
+and his 16:50 note adds "a gate that cannot answer must say so and fail... Correct the allowlist entry
+in the same commit."
+
+**Where the fix could NOT go: `tsconfig.json`, because NEXT EDITS THAT FILE ITSELF** and re-adds its
+own include entries, so any fix written there is one the framework can undo unnoticed. So that file is
+left exactly as Next wants it, and the gate reads a new `tsconfig.gate.json` whose inputs are
+committed files only, with `harness/gate-env.d.ts` supplying the two reference directives the
+generated `next-env.d.ts` actually contributes. `include` is listed wholesale because `extends` merges
+`compilerOptions` but **not** `include`/`exclude`.
+
+`harness/typecheck-gate.mjs` exits 0 or 1, never 2, and **refuses rather than reporting diagnostics**
+when either declared rule breaks: no input may come from `.next/`, and every committed `.ts`/`.tsx`
+must be in the program — because a directory added and forgotten would shrink the check silently,
+which is green-by-checking-less.
+
+**The declaration was the dangerous half, and correcting it taught the proof something.** The allowlist
+claimed `exclude: [".next"]` closed the hole. **My first plant added the glob `.next/dev/types/**` to
+`include` — and the gate did not fire, correctly: `exclude` really does filter include GLOBS.** The
+leak only ever comes through an IMPORT, which `exclude` cannot touch. So the plant now adds
+`next-env.d.ts`, which is what `tsconfig.json` does. **I made, inside the proof, the same mistake the
+allowlist entry made** — and it is written beside the plant rather than quietly corrected. 3 of 3
+caught; 1170 files checked, 0 from `.next/`, 0 errors, with the generated file present on disk and a
+dev server running.
+
+**L-34. ITEM W: A DECLARATION THAT EXPIRES BY CONSTRUCTION.** Authorised 19 November 06:30. The
+`deleted` list answers only a `D`, needs a real sentence, and **a stale declaration fails the guard** —
+an entry that answered no deletion in this diff is a refusal, because otherwise the list becomes a
+standing permission to delete those paths, which is the same "lie in the pin list" he refused one
+level up.
+
+**And the deletion it was built for is done:** `contexts/ThemeContext.tsx`, dead for days with the
+colour guard's own advice on it unfollowable. Not merely dead but a trap — it exported a hook named
+`useCompanyTheme`, **the same name as the real one**, and threw unless its provider was mounted, so an
+auto-import is one keystroke and the natural fix for the error it throws is to mount a second writer
+of the company's colour. Its two PINNED entries left `colour-layers.mjs` in the same commit, because
+that check fails an entry with no reference — **so the deletion and the pin removal cannot come
+apart**, which is the property that made it safe to do at all. 4 pinned now where there were 6,
+self-test 30/30.
+
+**4 of 4 plants behaved as declared. One thing the proof taught, now a comment on the victim: the
+victim must exist AT THE MERGE BASE.** The first one chosen was a file this branch had added, so
+deleting it was absent on both sides, produced no `D`, and **every plant looked like a stale
+declaration — a failure indistinguishable from a broken guard.**
+
+**L-35. §10.5 WAS ALREADY MET, and the queue did not know.** "The association list grouped by
+building" is built in `AssociationDetailView.tsx` — units grouped under their building, sorted by
+name, **Plots last** ("buildings first, then plots"), names resolved through `useBuildingsById`. It is
+commit `62fda63` and it is **already on `origin/phase-0/screens`**, i.e. in the guard's own baseline.
+It is also better than the section asked for: the building is kept as a COLUMN as well as a group
+header, citing his 18 November item 4 — "grouping is navigation, the column is the fact". Nothing to
+build; the row should be closed.
+
+**L-36. DECISION 1, THE MERGE: NO CONFLICTS, AND I CHECKED THAT CLAIM RATHER THAN TOOK IT.** A builder
+merged `fd21032` into `spike/b23-excel` and reported **zero** conflicts, against both his expectation
+and mine. Re-derived independently from git: block names and normalised body lines parsed from the
+base, both sides and the result. **229 blocks on each side's union, 229 in the merged file; nothing
+lost, nothing extra, nothing dropped from the base, and 0 body lines present on a side but missing
+from the result.** The two sides added disjoint blocks — `ImportRun`/`ImportRunOutcome` on Z's side,
+`ReservationLink`/`PmBuildingOwner`/`BuildingOwnerOrigin` on the other — which is why git coped. A
+true merge commit, `de227fa`, two parents, author-only.
+
+**Z's gate then failed on exactly the four defects of L-31**, because they came in WITH `fd21032` and
+the fixes are the two commits after it. Not a Z fault. `spike/b19-int` merged in; re-running.
+
+**L-37. AA IS BUILT AND IS NOT COMMITTED, and the reason is his own stop rule.** The occupancy ruling
+collapses `Occupancy` to `OCCUPIED | VACANT`, and the measurement he asked for came back **ZERO**:
+across every database on this machine, 0 rows with `occupancyType: OWNER_OCCUPIED` and 0 ACTIVE leases
+with `occupantType: OWNER`. **By his own test — "if the answer is zero, there is no migration" — there
+is no migration.** (Honest limit: that is every database I can see on this machine; there is no
+production database here.)
+
+**What the ruling removes is bigger than an enum.** On the lease validator, owner-occupied carried
+**two exemptions nothing else had: no tenant was required, and the rent was excused from the
+positivity check.** So "owner-occupied" was not a kind of occupancy; it was a discount with a flag on
+it — exactly his "two sets of money rules, and the second one is always the under-tested one". Both
+exemptions are gone, every lease needs a tenant, and **rent at zero is now legitimate, which means the
+guard that used to catch a mistyped 0 cannot stay** — it is named in the code rather than buried.
+
+**Three things stop it being committed, and one of them is fatal as built:**
+1. **Nothing creates the owner's Tenant profile.** The validator says "put his Person in `tenants`",
+   but `tenants` takes Tenant-PROFILE ids, and the only code that made a profile for an owner and
+   linked it to his existing Person now has no caller. **So the owner-occupier case — the case the
+   ruling exists to serve — is currently unrecordable**, and a hand-made profile risks the second
+   Person that ADR-024 exists to prevent.
+2. **Frozen responses lose keys (ADR-018).** `ownerOccupied` leaves the building, admin and manager
+   dashboards, the owner summary and the unit-assignment meta; two characterisation fixtures and
+   possibly the golden master must be re-recorded. The precedent (S8-13) is that a deliberate
+   ADR-018 change gets a recorded decision, so this is recorded rather than smuggled.
+3. **A seller who is his own tenant at zero rent now stays on under the buyer**, because the handover
+   guard that refused an owner-occupier lease is gone. That is the ruling's own consequence and also a
+   new money rule nobody has stated.
+
+**A fault of mine inside it, caught by the builder and worth keeping:** I wrote the refusals with
+zod's `errorMap`, which **zod 4.3.6 silently ignores** — the message falls back to "Invalid input:
+expected \"TENANT\"". Proved at runtime on the installed version rather than read off the typings.
+Silently is the part that matters: the refusal would have existed and said nothing useful, which is
+the very fault the refusal was written to prevent.

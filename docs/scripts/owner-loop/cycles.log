@@ -4,3 +4,5 @@
 2026-11-19 01:46:32  nothing is next: disabling sukaan-owner-loop. Enable-ScheduledTask turns it back on.
 2026-11-19 01:46:32  queue-has-next: the LIVE-QUEUE-ENDS-HERE marker is GONE from C:\Users\hp\AppData\Local\Temp\claude\9038ca9e1ad8ef66\c619b5b2-a2cb-452d-8a99-46fb5a1353b2\scratchpad\orch-verify\fakerepo\docs\owner\QUEUE.md. Stopping: I cannot tell live work from the record, and I will not read the whole file and call old rows next.
 2026-11-19 01:46:32  the queue could not be read. Doing nothing this cycle, leaving the task enabled, and saying so.
+2026-11-23 18:19:02  queue-has-next: 9 item(s) say next: AA (next (lane)); AB (next, with AA); Z (next - after the stack lands; not money; may run beside the lane); I (next, **its own run, its own gate**); D (next (lane)); E (next (lane, behind D)); K (next (lane, behind E)); X (**RULED 19 Nov 06:30** - next, with V); V (**RULED 19 Nov 06:30** - next, with X)
+2026-11-23 18:19:02  starting one cycle in C:\dev\sukaan property
