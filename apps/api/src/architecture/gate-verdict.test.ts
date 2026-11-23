@@ -84,10 +84,32 @@ describe("the gate's verdict: one decision, two channels", () => {
     expect(v.reason).toContain("rest 1/5");
   });
 
-  it("a narrowed run is never a pass, whatever else is true", () => {
+  it("a narrowed run is never a pass", () => {
     const v = gateVerdict({ only: "src/lib", noMongo: true });
     expect(v.pass).toBe(false);
     expect(v.exit).toBe(1);
     expect(v.reason).toContain("narrowed suite is never a pass");
+  });
+
+  it("A REAL FAULT OUTRANKS THE NARROWING HATCH, and the order is what makes the proof honest", () => {
+    /*
+     * This is the ordering a peer session's finding forced, and it is not cosmetic. `only` used to be
+     * checked FIRST, so every plant in the gate's own prover - which always passes `--only` - saw a
+     * refusal caused by the hatch, never by its plant. The prover's `exit === 1` was a tautology:
+     * delete the gate's refusal-on-fault branch and it still reported "PLANTS CAUGHT: 5 of 5".
+     * With the fault first, the refusal carries the fault's own text, so the prover can assert WHY it
+     * was refused. Proved by deleting that branch: the prover now reports 0 of 5.
+     */
+    const v = gateVerdict({ broken: ["rest 1/1: a shard went red"], only: "src/lib", noMongo: true });
+    expect(v.exit).toBe(1);
+    expect(v.reason).toContain("a shard went red");
+    expect(v.reason).not.toContain("narrowed suite");
+  });
+
+  it("a coverage hole is refused with its own text, not the hatch's", () => {
+    const v = gateVerdict({ coverage: ["3 test files ran in NO shard"], only: "src/lib" });
+    expect(v.exit).toBe(1);
+    expect(v.reason).toContain("ran in NO shard");
+    expect(v.reason).not.toContain("narrowed suite");
   });
 });

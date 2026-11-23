@@ -38,15 +38,33 @@ const EXIT_NOT_WHOLE = 20;
  * why. `exit` always agrees with `pass`: 0 if and only if `pass`.
  */
 function gateVerdict({ broken = [], coverage = [], only = "", noMongo = false, notTested = 0 } = {}) {
+  /*
+   * A REAL FAULT OUTRANKS THE NARROWING HATCH, and the order is the whole point.
+   *
+   * `only` used to be checked first, which made the gate's own proof a tautology - found by a peer
+   * session, verified here: every prover run passes `--only`, so the gate refused for the HATCH
+   * before it ever reached the fault, the refusal reason never named the plant, and
+   * `prove-suite-shards.js`'s `exit === 1` was satisfied by the narrowing alone. The demonstration is
+   * brutal: delete the refusal-on-broken branch entirely and the prover still reported "PLANTS
+   * CAUGHT: 5 of 5", while a real un-narrowed run would have passed a suite with failing shards.
+   *
+   * So the plants proved the gate DETECTS a fault and never that it REFUSES one - which is the same
+   * shape as the defect this file was written to fix (computed, printed, written, not judged) and the
+   * structural reason that defect survived its own proof.
+   *
+   * With the fault first, a plant's refusal names the plant, so the prover can assert ATTRIBUTION
+   * rather than the mere fact of a non-zero exit. A clean narrowed run still refuses, on the next
+   * branch, because a narrowed suite is still never a pass.
+   */
+  if (broken.length || coverage.length) {
+    return { pass: false, exit: 1, reason: [...broken, ...coverage].join(" | ") };
+  }
   if (only) {
     return {
       pass: false,
       exit: 1,
       reason: `--only=${only} was used: a narrowed suite is never a pass.`,
     };
-  }
-  if (broken.length || coverage.length) {
-    return { pass: false, exit: 1, reason: [...broken, ...coverage].join(" | ") };
   }
   if (noMongo) {
     return {

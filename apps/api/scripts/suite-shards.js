@@ -136,8 +136,30 @@ const ONLY = flag("only", "");
  * negation as assent is worse than no env var.
  */
 const envSaysNoMongo = (v) => typeof v === "string" && /^(1|true|yes|on)$/i.test(v.trim());
+/*
+ * AND A VALUE IT CANNOT READ IS REFUSED RATHER THAN IGNORED. Tightening the parser fixed "0" meaning
+ * yes and introduced silence in its place: `SUITE_NO_MONGO=maybe` did nothing at all, so somebody who
+ * meant to declare the run got a full gate failing on thirty absent databases and no word about why.
+ * Measured before fixing: that is exactly what happened.
+ */
+const RECOGNISED_NO_MONGO = /^(1|true|yes|on|0|false|no|off)$/i;
+const rawNoMongo = process.env.SUITE_NO_MONGO;
+if (
+  typeof rawNoMongo === "string" &&
+  rawNoMongo.trim() !== "" &&
+  !RECOGNISED_NO_MONGO.test(rawNoMongo.trim())
+) {
+  console.error(
+    `
+SUITE SHARDS: FAILED - SUITE_NO_MONGO is set to ${JSON.stringify(rawNoMongo)}, which this ` +
+      "gate does not recognise. It reads 1/true/yes/on and 0/false/no/off. A value it cannot read " +
+      "is refused rather than ignored, because ignoring it runs a different gate than the one " +
+      "somebody asked for.",
+  );
+  process.exit(1);
+}
 const NO_MONGO =
-  process.argv.slice(2).includes("--no-mongo") || envSaysNoMongo(process.env.SUITE_NO_MONGO);
+  process.argv.slice(2).includes("--no-mongo") || envSaysNoMongo(rawNoMongo);
 
 const norm = (p) => String(p).split("\\").join("/");
 const PREFIX = `${norm(ROOT)}/`;
@@ -669,7 +691,13 @@ if (verdict.exit === 1) {
       : verdict.reason,
   );
 }
-if (NO_MONGO) {
+/*
+ * REFUSED ON THE MEASUREMENT, NOT ON THE DECLARATION. This read `if (NO_MONGO)` alone, so declaring
+ * the flag on a machine where every mongo suite DID run refused a genuinely complete, wholly green
+ * suite - and printed a line saying suites had not been tested when none had been missed. A peer
+ * session found it. The declaration says what is PERMITTED; the report says what was MEASURED.
+ */
+if (NO_MONGO && declaredSkips.length + partialMongo.length > 0) {
   /*
    * DEFECT 3 (the gate's own review): a declared no-mongo run used to exit 0, so the EXIT-CODE
    * CHANNEL could not tell a whole-suite pass from a 30-suite-short one. The disclosure in the JSON

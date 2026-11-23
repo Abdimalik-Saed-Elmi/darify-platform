@@ -249,7 +249,27 @@ for (const p of PLANTS) {
     `  restored       : ${restored === originalHash ? `yes, byte-identical  sha256-16 ${restored}` : `NO  ${restored}`}`,
   );
 
-  const ok = Boolean(v) && r.exit === 1 && restored === originalHash && p.ok(v);
+  /*
+   * THE REFUSAL MUST BE ATTRIBUTABLE TO THE PLANT, and until 24 November it was not. A peer session
+   * found the hole and its demonstration is the whole argument: delete the gate's refusal-on-fault
+   * branch entirely and this prover still reported "PLANTS CAUGHT: 5 of 5", while a real un-narrowed
+   * run would have passed a suite with failing shards. Every prover run passes `--only`, the gate
+   * checked that hatch FIRST, and so `r.exit === 1` was satisfied by the narrowing alone - a
+   * tautology. The plants proved the gate DETECTS a fault and never that it REFUSES one.
+   *
+   * `gate-verdict.js` now checks a real fault BEFORE the hatch, so a refusal caused by the plant
+   * carries the plant's own text and a refusal caused by the narrowing says so. This asserts which:
+   * if the reason is the narrowing message, the gate did not refuse for our fault and the plant has
+   * proved nothing.
+   */
+  const narrowed =
+    typeof v?.reason === "string" && v.reason.includes("narrowed suite is never a pass");
+  const attributed = Boolean(v) && !narrowed;
+  const ok =
+    Boolean(v) && r.exit === 1 && attributed && restored === originalHash && p.ok(v);
+  console.log(
+    `  refusal is for   : ${narrowed ? "*** THE --only HATCH, NOT THE PLANT ***" : "the planted fault"}`,
+  );
   console.log(
     `  ${ok ? "CAUGHT" : "*** HOLE: THE GATE DID NOT CATCH THIS ***"}\n`,
   );
