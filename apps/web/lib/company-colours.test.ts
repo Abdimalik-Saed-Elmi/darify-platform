@@ -371,3 +371,85 @@ describe("what a company's record means", () => {
     expect(chosenCompanyColours("#0E7490", "#FBBF24")).toMatchObject({ primary: "#0e7490", secondary: "#fbbf24" });
   });
 });
+
+describe("the accent's recipe is pinned HERE too, so the join works both ways", () => {
+  const API = "src/areas/platform/company-colours.ts in the sukaan API repository";
+
+  /*
+   * LANE D, 24 November 2026. The owner's ruling on the pdf accent was "one recipe, joined by the
+   * drift test - as ruled for V. Not a second recipe, and not a gap left open." The recipe is one:
+   * the pdf pair and the dashboard both compute the accent's ink with `inkOnAccent`, and the API
+   * names it in `MEASURED_MIXES`.
+   *
+   * THE GAP WAS THAT THE JOIN RAN ONE WAY. The API's drift test reads the API's OWN `MEASURED_MIXES`
+   * and its own `inkOnAccent`, and compares the results to literals copied from this repository once.
+   * Nothing here pinned them back, and this side's 2% is a bare literal in the body of `inkOnAccent`
+   * - `mix(secondary, 2, BLACK)` - not a named constant. So moving it left every test on both sides
+   * green: this file's existing accent case compares a computed value to a computed value, so it
+   * moves with the change, and the API's case only ever reads API code.
+   *
+   * A drift test that can catch drift on one side only is not a join. These pin the figures and the
+   * outputs against the same literals the API pins, so either side moving now fails on its own side.
+   */
+
+  it(`holds the three measured mixes ${API} pins`, () => {
+    const row = (token: string) => CHROME_RECIPE.find((r) => r.token === token);
+    expect(row("--rail-top"), `--rail-top is mirrored in ${API} as MEASURED_MIXES.railTop`).toMatchObject({
+      from: "primary",
+      percent: 52,
+      with: "black",
+    });
+    expect(
+      row("--company-primary-tint"),
+      `--company-primary-tint is mirrored in ${API} as MEASURED_MIXES.primaryTint`,
+    ).toMatchObject({ from: "primary", percent: 7, with: "white" });
+    /*
+     * The ink's 2% is not a recipe row - it is a literal inside `inkOnAccent` - so it is pinned by
+     * its effect, through the real function. A mid grey is the case the percentage was chosen on:
+     * the comment in company-colours.ts records that at 15% #777777 fell between the two at 4.48:1,
+     * so 2% is what puts the dark ink ahead of white there.
+     */
+    expect(toHex(inkOnAccent(parseHex("#777777"))), `the ink's 2% is MEASURED_MIXES.inkOnAccent in ${API}`).toBe(
+      "#020202",
+    );
+  });
+
+  it(`produces the same four surface triples ${API} measures, literal for literal`, () => {
+    // The API's "mixes the way the browser does" case, asserted from THIS side and through the real
+    // token map rather than by re-implementing the arithmetic inside the test.
+    const surfaces = (primary: string, secondary: string) => {
+      const t = deriveCompanyChrome(primary, secondary).tokens;
+      return [t["--rail-top"], t["--company-primary-tint"], t["--company-on-secondary"]];
+    };
+    expect(surfaces("#2563eb", "#f59e0b"), API).toEqual(["#13337a", "#f0f4fe", "#050300"]);
+    expect(surfaces("#0e7490", "#fbbf24"), API).toEqual(["#073c4b", "#eef5f7", "#050401"]);
+    expect(surfaces("#00467a", "#06304f"), API).toEqual(["#00243f", "#edf2f6", "#ffffff"]);
+    expect(surfaces("#facc15", "#1e293b"), API).toEqual(["#826a0b", "#fffbef", "#ffffff"]);
+  });
+
+  it("never refuses for the accent, which is why the document needs no recipe of its own", () => {
+    /*
+     * The pdf puts text on the accent, and the claim both repositories rest on is that one of white
+     * and the 2% ink always clears 4.5:1 - so the accent is never the reason a company's colours are
+     * refused, and the document can use the dashboard's recipe unchanged. Swept rather than asserted:
+     * every 17th value of the colour cube, 4,096 accents.
+     */
+    let worst = Infinity;
+    let worstHex = "";
+    for (let r = 0; r < 256; r += 17) {
+      for (let g = 0; g < 256; g += 17) {
+        for (let b = 0; b < 256; b += 17) {
+          const accent = [r, g, b] as const;
+          const ratio = contrastRatio(inkOnAccent(accent), accent);
+          if (ratio < worst) {
+            worst = ratio;
+            worstHex = toHex(accent);
+          }
+        }
+      }
+    }
+    expect(worst, `the worst accent in the sweep was ${worstHex} at ${worst.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+});
