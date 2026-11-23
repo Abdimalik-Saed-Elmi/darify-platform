@@ -12,7 +12,9 @@
     "guard": "node harness/diff-guard.mjs",
     "plant:self-test": "node harness/plant.mjs --self-test",
     "harness:capture": "node harness/dom-snapshot.mjs capture",
-    "harness:compare": "node harness/dom-snapshot.mjs compare"
+    "harness:compare": "node harness/dom-snapshot.mjs compare",
+    "typecheck": "node harness/typecheck-gate.mjs",
+    "prove:typecheck": "node harness/prove-typecheck-gate.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
