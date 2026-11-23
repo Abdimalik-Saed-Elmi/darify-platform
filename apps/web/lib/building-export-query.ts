@@ -31,7 +31,8 @@ export const BUILDING_EXPORT_KEYS = ["search", "buildingKind", "isActive"] as co
  */
 const SEARCH_COLUMN = "name";
 
-function firstString(value: unknown): string | null {
+/** Shared with lib/unit-export-query.ts: one reader of a filter value, so the two cannot differ. */
+export function firstString(value: unknown): string | null {
   if (typeof value === "string") return value.trim() || null;
   if (Array.isArray(value)) {
     const first = value.find((v) => typeof v === "string" && v.trim());

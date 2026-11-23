@@ -8,6 +8,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { ColumnFiltersState, OnChangeFn } from "@tanstack/react-table";
 import { Layers, PlusIcon, Building2 } from "lucide-react";
 
+import { unitExportQuery } from "@/lib/unit-export-query";
+import { SheetImportExport } from "@/app/dashboard/admin/buildings/_components/SheetImportExport";
 import { DataTable } from "@/components/ui/data-table";
 import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { floorColumns } from "./FloorColumn";
@@ -136,7 +138,20 @@ export function UnitList() {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {/*
+            EXCEL IN AND OUT FOR UNITS (item Z, ticket 04: "A unit list imports and exports the way
+            buildings do, except that a unit belongs to a building and may have a unit type - and the
+            person filling the sheet types the names they know, not ids they have never seen").
+            The name resolution and the near-matches are the SERVER's: this is the same component the
+            Buildings screen mounts, with the units key. The export carries the screen's own building
+            filter, whose option values are already building ids.
+          */}
+          <SheetImportExport
+            sheetKey="units"
+            noun="units"
+            exportQuery={unitExportQuery(columnFilters)}
+          />
           <Link
             href="/dashboard/admin/units/bulk"
             className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
