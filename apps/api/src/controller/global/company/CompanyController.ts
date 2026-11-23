@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { seedUnitsOfMeasure } from "@/services/stock/units-of-measure.service";
 import { companyCreateSchema, companySchema } from "@/validation/global/CompanyValidation";
 import { assertCompanyTimeZoneWritable, CompanyTimeZoneError, TIMEZONE_LOCKED, type CompanyTimeZonePorts } from "@/areas/platform/company-time-zone";
+import { colourPairWarnings } from "@/areas/platform/company-colours";
 import { BuildingKind, UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
@@ -405,6 +406,10 @@ export const createCompany = async (req: Request, res: Response) => {
     // e-mail could carry it, the screen asks for a fresh one through POST /global/user/invite/:id -
     // a new route, with no frozen shape - and that is where the link is handed over. `emails`
     // already says whether the credentials e-mail went out, which is all the screen needs to know.
+    // A failed GRAPHIC check is reported and does not refuse (src/areas/platform/company-colours.ts).
+    // The key is present only when there is something to say, so every other answer is unchanged (ADR-018).
+    const colourWarnings = colourPairWarnings(result.company.primaryColor, result.company.secondaryColor);
+
     return res.status(201).json({
       success: true,
       data: {
@@ -412,6 +417,7 @@ export const createCompany = async (req: Request, res: Response) => {
         emails: onboardingEmail,
       },
       message: "Company and super admin created successfully",
+      ...(colourWarnings.length > 0 ? { colourWarnings } : {}),
     });
   } catch (error) {
     console.error("Error creating company:", error);
@@ -602,7 +608,15 @@ export const makeUpdateCompany = (ports: CompanyTimeZonePorts) => async (req: Re
       metadata: { updatedFields: Object.keys(prismaPayload) },
     });
 
-    return res.status(200).json({ success: true, data: updatedCompany });
+    // A failed GRAPHIC check is reported and does not refuse (src/areas/platform/company-colours.ts).
+    // The key is present only when there is something to say, so every other answer is unchanged (ADR-018).
+    const colourWarnings = colourPairWarnings(updatedCompany.primaryColor, updatedCompany.secondaryColor);
+
+    return res.status(200).json({
+      success: true,
+      data: updatedCompany,
+      ...(colourWarnings.length > 0 ? { colourWarnings } : {}),
+    });
   } catch (error) {
     console.error("Error updating company:", error);
     return res.status(500).json({ success: false, error: "Failed to update company" });

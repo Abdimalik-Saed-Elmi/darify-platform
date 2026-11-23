@@ -11,6 +11,7 @@ import {
   getUtilityPdfSettingsFormPayload,
   resolveEffectiveUtilityPdfContext,
 } from "@/utils/pdf-settings";
+import { enterColour } from "@/areas/platform/company-colours";
 
 const STRING_FIELDS = [
   "pdfBrandColor",
@@ -40,6 +41,12 @@ const BOOLEAN_FIELDS = [
 ] as const;
 
 const NUMBER_FIELDS = ["pdfLogoWidth", "pdfLogoHeight"] as const;
+
+/** Which role each document colour is measured in: the brand as a primary, the accent as a secondary. */
+const PDF_COLOUR_ROLES = [
+  ["pdfBrandColor", "primary"],
+  ["pdfAccentColor", "secondary"],
+] as const;
 
 function toPublicPdfSettings<T extends { pdfHeaderLogoUrl?: string | null }>(
   settings: T,
@@ -159,14 +166,22 @@ export const putUtilityPdfSettings = async (req: AuthRequest, res: Response) => 
       updateData[key] = clampPdfLogoPx(n, fallback);
     }
 
-    for (const colorKey of ["pdfBrandColor", "pdfAccentColor"] as const) {
+    // A DOCUMENT'S COLOURS ENTER THROUGH THE SAME DOOR AS THE DASHBOARD'S (the owner, 19 November 2026,
+    // 06:30, section 4: "the pdf pair also passes the same contrast boundary as the dashboard pair").
+    // The brand colour is measured as a primary and the accent as a secondary; six digits, stored
+    // lower-cased, and refused by name when the text on it cannot be read. This was a loose shape check
+    // with its own sentence, and it measured nothing - on the colour that prints the amount due.
+    for (const [colorKey, role] of PDF_COLOUR_ROLES) {
       const v = updateData[colorKey];
-      if (typeof v === "string" && v.length > 0 && !/^#[0-9a-fA-F]{6}$/.test(v)) {
+      if (typeof v !== "string" || v.length === 0) continue;
+      const entered = enterColour(role, v);
+      if (!entered.ok) {
         return res.status(400).json({
           success: false,
-          error: `${colorKey} must be a hex color like #2563eb`,
+          error: `${colorKey}: ${entered.refusals.join(" ")}`,
         });
       }
+      updateData[colorKey] = entered.value;
     }
 
     await getOrCreateUtilityPdfSettings(ctx.utilityCompanyId);

@@ -13,6 +13,7 @@ import {
   TIMEZONE_LOCKED,
   type CompanyTimeZonePorts,
 } from "@/areas/platform/company-time-zone";
+import { colourField, colourPairWarnings } from "@/areas/platform/company-colours";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -25,40 +26,22 @@ interface Request extends ExpressRequest {
 }
 
 /**
- * WHAT A COLOUR IS, IN ONE SENTENCE - this side's copy.
+ * A DASHBOARD COLOUR ENTERS THROUGH THE ONE DOOR: `colourField` in
+ * src/areas/platform/company-colours.ts (the owner, 19 November 2026, 06:30, sections 2 and 4).
  *
- * `sukaan-web` carries the same text as `HEX_COLOUR_SENTENCE` in lib/company-colours.ts, where the
- * settings screen reads it beside the field AND in its record notice; it was spelled three different
- * ways across the two repositories until 19 November 2026, when a reviewer counted them. The two
- * repositories share no package - the same reason the chrome recipe is written twice and held
- * together by a test rather than imported - so both sides assert this exact text and each test names
- * the other file. Change one and that side reddens: change both, or neither.
+ * This file used to carry its own copy of the rule - the sentence, the regex and the lower-casing -
+ * and measured nothing, so the refusal of an unreadable colour lived on the settings screen alone
+ * and a direct request stored what the screen would have refused. The sentence, the shape and the
+ * measurement are now in that one file, and the two platform routes and the two PDF settings routes
+ * go through it too: "one validator; a colour that enters anywhere passes the same door."
+ *
+ * What it was before that is still worth one line: `z.string().trim().max(20)`, any twenty
+ * characters, so "red", "0e7490" and "#fff" were all stored and none of them could be painted.
  */
-const HEX_COLOUR_SENTENCE = "A color must be written as # and six characters, for example #1A2B3C.";
-
-/**
- * A dashboard colour is `#rrggbb` AND NOTHING ELSE, on the one live writer of the pair.
- *
- * This was `z.string().trim().max(20)`: any twenty characters. So "red", "0e7490" and "#fff" were
- * all stored, and none of them can be painted - the dashboard reads the pair through one function
- * that accepts six hex digits and nothing else, so an unparseable value was stored, never shown,
- * and (until the screen was widened on 19 November 2026) never even NAMED: it read as "this company
- * has not chosen". "Unreadable is named; unparseable is invisible" was the state of it.
- *
- * SIX DIGITS, NOT THREE, deliberately: `#fff` is valid CSS and the dashboard still cannot paint it,
- * and a value that validates but cannot be shown is the fault this is closing, not a smaller version
- * of it. The message says the shape in the form a person types.
- *
- * (Noted, because the asymmetry was real: the dead `src/controller/settings/ThemeColors.Controller.ts`
- * deleted the same day DID check hex, so until this line the live writer was the weaker of the two.)
- */
-const dashboardColour = z
-  .string()
-  .trim()
-  .toLowerCase()
-  // Either case is accepted and the value is stored lower-cased (the screen sends lower case; the
-  // regex does not depend on whether zod applies toLowerCase before or after a check).
-  .regex(/^#[0-9a-fA-F]{6}$/, HEX_COLOUR_SENTENCE);
+const profileColour = {
+  primary: colourField("primary").nullable().optional(),
+  secondary: colourField("secondary").nullable().optional(),
+};
 
 const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
@@ -71,8 +54,8 @@ const profileUpdateSchema = z.object({
   registrationNumber: z.string().trim().max(100).nullable().optional(),
   currency: z.string().trim().min(3).max(10).optional(),
   timezone: z.string().trim().min(1).max(100).optional(),
-  primaryColor: dashboardColour.nullable().optional(),
-  secondaryColor: dashboardColour.nullable().optional(),
+  primaryColor: profileColour.primary,
+  secondaryColor: profileColour.secondary,
 });
 
 const PROFILE_SELECT = {
@@ -244,10 +227,16 @@ export const makeUpdateCompanyProfile = (ports: CompanyTimeZonePorts) => async (
       metadata: { updatedFields: Object.keys(parsed.data) },
     });
 
+    // A FAILED GRAPHIC CHECK IS REPORTED AND DOES NOT REFUSE: the accent too close to the sidebar to
+    // pick out. The key is present only when there is something to say, so a save with nothing to
+    // report answers exactly as it always has (ADR-018).
+    const colourWarnings = colourPairWarnings(updated.primaryColor, updated.secondaryColor);
+
     return res.status(200).json({
       success: true,
       data: toPublicProfile(updated),
       message: "Company profile updated",
+      ...(colourWarnings.length > 0 ? { colourWarnings } : {}),
     });
   } catch (error) {
     logger.error("updateCompanyProfile failed", error);

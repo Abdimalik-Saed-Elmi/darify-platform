@@ -205,13 +205,13 @@ describe("the storage item P's cache key rests on", () => {
  */
 const COLOUR_SITES: Readonly<Record<string, string>> = {
   "src/controller/admin/setting/CompanyProfileController.ts":
-    "WRITER - the company's own setting (PUT /admin/settings/company-profile). The two values, the audit row, and the updatedAt the dashboard's cache key is built from.",
+    "WRITER - the company's own setting (PUT /admin/settings/company-profile). The two values, the audit row, and the updatedAt the dashboard's cache key is built from. Both values enter through colourField (src/areas/platform/company-colours.ts), which is where the shape, the lower-casing and the contrast refusal live.",
   "src/controller/global/company/CompanyController.ts":
     "WRITER - platform staff, at registration and on PUT /company/update/:id. Also the READ the platform's company list is drawn from: it returns the Company record whole, which is how the list shows each client's colour without a second route.",
   "src/controller/auth/AuthController.ts":
     "READ - the company context the dashboard is served with (login and GET /auth/profile), through COMPANY_AUTH_SELECT and formatCompanyForClient. This is the one place the dashboard reads its own theme from.",
   "src/validation/global/CompanyValidation.ts":
-    "A VALIDATOR, NOT A WRITER - AND ITS SHAPE IS WIDER THAN THE DASHBOARD CAN PAINT. It accepts three-digit hex (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/) while the company's own setting deliberately refuses it on this side, because the dashboard reads the pair through one function that takes six digits and nothing else. So platform staff can register a client with #fff: it stores, the client's dashboard paints the default for ever, and their settings screen tells THEM their colours 'are not written as a color' about a value staff typed and were never warned about. Nothing is red today. Closing it forces the lower-casing and contrast questions at the same time, so it is queue item X and the owner's, not a line to change here - and it is named here so that nobody reads the six-digit rule next door as being enforced everywhere.",
+    "A VALIDATOR, NOT A WRITER - the schema both platform routes parse with. It used to carry its own regex, which took three-digit hex and never lower-cased, so platform staff could register a client with #fff: it stored, the client's dashboard painted the default for ever, and their settings screen told THEM their colours 'are not written as a color'. That was queue item X. Since the owner's ruling of 19 November 2026, 06:30, section 4, both fields are colourField from src/areas/platform/company-colours.ts - the same door as the company's own setting: six digits, stored lower-cased, measured for contrast.",
   "src/controller/admin/setting/PdfSettingsController.ts":
     "NEITHER READS NOR SELECTS THEM: on this list only for the comment that records why. It used to fall back to these two when no PDF colour was set, and that went on 19 November 2026 because a document colour is painted on an invoice, including the amount-due line, while the dashboard pair is refused only on the screen. It then still SELECTED the two columns into a company object nothing read - harmless, and an invitation, since the next person wanting a brand colour here would have found the pair already in scope. The select is gone too.",
   "src/utils/pdf-settings.ts":
@@ -233,7 +233,9 @@ describe("the company's two colours have one writer each, and no third", () => {
   };
   walk(path.join(root, "src"));
 
-  it("names every file that touches primaryColor or secondaryColor, with what it is for", () => {
+  // Reads every source file. It timed out at the default five seconds (7.8s) on 23 November 2026 on
+  // a machine that was also running the gate, with nothing wrong: a timeout is not a finding.
+  it("names every file that touches primaryColor or secondaryColor, with what it is for", { timeout: 120_000 }, () => {
     const found = files
       .filter((f) => /\b(primaryColor|secondaryColor)\b/.test(fs.readFileSync(f, "utf8")))
       .map((f) => path.relative(root, f).replace(/\\/g, "/"))
@@ -346,5 +348,75 @@ describe("two values, nothing else", () => {
       "primaryColor",
       "secondaryColor",
     ]);
+  });
+});
+
+describe("a colour that cannot be read is refused at the API, with the reason named", () => {
+  /*
+   * ADDED ON THE OWNER'S RULING OF 19 NOVEMBER 2026, 06:30, SECTION 2 (item V): "The API refuses an
+   * unreadable pair at the boundary." Until then this handler checked the shape and measured
+   * nothing, so the refusal lived on the settings screen alone and a direct PUT stored a pair the
+   * screen would have refused. The measurement is src/areas/platform/company-colours.ts, joined to
+   * the web's copy by src/areas/platform/company-colours.test.ts.
+   *
+   * EACH CASE HERE WAS RUN AGAINST THE HANDLER AS IT STOOD BEFORE THAT CHANGE AND WAS RED: the old
+   * handler answered 200 to every pair below and stored it.
+   */
+  const issues = (body: unknown) => JSON.stringify((body as { details?: unknown }).details);
+
+  it("refuses a primary that white text cannot be read on, and stores nothing", async () => {
+    const res = await save({ primaryColor: "#facc15", secondaryColor: "#1e293b" });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("VALIDATION_ERROR");
+    // WHICH COLOUR: the issue sits on the field. WHICH SURFACE, THE RATIO, WHAT IT NEEDED: the sentence.
+    const details = (res.body as unknown as { details: { primaryColor?: { _errors: string[] }; secondaryColor?: unknown } }).details;
+    expect(details.primaryColor?._errors).toEqual([
+      "White text on your primary color (buttons and the active menu item) measures 1.53:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.",
+      "Menu text on the sidebar measures 2.48:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.",
+      "Your primary color as text on its own tint (links and chips) measures 1.48:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.",
+    ]);
+    expect(details.secondaryColor, "the secondary was readable and is not blamed").toBeUndefined();
+    expect(company()).toMatchObject({ primaryColor: "#000000", secondaryColor: "#FFFFFF" });
+    expect(audits(), "a refused save is not a change").toHaveLength(0);
+  });
+
+  it("refuses the near-white pair a direct PUT used to be able to store", async () => {
+    // The pair src/utils/pdf-settings-colour-boundary.test.ts is about.
+    const res = await save({ primaryColor: "#FFFDE0", secondaryColor: "#FFFFF0" });
+    expect(res.status).toBe(400);
+    expect(issues(res.body)).toContain("measures 1.03:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.");
+    expect(company()).toMatchObject({ primaryColor: "#000000", secondaryColor: "#FFFFFF" });
+  });
+
+  it("refuses an unreadable primary sent alone: a colour is measured when it enters, not when its pair does", async () => {
+    const res = await save({ primaryColor: "#facc15" });
+    expect(res.status).toBe(400);
+    expect(company().primaryColor).toBe("#000000");
+  });
+
+  it("refuses by a hair exactly where the screen does", async () => {
+    // #707070 prints 4.54:1 on its own tint and is saved; #717171 prints 4.47:1 and is not.
+    expect((await save({ primaryColor: "#707070", secondaryColor: "#fbbf24" })).status).toBe(200);
+    const res = await save({ primaryColor: "#717171", secondaryColor: "#fbbf24" });
+    expect(res.status).toBe(400);
+    expect(issues(res.body)).toContain("Your primary color as text on its own tint (links and chips) measures 4.47:1.");
+    expect(company().primaryColor).toBe("#707070");
+  });
+
+  it("accepts a readable pair and says nothing more than it always did", async () => {
+    const res = await save({ primaryColor: "#0e7490", secondaryColor: "#fbbf24" });
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual(["data", "message", "success"]);
+  });
+
+  it("reports a failed GRAPHIC check and saves all the same", async () => {
+    // The accent is all but the sidebar's own colour: hard to pick out, and not a reason to refuse.
+    const res = await save({ primaryColor: "#00467a", secondaryColor: "#06304f" });
+    expect(res.status).toBe(200);
+    expect(company()).toMatchObject({ primaryColor: "#00467a", secondaryColor: "#06304f" });
+    expect((res.body as unknown as { colourWarnings?: string[] }).colourWarnings).toEqual([
+      "Your secondary color against the sidebar (the avatar chip and the accent rule) measures 1.16:1. It is easy to pick out from 3.00:1. It can still be saved.",
+    ]);
+    expect(audits()).toHaveLength(1);
   });
 });
