@@ -34,6 +34,7 @@
  * Pure: it is given the files.
  */
 import * as ts from "typescript";
+import { createHash } from "node:crypto";
 import { resolveImport, type SourceFile } from "./code-check";
 
 export type DetachedKind = "VOID" | "CHAIN" | "CALLBACK" | "FLOATING";
@@ -126,10 +127,47 @@ function factsOf(file: SourceFile, known: ReadonlySet<string>): FileFacts {
 }
 
 /** Every detached promise the parser can prove, in file and line order. */
+/**
+ * ONE PARSE PER DISTINCT FILE CONTENT, not one per call.
+ *
+ * The owner, 23 November 2026: "`detached-promises.test.ts` re-scanning every file ten times, 44.7s
+ * of 329 - one shared scan in `beforeAll`, exactly as the earlier flake was fixed."
+ *
+ * One shared scan is not available, and that is worth saying rather than quietly doing something
+ * else: `readSourceFiles()` ALREADY runs once at module level, and the ten probes do not scan the
+ * same corpus. Each appends a planted line to ONE file and scans the result, so there are ten
+ * different corpora and no single answer to share. The cost is `factsOf`, which runs
+ * `ts.createSourceFile` for every file on every call - about a thousand parses, ten times over, of
+ * which all but ten are byte-identical repeats.
+ *
+ * So the sharing happens a level down, where it is sound: facts are cached on the EXACT inputs
+ * `factsOf` reads - the path, a hash of the text, and the set of paths that exist (which
+ * `resolveImport` consults, so facts computed against a different file list must not be reused).
+ * Identical inputs, identical output. The probes' edited file has different text, so it gets a fresh
+ * parse every time, which is the only thing that must stay fresh.
+ *
+ * THE EXISTING SUITE IS THE PROOF, and no new test is needed for it: a cache keyed too loosely - on
+ * the path alone - would hand each probe the UNEDITED facts, and every one of the seven probes that
+ * expects a failure would go green on stale data and fail. They pass, so the key is tight enough.
+ *
+ * The cache lives as long as the process. It holds a `ts.SourceFile` per entry and nothing here
+ * mutates one, so entries are shared read-only between calls.
+ */
+const factsCache = new Map<string, FileFacts>();
+
 export function detachedPromiseSites(files: readonly SourceFile[]): DetachedSite[] {
   const known = new Set(files.map((f) => f.path));
+  const knownKey = createHash("sha1").update([...known].sort().join("\n")).digest("hex");
   const facts = new Map<string, FileFacts>();
-  for (const file of files) facts.set(file.path, factsOf(file, known));
+  for (const file of files) {
+    const key = `${knownKey}\u0000${file.path}\u0000${createHash("sha1").update(file.text).digest("hex")}`;
+    let hit = factsCache.get(key);
+    if (!hit) {
+      hit = factsOf(file, known);
+      factsCache.set(key, hit);
+    }
+    facts.set(file.path, hit);
+  }
 
   const sites: DetachedSite[] = [];
   for (const file of files) {
