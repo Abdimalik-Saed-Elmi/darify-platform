@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_COMPANY_TIMEZONE, isSupportedCompanyTimeZone } from "@/utils/business-timezone";
+import { colourField } from "@/areas/platform/company-colours";
 
 // Brief 15 A (R10-G2, R10-R8(a), R10-R10(a)): one of the time zone list, exact case, and not west of
 // UTC (ledger review F3). A change after the first posting is refused by the service guard.
@@ -39,8 +40,14 @@ export const companySchema = z.object({
   timezone: timeZoneField.optional(),
   settings: z.any().optional(), // JSON settings for company-specific configurations (maps to 'setting' in schema)
   isActive: z.boolean().default(true),
-  primaryColor: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Invalid color hex").optional(),
-  secondaryColor: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Invalid color hex").optional(),
+  // THE SAME DOOR AS THE COMPANY'S OWN SETTING (the owner, 19 November 2026, 06:30, section 4: "one
+  // validator; a colour that enters anywhere passes the same door"). These two had their own regex,
+  // which took three digits and never lower-cased, and a sentence of their own - so
+  // platform staff could register a client with #fff, the dashboard could not paint it, and the
+  // client's settings screen told THEM their colours were not written as a colour. Six digits, stored
+  // lower-cased, and measured for contrast: see src/areas/platform/company-colours.ts.
+  primaryColor: colourField("primary").optional(),
+  secondaryColor: colourField("secondary").optional(),
   superAdminName: z.string().min(1, "Super admin name is required"),
   superAdminEmail: z
     .string()

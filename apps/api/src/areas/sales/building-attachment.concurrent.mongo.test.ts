@@ -73,7 +73,12 @@ describe.skipIf(!local)("two concurrent sales ticks on one building, on a real m
         .collection("core_persons")
         .updateOne(
           { _id: SELLER },
-          { $set: { companyId, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
+          // `C`, NOT `companyId` - the hex string. Person.companyId is `String @db.ObjectId`, so
+          // Prisma looks it up as an ObjectId while this raw-driver write stores a plain string, and
+          // the seller was never found. Here it showed up as the strangest of the four failures:
+          // BOTH concurrent ticks lost, so the round reported `won: 0`, which reads like a locking
+          // bug and was nothing of the kind. See the sibling file for the full note.
+          { $set: { companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
           { upsert: true },
         );
       await db.collection("Building").insertOne({ _id: building(round), companyId: C, name: `Hodan Tower ${round + 1}`, isDeleted: false });
@@ -110,8 +115,28 @@ describe.skipIf(!local)("two concurrent sales ticks on one building, on a real m
 
   it("the index is the last word, and ending the period frees the slot", async () => {
     const first = await tick(0);
+    /*
+     * THE ROW IS BUILT FROM THE MODEL'S OWN COLUMNS, not by spreading `base`. `base` is the
+     * SERVICE's argument object and carries `actor`, which is not a column - so this create was
+     * refused by Prisma's own input validation ("Unknown argument `actor`") and THE WRITE NEVER
+     * REACHED MONGO. The assertion then failed on the error text, and the unique index this case is
+     * named after was never exercised once. Nobody saw it because the suite had never run: the
+     * earlier cases died first, on a seller the fixture stored with a string companyId.
+     */
     const pastTheService = () =>
-      prisma.salesBuildingAttachment.create({ data: { ...base, buildingId: building(0).toHexString(), effectiveFrom: d("2026-02-01"), effectiveTo: null, openSlot: "OPEN" } });
+      prisma.salesBuildingAttachment.create({
+        data: {
+          companyId,
+          buildingId: building(0).toHexString(),
+          ownerPersonId: SELLER.toHexString(),
+          sellMode: "UNIT_BY_UNIT" as const,
+          capacity: "PRINCIPAL" as const,
+          currency: "USD",
+          effectiveFrom: d("2026-02-01"),
+          effectiveTo: null,
+          openSlot: "OPEN",
+        },
+      });
     await expect(pastTheService()).rejects.toThrow(/Unique constraint|E11000/);
     // The service's own second tick, in sequence, is the rule's refusal as before.
     await expect(tick(0)).rejects.toMatchObject({ code: "ALREADY_ATTACHED" });

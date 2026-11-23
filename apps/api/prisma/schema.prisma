@@ -5343,9 +5343,12 @@ model PmBuildingAttachment {
   /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
   /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
   /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
-  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
-  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
-  /// `ownerPersonId`.
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` the writer sets the
+  /// **constant**, as sales does and for the same reason: since the owner's ruling of 23 November 2026,
+  /// 17:00 section 2 ("a building registered through the association door must capture its owner like
+  /// every other door") `openAssocBuildingAttachment` cannot reach its create without a head owner.
+  /// Until that ruling nothing set it there and every assoc row said NOT_ASKED, which was true: that
+  /// door asked nobody. Those rows still say it, and it is still true of them.
   ///
   /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
   /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
@@ -5513,9 +5516,12 @@ model SalesBuildingAttachment {
   /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
   /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
   /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
-  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
-  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
-  /// `ownerPersonId`.
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` the writer sets the
+  /// **constant**, as sales does and for the same reason: since the owner's ruling of 23 November 2026,
+  /// 17:00 section 2 ("a building registered through the association door must capture its owner like
+  /// every other door") `openAssocBuildingAttachment` cannot reach its create without a head owner.
+  /// Until that ruling nothing set it there and every assoc row said NOT_ASKED, which was true: that
+  /// door asked nobody. Those rows still say it, and it is still true of them.
   ///
   /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
   /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
@@ -5577,18 +5583,23 @@ model AssocBuildingAttachment {
   /// from it**, and dating only the owner money depends on is what keeps the cheap half cheap.
   ///
   /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020, ADR-041(i)).
-  /// Optional so the field is additive to rows that already exist. **AND, SAID IN THE PRESENT TENSE
-  /// BECAUSE IT IS TRUE TODAY: NOTHING YET REQUIRES IT.** The core rule that refuses a missing owner is
-  /// written (`src/areas/core/building-owner.ts`) and no controller calls it, so an attachment can
-  /// still be created without an owner. An earlier version of this comment said "the service requires
-  /// it for every new attachment", which was a description of the intention written as a description of
-  /// the code - and a reviewer caught it. When the wiring lands, this sentence changes.
+  /// Optional so the field is additive to rows written before it was asked for. **It IS required now**,
+  /// in the service (`openAssocBuildingAttachment`, and `attachAssocBuilding` before it writes anything)
+  /// and not only at the route, so a job or an import is refused too. That is the owner's ruling of
+  /// 23 November 2026, 17:00 section 2: "a building registered through the association door must
+  /// capture its owner like every other door" - the owner is named at registration with no exceptions,
+  /// and this door was the one exception. Until that ruling this comment said "nothing yet requires
+  /// it", which was true: the core rule was written (`src/areas/core/building-owner.ts`) and no
+  /// controller called it, and a row could be created with no head owner. The wiring landed with the
+  /// ruling, and this sentence changed with it.
   ///
-  /// THAT DECISION IS CLOSED, by `ownerOrigin` in this same model: a row that predates the field says
-  /// `NOT_ASKED` and a row written since says `RECORDED`, so a historical gap can no longer be mistaken
-  /// for an owner a bug dropped. ADR-023 and ADR-025 both settled it that way - an assumption is marked
-  /// IN THE DATA, not in a migration note. The earlier version of this paragraph said the decision was
-  /// still open, and it stayed that way for about an hour after it had been taken.
+  /// Which row was never asked is answered by `ownerOrigin` in this same model, not by this field
+  /// being null: a row that predates the wiring says `NOT_ASKED` and a row written since says
+  /// `RECORDED`, so a historical gap cannot be mistaken for an owner a bug dropped. ADR-023 and ADR-025
+  /// both settled it that way - an assumption is marked IN THE DATA, not in a migration note.
+  ///
+  /// NOT CHANGEABLE YET: amending an open attachment does not take the head owner (sales' amend does
+  /// take its seller). The ruling spoke of registration, so the amend was left as it was.
   ownerPersonId     String?         @db.ObjectId
   /// The bylaws file: a core Document, linked from here (ADR-014).
   bylawsDocumentId  String?         @db.ObjectId
@@ -5614,9 +5625,12 @@ model AssocBuildingAttachment {
   /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
   /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
   /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
-  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
-  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
-  /// `ownerPersonId`.
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` the writer sets the
+  /// **constant**, as sales does and for the same reason: since the owner's ruling of 23 November 2026,
+  /// 17:00 section 2 ("a building registered through the association door must capture its owner like
+  /// every other door") `openAssocBuildingAttachment` cannot reach its create without a head owner.
+  /// Until that ruling nothing set it there and every assoc row said NOT_ASKED, which was true: that
+  /// door asked nobody. Those rows still say it, and it is still true of them.
   ///
   /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
   /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are

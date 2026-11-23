@@ -98,10 +98,11 @@ export function buildPdfSettingsFromCompany(company: CompanyForPdf) {
     ...PDF_SETTINGS_BASELINE,
     // NOT PRE-FILLED FROM THE DASHBOARD PAIR. The form used to open with `company.primaryColor` already
     // in the brand field, so an unreadable pair needed no malice to reach a document: an administrator
-    // opening this screen and pressing Save persisted it. Nothing on this screen measures contrast.
+    // opening this screen and pressing Save persisted it. (Written when nothing on that screen measured
+    // contrast. Its save does now - the owner, 19 November 2026, 06:30 - and this still stands: a
+    // document's colours are the document's own pair, measured as such, never the dashboard's.)
     pdfBrandColor: DEFAULT_PDF_BRAND_COLOR,
-    // Nor the accent, for the same reason: the secondary is refused on the dashboard screen and
-    // unmeasured at the API, and it too is painted into documents.
+    // Nor the accent, for the same reason: it too is painted into documents.
     pdfAccentColor: DEFAULT_PDF_ACCENT_COLOR,
     pdfHeaderLogoUrl: trimOrNull(company.logo),
     pdfCompanyName: trimOrNull(company.name),
@@ -223,9 +224,14 @@ export async function resolveEffectivePdfContext(
     // SURFACE, SO THE REASON IS WORTH THE LINES.
     //
     // It used to read `company.primaryColor`. The company's dashboard pair is REFUSED ON THE SCREEN when
-    // it fails contrast - the owner's ruling of 18 November 2026, 21:10 section 3 - but **the API does
-    // not measure it** (queue item V), so an unreadable pair can be stored by a direct PUT. It paints
+    // it fails contrast - the owner's ruling of 18 November 2026, 21:10 section 3 - but **the API did
+    // not measure it** (queue item V), so an unreadable pair could be stored by a direct PUT. It paints
     // nothing on the dashboard, which is why that was judged bounded.
+    //
+    // (ITEM V IS CLOSED: since the owner's ruling of 19 November 2026, 06:30, every door measures -
+    // src/areas/platform/company-colours.ts. This boundary stays all the same. A pair stored BEFORE
+    // the doors measured is still on the record, and a readable dashboard colour is still not a
+    // document's colour.)
     //
     // It was not bounded. `brandColor` is painted into the invoice, the bill, the owner invoice and the
     // association owner statement - `components/pdf-html/*PdfTemplate.tsx` - including the line that
