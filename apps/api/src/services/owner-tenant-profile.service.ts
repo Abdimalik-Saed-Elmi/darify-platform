@@ -1,6 +1,5 @@
 import type { Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
-import prisma from "@/lib/prisma";
 import { ensureOwnerPerson } from "@/areas/core/person.service";
 import { OWNER_OCCUPIED_LABEL } from "@/areas/pm/person-backfill-rules";
 import { linkTenantToOwnerPerson } from "@/areas/pm/person-links";
@@ -49,8 +48,10 @@ const ownerSelect = {
  * Find-or-create the Tenant profile that is this Owner, in his own Company. Idempotent: the second
  * call returns the first call's row with `created: false`.
  *
- * Must run inside a transaction when composed with other writes; `tx` defaults to the client so a
- * route can call it alone.
+ * MUST be given a transaction. It takes no default - the create and the Person link cannot be two
+ * steps, so there is no "call it alone" form. This sentence used to say `tx` defaulted to the client;
+ * that default was removed on 23 November 2026 and the sentence outlived it by twenty lines, which is
+ * how a reader meets the false half first.
  *
  * It refuses rather than guesses in three places, and each refusal is a case that used to end in a
  * wrong link or a duplicate identity:

@@ -149,6 +149,36 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
    * "the distinction it carried is a figure, not a kind". A Lease at market rent transfers silently,
    * as it always has. A Lease at zero stops and asks.
    */
+  /*
+   * CORRECTED 23 November 2026, after a second review took the first version apart. Both of its
+   * findings were right and both were in the STATUS filter, which I had written as
+   * `notIn: ["PENDING", "CANCELLED"]`:
+   *
+   *   IT REFUSED HANDOVERS ON LEASES THAT WERE ALREADY OVER. Terminating a lease sets `terminatedAt`
+   *   and LEAVES `endDate` alone (LeaseController: `data.terminatedAt = new Date()`, nothing else).
+   *   So a zero-rent lease with a contract to 2027 that was terminated in June 2026 still had a
+   *   future `endDate`, and a sale in September was refused - told to "end or re-price the lease",
+   *   which was already ended. The only ways past were to falsify a historical record or to defer the
+   *   sale by a year. The sibling query twelve lines above selects `terminatedAt` and honours it;
+   *   mine did not even select it. That is the fault: five blockers in one function, four reading the
+   *   same fact and the fifth inventing its own rule.
+   *
+   *   AND IT MISSED THE HARM IT WAS WRITTEN FOR, by excluding PENDING - which is the SCHEMA DEFAULT
+   *   (`status LeaseStatus @default(PENDING)`), so it is the shape every lease has until somebody
+   *   activates it. A seller could write himself a zero-rent lease starting next month, leave it
+   *   pending, and sell: no blocker fired, the lease activated under the buyer, and the buyer paid
+   *   the management charge on a unit earning him nothing. That is this refusal's own stated case,
+   *   walking through it. The guard this replaced read `status: { in: ["ACTIVE", "PENDING"] }`, so
+   *   the information was in the code I deleted.
+   *
+   * SO THE TEST IS NOW "WOULD THE BUYER INHERIT IT", asked of the dates and not of the status word:
+   * not cancelled, not superseded by a renewal, and not finished before the transfer day by EITHER
+   * date. PENDING and ACTIVE both qualify, which is the point.
+   *
+   * ONE EVASION LEFT, NAMED RATHER THAN HIDDEN: a rent of 0.01 passes, because `MONEY_EPSILON` is
+   * 0.005. Any threshold has an outside, and where a "real" rent begins is a money policy I do not
+   * get to invent - it is in the owner's report as a question.
+   */
   const zeroRentInherited = (
     await db.lease.findMany({
       where: {
@@ -156,18 +186,24 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
         unitId,
         isDeleted: false,
         rentAmount: { lte: MONEY_EPSILON },
-        status: { notIn: ["PENDING", "CANCELLED"] },
+        // RENEWED is superseded by the lease that renewed it; CANCELLED never ran.
+        status: { notIn: ["CANCELLED", "RENEWED"] },
       },
-      select: { id: true, startDate: true, endDate: true, rentAmount: true },
+      select: { id: true, startDate: true, endDate: true, terminatedAt: true, rentAmount: true },
     })
   )
-    // Only a Lease the buyer would actually inherit: still running on the transfer day.
-    .filter((l) => !l.endDate || businessDay(l.endDate, tz) >= transferDay)
+    // Still to be inherited on the transfer day: neither date has closed it yet.
+    .filter(
+      (l) =>
+        (!l.endDate || businessDay(l.endDate, tz) >= transferDay) &&
+        (!l.terminatedAt || businessDay(l.terminatedAt, tz) >= transferDay),
+    )
     .map((l) => ({
       leaseId: l.id,
       rentAmount: l.rentAmount,
       startDay: businessDay(l.startDate, tz),
       endDay: l.endDate ? businessDay(l.endDate, tz) : null,
+      terminatedOn: l.terminatedAt ? businessDay(l.terminatedAt, tz) : null,
     }));
 
   return {
@@ -304,25 +340,30 @@ export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET):
           { invoices: b.notPostedBeforeTransfer },
         );
       }
-      if (b.zeroRentInherited.length) {
-        /*
-         * The buyer would pay the flat Management Charge every period on a Unit that earns him
-         * nothing, and ADR-012 stops the disclosure telling him the rent. So the handover stops here
-         * rather than transferring a silent cost. It is LAST of the refusals on purpose: the four
-         * above are about money already in the books, which must be settled whatever is decided
-         * about this one.
-         */
-        throw new HandoverRefused(
-          "RENT_FREE_LEASE_INHERITED",
-          "The buyer would inherit a lease with no rent on it, and would still be billed the management charge for the unit every period. End or re-price the lease before the handover, or transfer the unit on a date after it ends.",
-          { leases: b.zeroRentInherited },
-        );
-      }
       if (b.issuedForLaterPeriods.length || b.managementChargesForLaterPeriods.length) {
         throw new HandoverRefused(
           "BACKDATED_TRANSFER_NEEDS_CORRECTION",
           "Invoices or Management Charges were already issued for periods from the transfer date onward, under the seller. A back-dated change of Owner is allowed only as a correction that reverses and re-posts them (ADR-046 M6-Q2), which is not built yet.",
           { invoices: b.issuedForLaterPeriods, managementCharges: b.managementChargesForLaterPeriods },
+        );
+      }
+      if (b.zeroRentInherited.length) {
+        /*
+         * LAST OF THE FIVE, AND NOW ACTUALLY LAST. It sat fourth until a reviewer pointed out that
+         * the comment claiming it was last was simply false, and that the order cost an operator a
+         * round trip: he was told to re-price the lease, did so, retried, and only then met
+         * BACKDATED_TRANSFER_NEEDS_CORRECTION - the one refusal with no remedy built. The answerable
+         * question was hiding the unanswerable one.
+         *
+         * The four above are about money already in the books or already issued, which has to be
+         * settled whatever anybody decides about this lease. This one is a judgement about a cost the
+         * buyer would carry forward: the flat Management Charge every period on a unit that earns him
+         * nothing, with ADR-012 stopping the disclosure from telling him the rent.
+         */
+        throw new HandoverRefused(
+          "RENT_FREE_LEASE_INHERITED",
+          "The buyer would inherit a lease with no rent on it, and would still be billed the management charge for the unit every period. End or re-price the lease before the handover, or transfer the unit on a date after it ends.",
+          { leases: b.zeroRentInherited },
         );
       }
     },

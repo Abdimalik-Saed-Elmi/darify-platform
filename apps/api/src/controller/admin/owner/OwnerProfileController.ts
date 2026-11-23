@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { ensureOwnerPerson } from "@/areas/core/person.service";
 import type { Prisma } from "@prisma/client";
 import { LeaseStatus, UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
@@ -521,19 +522,42 @@ export const setOwnerUnitServiceCharge = async (
  * IDEMPOTENT, AND THAT IS WHY IT IS A POST THAT ANSWERS 200 RATHER THAN 201. Asking twice returns
  * the same profile with `created: false`.
  *
- * CORRECTED 23 November 2026, after an independent review: this used to end "so a double-submit on
- * the Lease screen CANNOT leave the Owner with two profiles". It could. The match is check-then-act
- * - `findFirst` on `personId`, then `create` - and nothing in the database stopped two concurrent
- * requests both finding nothing and both creating. **A claim the database does not hold is a
- * sentence standing in for a constraint**, which is the fault this project keeps finding.
+ * CORRECTED TWICE ON 23 November 2026, and the second correction retracts the first. Worth reading
+ * in order, because the mistake is one this project keeps making and I made it while naming it.
  *
- * So the constraint now exists: `ONE_OWNER_TENANT_PROFILE_INDEX` in
- * `src/areas/pm/owner-tenant-index.ts` is a PARTIAL unique index on (companyId, personId), applying
- * only to rows that carry a Person - most profiles are their own identity and have none. The service
- * still matches first and returns the existing profile, so the ordinary path never races; the index
- * is what makes the promise true when it does. And the call runs inside `prisma.$transaction`,
- * because the create and the Person link must not be two steps: a failure between them would leave a
- * profile with no `personId`, which the next call would not find and would duplicate.
+ * It used to end "so a double-submit on the Lease screen CANNOT leave the Owner with two profiles".
+ * That was false: the match is check-then-act - `findFirst` on `personId`, then `create` - and two
+ * concurrent requests can both find nothing and both create. **A claim the database does not hold is
+ * a sentence standing in for a constraint.**
+ *
+ * MY FIRST FIX WAS TO ADD THE CONSTRAINT: a partial unique index on (companyId, personId). A second
+ * reviewer took it apart, and was right on every count:
+ *   - **nothing called it.** No up script, no down script, no mongo test, no runtime call - so the
+ *     sentence announcing it was itself a sentence standing in for a constraint. I wrote the very
+ *     fault I was correcting, in the same paragraph that named it;
+ *   - **it could not have worked.** Its `listIndexes` read copied `mandate-index.ts`, whose filter is
+ *     plain equality. `src/areas/utility/bill-index.ts` documents at length that **Prisma cannot
+ *     deserialise a `listIndexes` reply describing a `$type` partial filter** - it throws
+ *     `Unknown tagged value` - so the second `ensure` call would throw and the drop was unreachable.
+ *     The one precedent that applied was the one I did not read;
+ *   - **and it asserted an invariant this system denies.** ADR-024: "A login linked to several tenant
+ *     profiles is left unlinked, and logged." Several profiles for one Person is a state the design
+ *     contemplates and handles. The service below says so in its own words - "Several profiles may
+ *     legitimately share the Owner's Person (ADR-024 shares the Person; it does not promise one
+ *     profile)" - so the index would have rejected legitimate data, and would have broken re-creating
+ *     a profile after a soft delete, since its filter ignored `isDeleted`.
+ *
+ * SO THE INDEX IS GONE AND THIS IS WHAT IS ACTUALLY TRUE. Asking twice returns the first profile:
+ * the service matches on `personId` and picks the OLDEST deterministically, so two identical calls
+ * put the same tenant on the Lease. The call runs inside `prisma.$transaction`, so the create and
+ * the Person link cannot be two steps - a failure between them would leave a profile with no
+ * `personId`, which the next call would not find.
+ *
+ * WHAT IS NOT GUARANTEED, said plainly rather than papered over: two truly concurrent requests can
+ * still produce two profiles. That is not corruption here - it is the state ADR-024 anticipates, and
+ * the deterministic oldest-first match means the Lease screen keeps answering with the same one.
+ * Making it impossible would need a decision about whether one-profile-per-Person is a rule at all,
+ * which is ADR-024's to make and not this endpoint's.
  */
 export const ensureOwnerTenantProfileEndpoint = async (
   req: ActorRequest,
@@ -548,6 +572,23 @@ export const ensureOwnerTenantProfileEndpoint = async (
     if (!owner) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+
+    /*
+     * THE OWNER'S PERSON IS MADE BEFORE THE TRANSACTION OPENS, not inside it. `ensureOwnerPerson` is
+     * check-then-create, and `person.service.ts` states the rule for exactly this family of helpers:
+     * "Inside a transaction MongoDB may answer the second insert with a write conflict instead of a
+     * duplicate key; that aborts the caller's transaction... Callers that hold a transaction
+     * therefore call this once BEFORE opening it (the HTTP controllers do), so that inside it this is
+     * a read."
+     *
+     * This endpoint did the opposite until a reviewer caught it, 23 November 2026. The cost was
+     * narrow and real: the FIRST ever double-submit for an owner who has no Person yet ended in a
+     * 500, on the one endpoint whose docstring advertises idempotency. Nothing was written twice -
+     * the partial unique index on `core_persons.userId` sees to that - so it was a wrong answer, not
+     * corruption. Hoisting it makes the call inside the transaction a read, which is what the
+     * convention is for.
+     */
+    await ensureOwnerPerson(prisma, owner.id);
 
     const profile = await prisma.$transaction((tx) =>
       ensureOwnerTenantProfile(owner.id, companyId, tx),

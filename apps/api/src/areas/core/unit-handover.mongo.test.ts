@@ -576,6 +576,113 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   // OWNER_OCCUPIED_LEASE_OPEN, and nothing written). It was DELETED, not loosened: it proved a refusal
   // for a kind of Lease that one occupancy path withdrew (the owner, 23 November 2026, 17:00
   // section 1), and the guard it tested is gone from areas/pm/unit-handover.ts with it.
+  //
+  // WHAT REPLACED IT, AND IT WENT IN A DAY LATE. The ruling withdrew the KIND of lease; the harm it
+  // prevented was a FIGURE. RENT_FREE_LEASE_INHERITED is the figure's refusal, and it shipped with no
+  // test at all - in the same change set arguing that "a hand-run is not a gate". A second reviewer
+  // found two defects in its status filter, and both are of a kind one case here would have caught,
+  // which is the whole argument for this block existing. Each case below was RED against the first
+  // version of that filter, except where it says otherwise.
+
+  /** A zero-rent lease on the Unit, at whatever status and dates the case needs. */
+  async function zeroRentLease(
+    companyId: string,
+    unitId: string,
+    opts: { status?: string; startDate?: Date; endDate?: Date | null; terminatedAt?: Date | null; rentAmount?: number } = {},
+  ) {
+    const t = await db.tenant.create({ data: { companyId, displayName: "Caasha Nuur", isActive: true }, select: { id: true } });
+    const l = await db.lease.create({
+      data: {
+        companyId,
+        unitId,
+        startDate: opts.startDate ?? day("2025-01-01"),
+        endDate: opts.endDate === undefined ? day("2025-12-31") : opts.endDate,
+        terminatedAt: opts.terminatedAt ?? null,
+        rentAmount: opts.rentAmount ?? 0,
+        status: (opts.status ?? "ACTIVE") as never,
+        occupantType: "TENANT",
+      } as Prisma.LeaseUncheckedCreateInput,
+      select: { id: true },
+    });
+    await db.leaseTenant.create({ data: { leaseId: l.id, tenantId: t.id } });
+    return { tenantId: t.id, leaseId: l.id };
+  }
+
+  /** A seller, a buyer, a Unit owned since 2024, and a closed deal. No lease, no invoices. */
+  async function unitForSale(names: [string, string]) {
+    const C = await company();
+    const seller = await ownerLogin(C, names[0]);
+    const buyer = await ownerLogin(C, names[1]);
+    const U = await unit(C);
+    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
+    await list(C, U, "2025-02-01");
+    const deal = await closedDeal(C, U, buyer.personId);
+    return { C, U, deal };
+  }
+
+  const sellOn = (x: { C: string; U: string; deal: string }, iso: string) =>
+    handover({ companyId: x.C, unitId: x.U, saleRef: x.deal, to: "pm", transferDate: day(iso) });
+
+  it("refuses the handover of a Unit whose buyer would inherit a lease at zero rent", async () => {
+    const x = await unitForSale(["Nasra", "Guled"]);
+    await zeroRentLease(x.C, x.U);
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    const before = await snapshot();
+    await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "RENT_FREE_LEASE_INHERITED" });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("PLANTED, the harm the first filter missed: a PENDING zero-rent lease is the schema default", async () => {
+    // `status LeaseStatus @default(PENDING)` - the shape every lease has until somebody activates it.
+    // The first filter read `notIn: ["PENDING","CANCELLED"]`, so a seller could write himself a
+    // zero-rent lease starting next month, leave it pending, sell, and the lease activated under the
+    // buyer with no blocker fired. GREEN against the old guard this replaced, which read
+    // `status: { in: ["ACTIVE","PENDING"] }`; RED against my first version of the new one.
+    const x = await unitForSale(["Sahra", "Bashiir"]);
+    await zeroRentLease(x.C, x.U, { status: "PENDING", startDate: day("2025-05-01"), endDate: day("2026-04-30") });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "RENT_FREE_LEASE_INHERITED" });
+  });
+
+  it("PLANTED: a zero-rent lease TERMINATED before the transfer is over, and the sale proceeds", async () => {
+    // Terminating sets `terminatedAt` and LEAVES `endDate` alone. The first filter neither selected
+    // `terminatedAt` nor excluded a future `endDate`, so this legitimate sale was refused and the
+    // operator was told to "end the lease" that had already ended - escapable only by falsifying a
+    // historical record. This case is the whole reason the filter now asks the dates, not the status.
+    const x = await unitForSale(["Hodan", "Diiriye"]);
+    await zeroRentLease(x.C, x.U, { status: "TERMINATED", endDate: day("2027-12-31"), terminatedAt: day("2025-02-28") });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
+  });
+
+  it("a zero-rent lease whose contract ended before the transfer does not block it", async () => {
+    const x = await unitForSale(["Faadumo", "Maxamed"]);
+    await zeroRentLease(x.C, x.U, { startDate: day("2024-01-01"), endDate: day("2025-01-31"), status: "EXPIRED" });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
+  });
+
+  it("a lease at a real rent transfers silently, as it always has: the test is the figure", async () => {
+    const x = await unitForSale(["Ubax", "Cawil"]);
+    const L = await zeroRentLease(x.C, x.U, { rentAmount: 500 });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    // Billed and settled to the transfer date. Without this the sale is refused for an unrelated and
+    // correct reason - RENT_UNBILLED_BEFORE_TRANSFER - which is what the first run of this case hit,
+    // and a test that passes or fails for the wrong refusal proves nothing about this one.
+    for (const m of ["2025-01", "2025-02", "2025-03"]) await invoice(x.C, x.U, L, m, 0);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
+  });
+
+  it("PLANTED: the unanswerable refusal comes FIRST, so it cannot hide behind this one", async () => {
+    // It sat fourth of five while its own comment said "LAST of the refusals on purpose". With both
+    // faults present the operator was told to re-price the lease, did so, retried, and only then met
+    // BACKDATED_TRANSFER_NEEDS_CORRECTION - the one refusal with no remedy built. RED before the move.
+    const x = await unitForSale(["Shamso", "Khadar"]);
+    const L = await zeroRentLease(x.C, x.U);
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await invoice(x.C, x.U, L, "2025-04", 0); // issued for a period from the transfer date onward
+    await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "BACKDATED_TRANSFER_NEEDS_CORRECTION" });
+  });
   // ------------------------------------------------- brief 9 section B1 (D7, D1's standing check, D8, R6-LR-I-1)
   /** A let Unit sold on 1 April 2025, with January to March billed and paid under the seller. */
   async function soldLetUnit(names: [string, string]) {
