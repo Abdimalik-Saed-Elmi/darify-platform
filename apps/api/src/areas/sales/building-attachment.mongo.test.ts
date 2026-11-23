@@ -59,7 +59,13 @@ describe.skipIf(!local)("sales building attachment on a real mongod (Brief 16 SA
       .collection("core_persons")
       .updateOne(
         { _id: SELLER },
-        { $set: { companyId, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
+        // `C`, NOT `companyId`. Person.companyId is `String @db.ObjectId`, so Prisma queries it as
+        // an ObjectId, while this write goes through the RAW driver and stores exactly what it is
+        // handed. Seeded with the hex STRING, `livePerson` matched nothing and every tick in this
+        // file died on OWNER_NOT_FOUND - which it has done since the day the seller became
+        // required, unnoticed, because this suite had never once run. Same trap as a mongosh
+        // `find` on a string id returning nothing while `$group` prints that very hex.
+        { $set: { companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } },
         { upsert: true },
       );
     await db.collection("Building").insertMany([
