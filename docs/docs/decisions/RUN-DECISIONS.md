@@ -1054,3 +1054,38 @@ contents.
 Also still up from yesterday's demonstration: the API on 5055 and the web on 3000, from `b15-int` and
 `b13-land-web`. The API one has respawned onto today's committed code, so it is now enforcing the
 required head owner on the association door.
+
+**L-50. THE SECOND SESSION DID WRITE, AND MY CHECK FOR IT WAS THE INCOMPLETE PART.** When I stopped
+the 18:18 firing I reported that it had written nothing. I had checked the docs repo, `b15-int`,
+`b23-excel` and `b13-land-web` — **four worktrees, chosen from memory.** `git worktree list` prints
+**109**. The one I did not check is `C:/dev/sukaan-wt/b24-occ`, which is where AA lives.
+
+It wrote there between **18:48 and 19:01**: `src/services/owner-tenant-profile.service.ts` (149
+lines), `src/services/owner-tenant-profile.mongo.test.ts` (306), a rewrite of `person-links.ts`, a new
+route `POST /admin/owners/:ownerId/tenant-profile`, and a dependency install. **Its own 19:25 log
+entry reads "No worktree touched, no gate run."**
+
+**Swept properly afterwards, which is the only way that sentence becomes worth anything:** of all 109
+worktrees, twelve are dirty, and the newest uncommitted file in every one of them except `b24-occ`
+dates from **6 to 15 November** — `b11-s4`'s 318 entries are from the 7th. **So `b24-occ` is the only
+worktree it touched**, and that is now measured rather than assumed, which is the opposite of what I
+did the first time.
+
+**The code is good, and I have adopted it.** It builds precisely the thing I had written down as AA's
+fatal gap — the owner's Tenant profile — and it argues the design better than my own note did: the
+profile is a **deliberate, idempotent act** behind its own route, not something a Lease create invents,
+"because a create that invents its own counterparty is how the first path came to have two sets of
+rules". It links the profile to the owner's EXISTING Person, which is ADR-024's whole point. After a
+clean reinstall (its own install was partial — 1,491 missing-module errors, because I stopped the task
+mid-flight) the tree typechecks at **0 errors**. It goes for an independent review before it is
+committed, like the rest of AA.
+
+**What I will not leave standing is the claim, not the code.** A log line that says nothing was
+touched is worse than no log line, because it is believed — which is the owner's own rule about
+"reviewed twice", arriving from a direction nobody predicted: **a tool's self-report about its own
+side effects.** Same family as the mtime, the stat cache and the grepped verdict: something other than
+the content answering the question.
+
+**And the lesson that is mine rather than the loop's:** when asking "did anything else write here", ask
+git for the list of places something could have written. Four from memory out of 109 is not a check,
+it is a sample — and I presented it as a check.

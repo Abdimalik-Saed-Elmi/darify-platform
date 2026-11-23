@@ -157,67 +157,87 @@ scan declares 120 s. It is the exception and it is the one that flaked. Round th
 
 ## 4. Decisions waiting
 
-**1. AA is built and cannot be committed as it stands, and one reason is fatal.** Your measurement
-came back **zero**: across every database on this machine, **0 rows with `OWNER_OCCUPIED` and 0 active
-leases with `occupantType: OWNER`**. By your own test, **there is no migration.** (Honest limit: that
-is every database I can see here; there is no production database on this machine.)
+**Four of what stood here are gone: I took them and recorded them below, under your standing rule of
+16 November.** What is left is what that rule says stays yours — an outward-facing act, and your own
+loop.
 
-**What the ruling removes is bigger than an enum.** On the lease validator, owner-occupied carried
-**two exemptions nothing else had: no tenant was required, and the rent was excused from the
-positivity check.** So it was not a kind of occupancy; it was a discount with a flag on it — your
-"two sets of money rules, and the second one is always the under-tested one", exactly. Both are gone.
+**1. May `spike/b19-int` land on `phase-0/boundaries`?** It is **gate-green on its exact committed
+tree** and the target is a **direct ancestor**, so it fast-forwards. Six commits: the skip rule and
+the four defects it found, decision 4, V and X, a comment correction, and AB's API half. The suite on
+that tree: `pass: true`, exit 0, `wholeSuiteTested: true`, **313/313 files, 3356 tests, 0 hollow**,
+and the worktree was clean when it ran so the tree measured is `5d2134df` itself. **(a) RECOMMENDED:
+land it.** **Cost: one push, no force, no merge commit.** **Why it is still yours:** a push to a shared
+ref is the one thing this project has never done on my own judgement, and your order for the week did
+not list it. **(b)** Hold it until AA joins it. **If left undecided:** six commits of cleared work sit
+on a work branch, and D waits behind AA anyway.
 
-- **(a) THE FATAL ONE: nothing creates the owner's Tenant profile.** The validator now says "put his
-  Person in `tenants`", but `tenants` takes Tenant-**profile** ids, and the only code that made a
-  profile for an owner and linked it to his existing Person has no caller left. **So the
-  owner-occupier case — the case this ruling exists to serve — is currently unrecordable**, and a
-  hand-made profile risks the second Person ADR-024 exists to prevent. **(i) RECOMMENDED: the lease
-  create path, when the named tenant is the unit's owner, links a profile to his existing Person**
-  through the function that already does it — which is your "one record" read literally. **(ii)** The
-  owner is onboarded as a tenant by hand like anyone else, and we accept the duplicate-Person risk.
-  **Cost: (i) is not measured, and it is small.**
-- **(b) Frozen responses lose keys (ADR-018).** `ownerOccupied` leaves the building, admin and manager
-  dashboards, the owner summary and the unit-assignment meta. Two characterisation fixtures and
-  possibly the golden master must be re-recorded. The precedent (S8-13) is that a deliberate ADR-018
-  change gets a recorded decision, so I am recording it rather than smuggling it. **You cannot report
-  a withdrawn concept, so I believe this is forced** — I need you to say so.
-- **(c) A seller who is his own tenant at zero rent now stays on under the buyer**, because the
-  handover guard that refused an owner-occupier lease is gone. That is this ruling's own consequence
-  **and also a money rule nobody has stated.** I did not invent one.
-- **(d) Rent at zero is now legitimate, so the guard that caught a mistyped `0` cannot stay.** It is
-  named in the code rather than buried. If you want a confirmation step for a zero-rent lease that is
-  a screen decision and it is yours.
+**2. Should the durable loop take a lock before starting a cycle?** It fired at 18:18 and started a
+second session on these four worktrees while this one was mid-flight; its own 19:18 cycle then stopped
+itself correctly and told you it could not reach the off switch. **It is armed for the hour.** **(a)
+RECOMMENDED: a lock file, written at the start of a cycle and removed at its end, with a stale lock
+older than the execution limit ignored.** **Cost: not measured, small.** **Why it is yours:** it is a
+change to your loop, and its own note says so. **(b)** Leave it armed and let each firing stop itself,
+which costs a session an hour and relies on every future session being as careful as that one was.
+**(c)** `Disable-ScheduledTask -TaskName "sukaan-owner-loop"` and turn it on when a run is not live.
 
-**2. The pdf ACCENT colour is still effectively unprotected, and the brand is not.** X says "the pdf
-pair also passes the same contrast boundary as the dashboard pair", and that is what was built,
-literally. The consequence: the brand colour — the one that prints the amount a tenant owes — **is**
-protected (`#fffde0` refused at 1.03), but the **accent is never refused**, because the dashboard
-computes its own ink for it. **A document-specific check (brand as text on white paper) is a recipe
-the web does not have, so it was not invented.** **(a) RECOMMENDED: leave it as your words say and
-record the gap** — the figure a tenant owes is the thing that mattered. **(b)** Rule a document recipe
-and it gets built. **Cost: (b) not measured.**
-
-**3. `colourWarnings` is a new response key** on the profile PUT and both global company routes,
-present only when a graphic check fails, so every other answer is unchanged. Additive under ADR-018.
-**I think it is fine and it is your call.**
-
-**4. Every association attachment that predates today can NEVER gain a head owner.** Sharper than I
-had it, and the independent review found it. The assoc PATCH does not take the owner (sales' does),
-and the create is the only writer — so a pre-ruling row keeps `ownerOrigin: NOT_ASKED` and a null
-owner **permanently**. The only existing route to an owner on such a row is to end the association's
-period and attach again, which detaches every unit and drops the quota schedule. **So your ruling is
-satisfied for new attachments and permanently unsatisfiable for the existing ones.**
-
-- **(a) RECOMMENDED: the PATCH takes it**, written as well as declared — half of that is the
-  asked-and-dropped fault this item exists to end. **Cost: not measured, small.**
-- **(b)** Leave it: "named at registration" is literally what you ruled. **No cost.**
-- **Nobody has measured how many such rows exist**, and your own section 1 sets the pattern for
-  exactly this — "measure how many exist before writing a migration; if the answer is zero, there is
-  no migration". I will measure it before building either way.
+**And one thing that is NOT a decision, only a warning:** that second session wrote into
+`C:/dev/sukaan-wt/b24-occ` between 18:48 and 19:01 — two new files, a route, and a dependency
+install — while its own log said "No worktree touched". Section 5 has it. The work is good and I have
+adopted it after verifying it; the claim is what I would not leave standing.
 
 **Still yours, and I am not pretending otherwise:** Resend and the CREDENTIALS template (which now
 blocks every invitation by design — decision 4 is built), the five runbook steps on the leaked
 database credentials, the e-mail footer, the Shop & Stock price, and **L**.
+
+---
+
+## Taken on the recommendation
+
+Your standing rule of 16 November, 01:10: where I have a recommendation I take it and record it here
+rather than sending it back as a question — one line each, what it was, what I chose, and what the
+other answer would have been. **You reverse any of these by naming its number.** What still goes to
+you is money paths, outward-facing acts, and structure that is yours; those are in section 4.
+
+**1. The owner's Tenant profile — BUILT, as its own deliberate act.** A Lease names Tenant-PROFILE
+ids, so removing the owner-occupied path removed the only thing that made the owner's profile and
+left the ruling's own case unrecordable. There is now an idempotent
+`POST /admin/owners/:ownerId/tenant-profile` that links a profile to the owner's EXISTING Person
+(ADR-024, ADR-003: one Person, no merging). **The other answer was to let the Lease create invent the
+profile itself, as the old path did — and a create that invents its own counterparty is exactly how
+the first path came to have two sets of rules.** So the Lease stays ordinary and somebody asks for the
+profile first, for the owner exactly as for anyone else.
+
+**2. AA's frozen response keys — THE KEYS GO (ADR-018).** `ownerOccupied` leaves the building, admin
+and manager dashboards, the owner summary and the unit-assignment meta. **The other answer was to keep
+reporting `ownerOccupied: 0` for ever** — compatibility shaped like a lie, about a concept you have
+withdrawn. You cannot report a thing that no longer exists. The characterisation fixtures and the
+golden master are re-recorded with it, and the precedent for a deliberate ADR-018 change getting a
+recorded decision is S8-13.
+
+**3. The seller who is his own tenant at handover — THE BUYER INHERITS THE LEASE.** The guard that
+refused a handover on an owner-occupied lease is gone, so a zero-rent lease travels to the buyer as
+`SUBJECT_TO_TENANCY`. **That is your ruling's own consequence: a lease at zero is a lease.** The other
+answer — refusing the handover — would be a NEW money rule nobody has stated, and I did not invent
+one. If you want the refusal, it is one word and it is a money-lane item.
+
+**4. The pdf ACCENT colour — LEFT EXACTLY AS YOUR WORDS SAY, with the gap named.** X says the pdf pair
+passes "the same contrast boundary as the dashboard pair", and that is what was built: the brand
+colour — the one that prints the amount a tenant owes — is refused at 1.03 for `#fffde0`, and the
+accent is effectively never refused because the dashboard computes its own ink for it. **The other
+answer was to invent a document-specific recipe (brand as text on white paper) that the web does not
+have** — a ratio measured on one mix and painted with another, which is the sentence you kept.
+
+**5. `colourWarnings` — THE ADDITIVE KEY STAYS.** Present only when a graphic check fails, so every
+other answer is unchanged. **The other answer was to drop it and lose the only report a caller gets of
+a failed graphic check** — which is reported and deliberately does not refuse.
+
+**6. The assoc PATCH taking the head owner — MEASURED, AND I REVERSED MY OWN RECOMMENDATION.** I had
+recommended building it, because a row predating today can never gain an owner. Then I did what your
+section 1 asks and counted first: **there are ZERO association attachments in every database on this
+machine** — none with the field, none without it. So nothing is stranded, there is nothing to migrate,
+and the PATCH stays as it is, refusing the owner keys rather than ignoring them. **The other answer was
+to build it now for rows that do not exist.** The question returns the first time a real one does.
+Honest limit, the same as AA's: that is every database I can see here, not a production system.
 
 ---
 
@@ -284,6 +304,27 @@ database credentials, the e-mail footer, the Shop & Stock price, and **L**.
   two sections already merged into FROM-OWNER.md. They were untracked; I committed them rather than
   delete work that is not mine, but FROM-OWNER is the canonical file and someone could edit the wrong
   one.
+- **THE SECOND SESSION DID WRITE, in the one worktree I had not checked, and its own log says it
+  touched nothing.** When I stopped the 18:18 firing I checked the docs repo, `b15-int`,
+  `b23-excel` and `b13-land-web` and found only my own changes — and said so. **I did not check
+  `b24-occ`**, which is where AA lives. It wrote there between **18:48 and 19:01**: two new files
+  (`owner-tenant-profile.service.ts` and a 306-line mongo test), a change to `person-links.ts`, a new
+  route `POST /admin/owners/:ownerId/tenant-profile`, and a dependency install — and its 19:25 log
+  entry reads "No worktree touched, no gate run."
+  **The work is good and I have adopted it**, typechecked at 0 errors after a clean reinstall (its own
+  install was partial, 1,491 missing-module errors, because I stopped the task mid-flight). It builds
+  exactly the thing I had written down as AA's fatal gap, and it argues the design better than my own
+  note did: the profile is a deliberate act rather than something a Lease create invents. **It is the
+  claim I will not leave standing, not the code.** A log line that says nothing was touched is worse
+  than no log line, because it is believed — the same rule you set for "reviewed twice". It is going
+  for an independent review before it is committed, like the rest of AA.
+- **My own check for its writes was incomplete, which is the lesson for me.** I enumerated four
+  worktrees from memory instead of asking git for the list. `git worktree list` prints **109 of them**.
+  Swept properly afterwards: twelve are dirty, and the newest uncommitted file in every one except
+  `b24-occ` dates from 6 to 15 November - `b11-s4`'s 318 entries are from the 7th. **So `b24-occ` is
+  the only one it touched, and that is now measured rather than assumed** - which is the opposite of
+  what I did the first time. Four from memory out of 109 is not a check, it is a sample, and I
+  presented it as a check.
 - **U's cause is contained, not removed** — the ten scans are still ten.
 - **What else is running, named rather than left to be found.** A dedicated `mongod` on
   **127.0.0.1:27144**, replica set `rs0`, its own throwaway dbpath — it exists because decision 2
