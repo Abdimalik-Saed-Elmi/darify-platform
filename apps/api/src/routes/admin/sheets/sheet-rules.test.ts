@@ -45,10 +45,22 @@ function declarationFilesOnDisk(): string[] {
 const looksLikeDeclaration = (v: unknown): v is SheetDeclaration =>
   typeof v === "object" && v !== null && "key" in v && "columns" in v && "matchKey" in v;
 
+/*
+ * `60_000` ON THE beforeAll, added 23 November 2026 after this file reported FOURTEEN SKIPPED TESTS
+ * inside a loaded shard and passed 14 of 14 on its own.
+ *
+ * This import is the wiring, and it pulls in the whole router graph. When the machine is busy it can
+ * take longer than the 5-second default, and a `beforeAll` that times out does not fail loudly - it
+ * marks every test in the file SKIPPED. Before this run that looked like nothing at all; the suite
+ * gate's new rule ("a suite that skips is not a suite that passed") is what surfaced it, which is
+ * the rule working on a file nobody suspected.
+ *
+ * The deadline moves, not the assertions. One of the two slowest tests below also spawns a process.
+ */
 beforeAll(async () => {
   // Importing the router registers the Module sheets. Nothing below means anything without it.
   await import("@/routes/admin/sheets/Sheets.Routes");
-});
+}, 60_000);
 
 describe("the registry is the whole list, and the list is the registry", () => {
   it("PLANTED: every declaration file on disk is registered, by identity and not by a copy", async () => {
@@ -257,7 +269,7 @@ describe("off means gone, and the day it starts to matter", () => {
   });
 });
 
-describe("the gate's own runner", () => {
+describe("the gate's own runner", { timeout: 120_000 }, () => {
   it("PLANTED: scripts/sheet-engine-plants.py parses", () => {
     /*
      * READ THIS WHEN IT FAILS. The runner that proves every guard in this engine can fail was

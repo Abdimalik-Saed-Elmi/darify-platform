@@ -84,7 +84,22 @@ const CREATE_RULES = [
   },
 ] as const;
 
-describe("nothing creates a Building or a Unit except its service", () => {
+/*
+ * `{ timeout: 120_000 }` LIKE EVERY OTHER FILE-SCANNING TEST IN THIS REPOSITORY, added 23 November
+ * 2026 after this file failed inside a loaded shard and passed on its own.
+ *
+ * The scan below walks all of `src/` synchronously and reads every file. Alone it takes about 1.9
+ * seconds; the default vitest timeout is 5. Inside a shard, where files run in parallel, that margin
+ * is not enough, and the file failed with vitest's bare STACK_TRACE_ERROR - which names nothing and
+ * reads like a broken assertion rather than a deadline. Every sibling scan in src/architecture/
+ * (detached-promises, composition-root, money-writers, architecture-negative, brief9-gu-kernel,
+ * entitlement-change-append-only) already declares 120_000 for exactly this reason. This file was
+ * the exception, and it is the one that flaked.
+ *
+ * The assertion is untouched: only the deadline moves. A gate that fails on contention is telling
+ * you about the machine instead of the code - the same fault as item U, which cost a week.
+ */
+describe("nothing creates a Building or a Unit except its service", { timeout: 120_000 }, () => {
   it("PLANTED: no source file outside the named places writes building.create or unit.create", () => {
     /*
      * Ticket 03 asked for a test asserting the service was the caller and there was none; this is
