@@ -198,15 +198,6 @@ export const PINNED = [
       "The offer page a company sends its own customer reads the platform's tint for its terms box. It is a company surface and should read --company-primary-tint. Not changed on 18 November 2026 because another builder was editing the same file that hour; pinned so it is seen rather than missed. Remove this entry with the one-word change.",
   },
   {
-    site: "contexts/ThemeContext.tsx::--company-primary",
-    basis:
-      "A ThemeProvider from before the design kit that would write --company-primary (#2563eb by default) on the root element. It is mounted nowhere - hooks/useCompanyTheme.ts is the one writer - and the file is on the baseline and not on the diff guard's allowlist, so it is neither deleted nor edited here. Pinned because a second writer of the company's colour is exactly what must not be mounted by accident. HOW THE ACCIDENT WOULD HAPPEN: this file also exports a hook named useCompanyTheme - the same name as the real one in hooks/useCompanyTheme.ts - and it throws unless its ThemeProvider is mounted. An editor's auto-import that picks this path instead of the hooks one is one keystroke, and the natural 'fix' for the error it then throws is to mount the provider. Delete the file, or rename its hook, and remove these two entries.",
-  },
-  {
-    site: "contexts/ThemeContext.tsx::--company-secondary",
-    basis: "As the entry above: the same unmounted provider, its second property.",
-  },
-  {
     site: "hooks/useCompanyTheme.ts::--brand-accent",
     basis:
       "Named only to be REMOVED from the root element's style: before 18 November 2026 this hook wrote --brand-accent per company, and a tab left open across a deploy would keep the old value. It is never set. The name is retired (the role is --chrome-accent now); drop this entry with the clearing code once no such tab can exist.",

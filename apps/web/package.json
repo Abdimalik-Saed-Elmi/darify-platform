@@ -14,7 +14,8 @@
     "harness:capture": "node harness/dom-snapshot.mjs capture",
     "harness:compare": "node harness/dom-snapshot.mjs compare",
     "typecheck": "node harness/typecheck-gate.mjs",
-    "prove:typecheck": "node harness/prove-typecheck-gate.mjs"
+    "prove:typecheck": "node harness/prove-typecheck-gate.mjs",
+    "prove:deleted": "node harness/prove-deleted-declaration.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

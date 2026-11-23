@@ -86,6 +86,32 @@ async function main() {
   const exempt = allowlist.exemptPrefixes.paths;
   const protectedPaths = allowlist.protected.paths;
 
+  /*
+   * ITEM W: THE DECLARED DELETION (the owner, 19 November 2026, 06:30 section 3, authorising this
+   * guard change: "The declared `deleted` list, answering only a `D`, with a stale declaration
+   * failing. Renaming the hook to keep a dead file forever would institutionalise a lie in the pin
+   * list.")
+   *
+   * The gap: a `D` on a watched path was ALWAYS a violation - "on the allowlist for modification,
+   * not deletion" - so a dead file this guard watches could not be removed at all without editing
+   * the guard. It bit when a dead, unmeasured second writer of the company's theme tokens was
+   * deleted on the colour guard's OWN written advice and a different guard refused it.
+   *
+   * THREE PROPERTIES, and the third is the one that keeps this from becoming a back door:
+   *   1. a declaration answers ONLY a `D`. It says nothing about a modification, so it cannot be
+   *      used to smuggle an edit past the allowlist;
+   *   2. its reason must be a real sentence - the same 60-character bar `guardChange` uses, because
+   *      a one-word reason is a rubber stamp;
+   *   3. A STALE DECLARATION FAILS THE GUARD. If a path is declared deleted and is NOT deleted in
+   *      this diff, that is a refusal. Without this the list would quietly become a STANDING
+   *      PERMISSION to delete those paths - exactly the "lie in the pin list" he refused, one level
+   *      up. A declaration is a statement about THIS change, and it has to expire by construction.
+   */
+  const declaredDeletions = new Map(
+    (allowlist.deleted || []).map((e) => [e.path, typeof e.reason === "string" ? e.reason.trim() : ""]),
+  );
+  const deletionsUsed = new Set();
+
   const isProtected = (p) => protectedPaths.some((x) => (x.endsWith("/") ? p.startsWith(x) : p === x));
   const isExempt = (p) => !isProtected(p) && exempt.some((x) => p.startsWith(x));
 
@@ -214,12 +240,60 @@ async function main() {
       accepted.push({ ...c, rule: `exempt: ${allowlist.exemptPrefixes.rule}` });
       continue;
     }
+    /*
+     * A declared deletion, answering only this `D` (item W). Checked BEFORE the allowlist branch,
+     * because the whole point is that a path watched for modification may still be removed when
+     * somebody says so in writing, in the same change.
+     */
+    if (c.status === "D" && declaredDeletions.has(p)) {
+      const reason = declaredDeletions.get(p);
+      deletionsUsed.add(p);
+      if (reason.length < 60) {
+        violations.push({
+          ...c,
+          why:
+            `${p} is declared in "deleted" but its reason is ${reason.length} characters; at least ` +
+            "60 are needed to say what the file was and why it is dead",
+        });
+      } else {
+        accepted.push({ ...c, rule: `declared deletion: ${reason.length > 120 ? `${reason.slice(0, 117)}...` : reason}` });
+      }
+      continue;
+    }
     if (allowed.has(p)) {
-      if (c.status === "D") violations.push({ ...c, why: `${p} is on the allowlist for modification, not deletion` });
+      if (c.status === "D")
+        violations.push({
+          ...c,
+          why:
+            `${p} is on the allowlist for modification, not deletion. Declare it in "deleted" in ` +
+            "harness/allowlist.json in this same change, with a reason saying what the file was and " +
+            "why it is dead",
+        });
       else accepted.push({ ...c, rule: allowed.get(p) });
       continue;
     }
     violations.push({ ...c, why: `${p} exists on ${base} and is not on the allowlist (status ${c.status})` });
+  }
+
+  /*
+   * A STALE DECLARATION FAILS (item W, property 3). Every entry in "deleted" must have answered a
+   * real `D` in THIS diff. One that did not is either a leftover from a change that has already
+   * landed, or a permission somebody is holding open for later - and either way the list would
+   * otherwise grow into a standing licence to delete those paths, which is the "lie in the pin
+   * list" the owner refused. A declaration expires by construction, not by anyone remembering.
+   */
+  for (const [p, reason] of declaredDeletions) {
+    if (deletionsUsed.has(p)) continue;
+    const present = fs.existsSync(path.join(repo, p));
+    violations.push({
+      status: "!",
+      path: p,
+      why:
+        `${p} is declared in "deleted" but nothing deletes it in this change` +
+        `${present ? " and the file is still present" : ""}. A declaration answers one deletion and ` +
+        "then expires: remove the entry, or the list becomes a standing permission. " +
+        `(reason on file: ${reason.length > 80 ? `${reason.slice(0, 77)}...` : reason || "(none)"})`,
+    });
   }
 
   console.log(`diff-guard: base ${base} (merge base ${mergeBase.slice(0, 12)}), ${changes.length} changed path(s), ${untracked.length} untracked`);
