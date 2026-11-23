@@ -153,3 +153,73 @@ describe("PUT /admin/users/:userId - a property owner's login address", () => {
     expect(stored("email")).toBe(STORED);
   });
 });
+describe("PUT /admin/users/:userId - whose password an administrator may set (item 4)", () => {
+  /*
+   * The owner, 23 November 2026, 22:35: "'It leaves a record' is too weak here: the record says an
+   * administrator reset a password. It does not say he then signed in as the owner and approved a
+   * payout." Staff logins unchanged; PROPERTY_OWNER and any role whose money we hold, refused.
+   *
+   * PLANTED: every refusal below answered 200 before this change, and the password was written.
+   */
+  const PW = "a-long-enough-password";
+
+  function seedAs(role: string) {
+    h.db = new FakePrisma({ schema: true });
+    h.db.seed("company", { id: COMPANY, name: "Hamar Homes", isActive: true, isDeleted: false });
+    h.db.seed("user", {
+      id: OWNER,
+      companyId: COMPANY,
+      role,
+      name: "Somebody",
+      email: STORED,
+      phone: "+252611111111",
+      password: "hashed",
+      isActive: true,
+      isDeleted: false,
+      twoFactorEnabled: false,
+      utilityCompanyIds: [],
+    });
+  }
+
+  it("PLANTED: a PROPERTY_OWNER's password is refused, and nothing is written", async () => {
+    seedAs("PROPERTY_OWNER");
+    const out = await put({ name: "Somebody", email: STORED, role: "PROPERTY_OWNER", password: PW });
+    expect(out.status).toBe(403);
+    expect(out.body.code).toBe("PASSWORD_RESET_NOT_PERMITTED_FOR_ROLE");
+    expect(String(out.body.error)).toContain("holds money for them");
+    // The refusal says what is coming, because a no with no remedy sends them to support.
+    expect(String(out.body.error)).toContain("set their own password from a link");
+    expect(stored("password")).toBe("hashed");
+  });
+
+  it("PLANTED: a TENANT's password is refused - their deposit is held", async () => {
+    seedAs("TENANT");
+    const out = await put({ name: "Somebody", email: STORED, role: "TENANT", password: PW });
+    expect(out.status).toBe(403);
+    expect(stored("password")).toBe("hashed");
+  });
+
+  it("STAFF ARE UNCHANGED: an ADMIN's and a MANAGER's password may still be set", async () => {
+    for (const role of ["ADMIN", "MANAGER"]) {
+      seedAs(role);
+      const out = await put({ name: "Somebody", email: STORED, role, password: PW });
+      expect(out.status, role).toBe(200);
+      expect(stored("password"), role).not.toBe("hashed");
+    }
+  });
+
+  it("the STORED role decides, not the role in the body", async () => {
+    // Otherwise a request could buy itself the reset by renaming the user in the same call.
+    seedAs("PROPERTY_OWNER");
+    const out = await put({ name: "Somebody", email: STORED, role: "MANAGER", password: PW });
+    expect(out.status).toBe(403);
+    expect(stored("password")).toBe("hashed");
+  });
+
+  it("an edit with no password still works on a protected role", async () => {
+    seedAs("PROPERTY_OWNER");
+    const out = await put({ name: "Renamed", email: STORED, role: "PROPERTY_OWNER" });
+    expect(out.status).toBe(200);
+    expect(stored("name")).toBe("Renamed");
+  });
+});

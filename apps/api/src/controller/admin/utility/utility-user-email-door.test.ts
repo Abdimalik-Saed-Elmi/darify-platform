@@ -197,9 +197,32 @@ describe("PUT /admin/utility-companies/:utilityCompanyId/users/:userId - the add
     expect(storedEmail()).toBe(STORED);
   });
 
-  it("a password change still blacklists every token - the asymmetry that gave this away", async () => {
+  it("PLANTED (item 4): a password cannot be set here at all, and nothing is written", async () => {
+    /*
+     * The owner, 23 November 2026, 22:35, item 3. Every user this route edits is a UTILITY_ADMIN, and
+     * the supplier's share of a kept utility payment is money owed OUT to them - so EVERY password
+     * reset here is refused, not some. This test used to assert the opposite ("a password change
+     * still blacklists every token"), which was the correct observation that gave the hole away: the
+     * file already treated the password as security-bearing and the address as a contact detail.
+     * Closing the address and leaving the password would have been half a door.
+     *
+     * The cost, which the owner named and accepted: until platform e-mail exists, a locked-out
+     * service-provider admin cannot be let back in by an administrator at all.
+     */
     const out = await put({ name: "Ahmed", email: STORED, password: "a-long-enough-password", loginEnabled: true });
+    expect(out.status).toBe(403);
+    expect(out.body.code).toBe("PASSWORD_RESET_NOT_PERMITTED_FOR_ROLE");
+    expect(String(out.body.error)).toContain("share owed out");
+    const row = (h.db.all("user") as Array<Record<string, unknown>>).find((u) => u.id === USER)!;
+    expect(row.password).toBe("hashed");
+    // And no tokens are blacklisted, because nothing changed.
+    expect(blacklisted).not.toContain(USER);
+  });
+
+  it("the rest of the edit still works when no password is sent", async () => {
+    const out = await put({ name: "Ahmed Cali", email: STORED, phone: "+252614444444", loginEnabled: true });
     expect(out.status).toBe(200);
-    expect(blacklisted).toContain(USER);
+    const row = (h.db.all("user") as Array<Record<string, unknown>>).find((u) => u.id === USER)!;
+    expect(row.phone).toBe("+252614444444");
   });
 });

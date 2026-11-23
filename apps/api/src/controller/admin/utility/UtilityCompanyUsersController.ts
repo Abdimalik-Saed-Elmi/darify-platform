@@ -7,6 +7,11 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { blacklistAllUserTokens } from "@/lib/token-blacklist";
 import {
+  mayResetPasswordFor,
+  PASSWORD_RESET_REFUSED,
+  passwordResetRefusal,
+} from "@/areas/platform/access/password-reset-roles";
+import {
   utilityUserCreateSchema,
   utilityUserUpdateSchema,
 } from "@/validation/admin/utility/UtilityValidation";
@@ -339,6 +344,23 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
         error:
           "This user's e-mail address is their login, and the address an invitation or a password reset is sent to, so it cannot be changed here. To move the account to a different address, disable this user and add the new address as a new user.",
         code: "EMAIL_IS_LOGIN_IDENTITY",
+      });
+    }
+
+    /*
+     * ITEM 4 (the owner, 22:35). Every user this route edits is a UTILITY_ADMIN, and the supplier's
+     * share of a kept utility payment is money owed OUT to them - so every password reset here is
+     * refused, not some of them. That is the ruling and it is a real cost: until platform e-mail
+     * exists there is no way for an administrator to let a locked-out service-provider admin back in,
+     * and the account has to be deactivated and re-made instead of taken over. The owner named that
+     * trade and accepted it; the remedy he chose (the user sets their own password from a link) is
+     * blocked on Resend.
+     */
+    if (body.password && !mayResetPasswordFor(user.role)) {
+      return res.status(403).json({
+        success: false,
+        error: passwordResetRefusal(user.role),
+        code: PASSWORD_RESET_REFUSED,
       });
     }
 

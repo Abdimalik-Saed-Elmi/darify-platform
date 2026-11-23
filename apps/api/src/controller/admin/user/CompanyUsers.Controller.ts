@@ -17,6 +17,11 @@ import {
   managerVisibleUsersWhere,
 } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+import {
+  mayResetPasswordFor,
+  PASSWORD_RESET_REFUSED,
+  passwordResetRefusal,
+} from "@/areas/platform/access/password-reset-roles";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -564,6 +569,29 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found" });
+    }
+
+    /*
+     * ITEM 4 (the owner, 23 November 2026, 22:35): an administrator may not set a password for a user
+     * whose money this system holds. Closing the e-mail door removed the quiet takeover - move the
+     * address, ask for an invitation; this closes the loud one - set the password and sign in. The
+     * audit row said a password was reset. It did not say who then acted as that person.
+     *
+     * Checked against the STORED role, not the role in the body: a request that also changed the role
+     * must not be able to buy itself the reset by renaming the user first.
+     *
+     * AND IT RUNS HERE, before the body-shape validation below, because a permission question is not
+     * contingent on the rest of the request being well formed. Placed after them it was: a TENANT
+     * with no tenant-profile link answered 400 "Tenant users must be linked to a tenant profile",
+     * and a role change needing assignments answered 400 too - so the password refusal depended on
+     * which other field happened to be wrong first.
+     */
+    if (password && !mayResetPasswordFor(user.role)) {
+      return res.status(403).json({
+        success: false,
+        error: passwordResetRefusal(user.role),
+        code: PASSWORD_RESET_REFUSED,
+      });
     }
 
     if (role !== undefined && rejectManagerAdminRole(req, res, role)) return;
