@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "@/lib/portal-link";
 import { useRouter } from "@/lib/portal-nav";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +18,10 @@ import { DataTableSkeleton } from "@/components/ui/data-table-skeleton";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { cn } from "@/lib/utils";
+import type { ColumnFiltersState } from "@tanstack/react-table";
+import { buildingExportQuery } from "@/lib/building-export-query";
 import { columns, filterOptions } from "./Column";
+import { SheetImportExport } from "./SheetImportExport";
 import type { Building } from "./types";
 import { usePortal } from "@/lib/portal";
 
@@ -65,6 +68,15 @@ function StatCard({
 export function BuildingList() {
   const router = useRouter();
   const { canCreateBuilding } = usePortal();
+
+  /*
+   * THE LIST OWNS ITS FILTERS NOW, so the export can be "the rows the screen is showing" (ticket 02).
+   * DataTable keeps its own state when these are not passed; handing it controlled state is the
+   * supported way (`columnFilters` / `onColumnFiltersChange`) and changes nothing about how the
+   * table behaves. Without this the export could only ever be the whole scoped set, and a workbook
+   * that claims to be what you are looking at and is not is worse than one that does not claim it.
+   */
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const { data: buildings = [], isLoading, error } = useQuery({
     queryKey: ["buildings"],
@@ -150,13 +162,24 @@ export function BuildingList() {
         </div>
 
         {canCreateBuilding ? (
-          <Link
-            href="/dashboard/admin/buildings/new"
-            className="inline-flex shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
-          >
-            <PlusIcon className="mr-2 h-4 w-4" />
-            New Building
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {/*
+              EXCEL IN AND OUT, ON THE BUILDINGS SCREEN (item Z, tickets 01-04; the owner's decision
+              7 of 23 November 2026: build them "from the Buildings screen as the tickets say").
+              Behind `canCreateBuilding` with the New Building link, because importing a sheet CREATES
+              buildings - a door that makes records must be shut to somebody who may not make them,
+              and an export control that appeared for a reader while the importer did not would be
+              two different answers to one permission.
+            */}
+            <SheetImportExport exportQuery={buildingExportQuery(columnFilters)} />
+            <Link
+              href="/dashboard/admin/buildings/new"
+              className="inline-flex shrink-0 items-center justify-center rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+            >
+              <PlusIcon className="mr-2 h-4 w-4" />
+              New Building
+            </Link>
+          </div>
         ) : null}
       </div>
 
@@ -258,6 +281,8 @@ export function BuildingList() {
             filterOptions={filterOptions}
             filterTitle="Status"
             variant="clean"
+            columnFilters={columnFilters}
+            onColumnFiltersChange={setColumnFilters}
             getRowHref={(row) => `/dashboard/admin/buildings/${row.id}`}
           />
         )}
