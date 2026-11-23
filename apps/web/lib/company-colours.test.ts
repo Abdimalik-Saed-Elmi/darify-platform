@@ -2,9 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  AA_GRAPHIC,
+  AA_TEXT,
   CHROME_RECIPE,
   COMPANY_DEFAULT_PRIMARY,
   COMPANY_DEFAULT_SECONDARY,
+  HEX_COLOUR_SENTENCE,
   TEXT_ON_CHROME,
   chosenCompanyColours,
   contrastRatio,
@@ -12,6 +15,7 @@ import {
   formatRatio,
   inkOnAccent,
   isCompanyDefaultPair,
+  refusalSentence,
   toHex,
   parseHex,
   recipeCss,
@@ -28,6 +32,66 @@ function block(selector: string): string {
 }
 
 const CLIENT = 'body:has([data-chrome="client"])';
+
+/*
+ * THE JOIN WITH THE API'S COPY, and it is deliberately BOTH-SIDED (items V and X; the owner,
+ * 19 November 2026 06:30 section 2: "the recipe lives once per repo and a drift test joins them, the
+ * same join as the catch-up labels and the quota basis names. If the two copies part, a test reddens
+ * by name.").
+ *
+ * The other copy is `src/areas/platform/company-colours.ts` in the sukaan API repository, with its
+ * own `company-colours.test.ts` beside it pinning these same literals. Change both or neither.
+ *
+ * WHY THIS BLOCK EXISTS AT ALL: the API side was written first and pinned its figures against this
+ * file, which means a change HERE would have reddened only the API's suite - and nobody runs both
+ * repositories' suites on one keystroke. A one-sided join is not a join; it is a tripwire pointing
+ * the wrong way. These assertions make an edit to this recipe redden THIS side too.
+ *
+ * It reads no file and skips under no condition: every value is a literal, so it answers the same on
+ * every machine and cannot go quiet when the other repository is not checked out.
+ */
+describe("the API carries the same recipe (change both or neither)", () => {
+  const OTHER = "src/areas/platform/company-colours.ts in the sukaan API repository";
+
+  it(`the two thresholds are pinned in ${OTHER}`, () => {
+    expect(AA_TEXT, `AA_TEXT is mirrored in ${OTHER}`).toBe(4.5);
+    expect(AA_GRAPHIC, `AA_GRAPHIC is mirrored in ${OTHER}`).toBe(3);
+  });
+
+  it(`the hex sentence is pinned word for word in ${OTHER}`, () => {
+    expect(HEX_COLOUR_SENTENCE).toBe("A color must be written as # and six characters, for example #1A2B3C.");
+  });
+
+  it(`the formatter TRUNCATES, which is what makes a refusal reproducible in ${OTHER}`, () => {
+    // Truncation, not rounding: 4.499 must not print as 4.50 and then be judged as passing.
+    expect(formatRatio(4.499)).toBe("4.49");
+    expect(formatRatio(4.5)).toBe("4.50");
+    expect(formatRatio(3)).toBe("3.00");
+    expect(formatRatio(21)).toBe("21.00");
+  });
+
+  it(`the refusal sentence is built the same way in ${OTHER}`, () => {
+    expect(
+      refusalSentence({
+        name: "Menu text on the sidebar",
+        ratio: 2.004,
+        required: AA_TEXT,
+        passes: false,
+        refuses: true,
+        about: "primary",
+      }),
+    ).toBe(
+      "Menu text on the sidebar measures 2.00:1. It needs at least 4.50:1 to be read, so this primary color cannot be saved.",
+    );
+  });
+
+  it(`the boundary cases the API pins agree here: #707070 passes and #717171 does not`, () => {
+    const passes = (hex: string) =>
+      deriveCompanyChrome(hex, COMPANY_DEFAULT_SECONDARY).refusals.length === 0;
+    expect(passes("#707070")).toBe(true);
+    expect(passes("#717171")).toBe(false);
+  });
+});
 const CUSTOM = 'body:has([data-chrome="client"][data-company-colours="custom"])';
 
 const ratio = (a: string, b: string) => formatRatio(contrastRatio(parseHex(a), parseHex(b)));

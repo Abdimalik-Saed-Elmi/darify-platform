@@ -63,11 +63,18 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * Three spellings of one rule are three things to keep in step, and which one a person reads depends
  * on the door they came through.
  *
- * THE API CARRIES THE SAME SENTENCE BY HAND, in `dashboardColour` in
- * src/controller/admin/setting/CompanyProfileController.ts, because the two repositories share no
- * package - the same reason the chrome recipe is written twice and held together by a test rather
- * than imported. Each side asserts this exact text and each side's test names the other file, so
- * editing one reddens that side with "the other carries the same sentence; change both or neither".
+ * THE API CARRIES THE SAME RECIPE BY HAND, in `src/areas/platform/company-colours.ts` in the
+ * sukaan API repository, because the two repositories share no package - the same reason the chrome
+ * recipe is written twice and held together by a test rather than imported.
+ *
+ * UPDATED 23 November 2026 (items V and X): it used to be only the SENTENCE, carried in
+ * `dashboardColour` in src/controller/admin/setting/CompanyProfileController.ts. The API now mirrors
+ * the measuring recipe too - the owner, 19 November 06:30 section 2: "the recipe lives once per repo
+ * and a drift test joins them... If the two copies part, a test reddens by name." So the sentence
+ * moved out of that controller into the module named above, and more than the sentence is pinned.
+ *
+ * Each side asserts the same literals and each side's test names the other file, so editing one
+ * reddens that side with "the other carries the same recipe; change both or neither".
  */
 export const HEX_COLOUR_SENTENCE =
   "A color must be written as # and six characters, for example #1A2B3C.";
