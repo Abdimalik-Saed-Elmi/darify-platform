@@ -1089,3 +1089,46 @@ the content answering the question.
 **And the lesson that is mine rather than the loop's:** when asking "did anything else write here", ask
 git for the list of places something could have written. Four from memory out of 109 is not a check,
 it is a sample — and I presented it as a check.
+
+**L-51. AA'S FIRST GATE RUN: TWELVE FAILURES, AND NOT ONE OF THEM WHERE I EXPECTED.** 309 files, 3291
+tests, 8.6 minutes, five shards red. Classified rather than retried, because three of the four groups
+turned out to be somebody else's and one was mine:
+
+- **FOUR are the inherited fixture defects I fixed this morning.** `sales/building-attachment.mongo`
+  and its concurrent sibling fail here exactly as they failed on the API branch — the seller stored
+  with a string `companyId`, and the create that never reached the index. AA is based on `fd21032`,
+  and the fixes are the commits *after* it. Nothing new; the branch needs `spike/b19-int` merged in,
+  which it cannot take until AA itself is committed because the schema file is dirty on both sides.
+- **TWO are the characterisation fixtures, which I had already accepted would need re-recording.**
+  `pm-routes-characterisation` compares every PM route against what was recorded at `9fad621`, and
+  `ownerOccupied` has left those bodies by my own decision. Predicted, declared, and still work.
+- **FIVE are the architecture gate, and only ONE of those is author 3's.** This is the part I had
+  wrong when I wrote that its code "is good": **I had verified typecheck and nothing else.**
+  - `src/services/owner-tenant-profile.service.ts` **maps to no area**, and the refusal says what
+    that costs: *"maps to no area, so the code check would skip it."* **An unmapped file is not
+    checked at all** — the same shape as everything else today, a thing that looks covered and is
+    not. `src/services/**` is "otherwise unmapped" by design here: each file outside `src/areas/**`
+    needs its own line in `code-area-map.ts`.
+  - **The other four are the fan-out's and mine to answer for.** A real new violation:
+    `src/validation/admin/unit/OwnershipValidation.ts` is **core** and now imports
+    `OwnerFinanceValidation.ts`, which is **pm** — and *core may not read pm* (ADR-020 runs the other
+    way). The builder reported that line as "Reuses `occupancyTypeSchema`" and it is an area breach.
+  - And two **shrink-only** entries in `known-code-violations.ts` for
+    `ownership-creation.service.ts` → `model:User` and `model:Tenant` **no longer exist**, because the
+    fan-out removed the code that caused them. The list may only shrink, so they must be deleted. That
+    is the gate reporting an improvement and demanding the record catch up — the same instrument that
+    refuses a stale `deleted` declaration in the web guard.
+
+**ONE failure is author 3's own test, red.** `owner-tenant-profile.mongo.test.ts` — "the step 5
+reconcile still reconciles with an owner holding both roles". So the unreviewed work is not green by
+its own measure either, and that is now in front of the reviewer rather than discovered later.
+
+**The correction I owe my own earlier line:** I wrote that author 3's code "is good and I have adopted
+it after verifying it". What I verified was `tsc --noEmit` at 0 errors after a clean reinstall. **A
+typecheck is not a verdict**, which is a sentence this project has written about four different
+instruments today, and I still managed to lean on one. The design argument in that file is good; the
+work is not finished.
+
+**Also measured, because the old gate hid it:** AA's tree reports `wholeSuiteTested: undefined` — it
+is based on `fd21032` and therefore carries the gate *without* the skip refusal. So AA has never yet
+been judged by the rule written this morning, and will not be until `spike/b19-int` is merged into it.

@@ -311,8 +311,12 @@ Honest limit, the same as AA's: that is every database I can see here, not a pro
   (`owner-tenant-profile.service.ts` and a 306-line mongo test), a change to `person-links.ts`, a new
   route `POST /admin/owners/:ownerId/tenant-profile`, and a dependency install — and its 19:25 log
   entry reads "No worktree touched, no gate run."
-  **The work is good and I have adopted it**, typechecked at 0 errors after a clean reinstall (its own
-  install was partial, 1,491 missing-module errors, because I stopped the task mid-flight). It builds
+  **CORRECTION, an hour later: I called that work "good" on a typecheck alone, and the gate disagrees.**
+  It typechecks at 0 errors after a clean reinstall (its own install was partial - 1,491 missing-module
+  errors, because I stopped the task mid-flight), and then AA's first gate run found that its new file
+  **maps to no area**, which the refusal spells out as "so the code check would skip it" - an unmapped
+  file is not checked at all - and that **its own mongo test is red.** A typecheck is not a verdict, a
+  sentence this project has written about four instruments today, and I still leaned on one. It builds
   exactly the thing I had written down as AA's fatal gap, and it argues the design better than my own
   note did: the profile is a deliberate act rather than something a Lease create invents. **It is the
   claim I will not leave standing, not the code.** A log line that says nothing was touched is worse
