@@ -44,20 +44,98 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
 
   const versionOf = async (id: string) => (await prisma.booksRepostGuard.findFirst({ where: { id } }))?.version ?? null;
 
+  /*
+   * THE COLLISION IS MADE DETERMINISTIC, NOT ASSUMED (item 7; the owner, 23 November 2026, 22:35:
+   * "Neither leave it nor weaken it... make the collision deterministic. Keep the proof, remove the
+   * dice.").
+   *
+   * WHAT WAS WRONG WITH `wait(120)`. The two transactions overlapped only because each slept inside
+   * its body, which is a bet on the scheduler. On a loaded machine they SERIALISE: the first commits
+   * before the second begins, no write conflict occurs, no retry happens, `entries` is exactly 2, and
+   * `expect(entries).toBeGreaterThan(2)` fails - on correct code. It failed that way in a five-shard
+   * gate run tonight and passed alone minutes later, which is the worst kind of test: one that makes
+   * a green gate depend on how busy the machine is. The invariant it protects held throughout, every
+   * time; what failed was the assertion that the SETUP had produced a race.
+   *
+   * THE BARRIER. Each body claims, then announces it has claimed, then waits until BOTH have. So
+   * neither can commit while the other is still outside the transaction, and the conflict is a
+   * property of the code rather than of the clock. The retry is the point: when the loser is run
+   * again the barrier is already released, so it proceeds immediately and commits - which is why
+   * `entries` is 3 and not 2, deterministically.
+   *
+   * AND THE BARRIER FAILS LOUDLY RATHER THAN HANGING. If only one body ever arrives - a connection
+   * refused, a transaction that aborts before claiming - a bare barrier would wait for the
+   * transaction timeout and report something unrelated. It races a timer that THROWS, so "the race
+   * never happened" is reported as itself instead of as a mystery.
+   */
   it("two runs claiming ONE company's guard: one is made to wait, and both end up correct", async () => {
     let entries = 0;
-    const claimAndWork = async (holdMs: number) =>
+
+    let claimed = 0;
+    let release: () => void;
+    const bothClaimed = new Promise<void>((r) => {
+      release = r;
+    });
+    const BARRIER_MS = 15_000;
+    const barrier = async () => {
+      claimed += 1;
+      if (claimed >= 2) release!();
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        await Promise.race([
+          bothClaimed,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () =>
+                reject(
+                  new Error(
+                    `only ${claimed} of 2 transactions reached the barrier in ${BARRIER_MS}ms - the ` +
+                      "collision this test is about never happened, which is a fault in the test's own " +
+                      "setup and is reported as one rather than as a failed assertion about the guard.",
+                  ),
+                ),
+              BARRIER_MS,
+            );
+          }),
+        ]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+
+    const claimAndWork = async () =>
       withCashAndBankTransaction(
         async (tx) => {
           entries += 1;
+          /*
+           * READ FIRST, THEN BARRIER, THEN CLAIM - and the order took two wrong tries, both worth
+           * recording because each failed in a way that looked like something else.
+           *
+           * Barrier AFTER the claim deadlocked by construction: the first body claimed and then
+           * waited for the second, while the second could not claim until the first committed, so
+           * its retries conflicted until they ran out and the test reported an unretried write
+           * conflict.
+           *
+           * Barrier before any DATABASE WORK did nothing, which was the subtler one: a transaction's
+           * snapshot opens at its FIRST OPERATION, not when its body starts. Both bodies met at the
+           * barrier having touched nothing, then claimed one after the other, the first committing
+           * before the second's snapshot even existed - so no conflict, no retry, `entries` exactly
+           * 2, and the same failure as the `wait(120)` version it replaced. It passed on a quiet
+           * machine and failed under six CPU burners, which is precisely the property being removed.
+           *
+           * So each body opens its snapshot with a read before waiting - the move the sibling test
+           * above already uses ("Establish this transaction's snapshot BEFORE the other one
+           * commits") - and only then do they race at the write.
+           */
+          await tx.booksRepostGuard.findFirst({ where: { id: A } });
+          await barrier();
           await claimBooksRepost(tx, A);
-          await wait(holdMs);
           return true;
         },
         { client: prisma },
       );
 
-    const [one, two] = await Promise.all([claimAndWork(120), claimAndWork(120)]);
+    const [one, two] = await Promise.all([claimAndWork(), claimAndWork()]);
 
     expect(one).toBe(true);
     expect(two).toBe(true);
