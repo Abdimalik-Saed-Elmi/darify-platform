@@ -469,6 +469,18 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
                 <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-white px-4 py-3 sm:grid-cols-2">
                   <Detail label="Association">{assocOpen.associationName}</Detail>
                   <Detail label="In force">{period(assocOpen)}</Detail>
+                  {/*
+                    THE HEAD OWNER, SHOWN (section 10.4: "record them, SHOW them"), and found by the
+                    independent review of item AB rather than by me. The map was flipped, so the
+                    field drew, the save demanded it and the body carried it - and NO SCREEN IN THE
+                    PRODUCT EVER SHOWED WHO IT WAS. My commit said the map had "three halves"; on the
+                    two doors that already worked it has a FOURTH consumer, this row, and the
+                    association had no call site for it. So the one fact the ruling added to this
+                    door was write-only: pick the wrong "Hodan Y." out of a company-wide search of
+                    900 persons and nothing in the product could tell you. The API was already
+                    returning the name for exactly this, with that section cited beside it.
+                  */}
+                  {ownerFieldShown("assoc") && <Detail label="Head owner">{ownerOnRecord(assocOpen)}</Detail>}
                   <Detail label="Founded on">{assocOpen.foundedOn ? formatOwnerInvoiceDate(assocOpen.foundedOn) : null}</Detail>
                   <Detail label="Bylaws dated">{assocOpen.bylawsDatedOn ? formatOwnerInvoiceDate(assocOpen.bylawsDatedOn) : null}</Detail>
                   <Detail label="Voting rule">{VOTING_RULE_LABELS[assocOpen.votingRule]}</Detail>

@@ -73,10 +73,16 @@ export const ownerBody = (o: OwnerDraft): Record<string, unknown> =>
   o.companyOwnsIt ? { companyOwnsIt: true } : { ownerPersonId: o.ownerPersonId };
 
 /**
- * What ONE DOOR's attach call carries. A door that does not ask for the owner sends nothing: the
- * association's attach schema refuses an unknown key by design, so sending a field it cannot write
- * would turn an attach that works today into a 400. One function, so "asked" and "sent" cannot come
- * apart - the fault a reviewer found was exactly that pair disagreeing.
+ * What ONE DOOR's attach call carries. A door that does not ask for the owner sends nothing — one
+ * function, so "asked" and "sent" cannot come apart; the fault a reviewer once found was exactly
+ * that pair disagreeing.
+ *
+ * ALL THREE DOORS ASK NOW (item AB, 23 November 2026), so today the guard never fires. It stays
+ * because the shape of the rule is right, not because a door is excepted. This block used to carry
+ * the association's reason — `.strict()` refusing a key its service could not write — and that
+ * reason expired when the assoc side started writing the field. Corrected after the independent
+ * review named it: three other comments in this file were updated and this one was missed, and a
+ * comment describing code that no longer exists is a defect here (L-25).
  */
 export const ownerBodyFor = (business: BusinessKey, o: OwnerDraft): Record<string, unknown> => (OWNER_ON_FORM[business] ? ownerBody(o) : {});
 
