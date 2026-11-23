@@ -1,3 +1,82 @@
+# From the owner — the seven-hour run, 23 Nov 2026, 22:45
+
+I am away seven hours. **Everything below is ruled. There are no questions in this note and
+none are to be raised unless a gate fails, money needs a decision I have not already given, or
+something cannot be undone.**
+
+**A new, independent area of work arrives tomorrow morning.** So the run ends with the tree
+**landed or cleanly parked — nothing half-built**, because tomorrow starts beside this, not on
+top of it.
+
+## 0. First, and it is not optional: turn the loop back on
+
+`Enable-ScheduledTask -TaskName "sukaan-owner-loop"`. **The off switch is proved; the run now
+needs the on switch.** Without it this is one turn and the other six hours are empty. Confirm in
+the first cycle line that it is `Ready`, not `Disabled`.
+
+## 1. Must be finished in the seven hours — these eight, not negotiable
+
+| # | what |
+|---|---|
+| 1 | **The loop enabled and confirmed** |
+| 2 | **`spike/b19-int` landed** once its gate is green |
+| 3 | **The gate's own independent review** — first thing after the landing, by someone who did not write it |
+| 4 | **Admin password reset narrowed by role** — `PROPERTY_OWNER` and any role whose money we hold, refused. Needs no e-mail |
+| 5 | **S** — the web typecheck gate and its false allowlist entry, one change |
+| 6 | **W** — the guard's declared `deleted` list, its own change, reviewed |
+| 7 | **`repost-guard.mongo.test.ts`** — the collision made deterministic |
+| 8 | **AA's third review** — it has been rejected twice and corrected twice; nothing is built on it until a third pair of eyes clears it |
+
+## 2. Run these in parallel — they touch different files
+
+**Lane A (money, strictly one at a time, each reviewed by someone who did not write it):**
+AA's third review → AA lands → **AB**, the association door capturing the owner → **the buyer's
+disclosure of an inherited lease's rent** (my ADR-012 amendment: a buyer of an occupied unit is
+told the rent) → **D**.
+
+**Lane B (security and audit):** item 4 above · platform staff's address route audited with a
+**required reason** · the owner-address closures' mixed-case cases kept green.
+
+**Lane C (gates and infrastructure):** items 5, 6, 7 above · then **I**, the Prisma skew, **its
+own run and its own gate, with the five driver behaviours re-measured on the aligned pair before
+it lands.**
+
+**Lane D (item Z, if the merge has not happened):** **merge** `fd21032` into `spike/b23-excel` —
+**do not rebase** — then Z's gate, then **tickets 01–04** from the Buildings screen.
+
+**Lane E (small):** **V and X verified against my 19 November rulings rather than assumed** ·
+the **pdf accent on one recipe joined by the drift test** · the demo on a **named** port started
+by a **named** script, after finding out what holds 8080. **Do not kill a process you cannot
+name.**
+
+## 3. The rules that do not relax because the run is long
+
+- **A completeness claim is a measurement. To claim "all N sites", plant an N+1th and prove the
+  sweep finds it.** Three times is enough.
+- **A plant counts only when the runner the gate actually uses runs it**, and **a plant that
+  fails to apply is indistinguishable from a guard that holds** — assert the edit landed before
+  believing the result.
+- **A suite that skips is not a suite that passed.** Mongo suites skipping is a gate failure
+  unless the run declares itself the no-mongo run.
+- **Nothing lands on its own author's verdict.** Nothing in the money lane lands without a
+  reviewer who did not write it.
+- **A gate that cannot answer must say so and fail** — never exit 2 and be read by hand.
+- **A queue row claiming a review carries the path to the review document, or does not claim
+  it.**
+- **Provenance on every report:** who built, who reviewed, which model.
+
+## 4. How the run ends
+
+**Land what is clearing. Park what is not, cleanly** — committed on its own branch, gates run,
+state written down. **Do not leave a worktree mid-edit and do not start something large in the
+last hour.** The last cycle writes a short page: what landed, what is parked and where, and
+anything that needs me.
+
+Tomorrow's work is independent of all of this and will arrive as its own brief. **Leaving this
+tidy is the whole job of the last hour.**
+
+---
+
 # From the owner — six answers, and the rule your two misses earn, 23 Nov 2026, 22:35
 
 **Two reviews rejected the work and both were right. You then rejected your own answers to three

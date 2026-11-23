@@ -1,7 +1,7 @@
 # ADR-012 — Unit History is a core business timeline, separate from the audit log
 
 **Date:** 2026-11-06
-**Status:** accepted. Amended 2026-11-06 (round 4 Q4-12): renewals have their own event type.
+**Status:** accepted. Amended 2026-11-06 (round 4 Q4-12): renewals have their own event type. Amended 2026-11-23: a buyer of an occupied Unit is told the rent on the lease he inherits.
 
 **Question.** Phase 0 requires an append-only Unit History that survives any Module being switched off. The existing `AuditLog` records technical before-and-after JSON and can itself be soft-deleted. Is Unit History the audit log, or something new?
 
@@ -23,3 +23,32 @@ An event never references module tables, so it still reads correctly when that M
 **Amendment (2026-11-06, round 4 Q4-12): `LEASE_RENEWED`.** A lease renewal or extension is written as a **`LEASE_RENEWED`** Unit Event, not as a *Correction*. Correction stays reserved for fixing an error, as above.
 
 A renewal recorded as a correction would poison any later reading of the event stream: every renewal would look like a mistake. Step 7's spike wrote renewals as `CORRECTION`. The rehearsal replay adds `LEASE_RENEWED`, and step 7's rebuild check justifies it like the other types (ADR-032).
+
+**Amendment (2026-11-23, 22:35): a buyer of an occupied Unit is told the rent on the lease he is inheriting.**
+
+The owner, overruling the visibility rule above for this one case, and asking that the reason be
+recorded rather than the exception alone:
+
+> *"A buyer of an occupied unit is buying the landlord's side of that lease. **The rent is a term of
+> the asset, not a fact about the tenant.** Withholding it from the person acquiring it is the fault,
+> not the protection — and it is what made a threshold look load-bearing. **Block the nothing;
+> disclose the rest.**"*
+
+**What this changes.** `readTenancyDisclosure` (`src/areas/pm/tenancy-encumbrance.ts`) carried
+`subjectToTenancy` and `tenancyEndsOn` and deliberately no rent, citing this ADR. It now also carries
+the rent on the lease the buyer would inherit.
+
+**What it does not change, and the line is exact.** The visibility rule above stands for everything
+else: Real Estate still sees only ownership events, never tenancy, arrears or eviction events, and
+still never sees the tenant. **The rent figure is disclosed; the tenant is not.** This is one term of
+one lease, told to the one party who is about to become that lease's landlord — not a widening of what
+sales may read about a tenant.
+
+**Why it was raised at all.** A handover refusal (`RENT_FREE_LEASE_INHERITED`) was built to stop a
+buyer inheriting a zero-rent lease while paying the flat Management Charge every period, because
+nothing told him. Testing `rentAmount <= MONEY_EPSILON` left an evasion at `0.01`, and the question
+"where does a real rent begin" has no defensible answer — every threshold has an outside, and a $1
+lease argument is unwinnable. The owner's answer was that the question was the wrong one: **the
+threshold only looked load-bearing because the disclosure was silent.** With the rent disclosed, a
+lease at `0.01` passes the blocker and arrives in the buyer's own figures, which is where it should
+have been settled. The blocker stays for a deliberate zero, and no floor is named.
